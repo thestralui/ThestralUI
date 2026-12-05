@@ -156,7 +156,7 @@ test.describe('Toast Gestures', () => {
 
   test('quick flick dismisses even with small distance', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     const startX = box!.x + box!.width / 2
@@ -164,9 +164,13 @@ test.describe('Toast Gestures', () => {
 
     // quick flick - 25px in ~30ms
     await page.mouse.move(startX, startY)
+    const startTime = Date.now()
+    await page.clock.setFixedTime(startTime)
     await page.mouse.down()
     await page.mouse.move(startX + 25, startY, { steps: 2 })
+    await page.clock.setFixedTime(startTime + 30)
     await page.mouse.up()
+    await page.clock.setSystemTime(startTime + 30)
 
     // should dismiss due to velocity
     await waitForToastCount(page, 0, 2000)
