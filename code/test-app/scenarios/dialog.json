@@ -13,6 +13,7 @@
       "expect": "before",
       "target": {
         "role": "text",
+        "heading": true,
         "name": "Workspace details"
       },
       "other": {

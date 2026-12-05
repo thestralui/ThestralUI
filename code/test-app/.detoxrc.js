@@ -78,7 +78,8 @@ module.exports = {
   },
   behavior: {
     init: {
-      exposeGlobals: true,
+      // The standalone frame suite imports its device APIs directly.
+      exposeGlobals: !process.env.W10_DEVICE_REPORT,
     },
     // NOTE: do NOT set launchApp: 'manual' here. In detox 'manual' does not mean
     // "the test calls device.launchApp itself" (that's always allowed) - it makes

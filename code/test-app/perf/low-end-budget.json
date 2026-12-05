@@ -9,11 +9,14 @@
     "scripts/native-timing/frames.ts": "493f652930b99e7df2faf7f66709ef3ef1094613",
     "scripts/native-timing/android.ts": "583ecca05f293f55c937a0ec69fa37bb47b717f0",
     "scripts/native-timing/build.ts": "d391c96e434667486e0c2930d4348b7b3a37c97e",
-    "scripts/native-timing/device.ts": "ccbc90e7a306a62fffe83d4b73a281d1b311c09f",
-    "scripts/native-timing/admission.ts": "0c8a5831f6347b39a9fbee26097d502ddfb78b99",
+    "scripts/native-timing/device.ts": "0294fa02d371a1b343292b4580d1b1f647a877a5",
+    "scripts/native-timing/admission.ts": "eb817801e7bd21f8caa7d98467fe4e691f85eca2",
+    "scripts/native-timing/process-state.ts": "8b97b6f6f9102c0c2d5e6c685d85a6984e900fa5",
     "scripts/native-timing/measure.ts": "e451715aef4d217c2c063f8edbb8dd1fb71c27ee",
     "scripts/native-timing/evidence.ts": "02482a93280722d5285069f8c5e5255d960efed6",
-    "scripts/native-timing/identity.ts": "f53dc797c7c2d3c8c4d06de6972f4d6da0d6d079",
-    "scripts/native-timing/apk-identity.py": "3e0815830f425e2b27ce973ac468dc4b3906f2c5"
+    "scripts/native-timing/identity.ts": "8c6e28e108b242cef73c293e3281468611d55062",
+    "scripts/native-timing/apk-identity.py": "3e0815830f425e2b27ce973ac468dc4b3906f2c5",
+    ".github/scripts/studio-w13-inventory/serve.py": "12b0358a934774ace450c9f7dbc638b0c7780c7b",
+    ".github/scripts/studio-w13-inventory/timing-state.c": "e28540d8494ad2e6cb6a67e4a384df68efa4abc2"
   }
 }

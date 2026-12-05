@@ -1,4 +1,5 @@
 import { by, device, element, waitFor } from 'detox'
+import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { compare, loadBaseline } from '../../../scripts/lib/exceptions'
@@ -37,13 +38,14 @@ describe('P-11 native gesture targets', () => {
 
   it('rejects a real pressable one unit below the platform minimum', () => {
     const seeds = report.frames.filter((frame) => frame.id.startsWith('sizes-seed-'))
-    expect(
+    assert.deepEqual(
       seeds.map(
         (frame) =>
           nativeFrameFindings(report.platform, frame.id, frame, report.pixelsPerUnit)
             .length
-      )
-    ).toEqual([0, 1])
+      ),
+      [0, 1]
+    )
   })
 
   it('measures the default size of each pressable family on device', async () => {
@@ -57,7 +59,7 @@ describe('P-11 native gesture targets', () => {
         `touch-target-device-${device.getPlatform()}`,
         resolve(__dirname, '../../..')
       )
-      expect(compare(findings, baseline)).toEqual({
+      assert.deepEqual(compare(findings, baseline), {
         new: [],
         expired: [],
         stale: [],

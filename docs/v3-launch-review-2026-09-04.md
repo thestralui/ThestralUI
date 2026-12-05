@@ -337,14 +337,14 @@ Recommended sequence when V3 is stable:
 
 ## Release state and final validation
 
-At the starting SHA, GitHub reports successful Checks (`33830067967`), Registry
+At the starting SHA, GitHub reports successful ci-core-checks (`33830067967`), ci-registry-integrity
 (`33830067979`), Detox (`33830068164`), and Maestro (`33830068195`) runs. Later
 skipped runs also exist at the same SHA; they do not replace these successes.
 `origin/main` is an ancestor of the inspected candidate. PR #4124 is the existing
 V3-to-main integration PR.
 
-The Release workflow is active and automatically publishes after successful
-push-triggered Checks on `v3-beta`. The earlier readiness report describing it
+The release-packages workflow is active and automatically publishes after successful
+push-triggered ci-core-checks on `v3-beta`. The earlier readiness report describing it
 as disabled is stale. Updating that branch is therefore a publication action,
 not just a branch push. Complete and push the topic branch, attach concrete
 validation, and obtain the owner confirmation required by AGENTS.md before
@@ -464,15 +464,15 @@ substituted for those runs.
 
 [PR #4205](https://github.com/roopism/thestralUI) targets `v3-beta`. The first
 pushed candidate passed web integration shards, WebKit, grammar, checks, SSR
-hydration, the zero-runtime fixture, and Registry. Two checks exposed follow-up
+hydration, the zero-runtime fixture, and ci-registry-integrity. Two checks exposed follow-up
 work: compiler/runtime edits had made DOM parity source citations stale, and the
 optional frontend experiment increased the Metro web starter island. Citations
 now point to the actual final symbols; the frontend experiment was reverted.
 Numeric and size-fallback simplifications retain smaller web bundles.
 
-Both push and PR Checks at `41b148e941` passed completely, including unit tests,
+Both push and PR ci-core-checks at `41b148e941` passed completely, including unit tests,
 all web integration shards, WebKit, both zero-runtime jobs, SSR hydration,
-typecheck, lint, and size gates. Registry also passed. The Railway preview was
+typecheck, lint, and size gates. ci-registry-integrity also passed. The Railway preview was
 confirmed to run this exact commit at
 <https://thestralui-thestralui-pr-4205.up.railway.app/>. The redundant local production
 rebuild was stopped during severe host memory pressure after confirming that
@@ -496,7 +496,7 @@ The required builder-package replacement points to freezing values or the
 compatibility package, and half-step guidance no longer claims that v5 and v6
 resolve to identical values. Astra reviewed these checkpoint corrections.
 
-At `7cd2a82b69`, both Checks workflows, Registry, both Maestro workflows, and
+At `7cd2a82b69`, both ci-core-checks workflows, ci-registry-integrity, both Maestro workflows, and
 both Detox workflows passed. The exact deployed revision passed all 16 homepage
 and docs browser checks at normal timeouts on a hosted runner in 39.4 seconds:
 [deployed browser verification](https://github.com/roopism/thestralUI).

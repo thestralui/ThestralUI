@@ -78,7 +78,21 @@ export async function withDevice<T>(
     join(homedir(), 'Library/Android/sdk')
   const home = mkdtempSync(join(tmpdir(), 'thestralui-w13-low-end-')),
     name = home.split('/').pop()!
-  const env = { ...process.env, ANDROID_AVD_HOME: home, ANDROID_HOME: sdk }
+  const consolePort = process.env.W13_EMULATOR_PORT
+  if (consolePort) {
+    const port = Number(consolePort)
+    assert(Number.isInteger(port) && port >= 5554 && port <= 5682 && port % 2 === 0)
+  }
+  const env = {
+    ...process.env,
+    ANDROID_AVD_HOME: home,
+    ANDROID_HOME: sdk,
+    ...(consolePort && {
+      HOME: home,
+      CFFIXED_USER_HOME: home,
+      ANDROID_EMULATOR_HOME: home,
+    }),
+  }
   const adb = join(sdk, 'platform-tools/adb'),
     avd = join(home, name + '.avd'),
     image = profile.image + ';' + abi
@@ -140,6 +154,8 @@ export async function withDevice<T>(
       [
         '-avd',
         name,
+        ...(consolePort ? ['-port', consolePort] : []),
+        '-lowram',
         '-no-window',
         '-no-audio',
         '-no-snapshot',
@@ -170,6 +186,8 @@ export async function withDevice<T>(
           .filter(Boolean)
         assert.ok(devices.length <= 1, 'Another device appeared during boot')
         serial = devices[0]?.match(/^(emulator-\d+)\s+device$/)?.[1]
+        if (serial && consolePort)
+          assert.equal(serial, 'emulator-' + consolePort, 'Unexpected ADB transport')
         if (
           serial &&
           read('-s', serial, 'emu', 'avd', 'name').split('\n')[0].trim() === name &&

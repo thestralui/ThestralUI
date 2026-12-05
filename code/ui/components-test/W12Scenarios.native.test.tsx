@@ -115,7 +115,11 @@ for (const scenario of readScenarios(join(__dirname, '../../test-app/scenarios')
     await runScenario(
       scenario,
       async (target) => {
-        const { props } = get(target)
+        const node = get(target)
+        if (target.heading) {
+          expect(app.getByRole('heading', { name: target.name })).toBe(node)
+        }
+        const { props } = node
         const state = props.accessibilityState
         return {
           visible: true,

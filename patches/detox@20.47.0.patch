@@ -2,7 +2,12 @@ diff --git a/src/server/DetoxServer.js b/src/server/DetoxServer.js
 index 1ab5f08690bfd3fae42b29ffead720df06a40059..737c4471018c4c75298fc5841ebdf6163dce3d65 100644
 --- a/src/server/DetoxServer.js
 +++ b/src/server/DetoxServer.js
-@@ -107,6 +107,15 @@ class DetoxServer {
+@@ -60,3 +60,4 @@ class DetoxServer {
+     this._wss = new this._options.Server({
++      host: this._options.host,
+       port: this._options.port,
+       perMessageDeflate: {}
+@@ -107,6 +108,15 @@ class DetoxServer {
      }, timeoutValue);
  
      try {
@@ -18,3 +23,133 @@ index 1ab5f08690bfd3fae42b29ffead720df06a40059..737c4471018c4c75298fc5841ebdf616
        this._wss.close(() => {
          clearTimeout(handle);
          this._closing.resolve();
+diff --git a/src/devices/common/drivers/ios/tools/AppleSimUtils.js b/src/devices/common/drivers/ios/tools/AppleSimUtils.js
+--- a/src/devices/common/drivers/ios/tools/AppleSimUtils.js
++++ b/src/devices/common/drivers/ios/tools/AppleSimUtils.js
+@@ -23,6 +23,10 @@
+   REVOKE: 'revoke',
+   RESET: 'reset',
+ };
++
++// simctl requires an explicit device set for every operation on a custom set.
++const simctlArgs = process.env.SIM_SET ? ['simctl', '--set', process.env.SIM_SET] : ['simctl'];
++const simctlCommand = '/usr/bin/xcrun ' + quote(simctlArgs);
+
+ class AppleSimUtils {
+   async setPermissions(udid, bundleId, permissionsObj) {
+@@ -355,7 +359,7 @@
+   }
+
+   logStream({ udid, stdout, level, processImagePath, style }) {
+-    const args = ['simctl', 'spawn', udid, 'log', 'stream'];
++    const args = [...simctlArgs, 'spawn', udid, 'log', 'stream'];
+
+     if (level) {
+       args.push('--level', level);
+@@ -438,7 +442,7 @@
+   }
+
+   recordVideo(udid, destination, options = {}) {
+-    const args = ['simctl', 'io', udid, 'recordVideo', destination];
++    const args = [...simctlArgs, 'io', udid, 'recordVideo', destination];
+     if (options.codec) {
+       args.push('--codec', options.codec);
+     }
+@@ -464,7 +468,7 @@
+       statusLogs,
+       retries,
+     };
+-    return await childProcess.execWithRetriesAndLogs(`/usr/bin/xcrun simctl ${cmd}`, options);
++    return await childProcess.execWithRetriesAndLogs(`${simctlCommand} ${cmd}`, options);
+   }
+
+   _parseResponseFromAppleSimUtils(response) {
+@@ -513,7 +517,7 @@
+
+     const cmdArgs = quote(_.flatten(this._mergeLaunchArgs(launchArgs, languageAndLocale)));
+     let launchBin = `SIMCTL_CHILD_GULGeneratedClassDisposeDisabled=YES SIMCTL_CHILD_DYLD_INSERT_LIBRARIES="${dylibs}" ` +
+-      `/usr/bin/xcrun simctl launch ${udid} ${bundleId} --args ${cmdArgs}`;
++      `${simctlCommand} launch ${udid} ${bundleId} --args ${cmdArgs}`;
+
+     const result = await childProcess.execWithRetriesAndLogs(launchBin, {
+       retries: 1,
+@@ -529,7 +533,7 @@
+     const appContainer = await this.getAppContainer(udid, bundleId);
+     const CFBundleExecutable = await childProcess.execAsync(`/usr/libexec/PlistBuddy -c "Print CFBundleExecutable" "${path.join(appContainer, 'Info.plist')}"`);
+     const predicate = `process == "${CFBundleExecutable}"`;
+-    const command = `/usr/bin/xcrun simctl spawn ${udid} log stream --level debug --style compact --predicate '${predicate}'`;
++    const command = `${simctlCommand} spawn ${udid} log stream --level debug --style compact --predicate '${predicate}'`;
+
+     log.info(`${bundleId} launched. To watch simulator logs, run:\n        ${command}`);
+   }
+diff --git a/src/ipc/IPCClient.js b/src/ipc/IPCClient.js
+--- a/src/ipc/IPCClient.js
++++ b/src/ipc/IPCClient.js
+@@ -22,3 +22,4 @@
+       id: this._id,
+       appspace: 'detox.',
++      ...(process.env.DETOX_SOCKET_ROOT && { socketRoot: process.env.DETOX_SOCKET_ROOT }),
+       logger: (msg) => this._logger.trace(msg),
+diff --git a/src/ipc/IPCServer.js b/src/ipc/IPCServer.js
+--- a/src/ipc/IPCServer.js
++++ b/src/ipc/IPCServer.js
+@@ -37,3 +37,4 @@
+     this._ipc = new IPC();
+     this._ipc.config.id = this.id;
++    if (process.env.DETOX_SOCKET_ROOT) this._ipc.config.socketRoot = process.env.DETOX_SOCKET_ROOT;
+     this._ipc.config.appspace = 'detox.';
+diff --git a/local-cli/testCommand/TestRunnerCommand.js b/local-cli/testCommand/TestRunnerCommand.js
+--- a/local-cli/testCommand/TestRunnerCommand.js
++++ b/local-cli/testCommand/TestRunnerCommand.js
+@@ -11,1 +11,1 @@
+-const { escapeSpaces, useForwardSlashes } = require('../../src/utils/shellUtils');
++const { escapeSpaces, escapeWithSingleQuotedString, useForwardSlashes } = require('../../src/utils/shellUtils');
+@@ -167,3 +167,7 @@
+   async _spawnTestRunner() {
+-    const fullCommand = this._buildSpawnArguments().map(escapeSpaces);
++    // Keep each W12 Jest filter intact when the Studio shell starts the runner.
++    const quote = process.platform !== 'win32' && process.env.DETOX_SOCKET_ROOT && process.env.W12_EVIDENCE_DIR
++      ? escapeWithSingleQuotedString
++      : escapeSpaces;
++    const fullCommand = this._buildSpawnArguments().map(quote);
+     const fullCommandWithHint = printEnvironmentVariables(this._envHint) + fullCommand.join(' ');
+diff --git a/src/realms/DetoxPrimaryContext.js b/src/realms/DetoxPrimaryContext.js
+--- a/src/realms/DetoxPrimaryContext.js
++++ b/src/realms/DetoxPrimaryContext.js
+@@ -116,0 +117,4 @@
++    const studioHost = process.env.DETOX_STUDIO_LOOPBACK === '1' ? '127.0.0.1' : undefined;
++    if (studioHost && (sessionConfig.server || !sessionConfig.autoStart)) {
++      throw new Error('The Studio requires a new, owned Detox WebSocket listener.');
++    }
+@@ -118,0 +123 @@
++        host: studioHost,
+@@ -128,0 +134,16 @@
++      const port = this[_wss].port;
++      if (studioHost) {
++        const endpoint = `${studioHost}:${port}`;
++        try {
++          const sockets = require('child_process').execFileSync('/usr/sbin/lsof',
++            ['-nP', `-i4TCP@${endpoint}`, '-sTCP:LISTEN', '-Fpn'], { encoding: 'utf8' });
++          const owner = sockets.trim().split('\n').filter(row => /^[pn]/.test(row));
++          if (owner.length !== 2 || owner[0] !== `p${process.pid}` || owner[1] !== `n${endpoint}`) {
++            throw new Error('Could not verify the Studio Detox WebSocket listener.');
++          }
++          this[_lifecycleLogger].debug(`Verified Detox listener ${endpoint} for PID ${process.pid}`);
++        } catch (error) {
++          await this[_wss].close();
++          throw error;
++        }
++      }
+@@ -130 +151 @@
+-      sessionConfig.server = `ws://localhost:${this[_wss].port}`;
++      sessionConfig.server = `ws://${studioHost || 'localhost'}:${port}`;
+diff --git a/src/devices/runtime/drivers/android/AndroidDriver.js b/src/devices/runtime/drivers/android/AndroidDriver.js
+--- a/src/devices/runtime/drivers/android/AndroidDriver.js
++++ b/src/devices/runtime/drivers/android/AndroidDriver.js
+@@ -348 +348,5 @@
+-    await this.instrumentation.launch(adbName, bundleId, userLaunchArgs);
++    // Android connects through the reversed device port permitted by its app policy.
++    const appArgs = process.env.DETOX_STUDIO_LOOPBACK === '1'
++      ? { ...userLaunchArgs, detoxServer: `ws://localhost:${serverPort}` }
++      : userLaunchArgs;
++    await this.instrumentation.launch(adbName, bundleId, appArgs);

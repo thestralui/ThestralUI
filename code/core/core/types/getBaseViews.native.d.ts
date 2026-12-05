@@ -5,5 +5,6 @@ export declare function getBaseViews(): {
     NativeText: any;
     StyleSheet: any;
     Pressable: any;
+    getPixelRatio: any;
 };
 //# sourceMappingURL=getBaseViews.native.d.ts.map

@@ -1289,38 +1289,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4ae04fd575158c44c359d11daf83cb3a837409f66a03756b0d4ad3b4d515cf0e",
-      "path": "code/core/animations-reanimated/src/createAnimations.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "paintedPredecessor[`transform:${part}`] ?? — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "779534fdc7126b920df904aa6309ed4d7af8fcd3b72d18c0ae251a3cf1464d09",
-      "path": "code/core/animations-reanimated/src/createAnimations.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "isExiting ? paintedPredecessor : null, — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7bf547d0eaeab1d8047bccaf235ae9181d4b929c11cd1f1478e0eff6bd75069b",
-      "path": "code/core/animations-reanimated/src/createAnimations.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "isExiting ? paintedPredecessor : null, — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fbf058863a6d18b2c6493466be08b7a23d7c2d3284a29ffb3014ac814581aca2",
-      "path": "code/core/animations-reanimated/src/createAnimations.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "paintedPredecessor, — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "1e10d6a7c76e09eaf26ecec089d6ed3428005f86be01aa8bc997d9d7d978c012",
       "path": "code/core/animations-reanimated/src/createAnimations.tsx",
       "rule": "react-hooks(rules-of-hooks)",
@@ -6854,14 +6822,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "(_theme, expressions) => [ — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "428acae2a20c58c91a37bba89005a086221920352c81caf2c1a4083bd96667ae",
-      "path": "code/test-app/tests/Accordion.test.tsx",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 300)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
       "expires": "2027-03-01"
     },
     {

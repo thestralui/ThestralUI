@@ -28,7 +28,7 @@ default styled skins, and the shadcn registry emits copy-paste components
 generated from those same skin files. The v1 Button and the imperative Toast are
 gone, `ThemeableStack` is gone and replaced by a copied `Surface` fixture, and
 compiled runtime performance on the workloads that matter is meaningfully faster
-than v2.4.6. CI on `v3-beta` is green across Checks, Registry, Maestro, and Detox
+than v2.4.6. CI on `v3-beta` is green across ci-core-checks, ci-registry-integrity, Maestro, and Detox
 on both iOS and Android.
 
 The honest counterweight: bundle-size budgets were specified but never enforced,

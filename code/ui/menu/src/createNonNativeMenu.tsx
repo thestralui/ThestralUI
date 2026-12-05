@@ -132,7 +132,9 @@ const MenuTriggerGroup = createStyledHOC(
       if (open) {
         activate(next)
         next.onOpenChange(true)
-        requestAnimationFrame(() => next.focusContent())
+        requestAnimationFrame(() => {
+          if (active.current === next && next.openRef.current) next.focusContent()
+        })
       }
     })
     const value = React.useMemo(
@@ -166,9 +168,15 @@ const MenuTriggerGroup = createStyledHOC(
 )
 MenuTriggerGroup.displayName = 'MenuTriggerGroup'
 
+type MenuFocusTarget = {
+  trigger: React.RefObject<ThestralUIElement | null>
+  group: TriggerGroupContextValue | null
+}
+
 type MenuContextValue = {
   triggerId: string
   triggerRef: React.RefObject<ThestralUIElement | null>
+  restoreFocusRef: React.RefObject<MenuFocusTarget | null>
   contentId: string
   openRef: React.RefObject<boolean>
   onOpenChange(open: boolean): void
@@ -378,6 +386,7 @@ export function createNonNativeMenu() {
     } = props
     const outerGroup = React.useContext(TriggerGroupContext)
     const triggerRef = React.useRef<ThestralUIElement>(null)
+    const restoreFocusRef = React.useRef<MenuFocusTarget | null>(null)
     const [open = false, setOpen] = useControllableState({
       prop: openProp,
       defaultProp: defaultOpen!,
@@ -393,6 +402,7 @@ export function createNonNativeMenu() {
         scope={scope}
         triggerId={useId()}
         triggerRef={triggerRef}
+        restoreFocusRef={restoreFocusRef}
         contentId={useId()}
         openRef={openRef}
         onOpenChange={setOpen}
@@ -460,13 +470,12 @@ export function createNonNativeMenu() {
         [registerWithMenu, registerTrigger, triggerId, group?.register]
       )
 
-      // activate this trigger: set popper reference and update shared triggerRef for close-auto-focus
+      // Keep the return target available until the closing focus scope unmounts.
       const activateSelf = useEvent(() => {
         context.setActiveTrigger(triggerId)
         const el = triggerElRef.current
         if (el) {
-          // update shared ref so close-auto-focus returns to the active trigger
-          context.triggerRef.current = el
+          context.restoreFocusRef.current = { trigger: triggerElRef, group }
           if (isWeb && el instanceof HTMLElement) {
             popperCtx.refs?.setReference(el)
             requestAnimationFrame(() => popperCtx.update?.())
@@ -688,17 +697,20 @@ export function createNonNativeMenu() {
             }
           })}
           onCloseAutoFocus={composeEventHandlers(props.onCloseAutoFocus, (event) => {
-            const group = context.activeGroupRef.current
-            if (group && !group.isActive(context.openRef)) {
-              event.cancel()
-              return
-            }
             if (!hasInteractedOutsideRef.current) {
-              // delay to let React render new components and run their autoFocus effects
+              const target = context.restoreFocusRef.current
+              // A sibling may take ownership before this frame, even after it has closed.
               requestAnimationFrame(() => {
+                if (
+                  context.openRef.current ||
+                  target !== context.restoreFocusRef.current ||
+                  (target?.group && !target.group.isActive(context.openRef))
+                )
+                  return
                 const activeEl = document.activeElement
                 if (!activeEl || activeEl === document.body) {
-                  context.triggerRef.current?.focus()
+                  const trigger = target?.trigger ?? context.triggerRef
+                  trigger.current?.focus()
                 }
               })
             }

@@ -1,0 +1,121 @@
+name: native-detox
+on:
+  pull_request:
+    paths-ignore: ['docs/**', '**/*.md', '**/*.mdx', '**/*.markdown']
+  merge_group:
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: test-native-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android-and-bundles:
+    uses: ./.github/workflows/native-android-detox-bundles.yml
+
+  validate-ios-detox-shards:
+    name: Validate iOS Detox Shards
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
+    outputs:
+      shards: ${{ steps.plan-shards.outputs.shards }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          set-safe-directory: false
+          fetch-depth: 1
+
+      - name: Validate shard coverage
+        id: plan-shards
+        run: node .github/scripts/check-ios-detox-shards.mjs --github-output
+
+  build:
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MACOS_RUNS_ON || '"macos-26"') }}
+    defaults:
+      run:
+        shell: native-shell {0}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          set-safe-directory: false
+      - uses: ./.github/actions/studio-install
+      - uses: ./.github/actions/studio-ios-build
+
+  test:
+    name: Detox (${{ matrix.runtime }}, ${{ matrix.ios_device.slug }}, ${{ matrix.shard.name }})
+    needs: [build, validate-ios-detox-shards]
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MACOS_RUNS_ON || '"macos-26"') }}
+    defaults:
+      run:
+        shell: native-shell {0}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [iOS-26-2, iOS-27-0]
+        ios_device: ${{ fromJSON('[{"name":"iPhone 17","slug":"iphone-17"},{"name":"iPhone 17 Pro Max","slug":"iphone-17-pro-max"}]') }}
+        shard: ${{ fromJSON(needs.validate-ios-detox-shards.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          set-safe-directory: false
+      - uses: ./.github/actions/studio-install
+      - run: bash .github/scripts/studio-xcode.sh 27.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ios-test-app
+          path: ${{ runner.temp }}
+      - run: tar -xzf "$RUNNER_TEMP/test-app.tar.gz" -C "$RUNNER_TEMP"
+      - run: bash .github/scripts/studio-ios-tools.sh detox
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Boot the test device
+        timeout-minutes: 5
+        env:
+          DEVICE_NAME: ${{ matrix.ios_device.name }}
+          RUNTIME: ${{ matrix.runtime }}
+        run: bash .github/scripts/studio-ios-device.sh create "$DEVICE_NAME" "com.apple.CoreSimulator.SimRuntime.$RUNTIME"
+      - name: Run the Detox shard
+        working-directory: code/test-app
+        env:
+          SHARD_FILES: ${{ matrix.shard.test_files }}
+          W07_DETOX_REPORT: ${{ runner.temp }}/detox-ios.json
+          DETOX_IOS_APP_PATH: ${{ runner.temp }}/thestraluitestapp.app
+        run: |
+          xcrun simctl --set "$SIM_SET" install "$SIM_DEVICE_ID" "$DETOX_IOS_APP_PATH"
+          xcrun simctl --set "$SIM_SET" get_app_container "$SIM_DEVICE_ID" com.thestralui.thestraluitestapp app
+          if lsof -nP -iTCP:9034 -sTCP:LISTEN; then exit 1; fi
+          bun ../../scripts/gates/test-reports.gate.ts capture "$W07_DETOX_REPORT"
+          read -ra files <<< "$SHARD_FILES"
+          bun run ../packages/native-ci/src/run-detox-ios.ts --project-root "$PWD" --record-logs failing --retries 0 "${files[@]}"
+      - name: Validate first-attempt reports
+        if: always()
+        working-directory: code/test-app
+        env:
+          SHARD_FILES: ${{ matrix.shard.test_files }}
+        run: |
+          read -ra files <<< "$SHARD_FILES"
+          bun ../../scripts/gates/test-reports.gate.ts detox ios "$RUNNER_TEMP/detox-ios.json" "${files[@]}"
+      - name: Remove the test device
+        if: always() && env.SIM_DEVICE_ID != ''
+        run: xcrun simctl --set "$SIM_SET" delete "$SIM_DEVICE_ID"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: detox-reports-ios-${{ matrix.runtime }}-${{ matrix.ios_device.slug }}-${{ matrix.shard.slug }}
+          path: ${{ runner.temp }}/detox-ios.json*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: detox-artifacts-ios-${{ matrix.runtime }}-${{ matrix.ios_device.slug }}-${{ matrix.shard.slug }}
+          path: code/test-app/e2e/artifacts/

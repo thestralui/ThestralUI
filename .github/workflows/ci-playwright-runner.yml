@@ -1,0 +1,145 @@
+name: ci-playwright-runner
+
+# run one narrow test selection on CI instead of a loaded dev machine.
+# dispatch from any ref that contains this file:
+#   gh workflow run ci-playwright-runner.yml --ref <branch> -f filter=SelectTypeahead
+# native (Detox/Maestro) stays with native-detox.yml / native-ios-maestro.yml —
+# native coverage uses those workflows when enabled.
+
+on:
+  workflow_dispatch:
+    inputs:
+      filter:
+        description: 'playwright test filter (file name or grep pattern)'
+        required: true
+        type: string
+      project:
+        description: 'playwright project'
+        required: false
+        default: 'default'
+        type: string
+      measure_w03:
+        description: 'Measure the pinned W03 reference on the arm64 canary (use W03 for filter)'
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ inputs.measure_w03 && 'arm64-w03' || github.workflow }}-${{ github.ref }}-${{ inputs.measure_w03 && 'W03' || inputs.filter }}
+  cancel-in-progress: ${{ !inputs.measure_w03 }}
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    if: ${{ !inputs.measure_w03 }}
+    name: 'playwright: ${{ inputs.filter }} (${{ inputs.project }})'
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: 'package.json'
+          no-cache: ${{ runner.environment == 'self-hosted' }}
+
+      - name: install
+        run: bun install --frozen-lockfile
+
+      - name: Get Playwright version
+        id: pw-version
+        run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> $GITHUB_OUTPUT
+
+      - name: Cache Playwright browsers
+        if: runner.environment == 'github-hosted'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
+
+      - name: Install playwright
+        run: bunx playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }}
+
+      - name: Restore Turbo cache
+        if: runner.environment == 'github-hosted'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-
+
+      - name: build js
+        run: bun run build:js
+
+      - name: run targeted tests
+        working-directory: code/test-app
+        env:
+          NODE_ENV: test
+        run: npx playwright test ${{ inputs.filter }} --project=${{ inputs.project }} --workers=1
+        timeout-minutes: 25
+
+      - name: upload artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: targeted-test-results
+          path: code/test-app/test-results/
+          retention-days: 3
+
+  w03-arm64:
+    if: inputs.measure_w03 && github.repository == 'thestralui/ThestralUI' && github.ref == 'refs/heads/ci/linux-arm64-runners'
+    runs-on: a107-linux-arm64
+    timeout-minutes: 30
+    env:
+      # Successful GitHub-hosted W03 job 144962443426.
+      W03_SOURCE_SHA: 55fbddaf3e18e92e64437aa14dedbb905a589914
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ env.W03_SOURCE_SHA }}
+          persist-credentials: false
+
+      - name: Verify native runner and clean source
+        run: |
+          test "$RUNNER_OS/$RUNNER_ARCH" = Linux/ARM64
+          test "$(uname -m)" = aarch64
+          test "$(git rev-parse HEAD)" = "$W03_SOURCE_SHA"
+          test ! -e code/compiler/vite-plugin/dist
+          turbo="$HOME/.cache/turbo/w03-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test ! -e "$turbo"
+          echo "TURBO_CACHE_DIR=$turbo" >> "$GITHUB_ENV"
+
+      # The reference install action restores a Linux-wide dependency cache.
+      # Use the runner's native dependency volume and mirror its three commands.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .node-version
+          registry-url: https://registry.npmjs.org
+
+      - name: Install unzip and ripgrep
+        run: |
+          command -v unzip >/dev/null && command -v rg >/dev/null && exit 0
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq unzip ripgrep
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+
+      - name: Verify native tools
+        run: |
+          test "$(node -p 'process.arch')" = arm64
+          test "$(bun -p 'process.arch')" = arm64
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Build JS
+        run: bun run build:js
+      - name: Re-link workspace bins
+        run: bun install --frozen-lockfile
+      - name: Run W03
+        run: bun run gates:w03

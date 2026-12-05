@@ -20,7 +20,7 @@ const SheetHandleFrame = styled(SheetBehavior.Handle, {
   height: 10,
   borderRadius: 1000,
   backgroundColor: 'color-5',
-  zIndex: 10,
+  zIndex: process.env.THESTRALUI_TARGET === 'native' ? 0 : 10,
   marginHorizontal: '35%',
   marginBottom: '2',
   // Handle opacity aesthetics live in the skin, not the behavior package.
@@ -45,7 +45,14 @@ export const SheetHandle = createRefComponent<
   GetProps<typeof SheetHandleFrame>
 >(function SheetHandle(props, ref) {
   const context = useSheetContext((props as any).scope)
-  return <SheetHandleFrame ref={ref} {...props} open={context.open} />
+  return (
+    <SheetHandleFrame
+      ref={ref}
+      {...(process.env.THESTRALUI_TARGET === 'native' && { hitSlop: { top: 34 } })}
+      {...props}
+      open={context.open}
+    />
+  )
 })
 
 export const SheetOverlay = styled(SheetBehavior.Overlay, {

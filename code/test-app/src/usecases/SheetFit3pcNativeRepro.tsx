@@ -4,6 +4,7 @@ import {
   Button,
   Input,
   Paragraph,
+  Portal,
   Sheet,
   useWindowDimensions,
   View,
@@ -26,16 +27,19 @@ export function SheetFit3pcNativeRepro() {
 
   return (
     <YStack flex={1} justify="center" padding="4">
-      <View
-        testID="repro-3pc-native-safearea-marker"
-        position="absolute"
-        top={top}
-        left={0}
-        right={0}
-        height={2}
-        bg="red"
-        zIndex={1000000}
-      />
+      {/* Measure the OS inset from the same screen origin as the modal sheet. */}
+      <Portal zIndex={1000000}>
+        <View
+          testID="repro-3pc-native-safearea-marker"
+          pointerEvents="none"
+          position="absolute"
+          top={top}
+          left={0}
+          right={0}
+          height={2}
+          bg="red"
+        />
+      </Portal>
       <Paragraph>Top safe area: {top}</Paragraph>
       <Button testID="repro-3pc-native-trigger" onPress={() => setVisible(true)}>
         Open searchable list

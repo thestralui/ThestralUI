@@ -235,6 +235,32 @@ test.each(['expire', 'dismiss'])(
   }
 )
 
+test('dismissing the stack preserves a toast replaced during its exit', () => {
+  const view = mountToaster()
+  act(() => {
+    toast('Uploading', { id: 'upload' })
+    toast('Queued', { id: 'queue' })
+  })
+  expect(view.getAllByRole('status')).toHaveLength(2)
+
+  act(() => {
+    toast.dismiss()
+  })
+  expect(view.baseElement.querySelectorAll('[data-removed="true"]')).toHaveLength(2)
+  act(() => {
+    vi.advanceTimersByTime(100)
+  })
+  act(() => {
+    toast('Uploaded', { id: 'upload' })
+  })
+  act(() => {
+    vi.advanceTimersByTime(400)
+  })
+
+  expect(view.getByRole('status').textContent).toContain('Uploaded')
+  expect(view.queryByText('Queued')).toBeNull()
+})
+
 test('cleanup contract rejects a fixture that leaves its timer running', () => {
   function TimerFixture({ release }: { release: boolean }) {
     React.useEffect(() => {

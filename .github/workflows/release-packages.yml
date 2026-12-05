@@ -1,0 +1,460 @@
+name: release-packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release channel or stable version increment
+        required: true
+        default: canary
+        type: choice
+        options:
+          - canary
+          - beta
+          - patch
+          - minor
+          - major
+          - republish
+      confirm:
+        description: Type publish to release private packages to GitHub Packages.
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: packages-release-${{ inputs.release }}
+  cancel-in-progress: false
+
+jobs:
+  beta:
+    name: Publish v3 beta
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm == 'publish' && inputs.release == 'beta' && github.ref == 'refs/heads/v3-beta'
+    outputs:
+      version: ${{ steps.candidate.outputs.version }}
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 60
+    permissions:
+      actions: read
+      contents: read
+      packages: write
+    steps:
+      - name: Require successful ci-core-checks on the current v3-beta commit
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/v3-beta" --jq '.object.sha')
+          [[ "$tip" == "$GITHUB_SHA" ]]
+          run=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci-core-checks.yml/runs" \
+            -f branch=v3-beta -f event=workflow_dispatch -f head_sha="$GITHUB_SHA" -f per_page=1)
+          jq -e --arg sha "$GITHUB_SHA" '.workflow_runs[0] |
+            .head_sha == $sha and .status == "completed" and .conclusion == "success"' <<<"$run"
+          echo "version=3.0.0-beta.${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout tested v3-beta source
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: '.node-version'
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+          scope: '@thestralui'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: 'package.json'
+          no-cache: ${{ runner.environment == 'self-hosted' }}
+
+      - name: Install dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: bun install --frozen-lockfile
+
+      - name: Get Playwright version
+        id: beta-pw-version
+        run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        if: runner.environment == 'github-hosted'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.beta-pw-version.outputs.version }}
+
+      - name: Install Playwright Chromium
+        timeout-minutes: 10
+        env:
+          DEBUG: pw:install
+        run: bunx playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium
+
+      - name: Publish tested source to the beta channel
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          BETA_VERSION: ${{ steps.candidate.outputs.version }}
+        run: >-
+          bun scripts/release.ts
+          --beta
+          --version "$BETA_VERSION"
+          --ci
+          --dirty
+          --skip-finish
+          --skip-tests
+          --skip-native-tests
+          --skip-checks
+
+  # The independent LSP build cross-compiles the eight platform binaries.
+  beta_lsp:
+    name: Dispatch the language server beta
+    needs: beta
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm == 'publish' && inputs.release == 'beta' && needs.beta.result == 'success'
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch release-lsp-binaries at the version this run cut
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BETA_VERSION: ${{ needs.beta.outputs.version }}
+          BETA_SHA: ${{ github.sha }}
+          BETA_BRANCH: ${{ github.ref_name }}
+        run: >-
+          gh workflow run release-lsp-binaries.yml
+          --ref "$BETA_BRANCH"
+          -f confirm=publish
+          -f version="$BETA_VERSION"
+          -f tag=beta
+          -f ref="$BETA_SHA"
+
+  prepare_stable:
+    name: Merge stable version commit
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm == 'publish' && contains(fromJSON('["patch","minor","major"]'), inputs.release)
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 180
+    outputs:
+      base_ref: ${{ steps.source.outputs.base-ref }}
+      merged_sha: ${{ steps.merge.outputs.merged-sha }}
+      version: ${{ steps.version.outputs.version }}
+    permissions:
+      contents: write
+      packages: read
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+
+      - name: Validate release source and select baseline
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -c 'credential.https://github.com.helper=!gh auth git-credential' fetch --no-tags origin main
+          [[ "$GITHUB_REF" == "refs/heads/main" ]]
+          [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]]
+
+          tag_ref=$(git describe --tags --match 'v*' --abbrev=0 2>/dev/null || true)
+          canary_ref=$(git log --grep='^canary' --format='%H' -1)
+          if [[ -z "$tag_ref" && -z "$canary_ref" ]]; then
+            # The first release compares every package with an empty repository.
+            base_ref=$(git hash-object -t tree /dev/null)
+          elif [[ -z "$tag_ref" ]]; then
+            base_ref="$canary_ref"
+          elif [[ -z "$canary_ref" ]]; then
+            base_ref="$tag_ref"
+          elif (( $(git log -1 --format=%ct "$canary_ref") > $(git log -1 --format=%ct "$tag_ref") )); then
+            base_ref="$canary_ref"
+          else
+            base_ref="$tag_ref"
+          fi
+          [[ -n "$base_ref" ]]
+          echo "base-ref=$base_ref" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: '.node-version'
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+          scope: '@thestralui'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: 'package.json'
+          no-cache: ${{ runner.environment == 'self-hosted' }}
+
+      - name: Install dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: bun install --frozen-lockfile
+
+      - name: Prepare release commit
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          RELEASE_KIND: ${{ inputs.release }}
+          RELEASE_BASE_REF: ${{ steps.source.outputs.base-ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com"
+          bun scripts/release.ts "--$RELEASE_KIND" --ci --dirty --skip-publish --skip-push --skip-tests --skip-native-tests --skip-checks --skip-build
+
+      - name: Read prepared version
+        id: version
+        shell: bash
+        run: |
+          version=$(node -p "require('./code/ui/thestralui/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Run release PR through full CI and protected main
+        id: merge
+        # the repository token starts merge-group checks when it enqueues the PR.
+        env:
+          GH_TOKEN: ${{ secrets.PAT }}
+          # Preserve the workflow-token identity for git pushes; gh uses the PAT for the PR.
+          RELEASE_PUSH_TOKEN: ${{ github.token }}
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: credential.https://github.com.helper
+          GIT_CONFIG_VALUE_0: '!GH_TOKEN="$RELEASE_PUSH_TOKEN" gh auth git-credential'
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          TARGET_SHA: ${{ github.sha }}
+        run: bun scripts/release-github.ts
+
+  verify_stable_evidence:
+    name: Verify the merged stable release evidence
+    if: >-
+      always() &&
+      github.event_name == 'workflow_dispatch' && inputs.confirm == 'publish' &&
+      (needs.prepare_stable.result == 'success' || inputs.release == 'republish')
+    needs: prepare_stable
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout merged release source
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ needs.prepare_stable.outputs.merged_sha || github.sha }}
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: 'package.json'
+          no-cache: ${{ runner.environment == 'self-hosted' }}
+
+      - name: Verify manual evidence for the merged release tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MERGED_SHA: ${{ needs.prepare_stable.outputs.merged_sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./code/ui/thestralui/package.json').version")
+          gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$MERGED_SHA/pulls" |
+            jq -es --arg sha "$MERGED_SHA" --arg branch "release-v$VERSION-" --arg repo "$GITHUB_REPOSITORY" '
+              add | map(select(.merged_at and .merge_commit_sha == $sha and .base.ref == "main"
+                and .head.repo.full_name == $repo and (.head.ref | startswith($branch))))
+              | if length == 1 then .[0] else error("Expected one merged stable release PR") end
+            ' > "$RUNNER_TEMP/release-pr.json"
+          head=$(jq -er '.head.sha' "$RUNNER_TEMP/release-pr.json")
+          tree=$(git log -1 --format=%T)
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq '.tree.sha')" == "$tree" ]]
+          jq -er '.body' "$RUNNER_TEMP/release-pr.json" > "$RUNNER_TEMP/release-evidence.md"
+          bun scripts/gates/release-evidence.gate.ts "$RUNNER_TEMP/release-evidence.md" "$head" "$tree"
+
+  publish_stable:
+    name: Publish merged stable release
+    # republish retries the version main already carries, after a publish that
+    # merged its version commit but failed before npm accepted every package
+    if: >-
+      always() &&
+      github.event_name == 'workflow_dispatch' && inputs.confirm == 'publish' &&
+      (needs.prepare_stable.result == 'success' || inputs.release == 'republish') &&
+      needs.verify_stable_evidence.result == 'success'
+    needs: [prepare_stable, verify_stable_evidence]
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - name: Checkout merged release source
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ needs.prepare_stable.outputs.merged_sha || github.sha }}
+
+      - name: Validate merged release source
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MERGED_SHA: ${{ needs.prepare_stable.outputs.merged_sha || github.sha }}
+          RELEASE_VERSION: ${{ needs.prepare_stable.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -c 'credential.https://github.com.helper=!gh auth git-credential' fetch --no-tags origin main
+          [[ "$(git rev-parse HEAD)" == "$MERGED_SHA" ]]
+          git merge-base --is-ancestor "$MERGED_SHA" origin/main
+          version=$(node -p "require('./code/ui/thestralui/package.json').version")
+          [[ -z "$RELEASE_VERSION" || "$version" == "$RELEASE_VERSION" ]]
+          echo "sha=$MERGED_SHA" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: '.node-version'
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+          scope: '@thestralui'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: 'package.json'
+          no-cache: ${{ runner.environment == 'self-hosted' }}
+
+      - name: Install dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: bun install --frozen-lockfile
+
+      - name: Build merged release source
+        run: bun run build:force
+
+      # release.ts runs the g0 web canary against the packed tarballs
+      - name: Get Playwright version
+        id: stable-pw-version
+        run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        if: runner.environment == 'github-hosted'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.stable-pw-version.outputs.version }}
+
+      - name: Install Playwright Chromium
+        timeout-minutes: 10
+        run: bunx playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium
+
+      - name: Publish prepared version
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          RELEASE_BASE_REF: ${{ needs.prepare_stable.outputs.base_ref }}
+        run: bun scripts/release.ts --republish --ci --dirty --skip-finish
+
+      - name: Push stable tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MERGED_SHA: ${{ steps.release.outputs.sha }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git -c 'credential.https://github.com.helper=!gh auth git-credential' ls-remote --exit-code --tags origin "refs/tags/v$RELEASE_VERSION" >/dev/null; then
+            git -c 'credential.https://github.com.helper=!gh auth git-credential' fetch --no-tags origin "refs/tags/v$RELEASE_VERSION:refs/tags/v$RELEASE_VERSION"
+            [[ "$(git rev-list -n 1 "v$RELEASE_VERSION")" == "$MERGED_SHA" ]]
+          else
+            git tag "v$RELEASE_VERSION" "$MERGED_SHA"
+            git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin "v$RELEASE_VERSION"
+          fi
+          if ! gh release view "v$RELEASE_VERSION" >/dev/null 2>&1; then
+            gh release create "v$RELEASE_VERSION" --verify-tag --generate-notes --title "v$RELEASE_VERSION"
+          fi
+
+  publish_canary:
+    name: Publish canary
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm == 'publish' && inputs.release == 'canary'
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select release baseline
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag_ref=$(git describe --tags --match 'v*' --abbrev=0 2>/dev/null || true)
+          canary_ref=$(git log --grep='^canary' --format='%H' -1)
+          if [[ -z "$tag_ref" && -z "$canary_ref" ]]; then
+            # The first release compares every package with an empty repository.
+            base_ref=$(git hash-object -t tree /dev/null)
+          elif [[ -z "$tag_ref" ]]; then
+            base_ref="$canary_ref"
+          elif [[ -z "$canary_ref" ]]; then
+            base_ref="$tag_ref"
+          elif (( $(git log -1 --format=%ct "$canary_ref") > $(git log -1 --format=%ct "$tag_ref") )); then
+            base_ref="$canary_ref"
+          else
+            base_ref="$tag_ref"
+          fi
+          [[ -n "$base_ref" ]]
+          echo "base-ref=$base_ref" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: '.node-version'
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+          scope: '@thestralui'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: 'package.json'
+          no-cache: ${{ runner.environment == 'self-hosted' }}
+
+      - name: Cache canary builds
+        if: runner.environment == 'github-hosted'
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            ~/.bun/install/cache
+          key: thestralui-canary-${{ runner.os }}-${{ hashFiles('bun.lock') }}-${{ github.sha }}
+          restore-keys: |
+            thestralui-canary-${{ runner.os }}-${{ hashFiles('bun.lock') }}-
+            thestralui-canary-${{ runner.os }}-
+
+      - name: Install dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: bun install --frozen-lockfile
+
+      - name: Publish built source to the canary channel
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          RELEASE_BASE_REF: ${{ steps.source.outputs.base-ref }}
+        run: >-
+          bun scripts/release.ts --canary --ci --dirty --skip-finish --build-fast

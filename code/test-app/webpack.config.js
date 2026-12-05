@@ -1,5 +1,6 @@
 const path = require('path')
 const webpack = require('webpack')
+const { EsbuildPlugin } = require('esbuild-loader')
 const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin')
 const HtmlWebpackPlugin = require('html-webpack-plugin')
 const { ThestralUIPlugin } = require('thestralui-loader')
@@ -7,7 +8,9 @@ const { ThestralUIPlugin } = require('thestralui-loader')
 const NODE_ENV = process.env.NODE_ENV || 'development'
 const isProduction = NODE_ENV === 'production'
 // Browser CI opens a fresh page for each case and never edits the running application.
-const liveReload = !process.env.CI
+const liveReload = !process.env.CI && process.env.TEST_APP_LIVE_EDITING !== '0'
+const w12Web = process.env.W12_LANE === 'web'
+const compactW12 = w12Web && isProduction
 
 const boolVals = {
   true: true,
@@ -22,10 +25,13 @@ module.exports = {
   stats: 'normal', // 'detailed'
   mode: NODE_ENV,
   entry: ['./src/index.tsx'],
-  devtool: 'cheap-module-source-map',
+  devtool: compactW12 ? false : 'cheap-module-source-map',
   optimization: {
     concatenateModules: false,
-    minimize: false,
+    minimize: compactW12,
+    ...(compactW12 && {
+      minimizer: [new EsbuildPlugin({ target: 'es2020', keepNames: true })],
+    }),
   },
   resolve: {
     // workspace packages rebuild their dist while the dev server runs; the
@@ -35,6 +41,12 @@ module.exports = {
     mainFields: ['module:jsx', 'browser', 'module', 'main'],
     extensions: ['.web.tsx', '.web.ts', '.web.js', '.ts', '.tsx', '.js'],
     alias: {
+      ...(w12Web && {
+        './usecases/index.web$': path.resolve(
+          __dirname,
+          'src/usecases/w12Registry.web.ts'
+        ),
+      }),
       'react/jsx-runtime': require.resolve('react/jsx-runtime'),
       'react/jsx-dev-runtime': require.resolve('react/jsx-dev-runtime'),
       'react/compiler-runtime': require.resolve('react/compiler-runtime'),

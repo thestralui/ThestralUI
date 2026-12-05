@@ -67,6 +67,45 @@ test('T-30 rejects impostors and duplicate accessible names in live dump formats
   )
 })
 
+test('T-30 counts independent iOS text elements and verifies their native paragraph container', () => {
+  const name = 'Engineering'
+  const attributes = {
+    accessibilityText: name,
+    bounds: '[249,87][386,104]',
+    enabled: 'true',
+  }
+  const child = { attributes }
+  const container = { attributes, children: [child] }
+  const view = {
+    className: 'RCTParagraphComponentView',
+    label: name,
+    frame: { x: 249.666666667, y: 86.999998, width: 136.33333333, height: 17 },
+  }
+  const target = { role: 'text', name } as const
+  const tree = JSON.stringify(container)
+  const views = { paragraphs: [view], accessibleViews: [] }
+  expect(nativeTarget('ios', iosHierarchy(tree, views), target).visible).toBe(true)
+  for (const observed of [
+    { paragraphs: [], accessibleViews: [] },
+    { paragraphs: [view], accessibleViews: [view] },
+    { paragraphs: [{ ...view, className: 'RCTViewComponentView' }], accessibleViews: [] },
+    { paragraphs: [view, view], accessibleViews: [] },
+  ]) {
+    expect(() => nativeTarget('ios', iosHierarchy(tree, observed), target)).toThrow(
+      'expected one accessibility node'
+    )
+  }
+  for (const nodes of [
+    [container, container],
+    [child, child],
+  ]) {
+    const raw = JSON.stringify({ children: nodes })
+    expect(() => nativeTarget('ios', iosHierarchy(raw, views), target)).toThrow(
+      'expected one accessibility node'
+    )
+  }
+})
+
 test('T-31 requires the renderer to report a checked control after activation', async () => {
   const s = scenarios.find((s) => s.fixture === 'W12Checkbox')!
   await expect(

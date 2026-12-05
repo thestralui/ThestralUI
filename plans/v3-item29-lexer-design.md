@@ -238,7 +238,7 @@ enter path, which is D4's shape with a comment instead of a `;`.
 
 **6. The Rust port, `code/lsp/crates/thestralui-grammar/src/value.rs`.** A
 line-for-line port of the same loop, checked by `cargo test --workspace` in
-`checks.yaml` against generated vectors.
+`ci-core-checks.yml` against generated vectors.
 
 Measured, and it is the most useful number here: **0 of the 645 existing vectors
 change.** So the vectors do not force the port. That is a trap, not a reprieve:
@@ -442,7 +442,7 @@ Order within the change: lexer states first with the grammar's own tests, then
 the Rust port and regenerated vectors, then the guard reduced to a lexer call,
 then the three flipped expectations with their receipts, then the new tests. The
 guard cannot be reduced before the lexer is faithful, and the Rust port cannot
-lag, because `checks.yaml` runs `--check` and `cargo test --workspace` together.
+lag, because `ci-core-checks.yml` runs `--check` and `cargo test --workspace` together.
 
 ## What could go wrong
 

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { setupPage } from './test-utils'
+import { measurePaintedHorizontalMove } from './utils'
 
 /**
  * Global tooltip pattern: single scoped tooltip with triggers in opposite corners.
@@ -51,57 +52,15 @@ test.describe('Tooltip Global Pattern', () => {
     await expect(content).toBeVisible({ timeout: 5000 })
     await page.waitForTimeout(300)
 
-    const posA = await content.evaluate((el) => {
-      const rect = el.getBoundingClientRect()
-      return { x: rect.left, y: rect.top }
-    })
+    const { posA, posB, positions, xDiff, intermediatePositions } =
+      await measurePaintedHorizontalMove(content, async () => {
+        await page.mouse.move(brCenter.x, brCenter.y)
+        await page.waitForTimeout(100)
+        await page.mouse.move(brCenter.x + 1, brCenter.y + 1)
+        await page.waitForTimeout(400)
+      })
 
-    // track positions
-    await page.evaluate(() => {
-      ;(window as any).__positions = []
-      const track = () => {
-        const el = document.querySelector('[data-testid="global-tip-content"]')
-        if (el) {
-          const rect = el.getBoundingClientRect()
-          ;(window as any).__positions.push({
-            x: rect.left,
-            y: rect.top,
-            time: Date.now(),
-          })
-        }
-        ;(window as any).__rafId = requestAnimationFrame(track)
-      }
-      ;(window as any).__rafId = requestAnimationFrame(track)
-    })
-
-    // switch to bottom-right (tooltip stays open via triggerElements)
-    await page.mouse.move(brCenter.x, brCenter.y)
-    await page.waitForTimeout(100)
-    await page.mouse.move(brCenter.x + 1, brCenter.y + 1)
-    await page.waitForTimeout(400)
-
-    await page.evaluate(() => cancelAnimationFrame((window as any).__rafId))
-
-    const posB = await content.evaluate((el) => {
-      const rect = el.getBoundingClientRect()
-      return { x: rect.left, y: rect.top }
-    })
-
-    const positions: { x: number; y: number }[] = await page.evaluate(
-      () => (window as any).__positions
-    )
-
-    const xDiff = Math.abs(posB.x - posA.x)
     expect(xDiff).toBeGreaterThan(100)
-
-    const minX = Math.min(posA.x, posB.x)
-    const maxX = Math.max(posA.x, posB.x)
-    const margin = xDiff * 0.15
-
-    const intermediatePositions = positions.filter(
-      (p) => p.x > minX + margin && p.x < maxX - margin
-    )
-
     expect(
       intermediatePositions.length,
       `Should smoothly animate while open. ` +

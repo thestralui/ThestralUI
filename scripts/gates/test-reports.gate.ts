@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import {
   cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -113,47 +115,108 @@ function reviewedBrowserCases(root: string, entries: BaselineEntry[]) {
   return reviewed
 }
 
-async function collect(
+type ReportRunner = 'vitest' | 'playwright'
+
+function suitePlan(
   root: string,
-  runner: 'vitest' | 'playwright',
+  runner: ReportRunner,
   files: string[],
-  reviewed?: ProjectRoster
+  expected: ProjectRoster
 ) {
-  const expected = reviewed ?? expectedCases(root, runner, files)
+  return rosterSuites(root)
+    .filter((suite) => suite.runner === runner)
+    .flatMap((suite) => {
+      const configuredBrowser = runner === 'playwright' && suite.playwrightConfig
+      const packagePath = relative(root, suite.cwd)
+      const registered =
+        configuredBrowser && !suite.files.length
+          ? [
+              ...new Set(
+                Object.values(expected).flatMap((project) =>
+                  Object.keys(project).filter((file) =>
+                    file.startsWith(packagePath + '/')
+                  )
+                )
+              ),
+            ]
+          : suite.files
+      const selected = registered.filter((file) => !files.length || files.includes(file))
+      return selected.length ? [{ suite, packagePath, selected, configuredBrowser }] : []
+    })
+}
+
+type PlannedSuite = ReturnType<typeof suitePlan>[number]
+type Shard = { current: number; total: number }
+type Evidence = { suite: PlannedSuite; raw: string }
+
+function parseShard(value: string) {
+  const match = /^(\d+)\/(\d+)$/.exec(value)
+  assert(match, 'Expected shard index/total')
+  const current = Number(match[1])
+  const total = Number(match[2])
+  assert(Number.isSafeInteger(total) && current >= 1 && current <= total)
+  return { current, total }
+}
+
+function assignments(plan: PlannedSuite[], shard: Shard) {
+  let next = 0
+  return plan.flatMap((suite) => {
+    // Only the large suites need multiple workers. Run each smaller fixture and
+    // its build once without starting its servers on every machine.
+    if (['code/test-app', 'code/test-app/visual'].includes(suite.packagePath))
+      return [{ ...suite, slice: shard.current + '/' + shard.total }]
+    return next++ % shard.total === shard.current - 1 ? [{ ...suite, slice: '1/1' }] : []
+  })
+}
+
+function planBrowsers(root: string) {
+  return suitePlan(root, 'playwright', [], expectedCases(root, 'playwright', []))
+}
+
+function checksum(file: string) {
+  return createHash('sha256').update(readFileSync(file)).digest('hex')
+}
+
+function reportDirectory(root: string, prefix: string) {
+  const directory = join(root, 'test-results/integrity')
+  mkdirSync(directory, { recursive: true })
+  return mkdtempSync(join(directory, prefix + '-'))
+}
+
+function executeSuites(
+  root: string,
+  runner: ReportRunner,
+  files: string[],
+  plan: (PlannedSuite & { slice?: string })[],
+  reviewed?: ProjectRoster,
+  shard?: Shard
+) {
   const revision = sourceRevision(root)
-  const out = join(root, 'test-results/integrity')
-  mkdirSync(out, { recursive: true })
-  const reports = mkdtempSync(join(out, runner + '-'))
-  const cases: ReportCase[] = []
+  const reports = reportDirectory(root, runner)
+  const archive = join(root, 'test-results/integrity/w07-shard')
+  if (shard) mkdirSync(archive)
+  const evidence: Evidence[] = []
+  const manifest: { suite: string; testDir: string; digest: string }[] = []
   const failures: string[] = []
   let count = 0
-  for (const suite of rosterSuites(root)) {
-    if (suite.runner !== runner) continue
-    const configuredBrowser = runner === 'playwright' && suite.playwrightConfig
-    const packagePath = relative(root, suite.cwd)
-    const registered =
-      configuredBrowser && !suite.files.length
-        ? [
-            ...new Set(
-              Object.values(expected).flatMap((project) =>
-                Object.keys(project).filter((file) => file.startsWith(packagePath + '/'))
-              )
-            ),
-          ]
-        : suite.files
-    const selected = registered.filter((file) => !files.length || files.includes(file))
-    if (!selected.length) continue
+  for (const entry of plan) {
+    const { suite, packagePath, configuredBrowser, selected } = entry
     const options = suite.args.filter(
       (arg) => !suite.files.includes(relative(root, resolve(suite.cwd, arg)))
     )
     const raw = join(reports, ++count + '.json')
-    const env = {
+    const env: NodeJS.ProcessEnv = {
       ...process.env,
       NODE_ENV: 'test',
       ...suite.env,
       CI: '1',
       GETCSS_BENCH_OUT: join(reports, 'getcss-bench.txt'),
     }
+    if (
+      !shard ||
+      (packagePath !== 'code/test-app' && packagePath !== 'code/test-app/visual')
+    )
+      delete env.W07_TEST_APP_ORIGIN
     const args = [
       ...options,
       ...(configuredBrowser && !files.length
@@ -171,7 +234,15 @@ async function collect(
         raw
       )
     else {
-      args.unshift('test', '--retries=0', '--fail-on-flaky-tests', '--reporter=json')
+      args.unshift(
+        'test',
+        '--retries=0',
+        '--fail-on-flaky-tests',
+        shard ? '--reporter=json,blob' : '--reporter=json'
+      )
+      // The twelve Studio runners share a host. Additional browser processes
+      // per shard can starve frame sampling and timed gestures.
+      if (entry.slice) args.push('--shard=' + entry.slice, '--workers=1')
       // Keep each suite's output cleanup away from the raw reports.
       args.push('--output', join(reports, 'suite-' + count))
       if (reviewed) {
@@ -189,6 +260,7 @@ async function collect(
       }
       Object.assign(env, {
         PLAYWRIGHT_JSON_OUTPUT_FILE: raw,
+        ...(shard && { PLAYWRIGHT_BLOB_OUTPUT_FILE: join(archive, count + '.zip') }),
         W07_SCREENSHOTS_DIR: join(reports, 'screenshots'),
       })
     }
@@ -283,16 +355,20 @@ async function collect(
       }
       stampReport(report, revision)
       writeFileSync(raw, JSON.stringify(report) + '\n')
+      if (shard) {
+        const testDir = relative(root, report.config.rootDir)
+        assert(
+          testDir !== '..' && !testDir.startsWith('../'),
+          'Browser suite outside checkout'
+        )
+        manifest.push({
+          suite: packagePath,
+          testDir,
+          digest: checksum(join(archive, count + '.zip')),
+        })
+      }
+      evidence.push({ suite: entry, raw })
       assert.equal(result.status, 0, runner + ' failed in ' + suite.cwd + ': ' + raw)
-      const executions =
-        runner === 'vitest'
-          ? unitCases(report, root, runner, 'unit')
-          : browserCases(report, root, !!reviewed)
-      if (runner === 'playwright' && !reviewed)
-        // Configured suites can include tests imported through shared fixtures.
-        if (files.length || !configuredBrowser)
-          matchCases(runner, expectedCases(root, runner, selected), executions)
-      cases.push(...executions)
     } catch (error) {
       const message = suite.cwd + ': ' + (error instanceof Error ? error.message : error)
       failures.push(message)
@@ -301,13 +377,136 @@ async function collect(
       if (scratch) rmSync(scratch, { recursive: true, force: true })
     }
   }
-  if (failures.length) throw Error(failures.join('\n'))
-  const violations = matchCases(runner, expected, cases, !!reviewed)
   assert.deepEqual(sourceRevision(root), revision, 'Source changed during test execution')
+  if (shard)
+    writeFileSync(
+      join(archive, 'shard.json'),
+      JSON.stringify({ shard, revision, suites: manifest }) + '\n'
+    )
+  if (failures.length) throw Error(failures.join('\n'))
+  return { evidence, revision, reports }
+}
+
+function validate(
+  root: string,
+  runner: ReportRunner,
+  expected: ProjectRoster,
+  result: ReturnType<typeof executeSuites>,
+  filtered: boolean,
+  reviewed?: ProjectRoster
+) {
+  const cases: ReportCase[] = []
+  for (const { suite, raw } of result.evidence) {
+    const report = json(raw)
+    assert.deepEqual(report.revision, result.revision, 'Report source revision changed')
+    const executions =
+      runner === 'vitest'
+        ? unitCases(report, root, runner, 'unit')
+        : browserCases(report, root, !!reviewed)
+    if (runner === 'playwright' && !reviewed && (filtered || !suite.configuredBrowser))
+      matchCases(runner, expectedCases(root, runner, suite.selected), executions)
+    cases.push(...executions)
+  }
+  const violations = matchCases(runner, expected, cases, !!reviewed)
+  const { revision, reports, evidence } = result
   const notes = [
-    `${reviewed ? 'Reviewed browser skip exceptions' : runner}: ${cases.length} cases, ${count} reports in ${reports}; commit=${revision.commit} tree=${revision.tree}`,
+    `${reviewed ? 'Reviewed browser skip exceptions' : runner}: ${cases.length} cases, ${evidence.length} reports in ${reports}; commit=${revision.commit} tree=${revision.tree}`,
   ]
   return { expected, violations, notes }
+}
+
+async function collect(
+  root: string,
+  runner: ReportRunner,
+  files: string[],
+  reviewed?: ProjectRoster
+) {
+  const expected = reviewed ?? expectedCases(root, runner, files)
+  const plan = suitePlan(root, runner, files, expected)
+  const result = executeSuites(root, runner, files, plan, reviewed)
+  return validate(root, runner, expected, result, !!files.length, reviewed)
+}
+
+async function mergeBrowsers(root: string, total: number, input: string) {
+  assert(Number.isSafeInteger(total) && total >= 1, 'Invalid shard count')
+  const revision = sourceRevision(root)
+  const plan = planBrowsers(root)
+  const reports = reportDirectory(root, 'playwright-merged')
+  const evidence: Evidence[] = []
+  const failed: string[] = []
+  const dirs = new Map<string, string>()
+  assert.equal(readdirSync(input).length, total, 'Incorrect number of shard artifacts')
+  for (let current = 1; current <= total; current++) {
+    const shard = { current, total }
+    const directory = join(input, 'w07-browser-' + current)
+    const manifest = json(join(directory, 'shard.json'))
+    assert.deepEqual(manifest.revision, revision, 'Shard source revision changed')
+    assert.deepEqual(manifest.shard, shard, 'Incorrect shard identity')
+    const expected = assignments(plan, shard)
+    assert.deepEqual(
+      manifest.suites.map((s: { suite: string }) => s.suite),
+      expected.map((s) => s.packagePath),
+      'Incorrect suite list'
+    )
+    for (const [i, suite] of expected.entries()) {
+      const record = manifest.suites[i]
+      const blob = join(directory, i + 1 + '.zip')
+      assert.equal(checksum(blob), record.digest, 'Incorrect shard archive')
+      const suiteDir = join(reports, suite.packagePath)
+      mkdirSync(suiteDir, { recursive: true })
+      cpSync(blob, join(suiteDir, current + '.zip'))
+      assert(typeof record.testDir === 'string')
+      const dir = resolve(root, record.testDir)
+      assert.equal(relative(root, dir), record.testDir)
+      assert(record.testDir !== '..' && !record.testDir.startsWith('../'))
+      if (dirs.has(suite.packagePath)) assert.equal(dirs.get(suite.packagePath), dir)
+      dirs.set(suite.packagePath, dir)
+    }
+  }
+  for (const [index, suite] of plan.entries()) {
+    const directory = join(reports, suite.packagePath)
+    const testDir = dirs.get(suite.packagePath)
+    assert(testDir, 'Missing browser suite ' + suite.packagePath)
+    // Different runners and disposable Next fixtures have different absolute roots.
+    const config = join(directory, 'merge.config.cjs')
+    writeFileSync(config, 'module.exports = ' + JSON.stringify({ testDir }) + '\n')
+    const raw = join(reports, index + 1 + '.json')
+    const merged = spawnSync(
+      join(root, 'node_modules/.bin/playwright'),
+      ['merge-reports', '--config', config, '--reporter=json', directory],
+      {
+        cwd: root,
+        env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_FILE: raw },
+        stdio: 'inherit',
+      }
+    )
+    // Playwright writes a complete report and exits 1 when a case fails.
+    // Retain the other suites' evidence before enforcing that verdict.
+    const hasReport = existsSync(raw)
+    if (merged.status !== 0 || !hasReport)
+      failed.push(
+        suite.packagePath +
+          ': ' +
+          (merged.error?.message ?? merged.signal ?? merged.status)
+      )
+    if (!hasReport) continue
+    const report = json(raw)
+    stampReport(report, revision)
+    writeFileSync(raw, JSON.stringify(report) + '\n')
+    evidence.push({ suite, raw })
+  }
+  assert.deepEqual(sourceRevision(root), revision, 'Source changed while merging reports')
+  const expected = expectedCases(root, 'playwright', [])
+  const result = validate(
+    root,
+    'playwright',
+    expected,
+    { reports, revision, evidence },
+    false
+  )
+  await enforceSkips(root, 'playwright', result.expected, result.violations)
+  console.log(result.notes.join('\n'))
+  assert.equal(failed.length, 0, 'Failed Playwright merges: ' + failed.join(', '))
 }
 
 export default {
@@ -386,6 +585,18 @@ if (import.meta.main) {
       console.log(
         `Maestro ${flow}: 1 case; commit=${revision.commit} tree=${revision.tree}`
       )
+    } else if (
+      (command === 'plan-playwright' || command === 'shard-playwright') &&
+      arg &&
+      !report
+    ) {
+      const shard = parseShard(arg)
+      const plan = assignments(planBrowsers(root), shard)
+      if (command === 'plan-playwright')
+        console.log(JSON.stringify(plan.map((s) => s.packagePath)))
+      else executeSuites(root, 'playwright', [], plan, undefined, shard)
+    } else if (command === 'merge-playwright' && arg && report && !rest.length) {
+      await mergeBrowsers(root, Number(arg), resolve(report))
     } else
       throw Error(
         'Expected run vitest|playwright [files], capture REPORT, detox ios|android REPORT [files], or maestro FLOW REPORT'

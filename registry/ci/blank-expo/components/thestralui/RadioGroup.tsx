@@ -1,5 +1,7 @@
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   type ComponentSize,
+  createStyledHOC,
   type GetProps,
   resolveSizing,
   styled,
@@ -24,7 +26,17 @@ export const RadioGroupFrame = styled(RadioGroupBehavior, {
   displayName: 'RadioGroup',
 })
 
-export const RadioGroupItem = styled(RadioGroupBehavior.Item, {
+const RadioItemControl = nativeControlTarget.host
+  ? createStyledHOC(RadioGroupBehavior.Item, (props, ref) => (
+      <RadioGroupBehavior.Item
+        {...(!props.asChild && nativeControlTarget.host)}
+        {...props}
+        ref={ref}
+      />
+    ))
+  : RadioGroupBehavior.Item
+
+export const RadioGroupItem = styled(RadioItemControl, {
   displayName: 'RadioGroupItem',
   // selected swaps the whole item onto the brand theme, the same convention
   // Checkbox, Switch and ToggleGroup.Item use, so the four read as one family

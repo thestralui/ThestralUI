@@ -63,6 +63,7 @@
       "dependencies": [
         "@thestralui/button",
         "@thestralui/core",
+        "@thestralui/helpers-thestralui",
         "@thestralui/text"
       ],
       "categories": [
@@ -114,7 +115,8 @@
       "description": "v2-look Checkbox: token-based sizing, theme background/border/focus styling, a muted disabled fill with a visible outline, and a centered indicator over the unstyled @thestralui/ui Checkbox behavior.",
       "dependencies": [
         "@thestralui/checkbox",
-        "@thestralui/core"
+        "@thestralui/core",
+        "@thestralui/helpers-thestralui"
       ],
       "categories": [
         "form"
@@ -295,6 +297,7 @@
       "description": "v2-look RadioGroup: token-based item sizing, theme background/border/focus styling, disabled dimming, and a centered color indicator over the unstyled @thestralui/ui RadioGroup behavior.",
       "dependencies": [
         "@thestralui/core",
+        "@thestralui/helpers-thestralui",
         "@thestralui/radio-group"
       ],
       "categories": [
@@ -384,6 +387,7 @@
       "description": "v2-look Sheet: styled handle (open/closed opacity), dimmed overlay, rounded background, padded container and scroll view, plus the controlled composition, over the unstyled @thestralui/ui Sheet behavior.",
       "dependencies": [
         "@thestralui/core",
+        "@thestralui/helpers-thestralui",
         "@thestralui/sheet"
       ],
       "categories": [
@@ -415,6 +419,7 @@
       "description": "v2-look Slider: track color + radius, active-range fill color + radius, and thumb border/background/hover/press/focus color styling, over the unstyled @thestralui/ui Slider behavior (which keeps fill/clip/positioning + the thumb size mechanism).",
       "dependencies": [
         "@thestralui/core",
+        "@thestralui/helpers-thestralui",
         "@thestralui/slider"
       ],
       "categories": [
@@ -481,6 +486,7 @@
       "description": "v2-look Switch: token-based frame and thumb sizing with theme background and focus styling, over the unstyled @thestralui/ui Switch behavior.",
       "dependencies": [
         "@thestralui/core",
+        "@thestralui/helpers-thestralui",
         "@thestralui/switch"
       ],
       "categories": [
@@ -572,6 +578,7 @@
       "description": "v2-look ToggleGroup: theme palette, border, hover/press/focus color styling, and the default active (pressed-on) appearance on the unstyled @thestralui/ui ToggleGroup Item. The behavior keeps only structural layout + the size mechanism and emits aria-pressed/data-state.",
       "dependencies": [
         "@thestralui/core",
+        "@thestralui/helpers-thestralui",
         "@thestralui/toggle-group"
       ],
       "categories": [

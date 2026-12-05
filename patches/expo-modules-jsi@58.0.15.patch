@@ -1,0 +1,21 @@
+diff --git a/apple/scripts/build-xcframework.sh b/apple/scripts/build-xcframework.sh
+--- a/apple/scripts/build-xcframework.sh
++++ b/apple/scripts/build-xcframework.sh
+@@ -84,2 +84,3 @@
+   "${PACKAGE_DIR}/Package.swift"
++  ${STUDIO_JSI_INFO_PLIST:+"$STUDIO_JSI_INFO_PLIST"}
+   "${PACKAGE_DIR}/scripts/build-xcframework.sh"
+@@ -241,2 +242,5 @@
+   (cd "$PACKAGE_DIR" && env -i PATH="$PATH" HOME="$HOME" PODS_ROOT="$PODS_ROOT" RN_ROOT="$RN_ROOT" \
++    ${TMPDIR:+"TMPDIR=$TMPDIR"} ${CFFIXED_USER_HOME:+"CFFIXED_USER_HOME=$CFFIXED_USER_HOME"} \
++    ${SIM_SET:+"SIMULATOR_DEVICE_SET_PATH=$SIM_SET"} \
++    ${STUDIO_SWIFT_MANIFEST_COMPILER:+"SWIFT_EXEC_MANIFEST=$STUDIO_SWIFT_MANIFEST_COMPILER"} \
+     ${DEVELOPER_DIR:+"DEVELOPER_DIR=$DEVELOPER_DIR"} ${TOOLCHAINS:+"TOOLCHAINS=$TOOLCHAINS"} \
+@@ -247,3 +251,6 @@
+     -destination "generic/platform=${destination}" \
+-    -derivedDataPath "$DERIVED_DATA_PATH" \
++    -derivedDataPath "${DERIVED_DATA:-$DERIVED_DATA_PATH}" \
++    ${SIM_SET:+"-DVTSimulatorSetLocation=$SIM_SET"} \
++    ${STUDIO_SWIFT_MANIFEST_COMPILER:+-IDEPackageSupportDisableManifestSandbox=YES} \
++    ${STUDIO_JSI_INFO_PLIST:+GENERATE_INFOPLIST_FILE=NO} ${STUDIO_JSI_INFO_PLIST:+"INFOPLIST_FILE=$STUDIO_JSI_INFO_PLIST"} \
+     -configuration "$CONFIGURATION" \

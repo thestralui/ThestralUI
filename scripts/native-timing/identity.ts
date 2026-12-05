@@ -29,12 +29,17 @@ export function probeBlobs(root: string) {
     'build.ts',
     'device.ts',
     'admission.ts',
+    'process-state.ts',
     'measure.ts',
     'evidence.ts',
     'identity.ts',
     'apk-identity.py',
   ])
     paths.push('scripts/native-timing/' + f)
+  paths.push(
+    '.github/scripts/studio-w13-inventory/serve.py',
+    '.github/scripts/studio-w13-inventory/timing-state.c'
+  )
   return Object.fromEntries(
     paths.map((path) => {
       const bytes = readFileSync(join(root, path))

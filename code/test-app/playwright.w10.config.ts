@@ -16,7 +16,7 @@ export default defineConfig({
   webServer: {
     command: `PORT=${port} bun run start:web`,
     // Native file watchers exhaust the macOS descriptor limit on this workspace.
-    env: { WATCHPACK_POLLING: '2000' },
+    env: process.platform === 'darwin' ? { WATCHPACK_POLLING: '2000' } : {},
     url: baseURL,
     reuseExistingServer: process.env.REUSE_SERVER === '1',
     timeout: 120_000,

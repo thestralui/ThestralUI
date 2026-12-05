@@ -36,7 +36,9 @@ if (import.meta.main) {
   const env = {
     ...process.env,
     MAESTRO_CLI_NO_ANALYTICS: '1',
-    JAVA_TOOL_OPTIONS: '-Duser.home="' + home + '"',
+    JAVA_TOOL_OPTIONS: [process.env.JAVA_TOOL_OPTIONS, '-Duser.home="' + home + '"']
+      .filter(Boolean)
+      .join(' '),
   }
   const command = (args: string[]) => execFileSync(bin, args, { env, encoding: 'utf8' })
   assert.equal(

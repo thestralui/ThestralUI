@@ -1,3 +1,4 @@
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { controlTextSize } from '@thestralui/helpers-thestralui/controlTextSize'
 import {
   type ComponentSize,
@@ -44,6 +45,8 @@ const TabsTabFrame = styled(TabsBehavior.Tab, {
   variants: {
     unstyled: {
       false: {
+        ...(process.env.THESTRALUI_TARGET === 'native' &&
+          nativeControlTarget.minimumFrame),
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor:
@@ -95,7 +98,14 @@ export const TabsTab = createStyledHOC(TabsTabFrame, function TabsTab(props, ref
   const { children, ...frameProps } = props
   return (
     <TabsTabFrame {...frameProps} ref={ref}>
-      {wrapChildrenInText(TabsTabText, { children })}
+      {wrapChildrenInText(
+        TabsTabText,
+        { children },
+        process.env.THESTRALUI_TARGET === 'native' &&
+          (frameProps['aria-label'] || frameProps.accessibilityLabel)
+          ? { 'aria-hidden': true }
+          : undefined
+      )}
     </TabsTabFrame>
   )
 })

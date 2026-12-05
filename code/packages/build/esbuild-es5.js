@@ -80,22 +80,21 @@ function transformFile(file, options) {
   return _transformFile(file, transformOptions)
 }
 
-exports.es5Plugin = function es5Plugin() {
+exports.es5Plugin = function es5Plugin(nativeTransforms) {
   return {
     name: 'es5',
     setup(build) {
-      build.onLoad({ filter: /\.([tj]sx?|mjs)$/ }, (args) => {
-        return new Promise((resolve) => {
-          transformFile(args.path, {
-            sourceMaps: false,
-          })
-            .then(({ code }) => {
-              resolve({ contents: code, loader: 'js' })
-            })
-            .catch((error) => {
-              resolve({ pluginName: 'es5', errors: [convertError(error)] })
-            })
-        })
+      build.onLoad({ filter: /\.([tj]sx?|mjs)$/ }, async (args) => {
+        try {
+          let result = nativeTransforms?.get(args.path)
+          if (!result) {
+            result = transformFile(args.path, { sourceMaps: false })
+            nativeTransforms?.set(args.path, result)
+          }
+          return { contents: (await result).code, loader: 'js' }
+        } catch (error) {
+          return { pluginName: 'es5', errors: [convertError(error)] }
+        }
       })
     },
   }

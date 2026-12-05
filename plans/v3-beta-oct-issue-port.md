@@ -9,7 +9,7 @@ For #4245, retain its existing adapter fallback and fix the native trigger style
 only. Each issue gets a separate commit with validation evidence.
 
 CI and canary artifact owner: thestralui-issue-pr-review-handoff (m21288).
-Delivery requires a v3-beta push, Checks and canary artifact content verification.
+Delivery requires a v3-beta push, ci-core-checks and canary artifact content verification.
 
 ## Reproduction and scope
 

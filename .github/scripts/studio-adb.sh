@@ -1,0 +1,48 @@
+#!/bin/bash
+set -euo pipefail
+
+# Start an empty loopback server and admit only explicitly registered emulators.
+export ANDROID_ADB_SERVER_PORT="$1" ADB_LOCAL_TRANSPORT_MAX_PORT=1 ADB_MDNS=0
+usb_selector=$2
+shift 2
+export ANDROID_ADB_LOG_PATH="$RUNNER_TEMP/studio-adb-$ANDROID_ADB_SERVER_PORT.log"
+adb_home=
+adb_pid=
+cleanup() {
+  if [[ -n $adb_pid ]]; then
+    if [[ -n $adb_home ]] && lsof -nP -a -p "$adb_pid" -i4TCP@127.0.0.1:"$ANDROID_ADB_SERVER_PORT" -sTCP:LISTEN >/dev/null; then
+      kill -CONT "$adb_pid" 2>/dev/null || true
+    fi
+    kill "$adb_pid" 2>/dev/null || true
+    wait "$adb_pid" 2>/dev/null || true
+  fi
+  if [[ -n $adb_home ]]; then rm -rf "$adb_home"; fi
+}
+trap cleanup EXIT
+if [[ ${W12_LANE:-} == standard || ${W12_LANE:-} == low-end ]]; then
+  adb_home=$(mktemp -d "$RUNNER_TEMP/w12-adb-XXXXXX")
+  mkdir -m 700 "$adb_home/.android"
+  export STUDIO_W12_ADB_KEY="$adb_home/.android/adbkey"
+  (umask 077; adb keygen "$STUDIO_W12_ADB_KEY")
+  printf 'W12 ADB public key SHA-256 '
+  awk '{printf "%s", $1}' "$STUDIO_W12_ADB_KEY.pub" | shasum -a 256
+fi
+(
+  if [[ -n $adb_home ]]; then
+    export HOME="$adb_home" CFFIXED_USER_HOME="$adb_home" ANDROID_SDK_HOME="$adb_home"
+    export ANDROID_USER_HOME="$adb_home/.android" ADB_VENDOR_KEYS="$STUDIO_W12_ADB_KEY"
+  fi
+  exec adb -L "tcp:localhost:$ANDROID_ADB_SERVER_PORT" --one-device "$usb_selector" server nodaemon
+) >"$ANDROID_ADB_LOG_PATH" 2>&1 &
+adb_pid=$!
+for ((attempt=0; attempt<30; attempt++)); do
+  kill -0 "$adb_pid" || { cat "$ANDROID_ADB_LOG_PATH" >&2; exit 1; }
+  if lsof -nP -a -p "$adb_pid" -iTCP:"$ANDROID_ADB_SERVER_PORT" -sTCP:LISTEN >/dev/null; then
+    break
+  fi
+  sleep 1
+done
+lsof -nP -a -p "$adb_pid" -iTCP:"$ANDROID_ADB_SERVER_PORT" -sTCP:LISTEN >/dev/null
+adb devices | awk 'NR > 1 && NF { exit 1 }'
+if [[ -n $adb_home ]]; then export STUDIO_W12_ADB_PID=$adb_pid; fi
+"$@"

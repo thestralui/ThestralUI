@@ -1,0 +1,31 @@
+#!/bin/bash
+set -eu
+bin=$(cd "$(dirname "$0")" && pwd -P)
+options=(--no-cache)
+find_tool=false
+while (( $# )); do
+  case "$1" in
+    --sdk|--toolchain) (( $# >= 2 )) || exit 64; options+=("$1" "$2"); shift 2 ;;
+    --find|-f) find_tool=true; options+=("$1"); shift ;;
+    --run|-r|--verbose|-v|--log|-l|--no-cache|-n) options+=("$1"); shift ;;
+    *) break ;;
+  esac
+done
+case "${1:-}" in
+  simctl|devicectl)
+    if [[ ${STUDIO_ANDROID_MAESTRO:-} == 1 ]]; then
+      echo 'Apple device discovery is unavailable during the Android journey.' >&2
+      exit 1
+    fi ;;
+esac
+case "${1:-}" in
+  simctl|xcodebuild)
+    tool=$1
+    shift
+    if "$find_tool"; then
+      printf '%s/%s\n' "$bin" "$tool"
+      exit 0
+    fi
+    exec "$bin/$tool" "$@" ;;
+esac
+exec /usr/bin/xcrun "${options[@]}" "$@"

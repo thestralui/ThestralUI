@@ -17,22 +17,13 @@
 #include <algorithm>
 #include <cstring>
 #include <exception>
+#include <mutex>
 #include <optional>
 #include <unordered_set>
 #include <vector>
 
 #ifdef __APPLE__
 #include <dispatch/dispatch.h>
-#endif
-
-#ifdef __ANDROID__
-#include <fbjni/fbjni.h>
-
-#include <condition_variable>
-#include <deque>
-#include <mutex>
-#include <thread>
-#include <tuple>
 #endif
 
 namespace margelo::nitro::thestralui::registry {
@@ -482,58 +473,6 @@ std::shared_ptr<ShadowNode> cloneSubtree(const ShadowNode& node,
   });
 }
 
-#ifdef __ANDROID__
-// android pulls a commit's mount transaction (the tree diff, then a jni prop
-// map per updated view) on the committing thread, and a theme change updates
-// every view. the engine commits on the js thread with the tree's mounting
-// suspended, which keeps the clones taking over React's handles there, and
-// this thread resumes it: resuming mounts the latest revision, off the js
-// thread. a react commit landing in between mounts with it
-class MountThread {
- public:
-  static void resume(std::shared_ptr<UIManagerBinding> binding,
-                     SurfaceId surfaceId) {
-    // never destroyed: the thread outlives every registry
-    static auto* thread = new MountThread();
-    {
-      std::lock_guard<std::mutex> lock(thread->mutex_);
-      thread->surfaces_.emplace_back(std::move(binding), surfaceId);
-    }
-    thread->ready_.notify_one();
-  }
-
- private:
-  MountThread() {
-    std::thread([this] {
-      facebook::jni::ThreadScope::WithClassLoader([this] { run(); });
-    }).detach();
-  }
-
-  void run() {
-    for (;;) {
-      std::shared_ptr<UIManagerBinding> binding;
-      SurfaceId surfaceId;
-      {
-        std::unique_lock<std::mutex> lock(mutex_);
-        ready_.wait(lock, [this] { return !surfaces_.empty(); });
-        std::tie(binding, surfaceId) = std::move(surfaces_.front());
-        surfaces_.pop_front();
-      }
-      // a stopped surface is gone from the registry, and visiting holds the
-      // registry so the tree cannot stop mid-mount
-      binding->getUIManager().getShadowTreeRegistry().visit(
-          surfaceId, [](const ShadowTree& tree) {
-            tree.setCommitMode(ShadowTree::CommitMode::Normal);
-          });
-    }
-  }
-
-  std::mutex mutex_;
-  std::condition_variable ready_;
-  std::deque<std::pair<std::shared_ptr<UIManagerBinding>, SurfaceId>> surfaces_;
-};
-#endif
-
 }  // namespace
 
 // merge base + the named state's props for one view into `out`.
@@ -592,15 +531,8 @@ void HybridThestralUIRegistry::commitUpdates(jsi::Runtime& rt,
   ShadowNode::setUseRuntimeShadowNodeReferenceUpdateOnThread(true);
   binding->getUIManager().getShadowTreeRegistry().enumerate(
       [&](const ShadowTree& tree, bool& /*stop*/) {
-#ifdef __ANDROID__
-        // a tree already suspended (a queued resume, or a surface not yet
-        // mountable) mounts when its suspender resumes it
-        const bool mountOffThread =
-            tree.getCommitMode() == ShadowTree::CommitMode::Normal;
-        if (mountOffThread) {
-          tree.setCommitMode(ShadowTree::CommitMode::Suspended);
-        }
-#endif
+        // Fabric captures the surface's commit mode before cloning. Suspending
+        // it here and resuming on another thread can strand the next revision.
         auto status = tree.commit(
             [&updates](const RootShadowNode& oldRoot)
                 -> RootShadowNode::Unshared {
@@ -613,11 +545,6 @@ void HybridThestralUIRegistry::commitUpdates(jsi::Runtime& rt,
         if (status == ShadowTree::CommitStatus::Succeeded) {
           commitCount_ += 1;
         }
-#ifdef __ANDROID__
-        if (mountOffThread) {
-          MountThread::resume(binding, tree.getSurfaceId());
-        }
-#endif
       });
   ShadowNode::setUseRuntimeShadowNodeReferenceUpdateOnThread(updatedReferences);
 }

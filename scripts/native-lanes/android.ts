@@ -9,6 +9,7 @@ import {
   openSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
@@ -181,8 +182,8 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
   }
   const run = (tool: string, args: string[], cwd = testApp) =>
     execFileSync(tool, args, { cwd, env, stdio: 'inherit' })
-  const read = (tool: string, args: string[]) =>
-    execFileSync(tool, args, { env, encoding: 'utf8', timeout: 30_000 }).trim()
+  const read = (tool: string, args: string[], timeout = 30_000) =>
+    execFileSync(tool, args, { env, encoding: 'utf8', timeout }).trim()
   const java = checkJava(process.arch)
   if (!existsSync(emulator))
     run(join(cmdTools, 'sdkmanager'), ['--sdk_root=' + sdk, 'emulator'])
@@ -235,9 +236,24 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
 
   const home = mkdtempSync(join(tmpdir(), 'thestralui-' + id + '-'))
   const name = home.split('/').at(-1)!
+  const consolePort = process.env.STUDIO_ANDROID_CONSOLE_PORT
+  if (consolePort) {
+    const port = Number(consolePort)
+    assert(Number.isInteger(port) && port >= 5554 && port <= 5682 && port % 2 === 0)
+    Object.assign(env, {
+      HOME: home,
+      CFFIXED_USER_HOME: home,
+      ANDROID_EMULATOR_HOME: home,
+    })
+  }
   const bootEnv = { ...env, ANDROID_AVD_HOME: home, DETOX_AVD_NAME: name }
   const avd = join(home, name + '.avd')
   try {
+    const adbKey = process.env.STUDIO_W12_ADB_KEY
+    if (consolePort && adbKey) {
+      symlinkSync(adbKey, join(home, 'adbkey'))
+      symlinkSync(adbKey + '.pub', join(home, 'adbkey.pub'))
+    }
     execFileSync(
       join(cmdTools, 'avdmanager'),
       [
@@ -281,6 +297,8 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
       [
         '-avd',
         name,
+        ...(consolePort ? ['-port', consolePort] : []),
+        ...(id === 'low-end' ? ['-lowram'] : []),
         '-no-window',
         '-no-audio',
         '-no-snapshot',
@@ -299,17 +317,39 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
       child.once('close', () => res())
       child.once('error', () => res())
     })
-    const serialForName = () => {
-      for (const [, serial] of read(adb, ['devices']).matchAll(
-        /^(emulator-\d+)\s+device$/gm
-      )) {
+    const bootedSerialForName = () => {
+      const list = read(adb, ['devices'])
+      if (consolePort) {
+        for (const row of list
+          .split('\n')
+          .slice(1)
+          .filter((line) => line.trim())) {
+          assert.equal(
+            row.trim().split(/\s+/)[0],
+            'emulator-' + consolePort,
+            'Unexpected ADB transport'
+          )
+        }
+      }
+      for (const [, serial] of list.matchAll(/^(emulator-\d+)\s+device$/gm)) {
         const response = spawnSync(adb, ['-s', serial, 'emu', 'avd', 'name'], {
           env,
           timeout: 3000,
           encoding: 'utf8',
         })
-        if (response.status === 0 && response.stdout.trim().split(/\r?\n/)[0] === name)
-          return serial
+        if (response.status !== 0 || response.stdout.trim().split(/\r?\n/)[0] !== name)
+          continue
+        // ADB can reconnect between identifying the AVD and reading its boot property.
+        const boot = spawnSync(
+          adb,
+          ['-s', serial, 'shell', 'getprop', 'sys.boot_completed'],
+          {
+            env,
+            timeout: 3000,
+            encoding: 'utf8',
+          }
+        )
+        if (boot.status === 0 && boot.stdout.trim() === '1') return serial
       }
     }
     try {
@@ -321,12 +361,8 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
             `Emulator exited during boot (${child.exitCode ?? child.signalCode}). See ` +
               join(dir, 'emulator.log')
           )
-        serial = serialForName()
-        if (
-          serial &&
-          read(adb, ['-s', serial, 'shell', 'getprop', 'sys.boot_completed']) === '1'
-        )
-          break
+        serial = bootedSerialForName()
+        if (serial) break
         if (Date.now() >= deadline) throw Error('Emulator boot timeout for ' + name)
         await delay(1000)
       } while (true)
@@ -345,8 +381,12 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
       }
       assertHardware(p, name, actual, abi)
       save(join(dir, 'device.json'), { id, ...actual })
-      if (hardwareOnly) return
+      // sys.boot_completed can precede delivery of the broadcasts already queued at boot.
+      const remaining = deadline - Date.now()
+      assert(remaining > 0, 'Emulator boot deadline exceeded for ' + name)
+      read(adb, ['-s', serial, 'shell', 'am', 'wait-for-broadcast-barrier'], remaining)
       shell('am', 'wait-for-broadcast-idle')
+      if (hardwareOnly) return
       shell('svc', 'power', 'stayon', 'true')
       shell('wm', 'dismiss-keyguard')
       shell('settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1')

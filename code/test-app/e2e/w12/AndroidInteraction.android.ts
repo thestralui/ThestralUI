@@ -34,6 +34,12 @@ test('bounded pressed ripple and Back preserves the dialog draft', async () => {
     String(Math.floor(frame.x + frame.width / 2)),
     String(Math.floor(frame.y + frame.height / 2)),
   ]
+  // The first focusable control has a keyboard-focus highlight on a fresh AVD.
+  // Touch its empty left margin so all three samples are in touchscreen mode.
+  assert(frame.x > 0, 'Expected space beside the ripple target')
+  runAdb('shell', 'input', 'tap', String(Math.floor(frame.x / 2)), point[1])
+  await waitFor(id('w12-ripple')).not.toBeFocused().withTimeout(5000)
+  await delay(600)
   const before = screenshot()
   runAdb('shell', 'input', 'motionevent', 'DOWN', ...point)
   let held

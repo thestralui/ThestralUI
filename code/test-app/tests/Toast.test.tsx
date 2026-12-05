@@ -92,6 +92,14 @@ async function dismissAllToasts(page: Page): Promise<void> {
   await page.waitForTimeout(300)
 }
 
+const frontToastCard = '[data-front="true"] :is([role="status"], [role="alert"])'
+
+async function getHittableFrontToastBox(page: Page) {
+  const card = page.locator(frontToastCard)
+  await card.hover({ trial: true })
+  return card.boundingBox()
+}
+
 async function getToastBoundingBox(page: Page) {
   const toast = await page.$('[data-front="true"], :is([role="status"], [role="alert"])')
   return toast?.boundingBox()
@@ -148,7 +156,7 @@ test.describe('Toast Gestures', () => {
 
   test('quick flick dismisses even with small distance', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     const startX = box!.x + box!.width / 2
@@ -156,9 +164,13 @@ test.describe('Toast Gestures', () => {
 
     // quick flick - 25px in ~30ms
     await page.mouse.move(startX, startY)
+    const startTime = Date.now()
+    await page.clock.setFixedTime(startTime)
     await page.mouse.down()
     await page.mouse.move(startX + 25, startY, { steps: 2 })
+    await page.clock.setFixedTime(startTime + 30)
     await page.mouse.up()
+    await page.clock.setSystemTime(startTime + 30)
 
     // should dismiss due to velocity
     await waitForToastCount(page, 0, 2000)
@@ -241,19 +253,30 @@ test.describe('Toast Stacking', () => {
 
     // collapsed stack peeks by exactly `gap` per index (the case sets gap={12}).
     // guards against the y offset being read as a space token instead of pixels.
-    const offsets = await page.$$eval(':is([role="status"], [role="alert"])', (els) =>
+    const cards = await page.$$eval(':is([role="status"], [role="alert"])', (els) =>
       els.map((el) => {
-        const positionWrapper = el.parentElement?.parentElement as HTMLElement
-        const style = getComputedStyle(positionWrapper)
+        const wrapper = el.closest<HTMLElement>('[data-index]')!
+        const style = getComputedStyle(wrapper)
         // the css driver writes the `translate` property, other drivers `transform`
         const y =
           style.translate !== 'none'
             ? Number.parseFloat(style.translate.split(' ')[1] ?? '0')
             : new DOMMatrixReadOnly(style.transform).f
-        return Math.round(y)
+        return {
+          y: Math.round(y),
+          mounted: wrapper.matches('[data-mounted="true"]:not(.t_unmounted)'),
+          durations: style.transitionDuration,
+          delays: style.transitionDelay,
+        }
       })
     )
+    const offsets = cards.map((card) => card.y)
     expect(offsets).toEqual([0, -12, -24, -36])
+    for (const { mounted, durations, delays } of cards) {
+      expect(mounted).toBe(true)
+      expect(new Set(durations.split(/,\s*/))).toEqual(new Set(['0.4s']))
+      expect(new Set(delays.split(/,\s*/))).toEqual(new Set(['0s']))
+    }
   })
 
   test('hover expands stacked toasts', async ({ page }) => {
@@ -265,10 +288,11 @@ test.describe('Toast Stacking', () => {
     expect(toasts.length).toBe(4)
 
     // hover over toast area
-    const box = await getToastBoundingBox(page)
+    const card = page.locator(frontToastCard)
+    const box = await card.boundingBox()
     expect(box).toBeTruthy()
 
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
+    await card.hover()
     await page.waitForTimeout(200)
 
     // check expanded attribute
@@ -280,11 +304,12 @@ test.describe('Toast Stacking', () => {
     await page.click('[data-testid="toast-multiple"]')
     await page.waitForTimeout(1000)
 
-    const box = await getToastBoundingBox(page)
+    const card = page.locator(frontToastCard)
+    const box = await card.boundingBox()
     expect(box).toBeTruthy()
 
     // hover to expand
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
+    await card.hover()
     await page.waitForTimeout(200)
 
     // verify expanded
@@ -435,16 +460,21 @@ test.describe('Toast Complex Interactions', () => {
   })
 
   test('swipe during hover expansion', async ({ page }) => {
-    // create multiple toasts
     await page.click('[data-testid="toast-multiple"]')
     await page.waitForTimeout(1000)
+    const cards = page.locator(':is([role="status"], [role="alert"])')
+    expect(await cards.count()).toBe(4)
 
-    // hover to expand
-    const box = await getToastBoundingBox(page)
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
+    const front = page.locator('[data-front="true"]')
+    const card = page.locator(frontToastCard)
+    await card.hover()
     await page.waitForTimeout(200)
+    expect(await front.getAttribute('data-expanded')).toBe('true')
 
-    // swipe while expanded
+    // Press the live center of the front card while the stack expands.
+    const box = await card.boundingBox()
+    expect(box).toBeTruthy()
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
     await page.mouse.down()
     await page.mouse.move(box!.x + box!.width / 2 + 100, box!.y + box!.height / 2, {
       steps: 10,
@@ -730,7 +760,7 @@ test.describe('Toast Gesture Physics', () => {
     page,
   }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     const startX = box!.x + box!.width / 2
@@ -862,7 +892,7 @@ test.describe('Toast Stacking Drag Interactions', () => {
   }) => {
     // create first toast
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     // start dragging the first toast
@@ -872,9 +902,10 @@ test.describe('Toast Stacking Drag Interactions', () => {
       steps: 5,
     })
 
-    // while dragging, create more toasts
-    await page.click('[data-testid="toast-success"]')
-    await page.click('[data-testid="toast-error"]')
+    // Activate the controls with the keyboard while the mouse remains pressed.
+    await page.getByTestId('toast-success').press('Enter')
+    await page.getByTestId('toast-error').press('Enter')
+    expect(await getToastCount(page)).toBe(3)
 
     // continue and complete the drag
     await page.mouse.move(box!.x + box!.width / 2 + 100, box!.y + box!.height / 2, {
@@ -886,6 +917,8 @@ test.describe('Toast Stacking Drag Interactions', () => {
 
     // first toast dismissed, two new ones should exist
     expect(await getToastCount(page)).toBe(2)
+    expect(await page.locator('[data-type="success"]').count()).toBe(1)
+    expect(await page.locator('[data-type="error"]').count()).toBe(1)
   })
 
   test('escape key during drag cancels drag and dismisses toast', async ({ page }) => {

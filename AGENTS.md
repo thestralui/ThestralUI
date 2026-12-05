@@ -153,7 +153,7 @@ It has no server routes.
 - Publishing to the private `@thestralui` scope on GitHub Packages requires an owner-confirmed manual release. Use patches only for reviewed bug fixes with no unreleased features.
 - Dependency and documentation maintenance need no library release when published runtime bytes are unchanged.
 - Run `bun release --into ~/<downstream>` in an isolated worktree to build the installed package family and replace downstream `node_modules` immediately. No commit, push, publish, CI, or tests are required. Use `--skip-build` only for outputs already built from your current source.
-- Dispatch the Release workflow with `canary` and the `publish` confirmation to cut a canary from the selected branch. Canaries build independently of full CI. Beta and stable releases retain their existing validation gates.
+- Dispatch the release-packages workflow with `canary` and the `publish` confirmation to cut a canary from the selected branch. Canaries build independently of full CI. Beta and stable releases retain their existing validation gates.
 - Use any canary, including your own, without waiting for an official beta. Pin the printed version because the shared `canary` tag moves. Record the source branch.
 - Verify content by packing the exact scoped version from GitHub Packages and inspecting changed dist or source files and `releaseSourceCommit` in its manifest.
 - State the validation actually performed in each commit message body. Write `Validation: none` when no checks were run. Do not imply a canary has passed tests.

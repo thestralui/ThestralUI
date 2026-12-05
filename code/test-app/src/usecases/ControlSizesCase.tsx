@@ -4,6 +4,7 @@ import {
   Avatar,
   Button,
   Checkbox,
+  FontLanguage,
   Input,
   Label,
   ListItem,
@@ -103,16 +104,19 @@ function SizeSamples({ size }: { size?: Size }) {
   )
 }
 
+// Use the bundled face for the line-height and padding measurements on each platform.
 export function ControlSizesCase() {
   return (
-    <YStack p="4" gap="4">
-      {[undefined, ...CONTROL_SIZES].map((size) => (
-        <SizeSamples size={size} key={size ?? 'default'} />
-      ))}
-      <XStack gap="3" items="center">
-        <Square size="5" bg="blue-500" testID="sizes-square-5" />
-      </XStack>
-    </YStack>
+    <FontLanguage body="en">
+      <YStack p="4" gap="4">
+        {[undefined, ...CONTROL_SIZES].map((size) => (
+          <SizeSamples size={size} key={size ?? 'default'} />
+        ))}
+        <XStack gap="3" items="center">
+          <Square size="5" bg="blue-500" testID="sizes-square-5" />
+        </XStack>
+      </YStack>
+    </FontLanguage>
   )
 }
 

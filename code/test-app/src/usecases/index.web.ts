@@ -6,6 +6,7 @@
 // invoked by Object.keys); useCases[name] evaluates just that one. This avoids the
 // per-launch eval of every usecase that made Detox app relaunches slow.
 import type { ComponentType } from 'react'
+import { createWebRegistry, w12Loaders } from './w12Registry.web'
 
 const loaders: Record<string, () => ComponentType<any>> = {
   AccordionFixture: () => require('../families/AccordionFixture').AccordionFixture,
@@ -63,16 +64,7 @@ const loaders: Record<string, () => ComponentType<any>> = {
   BrowserInteractionsCase: () =>
     require('./BrowserInteractionsCase').BrowserInteractionsCase,
   CombinedFormScreen: () => require('./CombinedFormScreen').CombinedFormScreen,
-  W12Button: () => require('./W12Scenarios').W12Button,
-  W12Checkbox: () => require('./W12Scenarios').W12Checkbox,
-  W12Dialog: () => require('./W12Scenarios').W12Dialog,
-  W12ListItem: () => require('./W12Scenarios').W12ListItem,
-  W12RadioGroup: () => require('./W12Scenarios').W12RadioGroup,
-  W12Select: () => require('./W12Scenarios').W12Select,
-  W12Slider: () => require('./W12Scenarios').W12Slider,
-  W12Switch: () => require('./W12Scenarios').W12Switch,
-  W12Tabs: () => require('./W12Scenarios').W12Tabs,
-  W12Toast: () => require('./W12Scenarios').W12Toast,
+  ...w12Loaders,
   MenuTriggerGroupCase: () => require('./MenuTriggerGroupCase').MenuTriggerGroupCase,
   SurfaceCase: () => require('./SurfaceCase').SurfaceCase,
   RovingFocusCase: () => require('./RovingFocusCase').RovingFocusCase,
@@ -431,11 +423,4 @@ const loaders: Record<string, () => ComponentType<any>> = {
     require('./SliderScrollOffsetCase').SliderScrollOffsetCase,
 }
 
-export const useCases: Record<string, ComponentType<any>> = {}
-for (const key of Object.keys(loaders)) {
-  Object.defineProperty(useCases, key, {
-    enumerable: true,
-    configurable: true,
-    get: () => loaders[key](),
-  })
-}
+export const useCases = createWebRegistry(loaders)

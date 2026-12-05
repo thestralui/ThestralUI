@@ -574,10 +574,25 @@ const applyAnimation = <T extends number | string>(
     const innerOnFrame = animatedValue.onFrame
     animatedValue.onFrame = (animation: any, now: number) => {
       'worklet'
-      return innerOnFrame(
-        animation,
-        now < animation.lastTimestamp ? animation.lastTimestamp : now
-      )
+      const last = animation.lastTimestamp
+      const maxStep = 64 // Reanimated's maximum integration interval in milliseconds
+      if (
+        isWeb &&
+        typeof animation.current === 'number' &&
+        typeof animation.toValue === 'number' &&
+        Number.isFinite(last) &&
+        last > 0 &&
+        now - last > maxStep
+      ) {
+        // Advance the original spring through a dropped frame. Limit work after
+        // a suspended tab and deliver the real timestamp on the final call.
+        const limit = Math.min(now, last + 16 * maxStep)
+        for (let step = last + maxStep; step < limit; step += maxStep) {
+          if (innerOnFrame(animation, step)) return true
+          if (animation.lastTimestamp !== step) break
+        }
+      }
+      return innerOnFrame(animation, now < last ? last : now)
     }
   }
 
@@ -1575,12 +1590,12 @@ export function createAnimations<A extends AnimationsConfig>(
       // commits during exit must keep the predecessor from before exit began,
       // even if they publish again before the UI mapper consumes the first one.
       const exitSeedRef = useRef<Record<string, unknown> | null>(null)
-      const paintedPredecessor = isExiting
+      const exitPredecessor = isExiting
         ? (exitSeedRef.current ?? lastPaintedRef.current)
-        : lastPaintedRef.current
+        : null
       useIsomorphicLayoutEffect(() => {
-        exitSeedRef.current = isExiting ? paintedPredecessor : null
-      }, [isExiting, paintedPredecessor])
+        exitSeedRef.current = exitPredecessor
+      }, [exitPredecessor])
 
       // Separate styles into animated and static
       const { animatedStyles, staticStyles, nextCarry } = useMemo(() => {
@@ -1591,11 +1606,11 @@ export function createAnimations<A extends AnimationsConfig>(
         )
 
         // retain the predecessor's composition when exit only targets some transforms.
-        if (isExiting && animated.transform) {
+        if (exitPredecessor && animated.transform) {
           const remaining = getAnimatedTransforms(animated.transform).map(
             cloneStyleRecord
           )
-          const previous = getAnimatedTransforms(paintedPredecessor.transform)
+          const previous = getAnimatedTransforms(exitPredecessor.transform)
           if (previous.length) {
             animated.transform = previous
               .map((entry) => {
@@ -1625,14 +1640,14 @@ export function createAnimations<A extends AnimationsConfig>(
         for (const key in animated) {
           if (!(key in nextCarry)) {
             const target = animated[key]
-            if (isExiting && key === 'transform') {
+            if (exitPredecessor && key === 'transform') {
               nextCarry[key] = getAnimatedTransforms(target).map((transform) => {
                 const initial = cloneStyleRecord(transform)
                 for (const part in initial) {
                   const value = initial[part]
                   if (typeof value === 'number' || typeof value === 'string') {
                     initial[part] =
-                      paintedPredecessor[`transform:${part}`] ??
+                      exitPredecessor[`transform:${part}`] ??
                       getImplicitDefault(part, value)
                   }
                 }
@@ -1640,8 +1655,9 @@ export function createAnimations<A extends AnimationsConfig>(
               })
             } else {
               nextCarry[key] = cloneAnimationValue(
-                isExiting && (typeof target === 'number' || typeof target === 'string')
-                  ? (paintedPredecessor[key] ?? getImplicitDefault(key, target))
+                exitPredecessor &&
+                  (typeof target === 'number' || typeof target === 'string')
+                  ? (exitPredecessor[key] ?? getImplicitDefault(key, target))
                   : target
               )
             }
@@ -1650,13 +1666,7 @@ export function createAnimations<A extends AnimationsConfig>(
         }
 
         return { animatedStyles: animated, staticStyles: statics, nextCarry }
-      }, [
-        disableAnimation,
-        style,
-        isDark,
-        isExiting,
-        isExiting ? paintedPredecessor : null,
-      ])
+      }, [disableAnimation, style, isDark, exitPredecessor])
 
       const derivesLeading = derivesLeadingProduct(
         animatedStyles,
@@ -1672,15 +1682,10 @@ export function createAnimations<A extends AnimationsConfig>(
             staticStyles,
             getAnimatedTransforms(animatedStyles.transform),
             committedRenderKeysRef.current,
-            paintedPredecessor,
+            exitPredecessor ?? lastPaintedRef.current,
             derivesLeading
           ),
-        [
-          animatedStyles,
-          staticStyles,
-          isExiting ? paintedPredecessor : null,
-          derivesLeading,
-        ]
+        [animatedStyles, staticStyles, exitPredecessor, derivesLeading]
       )
       const renderSnapshotRef = useSharedValue<AnimationSnapshot>({
         animated: {},

@@ -4508,6 +4508,7 @@ mutateThemes = export declare function mutateThemes({ themes, batch, insertCSS, 
     themesRaw: Record<string, ThemeParsed>;
     cssRules: string[];
 };
+nativeControlTarget = nativeControlTarget: NativeControlTarget
 needsPortalRepropagation = needsPortalRepropagation: () => boolean
 nonAnimatableStyleProps = nonAnimatableStyleProps: {
     WebkitBoxOrient: true;

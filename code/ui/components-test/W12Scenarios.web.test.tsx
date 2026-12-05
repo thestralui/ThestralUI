@@ -42,6 +42,9 @@ for (const scenario of readScenarios(join(__dirname, '../../test-app/scenarios')
       )
       if (matches.length !== 1)
         throw Error('expected one accessible text: ' + target.name)
+      if (target.heading) {
+        expect(await app.findByRole('heading', { name: target.name })).toBe(matches[0])
+      }
       return matches[0]
     }
     await runScenario(

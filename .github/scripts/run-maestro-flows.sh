@@ -52,6 +52,9 @@ if [ -n "${CI:-}" ]; then
 fi
 
 maestro_cmd=(maestro)
+if [ -n "${MAESTRO_PLATFORM:-}" ]; then
+  maestro_cmd+=(--platform "$MAESTRO_PLATFORM")
+fi
 if [ -n "$MAESTRO_DEVICE_ID" ]; then
   maestro_cmd+=(--device "$MAESTRO_DEVICE_ID")
 fi

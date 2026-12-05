@@ -16,6 +16,11 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Reserve a CPU group for this Linux job
+      if: runner.environment == 'self-hosted' && runner.os == 'Linux' && runner.arch == 'X64'
+      shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/runner-cpu-groups.py"
+
     - name: Setup Node.js
       uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
       with:
@@ -42,6 +47,7 @@ runs:
       uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       with:
         bun-version-file: 'package.json'
+        no-cache: ${{ runner.environment == 'self-hosted' }}
 
     - name: Get Home Dir Path
       id: get-home-dir-path
@@ -74,6 +80,7 @@ runs:
       env:
         WORKSPACE_FOCUS: ${{ inputs.workspace-focus }}
         WORKSPACE_TYPES: ${{ inputs.workspace-types }}
+        CACHE_SCOPE: ${{ github.event.pull_request.number || github.ref }}
       run: |
         build_limits=()
         if [[ "$RUNNER_ENVIRONMENT" == self-hosted && "$RUNNER_OS" == Linux && "$RUNNER_ARCH" == X64 &&
@@ -84,11 +91,26 @@ runs:
           # A retried compiler crash can leave a large core dump in the checkout.
           ulimit -c 0
         fi
+        cache=()
+        if [[ "$RUNNER_ENVIRONMENT" == self-hosted ]]; then
+          export TURBO_CACHE_DIR="${TURBO_CACHE_DIR:-$HOME/.cache/turbo}"
+          # Publishing workflows build their own release artifacts.
+          case "$GITHUB_WORKFLOW_REF" in
+            */release-packages.yml@*|*/release-lsp-binaries.yml@*|*/release-changelog.yml@*) ;;
+            *)
+              cache=(python3 "$GITHUB_ACTION_PATH/cache-workspace.py")
+              ;;
+          esac
+        fi
         if [[ -z "$WORKSPACE_FOCUS" ]]; then
-          bun run build:js "${build_limits[@]}"
+          "${cache[@]}" bun run build:js "${build_limits[@]}"
         else
           args=(run build "--filter=${WORKSPACE_FOCUS}..." "${build_limits[@]}")
           if [[ "$WORKSPACE_TYPES" != true ]]; then args+=(-- --skip-types); fi
+          if [[ -n "${TURBO_CACHE_DIR:-}" && "$RUNNER_ENVIRONMENT" == self-hosted ]]; then
+            scope=$(printf '%s' "$GITHUB_REPOSITORY/$CACHE_SCOPE" | git hash-object --stdin)
+            export TURBO_CACHE_DIR="$TURBO_CACHE_DIR/focused/$scope"
+          fi
           bunx turbo "${args[@]}"
         fi
 

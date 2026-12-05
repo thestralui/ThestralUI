@@ -17,13 +17,17 @@ for (const scenario of readScenarios(join(__dirname, '../scenarios'))) {
         const locator = lookup(target)
         await expect(locator).toHaveCount(1)
         await expect(locator).toBeVisible()
-        return {
-          visible: true,
-          checked: (await locator.getAttribute('aria-checked')) === 'true',
-          selected: (await locator.getAttribute('aria-selected')) === 'true',
-          busy: (await locator.getAttribute('aria-busy')) === 'true',
-          disabled: await locator.isDisabled(),
+        if (target.heading) {
+          await expect(
+            locator.and(page.getByRole('heading', { name: target.name, exact: true }))
+          ).toHaveCount(1)
         }
+        const state = await locator.evaluate((node) => ({
+          checked: node.getAttribute('aria-checked') === 'true',
+          selected: node.getAttribute('aria-selected') === 'true',
+          busy: node.getAttribute('aria-busy') === 'true',
+        }))
+        return { ...state, visible: true, disabled: await locator.isDisabled() }
       },
       (target) => lookup(target).click(),
       async (first, second) => {

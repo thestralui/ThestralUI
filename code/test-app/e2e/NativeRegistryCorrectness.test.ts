@@ -1,5 +1,5 @@
 import * as assert from 'assert'
-import { by, element, expect, waitFor } from 'detox'
+import { by, device, element, expect, waitFor } from 'detox'
 
 import { safeLaunchApp } from './utils/detox'
 import {
@@ -63,6 +63,11 @@ async function waitForState(state: string) {
     .withTimeout(10000)
 }
 
+function androidScrollOrigin(direction: 'down' | 'up'): [] | [number, number] {
+  // Keep gesture navigation from intercepting the swipe inside the Android list.
+  return device.getPlatform() === 'android' ? [0.5, direction === 'down' ? 0.8 : 0.2] : []
+}
+
 // a whileElement search never settles against this fixture. the test measures
 // link/unlink churn, so rows keep laying out between visibility checks and the
 // search can stay pending past the jest timeout, which wedges the detox session
@@ -76,7 +81,11 @@ async function scrollRowIntoView(row: number, direction: 'down' | 'up') {
       await expect(element(by.id(testID))).toBeVisible()
       return
     } catch {
-      await element(by.id('native-fast-list-view')).scroll(600, direction)
+      await element(by.id('native-fast-list-view')).scroll(
+        600,
+        direction,
+        ...androidScrollOrigin(direction)
+      )
     }
   }
   throw new Error(
@@ -319,7 +328,10 @@ describe('NativeRegistryCorrectness', () => {
       await waitForState(`large:${mode}:red:ready`)
       await capture([0, 1, 2, 3], 'red')
       await expect(element(by.id('native-fast-large-0'))).toHaveLabel('large changed 0')
-      await element(by.id('native-fast-large-view')).scrollTo('bottom')
+      await element(by.id('native-fast-large-view')).scrollTo(
+        'bottom',
+        ...androidScrollOrigin('down')
+      )
       await capture([316, 317, 318, 319], 'red')
       await element(by.id('native-fast-toggle-theme')).tap()
       await waitForState(`large:${mode}:green:ready`)

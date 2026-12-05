@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 import { ANIMATION_DRIVERS } from './tests/test-utils'
 
 const port = process.env.PORT || '9000'
+const sharedApp = process.env.W07_TEST_APP_ORIGIN
 const browserChannel = process.env.PLAYWRIGHT_CHANNEL
 const chromiumUse = {
   channel: browserChannel || 'chromium',
@@ -32,7 +33,7 @@ export default defineConfig({
   use: {
     headless: true,
     // Base URL to use in actions like `await page.goto('/')`.
-    baseURL: `http://localhost:${port}`,
+    baseURL: sharedApp || `http://localhost:${port}`,
     // Larger viewport to prevent popover positioning issues
     viewport: { width: 1920, height: 1080 },
   },
@@ -93,12 +94,14 @@ export default defineConfig({
 
   // Run your local dev server before starting the tests.
   // When run-tests-parallel.ts manages the server, REUSE_SERVER is set to skip launching another.
-  webServer: {
-    command: `PORT=${port} bun run start:web`,
-    url: `http://localhost:${port}`,
-    reuseExistingServer: !!process.env.REUSE_SERVER,
-    timeout: 120_000, // give webpack more time to start
-  },
+  webServer: sharedApp
+    ? undefined
+    : {
+        command: `PORT=${port} bun run start:web`,
+        url: `http://localhost:${port}`,
+        reuseExistingServer: !!process.env.REUSE_SERVER,
+        timeout: 120_000, // give webpack more time to start
+      },
 
   fullyParallel: true,
   workers: process.env.CI ? 2 : 4,

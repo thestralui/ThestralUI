@@ -9,7 +9,10 @@
 // the plugins emit carry the forbidden-module list, the ThestralUI module list and
 // the JavaScript gzip; the bridge receipts carry the CSS gzip and the artifact
 // identity.
-import { runReceiptCommand } from '../../../../scripts/lib/run-receipt-command.mjs'
+import {
+  runReceiptCommand,
+  runViteBuild,
+} from '../../../../scripts/lib/run-receipt-command.mjs'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -39,14 +42,15 @@ if (actualNodeVersion !== requiredNodeVersion) {
   )
 }
 
-const run = (command, args, env = {}) =>
-  runReceiptCommand(command, args, {
-    cwd: root,
-    env: { ...process.env, NODE_ENV: 'production', ...env },
-    // Metro logs and then sits forever when transformer construction fails
-    timeout: 15 * 60 * 1000,
-    killSignal: 'SIGKILL',
-  })
+const buildOptions = (env = {}) => ({
+  cwd: root,
+  env: { ...process.env, NODE_ENV: 'production', ...env },
+  // Metro logs and then sits forever when transformer construction fails
+  timeout: 15 * 60 * 1000,
+  killSignal: 'SIGKILL',
+})
+
+const run = (command, args, env) => runReceiptCommand(command, args, buildOptions(env))
 
 const read = (file) => JSON.parse(readFileSync(path.join(zeroDir, file), 'utf8'))
 
@@ -91,9 +95,11 @@ const inspectBuiltContent = (files) => {
 }
 
 const vite = (islands) =>
-  run('npx', ['vite', 'build', '--outDir', islands ? 'dist-vite' : 'dist-vite-base'], {
-    ...(islands ? {} : { THESTRALUI_ZERO_ISLANDS: '0' }),
-  })
+  runViteBuild(
+    import.meta.resolve('vite/package.json'),
+    ['--outDir', islands ? 'dist-vite' : 'dist-vite-base'],
+    buildOptions(islands ? {} : { THESTRALUI_ZERO_ISLANDS: '0' })
+  )
 
 const next = (islands) =>
   run('npx', ['next', 'build', '--webpack'], {
