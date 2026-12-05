@@ -5,17 +5,13 @@ import { readDeviceHierarchy } from './utils/w12Hierarchy'
 
 const target = (id: string) => element(by.id(id))
 
-async function expectPressNames(names: Record<string, string>) {
+function expectAndroidPressNames(names: Record<string, string>) {
+  if (device.getPlatform() !== 'android') return
+  const nodes = readDeviceHierarchy()
   for (const [id, name] of Object.entries(names)) {
-    await expect(target(id)).toHaveLabel(name)
-  }
-  if (device.getPlatform() === 'android') {
-    const nodes = readDeviceHierarchy()
-    for (const [id, name] of Object.entries(names)) {
-      const host = nodes.find((node) => node['resource-id'] === id)
-      assert.equal(host?.['content-desc'], name, id)
-      if (id === 'review-close') assert.equal(host.class, 'android.widget.Button')
-    }
+    const host = nodes.find((node) => node['resource-id'] === id)
+    assert.equal(host?.['content-desc'], name, id)
+    if (id === 'review-close') assert.equal(host.class, 'android.widget.Button')
   }
 }
 
@@ -48,12 +44,18 @@ for (const disableGestureHandler of [false, true]) {
     })
 
     it('exposes the current nested text and explicit label on the press host', async () => {
-      await expectPressNames({ 'trip-button': 'Save trip' })
+      await expect(target('trip-button')).toHaveLabel('Save trip')
+      expectAndroidPressNames({ 'trip-button': 'Save trip' })
       await target('trip-button').tap()
       await waitFor(element(by.text('Saved trip')))
         .toBeVisible()
         .withTimeout(5000)
-      await expectPressNames({
+      await expect(target('trip-button')).toHaveLabel('Saved trip')
+      await expect(target('count-button')).toHaveLabel('Add trip')
+      await expect(target('trip-tab-saved')).toHaveLabel('saved')
+      await expect(target('alerts-switch')).toHaveLabel('Trip alerts')
+      await expect(target('review-close')).toHaveLabel('Finish review')
+      expectAndroidPressNames({
         'trip-button': 'Saved trip',
         'count-button': 'Add trip',
         'trip-tab-saved': 'saved',

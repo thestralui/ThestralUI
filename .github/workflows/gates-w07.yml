@@ -44,7 +44,7 @@ jobs:
     container: ${{ ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) || !contains(fromJSON(vars.LINUX_RUNS_ON || '[]'), 'self-hosted')) && 'mcr.microsoft.com/playwright:v1.65.2-noble@sha256:3f936b2fe433744e8e63bb238a2659b9eb1fdd201d7aa65e4c43f2a84726f97c' || '' }}
     strategy:
       fail-fast: false
-      # The integration matrix can use the other six Linux runners at the same time.
+      # Bound concurrent browser workers while integration shares the Linux pool.
       max-parallel: 6
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
@@ -199,9 +199,6 @@ jobs:
           no-cache: ${{ runner.environment == 'self-hosted' }}
       - run: bun install --frozen-lockfile --ignore-scripts
         working-directory: trusted
-      - name: Compare candidate Git objects using the base judge
-        working-directory: trusted
-        run: bun scripts/gates/no-weakening.gate.ts --candidate ../candidate --base "$BASE_SHA" --head "$HEAD_SHA"
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
           name: styled-view-${{ env.HEAD_SHA }}
@@ -211,3 +208,7 @@ jobs:
         run: |
           git -C ../candidate log -1 --format='Size report commit=%H tree=%T'
           node code/comparisons/check-styled-view-size.mts --assets "$RUNNER_TEMP/styled-view"
+      - name: Compare candidate Git objects using the base judge
+        if: "!cancelled()"
+        working-directory: trusted
+        run: bun scripts/gates/no-weakening.gate.ts --candidate ../candidate --base "$BASE_SHA" --head "$HEAD_SHA"

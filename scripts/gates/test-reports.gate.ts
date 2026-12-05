@@ -544,18 +544,6 @@ if (import.meta.main) {
       const result = await collect(root, arg, files)
       await enforceSkips(root, arg, result.expected, result.violations)
       console.log(result.notes.join('\n'))
-    } else if (
-      (command === 'plan-playwright' || command === 'shard-playwright') &&
-      arg &&
-      !report
-    ) {
-      const shard = parseShard(arg)
-      const plan = assignments(planBrowsers(root), shard)
-      if (command === 'plan-playwright')
-        console.log(JSON.stringify(plan.map((s) => s.packagePath)))
-      else executeSuites(root, 'playwright', [], plan, undefined, shard)
-    } else if (command === 'merge-playwright' && arg && report && !rest.length) {
-      await mergeBrowsers(root, Number(arg), resolve(report))
     } else if (command === 'capture' && arg && !report) {
       assert(
         !existsSync(arg) && !existsSync(arg + '.xml'),
@@ -592,6 +580,18 @@ if (import.meta.main) {
       console.log(
         `Maestro ${flow}: 1 case; commit=${revision.commit} tree=${revision.tree}`
       )
+    } else if (
+      (command === 'plan-playwright' || command === 'shard-playwright') &&
+      arg &&
+      !report
+    ) {
+      const shard = parseShard(arg)
+      const plan = assignments(planBrowsers(root), shard)
+      if (command === 'plan-playwright')
+        console.log(JSON.stringify(plan.map((s) => s.packagePath)))
+      else executeSuites(root, 'playwright', [], plan, undefined, shard)
+    } else if (command === 'merge-playwright' && arg && report && !rest.length) {
+      await mergeBrowsers(root, Number(arg), resolve(report))
     } else
       throw Error(
         'Expected run vitest|playwright [files], capture REPORT, detox ios|android REPORT [files], or maestro FLOW REPORT'

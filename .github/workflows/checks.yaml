@@ -218,7 +218,7 @@ jobs:
     uses: ./.github/workflows/ci-code-changes.yml
 
   integration-tests:
-    name: integration shard ${{ matrix.shard }}/12
+    name: integration ${{ matrix.project_pattern == '^default ' && 'default' || 'animated' }} shard ${{ matrix.shard }}/12
     needs: [changes, playwright-browsers]
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
@@ -227,6 +227,8 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
+        # Each project group gets twelve shards under the original 20-minute limit.
+        project_pattern: ['^default ', '^animated-']
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
       NODE_OPTIONS: '--max-old-space-size=6144'
@@ -273,7 +275,7 @@ jobs:
           cd code/test-app && NODE_ENV=test python3 ../../scripts/run-browser-shard.py npx playwright test \
             --shard=${{ matrix.shard }}/12 \
             --workers=1 \
-            --grep='^(default |animated-)' \
+            --grep='${{ matrix.project_pattern }}' \
             --project=default \
             --project=animated-css \
             --project=animated-reanimated \
