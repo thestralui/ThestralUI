@@ -1,6 +1,14 @@
 import { expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises'
+import {
+  copyFile,
+  mkdir,
+  mkdtemp,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { proveGateRejection, runFixtureGate, withGateFixture } from './self-test'
@@ -8,6 +16,50 @@ import { browserCases, matchCases, stampReport, unitCases } from './test-report-
 
 const root = resolve(import.meta.dir, '../..')
 const file = 'code/core/style-grammar/src/__tests__/spring.test.ts'
+
+test('the shared test-app server owns its port and preserves a failing shard', async () => {
+  const fixture = await mkdtemp(join(tmpdir(), 'w07-shared-app-'))
+  try {
+    await copyFile(
+      join(root, 'code/test-app/with-web-server.cjs'),
+      join(fixture, 'server.cjs')
+    )
+    await symlink(join(root, 'node_modules'), join(fixture, 'node_modules'))
+    await writeFile(join(fixture, 'entry.js'), '')
+    await writeFile(join(fixture, 'index.html'), '<div id="root"></div>')
+    await writeFile(
+      join(fixture, 'webpack.config.js'),
+      "module.exports = { mode: 'development', entry: './entry.js', devServer: { static: __dirname, hot: false, client: false } }"
+    )
+    const originFile = join(fixture, 'used-origin')
+    const run = () =>
+      spawnSync(
+        'node',
+        [
+          join(fixture, 'server.cjs'),
+          'node',
+          '-e',
+          "require('node:fs').writeFileSync(process.argv[1], process.env.W07_TEST_APP_ORIGIN); process.exit(23)",
+          originFile,
+        ],
+        { cwd: fixture, encoding: 'utf8', timeout: 20_000 }
+      )
+    expect(run().status).toBe(23)
+    const origin = await Bun.file(originFile).text()
+    expect(new URL(origin).hostname).toBe('127.0.0.1')
+    expect(Number(new URL(origin).port)).toBeGreaterThan(0)
+    await expect(fetch(origin)).rejects.toThrow()
+
+    await rm(originFile)
+    await writeFile(join(fixture, 'index.html'), 'wrong fixture')
+    const invalid = run()
+    expect(invalid.status).toBe(1)
+    expect(invalid.stderr).toContain('did not serve its root page')
+    expect(await Bun.file(originFile).exists()).toBe(false)
+  } finally {
+    await rm(fixture, { recursive: true, force: true })
+  }
+}, 60_000)
 
 test('a real Vitest case that passes only on retry fails the report gate', async () => {
   await withGateFixture(

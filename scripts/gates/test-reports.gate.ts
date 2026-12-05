@@ -205,13 +205,18 @@ function executeSuites(
       (arg) => !suite.files.includes(relative(root, resolve(suite.cwd, arg)))
     )
     const raw = join(reports, ++count + '.json')
-    const env = {
+    const env: NodeJS.ProcessEnv = {
       ...process.env,
       NODE_ENV: 'test',
       ...suite.env,
       CI: '1',
       GETCSS_BENCH_OUT: join(reports, 'getcss-bench.txt'),
     }
+    if (
+      !shard ||
+      (packagePath !== 'code/test-app' && packagePath !== 'code/test-app/visual')
+    )
+      delete env.W07_TEST_APP_ORIGIN
     const args = [
       ...options,
       ...(configuredBrowser && !files.length
