@@ -1,6 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 case "$1" in ios|android) ;; *) exit 2 ;; esac
+# The iOS device run starts Metro on 9034, the port the Maestro and Expo Go lanes also use on this
+# Mac. Share their lock so the two macOS runners never start Metro on it at the same time.
+if [[ $1 == ios && -z ${W10_METRO_LOCKED:-} && -n ${A107:-} ]]; then
+  W10_METRO_LOCKED=1 exec /usr/bin/lockf -k "$A107/cache/studio-ci/maestro-7001.lock" /bin/bash "$0" "$@"
+fi
 port=${DETOX_METRO_PORT:-9034}
 if lsof -nP -iTCP:"$port" -sTCP:LISTEN; then
   echo "W10 needs port $port to start Metro from this checkout." >&2
