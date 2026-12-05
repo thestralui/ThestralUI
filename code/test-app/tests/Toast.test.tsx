@@ -92,6 +92,8 @@ async function dismissAllToasts(page: Page): Promise<void> {
   await page.waitForTimeout(300)
 }
 
+const frontToastCard = '[data-front="true"] :is([role="status"], [role="alert"])'
+
 async function getToastBoundingBox(page: Page) {
   const toast = await page.$('[data-front="true"], :is([role="status"], [role="alert"])')
   return toast?.boundingBox()
@@ -276,10 +278,11 @@ test.describe('Toast Stacking', () => {
     expect(toasts.length).toBe(4)
 
     // hover over toast area
-    const box = await getToastBoundingBox(page)
+    const card = page.locator(frontToastCard)
+    const box = await card.boundingBox()
     expect(box).toBeTruthy()
 
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
+    await card.hover()
     await page.waitForTimeout(200)
 
     // check expanded attribute
@@ -291,11 +294,12 @@ test.describe('Toast Stacking', () => {
     await page.click('[data-testid="toast-multiple"]')
     await page.waitForTimeout(1000)
 
-    const box = await getToastBoundingBox(page)
+    const card = page.locator(frontToastCard)
+    const box = await card.boundingBox()
     expect(box).toBeTruthy()
 
     // hover to expand
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
+    await card.hover()
     await page.waitForTimeout(200)
 
     // verify expanded
@@ -446,16 +450,21 @@ test.describe('Toast Complex Interactions', () => {
   })
 
   test('swipe during hover expansion', async ({ page }) => {
-    // create multiple toasts
     await page.click('[data-testid="toast-multiple"]')
     await page.waitForTimeout(1000)
+    const cards = page.locator(':is([role="status"], [role="alert"])')
+    expect(await cards.count()).toBe(4)
 
-    // hover to expand
-    const box = await getToastBoundingBox(page)
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
+    const front = page.locator('[data-front="true"]')
+    const card = page.locator(frontToastCard)
+    await card.hover()
     await page.waitForTimeout(200)
+    expect(await front.getAttribute('data-expanded')).toBe('true')
 
-    // swipe while expanded
+    // Press the live center of the front card while the stack expands.
+    const box = await card.boundingBox()
+    expect(box).toBeTruthy()
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
     await page.mouse.down()
     await page.mouse.move(box!.x + box!.width / 2 + 100, box!.y + box!.height / 2, {
       steps: 10,
