@@ -241,39 +241,30 @@ test.describe('Toast Stacking', () => {
 
     // collapsed stack peeks by exactly `gap` per index (the case sets gap={12}).
     // guards against the y offset being read as a space token instead of pixels.
-    await expect(
-      page.locator('[data-index][data-mounted="true"]:not(.t_unmounted)')
-    ).toHaveCount(4)
-    const { offsets, transitions } = await page.$$eval(
-      ':is([role="status"], [role="alert"])',
-      async (els) => {
-        const wrappers = els.map((el) => el.closest<HTMLElement>('[data-index]')!)
-        const transitions = wrappers.map((el) => {
-          const style = getComputedStyle(el)
-          return { durations: style.transitionDuration, delays: style.transitionDelay }
-        })
-        // The last card starts at 600 ms and its entrance runs for 400 ms. Read
-        // the rendered offsets after those transitions present their final frames.
-        await Promise.all(
-          wrappers.flatMap((el) => el.getAnimations().map((a) => a.finished))
-        )
-        const offsets = wrappers.map((el) => {
-          const style = getComputedStyle(el)
-          // the css driver writes the `translate` property, other drivers `transform`
-          const y =
-            style.translate !== 'none'
-              ? Number.parseFloat(style.translate.split(' ')[1] ?? '0')
-              : new DOMMatrixReadOnly(style.transform).f
-          return Math.round(y)
-        })
-        return { offsets, transitions }
-      }
+    const cards = await page.$$eval(':is([role="status"], [role="alert"])', (els) =>
+      els.map((el) => {
+        const wrapper = el.closest<HTMLElement>('[data-index]')!
+        const style = getComputedStyle(wrapper)
+        // the css driver writes the `translate` property, other drivers `transform`
+        const y =
+          style.translate !== 'none'
+            ? Number.parseFloat(style.translate.split(' ')[1] ?? '0')
+            : new DOMMatrixReadOnly(style.transform).f
+        return {
+          y: Math.round(y),
+          mounted: wrapper.matches('[data-mounted="true"]:not(.t_unmounted)'),
+          durations: style.transitionDuration,
+          delays: style.transitionDelay,
+        }
+      })
     )
-    for (const { durations, delays } of transitions) {
+    const offsets = cards.map((card) => card.y)
+    expect(offsets).toEqual([0, -12, -24, -36])
+    for (const { mounted, durations, delays } of cards) {
+      expect(mounted).toBe(true)
       expect(new Set(durations.split(/,\s*/))).toEqual(new Set(['0.4s']))
       expect(new Set(delays.split(/,\s*/))).toEqual(new Set(['0s']))
     }
-    expect(offsets).toEqual([0, -12, -24, -36])
   })
 
   test('hover expands stacked toasts', async ({ page }) => {

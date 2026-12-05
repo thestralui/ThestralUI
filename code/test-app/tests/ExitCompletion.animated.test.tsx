@@ -311,36 +311,46 @@ test.describe('Element removal timing', () => {
       const selector = '[data-testid="exit-07-target"]'
       const target = document.querySelector(selector)
       if (!target) throw new Error('Missing exit target before the click')
-      const result = new Promise<{ lifetime: number; presentAtEnd: boolean }>(
-        (resolve) => {
-          button.addEventListener(
-            'click',
-            () => {
-              const startedAt = performance.now()
-              let lifetime = Infinity
-              const removal = new MutationObserver(() => {
-                if (target.isConnected) return
-                removal.disconnect()
-                lifetime = performance.now() - startedAt
-              })
-              removal.observe(document.body, { childList: true, subtree: true })
+      const result = new Promise<{
+        lifetime: number
+        presentAt: Record<number, boolean>
+      }>((resolve) => {
+        button.addEventListener(
+          'click',
+          () => {
+            const startedAt = performance.now()
+            let lifetime = Infinity
+            const removal = new MutationObserver(() => {
+              if (target.isConnected) return
+              removal.disconnect()
+              lifetime = performance.now() - startedAt
+            })
+            removal.observe(document.body, { childList: true, subtree: true })
+            const presentAt: Record<number, boolean> = {}
+            for (const delay of [50, 200]) {
               setTimeout(() => {
-                removal.disconnect()
-                resolve({ lifetime, presentAtEnd: !!document.querySelector(selector) })
-              }, 700)
-            },
-            { capture: true, once: true }
-          )
-        }
-      )
+                presentAt[delay] = document.querySelector(selector) === target
+              }, delay)
+            }
+            setTimeout(() => {
+              presentAt[700] = !!document.querySelector(selector) || target.isConnected
+              removal.disconnect()
+              resolve({ lifetime, presentAt })
+            }, 700)
+          },
+          { capture: true, once: true }
+        )
+      })
       return { result }
     })
     await trigger.click()
-    const { lifetime, presentAtEnd } = await observation.evaluate(({ result }) => result)
+    const { lifetime, presentAt } = await observation.evaluate(({ result }) => result)
+    expect(presentAt[50], 'Original target should be present at 50ms').toBe(true)
+    expect(presentAt[200], 'Original target should still be present at 200ms').toBe(true)
     expect(lifetime, 'Element should exist during exit animation').toBeGreaterThan(50)
     expect(lifetime, 'Element should still exist at 200ms').toBeGreaterThan(200)
     expect(lifetime, 'Element should be gone by 700ms').toBeLessThanOrEqual(700)
-    expect(presentAtEnd, 'Element should be gone after animation completes').toBe(false)
+    expect(presentAt[700], 'Element should be gone after animation completes').toBe(false)
   })
 })
 

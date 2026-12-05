@@ -22,35 +22,73 @@ async function overlayStyles(page: import('@playwright/test').Page) {
 test('Sheet.Overlay updates caller props while rendered in the sheet root', async ({
   page,
 }) => {
-  // Read the elapsed time from the renderer so a late Playwright poll or paint
-  // cannot select an intermediate frame from the opening transition.
-  const [openingDuration] = await Promise.all([
-    page.evaluate(
-      () =>
-        new Promise<number>((resolve) => {
-          const onEnd = (event: TransitionEvent) => {
+  const trigger = page.getByTestId('sheet-overlay-style-open')
+  const opening = await trigger.evaluateHandle((button) => {
+    const selector = '[data-testid="sheet-overlay-style-overlay"]'
+    const duration = new Promise<number>((resolve) => {
+      function onEnd(event: TransitionEvent) {
+        if (
+          event.propertyName === 'opacity' &&
+          event.target instanceof Element &&
+          event.target.matches(selector)
+        ) {
+          document.removeEventListener('transitionend', onEnd)
+          resolve(event.elapsedTime * 1000)
+        }
+      }
+      document.addEventListener('transitionend', onEnd)
+    })
+
+    const initial = new Promise<{ backgroundColor: string; opacity: number }>(
+      (resolve) => {
+        let visibleAt: number | undefined
+        let last = { backgroundColor: '', opacity: NaN }
+        function sample(at: number) {
+          if (visibleAt === undefined) {
+            const frame = document.querySelector(
+              '[data-testid="sheet-overlay-style-frame"]'
+            )
+            const box = frame?.getBoundingClientRect()
             if (
-              event.propertyName === 'opacity' &&
-              event.target instanceof Element &&
-              event.target.matches('[data-testid="sheet-overlay-style-overlay"]')
-            ) {
-              document.removeEventListener('transitionend', onEnd)
-              resolve(event.elapsedTime * 1000)
+              frame &&
+              box?.width &&
+              box.height &&
+              getComputedStyle(frame).visibility === 'visible'
+            )
+              visibleAt = at
+          }
+          if (visibleAt !== undefined) {
+            // Keep the last painted frame inside the deadline, even if the next frame is late.
+            if (at - visibleAt > 250) return resolve(last)
+            const overlay = document.querySelector(selector)
+            const style = overlay && getComputedStyle(overlay)
+            last = {
+              backgroundColor: style?.backgroundColor ?? '',
+              opacity: Number(style?.opacity),
             }
           }
-          document.addEventListener('transitionend', onEnd)
+          requestAnimationFrame(sample)
+        }
+        button.addEventListener('click', () => requestAnimationFrame(sample), {
+          capture: true,
+          once: true,
         })
-    ),
-    page.getByTestId('sheet-overlay-style-open').click(),
-  ])
-  expect(openingDuration).toBeLessThanOrEqual(250)
+      }
+    )
+    return { initial, duration }
+  })
+
+  await trigger.click()
   await expect(page.getByTestId('sheet-overlay-style-frame')).toBeVisible({
     timeout: 5000,
   })
+  const [initial, openingDuration] = await opening.evaluate(({ initial, duration }) =>
+    Promise.all([initial, duration] as const)
+  )
+  expect(openingDuration).toBeLessThanOrEqual(250)
   const overlay = page.getByTestId('sheet-overlay-style-overlay')
   await expect(overlay).toHaveCSS('transition-duration', '0.1s')
   await expect(overlay).toHaveCSS('transition-delay', '0s')
-  const initial = await overlayStyles(page)
   expect(initial.backgroundColor).toBe('rgba(210, 40, 40, 0.35)')
   expect(initial.opacity).toBeCloseTo(0.61, 1)
   await expect(page.getByTestId('sheet-overlay-style-overlay-copy')).toHaveText(
