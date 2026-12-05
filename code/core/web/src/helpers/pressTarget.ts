@@ -1,3 +1,5 @@
+import { isAndroid } from '@thestralui/constants'
+import { hooks } from '../setupHooks'
 import type { Insets, LayoutEvent, ThestralUIComponentStateRef } from '../types'
 
 const nativeTargetSize = 44
@@ -47,6 +49,8 @@ export function applyNativePressTarget(
   state: ThestralUIComponentStateRef & { pressInsets?: { x: number; y: number } },
   density?: number
 ) {
+  if (density === undefined && isAndroid)
+    density = hooks.getBaseViews?.().getPixelRatio?.()
   const requested = props.hitSlop
   const measured = state.pressInsets
   const x = measured?.x ?? insetFor(style?.width, density)

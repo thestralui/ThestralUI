@@ -1761,30 +1761,8 @@ export function createComponent<
 
     if (pressTarget) {
       if (process.env.THESTRALUI_TARGET === 'native') {
-        applyNativePressTarget(
-          viewProps,
-          splitStyles?.style,
-          stateRef.current,
-          isAndroid ? baseViews?.getPixelRatio?.() : undefined
-        )
+        applyNativePressTarget(viewProps, splitStyles?.style, stateRef.current)
         viewProps.accessible ??= true
-        const slot = asChild ? children : undefined
-        const host = asChild ? slot?.type : Component
-        if (
-          viewProps.accessible &&
-          pressAction &&
-          !role &&
-          slot?.props?.accessible !== false &&
-          !slot?.props?.role &&
-          !slot?.props?.accessibilityRole &&
-          (!host ||
-            host === baseViews?.View ||
-            host === baseViews?.Text ||
-            host === baseViews?.Pressable)
-        ) {
-          // Android's button delegate names the press node from mounted child text.
-          viewProps.accessibilityRole = 'button'
-        }
         if (
           viewProps.accessible &&
           !viewProps['aria-labelledby'] &&

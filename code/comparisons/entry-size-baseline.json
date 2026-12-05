@@ -2802,8 +2802,8 @@
       "probe": "function"
     },
     "@thestralui/core/native#getPressLabelProps": {
-      "gzip": 132701,
-      "brotli": 131835,
+      "gzip": 132772,
+      "brotli": 131999,
       "probe": "function"
     },
     "@thestralui/core/native#getSetting": {
@@ -3681,8 +3681,8 @@
       "probe": "function"
     },
     "@thestralui/core/native-test#getPressLabelProps": {
-      "gzip": 89646,
-      "brotli": 88317,
+      "gzip": 89711,
+      "brotli": 88442,
       "probe": "function"
     },
     "@thestralui/core/native-test#getSetting": {
