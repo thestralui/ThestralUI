@@ -85,4 +85,9 @@ if [[ ${STUDIO_IOS_ONLY:-} == 1 || -n ${STUDIO_ANDROID_CONSOLE_PORT:-} ]]; then
   done
   profile+=')'
 fi
+# macOS refuses a second sandbox inside the runner's own (runner.sb already confines writes
+# to the work area). There the job runs in the runner's sandbox, with the device chosen explicitly.
+if ! /usr/bin/sandbox-exec -p '(version 1)(allow default)' /usr/bin/true 2>/dev/null; then
+  exec /bin/bash --noprofile --norc -eo pipefail "$@"
+fi
 exec /usr/bin/sandbox-exec -D DARWIN_USER_TEMP_DIR="$darwin_temp" -D DARWIN_USER_CACHE_DIR="$darwin_cache" -p "$profile" /bin/bash --noprofile --norc -eo pipefail "$@"
