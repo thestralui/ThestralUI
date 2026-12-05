@@ -1,7 +1,6 @@
 name: W09 quality gates
 on:
   pull_request:
-    paths-ignore: ['docs/**', '**/*.md']
   merge_group:
   schedule:
     - cron: '0 20 * * *'

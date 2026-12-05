@@ -16,11 +16,9 @@ jobs:
     uses: ./.github/workflows/ci-code-changes.yml
 
   gates:
-    needs: changes
     uses: ./.github/workflows/gates-template.yml
     with:
       script: gates:w15
-      run-gates: ${{ needs.changes.outputs.code == 'true' }}
   browsers:
     needs: changes
     if: needs.changes.outputs.code == 'true'

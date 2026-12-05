@@ -19,6 +19,18 @@ test('removing Linux or restricting hydration to v3 fails the CI gate', async ()
     const clean = runFixtureGate(root, ['w09-ci'])
     expect(clean.status, clean.output).toBe(0)
     for (const [needle, replacement, diagnostic] of [
+      ['  pull_request:\n', '', 'every pull_request'],
+      [
+        '  pull_request:\n',
+        '  pull_request:\n    branches: [main]\n',
+        'every pull_request',
+      ],
+      ['  merge_group:\n', '', 'every merge_group'],
+      ['  workflow_dispatch:\n', '', 'every workflow_dispatch'],
+      ["  schedule:\n    - cron: '0 20 * * *'\n", '', 'nightly schedule'],
+      ['0 20 * * *', '0 21 * * *', 'nightly schedule'],
+      ['on:\n', 'on:\n  push:\n', 'duplicates the main smoke'],
+      ['tooltip-heavy-ssr.test.ts', 'unrelated.test.ts', 'missing production hydration'],
       ['[ubuntu-24.04, macos-26]', '[macos-26]', 'missing browser runner'],
       [
         '  v3-ssr-hydration:\n',

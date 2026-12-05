@@ -19,10 +19,6 @@ on:
         description: Root package script for this workstream
         required: true
         type: string
-      run-gates:
-        description: Whether this change can affect the workstream
-        type: boolean
-        default: true
       retain-sbom:
         description: Retain the production dependency inventory
         type: boolean
@@ -36,7 +32,6 @@ concurrency:
 jobs:
   gates:
     name: ${{ inputs.script }}
-    if: inputs.run-gates
     # These workstreams exercise process startup deadlines and use a native Studio listener.
     runs-on: >-
       ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
