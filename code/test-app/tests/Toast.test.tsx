@@ -244,7 +244,7 @@ test.describe('Toast Stacking', () => {
     await expect(
       page.locator('[data-index][data-mounted="true"]:not(.t_unmounted)')
     ).toHaveCount(4)
-    const stack = await page.$$eval(
+    const { offsets, transitions } = await page.$$eval(
       ':is([role="status"], [role="alert"])',
       async (els) => {
         const wrappers = els.map((el) => el.closest<HTMLElement>('[data-index]')!)
@@ -269,11 +269,11 @@ test.describe('Toast Stacking', () => {
         return { offsets, transitions }
       }
     )
-    for (const { durations, delays } of stack.transitions) {
+    for (const { durations, delays } of transitions) {
       expect(new Set(durations.split(/,\s*/))).toEqual(new Set(['0.4s']))
       expect(new Set(delays.split(/,\s*/))).toEqual(new Set(['0s']))
     }
-    expect(stack.offsets).toEqual([0, -12, -24, -36])
+    expect(offsets).toEqual([0, -12, -24, -36])
   })
 
   test('hover expands stacked toasts', async ({ page }) => {

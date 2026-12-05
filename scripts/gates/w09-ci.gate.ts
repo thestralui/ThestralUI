@@ -18,14 +18,15 @@ export default {
       on: Record<string, unknown>
       jobs: { gates: Job; 'v3-ssr-hydration': Job }
     }
-    assert.ok(workflow.on && !Array.isArray(workflow.on), 'W09 requires explicit events')
+    if (!workflow.on || typeof workflow.on !== 'object' || Array.isArray(workflow.on)) {
+      throw new Error('W09 requires an explicit event mapping')
+    }
     assert.ok(!('push' in workflow.on), 'W09 duplicates the main smoke on push')
     for (const event of ['pull_request', 'merge_group', 'workflow_dispatch']) {
-      assert.ok(
+      const enabled =
         Object.hasOwn(workflow.on, event) &&
-          Object.keys(workflow.on[event] ?? {}).length === 0,
-        'W09 must run on every ' + event
-      )
+        Object.keys(workflow.on[event] ?? {}).length === 0
+      assert.ok(enabled, 'W09 must run on every ' + event)
     }
     assert.deepEqual(
       workflow.on.schedule,

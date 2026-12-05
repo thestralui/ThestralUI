@@ -62,6 +62,6 @@ done
 url=$(jq -er '.launchAsset.url' "$RUNNER_TEMP/manifest.json")
 curl -fsS --max-time 900 "$url" -o /dev/null
 if [[ $1 == native ]]; then
-  SKIP_FLOWS='' bash "$repo/.github/scripts/run-maestro-flows.sh" ./flows/WarmUp.yaml
+  MAX_ATTEMPTS=1 SKIP_FLOWS='' bash "$repo/.github/scripts/run-maestro-flows.sh" ./flows/WarmUp.yaml
 fi
 bash "$repo/.github/scripts/run-maestro-flows.sh"
