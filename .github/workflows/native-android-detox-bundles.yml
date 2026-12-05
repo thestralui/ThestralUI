@@ -239,11 +239,8 @@ jobs:
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           working-directory: code/test-app
           script: |
-            # Free up memory before tests
-            if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
-              sudo swapoff -a || true
-              sudo swapon -a || true
-            fi
+            # Free up memory before tests. The emulator runner executes each script line on its own.
+            if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then sudo swapoff -a || true; sudo swapon -a || true; fi
 
             # Verify emulator is ready
             adb devices
