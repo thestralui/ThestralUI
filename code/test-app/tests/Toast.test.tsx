@@ -94,6 +94,12 @@ async function dismissAllToasts(page: Page): Promise<void> {
 
 const frontToastCard = '[data-front="true"] :is([role="status"], [role="alert"])'
 
+async function getHittableFrontToastBox(page: Page) {
+  const card = page.locator(frontToastCard)
+  await card.hover({ trial: true })
+  return card.boundingBox()
+}
+
 async function getToastBoundingBox(page: Page) {
   const toast = await page.$('[data-front="true"], :is([role="status"], [role="alert"])')
   return toast?.boundingBox()
@@ -750,7 +756,7 @@ test.describe('Toast Gesture Physics', () => {
     page,
   }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     const startX = box!.x + box!.width / 2
