@@ -82,11 +82,11 @@ jobs:
       - name: Build the fixtures served by the browser suites
         if: contains(fromJSON(steps.plan.outputs.suites), 'code/tests/zero-runtime')
         working-directory: code/tests/zero-runtime
-        run: bun run receipts
+        run: python3 "$GITHUB_WORKSPACE/scripts/run-browser-shard.py" bun run receipts
       - name: Measure the starter and prepare its browser fixtures
         if: "!cancelled() && contains(fromJSON(steps.plan.outputs.suites), 'code/starters/zero-runtime')"
         working-directory: code/starters/zero-runtime
-        run: bun run measure
+        run: python3 "$GITHUB_WORKSPACE/scripts/run-browser-shard.py" bun run measure
       - name: Start the documentation site for its browser tests
         if: "!cancelled() && contains(fromJSON(steps.plan.outputs.suites), 'docs/site')"
         working-directory: docs/site

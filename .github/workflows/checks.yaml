@@ -450,7 +450,7 @@ jobs:
                 "$RUNNER_ARCH" == X64 && -e /sys/devices/system/cpu/cpu0/regs/identification/midr_el1 ]]; then
             ulimit -c 0
           fi
-          ${{ matrix.build }}
+          python3 "$GITHUB_WORKSPACE/scripts/run-browser-shard.py" ${{ matrix.build }}
 
       - name: Run the browser contract
         working-directory: ${{ matrix.dir }}

@@ -43,22 +43,26 @@ function bundle(entry, out, env = {}) {
   )
 }
 
-const buildIsland = () =>
-  bundle(
+async function buildIsland(label = 'island') {
+  const result = await bundle(
     '.thestralui/zero/SheetIsland.entry.js',
     'public-metro/thestralui-islands/SheetIsland.js',
     {
       THESTRALUI_ZERO_ISLAND: 'SheetIsland',
     }
   )
+  if (!result.ok) {
+    const signal = result.signal ? ` (${result.signal})` : ''
+    throw new Error(`${label} bundle failed${signal}:\n${result.output}`)
+  }
+}
 const buildZero = (entry = 'src/metro-main.tsx') => bundle(entry, 'dist-metro/main.js')
 
 const read = (file) => JSON.parse(readFileSync(path.join(zeroDir, file), 'utf8'))
 const receipts = { ...sourceRevision(path.resolve(root, '../../..')) }
 
 // 1. the island bundle, then the zero bundle
-const island = await buildIsland()
-if (!island.ok) throw new Error(`island bundle failed:\n${island.output}`)
+await buildIsland()
 const zero = await buildZero()
 if (!zero.ok) throw new Error(`zero bundle failed:\n${zero.output}`)
 const zeroGraph = read('metro-zero.graph.json')
@@ -189,18 +193,33 @@ if (!receipts.illegalStaticImport.remediationIsTheLoader) {
 const islandFile = path.join(root, 'src/islands/SheetIsland.tsx')
 const original = readFileSync(islandFile, 'utf8')
 let perturbedIdentity
+let perturbationError
 try {
   writeFileSync(islandFile, original.replace('width={137}', 'width={141}'))
-  if (!(await buildIsland()).ok) throw new Error('perturbed island bundle failed')
+  await buildIsland('perturbed island')
   const perturbed = await buildZero()
   if (!perturbed.ok) throw new Error(`perturbed zero bundle failed:\n${perturbed.output}`)
   perturbedIdentity = read('metro-zero.bridges.json')
+} catch (error) {
+  perturbationError = error
+  throw error
 } finally {
-  writeFileSync(islandFile, original)
+  // The browser suite serves these artifacts even when the receipt fails.
+  try {
+    writeFileSync(islandFile, original)
+    await buildIsland('restore island')
+    const restored = await buildZero()
+    if (!restored.ok) throw new Error(`restore zero bundle failed:\n${restored.output}`)
+  } catch (restoreError) {
+    if (perturbationError) {
+      throw new AggregateError(
+        [perturbationError, restoreError],
+        'Metro perturbation and restoration failed'
+      )
+    }
+    throw restoreError
+  }
 }
-if (!(await buildIsland()).ok) throw new Error('restore island bundle failed')
-const restored = await buildZero()
-if (!restored.ok) throw new Error(`restore zero bundle failed:\n${restored.output}`)
 
 const base = zeroIdentity.identityInputs
 const perturbations = {
