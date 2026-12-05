@@ -2303,6 +2303,14 @@
       "owner": "thestral-ui",
       "reason": "Verify that Metro and web resolve the platform implementation TooltipSimple.native.tsx before removing it.",
       "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "95850a3708eb4117ec7baa076dddbfe3cdbdb6ec445e054e56c214247b7b7468",
+      "path": "code/core/helpers-thestralui/src/nativeControlTarget.native.tsx",
+      "rule": "unused-file",
+      "owner": "thestral-ui",
+      "reason": "Verify that Metro and web resolve the platform implementation nativeControlTarget.native.tsx before removing it.",
+      "expires": "2027-03-01"
     }
   ]
 }

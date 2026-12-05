@@ -1,6 +1,7 @@
 // styled Sheet = the unstyled @thestralui/ui Sheet behavior primitive + the
 // default v2-look skin, layered here in `thestralui`. Single skin definition; the
 // shadcn registry item is generated from this file.
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   type Combined,
   createRefComponent,
@@ -15,9 +16,11 @@ import {
   useSheetContext,
 } from '@thestralui/sheet'
 
+const handleHeight = 10
+
 const SheetHandleFrame = styled(SheetBehavior.Handle, {
   displayName: 'SheetHandle',
-  height: 10,
+  height: handleHeight,
   borderRadius: 1000,
   backgroundColor: 'color-5',
   zIndex: process.env.THESTRALUI_TARGET === 'native' ? 0 : 10,
@@ -48,7 +51,16 @@ export const SheetHandle = createRefComponent<
   return (
     <SheetHandleFrame
       ref={ref}
-      {...(process.env.THESTRALUI_TARGET === 'native' && { hitSlop: { top: 34 } })}
+      {...(process.env.THESTRALUI_TARGET === 'native' &&
+        nativeControlTarget.minimum > 0 && {
+          hitSlop: {
+            top: Math.max(
+              0,
+              nativeControlTarget.minimum -
+                (typeof props.height === 'number' ? props.height : handleHeight)
+            ),
+          },
+        })}
       {...props}
       open={context.open}
     />
