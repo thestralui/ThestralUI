@@ -41,7 +41,7 @@ function setNativePressRole(
 // perf: ...args a bit expensive on native
 export const useSplitStyles: StyleSplitter = (
   a,
-  staticConfig,
+  b,
   c,
   d,
   e,
@@ -57,10 +57,11 @@ export const useSplitStyles: StyleSplitter = (
 ) => {
   'use no memo'
 
-  const res = getSplitStyles(a, staticConfig, c, d, e, f, g, h, i, j, k, l, m, n)
+  const res = getSplitStyles(a, b, c, d, e, f, g, h, i, j, k, l, m, n)
 
-  if (process.env.THESTRALUI_TARGET === 'native' && res && !staticConfig.isHOC) {
-    setNativePressRole(res.viewProps, staticConfig.Component)
+  if (process.env.THESTRALUI_TARGET === 'native' && res) {
+    const staticConfig = b
+    if (!staticConfig.isHOC) setNativePressRole(res.viewProps, staticConfig.Component)
   }
 
   if (
