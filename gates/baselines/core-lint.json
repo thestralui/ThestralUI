@@ -1289,38 +1289,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4ae04fd575158c44c359d11daf83cb3a837409f66a03756b0d4ad3b4d515cf0e",
-      "path": "code/core/animations-reanimated/src/createAnimations.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "paintedPredecessor[`transform:${part}`] ?? — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "779534fdc7126b920df904aa6309ed4d7af8fcd3b72d18c0ae251a3cf1464d09",
-      "path": "code/core/animations-reanimated/src/createAnimations.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "isExiting ? paintedPredecessor : null, — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7bf547d0eaeab1d8047bccaf235ae9181d4b929c11cd1f1478e0eff6bd75069b",
-      "path": "code/core/animations-reanimated/src/createAnimations.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "isExiting ? paintedPredecessor : null, — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fbf058863a6d18b2c6493466be08b7a23d7c2d3284a29ffb3014ac814581aca2",
-      "path": "code/core/animations-reanimated/src/createAnimations.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "paintedPredecessor, — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "1e10d6a7c76e09eaf26ecec089d6ed3428005f86be01aa8bc997d9d7d978c012",
       "path": "code/core/animations-reanimated/src/createAnimations.tsx",
       "rule": "react-hooks(rules-of-hooks)",
