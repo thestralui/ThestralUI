@@ -33,7 +33,7 @@
     "detox:run:android": "./run-detox.sh android",
     "test:native": "bun run test:native:ios && bun run test:native:maestro",
     "test": "bun run test:web && ./run-native-tests.sh",
-    "build": "DISABLE_EXTRACTION=true NODE_ENV=production webpack --stats=errors-warnings && mkdir -p dist/fonts && cp public/fonts/inter.css ../core/font-inter/woff2/Inter-Medium.woff2 ../core/font-inter/woff2/Inter-ExtraBold.woff2 dist/fonts/",
+    "build": "DISABLE_EXTRACTION=true NODE_ENV=production webpack --stats=errors-warnings && mkdir -p dist/fonts && cp public/fonts/inter.css ../core/font-inter/woff2/Inter-Medium.woff2 ../core/font-inter/woff2/Inter-ExtraBold.woff2 dist/fonts/ && echo test-app web build done",
     "test:web:setup": "playwright install chromium firefox webkit"
   },
   "dependencies": {

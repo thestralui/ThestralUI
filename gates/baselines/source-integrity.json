@@ -321,14 +321,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1fd55f3049f05b4b0671febae8bd9a6be2f4e18398fe24b703b53aecaeb6ea15",
-      "path": "code/test-app/tests/PopoverHoverableStress.test.tsx",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "The existing PopoverHoverableStress fixture limits execution for the documented case “flaky on slow CI runners”.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "733d7e8121b179328543ccf34385b637f0b765afc0b5da496edc82c1d8b4d1fc",
       "path": "code/test-app/tests/PopoverMiddlewareSkipRegression.animated.test.tsx",
       "rule": "test-modifier",
@@ -414,14 +406,6 @@
       "rule": "test-modifier",
       "owner": "thestral-ui",
       "reason": "The existing SheetSnapPointsFit.animated fixture limits execution for the documented case “dialog adapts to sheet on small screens and closes properly”.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e7a79a05b6f40359752008d7eff83dc2a6b3e25e63e5c851b0f3329aa6ae005c",
-      "path": "code/test-app/tests/StyleValidation.test.tsx",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "The existing StyleValidation fixture limits execution for the documented case “screenshot baseline committed for darwin only; linux bootstrap = tracked follow-up (add an artifact-upload of the snapshots dir, commit the png, remove this skip)”.",
       "expires": "2027-03-01"
     },
     {
