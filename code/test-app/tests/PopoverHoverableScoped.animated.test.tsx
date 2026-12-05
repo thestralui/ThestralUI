@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { setupPage } from './test-utils'
+import { measurePaintedHorizontalMove } from './utils'
 
 /**
  * Scoped multi-trigger popover with animatePosition:
@@ -36,63 +37,13 @@ test.describe('Popover hoverable scoped position animation', () => {
     // wait for enter animation to settle
     await page.waitForTimeout(600)
 
-    // get initial content X position (anchored near "about")
-    const posA = await content.evaluate((el) => {
-      const rect = el.getBoundingClientRect()
-      return { x: rect.left, y: rect.top }
-    })
+    const { posA, posB, positions, xDiff, intermediatePositions } =
+      await measurePaintedHorizontalMove(content, async () => {
+        await contactTrigger.hover()
+        await page.waitForTimeout(700)
+      })
 
-    // start tracking positions at 60fps
-    await page.evaluate(() => {
-      ;(window as any).__xPositions = []
-      const track = () => {
-        const el = document.getElementById('nav-content')
-        if (el) {
-          const rect = el.getBoundingClientRect()
-          ;(window as any).__xPositions.push({
-            x: rect.left,
-            time: Date.now(),
-          })
-        }
-        ;(window as any).__trackRaf = requestAnimationFrame(track)
-      }
-      ;(window as any).__trackRaf = requestAnimationFrame(track)
-    })
-
-    // switch to contact trigger (rightmost)
-    await contactTrigger.hover()
-
-    // wait for the 500ms position transition to complete
-    await page.waitForTimeout(700)
-
-    // stop tracking
-    await page.evaluate(() => cancelAnimationFrame((window as any).__trackRaf))
-
-    // get final content X position (should be anchored near "contact")
-    const posB = await content.evaluate((el) => {
-      const rect = el.getBoundingClientRect()
-      return { x: rect.left, y: rect.top }
-    })
-
-    const positions: { x: number; time: number }[] = await page.evaluate(
-      () => (window as any).__xPositions
-    )
-
-    // the two positions should be different (contact is to the right of about)
-    const xDiff = Math.abs(posB.x - posA.x)
     expect(xDiff).toBeGreaterThan(20)
-
-    // check for intermediate positions: if animatePosition works correctly,
-    // we should see X values between posA.x and posB.x during the transition.
-    // if it snaps, all positions will be either at posA.x or posB.x.
-    const minX = Math.min(posA.x, posB.x)
-    const maxX = Math.max(posA.x, posB.x)
-    const margin = xDiff * 0.15
-
-    const intermediatePositions = positions.filter((p) => {
-      return p.x > minX + margin && p.x < maxX - margin
-    })
-
     expect(
       intermediatePositions.length,
       `Position should animate smoothly between triggers. ` +

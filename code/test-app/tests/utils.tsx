@@ -110,3 +110,88 @@ export function expectNoTeleport(samples: PositionSample[]) {
     TELEPORT_VELOCITY
   )
 }
+
+// Follow the card itself while the compositor moves it independently of page JavaScript.
+export async function measurePaintedHorizontalMove(
+  target: Locator,
+  move: () => Promise<void>
+) {
+  const page = target.page()
+  const marker = await target.evaluateHandle((element) => {
+    const marker = document.createElement('span')
+    marker.setAttribute('aria-hidden', 'true')
+    marker.style.cssText = `
+      position: absolute; left: ${-element.clientLeft}px; top: 50%; width: 6px;
+      height: 8px; background: #f0f; pointer-events: none; z-index: 5`
+    element.appendChild(marker)
+    return marker
+  })
+  const start = await target.evaluate(async (element) => {
+    // Present the new mark before asking for the first image.
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    return element.getBoundingClientRect().left
+  })
+
+  const viewport = page.viewportSize()!
+  const frames: Buffer[] = []
+  let recording = true
+  await page.screencast.start({
+    size: viewport,
+    fps: 60,
+    quality: 90,
+    onFrame: ({ data }) => {
+      if (recording) frames.push(data)
+    },
+  })
+  try {
+    await expect.poll(() => frames.length).toBeGreaterThan(0)
+    await move()
+  } finally {
+    recording = false
+    await page.screencast.stop()
+    await marker.evaluate((element) => element.remove())
+  }
+
+  const end = await target.evaluate((element) => element.getBoundingClientRect().left)
+  const positions = await page.evaluate(
+    async ({ pictures, viewport }) => {
+      const image = new Image()
+      // Preserve each horizontal pixel. The eight-pixel mark spans at least two rows.
+      const canvas = new OffscreenCanvas(viewport.width, Math.ceil(viewport.height / 4))
+      const context = canvas.getContext('2d', { willReadFrequently: true })!
+      context.imageSmoothingEnabled = false
+      const result: number[] = []
+      for (const picture of pictures) {
+        image.src = `data:image/jpeg;base64,${picture}`
+        await image.decode()
+        context.drawImage(image, 0, 0, canvas.width, canvas.height)
+        const { data } = context.getImageData(0, 0, canvas.width, canvas.height)
+        let first = canvas.width
+        let last = -1
+        for (let i = 0; i < data.length; i += 4) {
+          const green = data[i + 1]
+          if (data[i] - green > 100 && data[i + 2] - green > 100) {
+            const x = (i / 4) % canvas.width
+            first = Math.min(first, x)
+            last = Math.max(last, x)
+          }
+        }
+        if (last < first || last - first > 8) {
+          throw new Error('Expected one painted card edge in the captured frame')
+        }
+        result.push(first)
+      }
+      return result
+    },
+    { pictures: frames.map((frame) => frame.toString('base64')), viewport }
+  )
+
+  expect(positions[0]).toBeCloseTo(start, 0)
+  expect(positions.at(-1)).toBeCloseTo(end, 0)
+  const xDiff = Math.abs(end - start)
+  const min = Math.min(start, end) + xDiff * 0.15
+  const max = Math.max(start, end) - xDiff * 0.15
+  const intermediatePositions = [...new Set(positions.filter((x) => x > min && x < max))]
+  return { posA: { x: start }, posB: { x: end }, positions, xDiff, intermediatePositions }
+}
