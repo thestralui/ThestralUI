@@ -86,21 +86,28 @@ function assignInlineStyles(node: HTMLElement, styles: Record<string, unknown>) 
   }
 }
 
+function animatesTransform(animation: Animation) {
+  return (animation.effect as KeyframeEffect | null)
+    ?.getKeyframes?.()
+    .some((frame) => 'transform' in frame)
+}
+
+function cancelTransformAnimations(node: HTMLElement) {
+  for (const animation of node.getAnimations()) {
+    try {
+      if (animatesTransform(animation)) animation.cancel()
+    } catch {
+      // The effect can be disposed while the position is being retargeted.
+    }
+  }
+}
+
 // Preserve the painted transform until the replacement's keyframes are ready.
 // Motion estimates a canceled spring from wall time, which can run ahead of
 // the browser's paint timeline while the main thread is busy.
 function holdTransform(node: HTMLElement) {
   const previous = visualElementStore.get(node)?.getValue('transform')?.animation
-  if (
-    !previous ||
-    !node
-      .getAnimations?.()
-      .some((animation) =>
-        (animation.effect as KeyframeEffect | null)
-          ?.getKeyframes?.()
-          .some((frame) => 'transform' in frame)
-      )
-  ) {
+  if (!previous || !node.getAnimations?.().some(animatesTransform)) {
     return
   }
   // WebKit can advance the computed transform during the reversal itself.
@@ -589,13 +596,23 @@ export function createAnimations<A extends AnimationsConfig>(
               // quickly. exit is excluded: the WAAPI exit path owns its frozen
               // target and completion signaling.
               let popperHandledTransform = false
+              let timedPosition: ValueTransition | undefined
               if (
                 isPopperPosition &&
                 !isCurrentlyExiting &&
                 typeof diff.transform === 'string'
               ) {
                 const target = parseTranslate(diff.transform as string)
-                if (target) {
+                const opts = animationOptions as TransitionAnimationOptions
+                const positionTransition =
+                  opts.x ??
+                  opts.transform ??
+                  opts.default ??
+                  (animationOptions as ValueTransition)
+                if (target && positionTransition.type === 'tween') {
+                  // A finite translate can keep painting on the document timeline.
+                  timedPosition = positionTransition
+                } else if (target) {
                   let entry = PopperPositionAnims.get(node)
                   if (!entry) {
                     // seed from the current visual position so the first
@@ -636,30 +653,10 @@ export function createAnimations<A extends AnimationsConfig>(
                   // interrupted exit) would override our inline writes —
                   // cancel transform-touching animations only, leaving e.g. an
                   // in-flight enter opacity animation to complete
-                  for (const anim of node.getAnimations()) {
-                    try {
-                      const kf = (anim.effect as KeyframeEffect | null)?.getKeyframes?.()
-                      if (kf?.some((k) => 'transform' in k)) {
-                        anim.cancel()
-                      }
-                    } catch {
-                      // effect can be disposed mid-iteration
-                    }
-                  }
+                  cancelTransformAnimations(node)
 
-                  const opts = animationOptions as TransitionAnimationOptions
-                  const positionTransition =
-                    opts.x ?? opts.transform ?? opts.default ?? animationOptions
-                  const cx = animateMotionValue(
-                    entry.x,
-                    target.x,
-                    positionTransition as ValueTransition
-                  )
-                  const cy = animateMotionValue(
-                    entry.y,
-                    target.y,
-                    positionTransition as ValueTransition
-                  )
+                  const cx = animateMotionValue(entry.x, target.x, positionTransition)
+                  const cy = animateMotionValue(entry.y, target.y, positionTransition)
                   entry.stop = () => {
                     cx.stop()
                     cy.stop()
@@ -668,13 +665,14 @@ export function createAnimations<A extends AnimationsConfig>(
                 }
               }
 
-              // when exit takes over the transform, stop the motion-value
-              // spring so the WAAPI exit animation owns the property
-              if (isCurrentlyExiting) {
+              // Release the live spring when a native tween or exit takes over.
+              let springTransform: string | undefined
+              if (isCurrentlyExiting || timedPosition) {
                 const entry = PopperPositionAnims.get(node)
                 if (entry?.stop) {
                   entry.stop()
                   entry.stop = null
+                  springTransform = node.style.transform
                 }
               }
 
@@ -723,7 +721,9 @@ export function createAnimations<A extends AnimationsConfig>(
                 // skipped when the motion-value path took the transform — it
                 // already canceled transform-touching animations and the rest
                 // (e.g. enter opacity) should continue.
-                if (isPopperPosition && !popperHandledTransform) {
+                if (timedPosition) {
+                  cancelTransformAnimations(node)
+                } else if (isPopperPosition && !popperHandledTransform) {
                   const anims = node.getAnimations()
                   for (const anim of anims) {
                     anim.cancel()
@@ -755,7 +755,7 @@ export function createAnimations<A extends AnimationsConfig>(
               if (waapiDiff.transform) {
                 const from =
                   isPopperPosition || isCurrentlyExiting
-                    ? midFlightValues?.transform
+                    ? (midFlightValues?.transform ?? springTransform)
                     : holdTransform(node)
                 if (from) waapiDiff.transform = [from, waapiDiff.transform]
               }
@@ -764,6 +764,7 @@ export function createAnimations<A extends AnimationsConfig>(
                 // A timed layout change begins at its committed target. Resolving
                 // numeric dimensions on a busy frame must not restart its clock.
                 const options = { ...animationOptions } as TransitionAnimationOptions
+                if (timedPosition) options.transform = timedPosition
                 const startTime = performance.now()
                 const layouts: NativeAnimation<string>[] = []
                 for (const key in waapiDiff) {
