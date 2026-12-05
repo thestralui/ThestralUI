@@ -428,6 +428,7 @@ async function mergeBrowsers(root: string, total: number, input: string) {
   const plan = planBrowsers(root)
   const reports = reportDirectory(root, 'playwright-merged')
   const evidence: Evidence[] = []
+  const failed: string[] = []
   const dirs = new Map<string, string>()
   assert.equal(readdirSync(input).length, total, 'Incorrect number of shard artifacts')
   for (let current = 1; current <= total; current++) {
@@ -465,7 +466,7 @@ async function mergeBrowsers(root: string, total: number, input: string) {
     const config = join(directory, 'merge.config.cjs')
     writeFileSync(config, 'module.exports = ' + JSON.stringify({ testDir }) + '\n')
     const raw = join(reports, index + 1 + '.json')
-    execFileSync(
+    const merged = spawnSync(
       join(root, 'node_modules/.bin/playwright'),
       ['merge-reports', '--config', config, '--reporter=json', directory],
       {
@@ -474,6 +475,16 @@ async function mergeBrowsers(root: string, total: number, input: string) {
         stdio: 'inherit',
       }
     )
+    // Playwright writes a complete report and exits 1 when a case fails.
+    // Retain the other suites' evidence before enforcing that verdict.
+    const hasReport = existsSync(raw)
+    if (merged.status !== 0 || !hasReport)
+      failed.push(
+        suite.packagePath +
+          ': ' +
+          (merged.error?.message ?? merged.signal ?? merged.status)
+      )
+    if (!hasReport) continue
     const report = json(raw)
     stampReport(report, revision)
     writeFileSync(raw, JSON.stringify(report) + '\n')
@@ -490,6 +501,7 @@ async function mergeBrowsers(root: string, total: number, input: string) {
   )
   await enforceSkips(root, 'playwright', result.expected, result.violations)
   console.log(result.notes.join('\n'))
+  assert.equal(failed.length, 0, 'Failed Playwright merges: ' + failed.join(', '))
 }
 
 export default {
