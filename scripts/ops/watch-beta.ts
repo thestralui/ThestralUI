@@ -1,9 +1,9 @@
 // watches one v3-beta sha all the way to a fully published npm beta.
 //
 // two things make the naive checks wrong:
-// - a beta release requires a successful Checks dispatch at the v3-beta tip, so
-//   watching Checks alone tells you nothing about whether the beta exists.
-// - the Release job publishes ~166 packages one at a time, and `thestralui`
+// - a beta release requires a successful ci-core-checks dispatch at the v3-beta tip, so
+//   watching ci-core-checks alone tells you nothing about whether the beta exists.
+// - the release-packages job publishes ~166 packages one at a time, and `thestralui`
 //   itself lands early. its dist-tag flipping means the cut STARTED, not that
 //   it finished: on 3.0.0-beta.1173.1 `thestralui` and `@thestralui/toast` were up
 //   while core, config, themes, web, cli and style-grammar were still on the
@@ -11,11 +11,11 @@
 //
 // so the receipt is every package in PROBE carrying the same new version.
 // exit 0: all of them are on one version newer than --since; prints it.
-// exit 1: Checks failed, the Release run failed, or the deadline passed.
+// exit 1: ci-core-checks failed, the release-packages run failed, or the deadline passed.
 // usage: bun scripts/ops/watch-beta.ts --sha <sha> [--since <version>] [--timeout-min 60]
 //
 // polls once a minute inside this process so the caller can sleep through it
-// with `tm wait --exec` instead of burning turns. only the Checks workflow
+// with `tm wait --exec` instead of burning turns. only the ci-core-checks workflow
 // gates the cut: Android Detox and the ios jobs are deliberately ignored.
 
 // spread across the dependency graph so a partial publish cannot look complete.
@@ -67,7 +67,7 @@ const checksRuns = () => {
   const out = run([
     'gh',
     'api',
-    `repos/${repo}/actions/workflows/checks.yaml/runs?event=workflow_dispatch&branch=v3-beta&head_sha=${fullSha}&per_page=20`,
+    `repos/${repo}/actions/workflows/ci-core-checks.yml/runs?event=workflow_dispatch&branch=v3-beta&head_sha=${fullSha}&per_page=20`,
     '--jq',
     '[.workflow_runs[] | {id, status, conclusion, event}]',
   ])
@@ -81,14 +81,14 @@ const checksRuns = () => {
     : null
 }
 
-// release.yml is triggered by workflow_run, so github reports main's tip as its
+// release-packages.yml is triggered by workflow_run, so github reports main's tip as its
 // head_sha for every run. it cannot be matched to this push by sha; take the
-// runs started after Checks went green instead.
+// runs started after ci-core-checks went green instead.
 const releaseRunsSince = (iso: string) => {
   const out = run([
     'gh',
     'api',
-    `repos/${repo}/actions/workflows/release.yml/runs?per_page=10`,
+    `repos/${repo}/actions/workflows/release-packages.yml/runs?per_page=10`,
     '--jq',
     `[.workflow_runs[] | select(.created_at > "${iso}") | {id, status, conclusion}]`,
   ])
@@ -114,22 +114,22 @@ while (Date.now() < deadline) {
     const failed = checks.find((r) => r.conclusion && bad.has(r.conclusion))
     if (failed) {
       console.error(
-        `Checks ${failed.conclusion}: https://github.com/${repo}/actions/runs/${failed.id}`
+        `ci-core-checks ${failed.conclusion}: https://github.com/${repo}/actions/runs/${failed.id}`
       )
       process.exit(1)
     }
     if (checks.some((r) => r.conclusion === 'success')) {
       checksGreenAt = new Date(Date.now() - 10 * 60_000).toISOString()
-      console.log('Checks green, waiting on the beta publish')
+      console.log('ci-core-checks green, waiting on the beta publish')
     } else {
-      console.log(`Checks pending (${checks.length} runs)`)
+      console.log(`ci-core-checks pending (${checks.length} runs)`)
     }
   } else {
     const release = releaseRunsSince(checksGreenAt) ?? []
     const failed = release.find((r) => r.conclusion && bad.has(r.conclusion))
     if (failed) {
       console.error(
-        `Release ${failed.conclusion}: https://github.com/${repo}/actions/runs/${failed.id}`
+        `release-packages ${failed.conclusion}: https://github.com/${repo}/actions/runs/${failed.id}`
       )
       process.exit(1)
     }

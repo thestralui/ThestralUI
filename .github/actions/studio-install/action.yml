@@ -14,7 +14,7 @@ runs:
     - if: runner.environment == 'github-hosted' || runner.os != 'macOS'
       uses: ./.github/actions/install
     - if: runner.environment == 'self-hosted' && runner.os == 'macOS'
-      shell: studio-shell {0}
+      shell: native-shell {0}
       run: |
         test "$(node --version)" = "v$(cat .node-version)"
         test "bun@$(bun --version)" = "$(node -p 'require("./package.json").packageManager')"

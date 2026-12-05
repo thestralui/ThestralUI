@@ -14,6 +14,12 @@ import { availableParallelism, hostname, loadavg } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 
+import { contenders, groupLeftovers } from './process-state'
+export { contenders, groupLeftovers } from './process-state'
+
+const studioReader = '/Users/AI-Test/bs-test/a107/ops/studio-tools/w13/timing-state'
+const useStudioReader = () => process.env.STUDIO_W13_INVENTORY === '1'
+
 export function save(path: string, record: unknown) {
   writeFileSync(path + '.partial', JSON.stringify(record, null, 2) + '\n')
   renameSync(path + '.partial', path)
@@ -38,30 +44,20 @@ export type Observation = {
 const pollMs = 5000,
   maxWait = 20 * 60000
 
-export function contenders(processes: string, emulatorPid?: number) {
-  const rows = processes
-    .trim()
-    .split(/\n/)
-    .map((line) => line.trim().match(/^(\d+)\s+(\d+)\s+(.+)$/))
-    .filter((row) => row !== null)
-  const parents = new Map(rows.map((row) => [+row[1], +row[2]]))
-  const owned = (pid: number) => {
-    while (pid > 1) {
-      if (pid === emulatorPid) return true
-      pid = parents.get(pid) ?? 0
-    }
-    return false
-  }
-  return rows
-    .filter(
-      (row) =>
-        !owned(+row[1]) &&
-        /(?:^|[\/\s])(?:qemu-system-\S+|VirtualBoxVM|VBoxHeadless|vmware-vmx|Virtualization\.VirtualMachine|com\.apple\.Virtualization\.VirtualMachine|vfkit|krunkit|Simulator|SimulatorTrampoline|launchd_sim|emulator|xcodebuild|swift-frontend|ninja|clang\+\+)(?:\s|$)|org\.gradle\.launcher\.daemon\.bootstrap\.GradleDaemon|GradleWorkerMain|org\.jetbrains\.kotlin\.daemon\.KotlinCompileDaemon|(?:^|\s)(?:[^\s]*\/)?(?:bun|npm|yarn|pnpm) (?:run )?(?:build(?::[\w-]+)?|typecheck)(?:\s|$)|(?:^|\/)(?:webpack(?:-cli)?|tsc)(?:\.js)?(?:\s|$)/.test(
-          row[3]
-        )
-    )
-    .map((row) => 'pid ' + row[1])
+// Only process IDs cross the managed runner boundary.
+function studioProcessIds(query: 'contenders' | 'leftovers', target: number): number[] {
+  const value: unknown = JSON.parse(
+    execFileSync(studioReader, [query, String(target)], {
+      encoding: 'utf8',
+      timeout: 5000,
+    })
+  )
+  assert.ok(
+    Array.isArray(value) && value.every((pid) => Number.isSafeInteger(pid) && pid > 0)
+  )
+  return value
 }
+
 function sample(mode: Observation['mode'], emulatorPid?: number): Sample {
   let hidIdleMs = null
   if (mode === 'local-mac') {
@@ -76,17 +72,22 @@ function sample(mode: Observation['mode'], emulatorPid?: number): Sample {
     assert.ok(idle.length, 'HID idle unavailable')
     hidIdleMs = Math.min(...idle)
   }
-  const processes = execFileSync('ps', ['-axo', 'pid=,ppid=,command='], {
-    encoding: 'utf8',
-    timeout: 3000,
-    maxBuffer: 8 * 1024 * 1024,
-  })
+  const active = useStudioReader()
+    ? studioProcessIds('contenders', emulatorPid ?? 0).map((pid) => 'pid ' + pid)
+    : contenders(
+        execFileSync('ps', ['-axo', 'pid=,ppid=,command='], {
+          encoding: 'utf8',
+          timeout: 3000,
+          maxBuffer: 8 * 1024 * 1024,
+        }),
+        emulatorPid
+      )
   return {
     at: Date.now(),
     load: loadavg()[0],
     cpus: availableParallelism(),
     hidIdleMs,
-    contenders: contenders(processes, emulatorPid),
+    contenders: active,
   }
 }
 function quiet(s: Sample, mode: Observation['mode']) {
@@ -210,15 +211,6 @@ export async function admitted<T>(
   }
 }
 
-export function groupLeftovers(ps: string, leader: number) {
-  return ps
-    .trim()
-    .split(/\n/)
-    .map((l) => l.trim().match(/^(\d+)\s+(\d+)\s+(.+)$/))
-    .filter((m) => m && +m[2] === leader && +m[1] !== leader && !/(?:^|\/)ps$/.test(m[3]))
-    .map((m) => Number(m![1]))
-}
-
 // An interrupted host command leaves its exclusive claim in place for the owner to inspect.
 export async function reserved<T>(
   dir: string,
@@ -247,18 +239,28 @@ export async function reserved<T>(
     onTerm = () => interrupted('SIGTERM')
   try {
     const fd = openSync(lock, 'wx', 0o600)
-    acquired = true
     try {
       claim.processGroup = Number(
-        execFileSync('ps', ['-o', 'pgid=', '-p', String(process.pid)], {
-          encoding: 'utf8',
-        }).trim()
+        execFileSync(
+          useStudioReader() ? studioReader : 'ps',
+          useStudioReader()
+            ? ['group', String(process.pid)]
+            : ['-o', 'pgid=', '-p', String(process.pid)],
+          {
+            encoding: 'utf8',
+          }
+        ).trim()
       )
       assert.ok(
         Number.isSafeInteger(claim.processGroup) && claim.processGroup === claim.pid,
         'Timing needs its own process group'
       )
       writeFileSync(fd, JSON.stringify(claim))
+      acquired = true
+    } catch (error) {
+      // The exclusive claim is ours and no measurement worker has started.
+      rmSync(lock)
+      throw error
     } finally {
       closeSync(fd)
     }
@@ -274,8 +276,12 @@ export async function reserved<T>(
     process.off('SIGTERM', onTerm)
     if (acquired && existsSync(lock)) {
       try {
-        const ps = execFileSync('ps', ['-axo', 'pid=,pgid=,comm='], { encoding: 'utf8' })
-        const leftovers = groupLeftovers(ps, claim.processGroup)
+        const leftovers = useStudioReader()
+          ? studioProcessIds('leftovers', claim.processGroup)
+          : groupLeftovers(
+              execFileSync('ps', ['-axo', 'pid=,pgid=,comm='], { encoding: 'utf8' }),
+              claim.processGroup
+            )
         save(join(dir, 'reservation-end.json'), {
           processGroup: claim.processGroup,
           at: Date.now(),

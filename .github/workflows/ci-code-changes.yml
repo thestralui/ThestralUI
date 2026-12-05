@@ -1,4 +1,4 @@
-name: Detect code changes
+name: ci-code-changes
 on:
   workflow_call:
     outputs:

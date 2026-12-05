@@ -70,14 +70,14 @@ async function requireSuccessfulChecks(
     }
 
     if (!run) {
-      throw new Error(`Checks did not start for ${headSha}`)
+      throw new Error(`ci-core-checks did not start for ${headSha}`)
     }
   }
 
   for (let attempt = 0; attempt < 50; attempt++) {
     if (run.status === 'completed') {
       if (run.conclusion !== 'success') {
-        throw new Error(`Checks run ${run.id} concluded ${run.conclusion}`)
+        throw new Error(`ci-core-checks run ${run.id} concluded ${run.conclusion}`)
       }
       return
     }
@@ -86,7 +86,7 @@ async function requireSuccessfulChecks(
     run = await operations.getWorkflowRun(run.id)
   }
 
-  throw new Error(`Timed out waiting for Checks run ${run.id}`)
+  throw new Error(`Timed out waiting for ci-core-checks run ${run.id}`)
 }
 
 export async function mergeStableRelease(
@@ -140,7 +140,7 @@ export async function mergeStableRelease(
   pullRequest = await operations.getPullRequest(pullRequest.number)
   if (pullRequest.head.sha !== checkedHeadSha) {
     throw new Error(
-      `Release pull request #${pullRequest.number} head changed from ${checkedHeadSha} to ${pullRequest.head.sha} after Checks`
+      `Release pull request #${pullRequest.number} head changed from ${checkedHeadSha} to ${pullRequest.head.sha} after ci-core-checks`
     )
   }
   if (!pullRequest.merged_at) {
@@ -285,7 +285,7 @@ export function createStableReleaseOperations(
           'api',
           '--method',
           'GET',
-          `repos/${repository}/actions/workflows/checks.yaml/runs`,
+          `repos/${repository}/actions/workflows/ci-core-checks.yml/runs`,
           '-f',
           `head_sha=${headSha}`,
           '-f',
@@ -300,7 +300,7 @@ export function createStableReleaseOperations(
         'api',
         '--method',
         'POST',
-        `repos/${repository}/actions/workflows/checks.yaml/dispatches`,
+        `repos/${repository}/actions/workflows/ci-core-checks.yml/dispatches`,
         '-f',
         `ref=${branch}`,
       ])

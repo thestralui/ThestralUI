@@ -56,6 +56,7 @@ getThemeClassNames = export declare function getThemeClassNames(name: string, is
 getThemeScheme = export declare function getThemeScheme(name: string): 'light' | 'dark' | undefined;
 getThemedIconSize = getThemedIconSize: (size: string | number | boolean | null | undefined, scaleIcon?: number) => number
 getTokenCategoryName = export declare function getTokenCategoryName(code: number): TokenCategoryName | undefined;
+nativeControlTarget = nativeControlTarget: NativeControlTarget
 nonAnimatableStyleProps = nonAnimatableStyleProps: {
     WebkitBoxOrient: true;
     WebkitLineClamp: true;

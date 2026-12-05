@@ -1,0 +1,17 @@
+name: arch-boundaries
+on:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: gates-w04-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    uses: ./.github/workflows/ci-gate-workflow-template.yml
+    with:
+      script: gates:w04

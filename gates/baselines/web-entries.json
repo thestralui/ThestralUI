@@ -1,11 +1,11 @@
 {
   "entries": [
     {
-      "fingerprint": "9c17a914820d4756809782140110e71628df0b07fb380e4716f889975b1db238",
+      "fingerprint": "746f62c3edded1d5b62b76aa11cf435df0376ecf268b46cbd8c26035e652fe59",
       "path": "code/comparisons/size-bands.json",
       "rule": "family-size-band",
       "owner": "thestral-ui",
-      "reason": "@thestralui/accordion adds 5192 B over styled View in the inputs band. Collapsible panels and collection navigation ship together in the accordion entry.",
+      "reason": "@thestralui/accordion adds 5259 B over styled View in the inputs band. Collapsible panels and collection navigation ship together in the accordion entry.",
       "expires": "2027-03-01"
     },
     {
@@ -73,11 +73,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1a65e5b747e7e8e07824e451a607029e2956bfa7b76ca9e19ec6b1a774ed27cb",
+      "fingerprint": "5fd8c554abd2c8c71a9c993316a77ea841294252a3443547651d2a8228244d87",
       "path": "code/comparisons/size-bands.json",
       "rule": "family-size-band",
       "owner": "thestral-ui",
-      "reason": "@thestralui/menu adds 31570 B over styled View in the heavy band. The menu includes the shared menu factory, popover placement and scrolling.",
+      "reason": "@thestralui/menu adds 31625 B over styled View in the heavy band. The menu includes the shared menu factory, popover placement and scrolling.",
       "expires": "2027-03-01"
     },
     {
@@ -145,11 +145,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "84c81838b9ee53b332cab1c39ada24b49e4fff4308875d55dcd013d89fbe6207",
+      "fingerprint": "5d4ff7b898970292dde60df5dbabce15ba90ccfd011a1abd4f81d0053cdcf9f4",
       "path": "code/comparisons/size-bands.json",
       "rule": "family-size-band",
       "owner": "thestral-ui",
-      "reason": "thestralui adds 141451 B over styled View in the heavy band. The documented root namespace exports the full styled component catalog.",
+      "reason": "thestralui adds 141949 B over styled View in the heavy band. The documented root namespace exports the full styled component catalog.",
       "expires": "2027-03-01"
     },
     {
@@ -169,11 +169,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "b933da710c3fb3ce45363858881338ae9b06c5a4e145d7f3d2d7cfa415ca2570",
+      "fingerprint": "826d2eddb70d64d954e7e57af3b041e960f5fe1b6494bbd45151527a5c0acc80",
       "path": "code/comparisons/size-bands.json",
       "rule": "family-size-band",
       "owner": "thestral-ui",
-      "reason": "@thestralui/ui adds 122143 B over styled View in the heavy band. The UI root namespace exports all component families.",
+      "reason": "@thestralui/ui adds 122458 B over styled View in the heavy band. The UI root namespace exports all component families.",
       "expires": "2027-03-01"
     }
   ]

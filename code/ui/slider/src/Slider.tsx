@@ -478,7 +478,9 @@ const SliderThumb = createStyledHOC(
     return (
       <SliderThumbFrame
         ref={composedRefs}
-        role="slider"
+        {...(process.env.THESTRALUI_TARGET === 'native' && isIos
+          ? { accessibilityRole: 'adjustable' as const }
+          : { role: 'slider' as const })}
         aria-label={props['aria-label'] || label}
         aria-valuemin={context.min}
         aria-valuenow={value}

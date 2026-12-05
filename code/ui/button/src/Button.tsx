@@ -225,7 +225,15 @@ export function useButton<Props extends ButtonBehaviorProps>(
   const wrappedChildren = wrapChildrenInText(
     Text,
     { children, noTextWrap, textProps },
-    { ...textPropsOption, ...textStyleProps }
+    {
+      ...(process.env.THESTRALUI_TARGET === 'native' &&
+        !isNested &&
+        (frameProps['aria-label'] || frameProps.accessibilityLabel) && {
+          'aria-hidden': true,
+        }),
+      ...textPropsOption,
+      ...textStyleProps,
+    }
   )
 
   // Nested buttons act as presentation parts. Clear activation handlers and use

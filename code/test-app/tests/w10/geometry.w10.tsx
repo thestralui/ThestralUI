@@ -141,27 +141,25 @@ test.describe('touch pointer', () => {
     await openCase(page, 'ControlSizesCase')
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
     const findings: Violation[] = []
+    const families = ['button', 'checkbox', 'switch', 'radio', 'slider', 'tab', 'toggle']
     for (const size of ['default', 'xs', 'sm', 'md', 'lg', 'xl']) {
-      for (const family of [
-        'button',
-        'checkbox',
-        'switch',
-        'radio',
-        'slider',
-        'tab',
-        'toggle',
-      ]) {
-        const id = `sizes-${family}-${size}`
-        const locator = page.getByTestId(id)
-        await expect(locator).toBeVisible()
-        const issue = await targetIssues(locator, 24)
-        if (issue)
-          findings.push({
-            path: 'code/test-app/src/usecases/ControlSizesCase.tsx',
-            rule: 'T-14/touch-target',
-            snippet: id,
-            message: `${id}: ${issue}`,
-          })
+      const results = await Promise.all(
+        families.map(async (family) => {
+          const id = `sizes-${family}-${size}`
+          const locator = page.getByTestId(id)
+          await expect(locator).toBeVisible()
+          const issue = await targetIssues(locator, 24)
+          if (issue)
+            return {
+              path: 'code/test-app/src/usecases/ControlSizesCase.tsx',
+              rule: 'T-14/touch-target',
+              snippet: id,
+              message: `${id}: ${issue}`,
+            }
+        })
+      )
+      for (const result of results) {
+        if (result) findings.push(result)
       }
     }
     await reportFindings(findings)
@@ -198,6 +196,7 @@ function captureFocusStyles() {
   const stops = document.querySelectorAll(
     'button,a[href],input,textarea,select,summary,[contenteditable],[tabindex]'
   )
+  const previous = document.activeElement
   const before = new WeakMap(Array.from(stops, (el) => [el, ring(el)] as const))
   return () => {
     const el = document.activeElement
@@ -212,14 +211,28 @@ function captureFocusStyles() {
       parts.unshift(`${node.localName}:nth-child(${index})`)
     }
     const after = ring(el)
-    const resting = before.get(el)
-    return {
-      identity: parts.join(' > '),
-      visible: Boolean(
+    const differsFromRest = (resting: ReturnType<typeof ring> | undefined) =>
+      Boolean(
         (after.outline && after.outline !== resting?.outline) ||
         (after.shadow && after.shadow !== resting?.shadow)
-      ),
+      )
+    let visible = differsFromRest(before.get(el))
+    // A one-stop focus trap can wrap to the already-focused element. Its
+    // pre-Tab paint then includes the ring. Sample its actual unfocused paint.
+    if (
+      !visible &&
+      (after.outline || after.shadow) &&
+      el === previous &&
+      el instanceof HTMLElement
+    ) {
+      el.blur()
+      if (el.isConnected && document.activeElement !== el) {
+        visible = differsFromRest(ring(el))
+        el.focus({ preventScroll: true })
+        if (document.activeElement !== el) throw Error('Could not restore the Tab stop')
+      }
     }
+    return { identity: parts.join(' > '), visible }
   }
 }
 
@@ -275,4 +288,27 @@ test('T-22 rejects an invisible focused outline and an unchanged resting shadow'
   const result = await focusIssues(page, 'Tab')
   expect(result.visited).toBe(1)
   expect(result.findings).toHaveLength(1)
+})
+
+test('T-22 measures the focus ring when Tab stays on the same control', async ({
+  page,
+}) => {
+  await page.setContent(
+    '<style>button{box-shadow:0 0 2px black}button:focus{outline:2px solid red}</style><button>Save</button>'
+  )
+  const button = page.getByRole('button')
+  await button.evaluate((el) => {
+    el.addEventListener('keydown', (event) => {
+      if (event instanceof KeyboardEvent && event.key === 'Tab') event.preventDefault()
+    })
+  })
+  await button.focus()
+  expect(await focusIssues(page, 'Tab')).toEqual({ findings: [], visited: 1 })
+  await button.evaluate((el) => {
+    el.style.outlineColor = 'transparent'
+  })
+  const result = await focusIssues(page, 'Tab')
+  expect(result.visited).toBe(1)
+  expect(result.findings).toHaveLength(1)
+  await expect(button).toBeFocused()
 })

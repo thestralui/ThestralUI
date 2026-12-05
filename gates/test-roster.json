@@ -2893,6 +2893,23 @@
         "edits a note with the keyboard and switches themes",
         "server-rendered notes > renders the list and its design tokens before hydration"
       ],
+      "code/test-app/hydration/tests/hydration-drivers.test.ts": [
+        "css adopts the server transform and responds to updates",
+        "default adopts the server transform and responds to updates"
+      ],
+      "code/test-app/hydration/tests/motion-hydration.test.ts": [
+        "motion retains the server paint on every frame while enter opacity animates"
+      ],
+      "code/test-app/hydration/tests/ssr-theme.test.ts": [
+        "dark tokens paint on the server and respond to the hydrated theme switch",
+        "light tokens paint on the server and respond to the hydrated theme switch"
+      ],
+      "code/test-app/hydration/tests/tooltip-heavy-ssr.test.ts": [
+        "100 server-rendered triggers retain their identity and open their own tooltip"
+      ],
+      "code/test-app/hydration/tests/tooltip-ssr.test.ts": [
+        "the server-rendered tooltip trigger opens and dismisses after hydration"
+      ],
       "code/test-app/visual/families.visual.spec.ts": [
         "Accordion-dark-desktop",
         "Accordion-dark-phone",
@@ -11211,6 +11228,9 @@
         "rejects a settings screen with a disconnected confirmation button",
         "reviews edits, confirms submission and displays the saved preferences in a sheet"
       ],
+      "code/ui/components-test/CompactControlFrame.native.test.tsx": [
+        "compact marks retain their sizes and the larger hosts own interaction"
+      ],
       "code/ui/components-test/ContextMenuTriggerStyle.native.test.tsx": [
         "cross-platform context menu preserves native trigger style (#4245)"
       ],
@@ -11877,6 +11897,7 @@
         "theme classes under a server-guessed scheme > pins even when the name resolves to the one the parent already has"
       ],
       "code/ui/components-test/Toast.native.test.tsx": [
+        "Toast native context > gives the native viewport room for absolute toast items",
         "Toast native context > keeps the close label from a scoped catalog through the native portal fallback",
         "Toast native context > keeps toast context through the native portal fallback",
         "Toast native context > throws a setup error when useToasts is outside Toast",

@@ -96,7 +96,7 @@ runs:
           export TURBO_CACHE_DIR="${TURBO_CACHE_DIR:-$HOME/.cache/turbo}"
           # Publishing workflows build their own release artifacts.
           case "$GITHUB_WORKFLOW_REF" in
-            */release.yml@*|*/lsp-build.yml@*|*/changelog.yml@*) ;;
+            */release-packages.yml@*|*/release-lsp-binaries.yml@*|*/release-changelog.yml@*) ;;
             *)
               cache=(python3 "$GITHUB_ACTION_PATH/cache-workspace.py")
               ;;

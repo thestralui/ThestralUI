@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { by, device, element, expect, waitFor } from 'detox'
-import { safeLaunchApp } from './utils/detox'
+import { safeLaunchApp, withSync } from './utils/detox'
 import { readDeviceHierarchy } from './utils/w12Hierarchy'
 
 const target = (id: string) => element(by.id(id))
@@ -76,8 +76,10 @@ for (const disableGestureHandler of [false, true]) {
     })
 
     it('selects a compact 64 by 40 tab from above its visible frame', async () => {
-      await target('tab-area').tap({ x: 104, y: 11 })
-      await expect(target('saved-trips')).toBeVisible()
+      await withSync(async () => {
+        await target('tab-area').tap({ x: 104, y: 11 })
+        await expect(target('saved-trips')).toBeVisible()
+      })
     })
 
     it('toggles the system switch at the edge of its 44 pt target', async () => {

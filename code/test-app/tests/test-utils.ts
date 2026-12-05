@@ -4,6 +4,15 @@ import { test, type Page } from '@playwright/test'
 export const ANIMATION_DRIVERS = ['css', 'reanimated', 'motion'] as const
 export type AnimationDriver = (typeof ANIMATION_DRIVERS)[number]
 
+export async function pausePageClock(page: Page) {
+  const start = new Date('2025-01-01T00:00:00Z')
+  // Hold the wall clock until the renderer pauses, even when commands arrive late.
+  await page.clock.setFixedTime(start)
+  await page.clock.pauseAt(start)
+  // Let Date advance with timers and animation frames during runFor.
+  await page.clock.setSystemTime(start)
+}
+
 // Firefox supports the phone viewport and touch, but rejects mobile layout emulation.
 export const phoneWithTouch = {
   viewport: { width: 390, height: 844 },

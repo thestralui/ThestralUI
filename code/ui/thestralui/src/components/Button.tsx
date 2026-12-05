@@ -25,6 +25,7 @@ import {
   type ThemeProps,
   withStaticProperties,
 } from '@thestralui/core'
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { textParentInlineProps } from '@thestralui/text'
 import type React from 'react'
 
@@ -47,6 +48,7 @@ const buttonIconSize = (size?: ButtonSize) => buttonSizing(size)?.icon ?? 16
 const getButtonFrameSize = styled.dynamic<ButtonSize>((val, env) => {
   const sizing = resolveSizing(val, env)
   if (!sizing) return
+  const borderedHeight = sizing.height + 2
   return {
     paddingInline: sizing.paddingInline,
     paddingBlock: sizing.paddingBlock,
@@ -54,7 +56,11 @@ const getButtonFrameSize = styled.dynamic<ButtonSize>((val, env) => {
     gap: sizing.gap,
     // keep text buttons at the same outer height as circular buttons: the
     // text's line box plus vertical padding, plus the frame's 1px border
-    minHeight: sizing.height + 2,
+    ...(process.env.THESTRALUI_TARGET === 'native' && nativeControlTarget.minimumFrame),
+    minHeight:
+      process.env.THESTRALUI_TARGET === 'native'
+        ? Math.max(nativeControlTarget.minimum, borderedHeight)
+        : borderedHeight,
     // `size` is a control preset, not square geometry. keep the frame's width
     // content-driven even if an outer styled layer also recognizes `size` as
     // the generic width/height shorthand.
@@ -129,7 +135,11 @@ export const ButtonFrame = ButtonFrameBase.resolve((props, env) => {
   const sizing = buttonSizing(props.size as ButtonSize, env)
   if (!sizing) return
   // the control height plus the frame's 1px border on each side
-  const side = sizing.height + 2
+  const borderedHeight = sizing.height + 2
+  const side =
+    process.env.THESTRALUI_TARGET === 'native'
+      ? Math.max(nativeControlTarget.minimum, borderedHeight)
+      : borderedHeight
   return {
     borderRadius: 1000,
     paddingHorizontal: 0,

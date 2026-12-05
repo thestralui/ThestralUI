@@ -287,6 +287,7 @@ const bodyJa = {
 // fixture families are explicit so strict font names match the cases' runtime faces.
 const fonts = {
   ...defaultConfig.fonts,
+  body_en: { ...defaultConfig.fonts.body, family: 'Inter' },
   body_ja: bodyJa,
   monospace: { ...defaultConfig.fonts.body, family: 'monospace' },
 }

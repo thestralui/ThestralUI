@@ -524,6 +524,11 @@ const AccordionContent = createStyledHOC(
   }
 )
 
+function measuredHeight(element: ThestralUIElement | null) {
+  const host = element as { getBoundingClientRect?: () => { height: number } } | null
+  return host?.getBoundingClientRect?.().height
+}
+
 const HeightAnimator = createStyledHOC(View, (props, ref) => {
   const itemContext = useAccordionItemContext()
   const { children, transition, ...rest } = props
@@ -576,6 +581,25 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
 
   React.useEffect(() => () => clearTimeout(settleTimerRef.current), [])
 
+  function recordContentHeight(naturalHeight: number) {
+    if (!open || naturalHeight === contentHeight) return
+    if (
+      !isWeb &&
+      fixed &&
+      !pinned &&
+      contentHeight > 0 &&
+      naturalHeight > contentHeight
+    ) {
+      // A native child can grow after reaching its open height, before the settle timer fires.
+      const outerHeight = measuredHeight(outerRef.current) ?? lastOuterHeightRef.current
+      if (Math.abs(outerHeight - contentHeight) < 1) {
+        clearTimeout(settleTimerRef.current)
+        setFixed(false)
+      }
+    }
+    setContentHeight(naturalHeight)
+  }
+
   // measure the just-mounted content synchronously in the same commit so the
   // open animation retargets immediately instead of waiting a layout-event
   // roundtrip (ResizeObserver on web, an onLayout bridge hop on native — that
@@ -584,13 +608,8 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
   // the onLayout below still owns measurement.
   useIsomorphicLayoutEffect(() => {
     if (!fixed || !open) return
-    const el = innerRef.current as {
-      getBoundingClientRect?: () => { height: number }
-    } | null
-    const naturalHeight = el?.getBoundingClientRect?.().height
-    if (naturalHeight && naturalHeight > 0 && naturalHeight !== contentHeight) {
-      setContentHeight(naturalHeight)
-    }
+    const naturalHeight = measuredHeight(innerRef.current)
+    if (naturalHeight && naturalHeight > 0) recordContentHeight(naturalHeight)
   })
 
   const minHeight = pinnedHeight ?? (open ? contentHeight : 0)
@@ -641,12 +660,7 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
         top={fixed ? 0 : undefined}
         left={fixed ? 0 : undefined}
         right={fixed ? 0 : undefined}
-        onLayout={({ nativeEvent }) => {
-          const naturalHeight = nativeEvent.layout.height
-          if (open && naturalHeight !== contentHeight) {
-            setContentHeight(naturalHeight)
-          }
-        }}
+        onLayout={({ nativeEvent }) => recordContentHeight(nativeEvent.layout.height)}
       >
         <AccordionHeightAnimatorContext.Provider value={contentPresent}>
           {children}

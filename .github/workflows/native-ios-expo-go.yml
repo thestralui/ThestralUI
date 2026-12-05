@@ -1,0 +1,62 @@
+name: native-ios-expo-go
+on:
+  pull_request:
+    paths-ignore: ['docs/**', '**/*.md', '**/*.mdx', '**/*.markdown']
+  merge_group:
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: test-ios-test-app-go-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Maestro (${{ matrix.ios_device.slug }})
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MACOS_RUNS_ON || '"macos-26"') }}
+    defaults:
+      run:
+        shell: native-shell {0}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        ios_device:
+          - { name: iPhone 16, slug: iphone-16 }
+          - { name: iPhone 16 Pro Max, slug: iphone-16-pro-max }
+    env:
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '360000'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          set-safe-directory: false
+      - uses: ./.github/actions/studio-install
+      - run: bash .github/scripts/studio-ios-tools.sh maestro
+      - name: Boot the test device
+        env:
+          DEVICE_NAME: ${{ matrix.ios_device.name }}
+        run: bash .github/scripts/studio-ios-device.sh create "$DEVICE_NAME"
+      - run: bash .github/scripts/studio-ios-maestro.sh go
+        env:
+          STUDIO_IOS_ONLY: '1'
+      - name: Remove the test device
+        if: always() && env.SIM_DEVICE_ID != ''
+        run: xcrun simctl --set "$SIM_SET" delete "$SIM_DEVICE_ID"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: maestro-reports-${{ matrix.ios_device.slug }}
+          path: ${{ runner.temp }}/maestro-junit.*/**
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: maestro-artifacts-${{ matrix.ios_device.slug }}
+          path: |
+            ${{ runner.temp }}/metro.log
+            ${{ runner.temp }}/simulator-errors.log

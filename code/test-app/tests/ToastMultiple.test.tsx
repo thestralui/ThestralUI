@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { setupPage } from './test-utils'
+import { pausePageClock, setupPage } from './test-utils'
 
 // single test run with CSS driver (no need to run with all drivers for this test)
 test.describe('Toast v2 API', () => {
@@ -92,23 +92,32 @@ test.describe('Toast v2 API', () => {
   })
 
   test('dismiss all toasts', async ({ page }) => {
-    // first add some toasts
+    // Drive the four staggered additions before measuring the dismiss click.
+    await pausePageClock(page)
+    const toastSelector = ':is([role="status"], [role="alert"])'
+    const toasts = page.locator(toastSelector)
     await page.click('[data-testid="toast-multiple"]')
-    await page.waitForTimeout(1000)
+    await page.clock.runFor(1000)
+    expect(await toasts.count()).toBe(4)
 
-    // verify toasts exist
-    let toasts = await page.$$(':is([role="status"], [role="alert"])')
-    expect(toasts.length).toBeGreaterThanOrEqual(1)
-
-    // dismiss all
-    await page.click('[data-testid="toast-dismiss-all"]')
-
-    // wait for animation
-    await page.waitForTimeout(500)
-
-    // verify all toasts are gone
-    toasts = await page.$$(':is([role="status"], [role="alert"])')
-    expect(toasts.length).toBe(0)
+    await page.clock.resume()
+    const dismiss = page.getByTestId('toast-dismiss-all')
+    const observation = await dismiss.evaluateHandle(
+      (button, selector) => ({
+        remaining: new Promise<number>((resolve) => {
+          button.addEventListener(
+            'click',
+            () =>
+              setTimeout(() => resolve(document.querySelectorAll(selector).length), 500),
+            { capture: true, once: true }
+          )
+        }),
+      }),
+      toastSelector
+    )
+    await dismiss.click()
+    await expect(page.locator('[data-removed="true"]')).toHaveCount(4, { timeout: 500 })
+    expect(await observation.evaluate(({ remaining }) => remaining)).toBe(0)
   })
 
   test('toast with action button', async ({ page }) => {

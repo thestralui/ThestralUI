@@ -56,7 +56,7 @@ checks, postMessage origin checks, and no server secret inlined into the client
 bundle.
 
 ### CI/CD pipeline
-- ✅ **Fork PRs no longer receive secrets.** `test-ios-native.yml` gated the
+- ✅ **Fork PRs no longer receive secrets.** `native-ios-maestro.yml` gated the
   `secrets: inherit` build (and its dependent test job) to same-repo refs, so a
   fork PR can no longer exfiltrate `KV_STORE_REDIS_REST_*`.
 - ✅ Least-privilege `permissions:` blocks added to every workflow

@@ -2,8 +2,10 @@
 // skin (track color, fill color, thumb border/background) and the size table.
 // The behavior frames keep fill/clip/positioning and the thumb math. Single skin
 // definition; the shadcn registry item is generated from this file.
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   type ComponentSize,
+  createStyledHOC,
   createRefComponent,
   createStyledContext,
   styled,
@@ -74,7 +76,17 @@ export const SliderActiveFrame = styled(UiSlider.TrackActive, {
 
 export const SliderActive = SliderActiveFrame
 
-export const SliderThumbFrame = styled(UiSlider.Thumb, {
+const ThumbControl = nativeControlTarget.host
+  ? createStyledHOC(UiSlider.Thumb, (props, ref) => (
+      <UiSlider.Thumb
+        {...(!props.asChild && nativeControlTarget.host)}
+        {...props}
+        ref={ref}
+      />
+    ))
+  : UiSlider.Thumb
+
+export const SliderThumbFrame = styled(ThumbControl, {
   displayName: 'SliderThumb',
   context: SliderSizeContext,
   borderWidth: 2,
@@ -112,6 +124,7 @@ const SliderRoot = createRefComponent<
       orientation={props.orientation ?? 'horizontal'}
     >
       <UiSlider
+        {...nativeControlTarget.minimumFrame}
         {...props}
         // the behavior thumb positions itself by px before its first layout
         size={sliderThumbSize[size].width}

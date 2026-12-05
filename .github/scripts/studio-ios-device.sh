@@ -13,5 +13,5 @@ device=$(xcrun simctl --set "$SIM_SET" create "$name CI" "com.apple.CoreSimulato
 for key in SIM_DEVICE_ID DETOX_DEVICE_UDID MAESTRO_DEVICE_ID; do
   echo "$key=$device" >> "$GITHUB_ENV"
 done
-xcrun simctl --set "$SIM_SET" bootstatus "$device" -b
+/usr/bin/perl -e 'alarm 300; exec @ARGV or die $!' xcrun simctl --set "$SIM_SET" bootstatus "$device" -b
 xcrun simctl --set "$SIM_SET" ui "$device" appearance light

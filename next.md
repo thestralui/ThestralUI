@@ -12,8 +12,8 @@ Yes — confirmed. elevation is a real built-in variant on ThestralUI's YStack/X
 
 ## cutting a beta (verified August 2026)
 
-The beta is automatic after a successful push-triggered `Checks` run on the
-current `v3-beta` tip. `.github/workflows/release.yml` checks out the exact
+The beta is automatic after a successful push-triggered `ci-core-checks` run on the
+current `v3-beta` tip. `.github/workflows/release-packages.yml` checks out the exact
 tested SHA and publishes this immutable version:
 
 ```txt
@@ -23,7 +23,7 @@ tested SHA and publishes this immutable version:
 The workflow calls `scripts/release.ts` with `--beta`, the exact `--version`,
 `--ci`, `--dirty`, and `--skip-finish`. It publishes to the npm `beta` dist-tag
 without creating a version commit or Git tag. A newer `v3-beta` tip cancels the
-older candidate before publishing so the newer Checks run owns the release.
+older candidate before publishing so the newer ci-core-checks run owns the release.
 
 The tested beta path prints `Publishing to npm dist-tag: beta` and adds
 `--tag beta` to every npm publish command. The general release script also has
@@ -32,7 +32,7 @@ prerelease because the explicit override wins by design.
 
 Do not run the release script locally for the beta cut. Freeze the tester
 artifacts at the validated SHA, push that candidate only after approval, and
-let the workflow publish the exact tree that passed Checks.
+let the workflow publish the exact tree that passed ci-core-checks.
 
 ## landed on v3-beta (July 2026)
 

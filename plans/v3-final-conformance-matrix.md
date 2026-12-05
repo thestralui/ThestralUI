@@ -70,7 +70,7 @@ every gate.
 
 ## Local isolated matrix
 
-The CI column describes `.github/workflows/checks.yaml` at the prepared tree.
+The CI column describes `.github/workflows/ci-core-checks.yml` at the prepared tree.
 `web graph` means the package has an executable `test:web` node in the exact
 Turbo command CI runs. `native graph` means it is one of the three filtered
 native nodes. `explicit` means the workflow runs it outside Turbo.
@@ -226,7 +226,7 @@ implementation of the whole workflow.
 
 These are knowingly unmeasured by the local isolated run:
 
-1. **Root dependency audit and reference check.** The Checks job runs
+1. **Root dependency audit and reference check.** The ci-core-checks job runs
    `bun audit` and `bun run check`; the local script's frozen install, lint,
    typecheck, and matrix do not replace those results.
 2. **`code/tests/integration` Playwright.** Its tests start dev or preview
@@ -260,7 +260,7 @@ Audit UTC start and finish:
 Audit worktree:
 Unexpected post-build tracked files:
 Local matrix result:
-CI Checks run:
+CI ci-core-checks run:
 Test app Playwright run:
 SSR hydration run:
 Bundle delta run and raw/gzip change:

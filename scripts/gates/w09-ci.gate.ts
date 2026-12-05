@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import type { Gate } from './run'
 
-const workflowPath = '.github/workflows/gates-w09.yml'
+const workflowPath = '.github/workflows/visual-regression.yml'
 type Job = {
   if?: string
   'runs-on': string

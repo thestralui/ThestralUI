@@ -53,7 +53,6 @@ test('installs Detox instrumentation once in the pinned Expo Android template', 
 
 test('Actions importer requires the current nine measured frames and rechecks the platform threshold', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'w10-device-self-test-'))
-  const file = join(dir, 'touch-target-ios.json')
   const receipt: DeviceFrames = {
     platform: 'ios',
     pixelsPerUnit: 1,
@@ -66,37 +65,14 @@ test('Actions importer requires the current nine measured frames and rechecks th
       height: id === 'sizes-seed-43' ? 43 : 44,
     })),
   }
-  let clean!: { code: number | null; output: string }
-  const check = async (data: unknown) => {
-    await writeFile(file, JSON.stringify(data))
-    const result = spawnSync(
-      process.execPath,
-      [join(import.meta.dir, 'run.ts'), 'touch-target-device-ios'],
-      {
-        cwd: dir,
-        encoding: 'utf8',
-        env: {
-          ...process.env,
-          W10_DEVICE_IMPORT_DIR: dir,
-          GITHUB_ACTIONS: 'true',
-          GITHUB_SHA: receipt.sha,
-          W10_CHECKOUT_SHA: receipt.sha,
-          GITHUB_RUN_ID: receipt.runId,
-          GITHUB_RUN_ATTEMPT: receipt.runAttempt,
-        },
-      }
-    )
-    const outcome = { code: result.status, output: result.stdout + result.stderr }
-    if (data === receipt) clean = outcome
-    return outcome
-  }
   try {
-    const gates = join(dir, 'scripts/gates')
+    const checkout = join(dir, 'checkout')
+    const gates = join(checkout, 'scripts/gates')
     await mkdir(gates, { recursive: true })
+    await writeFile(join(checkout, 'package.json'), '{"private":true}\n')
     const name = 'touch-target-device-ios.gate.ts'
     await symlink(join(import.meta.dir, name), join(gates, name))
-    expect((await check(receipt)).code).toBe(0)
-    for (const bad of [
+    const invalid = [
       { frames: [] },
       { frames: [...receipt.frames.slice(1), receipt.frames[1]] },
       { sha: '0'.repeat(40) },
@@ -105,20 +81,76 @@ test('Actions importer requires the current nine measured frames and rechecks th
       { platform: 'android' },
       { frames: receipt.frames.map((frame) => ({ ...frame, height: 44 })) },
       { frames: receipt.frames.map((frame) => ({ ...frame, width: null })) },
-    ])
-      expect((await check({ ...receipt, ...bad })).code).toBe(1)
-    const measured = await check({
+    ]
+    const undersized = {
       ...receipt,
       frames: receipt.frames.map((frame) =>
         frame.id === 'sizes-button-default' ? { ...frame, width: 43 } : frame
       ),
-    })
-    expect(measured.code).toBe(1)
+    }
+    const payloads = [
+      receipt,
+      ...invalid.map((bad) => ({ ...receipt, ...bad })),
+      undersized,
+    ]
+    const directories: string[] = []
+    // The Actions artifacts live outside the checkout that each CLI fingerprints.
+    for (const [index, data] of payloads.entries()) {
+      const receiptDir = join(dir, String(index))
+      await mkdir(receiptDir)
+      await writeFile(join(receiptDir, 'touch-target-ios.json'), JSON.stringify(data))
+      directories.push(receiptDir)
+    }
+    const check = async (receiptDir: string) => {
+      const child = Bun.spawn(
+        [process.execPath, join(import.meta.dir, 'run.ts'), 'touch-target-device-ios'],
+        {
+          cwd: checkout,
+          stdout: 'pipe',
+          stderr: 'pipe',
+          env: {
+            ...process.env,
+            W10_DEVICE_IMPORT_DIR: receiptDir,
+            GITHUB_ACTIONS: 'true',
+            GITHUB_SHA: receipt.sha,
+            W10_CHECKOUT_SHA: receipt.sha,
+            GITHUB_RUN_ID: receipt.runId,
+            GITHUB_RUN_ATTEMPT: receipt.runAttempt,
+          },
+        }
+      )
+      try {
+        const [status, stdout, stderr] = await Promise.all([
+          child.exited,
+          new Response(child.stdout).text(),
+          new Response(child.stderr).text(),
+        ])
+        return { status, output: stdout + stderr }
+      } finally {
+        if (child.exitCode === null) child.kill()
+        await child.exited
+      }
+    }
+    const results: { status: number; output: string }[] = []
+    const pending = directories.entries()
+    const worker = async () => {
+      for (const [index, receiptDir] of pending) results[index] = await check(receiptDir)
+    }
+    // Leave capacity for the test runner on the six-CPU Linux worker.
+    const workers = Array.from({ length: 5 }, worker)
+    for (const outcome of await Promise.allSettled(workers)) {
+      if (outcome.status === 'rejected') throw outcome.reason
+    }
+    const clean = results[0]!
+    const measured = results.at(-1)!
+    expect(clean.status).toBe(0)
+    for (const bad of results.slice(1, -1)) expect(bad.status).toBe(1)
+    expect(measured.status).toBe(1)
     expect(measured.output).toContain('sizes-button-default | 43.00x44.00')
     proveGateRejection(
       'touch-target-device-ios',
-      { status: clean.code, output: clean.output },
-      { status: measured.code, output: measured.output },
+      clean,
+      measured,
       /sizes-button-default \| 43\.00x44\.00/
     )
   } finally {

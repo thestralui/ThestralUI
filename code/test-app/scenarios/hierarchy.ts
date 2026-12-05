@@ -5,11 +5,64 @@ import type { Observed, Target } from './contract'
 type Attributes = Record<string, string | boolean>
 type MaestroNode = { attributes?: Attributes; children?: MaestroNode[] }
 
-export function iosHierarchy(output: string): Attributes[] {
+type IOSView = {
+  label?: string
+  className?: string
+  frame?: { x: number; y: number; width: number; height: number }
+}
+
+type IOSNativeViews = { paragraphs: IOSView[]; accessibleViews: IOSView[] }
+
+function nativeViewKey(view: IOSView) {
+  if (!view.label || !view.frame) return
+  // Maestro's iOS AXFrame adds single-precision coordinates before truncating each edge.
+  const x = Math.fround(view.frame.x)
+  const y = Math.fround(view.frame.y)
+  const maxX = Math.fround(x + Math.fround(view.frame.width))
+  const maxY = Math.fround(y + Math.fround(view.frame.height))
+  const bounds = `[${Math.trunc(x)},${Math.trunc(y)}][${Math.trunc(maxX)},${Math.trunc(maxY)}]`
+  return JSON.stringify([view.label, bounds])
+}
+
+export function iosHierarchy(output: string, native?: IOSNativeViews): Attributes[] {
   const root: MaestroNode = JSON.parse(output.trim().replace(/^None:\s*/, ''))
   const nodes: Attributes[] = []
+  // Fabric paragraph views are UIKit containers. Their accessibilityElements
+  // children own the spoken text. XCTest can project a label on the container too.
+  const paragraphs = new Map<string, number>()
+  for (const view of native?.paragraphs ?? []) {
+    const key = nativeViewKey(view)
+    if (key && view.className === 'RCTParagraphComponentView')
+      paragraphs.set(key, (paragraphs.get(key) ?? 0) + 1)
+  }
+  const accessible = new Set(native?.accessibleViews.map(nativeViewKey))
   function walk(node: MaestroNode) {
-    if (node.attributes) nodes.push(node.attributes)
+    const attrs = node.attributes
+    if (attrs) {
+      const key = JSON.stringify([attrs.accessibilityText, attrs.bounds])
+      const child = node.children?.length === 1 ? node.children[0].attributes : undefined
+      // Correlate with the actual paragraph at this screen frame, and preserve
+      // every directly accessible UIKit view and every child in OS reading order.
+      const paragraph =
+        paragraphs.get(key) === 1 &&
+        !accessible.has(key) &&
+        child &&
+        [
+          'accessibilityText',
+          'text',
+          'value',
+          'resource-id',
+          'bounds',
+          'enabled',
+          'selected',
+          'focused',
+          'checked',
+          'hintText',
+          'title',
+        ].every((field) => child[field] === attrs[field])
+      if (paragraph) paragraphs.delete(key)
+      else nodes.push(attrs)
+    }
     node.children?.forEach(walk)
   }
   walk(root)
@@ -72,11 +125,13 @@ export function nativeTarget(
       radio: 'android.widget.RadioButton',
       switch: 'android.widget.Switch',
       slider: 'android.widget.SeekBar',
-      text: 'android.widget.TextView',
+      text: target.heading ? 'android.view.View' : 'android.widget.TextView',
       combobox: 'android.view.View',
       tab: 'android.view.View',
     }[target.role]
     assert.equal(node.class, kind, target.name + ' Android class')
+    if (target.heading)
+      assert.equal(node.text, target.name, 'heading must carry its text')
     if (checkable) {
       assert.equal(flag('checkable'), true, 'control must be checkable')
       assert(['true', 'false'].includes(String(node.checked)), 'missing checked state')

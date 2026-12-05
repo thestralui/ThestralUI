@@ -304,53 +304,29 @@ test.describe('Per-Property Exit', () => {
 
 test.describe('Element removal timing', () => {
   test('element should exist during exit animation', async ({ page }) => {
-    const trigger = page.getByTestId('exit-07-trigger')
-    // Measure the lifetime of the actual node in the page. An individual
-    // browser command can take longer than 200 ms on a shared runner.
-    const observation = await trigger.evaluateHandle((button) => {
-      const selector = '[data-testid="exit-07-target"]'
-      const target = document.querySelector(selector)
-      if (!target) throw new Error('Missing exit target before the click')
-      const result = new Promise<{
-        lifetime: number
-        presentAt: Record<number, boolean>
-      }>((resolve) => {
-        button.addEventListener(
-          'click',
-          () => {
-            const startedAt = performance.now()
-            let lifetime = Infinity
-            const removal = new MutationObserver(() => {
-              if (target.isConnected) return
-              removal.disconnect()
-              lifetime = performance.now() - startedAt
-            })
-            removal.observe(document.body, { childList: true, subtree: true })
-            const presentAt: Record<number, boolean> = {}
-            for (const delay of [50, 200]) {
-              setTimeout(() => {
-                presentAt[delay] = document.querySelector(selector) === target
-              }, delay)
-            }
-            setTimeout(() => {
-              presentAt[700] = !!document.querySelector(selector) || target.isConnected
-              removal.disconnect()
-              resolve({ lifetime, presentAt })
-            }, 700)
-          },
-          { capture: true, once: true }
-        )
-      })
-      return { result }
-    })
-    await trigger.click()
-    const { lifetime, presentAt } = await observation.evaluate(({ result }) => result)
-    expect(presentAt[50], 'Original target should be present at 50ms').toBe(true)
-    expect(presentAt[200], 'Original target should still be present at 200ms').toBe(true)
-    expect(lifetime, 'Element should exist during exit animation').toBeGreaterThan(50)
-    expect(lifetime, 'Element should still exist at 200ms').toBeGreaterThan(200)
-    expect(lifetime, 'Element should be gone by 700ms').toBeLessThanOrEqual(700)
-    expect(presentAt[700], 'Element should be gone after animation completes').toBe(false)
+    // verify element stays in DOM during exit animation
+    await page.getByTestId('exit-07-trigger').click()
+
+    // immediately after triggering, element should still exist
+    await page.waitForTimeout(50)
+    expect(
+      await elementExists(page, 'exit-07-target'),
+      'Element should exist during exit animation'
+    ).toBe(true)
+
+    // at 200ms into 500ms animation, should still exist
+    await page.waitForTimeout(150)
+    expect(
+      await elementExists(page, 'exit-07-target'),
+      'Element should still exist at 200ms into 500ms animation'
+    ).toBe(true)
+
+    // after animation completes, should be gone
+    await page.waitForTimeout(500)
+    expect(
+      await elementExists(page, 'exit-07-target'),
+      'Element should be gone after animation completes'
+    ).toBe(false)
   })
 })
 

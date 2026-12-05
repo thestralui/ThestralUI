@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { cp, mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { androidHostBuildArgs } from './android'
@@ -7,8 +8,10 @@ import {
   assertInstalledPackagesAreIsolated,
   createIsolatedCanaryManifest,
   installedPackageRealPaths,
+  readJson,
   sha256File,
   type PackedArtifact,
+  type PackageManifest,
 } from '../v3-release-dry-run-lib'
 
 const roots = [
@@ -61,6 +64,37 @@ async function prepare(pack: string) {
     artifacts,
     new Set(artifacts.map((item) => item.name))
   )
+  const nativeVersions: Record<string, string> = {}
+  if (process.env.A107 && process.env.W12_LANE === 'ios') {
+    // Precompiled Expo frameworks must share the native ABI of the frozen SDK graph.
+    const workspace = resolve(import.meta.dir, '../..')
+    const modules = join(workspace, 'node_modules')
+    const root = await readJson<{ patchedDependencies: Record<string, string> }>(
+      join(workspace, 'package.json')
+    )
+    const patches: Record<string, string> = {}
+    const nativeModules = new Set(['expo'])
+    for (const name of nativeModules) {
+      const dependency = await readJson<PackageManifest>(
+        join(modules, name, 'package.json')
+      )
+      assert(dependency.version, 'Missing frozen Expo module version for ' + name)
+      nativeVersions[name] = dependency.version
+      for (const child of Object.keys(dependency.dependencies ?? {})) {
+        if (existsSync(join(modules, child, 'expo-module.config.json')))
+          nativeModules.add(child)
+      }
+      const key = name + '@' + dependency.version
+      const patch = root.patchedDependencies[key]
+      if (patch) {
+        await mkdir(join(dir, dirname(patch)), { recursive: true })
+        await cp(join(workspace, patch), join(dir, patch))
+        patches[key] = patch
+      }
+    }
+    manifest.overrides = { ...manifest.overrides, ...nativeVersions }
+    manifest.patchedDependencies = patches
+  }
   await writeFile(join(dir, 'package.json'), JSON.stringify(manifest))
   await mkdir(join(dir, 'release/evidence'), { recursive: true })
   await writeFile(
@@ -68,6 +102,12 @@ async function prepare(pack: string) {
     JSON.stringify({ artifacts }, null, 2)
   )
   execFileSync('bun', ['install'], { cwd: dir, stdio: 'inherit' })
+  for (const [name, version] of Object.entries(nativeVersions)) {
+    const installed = await readJson<PackageManifest>(
+      join(dir, 'node_modules', name, 'package.json')
+    )
+    assert.equal(installed.version, version, name + ' native SDK version')
+  }
   return dir
 }
 
@@ -119,18 +159,28 @@ async function smoke(platform: string, device: string, dir: string) {
   if (platform === 'ios') {
     const derived = process.env.DERIVED_DATA || join(dir, 'build')
     command('pod', ['install'], join(dir, 'ios'))
-    command('xcodebuild', [
-      '-workspace',
-      'ios/W12Consumer.xcworkspace',
-      '-scheme',
-      'W12Consumer',
-      '-configuration',
-      'Release',
-      '-destination',
-      'id=' + device,
-      '-derivedDataPath',
-      derived,
-    ])
+    if (process.env.A107 && process.env.DERIVED_DATA) {
+      command('bash', [
+        resolve(import.meta.dir, '../../.github/scripts/studio-ios-build.sh'),
+        'Release',
+        '--prepared',
+        'W12Consumer',
+        'id=' + device,
+      ])
+    } else {
+      command('xcodebuild', [
+        '-workspace',
+        'ios/W12Consumer.xcworkspace',
+        '-scheme',
+        'W12Consumer',
+        '-configuration',
+        'Release',
+        '-destination',
+        'id=' + device,
+        '-derivedDataPath',
+        derived,
+      ])
+    }
     command('xcrun', [
       ...simctl,
       'install',

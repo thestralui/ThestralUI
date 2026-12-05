@@ -22,6 +22,7 @@ allprojects { project ->
                 sourceSets.release {
                     manifest.srcFile(new File(sources, 'release/AndroidManifest.xml'))
                     res.srcDir(new File(sources, 'release/res'))
+                    java.srcDir(new File(sources, 'release/java'))
                 }
                 sourceSets.androidTest {
                     java.srcDir(new File(sources, 'java'))
@@ -31,6 +32,19 @@ allprojects { project ->
             def detox = new groovy.json.JsonSlurper().parse(new File(root, 'node_modules/detox/package.json'))
             project.dependencies.add('androidTestImplementation', "com.wix:detox:${detox.version}")
             project.dependencies.add('androidTestImplementation', 'junit:junit:4.13.2')
+        }
+        project.tasks.matching { it.name == 'generateReactNativeEntryPoint' }.configureEach {
+            doLast { task ->
+                def entry = new File(task.generatedOutputDirectory.get().asFile,
+                    'com/facebook/react/ReactNativeApplicationEntryPoint.java')
+                def startup = 'DefaultNewArchitectureEntryPoint.load();'
+                def source = entry.getText('UTF-8')
+                if (source.count(startup) != 1) {
+                    throw new GradleException('Expected one React Native architecture entry point')
+                }
+                entry.write(source.replace(startup,
+                    'com.thestralui.thestraluitestapp.W12NativeFeatures.load();'), 'UTF-8')
+            }
         }
     }
 }

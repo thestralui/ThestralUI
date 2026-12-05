@@ -78,7 +78,7 @@ module.exports = {
   },
   behavior: {
     init: {
-      // The W10 frame suite imports its device APIs and uses Jest's value matchers.
+      // The standalone frame suite imports its device APIs directly.
       exposeGlobals: !process.env.W10_DEVICE_REPORT,
     },
     // NOTE: do NOT set launchApp: 'manual' here. In detox 'manual' does not mean

@@ -1,7 +1,30 @@
 #!/bin/bash
 set -euo pipefail
+if [[ ${RUNNER_ENVIRONMENT:-} == github-hosted ]]; then
+  exec /bin/bash "$(dirname "$0")/hosted-ios-maestro.sh" "$@"
+fi
 repo=${GITHUB_WORKSPACE:?}
-case "$1" in
+if [[ ${1:-} != --locked ]]; then
+  exec /usr/bin/lockf -k "${A107:?}/cache/studio-ci/maestro-7001.lock" /bin/bash "$0" --locked "$@"
+fi
+shift
+mode=${1:?}
+port=7001
+case "$mode" in
+  w12-detox)
+    SIM_DEVICE_ID=${2:?}
+    shift 2
+    [[ ${1:-} == --no-install && ${2:-} == detox && ${3:-} == test ]]
+    cli=${W12_MAESTRO_CLI:?}
+    # The pinned hierarchy command uses its own default XCTest endpoint.
+    port=22087
+    ;;
+  w12)
+    shift
+    [[ ${1:-} == --device && ${3:-} == test ]]
+    SIM_DEVICE_ID=${2:?}
+    cli=${W12_MAESTRO_CLI:?}
+    ;;
   native)
     cd "$repo/code/test-app"
     client=--dev-client
@@ -25,35 +48,71 @@ case "$1" in
     ;;
   *) exit 2 ;;
 esac
-xcrun simctl --set "$SIM_SET" install "$SIM_DEVICE_ID" "$app"
-xcrun simctl --set "$SIM_SET" get_app_container "$SIM_DEVICE_ID" "$bundle" app
-if [[ $1 == go ]]; then
-  # SDK 58 shows its native developer tutorial over the fixture on first launch.
-  data=$(xcrun simctl --set "$SIM_SET" get_app_container "$SIM_DEVICE_ID" "$bundle" data)
-  xcrun simctl --set "$SIM_SET" spawn "$SIM_DEVICE_ID" defaults write "$data/Library/Preferences/$bundle" \
-    EXDevMenuIsOnboardingFinished -bool true
+if [[ $mode == native || $mode == go ]]; then
+  cli=$(command -v maestro)
+  xcrun simctl --set "$SIM_SET" install "$SIM_DEVICE_ID" "$app"
+  xcrun simctl --set "$SIM_SET" get_app_container "$SIM_DEVICE_ID" "$bundle" app
+  if [[ $mode == go ]]; then
+    # SDK 58 shows its native developer tutorial over the fixture on first launch.
+    data=$(xcrun simctl --set "$SIM_SET" get_app_container "$SIM_DEVICE_ID" "$bundle" data)
+    xcrun simctl --set "$SIM_SET" spawn "$SIM_DEVICE_ID" defaults write "$data/Library/Preferences/$bundle" \
+      EXDevMenuIsOnboardingFinished -bool true
+  fi
+  # All checked-in flows attach to port 9034.
+  if lsof -nP -iTCP:9034 -sTCP:LISTEN; then echo 'Metro port 9034 is in use' >&2; exit 1; fi
 fi
-# All checked-in flows attach to port 9034.
-if lsof -nP -iTCP:9034 -sTCP:LISTEN; then echo 'Metro port 9034 is in use' >&2; exit 1; fi
-# The single-device Maestro CLI connects to its XCTest driver on port 7001.
 # Start the signed simulator runner shipped inside the verified CLI archive.
-if lsof -nP -iTCP:7001 -sTCP:LISTEN; then echo 'Maestro port 7001 is in use' >&2; exit 1; fi
+if lsof -nP -iTCP:"$port" -sTCP:LISTEN >&2; then echo "Maestro port $port is in use" >&2; exit 1; fi
+[[ $SIM_DEVICE_ID =~ ^[[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12}$ ]]
 driver=$(mktemp -d "$RUNNER_TEMP/maestro-driver.XXXXXX")
-cli=$(command -v maestro)
+runner_id=dev.mobile.maestro-driver-iosUITests.xctrunner
+started=false
+metro=
+logger=
+cleanup() {
+  if [[ -n $metro ]]; then kill "$metro" 2>/dev/null || true; fi
+  if [[ -n $logger ]]; then kill "$logger" 2>/dev/null || true; fi
+  if [[ $started == true ]]; then
+    xcrun simctl --set "$SIM_SET" terminate "$SIM_DEVICE_ID" "$runner_id" >/dev/null 2>&1 || true
+  fi
+  rm -rf "$driver"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 unzip -p "$(dirname "$cli")/../lib/maestro-ios-driver.jar" \
   driver-iPhoneSimulator/Debug-iphonesimulator/maestro-driver-iosUITests-Runner.zip > "$driver/runner.zip"
 unzip -q "$driver/runner.zip" -d "$driver"
-xcrun simctl --set "$SIM_SET" install "$SIM_DEVICE_ID" "$driver/maestro-driver-iosUITests-Runner.app"
-SIMCTL_CHILD_PORT=7001 xcrun simctl --set "$SIM_SET" launch --terminate-running-process \
-  "$SIM_DEVICE_ID" dev.mobile.maestro-driver-iosUITests.xctrunner
+xcrun simctl --set "$SIM_SET" install "$SIM_DEVICE_ID" "$driver/maestro-driver-iosUITests-Runner.app" >&2
+launch=$(SIMCTL_CHILD_PORT="$port" xcrun simctl --set "$SIM_SET" launch --terminate-running-process "$SIM_DEVICE_ID" "$runner_id")
+started=true
+pid=${launch##* }
+[[ $pid =~ ^[0-9]+$ ]]
+for ((i=0; i<60; i++)); do
+  kill -0 "$pid"
+  if lsof -nP -a -p "$pid" -iTCP:"$port" -sTCP:LISTEN >/dev/null &&
+    curl -fsS --max-time 2 "http://127.0.0.1:$port/status" | jq -e '.status == "ok"' >/dev/null; then
+    break
+  fi
+  sleep 1
+done
+(( i < 60 )) || { echo 'The signed Maestro driver did not become ready on its simulator.' >&2; exit 1; }
 export MAESTRO_PLATFORM=ios USE_XCODE_TEST_RUNNER=1
+if [[ $mode == w12-detox ]]; then
+  # Keep XCTest running while Detox owns the foreground and reads the focused accessibility tree.
+  STUDIO_W12_HIERARCHY_DEVICE="$SIM_DEVICE_ID" STUDIO_W12_HIERARCHY_PID="$pid" bunx "$@"
+  exit
+fi
+if [[ $mode == w12 ]]; then
+  "$cli" "$@"
+  exit
+fi
 export METRO_PID_FILE="$RUNNER_TEMP/metro-pid" BUNDLE_ID="$bundle" MAESTRO_APP_PATH="$app"
 EXPO_NO_TELEMETRY=1 bunx --no-install expo start "$client" --offline --port 9034 --reset-cache > "$RUNNER_TEMP/metro.log" 2>&1 &
 metro=$!
 echo "$metro" > "$METRO_PID_FILE"
 xcrun simctl --set "$SIM_SET" spawn "$SIM_DEVICE_ID" log stream --level error > "$RUNNER_TEMP/simulator-errors.log" 2>&1 &
 logger=$!
-trap 'kill "$metro" "$logger" 2>/dev/null || true' EXIT
 for ((i=0; i<90; i++)); do
   kill -0 "$metro" || { cat "$RUNNER_TEMP/metro.log"; exit 1; }
   if curl -fsS http://127.0.0.1:9034/ -H 'Expo-Platform: ios' -o "$RUNNER_TEMP/manifest.json"; then break; fi
@@ -61,7 +120,7 @@ for ((i=0; i<90; i++)); do
 done
 url=$(jq -er '.launchAsset.url' "$RUNNER_TEMP/manifest.json")
 curl -fsS --max-time 900 "$url" -o /dev/null
-if [[ $1 == native ]]; then
-  MAX_ATTEMPTS=1 SKIP_FLOWS='' bash "$repo/.github/scripts/run-maestro-flows.sh" ./flows/WarmUp.yaml
+if [[ $mode == native ]]; then
+  SKIP_FLOWS='' bash "$repo/.github/scripts/run-maestro-flows.sh" ./flows/WarmUp.yaml
 fi
 bash "$repo/.github/scripts/run-maestro-flows.sh"

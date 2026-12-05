@@ -1,0 +1,23 @@
+name: security-supply-chain
+on:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: gates-w06-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    uses: ./.github/workflows/ci-gate-workflow-template.yml
+    with:
+      script: gates:w06:tests
+
+  gates:
+    uses: ./.github/workflows/ci-gate-workflow-template.yml
+    with:
+      script: gates:w06:linux
+      retain-sbom: true

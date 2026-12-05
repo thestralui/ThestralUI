@@ -73,10 +73,10 @@ export function W12Tabs() {
           Details
         </Tabs.Tab>
       </Tabs.List>
-      <Tabs.Content value="overview">
+      <Tabs.Content value="overview" aria-label="Overview panel">
         <Text>Workspace overview</Text>
       </Tabs.Content>
-      <Tabs.Content value="details">
+      <Tabs.Content value="details" aria-label="Details panel">
         <Text>Workspace preferences</Text>
       </Tabs.Content>
     </Tabs>
@@ -133,12 +133,12 @@ export function W12Dialog() {
 
 export function W12ListItem() {
   const title = (
-    <Text key="title" nativeID="w12-title">
+    <Text key="title" nativeID="w12-title" accessible>
       Engineering
     </Text>
   )
   const subtitle = (
-    <Text key="subtitle" nativeID="w12-subtitle">
+    <Text key="subtitle" nativeID="w12-subtitle" accessible>
       Workspace members
     </Text>
   )

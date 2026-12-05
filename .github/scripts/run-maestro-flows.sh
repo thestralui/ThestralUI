@@ -115,8 +115,7 @@ run_flow_with_timeout() {
   set -m
   if [ -n "${CI:-}" ]; then
     bun "$gate" capture "$report" || return 1
-    "${maestro_cmd[@]}" test "$flow" --no-ansi --format junit --output "$report" \
-      --debug-output "$reports/$name/debug" --test-output-dir "$reports/$name/artifacts" &
+    "${maestro_cmd[@]}" test "$flow" --no-ansi --format junit --output "$report" &
   else
     "${maestro_cmd[@]}" test "$flow" --no-ansi &
   fi

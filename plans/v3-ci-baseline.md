@@ -12,7 +12,7 @@ integrated stack broke CI.
   both packets' "native not run locally" gaps). The single failure is the
   known `CompilerExtraction` "benchmark optimized vs non-optimized" flake,
   already under investigation by the release lane.
-- **Checks**: two pre-existing failure classes only:
+- **ci-core-checks**: two pre-existing failure classes only:
   1. Typecheck: `code/kitchen-sink/src/components/Select.tsx:177` references
      `SelectBehavior.Root`, which `@thestralui/select` does not export.
      Introduced by `2facdf38dd` (v3-evolution consolidation). The in-flight
@@ -20,7 +20,7 @@ integrated stack broke CI.
      otherwise the consolidation lane owns it.
   2. `tailwind*.web.test` suite load failures (TSCONFIG_ERROR), A lane owns.
 
-Targeted CI: `.github/workflows/test-targeted.yml` (workflow_dispatch, one
+Targeted CI: `.github/workflows/ci-playwright-runner.yml` (workflow_dispatch, one
 playwright filter on ubuntu). Any `v*` branch push triggers the full Detox
 matrix; `v3-*` also triggers Maestro iOS. Mind the shared 60/hr gh API
 budget: fetch logs once to a file, never `gh run watch`.
@@ -29,7 +29,7 @@ budget: fetch logs once to a file, never `gh run watch`.
 
 - The `SelectBehavior.Root` typecheck failure is FIXED by the select-multiple
   packet's C3 behavior controller (integrated on v3-beta).
-- Remaining pre-existing Checks failure: `@thestralui/to-tailwind` missing
+- Remaining pre-existing ci-core-checks failure: `@thestralui/to-tailwind` missing
   tsconfig (A lane).
 - Android Detox cannot launch any suite (shared AppCompat theme
   misconfiguration, 24 suites, repo-wide) — needs an owner for a dedicated
@@ -53,7 +53,7 @@ budget: fetch logs once to a file, never `gh run watch`.
   greenwashing (or at minimum emit a visible failure annotation) — decision
   with the owner; a verification agent is iterating on a v3-ci-android-*
   branch pending owner approval.
-- `test-targeted.yml` workflow_dispatch returns 404 until the workflow file
+- `ci-playwright-runner.yml` workflow_dispatch returns 404 until the workflow file
   exists on the DEFAULT branch (main) — GitHub requirement. Landing it on
   main is owner-gated; until then push v3-ci-* branches for full runs.
 
@@ -81,7 +81,7 @@ and fixes, in order:
 
 ## Final state (2026-07-17, 5418244f4a)
 
-- Checks: SUCCESS (typecheck, manypkg, unit-tests including
+- ci-core-checks: SUCCESS (typecheck, manypkg, unit-tests including
   integration#test:web — confirming the motion float caused it, and the
   earlier tailwind-suite reds were fixed by the A-lane commits that rode the
   merge). Maestro iOS: SUCCESS.

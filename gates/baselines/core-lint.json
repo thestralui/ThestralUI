@@ -6825,14 +6825,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "428acae2a20c58c91a37bba89005a086221920352c81caf2c1a4083bd96667ae",
-      "path": "code/test-app/tests/Accordion.test.tsx",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 300)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "908c52106e4b357e45b91b9dca01c8378b757fe3d087328585c2d81b03af795e",
       "path": "code/test-app/tests/AnimationBehavior.animated.test.tsx",
       "rule": "eslint(no-unused-vars)",

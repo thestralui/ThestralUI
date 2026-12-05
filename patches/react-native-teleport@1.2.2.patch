@@ -1,0 +1,79 @@
+diff --git a/android/src/main/java/com/teleport/portal/PortalView.kt b/android/src/main/java/com/teleport/portal/PortalView.kt
+--- a/android/src/main/java/com/teleport/portal/PortalView.kt
++++ b/android/src/main/java/com/teleport/portal/PortalView.kt
+@@ -68,12 +68,7 @@
+ 
+   // region Child relocation helpers
+   private fun extractPhysicalChildren(target: ViewGroup): List<View> {
+-    // Collect children first, then detach them.
+-    // Using super.removeViewAt(i) may call our overridden getChildAt(),
+-    // which can return null during onHostAvailable (isTeleported flips
+-    // before ownChildren is populated), leading to an NPE in
+-    // removeViewInternal. The removeView fallback avoids this by using
+-    // indexOfChild without re-fetching the view.
++    // Snapshot the physical children before detaching them.
+     val count = super.getChildCount()
+     val children = ArrayList<View>(count)
+     for (i in 0 until count) {
+@@ -165,19 +160,9 @@
+   // endregion
+ 
+   // region Children management
+-  override fun getChildCount(): Int =
+-    if (isTeleported) {
+-      ownChildren.size
+-    } else {
+-      super.getChildCount()
+-    }
+-
+-  override fun getChildAt(index: Int): View? =
+-    if (isTeleported) {
+-      ownChildren.getOrNull(index)
+-    } else {
+-      super.getChildAt(index)
+-    }
++  // React tracks the declared children while Android traverses their physical host.
++  internal val teleportedChildren: List<View>
++    get() = ownChildren
+ 
+   override fun addView(
+     child: View,
+diff --git a/android/src/main/java/com/teleport/portal/PortalViewManager.kt b/android/src/main/java/com/teleport/portal/PortalViewManager.kt
+--- a/android/src/main/java/com/teleport/portal/PortalViewManager.kt
++++ b/android/src/main/java/com/teleport/portal/PortalViewManager.kt
+@@ -1,5 +1,6 @@
+ package com.teleport.portal
+ 
++import android.view.View
+ import com.facebook.react.module.annotations.ReactModule
+ import com.facebook.react.uimanager.ReactStylesDiffMap
+ import com.facebook.react.uimanager.StateWrapper
+@@ -26,6 +27,28 @@
+       context,
+       ::applyPortalPointerEvents,
+     )
++
++  override fun getChildCount(parent: ReactViewGroup): Int =
++    if (parent is PortalView && parent.isTeleported) {
++      parent.teleportedChildren.size
++    } else {
++      super.getChildCount(parent)
++    }
++
++  override fun getChildAt(parent: ReactViewGroup, index: Int): View? =
++    if (parent is PortalView && parent.isTeleported) {
++      parent.teleportedChildren.getOrNull(index)
++    } else {
++      super.getChildAt(parent, index)
++    }
++
++  override fun removeAllViews(parent: ReactViewGroup) {
++    if (parent is PortalView && parent.isTeleported) {
++      for (i in parent.teleportedChildren.indices.reversed()) parent.removeViewAt(i)
++    } else {
++      super.removeAllViews(parent)
++    }
++  }
+ 
+   override fun onAfterUpdateTransaction(view: ReactViewGroup) {
+     super.onAfterUpdateTransaction(view)

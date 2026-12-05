@@ -1,38 +1,38 @@
-name: Full CI
+name: ci-full
 on:
   workflow_call:
 permissions:
   contents: read
 
-# Registry starts this graph alongside its own jobs at 20:00 UTC or on dispatch.
+# ci-registry-integrity starts this graph alongside its own jobs at 20:00 UTC or on dispatch.
 jobs:
   full-checks:
-    uses: ./.github/workflows/checks.yaml
+    uses: ./.github/workflows/ci-core-checks.yml
   full-expo-next-starter:
-    uses: ./.github/workflows/expo-next-starter.yml
+    uses: ./.github/workflows/ci-starter-scaffold.yml
   full-gates-w00:
-    uses: ./.github/workflows/gates-w00.yml
+    uses: ./.github/workflows/gate-runner.yml
   full-gates-w01:
-    uses: ./.github/workflows/gates-w01.yml
+    uses: ./.github/workflows/code-hygiene.yml
   full-gates-w02:
-    uses: ./.github/workflows/gates-w02.yml
+    uses: ./.github/workflows/a11y-lint.yml
   full-gates-w03:
-    uses: ./.github/workflows/gates-w03.yml
+    uses: ./.github/workflows/api-public-contracts.yml
   full-gates-w04:
-    uses: ./.github/workflows/gates-w04.yml
+    uses: ./.github/workflows/arch-boundaries.yml
   full-gates-w05:
-    uses: ./.github/workflows/gates-w05.yml
+    uses: ./.github/workflows/styling-and-scope.yml
   full-gates-w06:
-    uses: ./.github/workflows/gates-w06.yml
+    uses: ./.github/workflows/security-supply-chain.yml
   full-gates-w07:
-    uses: ./.github/workflows/gates-w07.yml
+    uses: ./.github/workflows/test-integrity.yml
   full-gates-w08:
-    uses: ./.github/workflows/gates-w08.yml
+    uses: ./.github/workflows/performance-budgets.yml
   full-gates-w11:
-    uses: ./.github/workflows/gates-w11.yml
+    uses: ./.github/workflows/i18n-quality.yml
   full-gates-w14:
-    uses: ./.github/workflows/gates-w14.yml
+    uses: ./.github/workflows/pkg-integrity.yml
   full-gates-w15:
-    uses: ./.github/workflows/gates-w15.yml
+    uses: ./.github/workflows/browser-behaviour.yml
   full-gates-w16:
-    uses: ./.github/workflows/gates-w16.yml
+    uses: ./.github/workflows/p0-regression.yml

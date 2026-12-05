@@ -16,11 +16,11 @@ correctness gap remain owner actions.
 
 **Cut it.** All three items the 2026-08-04 "do not cut yet" verdict rested on are closed:
 
-1. **Branch Checks is green on the candidate.** READ: Checks run `30991776025` on
+1. **Branch ci-core-checks is green on the candidate.** READ: ci-core-checks run `30991776025` on
    `2550d2a1ac` is `completed/success`. The native parity device gate is green on every
    iOS shard; Android is red on `Accordion` and `AdaptLiveSlotSpike` only. Both are
    documented below, neither is a regression from this batch, and the publish keys on
-   Checks alone, so neither gates the cut. Shipping beta 3 with the Android accordion
+   ci-core-checks alone, so neither gates the cut. Shipping beta 3 with the Android accordion
    animation gap is the accepted decision, not an oversight.
 2. **onejs/one PR #747 is merged.** Both jobs were green and the merge landed; the
    docs static-page fail-open gate is closed.
@@ -31,16 +31,16 @@ correctness gap remain owner actions.
 Two settings had to change before anything could publish, and both are repo
 configuration rather than code, so nothing in the tree reveals them:
 
-- The `Release` workflow was `disabled_manually`. Nothing fires until it is `active`.
-- The `npm-publish-beta` environment did not exist. `release.yml` names it as the human
+- The `release-packages` workflow was `disabled_manually`. Nothing fires until it is `active`.
+- The `npm-publish-beta` environment did not exist. `release-packages.yml` names it as the human
   gate, and a missing environment does not block a job, it is auto-created with no
   protection, so the beta would have published unpaused and every later green v3-beta
   push would publish again. It now exists with a required reviewer.
 
-**Unresolved on 2026-08-06: a green Checks run produced no Release run, during an
+**Unresolved on 2026-08-06: a green ci-core-checks run produced no release-packages run, during an
 Actions outage.** Run `30991776025` was re-run to attempt 2 and finished
 `completed/success` with `event=push` and `head_branch=v3-beta`, matching the beta job's
-`if` exactly, with the workflow enabled and the environment present. No Release run was
+`if` exactly, with the workflow enabled and the environment present. No release-packages run was
 created within 15 minutes. A later real push to `v3-beta` (`28a132d56a`) then created no
 workflow runs **at all**, repo-wide.
 
@@ -53,18 +53,18 @@ only against a healthy Actions, since absence of a run proves nothing while runs
 failing to start.
 
 A second detail that misleads when watching for the triggered run: a `workflow_run`-
-triggered Release run carries `head_branch: main` and **main's** `head_sha`, not the
+triggered release-packages run carries `head_branch: main` and **main's** `head_sha`, not the
 v3-beta SHA that caused it. Matching a watcher on the v3-beta SHA silently finds nothing.
 
 The retained native benchmark cells remain invalid until a full 12-sample campaign
 replaces them; that campaign is now unblocked, because the freeze it waited on is lifted.
 
-Checks is close, and one of its failures turned out to be a real animation bug rather than a
+ci-core-checks is close, and one of its failures turned out to be a real animation bug rather than a
 test artifact. The reanimated tooltip red was previously recorded here as a metric that
 misreads a starved frame as a teleport. That was wrong: under starved frames the tooltip
 really does jump, to `translate: -33,554,430px` for a frame, because reanimated steps its
 spring with a negative time delta and the closed-form solution then exponentiates instead
-of decaying. The fix is in ThestralUI's reanimated driver and is described in the Checks row
+of decaying. The fix is in ThestralUI's reanimated driver and is described in the ci-core-checks row
 below. The other three failures were a dependency range, a fixture migration, and seven
 stale test expectations. The packed G1 preview needs a rerun after the native fast path
 batch, since it was taken at `b0bf3f7bef`.
@@ -206,8 +206,8 @@ suite passes, so the message is a graph-walk artifact rather than a failure.
 | Fixed | m3971 | Sheet keyboard tracking dies silently whenever `@thestralui/native/setup-keyboard-controller` is imported without `KeyboardProvider` mounted. The setup module sets `enabled = true` on the mere presence of a linked `react-native-keyboard-controller`, and `useKeyboardControllerSheet.native.ts` then subscribed only to that library's `KeyboardEvents` and skipped the React Native `Keyboard` fallback. Without the provider those events never fire, so a fit sheet never translates and never receives scroll occlusion padding, with no error or warning. Detox launches with `disableKeyboardController: true`, which is exactly this shape, so it surfaced as both `SheetKeyboardFitContent` and `SheetPressRegression`. Real apps hit it the same way. The fix removes the "skip the fallback when the controller is enabled" gate so the RN `Keyboard` listeners always run; duplicate events are same-value `setState` no-ops. | Passed locally, pushed as `f0f93c32b8`, awaiting the branch verdict. Discriminating pair is READ: with only the test-side swipe change the suite still failed with scroll Y stuck at 0, and the failure screenshot showed the sheet unmoved under an open keyboard; the identical run went green first try once the gate was removed. Full local run: `SheetPressRegression` 4 of 4, `SheetKeyboardFitContent` green, `SheetDragResist` green so the sheet change regresses nothing, 11 passed 3 skipped 0 failed with no retries. A test-robustness change rides along: the swipe now starts at 30% of the image height, because Detox checks hittability at the swipe start point and the keyboard can overlap the element's bottom edge, which is the default start point. |
 | Fixed | a2952 | V5 palette-step names such as `blue10` and `red10` do not exist in the v6 config. A live cross-driver probe computed the missing `blue10` color as transparent on both paths without an error or warning, then exposed different CSS and React Native Web fallback colors. The upgrade guide mentioned palette tokens as a separate migration but did not state that failure is silent. The flat-values codemod preserves `$blue10` as `blue10` because it cannot evaluate custom runtime config or choose the intended replacement. It now emits every preserved v5 palette name as a non-blocking `legacy-palette-token` configuration warning in both reports, while write mode keeps applying safe syntax conversions. | Passed: the published guide has an explicit before/after and silent-failure warning; focused static JSX, dynamic-expression, custom-name, Markdown report, full 92-test, and typecheck coverage pass. |
 | Fixed | a2971 code, a2952 docs | Explicit Button and Input sizes in the v6 config resolved through the Tailwind spacing scale, so `size="4"` produced a 16 px frame and `size="3"` a 12 px frame, shorter than their text. The control-height ramp reproduces every v2 component size name and value, including the duplicated 224 px values at steps `16` and `17`; the unsized default is the `4` step at 44 px. Shapes intentionally remain on the config spacing scale. | Passed. The ramp landed as `8ee0cafcf9` and `controlSizes` in `code/core/size/src/index.ts` carries the full v2 table. Measured in the kitchen sink on `a7bf975a27`: `button-skin-default` is a 44 px frame around 23 px text and `button-skin-wide` at `size="5"` is a 52 px frame around 24 px text, against the 20 px frame the original report recorded. The published guide and codemod draft carry the exact mapping and warn earlier v3 beta users to remove compensating oversized keys. |
-| Closed | a2952 lint, a2971 hydration, a2965 unit tests | The three Checks failures recorded at `a8d156b150` are all gone at `a7bf975a27`. Lint passes since `8ee854df01`. `v3-ssr-hydration`, which owns `hydration-drivers.test.ts`, ran on the PR #4124 event and passed; it is skipped on push runs by design because its `if` requires `pull_request`. `next15-plus-cli-optimize` no longer appears in the failed-task list, whose only entry was `@thestralui/codemod-flat-values#test:web`. | Passed. Superseded by the Checks row below, which lists the failures that replaced them. |
-| Fixed locally, push pending | this session | Checks on `a7bf975a27` has four failures, three deterministic and one load-dependent. `checks`: `@thestralui/native-registry` declared `typescript@^5.9.2` against a repo standard of `~5.9.2`, so manypkg failed the job for every branch. `unit-tests`: the `codemod-flat-values` kitchen-sink corpus gate asserts zero v1 conversion sites and found 3, all in the new `NativeRegistry{Bench,Parity,Showdown}Case` fixtures. `integration-tests (1/3)`: 7 default-project Playwright tests carried pre-v6 expectations, 4 colors (`color9`, `shadow-color`, `light_green` background, `light_blue` `color`/`color10`) and 3 selectors invalidated by the skin restructure and component-theme removal (`.is_Checkbox`, `.is_Toggle`, `.is_SliderActive`). `integration-tests (3/3)`: two reanimated tooltip suites failed their teleport-velocity assertion, at 11.50 to 404.65 px/ms against a 9.0 px/ms boundary, deterministically across both retries. This is a real animation defect, not a starved-frame misread. reanimated stamps `lastTimestamp` from `performance.now()` when an animation starts outside a frame, then steps it on the frame timestamp, which is the frame's start and lags `performance.now()` by the length of a starved frame. `deltaTime` goes negative, `Math.min(now - lastTimestamp, 64)` clamps only the upper bound, and the closed-form spring's `exp(-zeta * omega0 * t)` becomes exponential growth. | Fixed in six local commits on `v3-beta` plus the driver fix. Each expected color was recomputed from `@thestralui/config/v6` and the theme builder rather than read off the render. `applyAnimation` in `code/core/animations-reanimated/src/createAnimations.tsx` now wraps the spring descriptor's `onFrame` and holds the clock monotonic before reanimated's math runs. Receipts from a CDP `Emulation.setCPUThrottlingRate: 10` probe on `TooltipToolbarRowCase`, single sampled node, 7 starved frames over 60 ms in both arms: before the fix the tooltip reached `translate: -33,554,430px` and 2,029,919 px/ms peak velocity, then relaxed back geometrically; after the fix the same probe peaks at 2.3 px/ms. Reverting the fix and clamping `deltaTime` inside `node_modules` instead reproduces the same drop to 1.88 px/ms, which isolates the negative delta as the cause. The 150 px per 60 Hz frame boundary, the shared `tests/utils.tsx` metric, and the synthetic 151 px negative control are unchanged. `bun run check` green, kitchen-sink `tsc` green, corpus back to 0 sites, full default Playwright project 702 passed with one macOS-only screenshot golden. Upstreaming the one-line `Math.max(0, ...)` to reanimated is still worth doing, since every reanimated-on-web spring has this exposure, not only ThestralUI's. |
+| Closed | a2952 lint, a2971 hydration, a2965 unit tests | The three ci-core-checks failures recorded at `a8d156b150` are all gone at `a7bf975a27`. Lint passes since `8ee854df01`. `v3-ssr-hydration`, which owns `hydration-drivers.test.ts`, ran on the PR #4124 event and passed; it is skipped on push runs by design because its `if` requires `pull_request`. `next15-plus-cli-optimize` no longer appears in the failed-task list, whose only entry was `@thestralui/codemod-flat-values#test:web`. | Passed. Superseded by the ci-core-checks row below, which lists the failures that replaced them. |
+| Fixed locally, push pending | this session | ci-core-checks on `a7bf975a27` has four failures, three deterministic and one load-dependent. `checks`: `@thestralui/native-registry` declared `typescript@^5.9.2` against a repo standard of `~5.9.2`, so manypkg failed the job for every branch. `unit-tests`: the `codemod-flat-values` kitchen-sink corpus gate asserts zero v1 conversion sites and found 3, all in the new `NativeRegistry{Bench,Parity,Showdown}Case` fixtures. `integration-tests (1/3)`: 7 default-project Playwright tests carried pre-v6 expectations, 4 colors (`color9`, `shadow-color`, `light_green` background, `light_blue` `color`/`color10`) and 3 selectors invalidated by the skin restructure and component-theme removal (`.is_Checkbox`, `.is_Toggle`, `.is_SliderActive`). `integration-tests (3/3)`: two reanimated tooltip suites failed their teleport-velocity assertion, at 11.50 to 404.65 px/ms against a 9.0 px/ms boundary, deterministically across both retries. This is a real animation defect, not a starved-frame misread. reanimated stamps `lastTimestamp` from `performance.now()` when an animation starts outside a frame, then steps it on the frame timestamp, which is the frame's start and lags `performance.now()` by the length of a starved frame. `deltaTime` goes negative, `Math.min(now - lastTimestamp, 64)` clamps only the upper bound, and the closed-form spring's `exp(-zeta * omega0 * t)` becomes exponential growth. | Fixed in six local commits on `v3-beta` plus the driver fix. Each expected color was recomputed from `@thestralui/config/v6` and the theme builder rather than read off the render. `applyAnimation` in `code/core/animations-reanimated/src/createAnimations.tsx` now wraps the spring descriptor's `onFrame` and holds the clock monotonic before reanimated's math runs. Receipts from a CDP `Emulation.setCPUThrottlingRate: 10` probe on `TooltipToolbarRowCase`, single sampled node, 7 starved frames over 60 ms in both arms: before the fix the tooltip reached `translate: -33,554,430px` and 2,029,919 px/ms peak velocity, then relaxed back geometrically; after the fix the same probe peaks at 2.3 px/ms. Reverting the fix and clamping `deltaTime` inside `node_modules` instead reproduces the same drop to 1.88 px/ms, which isolates the negative delta as the cause. The 150 px per 60 Hz frame boundary, the shared `tests/utils.tsx` metric, and the synthetic 151 px negative control are unchanged. `bun run check` green, kitchen-sink `tsc` green, corpus back to 0 sites, full default Playwright project 702 passed with one macOS-only screenshot golden. Upstreaming the one-line `Math.max(0, ...)` to reanimated is still worth doing, since every reanimated-on-web spring has this exposure, not only ThestralUI's. |
 | Five known Android failures, all pre-batch | a2952 baseline | The exact pre-batch SHA `077ab3cb2f` ran Android and failed eight suites. Every failure still present on current candidate `41af737b54` was already red there: `Accordion`, `GroupPressTransitionMatrix`, `NativeMixedDriver`, `PointerEvents`, and `PressStyleNative.noRngh`. The current candidate fixed the baseline's `CompilerExtraction`, `CompilerTernaryActive`, and `ThemeChangeBasic` failures. `AdaptLiveSlotSpike` has flipped across completed runs, while `PressStyleScrollStuck` failed only once and passed both the baseline and current candidate. | The batch introduced none of the five stable failures. Treat `AdaptLiveSlotSpike` as demonstrated flake and do not classify `PressStyleScrollStuck` from its single red observation. Baseline run `30912958881` built Android and executed the job rather than skipping it; its temporary branch was deleted after attribution. |
 | Fixed locally | a2952 | The final all-package G1 preview at assembled `b0bf3f7bef` passed: 164 requested and packed artifacts, 8,043 export-condition probes, isolated installation, web production plus SSR browser canary, native Expo export plus runtime test, and 164 generated publish commands carrying the beta tag with zero `latest`. The tarball contains all 16 generated skin subpaths and all 112 declared web, native, CommonJS, default, and type targets. Packed `@thestralui/web` and bundled `@thestralui/core` both contain the native `background` to `backgroundColor` lowering and media-condition tuple resolution. The eight package allowlists retain every runtime, compatibility, platform-extension, declaration, CSS, JSON, bin, and exported file; their reviewed diffs remove only explained build and test files. | Passed. The report is `release-preview.json` under the G1 directory named `thestralui-v3-beta3-g1-b0bf3f7bef`. It states `Release preview only. No publish was attempted.` Rerun after any source or built-byte change. |
 | Fixed | a2952 plumbing, a2968 Bento | The production site Dockerfile cloned private Bento from a moving branch and ignored its declared ref argument. The ref is a real independent input: Bento's older line still imports removed APIs and fails the v3 site build. Bento `v3-beta` is complete and pushed, and the validated source is frozen at `50432b85cc47de443b640bee0bcf5decd119231e`. A negative control proves `git clone --branch` rejects that SHA; the Docker path and local `THESTRALUI_BENTO_REF` path now both fetch the exact ref and detach at `FETCH_HEAD`. The positive Git probe lands exactly on the SHA with no branch. | Passed: the production docs build against that exact Bento SHA emits all 876 static pages with zero page-generation or template errors, and the three-mode browser check passes 9/9. |
@@ -215,7 +215,7 @@ suite passes, so the message is a graph-walk artifact rather than a failure.
 | Green, awaiting owner merge | a2952, m3974 | The docs picker portal targeted an element that did not exist, so no syntax control rendered. After restoring it, the control changed URL and cookie while code stayed Styled because query strings cannot select a different prebuilt SSG payload. Static Tailwind routes also compiled Styled because three prose loaders discarded the SSG `path`. The replacement gives Styled, Unstyled, and Tailwind distinct static routes and resolves mode from the SSG path. The same build exposed 11 omitted component pages from four demo names removed or renamed by the v3 migration. One printed those page errors, skipped them, exited zero, and still printed `build complete`; `/ui/checkbox` and `/ui/switch` returned 404. The MDX callers now use the current demo names and valid template sources. | ThestralUI passes locally: 876 pages, zero page or template errors, all six current Checkbox/Switch mode URLs return 200, and Playwright passes 9/9 on the guide, Button, and Tabs. One branch `fix/page-build-errors` commit `c9cdfe4` removes both swallowing paths. An intentionally throwing SSG page now exits 1 with workers enabled and disabled; the valid fixture still reaches `build complete`. That commit is now onejs/one PR #747, opened 2026-08-04 against a `main` it merges into cleanly. Both of its jobs are green at head `525f77ca0`, READ from the check-runs API at a terminal state, so the only step left is the merge and that is an owner action. Its `checks` job had been failing on four npm advisories published after `main`'s last green run, none of them related to this fix: `fast-uri` GHSA-7p8r-x3mc-p8w7, `ip-address` GHSA-mwp4-54f8-5fhr, `brace-expansion` GHSA-rgw5-rvv9-x895, and `undici` GHSA-4cwx-7wf7-3272. All four were already pinned in the root `resolutions` at their last vulnerable patch; the pins moved to `3.1.5`, `10.4.0`, `5.0.9`, and `7.29.0` with a refreshed lockfile, all same-major, and no new audit ignore flags. |
 | Fixed | this session | Detox run `30948627664` on `a7bf975a27` is the first completed run after the native fast path batch, and the Android app build failed, so `Android Detox Tests` was skipped and the branch has no Android signal at all. `:thestralui_native-registry:mergeDebugAndroidTestNativeLibs` found `lib/arm64-v8a/libc++_shared.so` twice, once from the package's own AAR and once from React Native's. The package compiles with `-DANDROID_STL=c++_shared` while excluding only `libjsi.so` and `libreact_nativemodule_core.so` from packaging. Job-by-job against pre-batch baseline run `30912958881`, this is the only job that changed direction; all four iOS Detox shards were already red at the baseline, so the batch did not break iOS. Full comparison in `plans/v3-android-verdict-a8d156b150.md`. | Passed. `packagingOptions.excludes` now carries the same fourteen-library list `react-native-nitro-modules` uses, confirmed against that file by m3667. READ on a later branch run whose log starts 2026-08-05T03:16Z: the Android app built, `Android Detox Tests` executed instead of being skipped, and it reported per-suite results with four failures rather than a build error. |
 | Fixed | a2946 | V3 refused to compile conditional font variants as `local/dynamic-style-value` on web and native, where v2 lowered each branch. Branch lowering is restored on both platforms, so no release decision is needed. Native landed as `ab66499598`, web as `9a15837246`, both on 2026-08-03 and both on `origin/v3-beta`. | Passed, run against the branch on 2026-08-04. `fonts.web.test.tsx` is 3 of 3 and its conditional case asserts the emitted `(compact) ? "font_body" : "font_heading"`, with no `_fs-` class inside either conditional segment because font size is now a family-independent `var(--f-size-*)`. `babel.native.test.tsx`'s `conditional font family lowers per-branch with per-family size resolution` passes, asserting the two branches differ, that the false branch carries its own `fontWeight` of 700, that `stats.flattened` is above zero, and that `diagnostics` is empty. |
-| Open, docs already reference it | this session | The v3 docs and the v3 blog post now tell users to `npm install --save-dev @thestralui/lsp`, and `@thestralui/lsp` has never been published. Nor have its eight per-platform binary packages, which are what actually carry the executable. If v3 ships before they do, the flat-values guide's Editor Support section and the blog's language-server section both point at a 404, and the VS Code extension has no binary to spawn. This is ordering, not engineering: the leaves must publish BEFORE the umbrella, because the umbrella pins them as exact-version `optionalDependencies` and npm treats a missing optional dependency as success, so the failure mode is a silent install with no executable rather than an error. | Not closed, but the build gate is now cleared. READ on run `31907437320` at `c69fb1a51b`, the first-ever `LSP Binaries` run: all eight targets green with `fail-fast: false`, so no target was hidden behind another's failure. The three natively-runnable targets (`aarch64-apple-darwin`, `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc`) each ran the handshake step and asserted the server advertises `"textDocumentSync":2`, so on three different operating systems the binary is proven to start and speak LSP rather than merely to link. The other five are cross-built and architecture-checked only, which is what a runner can honestly verify. What remains is purely the publish, and it needs the owner's explicit permission: the eight leaves first, then the umbrella, because npm treats a missing optional dependency as success. `bun run check:lsp-pins` guards the version pins and is wired into `bun run check`; its negative control is verified (exit 1 naming the stale pin). Until published, everything works from a source build via `THESTRALUI_LSP_BINARY`. |
+| Open, docs already reference it | this session | The v3 docs and the v3 blog post now tell users to `npm install --save-dev @thestralui/lsp`, and `@thestralui/lsp` has never been published. Nor have its eight per-platform binary packages, which are what actually carry the executable. If v3 ships before they do, the flat-values guide's Editor Support section and the blog's language-server section both point at a 404, and the VS Code extension has no binary to spawn. This is ordering, not engineering: the leaves must publish BEFORE the umbrella, because the umbrella pins them as exact-version `optionalDependencies` and npm treats a missing optional dependency as success, so the failure mode is a silent install with no executable rather than an error. | Not closed, but the build gate is now cleared. READ on run `31907437320` at `c69fb1a51b`, the first-ever `release-lsp-binaries` run: all eight targets green with `fail-fast: false`, so no target was hidden behind another's failure. The three natively-runnable targets (`aarch64-apple-darwin`, `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc`) each ran the handshake step and asserted the server advertises `"textDocumentSync":2`, so on three different operating systems the binary is proven to start and speak LSP rather than merely to link. The other five are cross-built and architecture-checked only, which is what a runner can honestly verify. What remains is purely the publish, and it needs the owner's explicit permission: the eight leaves first, then the umbrella, because npm treats a missing optional dependency as success. `bun run check:lsp-pins` guards the version pins and is wired into `bun run check`; its negative control is verified (exit 1 naming the stale pin). Until published, everything works from a source build via `THESTRALUI_LSP_BINARY`. |
 
 ## Fixed in beta 3
 
@@ -268,7 +268,7 @@ global TypeScript and was not a valid verdict. After `bun install --frozen-lockf
   dependency. Turbo's dry graph proves `static-tests -> static -> core -> web`; the standard
   native workflows pass with 116 of 116 tasks and 63 of 63 static tests, then 51 of 51 tasks
   and 238 passing core tests. Historical CI results did not rely on the broken task name:
-  the shared install action runs a full `build:js` before the Checks unit tests, focused native
+  the shared install action runs a full `build:js` before the ci-core-checks unit tests, focused native
   jobs build the selected app's dependency closure, and the targeted workflow also runs
   `build:js` explicitly.
 - [x] Preliminary local candidate `44d5423895` passes root typecheck and all 167 root build
@@ -278,7 +278,7 @@ global TypeScript and was not a valid verdict. After `bun install --frozen-lockf
   24.171 seconds. A sequential root typecheck against those freshly rebuilt artifacts passed.
   The packed-content receipts in the blocker table confirm that the force-built bytes reached
   both `@thestralui/web` and the `@thestralui/core` bundle that inlines it.
-- [ ] Branch Checks are green. This remains blocked on the a2949 fixture work above.
+- [ ] Branch ci-core-checks are green. This remains blocked on the a2949 fixture work above.
 
 ## Tester first-run matrix
 
@@ -295,24 +295,24 @@ tester projects.
 ## Release channel proof
 
 **The beta publishes itself. There is no human gate, and the workflow is currently
-disabled to keep it that way until the owner authorizes.** READ of `.github/workflows/release.yml`:
-the `beta` job triggers on `workflow_run` of Checks with
+disabled to keep it that way until the owner authorizes.** READ of `.github/workflows/release-packages.yml`:
+the `beta` job triggers on `workflow_run` of ci-core-checks with
 `conclusion == 'success' && event == 'push' && head_branch == 'v3-beta'`, then runs
 `bun scripts/release.ts --beta --version 3.0.0-beta.<run_number>.<run_attempt> --ci --dirty
 --skip-finish --skip-tests --skip-native-tests --skip-checks`. There is no dispatch input and
 no local script for a beta cut; the `canary`/`patch`/`minor`/`major` dispatch inputs are the
-main-branch path and cannot cut it. So the trigger is literally "Checks goes green on a
+main-branch path and cannot cut it. So the trigger is literally "ci-core-checks goes green on a
 v3-beta push", which is the exact thing this whole document is trying to achieve. It has
-never fired only because Checks has never been green on a v3-beta push, and npm carries no
+never fired only because ci-core-checks has never been green on a v3-beta push, and npm carries no
 `beta` dist-tag on `thestralui` or `@thestralui/core` to this day.
 
 This conflicts with the standing rule that a publish needs the owner's direct authorization,
 so on 2026-08-04 this session disabled the workflow with
-`gh workflow disable release.yml --repo roopism/thestralUI`, verified as
-`Release  disabled_manually`. Nothing was cancelled and no branch, tag, or run was touched;
-the in-flight Checks and Detox runs continued. Re-enable with `gh workflow enable release.yml
+`gh workflow disable release-packages.yml --repo roopism/thestralUI`, verified as
+`release-packages  disabled_manually`. Nothing was cancelled and no branch, tag, or run was touched;
+the in-flight ci-core-checks and Detox runs continued. Re-enable with `gh workflow enable release-packages.yml
 --repo roopism/thestralUI` once authorized. Re-enabling alone does not publish, because the job
-needs a fresh Checks success on a v3-beta push after that point.
+needs a fresh ci-core-checks success on a v3-beta push after that point.
 
 Two consequences worth deciding before the cut:
 
@@ -322,10 +322,10 @@ Two consequences worth deciding before the cut:
 - **The npm version would be `3.0.0-beta.<run_number>.<run_attempt>`**, for example
   `3.0.0-beta.30980400.1`, not a semantic `3.0.0-beta.3`. `v3-beta.3` exists only as the
   milestone name and the starter tag. If the published version should read `beta.3`,
-  `BETA_VERSION` in `release.yml` is the single line to change.
+  `BETA_VERSION` in `release-packages.yml` is the single line to change.
 - **npm trusted publishing is the one untested link.** The job authenticates by OIDC with
   `id-token: write` and has never executed, so whether npmjs.com's trusted-publisher config
-  accepts a `release.yml` run from `v3-beta` is unverified. There is precedent for that config
+  accepts a `release-packages.yml` run from `v3-beta` is unverified. There is precedent for that config
   being branch-sensitive. If it was configured main-only, the first beta attempt fails with a
   401 at publish after a full build. Only the owner can read or change it.
 
@@ -344,7 +344,7 @@ tag input and passes only `--beta` plus a beta version, so its tested path canno
 
 ## Version, release notes, and migration state
 
-- [x] A successful push-triggered `Checks` run on the current `v3-beta` tip publishes
+- [x] A successful push-triggered `ci-core-checks` run on the current `v3-beta` tip publishes
   `3.0.0-beta.<github-run-number>.<github-run-attempt>` to the `beta` dist-tag.
 - [x] The automatic beta path uses `--skip-finish`, so it creates no version commit or Git
   tag. The immutable npm version and the source SHA from the workflow run are the beta's
@@ -409,7 +409,7 @@ recorded for the cut decision; this lane is fixing only the frozen repository re
 - The beta publish job runs on `ubuntu-latest` with Node `24`, so the runner image and Node
   patch release are not pinned. Its checkout, setup-node, and setup-bun actions are pinned by
   commit, while `actions/cache@v4` is not.
-- The Checks and native workflows use moving `actions/*@v4` tags and `ubuntu-latest` images.
+- The ci-core-checks and native workflows use moving `actions/*@v4` tags and `ubuntu-latest` images.
   Native CI additionally installs unversioned `detox-cli` and `applesimutils`; iOS pins the
   named Xcode app and Maestro version, while Java `17` still selects a moving patch.
 - The site image starts from `node:22` by tag and installs current Debian packages with
@@ -483,8 +483,8 @@ sweep found no Git dependency or remote tarball entry in that lockfile.
   `41af737b5416be4bdc9e98089f1b7b94036b2a6e`, point the single starter release-ref
   setting at it, and prove a complete generated Remix starter lands on that exact tag.
 - [ ] Obtain explicit owner authorization before any npm publish or ref creation. The
-  `Release` workflow is disabled to enforce this, because the beta otherwise publishes itself
-  on the first green Checks run; see the Release channel proof section for the re-enable
+  `release-packages` workflow is disabled to enforce this, because the beta otherwise publishes itself
+  on the first green ci-core-checks run; see the Release channel proof section for the re-enable
   command and the two decisions that go with it.
 - [ ] Merge onejs/one PR #747. It is terminal-green on both jobs and is the last step on the
   docs static-page fail-open gate. Owner action.

@@ -1,0 +1,83 @@
+name: native-ios-maestro
+on:
+  pull_request:
+    paths-ignore: ['docs/**', '**/*.md', '**/*.mdx', '**/*.markdown']
+  merge_group:
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: test-ios-native-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MACOS_RUNS_ON || '"macos-26"') }}
+    defaults:
+      run:
+        shell: native-shell {0}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          set-safe-directory: false
+      - uses: ./.github/actions/studio-install
+      - uses: ./.github/actions/studio-ios-build
+
+  test:
+    name: Maestro (${{ matrix.runtime }}, ${{ matrix.ios_device.slug }})
+    needs: build
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MACOS_RUNS_ON || '"macos-26"') }}
+    defaults:
+      run:
+        shell: native-shell {0}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [iOS-26-2, iOS-27-0]
+        ios_device: ${{ fromJSON('[{"name":"iPhone 17","slug":"iphone-17"},{"name":"iPhone 17 Pro Max","slug":"iphone-17-pro-max"}]') }}
+    env:
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '360000'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          set-safe-directory: false
+      - uses: ./.github/actions/studio-install
+      - run: bash .github/scripts/studio-xcode.sh 27.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ios-test-app
+          path: ${{ runner.temp }}
+      - run: tar -xzf "$RUNNER_TEMP/test-app.tar.gz" -C "$RUNNER_TEMP"
+      - run: bash .github/scripts/studio-ios-tools.sh maestro
+      - name: Boot the test device
+        env:
+          DEVICE_NAME: ${{ matrix.ios_device.name }}
+          RUNTIME: ${{ matrix.runtime }}
+        run: bash .github/scripts/studio-ios-device.sh create "$DEVICE_NAME" "com.apple.CoreSimulator.SimRuntime.$RUNTIME"
+      - run: bash .github/scripts/studio-ios-maestro.sh native
+        env:
+          STUDIO_IOS_ONLY: '1'
+      - name: Remove the test device
+        if: always() && env.SIM_DEVICE_ID != ''
+        run: xcrun simctl --set "$SIM_SET" delete "$SIM_DEVICE_ID"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: maestro-reports-${{ matrix.runtime }}-${{ matrix.ios_device.slug }}
+          path: ${{ runner.temp }}/maestro-junit.*/**
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: maestro-artifacts-${{ matrix.runtime }}-${{ matrix.ios_device.slug }}
+          path: |
+            ${{ runner.temp }}/metro.log
+            ${{ runner.temp }}/simulator-errors.log

@@ -8,17 +8,17 @@ type Job = Step & { permissions?: unknown; steps?: Step[] }
 
 // Only these jobs operate on GitHub resources beyond reading the checkout.
 const grants: Record<string, readonly string[]> = {
-  'changelog.yml/tagged-release': ['contents:write'],
-  'lsp-build.yml/publish': ['packages:write'],
-  'registry.yml/generate': ['packages:read'],
-  'registry.yml/web': ['packages:read'],
-  'registry.yml/expo': ['packages:read'],
-  'release.yml/beta': ['actions:read', 'packages:write'],
-  'release.yml/beta_lsp': ['actions:write'],
-  'release.yml/prepare_stable': ['contents:write', 'packages:read'],
-  'release.yml/verify_stable_evidence': ['pull-requests:read'],
-  'release.yml/publish_stable': ['contents:write', 'packages:write'],
-  'release.yml/publish_canary': ['packages:write'],
+  'release-changelog.yml/tagged-release': ['contents:write'],
+  'release-lsp-binaries.yml/publish': ['packages:write'],
+  'ci-registry-integrity.yml/generate': ['packages:read'],
+  'ci-registry-integrity.yml/web': ['packages:read'],
+  'ci-registry-integrity.yml/expo': ['packages:read'],
+  'release-packages.yml/beta': ['actions:read', 'packages:write'],
+  'release-packages.yml/beta_lsp': ['actions:write'],
+  'release-packages.yml/prepare_stable': ['contents:write', 'packages:read'],
+  'release-packages.yml/verify_stable_evidence': ['pull-requests:read'],
+  'release-packages.yml/publish_stable': ['contents:write', 'packages:write'],
+  'release-packages.yml/publish_canary': ['packages:write'],
   'site.yml/site': ['actions:read'],
   'site.yml/comment-preview': ['pull-requests:write'],
 }

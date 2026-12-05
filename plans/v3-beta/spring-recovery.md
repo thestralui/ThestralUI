@@ -18,7 +18,7 @@ RAN: fetched `origin/v3-beta` at `ba31b9ffe0291aad963e042298748649d68b5d6e`. Loc
 
 RAN: `v3/ci-green` has no commits absent from current beta. Its sheet renderer repairs and prior CI work need no second integration.
 
-RAN: Checks run `37230632301` fails formatting in `code/thestralui.dev/components/ComponentPreview.tsx` and the zero-runtime starter islands JS size limits. Typecheck passed. Registry `37230632294`, Detox `37230632465`, and Maestro `37230632553` succeeded at the same SHA. Release `37230632291` succeeded. This does not establish that Checks is green.
+RAN: ci-core-checks run `37230632301` fails formatting in `code/thestralui.dev/components/ComponentPreview.tsx` and the zero-runtime starter islands JS size limits. Typecheck passed. ci-registry-integrity `37230632294`, Detox `37230632465`, and Maestro `37230632553` succeeded at the same SHA. release-packages `37230632291` succeeded. This does not establish that ci-core-checks is green.
 
 RAN: the historical native selection task `t-mu0hqgw9-17za0` predates the finish plan's recorded selection fix. Reassess current source before treating that stale task as unfinished. The launch-site task remains blocked on owner access and held claims. No broad native or design campaign is resumed from historical notes.
 
@@ -27,7 +27,7 @@ RAN: the historical native selection task `t-mu0hqgw9-17za0` predates the finish
 1. Repair the formatting failure without changing rendered behavior.
 2. Diagnose the actual islands size growth against the owning source and retained CI artifacts. Preserve assertions and thresholds. A supported source repair needs a failing baseline, passing candidate, and appropriate runtime controls. Do not blindly update a size baseline.
 3. Route a protected proposal and assembled repair once to `p60786`, keeping core source out of Muse packets.
-4. Serialize branch integration, push only the approved beta target, and verify required Checks, native workflows, registry, and beta artifact contents. Record actual validation and remaining limitations.
+4. Serialize branch integration, push only the approved beta target, and verify required ci-core-checks, native workflows, registry, and beta artifact contents. Record actual validation and remaining limitations.
 
 ## Current state
 
@@ -38,7 +38,7 @@ Assessment complete; formatting and size repairs are being assigned. No source c
 Owner: `tm/spring-v3-size`; task `t-muuquhxo-17go0`. CI owner `p61058`;
 proposal and assembled substantive reviewer `p60786`. No helpers.
 
-RAN: downloaded starter receipts from Checks `37230632301` at
+RAN: downloaded starter receipts from ci-core-checks `37230632301` at
 `ba31b9ffe029`. The separately emitted islands exceed all three unchanged
 zero-byte thresholds. All page JavaScript counts remain equal to the committed
 baseline. No page or island contains the forbidden artifact families.

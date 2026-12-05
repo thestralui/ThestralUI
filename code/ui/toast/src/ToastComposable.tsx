@@ -1,6 +1,6 @@
 import { createStyledHOC, createRefComponent } from '@thestralui/core'
 import { AnimatePresence } from '@thestralui/animate-presence'
-import { isWeb as runtimeIsWeb } from '@thestralui/constants'
+import { isIos, isWeb as runtimeIsWeb } from '@thestralui/constants'
 import { getGestureHandler } from '@thestralui/native'
 import type { GetProps, ThestralUIElement } from '@thestralui/core'
 import {
@@ -34,6 +34,7 @@ import {
   ToastPositionWrapper,
 } from './ToastItemFrame'
 
+const nativeIos = process.env.THESTRALUI_TARGET === 'native' && isIos
 const isWeb = process.env.THESTRALUI_TARGET === 'web' || runtimeIsWeb
 
 // defaults
@@ -431,7 +432,9 @@ const ToastViewportFrame = styled(View, {
   zIndex: 100000,
   pointerEvents: 'box-none',
   maxWidth: '100%',
-  ...(isWeb && { width: 356 }),
+  // The items are absolute. Android clips accessible and touch bounds to
+  // their parent, so give them the safe screen height to lay out inside.
+  ...(isWeb ? { width: 356 } : { top: 'safe', bottom: 'safe' }),
   minHeight: 1,
 })
 
@@ -558,6 +561,7 @@ const ToastViewport = createStyledHOC(
       return () => document.removeEventListener('keydown', handleKeyDown)
     }, [hotkey, hasToasts, setExpanded])
 
+    const collapsedIosStack = nativeIos && ctx.toasts.length > 1 && !ctx.expanded
     const hotkeyLabel = hotkey.join('+').replace(/Key/g, '').replace(/Digit/g, '')
 
     const onFocusChange = (focused: boolean) => (event: React.FocusEvent) => {
@@ -574,6 +578,17 @@ const ToastViewport = createStyledHOC(
         ref={viewportRef}
         role={isWeb ? 'region' : undefined}
         aria-label={`${label} ${hotkeyLabel}`}
+        {...(nativeIos && {
+          // A collapsed stack is one control. Expanded and single items expose their text and actions.
+          accessible: collapsedIosStack,
+          'aria-label': collapsedIosStack ? label : undefined,
+          ...(collapsedIosStack && {
+            role: 'button' as const,
+            'aria-expanded': false,
+            onAccessibilityTap: () => ctx.setExpanded(true),
+          }),
+          ...(ctx.expanded && { onAccessibilityEscape: () => ctx.setExpanded(false) }),
+        })}
         tabIndex={-1}
         aria-live="polite"
         {...edgeProps}
@@ -1097,6 +1112,7 @@ const ToastItemInner = createStyledHOC(
           <ToastItemFrame
             ref={ref}
             role={toastType === 'error' ? 'alert' : 'status'}
+            {...(nativeIos && { accessible: false })}
             {...(isWeb
               ? { 'aria-live': liveRegion }
               : { accessibilityLiveRegion: liveRegion })}

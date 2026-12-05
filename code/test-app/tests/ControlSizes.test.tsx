@@ -18,6 +18,15 @@ const EXPECTED_CONTROL = { xs: 17, sm: 20, md: 22, lg: 25, xl: 28 } as const
 
 test.beforeEach(async ({ page }) => {
   await setupPage(page, { name: 'ControlSizesCase', type: 'useCase' })
+  const input = page.getByTestId('sizes-input-xs')
+  await expect(input).toHaveCSS('font-family', 'Inter')
+  expect(
+    await input.evaluate(async (el) => {
+      const style = getComputedStyle(el)
+      const faces = await document.fonts.load(style.fontSize + ' ' + style.fontFamily)
+      return faces.some((face) => face.status === 'loaded')
+    })
+  ).toBe(true)
 })
 
 function box(page: Page, testid: string) {

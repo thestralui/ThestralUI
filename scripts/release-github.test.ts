@@ -174,7 +174,7 @@ describe('stable release pull request coordinator', () => {
     })
 
     await expect(mergeStableRelease('2.7.8', targetSha, operations)).rejects.toThrow(
-      'Checks run 8 concluded failure'
+      'ci-core-checks run 8 concluded failure'
     )
     expect(squashMerged).toBe(false)
   })
@@ -216,7 +216,9 @@ describe('stable release pull request coordinator', () => {
       if (conclusion === 'success') {
         await expect(release).resolves.toBe(mergedSha)
       } else {
-        await expect(release).rejects.toThrow('Checks run 41707196228 concluded failure')
+        await expect(release).rejects.toThrow(
+          'ci-core-checks run 41707196228 concluded failure'
+        )
       }
       expect(squashMerged).toBe(conclusion === 'success')
     }
@@ -281,7 +283,7 @@ describe('stable release pull request coordinator', () => {
     ])
   })
 
-  test('rejects a pull request head that changes after Checks', async () => {
+  test('rejects a pull request head that changes after ci-core-checks', async () => {
     let squashMerged = false
     const changedHeadSha = '5'.repeat(40)
     const operations = makeOperations({
@@ -309,7 +311,7 @@ describe('stable release pull request coordinator', () => {
     })
 
     await expect(mergeStableRelease('2.7.8', targetSha, operations)).rejects.toThrow(
-      `head changed from ${releaseSha} to ${changedHeadSha} after Checks`
+      `head changed from ${releaseSha} to ${changedHeadSha} after ci-core-checks`
     )
     expect(squashMerged).toBe(false)
   })

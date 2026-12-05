@@ -6,7 +6,7 @@ import { proveGateRejection, runFixtureGate } from './self-test'
 
 test('removing Linux or restricting hydration to v3 fails the CI gate', async () => {
   const root = await mkdtemp(join(tmpdir(), 'w09-ci-'))
-  const path = '.github/workflows/gates-w09.yml'
+  const path = '.github/workflows/visual-regression.yml'
   const source = await readFile(path, 'utf8')
   try {
     await mkdir(join(root, '.github/workflows'), { recursive: true })

@@ -63,6 +63,21 @@ class ErrorBoundary extends React.Component<
 }
 
 describe('Toast native context', () => {
+  test('gives the native viewport room for absolute toast items', async () => {
+    const tree = await renderNative(
+      <Toast>
+        <Toast.Viewport testID="viewport" portalToRoot={false}>
+          <Toast.List />
+        </Toast.Viewport>
+      </Toast>
+    )
+    const host = tree.root.find(
+      (node) => typeof node.type === 'string' && node.props.testID === 'viewport'
+    )
+    const style = Object.assign({}, ...[host.props.style].flat(Infinity))
+    expect(style).toMatchObject({ top: 0, bottom: 0 })
+  })
+
   test('keeps the close label from a scoped catalog through the native portal fallback', async () => {
     const tree = await renderNative(
       <MessageProvider messages={{ 'toast.close': 'Fermer' }}>

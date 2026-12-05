@@ -60,7 +60,7 @@ async function scrollToEnd() {
       .scroll(250, 'down')
   } else {
     for (let index = 0; index < 6; index++) {
-      await scroll.scroll(250, 'down')
+      await scroll.scroll(250, 'down', 0.5, 0.8)
     }
   }
 }

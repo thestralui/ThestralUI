@@ -13,7 +13,7 @@
 //   node set-version.mjs 3.0.0-beta.1192.1
 //
 // The leaves are not edited: they are generated from the umbrella, both by
-// build-platform-packages.mjs locally and by the staging step in lsp-build.yml.
+// build-platform-packages.mjs locally and by the staging step in release-lsp-binaries.yml.
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'

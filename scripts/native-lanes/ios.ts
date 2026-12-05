@@ -148,6 +148,16 @@ async function qualify(evidence: string) {
     )
     // Release uses the embedded bundle. Generate compiler fixtures before Xcode invokes Metro.
     withEmbeddedCompilerFixturesSync(() => {
+      if (process.env.A107 && process.env.DERIVED_DATA) {
+        run('bash', [
+          resolve(import.meta.dir, '../../.github/scripts/studio-ios-build.sh'),
+          'Release',
+          '--prepared',
+          'thestraluitestapp',
+          'generic/platform=iOS Simulator',
+        ])
+        return
+      }
       run('xcodebuild', [
         '-workspace',
         'ios/thestraluitestapp.xcworkspace',
@@ -190,10 +200,21 @@ async function qualify(evidence: string) {
           W12_JOURNEY: journey,
           W12_EMBEDDED_FIXTURES: '1',
         }
+        // Start XCTest before the broad suite focuses controls and inspects their accessibility tree.
+        const [program, ...prefix] =
+          report === 'detox' && process.env.A107 && process.env.W12_MAESTRO_CLI
+            ? [
+                'bash',
+                resolve(import.meta.dir, '../../.github/scripts/studio-ios-maestro.sh'),
+                'w12-detox',
+                phone,
+              ]
+            : ['bunx']
         // The existing compiler benchmark belongs to W13. Its functional tests still run.
         run(
-          'bunx',
+          program,
           [
+            ...prefix,
             '--no-install',
             'detox',
             'test',

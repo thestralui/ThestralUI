@@ -65,7 +65,7 @@ jobs:
 
 test('stable publishing waits for the read-only PR evidence job', async () => {
   const { jobs } = Bun.YAML.parse(
-    await Bun.file('.github/workflows/release.yml').text()
+    await Bun.file('.github/workflows/release-packages.yml').text()
   ) as {
     jobs: {
       verify_stable_evidence: {
@@ -91,9 +91,9 @@ test('stable publishing waits for the read-only PR evidence job', async () => {
 
 test('release workflows require explicit dispatch confirmation for publication', async () => {
   for (const [file, publishers] of [
-    ['release.yml', ['beta', 'publish_canary', 'publish_stable']],
-    ['lsp-build.yml', ['publish']],
-    ['changelog.yml', ['tagged-release']],
+    ['release-packages.yml', ['beta', 'publish_canary', 'publish_stable']],
+    ['release-lsp-binaries.yml', ['publish']],
+    ['release-changelog.yml', ['tagged-release']],
   ] as const) {
     const workflow = Bun.YAML.parse(
       await Bun.file('.github/workflows/' + file).text()
@@ -109,14 +109,14 @@ test('release workflows require explicit dispatch confirmation for publication',
       >
     }
     expect(workflow.on.workflow_dispatch.inputs.confirm.default).not.toBe('publish')
-    if (file !== 'lsp-build.yml')
+    if (file !== 'release-lsp-binaries.yml')
       expect(Object.keys(workflow.on)).toEqual(['workflow_dispatch'])
     for (const publisher of publishers) {
       const { if: condition, permissions, steps } = workflow.jobs[publisher]
       expect(condition).toContain(
         "github.event_name == 'workflow_dispatch' && inputs.confirm == 'publish'"
       )
-      if (file === 'changelog.yml') continue
+      if (file === 'release-changelog.yml') continue
       expect(permissions.packages).toBe('write')
       expect(
         steps.some(
@@ -125,7 +125,7 @@ test('release workflows require explicit dispatch confirmation for publication',
             step.with['registry-url'] === 'https://npm.pkg.github.com'
         )
       ).toBe(true)
-      if (file === 'lsp-build.yml') {
+      if (file === 'release-lsp-binaries.yml') {
         const commands = steps.flatMap(
           (step) => step.run?.match(/^\s*npm publish .+$/gm) ?? []
         )

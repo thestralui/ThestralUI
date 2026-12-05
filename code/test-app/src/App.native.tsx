@@ -7,7 +7,11 @@ import { Linking, LogBox, ScrollView, Text, useColorScheme } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
 import { LaunchArguments } from 'react-native-launch-arguments'
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context'
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context'
 import { PortalProvider } from 'react-native-teleport'
 import { Button, ThestralUIProvider, YStack } from 'thestralui'
 import config from './thestralui.config'
@@ -120,7 +124,9 @@ function NativeHarness({ theme }: { theme: string }) {
   const insets = useSafeAreaInsets()
   return (
     <ThestralUIProvider config={config} defaultTheme={theme} insets={insets}>
-      <Cases />
+      <SafeAreaView style={{ flex: 1 }}>
+        <Cases />
+      </SafeAreaView>
     </ThestralUIProvider>
   )
 }
