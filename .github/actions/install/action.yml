@@ -16,6 +16,11 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Reserve a CPU group for this Linux job
+      if: runner.environment == 'self-hosted' && runner.os == 'Linux' && runner.arch == 'X64'
+      shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/runner-cpu-groups.py"
+
     - name: Setup Node.js
       uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
       with:
