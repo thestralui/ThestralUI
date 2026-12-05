@@ -892,7 +892,7 @@ test.describe('Toast Stacking Drag Interactions', () => {
   }) => {
     // create first toast
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     // start dragging the first toast
@@ -902,9 +902,10 @@ test.describe('Toast Stacking Drag Interactions', () => {
       steps: 5,
     })
 
-    // while dragging, create more toasts
-    await page.click('[data-testid="toast-success"]')
-    await page.click('[data-testid="toast-error"]')
+    // Activate the controls with the keyboard while the mouse remains pressed.
+    await page.getByTestId('toast-success').press('Enter')
+    await page.getByTestId('toast-error').press('Enter')
+    expect(await getToastCount(page)).toBe(3)
 
     // continue and complete the drag
     await page.mouse.move(box!.x + box!.width / 2 + 100, box!.y + box!.height / 2, {
@@ -916,6 +917,8 @@ test.describe('Toast Stacking Drag Interactions', () => {
 
     // first toast dismissed, two new ones should exist
     expect(await getToastCount(page)).toBe(2)
+    expect(await page.locator('[data-type="success"]').count()).toBe(1)
+    expect(await page.locator('[data-type="error"]').count()).toBe(1)
   })
 
   test('escape key during drag cancels drag and dismisses toast', async ({ page }) => {
