@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 /**
  * Tests for multi-driver animation config: { default: motion, css: cssDriver }
@@ -30,22 +30,7 @@ test.describe('Multi-driver animation config', () => {
     )
     expect(initialOpacity).toBeCloseTo(0.3, 1)
 
-    // use in-browser rAF polling to reliably capture mid-animation frames
-    // (Playwright waitForTimeout is too slow on CI to catch intermediate values)
-    const samples: number[] = await page.evaluate(() => {
-      return new Promise<number[]>((resolve) => {
-        const el = document.querySelector('[data-testid="driver-default"]')!
-        const vals: number[] = []
-        const start = performance.now()
-        function tick() {
-          vals.push(Number(getComputedStyle(el).opacity))
-          if (performance.now() - start < 500) requestAnimationFrame(tick)
-          else resolve(vals)
-        }
-        ;(document.querySelector('[data-testid="toggle-multi"]') as HTMLElement).click()
-        requestAnimationFrame(tick)
-      })
-    })
+    const samples = await sampleToggleOpacity(page, 'driver-default')
 
     const finalOpacity = samples[samples.length - 1]
     expect(finalOpacity).toBeGreaterThan(0.9)
@@ -92,21 +77,7 @@ test.describe('Multi-driver animation config', () => {
       .evaluate((el) => Number(getComputedStyle(el).opacity))
     expect(initialOpacity).toBeCloseTo(0.3, 1)
 
-    // poll via rAF to capture intermediate values reliably in slow CI
-    const samples: number[] = await page.evaluate(() => {
-      return new Promise<number[]>((resolve) => {
-        const el = document.querySelector('[data-testid="driver-none"]')!
-        const vals: number[] = []
-        const start = performance.now()
-        function tick() {
-          vals.push(Number(getComputedStyle(el).opacity))
-          if (performance.now() - start < 500) requestAnimationFrame(tick)
-          else resolve(vals)
-        }
-        ;(document.querySelector('[data-testid="toggle-multi"]') as HTMLElement).click()
-        requestAnimationFrame(tick)
-      })
-    })
+    const samples = await sampleToggleOpacity(page, 'driver-none')
 
     const finalOpacity = samples[samples.length - 1]
     expect(finalOpacity).toBeGreaterThan(0.9)
@@ -205,3 +176,32 @@ test.describe('Multi-driver group hover transitions', () => {
     expect(hoverOpacity).toBeGreaterThan(0.8)
   })
 })
+
+function sampleToggleOpacity(page: Page, testId: string) {
+  return page.getByTestId(testId).evaluate((element) => {
+    const trigger = document.querySelector<HTMLElement>('[data-testid="toggle-multi"]')!
+    return new Promise<number[]>((resolve) => {
+      const values: number[] = []
+      trigger.addEventListener(
+        'click',
+        (event) => {
+          // A busy renderer can deliver a frame callback late. Only count
+          // frames dated within 500 ms of the input that starts the animation.
+          function sample(frameTime: number) {
+            if (frameTime > event.timeStamp + 500) {
+              resolve(values)
+              return
+            }
+            if (frameTime >= event.timeStamp) {
+              values.push(Number(getComputedStyle(element).opacity))
+            }
+            requestAnimationFrame(sample)
+          }
+          requestAnimationFrame(sample)
+        },
+        { capture: true, once: true }
+      )
+      requestAnimationFrame(() => trigger.click())
+    })
+  })
+}

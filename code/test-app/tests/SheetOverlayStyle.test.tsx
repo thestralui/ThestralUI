@@ -22,12 +22,34 @@ async function overlayStyles(page: import('@playwright/test').Page) {
 test('Sheet.Overlay updates caller props while rendered in the sheet root', async ({
   page,
 }) => {
-  await page.getByTestId('sheet-overlay-style-open').click()
+  // Read the elapsed time from the renderer so a late Playwright poll or paint
+  // cannot select an intermediate frame from the opening transition.
+  const [openingDuration] = await Promise.all([
+    page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const onEnd = (event: TransitionEvent) => {
+            if (
+              event.propertyName === 'opacity' &&
+              event.target instanceof Element &&
+              event.target.matches('[data-testid="sheet-overlay-style-overlay"]')
+            ) {
+              document.removeEventListener('transitionend', onEnd)
+              resolve(event.elapsedTime * 1000)
+            }
+          }
+          document.addEventListener('transitionend', onEnd)
+        })
+    ),
+    page.getByTestId('sheet-overlay-style-open').click(),
+  ])
+  expect(openingDuration).toBeLessThanOrEqual(250)
   await expect(page.getByTestId('sheet-overlay-style-frame')).toBeVisible({
     timeout: 5000,
   })
-  await page.waitForTimeout(250)
-
+  const overlay = page.getByTestId('sheet-overlay-style-overlay')
+  await expect(overlay).toHaveCSS('transition-duration', '0.1s')
+  await expect(overlay).toHaveCSS('transition-delay', '0s')
   const initial = await overlayStyles(page)
   expect(initial.backgroundColor).toBe('rgba(210, 40, 40, 0.35)')
   expect(initial.opacity).toBeCloseTo(0.61, 1)
