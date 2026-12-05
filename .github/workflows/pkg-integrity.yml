@@ -1,0 +1,22 @@
+name: pkg-integrity
+on:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: gates-w14-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    uses: ./.github/workflows/ci-gate-workflow-template.yml
+    with:
+      script: gates:w14:tests
+
+  gates:
+    uses: ./.github/workflows/ci-gate-workflow-template.yml
+    with:
+      script: gates:w14:verify

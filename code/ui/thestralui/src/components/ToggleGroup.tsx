@@ -5,6 +5,7 @@
 // color styling, the default active appearance) and the size table: a minimum
 // hit target that can grow with its label.
 // Single skin definition; the shadcn registry item is generated from this file.
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   type ComponentSize,
   createRefComponent,
@@ -23,6 +24,7 @@ export type ToggleGroupSize = ComponentSize | boolean
 
 export const ToggleGroupItem = styled(UiToggleGroup.Item, {
   displayName: 'ToggleGroupItem',
+  ...nativeControlTarget.minimumFrame,
   // "on" swaps the item onto the brand theme rather than recoloring its
   // background, so the fill, the border and the icon (icons read theme.color,
   // they do not inherit CSS color) move together. Checkbox and Switch do the same.

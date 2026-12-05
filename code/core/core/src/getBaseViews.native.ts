@@ -15,5 +15,6 @@ export function getBaseViews() {
     NativeText: rn.unstable_NativeText,
     StyleSheet: rn.StyleSheet || rn.default?.StyleSheet,
     Pressable: rn.Pressable || rn.default?.Pressable,
+    getPixelRatio: (rn.PixelRatio || rn.default?.PixelRatio)?.get,
   }
 }

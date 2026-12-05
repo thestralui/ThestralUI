@@ -321,14 +321,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "075894ecf46fa74e09328512b28a40904ac4e4bfb0009ba153dd2691f34623ae",
-      "path": "code/test-app/tests/PopoverHoverableStress.test.tsx",
-      "rule": "test-selection/skip",
-      "owner": "thestral-ui",
-      "reason": "The popover hover stress case is flaky on slower CI hosts. Establish a deterministic timing assertion.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "2d83ecece88645167819aaf1d0feed799d2949465365f25c23e13f0c8668611a",
       "path": "code/test-app/tests/PopoverMiddlewareSkipRegression.animated.test.tsx",
       "rule": "test-selection/skip",
@@ -414,14 +406,6 @@
       "rule": "test-selection/skip",
       "owner": "thestral-ui",
       "reason": "The adapted dialog sheet does not consistently activate at a 500px viewport on CI.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8986832b2d1c86912e8097396604ab85d42ebe9cafb170dbb3326b2e5bf2e085",
-      "path": "code/test-app/tests/StyleValidation.test.tsx",
-      "rule": "test-selection/skip",
-      "owner": "thestral-ui",
-      "reason": "Only the Darwin screenshot baseline exists. Capture and review the Linux image.",
       "expires": "2027-03-01"
     },
     {

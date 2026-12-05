@@ -103,6 +103,8 @@ case "$PLATFORM" in
   ios)
     CONFIG="ios.sim.debug"
     APP_PATH="ios/build/Build/Products/Debug-iphonesimulator/thestraluitestapp.app"
+    # The Studio lanes build into their own DerivedData and pass the app path in.
+    if [ -n "${DETOX_IOS_APP_PATH:-}" ]; then APP_PATH="$DETOX_IOS_APP_PATH"; fi
     BUILD_CMD="bun run detox:build:ios"
     ;;
   android)

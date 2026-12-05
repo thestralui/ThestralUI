@@ -28,6 +28,6 @@ bun run generate:rust   # write src/generated.rs and tests/vectors.json
 bun run check:rust      # fail if what is on disk differs
 ```
 
-`checks.yaml` runs `check:rust` and `cargo test --workspace` on every push. When
+`ci-core-checks.yml` runs `check:rust` and `cargo test --workspace` on every push. When
 you change a modifier name, an alias, a platform, or anything the parser
 decides, regenerate and commit both files with the change.

@@ -1,0 +1,215 @@
+name: test-integrity
+on:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: gates-w07-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    uses: ./.github/workflows/ci-gate-workflow-template.yml
+    with:
+      script: gates:w07
+
+  unit-reports:
+    name: reports (vitest)
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (vars.MACOS_RUNS_ON || vars.LINUX_RUNS_ON) || '"ubuntu-24.04"') }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install
+      - name: Install the comparison fixture's pinned dependencies
+        run: npm ci --ignore-scripts --prefix code/comparisons/tailwind-coverage
+      - run: bun scripts/gates/test-reports.gate.ts run vitest
+        if: "!cancelled()"
+        env:
+          CI: 'true'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: "!cancelled()"
+        with:
+          name: test-reports-vitest-${{ github.sha }}
+          overwrite: true
+          path: test-results/integrity/**/*.json
+          if-no-files-found: error
+
+  browser-shards:
+    name: browser shard ${{ matrix.shard }}/12
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
+    container: ${{ ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) || !contains(fromJSON(vars.LINUX_RUNS_ON || '[]'), 'self-hosted')) && 'mcr.microsoft.com/playwright:v1.65.2-noble@sha256:3f936b2fe433744e8e63bb238a2659b9eb1fdd201d7aa65e4c43f2a84726f97c' || '' }}
+    strategy:
+      fail-fast: false
+      # Bound concurrent browser workers while integration shares the Linux pool.
+      max-parallel: 6
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    env:
+      SHARD: ${{ matrix.shard }}/12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Prepare the browser container for Git and Firefox
+        if: runner.environment == 'github-hosted'
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          chown "$(id -u)" "$HOME"
+      - uses: ./.github/actions/install
+      - name: Plan the shard's fixtures
+        id: plan
+        shell: bash
+        run: |
+          suites=$(bun scripts/gates/test-reports.gate.ts plan-playwright "$SHARD")
+          echo "suites=$suites" >> "$GITHUB_OUTPUT"
+      - run: bunx playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium firefox webkit
+      - name: Keep compiler crash dumps out of the source checkout
+        if: runner.environment == 'self-hosted' && runner.os == 'Linux' && runner.arch == 'X64'
+        shell: bash
+        run: |
+          if [[ -e /sys/devices/system/cpu/cpu0/regs/identification/midr_el1 ]]; then
+            startup=$(mktemp "$RUNNER_TEMP/w07-shell-XXXXXXXX")
+            if [[ -r ${BASH_ENV:-} ]]; then
+              printf 'source %q\n' "$BASH_ENV" > "$startup"
+            fi
+            printf '%s\n' 'ulimit -c 0' >> "$startup"
+            printf 'BASH_ENV=%s\n' "$startup" >> "$GITHUB_ENV"
+          fi
+      - name: Build the fixtures served by the browser suites
+        if: contains(fromJSON(steps.plan.outputs.suites), 'code/tests/zero-runtime')
+        working-directory: code/tests/zero-runtime
+        run: python3 "$GITHUB_WORKSPACE/scripts/run-browser-shard.py" bun run receipts
+      - name: Measure the starter and prepare its browser fixtures
+        if: "!cancelled() && contains(fromJSON(steps.plan.outputs.suites), 'code/starters/zero-runtime')"
+        working-directory: code/starters/zero-runtime
+        run: python3 "$GITHUB_WORKSPACE/scripts/run-browser-shard.py" bun run measure
+      - name: Start the documentation site for its browser tests
+        if: "!cancelled() && contains(fromJSON(steps.plan.outputs.suites), 'docs/site')"
+        working-directory: docs/site
+        run: |
+          PORT=19650 bun run dev > "$RUNNER_TEMP/w07-site.log" 2>&1 &
+          curl --fail --retry 60 --retry-delay 2 --retry-connrefused http://127.0.0.1:19650/ --output /dev/null
+          echo "W07_DOCS_PORT=19650" >> "$GITHUB_ENV"
+      - name: Run registered browser cases
+        run: python3 scripts/run-browser-shard.py bun scripts/gates/test-reports.gate.ts shard-playwright "$SHARD"
+        if: "!cancelled()"
+        env:
+          CI: 'true'
+          W07_SHARE_TEST_APP: '1'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: "!cancelled()"
+        with:
+          name: w07-browser-${{ matrix.shard }}
+          overwrite: true
+          path: test-results/integrity/w07-shard
+          if-no-files-found: error
+      - name: Upload browser comparison images
+        if: >-
+          failure() &&
+          hashFiles('test-results/integrity/playwright-*/suite-*/**/*-actual.png') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: browser-differences-${{ github.sha }}-${{ matrix.shard }}
+          overwrite: true
+          retention-days: 7
+          path: test-results/integrity/playwright-*/suite-*/**/*-actual.png
+          if-no-files-found: error
+
+  browser-reports:
+    name: reports (playwright)
+    needs: browser-shards
+    if: always()
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
+    steps:
+      - name: Require every shard to finish
+        if: cancelled() || needs.browser-shards.result == 'cancelled' || needs.browser-shards.result == 'skipped'
+        run: exit 1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          pattern: w07-browser-*
+          path: ${{ runner.temp }}/w07-browser
+      - name: Merge all shards and verify the full browser roster
+        run: bun scripts/gates/test-reports.gate.ts merge-playwright 12 "$RUNNER_TEMP/w07-browser"
+      - name: Require successful shard jobs
+        if: needs.browser-shards.result != 'success'
+        run: exit 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: "!cancelled()"
+        with:
+          name: test-reports-playwright-${{ github.sha }}
+          overwrite: true
+          path: test-results/integrity/playwright-merged-*/*.json
+          if-no-files-found: error
+
+  candidate-bundle:
+    outputs:
+      parent: ${{ steps.base.outputs.parent }}
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - id: base
+        run: echo "parent=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/install
+      - name: Build the styled-view fixture with source maps
+        working-directory: code/comparisons/thestralui-bench
+        run: node "$GITHUB_WORKSPACE/node_modules/.bin/vite" build --mode baseline-styled-view --sourcemap --outDir "$RUNNER_TEMP/styled-view"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: styled-view-${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
+          overwrite: true
+          path: ${{ runner.temp }}/styled-view/assets
+          if-no-files-found: error
+
+  trusted:
+    needs: candidate-bundle
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (vars.MACOS_RUNS_ON || vars.LINUX_RUNS_ON) || '"ubuntu-24.04"') }}
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || needs.candidate-bundle.outputs.parent }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          ref: ${{ env.HEAD_SHA }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: trusted/.node-version
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version-file: trusted/package.json
+          no-cache: ${{ runner.environment == 'self-hosted' }}
+      - run: bun install --frozen-lockfile --ignore-scripts
+        working-directory: trusted
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: styled-view-${{ env.HEAD_SHA }}
+          path: ${{ runner.temp }}/styled-view
+      - name: Check candidate bytes against the base ceiling
+        working-directory: trusted
+        run: |
+          git -C ../candidate log -1 --format='Size report commit=%H tree=%T'
+          node code/comparisons/check-styled-view-size.mts --assets "$RUNNER_TEMP/styled-view"
+      - name: Compare candidate Git objects using the base judge
+        if: "!cancelled()"
+        working-directory: trusted
+        run: bun scripts/gates/no-weakening.gate.ts --candidate ../candidate --base "$BASE_SHA" --head "$HEAD_SHA"

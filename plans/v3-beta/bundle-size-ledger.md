@@ -34,7 +34,7 @@ saves a further 347 Vite, 381 Next, 264 Metro and 280 styled View bytes.
 [Per-commit measurements and validation](release-size-attribution-2026-10-08.json)
 record the smaller correctness fixes and their individual costs.
 
-RAN Linux starter artifacts from Checks
+RAN Linux starter artifacts from ci-core-checks
 [37735129959](https://github.com/roopism/thestralUI) and
 [37740276698](https://github.com/roopism/thestralUI): all six
 graphs build with zero forbidden modules or compiler violations. Their JS, CSS
@@ -599,7 +599,7 @@ the local results above do not assert those delivery results.
 
 ## Rendered HOC variant ownership without a parent walk (2026-10-06)
 
-RAN: `64c9ea7904` superseded the native-background repair's Checks run and
+RAN: `64c9ea7904` superseded the native-background repair's ci-core-checks run and
 introduced fresh island growth. On the same pinned toolchain, its styled-view
 bundle is 29,950 gzip bytes and its islands are 73,370 / 73,380 / 124,091.
 The direct parent, `8764bf3916`, passes all four unchanged ceilings.
@@ -675,7 +675,7 @@ Receipts and rejected candidates remain in the external evidence directory.
 ## Vendor-free CSS property registry budget (2026-10-09)
 
 RAN: after removing 325 generated vendor names and deduplicating names owned
-by existing tables, Linux Checks 37915344853 on 008b8760b4 measured the
+by existing tables, Linux ci-core-checks 37915344853 on 008b8760b4 measured the
 following with Node 24.16.0. The accepted remaining cost is about 2 KB per
 fixture. This records the runtime cost of the additional unprefixed CSS names.
 

@@ -1,0 +1,6 @@
+#!/bin/bash
+set -eu
+if [[ ${RUNNER_ENVIRONMENT:?} == self-hosted && ${RUNNER_OS:?} == macOS ]]; then
+  exec "${GITHUB_WORKSPACE:?}/.github/scripts/studio-shell" "$@"
+fi
+exec /bin/bash --noprofile --norc -eo pipefail "$@"

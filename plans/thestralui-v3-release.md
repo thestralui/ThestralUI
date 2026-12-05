@@ -6,9 +6,9 @@ Main merge and stable publication need the owner's direct word to the release se
 
 ## Scope
 
-- Repair v3-beta Checks and beta publication at their causes.
+- Repair v3-beta ci-core-checks and beta publication at their causes.
 - Carry the twelve main-only v2 fixes into v3 without rewriting shared history.
-- Validate Checks, Release, Site, Registry, Detox and Maestro on one beta tip.
+- Validate ci-core-checks, release-packages, Site, ci-registry-integrity, Detox and Maestro on one beta tip.
 - Confirm the stable workflow computes 3.0.0, and record release notes.
 - Share the site for owner review once the beta is green.
 - Main merge and publication are held for new explicit owner approval, including the coordinator's final steps.
@@ -16,11 +16,11 @@ Main merge and stable publication need the owner's direct word to the release se
 
 CI owner: thestralui-v3-release until handoff. REVIEW: none.
 
-Draft delivery branch: v3-release-readiness. The earlier tm/v3-release-readiness save point remains on origin. This v3-prefixed branch exercises Checks, Registry, Detox and Maestro without pushing the release-producing v3-beta branch. No main pull request or release dispatch was created.
+Draft delivery branch: v3-release-readiness. The earlier tm/v3-release-readiness save point remains on origin. This v3-prefixed branch exercises ci-core-checks, ci-registry-integrity, Detox and Maestro without pushing the release-producing v3-beta branch. No main pull request or release dispatch was created.
 
 ## Initial evidence
 
-RAN: origin/v3-beta e1886583a15d37fa9a054916580bdb009b4a786f has 2719 beta-only commits and twelve main-only commits versus origin/main 5918dae347. Checks 37613039998 failed in typechecking, web unit tests, two integration color tests and the zero-runtime starter size baseline. Release 37613040043 was a canary, with beta skipped, and failed because npm accepted but never exposed @thestralui/react-native-use-pressable at the candidate version.
+RAN: origin/v3-beta e1886583a15d37fa9a054916580bdb009b4a786f has 2719 beta-only commits and twelve main-only commits versus origin/main 5918dae347. ci-core-checks 37613039998 failed in typechecking, web unit tests, two integration color tests and the zero-runtime starter size baseline. release-packages 37613040043 was a canary, with beta skipped, and failed because npm accepted but never exposed @thestralui/react-native-use-pressable at the candidate version.
 
 The coordinator confirmed porting the twelve main-only commits with provenance, without a merge or rebase of beta.
 
@@ -28,7 +28,7 @@ The coordinator confirmed porting the twelve main-only commits with provenance, 
 
 RAN: the failed canary package is now visible at npm with releaseSourceCommit e1886583a15d37fa9a054916580bdb009b4a786f. Its initial upload returned HTTP 202 and retries returned a staged-version conflict. The failure was an availability timeout; the registry eventually exposed the version. The next beta publication remains required.
 
-INFERRED from the release script and current 2.7.7 package manifests: main dispatch with release=major prepares 3.0.0, which publishes to latest. Confirm the merged manifest immediately before dispatch. Stable language-server packages need the separate lsp-build.yml publication path; release.yml only dispatches that path for beta.
+INFERRED from the release script and current 2.7.7 package manifests: main dispatch with release=major prepares 3.0.0, which publishes to latest. Confirm the merged manifest immediately before dispatch. Stable language-server packages need the separate release-lsp-binaries.yml publication path; release-packages.yml only dispatches that path for beta.
 
 Hosting: github.com/roopism/thestralUI becomes the static v3 build on the thestralui-dev Cloudflare worker with no server routes; the release session moves the primary domain from Railway at publication. The existing launch article is code/thestralui.dev/data/blog/version-three.mdx.
 
@@ -85,6 +85,6 @@ RAN: the final pre-Next-upgrade starter measurement built all six integrations w
 
 RAN parent artifact probe under a directly invoked Node 24.16.0: removing the canonical table from a diagnostic copy still leaves 73821 gzip bytes, above the Vite ceiling. Front-coded diagnostic encodings produce 77314 or 77391 bytes, larger than the current encoding. None of these destructive diagnostic transformations was applied to source. This rules out treating table encoding alone as the complete repair. The unchanged measure.mjs must pass before claiming size readiness; it currently does not.
 
-No ceiling, assertion, retry or skip was changed. Source publication and main merge remain held. Checks, Registry, Detox and Maestro can validate a v3-prefixed draft; Release only publishes on a v3-beta push or an explicitly authorized dispatch. Site deployment and npm tarball verification remain pending.
+No ceiling, assertion, retry or skip was changed. Source publication and main merge remain held. ci-core-checks, ci-registry-integrity, Detox and Maestro can validate a v3-prefixed draft; release-packages only publishes on a v3-beta push or an explicitly authorized dispatch. Site deployment and npm tarball verification remain pending.
 
 RAN after the Next pin and regenerated HOC consumer declarations: root typecheck, lint and checks pass; the critical-advisory gate reports no critical advisories and the CSS generator is current. Evidence: /tmp/thestralui-v3-{types,lint,check}-next.log, /tmp/thestralui-v3-advisories.log, /tmp/thestralui-v3-css-current.log. The coordinator has a request for a dedicated bundle optimization lane. This session retains draft CI ownership while that assignment is pending.

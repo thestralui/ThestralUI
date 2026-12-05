@@ -48,6 +48,7 @@ it('exposes separate accessible native controls for selection and removal', asyn
       onSelectedChange={change}
       onRemove={remove}
       removeLabel="Clear mint"
+      messages={{ removeMark: '−' }}
     >
       Mint
     </Chip>
@@ -60,6 +61,13 @@ it('exposes separate accessible native controls for selection and removal', asyn
     accessibilityState: { busy: true, selected: true },
   })
   expect(close.props.accessibilityRole).toBe('button')
+  const mark = close.find(
+    (node) =>
+      typeof node.type === 'string' &&
+      node.children.includes('−') &&
+      node.props.accessible === false
+  )
+  expect(mark.children).toContain('−')
   for (const target of [chip, close]) {
     const style = Object.assign({}, ...[target.props.style].flat(Infinity))
     expect(style.minWidth).toBeGreaterThanOrEqual(44)

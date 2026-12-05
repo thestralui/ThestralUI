@@ -39,10 +39,11 @@ test.describe('animatedBy prop', () => {
       return new Promise<number[]>((resolve) => {
         const el = document.querySelector(`[data-testid="${testId}"]`)!
         const vals: number[] = []
+        // A delayed callback still reads the style of its animation frame.
         const start = performance.now()
-        function tick() {
+        function tick(frameTime: number) {
           vals.push(Number(getComputedStyle(el).opacity))
-          if (performance.now() - start < 600) requestAnimationFrame(tick)
+          if (frameTime - start < 600) requestAnimationFrame(tick)
           else resolve(vals)
         }
         ;(document.querySelector('[data-testid="toggle-trigger"]') as HTMLElement).click()
@@ -89,9 +90,9 @@ test.describe('animatedBy prop', () => {
         const el = document.querySelector(`[data-testid="${testId}"]`)!
         const vals: number[] = []
         const start = performance.now()
-        function tick() {
+        function tick(frameTime: number) {
           vals.push(Number(getComputedStyle(el).opacity))
-          if (performance.now() - start < 600) requestAnimationFrame(tick)
+          if (frameTime - start < 600) requestAnimationFrame(tick)
           else resolve(vals)
         }
         ;(document.querySelector('[data-testid="toggle-trigger"]') as HTMLElement).click()

@@ -10,6 +10,8 @@ type InternalHooks = {
     getBaseViews?: () => {
         View: any;
         Text: any;
+        Pressable?: unknown;
+        getPixelRatio?: () => number;
         TextAncestor: any;
         NativeText?: any;
     };

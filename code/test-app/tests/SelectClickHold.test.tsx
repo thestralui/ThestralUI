@@ -120,24 +120,26 @@ test.describe('Select Click and Hold', () => {
     await page.keyboard.press('Escape')
     await page.waitForTimeout(200)
 
-    // Now do a fast click-move-release (under 300ms)
+    // Keep input delivery delays outside the menu's 300 ms selection guard.
+    await page.clock.install({ time: 0 })
+    await page.clock.pauseAt(60_000)
+
     await page.mouse.move(
       triggerBox!.x + triggerBox!.width / 2,
       triggerBox!.y + triggerBox!.height / 2
     )
     await page.mouse.down()
 
-    // Wait just a tiny bit - not enough for the guard
-    await page.waitForTimeout(50)
+    await expect(appleItem).toBeVisible()
+    await page.clock.runFor(50)
 
-    // Move toward where apple would be and release quickly
-    await page.mouse.move(
-      appleBox!.x + appleBox!.width / 2,
-      appleBox!.y + appleBox!.height / 2
-    )
+    // Release over Apple while the opening guard is active.
+    await appleItem.hover({
+      position: { x: appleBox!.width / 2, y: appleBox!.height / 2 },
+    })
     await page.mouse.up()
 
-    await page.waitForTimeout(200)
+    await page.clock.runFor(200)
 
     // The menu might still be open (that's fine) but nothing should be selected
     const triggerText = await trigger.textContent()

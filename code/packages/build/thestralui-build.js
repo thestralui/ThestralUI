@@ -891,6 +891,8 @@ async function buildUnlocked({ skipTypes, cleanOutput = !shouldWatch } = {}) {
     const start = Date.now()
     const distBuild = {
       available: new Set(),
+      // The native CJS, ESM and JSX emits use the same SWC input and options.
+      nativeTransforms: new Map(),
       outputs: new Set(),
       removals: new Set(),
       writes: new Map(),
@@ -1487,7 +1489,7 @@ async function esbuildWriteIfChanged(
         ...(platform === 'native' && !opts.bundle
           ? [
               // class isnt supported by hermes
-              es5Plugin(),
+              es5Plugin(distBuild.nativeTransforms),
             ]
           : []),
       ].filter(Boolean),

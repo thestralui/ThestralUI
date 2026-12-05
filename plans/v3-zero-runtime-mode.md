@@ -2448,7 +2448,7 @@ ordering is what makes the comparison a comparison.
 
 ### CI
 
-`v3-zero-runtime` in `.github/workflows/checks.yaml`, a two-entry matrix so the
+`v3-zero-runtime` in `.github/workflows/ci-core-checks.yml`, a two-entry matrix so the
 fixture and the starter get a runner each. That is deliberate on both counts the
 brief named: the Metro receipts key their plan cache on the project's own
 sources, so a second integration building in the same root re-keys it mid-run;

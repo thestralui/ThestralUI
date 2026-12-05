@@ -6,7 +6,7 @@ From the repository root, run `bun run gates` for every gate or `bun run gates c
 
 1. Create `scripts/gates/<name>.gate.ts` using a lowercase name with digits or hyphens. Export a default object satisfying `Gate` from `./run`, or the named exports `name`, `description` and `run`. The exported name must match the filename.
 2. Implement `async run()` against the repository at `process.cwd()`. Return `{ violations, notes }`. Give each violation a repository-relative `path` with forward slashes, a stable `rule` and a `snippet` identifying the offending expression. Optional `line` and `message` fields make the diagnostic actionable. Return notes as strings. Throw if a required scan or external tool fails.
-3. Add a root script `"gates:<name>": "bun run gates <name>"`. The workstream's `gates:<slug>` script runs its self-tests and gates. Copy the commented caller in `.github/workflows/gates-template.yml` to `.github/workflows/gates-<slug>.yml` and set its root script.
+3. Add a root script `"gates:<name>": "bun run gates <name>"`. The workstream's `gates:<slug>` script runs its self-tests and gates. Copy the commented caller in `.github/workflows/ci-gate-workflow-template.yml` to `.github/workflows/<workflow-name>.yml` and set its root script.
 
 The working example scans text files under `code/` for opening or closing Git conflict markers. It includes tracked and non-ignored untracked files. In a plain source export it uses Git's filesystem scan and honors ignore rules. [Gate implementation](./conflict-markers.gate.ts)
 

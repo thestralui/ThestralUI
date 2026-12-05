@@ -94,7 +94,8 @@ async function qualify(evidence: string) {
   mkdirSync(reports, { recursive: true })
   for (const file of ['detox', 'device', ...journeys])
     rmSync(join(reports, file + '.json'), { force: true })
-  const derived = mkdtempSync(join(tmpdir(), 'thestralui-w12-ios-build-'))
+  const scratch = mkdtempSync(join(tmpdir(), 'thestralui-w12-ios-build-'))
+  const derived = process.env.DERIVED_DATA || scratch
   const env = {
     ...process.env,
     EXPO_NO_TELEMETRY: '1',
@@ -108,12 +109,13 @@ async function qualify(evidence: string) {
     execFileSync(cmd, args, { cwd: testApp, env: { ...env, ...extra }, stdio: 'inherit' })
   const output = (cmd: string, args: string[]) =>
     execFileSync(cmd, args, { cwd: testApp, env, encoding: 'utf8' }).trim()
-  const sim: Sim = (...args) => output('xcrun', ['simctl', ...args])
+  const simSet = process.env.SIM_SET ? ['--set', process.env.SIM_SET] : []
+  const sim: Sim = (...args) => output('xcrun', ['simctl', ...simSet, ...args])
   const name = 'thestralui-w12-' + randomUUID()
   let udid: string | undefined
   const ios = join(testApp, 'ios')
   const generated = !existsSync(ios)
-  const maestroHome = join(derived, 'maestro-home')
+  const maestroHome = join(scratch, 'maestro-home')
   mkdirSync(maestroHome)
   const maestroEnv = {
     JAVA_TOOL_OPTIONS: [
@@ -146,6 +148,16 @@ async function qualify(evidence: string) {
     )
     // Release uses the embedded bundle. Generate compiler fixtures before Xcode invokes Metro.
     withEmbeddedCompilerFixturesSync(() => {
+      if (process.env.A107 && process.env.DERIVED_DATA) {
+        run('bash', [
+          resolve(import.meta.dir, '../../.github/scripts/studio-ios-build.sh'),
+          'Release',
+          '--prepared',
+          'thestraluitestapp',
+          'generic/platform=iOS Simulator',
+        ])
+        return
+      }
       run('xcodebuild', [
         '-workspace',
         'ios/thestraluitestapp.xcworkspace',
@@ -188,10 +200,21 @@ async function qualify(evidence: string) {
           W12_JOURNEY: journey,
           W12_EMBEDDED_FIXTURES: '1',
         }
+        // Start XCTest before the broad suite focuses controls and inspects their accessibility tree.
+        const [program, ...prefix] =
+          report === 'detox' && process.env.A107 && process.env.W12_MAESTRO_CLI
+            ? [
+                'bash',
+                resolve(import.meta.dir, '../../.github/scripts/studio-ios-maestro.sh'),
+                'w12-detox',
+                phone,
+              ]
+            : ['bunx']
         // The existing compiler benchmark belongs to W13. Its functional tests still run.
         run(
-          'bunx',
+          program,
           [
+            ...prefix,
             '--no-install',
             'detox',
             'test',
@@ -271,7 +294,7 @@ async function qualify(evidence: string) {
     try {
       if (udid) sim('delete', udid)
     } finally {
-      rmSync(derived, { recursive: true, force: true })
+      rmSync(scratch, { recursive: true, force: true })
       if (generated) rmSync(ios, { recursive: true, force: true })
     }
   }

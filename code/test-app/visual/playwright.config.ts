@@ -3,7 +3,8 @@ import { resolve } from 'node:path'
 import { engines } from './matrix'
 
 const port = process.env.PORT || '19010'
-const baseURL = `http://localhost:${port}`
+const sharedApp = process.env.W07_TEST_APP_ORIGIN
+const baseURL = sharedApp || `http://localhost:${port}`
 const browserNames =
   process.env.W09_CHROMIUM_ONLY === '1' ? (['chromium'] as const) : engines
 
@@ -30,12 +31,14 @@ export default defineConfig({
     name: browserName,
     use: { browserName },
   })),
-  webServer: {
-    cwd: resolve(__dirname, '..'),
-    command: 'bun run start:web',
-    env: { PORT: port },
-    url: baseURL,
-    reuseExistingServer: process.env.REUSE_SERVER === '1',
-    timeout: 120_000,
-  },
+  webServer: sharedApp
+    ? undefined
+    : {
+        cwd: resolve(__dirname, '..'),
+        command: 'bun run start:web',
+        env: { PORT: port },
+        url: baseURL,
+        reuseExistingServer: process.env.REUSE_SERVER === '1',
+        timeout: 120_000,
+      },
 })

@@ -102,6 +102,11 @@ export const SheetHandle = createStyledHOC(
   SheetHandleFrame,
   (propsIn: SheetScopedProps<{}>, forwardedRef) => {
     const { scope, ...props }: SheetViewProps = propsIn
+    if (process.env.THESTRALUI_TARGET === 'native') {
+      // Native style wrappers can forward empty press callbacks with their hover styles.
+      if (props.onPressIn === undefined) delete props.onPressIn
+      if (props.onPress === undefined) delete props.onPress
+    }
     const context = useSheetContext(scope)
     const messages = useMessages()
     const composedRef = useComposedRefs<ThestralUIElement>(

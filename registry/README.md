@@ -64,7 +64,7 @@ bun run registry:write-consumers  # write generated copies into write-authorized
 bun ./scripts/generate-registry.ts drift --only-authorized --strict
 ```
 
-## CI (`.github/workflows/registry.yml`)
+## CI (`.github/workflows/ci-registry-integrity.yml`)
 
 1. **generate** — artifacts up to date + shadcn-valid + blank-app copies match the skin source.
 2. **web** — build the packages the app needs, install the item into

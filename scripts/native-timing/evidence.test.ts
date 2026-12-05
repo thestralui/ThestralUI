@@ -2,6 +2,7 @@ import { afterAll, expect, test } from 'bun:test'
 import { execFileSync, spawnSync } from 'node:child_process'
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -279,6 +280,34 @@ test('P-24 excludes competing VMs, simulators, builds and a leftover reservation
       'EEXIST'
     )
   } finally {
+    rmSync(temp, { recursive: true, force: true })
+  }
+})
+
+test('P-24 releases an uninitialized reservation when its process group lookup fails', async () => {
+  const temp = mkdtempSync(join(tmpdir(), 'w13-claim-'))
+  const lock = join(temp, 'lock')
+  const dir = join(temp, 'evidence')
+  const originalPath = process.env.PATH
+  try {
+    process.env.PATH = temp
+    const attempt = reserved(
+      dir,
+      async () => {
+        throw Error('Work started')
+      },
+      lock
+    )
+    process.env.PATH = originalPath
+    await expect(attempt).rejects.toMatchObject({
+      code: 'ENOENT',
+      spawnargs: ['-o', 'pgid=', '-p', String(process.pid)],
+    })
+    expect(existsSync(lock)).toBe(false)
+    expect(existsSync(join(dir, 'final-budget-failure.json'))).toBe(true)
+    expect(existsSync(join(dir, 'reservation-end.json'))).toBe(false)
+  } finally {
+    process.env.PATH = originalPath
     rmSync(temp, { recursive: true, force: true })
   }
 })

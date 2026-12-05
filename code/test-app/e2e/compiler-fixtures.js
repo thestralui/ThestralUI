@@ -4,6 +4,7 @@ const {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   renameSync,
   rmSync,
 } = require('node:fs')
@@ -23,12 +24,14 @@ const compilerFixtures = [
     testFile: 'e2e/CompilerTernaryActive.test.ts',
     sourceFile: 'src/usecases/CompilerTernaryActive.tsx',
     nativeFile: 'src/usecases/CompilerTernaryActive.native.tsx',
+    checkedIn: true,
     extraArgs: [],
   },
   {
     testFile: 'e2e/NativeRegistryCorrectness.test.ts',
     sourceFile: 'src/usecases/NativeRegistryCorrectnessCase.tsx',
     nativeFile: 'src/usecases/NativeRegistryCorrectnessCase.native.tsx',
+    checkedIn: true,
     extraArgs: [],
     env: { THESTRALUI_NATIVE_FAST_PATH: '1' },
   },
@@ -104,7 +107,50 @@ function getCompilerFixturesForSelectedTests() {
   return compilerFixtures
 }
 
-function buildCompilerFixtures(selectedFixtures, root = projectRoot) {
+function verifyCheckedInFixture(root, generatedPath, nativePath) {
+  // Metro loads the checked-in module. Verify fresh compiler output without replacing its source.
+  const workspace = join(root, '../..')
+  execFileSync(
+    'bun',
+    [
+      'run',
+      'format',
+      '-c',
+      join(workspace, '.oxfmtrc.jsonc'),
+      '--threads=1',
+      generatedPath,
+    ],
+    { cwd: workspace, stdio: 'pipe' }
+  )
+  const generated = readFileSync(generatedPath, 'utf8')
+  const checkedIn = readFileSync(nativePath, 'utf8')
+  const { transformSync } = require('@babel/core')
+  for (const platform of ['ios', 'android']) {
+    for (const isDev of [false, true]) {
+      const options = {
+        cwd: root,
+        filename: nativePath,
+        caller: { name: 'metro', platform, engine: 'hermes', isDev },
+        comments: false,
+        compact: true,
+        sourceMaps: false,
+      }
+      if (
+        transformSync(generated, options).code !== transformSync(checkedIn, options).code
+      ) {
+        throw new Error(
+          `Compiled fixture differs from ${nativePath} on ${platform} (dev=${isDev})`
+        )
+      }
+    }
+  }
+}
+
+function buildCompilerFixtures(
+  selectedFixtures,
+  root = projectRoot,
+  preserveCheckedIn = false
+) {
   if (selectedFixtures.length === 0) {
     return
   }
@@ -144,7 +190,9 @@ function buildCompilerFixtures(selectedFixtures, root = projectRoot) {
           `Expected compiler fixture was not generated: ${fixture.nativeFile}`
         )
       }
-      renameSync(outputPath, nativePath)
+      if (preserveCheckedIn && fixture.checkedIn)
+        verifyCheckedInFixture(root, outputPath, nativePath)
+      else renameSync(outputPath, nativePath)
     } finally {
       rmSync(outputDir, { recursive: true, force: true })
     }
@@ -152,7 +200,7 @@ function buildCompilerFixtures(selectedFixtures, root = projectRoot) {
 }
 
 function buildCompilerFixturesForSelectedTests() {
-  buildCompilerFixtures(getCompilerFixturesForSelectedTests())
+  buildCompilerFixtures(getCompilerFixturesForSelectedTests(), projectRoot, true)
 }
 
 function withEmbeddedCompilerFixturesSync(

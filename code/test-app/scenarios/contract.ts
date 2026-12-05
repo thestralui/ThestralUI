@@ -13,7 +13,7 @@ const roles = [
   'text',
 ] as const
 export type Role = (typeof roles)[number]
-export type Target = { role: Role; name: string }
+export type Target = { role: Role; name: string; heading?: true }
 type Step = { target: Target } & (
   | { act: 'activate' }
   | { expect: 'visible' | 'busy' }
@@ -44,7 +44,11 @@ function keys(value: object, expected: string[]) {
 }
 
 function validateTarget(target: Target) {
-  keys(target, ['role', 'name'])
+  keys(target, target.heading ? ['role', 'name', 'heading'] : ['role', 'name'])
+  if (target.heading) {
+    assert.equal(target.role, 'text')
+    assert.equal(target.heading, true)
+  }
   assert(roles.includes(target.role), 'unknown role')
   assert.equal(typeof target.name, 'string')
   assert(
@@ -54,7 +58,7 @@ function validateTarget(target: Target) {
 }
 
 export function readScenarios(directory: string): Scenario[] {
-  const files = readdirSync(directory)
+  const files = [...readdirSync(directory)]
     .filter((file) => file.endsWith('.json'))
     .sort()
   assert.deepEqual(

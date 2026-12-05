@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import type { Gate } from './run'
 
-const workflowPath = '.github/workflows/gates-w09.yml'
+const workflowPath = '.github/workflows/visual-regression.yml'
 type Job = {
   if?: string
   'runs-on': string
@@ -12,18 +12,27 @@ type Job = {
 export default {
   name: 'w09-ci',
   description:
-    'Require the Linux and macOS matrix and production hydration on every push, PR and merge group.',
+    'Require browser and hydration coverage on PRs, merge groups, nightly builds and manual runs.',
   async run() {
     const workflow = Bun.YAML.parse(await Bun.file(workflowPath).text()) as {
-      on: string[] | Record<string, unknown>
+      on: Record<string, unknown>
       jobs: { gates: Job; 'v3-ssr-hydration': Job }
     }
-    for (const event of ['push', 'pull_request', 'merge_group']) {
-      const enabled = Array.isArray(workflow.on)
-        ? workflow.on.includes(event)
-        : event in workflow.on && Object.keys(workflow.on[event] ?? {}).length === 0
+    if (!workflow.on || typeof workflow.on !== 'object' || Array.isArray(workflow.on)) {
+      throw new Error('W09 requires an explicit event mapping')
+    }
+    assert.ok(!('push' in workflow.on), 'W09 duplicates the main smoke on push')
+    for (const event of ['pull_request', 'merge_group', 'workflow_dispatch']) {
+      const enabled =
+        Object.hasOwn(workflow.on, event) &&
+        Object.keys(workflow.on[event] ?? {}).length === 0
       assert.ok(enabled, 'W09 must run on every ' + event)
     }
+    assert.deepEqual(
+      workflow.on.schedule,
+      [{ cron: '0 20 * * *' }],
+      'W09 nightly schedule'
+    )
     const matrix = workflow.jobs.gates
     assert.ok(
       !matrix.if && matrix['runs-on'] === '${{ matrix.os }}',

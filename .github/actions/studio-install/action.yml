@@ -1,0 +1,23 @@
+name: Install on the Mac Studio
+description: Build the workspace with the runner's local toolchain and caches.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: echo "$GITHUB_WORKSPACE/.github/scripts" >> "$GITHUB_PATH"
+    - if: runner.environment == 'github-hosted' && runner.os == 'macOS'
+      shell: bash
+      run: |
+        echo "SIM_SET=$RUNNER_TEMP/sims" >> "$GITHUB_ENV"
+        echo "DERIVED_DATA=$RUNNER_TEMP/derived" >> "$GITHUB_ENV"
+        mkdir -p "$RUNNER_TEMP/sims" "$RUNNER_TEMP/derived"
+    - if: runner.environment == 'github-hosted' || runner.os != 'macOS'
+      uses: ./.github/actions/install
+    - if: runner.environment == 'self-hosted' && runner.os == 'macOS'
+      shell: native-shell {0}
+      run: |
+        test "$(node --version)" = "v$(cat .node-version)"
+        test "bun@$(bun --version)" = "$(node -p 'require("./package.json").packageManager')"
+        bun install --frozen-lockfile --ignore-scripts
+        python3 "$GITHUB_WORKSPACE/.github/actions/install/cache-workspace.py" bun run build:js
+        bun install --frozen-lockfile

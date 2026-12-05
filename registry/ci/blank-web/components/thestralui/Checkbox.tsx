@@ -1,6 +1,8 @@
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { Checkbox as CheckboxBehavior } from '@thestralui/checkbox'
 import {
   type ComponentSize,
+  createStyledHOC,
   type GetProps,
   resolveSizing,
   styled,
@@ -22,7 +24,17 @@ const getCheckboxSize = styled.dynamic<CheckboxSize>((val, env) => {
   }
 })
 
-export const CheckboxFrame = styled(CheckboxBehavior, {
+const CheckboxControl = nativeControlTarget.host
+  ? createStyledHOC(CheckboxBehavior, (props, ref) => (
+      <CheckboxBehavior
+        {...(!props.asChild && nativeControlTarget.host)}
+        {...props}
+        ref={ref}
+      />
+    ))
+  : CheckboxBehavior
+
+export const CheckboxFrame = styled(CheckboxControl, {
   displayName: 'Checkbox',
   // checked swaps the whole frame onto the brand theme, so the fill, the border
   // and the check glyph (icons read theme.color, they do not inherit CSS color)

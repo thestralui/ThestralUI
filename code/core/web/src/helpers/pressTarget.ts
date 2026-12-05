@@ -1,12 +1,22 @@
+import { isAndroid } from '@thestralui/constants'
+import { hooks } from '../setupHooks'
 import type { Insets, LayoutEvent, ThestralUIComponentStateRef } from '../types'
 
 const nativeTargetSize = 44
 
-function insetFor(dimension: unknown) {
-  return Math.max(
+function insetFor(dimension: unknown, density?: number) {
+  const inset = Math.max(
     0,
     (nativeTargetSize - (typeof dimension === 'number' ? dimension : 0)) / 2
   )
+  if (!density) return inset
+
+  // Android converts dp to float pixels, then truncates hit insets to integers.
+  // Aim inside the required pixel when that conversion would lose an edge.
+  const pixels = Math.ceil(inset * density)
+  return Math.fround(Math.fround(inset) * density) < pixels
+    ? (pixels + 0.5) / density
+    : inset
 }
 
 type PressProps = {
@@ -36,12 +46,15 @@ export function mergeHitSlop(
 export function applyNativePressTarget(
   props: PressProps,
   style: { width?: unknown; height?: unknown } | null | undefined,
-  state: ThestralUIComponentStateRef & { pressInsets?: { x: number; y: number } }
+  state: ThestralUIComponentStateRef & { pressInsets?: { x: number; y: number } },
+  density?: number
 ) {
+  if (density === undefined && isAndroid)
+    density = hooks.getBaseViews?.().getPixelRatio?.()
   const requested = props.hitSlop
   const measured = state.pressInsets
-  const x = measured?.x ?? insetFor(style?.width)
-  const y = measured?.y ?? insetFor(style?.height)
+  const x = measured?.x ?? insetFor(style?.width, density)
+  const y = measured?.y ?? insetFor(style?.height, density)
 
   // Keep the supplied insets until layout has resolved the actual frame.
   if (measured || requested == null) {
@@ -51,8 +64,8 @@ export function applyNativePressTarget(
   const onLayout = props.onLayout
   props.onLayout = (event) => {
     const { width, height } = event.nativeEvent.layout
-    const nextX = insetFor(width)
-    const nextY = insetFor(height)
+    const nextX = insetFor(width, density)
+    const nextY = insetFor(height, density)
     state.pressInsets = { x: nextX, y: nextY }
     if (nextX !== x || nextY !== y || (!measured && requested != null)) {
       state.setState?.((previous) => ({ ...previous }))

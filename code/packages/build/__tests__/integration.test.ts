@@ -308,6 +308,13 @@ describe('thestralui-build integration test', () => {
               // Check the updated content of the output file
               const output = readFileSync(watchDistCjsFilePath, 'utf-8')
               expect(output).toContain(`${replacementGreeting},`)
+              for (const format of ['cjs', 'esm']) {
+                const native = readFileSync(
+                  join(watchDistPath, format, 'watch.native.js'),
+                  'utf8'
+                )
+                expect(native).toContain(`${replacementGreeting},`)
+              }
 
               // the restore below triggers one more rebuild whose output must
               // not reach this assertion

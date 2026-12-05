@@ -31,6 +31,7 @@ it('exposes independent selection and removal actions for a standalone chip', ()
       onSelectedChange={select}
       onRemove={remove}
       removeLabel="Clear favorite"
+      messages={{ removeMark: '−' }}
     >
       Favorite
     </Chip>,
@@ -41,6 +42,7 @@ it('exposes independent selection and removal actions for a standalone chip', ()
   const close = getByRole('button', { name: 'Clear favorite' })
   expect(chip).toHaveAttribute('type', 'button')
   expect(close).toHaveAttribute('type', 'button')
+  expect(within(close).getByText('−')).toHaveAttribute('aria-hidden', 'true')
   expect(chip).not.toContainElement(close)
   fireEvent.click(close)
   expect(remove).toHaveBeenCalledOnce()

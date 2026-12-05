@@ -1,0 +1,7 @@
+(version 1)
+; The base profile supplies the two real Darwin scratch directories needed by Xcode.
+(import "/Users/AI-Test/bs-test/a107/ops/studio-tools/runner.sb")
+
+(allow file-read-metadata (literal (string-append (param "ROOT") "/tmp")))
+(allow file-read-metadata file-read-data file-write-create file-write-data file-write-unlink
+       (literal (string-append (param "ROOT") "/tmp/thestralui-w13-timing.lock")))

@@ -104,6 +104,7 @@ for (const animationDriver of ['css', 'reanimated', 'motion']) {
       const marker = document.getElementById('after-accordion-marker')
       if (!trigger || !wrapper || !marker) throw new Error('accordion test nodes missing')
 
+      // Each driver paints on the document timeline, including Reanimated’s native height animation.
       const sampleFor = async (
         durationMs: number,
         stopAt?: (height: number) => boolean
@@ -128,7 +129,9 @@ for (const animationDriver of ['css', 'reanimated', 'motion']) {
       const initialOpenHeight = opening.at(-1)?.height ?? 0
       // once the open animation settles the wrapper releases back to auto
       // (no inline height), so content and viewport changes stay fluid
-      await new Promise((resolve) => setTimeout(resolve, 300))
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 300)
+      })
       const inlineAfterOpen = (wrapper as HTMLElement).style.height
 
       const resize = document.getElementById('grow-content')

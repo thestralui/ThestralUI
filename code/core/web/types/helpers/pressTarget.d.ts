@@ -17,6 +17,6 @@ export declare function applyNativePressTarget(props: PressProps, style: {
         x: number;
         y: number;
     };
-}): void;
+}, density?: number): void;
 export {};
 //# sourceMappingURL=pressTarget.d.ts.map

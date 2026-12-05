@@ -619,7 +619,7 @@ baseline.
 
 At the audited SHA:
 
-- The [Checks run](https://github.com/roopism/thestralUI)
+- The [ci-core-checks run](https://github.com/roopism/thestralUI)
   succeeded, including integrations, SSR/hydration, and the observational
   bundle job.
 - [Maestro](https://github.com/roopism/thestralUI)
@@ -627,10 +627,10 @@ At the audited SHA:
 - [Detox](https://github.com/roopism/thestralUI)
   failed iOS shard 1/4 on the compiler performance assertion described above.
 - Android has `continue-on-error: true` at
-  `.github/workflows/test-native.yml:528-536`. Its command converts every test
+  `.github/workflows/native-detox.yml:528-536`. Its command converts every test
   failure into an environment flag at
-  `.github/workflows/test-native.yml:643-646`, then emits a warning and succeeds
-  at `.github/workflows/test-native.yml:648-656`.
+  `.github/workflows/native-detox.yml:643-646`, then emits a warning and succeeds
+  at `.github/workflows/native-detox.yml:648-656`.
 - `plans/v3-ci-baseline.md:34-55` documents the deterministic AppCompat launch
   failure and explicitly says workflow-level success proves nothing about
   Android.
@@ -684,7 +684,7 @@ Planning drift makes it hard to tell what is done:
 - `plans/v3-ci-baseline.md:64-65` says Detox stayed fully green, while the final
   exact-SHA run has a failed shard.
 - `plans/v3-ci-baseline.md:79-80` leaves integration attribution pending even
-  though the exact-SHA Checks run is green.
+  though the exact-SHA ci-core-checks run is green.
 - `plans/v3-animation-api.md` records only part of the landed animation work and
   still describes several pre-implementation paths.
 
@@ -710,7 +710,7 @@ commit and durable test artifact, and delete superseded queues.
 - G0 web coverage for development, HMR, production, SSR, hydration, and basic
   Button/Select/Sheet interactions.
 - A thoughtful G1 dry-run implementation.
-- Exact-SHA web Checks, integration, SSR/hydration, bundle observation, and
+- Exact-SHA web ci-core-checks, integration, SSR/hydration, bundle observation, and
   Maestro success.
 - Removal of the planned deprecated packages from active package discovery.
 
@@ -799,7 +799,7 @@ Acceptance:
 
 Acceptance:
 
-- One candidate SHA has green Checks, SSR/hydration, Maestro, all iOS Detox,
+- One candidate SHA has green ci-core-checks, SSR/hydration, Maestro, all iOS Detox,
   blocking Android Detox, starter smokes, One production bundles, G0, and G1.
 - The tarballs installed by G0/G1 are the exact tarballs queued for the
   owner-approved publish.

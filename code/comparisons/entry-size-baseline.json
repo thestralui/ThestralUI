@@ -11608,6 +11608,11 @@
       "brotli": 11377,
       "probe": "function"
     },
+    "@thestralui/ui#nativeControlTarget": {
+      "gzip": 60,
+      "brotli": 44,
+      "probe": "object"
+    },
     "@thestralui/ui#needsPortalRepropagation": {
       "gzip": 498,
       "brotli": 489,
@@ -15368,6 +15373,11 @@
       "brotli": 11374,
       "probe": "function"
     },
+    "thestralui#nativeControlTarget": {
+      "gzip": 60,
+      "brotli": 44,
+      "probe": "object"
+    },
     "thestralui#needsPortalRepropagation": {
       "gzip": 498,
       "brotli": 489,
@@ -17875,6 +17885,11 @@
       "brotli": 224456,
       "probe": "function"
     },
+    "thestralui/native#nativeControlTarget": {
+      "gzip": 239943,
+      "brotli": 236734,
+      "probe": "object"
+    },
     "thestralui/native#needsPortalRepropagation": {
       "gzip": 227005,
       "brotli": 224455,
@@ -20133,6 +20148,11 @@
       "gzip": 230362,
       "brotli": 227740,
       "probe": "function"
+    },
+    "thestralui/native-test#nativeControlTarget": {
+      "gzip": 243893,
+      "brotli": 240255,
+      "probe": "object"
     },
     "thestralui/native-test#needsPortalRepropagation": {
       "gzip": 230364,
@@ -22764,6 +22784,11 @@
       "brotli": 11377,
       "probe": "function"
     },
+    "thestralui/unstyled#nativeControlTarget": {
+      "gzip": 60,
+      "brotli": 44,
+      "probe": "object"
+    },
     "thestralui/unstyled#needsPortalRepropagation": {
       "gzip": 498,
       "brotli": 489,
@@ -24997,6 +25022,11 @@
       "gzip": 11056,
       "brotli": 11374,
       "probe": "function"
+    },
+    "thestralui/web#nativeControlTarget": {
+      "gzip": 60,
+      "brotli": 44,
+      "probe": "object"
     },
     "thestralui/web#needsPortalRepropagation": {
       "gzip": 498,

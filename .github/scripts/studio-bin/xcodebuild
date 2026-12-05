@@ -1,0 +1,19 @@
+#!/bin/bash
+set -eu
+# XCTest tools can supply their own temporary DerivedData path.
+args=()
+run_tests=false
+has_result_path=false
+while (( $# )); do
+  case "$1" in
+    -derivedDataPath) shift 2 ;;
+    -resultBundlePath) has_result_path=true; args+=("$1" "$2"); shift 2 ;;
+    test|test-without-building) run_tests=true; args+=("$1"); shift ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+if [[ $run_tests == true && $has_result_path == false ]]; then
+  result=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:?}}/xctest.XXXXXX")
+  args+=(-resultBundlePath "$result/test.xcresult")
+fi
+exec /usr/bin/xcodebuild -derivedDataPath "${DERIVED_DATA:?}" "-DVTSimulatorSetLocation=${SIM_SET:?}" "${args[@]}"

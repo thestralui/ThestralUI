@@ -1,6 +1,6 @@
 import { createStyledHOC, createRefComponent } from '@thestralui/core'
 import { AnimatePresence } from '@thestralui/animate-presence'
-import { isWeb as runtimeIsWeb } from '@thestralui/constants'
+import { isIos, isWeb as runtimeIsWeb } from '@thestralui/constants'
 import { getGestureHandler } from '@thestralui/native'
 import type { GetProps, ThestralUIElement } from '@thestralui/core'
 import {
@@ -34,6 +34,7 @@ import {
   ToastPositionWrapper,
 } from './ToastItemFrame'
 
+const nativeIos = process.env.THESTRALUI_TARGET === 'native' && isIos
 const isWeb = process.env.THESTRALUI_TARGET === 'web' || runtimeIsWeb
 
 // defaults
@@ -260,6 +261,9 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
     const systemReducedMotion = useReducedMotion()
     const reducedMotion = reducedMotionProp ?? systemReducedMotion
     const [toasts, setToasts] = React.useState<ToastT[]>([])
+    const pendingDismissals = React.useRef(
+      new Map<ToastT, ReturnType<typeof setTimeout>>()
+    )
     const [heights, setHeights] = React.useState<HeightsMap>({})
     const [localExpanded, setExpanded] = React.useState(false)
     const expanded = expand || localExpanded
@@ -315,7 +319,7 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
     const receiveToast = useEvent((toast: ToastT | ToastToDismiss) => {
       if ('dismiss' in toast) {
         setToasts((toasts) =>
-          toasts.map((t) => (t.id === toast.id ? { ...t, delete: true } : t))
+          toasts.map((t) => (t.id === toast.id && !t.delete ? { ...t, delete: true } : t))
         )
         return
       }
@@ -336,6 +340,33 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
       })
     })
     React.useEffect(() => ToastState.subscribe(receiveToast), [receiveToast])
+
+    React.useLayoutEffect(() => {
+      const pending = pendingDismissals.current
+      return () => {
+        for (const timer of pending.values()) clearTimeout(timer)
+        pending.clear()
+      }
+    }, [])
+
+    React.useLayoutEffect(() => {
+      const pending = pendingDismissals.current
+      const exiting = new Set(
+        toasts.filter((toast) => toast.delete && !pending.has(toast))
+      )
+      if (!exiting.size) return
+
+      // All cards dismissed in this commit start fading together. Remove them in
+      // one update. A new notification with the same ID has a different object.
+      const timer = setTimeout(() => {
+        for (const toast of exiting) pending.delete(toast)
+        setToasts((current) => {
+          const next = current.filter((toast) => !exiting.has(toast))
+          return next.length === current.length ? current : next
+        })
+      }, TIME_BEFORE_UNMOUNT)
+      for (const toast of exiting) pending.set(toast, timer)
+    }, [toasts])
 
     // collapse when 1 toast left, or when a new toast is added while expanded
     const prevToastCountRef = React.useRef(toasts.length)
@@ -401,7 +432,9 @@ const ToastViewportFrame = styled(View, {
   zIndex: 100000,
   pointerEvents: 'box-none',
   maxWidth: '100%',
-  ...(isWeb && { width: 356 }),
+  // The items are absolute. Android clips accessible and touch bounds to
+  // their parent, so give them the safe screen height to lay out inside.
+  ...(isWeb ? { width: 356 } : { top: 'safe', bottom: 'safe' }),
   minHeight: 1,
 })
 
@@ -528,6 +561,7 @@ const ToastViewport = createStyledHOC(
       return () => document.removeEventListener('keydown', handleKeyDown)
     }, [hotkey, hasToasts, setExpanded])
 
+    const collapsedIosStack = nativeIos && ctx.toasts.length > 1 && !ctx.expanded
     const hotkeyLabel = hotkey.join('+').replace(/Key/g, '').replace(/Digit/g, '')
 
     const onFocusChange = (focused: boolean) => (event: React.FocusEvent) => {
@@ -544,6 +578,17 @@ const ToastViewport = createStyledHOC(
         ref={viewportRef}
         role={isWeb ? 'region' : undefined}
         aria-label={`${label} ${hotkeyLabel}`}
+        {...(nativeIos && {
+          // A collapsed stack is one control. Expanded and single items expose their text and actions.
+          accessible: collapsedIosStack,
+          'aria-label': collapsedIosStack ? label : undefined,
+          ...(collapsedIosStack && {
+            role: 'button' as const,
+            'aria-expanded': false,
+            onAccessibilityTap: () => ctx.setExpanded(true),
+          }),
+          ...(ctx.expanded && { onAccessibilityEscape: () => ctx.setExpanded(false) }),
+        })}
         tabIndex={-1}
         aria-live="polite"
         {...edgeProps}
@@ -831,11 +876,9 @@ const ToastItemInner = createStyledHOC(
     const ctx = useToastContext('Toast.Item')
 
     const [mounted, setMounted] = React.useState(false)
-    const [removed, setRemoved] = React.useState(false)
+    const [locallyDismissed, setLocallyDismissed] = React.useState<ToastT>()
+    const removed = !!toast.delete || locallyDismissed === toast
     const [swipeOut, setSwipeOut] = React.useState(false)
-    // Freeze the Y offset when dismiss starts so the exiting toast doesn't jump
-    // as other toasts rebalance
-    const [offsetBeforeRemove, setOffsetBeforeRemove] = React.useState(0)
     // Freeze stackY at swipe time — context re-renders recalculate stackY
     // but the exiting toast should stay at its pre-removal position
     const swipeExitYRef = React.useRef<number | null>(null)
@@ -868,10 +911,25 @@ const ToastItemInner = createStyledHOC(
 
     const stackDirection = isTop ? 1 : -1
     const currentY = stackDirection * (ctx.expanded ? expandedOffset : ctx.gap * index)
-    const markRemoved = useEvent(() => {
-      setRemoved(true)
-      if (ctx.expanded) setOffsetBeforeRemove(expandedOffset)
+    const currentScale = !ctx.expanded && !isFront ? 1 - index * 0.05 : 1
+    const frontToast = ctx.toasts.find(({ id }) => ctx.heights[id] > 0)
+    // Collapsed cards share the front card's height. Web measures expanded cards.
+    const collapsedHeight =
+      !isFront && frontToast ? ctx.heights[frontToast.id] : undefined
+    const currentHeight = ctx.expanded
+      ? isWeb && !ctx.accessibleLayout
+        ? ctx.heights[toast.id] || undefined
+        : undefined
+      : collapsedHeight
+    const lastLayout = React.useRef({
+      y: currentY,
+      scale: currentScale,
+      height: currentHeight,
     })
+    React.useLayoutEffect(() => {
+      if (!removed)
+        lastLayout.current = { y: currentY, scale: currentScale, height: currentHeight }
+    }, [removed, currentY, currentScale, currentHeight])
 
     // timer — no height-zeroing needed here because auto-dismiss only fires
     // when not expanded/interacting (timer is paused during hover)
@@ -880,7 +938,7 @@ const ToastItemInner = createStyledHOC(
       timer.deadline = Date.now() + timer.remaining
       timer.id = setTimeout(() => {
         toast.onAutoClose?.(toast)
-        setRemoved(true)
+        setLocallyDismissed(toast)
       }, timer.remaining)
     }, [duration, toastType, toast, timer])
 
@@ -902,20 +960,9 @@ const ToastItemInner = createStyledHOC(
       setMounted(true)
     }, [])
 
-    // handle deletion — only zero height when expanded (Sonner rebalance).
-    // a toast re-created with the same id while it is exiting comes back with
-    // delete cleared: cancel the pending unmount and show it again.
-    React.useEffect(() => {
-      if (!toast.delete) {
-        setRemoved(false)
-        return
-      }
-      markRemoved()
-    }, [toast.delete, toast, markRemoved])
-
     const { removeToast, removeToastHeight } = ctx
     React.useEffect(() => {
-      if (!removed || swipeOut) return
+      if (!removed || swipeOut || toast.delete) return
       const timeout = setTimeout(() => removeToast(toast), TIME_BEFORE_UNMOUNT)
       return () => clearTimeout(timeout)
     }, [removed, swipeOut, toast, removeToast])
@@ -965,7 +1012,7 @@ const ToastItemInner = createStyledHOC(
         // freeze stackY at swipe time — after removeToast, context re-renders
         // recalculate expandedOffset with the wrong toast array
         swipeExitYRef.current = currentY
-        setRemoved(true)
+        setLocallyDismissed(toast)
         ctx.removeToast(toast)
         animateOut(exitDirection, velocity)
       },
@@ -993,7 +1040,7 @@ const ToastItemInner = createStyledHOC(
       if (!dismissible) return
       ctx.triggerDismissCooldown()
       toast.onDismiss?.(toast)
-      markRemoved()
+      setLocallyDismissed(toast)
     })
 
     const itemContextValue = React.useMemo<ToastItemContextValue>(
@@ -1001,26 +1048,13 @@ const ToastItemInner = createStyledHOC(
       [toast, handleClose]
     )
 
-    const frontToast = ctx.toasts.find(({ id }) => ctx.heights[id] > 0)
-    const stackScale = !ctx.expanded && !isFront ? 1 - index * 0.05 : 1
+    const stackY = removed ? lastLayout.current.y : currentY
+    const stackHeight = removed ? lastLayout.current.height : currentHeight
 
-    // When removed, freeze Y at the saved offset so the exiting toast doesn't jump
-    // as other toasts rebalance (Sonner: --offset uses offsetBeforeRemove when removed)
-    const stackY =
-      ctx.expanded && removed ? stackDirection * offsetBeforeRemove : currentY
-
-    const computedOpacity = !isVisible || (removed && !swipeOut) ? 0 : 1
+    // An ordinary dismissal fades here while the card is still in the list.
+    // Replaying its opacity exit on removal would show the faded card again.
+    const opacity = removed && !swipeOut ? 0 : `${isVisible ? 1 : 0} enter:0 exit:0`
     const computedZIndex = removed ? 0 : ctx.visibleToasts - index + 1
-    // collapsed, the cards behind the front toast take its height, so a taller
-    // toast never hangs out below the stack. web also pins the measured height
-    // while expanded for smooth expand/collapse transitions
-    const collapsedHeight =
-      !isFront && frontToast ? ctx.heights[frontToast.id] : undefined
-    const computedHeight = ctx.expanded
-      ? isWeb && !ctx.accessibleLayout
-        ? ctx.heights[toast.id] || undefined
-        : undefined
-      : collapsedHeight
     const computedPointerEvents = isVisible ? 'auto' : 'none'
 
     // gap filler for hover stability
@@ -1056,10 +1090,10 @@ const ToastItemInner = createStyledHOC(
                 swipeOut ? (swipeExitYRef.current ?? stackY) : stackY
               }px`
         }
-        scale={stackScale}
-        opacity={`${computedOpacity} enter:0 exit:0`}
+        scale={removed ? lastLayout.current.scale : currentScale}
+        opacity={opacity}
         zIndex={computedZIndex}
-        height={computedHeight}
+        height={stackHeight}
         overflow="visible"
         pointerEvents={computedPointerEvents as any}
         top={isTop ? 0 : undefined}
@@ -1078,6 +1112,7 @@ const ToastItemInner = createStyledHOC(
           <ToastItemFrame
             ref={ref}
             role={toastType === 'error' ? 'alert' : 'status'}
+            {...(nativeIos && { accessible: false })}
             {...(isWeb
               ? { 'aria-live': liveRegion }
               : { accessibilityLiveRegion: liveRegion })}
@@ -1103,7 +1138,7 @@ const ToastItemInner = createStyledHOC(
             })}
             // native stacks in a column, so a card sized to the front toast only
             // shrinks to that height when it fills it (web stretches in its row)
-            {...(!isWeb && computedHeight != null && { flex: 1 })}
+            {...(!isWeb && stackHeight != null && { flex: 1 })}
             {...rest}
           >
             {/* gap filler to prevent hover flicker */}

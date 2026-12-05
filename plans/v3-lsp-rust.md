@@ -228,7 +228,7 @@ toolchain collapses into a single package
       reason above
 - [x] the VS Code extension spawns the binary; the tsserver plugin and its
       sucrase extractor are gone, so VS Code cannot drift from other editors
-- [x] cross-compile the seven non-host targets in CI: `LSP Binaries` is green on
+- [x] cross-compile the seven non-host targets in CI: `release-lsp-binaries` is green on
       all eight, and the three natively-runnable ones assert an LSP handshake
       advertising incremental sync
 - [ ] publish the eight leaves, then the umbrella (needs the owner)

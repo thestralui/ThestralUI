@@ -1,13 +1,13 @@
 # v3-beta CI repair
 
-Acceptance: Checks, Native Tests (Detox), and Test iOS Native (Maestro) pass on
+Acceptance: ci-core-checks, native-detox, and native-ios-maestro pass on
 the v3-beta tip carrying the repairs. Each cause lands separately on v3-beta.
 Main and v3-release-ci are outside this work. The CI owner and current evidence
 are tracked in task `t-mv19dz3f-urb0`, label `lane:thestralui-v3-beta-ci`.
 
 ## observed causes
 
-- RAN: Checks at `191463b07f` fails oxfmt on the reanimated driver's config
+- RAN: ci-core-checks at `191463b07f` fails oxfmt on the reanimated driver's config
   comparison. A focused negative check reproduced it. Formatting alone fixes
   that check, shipped in `1b97e44d2c`.
 - RAN: pod installation rejects Reanimated 4.5.1 with React Native 0.87.1.
@@ -174,7 +174,7 @@ animation dependency alignment. Full app compilation and interactions remain
 CI acceptance gates.
 
 Focused validation precedes each commit. CI owns complete native compilation,
-the native interaction suites, and the full Checks matrix. Logs and temporary
+the native interaction suites, and the full ci-core-checks matrix. Logs and temporary
 probes stay outside tracked source. Future optimization worth evaluating:
 validate native dependency compatibility before paying for prebuild and builds.
 
@@ -187,5 +187,5 @@ before repair and then cover current success, failure, pending, skipped,
 missing-workflow, and unrelated-red cases. Run it detached through Team Machine, for example:
 
 ```sh
-tm wait --exec "bun scripts/watch-ci.ts --sha <commit> --workflow Checks --workflow 'Native Tests (Detox)' --workflow 'Test iOS Native (Maestro)'" --timeout 50m
+tm wait --exec "bun scripts/watch-ci.ts --sha <commit> --workflow ci-core-checks --workflow 'native-detox' --workflow 'native-ios-maestro'" --timeout 50m
 ```

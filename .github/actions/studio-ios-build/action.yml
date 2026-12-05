@@ -1,0 +1,24 @@
+name: Build the simulator test app
+description: Package the exact app built by this workflow run.
+inputs:
+  configuration:
+    description: Xcode build configuration
+    default: Debug
+runs:
+  using: composite
+  steps:
+    - name: Select Xcode for the SDK 27 build
+      shell: native-shell {0}
+      run: bash .github/scripts/studio-xcode.sh 27.0
+    - shell: native-shell {0}
+      env:
+        CONFIGURATION: ${{ inputs.configuration }}
+      run: bash .github/scripts/studio-ios-build.sh "$CONFIGURATION"
+    - shell: native-shell {0}
+      run: tar -czf "$RUNNER_TEMP/test-app.tar.gz" -C "$(dirname "$DETOX_IOS_APP_PATH")" thestraluitestapp.app
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: ios-test-app
+        path: ${{ runner.temp }}/test-app.tar.gz
+        if-no-files-found: error
+        retention-days: 1

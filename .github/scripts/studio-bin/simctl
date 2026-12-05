@@ -1,0 +1,14 @@
+#!/bin/bash
+set -eu
+[[ ${STUDIO_ANDROID_MAESTRO:-} != 1 ]] || exit 1
+[[ ${SIM_SET:?} == /Users/AI-Test/bs-test/a107/sims ]] || exit 64
+if [[ ${1:-} == --set ]]; then
+  [[ ${2:-} == "$SIM_SET" ]] || exit 64
+  shift 2
+fi
+case "${1:-} ${2:-}" in
+  'shutdown all'|'erase all'|'delete all'|'delete unavailable'|*' booted')
+    echo 'Supply one device identifier for this operation.' >&2
+    exit 64 ;;
+esac
+exec /usr/bin/xcrun --no-cache simctl --set "$SIM_SET" "$@"

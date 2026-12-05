@@ -1,0 +1,86 @@
+name: ci-playwright-runner
+
+# run one narrow test selection on CI instead of a loaded dev machine.
+# dispatch from any ref that contains this file:
+#   gh workflow run ci-playwright-runner.yml --ref <branch> -f filter=SelectTypeahead
+# native (Detox/Maestro) stays with native-detox.yml / native-ios-maestro.yml —
+# native coverage uses those workflows when enabled.
+
+on:
+  workflow_dispatch:
+    inputs:
+      filter:
+        description: 'playwright test filter (file name or grep pattern)'
+        required: true
+        type: string
+      project:
+        description: 'playwright project'
+        required: false
+        default: 'default'
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.filter }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    name: 'playwright: ${{ inputs.filter }} (${{ inputs.project }})'
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: 'package.json'
+          no-cache: ${{ runner.environment == 'self-hosted' }}
+
+      - name: install
+        run: bun install --frozen-lockfile
+
+      - name: Get Playwright version
+        id: pw-version
+        run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> $GITHUB_OUTPUT
+
+      - name: Cache Playwright browsers
+        if: runner.environment == 'github-hosted'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
+
+      - name: Install playwright
+        run: bunx playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }}
+
+      - name: Restore Turbo cache
+        if: runner.environment == 'github-hosted'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-
+
+      - name: build js
+        run: bun run build:js
+
+      - name: run targeted tests
+        working-directory: code/test-app
+        env:
+          NODE_ENV: test
+        run: npx playwright test ${{ inputs.filter }} --project=${{ inputs.project }} --workers=1
+        timeout-minutes: 25
+
+      - name: upload artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: targeted-test-results
+          path: code/test-app/test-results/
+          retention-days: 3

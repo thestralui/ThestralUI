@@ -1,3 +1,4 @@
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   createSwitch,
   SwitchFrame as SwitchBehaviorFrame,
@@ -5,6 +6,7 @@ import {
 } from '@thestralui/switch'
 import {
   type ComponentSize,
+  createStyledHOC,
   type GetProps,
   resolveSizing,
   styled,
@@ -84,8 +86,18 @@ export const SwitchThumbFrame = styled(SwitchBehaviorThumbFrame, {
   },
 })
 
+const SwitchControlFrame = nativeControlTarget.host
+  ? createStyledHOC(SwitchFrame, (props, ref) => (
+      <SwitchFrame
+        {...props}
+        {...(props.render === 'button' && !props.asChild && nativeControlTarget.host)}
+        ref={ref}
+      />
+    ))
+  : SwitchFrame
+
 export const Switch = createSwitch({
-  Frame: SwitchFrame,
+  Frame: SwitchControlFrame,
   Thumb: SwitchThumbFrame,
   activeTheme: 'brand',
 })
