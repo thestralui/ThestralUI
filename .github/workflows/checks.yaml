@@ -95,9 +95,6 @@ jobs:
   playwright-browsers:
     runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 20
-    concurrency:
-      group: playwright-browser-cache-checks-${{ github.head_ref || github.ref_name }}
-      cancel-in-progress: false
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -228,7 +225,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 6
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
@@ -273,8 +270,9 @@ jobs:
 
       - name: Run test-app web + render-count tests (shard ${{ matrix.shard }})
         run: |
-          cd code/test-app && NODE_ENV=test npx playwright test \
+          cd code/test-app && NODE_ENV=test python3 ../../scripts/run-browser-shard.py npx playwright test \
             --shard=${{ matrix.shard }}/12 \
+            --workers=1 \
             --grep='^(default |animated-)' \
             --project=default \
             --project=animated-css \
@@ -445,7 +443,12 @@ jobs:
 
       - name: Build every graph and record its receipts
         working-directory: ${{ matrix.dir }}
-        run: ${{ matrix.build }}
+        run: |
+          if [[ "$RUNNER_ENVIRONMENT" == self-hosted && "$RUNNER_OS" == Linux &&
+                "$RUNNER_ARCH" == X64 && -e /sys/devices/system/cpu/cpu0/regs/identification/midr_el1 ]]; then
+            ulimit -c 0
+          fi
+          ${{ matrix.build }}
 
       - name: Run the browser contract
         working-directory: ${{ matrix.dir }}

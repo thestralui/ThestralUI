@@ -235,7 +235,9 @@ function executeSuites(
         '--fail-on-flaky-tests',
         shard ? '--reporter=json,blob' : '--reporter=json'
       )
-      if (entry.slice) args.push('--shard=' + entry.slice)
+      // The twelve Studio runners share a host. Additional browser processes
+      // per shard can starve frame sampling and timed gestures.
+      if (entry.slice) args.push('--shard=' + entry.slice, '--workers=1')
       // Keep each suite's output cleanup away from the raw reports.
       args.push('--output', join(reports, 'suite-' + count))
       if (reviewed) {

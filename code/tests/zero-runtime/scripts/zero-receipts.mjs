@@ -5,30 +5,20 @@
 // that same check fail, the illegal static island import must be rejected by
 // the compiler, and the artifact identity must change when any of its members
 // changes.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { hashZeroIdentity, isThestralUIModuleId } from '@thestralui/static'
 import { assertMultiFileRules } from './multiFileRules.mjs'
-import { runReceiptCommand } from '../../../../scripts/lib/run-receipt-command.mjs'
+import { runViteBuild } from '../../../../scripts/lib/run-receipt-command.mjs'
 import { sourceRevision } from '../../../../scripts/lib/source-revision.mjs'
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const zeroDir = path.join(root, '.thestralui/zero')
 
-const vite = fileURLToPath(
-  new URL('./bin/vite.js', import.meta.resolve('vite/package.json'))
-)
-const retryEmulatedBuild =
-  process.env.RUNNER_ENVIRONMENT === 'self-hosted' &&
-  process.platform === 'linux' &&
-  process.arch === 'x64' &&
-  existsSync('/sys/devices/system/cpu/cpu0/regs/identification/midr_el1')
-
 async function build(fixture, outDir, extraArgs = [], extraEnv = {}) {
-  // Launch the compiler directly so a signal is distinct from a CLI exit code.
-  const args = [vite, 'build', '--outDir', outDir, ...extraArgs]
+  const args = ['--outDir', outDir, ...extraArgs]
   const options = {
     cwd: root,
     env: {
@@ -38,11 +28,11 @@ async function build(fixture, outDir, extraArgs = [], extraEnv = {}) {
       ...extraEnv,
     },
   }
-  let result = await runReceiptCommand('node', args, options)
-  if (retryEmulatedBuild && result.signal === 'SIGSEGV') {
-    console.warn(`Retrying the ${fixture} Vite build after SIGSEGV on emulated Linux`)
-    result = await runReceiptCommand('node', args, options)
-  }
+  const result = await runViteBuild(
+    import.meta.resolve('vite/package.json'),
+    args,
+    options
+  )
   if (result.signal) {
     throw new Error(
       `Vite ${fixture} build stopped with ${result.signal}\n${result.output}`

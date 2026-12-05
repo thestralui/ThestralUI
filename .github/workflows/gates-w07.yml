@@ -44,6 +44,8 @@ jobs:
     container: ${{ ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) || !contains(fromJSON(vars.LINUX_RUNS_ON || '[]'), 'self-hosted')) && 'mcr.microsoft.com/playwright:v1.65.2-noble@sha256:3f936b2fe433744e8e63bb238a2659b9eb1fdd201d7aa65e4c43f2a84726f97c' || '' }}
     strategy:
       fail-fast: false
+      # The integration matrix can use the other six Linux runners at the same time.
+      max-parallel: 6
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
@@ -93,7 +95,7 @@ jobs:
           curl --fail --retry 60 --retry-delay 2 --retry-connrefused http://127.0.0.1:19650/ --output /dev/null
           echo "W07_DOCS_PORT=19650" >> "$GITHUB_ENV"
       - name: Run registered browser cases
-        run: bun scripts/gates/test-reports.gate.ts shard-playwright "$SHARD"
+        run: python3 scripts/run-browser-shard.py bun scripts/gates/test-reports.gate.ts shard-playwright "$SHARD"
         if: "!cancelled()"
         env:
           CI: 'true'
@@ -119,9 +121,12 @@ jobs:
   browser-reports:
     name: reports (playwright)
     needs: browser-shards
-    if: "!cancelled()"
+    if: always()
     runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
     steps:
+      - name: Require every shard to finish
+        if: cancelled() || needs.browser-shards.result == 'cancelled' || needs.browser-shards.result == 'skipped'
+        run: exit 1
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false

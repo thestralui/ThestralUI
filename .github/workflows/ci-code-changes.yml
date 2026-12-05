@@ -25,7 +25,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          if git diff --quiet "$BASE...$HEAD" -- . ':!docs/**' ':!*.md'; then
+          if git diff --quiet "$BASE...$HEAD" -- . ':!docs/**' ':!*.md' ':!*.mdx' ':!*.markdown'; then
             echo 'code=false' >> "$GITHUB_OUTPUT"
           else
             status=$?
