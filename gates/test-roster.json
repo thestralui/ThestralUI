@@ -11727,6 +11727,7 @@
         "a mounted toast finishes its expire transition",
         "cancels the toast duration and unregisters the viewport hotkey",
         "cleanup contract rejects a fixture that leaves its timer running",
+        "dismissing the stack preserves a toast replaced during its exit",
         "unmount cancels manual toast removal, cooldown, and deferred collapse",
         "unmount cancels pending toast stack expansion",
         "unmount cancels the removal of a toast which just expired",
