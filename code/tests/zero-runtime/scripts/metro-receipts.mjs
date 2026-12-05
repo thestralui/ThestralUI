@@ -13,6 +13,7 @@ import { assertMultiFileRules } from './multiFileRules.mjs'
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const zeroDir = path.join(root, '.thestralui/zero')
+const compilerCache = path.join(root, 'node_modules/.cache/thestralui/metro-compiler')
 
 function bundle(entry, out, env = {}) {
   mkdirSync(path.dirname(path.join(root, out)), { recursive: true })
@@ -207,9 +208,22 @@ try {
   // The browser suite serves these artifacts even when the receipt fails.
   try {
     writeFileSync(islandFile, original)
+    // A failed island transform can leave incomplete extraction plans on disk.
+    if (perturbationError) rmSync(compilerCache, { recursive: true, force: true })
     await buildIsland('restore island')
     const restored = await buildZero()
     if (!restored.ok) throw new Error(`restore zero bundle failed:\n${restored.output}`)
+    const restoredGraph = read('metro-zero.graph.json')
+    if (restoredGraph.forbidden.length) {
+      throw new Error(
+        `restored Metro graph contains ${JSON.stringify(restoredGraph.forbidden)}`
+      )
+    }
+    if (restoredGraph.identity !== zeroIdentity.identity) {
+      throw new Error(
+        `restored Metro identity ${restoredGraph.identity}, expected ${zeroIdentity.identity}`
+      )
+    }
   } catch (restoreError) {
     if (perturbationError) {
       throw new AggregateError(
@@ -263,10 +277,7 @@ if (!receipts.cacheIdentity.matchesBuild) {
 // silently rescanned; plan reuse alone is the exact divergence Phase 1 found,
 // where a warm build emitted an artifact missing every rule it never collected
 // while still deriving THESTRALUI_DID_OUTPUT_CSS from it.
-rmSync(path.join(root, 'node_modules/.cache/thestralui/metro-compiler'), {
-  recursive: true,
-  force: true,
-})
+rmSync(compilerCache, { recursive: true, force: true })
 const cold = await buildZero()
 if (!cold.ok) throw new Error(`cold rebuild failed:\n${cold.output}`)
 const coldGraph = read('metro-zero.graph.json')
