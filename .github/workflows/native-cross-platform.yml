@@ -111,7 +111,8 @@ jobs:
           fi
       - name: Prepare the isolated packed consumer
         run: |
-          stage=$(mktemp -d "$RUNNER_TEMP/thestralui-w12-XXXXXX")
+          # The G1 dry run only writes under Node's temporary directory (TMPDIR on the Studio).
+          stage=$(mktemp -d "$(node -p 'require("node:os").tmpdir()')/thestralui-w12-XXXXXX")
           bun scripts/v3-release-dry-run.ts --packages @thestralui/button,@thestralui/checkbox,@thestralui/switch,@thestralui/config --pack-only --out-dir "$stage/pack"
           bun scripts/native-lanes/packed.ts prepare "$stage/pack"
           echo "W12_PACKED_CONSUMER=$stage/pack/device-consumer" >> "$GITHUB_ENV"
