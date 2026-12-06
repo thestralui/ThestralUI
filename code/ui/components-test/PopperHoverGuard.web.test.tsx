@@ -1,13 +1,46 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { PopperAnchor, PopperProviderSlow } from '@thestralui/popper'
+import { Tooltip } from '@thestralui/tooltip'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import React from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
-const config = createThestralUI(getDefaultThestralUIConfig('web') as any)
+const config = createThestralUI(getDefaultThestralUIConfig('web'))
 
 afterEach(cleanup)
+
+test('a tooltip keeps tracking the pointer across repositioning and releases a replaced trigger', () => {
+  const onOpenChange = vi.fn()
+  const tooltip = (offset: number, key: string) => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <Tooltip open offset={offset} onOpenChange={onOpenChange}>
+        <Tooltip.Trigger asChild>
+          <button key={key} type="button">
+            Details
+          </button>
+        </Tooltip.Trigger>
+        <Tooltip.Content>Hint</Tooltip.Content>
+      </Tooltip>
+    </ThestralUIProvider>
+  )
+  const view = render(tooltip(0, 'original'))
+  const trigger = view.getByRole('button')
+  const hint = view.getByRole('tooltip')
+  fireEvent.mouseLeave(trigger, { relatedTarget: hint })
+  view.rerender(tooltip(12, 'original'))
+  expect(view.getByRole('button')).toBe(trigger)
+  expect(view.getByRole('tooltip')).toBe(hint)
+  expect(onOpenChange).not.toHaveBeenCalled()
+  fireEvent.mouseMove(document.body, { clientX: 500, clientY: 500 })
+  expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+
+  fireEvent.mouseLeave(trigger, { relatedTarget: hint })
+  view.rerender(tooltip(12, 'replacement'))
+  expect(view.getByRole('button')).not.toBe(trigger)
+  fireEvent.mouseMove(document.body, { clientX: 500, clientY: 500 })
+  expect(onOpenChange).toHaveBeenCalledOnce()
+})
 
 describe('scoped Popper hover guard', () => {
   test.each([

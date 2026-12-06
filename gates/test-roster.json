@@ -11653,6 +11653,7 @@
         "pressing the trigger of a hover-opened popover keeps it open until the next press"
       ],
       "code/ui/components-test/PopperHoverGuard.web.test.tsx": [
+        "a tooltip keeps tracking the pointer across repositioning and releases a replaced trigger",
         "scoped Popper hover guard > accepted hover updates reference before position and hover callback (interaction props: false)",
         "scoped Popper hover guard > accepted hover updates reference before position and hover callback (interaction props: true)",
         "scoped Popper hover guard > an asChild consumer can reject a sibling hover",

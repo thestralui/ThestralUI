@@ -2761,14 +2761,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "98a5b3292102ade57fe5a44327cef26b5b606434f42e82eb8fa188bd28887559",
-      "path": "code/core/floating/src/interactions/useHover.ts",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "cleanupMouseMoveHandler() — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "9a60f8caba46e6c65614abdc96ed392e5b8721716648e9105c5c490d78a248f8",
       "path": "code/core/floating/src/interactions/useHover.ts",
       "rule": "react-hooks(exhaustive-deps)",
@@ -2793,27 +2785,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0aa3700bd8e9ce17067d40a7850471f72eb926416e6923fe754efd03154fa248",
-      "path": "code/core/floating/src/interactions/useHover.ts",
-      "rule": "react(immutability)",
-      "owner": "thestral-ui",
-      "reason": "context.handleCloseActiveRef.current = false — This code mutates renderer or application state. Verify its ownership and update propagation before replacing the mutation.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "68ec02a7f01d22e15fe6aee8261b0b9dd5a64645fcc90ece692e4a93d0403664",
       "path": "code/core/floating/src/interactions/useHover.ts",
       "rule": "react(immutability)",
       "owner": "thestral-ui",
       "reason": "ref.style.pointerEvents = 'auto' — This code mutates renderer or application state. Verify its ownership and update propagation before replacing the mutation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a68b0f1c43d02789f19664d0e9eaba8bd95cd95767356aa50c091eb2d81f7b59",
-      "path": "code/core/floating/src/interactions/useHover.ts",
-      "rule": "react(immutability)",
-      "owner": "thestral-ui",
-      "reason": "context.handleCloseActiveRef.current = false — This code mutates renderer or application state. Verify its ownership and update propagation before replacing the mutation.",
       "expires": "2027-03-01"
     },
     {
