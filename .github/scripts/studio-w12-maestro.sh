@@ -20,4 +20,5 @@ cli="$(dirname "$0")/studio-android-maestro.sh"
 
 # Maestro 2.4.0 uses host port 7001 for every single-device test session.
 # Each listener has private temporary storage and shares the CI cache.
+/bin/bash "$(dirname "$0")/studio-maestro-reap.sh"
 exec /usr/bin/lockf -k "${A107:?}/cache/studio-ci/maestro-7001.lock" "$cli" "$@"
