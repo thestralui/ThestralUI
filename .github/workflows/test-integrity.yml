@@ -209,7 +209,12 @@ jobs:
         run: |
           git -C ../candidate log -1 --format='Size report commit=%H tree=%T'
           node code/comparisons/check-styled-view-size.mts --assets "$RUNNER_TEMP/styled-view"
+      # Warning only while the library is still being built (owner decision 2026-12-06): findings
+      # are reported as annotations and do not fail the job.
       - name: Compare candidate Git objects using the base judge
         if: "!cancelled()"
+        continue-on-error: true
         working-directory: trusted
-        run: bun scripts/gates/no-weakening.gate.ts --candidate ../candidate --base "$BASE_SHA" --head "$HEAD_SHA"
+        run: |
+          bun scripts/gates/no-weakening.gate.ts --candidate ../candidate --base "$BASE_SHA" --head "$HEAD_SHA" ||
+            { echo "::warning title=Test protection::Changes weaken tests, gates or CI rules; review the findings above."; exit 1; }
