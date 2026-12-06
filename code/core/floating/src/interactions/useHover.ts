@@ -73,8 +73,13 @@ export function useHover(
   openRef.current = open
   const restMsRef = React.useRef(restMs)
   restMsRef.current = restMs
-  // stable callback that always calls the latest onOpenChange
-  const stableOnOpenChange = useEvent(onOpenChange)
+  const hoverOpenRequestedRef = React.useRef(false)
+  const stableOnOpenChange = useEvent(
+    (nextOpen: boolean, event: Event, reason: OpenChangeReason) => {
+      hoverOpenRequestedRef.current = nextOpen
+      onOpenChange(nextOpen, event, reason)
+    }
+  )
 
   const pointerTypeRef = React.useRef<string | undefined>(undefined)
   const timeoutRef = React.useRef(-1)
@@ -212,7 +217,12 @@ export function useHover(
         const reference = elements.domReference
         const floating = elements.floating
 
-        if (!reference || !floating) return
+        if (!reference || !floating) {
+          // The pointer can leave before the hover-opened portal has mounted.
+          // There is no floating element to move into, so cancel the open.
+          if (openRef.current || hoverOpenRequestedRef.current) closeWithDelay(event)
+          return
+        }
 
         // call handleClose once with the leave position — it returns a
         // mousemove handler with the leave (x, y) baked into its closure
@@ -407,12 +417,13 @@ export function useHover(
 
   React.useLayoutEffect(() => {
     if (!open) {
+      hoverOpenRequestedRef.current = false
       pointerTypeRef.current = undefined
       restTimeoutPendingRef.current = false
       cleanupMouseMoveHandler()
       clearPointerEvents()
     }
-  }, [open])
+  }, [open, cleanupMouseMoveHandler, clearPointerEvents])
 
   React.useEffect(() => {
     return () => {
@@ -421,7 +432,7 @@ export function useHover(
       clearTimeoutIfSet(restTimeoutRef)
       clearPointerEvents()
     }
-  }, [enabled, elements.domReference])
+  }, [enabled, elements.domReference, cleanupMouseMoveHandler, clearPointerEvents])
 
   const reference: ElementProps['reference'] = React.useMemo(() => {
     function setPointerRef(event: React.PointerEvent) {
@@ -469,7 +480,7 @@ export function useHover(
         }
       },
     }
-  }, [mouseOnly, open])
+  }, [mouseOnly, open, stableOnOpenChange])
 
   return React.useMemo(() => (enabled ? { reference } : {}), [enabled, reference])
 }

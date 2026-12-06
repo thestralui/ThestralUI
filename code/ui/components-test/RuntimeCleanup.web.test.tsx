@@ -261,6 +261,53 @@ test('dismissing the stack preserves a toast replaced during its exit', () => {
   expect(view.queryByText('Queued')).toBeNull()
 })
 
+test('dismissing the stack unmounts settled and entering cards after one fade', async () => {
+  const view = mount(
+    <Toast>
+      <Toast.Viewport>
+        <Toast.List />
+      </Toast.Viewport>
+    </Toast>
+  )
+  act(() => {
+    toast('Settled')
+  })
+  act(() => {
+    vi.advanceTimersByTime(400)
+  })
+  act(() => {
+    toast('Entering')
+  })
+  act(() => {
+    vi.advanceTimersByTime(16)
+  })
+  const cards = view.getAllByRole('status')
+  expect(cards).toHaveLength(2)
+  for (const card of cards) {
+    // JSDOM has no CSS animation API. A finished fade has no running animations.
+    const frame = card.closest<HTMLElement>('[data-removed]')!
+    frame.getAnimations = () => []
+  }
+
+  act(() => {
+    toast.dismiss()
+  })
+  const fading = view.baseElement.querySelectorAll<HTMLElement>('[data-removed="true"]')
+  expect(fading).toHaveLength(2)
+  for (const frame of fading) {
+    expect(frame.style.transition).toMatch(/\bopacity (?:200ms|0\.2s)\b/)
+    expect(getComputedStyle(frame).opacity).toBe('0')
+  }
+  act(() => {
+    vi.advanceTimersByTime(199)
+  })
+  expect(view.getAllByRole('status')).toEqual(cards)
+  await act(async () => {
+    vi.advanceTimersByTime(1)
+  })
+  expect(view.queryAllByRole('status')).toHaveLength(0)
+})
+
 test('cleanup contract rejects a fixture that leaves its timer running', () => {
   function TimerFixture({ release }: { release: boolean }) {
     React.useEffect(() => {
