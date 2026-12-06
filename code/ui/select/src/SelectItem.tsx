@@ -141,7 +141,9 @@ export const SelectItem = createStyledHOC(
           // use rAF to focus after browser's click handling completes
           // this prevents the trigger from stealing focus after we set it
           requestAnimationFrame(() => {
-            itemNodeRef.current?.focus?.()
+            // Another key can activate the next item before this frame. Focusing
+            // the old item would activate it again through its focus handler.
+            if (isActiveRef.current) itemNodeRef.current?.focus?.()
           })
         }
       }

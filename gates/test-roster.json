@@ -11770,7 +11770,8 @@
         "Select native content > renders the selected item label while closed"
       ],
       "code/ui/components-test/SelectItemHover.web.test.tsx": [
-        "hovering an item focuses it within the same event"
+        "hovering an item focuses it within the same event",
+        "two arrow presses before a frame focus only the latest active item"
       ],
       "code/ui/components-test/SelectTriggerTouch.web.test.tsx": [
         "a disabled trigger is a disabled native button outside the tab order",
