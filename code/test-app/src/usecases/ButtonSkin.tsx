@@ -100,7 +100,7 @@ function DisabledControls({ onPress }: { onPress: () => void }) {
           </Tabs.Tab>
         </Tabs.List>
         <Tabs.Content value="current">
-          <Text>Current bookings</Text>
+          <Text>Booking list</Text>
         </Tabs.Content>
       </Tabs>
       <Surface outlined interactive aria-disabled testID="stroke-panel">
