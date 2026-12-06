@@ -19,6 +19,15 @@ cleanup() {
   if [[ -n $adb_home ]]; then rm -rf "$adb_home"; fi
 }
 trap cleanup EXIT
+# A cancelled job can leave its ADB server listening on this port. Reclaim it only when it is an
+# orphaned ADB server (re-parented to launchd); a live job's server always has a parent.
+for stale in $(lsof -nP -t -i4TCP@127.0.0.1:"$ANDROID_ADB_SERVER_PORT" -sTCP:LISTEN 2>/dev/null); do
+  if grep -qx "$stale" < <(pgrep -P 1 -f "adb -L tcp:(localhost:)?$ANDROID_ADB_SERVER_PORT "); then
+    echo "::warning title=ADB port::Stopped orphaned ADB server $stale on port $ANDROID_ADB_SERVER_PORT."
+    kill "$stale" 2>/dev/null || true
+    sleep 2
+  fi
+done
 if [[ ${W12_LANE:-} == standard || ${W12_LANE:-} == low-end ]]; then
   adb_home=$(mktemp -d "$RUNNER_TEMP/w12-adb-XXXXXX")
   mkdir -m 700 "$adb_home/.android"
