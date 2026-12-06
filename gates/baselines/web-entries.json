@@ -81,11 +81,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "fdd06cd149059db50a43a6ca0c1842836c6604f498ade77ef2f58d4ac4138e17",
+      "fingerprint": "ff4d3422ba7d9922430246d7f91fe2b9f5ec75b1bbf74ee75ca0f8520fbf4aef",
       "path": "code/comparisons/size-bands.json",
       "rule": "family-size-band",
       "owner": "thestral-ui",
-      "reason": "@thestralui/popover adds 29550 B over styled View in the overlays band. The popover includes floating positioning, focus handling and sheet adaptation.",
+      "reason": "@thestralui/popover adds 29585 B over styled View in the overlays band. The popover includes floating positioning, focus handling and sheet adaptation.",
       "expires": "2027-03-01"
     },
     {
@@ -145,11 +145,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "14c79d105a01d544f95363ad601982cff46ce5d2ec1f95419f2979ebb69a0420",
+      "fingerprint": "31c3aaec334771cb8ebb3d599f30fcd0925110d609877b1cffae6ad94d9f1875",
       "path": "code/comparisons/size-bands.json",
       "rule": "family-size-band",
       "owner": "thestral-ui",
-      "reason": "thestralui adds 141139 B over styled View in the heavy band. The documented root namespace exports the full styled component catalog.",
+      "reason": "thestralui adds 141137 B over styled View in the heavy band. The documented root namespace exports the full styled component catalog.",
       "expires": "2027-03-01"
     },
     {
@@ -161,19 +161,19 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d8e24e932c8507924c08fb72c7517db866e3ac8cdb42a6ec2138b7107f48ff61",
+      "fingerprint": "4562b9001d1b3025704d0817d1a09fd95764090f3c4654fa684423d02509ec52",
       "path": "code/comparisons/size-bands.json",
       "rule": "family-size-band",
       "owner": "thestral-ui",
-      "reason": "@thestralui/tooltip adds 31286 B over styled View in the overlays band. The tooltip includes the popover positioning and interaction stack.",
+      "reason": "@thestralui/tooltip adds 31321 B over styled View in the overlays band. The tooltip includes the popover positioning and interaction stack.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c8e5baa5649baee330f2acb7bcbbdbb057e9502f6d5572e761c255942aacf006",
+      "fingerprint": "15ccc0a2b5ca11509de0f710ce08e36b483ecec941ec9f9b3ce1829a394c0e19",
       "path": "code/comparisons/size-bands.json",
       "rule": "family-size-band",
       "owner": "thestral-ui",
-      "reason": "@thestralui/ui adds 121584 B over styled View in the heavy band. The UI root namespace exports all component families.",
+      "reason": "@thestralui/ui adds 121581 B over styled View in the heavy band. The UI root namespace exports all component families.",
       "expires": "2027-03-01"
     }
   ]

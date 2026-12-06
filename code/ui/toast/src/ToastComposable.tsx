@@ -1051,9 +1051,10 @@ const ToastItemInner = createStyledHOC(
     const stackY = removed ? lastLayout.current.y : currentY
     const stackHeight = removed ? lastLayout.current.height : currentHeight
 
-    // An ordinary dismissal fades here while the card is still in the list.
-    // Replaying its opacity exit on removal would show the faded card again.
-    const opacity = removed && !swipeOut ? 0 : `${isVisible ? 1 : 0} enter:0 exit:0`
+    // An ordinary dismissal fades while the card is still in the list. Once
+    // that fade is over, there is no visible stack movement left to animate.
+    const fadingOut = removed && !swipeOut
+    const opacity = fadingOut ? 0 : `${isVisible ? 1 : 0} enter:0 exit:0`
     const computedZIndex = removed ? 0 : ctx.visibleToasts - index + 1
     const computedPointerEvents = isVisible ? 'auto' : 'none'
 
@@ -1075,7 +1076,8 @@ const ToastItemInner = createStyledHOC(
           isDragging || ctx.reducedMotion
             ? undefined
             : {
-                duration: removed ? 200 : 400,
+                duration: removed ? TIME_BEFORE_UNMOUNT : 400,
+                exit: fadingOut ? 'none' : undefined,
                 // height only collapses the stack on web; native relayouts
                 properties: isWeb ? 'transform, opacity, height' : 'transform, opacity',
               }

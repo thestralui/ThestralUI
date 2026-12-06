@@ -2761,30 +2761,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "9a60f8caba46e6c65614abdc96ed392e5b8721716648e9105c5c490d78a248f8",
-      "path": "code/core/floating/src/interactions/useHover.ts",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "cleanupMouseMoveHandler() — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9d78116b229d59e1b40790269e52d574e136bcec2a601d870bbf8a2d2cd1ad32",
-      "path": "code/core/floating/src/interactions/useHover.ts",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "cleanupMouseMoveHandler() — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fa013f3ccf49c7765308b122659010e8197d7db4df5c72bf0d22ea7ca7f0c6c6",
-      "path": "code/core/floating/src/interactions/useHover.ts",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "stableOnOpenChange(true, nativeEvent, 'hover') — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "68ec02a7f01d22e15fe6aee8261b0b9dd5a64645fcc90ece692e4a93d0403664",
       "path": "code/core/floating/src/interactions/useHover.ts",
       "rule": "react(immutability)",

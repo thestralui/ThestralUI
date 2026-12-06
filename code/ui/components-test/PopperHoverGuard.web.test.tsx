@@ -2,13 +2,71 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { PopperAnchor, PopperProviderSlow } from '@thestralui/popper'
 import { Tooltip } from '@thestralui/tooltip'
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import React from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 
 afterEach(cleanup)
+
+test('a controlled tooltip cancels its hover delay without requesting a close', () => {
+  const onOpenChange = vi.fn()
+  const view = render(
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <Tooltip open={false} delay={{ open: 1000, close: 0 }} onOpenChange={onOpenChange}>
+        <Tooltip.Trigger asChild>
+          <button type="button">Details</button>
+        </Tooltip.Trigger>
+        <Tooltip.Content>Hint</Tooltip.Content>
+      </Tooltip>
+    </ThestralUIProvider>
+  )
+  const trigger = view.getByRole('button')
+  vi.useFakeTimers()
+  try {
+    fireEvent.mouseEnter(trigger)
+    fireEvent.mouseMove(trigger)
+    act(() => {
+      vi.advanceTimersByTime(100)
+    })
+    fireEvent.mouseLeave(trigger, { relatedTarget: document.body })
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+    expect(onOpenChange).not.toHaveBeenCalled()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test('a tooltip closes when the pointer leaves before its content mounts', () => {
+  const view = render(
+    <ThestralUIProvider config={config} defaultTheme="light">
+      {['First', 'Second'].map((label) => (
+        <Tooltip key={label} delay={0} restMs={0}>
+          <Tooltip.Trigger asChild>
+            <button type="button">{label}</button>
+          </Tooltip.Trigger>
+          <Tooltip.Content>{label} hint</Tooltip.Content>
+        </Tooltip>
+      ))}
+    </ThestralUIProvider>
+  )
+  const [first, second] = view.getAllByRole('button')
+  // Keep both pointer moves in one batch so the first tooltip's portal
+  // hasn't committed when its trigger receives mouseleave.
+  act(() => {
+    fireEvent.mouseEnter(first)
+    fireEvent.mouseMove(first)
+    fireEvent.mouseLeave(first, { relatedTarget: second })
+    fireEvent.mouseEnter(second, { relatedTarget: first })
+    fireEvent.mouseMove(second)
+  })
+  expect(view.getAllByRole('tooltip').map((hint) => hint.textContent)).toEqual([
+    'Second hint',
+  ])
+})
 
 test('a tooltip keeps tracking the pointer across repositioning and releases a replaced trigger', () => {
   const onOpenChange = vi.fn()
