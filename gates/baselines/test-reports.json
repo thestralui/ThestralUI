@@ -121,54 +121,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0bbe3b7313024935c8656120b9706bf7e25b35b343d5451b7be51022bc91ce89",
-      "path": "code/test-app/tests/PopoverHoverableStress.test.tsx",
-      "rule": "skip-playwright-default",
-      "owner": "thestral-ui",
-      "reason": "The hover sweep suite declares a CI skip because its pointer trajectories depend on tight runner timing.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4616a4e4dc35a8cc60a9ebee41d6951ed7f05c7e53d3b4c5096417891169cdba",
-      "path": "code/test-app/tests/PopoverHoverableStress.test.tsx",
-      "rule": "skip-playwright-default",
-      "owner": "thestral-ui",
-      "reason": "The hover sweep suite declares a CI skip because its pointer trajectories depend on tight runner timing.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b4b49948fbd7f21d7ba0178caba01e18ea6c03098e5b5f2a2856931e9d0e575d",
-      "path": "code/test-app/tests/PopoverHoverableStress.test.tsx",
-      "rule": "skip-playwright-default",
-      "owner": "thestral-ui",
-      "reason": "The hover sweep suite declares a CI skip because its pointer trajectories depend on tight runner timing.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1766f8edffefc36f3112e344feac0218020e4c3697fb89fe8d53fa13651b44e9",
-      "path": "code/test-app/tests/PopoverHoverableStress.test.tsx",
-      "rule": "skip-playwright-default",
-      "owner": "thestral-ui",
-      "reason": "The hover sweep suite declares a CI skip because its pointer trajectories depend on tight runner timing.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "04f9ae3effdf91ec6101a9c6f5f7cf225ed2c80a0c926d687a15f8832d06968d",
-      "path": "code/test-app/tests/PopoverHoverableStress.test.tsx",
-      "rule": "skip-playwright-default",
-      "owner": "thestral-ui",
-      "reason": "The hover sweep suite declares a CI skip because its pointer trajectories depend on tight runner timing.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bb917063ac0af574d712fbf04263af25ed8e371b82eb81393d3667a02f00e002",
-      "path": "code/test-app/tests/PopoverHoverableStress.test.tsx",
-      "rule": "skip-playwright-default",
-      "owner": "thestral-ui",
-      "reason": "The hover sweep suite declares a CI skip because its pointer trajectories depend on tight runner timing.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "616457f09814cc6d3221227f33a6b8087bd998b3a3e1a3b6ed6a980202fa97b1",
       "path": "code/test-app/tests/SheetAnimation.animated.test.tsx",
       "rule": "skip-playwright-animated-reanimated",
