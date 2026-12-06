@@ -48,7 +48,8 @@ describe('PointerEvents', () => {
   })
 
   it('should fire pointerMove during drag', async () => {
-    await element(by.id('pointer-target')).swipe('right', 'slow', 0.2, 0.1, 0.5)
+    // Start on the right side of the square, clear of Android's left-edge Back gesture.
+    await element(by.id('pointer-target')).swipe('left', 'slow', 0.2, 0.8, 0.5)
     await waitFor(element(by.id('move-count')))
       .not.toHaveText('Move: 0')
       .withTimeout(3000)
