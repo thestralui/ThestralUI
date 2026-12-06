@@ -33,10 +33,7 @@ jobs:
   gates:
     name: ${{ inputs.script }}
     # These workstreams exercise process startup deadlines and use a native Studio listener.
-    runs-on: >-
-      ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-      && (contains(fromJSON('["gates:w00","gates:w05","gates:w06:tests","gates:w07","gates:w08","gates:w11","gates:w14:tests","gates:w15"]'), inputs.script)
-      && vars.MACOS_RUNS_ON || vars.LINUX_RUNS_ON) || '"ubuntu-24.04"') }}
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
