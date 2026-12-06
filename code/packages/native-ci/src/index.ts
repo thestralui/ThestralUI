@@ -6,10 +6,8 @@
  */
 
 // Constants and types
+export { METRO_HOST, METRO_PORT, METRO_URL } from './metro-defaults'
 export {
-  METRO_HOST,
-  METRO_PORT,
-  METRO_URL,
   DETOX_SERVER_PORT,
   DEFAULT_METRO_WAIT_ATTEMPTS,
   DEFAULT_METRO_WAIT_INTERVAL_MS,

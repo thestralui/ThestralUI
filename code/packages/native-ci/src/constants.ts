@@ -2,9 +2,11 @@
  * Constants for @thestralui/native-ci
  */
 
-// Metro bundler configuration
-export const METRO_HOST = '127.0.0.1'
-export const METRO_PORT = Number(process.env.DETOX_METRO_PORT || 9034)
+import { METRO_HOST, METRO_PORT as defaultMetroPort } from './metro-defaults'
+
+// The local Metro process and the device's adb reverse mapping share this port.
+export { METRO_HOST }
+export const METRO_PORT = Number(process.env.DETOX_METRO_PORT || defaultMetroPort)
 export const METRO_URL = `http://${METRO_HOST}:${METRO_PORT}`
 
 // Detox server port (used for test communication)

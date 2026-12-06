@@ -1,7 +1,8 @@
 /**
  * Constants for @thestralui/native-ci
  */
-export declare const METRO_HOST = "127.0.0.1";
+import { METRO_HOST } from './metro-defaults.js';
+export { METRO_HOST };
 export declare const METRO_PORT: number;
 export declare const METRO_URL: string;
 export declare const DETOX_SERVER_PORT = 8099;
