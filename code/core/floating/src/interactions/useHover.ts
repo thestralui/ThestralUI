@@ -46,7 +46,15 @@ export function useHover(
   context: FloatingInteractionContext,
   props: UseHoverProps = {}
 ): ElementProps {
-  const { open, onOpenChange, dataRef, events, elements } = context
+  const {
+    open,
+    onOpenChange,
+    dataRef,
+    events,
+    elements,
+    triggerElements,
+    handleCloseActiveRef,
+  } = context
   const {
     enabled = true,
     delay = 0,
@@ -125,8 +133,8 @@ export function useHover(
   const cleanupMouseMoveHandler = useEvent(() => {
     unbindMouseMoveRef.current()
     handlerRef.current = undefined
-    if (context.handleCloseActiveRef) {
-      context.handleCloseActiveRef.current = false
+    if (handleCloseActiveRef) {
+      handleCloseActiveRef.current = false
     }
   })
 
@@ -148,6 +156,8 @@ export function useHover(
   // registering the mouse events on the reference directly to bypass React's
   // delegation system. if the cursor was on a disabled element and then entered
   // the reference (no gap), mouseenter doesn't fire in the delegation system.
+  // Bind to the nodes themselves. Repositioning creates a fresh context, and
+  // rebinding would drop the polygon listener between mouseleave and mousemove.
   React.useEffect(() => {
     if (!enabled) return
 
@@ -182,7 +192,7 @@ export function useHover(
       }
 
       // moving to a sibling trigger in a multi-trigger pattern — suppress close
-      if (context.triggerElements?.hasElement(event.relatedTarget as Element)) {
+      if (triggerElements?.hasElement(event.relatedTarget as Element)) {
         return
       }
 
@@ -217,9 +227,6 @@ export function useHover(
             domReference: reference as Element,
           },
           onClose() {
-            if (context.handleCloseActiveRef) {
-              context.handleCloseActiveRef.current = false
-            }
             clearPointerEvents()
             cleanupMouseMoveHandler()
             if (!isClickLikeOpenEvent()) {
@@ -228,8 +235,8 @@ export function useHover(
           },
         })
 
-        if (context.handleCloseActiveRef) {
-          context.handleCloseActiveRef.current = true
+        if (handleCloseActiveRef) {
+          handleCloseActiveRef.current = true
         }
 
         const handler = handlerRef.current
@@ -259,7 +266,7 @@ export function useHover(
       if (isClickLikeOpenEvent()) return
 
       // moving to a sibling trigger in a multi-trigger pattern — suppress close
-      if (context.triggerElements?.hasElement(event.relatedTarget as Element)) {
+      if (triggerElements?.hasElement(event.relatedTarget as Element)) {
         return
       }
 
@@ -298,7 +305,7 @@ export function useHover(
       if (isClickLikeOpenEvent()) return
 
       // moving to a sibling trigger in a multi-trigger pattern — suppress close
-      if (context.triggerElements?.hasElement(event.relatedTarget as Element)) {
+      if (triggerElements?.hasElement(event.relatedTarget as Element)) {
         return
       }
 
@@ -352,7 +359,22 @@ export function useHover(
         cleanupMouseMoveHandler()
       }
     }
-  }, [elements, enabled, context, mouseOnly, move, open, dataRef])
+  }, [
+    elements.domReference,
+    elements.floating,
+    enabled,
+    mouseOnly,
+    move,
+    open,
+    dataRef,
+    triggerElements,
+    handleCloseActiveRef,
+    stableOnOpenChange,
+    isClickLikeOpenEvent,
+    clearPointerEvents,
+    closeWithDelay,
+    cleanupMouseMoveHandler,
+  ])
 
   // block pointer-events of every element other than the reference and floating
   // while the floating element is open and has a handleClose handler with

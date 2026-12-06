@@ -23273,30 +23273,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0600ab8ab1bb89fd4e5da7fa90b1dee40dc8499ccc9b34fd9e8fd6ff82f7754a",
-      "path": "code/ui/components-test/PopperHoverGuard.web.test.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type 'unknown' is not assignable to type 'ThestralUIInternalConfig<GenericTokens, GenericThemes, GenericShorthands, GenericMedia, GenericAnimations, GenericFonts, GenericThestralUISettings,…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "333f3f2801da87f78f6874a866b2ee77b17c621fd941ab28031589cfec749e2d",
-      "path": "code/ui/components-test/PopperHoverGuard.web.test.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type 'unknown' is not assignable to type 'ThestralUIInternalConfig<GenericTokens, GenericThemes, GenericShorthands, GenericMedia, GenericAnimations, GenericFonts, GenericThestralUISettings,…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5c8d8fa19fc0eab5627cdf468cd9fa3263ee8e5a3adf397f7bef2e3adb484c83",
-      "path": "code/ui/components-test/PopperHoverGuard.web.test.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type 'unknown' is not assignable to type 'ThestralUIInternalConfig<GenericTokens, GenericThemes, GenericShorthands, GenericMedia, GenericAnimations, GenericFonts, GenericThestralUISettings,…",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "991aecf1bb07781df00e70d06c677c3ade8dbc71a505489845800ef7acc8a6f6",
       "path": "code/ui/components-test/ReanimatedMapperState.native.test.tsx",
       "rule": "TS2339",
