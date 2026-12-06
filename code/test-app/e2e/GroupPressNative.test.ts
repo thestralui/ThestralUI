@@ -10,9 +10,14 @@ import { remountDirectUseCase } from './utils/navigation'
 import { getDominantColor, isBlueish, formatRGB } from './utils/colors'
 import { safeLaunchApp } from './utils/detox'
 
-// TODO: These tests are flaky on iOS simulator - press events don't fire reliably
-// Need to investigate press event handling in simulator environment
-describe.skip('GroupPressNative', () => {
+async function tapGroup(target: string, index: number) {
+  const releases = element(by.id(`group${index}-press-out`))
+  await expect(releases).toHaveText('Out: 0')
+  await element(by.id(target)).tap()
+  await waitFor(releases).toHaveText('Out: 1').withTimeout(5000)
+}
+
+describe('GroupPressNative', () => {
   beforeAll(async () => {
     await safeLaunchApp({
       newInstance: true,
@@ -48,8 +53,7 @@ describe.skip('GroupPressNative', () => {
       )
 
       // tap the group
-      await element(by.id('group-no-transition')).tap()
-      await new Promise((r) => setTimeout(r, 100))
+      await tapGroup('group-no-transition', 1)
 
       // verify returns to blue after release
       const afterScreenshot = await element(
@@ -81,9 +85,7 @@ describe.skip('GroupPressNative', () => {
       )
 
       // tap the group
-      await element(by.id('group-with-transition')).tap()
-      // wait a bit for animation to settle
-      await new Promise((r) => setTimeout(r, 200))
+      await tapGroup('group-with-transition', 2)
 
       // verify returns to blue after release
       const afterScreenshot = await element(
@@ -115,8 +117,7 @@ describe.skip('GroupPressNative', () => {
       )
 
       // tap the group
-      await element(by.id('named-group-no-transition')).tap()
-      await new Promise((r) => setTimeout(r, 100))
+      await tapGroup('named-group-no-transition', 3)
 
       // verify returns to blue after release
       const afterScreenshot = await element(
@@ -147,9 +148,7 @@ describe.skip('GroupPressNative', () => {
       )
 
       // tap the group
-      await element(by.id('named-group-with-transition')).tap()
-      // wait a bit for animation to settle
-      await new Promise((r) => setTimeout(r, 200))
+      await tapGroup('named-group-with-transition', 4)
 
       // verify returns to blue after release
       const afterScreenshot = await element(

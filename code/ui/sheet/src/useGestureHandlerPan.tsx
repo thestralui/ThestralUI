@@ -49,8 +49,6 @@ const initialGesture = {
   // causing positions to revert. Frozen positions ensure stable snap calculation.
   frozenPositions: [] as number[],
   frozenIsKeyboardVisible: false,
-  // whether pan gesture actually started (vs just a tap in onBegin)
-  panStarted: false,
   startedBelowTop: false,
   upwardDragAfterTop: 0,
   scrollUnlockedAfterTop: false,
@@ -193,7 +191,6 @@ export function useGestureHandlerPan(config: GesturePanConfig): GesturePanResult
       .onStart(() => {
         // onStart fires only when pan gesture is recognized (finger moved enough).
         // Safe to set isDragging here — this won't fire for taps to focus inputs.
-        gs.panStarted = true
         setIsDragging(true)
 
         scrollBridge.initialPosition = gs.startY
@@ -309,16 +306,9 @@ export function useGestureHandlerPan(config: GesturePanConfig): GesturePanResult
         // clear scroll lock on finalize too (safety)
         scrollBridge.lockScrollAtTop = false
         scrollBridge.scrollLockY = gs.keepScrollLockedAfterEnd ? 0 : undefined
-        if (gs.panStarted) {
-          // real pan gesture — reset isDragging (also un-pauses keyboard handler + flushes)
-          setIsDragging(false)
-        } else {
-          // just a tap (onBegin fired but onStart never did) — un-pause keyboard handler
-          // without setting isDragging (which would block keyboard animation effect)
-          if (pauseKeyboardHandler) {
-            pauseKeyboardHandler.current = false
-          }
-        }
+        // A tap can dismiss the keyboard before the pan fails. Flush that
+        // pending hide just as we do when an active drag ends.
+        setIsDragging(false)
       })
       .runOnJS(true)
     return gesture

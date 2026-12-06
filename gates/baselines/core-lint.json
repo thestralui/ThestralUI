@@ -5113,15 +5113,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3bfbf831f13d530366ffc252e66f414d8c835960f680081f95279331e875ab23",
-      "path": "code/core/web/src/helpers/pointerEvents.native.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "viewProps.onTouchCancel = composeEventHandlers(viewProps.onTouchCancel, (e: any) => { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4cf9b3ccf1d8c918f04d2d6fef0e397d9a43434fb7e879a26615653d20587093",
+      "fingerprint": "5ebe7cf2860432e26bf3f521779e2c9128f6841444fb5ad4933f4a15c033bfcf",
       "path": "code/core/web/src/helpers/pointerEvents.native.ts",
       "rule": "react(refs)",
       "owner": "thestral-ui",
@@ -5134,14 +5126,6 @@
       "rule": "react(refs)",
       "owner": "thestral-ui",
       "reason": "viewProps.onTouchMove = composeEventHandlers(viewProps.onTouchMove, (e: any) => { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "738691ff9ad2f93ee5d96d20cdee56752fc64c72c6d9e71a46105c5991840627",
-      "path": "code/core/web/src/helpers/pointerEvents.native.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "viewProps.onTouchStart = composeEventHandlers(viewProps.onTouchStart, (e: any) => { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
       "expires": "2027-03-01"
     },
     {
@@ -5158,14 +5142,6 @@
       "rule": "react(refs)",
       "owner": "thestral-ui",
       "reason": "viewProps.onTouchStart = composeEventHandlers(viewProps.onTouchStart, (e: any) => { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d1d0fc2b99ef065d96d78b8a381ce33dc7d55107498d53cef7235f08edc7bc0b",
-      "path": "code/core/web/src/helpers/pointerEvents.native.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "viewProps.onTouchEnd = composeEventHandlers(viewProps.onTouchEnd, (e: any) => { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
       "expires": "2027-03-01"
     },
     {
@@ -5937,38 +5913,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "35e4d90e00b4ba155cde615d836e01b4cfa627ec3516491e511de399beee342a",
-      "path": "code/test-app/e2e/GroupPressNative.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 100)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "21d51f92ee9b388fa92505024ea10d03ae02910f73d2167e980b244f6dc32ff6",
-      "path": "code/test-app/e2e/GroupPressNative.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 200)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9910b9bd70b031078f3d0bb4fb211529e558aac3b0fab33ed48bb0d8dcdd6a21",
-      "path": "code/test-app/e2e/GroupPressNative.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 200)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "28855139a60b6435bf6030a3736d9b8bcfd7aedc02a0dbefc6e502b98292fe72",
-      "path": "code/test-app/e2e/GroupPressNative.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 100)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "af1f1f237f4b814874b6909f78ed3bcccd0a15d5da2d81e9b9c0e1fc69ec9920",
       "path": "code/test-app/e2e/GroupPressTransitionMatrix.test.ts",
       "rule": "eslint(no-promise-executor-return)",
@@ -6006,22 +5950,6 @@
       "rule": "eslint(no-promise-executor-return)",
       "owner": "thestral-ui",
       "reason": "await new Promise((resolve) => setTimeout(resolve, 400)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "99623595b5bbefd0b9e9aeabc2b31b55634bf933fa7f02fdd80d21b1a4a95054",
-      "path": "code/test-app/e2e/PointerEvents.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 300)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5e5b63bc9fe529eda39ce2a879382934eaae3f0cd19c6bad7817bc1afd8fe7ec",
-      "path": "code/test-app/e2e/PointerEvents.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 100)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
       "expires": "2027-03-01"
     },
     {
@@ -6113,70 +6041,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "dd1e3f5c2e196529fbefcc5b8306adcffab117546a78ce40e6a1791d70a6202f",
-      "path": "code/test-app/e2e/PressStyleNative.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 100)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d8802e5176f09a3e6b5af85f62f5dadfaa66595dd45b8fbe519a18352554bd2e",
-      "path": "code/test-app/e2e/PressStyleNative.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 100)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e4a2a04c2db304e6fdd8045829cf792fd012a0c4d8e0f15cd8d4bcf1552d081e",
-      "path": "code/test-app/e2e/PressStyleNative.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 100)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c0f0a1d83ffd591d4593ba4534ca9e90990dfdbbe975a8611324486a19b273ec",
-      "path": "code/test-app/e2e/PressStyleNative.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 100)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "06e8fabac02097b094410fc8788fdce24e6b12df80e269610e07f6cb211eb429",
-      "path": "code/test-app/e2e/PressStyleNative.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 200)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0519a9680cc7c53b6566e5f5581654b2e1eaae82d2abe0e03a8874d86bf931c8",
-      "path": "code/test-app/e2e/PressStyleNative.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 200)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4575c7abafc63a40f6956d25b2b26a70d4cd352ad00a211a58f8b5b49c610242",
-      "path": "code/test-app/e2e/PressStyleNative.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 100)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6ed385c39b4f9249532876ae83179261f9251d3356d70b5181c20e008dfd80ee",
-      "path": "code/test-app/e2e/PressStyleNative.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 200)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "a613fc129b8bce16aec8aed860d934d822c99f4a11cf5501a7222cdffaadf850",
       "path": "code/test-app/e2e/PressStyleScrollStuck.test.ts",
       "rule": "eslint(no-promise-executor-return)",
@@ -6198,14 +6062,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "import { by, device, element, expect, waitFor } from 'detox' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "672a67be441c1e2925d8b6150bdfe7eacda35fd72e0bfcf6573703f985216565",
-      "path": "code/test-app/e2e/SheetDragResist.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 400)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
       "expires": "2027-03-01"
     },
     {
@@ -6241,14 +6097,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "5cbd42a1fc7dbfb998154639bd506282d557257b3bc8f5264a785d7450db96ac",
-      "path": "code/test-app/e2e/SheetDragResist.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 400)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "b16432999f3f31c6de521d2fffc2e094be03e57a2c3e8ab3882c049d33885de5",
       "path": "code/test-app/e2e/SheetDragResist.test.ts",
       "rule": "eslint(no-promise-executor-return)",
@@ -6265,31 +6113,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "84c1b32a7f50211317b459b7f67c93308a9d509e037a22b65070a6851850fc3e",
-      "path": "code/test-app/e2e/SheetDragResist.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 400)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "01afa70d1209c4c888128f3c3f1127e305d3a9be61ad6962741f345db5bf4c62",
-      "path": "code/test-app/e2e/SheetDragResist.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 400)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "698478fd7c169107ab1da5348a014a9028280419a121c76053dc5a0ea1aff3f8",
-      "path": "code/test-app/e2e/SheetDragResist.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 400)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "857b1940bf0ab82c4053fadb76f13005bf6b81417ec09bb8a78f6d1cbc7965d1",
       "path": "code/test-app/e2e/SheetDragResist.test.ts",
       "rule": "eslint(no-promise-executor-return)",
       "owner": "thestral-ui",
@@ -6321,14 +6145,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "8edbad9da565381a5b67c71e618c2a407f5e73c05c0553181a0970a71f47a65f",
-      "path": "code/test-app/e2e/SheetDragResist.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((resolve) => setTimeout(resolve, 400)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "56bf612f35341aa0632c1c03feed4a6a3e36d5859d445c2f2e4a04cd9c963678",
       "path": "code/test-app/e2e/SheetDragResist.test.ts",
       "rule": "eslint(no-promise-executor-return)",
@@ -6350,126 +6166,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "import { by, device, element, expect, waitFor } from 'detox' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0b635c063be25d195a71114aa78480580030dd46aab4cc9772c7fa5b837ab8e6",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 500)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f2c9e796f5fb246829d1cc505b0fe19b73a93d862808f1fe0a920e53c982962f",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 500)) // wait for keyboard animation — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "55f73cc25243156f6f433347b95f9228d18c40150ef8901a69e51ccbe66d1ff5",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 500)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "641bde63c0d18a268d2ceff77a415f6dd1ebe33c724912dbd622b943b1a03f7d",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 400)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a4f848dac69b5ecd6f760be837dfe217fa7db3113d11b5e6ee1de33758a3314d",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 600)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "34a3ccaa20ca352f79785a490e52df3d51fc3ad7ee44661e37f35ae5d8b6c814",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 500)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9a46148ea906dffb273dc32f04f01eb0992b1df58b041e238a38f326105d4711",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 400)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f7c2a46efcec46e1bb50509655e17cf1692314492a5a8f71dec2323b73e69300",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 400)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3cdc559c7d6e955f2f7f80acee3b584966e4d78a9c3ebef4682474d684bda8a2",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 400)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c20c9fe1c3581c0ae1070641aa3f7f057cb3e70da02ec5fa9c10b02cc5220c72",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 300)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8452181e0519dd2e4a12789cdd5c1a90c5d28bc2565e3a6ec7244516d22f9d9e",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 400)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "162732bce39c99f9407a7220ae9d100494faaf7dda6c6041899b84e010502a12",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 400)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4ad9d82e93f63c0658965895c6fb83b7903d82f83b9cd8d49127308b7674d88a",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 500)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ffd8393cb4462c35b4ec0ee4a4387664b38833edbea7c193999475b8bb856b40",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 400)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ed42cec959dc9f51b8eb121c745f19ec9acb7df22e5f534cc73098c508804647",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "await new Promise((r) => setTimeout(r, 600)) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
       "expires": "2027-03-01"
     },
     {
@@ -10969,7 +10665,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0f46ea6fa01609781dfb67c42c816a6da30592189f53bc9b3f7d8dc596c8b1e8",
+      "fingerprint": "e6ca2b6e170c1b115e7e914822be63d1ebc58ef23be71f2a940ca8752a8ba807",
       "path": "code/ui/sheet/src/SheetImplementationCustom.tsx",
       "rule": "react-hooks(exhaustive-deps)",
       "owner": "thestral-ui",
@@ -11041,14 +10737,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "80409af48a1d5ff309683f44457a9b6da11cd5ce2be54e2e3a98c3dd112e1f0a",
-      "path": "code/ui/sheet/src/useGestureHandlerPan.tsx",
-      "rule": "react(immutability)",
-      "owner": "thestral-ui",
-      "reason": "config.pauseKeyboardHandler.current = false — This code mutates renderer or application state. Verify its ownership and update propagation before replacing the mutation.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "b894bed8419ae15a5be8c266f1e0a07950cb8437f2bf5638281577733b5d4ace",
       "path": "code/ui/sheet/src/useGestureHandlerPan.tsx",
       "rule": "react(immutability)",
@@ -11097,7 +10785,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4ff126b9d776d5a899149d155d5d7a6793bc2b38b88e491ebaf2d748fde7fbd6",
+      "fingerprint": "949512fc1ebe801b7006d8760514419f201f0adc9095d3f66c18501a0c84cc69",
       "path": "code/ui/sheet/src/useGestureHandlerPan.tsx",
       "rule": "react(refs)",
       "owner": "thestral-ui",
@@ -11113,7 +10801,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2e25e3534497612a7cc1ca5fc9a6da41a7c1f4714fd9f70326815d5ce5426ea2",
+      "fingerprint": "06b44470c625ae71346c168fc7ba6eb7df48e19204f8ee509f9a224906bb89c2",
       "path": "code/ui/sheet/src/useGestureHandlerPan.tsx",
       "rule": "react(refs)",
       "owner": "thestral-ui",

@@ -9,56 +9,44 @@
  */
 
 import { by, element, expect, waitFor } from 'detox'
-import * as fs from 'fs'
 import * as assert from 'assert'
-import { PNG } from 'pngjs'
+import { getDominantColor, isBlueish } from './utils/colors'
 import { remountDirectUseCase } from './utils/navigation'
 import { safeLaunchApp } from './utils/detox'
 
-// helper to get the dominant color from a PNG screenshot
-// samples pixels from the center region to avoid edges/text
-function getDominantColor(screenshotPath: string): { r: number; g: number; b: number } {
-  const data = fs.readFileSync(screenshotPath)
-  const png = PNG.sync.read(data)
+const simple = 'color-test-pressable'
+const animated = 'animated-color-test-pressable'
 
-  // sample the center 50% of the image to avoid edges and text
-  const startX = Math.floor(png.width * 0.25)
-  const endX = Math.floor(png.width * 0.75)
-  const startY = Math.floor(png.height * 0.25)
-  const endY = Math.floor(png.height * 0.75)
-
-  let totalR = 0,
-    totalG = 0,
-    totalB = 0,
-    count = 0
-
-  for (let y = startY; y < endY; y++) {
-    for (let x = startX; x < endX; x++) {
-      const idx = (png.width * y + x) * 4
-      totalR += png.data[idx]
-      totalG += png.data[idx + 1]
-      totalB += png.data[idx + 2]
-      count++
-    }
-  }
-
-  return {
-    r: Math.round(totalR / count),
-    g: Math.round(totalG / count),
-    b: Math.round(totalB / count),
-  }
+async function waitForRelease(target: string, count: number) {
+  const prefix = target === simple ? 'simple' : 'animated'
+  await waitFor(element(by.id(`${prefix}-press-out-count`)))
+    .toHaveText(`Out: ${count}`)
+    .withTimeout(5000)
 }
 
-// check if a color is predominantly blue (for blue-10)
-function isBlueish(color: { r: number; g: number; b: number }): boolean {
-  // blue should have B as the dominant channel
-  // in dark themes color-4 can be a darker blue (e.g. RGB(0, 50, 97))
-  return color.b > 60 && color.b > color.r && color.b > color.g
+async function tapAndRelease(target: string) {
+  await element(by.id(target)).tap()
+  await waitForRelease(target, 1)
 }
 
-// TODO: These tests are flaky on iOS simulator - press events don't fire reliably
-// Need to investigate press event handling in simulator environment
-describe.skip('PressStyleNative', () => {
+async function dragOff(target: string, count = 1) {
+  // The other surface is fully visible and outside the source's press bounds.
+  // Hold before moving to exercise an active press leaving its retention area.
+  const destination = target === simple ? animated : simple
+  await element(by.id(target)).longPressAndDrag(
+    500,
+    0.5,
+    0.5,
+    element(by.id(destination)),
+    0.5,
+    0.5,
+    'fast',
+    0
+  )
+  await waitForRelease(target, count)
+}
+
+describe('PressStyleNative', () => {
   beforeAll(async () => {
     await safeLaunchApp({
       newInstance: true,
@@ -83,15 +71,14 @@ describe.skip('PressStyleNative', () => {
       await expect(element(by.id('simple-press-in-count'))).toHaveText('In: 0')
       await expect(element(by.id('simple-press-out-count'))).toHaveText('Out: 0')
 
-      await element(by.id('color-test-pressable')).tap()
+      await tapAndRelease(simple)
 
       await expect(element(by.id('simple-press-in-count'))).toHaveText('In: 1')
       await expect(element(by.id('simple-press-out-count'))).toHaveText('Out: 1')
     })
 
     it('should not be stuck in pressed state after tap', async () => {
-      await element(by.id('color-test-pressable')).tap()
-      await new Promise((resolve) => setTimeout(resolve, 100))
+      await tapAndRelease(simple)
       await expect(element(by.id('simple-is-pressed'))).toHaveText('Pressed: NO')
     })
 
@@ -111,18 +98,7 @@ describe.skip('PressStyleNative', () => {
       await expect(element(by.id('simple-press-in-count'))).toHaveText('In: 0')
       await expect(element(by.id('simple-press-out-count'))).toHaveText('Out: 0')
 
-      await element(by.id('color-test-pressable')).longPressAndDrag(
-        500,
-        0.5,
-        0.5,
-        element(by.id('press-style-native-root')),
-        0.5,
-        0.1,
-        'slow',
-        100
-      )
-
-      await new Promise((resolve) => setTimeout(resolve, 200))
+      await dragOff(simple)
 
       await expect(element(by.id('simple-press-in-count'))).toHaveText('In: 1')
       await expect(element(by.id('simple-press-out-count'))).toHaveText('Out: 1')
@@ -130,18 +106,7 @@ describe.skip('PressStyleNative', () => {
     })
 
     it('should return to blue after drag off', async () => {
-      await element(by.id('color-test-pressable')).longPressAndDrag(
-        500,
-        0.5,
-        0.5,
-        element(by.id('press-style-native-root')),
-        0.5,
-        0.1,
-        'slow',
-        100
-      )
-
-      await new Promise((resolve) => setTimeout(resolve, 200))
+      await dragOff(simple)
 
       const afterDragScreenshot = await element(
         by.id('color-test-pressable')
@@ -159,17 +124,7 @@ describe.skip('PressStyleNative', () => {
       await expect(element(by.id('simple-press-out-count'))).toHaveText('Out: 0')
 
       for (let i = 0; i < 3; i++) {
-        await element(by.id('color-test-pressable')).longPressAndDrag(
-          500,
-          0.5,
-          0.5,
-          element(by.id('press-style-native-root')),
-          0.5,
-          0.1,
-          'slow',
-          100
-        )
-        await new Promise((resolve) => setTimeout(resolve, 200))
+        await dragOff(simple, i + 1)
       }
 
       await expect(element(by.id('simple-press-in-count'))).toHaveText('In: 3')
@@ -183,21 +138,21 @@ describe.skip('PressStyleNative', () => {
       await expect(element(by.id('animated-press-in-count'))).toHaveText('In: 0')
       await expect(element(by.id('animated-press-out-count'))).toHaveText('Out: 0')
 
-      await element(by.id('animated-color-test-pressable')).tap()
-      await new Promise((resolve) => setTimeout(resolve, 100))
+      await tapAndRelease(animated)
 
       await expect(element(by.id('animated-press-in-count'))).toHaveText('In: 1')
       await expect(element(by.id('animated-press-out-count'))).toHaveText('Out: 1')
     })
 
     it('should not be stuck in pressed state after tap (animated)', async () => {
-      await element(by.id('animated-color-test-pressable')).tap()
-      await new Promise((resolve) => setTimeout(resolve, 100))
+      await tapAndRelease(animated)
       await expect(element(by.id('animated-is-pressed'))).toHaveText('Pressed: NO')
     })
 
     it('should show blue background at rest (animated)', async () => {
-      await new Promise((resolve) => setTimeout(resolve, 100))
+      await waitFor(element(by.id(animated)))
+        .toBeVisible()
+        .withTimeout(5000)
       const restScreenshot = await element(
         by.id('animated-color-test-pressable')
       ).takeScreenshot('animated-color-test-rest')
@@ -213,18 +168,7 @@ describe.skip('PressStyleNative', () => {
       await expect(element(by.id('animated-press-in-count'))).toHaveText('In: 0')
       await expect(element(by.id('animated-press-out-count'))).toHaveText('Out: 0')
 
-      await element(by.id('animated-color-test-pressable')).longPressAndDrag(
-        500,
-        0.5,
-        0.5,
-        element(by.id('press-style-native-root')),
-        0.5,
-        0.1,
-        'slow',
-        100
-      )
-
-      await new Promise((resolve) => setTimeout(resolve, 100))
+      await dragOff(animated)
 
       await expect(element(by.id('animated-press-in-count'))).toHaveText('In: 1')
       await expect(element(by.id('animated-press-out-count'))).toHaveText('Out: 1')

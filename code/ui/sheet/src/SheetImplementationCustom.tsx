@@ -281,6 +281,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
     // so the ref is true by the time activePositions memo re-evaluates.
     // Also controls pauseKeyboardHandler to freeze keyboard state during drag.
     const isDraggingRef = React.useRef(false)
+    const dismissedKeyboardDuringDrag = React.useRef(false)
     const setIsDragging = React.useCallback(
       (val: boolean) => {
         isDraggingRef.current = val
@@ -289,6 +290,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
         // when drag ends, flush any keyboard hide that was suppressed during drag
         // so isKeyboardVisible/keyboardHeight reflect actual state
         if (!val) {
+          dismissedKeyboardDuringDrag.current = false
           flushPendingHide()
         }
       },
@@ -460,6 +462,17 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
     })
 
     const setAnimatedPositionDirect = useEvent((value: number) => {
+      // Both native pan implementations get here only when the sheet owns
+      // the movement. Scrolling content and tapping another input keep focus.
+      if (
+        !isWeb &&
+        isKeyboardVisible &&
+        value > at.current &&
+        !dismissedKeyboardDuringDrag.current
+      ) {
+        dismissedKeyboardDuringDrag.current = true
+        dismissKeyboard()
+      }
       syncAnimatedPosition(value)
       animatedNumber.setValue(value, { type: 'direct' })
     })

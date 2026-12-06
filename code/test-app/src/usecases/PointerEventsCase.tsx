@@ -1,4 +1,4 @@
-import { useReducer } from 'react'
+import { useReducer, useRef } from 'react'
 import { Square, Text, View, XStack, YStack } from 'thestralui'
 
 const labels = {
@@ -8,13 +8,19 @@ const labels = {
   leave: 'Leave',
   move: 'Move',
   cancel: 'Cancel',
+  'drag-leave': 'DragLeave',
   'capture-move': 'CapMove',
+  'capture-outside': 'CapOutside',
   'box-none-parent': 'BoxNoneParent',
   'box-none-child': 'BoxNoneChild',
   'box-none-behind': 'BoxNoneBehind',
 } as const
 
+const targetSize = 120
+
 export function PointerEventsCase() {
+  const pointerDown = useRef(false)
+  const captureStartX = useRef(0)
   const [counts, add] = useReducer(
     (
       previous: Partial<Record<keyof typeof labels, number>>,
@@ -25,25 +31,42 @@ export function PointerEventsCase() {
   return (
     <YStack testID="pointer-events-root" padding="4" gap="4">
       <Square
-        size={200}
+        size={targetSize}
         bg="blue-500"
         testID="pointer-target"
-        onPointerDown={() => add('down')}
-        onPointerUp={() => add('up')}
+        onPointerDown={() => {
+          pointerDown.current = true
+          add('down')
+        }}
+        onPointerUp={() => {
+          pointerDown.current = false
+          add('up')
+        }}
         onPointerMove={() => add('move')}
-        onPointerCancel={() => add('cancel')}
+        onPointerCancel={() => {
+          pointerDown.current = false
+          add('cancel')
+        }}
         onPointerEnter={() => add('enter')}
-        onPointerLeave={() => add('leave')}
+        onPointerLeave={() => {
+          add('leave')
+          if (pointerDown.current) add('drag-leave')
+        }}
       />
       <Square
-        size={200}
+        size={targetSize}
         bg="green-500"
         testID="capture-target"
-        onPointerDown={(e) => (e.currentTarget as Element).setPointerCapture(e.pointerId)}
-        onPointerUp={(e) =>
-          (e.currentTarget as Element).releasePointerCapture(e.pointerId)
-        }
-        onPointerMove={() => add('capture-move')}
+        onPointerDown={(e) => {
+          captureStartX.current = e.clientX
+          e.currentTarget.setPointerCapture(e.pointerId)
+        }}
+        onPointerUp={(e) => e.currentTarget.releasePointerCapture(e.pointerId)}
+        onPointerMove={(e) => {
+          add('capture-move')
+          // Moving farther than the entire square proves this event was delivered outside it.
+          if (e.clientX - captureStartX.current > targetSize) add('capture-outside')
+        }}
       />
       <View position="relative" width={300} height={200}>
         <Square
