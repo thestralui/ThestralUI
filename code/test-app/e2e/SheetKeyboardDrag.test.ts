@@ -131,8 +131,9 @@ describe('SheetKeyboardDrag - Keyboard + Sheet Integration', () => {
         0
       )
     } else {
-      // Android's swipe distance is a fraction of the screen.
-      await part('handle').swipe('down', 'slow', 0.3, 0.5, 0.5)
+      // The raised handle can be inside Android's status-bar swipe region.
+      // Start on the sheet title below it so the sheet owns the downward pan.
+      await part('sheet-title').swipe('down', 'slow', 0.3, 0.5, 0.5)
     }
 
     await waitFor(part('kb-visible')).toHaveText('Keyboard: hidden').withTimeout(3000)

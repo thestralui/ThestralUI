@@ -1,3 +1,6 @@
+# Detox recognizes React Native views by package name when reading labels from their children.
+-keep,allowshrinking,allowoptimization class com.facebook.react.** extends android.view.View
+
 # The pinned Detox test APK links these Kotlin runtime declarations from the separate app APK.
 # R8 TraceReferences identified the members beyond the vendor app rules.
 -keep,allowoptimization class kotlin.NoWhenBranchMatchedException {
