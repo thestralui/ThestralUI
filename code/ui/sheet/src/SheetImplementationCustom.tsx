@@ -1037,16 +1037,21 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
     if (open && isFullyClosed) {
       setIsFullyClosed(false)
     }
-    // whether the sheet is visually active: open, or still animating out.
-    // isFullyClosed only flips true from the close-animation-complete callback,
-    // so it stays false for a mounted-but-never-opened sheet - track first open
-    // separately so a closed sheet is inactive from mount. drives the portal
-    // host's visibility (see Portal.tsx on why closed hosts must be hidden).
+    // The frame and overlay have independent transitions. Hiding the web portal
+    // while its overlay is fading can make WebKit retarget opacity mid-exit.
+    const [mountedOverlayCount, setMountedOverlayCount] = React.useState(0)
+    const registerOverlay = React.useCallback(() => {
+      if (!isWeb || !modal) return
+      setMountedOverlayCount((count) => count + 1)
+      return () => setMountedOverlayCount((count) => count - 1)
+    }, [modal])
+    const exitFinished = isFullyClosed && mountedOverlayCount === 0
+    // The initially closed frame still needs layout, but its portal starts hidden.
     const hasEverOpened = React.useRef(open)
     if (open) {
       hasEverOpened.current = true
     }
-    const isVisuallyActive = open || (hasEverOpened.current && !isFullyClosed)
+    const isVisuallyActive = open || (hasEverOpened.current && !exitFinished)
     // shouldHideParentSheet (a nested sheet on native gorhom) hides the parent
     // immediately; disableHideWhenClosed opts the closed wrapper out of hiding
     // but never overrides the nested-sheet hide.
@@ -1093,7 +1098,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
           >
             <SheetPanGestureRefContext.Provider value={panGestureRef}>
               <SheetAnimatedPositionContext.Provider value={animatedPositionValue}>
-                <SheetOverlayLayerContext.Provider value>
+                <SheetOverlayLayerContext.Provider value={registerOverlay}>
                   <AnimatePresence custom={{ open }}>
                     {shouldHideParentSheet || !open ? null : overlayChildren}
                   </AnimatePresence>
@@ -1167,7 +1172,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
     }
 
     // start mounted so we get an accurate measurement the first time
-    const shouldMountChildren = unmountChildrenWhenHidden ? !isFullyClosed : true
+    const shouldMountChildren = !unmountChildrenWhenHidden || !exitFinished
 
     if (modal) {
       // an empty portal still mounts a full-screen wrapper in the native root host

@@ -1,4 +1,5 @@
 import {
+  entryToCSS,
   forAnimationState,
   hasTransition,
   resolveTransition,
@@ -52,6 +53,36 @@ function waitForAnimations(node: HTMLElement): Promise<boolean> {
       check()
     }
   })
+}
+
+// Interpolate a typed number for WebKit opacity exits. A composited opacity
+// transition can expose its first painted value after the fade ends and before
+// the main thread processes completion. The custom property keeps the computed
+// opacity and the transition that presence waits for on the same timeline.
+const exitOpacityProperty = '--thestralui-exit-opacity'
+const registeredOpacityDocuments = new WeakSet<Document>()
+
+function registerExitOpacityProperty(node: HTMLElement): boolean {
+  const document = node.ownerDocument
+  const view = document.defaultView
+  if (!view?.navigator.vendor.startsWith('Apple') || !view.CSS?.registerProperty) {
+    return false
+  }
+  if (!registeredOpacityDocuments.has(document)) {
+    try {
+      view.CSS.registerProperty({
+        name: exitOpacityProperty,
+        syntax: '<number>',
+        inherits: false,
+        initialValue: '1',
+      })
+    } catch (error) {
+      // Another copy of the driver can already have registered it in this document.
+      if ((error as DOMException).name !== 'InvalidModificationError') throw error
+    }
+    registeredOpacityDocuments.add(document)
+  }
+  return true
 }
 
 const CSS_TRANSFORM_PROPERTIES: Record<string, string[]> = {
@@ -299,6 +330,7 @@ export function createAnimations<A extends AnimationsConfig>(
         // and interrupted exits both produce a concrete browser transition.
         let rafId: number | undefined
         let disposed = false
+        let usesExitOpacityProperty = false
 
         const mountedStyle = lastMountedStyleRef.current
         const canRestart =
@@ -310,10 +342,30 @@ export function createAnimations<A extends AnimationsConfig>(
           // targets immediately. Capture those, then restore the mounted values.
           exitTarget = readComputedProperties(node, exitCSSProperties)
           applyCSSProperties(node, mountedStyle)
+          let exitTransition = getTransition()
+          const opacityTransition =
+            mountedStyle.opacity &&
+            exitTarget.opacity &&
+            mountedStyle.opacity !== exitTarget.opacity &&
+            registerExitOpacityProperty(node) &&
+            resolved.entries.findLast(
+              ({ property }) => property === 'all' || property === 'opacity'
+            )
+          if (opacityTransition) {
+            usesExitOpacityProperty = true
+            node.style.setProperty(exitOpacityProperty, mountedStyle.opacity)
+            node.style.opacity = `var(${exitOpacityProperty})`
+            exitTarget[exitOpacityProperty] = exitTarget.opacity
+            delete exitTarget.opacity
+            exitTransition += `, opacity 0s, ${entryToCSS({
+              ...opacityTransition,
+              property: exitOpacityProperty,
+            })}`
+          }
           void node.offsetHeight
           rafId = requestAnimationFrame(() => {
             if (cycleId !== exitCycleIdRef.current) return
-            node.style.transition = getTransition()
+            node.style.transition = exitTransition
             void node.offsetHeight
             applyCSSProperties(node, exitTarget!)
           })
@@ -330,6 +382,7 @@ export function createAnimations<A extends AnimationsConfig>(
           disposed = true
           if (rafId !== undefined) cancelAnimationFrame(rafId)
           clearCSSProperties(node, exitCSSProperties)
+          if (usesExitOpacityProperty) node.style.removeProperty(exitOpacityProperty)
           // restore transition: the exit handling sets node.style.transition='none'
           // directly on the DOM (bypassing React). if exit is interrupted (e.g. same-key
           // re-entry in AnimatePresence), React won't re-apply its managed transition

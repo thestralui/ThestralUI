@@ -7,7 +7,9 @@ export const SheetContext = createStyledContext<SheetContextValue>({}, 'Sheet__'
 
 export const { Provider: SheetProvider, useStyledContext: useSheetContext } = SheetContext
 
-export const SheetOverlayLayerContext = React.createContext(false)
+export const SheetOverlayLayerContext = React.createContext<React.EffectCallback | null>(
+  null
+)
 
 // the UIKit system sheet does not expose the continuous position that powers
 // Sheet.useAnimatedPosition. mark that implementation separately so the hook

@@ -6,7 +6,7 @@ export declare const SheetProvider: React.Provider<SheetContextValue> & React.Pr
     children?: React.ReactNode;
     scope?: string;
 }>, useSheetContext: (scope?: string) => SheetContextValue;
-export declare const SheetOverlayLayerContext: React.Context<boolean>;
+export declare const SheetOverlayLayerContext: React.Context<React.EffectCallback | null>;
 export declare const SheetNativeSystemContext: React.Context<boolean>;
 export type SheetAnimatedPositionContextValue = {
     value: UniversalAnimatedNumber<any>;

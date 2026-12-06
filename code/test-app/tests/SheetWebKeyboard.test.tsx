@@ -218,6 +218,27 @@ test.describe('Sheet web keyboard avoidance', () => {
     }
     expect(maxRise).toBeLessThan(0.04)
   })
+
+  test('keeps the modal visible until the longer overlay exit finishes', async ({
+    page,
+  }) => {
+    await openSheet(page)
+    const layer = await page
+      .getByTestId('sheet-web-kb-overlay')
+      .evaluateHandle((overlay) => ({
+        overlay,
+        parent: overlay.parentElement!,
+      }))
+
+    await page.getByTestId('sheet-web-kb-cancel').click()
+
+    const atHide = await page.waitForFunction(({ overlay, parent }) => {
+      if (getComputedStyle(parent).visibility === 'hidden') {
+        return { overlayStillMounted: overlay.isConnected }
+      }
+    }, layer)
+    expect(await atHide.jsonValue()).toEqual({ overlayStillMounted: false })
+  })
 })
 
 // touch drag that works in BOTH engines. WebKit can't `new Touch(...)` (Illegal
