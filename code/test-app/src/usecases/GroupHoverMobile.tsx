@@ -1,7 +1,8 @@
 import { Star } from '@thestralui/local-icons'
 import { styled, Text, XStack } from 'thestralui'
 
-const parentColor = 'color group-hover/testy:red'
+// The theme's red text step keeps 4.5:1 contrast on both the light and dark page.
+const parentColor = 'color group-hover/testy:red11'
 const TouchLabel = styled(Text, { color: parentColor })
 const TouchIcon = styled(Star, { color: parentColor })
 const TouchTarget = styled(XStack, { group: 'testy', items: 'center', padding: '4' })

@@ -7,6 +7,38 @@
 import { useRef } from 'react'
 import { composeEventHandlers } from '@thestralui/helpers'
 
+type CaptureHost = {
+  setPointerCapture?: (id: number) => void
+  releasePointerCapture?: (id: number) => void
+  hasPointerCapture?: (id: number) => boolean
+}
+
+// Fabric's native capture API uses native pointer IDs. This adapter dispatches
+// RN touch identifiers instead. Keep the real host (including ref identity)
+// and delegate IDs outside the touch stream to its original methods.
+const mappedTouches = new WeakMap<CaptureHost, Map<number, boolean>>()
+
+function beginTouch(host: CaptureHost, id: number) {
+  let touches = mappedTouches.get(host)
+  if (!touches) {
+    touches = new Map()
+    mappedTouches.set(host, touches)
+    const active = touches
+    const { setPointerCapture, releasePointerCapture, hasPointerCapture } = host
+    host.setPointerCapture = (id) => {
+      if (active.has(id)) active.set(id, true)
+      else setPointerCapture?.call(host, id)
+    }
+    host.releasePointerCapture = (id) => {
+      if (active.has(id)) active.set(id, false)
+      else releasePointerCapture?.call(host, id)
+    }
+    host.hasPointerCapture = (id) =>
+      active.get(id) ?? hasPointerCapture?.call(host, id) ?? false
+  }
+  if (!touches.has(id)) touches.set(id, false)
+}
+
 export function usePointerEvents(props: any, viewProps: any) {
   const {
     onPointerDown,
@@ -27,20 +59,22 @@ export function usePointerEvents(props: any, viewProps: any) {
 
   // single ref-bag (was three separate useRef slots) — one hook slot per
   // component instead of three. isInside = pointer within bounds (enter/leave),
-  // layout = measured bounds, isCaptured = setPointerCapture state for moves.
+  // layout = measured bounds.
   const ref = useRef<{
     isInside: boolean
     layout: { width: number; height: number }
-    isCaptured: boolean
   } | null>(null)
   if (!ref.current) {
-    ref.current = { isInside: false, layout: { width: 0, height: 0 }, isCaptured: false }
+    ref.current = { isInside: false, layout: { width: 0, height: 0 } }
   }
 
   if (!hasPointerEvents) return
   const bag = ref.current
 
-  // create normalized event with setPointerCapture support
+  // Older native renderers report the touched child as a numeric tag.
+  const targetOf = (e: any) =>
+    e.target && typeof e.target === 'object' ? e.target : e.currentTarget
+
   const createNormalizedEvent = (e: any) => {
     const touch = e.nativeEvent
     const normalized: any = {
@@ -54,32 +88,33 @@ export function usePointerEvents(props: any, viewProps: any) {
       pointerType: 'touch' as const,
       pointerId: touch.identifier ?? 0,
       nativeEvent: touch,
-      target: {
-        setPointerCapture: (_pointerId: number) => {
-          bag.isCaptured = true
-        },
-        releasePointerCapture: (_pointerId: number) => {
-          bag.isCaptured = false
-        },
-      },
+      target: targetOf(e),
+      currentTarget: e.currentTarget,
     }
     return normalized
   }
 
-  // pointer down
-  if (onPointerDown) {
-    viewProps.onTouchStart = composeEventHandlers(viewProps.onTouchStart, (e: any) => {
-      onPointerDown(createNormalizedEvent(e))
-    })
+  viewProps.onTouchStart = composeEventHandlers(viewProps.onTouchStart, (e: any) => {
+    const id = e.nativeEvent.identifier ?? 0
+    beginTouch(e.currentTarget, id)
+    const target = targetOf(e)
+    if (target !== e.currentTarget) beginTouch(target, id)
+    onPointerDown?.(createNormalizedEvent(e))
+  })
+
+  const endTouch = (e: any) => {
+    const id = e.nativeEvent.identifier ?? 0
+    mappedTouches.get(e.currentTarget)?.delete(id)
+    mappedTouches.get(targetOf(e))?.delete(id)
   }
 
-  // pointer up
-  if (onPointerUp) {
-    viewProps.onTouchEnd = composeEventHandlers(viewProps.onTouchEnd, (e: any) => {
-      bag.isCaptured = false // auto-release on up
-      onPointerUp(createNormalizedEvent(e))
-    })
-  }
+  viewProps.onTouchEnd = composeEventHandlers(viewProps.onTouchEnd, (e: any) => {
+    try {
+      onPointerUp?.(createNormalizedEvent(e))
+    } finally {
+      endTouch(e)
+    }
+  })
 
   // pointer move - fires for all moves when captured, otherwise only in bounds
   if (onPointerMove) {
@@ -90,19 +125,24 @@ export function usePointerEvents(props: any, viewProps: any) {
         locationX >= 0 && locationX <= width && locationY >= 0 && locationY <= height
 
       // fire if captured OR in bounds (matches web behavior)
-      if (bag.isCaptured || isInBounds) {
+      const id = e.nativeEvent.identifier ?? 0
+      if (
+        isInBounds ||
+        mappedTouches.get(e.currentTarget)?.get(id) ||
+        mappedTouches.get(targetOf(e))?.get(id)
+      ) {
         onPointerMove(createNormalizedEvent(e))
       }
     })
   }
 
-  // pointer cancel
-  if (onPointerCancel) {
-    viewProps.onTouchCancel = composeEventHandlers(viewProps.onTouchCancel, (e: any) => {
-      bag.isCaptured = false
-      onPointerCancel(createNormalizedEvent(e))
-    })
-  }
+  viewProps.onTouchCancel = composeEventHandlers(viewProps.onTouchCancel, (e: any) => {
+    try {
+      onPointerCancel?.(createNormalizedEvent(e))
+    } finally {
+      endTouch(e)
+    }
+  })
 
   // enter/leave and layout tracking
   if (onPointerEnter || onPointerLeave || onPointerMove) {

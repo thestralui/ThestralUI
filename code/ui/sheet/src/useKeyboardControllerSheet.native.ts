@@ -80,6 +80,7 @@ export function useKeyboardControllerSheet(
     const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide'
 
     const showListener = Keyboard.addListener(showEvent, (e) => {
+      pendingHide.current = false
       setKeyboardHeight(e.endCoordinates.height)
       setIsKeyboardVisible(true)
     })

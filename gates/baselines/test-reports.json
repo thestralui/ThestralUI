@@ -121,54 +121,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0bbe3b7313024935c8656120b9706bf7e25b35b343d5451b7be51022bc91ce89",
-      "path": "code/test-app/tests/PopoverHoverableStress.test.tsx",
-      "rule": "skip-playwright-default",
-      "owner": "thestral-ui",
-      "reason": "The hover sweep suite declares a CI skip because its pointer trajectories depend on tight runner timing.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4616a4e4dc35a8cc60a9ebee41d6951ed7f05c7e53d3b4c5096417891169cdba",
-      "path": "code/test-app/tests/PopoverHoverableStress.test.tsx",
-      "rule": "skip-playwright-default",
-      "owner": "thestral-ui",
-      "reason": "The hover sweep suite declares a CI skip because its pointer trajectories depend on tight runner timing.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b4b49948fbd7f21d7ba0178caba01e18ea6c03098e5b5f2a2856931e9d0e575d",
-      "path": "code/test-app/tests/PopoverHoverableStress.test.tsx",
-      "rule": "skip-playwright-default",
-      "owner": "thestral-ui",
-      "reason": "The hover sweep suite declares a CI skip because its pointer trajectories depend on tight runner timing.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1766f8edffefc36f3112e344feac0218020e4c3697fb89fe8d53fa13651b44e9",
-      "path": "code/test-app/tests/PopoverHoverableStress.test.tsx",
-      "rule": "skip-playwright-default",
-      "owner": "thestral-ui",
-      "reason": "The hover sweep suite declares a CI skip because its pointer trajectories depend on tight runner timing.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "04f9ae3effdf91ec6101a9c6f5f7cf225ed2c80a0c926d687a15f8832d06968d",
-      "path": "code/test-app/tests/PopoverHoverableStress.test.tsx",
-      "rule": "skip-playwright-default",
-      "owner": "thestral-ui",
-      "reason": "The hover sweep suite declares a CI skip because its pointer trajectories depend on tight runner timing.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bb917063ac0af574d712fbf04263af25ed8e371b82eb81393d3667a02f00e002",
-      "path": "code/test-app/tests/PopoverHoverableStress.test.tsx",
-      "rule": "skip-playwright-default",
-      "owner": "thestral-ui",
-      "reason": "The hover sweep suite declares a CI skip because its pointer trajectories depend on tight runner timing.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "616457f09814cc6d3221227f33a6b8087bd998b3a3e1a3b6ed6a980202fa97b1",
       "path": "code/test-app/tests/SheetAnimation.animated.test.tsx",
       "rule": "skip-playwright-animated-reanimated",
@@ -286,6 +238,550 @@
       "rule": "skip-playwright-animated-css",
       "owner": "thestral-ui",
       "reason": "The enter/exit transition group is currently declared as a Playwright fixme case.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "e8585661ba8300d1b400af362dce72036d85e96d532001460df5eb51819fa718",
+      "path": "code/test-app/tests/AnimatedDOMProps.animated.test.tsx",
+      "rule": "skip-playwright-animated-css",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under CSS via testInfo.project.name !== 'animated-reanimated': Only the Reanimated project uses the tested custom web wrapper.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "fc1a4b9794ad2a5201826d1fe6c5f6b3c78ef1151a9d19a4d3790f8f8c00a0f4",
+      "path": "code/test-app/tests/AnimatedDOMProps.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via testInfo.project.name !== 'animated-reanimated': Only the Reanimated project uses the tested custom web wrapper.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "efda66826c7acdc62099163b7df278b4472c6b9a4109df4014dedfb094b50cff",
+      "path": "code/test-app/tests/AnimationBehavior.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver !== 'css'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "2638da000622ccff09c0813d9e64bdbabed35ec9f84cee89338a2f8c219a7d17",
+      "path": "code/test-app/tests/AnimationBehavior.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via driver !== 'css'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "611deac83b6bccf63ae40ab8c084dee072ceff86d03f3d8c734313a0b41b2280",
+      "path": "code/test-app/tests/ClickDuringEnter.animated.test.tsx",
+      "rule": "skip-playwright-animated-css",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under CSS via testInfo.project.name === 'animated-css': CSS transitions handle mid-flight interruption differently — this tests WAAPI behavior.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "a64039620833f3542ea5783e7c5989542170e095b9f480207e43db177287895c",
+      "path": "code/test-app/tests/ClickDuringEnter.animated.test.tsx",
+      "rule": "skip-playwright-animated-css",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under CSS via testInfo.project.name === 'animated-css': CSS transitions handle mid-flight interruption differently — this tests WAAPI behavior.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "5172683e52446829e5d3e9ba3317678005b77dc0286424bf2724fca29df2c8c9",
+      "path": "code/test-app/tests/CSSAnimatedNumberCompletion.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via testInfo.project.metadata?.animationDriver !== 'css': this is the H3 CSS-driver rAF completion contract.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "d9b56186c10eb373f2514d5b1363308dbdf3adbf1230303e25f78106387b7438",
+      "path": "code/test-app/tests/CSSAnimatedNumberCompletion.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via testInfo.project.metadata?.animationDriver !== 'css': this is the H3 CSS-driver rAF completion contract.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "ab0e5f4ea8f4b09d9b27c60c81e819eaa0fd8f4b61a163868a87eea6cce7fbd3",
+      "path": "code/test-app/tests/CSSAnimationLifecycle.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via testInfo.project.metadata?.animationDriver !== 'css': CSS driver lifecycle contract.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "228081ec7c582ce9a42699d35c947a3060aa6a6681c0b4073e8a9904aa283cdd",
+      "path": "code/test-app/tests/CSSAnimationLifecycle.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via testInfo.project.metadata?.animationDriver !== 'css': CSS driver lifecycle contract.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "781e68becd9fc11a43ad715e99dacfd6592532ae97afee45b3ee046c440dfdd1",
+      "path": "code/test-app/tests/CSSAnimationLifecycle.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via testInfo.project.metadata?.animationDriver !== 'css': CSS driver lifecycle contract.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "781bda771fbd8e1e71362ddec54bd8baaf480753b4b19601f8945fb751abdd96",
+      "path": "code/test-app/tests/CSSAnimationLifecycle.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via testInfo.project.metadata?.animationDriver !== 'css': CSS driver lifecycle contract.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "78a8c6345e0beedacd896d83258b15e7cea72fac7a15eb80b7b618569880a6e1",
+      "path": "code/test-app/tests/DriverConditionedDiscrete.animated.test.tsx",
+      "rule": "skip-playwright-animated-css",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under CSS via driver === 'css' || driver === 'reanimated': only the motion driver receives conditioned values inline on web.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "44b92ece6a91d19afe40732e132e651ae0ba415cb77ab00be2ebc837e58238c0",
+      "path": "code/test-app/tests/DriverConditionedDiscrete.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver === 'css' || driver === 'reanimated': only the motion driver receives conditioned values inline on web.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "0b35612141cab61949f625232717a5a305fd1ced4cd4cbf519057bbc106bc279",
+      "path": "code/test-app/tests/DriverDisableAnimationProps.animated.test.tsx",
+      "rule": "skip-playwright-animated-css",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under CSS via driver === 'css' || driver === 'reanimated': only motion driver benefits from this optimization on web.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "22cb5cd472f66073069dc5856c0e45b087170b2926fcf2a2b6fcb23cc9baf861",
+      "path": "code/test-app/tests/DriverDisableAnimationProps.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver === 'css' || driver === 'reanimated': only motion driver benefits from this optimization on web.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "bc84595d1ef865ec5c801ff8a84adf833e2ed8b076c57d477740dc49597c8a3c",
+      "path": "code/test-app/tests/DriverDisableAnimationProps.animated.test.tsx",
+      "rule": "skip-playwright-animated-css",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under CSS via driver === 'css' || driver === 'reanimated': only motion driver benefits from this optimization on web.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "e8317a042e5e738d8b81727aae84b52d4713b77728cc9fc6e0acfbc4230b54b8",
+      "path": "code/test-app/tests/DriverDisableAnimationProps.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver === 'css' || driver === 'reanimated': only motion driver benefits from this optimization on web.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "5d6a6f311cb0f410ab011656062e87915cf9c573083077a5212fc78fd1944548",
+      "path": "code/test-app/tests/DriverDisableAnimationProps.animated.test.tsx",
+      "rule": "skip-playwright-animated-css",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under CSS via driver === 'css' || driver === 'reanimated': only motion driver benefits from this optimization on web.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "078ba656e66dadeef35d0aa0ea5d32985c16a6dc9b95e7e5f64c09fb3983badc",
+      "path": "code/test-app/tests/DriverDisableAnimationProps.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver === 'css' || driver === 'reanimated': only motion driver benefits from this optimization on web.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "8dd48f79779ceaf8a2f1c263586815d41376ff4fcc0883fe60043ba8eb5d91ed",
+      "path": "code/test-app/tests/ExitCompletion.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via driver === 'motion'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "e13fc5f82e0ba761f21391f496e1a34a375524741dde7d7e5e2a848c96da5897",
+      "path": "code/test-app/tests/ExitCompletion.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via driver === 'motion'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "9cb0ecf77a8ae93fa5f070cd98f6dbbd2d51178ddca6ea12de2847f6d871cff7",
+      "path": "code/test-app/tests/ExitCompletion.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver !== 'css'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "ec76b7f40b79872abb0fc6553a77110081804256547f31c7a6c0e20820d1e838",
+      "path": "code/test-app/tests/ExitCompletion.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via driver !== 'css'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "f28d449e3d6d1e57f23828121eb80698b170119ea3a5024aba9176d7689e6f03",
+      "path": "code/test-app/tests/ExitCompletion.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver !== 'css'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "8fe735ff3b4597e094a22f1ec2e7d9b6a39a7b7989fc2aad86dd740a1319c2be",
+      "path": "code/test-app/tests/ExitCompletion.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via driver !== 'css'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "c88b185b44031210010362f772a918f254bda199a7ec000c1ae9183c3943cf86",
+      "path": "code/test-app/tests/LogoDotInterrupt.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via testInfo.project.name === 'animated-reanimated': Reanimated driver has larger frame jumps during rapid position changes on web.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "1f89efeec74968e5b80891db2d136db5a9097f83f4d9f8a43ca1a4bda0a186aa",
+      "path": "code/test-app/tests/MotionLinkedBenchmark.animated.test.tsx",
+      "rule": "skip-playwright-animated-css",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under CSS via testInfo.project.metadata?.animationDriver !== 'motion': Motion driver linked-value profile.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "4951815526bb8a4d91832af45e771bef43600105f0bf91b47a118d167e12e01e",
+      "path": "code/test-app/tests/MotionLinkedBenchmark.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via testInfo.project.metadata?.animationDriver !== 'motion': Motion driver linked-value profile.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "42a29d2415ecbe8af189805ec2d0905878e9a0d16aacc17fd55c0e055b676cb0",
+      "path": "code/test-app/tests/MotionSSRHydration.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via testInfo.project.name === 'animated-reanimated': Reanimated hydrates through a different path (hasAnimationThatNeedsHydrate).",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "dc65c50611df5ae72dda08c0aa8be323f999fad684445748744829757ab6edaf",
+      "path": "code/test-app/tests/PopoverHoverableScoped.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver !== 'css' && driver !== 'motion': animatePosition works via CSS transitions — only test on css/motion drivers.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "df6dcf6c74008e0cee457d09c19c54b52ae9cfac76afabef8ce54a54b11bdb4a",
+      "path": "code/test-app/tests/PopoverMiddlewareSkipRegression.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver !== 'css' && driver !== 'motion'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "b182fb9a70ef9a3b24419f3cddf920e45c61bbd5bdbcbc953042dcc14df6e5da",
+      "path": "code/test-app/tests/PopoverMiddlewareSkipRegression.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver !== 'css' && driver !== 'motion'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "d8bf9b9a373b55595ccc6c426ccd7d19cc7c1909456e9452fd783589687c59cf",
+      "path": "code/test-app/tests/PopoverMiddlewareSkipRegression.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver !== 'css' && driver !== 'motion'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "1cbe11dee8a99a51363395d00573a81291474e3ea6646bab764cf2406c00e369",
+      "path": "code/test-app/tests/PopoverScopedPositionGlitch.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver !== 'css' && driver !== 'motion'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "32425c2eca4a4fb578660b15de3f857f6f5ec621f1de61f073daac3818999867",
+      "path": "code/test-app/tests/PseudoTransition.animated.test.tsx",
+      "rule": "skip-playwright-animated-css",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under CSS via driver !== 'reanimated': Reanimated-specific config cache regression coverage.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "80780999d5188b6264ee72c26992372c7249e55bcf950163f162c247117c28a6",
+      "path": "code/test-app/tests/PseudoTransition.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via driver !== 'reanimated': Reanimated-specific config cache regression coverage.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "f79251bd901aa894e73a3e82af88c4b028cd1daef83ceb62b2055909d64eac6e",
+      "path": "code/test-app/tests/SheetAnimation.animated.test.tsx",
+      "rule": "skip-playwright-animated-css",
+      "owner": "thestral-ui",
+      "reason": "Declared test.skip for every project: transitionConfig not working reliably with CSS driver.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "c5b0944e122ad7e0f2d6a59ed48a95daac24d6c0df8cf9179d5f75095da26bf7",
+      "path": "code/test-app/tests/SheetAnimation.animated.test.tsx",
+      "rule": "skip-playwright-animated-css",
+      "owner": "thestral-ui",
+      "reason": "Declared test.skip for every project: transitionConfig not working reliably with CSS driver.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "8825c81ea9a7f82aa704f73b14328c05b7bbb196105b427962eda2a459a997e2",
+      "path": "code/test-app/tests/SheetDragResist.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via driver === 'motion': motion driver layout shifts cause spurious scroll events during handle drag.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "b3c49b39abd4d725722f12f600787fb3586f286a6a9bce0c3d498bdf950bc899",
+      "path": "code/test-app/tests/StyledButtonVariantPseudoMerge.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver !== 'css': skipping for reanimated driver.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "861621de80cd4e853552354af53925c44960a94eba30f08c389813f97d01dd2d",
+      "path": "code/test-app/tests/StyledButtonVariantPseudoMerge.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via driver !== 'css': skipping for motion driver.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "2eda236456a0bd6aad0fcab48c8c651967e9415d3428a580a04f424195f980e9",
+      "path": "code/test-app/tests/StyledButtonVariantPseudoMerge.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver !== 'css': skipping for reanimated driver.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "bc14adcf766a8c77854ad88b3f638826fc9f79d67084c2a8abf4f961231fc061",
+      "path": "code/test-app/tests/StyledButtonVariantPseudoMerge.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via driver !== 'css': skipping for motion driver.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "d93482d72898f19d500e765b2ec65b6aa105801888377273170c14b7ca396542",
+      "path": "code/test-app/tests/StyledButtonVariantPseudoMerge.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver !== 'css': skipping for reanimated driver.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "62c77de994e367d32ffc89eadf78df46ac32c7fb0beb0fde7a7bd8065b0d08ae",
+      "path": "code/test-app/tests/StyledButtonVariantPseudoMerge.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via driver !== 'css': skipping for motion driver.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "f267f982e8a67f7d6739f97d7e2843d7b34a1ce46ab8566c130f7566a3f31327",
+      "path": "code/test-app/tests/TabHoverPositionSmooth.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via testInfo.project.name === 'animated-reanimated': Reanimated driver has larger frame jumps during rapid position changes on web.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "e3d85a02c7fc0b536394875917b47d415df9551ba6d0365359adb05215d8683a",
+      "path": "code/test-app/tests/TabHoverPositionSmooth.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via testInfo.project.name === 'animated-reanimated': Reanimated driver has larger frame jumps during rapid position changes on web.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "bf40274235703e7964836e97429fb14c800e63d381dbf393125ed5d736d76771",
+      "path": "code/test-app/tests/TabHoverPositionSmooth.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via testInfo.project.name === 'animated-reanimated': Reanimated driver has larger frame jumps during rapid position changes on web.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "47dbcefc27e54f3d5e676a4576d957ae7d24f7755f528375ce0c64970290e009",
+      "path": "code/test-app/tests/TooltipAnimation.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via animationDriver && animationDriver !== 'css'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "83aca961c9f34953d75e26427f77dbd00be25896fc5dcaadd3ba57a240839cf2",
+      "path": "code/test-app/tests/TooltipAnimation.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via animationDriver && animationDriver !== 'css'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "01dfbe1b8687c90e27102fd398754dfedce046ceb3707a59b30dd2493fecf29c",
+      "path": "code/test-app/tests/TooltipAnimation.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via animationDriver && animationDriver !== 'css'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "ff73de5d01fde61cf5499e612ba524f2cb64a82a3f1e75161905d8877eac473d",
+      "path": "code/test-app/tests/TooltipAnimation.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via animationDriver && animationDriver !== 'css'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "8f310564acc0b8074888c07495a7674892bfd24d3df456c76404fea388372ca3",
+      "path": "code/test-app/tests/TooltipAnimation.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via animationDriver && animationDriver !== 'css'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "7b5a035ca7c3771c3169628c878786f60c8268124e3a5a6d2b025c3afeafae81",
+      "path": "code/test-app/tests/TooltipAnimation.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via animationDriver && animationDriver !== 'css'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "a2417a653dc11bd871cc9336b92db3da7a5aeb52b0e2168edbb26d369bdc3043",
+      "path": "code/test-app/tests/TooltipAnimation.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via animationDriver && animationDriver !== 'css'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "5666feee28b89efd8766d861085bdb9a36681471456b64f07d4cc8b030cbee5d",
+      "path": "code/test-app/tests/TooltipAnimation.animated.test.tsx",
+      "rule": "skip-playwright-animated-motion",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Motion via animationDriver && animationDriver !== 'css'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "26b8f100a6e2d26e57bf6af42b6adedbd240acc082507506de187a5fb2e96d86",
+      "path": "code/test-app/tests/TooltipGlobalPattern.animated.test.tsx",
+      "rule": "skip-playwright-animated-css",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under CSS via driver !== 'motion'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "809e4e60959e3e95dbfddf0809f2624de6ce4862d8ecf0e28ef1afc9f496bc9a",
+      "path": "code/test-app/tests/TooltipGlobalPattern.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver !== 'motion'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "a3458ba26ab80c2d2f2e0293bc50ee0447e58afad86dd8b70d4eda12525b14f4",
+      "path": "code/test-app/tests/TooltipGlobalPattern.animated.test.tsx",
+      "rule": "skip-playwright-animated-css",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under CSS via driver !== 'motion'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "ea63fed6d0fe18e560ed8b12978de93016b40fce7088cf2b5d849b67839d2051",
+      "path": "code/test-app/tests/TooltipGlobalPattern.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver !== 'motion'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "95d60b3d595fae747f78246ee6a7e92790c04c84264eef5e6021d9841ba04a95",
+      "path": "code/test-app/tests/TooltipPositionJump.animated.test.tsx",
+      "rule": "skip-playwright-animated-css",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under CSS via driver !== 'motion'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "8bbb5348beb9f4bb5ec244c56cb7df3c813cab2d234cd8d97853fbf47d1072f9",
+      "path": "code/test-app/tests/TooltipPositionJump.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver !== 'motion'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "45811f0ba4567e73c307e37ff50ead75d86d330e0b6c5624ff596e1c20fd8dfb",
+      "path": "code/test-app/tests/TooltipPositionJump.animated.test.tsx",
+      "rule": "skip-playwright-animated-css",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under CSS via driver !== 'motion'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "ded899ece630e7438b1937090d93d9abf5252e00006901eeaa15d032e1c1004b",
+      "path": "code/test-app/tests/TooltipPositionJump.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via driver !== 'motion'.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "2c68fc14523d48bdea0a9ea63e87558e306213724192b226d8fce3ac6a989901",
+      "path": "code/test-app/tests/TabHoverAnimation.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via testInfo.project.name === 'animated-reanimated': reanimated exit incomplete after rapid sweep.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "f0a4e2a737df590ebf5e68e046f14743e8b21f37f27a6019da80de5d05cd40cd",
+      "path": "code/test-app/tests/TabHoverAnimation.animated.test.tsx",
+      "rule": "skip-playwright-animated-reanimated",
+      "owner": "thestral-ui",
+      "reason": "Skips itself under Reanimated via testInfo.project.name === 'animated-reanimated': reanimated hover timing causes close events during trigger switch.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "56e6bf5145239b0767706df4cce4f8c08935871497492a6c31e225a8a931f5ff",
+      "path": "code/tests/integration/tests/simple.integration.test.js",
+      "rule": "skip-playwright-chromium",
+      "owner": "thestral-ui",
+      "reason": "Declared test.fixme for every project: runtime CSS layer interop is the named unblocker (plans/dom-tailwind-flat-values.md); until it lands, unlayered ThestralUI rules win over layered Tailwind CSS.",
       "expires": "2027-03-01"
     }
   ]

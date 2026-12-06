@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Keyboard, Platform } from 'react-native'
+import { Keyboard } from 'react-native'
 import ActionSheet, {
   type ActionSheetRef,
   ScrollView as ReferenceScroll,
@@ -11,6 +11,7 @@ export function SheetKeyboardDragCase() {
   const reference = useRef<ActionSheetRef>(null)
   const [visible, show] = useState(false)
   const [snap, setSnap] = useState(0)
+  const [settledY, setSettledY] = useState<number>()
   const [height, setHeight] = useState(0)
   const [events, setEvents] = useState<string[]>([])
   const [draft, setDraft] = useState('')
@@ -19,21 +20,14 @@ export function SheetKeyboardDragCase() {
   }
 
   useEffect(() => {
-    const early = Platform.OS === 'ios'
-    const opened = Keyboard.addListener(
-      early ? 'keyboardWillShow' : 'keyboardDidShow',
-      ({ endCoordinates }) => {
-        setHeight(endCoordinates.height)
-        record(`kb-show:${Math.round(endCoordinates.height)}`)
-      }
-    )
-    const closed = Keyboard.addListener(
-      early ? 'keyboardWillHide' : 'keyboardDidHide',
-      () => {
-        setHeight(0)
-        record('kb-hide')
-      }
-    )
+    const opened = Keyboard.addListener('keyboardDidShow', ({ endCoordinates }) => {
+      setHeight(endCoordinates.height)
+      record(`kb-show:${Math.round(endCoordinates.height)}`)
+    })
+    const closed = Keyboard.addListener('keyboardDidHide', () => {
+      setHeight(0)
+      record('kb-hide')
+    })
     return () => {
       opened.remove()
       closed.remove()
@@ -43,6 +37,16 @@ export function SheetKeyboardDragCase() {
     Keyboard.dismiss()
     record('manual-kb-dismiss')
   }
+
+  const status = (
+    <XStack gap="2" flexWrap="wrap">
+      <Text testID="sheet-keyboard-drag-position">Sheet position: {snap}</Text>
+      <Text testID="sheet-keyboard-drag-kb-height">Keyboard height: {height}</Text>
+      <Text testID="sheet-keyboard-drag-kb-visible">
+        Keyboard: {height > 0 ? 'visible' : 'hidden'}
+      </Text>
+    </XStack>
+  )
 
   return (
     <YStack testID="sheet-keyboard-drag-screen" padding="4" gap="3">
@@ -81,11 +85,7 @@ export function SheetKeyboardDragCase() {
         Reset observations
       </Button>
       <YStack gap="1">
-        <Text testID="sheet-keyboard-drag-position">Sheet position: {snap}</Text>
-        <Text testID="sheet-keyboard-drag-kb-height">Keyboard height: {height}</Text>
-        <Text testID="sheet-keyboard-drag-kb-visible">
-          Keyboard: {height > 0 ? 'visible' : 'hidden'}
-        </Text>
+        {!visible && status}
         <Text testID="sheet-keyboard-drag-events">
           Events: {events.join(', ') || '(none)'}
         </Text>
@@ -100,6 +100,11 @@ export function SheetKeyboardDragCase() {
         onPositionChange={(index) => {
           setSnap(index)
           record(`snap:${index}`)
+        }}
+        onTransition={({ phase, cause, finished, position }) => {
+          if (phase === 'end' && finished && cause !== 'close') {
+            setSettledY(position)
+          }
         }}
         moveOnKeyboardChange
         dismissOnSnapToBottom
@@ -120,9 +125,15 @@ export function SheetKeyboardDragCase() {
             keyboardShouldPersistTaps="handled"
           >
             <YStack gap="4" padding="4">
-              <Text testID="sheet-keyboard-drag-sheet-title" fontSize="5">
-                Edit details
-              </Text>
+              <XStack justify="space-between">
+                <Text testID="sheet-keyboard-drag-sheet-title" fontSize="5">
+                  Edit details
+                </Text>
+                {settledY !== undefined && (
+                  <Text testID="sheet-keyboard-drag-settled-y">{settledY}</Text>
+                )}
+              </XStack>
+              {visible && status}
               <Input
                 testID="sheet-keyboard-drag-input"
                 aria-label="Name"

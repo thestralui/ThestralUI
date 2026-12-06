@@ -78,12 +78,18 @@ export async function reviewedCanary(root: string, lock: BunLock) {
   const temp = mkdtempSync(join(tmpdir(), 'thestralui-reviewed-archives-'))
   try {
     const prepared = preparedArchives(root, workspaces)
+    const mismatched: string[] = []
     for (const pkg of selected) {
       const item = prepared?.packages.get(pkg.relativeDir)
       const archive = item?.archive ?? join(temp, 'package.tgz')
       if (!item) packWorkspace(pkg.dir, archive)
-      if (sha512(readFileSync(archive)) !== committed.packages[pkg.name][2])
-        throw Error('Reviewed canary archive digest mismatch: ' + pkg.name)
+      const packed = sha512(readFileSync(archive))
+      // Name every changed archive with its packed digest, so one run shows the whole review.
+      if (packed !== committed.packages[pkg.name][2]) {
+        mismatched.push(pkg.name + ' (packed ' + packed + ')')
+        if (!item) rmSync(archive)
+        continue
+      }
       if (
         !isDeepStrictEqual(
           runtimeLockFields(await verifiedManifest(archive, item?.inventory)),
@@ -93,6 +99,8 @@ export async function reviewedCanary(root: string, lock: BunLock) {
         throw Error('Reviewed archive dependency metadata mismatch: ' + pkg.name)
       if (!item) rmSync(archive)
     }
+    if (mismatched.length)
+      throw Error('Reviewed canary archive digest mismatch: ' + mismatched.join(', '))
   } finally {
     rmSync(temp, { recursive: true, force: true })
   }

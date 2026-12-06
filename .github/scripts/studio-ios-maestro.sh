@@ -5,6 +5,7 @@ if [[ ${RUNNER_ENVIRONMENT:-} == github-hosted ]]; then
 fi
 repo=${GITHUB_WORKSPACE:?}
 if [[ ${1:-} != --locked ]]; then
+  /bin/bash "$(dirname "$0")/studio-maestro-reap.sh"
   exec /usr/bin/lockf -k "${A107:?}/cache/studio-ci/maestro-7001.lock" /bin/bash "$0" --locked "$@"
 fi
 shift

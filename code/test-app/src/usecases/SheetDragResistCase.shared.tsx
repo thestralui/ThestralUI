@@ -11,6 +11,7 @@ function ResistancePanel({ content }: { content: Content }) {
   const [snap, setSnap] = useState(0)
   const [scroll, setScroll] = useState({ offset: 0, events: 0 })
   const [changes, setChanges] = useState(0)
+  const [transition, setTransition] = useState('')
   const start = useRef(0)
   const [touch, setTouch] = useState({ latest: 0, up: 0 })
   const id = (suffix: string) => `${content}-${suffix}`
@@ -40,6 +41,9 @@ function ResistancePanel({ content }: { content: Content }) {
             ? `Max upward drag (at top): ${touch.up.toFixed(0)}px`
             : `Scroll events: ${scroll.events} | Position changes: ${changes}`}
       </Paragraph>
+      {content === 'non-scrollable' && (
+        <Paragraph testID={id('transition')}>{transition}</Paragraph>
+      )}
       <Button
         testID={id('reset')}
         onPress={() => {
@@ -116,6 +120,11 @@ function ResistancePanel({ content }: { content: Content }) {
         onPositionChange={(next) => {
           setSnap(next)
           setChanges((count) => count + 1)
+        }}
+        onTransition={({ phase, cause, finished }) => {
+          if (content === 'non-scrollable' && phase === 'end' && finished) {
+            setTransition(`${cause} finished`)
+          }
         }}
         snapPointsMode="percent"
         transition="medium"

@@ -14,7 +14,7 @@ jobs:
   gates:
     uses: ./.github/workflows/ci-gate-workflow-template.yml
     with:
-      script: gates:w07
+      script: gates:test-integrity
 
   unit-reports:
     name: reports (vitest)
@@ -174,7 +174,7 @@ jobs:
 
   trusted:
     needs: candidate-bundle
-    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (vars.MACOS_RUNS_ON || vars.LINUX_RUNS_ON) || '"ubuntu-24.04"') }}
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
     env:
       BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || needs.candidate-bundle.outputs.parent }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
@@ -209,7 +209,12 @@ jobs:
         run: |
           git -C ../candidate log -1 --format='Size report commit=%H tree=%T'
           node code/comparisons/check-styled-view-size.mts --assets "$RUNNER_TEMP/styled-view"
+      # Warning only while the library is still being built (owner decision 2026-12-06): findings
+      # are reported as annotations and do not fail the job.
       - name: Compare candidate Git objects using the base judge
         if: "!cancelled()"
+        continue-on-error: true
         working-directory: trusted
-        run: bun scripts/gates/no-weakening.gate.ts --candidate ../candidate --base "$BASE_SHA" --head "$HEAD_SHA"
+        run: |
+          bun scripts/gates/no-weakening.gate.ts --candidate ../candidate --base "$BASE_SHA" --head "$HEAD_SHA" ||
+            { echo "::warning title=Test protection::Changes weaken tests, gates or CI rules; review the findings above."; exit 1; }

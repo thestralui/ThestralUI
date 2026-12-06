@@ -253,23 +253,37 @@ test.describe('Toast Stacking', () => {
 
     // collapsed stack peeks by exactly `gap` per index (the case sets gap={12}).
     // guards against the y offset being read as a space token instead of pixels.
-    const cards = await page.$$eval(':is([role="status"], [role="alert"])', (els) =>
-      els.map((el) => {
-        const wrapper = el.closest<HTMLElement>('[data-index]')!
-        const style = getComputedStyle(wrapper)
-        // the css driver writes the `translate` property, other drivers `transform`
-        const y =
-          style.translate !== 'none'
-            ? Number.parseFloat(style.translate.split(' ')[1] ?? '0')
-            : new DOMMatrixReadOnly(style.transform).f
-        return {
-          y: Math.round(y),
-          mounted: wrapper.matches('[data-mounted="true"]:not(.t_unmounted)'),
-          durations: style.transitionDuration,
-          delays: style.transitionDelay,
-        }
-      })
-    )
+    const readCards = () =>
+      page.$$eval(':is([role="status"], [role="alert"])', (els) =>
+        els.map((el) => {
+          const wrapper = el.closest<HTMLElement>('[data-index]')!
+          const style = getComputedStyle(wrapper)
+          // the css driver writes the `translate` property, other drivers `transform`
+          const y =
+            style.translate !== 'none'
+              ? Number.parseFloat(style.translate.split(' ')[1] ?? '0')
+              : new DOMMatrixReadOnly(style.transform).f
+          return {
+            y: Math.round(y),
+            mounted: wrapper.matches('[data-mounted="true"]:not(.t_unmounted)'),
+            durations: style.transitionDuration,
+            delays: style.transitionDelay,
+          }
+        })
+      )
+    // The newest card can still be entering after the staggered creation on a loaded runner.
+    // Wait for the settled stack and assert on that same snapshot; a separate later read
+    // caught the front card 77 px off again on a loaded WebKit runner.
+    let cards: Awaited<ReturnType<typeof readCards>> = []
+    await expect
+      .poll(
+        async () => {
+          cards = await readCards()
+          return cards.map((card) => card.y)
+        },
+        { timeout: 5000 }
+      )
+      .toEqual([0, -12, -24, -36])
     const offsets = cards.map((card) => card.y)
     expect(offsets).toEqual([0, -12, -24, -36])
     for (const { mounted, durations, delays } of cards) {

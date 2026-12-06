@@ -71,18 +71,22 @@ darwin_cache=$(/bin/realpath "$(/usr/bin/getconf DARWIN_USER_CACHE_DIR)")
 profile+='(allow file-write* (subpath (param "DARWIN_USER_TEMP_DIR")) (subpath (param "DARWIN_USER_CACHE_DIR")))
   (deny file-write* (subpath (string-append (param "DARWIN_USER_CACHE_DIR") "/mds")))'
 if [[ ${STUDIO_IOS_ONLY:-} == 1 || -n ${STUDIO_ANDROID_CONSOLE_PORT:-} ]]; then
-  # Maestro checks the default ADB server and local emulator ports during discovery.
-  own_console=0
+  # Maestro checks the default ADB server and scans 5555-5683 during discovery. Studio emulators
+  # use consoles 5700-5798, so the whole scan range belongs to other tenants.
   if [[ ${STUDIO_IOS_ONLY:-} != 1 ]]; then
     [[ "$STUDIO_ANDROID_CONSOLE_PORT" =~ ^[0-9]{4}$ ]] || exit 2
     own_console=$((10#$STUDIO_ANDROID_CONSOLE_PORT))
-    ((own_console >= 5554 && own_console <= 5682 && own_console % 2 == 0)) || exit 2
+    ((own_console >= 5700 && own_console <= 5798 && own_console % 2 == 0)) || exit 2
   fi
   profile+='(deny network-outbound (remote tcp "*:5037")'
   for ((port=5554; port<=5683; port++)); do
-    if ((port == own_console || port == own_console + 1)); then continue; fi
     profile+=" (remote tcp \"*:$port\")"
   done
   profile+=')'
+fi
+# macOS refuses a second sandbox inside the runner's own. runner.sb already confines writes to the
+# work area and blocks the same ADB ports, so there the job runs in the runner's sandbox.
+if ! /usr/bin/sandbox-exec -p '(version 1)(allow default)' /usr/bin/true 2>/dev/null; then
+  exec /bin/bash --noprofile --norc -eo pipefail "$@"
 fi
 exec /usr/bin/sandbox-exec -D DARWIN_USER_TEMP_DIR="$darwin_temp" -D DARWIN_USER_CACHE_DIR="$darwin_cache" -p "$profile" /bin/bash --noprofile --norc -eo pipefail "$@"

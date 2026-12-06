@@ -1,7 +1,7 @@
 # Packed web consumers
 
 Run the four production builds, typechecks and browser interaction checks with
-`bun run gates:w14`. Each app installs its locked framework and React versions
+`bun run gates:pkg-integrity`. Each app installs its locked framework and React versions
 alongside candidate ThestralUI tarballs in a temporary directory.
 
 The minimum pair combines the library's React 19 floor with Next 15.0.4, the
@@ -11,5 +11,5 @@ plugin's declared 8.0.3 floor. The maximum pins capture stable releases as of
 2026-12-01 and should move together with their external npm lockfiles.
 
 The default browser is headless Chromium. On a host with the corresponding
-Playwright browsers installed, run `W14_BROWSER=webkit bun run gates:w14` or
-`W14_BROWSER=firefox bun run gates:w14` to exercise the same screens.
+Playwright browsers installed, run `W14_BROWSER=webkit bun run gates:pkg-integrity` or
+`W14_BROWSER=firefox bun run gates:pkg-integrity` to exercise the same screens.

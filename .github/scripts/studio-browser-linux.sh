@@ -74,11 +74,11 @@ git ls-files -z | COPYFILE_DISABLE=1 tar --null -T - -cf - "@$metadata/history.t
       bun install --frozen-lockfile
       bunx --no-install playwright install chromium firefox webkit
       case "$1" in
-        w09) bun run gates:w09 ;;
+        w09) bun run gates:visual-regression ;;
         w10)
           ulimit -c 0
-          VITEST_MAX_WORKERS=1 bun run gates:w10:web
+          VITEST_MAX_WORKERS=1 bun run gates:a11y-device-targets:web
           ;;
-        w12) W12_LANE=web W12_HOST_BROWSERS=1 bun run gates:w12 ;;
+        w12) W12_LANE=web W12_HOST_BROWSERS=1 bun run gates:native-cross-platform ;;
       esac
     ' studio-browser "$1" "$revision"

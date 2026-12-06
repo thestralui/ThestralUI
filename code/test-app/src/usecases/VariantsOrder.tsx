@@ -15,7 +15,7 @@ const context = createStyledContext({ highlight: false })
 const Frame = styled(View, {
   context,
   backgroundColor: 'gray',
-  variants: { highlight: { true: { backgroundColor: 'red' } } } as const,
+  variants: { highlight: { true: { backgroundColor: '#c40000' } } } as const,
 })
 const Linked = styled(Frame, {
   variants: { selected: { true: { highlight: true } } } as const,

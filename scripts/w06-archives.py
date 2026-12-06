@@ -49,7 +49,7 @@ def verify():
             archives[target["archive"]] = measure(target, plan, directory)
         evidence = stage("seal", directory, {"source": plan["source"], "archives": archives})
         subprocess.run(
-            ["bun", "run", "gates:w06:verify"], env={**os.environ, **evidence}, check=True
+            ["bun", "run", "gates:security-supply-chain:verify"], env={**os.environ, **evidence}, check=True
         )
 
 

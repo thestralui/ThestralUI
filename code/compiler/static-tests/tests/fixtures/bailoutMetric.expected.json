@@ -3,19 +3,19 @@
   "totals": {
     "files": 290,
     "failed": 0,
-    "found": 2061,
-    "lowered": 1380,
-    "flattened": 1374,
+    "found": 2068,
+    "lowered": 1386,
+    "flattened": 1380,
     "styled": 36,
-    "bailed": 681
+    "bailed": 682
   },
   "classifications": {
     "recoverable": 38,
-    "structurallyRetained": 643
+    "structurallyRetained": 644
   },
   "structuralClasses": {
     "component runtime contract": 487,
-    "dynamic value": 72,
+    "dynamic value": 73,
     "animation runtime": 34,
     "unevaluated spread": 24,
     "runtime event mapping": 23,
@@ -60,7 +60,7 @@
     "local/unsupported-target: Lifecycle value programs remain on the runtime path": 23,
     "local/unsupported-target: Label is never flattened (behavior HOC)": 17,
     "local/unsupported-target: disableOptimization keeps the component on the runtime path": 15,
-    "local/dynamic-style-value: Component resolver prop testID could not be evaluated": 13,
+    "local/dynamic-style-value: Component resolver prop testID could not be evaluated": 14,
     "local/unsupported-target: ListItem is never flattened (behavior HOC)": 12,
     "local/unsupported-target: onLayout requires ThestralUI runtime event mapping": 12,
     "local/unsupported-target: onPress requires ThestralUI runtime event mapping": 10,

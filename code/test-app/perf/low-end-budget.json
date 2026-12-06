@@ -9,7 +9,7 @@
     "scripts/native-timing/frames.ts": "493f652930b99e7df2faf7f66709ef3ef1094613",
     "scripts/native-timing/android.ts": "583ecca05f293f55c937a0ec69fa37bb47b717f0",
     "scripts/native-timing/build.ts": "d391c96e434667486e0c2930d4348b7b3a37c97e",
-    "scripts/native-timing/device.ts": "0294fa02d371a1b343292b4580d1b1f647a877a5",
+    "scripts/native-timing/device.ts": "926ee5d619406af7e3064099b69f5b1107408d3f",
     "scripts/native-timing/admission.ts": "eb817801e7bd21f8caa7d98467fe4e691f85eca2",
     "scripts/native-timing/process-state.ts": "8b97b6f6f9102c0c2d5e6c685d85a6984e900fa5",
     "scripts/native-timing/measure.ts": "e451715aef4d217c2c063f8edbb8dd1fb71c27ee",

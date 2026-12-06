@@ -37,7 +37,7 @@ jobs:
       - run: |
           # Browser core dumps in the checkout are picked up by the gate's source hash.
           ulimit -c 0
-          bun run gates:w10:web
+          bun run gates:a11y-device-targets:web
         env:
           VITEST_MAX_WORKERS: "1"
   ios:

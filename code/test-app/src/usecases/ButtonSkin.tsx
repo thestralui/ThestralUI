@@ -73,9 +73,11 @@ function DisabledControls({ onPress }: { onPress: () => void }) {
       <RadioGroup aria-label="Delivery">
         <RadioGroup.Item disabled value="pickup" aria-label="Pickup" />
       </RadioGroup>
-      <ListItem disabled variant="outlined" testID="stroke-list-item">
-        Details
-      </ListItem>
+      <YStack role="list">
+        <ListItem disabled variant="outlined" testID="stroke-list-item">
+          Details
+        </ListItem>
+      </YStack>
       <Select defaultValue="North">
         <Select.Trigger disabled aria-label="Region">
           <Select.Value />
@@ -97,6 +99,9 @@ function DisabledControls({ onPress }: { onPress: () => void }) {
             Upcoming
           </Tabs.Tab>
         </Tabs.List>
+        <Tabs.Content value="current">
+          <Text>Booking list</Text>
+        </Tabs.Content>
       </Tabs>
       <Surface outlined interactive aria-disabled testID="stroke-panel">
         <Text>Summary</Text>

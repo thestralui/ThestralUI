@@ -16,12 +16,10 @@ import { by, device, element, expect, waitFor } from 'detox'
 import { remountDirectUseCase } from './utils/navigation'
 import { safeLaunchApp } from './utils/detox'
 
-// only run on iOS - RNGH gesture handling differs on Android
 const isAndroid = () => device.getPlatform() === 'android'
 
 describe('SheetDragResist', () => {
   beforeAll(async () => {
-    if (isAndroid()) return
     await safeLaunchApp({
       newInstance: true,
       launchArgs: { directUseCase: 'SheetDragResistCase' },
@@ -32,10 +30,7 @@ describe('SheetDragResist', () => {
   })
 
   beforeEach(async () => {
-    if (isAndroid()) return
-    await remountDirectUseCase('sheet-drag-resist-screen')
-    // disable sync AFTER remount to avoid hang on spring animations during tests
-    await device.disableSynchronization()
+    await remountDirectUseCase('sheet-drag-resist-screen', { skipEnableSync: true })
   })
 
   afterEach(async () => {
@@ -135,98 +130,58 @@ describe('SheetDragResist', () => {
   })
 
   describe('Bug #1: Sheet with non-scrollable ScrollView', () => {
-    /**
-     * BUG #1 TEST: Non-scrollable ScrollView content should let sheet drag through
-     *
-     * Expected: When ScrollView has content that fits (not scrollable), dragging
-     * down should move the sheet to the next snap point.
-     *
-     * NOTE: These tests document a DETOX LIMITATION, not a ThestralUI bug.
-     * Detox's swipe() doesn't trigger RNGH gestures when ScrollView content
-     * is non-scrollable. The feature has been MANUALLY VERIFIED to work.
-     * - Manual test via XcodeBuildMCP: swiping down moves sheet from position 0 to 1 ✓
-     * - react-native-actions-sheet comparison test also fails (confirming Detox issue)
-     * See: https://github.com/wix/Detox/issues/2886
-     */
-    it.skip('should drag sheet DOWN when ScrollView content is not scrollable', async () => {
-      if (isAndroid()) return
+    const scrollView = () => element(by.id('non-scrollable-scrollview'))
+    const snap = () => element(by.id('non-scrollable-snap-indicator'))
 
+    async function openSheet() {
       await element(by.id('non-scrollable-trigger')).tap()
-
       await waitFor(element(by.id('non-scrollable-frame')))
         .toBeVisible()
         .withTimeout(5000)
+      await waitFor(element(by.id('non-scrollable-transition')))
+        .toHaveText('open finished')
+        .withTimeout(5000)
+      await expect(snap()).toHaveText('Current snap point: 0')
+    }
 
-      await new Promise((resolve) => setTimeout(resolve, 400))
-
-      // reset counters
+    it('should drag sheet DOWN when ScrollView content is not scrollable', async () => {
+      await openSheet()
       await element(by.id('non-scrollable-reset')).tap()
 
-      // verify we start at position 0
-      await expect(element(by.id('non-scrollable-snap-indicator'))).toHaveText(
-        'Current snap point: 0'
+      // The sheet covers 70% of the viewport. Moving through 43% of its
+      // scroll view travels the 30% of screen between its two open snaps.
+      await scrollView().longPressAndDrag(
+        100,
+        0.5,
+        0.18,
+        scrollView(),
+        0.5,
+        0.61,
+        'slow',
+        200
       )
 
-      // screenshot removed for CI speed
-
-      // swipe DOWN on the scrollview (matching SheetScrollableDrag.test.ts pattern)
-      // at scrollY=0 with non-scrollable content, this should drag the sheet
-      await element(by.id('non-scrollable-scrollview')).swipe('down', 'slow', 0.5)
-
-      await new Promise((resolve) => setTimeout(resolve, 400))
-
-      // screenshot removed for CI speed
-
-      // check results
-      const posAttr = await element(
-        by.id('non-scrollable-snap-indicator')
-      ).getAttributes()
-      const statusAttr = await element(by.id('non-scrollable-status')).getAttributes()
-      console.log(
-        'Bug #1 result - Position:',
-        (posAttr as any).text,
-        'Status:',
-        (statusAttr as any).text
-      )
-
-      // EXPECTED: position changes to 1 (sheet moved down to lower snap)
-      // BUGGY: position stays 0 but scroll events fired
-      await expect(element(by.id('non-scrollable-snap-indicator'))).toHaveText(
-        'Current snap point: 1'
-      )
+      await waitFor(snap()).toHaveText('Current snap point: 1').withTimeout(5000)
+      await expect(element(by.id('non-scrollable-scroll-y'))).toHaveText('Scroll Y: 0')
     })
 
-    // Also skipped due to same Detox limitation - handle swipe also fails with non-scrollable content
-    it.skip('should let handle always be draggable regardless of ScrollView', async () => {
-      if (isAndroid()) return
+    it('should let handle always be draggable regardless of ScrollView', async () => {
+      await openSheet()
 
-      await element(by.id('non-scrollable-trigger')).tap()
-
-      await waitFor(element(by.id('non-scrollable-frame')))
-        .toBeVisible()
-        .withTimeout(5000)
-
-      await new Promise((resolve) => setTimeout(resolve, 400))
-
-      // verify we start at position 0
-      await expect(element(by.id('non-scrollable-snap-indicator'))).toHaveText(
-        'Current snap point: 0'
+      // Start on the small handle and release inside the fitted scroll view.
+      // Holding at the endpoint keeps fling velocity out of snap selection.
+      await element(by.id('non-scrollable-handle')).longPressAndDrag(
+        100,
+        0.5,
+        0.5,
+        scrollView(),
+        0.5,
+        0.4,
+        'slow',
+        200
       )
 
-      // screenshot removed for CI speed
-
-      // swipe down on handle - this should ALWAYS work
-      // using 'fast' speed like Case 8 in SheetScrollableDrag.test.ts
-      await element(by.id('non-scrollable-handle')).swipe('down', 'fast', 0.5)
-
-      await new Promise((resolve) => setTimeout(resolve, 400))
-
-      // screenshot removed for CI speed
-
-      // handle drag should move the sheet
-      await expect(element(by.id('non-scrollable-snap-indicator'))).toHaveText(
-        'Current snap point: 1'
-      )
+      await waitFor(snap()).toHaveText('Current snap point: 1').withTimeout(5000)
     })
   })
 
@@ -329,43 +284,24 @@ describe('SheetDragResist', () => {
   })
 
   describe('Comparison: react-native-actions-sheet', () => {
-    /**
-     * Reference test using react-native-actions-sheet to verify Detox
-     * can properly trigger RNGH gestures.
-     *
-     * RESULT: This test ALSO FAILS, confirming that Detox's swipe() cannot
-     * trigger RNGH gestures when content is non-scrollable. This is a Detox
-     * limitation, not a bug in either ThestralUI or actions-sheet.
-     */
-    it.skip('should drag actions-sheet DOWN with non-scrollable content', async () => {
-      if (isAndroid()) return
-
+    it('should drag actions-sheet DOWN with non-scrollable content', async () => {
       await element(by.id('actions-sheet-trigger')).tap()
+      const content = element(by.id('actions-sheet-content'))
+      const snap = element(by.id('actions-sheet-snap-indicator'))
+      await waitFor(content).toBeVisible().withTimeout(5000)
+      await waitFor(snap).toHaveText('Snap index: 2').withTimeout(5000)
+      const percent = element(by.id('actions-sheet-percent'))
+      await waitFor(percent).toHaveText('Sheet open: 100%').withTimeout(5000)
 
-      await waitFor(element(by.id('actions-sheet-content')))
-        .toBeVisible()
-        .withTimeout(5000)
+      // On Android a half-frame finger stroke moved the sheet 24–27% of its
+      // height, crossing the 25% boundary between the top and middle snaps.
+      // Start higher on the same frame and release inside the middle snap.
+      const frame = element(by.id('actions-sheet-frame'))
+      const startY = isAndroid() ? 0.09 : 0.34
+      await frame.longPressAndDrag(100, 0.5, startY, frame, 0.5, 0.84, 'slow', 200)
 
-      await new Promise((resolve) => setTimeout(resolve, 400))
-
-      // verify at snap index 0
-      await expect(element(by.id('actions-sheet-snap-indicator'))).toHaveText(
-        'Snap index: 0'
-      )
-
-      // screenshot removed for CI speed
-
-      // swipe DOWN on content - should move sheet
-      await element(by.id('actions-sheet-content')).swipe('down', 'slow', 0.5)
-
-      await new Promise((resolve) => setTimeout(resolve, 400))
-
-      // screenshot removed for CI speed
-
-      // if actions-sheet can move via Detox swipe, expect snap index 1
-      await expect(element(by.id('actions-sheet-snap-indicator'))).toHaveText(
-        'Snap index: 1'
-      )
+      await waitFor(snap).toHaveText('Snap index: 1').withTimeout(5000)
+      await waitFor(percent).toHaveText('Sheet open: 50%').withTimeout(5000)
     })
   })
 })

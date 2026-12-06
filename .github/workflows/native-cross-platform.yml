@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
           set-safe-directory: false
       - uses: ./.github/actions/studio-install
-      - run: bun run gates:w12
+      - run: bun run gates:native-cross-platform
   web:
     needs: gates
     runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
@@ -38,7 +38,7 @@ jobs:
           set-safe-directory: false
       - uses: ./.github/actions/studio-install
       - run: bunx --no-install playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium firefox webkit
-      - run: bun run gates:w12
+      - run: bun run gates:native-cross-platform
         env:
           W12_LANE: web
           W12_HOST_BROWSERS: "1"
@@ -51,11 +51,11 @@ jobs:
           - profile: ios
           - profile: standard
             adb_port: 19113
-            console_port: 5622
+            console_port: 5722
             image: system-images;android-36.1;google_apis_playstore;arm64-v8a
           - profile: low-end
             adb_port: 19112
-            console_port: 5620
+            console_port: 5720
             image: system-images;android-36;default;arm64-v8a
     runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MACOS_RUNS_ON || (matrix.profile == 'ios' && '"macos-26"' || '"ubuntu-24.04"')) }}
     steps:
@@ -101,7 +101,7 @@ jobs:
       - name: Verify the offline Maestro canaries before boot
         run: |
           curl -fsSL https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.4.0/maestro.zip -o "$RUNNER_TEMP/maestro.zip"
-          W12_LANE=maestro W12_MAESTRO_ZIP="$RUNNER_TEMP/maestro.zip" W12_MAESTRO_DIR="$RUNNER_TEMP/w12-maestro" bun run gates:w12
+          W12_LANE=maestro W12_MAESTRO_ZIP="$RUNNER_TEMP/maestro.zip" W12_MAESTRO_DIR="$RUNNER_TEMP/w12-maestro" bun run gates:native-cross-platform
           cli="$RUNNER_TEMP/w12-maestro/maestro/bin/maestro"
           if [[ "$RUNNER_OS" == macOS && "$RUNNER_ENVIRONMENT" == self-hosted ]]; then
             echo "W12_MAESTRO_CLI=$cli" >> "$GITHUB_ENV"
@@ -111,7 +111,8 @@ jobs:
           fi
       - name: Prepare the isolated packed consumer
         run: |
-          stage=$(mktemp -d "$RUNNER_TEMP/thestralui-w12-XXXXXX")
+          # The G1 dry run only writes under Node's temporary directory (TMPDIR on the Studio).
+          stage=$(mktemp -d "$(node -p 'require("node:os").tmpdir()')/thestralui-w12-XXXXXX")
           bun scripts/v3-release-dry-run.ts --packages @thestralui/button,@thestralui/checkbox,@thestralui/switch,@thestralui/config --pack-only --out-dir "$stage/pack"
           bun scripts/native-lanes/packed.ts prepare "$stage/pack"
           echo "W12_PACKED_CONSUMER=$stage/pack/device-consumer" >> "$GITHUB_ENV"
@@ -120,9 +121,9 @@ jobs:
       - name: Run the device suite and packed smoke
         run: |
           if [[ "$W12_LANE" == ios || "$RUNNER_ENVIRONMENT" == github-hosted ]]; then
-            bun run gates:w12
+            bun run gates:native-cross-platform
           else
-            bash .github/scripts/studio-adb.sh "$ADB_PORT" "w12-$W12_LANE" bun run gates:w12
+            bash .github/scripts/studio-adb.sh "$ADB_PORT" "w12-$W12_LANE" bun run gates:native-cross-platform
           fi
         env:
           ADB_PORT: ${{ matrix.adb_port }}
@@ -141,7 +142,7 @@ jobs:
     needs:
       - web
       - native
-    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MACOS_RUNS_ON || '"ubuntu-24.04"') }}
+    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -155,7 +156,7 @@ jobs:
       - name: Compare executed scenarios and journeys on all three profiles
         run: |
           for profile in ios standard low-end; do mv "$W12_EVIDENCE_DIR/w12-$profile" "$W12_EVIDENCE_DIR/$profile"; done
-          bun run gates:w12
+          bun run gates:native-cross-platform
         env:
           W12_LANE: parity
           W12_EVIDENCE_DIR: ${{ runner.temp }}/w12

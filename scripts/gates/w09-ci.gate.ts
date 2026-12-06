@@ -39,7 +39,7 @@ export default {
       'unconditional browser matrix'
     )
     assert.ok(
-      matrix.steps.some((s) => !s.if && s.run === 'bun run gates:w09'),
+      matrix.steps.some((s) => !s.if && s.run === 'bun run gates:visual-regression'),
       'W09 script on each operating system'
     )
     for (const os of ['ubuntu-', 'macos-']) {

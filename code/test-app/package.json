@@ -33,7 +33,7 @@
     "detox:run:android": "./run-detox.sh android",
     "test:native": "bun run test:native:ios && bun run test:native:maestro",
     "test": "bun run test:web && ./run-native-tests.sh",
-    "build": "DISABLE_EXTRACTION=true NODE_ENV=production webpack --stats=errors-warnings && mkdir -p dist/fonts && cp public/fonts/inter.css ../core/font-inter/woff2/Inter-Medium.woff2 ../core/font-inter/woff2/Inter-ExtraBold.woff2 dist/fonts/",
+    "build": "DISABLE_EXTRACTION=true NODE_ENV=production webpack --stats=errors-warnings && mkdir -p dist/fonts && cp public/fonts/inter.css ../core/font-inter/woff2/Inter-Medium.woff2 ../core/font-inter/woff2/Inter-ExtraBold.woff2 dist/fonts/ && echo test-app web build done",
     "test:web:setup": "playwright install chromium firefox webkit"
   },
   "dependencies": {
@@ -91,7 +91,7 @@
     "react-dom": "19.3.0",
     "react-hook-form": "^7.51.0",
     "react-native": "0.88.0",
-    "react-native-actions-sheet": "^10.1.2",
+    "react-native-actions-sheet": "^11.0.0",
     "react-native-gesture-handler": "3.3.0",
     "react-native-keyboard-controller": "1.22.7",
     "react-native-launch-arguments": "^4.1.1",

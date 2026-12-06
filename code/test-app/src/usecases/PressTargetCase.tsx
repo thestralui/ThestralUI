@@ -6,6 +6,11 @@ function ReviewCaption() {
   return <Text>Finish review</Text>
 }
 
+// Android reports layout in density-scaled floats (40 dp arrives as 40.0000152…); show
+// whole and hundredth values so the frame reads as authored without hiding a real offset.
+const frameText = ({ width, height }: { width: number; height: number }) =>
+  `${Number(width.toFixed(2))}x${Number(height.toFixed(2))}`
+
 export function PressTargetCase() {
   const [saved, setSaved] = useState(false)
   const [count, setCount] = useState(0)
@@ -17,7 +22,7 @@ export function PressTargetCase() {
     ? undefined
     : {
         onLayout: ({ nativeEvent: { layout } }: LayoutChangeEvent) =>
-          setButtonFrame(`${layout.width}x${layout.height}`),
+          setButtonFrame(frameText(layout)),
       }
 
   return (
@@ -53,9 +58,7 @@ export function PressTargetCase() {
                 height={40}
                 minHeight={0}
                 padding={0}
-                onLayout={({ nativeEvent: { layout } }) =>
-                  setTabFrame(`${layout.width}x${layout.height}`)
-                }
+                onLayout={({ nativeEvent: { layout } }) => setTabFrame(frameText(layout))}
               >
                 <Text>{value}</Text>
               </Tabs.Tab>

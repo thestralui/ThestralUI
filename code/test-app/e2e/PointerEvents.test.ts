@@ -3,7 +3,7 @@
  * Verifies touch events map correctly to pointer events on native
  */
 
-import { by, device, element, expect, waitFor } from 'detox'
+import { by, element, expect, waitFor } from 'detox'
 import { remountDirectUseCase } from './utils/navigation'
 import { safeLaunchApp } from './utils/detox'
 
@@ -48,47 +48,19 @@ describe('PointerEvents', () => {
   })
 
   it('should fire pointerMove during drag', async () => {
-    // disable sync during drag to prevent Detox from blocking gesture events
-    await device.disableSynchronization()
-
-    await element(by.id('pointer-target')).longPressAndDrag(
-      800, // duration ms (longer for CI reliability)
-      0.2, // start x (normalized)
-      0.5, // start y (normalized)
-      element(by.id('pointer-target')),
-      0.8, // end x (normalized)
-      0.5, // end y (normalized)
-      'slow',
-      0
-    )
-
-    // wait for state update from move events
-    await new Promise((r) => setTimeout(r, 300))
-    await device.enableSynchronization()
-
-    // should have fired at least one move event (not still 0)
-    const moveEl = element(by.id('move-count'))
-    // if move fired, text won't be "Move: 0"
-    await expect(moveEl).not.toHaveText('Move: 0')
+    // Start on the right side of the square, clear of Android's left-edge Back gesture.
+    await element(by.id('pointer-target')).swipe('left', 'slow', 0.2, 0.8, 0.5)
+    await waitFor(element(by.id('move-count')))
+      .not.toHaveText('Move: 0')
+      .withTimeout(3000)
   })
 
-  // skipping this test because longPressAndDrag from one element to another has
-  // visibility threshold issues in Detox when the root container extends beyond viewport
-  it.skip('should fire pointerLeave when dragging off element', async () => {
-    await element(by.id('pointer-target')).longPressAndDrag(
-      500,
-      0.5,
-      0.5,
-      element(by.id('pointer-events-root')),
-      0.5,
-      0.1, // drag to top of root (outside target)
-      'slow',
-      0
-    )
-
-    await new Promise((r) => setTimeout(r, 100))
-
-    await expect(element(by.id('leave-count'))).toHaveText('Leave: 1')
+  it('should fire pointerLeave when dragging off element', async () => {
+    await element(by.id('pointer-target')).swipe('right', 'slow', 0.65, 0.5, 0.5)
+    await waitFor(element(by.id('leave-count')))
+      .toHaveText('Leave: 1')
+      .withTimeout(3000)
+    await expect(element(by.id('drag-leave-count'))).toHaveText('DragLeave: 1')
   })
 
   it('should handle multiple tap cycles', async () => {
@@ -102,29 +74,12 @@ describe('PointerEvents', () => {
     await expect(element(by.id('leave-count'))).toHaveText('Leave: 3')
   })
 
-  // skipping this test because the capture-target (second 200px square) is often
-  // partially off-screen and longPressAndDrag requires 100% visibility.
-  //
-  // NOTE: setPointerCapture has NO other coverage — not in tests/PointerEvents.test.tsx
-  // (web) nor anywhere else. This skip is a real gap, not a duplicate.
-  // Likely fix: drop longPressAndDrag's cross-element drop target and use swipe()
-  // on the source element, which only needs the source hittable at its start point
-  // (see GroupPressTransitionMatrix.test.ts for that pattern working).
-  it.skip('should receive moves outside bounds when pointer is captured', async () => {
-    // drag from capture target to outside (root area)
-    // with setPointerCapture, moves should still fire even outside bounds
-    await element(by.id('capture-target')).longPressAndDrag(
-      500,
-      0.5,
-      0.5,
-      element(by.id('pointer-events-root')),
-      0.5,
-      0.05, // drag way up outside the target
-      'slow',
-      0
-    )
-
-    // should have received move events even while outside bounds
+  it('should receive moves outside bounds when pointer is captured', async () => {
+    await expect(element(by.id('capture-outside-count'))).toHaveText('CapOutside: 0')
+    await element(by.id('capture-target')).swipe('right', 'slow', 0.65, 0.5, 0.5)
+    await waitFor(element(by.id('capture-outside-count')))
+      .not.toHaveText('CapOutside: 0')
+      .withTimeout(3000)
     await expect(element(by.id('capture-move-count'))).not.toHaveText('CapMove: 0')
   })
 })

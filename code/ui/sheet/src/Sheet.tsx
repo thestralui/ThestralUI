@@ -1,6 +1,6 @@
 import { AdaptCapabilities, useAdaptContext } from '@thestralui/adapt'
 import { useComposedRefs } from '@thestralui/compose-refs'
-import { isWeb } from '@thestralui/constants'
+import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import {
   createRefComponent,
   createStyledHOC,
@@ -157,14 +157,18 @@ export const SheetOverlay = createStyledHOC(
   (propsIn: SheetScopedProps<{}>, ref) => {
     const { scope, ...props }: SheetViewProps = propsIn
     const context = useSheetContext(scope)
-    const isInOverlayLayer = useContext(SheetOverlayLayerContext)
+    const registerOverlay = useContext(SheetOverlayLayerContext)
     const didWarn = useRef(false)
+
+    useIsomorphicLayoutEffect(() => {
+      if (!context.onlyShowContainer) return registerOverlay?.()
+    }, [context.onlyShowContainer, registerOverlay])
 
     if (context.onlyShowContainer) {
       return null
     }
 
-    if (!isInOverlayLayer) {
+    if (!registerOverlay) {
       if (process.env.NODE_ENV === 'development' && !didWarn.current) {
         didWarn.current = true
         console.error(

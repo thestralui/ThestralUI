@@ -121,70 +121,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "a96c1a3f6fd51057adae1e0555c93be1899ae2ec2cd7b173f5f4114c983652ff",
-      "path": "code/test-app/e2e/GroupPressNative.test.ts",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "The Detox fixture documents unreliable press event delivery in the iOS simulator.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8c5d7834c46a8c030009c18705313ac37ee92485fcfaef592071c8b93bf3d4b9",
-      "path": "code/test-app/e2e/PointerEvents.test.ts",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "The native drag and pointer-capture assertions depend on gestures the current Detox fixture does not reliably produce.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5182207cb45d1915d8c391b5aeda448a3cb8fc1c03724ad84d9be06e991f4f3a",
-      "path": "code/test-app/e2e/PointerEvents.test.ts",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "The native drag and pointer-capture assertions depend on gestures the current Detox fixture does not reliably produce.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "49ba1d82fef7420ef449f0100cae17a1b4ba53c863cfbd4cfe210314ce4c010f",
-      "path": "code/test-app/e2e/PressStyleNative.test.ts",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "The simulator press-style fixture awaits reliable native press event delivery.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d4b1785d2f901b95afcec5cd99ebe836fdcb387bbca7516fbd314884491aa26b",
-      "path": "code/test-app/e2e/SheetDragResist.test.ts",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "The native sheet fixture defers scroll-versus-drag gesture assertions pending simulator coverage.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a722065c544214c3c0dc3b291c35fb1fb7129c44b8b0738c4762e25826837823",
-      "path": "code/test-app/e2e/SheetDragResist.test.ts",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "The native sheet fixture defers scroll-versus-drag gesture assertions pending simulator coverage.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b9b5e8bea0953165a79dc2433dcd2a31b9cb987183b0a819f357879e42c7edc4",
-      "path": "code/test-app/e2e/SheetDragResist.test.ts",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "The native sheet fixture defers scroll-versus-drag gesture assertions pending simulator coverage.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c60bcfc71a7c3cbfbceb99c6cb58a5ab1aaef44cb0def775cc1207c2a20dd8bb",
-      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "The native keyboard and sheet gesture fixture defers this simulator-dependent suite.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "c1c8122ee85bcfcd3a218640da1a12f64482253b74804ce93d35e7de4f95ae5c",
       "path": "code/test-app/tests/AnimatedDOMProps.animated.test.tsx",
       "rule": "test-modifier",
@@ -321,14 +257,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1fd55f3049f05b4b0671febae8bd9a6be2f4e18398fe24b703b53aecaeb6ea15",
-      "path": "code/test-app/tests/PopoverHoverableStress.test.tsx",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "The existing PopoverHoverableStress fixture limits execution for the documented case “flaky on slow CI runners”.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "733d7e8121b179328543ccf34385b637f0b765afc0b5da496edc82c1d8b4d1fc",
       "path": "code/test-app/tests/PopoverMiddlewareSkipRegression.animated.test.tsx",
       "rule": "test-modifier",
@@ -414,14 +342,6 @@
       "rule": "test-modifier",
       "owner": "thestral-ui",
       "reason": "The existing SheetSnapPointsFit.animated fixture limits execution for the documented case “dialog adapts to sheet on small screens and closes properly”.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e7a79a05b6f40359752008d7eff83dc2a6b3e25e63e5c851b0f3329aa6ae005c",
-      "path": "code/test-app/tests/StyleValidation.test.tsx",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "The existing StyleValidation fixture limits execution for the documented case “screenshot baseline committed for darwin only; linux bootstrap = tracked follow-up (add an artifact-upload of the snapshots dir, commit the png, remove this skip)”.",
       "expires": "2027-03-01"
     },
     {

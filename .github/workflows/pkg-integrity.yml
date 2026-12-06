@@ -14,9 +14,9 @@ jobs:
   tests:
     uses: ./.github/workflows/ci-gate-workflow-template.yml
     with:
-      script: gates:w14:tests
+      script: gates:pkg-integrity:tests
 
   gates:
     uses: ./.github/workflows/ci-gate-workflow-template.yml
     with:
-      script: gates:w14:verify
+      script: gates:pkg-integrity:verify
