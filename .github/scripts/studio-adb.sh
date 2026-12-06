@@ -28,6 +28,15 @@ for stale in $(lsof -nP -t -i4TCP@127.0.0.1:"$ANDROID_ADB_SERVER_PORT" -sTCP:LIS
     sleep 2
   fi
 done
+# Likewise an emulator from a cancelled job keeps its console port; reclaim only orphans.
+if [[ -n ${STUDIO_ANDROID_CONSOLE_PORT:-} ]]; then
+  for stale in $(pgrep -P 1 -f "qemu-system[^ ]* .*-ports $STUDIO_ANDROID_CONSOLE_PORT,"); do
+    echo "::warning title=Emulator port::Stopped orphaned emulator $stale on console $STUDIO_ANDROID_CONSOLE_PORT."
+    kill "$stale" 2>/dev/null || true
+    sleep 3
+    kill -9 "$stale" 2>/dev/null || true
+  done
+fi
 if [[ ${W12_LANE:-} == standard || ${W12_LANE:-} == low-end ]]; then
   adb_home=$(mktemp -d "$RUNNER_TEMP/w12-adb-XXXXXX")
   mkdir -m 700 "$adb_home/.android"
