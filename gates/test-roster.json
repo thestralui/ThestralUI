@@ -11781,6 +11781,9 @@
         "Sheet gesture state > native setup sheet option works independently from pressEvents",
         "Sheet gesture state > reads sheet RNGH state independently from pressEvents state"
       ],
+      "code/ui/components-test/SheetGestureState.web.test.tsx": [
+        "keeps the ScrollView handler ref stable without constructing a native pan on web"
+      ],
       "code/ui/components-test/SheetNativeRenderer.native.test.tsx": [
         "native renderer normalizes constant detents and mounts one content tree",
         "native renderer normalizes fit detents and mounts one content tree",
