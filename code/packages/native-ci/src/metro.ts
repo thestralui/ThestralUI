@@ -160,6 +160,14 @@ export function startMetro(): MetroProcess {
         }
       }
       proc.kill('SIGKILL')
+      // The Expo CLI's node child keeps listening while it shuts down. CI serializes
+      // Metro users with a lock released when this process exits, so free the port first.
+      for (let i = 0; i < 60; i++) {
+        const pids = metroPortPids()
+        if (!pids.length) break
+        if (i === 20) for (const p of pids) killQuietly(p, 'SIGKILL')
+        await Bun.sleep(500)
+      }
       console.info('Metro stopped')
     },
   }
@@ -199,16 +207,26 @@ async function isMetroRunning(platform: Platform): Promise<boolean> {
  * Prevents conflicts with other projects' Metro instances on the dedicated Detox port.
  */
 function killPortProcess(): void {
+  for (const pid of metroPortPids()) {
+    console.info(`Killing process ${pid} on port ${METRO_PORT}...`)
+    killQuietly(pid, 'SIGTERM')
+  }
+}
+
+function metroPortPids(): number[] {
   try {
-    const pid = execSync(`lsof -ti tcp:${METRO_PORT} -sTCP:LISTEN`, {
-      encoding: 'utf-8',
-    }).trim()
-    if (pid) {
-      console.info(`Killing process ${pid} on port ${METRO_PORT}...`)
-      process.kill(Number(pid), 'SIGTERM')
-    }
+    const out = execSync(`lsof -ti tcp:${METRO_PORT} -sTCP:LISTEN`, { encoding: 'utf-8' })
+    return [...new Set(out.split('\n').filter(Boolean).map(Number))]
   } catch {
-    // nothing listening, or lsof not available
+    return [] // nothing listening, or lsof not available
+  }
+}
+
+function killQuietly(pid: number, signal: NodeJS.Signals): void {
+  try {
+    process.kill(pid, signal)
+  } catch {
+    // already gone
   }
 }
 
