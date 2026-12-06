@@ -183,6 +183,17 @@ function reportDirectory(root: string, prefix: string) {
   return mkdtempSync(join(directory, prefix + '-'))
 }
 
+// A suite without a Playwright config runs one unnamed default project, which reports
+// label "chromium"; passing --project=chromium there selects nothing.
+function hasPlaywrightConfig(cwd: string, options: string[]) {
+  return (
+    options.some((arg) => arg === '--config' || arg.startsWith('--config=')) ||
+    ['ts', 'mts', 'js', 'mjs', 'cjs'].some((ext) =>
+      existsSync(join(cwd, 'playwright.config.' + ext))
+    )
+  )
+}
+
 function executeSuites(
   root: string,
   runner: ReportRunner,
@@ -247,13 +258,18 @@ function executeSuites(
       args.push('--output', join(reports, 'suite-' + count))
       if (reviewed) {
         const titles = new Set<string>()
+        const configured = hasPlaywrightConfig(suite.cwd, options)
+        const escape = (text: string) => text.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&')
         for (const [project, entries] of Object.entries(reviewed)) {
           const names = selected.flatMap((file) => entries[file] ?? [])
           if (!names.length) continue
-          args.push('--project=' + project)
+          if (configured) args.push('--project=' + project)
+          // Playwright greps "project file describe title", so tie each reviewed title to the
+          // project it skips in; a case reviewed for one driver must not rerun under another.
           for (const name of names)
             titles.add(
-              name.replaceAll(' > ', ' ').replace(/[.*+?^\${}()|[\]\\]/g, '\\$&')
+              (configured ? '(?:^| )' + escape(project) + ' .*' : '') +
+                escape(name.replaceAll(' > ', ' '))
             )
         }
         args.push('--grep', '(?:' + [...titles].join('|') + ')$')
