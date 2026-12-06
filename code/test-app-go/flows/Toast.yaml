@@ -16,10 +16,10 @@ tags:
     timeout: 3000
 - assertVisible:
     id: 'toast-item'
+# On iOS, Maestro ends a DOWN swipe from an element at 90% of screen height, above this toast.
 - swipe:
-    from:
-      id: 'toast-item'
-    direction: DOWN
+    start: 50%, 94%
+    end: 50%, 99%
     duration: 200
 - extendedWaitUntil:
     notVisible:
