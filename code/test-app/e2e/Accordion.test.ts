@@ -168,16 +168,19 @@ describe('Accordion (auto-height, native)', () => {
       .toExist()
       .withTimeout(POLL_DEADLINE_MS)
     const natural = await frame('def-content2')
+    const openHeightTolerance = 0.25
     const opening = openingSamples.find(
-      (height) => height > 0 && height < natural.height - 0.25
+      (height) => height > 0 && height < natural.height - openHeightTolerance
     )
     assert.ok(
       opening !== undefined,
       `expected open intermediate below ${natural.height}: ${openingSamples}`
     )
+    // Resizing while the wrapper is still opening retargets the animation. Wait
+    // for the same endpoint used to distinguish intermediate opening frames.
     const initialOpen = await pollHeight(
       'def-height2',
-      (height) => Math.abs(height - natural.height) <= 1,
+      (height) => Math.abs(height - natural.height) <= openHeightTolerance,
       'open settle'
     )
     assert.ok(opening < initialOpen, `opening ${opening} should be below ${initialOpen}`)
