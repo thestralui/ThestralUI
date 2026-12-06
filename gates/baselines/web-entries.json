@@ -113,11 +113,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c76d641e3ce6c88d469e1909c11f49e2fa8c43a9d6fc4c0798206d1d51caf9d1",
+      "fingerprint": "fdf4095f1deeebe7f4e05b1b2a0142504aabddd93a8775a3879d9a39261c934e",
       "path": "code/comparisons/size-bands.json",
       "rule": "family-size-band",
       "owner": "thestral-ui",
-      "reason": "@thestralui/sheet adds 23878 B over styled View in the heavy band. The sheet includes its gesture controller, scrolling and portal integration.",
+      "reason": "@thestralui/sheet adds 23918 B over styled View in the heavy band. The sheet includes its gesture controller, scrolling and portal integration.",
       "expires": "2027-03-01"
     },
     {
@@ -145,11 +145,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4dc2197a3992dd7ce09ff46a649cac0e42448461ec0bb03f792095d06c805610",
+      "fingerprint": "66e76421545701d60c49cd1e8a52e532349746cbcc09b783bcf193f283b8c894",
       "path": "code/comparisons/size-bands.json",
       "rule": "family-size-band",
       "owner": "thestral-ui",
-      "reason": "thestralui adds 141119 B over styled View in the heavy band. The documented root namespace exports the full styled component catalog.",
+      "reason": "thestralui adds 141144 B over styled View in the heavy band. The documented root namespace exports the full styled component catalog.",
       "expires": "2027-03-01"
     },
     {

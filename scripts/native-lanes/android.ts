@@ -239,7 +239,8 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
   const consolePort = process.env.STUDIO_ANDROID_CONSOLE_PORT
   if (consolePort) {
     const port = Number(consolePort)
-    assert(Number.isInteger(port) && port >= 5554 && port <= 5682 && port % 2 === 0)
+    // Above the 5554-5683 range that Maestro's ADB client scans and the Studio runner sandbox blocks.
+    assert(Number.isInteger(port) && port >= 5700 && port <= 5798 && port % 2 === 0)
     Object.assign(env, {
       HOME: home,
       CFFIXED_USER_HOME: home,
@@ -297,7 +298,7 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
       [
         '-avd',
         name,
-        ...(consolePort ? ['-port', consolePort] : []),
+        ...(consolePort ? ['-ports', consolePort + ',' + (Number(consolePort) + 1)] : []),
         ...(id === 'low-end' ? ['-lowram'] : []),
         '-no-window',
         '-no-audio',

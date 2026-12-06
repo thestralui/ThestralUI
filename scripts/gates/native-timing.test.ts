@@ -11,6 +11,7 @@ test('the native timing gate rejects a probe that changed without remeasuring', 
       'code/test-app/perf',
       'code/test-app/e2e/android-profiles.json',
       'scripts/native-timing',
+      '.github/scripts/studio-w13-inventory',
       'gates/baselines/native-timing.json',
     ]) {
       await mkdir(join(root, entry, '..'), { recursive: true })

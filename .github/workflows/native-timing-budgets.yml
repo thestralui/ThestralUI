@@ -88,7 +88,7 @@ jobs:
     timeout-minutes: 150
     env:
       STUDIO_W13_LISTENER: "1"
-      W13_EMULATOR_PORT: "5624"
+      W13_EMULATOR_PORT: "5724"
       PROFILE: ${{ matrix.profile }}
       PENDING: ${{ needs.policy.outputs.pending }}
       W13_PARENT_REF: HEAD^1

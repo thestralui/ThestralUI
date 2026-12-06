@@ -51,11 +51,11 @@ jobs:
           - profile: ios
           - profile: standard
             adb_port: 19113
-            console_port: 5622
+            console_port: 5722
             image: system-images;android-36.1;google_apis_playstore;arm64-v8a
           - profile: low-end
             adb_port: 19112
-            console_port: 5620
+            console_port: 5720
             image: system-images;android-36;default;arm64-v8a
     runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MACOS_RUNS_ON || (matrix.profile == 'ios' && '"macos-26"' || '"ubuntu-24.04"')) }}
     steps:

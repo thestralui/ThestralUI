@@ -81,7 +81,8 @@ export async function withDevice<T>(
   const consolePort = process.env.W13_EMULATOR_PORT
   if (consolePort) {
     const port = Number(consolePort)
-    assert(Number.isInteger(port) && port >= 5554 && port <= 5682 && port % 2 === 0)
+    // Above the 5554-5683 range that Maestro's ADB client scans and the Studio runner sandbox blocks.
+    assert(Number.isInteger(port) && port >= 5700 && port <= 5798 && port % 2 === 0)
   }
   const env = {
     ...process.env,
@@ -154,7 +155,7 @@ export async function withDevice<T>(
       [
         '-avd',
         name,
-        ...(consolePort ? ['-port', consolePort] : []),
+        ...(consolePort ? ['-ports', consolePort + ',' + (Number(consolePort) + 1)] : []),
         '-lowram',
         '-no-window',
         '-no-audio',

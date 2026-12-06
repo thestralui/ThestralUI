@@ -4,7 +4,7 @@ set -euo pipefail
 console=${STUDIO_ANDROID_CONSOLE_PORT:?}
 [[ $console =~ ^[0-9]{4}$ ]]
 console=$((10#$console))
-((console >= 5554 && console <= 5682 && console % 2 == 0))
+((console >= 5700 && console <= 5798 && console % 2 == 0))
 serial="emulator-$console"
 [[ $1 == --device && $2 == "$serial" && $3 == test ]]
 shift 2
