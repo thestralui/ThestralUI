@@ -113,3 +113,33 @@ test('Escape closes only the top-most nested modal sheet', async ({ page }) => {
     'parent-closed'
   )
 })
+
+test('Sheet.Overlay starts its CSS fade when inserted', async ({ page }) => {
+  const opacityFrames = await page.getByTestId('sheet-overlay-style-open').evaluate(
+    (button: HTMLButtonElement) =>
+      new Promise<number[]>((resolve) => {
+        const observer = new MutationObserver(() => {
+          const overlay = document.querySelector(
+            '[data-testid="sheet-overlay-style-overlay"]'
+          )
+          if (!overlay) return
+          observer.disconnect()
+          const fade = overlay
+            .getAnimations()
+            .find(
+              (animation) =>
+                animation instanceof CSSTransition &&
+                animation.transitionProperty === 'opacity'
+            )
+          resolve(
+            fade?.effect instanceof KeyframeEffect
+              ? fade.effect.getKeyframes().map((frame) => Number(frame.opacity))
+              : []
+          )
+        })
+        observer.observe(document.body, { childList: true, subtree: true })
+        button.click()
+      })
+  )
+  expect(opacityFrames).toEqual([0, 0.61])
+})

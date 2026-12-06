@@ -2526,6 +2526,7 @@
       "code/test-app/tests/SheetOverlayStyle.test.tsx": [
         "Escape closes modal sheets only by default",
         "Escape closes only the top-most nested modal sheet",
+        "Sheet.Overlay starts its CSS fade when inserted",
         "Sheet.Overlay updates caller props while rendered in the sheet root"
       ],
       "code/test-app/tests/SheetSkin.test.tsx": [
@@ -4060,6 +4061,7 @@
       "code/test-app/tests/SheetOverlayStyle.test.tsx": [
         "Escape closes modal sheets only by default",
         "Escape closes only the top-most nested modal sheet",
+        "Sheet.Overlay starts its CSS fade when inserted",
         "Sheet.Overlay updates caller props while rendered in the sheet root"
       ],
       "code/test-app/tests/SheetSkin.test.tsx": [
@@ -5255,6 +5257,7 @@
       "code/test-app/tests/SheetOverlayStyle.test.tsx": [
         "Escape closes modal sheets only by default",
         "Escape closes only the top-most nested modal sheet",
+        "Sheet.Overlay starts its CSS fade when inserted",
         "Sheet.Overlay updates caller props while rendered in the sheet root"
       ],
       "code/test-app/tests/SheetSkin.test.tsx": [

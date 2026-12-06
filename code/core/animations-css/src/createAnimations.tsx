@@ -236,6 +236,23 @@ export function createAnimations<A extends AnimationsConfig>(
         wasExitingRef.current = isExiting
       })
 
+      const startEnter =
+        !isExiting &&
+        componentState.unmounted === 'should-enter' &&
+        styleState?.hasEnterStyle
+      useIsomorphicLayoutEffect(() => {
+        if (!startEnter) return
+        const { host, baseSetStateShallow } = stateRef.current
+        const view = host?.ownerDocument?.defaultView
+        if (!view || host.nodeType !== 1) return
+
+        // Resolve the enter class before releasing it in this commit. Waiting
+        // for animation frames can leave a toast hittable at its initial offset
+        // before it starts moving, or delay the start of an overlay fade.
+        void view.getComputedStyle(host).display
+        baseSetStateShallow?.({ unmounted: false })
+      }, [startEnter])
+
       // Snapshot the actual mounted CSS values for every property with an exit
       // clause. Most program values live in generated classes rather than the
       // inline `style` object, so computed style is the only complete source.
