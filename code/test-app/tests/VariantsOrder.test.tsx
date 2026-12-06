@@ -37,11 +37,11 @@ test(`variant chaining: child variant (test2) translates to parent variant (test
 }) => {
   // Direct test=true on ButtonFrame
   const directFrame = await getStyles(page.getByTestId('frame-test-direct').first())
-  expect(directFrame.backgroundColor).toBe('rgb(255, 0, 0)') // red
+  expect(directFrame.backgroundColor).toBe('rgb(196, 0, 0)') // red, dark enough for white text
 
   // test2=true on ButtonFrame2 should translate to test=true
   const chainedFrame = await getStyles(page.getByTestId('frame-test2-chained').first())
-  expect(chainedFrame.backgroundColor).toBe('rgb(255, 0, 0)') // same red
+  expect(chainedFrame.backgroundColor).toBe('rgb(196, 0, 0)') // same red
 
   // ButtonText inside direct test should get white color via context
   const directText = await getStyles(page.getByTestId('text-test-direct').first())
