@@ -271,12 +271,19 @@ test.describe('Toast Stacking', () => {
           }
         })
       )
-    // The newest card can still be entering after the staggered creation on a loaded runner;
-    // wait for the stack to settle, then assert the exact offsets below.
+    // The newest card can still be entering after the staggered creation on a loaded runner.
+    // Wait for the settled stack and assert on that same snapshot; a separate later read
+    // caught the front card 77 px off again on a loaded WebKit runner.
+    let cards: Awaited<ReturnType<typeof readCards>> = []
     await expect
-      .poll(async () => (await readCards()).map((card) => card.y), { timeout: 5000 })
+      .poll(
+        async () => {
+          cards = await readCards()
+          return cards.map((card) => card.y)
+        },
+        { timeout: 5000 }
+      )
       .toEqual([0, -12, -24, -36])
-    const cards = await readCards()
     const offsets = cards.map((card) => card.y)
     expect(offsets).toEqual([0, -12, -24, -36])
     for (const { mounted, durations, delays } of cards) {

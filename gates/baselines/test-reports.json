@@ -287,6 +287,230 @@
       "owner": "thestral-ui",
       "reason": "The enter/exit transition group is currently declared as a Playwright fixme case.",
       "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "c9d70282ef0df2cfcef4d3df0ed6ccc1afae36ac4204310243ee2c56e430cf78",
+      "path": "code/test-app/e2e/SheetDragResist.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "These cases are skipped because Detox cannot swipe a sheet whose ScrollView content is not scrollable.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "a99d1b1d70c501ba6cd01a23216b051c7de6918f9a92b6189f994cabcff67abe",
+      "path": "code/test-app/e2e/SheetDragResist.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "These cases are skipped because Detox cannot swipe a sheet whose ScrollView content is not scrollable.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "8bb5eadfa3577fac9d4d316a7d17b90277a2c263b2a8c88972edcd0097040eff",
+      "path": "code/test-app/e2e/SheetDragResist.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "These cases are skipped because Detox cannot swipe a sheet whose ScrollView content is not scrollable.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "8d891102830c7c7a102f7df48cb96bed2f8858809652ed317430482d8a57d952",
+      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The keyboard and sheet suite is skipped pending separate keyboard-sync work, and its keyboard behaviour differs on Android.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "13b982f026c80091bc6eca45db9b7633df38e6ed5ed5bcb06dd76c0f309f44ae",
+      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The keyboard and sheet suite is skipped pending separate keyboard-sync work, and its keyboard behaviour differs on Android.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "767ac8289396eb7dea99f5f7c26292f7921788a869d9c4a04a80876873f3fcf7",
+      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The keyboard and sheet suite is skipped pending separate keyboard-sync work, and its keyboard behaviour differs on Android.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "de80d288bc2fbec6c0b3cec8ddb34231caaf70802c1e509e522cea23de37f435",
+      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The keyboard and sheet suite is skipped pending separate keyboard-sync work, and its keyboard behaviour differs on Android.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "c1d28a0d9dcc27f52ce400da5e50cbda8943411474d9f9b69d4708c9a5c9cdee",
+      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The keyboard and sheet suite is skipped pending separate keyboard-sync work, and its keyboard behaviour differs on Android.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "9b4b3b2fd8607fbddf3f13e70dc59e366b24edbaf833207d73f4cf39bf95b00e",
+      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The keyboard and sheet suite is skipped pending separate keyboard-sync work, and its keyboard behaviour differs on Android.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "8ba13b0dc6e0f3fb33b347c78e507c943cf09c78963dee8c9b13e2d595540b71",
+      "path": "code/test-app/e2e/SheetKeyboardDrag.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The keyboard and sheet suite is skipped pending separate keyboard-sync work, and its keyboard behaviour differs on Android.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "36169f7f474829949035f4e4b0baaa5e8afcb0aa42c639ab5b34305cb68f9454",
+      "path": "code/test-app/e2e/PressStyleNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "1302c800406658ab38fa534d48ddbb1fadf29a922f409fac8e97f42d7661723e",
+      "path": "code/test-app/e2e/PressStyleNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "a019b688645dd9a3d644452e35755e5806c2b3b6b46ae38f3c1f3054dfbcd87c",
+      "path": "code/test-app/e2e/PressStyleNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "0694007f114a05e437c8c1b3d71ac7fe1b023a8d714a153dd5e319ba98a8ed0f",
+      "path": "code/test-app/e2e/PressStyleNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "c93e803a49555ac34735daeda94e784075baccc5265dc9e0d8393bb7bc5432fd",
+      "path": "code/test-app/e2e/PressStyleNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "8d31e566fd160e8088f4e1b22579737aec40eee35106c3d1eec880bc538a9e1c",
+      "path": "code/test-app/e2e/PressStyleNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "2c4761b3402c1980f991560b9c5f0b4a2ed5b619e17ffbdce9868a365c1c205b",
+      "path": "code/test-app/e2e/PressStyleNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "33d499e32a2a9311f0bd68a2e6cd7cfc0794850523fbe9ff6fe54e2d983b4579",
+      "path": "code/test-app/e2e/PressStyleNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "c14f3ff96dd78ecfe275f36881771bf9c5614b9f0734e41d297707c1c4aff82d",
+      "path": "code/test-app/e2e/PressStyleNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "10501b552c3ec0947e8d8cbe02e342cec0cf1426ab6f2935ec79b258b29b39b5",
+      "path": "code/test-app/e2e/PressStyleNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "66950eea7bcb46769e60730b70a67db6c668c5c4d9e5828bf92a5c44d9b53d99",
+      "path": "code/test-app/e2e/PressStyleNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "8bb079b4734371091caed4fb1166f3175e2ac00c9571fac6fc8037fe685c5733",
+      "path": "code/test-app/e2e/GroupPressNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "2818674c4349c89cc37a5ca1383bff7c2f81a04d212f698eb3ec1156e7891f57",
+      "path": "code/test-app/e2e/GroupPressNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "f69d3c3b4d030a1f6621cbaa8ea25e8b16cc1728db14a957353b23d435393161",
+      "path": "code/test-app/e2e/GroupPressNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "4c87803b3e0f560e65186bdcc784bea6d70a7b4a93e1542cec934619fa47f61d",
+      "path": "code/test-app/e2e/GroupPressNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "4ec9794ed0abac3e45375bc78ae6dffc07bd9f54f4ade21fdfa5d0de01120e48",
+      "path": "code/test-app/e2e/GroupPressNative.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "The suite is skipped while press events fire unreliably in simulators; recorded when the Android Detox report gate first ran.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "7b7c62af2b9b51a680d8dac55e27041347bfcbc02470de523a75157072f22dbd",
+      "path": "code/test-app/e2e/PointerEvents.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "These cases are skipped because Detox cannot long-press-and-drag between elements or hold pointer capture reliably.",
+      "expires": "2027-03-01"
+    },
+    {
+      "fingerprint": "db3ef9f0956e5081c945ffba7070ec1d6de22d2a5624433764f7d765dac8c8d0",
+      "path": "code/test-app/e2e/PointerEvents.test.ts",
+      "rule": "skip-detox-android",
+      "owner": "thestral-ui",
+      "reason": "These cases are skipped because Detox cannot long-press-and-drag between elements or hold pointer capture reliably.",
+      "expires": "2027-03-01"
     }
   ]
 }
