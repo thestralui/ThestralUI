@@ -14,4 +14,4 @@ jobs:
   gates:
     uses: ./.github/workflows/ci-gate-workflow-template.yml
     with:
-      script: gates:w11
+      script: gates:i18n-quality

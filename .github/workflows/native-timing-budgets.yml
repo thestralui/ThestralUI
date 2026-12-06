@@ -55,7 +55,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/install
-      - run: bun run gates:w13:offline
+      - run: bun run gates:native-timing-budgets:offline
       - name: Check inventory authorization
         run: python3 -IB .github/scripts/studio-w13-inventory/test_reader.py
       - name: Check pending findings against the baseline
@@ -115,7 +115,7 @@ jobs:
           args=()
           if [[ "$PENDING" == true && "$PROFILE" == low-end ]]; then args+=(--recalibrate); fi
           bun scripts/native-timing/measure.ts "$PROFILE" "$W13_EVIDENCE_DIR" "${args[@]}"
-      - run: bun run gates:w13
+      - run: bun run gates:native-timing-budgets
         if: env.PROFILE == 'low-end' || env.PENDING == 'true'
         env:
           W13_BASE_REF: ${{ env.W08_BASE_REF }}

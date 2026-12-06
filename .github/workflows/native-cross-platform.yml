@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
           set-safe-directory: false
       - uses: ./.github/actions/studio-install
-      - run: bun run gates:w12
+      - run: bun run gates:native-cross-platform
   web:
     needs: gates
     runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
@@ -38,7 +38,7 @@ jobs:
           set-safe-directory: false
       - uses: ./.github/actions/studio-install
       - run: bunx --no-install playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium firefox webkit
-      - run: bun run gates:w12
+      - run: bun run gates:native-cross-platform
         env:
           W12_LANE: web
           W12_HOST_BROWSERS: "1"
@@ -101,7 +101,7 @@ jobs:
       - name: Verify the offline Maestro canaries before boot
         run: |
           curl -fsSL https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.4.0/maestro.zip -o "$RUNNER_TEMP/maestro.zip"
-          W12_LANE=maestro W12_MAESTRO_ZIP="$RUNNER_TEMP/maestro.zip" W12_MAESTRO_DIR="$RUNNER_TEMP/w12-maestro" bun run gates:w12
+          W12_LANE=maestro W12_MAESTRO_ZIP="$RUNNER_TEMP/maestro.zip" W12_MAESTRO_DIR="$RUNNER_TEMP/w12-maestro" bun run gates:native-cross-platform
           cli="$RUNNER_TEMP/w12-maestro/maestro/bin/maestro"
           if [[ "$RUNNER_OS" == macOS && "$RUNNER_ENVIRONMENT" == self-hosted ]]; then
             echo "W12_MAESTRO_CLI=$cli" >> "$GITHUB_ENV"
@@ -121,9 +121,9 @@ jobs:
       - name: Run the device suite and packed smoke
         run: |
           if [[ "$W12_LANE" == ios || "$RUNNER_ENVIRONMENT" == github-hosted ]]; then
-            bun run gates:w12
+            bun run gates:native-cross-platform
           else
-            bash .github/scripts/studio-adb.sh "$ADB_PORT" "w12-$W12_LANE" bun run gates:w12
+            bash .github/scripts/studio-adb.sh "$ADB_PORT" "w12-$W12_LANE" bun run gates:native-cross-platform
           fi
         env:
           ADB_PORT: ${{ matrix.adb_port }}
@@ -156,7 +156,7 @@ jobs:
       - name: Compare executed scenarios and journeys on all three profiles
         run: |
           for profile in ios standard low-end; do mv "$W12_EVIDENCE_DIR/w12-$profile" "$W12_EVIDENCE_DIR/$profile"; done
-          bun run gates:w12
+          bun run gates:native-cross-platform
         env:
           W12_LANE: parity
           W12_EVIDENCE_DIR: ${{ runner.temp }}/w12

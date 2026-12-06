@@ -18,7 +18,7 @@ jobs:
   gates:
     uses: ./.github/workflows/ci-gate-workflow-template.yml
     with:
-      script: gates:w15
+      script: gates:browser-behaviour
   browsers:
     needs: changes
     if: needs.changes.outputs.code == 'true'

@@ -14,10 +14,10 @@ jobs:
   tests:
     uses: ./.github/workflows/ci-gate-workflow-template.yml
     with:
-      script: gates:w06:tests
+      script: gates:security-supply-chain:tests
 
   gates:
     uses: ./.github/workflows/ci-gate-workflow-template.yml
     with:
-      script: gates:w06:linux
+      script: gates:security-supply-chain:linux
       retain-sbom: true

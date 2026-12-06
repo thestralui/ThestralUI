@@ -42,7 +42,7 @@ jobs:
       - run: bunx --no-install playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium firefox webkit
       - if: runner.environment == 'self-hosted' && runner.os == 'macOS'
         run: echo 'MOZ_DISABLE_CONTENT_SANDBOX=1' >> "$GITHUB_ENV"
-      - run: bun run gates:w09
+      - run: bun run gates:visual-regression
       - name: Upload visual differences
         if: failure() && runner.os == 'macOS'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

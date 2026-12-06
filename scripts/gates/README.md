@@ -1,6 +1,6 @@
 # Quality gates
 
-From the repository root, run `bun run gates` for every gate or `bun run gates conflict-markers` for one. Run `bun run gates:w00` to typecheck the gate scripts, exercise the foundation tests and scan the tree. Any finding outside its allowance, invalid baseline or gate error exits non-zero. An all-gates run also reports baseline files whose gate has been removed.
+From the repository root, run `bun run gates` for every gate or `bun run gates conflict-markers` for one. Run `bun run gates:gate-runner` to typecheck the gate scripts, exercise the foundation tests and scan the tree. Any finding outside its allowance, invalid baseline or gate error exits non-zero. An all-gates run also reports baseline files whose gate has been removed.
 
 ## Add a gate
 
