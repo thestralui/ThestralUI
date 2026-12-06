@@ -2536,6 +2536,7 @@
       ],
       "code/test-app/tests/SheetWebKeyboard.test.tsx": [
         "Sheet web keyboard avoidance > a tall lifted sheet can scroll its lower content above the keyboard",
+        "Sheet web keyboard avoidance > keeps the modal visible until the longer overlay exit finishes",
         "Sheet web keyboard avoidance > keyboard close returns the sheet to its original fit position (no teleport)",
         "Sheet web keyboard avoidance > keyboard open lifts the sheet by keyboard height, capped at the safe area, without resizing",
         "Sheet web keyboard avoidance > moveOnKeyboardChange OFF: reproduces the bug — sheet shrinks without the freeze",
@@ -4069,6 +4070,7 @@
       ],
       "code/test-app/tests/SheetWebKeyboard.test.tsx": [
         "Sheet web keyboard avoidance > a tall lifted sheet can scroll its lower content above the keyboard",
+        "Sheet web keyboard avoidance > keeps the modal visible until the longer overlay exit finishes",
         "Sheet web keyboard avoidance > keyboard close returns the sheet to its original fit position (no teleport)",
         "Sheet web keyboard avoidance > keyboard open lifts the sheet by keyboard height, capped at the safe area, without resizing",
         "Sheet web keyboard avoidance > moveOnKeyboardChange OFF: reproduces the bug — sheet shrinks without the freeze",
@@ -5263,6 +5265,7 @@
       ],
       "code/test-app/tests/SheetWebKeyboard.test.tsx": [
         "Sheet web keyboard avoidance > a tall lifted sheet can scroll its lower content above the keyboard",
+        "Sheet web keyboard avoidance > keeps the modal visible until the longer overlay exit finishes",
         "Sheet web keyboard avoidance > keyboard close returns the sheet to its original fit position (no teleport)",
         "Sheet web keyboard avoidance > keyboard open lifts the sheet by keyboard height, capped at the safe area, without resizing",
         "Sheet web keyboard avoidance > moveOnKeyboardChange OFF: reproduces the bug — sheet shrinks without the freeze",
@@ -6202,6 +6205,7 @@
     "webkit-sheet": {
       "code/test-app/tests/SheetWebKeyboard.test.tsx": [
         "Sheet web keyboard avoidance > a tall lifted sheet can scroll its lower content above the keyboard",
+        "Sheet web keyboard avoidance > keeps the modal visible until the longer overlay exit finishes",
         "Sheet web keyboard avoidance > keyboard close returns the sheet to its original fit position (no teleport)",
         "Sheet web keyboard avoidance > keyboard open lifts the sheet by keyboard height, capped at the safe area, without resizing",
         "Sheet web keyboard avoidance > moveOnKeyboardChange OFF: reproduces the bug — sheet shrinks without the freeze",
@@ -11776,6 +11780,9 @@
         "Sheet gesture state > native setup keeps the sheet scroll view on rngh 2, which has no LegacyScrollView",
         "Sheet gesture state > native setup sheet option works independently from pressEvents",
         "Sheet gesture state > reads sheet RNGH state independently from pressEvents state"
+      ],
+      "code/ui/components-test/SheetGestureState.web.test.tsx": [
+        "keeps the ScrollView handler ref stable without constructing a native pan on web"
       ],
       "code/ui/components-test/SheetNativeRenderer.native.test.tsx": [
         "native renderer normalizes constant detents and mounts one content tree",
