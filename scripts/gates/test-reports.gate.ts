@@ -580,7 +580,10 @@ if (import.meta.main) {
       )
     } else if (command === 'maestro' && arg && report && !rest.length) {
       const revision = readNativeRevision(root, report)
-      const flow = basename(arg, '.yaml')
+      // Maestro names a JUnit case after the flow's own `name:` key when it sets one.
+      const header = readFileSync(arg, 'utf8').split(/^---$/m)[0]!
+      const flow =
+        header.match(/^name:\s*['"]?(.+?)['"]?\s*$/m)?.[1] ?? basename(arg, '.yaml')
       junit(report, [{ name: flow }], revision)
       console.log(
         `Maestro ${flow}: 1 case; commit=${revision.commit} tree=${revision.tree}`
