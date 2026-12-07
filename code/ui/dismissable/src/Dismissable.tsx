@@ -9,6 +9,7 @@ import {
   composeEventHandlers,
   createChangeEventDetails,
   createRefComponent,
+  useIsomorphicLayoutEffect,
 } from '@thestralui/core'
 import { useEscapeKeydown } from '@thestralui/use-escape-keydown'
 import { useEvent } from '@thestralui/use-event'
@@ -401,9 +402,19 @@ function usePointerDownOutside(onPointerDownOutside?: (event: PointerEvent) => v
   const isPointerInsideReactTreeRef = React.useRef(false)
   const handleClickRef = React.useRef(() => {})
 
-  React.useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
+    // A pointerdown that mounts the layer has already reached window capture.
+    // Only handle events whose dispatch began while this layer was mounted.
+    const observedInCapture = new WeakSet<PointerEvent>()
+    const capturePointerDown = (event: PointerEvent) => {
+      observedInCapture.add(event)
+    }
     const handlePointerDown = (event: PointerEvent) => {
-      if (event.target && !isPointerInsideReactTreeRef.current) {
+      if (
+        observedInCapture.delete(event) &&
+        event.target &&
+        !isPointerInsideReactTreeRef.current
+      ) {
         function handlePointerDownOutsideEvent() {
           if (handlePointerDownOutside) {
             ReactDOM.flushSync(() => handlePointerDownOutside(event))
@@ -432,24 +443,10 @@ function usePointerDownOutside(onPointerDownOutside?: (event: PointerEvent) => v
       }
       isPointerInsideReactTreeRef.current = false
     }
-    /**
-     * if this hook executes in a component that mounts via a `pointerdown` event, the event
-     * would bubble up to the document and trigger a `pointerDownOutside` event. We avoid
-     * this by delaying the event listener registration on the document.
-     * This is not React specific, but rather how the DOM works, ie:
-     * ```
-     * button.addEventListener('pointerdown', () => {
-     *   console.log('I will log');
-     *   document.addEventListener('pointerdown', () => {
-     *     console.log('I will also log');
-     *   })
-     * });
-     */
-    const timerId = setTimeout(() => {
-      document.addEventListener('pointerdown', handlePointerDown)
-    }, 0)
+    window.addEventListener('pointerdown', capturePointerDown, true)
+    document.addEventListener('pointerdown', handlePointerDown)
     return () => {
-      window.clearTimeout(timerId)
+      window.removeEventListener('pointerdown', capturePointerDown, true)
       document.removeEventListener('pointerdown', handlePointerDown)
       document.removeEventListener('click', handleClickRef.current)
     }
