@@ -11244,6 +11244,9 @@
       "code/ui/components-test/DebugProfile.web.test.tsx": [
         "debug=\"profile\" renders in development when no profiling timer is installed"
       ],
+      "code/ui/components-test/DismissablePointerDown.web.test.tsx": [
+        "handles the first outside pointerdown after a layer opens during pointerdown"
+      ],
       "code/ui/components-test/Empty.native.test.tsx": [
         "native readers reach the heading and action while the illustration stays decorative",
         "native slots inherit size and respond to light, dark and nested themes"
