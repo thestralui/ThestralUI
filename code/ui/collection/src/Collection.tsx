@@ -1,6 +1,6 @@
 import { createRefComponent } from '@thestralui/core'
 import { useComposedRefs } from '@thestralui/compose-refs'
-import { isWeb } from '@thestralui/constants'
+import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import type { ThestralUIElement } from '@thestralui/core'
 import { Slot, createStyledContext } from '@thestralui/core'
 import React from 'react'
@@ -99,7 +99,7 @@ function createCollection<ItemElement extends ThestralUIElement, ItemData = {}>(
     const composedRefs = useComposedRefs(forwardedRef, ref)
     const context = useCollectionContext(scope)
 
-    React.useEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       context.itemMap.set(ref, { ref, ...(itemData as unknown as ItemData) })
       return () => void context.itemMap.delete(ref)
     })

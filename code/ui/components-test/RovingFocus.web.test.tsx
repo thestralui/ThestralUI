@@ -3,10 +3,39 @@ import '@testing-library/jest-dom'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { RadioGroup } from '@thestralui/radio-group'
+import { ToggleGroup } from '@thestralui/toggle-group'
 import { act, fireEvent, render } from '@testing-library/react'
+import { useLayoutEffect, useRef } from 'react'
 import { expect, test } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
+
+test('focus entering a newly mounted toggle group reaches its first item', () => {
+  let firstFocus: Element | null = null
+  function FocusOnMount() {
+    const root = useRef<HTMLDivElement>(null)
+    useLayoutEffect(() => {
+      root.current!.querySelector<HTMLElement>('[role="group"]')!.focus()
+      firstFocus = document.activeElement
+    }, [])
+
+    return (
+      <div ref={root}>
+        <ToggleGroup type="single" aria-label="Alignment">
+          <ToggleGroup.Item value="left" aria-label="Left" />
+          <ToggleGroup.Item value="right" aria-label="Right" />
+        </ToggleGroup>
+      </div>
+    )
+  }
+
+  const { getByRole } = render(
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <FocusOnMount />
+    </ThestralUIProvider>
+  )
+  expect(firstFocus).toBe(getByRole('button', { name: 'Left' }))
+})
 
 // Playwright's Firefox dispatches keys from script, so no microtask checkpoint
 // runs between keydown and the browser's focus move. A raw dispatch from the

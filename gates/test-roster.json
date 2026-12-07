@@ -11751,7 +11751,8 @@
       ],
       "code/ui/components-test/RovingFocus.web.test.tsx": [
         "Shift+Tab takes the roving group out of the tab order before focus moves",
-        "a late arrow-key move does not pull focus back after it left the group"
+        "a late arrow-key move does not pull focus back after it left the group",
+        "focus entering a newly mounted toggle group reaches its first item"
       ],
       "code/ui/components-test/RuntimeCleanup.web.test.tsx": [
         "Popover cancels its pending hover intent",
