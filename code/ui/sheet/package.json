@@ -8,39 +8,47 @@
   "files": [
     "src",
     "types",
-    "dist"
+    "dist",
+    "*.js",
+    "*.cjs",
+    "*.d.ts"
   ],
   "main": "dist/cjs",
   "module": "dist/esm",
-  "types": "./types/index.d.ts",
+  "types": "./index.d.ts",
   "exports": {
+    "./system-presentation": {
+      "types": "./system.d.ts",
+      "react-native": "./system.native.js",
+      "browser": "./system.js",
+      "module": "./system.js",
+      "require": "./system.cjs",
+      "default": "./system.js"
+    },
     "./package.json": "./package.json",
     ".": {
-      "types": "./types/index.d.ts",
-      "react-native": "./dist/esm/index.native.js",
-      "browser": "./dist/esm/index.mjs",
-      "module": "./dist/esm/index.mjs",
-      "import": "./dist/esm/index.mjs",
-      "require": "./dist/cjs/index.cjs",
-      "default": "./dist/esm/index.mjs"
-    },
-    "./controller": {
-      "types": "./types/controller.d.ts",
-      "react-native": "./dist/esm/controller.native.js",
-      "browser": "./dist/esm/controller.mjs",
-      "module": "./dist/esm/controller.mjs",
-      "import": "./dist/esm/controller.mjs",
-      "require": "./dist/cjs/controller.cjs",
-      "default": "./dist/esm/controller.mjs"
+      "types": "./index.d.ts",
+      "react-native": "./index.native.js",
+      "browser": "./index.js",
+      "module": "./index.js",
+      "require": "./index.cjs",
+      "default": "./index.js"
     },
     "./keyboard-avoiding-view": {
-      "types": "./types/keyboard-avoiding-view.d.ts",
-      "react-native": "./dist/esm/keyboard-avoiding-view.native.js",
-      "browser": "./dist/esm/keyboard-avoiding-view.mjs",
-      "module": "./dist/esm/keyboard-avoiding-view.mjs",
-      "import": "./dist/esm/keyboard-avoiding-view.mjs",
-      "require": "./dist/cjs/keyboard-avoiding-view.cjs",
-      "default": "./dist/esm/keyboard-avoiding-view.mjs"
+      "types": "./avoid.d.ts",
+      "react-native": "./avoid.native.js",
+      "browser": "./avoid.js",
+      "module": "./avoid.js",
+      "require": "./avoid.cjs",
+      "default": "./avoid.js"
+    },
+    "./controller": {
+      "types": "./controller.d.ts",
+      "react-native": "./controller.native.js",
+      "browser": "./dist/esm/controller.mjs",
+      "module": "./dist/esm/controller.mjs",
+      "require": "./controller.cjs",
+      "default": "./dist/esm/controller.mjs"
     }
   },
   "publishConfig": {},
@@ -53,12 +61,9 @@
     "@thestralui/adapt": "workspace:*",
     "@thestralui/animate-presence": "workspace:*",
     "@thestralui/animation-helpers": "workspace:*",
-    "@thestralui/animations-react-native": "workspace:*",
-    "@thestralui/compose-refs": "workspace:*",
     "@thestralui/constants": "workspace:*",
     "@thestralui/core": "workspace:*",
     "@thestralui/focus-scope": "workspace:*",
-    "@thestralui/helpers": "workspace:*",
     "@thestralui/native": "workspace:*",
     "@thestralui/portal": "workspace:*",
     "@thestralui/react-native-pan-responder": "workspace:*",
@@ -69,7 +74,6 @@
     "@thestralui/stacks": "workspace:*",
     "@thestralui/use-constant": "workspace:*",
     "@thestralui/use-controllable-state": "workspace:*",
-    "@thestralui/use-did-finish-ssr": "workspace:*",
     "@thestralui/web": "workspace:*",
     "@thestralui/z-index-stack": "workspace:*"
   },
@@ -77,16 +81,23 @@
     "@thestralui/build": "workspace:*",
     "react": "19.3.0",
     "react-native": "0.88.0",
-    "react-native-gesture-handler": "3.3.0",
     "react-native-safe-area-context": "5.10.1"
   },
   "peerDependencies": {
     "react": ">=19",
     "react-native-safe-area-context": "*",
-    "react-native-web": "*"
+    "react-native-web": "*",
+    "expo-modules-core": "*",
+    "react-native-screens": ">=4.30.0"
   },
   "peerDependenciesMeta": {
     "react-native-safe-area-context": {
+      "optional": true
+    },
+    "expo-modules-core": {
+      "optional": true
+    },
+    "react-native-screens": {
       "optional": true
     }
   },

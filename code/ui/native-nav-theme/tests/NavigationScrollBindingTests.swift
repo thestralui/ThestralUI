@@ -1,0 +1,73 @@
+import UIKit
+
+@main
+struct NavigationScrollBindingTests {
+  @MainActor
+  static func main() {
+    let viewport = CGRect(x: 0, y: 0, width: 402, height: 874)
+    let guide = CGRect(x: 0, y: 0, width: 402, height: 798)
+    let accessory = CGRect(x: 16, y: 744, width: 370, height: 48)
+    precondition(NavigationScrollBinding.bottomClearance(in: viewport, guide: guide, accessory: accessory) == 130)
+    precondition(NavigationScrollBinding.bottomClearance(in: viewport, guide: guide, accessory: nil) == 76)
+    let minimized = CGRect(x: 84, y: 798, width: 234, height: 48)
+    precondition(NavigationScrollBinding.bottomClearance(in: viewport, guide: guide, accessory: minimized, inline: true) == viewport.maxY - 798)
+    let floatingBar = CGRect(x: 43, y: 796, width: 316, height: 64)
+    precondition(NavigationScrollBinding.bottomClearance(in: viewport, guide: viewport, accessory: nil, tabBar: floatingBar) == 78)
+    precondition(NavigationScrollBinding.bottomClearance(in: viewport, guide: guide, accessory: accessory, tabBar: floatingBar) == 130)
+    precondition(NavigationScrollBinding.bottomClearance(in: viewport, guide: viewport, accessory: nil, tabBar: CGRect(x: 0, y: 5, width: 402, height: 58)) == 0)
+    precondition(NavigationScrollBinding.bottomClearance(in: viewport, guide: viewport, accessory: nil, tabBar: CGRect(x: 10, y: 0, width: 98, height: 874)) == 0)
+    let insetViewport = CGRect(x: 0, y: 0, width: 402, height: 690)
+    precondition(NavigationScrollBinding.bottomClearance(in: insetViewport, guide: guide, accessory: accessory) == 0)
+    let docked = CGRect(x: 0, y: 539, width: 402, height: 335)
+    precondition(NavigationScrollBinding.keyboardClearance(in: viewport, keyboard: docked, restingHeight: 34) == 335)
+    let clear = CGRect(x: 0, y: 0, width: 402, height: 539)
+    precondition(NavigationScrollBinding.keyboardClearance(in: clear, keyboard: docked, restingHeight: 34) == 0)
+    let floating = CGRect(x: 20, y: 480, width: 320, height: 216)
+    precondition(NavigationScrollBinding.keyboardClearance(in: viewport, keyboard: floating, restingHeight: 34) == 0)
+    let resting = CGRect(x: 0, y: 840, width: 402, height: 34)
+    precondition(NavigationScrollBinding.keyboardClearance(in: viewport, keyboard: resting, restingHeight: 34) == 0)
+    let window = UIWindow()
+    let tabs = UITabBarController()
+    let tab = UIViewController()
+    let screen = UIViewController()
+    let stack = UINavigationController(rootViewController: screen)
+    tab.addChild(stack)
+    tab.view.addSubview(stack.view)
+    stack.didMove(toParent: tab)
+    tabs.viewControllers = [tab]
+    window.rootViewController = tabs
+    // A command-line simulator test has no scene to drive containment transitions.
+    window.addSubview(screen.view)
+    precondition(screen.view.window === window && screen.parent === stack && tab.parent === tabs)
+
+    let region = UIView()
+    let marker = UIView()
+    let primary = UIScrollView()
+    let rail = UIScrollView()
+    primary.addSubview(rail)
+    screen.view.addSubview(region)
+    let binding = NavigationScrollBinding()
+    binding.update(in: region)
+    precondition(tab.contentScrollView(for: .bottom) == nil)
+    let previous = UIScrollView()
+    tab.setContentScrollView(previous, for: .bottom)
+    region.addSubview(marker)
+    marker.addSubview(primary)
+    binding.update(in: region)
+    precondition(screen.contentScrollView(for: .bottom) === primary)
+    precondition(tab.contentScrollView(for: .bottom) === primary)
+    binding.update(in: region)
+    region.removeFromSuperview()
+    binding.update(in: region)
+    precondition(tab.contentScrollView(for: .bottom) === previous)
+    precondition(screen.contentScrollView(for: .bottom) !== primary)
+
+    screen.view.addSubview(region)
+    binding.update(in: region)
+    let next = UIScrollView()
+    tab.setContentScrollView(next, for: .bottom)
+    binding.remove()
+    precondition(tab.contentScrollView(for: .bottom) === next)
+    print("Passed delayed primary scroller installation, nested rails, detach, and replacement ownership.")
+  }
+}

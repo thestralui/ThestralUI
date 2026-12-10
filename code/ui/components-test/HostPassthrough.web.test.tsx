@@ -57,10 +57,13 @@ function hosts(
     cases.push({ name, component: resolve(name), selector, wrap, props })
 }
 
-hosts('View XStack YStack ZStack Square Circle Surface Separator ScrollView')
+hosts(
+  'View XStack YStack ZStack ContentContainer ResponsiveGrid Square Circle Surface Separator ScrollView'
+)
 hosts('KeyboardAvoidingView')
 hosts('Card Card.Header Card.Footer Card.Background CardHeader CardFooter')
 hosts('Glass Glass.Group')
+hosts('GlassButton', 'button')
 hosts('Avatar AvatarFrame AvatarFallbackFrame Group XGroup GroupFrame')
 hosts('Field FieldFrame FieldItemFrame ProgressFrame ProgressIndicatorFrame')
 hosts('SliderFrame SliderTrackFrame SliderActiveFrame SliderThumbFrame SwitchThumbFrame')
@@ -250,6 +253,14 @@ hosts(
   'div',
   sheet
 )
+hosts('Sheet.SectionRail', 'div', sheet, {
+  sections: [{ id: 'one' }],
+  renderItem: () => <ui.Text>Section</ui.Text>,
+  renderSection: () => <ui.Text>Content</ui.Text>,
+  navigationLabel: 'Sections',
+  contentLabel: 'Contents',
+  railWidth: 96,
+})
 hosts('Toast.Item', 'div[role="status"]', (child) => <Toast>{child}</Toast>, {
   toast,
   index: 0,
@@ -481,4 +492,17 @@ test('self-test rejects a component that sends the ref to a wrapper', async () =
       props: {},
     })
   ).rejects.toThrow('must forward its ref to the marked host')
+})
+
+test('the gradient paints below unpositioned children inside its own stacking context', () => {
+  const page = render(
+    <ui.ThestralUIProvider config={config}>
+      <LinearGradient testID="gradient" colors={['#f00', '#000']}>
+        <ui.Text>Showtimes</ui.Text>
+      </LinearGradient>
+    </ui.ThestralUIProvider>
+  )
+  const frame = page.getByTestId('gradient')
+  expect(getComputedStyle(frame).isolation).toBe('isolate')
+  expect(getComputedStyle(frame.firstElementChild!).zIndex).toBe('-1')
 })

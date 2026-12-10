@@ -31,7 +31,7 @@
 | `handleDisableScroll?` | `boolean \| undefined` |
 | `modal?` | `boolean \| undefined` |
 | `moveOnKeyboardChange?` | `boolean \| undefined` |
-| `native?` | `boolean \| "ios"[] \| undefined` |
+| `native?` | `boolean \| SheetNativePlatforms[] \| undefined` |
 | `onOpenChange?` | `OpenChangeHandler \| undefined` |
 | `onPositionChange?` | `PositionChangeHandler \| undefined` |
 | `onTransition?` | `((e: SheetTransitionEvent) => void) \| undefined` |
@@ -66,7 +66,7 @@
 | `handleDisableScroll?` | `boolean \| undefined` |
 | `modal?` | `boolean \| undefined` |
 | `moveOnKeyboardChange?` | `boolean \| undefined` |
-| `native?` | `boolean \| "ios"[] \| undefined` |
+| `native?` | `boolean \| SheetNativePlatforms[] \| undefined` |
 | `onPositionChange?` | `PositionChangeHandler \| undefined` |
 | `onTransition?` | `((e: SheetTransitionEvent) => void) \| undefined` |
 | `portalProps?` | `PortalProps \| undefined` |
@@ -238,3 +238,19 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `children` | `(value: ((hasChild: boolean) => void) \| null) => ReactNode` |
+
+## `@thestralui/sheet:SheetSectionRail`, `@thestralui/ui:SheetSectionRail`, `thestralui:Sheet.SectionRail`, `thestralui:SheetControlled.SectionRail`, `thestralui:SheetSectionRail`
+
+Inherits [thestralui:View](base-view.generated.md).
+
+| Property | Type |
+| --- | --- |
+| `download?` | `string \| boolean \| undefined` |
+| `rel?` | `string \| undefined` |
+| `contentLabel` | `string` |
+| `navigationLabel` | `string` |
+| `railWidth` | `number` |
+| `renderItem` | `(section: T, selected: boolean, select: () => void) => ReactNode` |
+| `renderSection` | `(section: T) => ReactNode` |
+| `sections` | `readonly T[]` |
+| Excluded inherited properties | `children` |

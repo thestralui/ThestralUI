@@ -33,7 +33,7 @@ Usage and composition examples appear in [1.0.0.mdx](../../docs/reference/compon
 | Liquid Glass renders the native GlassView with token-resolved props | [Glass.native.test.tsx](../../code/ui/components-test/Glass.native.test.tsx) |
 | without Liquid Glass it falls back to expo-blur with a token tint layer | [Glass.native.test.tsx](../../code/ui/components-test/Glass.native.test.tsx) |
 | with neither module it renders the solid theme surface | [Glass.native.test.tsx](../../code/ui/components-test/Glass.native.test.tsx) |
-| Reduce Transparency swaps Liquid Glass for the solid surface and back | [Glass.native.test.tsx](../../code/ui/components-test/Glass.native.test.tsx) |
+| UIKit owns transparency changes without replacing the glass or its children | [Glass.native.test.tsx](../../code/ui/components-test/Glass.native.test.tsx) |
 | web Glass blurs the backdrop and tints it with the surface token | [Glass.web.test.tsx](../../code/ui/components-test/Glass.web.test.tsx) |
 | prefers-reduced-transparency renders the solid surface and follows changes | [Glass.web.test.tsx](../../code/ui/components-test/Glass.web.test.tsx) |
 | browsers without backdrop-filter get the solid surface | [Glass.web.test.tsx](../../code/ui/components-test/Glass.web.test.tsx) |
@@ -51,3 +51,11 @@ Token values come from the consumer’s ThestralUI configuration.
 - Fixture — [GlassFixture.tsx](../../code/test-app/src/families/GlassFixture.tsx)
 - Test — [Glass.native.test.tsx](../../code/ui/components-test/Glass.native.test.tsx)
 - Test — [Glass.web.test.tsx](../../code/ui/components-test/Glass.web.test.tsx)
+- Fixture — [GlassSystemInputsFixture.tsx](../../code/test-app/src/families/GlassSystemInputsFixture.tsx)
+- Test — [InteractionMenu.web.test.tsx](../../code/ui/components-test/InteractionMenu.web.test.tsx)
+- Test — [PageIndicator.web.test.tsx](../../code/ui/components-test/PageIndicator.web.test.tsx)
+- Test — [SystemInputs.web.test.tsx](../../code/ui/components-test/SystemInputs.web.test.tsx)
+- Fixture — [GlassActionsFixture.tsx](../../code/test-app/src/families/GlassActionsFixture.tsx)
+- Fixture — [GlassTripFixture.tsx](../../code/test-app/src/families/GlassTripFixture.tsx)
+- Test — [GlassFamilies.test.tsx](../../code/test-app/tests/GlassFamilies.test.tsx)
+- Test — [SystemInputs.native.test.tsx](../../code/ui/components-test/SystemInputs.native.test.tsx)

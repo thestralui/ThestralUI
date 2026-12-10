@@ -81,14 +81,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f38c330147b9d4eb90a51d139504909888c4bb431a2611d2e8a37a75b817327b",
-      "path": "code/core/web/src/views/ConfigRevisionCheck.tsx",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "Hydration mismatches report the component configuration revisions and affected categories to consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "9396a3b6fe3194ac795c5f0af2cd0d549c5e6af4e9d74dc2c36ce9139f905b2f",
       "path": "code/ui/create-menu/src/createNativeMenu/createNativeMenu.tsx",
       "rule": "renderer-console",

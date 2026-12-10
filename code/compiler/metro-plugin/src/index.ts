@@ -139,6 +139,8 @@ export function withThestralUI(
   }
 
   if (!options.disable) {
+    // Metro can otherwise reuse transformed JS even after its compiler plans change.
+    metroConfig.cacheVersion = `${metroConfig.cacheVersion ?? ''}:${Static.compilerBuildHash}`
     const projectRoot = metroConfig.projectRoot ?? process.cwd()
     const requireFromProject = createRequire(join(projectRoot, 'package.json'))
     // getDefaultConfig sets this to the bare specifier 'metro-babel-transformer',

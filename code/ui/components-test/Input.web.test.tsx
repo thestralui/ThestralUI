@@ -2,8 +2,8 @@ import '@testing-library/jest-dom'
 import { Input } from '@thestralui/input'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { View, ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { render } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 
 const conf = createThestralUI(getDefaultThestralUIConfig())
 
@@ -107,4 +107,20 @@ describe('Input autoFocus', () => {
     const input = container.querySelector('input')
     expect(input).toHaveFocus()
   })
+})
+
+it('lets Enter confirm an IME candidate before submitting the completed text', () => {
+  const submit = vi.fn()
+  const keyDown = vi.fn()
+  const page = render(
+    <InputTest defaultValue="東京" onKeyDown={keyDown} onSubmitEditing={submit} />
+  )
+  const input = page.getByRole('textbox')
+  expect(fireEvent.keyDown(input, { key: 'Enter', isComposing: true })).toBe(true)
+  expect(fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 })).toBe(true)
+  expect(submit).not.toHaveBeenCalled()
+  expect(fireEvent.keyDown(input, { key: 'Enter' })).toBe(false)
+  expect(submit).toHaveBeenCalledTimes(1)
+  expect(submit).toHaveBeenCalledWith({ nativeEvent: { text: '東京' } })
+  expect(keyDown).toHaveBeenCalledTimes(3)
 })

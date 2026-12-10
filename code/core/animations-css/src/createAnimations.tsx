@@ -16,43 +16,44 @@ import React from 'react'
 // so ssr never touches requestAnimationFrame.
 const hasRAF = typeof requestAnimationFrame !== 'undefined'
 
-// resolve once all WAAPI animations on `node` finish. mirrors base-ui's
-// useAnimationsFinished: resolves immediately when the browser exposes no
-// animations (zero-animation elements), and re-checks after an aborted
-// animation in case a property it depended on changed mid-flight and started a
-// new one. falls back to immediate resolve when getAnimations is unavailable
-// (ssr / older webviews). resolves `false` when animations were canceled with
-// nothing left running (interruption).
-function waitForAnimations(node: HTMLElement): Promise<boolean> {
-  if (typeof node.getAnimations !== 'function') {
-    return Promise.resolve(true)
+// CSS transitions register after style recalc. A rejected animation may have a replacement.
+function waitForAnimations(node: HTMLElement, onFinish: (finished: boolean) => void) {
+  let wait: { node: HTMLElement; onFinish: typeof onFinish } | undefined = {
+    node,
+    onFinish,
   }
-  return new Promise<boolean>((resolve) => {
-    const check = () => {
-      const animations = node.getAnimations()
-      if (animations.length === 0) {
-        resolve(true)
-        return
+  let frame: number | undefined
+  const finish = (value: boolean) => {
+    const callback = wait?.onFinish
+    wait = undefined
+    callback?.(value)
+  }
+  const check = () => {
+    frame = undefined
+    const animations = wait?.node.getAnimations()
+    if (!animations?.length) return finish(true)
+    Promise.all(animations.map((animation) => animation.finished)).then(
+      () => finish(true),
+      () => {
+        if (!wait) return
+        if (
+          wait.node
+            .getAnimations()
+            .some((animation) => animation.playState === 'running' || animation.pending)
+        )
+          check()
+        else finish(false)
       }
-      Promise.all(animations.map((a) => a.finished))
-        .then(() => resolve(true))
-        .catch(() => {
-          const remaining = node.getAnimations()
-          if (remaining.some((a) => a.playState === 'running' || a.pending)) {
-            check()
-            return
-          }
-          resolve(false)
-        })
-    }
-    // css transitions register as pending until the next style recalc, so give
-    // the browser one frame to start them before we read getAnimations.
-    if (hasRAF) {
-      requestAnimationFrame(check)
-    } else {
-      check()
-    }
-  })
+    )
+  }
+  if (typeof node.getAnimations !== 'function') queueMicrotask(() => finish(true))
+  else if (hasRAF) frame = requestAnimationFrame(check)
+  else queueMicrotask(check)
+  return () => {
+    if (frame !== undefined) cancelAnimationFrame(frame)
+    frame = undefined
+    wait = undefined
+  }
 }
 
 // Interpolate a typed number for WebKit opacity exits. A composited opacity
@@ -193,9 +194,6 @@ export function createAnimations<A extends AnimationsConfig>(
       // This is needed because the CSS transition happens on the render AFTER t_unmounted is removed
       const wasEnteringRef = React.useRef(isEntering)
       const justFinishedEntering = wasEnteringRef.current && !isEntering
-      React.useEffect(() => {
-        wasEnteringRef.current = isEntering
-      })
 
       // exit cycle guards to prevent stale/duplicate completion
       const exitCycleIdRef = React.useRef(0)
@@ -211,12 +209,25 @@ export function createAnimations<A extends AnimationsConfig>(
       const exitCSSPropertiesSignature = exitCSSProperties.join('\0')
 
       // onTransition lifecycle bookkeeping (independent from presence completion)
-      const enterCycleIdRef = React.useRef(0)
-      const enterStartedRef = React.useRef(false)
-      const updateCycleIdRef = React.useRef(0)
-      const updateInFlightRef = React.useRef(false)
       const prevUpdateSigRef = React.useRef<string | null>(null)
       const exitStartedRef = React.useRef(false)
+
+      // A transition may span ordinary renders, but never a disconnected Activity.
+      const waits = React.useRef<{
+        capture?: () => void
+        enter?: () => void
+        update?: () => void
+      }>({}).current
+      useIsomorphicLayoutEffect(
+        () => () => {
+          waits.capture?.()
+          waits.enter?.()
+          waits.update?.()
+          waits.enter = undefined
+          waits.update = undefined
+        },
+        []
+      )
 
       // detect transition into/out of exiting state
       const justStartedExiting = isExiting && !wasExitingRef.current
@@ -231,8 +242,8 @@ export function createAnimations<A extends AnimationsConfig>(
         exitCycleIdRef.current++
       }
 
-      // track previous exiting state
       React.useEffect(() => {
+        wasEnteringRef.current = isEntering
         wasExitingRef.current = isExiting
       })
 
@@ -258,7 +269,10 @@ export function createAnimations<A extends AnimationsConfig>(
       // inline `style` object, so computed style is the only complete source.
       // The snapshot becomes the reset point for normal and interrupted exits.
       useIsomorphicLayoutEffect(() => {
-        if (isExiting) return
+        if (isExiting) {
+          waits.capture?.()
+          return
+        }
         const host = stateRef.current.host
         if (!host || !exitCSSProperties.length) {
           lastMountedStyleRef.current = {}
@@ -274,7 +288,8 @@ export function createAnimations<A extends AnimationsConfig>(
         // active. Capture again after that concrete transition settles so a later
         // exit restarts from the mounted value, not the enter value.
         if (justFinishedEntering) {
-          void waitForAnimations(node).then(capture)
+          waits.capture?.()
+          waits.capture = waitForAnimations(node, capture)
         } else {
           capture()
         }
@@ -303,9 +318,7 @@ export function createAnimations<A extends AnimationsConfig>(
 
       let transition: string | undefined
       const getTransition = () => {
-        if (transition !== undefined) return transition
-        transition = toCSSTransition(resolved) ?? ''
-        return transition
+        return (transition ??= toCSSTransition(resolved) ?? '')
       }
 
       useIsomorphicLayoutEffect(() => {
@@ -346,7 +359,6 @@ export function createAnimations<A extends AnimationsConfig>(
         // transition. Restart from the last mounted computed values so normal
         // and interrupted exits both produce a concrete browser transition.
         let rafId: number | undefined
-        let disposed = false
         let usesExitOpacityProperty = false
 
         const mountedStyle = lastMountedStyleRef.current
@@ -391,12 +403,10 @@ export function createAnimations<A extends AnimationsConfig>(
         // wait for the browser's concrete animations. this covers `all`,
         // transform aliases, delays, and concurrent WAAPI animations without
         // guessing property names or maintaining a duration timer.
-        void waitForAnimations(node).then((finished) => {
-          if (!disposed) completeExit(finished)
-        })
+        const cancelWait = waitForAnimations(node, completeExit)
 
         return () => {
-          disposed = true
+          cancelWait()
           if (rafId !== undefined) cancelAnimationFrame(rafId)
           clearCSSProperties(node, exitCSSProperties)
           if (usesExitOpacityProperty) node.style.removeProperty(exitOpacityProperty)
@@ -422,20 +432,18 @@ export function createAnimations<A extends AnimationsConfig>(
 
       // enter lifecycle: emit start when the enter transition kicks off, end
       // once every animation on the node finishes (getAnimations-based, resolves
-      // immediately for zero-animation elements). the promise outlives benign
-      // re-renders because it keys off the cycle id, not the effect lifetime.
+      // immediately for zero-animation elements). Replacing or canceling the
+      // wait releases its completion callback.
       useIsomorphicLayoutEffect(() => {
         const host = stateRef.current.host
         if (!onTransitionRef.current || isExiting || !justFinishedEntering || !host) {
           return
         }
         const node = host as HTMLElement
-        const cycleId = ++enterCycleIdRef.current
-        enterStartedRef.current = true
         emit('start', 'enter')
-        void waitForAnimations(node).then((finished) => {
-          if (cycleId !== enterCycleIdRef.current || !enterStartedRef.current) return
-          enterStartedRef.current = false
+        waits.enter?.()
+        waits.enter = waitForAnimations(node, (finished) => {
+          waits.enter = undefined
           emit('end', 'enter', finished)
         })
       }, [justFinishedEntering, isExiting])
@@ -455,23 +463,16 @@ export function createAnimations<A extends AnimationsConfig>(
           prevUpdateSigRef.current = styleSignature
           return
         }
-        if (prevUpdateSigRef.current === null) {
-          prevUpdateSigRef.current = styleSignature
-          return
-        }
-        if (styleSignature === prevUpdateSigRef.current) return
+        const previous = prevUpdateSigRef.current
         prevUpdateSigRef.current = styleSignature
+        if (previous === null || previous === styleSignature) return
 
         const node = host as HTMLElement
-        if (updateInFlightRef.current) {
-          emit('end', 'update', false)
-        }
-        updateInFlightRef.current = true
-        const cycleId = ++updateCycleIdRef.current
+        if (waits.update) emit('end', 'update', false)
         emit('start', 'update')
-        void waitForAnimations(node).then((finished) => {
-          if (cycleId !== updateCycleIdRef.current) return
-          updateInFlightRef.current = false
+        waits.update?.()
+        waits.update = waitForAnimations(node, (finished) => {
+          waits.update = undefined
           emit('end', 'update', finished)
         })
       }, [styleSignature, isEntering, justFinishedEntering, isExiting])
@@ -479,9 +480,9 @@ export function createAnimations<A extends AnimationsConfig>(
       // interruption: emit a finished:false end for an enter canceled by an exit,
       // or an exit canceled by a re-enter (before its own completion fired).
       useIsomorphicLayoutEffect(() => {
-        if (justStartedExiting && enterStartedRef.current) {
-          enterCycleIdRef.current++
-          enterStartedRef.current = false
+        if (justStartedExiting && waits.enter) {
+          waits.enter()
+          waits.enter = undefined
           emit('end', 'enter', false)
         }
         if (justStoppedExiting && exitStartedRef.current && !exitCompletedRef.current) {
@@ -496,7 +497,7 @@ export function createAnimations<A extends AnimationsConfig>(
       }
 
       // Check if we have any animation to apply
-      if (!hasTransition(resolved)) {
+      if (!hasKeys) {
         return null
       }
 

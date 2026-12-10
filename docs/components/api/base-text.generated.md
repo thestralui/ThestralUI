@@ -464,6 +464,8 @@
 | `onDragStart?` | `DragEventHandler<HTMLDivElement> \| undefined` |
 | `onDrop?` | `DragEventHandler<HTMLDivElement> \| undefined` |
 | `onFocus?` | `FocusEventHandler<HTMLDivElement> \| undefined` |
+| `onHoverIn?` | `MouseEventHandler<HTMLDivElement> \| undefined` |
+| `onHoverOut?` | `MouseEventHandler<HTMLDivElement> \| undefined` |
 | `onInput?` | `InputEventHandler<HTMLDivElement> \| undefined` |
 | `onKeyDown?` | `KeyboardEventHandler<HTMLDivElement> \| undefined` |
 | `onKeyUp?` | `KeyboardEventHandler<HTMLDivElement> \| undefined` |

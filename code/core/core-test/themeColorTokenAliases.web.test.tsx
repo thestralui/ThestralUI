@@ -4,7 +4,8 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { simpleHash } from '@thestralui/helpers'
 import { expect, test } from 'vitest'
 
-import { createThestralUI } from '../web/src'
+import { createThestralUI } from '@thestralui/web'
+import { updateTheme } from '../theme/src'
 
 const alias = (key: string) => `--${simpleHash(key, 40)}:`
 
@@ -35,4 +36,41 @@ test('color token aliases no theme overrides are declared once on the root', () 
 
   // the JS themes still carry every token
   expect(conf.themes.dark_sub.shared.val).toBe('#111111')
+})
+
+test('higher contrast uses the current palette, including nested and deduplicated themes', () => {
+  const base = getDefaultThestralUIConfig()
+  const conf = createThestralUI({
+    ...base,
+    settings: { shouldAddPrefersColorThemes: true },
+    tokens: { ...base.tokens, color: { rule: '#888' } },
+    themes: {
+      light: { color: '#111' },
+      light_panel: { color: '#444' },
+      dark: { color: '#eee' },
+      brand: { color: '#444' },
+    },
+    highContrastThemes: {
+      light: { rule: 'color', label: 'rule' },
+      light_panel: { label: '#747474' },
+    },
+  })
+  const lines = conf.getCSS().split('\n')
+  const media = lines.filter((line) => line.includes('prefers-contrast:more'))
+  const ruleFor = (name: string) =>
+    media.find((line) => line.includes('.t_' + name + ':not(#t_theme_full_name)'))
+  expect(ruleFor('light')).toContain('--rule:var(--color)')
+  expect(ruleFor('light')).toContain('--label:var(--color)')
+  expect(ruleFor('light_panel')).toContain('--rule:var(--color)')
+  expect(ruleFor('light_panel')).toContain('--label:#747474')
+  expect(ruleFor('brand')).toBeUndefined()
+  expect(media.some((line) => line.includes('prefers-color-scheme:light'))).toBe(true)
+  // A standalone scope without overrides must restore the regular token under a parent override.
+  expect(
+    lines.find((line) => line.includes('.t_brand:') && !media.includes(line))
+  ).toContain('--rule:')
+
+  updateTheme({ name: 'light_panel', theme: { color: '#123456' } })
+  const injected = document.getElementById('t_theme_style_light_panel')?.textContent
+  expect(injected).toContain(ruleFor('light_panel'))
 })

@@ -11,67 +11,54 @@ import {
 import { getThemeScheme as getScheme } from '@thestralui/helpers'
 import { getConfig, getSetting } from '../config'
 import { MISSING_THEME_MESSAGE } from '../constants/constants'
-import type { ThemeParsed, ThemeState, UseThemeWithStateProps } from '../types'
-import type { ThemeUpdateState } from '../helpers/themeUpdateState'
-import { getAuthoredThemeScheme } from '../helpers/themes'
+import type {
+  ThemeParsed,
+  ThemeScope,
+  ThemeState,
+  UseThemeWithStateProps,
+} from '../types'
+import { getAuthoredThemeScheme, highContrastName } from '../helpers/themes'
 import {
   updateNativeStyleScope,
   removeNativeStyleScope,
 } from '../helpers/nativeStyleEngine'
 
+import {
+  subscribeTheme,
+  listenersByParent,
+  notifyThemeTree,
+  providerScopes,
+  scheduleUpdate,
+  themeNameCache,
+  themeRevision,
+} from './themeRegistry'
+
+export { forceUpdateThemes } from './themeRegistry'
+
 const isProd = process.env.NODE_ENV === 'production'
 
 type ID = string
 
-export const ThemeStateContext = createContext<ID | ThemeState>('')
+export const ThemeStateContext = createContext<ID | ThemeScope | ThemeState>('')
 
-const allListeners = new Map<ID, (forced?: boolean) => void>()
-const listenersByParent: Record<ID, Set<ID>> = {}
+type WebThemeScope = ThemeScope & {
+  subscribe?: (notify: () => void) => () => void
+}
+let nextStyleSubscriber = 0
+const scopeBySnapshot = new WeakMap<ThemeState, ThemeScope>()
 
-const states: Map<ID, ThemeState | undefined> = new Map()
-
-export const forceUpdateThemes = () => {
-  themeNameCache.clear()
-  allListeners.forEach((notify) => notify(true))
+// A render may never connect its effects. Its children can read the scope through
+// context without giving the module ownership of a hidden or abandoned tree.
+export function getThemeProviderScope(
+  value: ID | ThemeState | ThemeScope
+): WebThemeScope | undefined {
+  if (typeof value === 'string') return providerScopes.get(value)
+  return 'current' in value ? value : scopeBySnapshot.get(value)
 }
 
-export const getThemeState = (id: ID) => states.get(id)
+export const getThemeState = (id: ID) => providerScopes.get(id)?.current
 
-const themeUpdateLayers = new Map<ID, ThemeUpdateState>()
-const providerScopes = new Map<ID, MutableRefObject<Set<string> | null>>()
-
-export const getThemeUpdateLayer = (id: ID) => themeUpdateLayers.get(id)
-export const getThemeProviderParent = (id: ID) => states.get(id)?.parentId
-
-// the provider chain owns this hook identity from render through cleanup,
-// including effect replays. resolved theme states can be shared with a parent
-// and cannot identify a scope.
-export const getThemeProviderScope = (id: ID) => providerScopes.get(id)
-
-export const getThemeProviderChainSizes = () => ({
-  layers: themeUpdateLayers.size,
-  parents: providerScopes.size,
-})
-
-const registerThemeProviderChain = (
-  id: ID,
-  props: UseThemeWithStateProps,
-  keys: MutableRefObject<Set<string> | null>
-) => {
-  providerScopes.set(id, keys)
-  if (props._themeUpdate) {
-    themeUpdateLayers.set(id, props._themeUpdate)
-  } else {
-    themeUpdateLayers.delete(id)
-  }
-}
-
-const themeNameCache = new Map<string, string | null>()
-
-let themes: Record<string, ThemeParsed> | null = null
-
-let rootThemeState: ThemeState | null = null
-export const getRootThemeState = () => rootThemeState
+let cachedThemes: Record<string, ThemeParsed> | undefined
 
 const getThemeBaseName = (name: string) => name.replace(/^(light|dark)_/, '')
 
@@ -103,15 +90,11 @@ export const useThemeState = (
   const propsKey = `${props._outerTheme ? props._outerTheme + '/' : ''}${props.name || ''}${props.forceClassName || ''}${props._themeUpdate?.key || ''}`
 
   const providesTheme = !disable && (cascadeOnChange || !!props.name)
-  if (providesTheme) {
-    registerThemeProviderChain(id, props, keys)
-  }
-
   const ref = useRef<ThemeStateRef>(null as any)
   const r = (ref.current ||= {
     id,
     optimizeForFirstRender,
-    renderVersion: 0,
+    checkedAt: themeRevision,
   } as ThemeStateRef)
   r.props = props
   r.propsKey = propsKey
@@ -120,25 +103,19 @@ export const useThemeState = (
   if (process.env.THESTRALUI_TARGET === 'native') r.schemeKeys = schemeKeys
   if (r.parentId !== parentId) r.state = undefined
   r.parentId = parentId
-  if (!disable) r.renderVersion++
+  r.parentScope = parentScope
+  r.providesTheme = providesTheme
 
   const [, forceUpdate] = useReducer(incReducer, 0)
   useEffect(() => {
     if (disable) return
-    const renderVersion = r.renderVersion
+    r.disconnected = false
 
     if (r.unsubscribe && r.subscribedTo !== r.parentId) {
       r.unsubscribe()
     }
 
-    if (r.lastSnap && !states.has(r.id)) {
-      states.set(r.id, r.lastSnap)
-      r.state = r.lastSnap
-    }
-
-    if (providesTheme && !providerScopes.has(id)) {
-      registerThemeProviderChain(id, r.props, r.keys)
-    }
+    if (providesTheme && r.scope) providerScopes.set(id, r.scope)
 
     if (process.env.THESTRALUI_TARGET === 'native' && !cascadeOnChange && props.name) {
       const scope = r.lastSnap!
@@ -161,35 +138,50 @@ export const useThemeState = (
       if (!r.unsubscribe) {
         const pid = r.parentId
         const sid = r.id
-        allListeners.set(sid, (forced) => {
+        const notify = (forced?: boolean) => {
           const next = getSnapshotImpl(r, forced ? 'force' : true)
           if (next !== r.lastSnap) {
             r.lastSnap = next
-            if (!forced && !r.props.name && r.props.nativeUpdate?.(next)) {
+            if (
+              process.env.THESTRALUI_TARGET === 'native' &&
+              !forced &&
+              !r.props.name &&
+              r.props.nativeUpdate?.(next)
+            ) {
               return
             }
             forceUpdate()
           }
-        })
-
-        ;(listenersByParent[pid] ||= new Set()).add(sid)
+        }
+        const unsubscribe = subscribeTheme(pid, sid, notify)
         r.subscribedTo = pid
         r.unsubscribe = () => {
-          allListeners.delete(sid)
-          listenersByParent[pid]?.delete(sid)
+          unsubscribe()
           r.unsubscribe = undefined
+        }
+        // A pre-rendered or disconnected scope may miss a published palette.
+        if (r.deferred || r.checkedAt !== themeRevision) {
+          const previous = r.lastSnap
+          notify(true)
+          // Descendant effects reconnect first and may have read the old palette.
+          if (providesTheme && previous?.theme !== r.lastSnap?.theme) {
+            notifyThemeTree(new Set(listenersByParent[id]), true)
+          }
         }
       }
     } else if (r.unsubscribe) {
       r.unsubscribe?.()
     }
 
-    return () => {
-      if (r.renderVersion === renderVersion) {
-        cleanupThemeState(r)
-      }
-    }
+    r.checkedAt = themeRevision
+    r.deferred = false
   })
+
+  useEffect(() => {
+    if (disable) return
+    const instance = ref.current
+    return () => cleanupThemeState(instance)
+  }, [disable])
 
   if (cascadeOnChange) {
     // eslint-disable-next-line react-hooks/rules-of-hooks
@@ -202,7 +194,7 @@ export const useThemeState = (
 
   if (disable) {
     return (
-      states.get(parentId) || {
+      getThemeProviderScope(parentScope)?.current || {
         id: '',
         name: 'light',
         theme: getConfig().themes.light,
@@ -210,13 +202,19 @@ export const useThemeState = (
     )
   }
 
+  if (r.disconnected && r.lastSnap) {
+    r.deferred = true
+    return r.lastSnap
+  }
   const state = getSnapshotImpl(r)
-  if (process.env.THESTRALUI_TARGET === 'native') state.parentScope = parentScope
   r.lastSnap = state
   return state
 }
 
 type SnapshotRef = {
+  scope?: ThemeScope
+  providesTheme: boolean
+  parentScope: ID | ThemeScope | ThemeState
   state?: ThemeState
   committedKey?: string
   id: string
@@ -230,10 +228,12 @@ type SnapshotRef = {
 }
 
 type ThemeStateRef = SnapshotRef & {
-  renderVersion: number
+  disconnected?: boolean
+  deferred?: boolean
   committedName?: UseThemeWithStateProps['name']
   unsubscribe?: () => void
   subscribedTo?: string
+  checkedAt: number
   lastSnap?: ThemeState
 }
 
@@ -252,9 +252,8 @@ function cleanupThemeState(r: ThemeStateRef) {
     removeNativeStyleScope(r.id)
   }
   r.unsubscribe?.()
-  r.state = undefined
-  states.delete(r.id)
-  themeUpdateLayers.delete(r.id)
+  r.disconnected = true
+  r.checkedAt = themeRevision
   providerScopes.delete(r.id)
 }
 
@@ -263,12 +262,13 @@ const getSnapshotImpl = (r: SnapshotRef, pendingUpdate?: true | 'force'): ThemeS
   const schemeKeys = process.env.THESTRALUI_TARGET === 'native' ? r.schemeKeys : undefined
   // useId values repeat across server renders; each hook owns its snapshot.
   let local = r.state
-  const parentState = states.get(parentId)
+  const parentState = getThemeProviderScope(r.parentScope)?.current
 
   if (local && !pendingUpdate) {
     if (
       parentState &&
       local.parentName === parentState.name &&
+      local.rootScheme === parentState.rootScheme &&
       (local as any)._parentSchemeAuthored === parentState.schemeAuthored &&
       (local as any)._propsKey === propsKey
     ) {
@@ -329,8 +329,18 @@ const getSnapshotImpl = (r: SnapshotRef, pendingUpdate?: true | 'force'): ThemeS
   // scheme intent can change while the resolved name stays the same.
   ;(local as any)._parentSchemeAuthored = parentState?.schemeAuthored
   ;(local as any)._propsKey = propsKey
-  states.set(id, local)
-  if (isRoot) rootThemeState = local
+  local.parentScope = r.parentScope
+  if (r.providesTheme) {
+    const scope: WebThemeScope = (r.scope ||= { id, current: local })
+    if (process.env.THESTRALUI_TARGET === 'web') {
+      scope.subscribe ??= (notify) =>
+        subscribeTheme(id, 'style-' + nextStyleSubscriber++, notify)
+    }
+    scope.current = local
+    scope.layer = props._themeUpdate
+    scopeBySnapshot.set(local, scope)
+  }
+  local.rootScheme = isRoot ? local.scheme : parentState?.rootScheme
 
   return local
 }
@@ -348,7 +358,7 @@ const getNextState = (
     return [false, parentState || lastState || ({ name: '' } as any)]
   }
 
-  themes ||= getConfig().themes
+  const themes = getConfig().themes
 
   const outer = props._outerTheme
   const outerName = outer && getNewThemeName(parentState?.name, { name: outer }, true)
@@ -391,8 +401,7 @@ const getNextState = (
 
   if (!resolvedName) {
     const next = lastState ??
-      parentState ??
-      rootThemeState ?? {
+      parentState ?? {
         id,
         name: 'light',
         theme: getConfig().themes.light,
@@ -421,15 +430,6 @@ const getNextState = (
   return [pendingUpdate === 'force' || !sameAsLast, nextState]
 }
 
-function scheduleUpdate(id: string) {
-  const descendants = new Set(listenersByParent[id])
-  // Set iteration visits newly added entries once, in parent-before-child order.
-  for (const child of descendants) {
-    listenersByParent[child]?.forEach((nested) => descendants.add(nested))
-  }
-  for (const child of descendants) allListeners.get(child)?.()
-}
-
 export function getNewThemeName(
   parentName = '',
   props: UseThemeWithStateProps,
@@ -437,16 +437,16 @@ export function getNewThemeName(
 ): string | null {
   const { name } = props
 
+  const themes = getConfig().themes
+  if (themes !== cachedThemes) {
+    themeNameCache.clear()
+    cachedThemes = themes
+  }
   const cacheKey = `${parentName}|${name || ''}|${forceUpdate ? 1 : 0}`
   const cached = themeNameCache.get(cacheKey)
   if (cached !== undefined) return cached
 
-  const result = resolveThemeName(
-    parentName,
-    name ?? undefined,
-    getConfig().themes,
-    forceUpdate
-  )
+  const result = resolveThemeName(parentName, name ?? undefined, themes, forceUpdate)
   if (themeNameCache.size >= 10_000) {
     themeNameCache.clear()
   }
@@ -464,9 +464,7 @@ export function resolveThemeName(
 ): string | null {
   if (!name) return null
   let found: string | null = null
-  if (getScheme(name)) {
-    if (name in themes) found = name
-  } else {
+  if (!getScheme(name)) {
     let base = parentName
     while (base) {
       const candidate = `${base}_${name}`
@@ -476,7 +474,13 @@ export function resolveThemeName(
       }
       base = base.substring(0, base.lastIndexOf('_'))
     }
-    if (!found && name in themes) found = name
+  }
+  if (!found && name in themes) {
+    const variant =
+      process.env.THESTRALUI_TARGET === 'native' &&
+      parentName.split('_')[1] === 'highContrast' &&
+      highContrastName(name)
+    found = variant && variant in themes ? variant : name
   }
 
   if (!forceUpdate && found === parentName && found !== 'light' && found !== 'dark') {

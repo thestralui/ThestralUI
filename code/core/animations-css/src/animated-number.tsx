@@ -76,6 +76,63 @@ function useAnimatedNumberStyles(
   )
 }
 
+function springSampler(
+  from: number,
+  next: number,
+  {
+    stiffness = 300,
+    damping = 35,
+    mass = 1,
+    overshootClamping,
+    restSpeedThreshold = 0.001,
+    restDisplacementThreshold = 0.001,
+  }: Extract<AnimatedNumberStrategy, { type: 'spring' }>
+) {
+  const displacement = from - next
+  const decay = damping / (2 * mass)
+  const natural = Math.sqrt(stiffness / mass)
+  const frequency = Math.sqrt(Math.abs(natural ** 2 - decay ** 2))
+  const slow = -decay + frequency
+  const fast = -decay - frequency
+
+  return (milliseconds: number) => {
+    const elapsed = milliseconds / 1000
+    let offset: number
+    let velocity: number
+    if (decay < natural) {
+      const angle = frequency * elapsed
+      const envelope = displacement * Math.exp(-decay * elapsed)
+      const sine = Math.sin(angle) / frequency
+      offset = envelope * (Math.cos(angle) + decay * sine)
+      velocity = -envelope * natural ** 2 * sine
+    } else if (decay === natural) {
+      const envelope = displacement * Math.exp(-decay * elapsed)
+      offset = envelope * (1 + decay * elapsed)
+      velocity = -envelope * decay ** 2 * elapsed
+    } else {
+      const amplitude = displacement / (slow - fast)
+      const slowTerm = -fast * amplitude * Math.exp(slow * elapsed)
+      const fastTerm = slow * amplitude * Math.exp(fast * elapsed)
+      offset = slowTerm + fastTerm
+      velocity = slow * slowTerm + fast * fastTerm
+    }
+    const value = next + offset
+    if (
+      overshootClamping &&
+      ((from < next && value > next) || (from > next && value < next))
+    ) {
+      if (restSpeedThreshold >= 0 && restDisplacementThreshold >= 0) return
+      return next
+    }
+    if (
+      Math.abs(velocity) <= restSpeedThreshold &&
+      Math.abs(next - value) <= restDisplacementThreshold
+    )
+      return
+    return value
+  }
+}
+
 export function useAnimatedNumber(initial: number): CSSAnimatedNumber {
   const [, renderTarget] = React.useReducer((value) => value + 1, 0)
   const instanceRef = React.useRef<CSSAnimatedNumberInstance>(null)
@@ -142,88 +199,17 @@ export function useAnimatedNumber(initial: number): CSSAnimatedNumber {
           finish?.()
         }
 
-        if (config.type === 'timing') {
-          const startedAt = performance.now()
-          const tick = () => {
-            const progress = Math.min(
-              1,
-              (performance.now() - startedAt) / config.duration
-            )
-            if (progress === 1) {
-              settle()
-              return
-            }
-            notifyAnimatedNumber(instance, from + (next - from) * progress)
-            instance.raf = requestAnimationFrame(tick)
-          }
-          instance.raf = requestAnimationFrame(tick)
-          return
-        }
-
-        const {
-          stiffness = 300,
-          damping = 35,
-          mass = 1,
-          overshootClamping,
-          restSpeedThreshold: restSpeed = 0.001,
-          restDisplacementThreshold: restDisplacement = 0.001,
-        } = config as Extract<AnimatedNumberStrategy, { type: 'spring' }>
-        const displacement = from - next
-        const decayRate = damping / (2 * mass)
-        const naturalFrequency = Math.sqrt(stiffness / mass)
+        const sample =
+          config.type === 'timing'
+            ? (elapsed: number) => {
+                const progress = Math.min(1, elapsed / config.duration)
+                if (progress !== 1) return from + (next - from) * progress
+              }
+            : springSampler(from, next, config)
         const startedAt = performance.now()
-
         const tick = () => {
-          const elapsed = (performance.now() - startedAt) / 1000
-          let value: number
-          let velocity: number
-          if (decayRate < naturalFrequency) {
-            const dampedFrequency = Math.sqrt(naturalFrequency ** 2 - decayRate ** 2)
-            const b = (decayRate * displacement) / dampedFrequency
-            const decay = Math.exp(-decayRate * elapsed)
-            const cos = Math.cos(dampedFrequency * elapsed)
-            const sin = Math.sin(dampedFrequency * elapsed)
-            value = next + decay * (displacement * cos + b * sin)
-            velocity =
-              decay *
-              ((-decayRate * displacement + b * dampedFrequency) * cos +
-                (-decayRate * b - displacement * dampedFrequency) * sin)
-          } else if (decayRate === naturalFrequency) {
-            const b = decayRate * displacement
-            const decay = Math.exp(-decayRate * elapsed)
-            value = next + (displacement + b * elapsed) * decay
-            velocity = (b - decayRate * (displacement + b * elapsed)) * decay
-          } else {
-            const frequency = Math.sqrt(decayRate ** 2 - naturalFrequency ** 2)
-            const slowRoot = -decayRate + frequency
-            const fastRoot = -decayRate - frequency
-            const slowCoefficient = (-fastRoot * displacement) / (slowRoot - fastRoot)
-            const fastCoefficient = displacement - slowCoefficient
-            value =
-              next +
-              slowCoefficient * Math.exp(slowRoot * elapsed) +
-              fastCoefficient * Math.exp(fastRoot * elapsed)
-            velocity =
-              slowCoefficient * slowRoot * Math.exp(slowRoot * elapsed) +
-              fastCoefficient * fastRoot * Math.exp(fastRoot * elapsed)
-          }
-
-          if (
-            overshootClamping &&
-            ((from < next && value > next) || (from > next && value < next))
-          ) {
-            value = next
-            velocity = 0
-          }
-
-          if (
-            Math.abs(velocity) <= restSpeed &&
-            Math.abs(next - value) <= restDisplacement
-          ) {
-            settle()
-            return
-          }
-
+          const value = sample(performance.now() - startedAt)
+          if (value === undefined) return settle()
           notifyAnimatedNumber(instance, value)
           instance.raf = requestAnimationFrame(tick)
         }

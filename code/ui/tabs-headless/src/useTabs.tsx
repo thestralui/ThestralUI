@@ -3,6 +3,8 @@ import { useControllableState } from '@thestralui/use-controllable-state'
 import { useDirection } from '@thestralui/use-direction'
 import * as React from 'react'
 
+const web = process.env.THESTRALUI_TARGET === 'web' || isWeb
+
 export type TabsActivationMode = 'automatic' | 'manual'
 export type TabsOrientation = 'horizontal' | 'vertical'
 export type Direction = 'ltr' | 'rtl'
@@ -145,6 +147,7 @@ export function useTab(props: UseTabProps) {
   } = props
 
   const isSelected = value === selectedValue
+  const canSelect = !disabled && !isSelected
   const triggerId = makeTriggerId(baseId, value)
   const contentId = makeContentId(baseId, value)
 
@@ -163,12 +166,12 @@ export function useTab(props: UseTabProps) {
       onPress: (event?: TabPressEvent) => {
         // ignore secondary and ctrl-clicks on web; native has no such notion
         const isPrimaryPointer =
-          !isWeb || ((event?.button ?? 0) === 0 && event?.ctrlKey !== true)
-        if (!disabled && !isSelected && isPrimaryPointer) {
+          !web || ((event?.button ?? 0) === 0 && event?.ctrlKey !== true)
+        if (canSelect && isPrimaryPointer) {
           onChange(value)
         }
       },
-      ...(isWeb && {
+      ...(web && {
         onKeyDown: (event: React.KeyboardEvent) => {
           if (!disabled && [' ', 'Enter'].includes(event.key)) {
             onChange(value)
@@ -176,7 +179,7 @@ export function useTab(props: UseTabProps) {
           }
         },
         onFocus: () => {
-          if (!isSelected && !disabled && activationMode !== 'manual') {
+          if (canSelect && activationMode !== 'manual') {
             onChange(value)
           }
         },
@@ -204,7 +207,7 @@ export function useTabContent(props: UseTabContentProps) {
   const { baseId, value, selectedValue, orientation = 'horizontal', forceMount } = props
 
   const isSelected = value === selectedValue
-  const shouldMount = Boolean(forceMount) || isSelected
+  const shouldMount = !!forceMount || isSelected
 
   return {
     isSelected,
@@ -217,7 +220,7 @@ export function useTabContent(props: UseTabContentProps) {
       'data-orientation': orientation,
       hidden: !shouldMount,
       // A focusable native panel groups its children into one accessibility element.
-      tabIndex: process.env.THESTRALUI_TARGET === 'web' || isWeb ? 0 : -1,
+      tabIndex: web ? 0 : -1,
     },
   }
 }

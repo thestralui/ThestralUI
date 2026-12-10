@@ -12,6 +12,7 @@ import {
   type GetProps,
   type ThestralUIElement,
 } from '@thestralui/core'
+import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { RovingFocusGroup } from '@thestralui/roving-focus'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import * as React from 'react'
@@ -26,9 +27,10 @@ export type ChipProps = Omit<GetProps<typeof View>, 'size' | 'dir'> & {
   onSelectedChange?: (selected: boolean) => void
   onRemove?: () => void
   /** Localized name formatter and visible mark for the remove action. */
-  messages?: Partial<typeof english>
+  messages?: Partial<typeof english> & { removeMark?: React.ReactNode }
   removeLabel?: string
   icon?: React.ReactNode
+  trailingIcon?: React.ReactNode
   size?: ComponentSize
   dir?: 'ltr' | 'rtl'
 }
@@ -72,6 +74,38 @@ const Label = styled(Text, {
   flexShrink: 1,
 })
 
+function DecorativeIcon({ children }: React.PropsWithChildren) {
+  return (
+    <View
+      render="span"
+      aria-hidden
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+    >
+      {typeof children === 'string' || typeof children === 'number' ? (
+        <Label>{children}</Label>
+      ) : (
+        children
+      )}
+    </View>
+  )
+}
+
+/** The same symbol and label order in a standard or custom chip surface. */
+export function ChipContent({
+  icon,
+  trailingIcon,
+  children,
+}: React.PropsWithChildren<Pick<ChipProps, 'icon' | 'trailingIcon'>>) {
+  return (
+    <>
+      {icon != null && <DecorativeIcon>{icon}</DecorativeIcon>}
+      {children}
+      {trailingIcon != null && <DecorativeIcon>{trailingIcon}</DecorativeIcon>}
+    </>
+  )
+}
+
 export const Chip = createRefComponent<ThestralUIElement, ChipProps>(
   function Chip(props, forwardedRef) {
     const {
@@ -83,6 +117,7 @@ export const Chip = createRefComponent<ThestralUIElement, ChipProps>(
       messages,
       removeLabel,
       icon,
+      trailingIcon,
       size,
       dir,
       theme,
@@ -187,18 +222,11 @@ export const Chip = createRefComponent<ThestralUIElement, ChipProps>(
           }
         })}
       >
-        {icon != null && (
-          <View render="span" aria-hidden>
-            {typeof icon === 'string' || typeof icon === 'number' ? (
-              <Label>{icon}</Label>
-            ) : (
-              icon
-            )}
-          </View>
-        )}
-        <Label fontSize={sizing?.fontSize} lineHeight={sizing?.lineHeight}>
-          {children}
-        </Label>
+        <ChipContent icon={icon} trailingIcon={trailingIcon}>
+          <Label fontSize={sizing?.fontSize} lineHeight={sizing?.lineHeight}>
+            {children}
+          </Label>
+        </ChipContent>
       </Action>
     )
 
@@ -236,14 +264,18 @@ export const Chip = createRefComponent<ThestralUIElement, ChipProps>(
             borderRadius={radius}
             onPress={remove}
           >
-            <Label
-              aria-hidden
-              accessible={false}
-              fontSize={sizing?.fontSize}
-              lineHeight={sizing?.lineHeight}
-            >
-              {messages?.removeMark ?? english.removeMark}
-            </Label>
+            {messages?.removeMark != null ? (
+              <Label
+                aria-hidden
+                accessible={false}
+                fontSize={sizing?.fontSize}
+                lineHeight={sizing?.lineHeight}
+              >
+                {messages.removeMark}
+              </Label>
+            ) : (
+              <ControlSymbol name="close" size={14} />
+            )}
           </Action>
         )}
       </Surface>

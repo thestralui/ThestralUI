@@ -1,3 +1,4 @@
+import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { isWeb } from '@thestralui/constants'
 import { getConfig, styled, Text, Theme, View, type GetProps } from '@thestralui/core'
 import { useState, type ReactElement } from 'react'
@@ -22,7 +23,7 @@ export type AlertProps = Omit<
   /** Show the dismiss button and receive its activation. */
   onDismiss?: () => void
   /** Localized name and visible mark for the dismiss action. */
-  messages?: Partial<typeof english>
+  messages?: Partial<typeof english> & { dismissMark?: string }
   dismissLabel?: string
 }
 
@@ -61,13 +62,6 @@ const DismissButton = styled(View, {
   outlineColor: 'focus-visible:color',
   outlineWidth: 'focus-visible:2px',
   outlineStyle: 'focus-visible:solid',
-})
-
-const DismissStroke = styled(View, {
-  position: 'absolute',
-  width: 16,
-  height: 2,
-  backgroundColor: 'color',
 })
 
 const hues = {
@@ -162,14 +156,11 @@ export function createAlert(
               onDismiss()
             }}
           >
-            {isWeb && messages?.dismissMark === undefined ? (
-              <>
-                <DismissStroke rotate="45deg" />
-                <DismissStroke rotate="-45deg" />
-              </>
+            {messages?.dismissMark === undefined ? (
+              <ControlSymbol name="close" />
             ) : (
               <MessageText accessible={false} aria-hidden fontSize="7">
-                {messages?.dismissMark ?? english.dismissMark}
+                {messages.dismissMark}
               </MessageText>
             )}
           </DismissButton>

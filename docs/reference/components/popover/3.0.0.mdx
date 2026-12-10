@@ -142,6 +142,16 @@ Contains every component for the popover.
       description: `Must contain Popover.Content`,
     },
     {
+      name: 'native',
+      type: 'boolean',
+      description: `Request a platform presentation. With the ThestralUI Glass module installed, UIKit anchors the popover on iPad and adapts it to a sheet at compact widths. A controlled Popover reports a swipe or outside tap through onOpenChange.`,
+    },
+    {
+      name: 'anchorID',
+      type: 'string',
+      description: `The testID of an external initiating control, such as a toolbar action. Popover.Anchor and the active Popover.Trigger provide an anchor within the component tree.`,
+    },
+    {
       name: 'placement',
       type: 'Placement',
       required: false,
@@ -235,6 +245,18 @@ Popover. Arrows extend YStack, see [Stacks](/docs/components/stacks).
 <PropsTable
   data={[
     {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
+    {
       name: 'animatePosition',
       type: 'boolean',
       description: 'Enable smooth animation when the arrow position changes.',
@@ -264,6 +286,18 @@ Extends PopperContent which extends a YStack (see
 
 <PropsTable
   data={[
+    {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
     {
       name: 'animatePosition',
       type: "boolean | 'even-when-repositioning'",

@@ -56,6 +56,9 @@ proxy.usePressability = usePressability
 
 // Named exports that can be tree-shaken
 export const Platform = proxy.Platform
+export const PlatformColor = (...names) =>
+  Platform.OS === 'android' ? { resource_paths: names } : { semantic: names }
+proxy.PlatformColor = PlatformColor
 export const StyleSheet = proxy.StyleSheet
 export const Image = proxy.Image
 export const View = proxy.View

@@ -9,98 +9,65 @@ import type { TouchHistory } from '@thestralui/react-native-use-responder-events
 
 export const noCentroid = -1
 
-/**
- * Centroid of the touches that moved after `touchesChangedAfter`, in one
- * dimension. `ofCurrent` picks the current position over the previous one, so
- * the two together give the delta a pan is built from.
- */
+type Coordinate = 'currentPageX' | 'currentPageY' | 'previousPageX' | 'previousPageY'
+
 function centroidDimension(
   touchHistory: TouchHistory,
   touchesChangedAfter: number,
-  isXAxis: boolean,
-  ofCurrent: boolean
+  coordinate: Coordinate
 ): number {
-  const touchBank = touchHistory.touchBank
-  let total = 0
-  let count = 0
-
-  const oneTouchData =
-    touchHistory.numberActiveTouches === 1
-      ? touchHistory.touchBank[touchHistory.indexOfSingleActiveTouch]
-      : null
-
-  if (oneTouchData !== null) {
-    if (oneTouchData.touchActive && oneTouchData.currentTimeStamp > touchesChangedAfter) {
-      total +=
-        ofCurrent && isXAxis
-          ? oneTouchData.currentPageX
-          : ofCurrent && !isXAxis
-            ? oneTouchData.currentPageY
-            : !ofCurrent && isXAxis
-              ? oneTouchData.previousPageX
-              : oneTouchData.previousPageY
-      count = 1
-    }
-  } else {
-    for (let i = 0; i < touchBank.length; i++) {
-      const touchTrack = touchBank[i]
-      if (
-        touchTrack !== null &&
-        touchTrack !== undefined &&
-        touchTrack.touchActive &&
-        touchTrack.currentTimeStamp >= touchesChangedAfter
-      ) {
-        let toAdd: number
-        if (ofCurrent && isXAxis) {
-          toAdd = touchTrack.currentPageX
-        } else if (ofCurrent && !isXAxis) {
-          toAdd = touchTrack.currentPageY
-        } else if (!ofCurrent && isXAxis) {
-          toAdd = touchTrack.previousPageX
-        } else {
-          toAdd = touchTrack.previousPageY
-        }
-        total += toAdd
-        count++
-      }
+  const { touchBank, numberActiveTouches, indexOfSingleActiveTouch } = touchHistory
+  if (numberActiveTouches === 1) {
+    const touch = touchBank[indexOfSingleActiveTouch]
+    if (touch != null) {
+      return touch.touchActive && touch.currentTimeStamp > touchesChangedAfter
+        ? touch[coordinate]
+        : noCentroid
     }
   }
-
-  return count > 0 ? total / count : noCentroid
+  let total = 0
+  let count = 0
+  for (const touch of touchBank) {
+    if (touch?.touchActive && touch.currentTimeStamp >= touchesChangedAfter) {
+      total += touch[coordinate]
+      count++
+    }
+  }
+  return count ? total / count : noCentroid
 }
 
 export function currentCentroidXOfTouchesChangedAfter(
   touchHistory: TouchHistory,
   touchesChangedAfter: number
 ): number {
-  return centroidDimension(touchHistory, touchesChangedAfter, true, true)
+  return centroidDimension(touchHistory, touchesChangedAfter, 'currentPageX')
 }
 
 export function currentCentroidYOfTouchesChangedAfter(
   touchHistory: TouchHistory,
   touchesChangedAfter: number
 ): number {
-  return centroidDimension(touchHistory, touchesChangedAfter, false, true)
+  return centroidDimension(touchHistory, touchesChangedAfter, 'currentPageY')
 }
 
 export function previousCentroidXOfTouchesChangedAfter(
   touchHistory: TouchHistory,
   touchesChangedAfter: number
 ): number {
-  return centroidDimension(touchHistory, touchesChangedAfter, true, false)
+  return centroidDimension(touchHistory, touchesChangedAfter, 'previousPageX')
 }
 
 export function previousCentroidYOfTouchesChangedAfter(
   touchHistory: TouchHistory,
   touchesChangedAfter: number
 ): number {
-  return centroidDimension(touchHistory, touchesChangedAfter, false, false)
+  return centroidDimension(touchHistory, touchesChangedAfter, 'previousPageY')
 }
 
 export function currentCentroidX(touchHistory: TouchHistory): number {
-  return centroidDimension(touchHistory, 0, true, true)
+  return centroidDimension(touchHistory, 0, 'currentPageX')
 }
 
 export function currentCentroidY(touchHistory: TouchHistory): number {
-  return centroidDimension(touchHistory, 0, false, true)
+  return centroidDimension(touchHistory, 0, 'currentPageY')
 }

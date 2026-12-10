@@ -1,0 +1,271 @@
+import { act } from 'react-test-renderer'
+import { expect, test, vi } from 'vitest'
+import { loadGlass } from './glassNativeFixture'
+import { createRef, useImperativeHandle, useState } from 'react'
+import { inputRange } from '../glass/src/inputControlModel'
+
+test('slider steps remain valid across overflowing spans and subnormal magnitudes', () => {
+  expect(inputRange(7e307, -1.5e308, 1.5e308, 5e307).value / 5e307).toBeCloseTo(1, 12)
+  expect(inputRange(1.5e308, -1.5e308, 1.5e308, 5e307).value).toBe(1.5e308)
+  expect(inputRange(1e-120, 0, 4e-120, 1e-120).value).toBe(1e-120)
+})
+
+test('late native inputs cannot select removed options or edit a fixed range', async () => {
+  const change = vi.fn()
+  const owner = createRef<{ replace(values: string[]): void }>()
+  const scene = await loadGlass(
+    { NativeInput: 'SystemInputView' },
+    'dark',
+    undefined,
+    async () => {
+      const { SystemPicker, SystemStepper } = await import('@thestralui/glass/native')
+      function Inputs() {
+        const [values, setValues] = useState(['one', 'two'])
+        useImperativeHandle(owner, () => ({ replace: setValues }), [])
+        return (
+          <>
+            <SystemPicker
+              label="Category"
+              value={values[0] ?? ''}
+              options={values.map((value) => ({ value, label: value }))}
+              onValueChange={change}
+            />
+            <SystemStepper
+              label="Guests"
+              value={1}
+              min={1}
+              max={values.length || 1}
+              onValueChange={change}
+            />
+          </>
+        )
+      }
+      return <Inputs />
+    }
+  )
+  const send = (input: number, value: string | number) =>
+    scene.find('SystemInputView')[input].props.onInputChange({ nativeEvent: { value } })
+  try {
+    await act(async () => owner.current!.replace(['three']))
+    await act(async () => {
+      send(0, 'two')
+      send(1, 2)
+    })
+    expect(change).not.toHaveBeenCalled()
+    await act(async () => owner.current!.replace([]))
+    await act(async () => send(0, 'three'))
+    expect(change).not.toHaveBeenCalled()
+    await act(async () => owner.current!.replace(['three', 'four']))
+    await act(async () => {
+      send(0, 'four')
+      send(1, 2)
+    })
+    expect(change.mock.calls).toEqual([['four'], [2]])
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})
+
+test('UIKit receives the authored weight when the typography provider applies Bold Text', async () => {
+  const scene = await loadGlass(
+    { NativeInput: 'SystemInputView' },
+    'light',
+    undefined,
+    async () => {
+      const { TypographyProvider } = await import('@thestralui/web/typography')
+      const { SystemSegmentedControl } = await import('@thestralui/glass/native')
+      const selector = (
+        <SystemSegmentedControl
+          label="Category"
+          options={[{ value: 'food', label: 'الطعام' }]}
+          value="food"
+          onValueChange={() => {}}
+        />
+      )
+      return (
+        <>
+          {selector}
+          <TypographyProvider boldText>{selector}</TypographyProvider>
+          <TypographyProvider boldText roles={{ label: { weight: '800' } }}>
+            {selector}
+          </TypographyProvider>
+        </>
+      )
+    }
+  )
+  try {
+    const weights = scene.find('SystemInputView').map(({ props }) => {
+      const { weight, baseWeight } = props.configuration.typography
+      return [weight, baseWeight]
+    })
+    expect(weights).toEqual([
+      ['600', undefined],
+      ['800', '600'],
+      ['900', '800'],
+    ])
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})
+
+test('UIKit bridges follow authored accents across nested themes and return to system defaults', async () => {
+  const scene = await loadGlass(
+    {
+      NativeInput: 'SystemInputView',
+      NativeWindowTint: 'SystemWindowTintView',
+      NativePageControl: 'UIPageControl',
+    },
+    'light',
+    undefined,
+    async () => {
+      const { Theme } = await import('@thestralui/core')
+      const { Pressable } = await import('react-native')
+      const { SystemToggle } = await import('@thestralui/glass/native')
+      const { SystemWindowTint } = await import('@thestralui/glass/native')
+      const { PageIndicator } = await import('@thestralui/glass/native')
+      const toggle = <SystemToggle label="Updates" value onValueChange={() => {}} />
+      function Content() {
+        const [theme, setTheme] = useState<'light' | 'dark' | 'bare'>('bare')
+        return (
+          <Theme
+            name={
+              theme === 'bare' ? 'light' : theme === 'dark' ? 'dark_brand' : 'light_brand'
+            }
+          >
+            {(['light', 'dark', 'bare'] as const).map((name) => (
+              <Pressable
+                key={name}
+                testID={`accent-${name}`}
+                onPress={() => setTheme(name)}
+              />
+            ))}
+            <SystemWindowTint />
+            {toggle}
+            {theme === 'dark' && <Theme name="local">{toggle}</Theme>}
+            <PageIndicator
+              count={3}
+              page={0}
+              onPageChange={() => {}}
+              accessibilityLabel="Promotions"
+            />
+          </Theme>
+        )
+      }
+      return <Content />
+    }
+  )
+  const select = (theme: string) =>
+    scene.tree.root.findByProps({ testID: `accent-${theme}` }).props.onPress()
+  try {
+    expect(scene.find('SystemWindowTintView')).toHaveLength(0)
+    expect(scene.find('SystemInputView')[0].props.controlAccent).toBeUndefined()
+    await act(async () => select('light'))
+    expect(scene.find('SystemWindowTintView')[0].props.controlAccent).toBe(0xff5b3fff)
+    expect(scene.find('SystemInputView')[0].props.controlAccent).toBe(0xff5b3fff)
+    await act(async () => select('dark'))
+    expect(scene.find('SystemWindowTintView')[0].props.controlAccent).toBe(0xff6b51ff)
+    expect(scene.find('SystemInputView').map((node) => node.props.controlAccent)).toEqual(
+      [0xff6b51ff, 0xfff13e75]
+    )
+    expect(scene.find('UIPageControl')[0].props.controlAccent).toBe(0xff6b51ff)
+    await act(async () => select('bare'))
+    expect(scene.find('SystemWindowTintView')).toHaveLength(0)
+    expect(scene.find('UIPageControl')[0].props.controlAccent).toBeUndefined()
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})
+
+test('UIKit input hosts carry controlled values, layout, appearance and native events', async () => {
+  const changed = vi.fn()
+  const start = new Date(2026, 11, 8, 15, 30)
+  const end = new Date(2026, 11, 9, 12)
+  const options = [{ label: 'Evening', value: 'pm', testID: 'evening' }]
+  const scene = await loadGlass(
+    { NativeInput: 'SystemInputView' },
+    'dark',
+    undefined,
+    async () => {
+      const {
+        SystemPicker,
+        SystemDatePicker,
+        SystemSegmentedControl,
+        SystemSlider,
+        SystemStepper,
+        SystemToggle,
+        SystemColorWell,
+      } = await import('@thestralui/glass/native')
+      const choices = { options, value: 'pm', onValueChange: changed, label: 'Period' }
+      return (
+        <>
+          <SystemPicker {...choices} presentation="wheel" />
+          <SystemPicker {...choices} presentation="menu" />
+          <SystemPicker {...choices} presentation="inline" />
+          <SystemSegmentedControl
+            {...choices}
+            direction="rtl"
+            iosSelectionStyle="highContrast"
+          />
+          <SystemDatePicker
+            label="Time"
+            mode="datetime"
+            presentation="inline"
+            value={new Date(2026, 11, 10)}
+            minimumDate={start}
+            maximumDate={end}
+            onValueChange={changed}
+          />
+          <SystemSlider
+            label="Distance"
+            value={3}
+            step={2}
+            min={-1}
+            max={10}
+            onValueChange={changed}
+          />
+          <SystemStepper label="Guests" value={1} onValueChange={changed} />
+          <SystemToggle label="Reminders" value disabled onValueChange={changed} />
+          <SystemColorWell label="Accent" value="#abcdef" onValueChange={changed} />
+        </>
+      )
+    }
+  )
+  try {
+    const hosts = scene.find('SystemInputView')
+    expect(hosts.map((host) => host.props.configuration.kind)).toEqual([
+      'wheel',
+      'menu',
+      'inline',
+      'segments',
+      'date',
+      'slider',
+      'stepper',
+      'toggle',
+      'color',
+    ])
+    expect(hosts.every((host) => host.children.length === 0)).toBe(true)
+    expect(hosts[3].props.configuration).toMatchObject({
+      options,
+      direction: 'rtl',
+      iosSelectionStyle: 'highContrast',
+      value: 'pm',
+      scheme: 'dark',
+    })
+    expect(hosts[4].props.configuration).toMatchObject({
+      mode: 'datetime',
+      presentation: 'inline',
+      value: end.getTime(),
+      minimumDate: start.getTime(),
+    })
+    await act(async () => {
+      hosts[4].props.onInputChange({ nativeEvent: { value: start.getTime() } })
+      hosts[5].props.onInputChange({ nativeEvent: { value: 7.2 } })
+      hosts[7].props.onInputChange({ nativeEvent: { value: false } })
+      hosts[8].props.onInputChange({ nativeEvent: { value: '#ff0080' } })
+    })
+    expect(changed.mock.calls).toEqual([[start], [7], ['#ff0080']])
+    expect(hosts[5].props.configuration).toMatchObject({ value: 3, revision: 1 })
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})

@@ -135,7 +135,6 @@ declare const cssStylePropsValues: {
     fontVariantLigatures: true;
     fontVariantNumeric: true;
     fontVariantPosition: true;
-    fontVariationSettings: true;
     fontWidth: true;
     forcedColorAdjust: true;
     glyphOrientationVertical: true;

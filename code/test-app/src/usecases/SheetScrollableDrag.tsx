@@ -3,6 +3,7 @@ import { getGestureHandler } from '@thestralui/native'
 import { Text, YStack } from 'thestralui'
 import { Button } from '../components/Button'
 import { Sheet } from '../components/Sheet'
+import { SheetIntegrationStatus } from '../components/SheetIntegrationStatus'
 
 const initialScroll = { offset: 0, min: 0, max: 0, events: 0 }
 export function SheetScrollableDrag() {
@@ -39,9 +40,12 @@ export function SheetScrollableDrag() {
       <Text testID="sheet-scrollable-drag-title" fontSize="5">
         Sheet and list gesture handoff
       </Text>
-      <Text testID="sheet-scrollable-drag-rngh-status">
-        RNGH: {getGestureHandler().isEnabled ? '✓ enabled' : '✗ disabled'}
-      </Text>
+      <SheetIntegrationStatus
+        testID="sheet-scrollable-drag-rngh-status"
+        name="RNGH"
+        enabled={getGestureHandler().isEnabled}
+        showState
+      />
       <Text testID="sheet-scrollable-drag-instructions">
         Reverse a drag at the top of the list and watch the scroll and snap positions.
       </Text>

@@ -77,7 +77,7 @@ const states: Record<keyof typeof families, (page: Page) => Promise<void>> = {
   async Breadcrumbs(page) {
     const rtl = page.getByRole('navigation', { name: 'موقع الدليل' })
     await expect(rtl).toHaveAttribute('dir', 'rtl')
-    await expect(rtl.getByText('‹')).toBeVisible()
+    await expect(rtl.getByTestId('symbol-left')).toBeVisible()
     const trail = page.getByRole('navigation', { name: 'Guide location' })
     await expect(trail.locator('[aria-current="page"]')).toHaveText('Wetlands')
     await trail.getByRole('button', { name: 'Show more pages' }).click()

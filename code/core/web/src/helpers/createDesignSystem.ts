@@ -1,3 +1,4 @@
+import { webPressTarget as pressTarget } from './pressTarget'
 import { isWeb } from '@thestralui/constants'
 import type { CreateThestralUIProps, Variable } from '../types'
 import {
@@ -85,6 +86,31 @@ export function createFontCSS(
   return {}
 }
 
+function getWebPressSelectionCSS() {
+  // Match inline declarations in compact HTML and CSSOM output.
+  const declarations = ['user-select:text', 'user-select: text'].flatMap((value) => [
+    `[style^="${value}" i]`,
+    `[style*=";${value}" i]`,
+    `[style*="; ${value}" i]`,
+  ])
+  const text = `:is(${declarations.join(',')})`
+  const selectionOrigin = `:is(input,textarea,[contenteditable]:not([contenteditable=false]),.is_Text,${text}):active`
+
+  // WebKit uses the inherited prefixed value for a drag. Keep raw inline spans
+  // in one selection box beside controls, and give the empty hit area no line
+  // box of its own for WebKit to place a caret in when dragging past the edge.
+  // During an ordinary press, let nearby notes inherit their host's selection
+  // setting. Otherwise inline user-select:text lets WebKit start a range there.
+  return `@layer thestralui {
+@supports (-webkit-nbsp-mode: space) {
+  :where(${pressTarget} ${text}) { -webkit-user-select: text; }
+  :where(${pressTarget} span${text}) { display: inline-block; }
+  :where(${pressTarget})::before { display: grid; }
+  :where(:root:active:has(${pressTarget}:active):not(:has(${selectionOrigin})) ${pressTarget} ${text}) { -webkit-user-select: none; user-select: inherit !important; }
+}
+}`
+}
+
 /**
  * Builds CSS rulesets from declarations
  */
@@ -139,6 +165,7 @@ export function buildCSSRuleSets(
       }
     }
 
+    if (isWeb) cssRuleSets.push(getWebPressSelectionCSS())
     return cssRuleSets
   }
   return []
@@ -160,6 +187,10 @@ export function createThemeCSS(
       // nested theme that re-declares the token default can never be shadowed
       // by a parent theme's override
       const sharedKeys = new Set(dedupedThemes.length ? Object.keys(colorTokens) : [])
+      // An unaffected scope must restore its token when nested under a contrast override.
+      for (const values of Object.values(configIn.highContrastThemes ?? {})) {
+        for (const key of Object.keys(values)) sharedKeys.delete(key)
+      }
       for (const { theme } of dedupedThemes) {
         for (const key of sharedKeys) {
           if (theme[key]?.val !== colorTokens[key].val) sharedKeys.delete(key)
@@ -257,8 +288,10 @@ const getStaticCSS = (
 :where(._pe-boxnone)>* {pointer-events:auto;}`
 
   const webTargetSize = 24
-  const pressTarget =
-    ':is([data-pressable],.t_press_target,:where(.is_View,.is_Text,.is_DOM):is(button,[role=button],[role=checkbox],[role=combobox],[role=link],[role=radio],[role=switch],[role=tab]))'
+  const enabledTarget = `${pressTarget}:not(:disabled,[aria-disabled=true])`
+  const editable = ':is(input,textarea,[contenteditable]:not([contenteditable=false]))'
+  const hoveredTarget = `:where(${enabledTarget}:hover:not(:has(${pressTarget}:hover)))`
+  const activeTarget = `:where(${enabledTarget}:active:not(:has(${pressTarget}:active)))`
   const baseDesignSystem = `._ovs-contain {overscroll-behavior:contain;}
 .t_unmounted .is_View, .t_unmounted .is_Text, .t_unmounted .is_DOM { transition: none !important; }
 :where(.is_View) { display: flex; align-items: stretch; flex-direction: column; flex-basis: auto; box-sizing: border-box; min-height: 0; min-width: 0; flex-shrink: 0; }
@@ -268,7 +301,21 @@ ${htmlResetCSS}
 @layer thestralui {
 :where(.t_sub_theme) { color: var(--${process.env.THESTRALUI_CSS_VARIABLE_PREFIX || ''}color); }
 ${pressTarget} { position: relative; isolation: isolate; }
+:where(${pressTarget}:not(${editable})) { -webkit-user-select: none; user-select: none; }
+:where(${pressTarget} ${editable}) { -webkit-user-select: text; user-select: text; }
+@media (hover: hover) {
+  ${hoveredTarget} { opacity: .88; }
+  ${activeTarget}:where(:hover) { opacity: .72; }
+}
+@media (hover: none) {
+  ${activeTarget} { opacity: .72; }
+}
+:where(${enabledTarget}):focus-visible { outline: 2px solid currentColor; }
+:where(${pressTarget},input.is_View,textarea.is_View):focus-visible { outline-offset: -2px; }
 :where(${pressTarget})::before { content: ''; position: absolute; inset: min(0px, calc(50% - ${webTargetSize / 2}px)); z-index: -1; }
+@media (forced-colors: active) {
+  :where(${pressTarget}):where([aria-selected=true],[aria-pressed=true])::after { content: ''; position: absolute; inset: 3px; border: 2px solid Highlight; border-radius: inherit; pointer-events: none; }
+}
 }
 ._dsp_contents {display:contents;}
 ._no_backdrop::backdrop {display: none;}

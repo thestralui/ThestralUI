@@ -12,96 +12,75 @@ export * from './utils'
 
 const emptyObject = {}
 
-const Attached = new WeakMap<any, boolean>()
-const Ids = new WeakMap<any, string>()
+type Registration = { id: string; node: any }
+
+function getResponderDebugValue(ref: React.RefObject<Registration | null>) {
+  return {
+    isResponder: !!ref.current && ref.current.node === ResponderSystem.getResponderNode(),
+  }
+}
+
+function unregister(registration: React.RefObject<Registration | null>) {
+  if (!registration.current) return
+  const { id, node } = registration.current
+  registration.current = null
+  ResponderSystem.removeNode(id, node)
+}
 
 export function useResponderEvents(
   hostRef: any,
   configIn: ResponderSystem.ResponderConfig = emptyObject
 ) {
   const config = getResponderConfigIfDefined(configIn)
-  // thestralui + rnw compat
-  const node = hostRef?.current?.host || hostRef?.current
+  const registration = React.useRef<Registration | null>(null)
 
-  // Register and unregister with the Responder System as necessary
-  React.useEffect(() => {
-    if (config === emptyObject) return
-
-    ResponderSystem.attachListeners()
-
-    if (!Ids.has(hostRef)) {
-      Ids.set(hostRef, `${Math.random()}`)
-    }
-    const id = Ids.get(hostRef)!
-
-    ResponderSystem.addNode(id, node, config)
-    Attached.set(hostRef, true)
-
-    return () => {
-      ResponderSystem.removeNode(node)
-      Attached.set(hostRef, false)
-    }
+  React.useLayoutEffect(() => {
+    const host = hostRef?.current
+    // Links expose a URL hostname through .host; only unwrap an actual host element.
+    const node = config !== emptyObject && (host?.host?.nodeType === 1 ? host.host : host)
+    if (registration.current?.node !== node) unregister(registration)
+    if (!node) return
+    const current = (registration.current ??= { id: String(Math.random()), node })
+    ResponderSystem.addNode(current.id, node, config)
   }, [config, hostRef])
+  React.useLayoutEffect(() => () => unregister(registration), [])
 
-  if (process.env.NODE_ENV === 'development') {
-    React.useDebugValue({
-      isResponder: node === ResponderSystem.getResponderNode(),
-    })
-    React.useDebugValue(config)
-  }
+  React.useDebugValue(registration, getResponderDebugValue)
+  React.useDebugValue(config)
 }
 
-export function getResponderConfigIfDefined({
-  onMoveShouldSetResponder,
-  onMoveShouldSetResponderCapture,
-  onResponderEnd,
-  onResponderGrant,
-  onResponderMove,
-  onResponderReject,
-  onResponderRelease,
-  onResponderStart,
-  onResponderTerminate,
-  onResponderTerminationRequest,
-  onScrollShouldSetResponder,
-  onScrollShouldSetResponderCapture,
-  onSelectionChangeShouldSetResponder,
-  onSelectionChangeShouldSetResponderCapture,
-  onStartShouldSetResponder,
-  onStartShouldSetResponderCapture,
-}: ResponderSystem.ResponderConfig): ResponderSystem.ResponderConfig {
-  return onMoveShouldSetResponder ||
-    onMoveShouldSetResponderCapture ||
-    onResponderEnd ||
-    onResponderGrant ||
-    onResponderMove ||
-    onResponderReject ||
-    onResponderRelease ||
-    onResponderStart ||
-    onResponderTerminate ||
-    onResponderTerminationRequest ||
-    onScrollShouldSetResponder ||
-    onScrollShouldSetResponderCapture ||
-    onSelectionChangeShouldSetResponder ||
-    onSelectionChangeShouldSetResponderCapture ||
-    onStartShouldSetResponder ||
-    onStartShouldSetResponderCapture
-    ? {
-        onMoveShouldSetResponder,
-        onMoveShouldSetResponderCapture,
-        onResponderEnd,
-        onResponderGrant,
-        onResponderMove,
-        onResponderReject,
-        onResponderRelease,
-        onResponderStart,
-        onResponderTerminate,
-        onResponderTerminationRequest,
-        onScrollShouldSetResponder,
-        onScrollShouldSetResponderCapture,
-        onSelectionChangeShouldSetResponder,
-        onSelectionChangeShouldSetResponderCapture,
-        onStartShouldSetResponder,
-        onStartShouldSetResponderCapture,
-      }
-    : emptyObject
+const responderCallbacks = [
+  'onMoveShouldSetResponder',
+  'onMoveShouldSetResponderCapture',
+  'onResponderEnd',
+  'onResponderGrant',
+  'onResponderMove',
+  'onResponderReject',
+  'onResponderRelease',
+  'onResponderStart',
+  'onResponderTerminate',
+  'onResponderTerminationRequest',
+  'onScrollShouldSetResponder',
+  'onScrollShouldSetResponderCapture',
+  'onSelectionChangeShouldSetResponder',
+  'onSelectionChangeShouldSetResponderCapture',
+  'onStartShouldSetResponder',
+  'onStartShouldSetResponderCapture',
+] as const
+
+export function getResponderConfigIfDefined(
+  props: ResponderSystem.ResponderConfig
+): ResponderSystem.ResponderConfig {
+  if (props === emptyObject) return emptyObject
+  const config: Record<
+    string,
+    ResponderSystem.ResponderConfig[keyof ResponderSystem.ResponderConfig]
+  > = {}
+  let enabled = false
+  for (const name of responderCallbacks) {
+    const handler = props[name]
+    config[name] = handler
+    if (handler) enabled = true
+  }
+  return enabled ? config : emptyObject
 }

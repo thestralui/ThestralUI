@@ -455,4 +455,4 @@ useInteractions = export declare function useInteractions(propsList: Array<Eleme
 };
 useListNavigation = export declare function useListNavigation(context: FloatingInteractionContext, props: UseListNavigationProps): ElementProps;
 useRole = export declare function useRole(context: FloatingInteractionContext, props?: UseRoleProps): ElementProps;
-useTypeahead = export declare function useTypeahead(context: FloatingInteractionContext, props: UseTypeaheadProps): ElementProps;
+useTypeahead = export declare function useTypeahead(context: Pick<FloatingInteractionContext, 'open' | 'dataRef'> & Partial<FloatingInteractionContext>, props: UseTypeaheadProps): ElementProps;

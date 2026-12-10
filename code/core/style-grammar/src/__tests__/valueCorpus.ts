@@ -28,7 +28,7 @@ export function pick<T>(random: Random, values: readonly T[]): T {
   return values[integer(random, values.length)]
 }
 
-export function chance(random: Random, probability = 0.5): boolean {
+function chance(random: Random, probability = 0.5): boolean {
   return random() < probability
 }
 
@@ -55,10 +55,10 @@ export const unregisteredModifiers = [
   'group-wobble',
 ] as const
 
-export const whitespace = (random: Random): string =>
+const whitespace = (random: Random): string =>
   pick(random, [' ', '  ', '\t', '\t\t', ' \t '])
 
-export function ident(random: Random): string {
+function ident(random: Random): string {
   const syllables = ['red', 'surface', 'accent', 'custom', 'alpha', 'beta', 'value']
   const count = 1 + integer(random, 3)
   let value = pick(random, syllables)
@@ -68,7 +68,7 @@ export function ident(random: Random): string {
   return value
 }
 
-export function numberValue(random: Random): string {
+function numberValue(random: Random): string {
   const sign = chance(random, 0.2) ? '-' : ''
   const whole = integer(random, 200)
   const fraction = chance(random, 0.35) ? `.${integer(random, 100)}` : ''
@@ -76,7 +76,7 @@ export function numberValue(random: Random): string {
   return `${sign}${whole}${fraction}${unit}`
 }
 
-export function hexColor(random: Random): string {
+function hexColor(random: Random): string {
   const digits = '0123456789abcdef'
   const length = pick(random, [3, 4, 6, 8])
   let value = '#'
@@ -86,7 +86,7 @@ export function hexColor(random: Random): string {
   return value
 }
 
-export function quotedString(random: Random): string {
+function quotedString(random: Random): string {
   const quote = pick(random, ['"', "'"])
   const escapedQuote = `\\${quote}`
   const content = pick(random, [
@@ -99,7 +99,7 @@ export function quotedString(random: Random): string {
   return `${quote}${content}${quote}`
 }
 
-export function urlValue(random: Random): string {
+function urlValue(random: Random): string {
   const protocol = pick(random, ['http', 'https', 'custom'])
   const suffix = pick(random, [
     'a:b.png',
@@ -112,7 +112,7 @@ export function urlValue(random: Random): string {
 
 export type EscapeMode = boolean | 'delimiter-free'
 
-export function escapedIdent(random: Random, mode: EscapeMode = true): string {
+function escapedIdent(random: Random, mode: EscapeMode = true): string {
   const escaped = ['custom\\:part', 'escaped\\ space']
   // an escaped `;`, `{` or `}` is ordinary payload content to the grammar, and
   // the web lowering's injection guard refuses it outright, which is a pinned
@@ -123,11 +123,7 @@ export function escapedIdent(random: Random, mode: EscapeMode = true): string {
   return pick(random, escaped)
 }
 
-export function component(
-  random: Random,
-  depth = 0,
-  allowEscapes: EscapeMode = true
-): string {
+function component(random: Random, depth = 0, allowEscapes: EscapeMode = true): string {
   const primitiveCount = 6
   const choice = integer(random, depth < 3 ? primitiveCount + 1 : primitiveCount)
   if (choice === 0) return ident(random)
@@ -148,7 +144,7 @@ export function component(
   return `${name}(${arguments_.join(`,${whitespace(random)}`)})`
 }
 
-export function componentValue(random: Random, allowEscapes: EscapeMode = true): string {
+function componentValue(random: Random, allowEscapes: EscapeMode = true): string {
   const count = 1 + integer(random, 3)
   let value = component(random, 0, allowEscapes)
   for (let index = 1; index < count; index++) {

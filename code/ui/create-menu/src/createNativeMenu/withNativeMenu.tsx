@@ -19,7 +19,7 @@ export function withNativeMenu<
 }): React.FC<CP & Partial<Omit<NP, keyof CP>>> {
   type Props = CP & Partial<Omit<NP, keyof CP>>
 
-  if (isWeb) {
+  if (process.env.THESTRALUI_TARGET === 'web' || isWeb) {
     return Component as React.FC<Props>
   }
 

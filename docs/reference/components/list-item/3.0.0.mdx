@@ -245,6 +245,24 @@ ListItem extends View, inheriting all the
 <PropsTable
   data={[
     {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
+    {
+      name: 'checked',
+      required: false,
+      type: 'boolean',
+      description: 'Sets the selection state of a checkable row.',
+    },
+    {
       name: 'title',
       required: false,
       type: 'React.ReactNode',

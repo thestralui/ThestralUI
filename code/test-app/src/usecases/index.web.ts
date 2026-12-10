@@ -25,7 +25,16 @@ const loaders: Record<string, () => ComponentType<any>> = {
   EmptyFixture: () => require('../families/EmptyFixture').EmptyFixture,
   FieldFixture: () => require('../families/FieldFixture').FieldFixture,
   FormsFixture: () => require('../families/FormsFixture').FormsFixture,
+  GlassActionsFixture: () =>
+    require('../families/GlassActionsFixture').GlassActionsFixture,
+  GlassTripFixture: () => require('../families/GlassTripFixture').GlassTripFixture,
   GlassFixture: () => require('../families/GlassFixture').GlassFixture,
+  StacksContentFixture: () =>
+    require('../families/StacksContentFixture').StacksContentFixture,
+  SheetSectionRailFixture: () =>
+    require('../families/SheetSectionRailFixture').SheetSectionRailFixture,
+  GlassSystemInputsFixture: () =>
+    require('../families/GlassSystemInputsFixture').GlassSystemInputsFixture,
   GroupFixture: () => require('../families/GroupFixture').GroupFixture,
   HeadingsFixture: () => require('../families/HeadingsFixture').HeadingsFixture,
   ImageFixture: () => require('../families/ImageFixture').ImageFixture,

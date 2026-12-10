@@ -1,7 +1,5 @@
 import { normalizeCSSColor, rgba } from '@thestralui/normalize-css-color'
 
-export { rgba } from '@thestralui/normalize-css-color'
-
 // a theme value on native can be a DynamicColorIOS object rather than a string
 type DynamicColor = { dynamic: Record<string, string> }
 

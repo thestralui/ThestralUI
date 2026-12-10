@@ -1,2 +1,2 @@
-export { Chip, type ChipProps } from './Chip'
+export { Chip, ChipContent, type ChipProps } from './Chip'
 export { TagGroup, type TagGroupProps } from './TagGroup'

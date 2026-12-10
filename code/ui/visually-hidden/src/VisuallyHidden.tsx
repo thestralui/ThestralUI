@@ -1,3 +1,5 @@
+'use client'
+
 import { isAndroid, isWeb } from '@thestralui/constants'
 import {
   createStyledHOC,

@@ -20,7 +20,10 @@ import { YStack } from '@thestralui/stacks'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import { useDirection } from '@thestralui/use-direction'
 import * as React from 'react'
-import type { ViewInstance as View } from '@thestralui/react-native-types'
+import type {
+  AccessibilityActionEvent,
+  ViewInstance as View,
+} from '@thestralui/react-native-types'
 
 import {
   ARROW_KEYS,
@@ -332,7 +335,7 @@ const SliderActive = createStyledHOC(
       convertValueToPercentage(value, context.min, context.max)
     )
     const offsetStart = valuesCount > 1 ? Math.min(...percentages) : 0
-    const offsetEnd = 100 - Math.max(...percentages)
+    const offsetEnd = valuesCount ? 100 - Math.max(...percentages) : 100
 
     return (
       <SliderActiveFrame
@@ -422,6 +425,19 @@ export interface SliderThumbExtraProps {
 
 export type SliderThumbProps = GetProps<typeof SliderThumbFrame> & SliderThumbExtraProps
 
+function spokenValueFormatter(style: 'decimal' | 'percent', language?: string) {
+  const options: Intl.NumberFormatOptions =
+    style === 'percent'
+      ? { style, maximumFractionDigits: 3 }
+      : { style, maximumSignificantDigits: 21 }
+  try {
+    return new Intl.NumberFormat(language, options)
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error
+    return new Intl.NumberFormat(undefined, options)
+  }
+}
+
 const SliderThumb = createStyledHOC(
   SliderThumbFrame,
   function SliderThumb(props: ScopedProps<SliderThumbProps>, forwardedRef) {
@@ -435,6 +451,38 @@ const SliderThumb = createStyledHOC(
     const value = context.values[index] as number | undefined
     const percent =
       value === undefined ? 0 : convertValueToPercentage(value, context.min, context.max)
+    // Fabric truncates the numeric fields to integers, then divides now by
+    // (max - min) without subtracting min. Preserve the actual spoken position.
+    let valueStyle: 'decimal' | 'percent' | undefined
+    if (
+      process.env.THESTRALUI_TARGET === 'native' &&
+      isIos &&
+      thumbProps['aria-valuetext'] == null &&
+      thumbProps.accessibilityValue?.text == null &&
+      value !== undefined &&
+      Number.isFinite(value) &&
+      Number.isFinite(percent)
+    ) {
+      if (context.max === context.min) {
+        valueStyle = 'decimal'
+      } else if (
+        context.min !== 0 ||
+        !Number.isInteger(value) ||
+        !Number.isInteger(context.max) ||
+        context.max > 2_147_483_647
+      ) {
+        valueStyle = 'percent'
+      }
+    }
+    const { accessibilityLanguage } = thumbProps
+    const formatter = React.useMemo(
+      () => valueStyle && spokenValueFormatter(valueStyle, accessibilityLanguage),
+      [valueStyle, accessibilityLanguage]
+    )
+    const valueText =
+      formatter && value !== undefined
+        ? formatter.format(valueStyle === 'percent' ? percent / 100 : value)
+        : thumbProps['aria-valuetext']
     const messages = useMessages()
     const label = getLabel(index, context.values.length, messages)
     const sizeIn = (sizeProp ?? context.size ?? true) as string | number | boolean
@@ -453,6 +501,8 @@ const SliderThumb = createStyledHOC(
         }
       }
     }, [thumb, context.thumbs, index])
+
+    if (value === undefined) return null
 
     const positionalStyles =
       context.orientation === 'horizontal'
@@ -479,7 +529,14 @@ const SliderThumb = createStyledHOC(
       <SliderThumbFrame
         ref={composedRefs}
         {...(process.env.THESTRALUI_TARGET === 'native' && isIos
-          ? { accessibilityRole: 'adjustable' as const }
+          ? {
+              accessibilityRole: 'adjustable' as const,
+              onAccessibilityAction: ({ nativeEvent }: AccessibilityActionEvent) => {
+                if (thumbProps.disabled) return
+                if (nativeEvent.actionName === 'increment') context.stepThumb(index, 1)
+                if (nativeEvent.actionName === 'decrement') context.stepThumb(index, -1)
+              },
+            }
           : { role: 'slider' as const })}
         aria-label={props['aria-label'] || label}
         aria-valuemin={context.min}
@@ -496,16 +553,10 @@ const SliderThumb = createStyledHOC(
         }}
         circular={circular}
         {...thumbProps}
+        aria-valuetext={valueText}
         onLayout={(e) => {
           setSize(e.nativeEvent.layout[orientation.sizeProp])
         }}
-        /**
-         * There will be no value on initial render while we work out the index so we hide thumbs
-         * without a value, otherwise SSR will render them in the wrong position before they
-         * snap into the correct position during hydration which would be visually jarring for
-         * slower connections.
-         */
-        // style={value === undefined ? { display: 'none' } : props.style}
         onFocus={composeEventHandlers(props.onFocus, () => {
           context.valueIndexToChangeRef.current = index
         })}
@@ -531,7 +582,7 @@ const SliderComponent = createRefComponent(
       max = 100,
       step = 1,
       orientation = 'horizontal',
-      disabled = false,
+      disabled: disabledProp = false,
       minStepsBetweenThumbs = 0,
       defaultValue = [min],
       value,
@@ -560,6 +611,12 @@ const SliderComponent = createRefComponent(
         onValueChange(value)
       },
     })
+
+    const disabled =
+      disabledProp ||
+      !values.length ||
+      !(max > min) ||
+      !(step > 0 && Number.isFinite(step))
 
     if (isWeb) {
       React.useEffect(() => {
@@ -598,14 +655,21 @@ const SliderComponent = createRefComponent(
       onSlideMove?.(event, value)
     }
 
-    function updateValues(value: number, atIndex: number) {
-      const decimalCount = getDecimalCount(step)
-      const snapToStep = roundValue(
-        Math.round((value - min) / step) * step + min,
-        decimalCount
-      )
-      const nextValue = clamp(snapToStep, [min, max])
+    function updateValues(
+      value: number | ((previous: number) => number),
+      atIndex: number
+    ) {
+      const decimalCount = Math.max(getDecimalCount(min), getDecimalCount(step))
       setValues((prevValues = []) => {
+        if (prevValues[atIndex] === undefined) {
+          return prevValues
+        }
+        const requested = typeof value === 'function' ? value(prevValues[atIndex]) : value
+        const snapToStep = roundValue(
+          Math.round((requested - min) / step) * step + min,
+          decimalCount
+        )
+        const nextValue = clamp(snapToStep, [min, max])
         const nextValues = getNextSortedValues(prevValues, nextValue, atIndex)
         if (hasMinStepsBetweenValues(nextValues, minStepsBetweenThumbs * step)) {
           valueIndexToChangeRef.current = nextValues.indexOf(nextValue)
@@ -614,6 +678,10 @@ const SliderComponent = createRefComponent(
         return prevValues
       })
     }
+
+    const stepThumb = useEvent((index: number, steps: number) => {
+      if (!disabled) updateValues((previous) => previous + step * steps, index)
+    })
 
     const SliderOriented = isHorizontal ? SliderHorizontal : SliderVertical
 
@@ -626,6 +694,7 @@ const SliderComponent = createRefComponent(
         valueIndexToChangeRef={valueIndexToChangeRef}
         thumbs={thumbRefs.current}
         values={values}
+        stepThumb={stepThumb}
         orientation={orientation}
         size={sizeProp}
       >
@@ -636,7 +705,7 @@ const SliderComponent = createRefComponent(
           ref={composedRefs as any}
           min={min}
           max={max}
-          onSlideEnd={onSlideEnd}
+          onSlideEnd={disabled ? undefined : onSlideEnd}
           onSlideStart={
             disabled
               ? undefined
@@ -659,10 +728,7 @@ const SliderComponent = createRefComponent(
               const isSkipKey =
                 isPageKey || (event.shiftKey && ARROW_KEYS.includes(event.key))
               const multiplier = isSkipKey ? 10 : 1
-              const atIndex = valueIndexToChangeRef.current
-              const value = values[atIndex]
-              const stepInDirection = step * multiplier * stepDirection
-              updateValues(value + stepInDirection, atIndex)
+              stepThumb(valueIndexToChangeRef.current, multiplier * stepDirection)
             }
           }}
         />

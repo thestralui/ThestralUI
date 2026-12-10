@@ -15,7 +15,10 @@ const partNames = [
   'shorthands',
 ] as const
 
-export function ConfigRevisionCheck({ config }: { config: ThestralUIInternalConfig }) {
+const useRevisionMarker =
+  process.env.NODE_ENV === 'production' ? () => null : useDevelopmentRevision
+
+function useDevelopmentRevision(config: ThestralUIInternalConfig) {
   const ref = React.useRef<HTMLSpanElement>(null)
   const checked = React.useRef(false)
   const client = getConfigRevisionSnapshot(config)
@@ -42,6 +45,14 @@ export function ConfigRevisionCheck({ config }: { config: ThestralUIInternalConf
       `[thestralui] Server/client config revision mismatch during hydration: server "${serverRevision}", client "${client.revision}". Differing parts: ${differingParts.join(', ') || 'unknown'}. Every input to the config revision must have identical names and queries in both environments; values may be omitted from an optimized client config, but their theme, variable, token, font, media, and shorthand names must remain.`
     )
   }, [client.revision, clientParts])
+
+  return { ref, client, clientParts }
+}
+
+export function ConfigRevisionCheck({ config }: { config: ThestralUIInternalConfig }) {
+  const marker = useRevisionMarker(config)
+  if (!marker) return null
+  const { ref, client, clientParts } = marker
 
   return (
     <span

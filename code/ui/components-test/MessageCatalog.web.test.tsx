@@ -3,6 +3,7 @@ import { AlertDialog } from '@thestralui/alert-dialog'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { MessageProvider, ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { Dialog } from '@thestralui/dialog'
+import { SystemStepper } from '@thestralui/glass/native'
 import { Slider } from '@thestralui/slider'
 import { Toast, toast } from '@thestralui/toast'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
@@ -75,12 +76,14 @@ test('composes scoped translations and gives component labels precedence', async
     'slider.minimum': 'Début',
     'slider.maximum': 'Fin',
     'slider.value': 'Sur {total}, valeur {index}',
+    'stepper.increase': 'Ajouter {label}',
   }
   const content = (override: boolean) => (
     <ThestralUIProvider config={config} defaultTheme="light">
       <MessageProvider messages={messages}>
         <MessageProvider messages={{ 'dialog.close': 'Fermer le dialogue' }}>
           <Controls override={override} />
+          <SystemStepper label="Items $&" value={2} onValueChange={() => {}} />
         </MessageProvider>
       </MessageProvider>
     </ThestralUIProvider>
@@ -90,6 +93,7 @@ test('composes scoped translations and gives component labels precedence', async
     toast('Test')
   })
   expect(screen.getByRole('button', { name: 'Fermer le dialogue' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Ajouter Items $&' })).toBeVisible()
   expect(screen.getByRole('button', { name: messages['toast.close'] })).toBeVisible()
   expect(screen.getByRole('region', { name: 'Avis alt+T' })).toBeVisible()
   for (const name of ['Début', 'Fin', 'Sur 3, valeur 2']) {

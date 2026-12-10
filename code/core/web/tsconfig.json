@@ -34,9 +34,6 @@
     },
     {
       "path": "../use-event"
-    },
-    {
-      "path": "../use-force-update"
     }
   ],
   "exclude": [

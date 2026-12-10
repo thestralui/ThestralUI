@@ -54,3 +54,32 @@ withSourceFixture('unused-library', (root) => {
   assert.ok(!seeded.output.includes('public-api.ts'), seeded.output)
 })
 console.log('PASS unused-library seeded fixture')
+
+withSourceFixture('unused-library', (root) => {
+  const dir = join(root, 'code/ui/sample')
+  const src = join(dir, 'src')
+  mkdirSync(src, { recursive: true })
+  writeFileSync(
+    join(root, 'package.json'),
+    JSON.stringify({ name: 'fixture', workspaces: ['code/ui/*'] })
+  )
+  writeFileSync(
+    join(dir, 'package.json'),
+    JSON.stringify({ name: 'sample', source: 'src/index.ts' })
+  )
+  writeFileSync(join(src, 'index.ts'), "export { live } from './feature'\n")
+  writeFileSync(join(src, 'feature.ts'), "export const live = 'browser'\n")
+  writeFileSync(join(src, 'feature.ios.ts'), "export const live = 'ios'\n")
+  const native = join(src, 'feature.native.ts')
+  writeFileSync(native, "export const live = 'android'\n")
+  const clean = runFixtureGate(root, ['unused-library'])
+  assert.equal(clean.status, 0, clean.output)
+
+  writeFileSync(native, "export const live = 'android'\nexport const abandoned = true\n")
+  writeFileSync(join(src, 'detached.native.ts'), 'export const detached = true\n')
+  const seeded = runFixtureGate(root, ['unused-library'])
+  assert.equal(seeded.status, 1, seeded.output)
+  assert.match(seeded.output, /feature\.native\.ts:2 \[unused-export\] abandoned/)
+  assert.match(seeded.output, /detached\.native\.ts \[unused-file\]/)
+  assert.match(seeded.output, /2 findings, 0 baseline rows/)
+})

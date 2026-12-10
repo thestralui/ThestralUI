@@ -2,13 +2,15 @@ import { isAndroid } from '@thestralui/constants'
 import { hooks } from '../setupHooks'
 import type { Insets, LayoutEvent, ThestralUIComponentStateRef } from '../types'
 
-const nativeTargetSize = 44
+export const webPressTarget =
+  ':is([data-pressable],.t_press_target,:where(.is_View,.is_Text,.is_DOM):is(button,[role=button],[role=checkbox],[role=combobox],[role=link],[role=radio],[role=switch],[role=tab]))'
+
+const nativeTargetSize = isAndroid ? 48 : 44
 
 function insetFor(dimension: unknown, density?: number) {
-  const inset = Math.max(
-    0,
-    (nativeTargetSize - (typeof dimension === 'number' ? dimension : 0)) / 2
-  )
+  // An unmeasured or collapsed row could otherwise claim its neighbor's center.
+  if (typeof dimension !== 'number' || dimension <= 0) return 0
+  const inset = Math.max(0, (nativeTargetSize - dimension) / 2)
   if (!density) return inset
 
   // Android converts dp to float pixels, then truncates hit insets to integers.
@@ -49,6 +51,7 @@ export function applyNativePressTarget(
   state: ThestralUIComponentStateRef & { pressInsets?: { x: number; y: number } },
   density?: number
 ) {
+  if (process.env.THESTRALUI_TARGET === 'web') return
   if (density === undefined && isAndroid)
     density = hooks.getBaseViews?.().getPixelRatio?.()
   const requested = props.hitSlop
@@ -63,6 +66,7 @@ export function applyNativePressTarget(
 
   const onLayout = props.onLayout
   props.onLayout = (event) => {
+    if (state.layoutDisconnected) return
     const { width, height } = event.nativeEvent.layout
     const nextX = insetFor(width, density)
     const nextY = insetFor(height, density)

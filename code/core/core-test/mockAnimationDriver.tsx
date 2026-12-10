@@ -13,14 +13,20 @@ export function createMockAnimationDriver(options?: {
   avoidReRenders?: boolean
   inputStyle?: 'css' | 'value'
   emissions?: EmittedStyle[]
-}): AnimationDriverWithAnimatedNumbers {
+}) {
   const emissions = options?.emissions
   return {
     inputStyle: options?.inputStyle ?? 'value',
     outputStyle: 'inline',
     avoidReRenders: options?.avoidReRenders ?? false,
     animations: {} as any,
-    useAnimations: ({ style, useStyleEmitter }) => {
+    useAnimations: ({
+      style,
+      useStyleEmitter,
+    }: Pick<
+      Parameters<AnimationDriverWithAnimatedNumbers['useAnimations']>[0],
+      'style' | 'useStyleEmitter'
+    >) => {
       useStyleEmitter?.((nextStyle, effectiveTransition) => {
         emissions?.push({ style: nextStyle, transition: effectiveTransition })
       })
@@ -40,5 +46,5 @@ export function createMockAnimationDriver(options?: {
     useAnimatedNumberReaction: (() => {
       throw new Error('not implemented in mock driver')
     }) as any,
-  }
+  } satisfies AnimationDriverWithAnimatedNumbers
 }

@@ -21,7 +21,9 @@ test('retains the largest viewport without measuring layout on each sheet render
       },
     },
   })
-  const { getMaxViewportHeight } = await import('../sheet/src/webViewport')
+  const { getMaxViewportHeight, trackSheetViewport } =
+    await import('../sheet/src/webViewport')
+  const release = trackSheetViewport()
 
   expect(getMaxViewportHeight()).toBe(852)
   readLayoutHeight.mockClear()
@@ -44,6 +46,7 @@ test('retains the largest viewport without measuring layout on each sheet render
   viewport.height = 1100
   viewport.dispatchEvent(new Event('resize'))
   expect(getMaxViewportHeight()).toBe(1100)
+  release()
 })
 
 test('the visible viewport follows the larger of layout and inner height without reading layout', async () => {
@@ -63,7 +66,9 @@ test('the visible viewport follows the larger of layout and inner height without
       },
     },
   })
-  const { getVisibleViewportHeight } = await import('../sheet/src/webViewport')
+  const { getVisibleViewportHeight, trackSheetViewport } =
+    await import('../sheet/src/webViewport')
+  const release = trackSheetViewport()
 
   expect(getVisibleViewportHeight()).toBe(695)
 
@@ -84,4 +89,5 @@ test('the visible viewport follows the larger of layout and inner height without
   browser.innerHeight = 600
   browser.dispatchEvent(new Event('resize'))
   expect(getVisibleViewportHeight()).toBe(600)
+  release()
 })

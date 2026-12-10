@@ -2,7 +2,9 @@ import { execSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import {
+  cpSync,
   existsSync,
+  mkdtempSync,
   mkdirSync,
   readFileSync,
   writeFileSync,
@@ -182,14 +184,21 @@ describe('thestralui-build integration test', () => {
   })
 
   it('keeps inferred native props strict in emitted consumers', () => {
-    execSync('bun run build', {
-      cwd: inferredNativePropsPath,
-      env: { ...process.env, SKIP_JS: '1' },
-    })
-    execSync(
-      'node ../../../thestralui-tsgo.js --ignoreConfig --noEmit --strict --skipLibCheck --module Preserve --moduleResolution Bundler --target es2020 --types node,react consumer.ts',
-      { cwd: inferredNativePropsPath }
-    )
+    const fixture = mkdtempSync(join(__dirname, 'fixtures', '.inferred-native-props-'))
+    try {
+      for (const input of ['package.json', 'tsconfig.json', 'src', 'consumer.ts']) {
+        cpSync(join(inferredNativePropsPath, input), join(fixture, input), {
+          recursive: true,
+        })
+      }
+      execSync('bun run build', { cwd: fixture, env: { ...process.env, SKIP_JS: '1' } })
+      execSync(
+        'node ../../../thestralui-tsgo.js --ignoreConfig --noEmit --strict --skipLibCheck --module Preserve --moduleResolution Bundler --target es2020 --types node,react consumer.ts',
+        { cwd: fixture }
+      )
+    } finally {
+      rmSync(fixture, { recursive: true, force: true })
+    }
   })
 
   it('should bundle the package correctly', () => {
@@ -740,7 +749,6 @@ describe('thestralui-build integration test', () => {
   })
 
   afterAll(() => {
-    rmSync(join(inferredNativePropsPath, 'types'), { recursive: true, force: true })
     // Clean up dist directory after tests
     execSync('rm -rf dist && rm -rf types', { cwd: simplePackagePath })
     execSync('rm -rf dist', { cwd: jsMainPackagePath })

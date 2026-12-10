@@ -1,12 +1,25 @@
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { useId } from 'react'
-import { getSetting } from '../config'
+import { highContrastName } from '../helpers/themes'
+import { useHighContrast } from '../hooks/useHighContrast'
+import { getConfig, getSetting } from '../config'
 import { THEME_CLASSNAME_PREFIX } from '../constants/constants'
 import type { ThemeProviderProps } from '../types'
 import { Theme } from './Theme'
 
+function useNativeTheme(name: ThemeProviderProps['defaultTheme']) {
+  const high = useHighContrast()
+  const variant = high && name && highContrastName(name)
+  return variant && variant in getConfig().themes ? variant : name
+}
+
+const usePlatformTheme: typeof useNativeTheme =
+  process.env.THESTRALUI_TARGET === 'native' ? useNativeTheme : (name) => name
+
 export const ThemeProvider = (props: ThemeProviderProps) => {
   'use no memo'
+
+  const name = usePlatformTheme(props.defaultTheme)
 
   // a subtree root shares its document with a page that has its own theme, so
   // the document-level class is not its to write
@@ -35,7 +48,7 @@ export const ThemeProvider = (props: ThemeProviderProps) => {
   return (
     <Theme
       className={props.className}
-      name={props.defaultTheme}
+      name={name}
       forceClassName={forceClassName}
       // @ts-expect-error
       _isRoot={useId}

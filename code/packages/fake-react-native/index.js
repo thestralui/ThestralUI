@@ -18,6 +18,56 @@ const emtpyComponent = () => null
 // Mock usePressability for testing - returns empty event handlers
 const usePressabilityMock = () => ({})
 
+let rendererPressability
+function useRendererPressability(config) {
+  if (!rendererPressability) {
+    try {
+      for (const peer of [
+        'react-native/package.json',
+        '@babel/core',
+        '@react-native/babel-preset',
+      ]) {
+        require.resolve(peer)
+      }
+    } catch (error) {
+      if (error.code !== 'MODULE_NOT_FOUND') throw error
+      rendererPressability = usePressabilityMock
+    }
+    rendererPressability ??= require('./pressability')
+  }
+  return rendererPressability(config)
+}
+
+function Pressable(props) {
+  const { children, style, onPressIn, onPressOut } = props
+  const [pressed, setPressed] = React.useState(false)
+  const tracksPressed = typeof style === 'function' || typeof children === 'function'
+  const handlers = useRendererPressability({
+    ...props,
+    delayPressIn: props.unstable_pressDelay,
+    pressRectOffset: props.pressRetentionOffset,
+    onPressIn(event) {
+      if (tracksPressed) setPressed(true)
+      onPressIn?.(event)
+    },
+    onPressOut(event) {
+      if (tracksPressed) setPressed(false)
+      onPressOut?.(event)
+    },
+  })
+  const state = { pressed: pressed || props.testOnly_pressed === true }
+  return React.createElement(
+    'Pressable',
+    {
+      // React 19 includes the caller's host ref in props.
+      ...props,
+      ...handlers,
+      style: typeof style === 'function' ? style(state) : style,
+    },
+    typeof children === 'function' ? children(state) : children
+  )
+}
+
 // real context: consumers (thestralui's useChildren) call React.useContext on it,
 // the proxyWorm fallback object would break that
 const TextAncestorContext = React.createContext(false)
@@ -67,7 +117,7 @@ function proxyWorm() {
       TextInput: createMockComponent('TextInput'),
       ScrollView: createMockComponent('ScrollView'),
       FlatList: createMockComponent('FlatList'),
-      Pressable: createMockComponent('Pressable'),
+      Pressable,
       Animated,
       NativeModules: {},
       PanResponder,
@@ -111,6 +161,8 @@ const proxy = proxyWorm()
 module.exports = proxy
 module.exports.default = proxy
 module.exports.Platform = proxy.Platform
+module.exports.PlatformColor = (...names) =>
+  proxy.Platform.OS === 'android' ? { resource_paths: names } : { semantic: names }
 module.exports.StyleSheet = proxy.StyleSheet
 module.exports.Image = proxy.Image
 module.exports.View = proxy.View

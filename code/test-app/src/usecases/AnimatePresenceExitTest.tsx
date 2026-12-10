@@ -38,7 +38,7 @@ export function AnimatePresenceExitTest() {
       <Paragraph>
         Exit time: {last === undefined ? 'N/A' : Math.round(last) + 'ms'}
       </Paragraph>
-      {last !== undefined && <Paragraph>{last < 100 ? '✓ PASS' : '✗ FAIL'}</Paragraph>}
+      {last !== undefined && <Paragraph>{last < 100 ? 'PASS' : 'FAIL'}</Paragraph>}
     </YStack>
   )
 }

@@ -2,6 +2,8 @@ import { isWeb } from '@thestralui/constants'
 import { simpleHash } from '@thestralui/helpers'
 
 import { getConfig } from './config'
+import { isVariable } from './helpers/resolveVariableValue'
+export { isVariable } from './helpers/resolveVariableValue'
 import type { PxValue, TokenCategories, Variable } from './types'
 
 const isProd = process.env.NODE_ENV === 'production'
@@ -65,10 +67,6 @@ export function variableToString(vrble?: any, getValue = false) {
     return vrble
   }
   return `${vrble || ''}`
-}
-
-export function isVariable(v: Variable | any): v is Variable {
-  return v && typeof v === 'object' && 'isVar' in v
 }
 
 export function getVariable(

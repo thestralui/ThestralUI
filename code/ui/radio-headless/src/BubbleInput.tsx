@@ -1,5 +1,4 @@
 import React from 'react'
-import { usePrevious } from '@thestralui/use-previous'
 
 interface BubbleInputProps extends Omit<React.HTMLProps<HTMLInputElement>, 'checked'> {
   checked: boolean
@@ -11,11 +10,12 @@ interface BubbleInputProps extends Omit<React.HTMLProps<HTMLInputElement>, 'chec
 export const BubbleInput = (props: BubbleInputProps) => {
   const { checked, bubbles = true, isHidden, accentColor, ...inputProps } = props
   const ref = React.useRef<HTMLInputElement>(null)
-  const prevChecked = usePrevious(checked)
+  const previous = React.useRef(checked)
 
   // Bubble checked change to parents (e.g form change event)
   React.useEffect(() => {
-    if (prevChecked === checked) return
+    if (previous.current === checked) return
+    previous.current = checked
     const input = ref.current!
     const setChecked = Object.getOwnPropertyDescriptor(
       window.HTMLInputElement.prototype,
@@ -25,7 +25,7 @@ export const BubbleInput = (props: BubbleInputProps) => {
       setChecked.call(input, checked)
       input.dispatchEvent(new Event('click', { bubbles }))
     }
-  }, [prevChecked, checked, bubbles])
+  }, [checked, bubbles])
 
   return (
     <input

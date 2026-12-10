@@ -9,7 +9,7 @@ import {
 } from '../helpers/nativeStyleEngine'
 import { warnOnce } from '../helpers/warnOnce'
 import { useThemeWithState } from '../hooks/useTheme'
-import { ThemeStateContext } from '../hooks/useThemeState'
+import { getThemeProviderScope, ThemeStateContext } from '../hooks/useThemeState'
 import type { ThemeState, UseThemeWithStateProps } from '../types'
 import { ThemeDebug } from './ThemeDebug'
 
@@ -93,7 +93,7 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
   }
 
   children = (
-    <ThemeStateContext.Provider value={themeState.id}>
+    <ThemeStateContext.Provider value={getThemeProviderScope(themeState)!}>
       {children}
     </ThemeStateContext.Provider>
   )

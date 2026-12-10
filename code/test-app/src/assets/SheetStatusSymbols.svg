@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <desc>Rebuild with npx svg2ttf@6.1.0 --ts 1735689600 SheetStatusSymbols.svg SheetStatusSymbols.ttf</desc>
+  <defs>
+    <font id="SheetStatusSymbols" horiz-adv-x="1024">
+      <font-face font-family="SheetStatusSymbols" units-per-em="1024" ascent="896" descent="-128"/>
+      <missing-glyph horiz-adv-x="1024"/>
+      <glyph glyph-name="check" unicode="&#x2713;"
+        d="M128 338 L216 426 L384 258 L808 682 L896 594 L384 82 Z"/>
+      <glyph glyph-name="cross" unicode="&#x2717;"
+        d="M190 660 L270 740 L512 498 L754 740 L834 660 L592 418
+           L834 176 L754 96 L512 338 L270 96 L190 176 L432 418 Z"/>
+      <glyph glyph-name="circle" unicode="&#x25CB;"
+        d="M512 740 A330 330 0 1 1 512 80 A330 330 0 1 1 512 740 Z
+           M512 646 A236 236 0 1 0 512 174 A236 236 0 1 0 512 646 Z"/>
+    </font>
+  </defs>
+</svg>

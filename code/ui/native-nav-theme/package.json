@@ -7,7 +7,9 @@
   "files": [
     "src",
     "types",
-    "dist"
+    "dist",
+    "expo-module.config.json",
+    "ios"
   ],
   "type": "module",
   "sideEffects": false,
@@ -24,6 +26,24 @@
       "import": "./dist/esm/index.mjs",
       "require": "./dist/cjs/index.cjs",
       "default": "./dist/esm/index.mjs"
+    },
+    "./tabs": {
+      "types": "./types/tabs.d.ts",
+      "react-native": "./dist/esm/tabs.native.js",
+      "browser": "./dist/esm/tabs.mjs",
+      "module": "./dist/esm/tabs.mjs",
+      "import": "./dist/esm/tabs.mjs",
+      "require": "./dist/cjs/tabs.cjs",
+      "default": "./dist/esm/tabs.mjs"
+    },
+    "./stack": {
+      "types": "./types/stack.d.ts",
+      "react-native": "./dist/esm/stack.native.js",
+      "browser": "./dist/esm/stack.mjs",
+      "module": "./dist/esm/stack.mjs",
+      "import": "./dist/esm/stack.mjs",
+      "require": "./dist/cjs/stack.cjs",
+      "default": "./dist/esm/stack.mjs"
     }
   },
   "publishConfig": {},
@@ -39,7 +59,12 @@
     "test:types": "tsc --noEmit -p test"
   },
   "dependencies": {
-    "@thestralui/web": "workspace:*"
+    "@thestralui/glass": "workspace:*",
+    "@thestralui/react-native-svg": "workspace:*",
+    "@thestralui/stacks": "workspace:*",
+    "@thestralui/web": "workspace:*",
+    "sf-symbols-typescript": "^2.2.0",
+    "@thestralui/react-native-web-lite": "workspace:*"
   },
   "devDependencies": {
     "@react-navigation/bottom-tabs": "8.0.0-alpha.57",
@@ -50,16 +75,25 @@
     "react": "19.3.0",
     "react-test-renderer": "19.3.0",
     "vitest": "4.1.11",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "expo-router": "58.0.23",
+    "react-native": "0.88.0",
+    "react-native-safe-area-context": "5.10.1"
   },
   "peerDependencies": {
+    "react-dom": ">=19",
     "@react-navigation/bottom-tabs": "^7 || ^8.0.0-0",
     "@react-navigation/native": "^7 || ^8.0.0-0",
     "@react-navigation/native-stack": "^7 || ^8.0.0-0",
     "react": ">=19",
-    "react-native-screens": "^4"
+    "react-native-screens": "^4",
+    "react-native-safe-area-context": ">=5.4",
+    "expo-modules-core": "*"
   },
   "peerDependenciesMeta": {
+    "react-dom": {
+      "optional": true
+    },
     "@react-navigation/bottom-tabs": {
       "optional": true
     },
@@ -70,6 +104,12 @@
       "optional": true
     },
     "react-native-screens": {
+      "optional": true
+    },
+    "react-native-safe-area-context": {
+      "optional": true
+    },
+    "expo-modules-core": {
       "optional": true
     }
   },

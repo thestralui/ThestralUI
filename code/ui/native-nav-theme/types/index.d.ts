@@ -1,5 +1,6 @@
+import { type TypographyOptions } from '@thestralui/web/typography';
 type ThemeTokens = Readonly<Record<string, unknown>>;
-export declare function createNativeNavigationTheme(tokens: ThemeTokens, scheme: 'light' | 'dark'): {
+export declare function createNativeNavigationTheme(tokens: ThemeTokens, scheme: 'light' | 'dark', typography?: TypographyOptions): {
     dark: boolean;
     colors: {
         primary: string;
@@ -11,21 +12,21 @@ export declare function createNativeNavigationTheme(tokens: ThemeTokens, scheme:
         inactive: string;
     };
     fonts: {
-        readonly regular: {
-            readonly fontFamily: "System" | "sans-serif" | "system-ui, sans-serif";
-            readonly fontWeight: '400';
+        regular: {
+            fontFamily: string;
+            fontWeight: "100" | "200" | "300" | "400" | "500" | "600" | "700" | "800" | "900";
         };
-        readonly medium: {
-            readonly fontFamily: "System" | "sans-serif" | "system-ui, sans-serif";
-            readonly fontWeight: '500';
+        medium: {
+            fontFamily: string;
+            fontWeight: "100" | "200" | "300" | "400" | "500" | "600" | "700" | "800" | "900";
         };
-        readonly bold: {
-            readonly fontFamily: "System" | "sans-serif" | "system-ui, sans-serif";
-            readonly fontWeight: '600';
+        bold: {
+            fontFamily: string;
+            fontWeight: "100" | "200" | "300" | "400" | "500" | "600" | "700" | "800" | "900";
         };
-        readonly heavy: {
-            readonly fontFamily: "System" | "sans-serif" | "system-ui, sans-serif";
-            readonly fontWeight: '700';
+        heavy: {
+            fontFamily: string;
+            fontWeight: "100" | "200" | "300" | "400" | "500" | "600" | "700" | "800" | "900";
         };
     };
 };
@@ -89,23 +90,28 @@ export declare function useNativeNavigationTheme(): {
             inactive: string;
         };
         fonts: {
-            readonly regular: {
-                readonly fontFamily: "System" | "sans-serif" | "system-ui, sans-serif";
-                readonly fontWeight: '400';
+            regular: {
+                fontFamily: string;
+                fontWeight: "100" | "200" | "300" | "400" | "500" | "600" | "700" | "800" | "900";
             };
-            readonly medium: {
-                readonly fontFamily: "System" | "sans-serif" | "system-ui, sans-serif";
-                readonly fontWeight: '500';
+            medium: {
+                fontFamily: string;
+                fontWeight: "100" | "200" | "300" | "400" | "500" | "600" | "700" | "800" | "900";
             };
-            readonly bold: {
-                readonly fontFamily: "System" | "sans-serif" | "system-ui, sans-serif";
-                readonly fontWeight: '600';
+            bold: {
+                fontFamily: string;
+                fontWeight: "100" | "200" | "300" | "400" | "500" | "600" | "700" | "800" | "900";
             };
-            readonly heavy: {
-                readonly fontFamily: "System" | "sans-serif" | "system-ui, sans-serif";
-                readonly fontWeight: '700';
+            heavy: {
+                fontFamily: string;
+                fontWeight: "100" | "200" | "300" | "400" | "500" | "600" | "700" | "800" | "900";
             };
         };
+    };
+    surfaces: {
+        hover: string;
+        press: string;
+        selected: string;
     };
     nativeStackScreenOptions: {
         headerStyle: {

@@ -41,8 +41,14 @@ const themes = {
   },
 }
 
+const base = createV6Config({ themes, colorTokens })
+// The dashboard uses literal dimensions. Its Sheet and Button island uses
+// the standard sizing and spacing scales alongside the theme colors.
+const { color, radius, size, space } = base.tokens
+
 export const config = createThestralUI({
-  ...createV6Config({ themes, colorTokens }),
+  ...base,
+  tokens: { color, radius, size, space },
   animations: animationsCSS,
 })
 

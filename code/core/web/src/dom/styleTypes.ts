@@ -446,6 +446,7 @@ interface TextStyle {
   fontStyle?: 'normal' | 'italic'
   // readonly so an `as const` style literal still assigns (#2787)
   fontVariant?: readonly FontVariantValue[]
+  fontVariationSettings?: string | Readonly<Record<string, number>>
   fontWeight?:
     | 'normal'
     | 'bold'

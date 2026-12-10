@@ -1778,7 +1778,13 @@
     "@thestralui/core#createThestralUI": {
       "gzip": 18280,
       "brotli": 18810,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 19404,
+        "brotli": 20030,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/core#createTokens": {
       "gzip": 1080,
@@ -1935,6 +1941,12 @@
       "brotli": 349,
       "probe": "function"
     },
+    "@thestralui/core#hasNativeRadiusDrawing": {
+      "gzip": 245,
+      "brotli": 223,
+      "probe": "function",
+      "reason": "The public native corner-radius capability and layout resolver is available through this entry."
+    },
     "@thestralui/core#hooks": {
       "gzip": 82,
       "brotli": 66,
@@ -1948,7 +1960,13 @@
     "@thestralui/core#insertFont": {
       "gzip": 9618,
       "brotli": 9819,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 10075,
+        "brotli": 10374,
+        "probe": "function",
+        "reason": "Font changes invalidate the active revision, including its language font lookup, token resolution and CSS slot cache."
+      }
     },
     "@thestralui/core#insertStyleRules": {
       "gzip": 608,
@@ -1958,7 +1976,13 @@
     "@thestralui/core#installThestralUIConfig": {
       "gzip": 8834,
       "brotli": 9084,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 9670,
+        "brotli": 9955,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/core#isAndroid": {
       "gzip": 307,
@@ -2135,6 +2159,12 @@
       "brotli": 180,
       "probe": "object"
     },
+    "@thestralui/core#resolveNativeRadii": {
+      "gzip": 588,
+      "brotli": 603,
+      "probe": "function",
+      "reason": "The public native corner-radius capability and layout resolver is available through this entry."
+    },
     "@thestralui/core#resolveSizing": {
       "gzip": 888,
       "brotli": 866,
@@ -2153,7 +2183,13 @@
     "@thestralui/core#setConfig": {
       "gzip": 8214,
       "brotli": 8450,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 9009,
+        "brotli": 9279,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/core#setMediaState": {
       "gzip": 93,
@@ -2288,12 +2324,24 @@
     "@thestralui/core#updateConfig": {
       "gzip": 8195,
       "brotli": 8428,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 8996,
+        "brotli": 9265,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/core#updateFont": {
       "gzip": 9622,
       "brotli": 9823,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 10088,
+        "brotli": 10383,
+        "probe": "function",
+        "reason": "Font changes invalidate the active revision, including its language font lookup, token resolution and CSS slot cache."
+      }
     },
     "@thestralui/core#updateMediaListeners": {
       "gzip": 290,
@@ -2365,6 +2413,12 @@
       "brotli": 177,
       "probe": "function"
     },
+    "@thestralui/core#useHighContrast": {
+      "gzip": 262,
+      "brotli": 242,
+      "probe": "function",
+      "reason": "This entry exposes system contrast, scheme or tint state for platform-aware rendering."
+    },
     "@thestralui/core#useIsClientOnly": {
       "gzip": 151,
       "brotli": 135,
@@ -2414,6 +2468,12 @@
       "gzip": 2473,
       "brotli": 2524,
       "probe": "function"
+    },
+    "@thestralui/core#useThemeScheme": {
+      "gzip": 2309,
+      "brotli": 2369,
+      "probe": "function",
+      "reason": "This entry exposes system contrast, scheme or tint state for platform-aware rendering."
     },
     "@thestralui/core#validStyles": {
       "gzip": 3626,
@@ -2871,6 +2931,12 @@
       "brotli": 129633,
       "probe": "function"
     },
+    "@thestralui/core/native#hasNativeRadiusDrawing": {
+      "gzip": 102386,
+      "brotli": 101294,
+      "probe": "function",
+      "reason": "The public native corner-radius capability and layout resolver is available through this entry."
+    },
     "@thestralui/core/native#hooks": {
       "gzip": 130379,
       "brotli": 129636,
@@ -3070,6 +3136,12 @@
       "gzip": 130379,
       "brotli": 129633,
       "probe": "object"
+    },
+    "@thestralui/core/native#resolveNativeRadii": {
+      "gzip": 102386,
+      "brotli": 101292,
+      "probe": "function",
+      "reason": "The public native corner-radius capability and layout resolver is available through this entry."
     },
     "@thestralui/core/native#resolveSizing": {
       "gzip": 130379,
@@ -3301,6 +3373,12 @@
       "brotli": 129636,
       "probe": "function"
     },
+    "@thestralui/core/native#useHighContrast": {
+      "gzip": 102384,
+      "brotli": 101293,
+      "probe": "function",
+      "reason": "This entry exposes system contrast, scheme or tint state for platform-aware rendering."
+    },
     "@thestralui/core/native#useIsClientOnly": {
       "gzip": 130379,
       "brotli": 129634,
@@ -3350,6 +3428,12 @@
       "gzip": 130379,
       "brotli": 129634,
       "probe": "function"
+    },
+    "@thestralui/core/native#useThemeScheme": {
+      "gzip": 102386,
+      "brotli": 101293,
+      "probe": "function",
+      "reason": "This entry exposes system contrast, scheme or tint state for platform-aware rendering."
     },
     "@thestralui/core/native#validStyles": {
       "gzip": 130379,
@@ -3750,6 +3834,12 @@
       "brotli": 86230,
       "probe": "function"
     },
+    "@thestralui/core/native-test#hasNativeRadiusDrawing": {
+      "gzip": 95726,
+      "brotli": 94248,
+      "probe": "function",
+      "reason": "The public native corner-radius capability and layout resolver is available through this entry."
+    },
     "@thestralui/core/native-test#hooks": {
       "gzip": 87513,
       "brotli": 86227,
@@ -3949,6 +4039,12 @@
       "gzip": 87513,
       "brotli": 86227,
       "probe": "object"
+    },
+    "@thestralui/core/native-test#resolveNativeRadii": {
+      "gzip": 95725,
+      "brotli": 94250,
+      "probe": "function",
+      "reason": "The public native corner-radius capability and layout resolver is available through this entry."
     },
     "@thestralui/core/native-test#resolveSizing": {
       "gzip": 87513,
@@ -4180,6 +4276,12 @@
       "brotli": 86226,
       "probe": "function"
     },
+    "@thestralui/core/native-test#useHighContrast": {
+      "gzip": 95725,
+      "brotli": 94249,
+      "probe": "function",
+      "reason": "This entry exposes system contrast, scheme or tint state for platform-aware rendering."
+    },
     "@thestralui/core/native-test#useIsClientOnly": {
       "gzip": 87513,
       "brotli": 86230,
@@ -4229,6 +4331,12 @@
       "gzip": 87513,
       "brotli": 86230,
       "probe": "function"
+    },
+    "@thestralui/core/native-test#useThemeScheme": {
+      "gzip": 95725,
+      "brotli": 94249,
+      "probe": "function",
+      "reason": "This entry exposes system contrast, scheme or tint state for platform-aware rendering."
     },
     "@thestralui/core/native-test#validStyles": {
       "gzip": 87513,
@@ -4374,7 +4482,13 @@
     "@thestralui/core/static-resolve#createThestralUI": {
       "gzip": 16415,
       "brotli": 16930,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 17439,
+        "brotli": 18010,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/core/static-resolve#getConfig": {
       "gzip": 251,
@@ -4414,7 +4528,13 @@
     "@thestralui/core/static-resolve#installThestralUIConfig": {
       "gzip": 8809,
       "brotli": 9064,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 9660,
+        "brotli": 9949,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/core/static-resolve#resolveStatic": {
       "gzip": 20391,
@@ -4434,12 +4554,24 @@
     "@thestralui/core/static-resolve#setConfig": {
       "gzip": 8191,
       "brotli": 8410,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 8988,
+        "brotli": 9271,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/core/static-resolve#updateConfig": {
       "gzip": 8175,
       "brotli": 8404,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 8975,
+        "brotli": 9254,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/core/theme-update": {
       "gzip": 9939,
@@ -5582,6 +5714,624 @@
       "gzip": 35322,
       "brotli": 36238,
       "probe": "function"
+    },
+    "@thestralui/glass-runtime": {
+      "gzip": 34782,
+      "brotli": 35633,
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime#Glass": {
+      "gzip": 34721,
+      "brotli": 35650,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/action": {
+      "gzip": 79275,
+      "brotli": 79983,
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/action#ActionPresentationProvider": {
+      "gzip": 55453,
+      "brotli": 56269,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/action#ContextMenu": {
+      "gzip": 67913,
+      "brotli": 68763,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/action#EditMenu": {
+      "gzip": 67913,
+      "brotli": 68763,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/action#GlassButton": {
+      "gzip": 69094,
+      "brotli": 69962,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/action#PopUpButton": {
+      "gzip": 69230,
+      "brotli": 70105,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/action#PullDownButton": {
+      "gzip": 69122,
+      "brotli": 69994,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/action#SelectableText": {
+      "gzip": 32493,
+      "brotli": 33276,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/action#SystemFilterChip": {
+      "gzip": 69259,
+      "brotli": 70135,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/action#useActionPresentation": {
+      "gzip": 276,
+      "brotli": 255,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native": {
+      "gzip": 96421,
+      "brotli": 98294,
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#CardInteraction": {
+      "gzip": 32501,
+      "brotli": 33225,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#Chart": {
+      "gzip": 37702,
+      "brotli": 38455,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#CommandScope": {
+      "gzip": 448,
+      "brotli": 411,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#Gauge": {
+      "gzip": 36439,
+      "brotli": 37142,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#GlassBackdrop": {
+      "gzip": 127,
+      "brotli": 101,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#LivePhoto": {
+      "gzip": 125,
+      "brotli": 101,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#Map": {
+      "gzip": 40585,
+      "brotli": 41337,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#PageIndicator": {
+      "gzip": 35893,
+      "brotli": 36724,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#SwipeActionRow": {
+      "gzip": 151,
+      "brotli": 130,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#SystemColorWell": {
+      "gzip": 36890,
+      "brotli": 37678,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#SystemDatePicker": {
+      "gzip": 38666,
+      "brotli": 39418,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#SystemPicker": {
+      "gzip": 37269,
+      "brotli": 38049,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#SystemSegmentedControl": {
+      "gzip": 37125,
+      "brotli": 37932,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#SystemServiceButton": {
+      "gzip": 126,
+      "brotli": 102,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#SystemSlider": {
+      "gzip": 37189,
+      "brotli": 37978,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#SystemStepper": {
+      "gzip": 38156,
+      "brotli": 38831,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#SystemSymbol": {
+      "gzip": 571,
+      "brotli": 558,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#SystemToggle": {
+      "gzip": 36892,
+      "brotli": 37673,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#SystemWindowTint": {
+      "gzip": 67,
+      "brotli": 45,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#WebView": {
+      "gzip": 81371,
+      "brotli": 82779,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#addWalletPass": {
+      "gzip": 111,
+      "brotli": 91,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#authorizeApplePayment": {
+      "gzip": 112,
+      "brotli": 92,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#canMakeApplePayment": {
+      "gzip": 107,
+      "brotli": 85,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#chooseLivePhoto": {
+      "gzip": 112,
+      "brotli": 92,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#performHaptic": {
+      "gzip": 529,
+      "brotli": 513,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#signInWithApple": {
+      "gzip": 112,
+      "brotli": 92,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#systemColorTokens": {
+      "gzip": 209,
+      "brotli": 190,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#usePullToRefresh": {
+      "gzip": 120,
+      "brotli": 101,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#useSystemPreferences": {
+      "gzip": 522,
+      "brotli": 509,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#useUndoHistory": {
+      "gzip": 576,
+      "brotli": 571,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json": {
+      "gzip": 930,
+      "brotli": 903,
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#default": {
+      "gzip": 718,
+      "brotli": 685,
+      "probe": "object",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#dependencies": {
+      "gzip": 230,
+      "brotli": 211,
+      "probe": "object",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#devDependencies": {
+      "gzip": 111,
+      "brotli": 88,
+      "probe": "object",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#exports": {
+      "gzip": 235,
+      "brotli": 217,
+      "probe": "object",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#files": {
+      "gzip": 104,
+      "brotli": 79,
+      "probe": "object",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#license": {
+      "gzip": 61,
+      "brotli": 45,
+      "probe": "string",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#main": {
+      "gzip": 59,
+      "brotli": 43,
+      "probe": "string",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#module": {
+      "gzip": 59,
+      "brotli": 43,
+      "probe": "string",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#module:jsx": {
+      "gzip": 59,
+      "brotli": 43,
+      "probe": "string",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#name": {
+      "gzip": 76,
+      "brotli": 59,
+      "probe": "string",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#peerDependencies": {
+      "gzip": 131,
+      "brotli": 113,
+      "probe": "object",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#peerDependenciesMeta": {
+      "gzip": 118,
+      "brotli": 101,
+      "probe": "object",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#publishConfig": {
+      "gzip": 51,
+      "brotli": 35,
+      "probe": "object",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#scripts": {
+      "gzip": 107,
+      "brotli": 95,
+      "probe": "object",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#sideEffects": {
+      "gzip": 51,
+      "brotli": 35,
+      "probe": "boolean",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#source": {
+      "gzip": 63,
+      "brotli": 45,
+      "probe": "string",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#type": {
+      "gzip": 57,
+      "brotli": 41,
+      "probe": "string",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#types": {
+      "gzip": 69,
+      "brotli": 50,
+      "probe": "string",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/package.json#version": {
+      "gzip": 56,
+      "brotli": 40,
+      "probe": "string",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/action": {
+      "gzip": 79275,
+      "brotli": 79983,
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/action#ActionPresentationProvider": {
+      "gzip": 55453,
+      "brotli": 56269,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/action#ContextMenu": {
+      "gzip": 67913,
+      "brotli": 68763,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/action#EditMenu": {
+      "gzip": 67913,
+      "brotli": 68763,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/action#GlassButton": {
+      "gzip": 69094,
+      "brotli": 69962,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/action#PopUpButton": {
+      "gzip": 69230,
+      "brotli": 70105,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/action#PullDownButton": {
+      "gzip": 69122,
+      "brotli": 69994,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/action#SelectableText": {
+      "gzip": 32493,
+      "brotli": 33276,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/action#SystemFilterChip": {
+      "gzip": 69259,
+      "brotli": 70135,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/action#useActionPresentation": {
+      "gzip": 276,
+      "brotli": 255,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native": {
+      "gzip": 96421,
+      "brotli": 98294,
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#CardInteraction": {
+      "gzip": 32501,
+      "brotli": 33225,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#Chart": {
+      "gzip": 37702,
+      "brotli": 38455,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#CommandScope": {
+      "gzip": 448,
+      "brotli": 411,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#Gauge": {
+      "gzip": 36439,
+      "brotli": 37142,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#GlassBackdrop": {
+      "gzip": 127,
+      "brotli": 101,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#LivePhoto": {
+      "gzip": 125,
+      "brotli": 101,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#Map": {
+      "gzip": 40585,
+      "brotli": 41337,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#PageIndicator": {
+      "gzip": 35893,
+      "brotli": 36724,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#SwipeActionRow": {
+      "gzip": 151,
+      "brotli": 130,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#SystemColorWell": {
+      "gzip": 36890,
+      "brotli": 37678,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#SystemDatePicker": {
+      "gzip": 38666,
+      "brotli": 39418,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#SystemPicker": {
+      "gzip": 37269,
+      "brotli": 38049,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#SystemSegmentedControl": {
+      "gzip": 37125,
+      "brotli": 37932,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#SystemServiceButton": {
+      "gzip": 126,
+      "brotli": 102,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#SystemSlider": {
+      "gzip": 37189,
+      "brotli": 37978,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#SystemStepper": {
+      "gzip": 38156,
+      "brotli": 38831,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#SystemSymbol": {
+      "gzip": 571,
+      "brotli": 558,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#SystemToggle": {
+      "gzip": 36892,
+      "brotli": 37673,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#SystemWindowTint": {
+      "gzip": 67,
+      "brotli": 45,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#WebView": {
+      "gzip": 81371,
+      "brotli": 82779,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#addWalletPass": {
+      "gzip": 111,
+      "brotli": 91,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#authorizeApplePayment": {
+      "gzip": 112,
+      "brotli": 92,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#canMakeApplePayment": {
+      "gzip": 107,
+      "brotli": 85,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#chooseLivePhoto": {
+      "gzip": 112,
+      "brotli": 92,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#performHaptic": {
+      "gzip": 529,
+      "brotli": 513,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#signInWithApple": {
+      "gzip": 112,
+      "brotli": 92,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#systemColorTokens": {
+      "gzip": 209,
+      "brotli": 190,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#usePullToRefresh": {
+      "gzip": 120,
+      "brotli": 101,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#useSystemPreferences": {
+      "gzip": 522,
+      "brotli": 509,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#useUndoHistory": {
+      "gzip": 576,
+      "brotli": 571,
+      "probe": "function",
+      "reason": "native control split from the Glass root, owner-approved 2026-12-10"
     },
     "@thestralui/glass/package.json": {
       "gzip": 666,
@@ -8371,6 +9121,12 @@
       "brotli": 41280,
       "probe": "function"
     },
+    "@thestralui/sheet#SheetSectionRail": {
+      "gzip": 36230,
+      "brotli": 37081,
+      "probe": "function",
+      "reason": "The section rail maintains scroll positions and the selected section in a sheet."
+    },
     "@thestralui/sheet#getNativeSheet": {
       "gzip": 68,
       "brotli": 46,
@@ -8532,6 +9288,23 @@
       "gzip": 56,
       "brotli": 40,
       "probe": "string"
+    },
+    "@thestralui/sheet/system-presentation": {
+      "gzip": 177,
+      "brotli": 158,
+      "reason": "The published platform adapter selects the native presentation host or its generic fallback."
+    },
+    "@thestralui/sheet/system-presentation#SystemPresentation": {
+      "gzip": 68,
+      "brotli": 46,
+      "probe": "function",
+      "reason": "The published platform adapter selects the native presentation host or its generic fallback."
+    },
+    "@thestralui/sheet/system-presentation#hasSystemPresentation": {
+      "gzip": 64,
+      "brotli": 42,
+      "probe": "function",
+      "reason": "The published platform adapter selects the native presentation host or its generic fallback."
     },
     "@thestralui/slider": {
       "gzip": 42143,
@@ -8896,6 +9669,18 @@
       "brotli": 67,
       "probe": "object"
     },
+    "@thestralui/stacks#ContentContainer": {
+      "gzip": 33748,
+      "brotli": 34474,
+      "probe": "object",
+      "reason": "The responsive layout export provides the content column or grid calculation and host."
+    },
+    "@thestralui/stacks#ResponsiveGrid": {
+      "gzip": 33779,
+      "brotli": 34575,
+      "probe": "function",
+      "reason": "The responsive layout export provides the content column or grid calculation and host."
+    },
     "@thestralui/stacks#XStack": {
       "gzip": 34255,
       "brotli": 35211,
@@ -8910,6 +9695,12 @@
       "gzip": 34256,
       "brotli": 35213,
       "probe": "object"
+    },
+    "@thestralui/stacks#contentColumnStyle": {
+      "gzip": 120,
+      "brotli": 97,
+      "probe": "object",
+      "reason": "The responsive layout export provides the content column or grid calculation and host."
     },
     "@thestralui/stacks/package.json": {
       "gzip": 644,
@@ -9783,6 +10574,12 @@
       "brotli": 47,
       "probe": "object"
     },
+    "@thestralui/toast/package.json#peerDependenciesMeta": {
+      "gzip": 92,
+      "brotli": 77,
+      "probe": "object",
+      "reason": "The Toast manifest declares its optional native peer."
+    },
     "@thestralui/toast/package.json#publishConfig": {
       "gzip": 66,
       "brotli": 49,
@@ -10288,6 +11085,12 @@
       "brotli": 934,
       "probe": "function"
     },
+    "@thestralui/ui#ContentContainer": {
+      "gzip": 33748,
+      "brotli": 34474,
+      "probe": "object",
+      "reason": "The responsive layout export provides the content column or grid calculation and host."
+    },
     "@thestralui/ui#ContextMenu": {
       "gzip": 62946,
       "brotli": 64407,
@@ -10783,6 +11586,12 @@
       "brotli": 148,
       "probe": "function"
     },
+    "@thestralui/ui#ResponsiveGrid": {
+      "gzip": 33779,
+      "brotli": 34575,
+      "probe": "function",
+      "reason": "The responsive layout export provides the content column or grid calculation and host."
+    },
     "@thestralui/ui#ScrollView": {
       "gzip": 34174,
       "brotli": 35123,
@@ -10997,6 +11806,12 @@
       "gzip": 40203,
       "brotli": 41286,
       "probe": "function"
+    },
+    "@thestralui/ui#SheetSectionRail": {
+      "gzip": 36231,
+      "brotli": 37088,
+      "probe": "function",
+      "reason": "The section rail maintains scroll positions and the selected section in a sheet."
     },
     "@thestralui/ui#SizableText": {
       "gzip": 32898,
@@ -11261,7 +12076,13 @@
     "@thestralui/ui#addTheme": {
       "gzip": 10950,
       "brotli": 11258,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11529,
+        "brotli": 11953,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "@thestralui/ui#allPortalHosts": {
       "gzip": 56,
@@ -11302,6 +12123,12 @@
       "gzip": 134,
       "brotli": 110,
       "probe": "function"
+    },
+    "@thestralui/ui#contentColumnStyle": {
+      "gzip": 120,
+      "brotli": 97,
+      "probe": "object",
+      "reason": "The responsive layout export provides the content column or grid calculation and host."
     },
     "@thestralui/ui#createAvatarScope": {
       "gzip": 35901,
@@ -11516,7 +12343,13 @@
     "@thestralui/ui#insertFont": {
       "gzip": 9619,
       "brotli": 9837,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 10073,
+        "brotli": 10377,
+        "probe": "function",
+        "reason": "Font changes invalidate the active revision, including its language font lookup, token resolution and CSS slot cache."
+      }
     },
     "@thestralui/ui#isBrowser": {
       "gzip": 307,
@@ -11606,12 +12439,24 @@
     "@thestralui/ui#mutateThemes": {
       "gzip": 11057,
       "brotli": 11377,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11647,
+        "brotli": 12061,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "@thestralui/ui#nativeControlTarget": {
       "gzip": 60,
       "brotli": 44,
       "probe": "object"
+    },
+    "@thestralui/ui#needsDefaultAndroidTypeface": {
+      "gzip": 136,
+      "brotli": 107,
+      "probe": "function",
+      "reason": "The shared typeface predicate preserves Android system-weight rendering."
     },
     "@thestralui/ui#needsPortalRepropagation": {
       "gzip": 498,
@@ -11651,7 +12496,13 @@
     "@thestralui/ui#replaceTheme": {
       "gzip": 10957,
       "brotli": 11262,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11536,
+        "brotli": 11958,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "@thestralui/ui#requestNotificationPermission": {
       "gzip": 141,
@@ -11671,7 +12522,13 @@
     "@thestralui/ui#setConfig": {
       "gzip": 8213,
       "brotli": 8453,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 9012,
+        "brotli": 9304,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/ui#setRef": {
       "gzip": 114,
@@ -11826,7 +12683,13 @@
     "@thestralui/ui#updateTheme": {
       "gzip": 10955,
       "brotli": 11260,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11535,
+        "brotli": 11957,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "@thestralui/ui#useAdaptContext": {
       "gzip": 1731,
@@ -12577,7 +13440,13 @@
     "@thestralui/web#createThestralUI": {
       "gzip": 16422,
       "brotli": 16979,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 17445,
+        "brotli": 18031,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/web#createTokens": {
       "gzip": 1080,
@@ -12729,6 +13598,12 @@
       "brotli": 349,
       "probe": "function"
     },
+    "@thestralui/web#hasNativeRadiusDrawing": {
+      "gzip": 245,
+      "brotli": 223,
+      "probe": "function",
+      "reason": "The public native corner-radius capability and layout resolver is available through this entry."
+    },
     "@thestralui/web#hooks": {
       "gzip": 82,
       "brotli": 66,
@@ -12742,7 +13617,13 @@
     "@thestralui/web#insertFont": {
       "gzip": 9618,
       "brotli": 9819,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 10075,
+        "brotli": 10374,
+        "probe": "function",
+        "reason": "Font changes invalidate the active revision, including its language font lookup, token resolution and CSS slot cache."
+      }
     },
     "@thestralui/web#insertStyleRules": {
       "gzip": 608,
@@ -12752,7 +13633,13 @@
     "@thestralui/web#installThestralUIConfig": {
       "gzip": 8834,
       "brotli": 9084,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 9670,
+        "brotli": 9955,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/web#isAndroid": {
       "gzip": 307,
@@ -12924,6 +13811,12 @@
       "brotli": 180,
       "probe": "object"
     },
+    "@thestralui/web#resolveNativeRadii": {
+      "gzip": 588,
+      "brotli": 603,
+      "probe": "function",
+      "reason": "The public native corner-radius capability and layout resolver is available through this entry."
+    },
     "@thestralui/web#resolveSizing": {
       "gzip": 888,
       "brotli": 866,
@@ -12942,7 +13835,13 @@
     "@thestralui/web#setConfig": {
       "gzip": 8214,
       "brotli": 8450,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 9009,
+        "brotli": 9279,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/web#setMediaState": {
       "gzip": 93,
@@ -13077,12 +13976,24 @@
     "@thestralui/web#updateConfig": {
       "gzip": 8195,
       "brotli": 8428,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 8996,
+        "brotli": 9265,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/web#updateFont": {
       "gzip": 9622,
       "brotli": 9823,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 10088,
+        "brotli": 10383,
+        "probe": "function",
+        "reason": "Font changes invalidate the active revision, including its language font lookup, token resolution and CSS slot cache."
+      }
     },
     "@thestralui/web#updateMediaListeners": {
       "gzip": 290,
@@ -13154,6 +14065,12 @@
       "brotli": 177,
       "probe": "function"
     },
+    "@thestralui/web#useHighContrast": {
+      "gzip": 262,
+      "brotli": 242,
+      "probe": "function",
+      "reason": "This entry exposes system contrast, scheme or tint state for platform-aware rendering."
+    },
     "@thestralui/web#useIsClientOnly": {
       "gzip": 151,
       "brotli": 135,
@@ -13198,6 +14115,12 @@
       "gzip": 2473,
       "brotli": 2524,
       "probe": "function"
+    },
+    "@thestralui/web#useThemeScheme": {
+      "gzip": 2309,
+      "brotli": 2369,
+      "probe": "function",
+      "reason": "This entry exposes system contrast, scheme or tint state for platform-aware rendering."
     },
     "@thestralui/web#validStyles": {
       "gzip": 3626,
@@ -13284,7 +14207,13 @@
     "@thestralui/web/internal-runtime#createThestralUI": {
       "gzip": 16432,
       "brotli": 16938,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 17435,
+        "brotli": 18008,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/web/internal-runtime#createVariables": {
       "gzip": 1050,
@@ -13480,7 +14409,13 @@
     "@thestralui/web/static-resolve#createThestralUI": {
       "gzip": 16415,
       "brotli": 16930,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 17439,
+        "brotli": 18010,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/web/static-resolve#getConfig": {
       "gzip": 251,
@@ -13520,7 +14455,13 @@
     "@thestralui/web/static-resolve#installThestralUIConfig": {
       "gzip": 8809,
       "brotli": 9064,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 9660,
+        "brotli": 9949,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/web/static-resolve#resolveStatic": {
       "gzip": 20391,
@@ -13540,12 +14481,24 @@
     "@thestralui/web/static-resolve#setConfig": {
       "gzip": 8191,
       "brotli": 8410,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 8988,
+        "brotli": 9271,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/web/static-resolve#updateConfig": {
       "gzip": 8175,
       "brotli": 8404,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 8975,
+        "brotli": 9254,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "@thestralui/web/theme-update": {
       "gzip": 9939,
@@ -13591,9 +14544,43 @@
       "brotli": 819,
       "probe": "function"
     },
+    "@thestralui/web/typography": {
+      "gzip": 1617,
+      "brotli": 1611,
+      "reason": "The typography surface provides scalable semantic roles, language and platform metrics."
+    },
+    "@thestralui/web/typography#TypographyProvider": {
+      "gzip": 315,
+      "brotli": 294,
+      "probe": "function",
+      "reason": "The typography surface provides scalable semantic roles, language and platform metrics."
+    },
+    "@thestralui/web/typography#getTypography": {
+      "gzip": 1131,
+      "brotli": 1106,
+      "probe": "function",
+      "reason": "The typography surface provides scalable semantic roles, language and platform metrics."
+    },
+    "@thestralui/web/typography#useTypography": {
+      "gzip": 1370,
+      "brotli": 1351,
+      "probe": "function",
+      "reason": "The typography surface provides scalable semantic roles, language and platform metrics."
+    },
+    "@thestralui/web/typography#useTypographyOptions": {
+      "gzip": 296,
+      "brotli": 283,
+      "probe": "function",
+      "reason": "The typography surface provides scalable semantic roles, language and platform metrics."
+    },
     "@thestralui/z-index-stack": {
       "gzip": 690,
-      "brotli": 688
+      "brotli": 688,
+      "measurement": {
+        "gzip": 736,
+        "brotli": 730,
+        "reason": "The stacked overlay now tracks active modal ownership and ordering."
+      }
     },
     "@thestralui/z-index-stack#StackZIndexContext": {
       "gzip": 212,
@@ -13958,6 +14945,12 @@
       "brotli": 1006,
       "probe": "function"
     },
+    "thestralui#ContentContainer": {
+      "gzip": 33748,
+      "brotli": 34474,
+      "probe": "object",
+      "reason": "The responsive layout export provides the content column or grid calculation and host."
+    },
     "thestralui#ContextMenu": {
       "gzip": 62980,
       "brotli": 64410,
@@ -14142,6 +15135,12 @@
       "gzip": 35306,
       "brotli": 36240,
       "probe": "function"
+    },
+    "thestralui#GlassButton": {
+      "gzip": 69141,
+      "brotli": 70037,
+      "probe": "function",
+      "reason": "The platform control exports its styled host, interaction states and accessible fallback."
     },
     "thestralui#Group": {
       "gzip": 35685,
@@ -14493,6 +15492,12 @@
       "brotli": 148,
       "probe": "function"
     },
+    "thestralui#ResponsiveGrid": {
+      "gzip": 33779,
+      "brotli": 34575,
+      "probe": "function",
+      "reason": "The responsive layout export provides the content column or grid calculation and host."
+    },
     "thestralui#ScrollView": {
       "gzip": 34136,
       "brotli": 35023,
@@ -14707,6 +15712,12 @@
       "gzip": 58932,
       "brotli": 60228,
       "probe": "object"
+    },
+    "thestralui#SheetSectionRail": {
+      "gzip": 36231,
+      "brotli": 37088,
+      "probe": "function",
+      "reason": "The section rail maintains scroll positions and the selected section in a sheet."
     },
     "thestralui#SizableText": {
       "gzip": 32866,
@@ -15011,7 +16022,13 @@
     "thestralui#addTheme": {
       "gzip": 10945,
       "brotli": 11262,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11529,
+        "brotli": 11953,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "thestralui#allPortalHosts": {
       "gzip": 56,
@@ -15052,6 +16069,12 @@
       "gzip": 134,
       "brotli": 110,
       "probe": "function"
+    },
+    "thestralui#contentColumnStyle": {
+      "gzip": 120,
+      "brotli": 97,
+      "probe": "object",
+      "reason": "The responsive layout export provides the content column or grid calculation and host."
     },
     "thestralui#createAvatarScope": {
       "gzip": 35868,
@@ -15131,7 +16154,13 @@
     "thestralui#createThestralUI": {
       "gzip": 18278,
       "brotli": 18821,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 19407,
+        "brotli": 20049,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "thestralui#createTokens": {
       "gzip": 1159,
@@ -15281,7 +16310,13 @@
     "thestralui#insertFont": {
       "gzip": 9673,
       "brotli": 9906,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 10136,
+        "brotli": 10405,
+        "probe": "function",
+        "reason": "Font changes invalidate the active revision, including its language font lookup, token resolution and CSS slot cache."
+      }
     },
     "thestralui#isBrowser": {
       "gzip": 377,
@@ -15371,12 +16406,24 @@
     "thestralui#mutateThemes": {
       "gzip": 11056,
       "brotli": 11374,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11647,
+        "brotli": 12061,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "thestralui#nativeControlTarget": {
       "gzip": 60,
       "brotli": 44,
       "probe": "object"
+    },
+    "thestralui#needsDefaultAndroidTypeface": {
+      "gzip": 136,
+      "brotli": 107,
+      "probe": "function",
+      "reason": "The shared typeface predicate preserves Android system-weight rendering."
     },
     "thestralui#needsPortalRepropagation": {
       "gzip": 498,
@@ -15416,7 +16463,13 @@
     "thestralui#replaceTheme": {
       "gzip": 10951,
       "brotli": 11266,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11536,
+        "brotli": 11958,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "thestralui#requestNotificationPermission": {
       "gzip": 141,
@@ -15441,7 +16494,13 @@
     "thestralui#setConfig": {
       "gzip": 8263,
       "brotli": 8478,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 9081,
+        "brotli": 9349,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "thestralui#setNativeStyleEngine": {
       "gzip": 292,
@@ -15606,7 +16665,13 @@
     "thestralui#updateTheme": {
       "gzip": 10949,
       "brotli": 11263,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11535,
+        "brotli": 11957,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "thestralui#useAdaptContext": {
       "gzip": 1726,
@@ -15757,6 +16822,12 @@
       "gzip": 35756,
       "brotli": 36724,
       "probe": "function"
+    },
+    "thestralui#useHighContrast": {
+      "gzip": 332,
+      "brotli": 318,
+      "probe": "function",
+      "reason": "This entry exposes system contrast, scheme or tint state for platform-aware rendering."
     },
     "thestralui#useIsPresent": {
       "gzip": 166,
@@ -16465,6 +17536,12 @@
       "brotli": 224456,
       "probe": "function"
     },
+    "thestralui/native#ContentContainer": {
+      "gzip": 234751,
+      "brotli": 230207,
+      "probe": "object",
+      "reason": "The native CommonJS entry exposes the full native catalog, including Glass controls, presentations and platform host integration."
+    },
     "thestralui/native#ContextMenu": {
       "gzip": 227004,
       "brotli": 224455,
@@ -16649,6 +17726,12 @@
       "gzip": 238628,
       "brotli": 235196,
       "probe": "function"
+    },
+    "thestralui/native#GlassButton": {
+      "gzip": 234750,
+      "brotli": 230207,
+      "probe": "function",
+      "reason": "The native CommonJS entry exposes the full native catalog, including Glass controls, presentations and platform host integration."
     },
     "thestralui/native#Group": {
       "gzip": 227004,
@@ -17000,6 +18083,12 @@
       "brotli": 224456,
       "probe": "function"
     },
+    "thestralui/native#ResponsiveGrid": {
+      "gzip": 234750,
+      "brotli": 230207,
+      "probe": "function",
+      "reason": "The native CommonJS entry exposes the full native catalog, including Glass controls, presentations and platform host integration."
+    },
     "thestralui/native#ScrollView": {
       "gzip": 227004,
       "brotli": 224454,
@@ -17214,6 +18303,12 @@
       "gzip": 227004,
       "brotli": 224456,
       "probe": "object"
+    },
+    "thestralui/native#SheetSectionRail": {
+      "gzip": 234751,
+      "brotli": 230206,
+      "probe": "function",
+      "reason": "The native CommonJS entry exposes the full native catalog, including Glass controls, presentations and platform host integration."
     },
     "thestralui/native#SizableText": {
       "gzip": 227004,
@@ -17560,6 +18655,12 @@
       "brotli": 224456,
       "probe": "function"
     },
+    "thestralui/native#contentColumnStyle": {
+      "gzip": 234751,
+      "brotli": 230206,
+      "probe": "object",
+      "reason": "The native CommonJS entry exposes the full native catalog, including Glass controls, presentations and platform host integration."
+    },
     "thestralui/native#createAvatarScope": {
       "gzip": 227005,
       "brotli": 224458,
@@ -17889,6 +18990,12 @@
       "gzip": 239943,
       "brotli": 236734,
       "probe": "object"
+    },
+    "thestralui/native#needsDefaultAndroidTypeface": {
+      "gzip": 234750,
+      "brotli": 230209,
+      "probe": "function",
+      "reason": "The native CommonJS entry exposes the full native catalog, including Glass controls, presentations and platform host integration."
     },
     "thestralui/native#needsPortalRepropagation": {
       "gzip": 227005,
@@ -18269,6 +19376,12 @@
       "gzip": 227004,
       "brotli": 224456,
       "probe": "function"
+    },
+    "thestralui/native#useHighContrast": {
+      "gzip": 234750,
+      "brotli": 230207,
+      "probe": "function",
+      "reason": "The native CommonJS entry exposes the full native catalog, including Glass controls, presentations and platform host integration."
     },
     "thestralui/native#useIsPresent": {
       "gzip": 227004,
@@ -18729,6 +19842,12 @@
       "brotli": 227740,
       "probe": "function"
     },
+    "thestralui/native-test#ContentContainer": {
+      "gzip": 239053,
+      "brotli": 234123,
+      "probe": "object",
+      "reason": "The native test CommonJS entry exposes the full native catalog, including Glass controls, presentations and platform host integration."
+    },
     "thestralui/native-test#ContextMenu": {
       "gzip": 230362,
       "brotli": 227740,
@@ -18913,6 +20032,12 @@
       "gzip": 242184,
       "brotli": 238363,
       "probe": "function"
+    },
+    "thestralui/native-test#GlassButton": {
+      "gzip": 239053,
+      "brotli": 234125,
+      "probe": "function",
+      "reason": "The native test CommonJS entry exposes the full native catalog, including Glass controls, presentations and platform host integration."
     },
     "thestralui/native-test#Group": {
       "gzip": 230361,
@@ -19264,6 +20389,12 @@
       "brotli": 227740,
       "probe": "function"
     },
+    "thestralui/native-test#ResponsiveGrid": {
+      "gzip": 239053,
+      "brotli": 234125,
+      "probe": "function",
+      "reason": "The native test CommonJS entry exposes the full native catalog, including Glass controls, presentations and platform host integration."
+    },
     "thestralui/native-test#ScrollView": {
       "gzip": 230362,
       "brotli": 227740,
@@ -19478,6 +20609,12 @@
       "gzip": 230363,
       "brotli": 227739,
       "probe": "object"
+    },
+    "thestralui/native-test#SheetSectionRail": {
+      "gzip": 239053,
+      "brotli": 234123,
+      "probe": "function",
+      "reason": "The native test CommonJS entry exposes the full native catalog, including Glass controls, presentations and platform host integration."
     },
     "thestralui/native-test#SizableText": {
       "gzip": 230362,
@@ -19824,6 +20961,12 @@
       "brotli": 227739,
       "probe": "function"
     },
+    "thestralui/native-test#contentColumnStyle": {
+      "gzip": 239053,
+      "brotli": 234123,
+      "probe": "object",
+      "reason": "The native test CommonJS entry exposes the full native catalog, including Glass controls, presentations and platform host integration."
+    },
     "thestralui/native-test#createAvatarScope": {
       "gzip": 230363,
       "brotli": 227741,
@@ -20153,6 +21296,12 @@
       "gzip": 243893,
       "brotli": 240255,
       "probe": "object"
+    },
+    "thestralui/native-test#needsDefaultAndroidTypeface": {
+      "gzip": 239053,
+      "brotli": 234126,
+      "probe": "function",
+      "reason": "The native test CommonJS entry exposes the full native catalog, including Glass controls, presentations and platform host integration."
     },
     "thestralui/native-test#needsPortalRepropagation": {
       "gzip": 230364,
@@ -20533,6 +21682,12 @@
       "gzip": 230362,
       "brotli": 227740,
       "probe": "function"
+    },
+    "thestralui/native-test#useHighContrast": {
+      "gzip": 239053,
+      "brotli": 234124,
+      "probe": "function",
+      "reason": "The native test CommonJS entry exposes the full native catalog, including Glass controls, presentations and platform host integration."
     },
     "thestralui/native-test#useIsPresent": {
       "gzip": 230362,
@@ -21464,6 +22619,12 @@
       "brotli": 934,
       "probe": "function"
     },
+    "thestralui/unstyled#ContentContainer": {
+      "gzip": 33748,
+      "brotli": 34474,
+      "probe": "object",
+      "reason": "The responsive layout export provides the content column or grid calculation and host."
+    },
     "thestralui/unstyled#ContextMenu": {
       "gzip": 62946,
       "brotli": 64407,
@@ -21959,6 +23120,12 @@
       "brotli": 148,
       "probe": "function"
     },
+    "thestralui/unstyled#ResponsiveGrid": {
+      "gzip": 33779,
+      "brotli": 34575,
+      "probe": "function",
+      "reason": "The responsive layout export provides the content column or grid calculation and host."
+    },
     "thestralui/unstyled#ScrollView": {
       "gzip": 34174,
       "brotli": 35123,
@@ -22173,6 +23340,12 @@
       "gzip": 40203,
       "brotli": 41286,
       "probe": "function"
+    },
+    "thestralui/unstyled#SheetSectionRail": {
+      "gzip": 36231,
+      "brotli": 37088,
+      "probe": "function",
+      "reason": "The section rail maintains scroll positions and the selected section in a sheet."
     },
     "thestralui/unstyled#SizableText": {
       "gzip": 32898,
@@ -22437,7 +23610,13 @@
     "thestralui/unstyled#addTheme": {
       "gzip": 10950,
       "brotli": 11258,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11529,
+        "brotli": 11953,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "thestralui/unstyled#allPortalHosts": {
       "gzip": 56,
@@ -22478,6 +23657,12 @@
       "gzip": 134,
       "brotli": 110,
       "probe": "function"
+    },
+    "thestralui/unstyled#contentColumnStyle": {
+      "gzip": 120,
+      "brotli": 97,
+      "probe": "object",
+      "reason": "The responsive layout export provides the content column or grid calculation and host."
     },
     "thestralui/unstyled#createAvatarScope": {
       "gzip": 35901,
@@ -22692,7 +23877,13 @@
     "thestralui/unstyled#insertFont": {
       "gzip": 9619,
       "brotli": 9837,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 10073,
+        "brotli": 10377,
+        "probe": "function",
+        "reason": "Font changes invalidate the active revision, including its language font lookup, token resolution and CSS slot cache."
+      }
     },
     "thestralui/unstyled#isBrowser": {
       "gzip": 307,
@@ -22782,12 +23973,24 @@
     "thestralui/unstyled#mutateThemes": {
       "gzip": 11057,
       "brotli": 11377,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11647,
+        "brotli": 12061,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "thestralui/unstyled#nativeControlTarget": {
       "gzip": 60,
       "brotli": 44,
       "probe": "object"
+    },
+    "thestralui/unstyled#needsDefaultAndroidTypeface": {
+      "gzip": 136,
+      "brotli": 107,
+      "probe": "function",
+      "reason": "The shared typeface predicate preserves Android system-weight rendering."
     },
     "thestralui/unstyled#needsPortalRepropagation": {
       "gzip": 498,
@@ -22827,7 +24030,13 @@
     "thestralui/unstyled#replaceTheme": {
       "gzip": 10957,
       "brotli": 11262,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11536,
+        "brotli": 11958,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "thestralui/unstyled#requestNotificationPermission": {
       "gzip": 141,
@@ -22847,7 +24056,13 @@
     "thestralui/unstyled#setConfig": {
       "gzip": 8213,
       "brotli": 8453,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 9012,
+        "brotli": 9304,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "thestralui/unstyled#setRef": {
       "gzip": 114,
@@ -23002,7 +24217,13 @@
     "thestralui/unstyled#updateTheme": {
       "gzip": 10955,
       "brotli": 11260,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11535,
+        "brotli": 11957,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "thestralui/unstyled#useAdaptContext": {
       "gzip": 1731,
@@ -23608,6 +24829,12 @@
       "brotli": 1006,
       "probe": "function"
     },
+    "thestralui/web#ContentContainer": {
+      "gzip": 33748,
+      "brotli": 34474,
+      "probe": "object",
+      "reason": "The responsive layout export provides the content column or grid calculation and host."
+    },
     "thestralui/web#ContextMenu": {
       "gzip": 62980,
       "brotli": 64410,
@@ -23792,6 +25019,12 @@
       "gzip": 35306,
       "brotli": 36240,
       "probe": "function"
+    },
+    "thestralui/web#GlassButton": {
+      "gzip": 69141,
+      "brotli": 70037,
+      "probe": "function",
+      "reason": "The platform control exports its styled host, interaction states and accessible fallback."
     },
     "thestralui/web#Group": {
       "gzip": 35685,
@@ -24143,6 +25376,12 @@
       "brotli": 148,
       "probe": "function"
     },
+    "thestralui/web#ResponsiveGrid": {
+      "gzip": 33779,
+      "brotli": 34575,
+      "probe": "function",
+      "reason": "The responsive layout export provides the content column or grid calculation and host."
+    },
     "thestralui/web#ScrollView": {
       "gzip": 34136,
       "brotli": 35023,
@@ -24357,6 +25596,12 @@
       "gzip": 58932,
       "brotli": 60228,
       "probe": "object"
+    },
+    "thestralui/web#SheetSectionRail": {
+      "gzip": 36231,
+      "brotli": 37088,
+      "probe": "function",
+      "reason": "The section rail maintains scroll positions and the selected section in a sheet."
     },
     "thestralui/web#SizableText": {
       "gzip": 32866,
@@ -24661,7 +25906,13 @@
     "thestralui/web#addTheme": {
       "gzip": 10945,
       "brotli": 11262,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11529,
+        "brotli": 11953,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "thestralui/web#allPortalHosts": {
       "gzip": 56,
@@ -24702,6 +25953,12 @@
       "gzip": 134,
       "brotli": 110,
       "probe": "function"
+    },
+    "thestralui/web#contentColumnStyle": {
+      "gzip": 120,
+      "brotli": 97,
+      "probe": "object",
+      "reason": "The responsive layout export provides the content column or grid calculation and host."
     },
     "thestralui/web#createAvatarScope": {
       "gzip": 35868,
@@ -24781,7 +26038,13 @@
     "thestralui/web#createThestralUI": {
       "gzip": 18278,
       "brotli": 18821,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 19407,
+        "brotli": 20049,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "thestralui/web#createTokens": {
       "gzip": 1159,
@@ -24931,7 +26194,13 @@
     "thestralui/web#insertFont": {
       "gzip": 9673,
       "brotli": 9906,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 10136,
+        "brotli": 10405,
+        "probe": "function",
+        "reason": "Font changes invalidate the active revision, including its language font lookup, token resolution and CSS slot cache."
+      }
     },
     "thestralui/web#isBrowser": {
       "gzip": 377,
@@ -25021,12 +26290,24 @@
     "thestralui/web#mutateThemes": {
       "gzip": 11056,
       "brotli": 11374,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11647,
+        "brotli": 12061,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "thestralui/web#nativeControlTarget": {
       "gzip": 60,
       "brotli": 44,
       "probe": "object"
+    },
+    "thestralui/web#needsDefaultAndroidTypeface": {
+      "gzip": 136,
+      "brotli": 107,
+      "probe": "function",
+      "reason": "The shared typeface predicate preserves Android system-weight rendering."
     },
     "thestralui/web#needsPortalRepropagation": {
       "gzip": 498,
@@ -25066,7 +26347,13 @@
     "thestralui/web#replaceTheme": {
       "gzip": 10951,
       "brotli": 11266,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11536,
+        "brotli": 11958,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "thestralui/web#requestNotificationPermission": {
       "gzip": 141,
@@ -25091,7 +26378,13 @@
     "thestralui/web#setConfig": {
       "gzip": 8263,
       "brotli": 8478,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 9081,
+        "brotli": 9349,
+        "probe": "function",
+        "reason": "Configuration installation now owns token lookup and CSS slot generation for each revision. Config-only imports retain these factories."
+      }
     },
     "thestralui/web#setNativeStyleEngine": {
       "gzip": 292,
@@ -25256,7 +26549,13 @@
     "thestralui/web#updateTheme": {
       "gzip": 10949,
       "brotli": 11263,
-      "probe": "function"
+      "probe": "function",
+      "measurement": {
+        "gzip": 11535,
+        "brotli": 11957,
+        "probe": "function",
+        "reason": "Theme mutation updates configuration state and retains its revision factories and CSS selector generation."
+      }
     },
     "thestralui/web#useAdaptContext": {
       "gzip": 1726,
@@ -25407,6 +26706,12 @@
       "gzip": 35756,
       "brotli": 36724,
       "probe": "function"
+    },
+    "thestralui/web#useHighContrast": {
+      "gzip": 332,
+      "brotli": 318,
+      "probe": "function",
+      "reason": "This entry exposes system contrast, scheme or tint state for platform-aware rendering."
     },
     "thestralui/web#useIsPresent": {
       "gzip": 166,

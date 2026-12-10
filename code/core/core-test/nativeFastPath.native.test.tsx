@@ -33,6 +33,7 @@ import { setFlagsFromString } from 'node:v8'
 import { runInNewContext } from 'node:vm'
 import { View as NativeView } from 'react-native'
 import { afterEach, beforeEach, expect, test } from 'vitest'
+import { createMockAnimationDriver, type EmittedStyle } from './mockAnimationDriver'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 
@@ -1157,7 +1158,12 @@ test('compiled factories release transient scope arrays', async () => {
   // the mock engine records hosts; the native engine prunes unmounted hosts.
   mock.hosts.length = 0
   mock.links.length = 0
-  expect(getThemeProviderChainSizes()).toEqual({ layers: 0, parents: 0 })
+  expect(getThemeProviderChainSizes()).toEqual({
+    layers: 0,
+    parents: 0,
+    listenerParents: 0,
+    listeners: 0,
+  })
   // weak references keep their targets alive until the current job ends.
   await new Promise((resolve) => setTimeout(resolve, 0))
   collectGarbage()
@@ -1188,3 +1194,59 @@ test.each([true, false])(
     mounted.unmount()
   }
 )
+
+test('native theme commits retain the measured dashed contour', async () => {
+  const tree = render(
+    <Harness extraProps={{ borderStyle: 'dashed', borderRadius: 9999 }} />,
+    {
+      createNodeMock: () => ({}),
+    }
+  )
+  const host = tree.UNSAFE_root.find(
+    (node) => typeof node.type === 'string' && node.props.testID === 'sq'
+  )
+  act(() => host.props.onLayout({ nativeEvent: { layout: { width: 180, height: 60 } } }))
+  await act(async () => setSub('blue'))
+  await flush()
+  const style = mock.entries().at(-1)?.props ?? host.props.style
+  expect(style.borderRadius ?? style.borderTopLeftRadius).toBeCloseTo(30, 10)
+})
+
+test('a native animation media change keeps measured clipped radii', async () => {
+  const emissions: EmittedStyle[] = []
+  const animated = createThestralUI({
+    ...getDefaultThestralUIConfig('native'),
+    animations: createMockAnimationDriver({ avoidReRenders: true, emissions }),
+  })
+  const previous = getMedia()
+  try {
+    setMediaState({ ...previous, sm: false })
+    const tree = render(
+      <ThestralUIProvider config={animated} defaultTheme="dark">
+        <View
+          testID="clip"
+          overflow="hidden"
+          borderRadius={1000}
+          transition="100ms"
+          opacity="1 sm:0.5"
+        />
+      </ThestralUIProvider>
+    )
+    const host = tree.UNSAFE_root.find(
+      (node) => typeof node.type === 'string' && node.props.testID === 'clip'
+    )
+    act(() =>
+      host.props.onLayout({ nativeEvent: { layout: { width: 180, height: 60 } } })
+    )
+    emissions.length = 0
+    await act(async () => {
+      setMediaState({ ...previous, sm: true })
+      updateMediaListeners()
+    })
+    const style = emissions.at(-1)?.style ?? host.props.style
+    expect(style.opacity).toBe(0.5)
+    expect(style.borderRadius ?? style.borderTopLeftRadius).toBeCloseTo(30, 10)
+  } finally {
+    setMediaState(previous)
+  }
+})

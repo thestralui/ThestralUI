@@ -100,7 +100,7 @@ module.exports = {
         'xcodebuild -workspace ios/thestraluitestapp.xcworkspace -scheme thestraluitestapp -configuration Debug -sdk iphonesimulator SYMROOT="$(pwd)/ios/build/Build/Products" OBJROOT="$(pwd)/ios/build/Build/Intermediates.noindex"',
       // tell RCTBundleURLProvider where metro is (auto-detection fails with dev-client)
       launchArgs: {
-        RCT_jsLocation: `localhost:${detoxMetroPort}`,
+        RCT_jsLocation: `127.0.0.1:${detoxMetroPort}`,
       },
     },
     'ios.release': {

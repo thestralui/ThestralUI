@@ -57,6 +57,5 @@ export interface NativeToastRef {
 export type CreateNativeToastsFn = (title: string, options: CreateNativeToastOptions) => {
     nativeToastRef?: NativeToastRef;
 } | boolean;
-export type HideNativeToastsFn = (ref?: NativeToastRef) => void;
 export {};
 //# sourceMappingURL=types.d.ts.map

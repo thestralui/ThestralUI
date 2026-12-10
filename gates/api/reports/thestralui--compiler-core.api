@@ -206,6 +206,8 @@ ElementIR = export type ElementIR = CompleteElementIR | IncompleteElementIR;
 ElementIRBase = export interface ElementIRBase {
     kind: 'element';
     form: ElementForm;
+    /** A non-children prop can be cloned by its recipient. */
+    isElementProp?: true;
     id: ResolvedModuleId;
     span: SourceSpan;
     /** JSX opening element or compiled props argument, used for punctuation-safe edits. */
@@ -362,6 +364,7 @@ MaterializedDOMStyleDefinition = export interface MaterializedDOMStyleDefinition
 MaterializedElement = export interface MaterializedElement {
     kind: 'element';
     form: ElementIR['form'];
+    isElementProp?: true;
     id: ResolvedModuleId;
     span: SourceSpan;
     propsSpan: SourceSpan | null;

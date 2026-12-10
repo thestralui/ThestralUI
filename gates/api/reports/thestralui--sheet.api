@@ -1,6 +1,6 @@
 # @thestralui/sheet
 
-[. types] types/index.d.ts
+[. browser] index.d.ts
 KeyboardControllerSheetOptions = export interface KeyboardControllerSheetOptions {
     /**
      * Whether keyboard handling is enabled.
@@ -18,6 +18,8 @@ KeyboardControllerSheetResult = export interface KeyboardControllerSheetResult {
      * On web or when keyboard-controller is not available, always 0.
      */
     keyboardHeight: number;
+    /** Mobile web viewport offset measured while the sheet is connected. */
+    viewportOffsetTop?: number;
     /**
      * Whether the keyboard is currently visible.
      */
@@ -95,8 +97,8 @@ ScrollBridge = export type ScrollBridge = {
     startPanDrag?: () => void;
     scrollNodeTouched?: boolean;
 };
-Sheet = Sheet: import("@thestralui/helpers").Combined<import("@thestralui/compose-refs").RefComponent<RNView, SheetProps>, {
-    Root: import("@thestralui/compose-refs").RefComponent<RNView, SheetProps>;
+Sheet = Sheet: import("@thestralui/core").Combined<import("@thestralui/core").RefComponent<RNView, SheetProps>, {
+    Root: import("@thestralui/core").RefComponent<RNView, SheetProps>;
     Controlled: FunctionComponent<Omit<SheetProps, 'open' | 'onOpenChange'> & {
         ref?: Ref<RNView>;
     }> & {
@@ -188,7 +190,7 @@ SheetHandle = SheetHandle: import("@thestralui/core").ThestralUIComponent<import
     open?: boolean | undefined;
 }, "scope">, import("@thestralui/core").StaticConfigPublic>
 SheetInsideSheetContext = SheetInsideSheetContext: React.Context<((hasChild: boolean) => void) | null>
-SheetNativePlatforms = export type SheetNativePlatforms = 'ios';
+SheetNativePlatforms = export type SheetNativePlatforms = 'ios' | 'android';
 SheetOpenState = export type SheetOpenState = ReturnType<typeof useSheetOpenState>;
 SheetOverlay = SheetOverlay: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & Omit<{}, "scope"> & {
     scope?: import("./types.js").SheetScopes;
@@ -246,7 +248,7 @@ SheetProps = export type SheetProps = SheetScopedProps<{
      * The iOS system sheet does not expose continuous position, so
      * `Sheet.useAnimatedPosition` and `onTransition` are unavailable in this mode.
      */
-    native?: 'ios'[] | boolean;
+    native?: SheetNativePlatforms[] | boolean;
     /**
      * Pass if you're using the CSS animation driver
      */
@@ -282,7 +284,7 @@ SheetProps = export type SheetProps = SheetScopedProps<{
      */
     onTransition?: (e: SheetTransitionEvent) => void;
 }>;
-SheetRoot = SheetRoot: import("@thestralui/compose-refs").RefComponent<RNView, SheetProps>
+SheetRoot = SheetRoot: import("@thestralui/core").RefComponent<RNView, SheetProps>
 SheetScopedProps = export type SheetScopedProps<P> = Omit<P, 'scope'> & {
     scope?: SheetScopes;
 };
@@ -307,6 +309,18 @@ SheetScrollView = SheetScrollView: import("@thestralui/core").ThestralUIComponen
     acceptsClassName: true;
     neverFlatten: true;
 }>
+SheetSectionRail = export declare function SheetSectionRail<T extends {
+    id: string;
+}>({ sections, renderItem, renderSection, railWidth, navigationLabel, contentLabel, ...props }: Omit<ComponentPropsWithRef<typeof XStack>, 'children' | 'rel' | 'download'> & {
+    rel?: string;
+    download?: boolean | string;
+    sections: readonly T[];
+    renderItem: (section: T, selected: boolean, select: () => void) => ReactNode;
+    renderSection: (section: T) => ReactNode;
+    railWidth: number;
+    navigationLabel: string;
+    contentLabel: string;
+}): import("react").JSX.Element;
 SheetTransitionCause = export type SheetTransitionCause = 'open' | 'close' | 'snap';
 SheetTransitionEvent = export type SheetTransitionEvent = {
     phase: 'start' | 'end';
@@ -315,7 +329,7 @@ SheetTransitionEvent = export type SheetTransitionEvent = {
     finished?: boolean;
 };
 SnapPointsMode = export type SnapPointsMode = 'percent' | 'constant' | 'fit' | 'mixed';
-getNativeSheet = export declare function getNativeSheet(_platform: SheetNativePlatforms): ComponentType<SheetProps & {
+getNativeSheet = export declare function getNativeSheet(_platform: SheetNativePlatforms, _props?: SheetProps): ComponentType<SheetProps & {
     ref?: Ref<View>;
 }> | null;
 setupNativeSheet = export declare function setupNativeSheet(_platform: SheetNativePlatforms, _Renderer: NativeSheetRenderer): void;
@@ -335,7 +349,10 @@ useSheetOpenState = useSheetOpenState: (props: SheetProps, strategy?: 'prop-wins
     strategy: "most-recent-wins" | "prop-wins";
     onNativeDismiss: (() => void | undefined) | undefined;
 }
-[./controller types] types/controller.d.ts
+[. default] index.d.ts
+[. module] index.d.ts
+[. types] index.d.ts
+[./controller types] controller.d.ts
 SheetController = SheetController: ({ children, onOpenChange: onOpenChangeProp, onTransition: onTransitionProp, open, hidden, disableDrag, scope, }: Partial<SheetControllerContextValue> & {
     children?: ReactNode;
     scope?: string;
@@ -356,6 +373,41 @@ useSheetController = useSheetController: (scope?: string) => {
     isShowingNonSheet: boolean | undefined;
     disableDrag: boolean | undefined;
 }
-[./keyboard-avoiding-view types] types/keyboard-avoiding-view.d.ts
-KeyboardAvoidingView = KeyboardAvoidingView: ThestralUIComponent<TamaDefer, ThestralUIElement, ContainerProps, StackStyleBase, {}, StaticConfigPublic>
+[./keyboard-avoiding-view browser] avoid.d.ts
+KeyboardAvoidingView = KeyboardAvoidingView: ThestralUIComponent<TamaDefer, ThestralUIElement, ContainerProps, StackStyleBase, {
+    includeBottomSafeArea?: boolean;
+}, StaticConfigPublic>
 KeyboardAvoidingViewProps = export type KeyboardAvoidingViewProps = GetProps<typeof KeyboardAvoidingView>;
+[./keyboard-avoiding-view default] avoid.d.ts
+[./keyboard-avoiding-view module] avoid.d.ts
+[./keyboard-avoiding-view types] avoid.d.ts
+[./system-presentation browser] system.d.ts
+SystemPresentation = export declare function SystemPresentation(_props: SystemPresentationProps): null;
+SystemPresentationProps = export type SystemPresentationProps = {
+    kind: 'sheet' | 'popover';
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    position?: number;
+    onPositionChange?: (position: number) => void;
+    snapPoints?: readonly NativeSheetSnapPoint[];
+    onDismiss?: () => void;
+    dismissible?: boolean;
+    disableDrag?: boolean;
+    anchorID?: string;
+    anchorRef?: {
+        current: unknown;
+    };
+    anchorRect?: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    };
+    fitHeight?: number;
+    children: ReactNode;
+    ref?: Ref<ViewInstance>;
+};
+hasSystemPresentation = export declare function hasSystemPresentation(): boolean;
+[./system-presentation default] system.d.ts
+[./system-presentation module] system.d.ts
+[./system-presentation types] system.d.ts

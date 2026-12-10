@@ -39,6 +39,7 @@ export {
 export { insertStyleRules } from './helpers/insertStyleRule'
 export { isThestralUIComponent } from './helpers/isThestralUIComponent'
 export { isThestralUIElement } from './helpers/isThestralUIElement'
+export { useHighContrast } from './hooks/useHighContrast'
 export { useReducedMotion } from './hooks/useReducedMotion'
 export { matchMedia, setupMatchMedia } from './helpers/matchMedia'
 export { mergeProps } from './helpers/mergeProps'
@@ -52,6 +53,7 @@ export {
 } from './helpers/splitStyleProps'
 export { normalizeColor } from './helpers/normalizeColor'
 export { normalizeStyle } from './helpers/normalizeStyle'
+export { hasNativeRadiusDrawing, resolveNativeRadii } from './helpers/nativeRadii'
 export { resolveTextMetrics } from './helpers/nativeTextMetrics'
 export {
   defaultSizing,
@@ -297,12 +299,9 @@ export {
 } from './hooks/useAnimationDriver'
 export { useTheme } from './hooks/useTheme'
 export { usePortalThemeState } from './hooks/usePortalThemeState'
-export { useThemeName } from './hooks/useThemeName'
-export {
-  forceUpdateThemes,
-  getThemeProviderChainSizes,
-  resolveThemeName,
-} from './hooks/useThemeState'
+export { useThemeName, useThemeScheme } from './hooks/useThemeName'
+export { forceUpdateThemes, getThemeProviderChainSizes } from './hooks/themeRegistry'
+export { resolveThemeName } from './hooks/useThemeState'
 
 export { html } from './dom/html'
 export { Configuration } from './views/Configuration'

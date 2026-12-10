@@ -4,7 +4,7 @@ export { createGrammarConfigView, grammarPlatformNames, isContainerSizeQueryText
 export { mergeFlatValues } from "./runtime/mergeFlatValues.js";
 export { namedCssColors } from "./runtime/namedCssColors.js";
 export { compileModifierVocabulary, configRevisionSymbol, isRootThemeName, modifierKindMedia, modifierKindPlatform, modifierKindState, modifierKindTheme, type CompiledModifierKind, type CompiledModifierVocabulary } from "./runtime/modifierVocabulary.js";
-export { borderSideSuffix, getTokenCategory, insetAxisProps, percentUtilityProps, radiusCornerProps, sizeUtilityProps } from "./tooling/registry.js";
+export { borderSideSuffix, getTokenCategory, insetAxisProps, percentUtilityProps, radiusCornerProps, sizeUtilityProps } from "./runtime/utilityProps.js";
 export { splitColorOpacitySuffix, type ColorOpacitySuffix } from "./runtime/colorOpacity.js";
 export { getSafeAreaEdge, safeAreaVariableNames } from "./runtime/safeAreaVariables.js";
 export { parseFlatValue, scanFlatValue, type FlatScanErrorCode, type FlatValueHandler, type ParsedFlatValue } from "./runtime/scanFlatValue.js";

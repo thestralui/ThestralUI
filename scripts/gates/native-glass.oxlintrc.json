@@ -1,0 +1,11 @@
+{
+  "plugins": [],
+  "jsPlugins": [
+    {
+      "name": "thestralui",
+      "specifier": "../../code/core/eslint-plugin/dist/esm/index.mjs"
+    }
+  ],
+  "categories": { "correctness": "off" },
+  "rules": { "thestralui/no-layered-glass": ["error", { "checkLayers": true }] }
+}

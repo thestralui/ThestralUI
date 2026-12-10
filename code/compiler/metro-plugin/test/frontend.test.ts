@@ -8,11 +8,12 @@ import { fileURLToPath } from 'node:url'
 
 import { afterEach, describe, expect, test } from 'vitest'
 
-import { loadThestralUISync } from '@thestralui/static'
+import { compilerBuildHash, loadThestralUISync } from '@thestralui/static'
 
 import { METRO_COMPILER_CACHE_VERSION, MetroCompilerCache } from '../src/compilerCache'
 import { formatMetroCompilerDiagnostic } from '../src/diagnostics'
 import { MetroCompilerFrontend } from '../src/frontend'
+import { withThestralUI } from '../src/index'
 import { createMetroCompilerTransformer } from '../src/transformer'
 import { composeMetroGetTransformOptions } from '../src/transformOptions'
 
@@ -705,6 +706,21 @@ export const buildEnvironment = {
     }
   })
 
+  test('includes the local compiler build in Metro’s transformed-module cache', async () => {
+    const cacheRoot = await mkdtemp(join(packageRoot, 'test/.compiler-key-'))
+    temporaryRoots.push(cacheRoot)
+    const config = withThestralUI(
+      {
+        projectRoot: packageRoot,
+        cacheVersion: 'app',
+        transformer: { babelTransformerPath: transformerPath },
+      },
+      { compilerCacheRoot: cacheRoot, config: thestraluiConfigPath }
+    )
+    expect(config.cacheVersion).toBe(`app:${compilerBuildHash}`)
+    expect(compilerBuildHash).toMatch(/^[a-f0-9]{64}$/)
+  })
+
   test('reuses per-file plans across processes and recompiles only what an edit reached', async () => {
     const fixtureRoot = await mkdtemp(join(packageRoot, 'test/.e4-fscache-'))
     temporaryRoots.push(fixtureRoot)
@@ -859,7 +875,10 @@ export const buildEnvironment = {
     // a different stamp is a different compiler and config, so nothing is reused
     const fourth = newFrontend('stamp-two')
     try {
-      await fourth.scan(options)
+      await fourth.ensureValidCache(options)
+      expect(fourth.compileCacheStats.plans.misses).toBe(
+        first.compileCacheStats.plans.writes
+      )
       expect(fourth.compileCacheStats.plans.hits).toBe(0)
     } finally {
       await fourth.close()

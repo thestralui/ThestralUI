@@ -132,33 +132,32 @@ export function checkStyleFiles(options: CheckStyleFilesOptions): CheckStyleFile
     files = [...options.files]
   } else {
     files = []
-    const insideGit = spawnSync('git', ['rev-parse', '--is-inside-work-tree'], {
-      cwd: root,
-      encoding: 'utf8',
-    })
-    if (insideGit.status === 0) {
-      const listed = spawnSync(
-        'git',
-        [
-          'ls-files',
-          '--cached',
-          '--others',
-          '--exclude-standard',
-          '-z',
-          '--',
-          '*.tsx',
-          '*.jsx',
-        ],
-        {
-          cwd: root,
-          encoding: 'utf8',
-          maxBuffer: 64 * 1024 * 1024,
-        }
-      )
-      if (listed.error) throw listed.error
-      if (listed.status !== 0) {
-        throw new Error(listed.stderr.trim() || 'git ls-files failed')
+    const listed = spawnSync(
+      'git',
+      [
+        'ls-files',
+        '--cached',
+        '--others',
+        '--exclude-standard',
+        '-z',
+        '--',
+        '*.tsx',
+        '*.jsx',
+      ],
+      { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
+    )
+    if (listed.error || listed.status !== 0) {
+      // Only probe the repository when listing fails. Surface Git errors in a
+      // worktree and keep ordinary directories usable without Git.
+      const insideGit = spawnSync('git', ['rev-parse', '--is-inside-work-tree'], {
+        cwd: root,
+        encoding: 'utf8',
+      })
+      if (insideGit.status === 0) {
+        throw listed.error ?? new Error(listed.stderr.trim() || 'git ls-files failed')
       }
+      walkSourceFiles(root, root, files, skippedProjects)
+    } else {
       const skipped = new Set<string>()
       const projectByDirectory = new Map<string, string | null>()
       for (const relativeFile of listed.stdout.split('\0')) {
@@ -193,8 +192,6 @@ export function checkStyleFiles(options: CheckStyleFilesOptions): CheckStyleFile
         }
       }
       skippedProjects.push(...skipped)
-    } else {
-      walkSourceFiles(root, root, files, skippedProjects)
     }
     files.sort()
     skippedProjects.sort()

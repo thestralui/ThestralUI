@@ -1,22 +1,46 @@
 import { createRefComponent } from '@thestralui/core'
 import type { ViewInstance as View } from '@thestralui/react-native-types'
 import { useMemo, useRef, useState } from 'react'
+import { getMaterialSheet, supportsMaterialSheet } from './materialSheet.native'
 import { Platform } from 'react-native'
-import { SheetNativeSystemContext, SheetProvider } from './SheetContext'
+import { SheetNativeSystemContext, SheetProvider, useSheetContext } from './SheetContext'
 import type {
   NativeSheetRenderer,
+  NativeSheetRendererProps,
   NativeSheetSnapPoint,
   SheetNativePlatforms,
   SheetProps,
 } from './types'
+import { hasSystemPresentation, SystemPresentation } from './system-presentation'
 import { useSheetOpenState } from './useSheetOpenState'
 import { useSheetState } from './useSheetState'
 
 const nativeSheets: Partial<Record<SheetNativePlatforms, NativeSheetImplementation>> = {}
 type NativeSheetImplementation = ReturnType<typeof createRefComponent<View, SheetProps>>
 
-export function getNativeSheet(platform: SheetNativePlatforms) {
+let installedMaterialSheet: NativeSheetImplementation | undefined
+
+export function getNativeSheet(platform: SheetNativePlatforms, props?: SheetProps) {
   if (Platform.OS !== platform) return null
+  if (platform === 'ios' && !nativeSheets.ios && hasSystemPresentation()) {
+    setupNativeSheet('ios', IOSSheet)
+  }
+  if (platform === 'android') {
+    if (!nativeSheets.android) {
+      const renderer = getMaterialSheet()
+      if (renderer) {
+        setupNativeSheet('android', renderer)
+        installedMaterialSheet = nativeSheets.android
+      }
+    }
+    if (
+      nativeSheets.android === installedMaterialSheet &&
+      props &&
+      !supportsMaterialSheet(props)
+    ) {
+      return null
+    }
+  }
   return nativeSheets[platform] ?? null
 }
 
@@ -106,5 +130,23 @@ export function setupNativeSheet(
         </SheetNativeSystemContext.Provider>
       )
     }
+  )
+}
+
+function IOSSheet({
+  scope,
+  dismissOnSnapToBottom,
+  disableDrag,
+  ...props
+}: NativeSheetRendererProps) {
+  const { frameSize } = useSheetContext(scope)
+  return (
+    <SystemPresentation
+      {...props}
+      kind="sheet"
+      dismissible={dismissOnSnapToBottom ?? !disableDrag}
+      disableDrag={disableDrag}
+      fitHeight={frameSize}
+    />
   )
 }

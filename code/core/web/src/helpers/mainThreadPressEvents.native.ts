@@ -1,12 +1,13 @@
 import { unstable_hasExternalPressOwnership } from '@thestralui/native'
 import { useRef } from 'react'
+import * as native from 'react-native'
 import type { GestureResponderEvent } from 'react-native'
-import type { usePressability as usePressabilityType } from 'react-native'
 
-function useNativePressability(config: Parameters<typeof usePressabilityType>[0]) {
-  // static config evaluation does not render; load native code at render time.
-  const usePressability: typeof usePressabilityType =
-    require('react-native').usePressability ??
+function useNativePressability(config: Parameters<typeof native.usePressability>[0]) {
+  // Older hosts expose pressability only through the private module.
+  const usePressability: typeof native.usePressability =
+    native.usePressability ??
+    (native as { default?: typeof native }).default?.usePressability ??
     require('react-native/Libraries/Pressability/usePressability').default
   return usePressability(config)
 }

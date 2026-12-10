@@ -54,6 +54,18 @@ Square extends View inheriting all the [ThestralUI standard props](/docs/core/st
 <PropsTable
   data={[
     {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
+    {
       name: 'size',
       required: false,
       type: 'SizeTokens | number',

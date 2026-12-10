@@ -54,3 +54,7 @@ can account for the home indicator. The container reserves the larger of the
 bottom safe-area overlap and the keyboard overlap. Its padding is additional
 spacing, so use a space token here when you want a gap above the keyboard.
 [Safe area setup](/docs/core/native#safe-area)
+
+For a full-height scroll view behind a floating footer, set
+`includeBottomSafeArea={false}` and apply the resting safe area inside the
+footer. The container still moves its content above an intersecting keyboard.

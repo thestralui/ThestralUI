@@ -1,6 +1,6 @@
 import { isWeb } from '@thestralui/constants'
 import type { FillInFont, GenericFont } from '@thestralui/core'
-import { createFont, getVariableValue } from '@thestralui/core'
+import { createFont } from '@thestralui/helpers'
 
 export const createCherryBombFont = <A extends GenericFont>(
   font: Partial<A> = {},
@@ -24,10 +24,7 @@ export const createCherryBombFont = <A extends GenericFont>(
       ? '"Cherry Bomb", -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
       : '"Cherry Bomb"',
     lineHeight: Object.fromEntries(
-      Object.entries(size).map(([k, v]) => [
-        k,
-        Math.round(sizeLineHeight(getVariableValue(v))),
-      ])
+      Object.entries(size).map(([k, v]) => [k, Math.round(sizeLineHeight(v))])
     ),
     weight: {
       4: '300',

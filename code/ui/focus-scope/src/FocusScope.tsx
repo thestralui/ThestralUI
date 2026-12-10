@@ -9,6 +9,19 @@ import type { FocusScopeProps, ScopedProps } from './types'
 
 const FOCUS_SCOPE_STYLE: React.CSSProperties = { display: 'contents' }
 
+const emptyKeyDown = () => {}
+
+const controllerKeys = [
+  'enabled',
+  'loop',
+  'trapped',
+  'noFocus',
+  'onMountAutoFocus',
+  'onUnmountAutoFocus',
+  'forceUnmount',
+  'focusOnIdle',
+] as const satisfies readonly (keyof FocusScopeProps)[]
+
 type FocusableTarget = HTMLElement | { focus(): void }
 
 /* -------------------------------------------------------------------------------------------------
@@ -28,16 +41,10 @@ const FocusScope = createRefComponent<FocusScopeElement, FocusScopeProps>(
       fallback: {},
     })
 
-    const mergedProps: FocusScopeProps = {
-      ...props,
-      enabled: context.enabled ?? props.enabled,
-      loop: context.loop ?? props.loop,
-      trapped: context.trapped ?? props.trapped,
-      noFocus: context.noFocus ?? props.noFocus,
-      onMountAutoFocus: context.onMountAutoFocus ?? props.onMountAutoFocus,
-      onUnmountAutoFocus: context.onUnmountAutoFocus ?? props.onUnmountAutoFocus,
-      forceUnmount: context.forceUnmount ?? props.forceUnmount,
-      focusOnIdle: context.focusOnIdle ?? props.focusOnIdle,
+    const mergedProps = { ...props }
+    for (const key of controllerKeys) {
+      const value = context[key]
+      if (value != null) (mergedProps as Record<string, unknown>)[key] = value
     }
 
     const childProps = useFocusScope(mergedProps, forwardedRef)
@@ -67,49 +74,39 @@ function getFocusScopeStyle(style?: React.CSSProperties) {
  * setupFocusTrap - extracted function to set up trap immediately in ref callback
  * -----------------------------------------------------------------------------------------------*/
 
-type FocusScopeAPI = {
-  paused: boolean
-  stopped: boolean
-  pause(): void
-  resume(): void
-  stop(): void
-}
-
 function setupFocusTrap(
   container: HTMLElement,
-  lastFocusedElementRef: React.MutableRefObject<HTMLElement | null>,
-  focusScope: FocusScopeAPI
+  lastFocusedElementRef: React.MutableRefObject<HTMLElement | null>
 ): () => void {
-  const controller = new AbortController()
-
   // use rAF to schedule refocus after browser's event handling completes
   // this prevents a loop where we try to refocus but the browser keeps overriding
   let rafId: number | null = null
 
   function scheduleRefocus() {
-    if (rafId) return // already scheduled
-    const elementToFocus = lastFocusedElementRef.current
+    if (rafId !== null) return // already scheduled
     rafId = requestAnimationFrame(() => {
       rafId = null
-      if (focusScope.paused) return
-      // check if scope has been stopped (cleanup started)
-      if (focusScope.stopped) return
-      // check if container is still in DOM (might be unmounting)
-      if (!container.isConnected) return
+      if (!isActiveFocusScope(container)) return
       // check if focus is still outside container
       if (!container.contains(document.activeElement)) {
-        focus(elementToFocus)
+        const previous = lastFocusedElementRef.current
+        if (previous && container.contains(previous)) {
+          focus(previous)
+        } else {
+          const first = findVisible(getTabbableCandidates(container), container)
+          if (first) focus(first)
+          else focusScopeFallback(container)
+        }
       }
     })
   }
 
   function handleFocusIn(event: FocusEvent) {
-    if (focusScope.paused) return
+    if (!isActiveFocusScope(container)) return
     const target = event.target as HTMLElement | null
 
     if (container.contains(target)) {
       // track the last focused element inside the container
-      target?.addEventListener('blur', handleBlur, { signal: controller.signal })
       lastFocusedElementRef.current = target
     } else if (target?.contains(container)) {
       // focus landed on an ANCESTOR of the container (e.g. the native <dialog>
@@ -124,8 +121,7 @@ function setupFocusTrap(
   }
 
   function handleFocusOut(event: FocusEvent) {
-    controller.abort()
-    if (focusScope.paused) return
+    if (!isActiveFocusScope(container)) return
     const relatedTarget = event.relatedTarget as HTMLElement | null
     // relatedTarget === null means focus was lost to nothing rather than moved
     // to another element — this happens while drag-selecting text or pressing on
@@ -143,19 +139,23 @@ function setupFocusTrap(
     }
   }
 
-  // blur handler is a no-op - we keep track of the last focused element
-  // and don't reset to container when an element blurs
-  function handleBlur() {}
+  // Removing a focused control can return focus to the page without firing focusin.
+  const observer = new MutationObserver(() => {
+    const previous = lastFocusedElementRef.current
+    if (previous && !container.contains(previous) && isActiveFocusScope(container))
+      scheduleRefocus()
+  })
+  observer.observe(container, { childList: true, subtree: true })
 
   document.addEventListener('focusin', handleFocusIn)
   document.addEventListener('focusout', handleFocusOut)
 
   return () => {
-    if (rafId) {
+    if (rafId !== null) {
       cancelAnimationFrame(rafId)
       rafId = null
     }
-    controller.abort()
+    observer.disconnect()
     document.removeEventListener('focusin', handleFocusIn)
     document.removeEventListener('focusout', handleFocusOut)
   }
@@ -185,70 +185,32 @@ export function useFocusScope(
   // noFocus is a "zero focus" mode that takes precedence over trapping
   const trapped = noFocus ? false : trappedProp
   const [container, setContainer] = React.useState<HTMLElement | null>(null)
-  const containerRef = React.useRef<HTMLElement | null>(null)
   const onMountAutoFocus = useEvent(onMountAutoFocusProp)
   const onUnmountAutoFocus = useEvent(onUnmountAutoFocusProp)
   const lastFocusedElementRef = React.useRef<HTMLElement | null>(null)
 
-  const focusScopeRef = React.useRef({
-    paused: false,
-    stopped: false, // set to true when cleanup starts, signals trap to stop
-    pause() {
-      this.paused = true
-    },
-    resume() {
-      this.paused = false
-    },
-    stop() {
-      this.stopped = true
-    },
-  })
-  const focusScope = focusScopeRef.current
-
   const trapCleanupRef = React.useRef<(() => void) | null>(null)
   const setContainerRef = React.useCallback(
     (node: HTMLElement | null) => {
-      // clean up previous trap if any
-      if (trapCleanupRef.current) {
-        trapCleanupRef.current()
-        trapCleanupRef.current = null
-      }
-
-      containerRef.current = node
-
-      // set up trap immediately when node is set (not waiting for effect)
-      // only on web - native doesn't have document focus events
-      if (isWeb && node && enabled && trapped) {
-        trapCleanupRef.current = setupFocusTrap(
-          node,
-          lastFocusedElementRef,
-          focusScopeRef.current
-        )
-      }
-
+      trapCleanupRef.current?.()
+      trapCleanupRef.current =
+        isWeb && node && enabled && trapped
+          ? setupFocusTrap(node, lastFocusedElementRef)
+          : null
       setContainer(node)
     },
     [enabled, trapped]
   )
   const composedRefs = useComposedRefs(forwardedRef, setContainerRef)
 
-  // Clean up trap when trapped becomes false or on unmount
   useIsomorphicLayoutEffect(() => {
-    if (!trapped) {
-      // immediately invalidate any pending rAFs
-      focusScope.stopped = true
-      if (trapCleanupRef.current) {
-        trapCleanupRef.current()
-        trapCleanupRef.current = null
+    if (container && enabled && !forceUnmount && !noFocus) {
+      focusScopes.unshift(container)
+      return () => {
+        focusScopes.splice(focusScopes.indexOf(container), 1)
       }
     }
-    return () => {
-      if (trapCleanupRef.current) {
-        trapCleanupRef.current()
-        trapCleanupRef.current = null
-      }
-    }
-  }, [trapped, focusScope])
+  }, [container, enabled, forceUnmount, noFocus])
 
   // zero focus mode: while active, nothing on the page can hold focus -
   // not inside the scope, not outside it. any focusin is immediately
@@ -277,108 +239,77 @@ export function useFocusScope(
   useAsyncEffect(
     async (signal) => {
       if (!enabled) return
-      if (!container) return
+      if (!container || typeof document === 'undefined') return
       if (forceUnmount) return
       // zero focus mode skips all auto-focus behavior
       if (noFocus) return
 
-      // only reset stopped flag when trap is actually active
-      // otherwise a prop change (trapped: true -> false) would reset it
-      // and allow a pending rAF to steal focus
-      if (trapped) {
-        focusScope.stopped = false
-      }
-      focusScopesStack.add(focusScope)
       const previouslyFocusedElement = document.activeElement as HTMLElement | null
       const hasFocusedCandidate =
         container.contains(previouslyFocusedElement) &&
         previouslyFocusedElement !== null &&
-        !isHidden(previouslyFocusedElement, { upTo: container })
+        !isHidden(previouslyFocusedElement, container)
 
-      if (!hasFocusedCandidate) {
-        const details = createChangeEventDetails<'trigger-focus', Event>('trigger-focus')
-        onMountAutoFocus?.(details)
-
-        if (!details.isCanceled) {
-          // wait for idle before focusing to prevent reflows during animations.
-          // a scope that closes during the wait aborts it; it must still return the
-          // cleanup below, which restores focus and leaves the scope stack
-          const aborted =
-            !!focusOnIdle &&
-            (await idle(
-              signal,
-              typeof focusOnIdle == 'object'
-                ? focusOnIdle
-                : {
-                    // we can't wait too long or else user can take an action and then we focus
-                    max: 200,
-                    min: typeof focusOnIdle == 'number' ? focusOnIdle : 16,
-                  }
-            ).then(
-              () => false,
-              (error) => {
-                if (signal.aborted) return true
-                throw error
-              }
-            ))
-
-          // focus moved into the scope while we waited (a click, a keypress, a screen
-          // reader): keep it instead of jumping to the first candidate
-          const focusedWhileWaiting = document.activeElement as HTMLElement | null
-          const focusMovedIn =
-            focusedWhileWaiting !== previouslyFocusedElement &&
-            focusedWhileWaiting !== container &&
-            container.contains(focusedWhileWaiting)
-
-          if (!aborted && !focusMovedIn) {
-            const allCandidates = getTabbableCandidates(container)
-            const linkedRemoved = removeLinks(allCandidates)
-            const visibleCandidates = linkedRemoved.filter(
-              (candidate) => !isHidden(candidate, { upTo: container })
-            )
-
-            focusFirst(visibleCandidates, { select: true })
-
-            // Set the lastFocusedElement to the first visible candidate or container
-            if (visibleCandidates.length > 0) {
-              lastFocusedElementRef.current = visibleCandidates[0]
-            } else {
-              lastFocusedElementRef.current = container
-            }
-
-            // Don't focus the container if no visible candidates were found
-            if (
-              document.activeElement === previouslyFocusedElement &&
-              visibleCandidates.length === 0
-            ) {
-              focus(container)
-            }
-          }
-        }
-      }
-
-      return () => {
-        // signal trap to stop before cleanup runs
-        focusScope.stop()
-
+      const restoreFocus = () => {
+        if (typeof document === 'undefined') return
         const details = createChangeEventDetails<'focus-out', Event>('focus-out')
         onUnmountAutoFocus?.(details)
-        if (!details.isCanceled) {
-          // check if focus has already moved to a valid element outside this scope
-          // (e.g. another component's autoFocus ran during the same commit)
-          // if so, respect that focus rather than stealing it back
-          const currentFocus = document.activeElement as HTMLElement | null
-          const focusHasMovedOutside =
-            currentFocus &&
-            currentFocus !== document.body &&
-            currentFocus !== container &&
-            !container.contains(currentFocus)
+        if (details.isCanceled) return
 
-          if (!focusHasMovedOutside) {
-            focus(previouslyFocusedElement ?? document.body, { select: true })
-          }
+        // Another component may already have taken focus during this commit.
+        const currentFocus = document.activeElement as HTMLElement | null
+        const focusHasMovedOutside =
+          currentFocus &&
+          currentFocus !== document.body &&
+          currentFocus !== container &&
+          !container.contains(currentFocus)
+
+        if (!focusHasMovedOutside) {
+          focus(previouslyFocusedElement ?? document.body, true)
         }
-        focusScopesStack.remove(focusScope)
+      }
+      // Return focus during effect cleanup even if mount autofocus is still awaiting idle.
+      signal.addEventListener('abort', restoreFocus, { once: true })
+
+      if (hasFocusedCandidate) return
+      const details = createChangeEventDetails<'trigger-focus', Event>('trigger-focus')
+      onMountAutoFocus?.(details)
+      if (details.isCanceled) return
+
+      if (focusOnIdle) {
+        await idle(
+          signal,
+          typeof focusOnIdle == 'object'
+            ? focusOnIdle
+            : {
+                // we can't wait too long or else user can take an action and then we focus
+                max: 200,
+                min: typeof focusOnIdle == 'number' ? focusOnIdle : 16,
+              }
+        )
+      }
+      if (signal.aborted || !isActiveFocusScope(container)) return
+
+      // Keep focus if the user moved it into the scope while waiting.
+      const focusedWhileWaiting = document.activeElement as HTMLElement | null
+      if (
+        focusedWhileWaiting !== previouslyFocusedElement &&
+        focusedWhileWaiting !== container &&
+        container.contains(focusedWhileWaiting)
+      )
+        return
+
+      const visibleCandidates = getTabbableCandidates(container).filter(
+        (candidate) => candidate.tagName !== 'A' && !isHidden(candidate, container)
+      )
+      focusFirst(visibleCandidates)
+      lastFocusedElementRef.current = visibleCandidates[0] ?? container
+
+      if (
+        document.activeElement === previouslyFocusedElement &&
+        visibleCandidates.length === 0
+      ) {
+        focusScopeFallback(container)
       }
     },
     [
@@ -388,81 +319,42 @@ export function useFocusScope(
       noFocus,
       onMountAutoFocus,
       onUnmountAutoFocus,
-      focusScope,
       focusOnIdle,
     ]
   )
 
-  // Takes care of looping focus (when tabbing whilst at the edges)
-  const handleKeyDown = React.useCallback(
-    (event: React.KeyboardEvent | KeyboardEvent) => {
-      if (!trapped) return
-      if (!loop) return
-      if (focusScope.paused) return
-      if (!enabled) return
-      if (!container) return
-
-      // Option+Tab counts: it is how Safari moves between all controls by default
-      const isTabKey = event.key === 'Tab' && !event.ctrlKey && !event.metaKey
-      const focusedElement = document.activeElement as HTMLElement | null
-
-      if (isTabKey && focusedElement) {
-        const [first, last] = getTabbableEdges(container)
-        const hasTabbableElementsInside = first && last
-
-        // we can only wrap focus if we have tabbable edges
-        if (!hasTabbableElementsInside) {
-          if (focusedElement === container) event.preventDefault()
-        } else {
-          if (!event.shiftKey && focusedElement === last) {
-            event.preventDefault()
-            if (loop) focus(first, { select: true })
-          } else if (event.shiftKey && focusedElement === first) {
-            event.preventDefault()
-            if (loop) focus(last, { select: true })
-          }
-        }
-      }
-    },
-    [loop, trapped, focusScope.paused, enabled, container]
-  )
-
-  // Add keydown listener directly to the container for focus trap looping
+  // Capture Tab before child handlers so the focus trap can wrap at its edges.
   React.useEffect(() => {
-    if (!container) return
-    if (!trapped) return
-    if (!loop) return
-    if (!enabled) return
-
-    const handleKeyDownCapture = (event: KeyboardEvent) => {
-      // Only handle Tab key events for focus trap looping
-      if (event.key === 'Tab') {
-        handleKeyDown(event)
+    if (!container || !trapped || !loop || !enabled) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key !== 'Tab' ||
+        event.ctrlKey ||
+        event.metaKey ||
+        !isActiveFocusScope(container)
+      )
+        return
+      const focused = document.activeElement
+      if (!focused) return
+      const [first, last] = getTabbableEdges(container)
+      if (!first || !last) {
+        event.preventDefault()
+      } else if (focused === (event.shiftKey ? first : last)) {
+        event.preventDefault()
+        focus(event.shiftKey ? last : first, true)
       }
     }
+    container.addEventListener('keydown', handleKeyDown, true)
+    return () => container.removeEventListener('keydown', handleKeyDown, true)
+  }, [container, trapped, loop, enabled])
 
-    // Use capture phase to ensure we handle it before other handlers
-    container.addEventListener('keydown', handleKeyDownCapture, true)
-
-    return () => {
-      container.removeEventListener('keydown', handleKeyDownCapture, true)
-    }
-  }, [container, trapped, loop, enabled, handleKeyDown])
-
-  const existingOnKeyDown = (scopeProps as any).onKeyDown
-
-  const composedOnKeyDown = React.useCallback(
-    (event: React.KeyboardEvent) => {
-      existingOnKeyDown?.(event)
-      // Don't call handleKeyDown here since we're handling it via addEventListener
-    },
-    [existingOnKeyDown]
-  )
+  const onKeyDown: (event: React.KeyboardEvent) => void =
+    (scopeProps as any).onKeyDown ?? emptyKeyDown
 
   return {
     ...scopeProps,
     ref: composedRefs,
-    onKeyDown: composedOnKeyDown,
+    onKeyDown,
   }
 }
 
@@ -470,14 +362,22 @@ export function useFocusScope(
  * Utils
  * -----------------------------------------------------------------------------------------------*/
 
+function focusScopeFallback(container: HTMLElement) {
+  const frame =
+    container.querySelector<HTMLElement>('[role="dialog"], [role="alertdialog"]') ??
+    container
+  if (!frame.hasAttribute('tabindex')) frame.tabIndex = -1
+  focus(frame)
+}
+
 /**
  * Attempts focusing the first element in a list of candidates.
  * stops when a candidate holds focus or focusing it moves focus elsewhere.
  */
-function focusFirst(candidates: HTMLElement[], { select = false } = {}) {
+function focusFirst(candidates: HTMLElement[]) {
   const previouslyFocusedElement = document.activeElement
   for (const candidate of candidates) {
-    focus(candidate, { select })
+    focus(candidate, true)
     if (
       document.activeElement === candidate ||
       document.activeElement !== previouslyFocusedElement
@@ -504,22 +404,21 @@ function getTabbableEdges(container: HTMLElement) {
  * elements are not visible. This cannot be worked out easily by just reading a property, but rather
  * necessitate runtime knowledge (computed styles, etc). We deal with these cases separately.
  *
- * See: https://developer.mozilla.org/en-US/docs/Web/API/TreeWalker
- * Credit: https://github.com/discord/focus-layers/blob/master/src/util/wrapFocus.tsx#L1
  */
 function getTabbableCandidates(container: HTMLElement) {
   const nodes: HTMLElement[] = []
-  const walker = document.createTreeWalker(container, NodeFilter.SHOW_ELEMENT, {
-    acceptNode: (node: any) => {
-      const isHiddenInput = node.tagName === 'INPUT' && node.type === 'hidden'
-      if (node.disabled || node.hidden || isHiddenInput) return NodeFilter.FILTER_SKIP
-      // `.tabIndex` is not the same as the `tabindex` attribute. It works on the
-      // runtime's understanding of tabbability, so this automatically accounts
-      // for any kind of element that could be tabbed to.
-      return node.tabIndex >= 0 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP
-    },
-  })
-  while (walker.nextNode()) nodes.push(walker.currentNode as HTMLElement)
+  const elements = container.querySelectorAll<
+    HTMLElement & { disabled?: boolean; type?: string }
+  >('*')
+  for (const node of elements) {
+    if (
+      node.tabIndex >= 0 &&
+      !node.disabled &&
+      !node.hidden &&
+      !(node.tagName === 'INPUT' && node.type === 'hidden')
+    )
+      nodes.push(node)
+  }
   // we do not take into account the order of nodes with positive `tabIndex` as it
   // hinders accessibility to have tab order different from visual order.
   return nodes
@@ -532,15 +431,15 @@ function getTabbableCandidates(container: HTMLElement) {
 function findVisible(elements: HTMLElement[], container: HTMLElement) {
   for (const element of elements) {
     // we stop checking if it's hidden at the `container` level (excluding)
-    if (!isHidden(element, { upTo: container })) return element
+    if (!isHidden(element, container)) return element
   }
 }
 
-function isHidden(node: HTMLElement, { upTo }: { upTo?: HTMLElement }) {
+function isHidden(node: HTMLElement, container: HTMLElement) {
   if (getComputedStyle(node).visibility === 'hidden') return true
   while (node) {
     // we stop at `upTo` (excluding it)
-    if (upTo !== undefined && node === upTo) return false
+    if (node === container) return false
     if (getComputedStyle(node).display === 'none') return true
     node = node.parentElement as HTMLElement
   }
@@ -553,7 +452,7 @@ function isSelectableInput(
   return element instanceof HTMLInputElement && 'select' in element
 }
 
-function focus(element?: FocusableTarget | null, { select = false } = {}) {
+function focus(element?: FocusableTarget | null, select = false) {
   // only focus if that element is focusable
   if (element?.focus) {
     const previouslyFocusedElement = document.activeElement
@@ -573,42 +472,16 @@ function focus(element?: FocusableTarget | null, { select = false } = {}) {
  * FocusScope stack
  * -----------------------------------------------------------------------------------------------*/
 
-const focusScopesStack = createFocusScopesStack()
+const focusScopes: HTMLElement[] = []
 
-function createFocusScopesStack() {
-  /** A stack of focus scopes, with the active one at the top */
-  let stack: FocusScopeAPI[] = []
-
-  return {
-    add(focusScope: FocusScopeAPI) {
-      // pause the currently active focus scope (at the top of the stack)
-      const activeFocusScope = stack[0]
-      if (focusScope !== activeFocusScope) {
-        activeFocusScope?.pause()
-      }
-      // remove in case it already exists (because we'll re-add it at the top of the stack)
-      stack = arrayRemove(stack, focusScope)
-      stack.unshift(focusScope)
-    },
-
-    remove(focusScope: FocusScopeAPI) {
-      stack = arrayRemove(stack, focusScope)
-      stack[0]?.resume()
-    },
-  }
-}
-
-function arrayRemove<T>(array: T[], item: T) {
-  const updatedArray = [...array]
-  const index = updatedArray.indexOf(item)
-  if (index !== -1) {
-    updatedArray.splice(index, 1)
-  }
-  return updatedArray
-}
-
-function removeLinks(items: HTMLElement[]) {
-  return items.filter((item) => item.tagName !== 'A')
+function isActiveFocusScope(container: HTMLElement) {
+  // A higher modal can make a later-mounted sibling inert, or expose it again
+  // without remounting either scope. Read the current isolation at focus time.
+  return (
+    typeof document !== 'undefined' &&
+    focusScopes.find((scope) => scope.isConnected && !scope.closest('[inert]')) ===
+      container
+  )
 }
 
 export { FocusScope }

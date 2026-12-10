@@ -1,6 +1,5 @@
-import type { CreateNativeToastsFn, HideNativeToastsFn } from './types.js';
+import type { CreateNativeToastsFn } from './types.js';
 export declare const createNativeToast: CreateNativeToastsFn;
-export declare const hideNativeToast: HideNativeToastsFn;
 /**
  * Request notification permission from the browser.
  * Must be called from a user gesture (click/tap handler).

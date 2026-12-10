@@ -14,6 +14,7 @@ export { autoVariables, getAutoVariableCSS, getMutatedAutoVariableCSS, mutatedAu
 export { insertStyleRules } from './helpers/insertStyleRule.js';
 export { isThestralUIComponent } from './helpers/isThestralUIComponent.js';
 export { isThestralUIElement } from './helpers/isThestralUIElement.js';
+export { useHighContrast } from './hooks/useHighContrast.js';
 export { useReducedMotion } from './hooks/useReducedMotion.js';
 export { matchMedia, setupMatchMedia } from './helpers/matchMedia.js';
 export { mergeProps } from './helpers/mergeProps.js';
@@ -21,6 +22,7 @@ export { mergeSlotStyleProps } from './helpers/mergeSlotStyleProps.js';
 export { splitStyleProps, type SplitStylePropsFilter, type SplitStylePropsFilterCallback, type SplitStylePropsOptions, type SplitStylePropsResult, } from './helpers/splitStyleProps.js';
 export { normalizeColor } from './helpers/normalizeColor.js';
 export { normalizeStyle } from './helpers/normalizeStyle.js';
+export { hasNativeRadiusDrawing, resolveNativeRadii } from './helpers/nativeRadii.js';
 export { resolveTextMetrics } from './helpers/nativeTextMetrics.js';
 export { defaultSizing, resolveSizing, type ResolvedSizing, type SizingEnv, } from './helpers/resolveSizing.js';
 export { containsThemeRef, themeRefKey } from './helpers/themeRef.js';
@@ -53,8 +55,9 @@ export { getMedia, mediaQueryConfig, mediaState, setMediaState, } from './helper
 export { useAnimatedNumber, useAnimatedNumberReaction, useAnimatedNumberStyle, useAnimatedNumbersStyle, useAnimationDriver, } from './hooks/useAnimationDriver.js';
 export { useTheme } from './hooks/useTheme.js';
 export { usePortalThemeState } from './hooks/usePortalThemeState.js';
-export { useThemeName } from './hooks/useThemeName.js';
-export { forceUpdateThemes, getThemeProviderChainSizes, resolveThemeName, } from './hooks/useThemeState.js';
+export { useThemeName, useThemeScheme } from './hooks/useThemeName.js';
+export { forceUpdateThemes, getThemeProviderChainSizes } from './hooks/themeRegistry.js';
+export { resolveThemeName } from './hooks/useThemeState.js';
 export { html } from './dom/html.js';
 export { Configuration } from './views/Configuration.js';
 export { ThestralUIRoot } from './views/ThestralUIRoot.js';

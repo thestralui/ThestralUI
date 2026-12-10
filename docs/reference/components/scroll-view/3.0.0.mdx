@@ -68,6 +68,18 @@ export default () => (
 <PropsTable
   data={[
     {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
+    {
       name: 'contentContainerStyle',
       type: 'StylePiece',
       description: `Styles applied to the inner scroll container. Accepts a style() piece.`,

@@ -1,5 +1,5 @@
 import { type Combined } from '@thestralui/core';
-import { Sheet as SheetBehavior, type SheetProps } from '@thestralui/sheet';
+import { Sheet as SheetBehavior, SheetSectionRail, type SheetProps } from '@thestralui/sheet';
 export declare const SheetHandle: import("@thestralui/core").RefComponent<import("@thestralui/core").ThestralUIElement, import("@thestralui/core").GetFinalProps<Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & Omit<{}, "scope"> & {
     scope?: import("@thestralui/sheet").SheetScopes;
 }, import("@thestralui/core").StackStyleBase, {
@@ -81,6 +81,7 @@ declare const sheetParts: {
         acceptsClassName: true;
         neverFlatten: true;
     } & import("@thestralui/core").StaticConfigPublic>;
+    SectionRail: typeof SheetSectionRail;
 };
 export declare const SheetRoot: import("@thestralui/core").RefComponent<import("@thestralui/react-native-types").ViewInstance, SheetProps>;
 export declare const SheetControlled: Combined<import("@thestralui/core").RefComponent<import("@thestralui/react-native-types").ViewInstance, Omit<SheetProps, "onOpenChange" | "open">>, {
@@ -124,6 +125,7 @@ export declare const SheetControlled: Combined<import("@thestralui/core").RefCom
         acceptsClassName: true;
         neverFlatten: true;
     } & import("@thestralui/core").StaticConfigPublic>;
+    SectionRail: typeof SheetSectionRail;
 }>;
 export declare const Sheet: Combined<typeof SheetRoot, typeof sheetParts & {
     Root: typeof SheetRoot;

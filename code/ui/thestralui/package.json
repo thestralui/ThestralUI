@@ -397,7 +397,8 @@
     "expo-blur": "*",
     "expo-glass-effect": "*",
     "react": ">=19",
-    "react-native-safe-area-context": "*"
+    "react-native-safe-area-context": "*",
+    "react-native-screens": "*"
   },
   "peerDependenciesMeta": {
     "expo-blur": {
@@ -407,6 +408,9 @@
       "optional": true
     },
     "react-native-safe-area-context": {
+      "optional": true
+    },
+    "react-native-screens": {
       "optional": true
     }
   },

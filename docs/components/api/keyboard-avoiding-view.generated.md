@@ -8,4 +8,5 @@ Inherits [thestralui:View](base-view.generated.md).
 | --- | --- |
 | `children?` | `ReactNode` |
 | `download?` | `string \| boolean \| undefined` |
+| `includeBottomSafeArea?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `rel?` | `string \| undefined` |

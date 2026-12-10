@@ -8,7 +8,7 @@ export const EnsureFlexed = styled(Text, {
   lineHeight: 0,
   height: 0,
   display: 'flex',
-  fontSize: 200,
-  children: 'wwwwwwwwwwwwwwwwwww',
+  fontSize: '9xl',
+  children: 'w'.repeat(40),
   pointerEvents: 'none',
 })

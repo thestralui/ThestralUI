@@ -1,0 +1,96 @@
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, styled, ThestralUIProvider } from '@thestralui/core'
+import { fireEvent, render } from '@testing-library/react'
+import { useState } from 'react'
+import { ListItem } from 'thestralui'
+import { expect, test } from 'vitest'
+
+const config = createThestralUI(getDefaultThestralUIConfig('web'))
+
+test('selectable menu rows reserve one accessory and change their visible and accessible check together', () => {
+  function Menu() {
+    const [active, setActive] = useState('Favourites')
+    return (
+      <ul role="menu">
+        {['Favourites', 'Weekend'].map((name) => (
+          <ListItem
+            key={name}
+            title={name}
+            render={name === 'Weekend' ? 'div' : 'li'}
+            role="menuitemcheckbox"
+            checked={active === name}
+            onPress={() => setActive(name)}
+          />
+        ))}
+      </ul>
+    )
+  }
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Menu />
+    </ThestralUIProvider>
+  )
+  try {
+    const first = page.getByRole('menuitemcheckbox', {
+      name: 'Favourites',
+      checked: true,
+    })
+    const second = page.getByRole('menuitemcheckbox', { name: 'Weekend', checked: false })
+    expect(first.querySelector('[data-testid="symbol-check"]')).not.toBeNull()
+    expect(second.querySelector('[data-testid="symbol-check"]')).toBeNull()
+    expect(first.tagName).toBe('LI')
+    expect(second.tagName).toBe('DIV')
+    for (const option of [first, second]) {
+      expect(option.tabIndex).toBe(0)
+      option.focus()
+      expect(document.activeElement).toBe(option)
+    }
+    fireEvent.keyDown(second, { key: 'Enter' })
+    expect(page.getByRole('menuitemcheckbox', { checked: true })).toBe(second)
+    expect(first.querySelector('[data-testid="symbol-check"]')).toBeNull()
+    expect(second.querySelector('[data-testid="symbol-check"]')).not.toBeNull()
+    first.focus()
+    fireEvent.keyDown(first, { key: ' ' })
+    expect(page.getByRole('menuitemcheckbox', { checked: true })).toBe(first)
+  } finally {
+    page.unmount()
+  }
+})
+
+test('presentation rows keep their resting paint while actionable rows retain pointer feedback', () => {
+  const Heading = styled(ListItem.Frame, {
+    render: 'div',
+    role: 'presentation',
+    backgroundColor: 'transparent',
+    size: false,
+  })
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Heading data-testid="heading">
+        <button type="button">See all</button>
+      </Heading>
+      <ListItem.Frame render="div" role="button" data-testid="action" onPress={() => {}}>
+        Read reviews
+      </ListItem.Frame>
+    </ThestralUIProvider>
+  )
+  try {
+    const hasFeedback = (element: HTMLElement, state: string) =>
+      [...document.styleSheets].some((sheet) =>
+        [...sheet.cssRules].some((rule) =>
+          [...element.classList].some((name) =>
+            rule.cssText.includes('.' + name + ':where(:' + state + ')')
+          )
+        )
+      )
+    const heading = page.getByTestId('heading')
+    const action = page.getByTestId('action')
+    for (const state of ['hover', 'active']) {
+      expect(hasFeedback(action, state), state).toBe(true)
+      expect(hasFeedback(heading, state), state).toBe(false)
+    }
+    expect(heading.contains(page.getByRole('button', { name: 'See all' }))).toBe(true)
+  } finally {
+    page.unmount()
+  }
+})

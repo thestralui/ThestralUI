@@ -111,7 +111,8 @@ export const Input = createStyledHOC(
 
     if (onSubmitEditing) {
       hostProps.onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Enter') {
+        const composing = e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229
+        if (e.key === 'Enter' && !composing) {
           // A submit action may transfer focus, so consume the original key.
           if (e.currentTarget.tagName === 'INPUT') e.preventDefault()
           onSubmitEditing({ nativeEvent: { text: (e.target as HTMLInputElement).value } })

@@ -1,3 +1,4 @@
+import { htmlTypography } from '../typography'
 import type { DefaultStyle, TagName, TagRow } from './types'
 
 /**
@@ -13,8 +14,8 @@ import type { DefaultStyle, TagName, TagRow } from './types'
  * web and nothing on native. Differences from RSD are in `compatibility.ts`.
  */
 
-const MONOSPACE: DefaultStyle = { fontFamily: 'monospace' }
-const HEADING: DefaultStyle = { fontSize: '1.5rem', fontWeight: 'bold' }
+const MONOSPACE: DefaultStyle = { fontFamily: htmlTypography.codeFamily }
+const HEADING: DefaultStyle = { fontSize: htmlTypography.headingSize, fontWeight: 'bold' }
 
 const NO_FORM_SUBMISSION =
   'renders as a container on native; there is no form submission, validation or reset'
@@ -536,11 +537,11 @@ export const TAGS: Readonly<Record<TagName, TagRow>> = {
  * they are absent and recorded in `compatibility.ts` instead.
  */
 export const TAG_WEB_DEFAULTS: Readonly<Partial<Record<TagName, DefaultStyle>>> = {
-  code: { fontSize: '1em' },
+  code: { fontSize: htmlTypography.surroundingSize },
   hr: { borderStyle: 'none', borderWidth: 0, boxSizing: 'border-box' },
   img: { height: 'auto', maxWidth: '100%' },
-  kbd: { fontSize: '1em' },
-  pre: { fontSize: '1em', overflow: 'auto' },
+  kbd: { fontSize: htmlTypography.surroundingSize },
+  pre: { fontSize: htmlTypography.surroundingSize, overflow: 'auto' },
 }
 
 export const TAG_NAMES: readonly TagName[] = Object.keys(TAGS) as TagName[]

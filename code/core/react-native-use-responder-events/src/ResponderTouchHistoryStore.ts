@@ -22,7 +22,9 @@ export class ResponderTouchHistoryStore {
   recordTouchTrack(topLevelType: string, nativeEvent: TouchEvent): void {
     const touchHistory = this._touchHistory
     if (isMoveish(topLevelType)) {
-      nativeEvent.changedTouches.forEach((touch) => recordTouchMove(touch, touchHistory))
+      nativeEvent.changedTouches.forEach((touch) =>
+        updateTouch(touch, touchHistory, true)
+      )
     } else if (isStartish(topLevelType)) {
       nativeEvent.changedTouches.forEach((touch) => recordTouchStart(touch, touchHistory))
       touchHistory.numberActiveTouches = nativeEvent.touches.length
@@ -30,7 +32,9 @@ export class ResponderTouchHistoryStore {
         touchHistory.indexOfSingleActiveTouch = nativeEvent.touches[0].identifier
       }
     } else if (isEndish(topLevelType)) {
-      nativeEvent.changedTouches.forEach((touch) => recordTouchEnd(touch, touchHistory))
+      nativeEvent.changedTouches.forEach((touch) =>
+        updateTouch(touch, touchHistory, false)
+      )
       touchHistory.numberActiveTouches = nativeEvent.touches.length
       if (touchHistory.numberActiveTouches === 1) {
         const { touchBank } = touchHistory
@@ -92,38 +96,6 @@ function timestampForTouch(touch: Touch): number {
   return touch['timeStamp'] || touch.timestamp
 }
 
-/**
- * TODO: Instead of making gestures recompute filtered velocity, we could
- * include a built in velocity computation that can be reused globally.
- */
-function createTouchRecord(touch: Touch): TouchRecord {
-  return {
-    touchActive: true,
-    startPageX: touch.pageX,
-    startPageY: touch.pageY,
-    startTimeStamp: timestampForTouch(touch),
-    currentPageX: touch.pageX,
-    currentPageY: touch.pageY,
-    currentTimeStamp: timestampForTouch(touch),
-    previousPageX: touch.pageX,
-    previousPageY: touch.pageY,
-    previousTimeStamp: timestampForTouch(touch),
-  }
-}
-
-function resetTouchRecord(touchRecord: TouchRecord, touch: Touch): void {
-  touchRecord.touchActive = true
-  touchRecord.startPageX = touch.pageX
-  touchRecord.startPageY = touch.pageY
-  touchRecord.startTimeStamp = timestampForTouch(touch)
-  touchRecord.currentPageX = touch.pageX
-  touchRecord.currentPageY = touch.pageY
-  touchRecord.currentTimeStamp = timestampForTouch(touch)
-  touchRecord.previousPageX = touch.pageX
-  touchRecord.previousPageY = touch.pageY
-  touchRecord.previousTimeStamp = timestampForTouch(touch)
-}
-
 function getTouchIdentifier({ identifier }: Touch): number {
   if (identifier == null) {
     console.error('Touch object is missing identifier.')
@@ -143,50 +115,37 @@ function getTouchIdentifier({ identifier }: Touch): number {
 
 function recordTouchStart(touch: Touch, touchHistory): void {
   const identifier = getTouchIdentifier(touch)
-  const touchRecord = touchHistory.touchBank[identifier]
-  if (touchRecord) {
-    resetTouchRecord(touchRecord, touch)
-  } else {
-    touchHistory.touchBank[identifier] = createTouchRecord(touch)
-  }
-  touchHistory.mostRecentTimeStamp = timestampForTouch(touch)
+  const timestamp = timestampForTouch(touch)
+  const record = (touchHistory.touchBank[identifier] ??= {})
+  record.touchActive = true
+  record.startPageX = touch.pageX
+  record.startPageY = touch.pageY
+  record.startTimeStamp = timestamp
+  record.currentPageX = touch.pageX
+  record.currentPageY = touch.pageY
+  record.currentTimeStamp = timestamp
+  record.previousPageX = touch.pageX
+  record.previousPageY = touch.pageY
+  record.previousTimeStamp = timestamp
+  touchHistory.mostRecentTimeStamp = timestamp
 }
 
-function recordTouchMove(touch: Touch, touchHistory): void {
-  const touchRecord = touchHistory.touchBank[getTouchIdentifier(touch)]
-  if (touchRecord) {
-    touchRecord.touchActive = true
-    touchRecord.previousPageX = touchRecord.currentPageX
-    touchRecord.previousPageY = touchRecord.currentPageY
-    touchRecord.previousTimeStamp = touchRecord.currentTimeStamp
-    touchRecord.currentPageX = touch.pageX
-    touchRecord.currentPageY = touch.pageY
-    touchRecord.currentTimeStamp = timestampForTouch(touch)
-    touchHistory.mostRecentTimeStamp = timestampForTouch(touch)
+function updateTouch(touch: Touch, touchHistory: TouchHistory, active: boolean) {
+  const record = touchHistory.touchBank[getTouchIdentifier(touch)]
+  if (record) {
+    record.touchActive = active
+    record.previousPageX = record.currentPageX
+    record.previousPageY = record.currentPageY
+    record.previousTimeStamp = record.currentTimeStamp
+    record.currentPageX = touch.pageX
+    record.currentPageY = touch.pageY
+    record.currentTimeStamp = timestampForTouch(touch)
+    touchHistory.mostRecentTimeStamp = record.currentTimeStamp
   } else if (process.env.NODE_ENV !== 'production') {
+    const action = active ? 'move' : 'end'
     console.warn(
-      'Cannot record touch move without a touch start.\n',
-      `Touch Move: ${printTouch(touch)}\n`,
-      `Touch Bank: ${printTouchBank(touchHistory)}`
-    )
-  }
-}
-
-function recordTouchEnd(touch: Touch, touchHistory): void {
-  const touchRecord = touchHistory.touchBank[getTouchIdentifier(touch)]
-  if (touchRecord) {
-    touchRecord.touchActive = false
-    touchRecord.previousPageX = touchRecord.currentPageX
-    touchRecord.previousPageY = touchRecord.currentPageY
-    touchRecord.previousTimeStamp = touchRecord.currentTimeStamp
-    touchRecord.currentPageX = touch.pageX
-    touchRecord.currentPageY = touch.pageY
-    touchRecord.currentTimeStamp = timestampForTouch(touch)
-    touchHistory.mostRecentTimeStamp = timestampForTouch(touch)
-  } else if (process.env.NODE_ENV !== 'production') {
-    console.warn(
-      'Cannot record touch end without a touch start.\n',
-      `Touch End: ${printTouch(touch)}\n`,
+      `Cannot record touch ${action} without a touch start.\n`,
+      `Touch ${active ? 'Move' : 'End'}: ${printTouch(touch)}\n`,
       `Touch Bank: ${printTouchBank(touchHistory)}`
     )
   }

@@ -34,7 +34,7 @@
     "check:unused": "knip --dependencies --workspace .",
     "check:thestralui": "./node_modules/.bin/thestralui check",
     "check:shorthand-declarations": "bun ./code/tests/v3-canary/tests/shorthand-declarations.ts",
-    "check": "bun run check:deps && bun run check:unused && bun run check:thestralui && bun run check:references && bun run check:paths && bun run check:web-types && bun run check:lsp-pins && bun run check:shorthand-declarations && bun run gates:architecture && bun run gates:styling-and-scope:generated && bun run check:exports:web",
+    "check": "bun run check:deps && bun run check:unused && bun run check:thestralui && bun run check:references && bun run check:paths && bun run check:web-types && bun run check:lsp-pins && bun run check:shorthand-declarations && bun run gates:architecture && bun run gates:styling-and-scope:generated && bun run check:exports:web && bun run gates:typography && bun run gates:symbol-indicators && bun run gates:native-layout-literals && bun run gates:glass-tint",
     "ci": "bun install && bun run check && bun run lint && bun run typecheck && bun run build && bun run test",
     "clean:build": "node ./code/packages/build/thestralui-build-workspace.js --script clean:build",
     "clean:ts": "tsc -b --clean tsconfig.build.json",
@@ -177,6 +177,11 @@
     "gates:pkg-integrity:tests": "bun test ./scripts/gates/packaging-artifacts.test.ts",
     "gates:pkg-integrity:verify": "tsc -p scripts/gates && bun test ./scripts/gates/w14 && bun run gates packaging",
     "gates:p0-regression": "bun run gates p0-fixes",
+    "gates:symbol-indicators": "bun run gates symbol-indicators",
+    "gates:glass-tint": "bun run gates glass-tint",
+    "gates:typography": "bun run gates typography",
+    "gates:native-layout-literals": "bun run gates native-layout-literals",
+    "gates:native-glass": "bun run gates native-glass",
     "gates:native-cross-platform": "bun run gates native-lanes",
     "gates:native-timing": "bun run gates native-timing",
     "gates:native-timing-budgets:offline": "tsc -p scripts/gates && bun test ./scripts/native-timing/*.test.ts",
@@ -333,6 +338,7 @@
   },
   "patchedDependencies": {
     "detox@20.47.0": "patches/detox@20.47.0.patch",
+    "react-native-screens@4.30.0": "patches/react-native-screens@4.30.0.patch",
     "react-native-teleport@1.2.2": "patches/react-native-teleport@1.2.2.patch",
     "react-native-worklets@0.13.0": "patches/react-native-worklets@0.13.0.patch",
     "@react-native/asset-utils@0.88.0": "patches/react-native-asset-utils@0.88.0.patch",
@@ -341,6 +347,7 @@
     "@expo/ui@58.0.20": "patches/expo-ui@58.0.20.patch",
     "brace-expansion@5.0.12": "patches/brace-expansion@5.0.12.patch",
     "deepmerge@4.3.1": "patches/deepmerge@4.3.1.patch",
+    "exit@0.1.2": "patches/exit@0.1.2.patch",
     "glob@13.0.6": "patches/glob@13.0.6.patch",
     "minimatch@10.2.6": "patches/minimatch@10.2.6.patch"
   }

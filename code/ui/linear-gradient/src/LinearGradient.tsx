@@ -3,6 +3,7 @@ import {
   createStyledHOC,
   getTokens,
   getVariableValue,
+  isWeb,
   normalizeColor,
   styled,
   useTheme,
@@ -24,6 +25,7 @@ const LinearGradientFrame = styled(YStack, {
   displayName: 'LinearGradient',
   overflow: 'hidden',
   position: 'relative',
+  ...(isWeb && { isolation: 'isolate' }),
 })
 
 export const LinearGradient = createStyledHOC(
@@ -70,7 +72,8 @@ export const LinearGradient = createStyledHOC(
         {children}
       </LinearGradientFrame>
     )
-  }
+  },
+  { staticConfig: { inlineProps: new Set(['start', 'end']) } }
 )
 
 export type LinearGradientProps = GetProps<typeof LinearGradient>
@@ -81,5 +84,6 @@ const gradientStyle: ViewStyle = {
   left: 0,
   right: 0,
   bottom: 0,
-  zIndex: 0,
+  // Keep ordinary inline text in front of the decorative fill on the web.
+  zIndex: isWeb ? -1 : 0,
 }

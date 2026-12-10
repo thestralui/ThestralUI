@@ -1,4 +1,5 @@
 import type { Rule } from 'eslint'
+import { noLayeredGlass } from './noLayeredGlass'
 import {
   extractStyleSitesFromEstree,
   type EstreeStyleSite,
@@ -118,6 +119,7 @@ export interface ThestralUIEslintRules {
 export interface ThestralUIGuardRules {
   'no-foreign-ui': Rule.RuleModule
   'no-glass-in-list': Rule.RuleModule
+  'no-layered-glass': Rule.RuleModule
   'no-host-elements': Rule.RuleModule
   'no-nested-glass': Rule.RuleModule
   'no-style-overrides': Rule.RuleModule
@@ -136,6 +138,7 @@ export const rules: ThestralUIEslintRules & ThestralUIGuardRules = {
   'valid-flat-values': validFlatValues,
   'no-foreign-ui': noForeignUi,
   'no-glass-in-list': noGlassInList,
+  'no-layered-glass': noLayeredGlass,
   'no-host-elements': noHostElements,
   'no-nested-glass': noNestedGlass,
   'no-style-overrides': noStyleOverrides,
@@ -164,6 +167,7 @@ export const configs: { app: ThestralUIEslintConfig } = {
     rules: {
       'thestralui/no-foreign-ui': 'error',
       'thestralui/no-host-elements': 'error',
+      'thestralui/no-layered-glass': 'error',
       'thestralui/no-style-overrides': 'error',
       'thestralui/require-icon-button-label': 'error',
       'thestralui/strict-tokens': 'error',

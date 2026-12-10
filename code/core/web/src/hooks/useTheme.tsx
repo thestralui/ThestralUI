@@ -48,7 +48,7 @@ export const useThemeWithState = (
     }
   }
   const { keys, schemeKeys, optimizeForFirstRender } = bag.current
-  const themeState = useThemeState(
+  const themeState = useRawThemeState(
     props,
     isRoot,
     keys,
@@ -57,6 +57,32 @@ export const useThemeWithState = (
     optimizeForFirstRender
   )
 
+  const themeProxied = props.passThrough
+    ? {}
+    : getThemeProxied(props, themeState, keys, schemeKeys, optimizeForFirstRender)
+
+  return [themeProxied, themeState]
+}
+
+const untrackedKeys = { current: null }
+
+/** Subscribe to the scope without constructing token getters for a raw palette consumer. */
+export function useRawThemeState(
+  props: UseThemeWithStateProps,
+  isRoot = false,
+  keys: MutableRefObject<Set<string> | null> = untrackedKeys,
+  schemeKeys?: MutableRefObject<Set<string> | null>,
+  forThemeView = false,
+  optimizeForFirstRender = false
+): ThemeState {
+  const themeState = useThemeState(
+    props,
+    isRoot,
+    keys,
+    schemeKeys,
+    forThemeView,
+    optimizeForFirstRender
+  )
   if (!isProd && process.env.NODE_ENV === 'development') {
     if (!props.passThrough && !themeState?.theme) {
       if (process.env.THESTRALUI_DISABLE_NO_THEME_WARNING !== '1') {
@@ -72,9 +98,5 @@ export const useThemeWithState = (
     }
   }
 
-  const themeProxied = props.passThrough
-    ? {}
-    : getThemeProxied(props, themeState, keys, schemeKeys, optimizeForFirstRender)
-
-  return [themeProxied, themeState]
+  return themeState
 }

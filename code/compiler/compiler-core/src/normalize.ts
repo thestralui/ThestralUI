@@ -4,6 +4,7 @@ import {
   findAstNode,
   identifierName,
   isAstNode,
+  unwrapExpression,
   walkAst,
 } from './ast'
 import {
@@ -246,7 +247,8 @@ function jsxEntries(
   id: ResolvedModuleId,
   element: AstNode,
   opening: AstNode,
-  bailouts: BailoutReason[]
+  bailouts: BailoutReason[],
+  recordPropValue: (value: AstNode) => void
 ): ElementEntryIR[] {
   const entries: ElementEntryIR[] = []
   for (const attribute of childNodes(opening, 'attributes')) {
@@ -291,8 +293,10 @@ function jsxEntries(
         )
         continue
       }
+      if (name !== 'children') recordPropValue(expression)
       value = elementValue(id, expression)
     } else {
+      if (name !== 'children' && rawValue.type === 'JSXElement') recordPropValue(rawValue)
       value = elementValue(id, rawValue)
     }
     entries.push({ kind: 'prop', name, span: spanOf(id, attribute), value })
@@ -391,7 +395,8 @@ function objectEntries(
   id: ResolvedModuleId,
   program: AstNode,
   object: AstNode,
-  bailouts: BailoutReason[]
+  bailouts: BailoutReason[],
+  recordPropValue: (value: AstNode) => void
 ): ElementEntryIR[] {
   const entries: ElementEntryIR[] = []
   for (const property of childNodes(object, 'properties')) {
@@ -433,6 +438,7 @@ function objectEntries(
       entries.push(...runtimeChildEntries(id, program, valueNode, bailouts))
       continue
     }
+    recordPropValue(valueNode)
     const prop: ElementPropIR = {
       kind: 'prop',
       name,
@@ -481,7 +487,8 @@ function normalizeRuntimeElement(
   imports: readonly HostResolvedImport[],
   call: AstNode,
   runtime: RuntimeCall,
-  bailouts: BailoutReason[]
+  bailouts: BailoutReason[],
+  recordPropValue: (value: AstNode) => void
 ): ElementIR | null {
   const bailoutStart = bailouts.length
   const args = childNodes(call, 'arguments')
@@ -503,7 +510,7 @@ function normalizeRuntimeElement(
   const props = args[1]
   if (props && asStaticValue(props) !== null) {
     if (props.type === 'ObjectExpression') {
-      entries.push(...objectEntries(id, program, props, bailouts))
+      entries.push(...objectEntries(id, program, props, bailouts, recordPropValue))
     } else {
       entries.push({
         kind: 'spread',
@@ -737,6 +744,35 @@ export function normalizeElements(
   const elements: ElementIR[] = []
   const bailouts: BailoutReason[] = []
 
+  // Follow only expressions that can return the prop itself. An element's children remain normal render output.
+  const propRoots = new Set<number>()
+  const visited = new Set<AstNode>()
+  function recordPropValue(value: AstNode | null) {
+    if (!value) return
+    const node = unwrapExpression(value)
+    if (visited.has(node)) return
+    visited.add(node)
+    switch (node.type) {
+      case 'JSXElement':
+      case 'CallExpression':
+        propRoots.add(node.start)
+        break
+      case 'ConditionalExpression':
+        recordPropValue(childNode(node, 'consequent'))
+        recordPropValue(childNode(node, 'alternate'))
+        break
+      case 'LogicalExpression':
+        recordPropValue(childNode(node, 'left'))
+        recordPropValue(childNode(node, 'right'))
+        break
+      case 'Identifier': {
+        const definition = candidate.definitionAt(id, node.start, node.end)
+        if (definition?.id === id && definition.constant)
+          recordPropValue(definition.initializer)
+      }
+    }
+  }
+
   walkAst(program, (node) => {
     if (node.type === 'JSXElement') {
       const bailoutStart = bailouts.length
@@ -755,7 +791,7 @@ export function normalizeElements(
       const closingElement = childNode(node, 'closingElement')
       const closingName = closingElement && childNode(closingElement, 'name')
       if (closingName) component.closingSpan = spanOf(id, closingName)
-      const entries = jsxEntries(id, node, opening, bailouts)
+      const entries = jsxEntries(id, node, opening, bailouts, recordPropValue)
       for (const entry of entries) {
         if (entry.kind !== 'prop' || entry.name !== 'style') continue
         const raw =
@@ -794,7 +830,8 @@ export function normalizeElements(
       imports,
       node,
       runtime,
-      bailouts
+      bailouts,
+      recordPropValue
     )
     if (element) {
       const entries = element.complete ? element.entries : element.bailedEntries
@@ -813,6 +850,9 @@ export function normalizeElements(
     }
   })
 
+  for (const element of elements) {
+    if (propRoots.has(element.span.start)) element.isElementProp = true
+  }
   return {
     elements: elements.sort((left, right) => left.span.start - right.span.start),
     styledDefinitions: styledDefinitions(candidate, id, program, imports, bailouts),

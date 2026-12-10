@@ -1,0 +1,314 @@
+import type { GetStyleState } from '../types'
+import { getConfigRevisionState } from './configRevisionState'
+import { mediaKeyMatch } from './mediaState'
+import { warnOnce } from './warnOnce'
+
+const isProd = process.env.NODE_ENV === 'production'
+
+type DirectState = GetStyleState & {
+  flatConditions?: Map<string, Condition>
+  flatConditionsClassed?: boolean
+}
+
+// ── conditions ───────────────────────────────────────────────────────────────
+
+export type Condition = [
+  value: number,
+  platformRank: number,
+  key: string,
+  selector: string,
+  theme: string,
+  wrappers: string[],
+  atoms: string[],
+  ranks: number[],
+] & { problem?: string }
+
+export const conditionValue = 0
+const conditionPlatform = 1
+export const conditionKey = 2
+export const conditionSelector = 3
+export const conditionTheme = 4
+export const conditionWrappers = 5
+const conditionAtoms = 6
+const conditionRanks = 7
+
+export const conditionResolvedFlag = 16
+export const conditionPlatformPseudoFlag = 32
+
+function createCondition(parent?: Condition | null): Condition {
+  return parent
+    ? [
+        parent[conditionValue] & 63,
+        parent[conditionPlatform],
+        '',
+        parent[conditionSelector],
+        parent[conditionTheme],
+        parent[conditionWrappers].slice(),
+        parent[conditionAtoms].slice(),
+        parent[conditionRanks].slice(),
+      ]
+    : [19, 0, '', '', '', [], [], []]
+}
+
+export function setConditionUnresolved(condition: Condition, name = '') {
+  condition[conditionValue] &= ~conditionResolvedFlag
+  if (!isProd && process.env.NODE_ENV !== 'production') condition.problem ||= name
+}
+
+function appendConditionWrapper(condition: Condition, wrapper: string) {
+  const wrappers = condition[conditionWrappers]
+  if (!wrappers.includes(wrapper)) wrappers.push(wrapper)
+}
+
+function resolveConditionModifier(
+  state: GetStyleState,
+  condition: Condition,
+  authored: string
+) {
+  const compiled = getConfigRevisionState(state.conf)
+  const modifier = compiled.resolveCondition(authored)
+  if (!modifier) {
+    setConditionUnresolved(condition, authored)
+    return
+  }
+  const [name, kind, rank] = modifier
+
+  const atoms = condition[conditionAtoms]
+  if (atoms.includes(name)) return
+  atoms.push(name)
+
+  if (kind === 3) {
+    condition[conditionPlatform] = Math.max(condition[conditionPlatform], rank)
+    if (!modifier[6]) {
+      condition[conditionValue] &= ~3
+    }
+    return
+  }
+
+  const precedence =
+    kind === 2
+      ? 1 + Math.min(rank, 63)
+      : kind === 6
+        ? 65 + Math.min(rank, 63)
+        : kind === 4
+          ? 129
+          : kind === 5
+            ? 161 + rank
+            : 225 + rank
+  const ranks = condition[conditionRanks]
+  ranks.push(precedence)
+
+  const buildCSS =
+    process.env.THESTRALUI_TARGET === 'web' &&
+    process.env.THESTRALUI_RUNTIME !== 'island' &&
+    state.flatShouldDoClasses
+  if (kind === 2) {
+    const query = modifier[3]
+    if (!query) return setConditionUnresolved(condition, name)
+    if (buildCSS) appendConditionWrapper(condition, `@media ${query}`)
+    if (!state.flatMediaState?.[name]) condition[conditionValue] &= ~1
+    ;(state.flatMediaKeys ||= new Set()).add(name)
+    return
+  }
+  if (kind === 4) {
+    if (process.env.THESTRALUI_TARGET === 'native') condition[conditionTheme] = name
+    if (buildCSS) condition[conditionSelector] += `:where(.t_${name}, .t_${name} *)`
+    if (
+      state.flatThemeName !== name &&
+      state.flatThemeName?.startsWith(`${name}_`) !== true
+    ) {
+      condition[conditionValue] &= ~1
+    }
+    return
+  }
+  if (kind === 6) {
+    const size = modifier[4]!
+    const containerName = modifier[5]!
+    const groupName = `@${containerName}`
+    if (buildCSS) {
+      const query = modifier[3]
+      appendConditionWrapper(
+        condition,
+        containerName ? `@container ${containerName} ${query}` : `@container ${query}`
+      )
+    }
+    const component = state.componentState.group?.[groupName]
+    const context = state.flatGroupContext?.[groupName]
+    if (
+      !isProd &&
+      process.env.NODE_ENV === 'development' &&
+      containerName &&
+      !component &&
+      !context &&
+      state.flatGroupContext?.[containerName]
+    ) {
+      warnOnce(
+        `group-container:${containerName}`,
+        `@${size}/${containerName}: targets group="${containerName}", but groups no longer establish query containers. Add container="${containerName}" to that group.`
+      )
+    }
+    const match = component?.media?.[size]
+    if (
+      !(match ?? (context?.state.layout && mediaKeyMatch(size, context.state.layout)))
+    ) {
+      condition[conditionValue] &= ~1
+    }
+    ;(state.flatGroupKeys ||= new Set()).add(groupName)
+    ;(state.flatGroupMedia ||= new Set()).add(size)
+    return
+  }
+
+  const selector = modifier[3]!
+  if (
+    process.env.THESTRALUI_TARGET === 'native' &&
+    name === 'press' &&
+    state.staticConfig.ownsNativePress &&
+    state.props[state.staticConfig.ownsNativePress]
+  ) {
+    condition[conditionValue] &= ~3
+    return
+  }
+  if (kind === 5) {
+    const groupName = modifier[4]!
+    if (buildCSS) {
+      condition[conditionSelector] += `:where(.t_group_${groupName}${selector} *)`
+    }
+    const component = state.componentState.group?.[groupName]
+    const context = state.flatGroupContext?.[groupName]
+    if (
+      !(component?.pseudo ?? context?.state.pseudo)?.[
+        modifier[5] as keyof NonNullable<NonNullable<typeof component>['pseudo']>
+      ]
+    ) {
+      condition[conditionValue] &= ~1
+    }
+    ;(state.flatGroupKeys ||= new Set()).add(groupName)
+  } else {
+    if (rank === 0 || rank === 2 || rank === 4) {
+      condition[conditionValue] |= conditionPlatformPseudoFlag
+    } else if (rank === 6) {
+      condition[conditionValue] |= 4
+    } else if (rank === 7) {
+      condition[conditionValue] |= 8
+    }
+    if (buildCSS) {
+      condition[conditionSelector] +=
+        `:where(${selector}${selector[0] === '.' ? `, ${selector} *` : ''})`
+    }
+    const component = state.componentState
+    const active =
+      rank === 1
+        ? component.focusWithin
+        : rank === 3
+          ? component.focusVisible
+          : rank === 4
+            ? component.press || component.pressIn
+            : rank === 5
+              ? component.disabled || state.props.disabled
+              : rank === 6
+                ? component.unmounted
+                : rank === 7
+                  ? state.styleProps.isExiting
+                  : component[name as keyof typeof component]
+    if (!active) condition[conditionValue] &= ~1
+    if (selector[0] === ':') (state.flatStateKeys ||= new Set()).add(name)
+  }
+  if (rank === 0 && buildCSS) {
+    appendConditionWrapper(condition, '@media (hover: hover)')
+  }
+}
+
+/** resolve a colon-joined condition text (an object key) into the cursor */
+function resolveConditionText(state: GetStyleState, condition: Condition, text: string) {
+  let start = 0
+  for (let index = 0; index <= text.length; index++) {
+    if (index !== text.length && text.charCodeAt(index) !== 58) continue
+    if (index === start) {
+      setConditionUnresolved(condition)
+      return
+    }
+    if (!(condition[conditionValue] & conditionResolvedFlag)) return
+    resolveConditionModifier(state, condition, text.slice(start, index))
+    start = index + 1
+  }
+}
+
+/** pack the accumulated cursor into the condition number, enforcing depth */
+export function commitCondition(condition: Condition): number {
+  if (!(condition[conditionValue] & conditionResolvedFlag)) {
+    condition[conditionValue] = 0
+    return 0
+  }
+  const atoms = condition[conditionAtoms]
+  condition[conditionKey] = atoms.sort().join(':')
+  const ranks = condition[conditionRanks]
+  ranks.sort((a, b) => b - a)
+  const depth = ranks.length
+  if (depth > 5) {
+    if (!isProd && process.env.NODE_ENV !== 'production') {
+      throw new Error(
+        `a flat value clause supports at most 5 non-platform conditions; received ${depth} in "${condition[conditionKey]}:"`
+      )
+    }
+    return 0
+  }
+  let precedence = condition[conditionPlatform] * 6 + depth
+  for (let index = 0; index < 5; index++) {
+    precedence = precedence * 256 + (ranks[index] || 0)
+  }
+  const value = precedence * 256 + condition[conditionValue]
+  condition[conditionValue] = value
+  return value
+}
+
+export function conditionFromKey(
+  state: GetStyleState,
+  key: string,
+  parent?: Condition | null
+) {
+  if (!key) return createCondition(parent)
+  let cache: Map<string, Condition> | undefined
+  if (!parent) {
+    // one element's props name the same conditions over and over (`web:` and
+    // `hover:` on width, height, margin, background...). a committed condition
+    // is immutable and reads only pass-fixed state, so resolve each key once.
+    // shouldDoClasses can flip mid-pass and changes what gets built, so it
+    // scopes the cache.
+    const direct = state as DirectState
+    cache = direct.flatConditions
+    if (
+      cache === undefined ||
+      direct.flatConditionsClassed !== state.flatShouldDoClasses
+    ) {
+      cache = direct.flatConditions = new Map()
+      direct.flatConditionsClassed = state.flatShouldDoClasses
+    }
+    const known = cache.get(key)
+    if (known !== undefined) return known
+  }
+  const condition = createCondition(parent)
+  resolveConditionText(state, condition, key)
+  commitCondition(condition)
+  cache?.set(key, condition)
+  return condition
+}
+
+// does this object's first key open a resolvable modifier chain, or does it
+// name a `default`? the probe resolves through a scratch cursor and the
+// caller's own enumeration does the contribution.
+export function classifyConditionalObject(
+  value: Record<string, any>,
+  state: GetStyleState | null,
+  isChain?: (chain: string) => boolean,
+  firstCondition?: Condition
+): number {
+  if ('default' in value) return -1
+  const key = Object.keys(value)[0]
+  if (key) {
+    if (!state) return isChain?.(key) ? 1 : 0
+    const condition = firstCondition || createCondition()
+    resolveConditionText(state, condition, key)
+    return commitCondition(condition)
+  }
+  return 0
+}

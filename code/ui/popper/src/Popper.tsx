@@ -102,9 +102,8 @@ export const PopperProvider = ({
   const fns = React.useRef(context)
   fns.current = context
 
-  // stable wrappers that never change identity — objectIdentityKey in
-  // createStyledContext produces the same key across renders, so PopperAnchor
-  // instances never re-render from context changes (only from parent re-renders)
+  // Stable wrapper identities let the provider reuse its context value when only
+  // the underlying callbacks change.
   const [slowContext] = React.useState(
     (): PopperContextSlowValue => ({
       refs: context.refs,
@@ -250,18 +249,9 @@ function thestraluiAutoUpdate(
     rafId = 0
   })
 
-  const cleanups: (() => void)[] = [
-    () => {
-      if (rafId) cancelAnimationFrame(rafId)
-    },
-  ]
-
-  // watch reference element via thestralui's IO measurement loop
-  // only watch reference, NOT floating — watching floating causes loops
-  // (computePosition sets position → rect changes → update → repeat)
-  if (reference instanceof HTMLElement) {
-    cleanups.push(registerLayoutNode(reference, update))
-  }
+  // Positioning moves the floating node, so only observe the reference's position.
+  const releaseReference =
+    reference instanceof HTMLElement ? registerLayoutNode(reference, update) : undefined
 
   // watch the floating element's SIZE (not position). when content changes
   // while open (e.g. a shared tooltip swapping labels), the floating rect
@@ -269,34 +259,32 @@ function thestraluiAutoUpdate(
   // off-center until some unrelated event triggers an update. ResizeObserver
   // only fires on size changes, and our own position writes are transforms
   // (no layout size change), so this cannot loop like watching the rect would.
+  let sizeObserver: ResizeObserver | undefined
   if (typeof ResizeObserver !== 'undefined') {
-    let lastWidth = -1
-    let lastHeight = -1
-    const ro = new ResizeObserver((entries) => {
-      const entry = entries[entries.length - 1]
-      if (!entry) return
-      const { width, height } = entry.contentRect
-      // The initial notification supplies the dimensions for subsequent comparisons.
-      const changed = lastWidth !== -1 && (width !== lastWidth || height !== lastHeight)
-      lastWidth = width
-      lastHeight = height
+    let lastSize: DOMRectReadOnly | undefined
+    sizeObserver = new ResizeObserver((entries) => {
+      const size = entries.at(-1)?.contentRect
+      if (!size) return
+      const changed =
+        lastSize && (size.width !== lastSize.width || size.height !== lastSize.height)
+      lastSize = size
       if (changed) update()
     })
-    ro.observe(floating)
-    cleanups.push(() => ro.disconnect())
+    sizeObserver.observe(floating)
   }
 
-  // scroll listeners for immediate response (only for real DOM elements)
   const refAncestors = reference instanceof Element ? getOverflowAncestors(reference) : []
-  for (const ancestor of new Set([...refAncestors, ...getOverflowAncestors(floating)])) {
-    ancestor.addEventListener('scroll', update, { passive: true })
-    cleanups.push(() => ancestor.removeEventListener('scroll', update))
-  }
-
+  const ancestors = new Set([...refAncestors, ...getOverflowAncestors(floating)])
+  for (const node of ancestors) node.addEventListener('scroll', update, { passive: true })
   window.addEventListener('resize', update)
-  cleanups.push(() => window.removeEventListener('resize', update))
 
-  return () => cleanups.forEach((fn) => fn())
+  return () => {
+    if (rafId) cancelAnimationFrame(rafId)
+    releaseReference?.()
+    sizeObserver?.disconnect()
+    for (const node of ancestors) node.removeEventListener('scroll', update)
+    window.removeEventListener('resize', update)
+  }
 }
 
 export function Popper(props: PopperProps) {
@@ -535,6 +523,15 @@ export const PopperAnchor = createStyledHOC(
       [refs, update]
     )
 
+    function positionAnchor(currentTarget: EventTarget | null, sync: boolean) {
+      const node = currentTarget ?? ref.current
+      if (!isWeb || !(node instanceof HTMLElement)) return false
+      if (sync) flushSync(() => refs.setReference(node))
+      else refs.setReference(node)
+      update()
+      return true
+    }
+
     const isScopedWeb = isWeb && scope
     const composedRefs = useComposedRefs(
       forwardedRef,
@@ -555,11 +552,7 @@ export const PopperAnchor = createStyledHOC(
             if (virtualRef) return
 
             // keyboard activation must position against the focused trigger too.
-            const el = (e.currentTarget ?? ref.current) as HTMLElement | null
-            if (el instanceof HTMLElement) {
-              refs.setReference(el)
-              update()
-            }
+            positionAnchor(e.currentTarget, false)
           },
           // scoped poppers with multiple triggers: set the reference on
           // mouseEnter so floating-ui positions relative to the hovered
@@ -585,13 +578,7 @@ export const PopperAnchor = createStyledHOC(
             interactionProps.onPointerEnter?.(e)
             if (isAnchorEventPrevented(e)) return
 
-            const el = (e.currentTarget ?? ref.current) as HTMLElement | null
-            if (el instanceof HTMLElement) {
-              flushSync(() => refs.setReference(el))
-              update()
-
-              if (!refProps) return
-
+            if (positionAnchor(e.currentTarget, true) && refProps) {
               context.onHoverReference?.(e.nativeEvent)
             }
           },
@@ -886,49 +873,31 @@ export const PopperArrow = createRefComponent<ThestralUIElement, PopperArrowProp
     // flash at x=0 during initial render or trigger switches in hydration
     const arrowPositioned = context.arrowStyle != null
 
-    const primaryPlacement = (placement ? placement.split('-')[0] : 'top') as Sides
-
-    const arrowStyle: ViewProps = { x, y, width: size, height: size }
-
-    const innerArrowStyle: ViewProps = {}
-    const isVertical = primaryPlacement === 'bottom' || primaryPlacement === 'top'
-
-    if (primaryPlacement) {
-      // allows for extra diagonal size
-      arrowStyle[isVertical ? 'width' : 'height'] = size * 2
-      const oppSide = opposites[primaryPlacement]
-      if (oppSide) {
-        arrowStyle[oppSide] = -size
-        innerArrowStyle[oppSide] = size / 2
-      }
-      // extend the clip into the content by the border width so the arrow fill
-      // covers the content border and does not leave a line across the base
-      const overlap = typeof borderWidth === 'number' ? borderWidth : 0
-      if (overlap) {
-        if (isVertical) {
-          arrowStyle.height = size + overlap
-        } else {
-          arrowStyle.width = size + overlap
-        }
-      }
-      if (oppSide === 'top' || oppSide === 'bottom') {
-        arrowStyle.left = 0
-      }
-      if (oppSide === 'left' || oppSide === 'right') {
-        arrowStyle.top = 0
-      }
-
-      // The rotated square exposes two border edges toward the anchor.
-      const leftEdge = primaryPlacement === 'bottom' || primaryPlacement === 'right'
-      const topEdge = primaryPlacement === 'bottom' || primaryPlacement === 'left'
-      innerArrowStyle[leftEdge ? 'borderLeftWidth' : 'borderRightWidth'] = borderWidth
-      innerArrowStyle[topEdge ? 'borderTopWidth' : 'borderBottomWidth'] = borderWidth
-
-      // send the Arrow's offset up to Popper
-      useIsomorphicLayoutEffect(() => {
-        context.onArrowSize?.(size)
-      }, [size, context.onArrowSize])
+    const side = (placement?.split('-')[0] || 'top') as Sides
+    const edge = opposites[side]
+    const vertical = side === 'top' || side === 'bottom'
+    // The clip spans two arrow widths across the anchor. Extend its nearer
+    // edge by the content border so the rotated square covers the seam.
+    const depth = size + (typeof borderWidth === 'number' ? borderWidth : 0)
+    const arrowStyle: ViewProps = {
+      x,
+      y,
+      width: vertical ? size * 2 : depth,
+      height: vertical ? depth : size * 2,
+      [edge]: -size,
+      [vertical ? 'left' : 'top']: 0,
     }
+    const innerArrowStyle: ViewProps = {
+      [edge]: size / 2,
+      [side === 'bottom' || side === 'right' ? 'borderLeftWidth' : 'borderRightWidth']:
+        borderWidth,
+      [side === 'bottom' || side === 'left' ? 'borderTopWidth' : 'borderBottomWidth']:
+        borderWidth,
+    }
+
+    useIsomorphicLayoutEffect(() => {
+      context.onArrowSize?.(size)
+    }, [size, context.onArrowSize])
 
     // outer frame to cut off for ability to have nicer shadows/borders
     return (

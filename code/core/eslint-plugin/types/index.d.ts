@@ -7,6 +7,7 @@ export interface ThestralUIEslintRules {
 export interface ThestralUIGuardRules {
 	"no-foreign-ui": Rule.RuleModule;
 	"no-glass-in-list": Rule.RuleModule;
+	"no-layered-glass": Rule.RuleModule;
 	"no-host-elements": Rule.RuleModule;
 	"no-nested-glass": Rule.RuleModule;
 	"no-style-overrides": Rule.RuleModule;

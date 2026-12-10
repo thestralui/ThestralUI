@@ -5,7 +5,8 @@ import {
   ThestralUIProvider,
 } from '@thestralui/core'
 import { DirectionProvider } from '@thestralui/use-direction'
-import { createElement } from 'react'
+import { Activity, createElement } from 'react'
+import { AccessibilityInfo } from 'react-native'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { FastList } from '../fast-list/src/FastList.native'
@@ -113,15 +114,15 @@ test('resolves sizing, separators and indicators through the active theme', asyn
     height: 1,
     backgroundColor: '#1a2b3c',
   })
-  const dark = await render(<FastList {...rows} horizontal />, 'dark')
+  const dark = await render(<FastList {...rows} />, 'dark')
   expect(dark.indicatorStyle).toBe('white')
   expect(separatorStyle()).toMatchObject({
-    width: 1,
+    height: 1,
     backgroundColor: '#aabbcc',
   })
 })
 
-test('uses the configured border width token on each axis', async () => {
+test('uses the configured vertical separator and leaves horizontal chip rails clear', async () => {
   const wide = createThestralUI({
     ...base,
     tokens: { ...base.tokens, borderWidth: { 1: 3 } },
@@ -129,11 +130,62 @@ test('uses the configured border width token on each axis', async () => {
   try {
     await render(<FastList {...rows} />, 'light', wide)
     expect(separatorStyle().height).toBe(3)
-    await render(<FastList {...rows} horizontal />, 'light', wide)
-    expect(separatorStyle().width).toBe(3)
+    const rail = await render(<FastList {...rows} horizontal />, 'light', wide)
+    expect(rail.ItemSeparatorComponent).toBeUndefined()
+    expect(
+      tree!.root.findAll(
+        (node) =>
+          String(node.type) === 'View' &&
+          [node.props.style].flat(Infinity).some((style) => style?.backgroundColor)
+      )
+    ).toHaveLength(0)
   } finally {
     installThestralUIConfig(config)
   }
+})
+
+test('lets measured ticket pages own their resting offsets after a data or viewport change', async () => {
+  const indices = [0, 1, 2]
+  const list = await render(
+    <FastList {...rows} horizontal snapToIndices={indices} getFixedItemSize={() => 358} />
+  )
+  expect(list.snapToIndices).toEqual(indices)
+  expect(list.maintainVisibleContentPosition).toBe(false)
+})
+
+test('measures natural horizontal items without constraining them to the provisional lane width', async () => {
+  const list = await render(
+    <FastList
+      data={['Performances', 'Reserved width']}
+      renderItem={rows.renderItem}
+      horizontal
+      dir="ltr"
+      style={{ height: 44 }}
+      estimatedItemSize={44}
+      getFixedItemSize={(_, index) => (index === 1 ? 120 : undefined)}
+    />
+  )
+  const content = tree!.root.find(
+    (node) =>
+      String(node.type) === 'View' &&
+      node.props.onLayout &&
+      node.props.style?.flexDirection === 'row'
+  )
+  const slot = () =>
+    tree!.root.find(
+      (node) =>
+        String(node.type) === 'View' &&
+        [node.props.style].flat(Infinity).some((style) => style?.overflow === 'scroll')
+    )
+  for (const width of [103, 174, 62]) {
+    await act(async () =>
+      content.props.onLayout({ nativeEvent: { layout: { width, height: 44 } } })
+    )
+    expect([slot().props.style].flat(Infinity)).toContainEqual(
+      expect.objectContaining({ minWidth: width })
+    )
+  }
+  expect(list.renderItem({ item: 'Reserved width', index: 1 })).toBe('Reserved width')
 })
 
 test('forwards caller sizing, separator, indicator and refresh choices', async () => {
@@ -205,4 +257,181 @@ test('keeps every horizontal item mounted while the screen reader is active', as
   await act(async () => tree!.unmount())
   tree = undefined
   expect(reader.remove).toHaveBeenCalled()
+})
+
+test('discarded reader events and pending queries cannot change a remounted rail', async () => {
+  let resolve!: (value: boolean) => void
+  const query = vi
+    .spyOn(AccessibilityInfo, 'isScreenReaderEnabled')
+    .mockImplementationOnce(
+      () =>
+        new Promise((done) => {
+          resolve = done
+        })
+    )
+  try {
+    await render(<FastList {...rows} horizontal />)
+    const previous = reader.listener!
+    await act(async () => previous(true))
+    expect(
+      tree!.root.find((node) => String(node.type) === 'LegendList').props.recycleItems
+    ).toBe(false)
+    await act(async () => tree!.unmount())
+    tree = undefined
+    expect((await render(<FastList {...rows} horizontal />)).recycleItems).toBe(true)
+    await act(async () => {
+      previous(true)
+      resolve(true)
+    })
+    expect(
+      tree!.root.find((node) => String(node.type) === 'LegendList').props.recycleItems
+    ).toBe(true)
+  } finally {
+    query.mockRestore()
+  }
+})
+
+test('a retained rail keeps its reading host while rechecking the native preference', async () => {
+  const list = (mode: 'hidden' | 'visible') => (
+    <Activity mode={mode}>
+      <FastList {...rows} horizontal />
+    </Activity>
+  )
+  reader.enabled = true
+  await render(list('visible'))
+  const host = tree!.root.find((node) => String(node.type) === 'LegendList')
+  expect(host.props.recycleItems).toBe(false)
+  await act(async () =>
+    tree!.update(
+      <ThestralUIProvider config={config} defaultTheme="light">
+        {list('hidden')}
+      </ThestralUIProvider>
+    )
+  )
+  let resolve!: (value: boolean) => void
+  const query = vi
+    .spyOn(AccessibilityInfo, 'isScreenReaderEnabled')
+    .mockImplementationOnce(
+      () =>
+        new Promise((done) => {
+          resolve = done
+        })
+    )
+  try {
+    await render(list('visible'))
+    const visible = tree!.root.find((node) => String(node.type) === 'LegendList')
+    expect(visible).toBe(host)
+    expect(visible.props.recycleItems).toBe(false)
+    await act(async () => resolve(false))
+    expect(
+      tree!.root.find((node) => String(node.type) === 'LegendList').props.recycleItems
+    ).toBe(true)
+  } finally {
+    query.mockRestore()
+  }
+})
+
+test('the shared reader listener set returns to its baseline on 50 disconnects', async () => {
+  const additions = vi.spyOn(Set.prototype, 'add')
+  let subscribers!: Set<unknown>
+  const attach = AccessibilityInfo.addEventListener
+  const native = vi
+    .spyOn(AccessibilityInfo, 'addEventListener')
+    .mockImplementation((event, listener) => {
+      // Capture the store that added its first React listener before opening this connection.
+      if (event === 'screenReaderChanged')
+        subscribers ??= additions.mock.contexts.at(-1) as Set<unknown>
+      return attach(event, listener)
+    })
+  const rails = (
+    <>
+      <FastList {...rows} horizontal />
+      <FastList {...rows} horizontal />
+    </>
+  )
+  const scene = (mode: 'visible' | 'hidden') => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <Activity mode={mode}>{rails}</Activity>
+    </ThestralUIProvider>
+  )
+  try {
+    const visit = async (pass: number) => {
+      await act(async () => {
+        if (tree) tree.update(scene('visible'))
+        else tree = TestRenderer.create(scene('visible'))
+      })
+      if (pass === 0) additions.mockRestore()
+      expect(subscribers.size).toBe(2)
+      await act(async () => tree!.update(scene('hidden')))
+      expect(subscribers.size).toBe(0)
+    }
+    for (let pass = 0; pass < 50; pass++) await visit(pass)
+    await act(async () => tree!.unmount())
+    tree = undefined
+    expect(subscribers.size).toBe(0)
+  } finally {
+    additions.mockRestore()
+    native.mockRestore()
+  }
+})
+
+test('measures unusable fixed extents and adopts a measured size on resize', async () => {
+  const extents = [0, -10, Number.NaN, Infinity, undefined, 17.5]
+  const data = extents.map((_, index) => 'row ' + index)
+  const getItemType = (_: string, index: number) => String(index % 2)
+  const getSize = vi.fn((_: string, index: number, type: string | undefined) => {
+    expect(type).toBe(String(index % 2))
+    return extents[index]
+  })
+  const original = await render(
+    <FastList
+      {...rows}
+      data={data}
+      getItemType={getItemType}
+      getFixedItemSize={getSize}
+    />
+  )
+  expect(
+    data.map((item, i) => original.getFixedItemSize(item, i, getItemType(item, i)))
+  ).toEqual([undefined, undefined, undefined, undefined, undefined, 17.5])
+  const unchanged = await render(
+    <FastList
+      {...rows}
+      data={data}
+      getItemType={getItemType}
+      getFixedItemSize={getSize}
+    />
+  )
+  expect(unchanged.getFixedItemSize).toBe(original.getFixedItemSize)
+  const measured = () => 92
+  const resized = await render(
+    <FastList {...rows} data={data} getFixedItemSize={measured} />
+  )
+  expect(resized.getFixedItemSize).toBe(measured)
+  expect(resized.getFixedItemSize(data[0], 0, '')).toBe(92)
+})
+
+test('checks virtualized fixed extents on demand, including beyond the initial sample', async () => {
+  const data = Array.from({ length: 500 }, (_, i) => String(i))
+  const getSize = vi.fn((_: string, index: number) => (index === 403 ? Number.NaN : 52))
+  const list = await render(<FastList {...rows} data={data} getFixedItemSize={getSize} />)
+  expect(getSize.mock.calls.length).toBeLessThan(data.length)
+  expect(list.getFixedItemSize(data[403], 403, '')).toBeUndefined()
+  expect(list.getFixedItemSize(data[404], 404, '')).toBe(52)
+})
+
+test('rechecks a stable sizing callback after its external measurement changes', async () => {
+  let extent = 48
+  const fixedSize = () => extent
+  function list() {
+    return <FastList {...rows} extraData={extent} getFixedItemSize={fixedSize} />
+  }
+  expect((await render(list())).getFixedItemSize).toBe(fixedSize)
+  extent = 0
+  const pending = await render(list())
+  expect(pending.getFixedItemSize(data[0], 0, '')).toBeUndefined()
+  extent = 72
+  const ready = await render(list())
+  expect(ready.getFixedItemSize).toBe(fixedSize)
+  expect(ready.getFixedItemSize(data[0], 0, '')).toBe(72)
 })

@@ -71,4 +71,4 @@ export type TextInputProps = {
   spellCheck?: boolean | null
   style?: GenericStyleProp<TextInputStyle> | null
   value?: string | null
-} & ViewProps
+} & Omit<ViewProps, 'style' | 'dir'>

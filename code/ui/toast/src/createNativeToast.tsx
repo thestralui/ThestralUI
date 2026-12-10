@@ -1,4 +1,4 @@
-import type { CreateNativeToastsFn, HideNativeToastsFn } from './types'
+import type { CreateNativeToastsFn } from './types'
 
 export const createNativeToast: CreateNativeToastsFn = (
   title,
@@ -17,16 +17,6 @@ export const createNativeToast: CreateNativeToastsFn = (
 
   return {
     nativeToastRef: notification,
-  }
-}
-
-export const hideNativeToast: HideNativeToastsFn = (ref) => {
-  if (!('Notification' in window)) {
-    return
-  }
-
-  if (ref) {
-    ref.close()
   }
 }
 

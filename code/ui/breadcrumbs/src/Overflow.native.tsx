@@ -1,25 +1,28 @@
+import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { View } from '@thestralui/core'
 import { ActionText } from './ActionText'
 import { useState } from 'react'
 import { destinationProps } from './destination.native'
-import messages from './messages/en'
 import type { OverflowProps } from './types'
 
 export function Overflow({ items, label, size }: OverflowProps) {
   const [open, setOpen] = useState(false)
   return (
     <View onAccessibilityEscape={() => setOpen(false)}>
-      <ActionText
-        size={size}
+      <View
+        minWidth={44}
+        minHeight={44}
+        alignItems="center"
+        justifyContent="center"
+        cursor="pointer"
         accessible
         accessibilityLabel={label}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        textAlign="center"
         onPress={() => setOpen(!open)}
       >
-        {messages.overflowGlyph}
-      </ActionText>
+        <ControlSymbol name="more" />
+      </View>
       {open && (
         <View
           role="menu"

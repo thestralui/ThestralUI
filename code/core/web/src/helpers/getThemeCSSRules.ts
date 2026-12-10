@@ -5,12 +5,16 @@ import { variableToString } from '../createVariable'
 import type { CreateThestralUIProps, ThemeParsed, Variable } from '../types'
 import { getOrCreateVariable, getOrCreateMutatedVariable } from './registerCSSVariable'
 import { sortString } from './sortString'
-import { getAuthoredThemeScheme, themeSchemeSelectorPrefix } from './themes'
+import {
+  getAuthoredThemeScheme,
+  getHighContrastValues,
+  themeSchemeSelectorPrefix,
+} from './themes'
 
 const isProd = process.env.NODE_ENV === 'production'
 
-const darkLight = ['dark', 'light']
-const lightDark = ['light', 'dark']
+const schemes = ['light', 'dark'] as const
+const schemeRoot = /^\.t_(dark|light)(?: |$)/
 
 // empty when CSS was already extracted at build time, and on native
 const shouldBuildThemeCSS = () =>
@@ -41,7 +45,7 @@ export function getSharedThemeCSSRule(
   return `:root, .tm_xxt${whitespace}{${vars}}`
 }
 
-export function getThemeCSSRules(props: {
+type ThemeCSSProps = {
   config: CreateThestralUIProps
   themeName: string
   theme: ThemeParsed
@@ -51,43 +55,95 @@ export function getThemeCSSRules(props: {
   useMutatedVariables?: boolean
   // theme keys declared by the shared root rule instead of this theme's rule
   sharedKeys?: Set<string>
-}): string[] {
-  if (shouldBuildThemeCSS()) {
+}
+
+export function getThemeCSSRules(props: ThemeCSSProps): string[] {
+  if (!shouldBuildThemeCSS()) return []
+  const { config, theme } = props
+  let vars = ''
+
+  const variableCreator = props.useMutatedVariables
+    ? getOrCreateMutatedVariable
+    : getOrCreateVariable
+
+  for (const themeKey in theme) {
+    if (props.sharedKeys?.has(themeKey)) continue
+    const variable = theme[themeKey] as Variable
+    // needsPx values (px() config variables, "Npx" theme strings) must keep
+    // their unit in CSS while staying numeric for native
+    const value = variableCreator(
+      variable.needsPx ? `${variable.val}px` : variable.val
+    ).variable
+    // Hash themeKey in case it has invalid chars too
+    vars += `${themeVarName(themeKey)}:${value};`
+  }
+
+  const contrastRules: string[] = []
+  if (config.highContrastThemes) {
+    // In a configured layer the contrast selector already wins. A legacy
+    // unlayered theme needs a priority override only for the requested tokens.
+    const priority = process.env.THESTRALUI_CSS_LAYER ? '' : '!important'
+    const groups = new Map<string, string[]>()
+    for (const name of props.names) {
+      const values = getHighContrastValues(name, config.highContrastThemes)
+      const parts = name.split('_')
+      const scopes = parts.map((_, i) => config.themes?.[parts.slice(0, i + 1).join('_')])
+      let declarations = ''
+      for (const [key, target] of Object.entries(values)) {
+        if (key === target) continue
+        const value =
+          theme[target] ||
+          config.variables?.[target] !== undefined ||
+          scopes.some((scope) => scope?.[target] !== undefined)
+            ? `var(${themeVarName(target)})`
+            : target
+        declarations += `${themeVarName(key)}:${value}${priority};`
+      }
+      if (!declarations) continue
+      const names = groups.get(declarations)
+      if (names) names.push(name)
+      else groups.set(declarations, [name])
+    }
+    for (const [declarations, names] of groups) {
+      // Aliases that share their palette and contrast overrides can keep one
+      // selector list. The nested query inherits each explicit and implicit
+      // scheme scope from the regular rule.
+      if (names.length > 1 && names.length === props.names.length) {
+        return renderThemeRules(props, vars + wrapContrast(declarations))
+      }
+      const scoped = renderThemeRules(
+        { ...props, names, themeName: names[0] },
+        declarations,
+        true
+      )
+      contrastRules.push(wrapContrast(scoped.join('')))
+    }
+  }
+  return [...renderThemeRules(props, vars), ...contrastRules]
+
+  function wrapContrast(content: string) {
+    const media = `@media(prefers-contrast:more){${content}}`
+    return process.env.THESTRALUI_CSS_LAYER ? media : `@layer thestralui{${media}}`
+  }
+
+  function renderThemeRules(
+    props: ThemeCSSProps,
+    vars: string,
+    contrast = false
+  ): string[] {
     const cssRuleSets: string[] = []
     const { config, themeName, theme, names } = props
     const whitespace = !isProd && process.env.NODE_ENV === 'development' ? ' ' : ''
     const mediaIndent = !isProd && process.env.NODE_ENV === 'development' ? '\n    ' : ''
     const mediaClose = !isProd && process.env.NODE_ENV === 'development' ? '\n  ' : ''
-
-    // special case for SSR
     const hasDarkLight =
       props.hasDarkLight ??
       (config.themes && ('light' in config.themes || 'dark' in config.themes))
-
     const CNP = `.${THEME_CLASSNAME_PREFIX}`
-    let vars = ''
-
-    const variableCreator = props.useMutatedVariables
-      ? getOrCreateMutatedVariable
-      : getOrCreateVariable
-
-    for (const themeKey in theme) {
-      if (props.sharedKeys?.has(themeKey)) continue
-      const variable = theme[themeKey] as Variable
-      // needsPx values (px() config variables, "Npx" theme strings) must keep
-      // their unit in CSS while staying numeric for native
-      const value = variableCreator(
-        variable.needsPx ? `${variable.val}px` : variable.val
-      ).variable
-      // Hash themeKey in case it has invalid chars too
-      vars += `${themeVarName(themeKey)}:${value};`
-    }
-
     const isDarkBase = themeName === 'dark'
     const isLightBase = themeName === 'light'
     const baseSelectors = names.map((name) => `${CNP}${name}`)
     const selectorsSet = new Set(isDarkBase || isLightBase ? baseSelectors : [])
-    const selectorScheme = new Map<string, 'light' | 'dark'>()
 
     // The full resolved name is authoritative. `:not(#t_theme_full_name)` is
     // an always-matching specificity anchor: a bounded relative selector for
@@ -103,8 +159,6 @@ export function getThemeCSSRules(props: {
     // since we dont specify dark/light in classnames we have to do an awkward specificity war
     // hardcoded to support 2 levels of nesting (e.g. light > dark or dark > light)
     if (hasDarkLight) {
-      const maxDepth = 2
-
       for (const subName of names) {
         // identical themes dedupe into one canonical name, and an alias can carry
         // the opposite scheme to the name it deduped into: light_inverse IS dark,
@@ -112,54 +166,20 @@ export function getThemeCSSRules(props: {
         // decides its scheme, and the base only answers for an unprefixed name.
         // reading the base first pointed every cross-scheme alias at the wrong
         // parent, which silently made <Theme name="inverse"> a no-op.
-        const hasDarkPrefix = subName === 'dark' || subName.startsWith('dark_')
-        const hasLightPrefix = subName === 'light' || subName.startsWith('light_')
-        const isDark = hasDarkPrefix || (!hasLightPrefix && isDarkBase)
-        const isLight = hasLightPrefix || (!hasDarkPrefix && isLightBase)
-
-        if (!(isDark || isLight)) {
-          // neither light nor dark subtheme, just generate one selector with :root:root which
-          // will override all :root light/dark selectors generated below
-          selectorsSet.add(`${CNP}${subName}`)
+        const prefix = /^(dark|light)(?:_|$)/.exec(subName)?.[1]
+        const scheme = prefix ?? (isDarkBase || isLightBase ? themeName : undefined)
+        if (!scheme) {
+          selectorsSet.add(CNP + subName)
           continue
         }
 
-        const childSelector = `${CNP}${subName.replace(/^(dark|light)_/, '')}`
-        const order = isDark ? darkLight : lightDark
-        const [stronger, weaker] = order
-        const numSelectors = Math.round(maxDepth * 1.5)
-
-        for (let depth = 0; depth < numSelectors; depth++) {
-          const isOdd = depth % 2 === 1
-
-          if (isOdd && depth < 3) {
-            continue
-          }
-
-          const parents = new Array(depth + 1).fill(0).map((_, idx) => {
-            return `${CNP}${idx % 2 === 0 ? stronger : weaker}`
-          })
-
-          let parentSelectors = parents.length > 1 ? parents.slice(1) : parents
-
-          if (isOdd) {
-            const [_first, second, ...rest] = parentSelectors
-            parentSelectors = [second, ...rest, second]
-          }
-
-          const lastParentSelector = parentSelectors[parentSelectors.length - 1]
-          const nextChildSelector =
-            childSelector === lastParentSelector ? '' : childSelector
-
-          // for light/dark/light:
-          const parentSelectorString = parentSelectors.join(' ')
-          const selector = `${parentSelectorString} ${nextChildSelector}`
-          selectorsSet.add(selector)
-          // remember which scheme's root this selector was built for, so the
-          // prefers-color-scheme pass below can route it. a theme carrying
-          // aliases from both schemes has to reach both media blocks.
-          selectorScheme.set(selector, isDark ? 'dark' : 'light')
-        }
+        const child = CNP + subName.replace(/^(dark|light)_/, '')
+        const parent = CNP + scheme
+        const otherParent = CNP + (scheme === 'dark' ? 'light' : 'dark')
+        // Legacy markup can inherit its scheme directly or through the opposite scheme.
+        const relative = parent + ' ' + (parent === child ? '' : child)
+        selectorsSet.add(relative)
+        selectorsSet.add(otherParent + ' ' + relative)
       }
     }
 
@@ -176,8 +196,10 @@ export function getThemeCSSRules(props: {
           return `${addTo === 'body' ? 'body' : ':root'}${x}`
         })
         .join(', ') +
-      `, .tm_xxt` +
-      (authoredScheme ? `, ${themeSchemeSelectorPrefix}${authoredScheme}` : '')
+      (contrast ? '' : `, .tm_xxt`) +
+      (!contrast && authoredScheme
+        ? `, ${themeSchemeSelectorPrefix}${authoredScheme}`
+        : '')
 
     const css = `${selectorsString}${whitespace}{${vars}}`
     cssRuleSets.push(css)
@@ -189,26 +211,15 @@ export function getThemeCSSRules(props: {
       // light_inverse dedupes into dark, so the dark values it holds are what an
       // implicitly-light root must serve, while dark's own values serve the dark
       // one. keying the whole set off themeName dropped one of the two.
-      const schemeOf = (x: string) => {
-        if (x === darkSelector) return 'dark'
-        if (x === lightSelector) return 'light'
-        if (x.startsWith(`${darkSelector} `)) return 'dark'
-        if (x.startsWith(`${lightSelector} `)) return 'light'
-        return selectorScheme.get(x)
-      }
-
-      for (const baseName of lightDark) {
+      for (const baseName of schemes) {
         const lessSpecificSelectors = selectors
-          .map((x) => {
-            if (x === darkSelector || x === lightSelector) {
-              return schemeOf(x) === baseName ? ':root' : undefined
-            }
-            // a selector rooted in the other scheme is unreachable here: that
-            // root would have to carry an explicit class, which the non-media
-            // rules above already cover at higher specificity.
-            const scheme = schemeOf(x)
-            if (scheme && scheme !== baseName) return
-            return x.replace(/^\.t_(dark|light) /, '').trim()
+          .map((selector) => {
+            const root = schemeRoot.exec(selector)
+            if (!root) return selector.trim()
+            if (root[1] !== baseName) return ''
+            return selector === CNP + baseName
+              ? ':root'
+              : selector.slice(root[0].length).trim()
           })
           .filter(Boolean)
           .join(', ')
@@ -217,9 +228,8 @@ export function getThemeCSSRules(props: {
 
         // only emit body background/color for base themes, not every sub-theme,
         // and only for the scheme this theme actually grounds
-        const isBase = !themeName.includes('_')
         let bodyRulesString = ''
-        if (isBase && themeName === baseName) {
+        if (!contrast && themeName === baseName) {
           const bgString = theme.background
             ? `background:${variableToString(theme.background)};`
             : ''
@@ -235,7 +245,7 @@ export function getThemeCSSRules(props: {
     }
 
     const selectionStyles = getSetting('selectionStyles')
-    if (selectionStyles) {
+    if (selectionStyles && !contrast) {
       const rules = selectionStyles(theme as any)
       if (rules) {
         const selectionSelectors = baseSelectors.map((s) => `${s} ::selection`).join(', ')
@@ -255,14 +265,6 @@ export function getThemeCSSRules(props: {
 
     return cssRuleSets
   }
-
-  return []
 }
 
-const darkSelector = '.t_dark'
-const lightSelector = '.t_light'
-const isBaseTheme = (x: string) =>
-  x === darkSelector ||
-  x === lightSelector ||
-  x.startsWith('.t_dark ') ||
-  x.startsWith('.t_light ')
+const isBaseTheme = (selector: string) => schemeRoot.test(selector)

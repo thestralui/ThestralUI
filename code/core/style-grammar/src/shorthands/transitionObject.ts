@@ -124,9 +124,9 @@ function timingFor(
     // the preset stays opaque here: only the driver holds the config that
     // gives it values, so overrides ride along and are applied at resolve time
     const config: Record<string, unknown> = {}
-    if (base.duration !== undefined) config.duration = base.duration
-    if (base.bounce !== undefined) config.bounce = base.bounce
-    if (base.easing !== undefined) config.easing = base.easing
+    for (const key of ['duration', 'bounce', 'easing'] as const) {
+      if (base[key] !== undefined) config[key] = base[key]
+    }
     if (base.spring) Object.assign(config, base.spring)
     return Object.keys(config).length
       ? { type: 'preset', name: base.preset, config }
@@ -285,50 +285,39 @@ export function parseTransitionObject(
       continue
     }
 
-    if (typeof value === 'string') {
-      const parsed = parseTransition(value, presetNames)
-      if (!parsed.ok) {
-        diagnostics.push(...parsed.diagnostics)
-        continue
-      }
-      if (parsed.value.kind === 'global') {
-        diagnostics.push({
-          code: 'transition-invalid-list',
-          token: key,
-          message: `CSS-wide value "${value}" cannot apply to a single property`,
-        })
-        continue
-      }
-      // the property key names the property, so a bare `"150ms ease-out"`
-      // needs no property token of its own
+    const shorthand = typeof value === 'string'
+    if (!shorthand && (!value || typeof value !== 'object')) {
+      diagnostics.push({
+        code: 'transition-invalid-token',
+        token: key,
+        message: `"${key}" must be a transition string or a transition config object`,
+      })
+      continue
+    }
+
+    const parsed = parseTransitionObject(
+      shorthand ? value : { ...(value as TransitionObjectBase), properties: key },
+      presetNames,
+      knownProperties
+    )
+    if (!parsed.ok) {
+      diagnostics.push(...parsed.diagnostics)
+    } else if (parsed.value.kind === 'global') {
+      diagnostics.push({
+        code: 'transition-invalid-list',
+        token: key,
+        message: `CSS-wide value "${value}" cannot apply to a single property`,
+      })
+    } else if (shorthand) {
       for (const entry of parsed.value.entries) {
         entries.push({
           ...entry,
           property: entry.property === 'all' ? key : entry.property,
         })
       }
-      continue
+    } else {
+      entries.push(...parsed.value.entries)
     }
-
-    if (value && typeof value === 'object') {
-      const nested = parseTransitionObject(
-        { ...(value as TransitionObjectBase), properties: key },
-        presetNames,
-        knownProperties
-      )
-      if (!nested.ok) {
-        diagnostics.push(...nested.diagnostics)
-        continue
-      }
-      if (nested.value.kind === 'transition') entries.push(...nested.value.entries)
-      continue
-    }
-
-    diagnostics.push({
-      code: 'transition-invalid-token',
-      token: key,
-      message: `"${key}" must be a transition string or a transition config object`,
-    })
   }
 
   // mount and unmount transitions are their own entry lists rather than

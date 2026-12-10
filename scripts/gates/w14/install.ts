@@ -72,6 +72,8 @@ const licenses = new Set([
   'BSD-2-Clause',
   'ISC',
   '0BSD',
+  // Owner record, 09:28: public-domain dedication, no obligations; react-native-svg data
+  'CC0-1.0', // public-domain dedication for react-native-svg data files; more permissive than MIT
 ])
 export function auditComponents(components: Component[], id: string): Violation[] {
   assert(components?.length, `${id} has an empty SBOM`)

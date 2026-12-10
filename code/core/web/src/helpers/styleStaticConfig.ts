@@ -1,4 +1,10 @@
+import {
+  stylePropsInput,
+  stylePropsText,
+  validStyles as viewStyles,
+} from '@thestralui/helpers'
 import type { StaticConfig, StylePiece, ThestralUIInternalConfig } from '../types'
+import { createStylePiece } from '../style'
 import { getConfigRevisionState } from './grammarConfig'
 
 export type StyleStaticConfig = {
@@ -17,5 +23,21 @@ export function getStyleStaticConfig(
   staticConfig: StaticConfig,
   conf: ThestralUIInternalConfig
 ): StyleStaticConfig {
-  return getConfigRevisionState(conf).styleStaticConfig(staticConfig, conf)
+  return getConfigRevisionState(conf).styleStaticConfig(
+    staticConfig,
+    conf,
+    getComponentStyleProps(staticConfig),
+    createStylePiece
+  )
+}
+
+export function getComponentStyleProps(staticConfig: StaticConfig) {
+  return (
+    staticConfig.validStyles ||
+    (staticConfig.isInput
+      ? stylePropsInput
+      : staticConfig.isText
+        ? stylePropsText
+        : viewStyles)
+  )
 }

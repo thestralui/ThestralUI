@@ -1,0 +1,26 @@
+{
+  "platforms": [
+    "apple",
+    "android"
+  ],
+  "android": {
+    "modules": [
+      "ui.thestral.presentation.ThestralMaterialModule",
+      "ui.thestral.presentation.ThestralChartModule",
+      "ui.thestral.presentation.ThestralWebViewModule",
+      "ui.thestral.presentation.ThestralBehavioursModule"
+    ]
+  },
+  "apple": {
+    "modules": [
+      "ThestralGlassModule",
+      "ThestralInteractionModule",
+      "ThestralPresentationModule",
+      "ThestralChartModule",
+      "ThestralWebViewModule",
+      "ThestralAppearanceModule",
+      "ThestralPlacesModule",
+      "ThestralBehavioursModule"
+    ]
+  }
+}

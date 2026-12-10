@@ -1,7 +1,14 @@
-import { AdaptCapabilities, useAdaptContext } from '@thestralui/adapt'
-import { useComposedRefs } from '@thestralui/compose-refs'
-import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import {
+  AdaptCapabilities,
+  useAdaptContext,
+  useAdaptTargetScope,
+} from '@thestralui/adapt'
+import { useIsomorphicLayoutEffect } from '@thestralui/constants'
+import {
+  useComposedRefs,
+  composeEventHandlers,
+  withStaticProperties,
+  useDidFinishSSR,
   createRefComponent,
   createStyledHOC,
   styled,
@@ -12,11 +19,9 @@ import {
   type ThestralUIElement,
   type ViewProps,
 } from '@thestralui/core'
-import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
 import { resolveViewZIndex } from '@thestralui/portal'
 import { RemoveScroll } from '@thestralui/remove-scroll'
 import { XStack, YStack } from '@thestralui/stacks'
-import { useDidFinishSSR } from '@thestralui/use-did-finish-ssr'
 import { StackZIndexContext } from '@thestralui/z-index-stack'
 import type { FunctionComponent, Ref } from 'react'
 import { useContext, useEffect, useRef } from 'react'
@@ -40,6 +45,8 @@ import type { SheetProps, SheetScopedProps } from './types'
 import { useSheetController } from './useSheetController'
 import { useSheetOffscreenSize } from './useSheetOffscreenSize'
 import { getMaxViewportHeight } from './webViewport'
+
+const isWeb = process.env.THESTRALUI_TARGET !== 'native'
 
 export * from './types'
 
@@ -124,8 +131,13 @@ export const SheetHandle = createStyledHOC(
       })
     }, [context.scrollBridge])
 
-    if (context.onlyShowContainer) {
+    if (!isWeb && context.onlyShowContainer) {
       return null
+    }
+
+    const positions = context.snapPoints.length - Number(context.dismissOnSnapToBottom)
+    if (positions < 2 && !props.onPress) {
+      return <SheetHandleFrame ref={composedRef} open={context.open} {...props} />
     }
 
     return (
@@ -141,8 +153,7 @@ export const SheetHandle = createStyledHOC(
             wasDraggingRef.current = false
             return
           }
-          const max = context.snapPoints.length + (context.dismissOnSnapToBottom ? -1 : 0)
-          const nextPos = (context.position + 1) % max
+          const nextPos = (context.position + 1) % positions
           context.setPosition(nextPos)
         }}
         open={context.open}
@@ -161,10 +172,10 @@ export const SheetOverlay = createStyledHOC(
     const didWarn = useRef(false)
 
     useIsomorphicLayoutEffect(() => {
-      if (!context.onlyShowContainer) return registerOverlay?.()
+      if (isWeb || !context.onlyShowContainer) return registerOverlay?.()
     }, [context.onlyShowContainer, registerOverlay])
 
-    if (context.onlyShowContainer) {
+    if (!isWeb && context.onlyShowContainer) {
       return null
     }
 
@@ -226,7 +237,7 @@ export const SheetContainer = createStyledHOC(
       }
     }, [open, frameSize])
 
-    const onlyContainer = context.onlyShowContainer
+    const onlyContainer = !isWeb && context.onlyShowContainer
     const height = onlyContainer
       ? undefined
       : hasFit
@@ -239,6 +250,7 @@ export const SheetContainer = createStyledHOC(
         ref={composedContentRef}
         flex={hasFit && (open || onlyContainer) ? 0 : 1}
         flexBasis={hasFit ? 'auto' : undefined}
+        flexShrink={hasFit && !onlyContainer ? 1 : undefined}
         maxHeight={onlyContainer && hasFit ? undefined : '100%'}
         height={height}
         pointerEvents={open ? 'auto' : 'none'}
@@ -259,7 +271,7 @@ export const SheetContainer = createStyledHOC(
       </SheetContainerFrame>
     )
 
-    if (onlyContainer) return sheetContents
+    if (context.onlyShowContainer) return sheetContents
 
     return (
       <RemoveScroll enabled={!context.disableRemoveScroll && context.open}>
@@ -286,7 +298,7 @@ export const SheetBackground = createStyledHOC(
       ...props
     }: SheetViewProps<ExtraBackgroundProps> = propsIn
     const context = useSheetContext(scope)
-    if (context.onlyShowContainer) return null
+    if (!isWeb && context.onlyShowContainer) return null
     const bottomOverflow = isWeb
       ? Math.max(context.frameSize, getMaxViewportHeight())
       : context.frameSize
@@ -305,16 +317,21 @@ export const SheetBackground = createStyledHOC(
 export const SheetRoot = createRefComponent<RNView, SheetProps>(
   function SheetRoot(props, ref) {
     const hydrated = useDidFinishSSR()
-    const adaptContext = useAdaptContext()
+    const adaptTargetScope = useAdaptTargetScope()
+    const adaptContext = useAdaptContext(adaptTargetScope ?? undefined)
+    const isAdaptTarget = adaptTargetScope === adaptContext.scopeName
     const { isShowingNonSheet } = useSheetController(props.scope)
-    const isShowingAdaptNonSheet = !adaptContext.active && adaptContext.open
+    // An enclosing dialog or popover may contain an independently opened sheet.
+    const isShowingAdaptNonSheet =
+      isAdaptTarget && !adaptContext.active && adaptContext.open
 
-    const nativeImplementation =
-      props.native === true ||
-      (Array.isArray(props.native) && props.native.includes('ios'))
-        ? getNativeSheet('ios')
-        : null
-    const SheetImplementation = nativeImplementation ?? SheetImplementationCustom
+    const targets =
+      !isWeb && (props.native === true ? (['ios', 'android'] as const) : props.native)
+    const nativeImplementation = targets
+      ? (targets.includes('ios') && getNativeSheet('ios', props)) ||
+        (targets.includes('android') && getNativeSheet('android', props))
+      : null
+    const SheetImplementation = nativeImplementation || SheetImplementationCustom
 
     if (isShowingAdaptNonSheet || isShowingNonSheet || !hydrated) {
       return null
@@ -322,7 +339,7 @@ export const SheetRoot = createRefComponent<RNView, SheetProps>(
 
     const implementation = <SheetImplementation ref={ref} {...props} />
 
-    return adaptContext.active ? (
+    return isAdaptTarget && adaptContext.active ? (
       <AdaptCapabilities scroll overlay dismiss>
         {implementation}
       </AdaptCapabilities>

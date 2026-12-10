@@ -27,7 +27,7 @@ export function PressTargetCase() {
 
   return (
     <YStack padding="6" paddingTop={72} gap="3" items="flex-start">
-      <Button testID="trip-button" onPress={() => setSaved(!saved)}>
+      <Button testID="trip-button" aria-pressed={saved} onPress={() => setSaved(!saved)}>
         <Text>{saved ? 'Saved trip' : 'Save trip'}</Text>
       </Button>
       <YStack width={64} height={64} items="center" justify="center" testID="count-area">

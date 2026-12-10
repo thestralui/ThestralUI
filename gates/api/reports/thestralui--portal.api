@@ -13,6 +13,7 @@ AddUpdatePortalAction = export interface AddUpdatePortalAction {
     hostName: string;
     portalName: string;
     node: ReactNode;
+    owner?: symbol;
 }
 INITIAL_STATE = INITIAL_STATE: {}
 Portal = Portal: React.MemoExoticComponent<(propsIn: PortalProps) => React.ReactNode>
@@ -34,6 +35,8 @@ PortalHostProps = export interface PortalHostProps {
 PortalItem = GorhomPortalItem: (props: PortalItemProps) => import("react").ReactNode
 PortalProps = export type PortalProps = {
     zIndex?: ViewProps['zIndex'];
+    accessibilityElementsHidden?: boolean;
+    accessibilityViewIsModal?: boolean;
     passThrough?: boolean;
     stackZIndex?: StackZIndexProp;
     children?: ReactNode;
@@ -75,6 +78,7 @@ RemovePortalAction = export interface RemovePortalAction {
     type: ACTIONS;
     hostName: string;
     portalName: string;
+    owner?: symbol;
 }
 UnregisterHostAction = export interface UnregisterHostAction {
     type: ACTIONS;
@@ -88,7 +92,7 @@ resolveViewZIndex = resolveViewZIndex: (zIndex: ViewProps['zIndex']) => any
 usePortal = usePortal: (hostName?: string) => {
     registerHost: () => void;
     deregisterHost: () => void;
-    addPortal: (name: string, node: ReactNode) => void;
-    updatePortal: (name: string, node: ReactNode) => void;
-    removePortal: (name: string) => void;
+    addPortal: (name: string, node: ReactNode, owner?: symbol) => void;
+    updatePortal: (name: string, node: ReactNode, owner?: symbol) => void;
+    removePortal: (name: string, owner?: symbol) => void;
 }

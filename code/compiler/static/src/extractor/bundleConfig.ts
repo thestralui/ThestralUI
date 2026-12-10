@@ -141,6 +141,13 @@ const external = [
   'react',
   'react-dom',
   'react-native-svg',
+  // Glass loads these only when Expo registers the host in the running app.
+  // Keep the real requires for evaluation, without bundling a device runtime into Node.
+  'expo-modules-core',
+  'expo-glass-effect',
+  'expo-blur',
+  // Sheet resolves its Material dialog from the device registry only at render time.
+  'react-native-screens/experimental',
 ]
 
 const esbuildExtraOptions = {

@@ -1,4 +1,4 @@
-import { getFontSized } from '@thestralui/get-font-sized'
+import { getFontSized, type GetFontSizedInput } from '@thestralui/get-font-sized'
 import type { GetProps } from '@thestralui/web'
 import { Text, styled } from '@thestralui/web'
 
@@ -27,17 +27,7 @@ export const SizableText = SizableTextFrame.resolve((props, env) => {
 
   const size =
     props.size === true && props.fontSize ? props.fontSize : (props.size ?? true)
-  const sized = getFontSized(size as any, env)
-  return {
-    color: sized?.color,
-    fontFamily: sized?.fontFamily,
-    fontSize: sized?.fontSize,
-    fontStyle: sized?.fontStyle,
-    fontWeight: sized?.fontWeight,
-    letterSpacing: sized?.letterSpacing,
-    lineHeight: sized?.lineHeight,
-    textTransform: sized?.textTransform,
-  }
+  return getFontSized(size as GetFontSizedInput, env)
 })
 
 SizableText.staticConfig.inlineProps = new Set([

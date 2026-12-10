@@ -786,6 +786,13 @@ export function createBaseMenu() {
       return isMovingTowards && inArea
     }, [])
 
+    const preventGraceExit = React.useCallback(
+      (event: React.PointerEvent) => {
+        if (isPointerMovingToSubmenu(event)) event.preventDefault()
+      },
+      [isPointerMovingToSubmenu]
+    )
+
     const content = (
       <PopperPrimitive.PopperContent
         role="menu"
@@ -865,12 +872,7 @@ export function createBaseMenu() {
       <MenuContentProvider
         scope={scope}
         searchRef={searchRef}
-        onItemEnter={React.useCallback(
-          (event) => {
-            if (isPointerMovingToSubmenu(event)) event.preventDefault()
-          },
-          [isPointerMovingToSubmenu]
-        )}
+        onItemEnter={preventGraceExit}
         onItemLeave={React.useCallback(
           (event) => {
             if (isPointerMovingToSubmenu(event)) return
@@ -879,12 +881,7 @@ export function createBaseMenu() {
           },
           [isPointerMovingToSubmenu]
         )}
-        onTriggerLeave={React.useCallback(
-          (event) => {
-            if (isPointerMovingToSubmenu(event)) event.preventDefault()
-          },
-          [isPointerMovingToSubmenu]
-        )}
+        onTriggerLeave={preventGraceExit}
         pointerGraceTimerRef={pointerGraceTimerRef}
         onPointerGraceIntentChange={React.useCallback((intent) => {
           pointerGraceIntentRef.current = intent
@@ -1565,110 +1562,63 @@ export function createBaseMenu() {
 
             clearOpenTimer()
 
-            /**
-             * SafePolygon Implementation
-             *
-             * When the mouse leaves the submenu trigger, we create a "safe polygon" zone
-             * that allows diagonal mouse movement toward the submenu content without
-             * accidentally closing it by hovering over other menu items.
-             *
-             * The polygon is a 5-point shape from the current mouse position to the
-             * submenu content bounds. When the mouse moves through this polygon while
-             * moving toward the submenu (checked via `isPointerMovingToSubmenu`),
-             * we prevent other menu items from stealing focus.
-             *
-             * Key requirement: The polygon needs a `side` property ('left' or 'right')
-             * that indicates which direction the submenu is. This is compared against
-             * the pointer movement direction - if they match and the mouse is inside
-             * the polygon, `isPointerMovingToSubmenu` returns true.
-             */
-
-            // @ts-ignore
-            const contentRect = context.content?.getBoundingClientRect()
-            if (contentRect) {
-              // Get side from data-side attribute (set by MenuSubContent)
-              // This is critical - without it, side is undefined and isPointerMovingToSubmenu
-              // always returns false because pointerDir === undefined is never true
-              // Note: data-side is on the inner PopperContentFrame, not the outer container,
-              // so we need to query for it or check child elements
-              const contentEl = context.content as HTMLElement
-              const sideEl = contentEl?.dataset?.side
-                ? contentEl
-                : contentEl?.querySelector('[data-side]')
-              const side: Side =
-                ((sideEl as HTMLElement)?.dataset?.side as Side) || 'right'
-              const rightSide = side === 'right'
-              const bleed = rightSide ? -5 : +5
-              const contentNearEdge = contentRect[rightSide ? 'left' : 'right']
-              const contentFarEdge = contentRect[rightSide ? 'right' : 'left']
-
-              const polygon = {
-                area: [
-                  // Apply a bleed on clientX to ensure that our exit point is
-                  // consistently within polygon bounds
-                  { x: event.clientX + bleed, y: event.clientY },
-                  { x: contentNearEdge, y: contentRect.top },
-                  { x: contentFarEdge, y: contentRect.top },
-                  { x: contentFarEdge, y: contentRect.bottom },
-                  { x: contentNearEdge, y: contentRect.bottom },
-                ],
-                side,
-              }
-              contentContext.onPointerGraceIntentChange(polygon)
-
-              // Clear polygon after 300ms grace period
-              window.clearTimeout(pointerGraceTimerRef.current)
-              pointerGraceTimerRef.current = window.setTimeout(
-                () => contentContext.onPointerGraceIntentChange(null),
-                300
-              )
+            // Moving diagonally toward the submenu should keep it open. Use the
+            // measured bounds when available and estimate them from the trigger
+            // while the submenu is mounting.
+            const content = context.content as HTMLElement | null
+            const rect = content?.getBoundingClientRect()
+            let side: Side
+            let near: number
+            let far: number
+            let top: number
+            let bottom: number
+            if (rect && content) {
+              side = (content.dataset.side ||
+                content.querySelector<HTMLElement>('[data-side]')?.dataset.side ||
+                'right') as Side
+              const right = side === 'right'
+              near = right ? rect.left : rect.right
+              far = right ? rect.right : rect.left
+              top = rect.top
+              bottom = rect.bottom
             } else if (isWeb && subContext.trigger) {
-              // Fallback: Content doesn't exist yet, create polygon based on trigger position
-              const triggerEl = subContext.trigger as unknown as HTMLElement
-              const triggerRect = triggerEl?.getBoundingClientRect()
-              if (triggerRect) {
-                // determine side from popper placement, falling back to RTL direction
-                const placementSide = popperContext.placement?.split('-')[0] as
-                  | 'left'
-                  | 'right'
-                  | 'top'
-                  | 'bottom'
-                  | undefined
-                const side: Side =
-                  placementSide === 'left' || placementSide === 'right'
-                    ? placementSide
-                    : rootContext.dir === 'rtl'
-                      ? 'left'
-                      : 'right'
-                const rightSide = side === 'right'
-                const bleed = rightSide ? -5 : +5
-                // Estimate submenu position based on trigger
-                const nearEdge = rightSide ? triggerRect.right + 4 : triggerRect.left - 4
-                const farEdge = rightSide ? nearEdge + 200 : nearEdge - 200
-
-                const polygon = {
-                  area: [
-                    { x: event.clientX + bleed, y: event.clientY },
-                    { x: nearEdge, y: triggerRect.top - 50 },
-                    { x: farEdge, y: triggerRect.top - 50 },
-                    { x: farEdge, y: triggerRect.bottom + 50 },
-                    { x: nearEdge, y: triggerRect.bottom + 50 },
-                  ],
-                  side,
-                }
-                contentContext.onPointerGraceIntentChange(polygon)
-
-                window.clearTimeout(pointerGraceTimerRef.current)
-                pointerGraceTimerRef.current = window.setTimeout(
-                  () => contentContext.onPointerGraceIntentChange(null),
-                  300
-                )
-              }
+              const trigger = (
+                subContext.trigger as unknown as HTMLElement
+              ).getBoundingClientRect()
+              if (!trigger) return
+              const placement = popperContext.placement?.split('-')[0]
+              side =
+                placement === 'left' || placement === 'right'
+                  ? placement
+                  : rootContext.dir === 'rtl'
+                    ? 'left'
+                    : 'right'
+              const right = side === 'right'
+              near = right ? trigger.right + 4 : trigger.left - 4
+              far = near + (right ? 200 : -200)
+              top = trigger.top - 50
+              bottom = trigger.bottom + 50
             } else {
               contentContext.onTriggerLeave(event)
-              if (event.defaultPrevented) return
-              contentContext.onPointerGraceIntentChange(null)
+              if (!event.defaultPrevented) contentContext.onPointerGraceIntentChange(null)
+              return
             }
+
+            contentContext.onPointerGraceIntentChange({
+              side,
+              area: [
+                { x: event.clientX + (side === 'right' ? -5 : 5), y: event.clientY },
+                { x: near, y: top },
+                { x: far, y: top },
+                { x: far, y: bottom },
+                { x: near, y: bottom },
+              ],
+            })
+            window.clearTimeout(pointerGraceTimerRef.current)
+            pointerGraceTimerRef.current = window.setTimeout(
+              () => contentContext.onPointerGraceIntentChange(null),
+              300
+            )
           })}
           {...(isWeb
             ? {
@@ -1924,43 +1874,21 @@ function focusFirst(candidates: HTMLElement[], options?: { focusVisible?: boolea
   }
 }
 
-/**
- * Wraps an array around itself at a given start index
- * Example: `wrapArray(['a', 'b', 'c', 'd'], 2) === ['c', 'd', 'a', 'b']`
- */
-function wrapArray<T>(array: T[], startIndex: number) {
-  return array.map((_, index) => array[(startIndex + index) % array.length])
-}
-
-/**
- * This is the "meat" of the typeahead matching logic. It takes in all the values,
- * the search and the current match, and returns the next match (or `undefined`).
- *
- * We normalize the search because if a user has repeatedly pressed a character,
- * we want the exact same behavior as if we only had that one character
- * (ie. cycle through options starting with that character)
- *
- * We also reorder the values by wrapping the array around the current match.
- * This is so we always look forward from the current match, and picking the first
- * match will always be the correct one.
- *
- * Finally, if the normalized search is exactly one character, we exclude the
- * current match from the values because otherwise it would be the first to match always
- * and focus would never move. This is as opposed to the regular case, where we
- * don't want focus to move if the current match still matches.
- */
+// Search forward from the current item and wrap around. Repeated copies of
+// one character cycle to the next match instead of selecting the current one.
 function getNextMatch(values: string[], search: string, currentMatch?: string) {
-  const isRepeated =
+  const repeated =
     search.length > 1 && Array.from(search).every((char) => char === search[0])
-  const normalizedSearch = isRepeated ? search[0] : search
-  const currentMatchIndex = currentMatch ? values.indexOf(currentMatch) : -1
-  let wrappedValues = wrapArray(values, Math.max(currentMatchIndex, 0))
-  const excludeCurrentMatch = normalizedSearch.length === 1
-  if (excludeCurrentMatch) wrappedValues = wrappedValues.filter((v) => v !== currentMatch)
-  const nextMatch = wrappedValues.find((value) =>
-    value.toLowerCase().startsWith(normalizedSearch.toLowerCase())
-  )
-  return nextMatch !== currentMatch ? nextMatch : undefined
+  const query = repeated ? search[0] : search
+  const prefix = query.toLowerCase()
+  const start = currentMatch ? Math.max(values.indexOf(currentMatch), 0) : 0
+  for (let offset = 0; offset < values.length; offset++) {
+    const candidate = values[(start + offset) % values.length]
+    if (query.length === 1 && candidate === currentMatch) continue
+    if (candidate.toLowerCase().startsWith(prefix)) {
+      return candidate !== currentMatch ? candidate : undefined
+    }
+  }
 }
 
 // Determine if a point is inside of a polygon.

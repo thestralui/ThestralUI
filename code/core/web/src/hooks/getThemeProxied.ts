@@ -62,8 +62,14 @@ const untrackedCache: WeakMap<ThemeParsed, ThemeProxied> = new WeakMap()
 
 let curKeys: MutableRefObject<Set<string> | null>
 let curSchemeKeys: MutableRefObject<Set<string> | null>
-let curProps: UseThemeWithStateProps
-let curState: ThemeState | null
+// Accessors are shared per palette. Keep only the fields used by their getters.
+let curDebug: UseThemeWithStateProps['debug']
+let curDeopt: UseThemeWithStateProps['deopt']
+let curInverses: ThemeState['inverses']
+let curName: ThemeState['name']
+let curScheme: ThemeState['scheme']
+let curRootScheme: ThemeState['scheme']
+let curLayer: ThemeUpdateLayerInfo | undefined
 
 const emptyObject = {}
 
@@ -76,14 +82,14 @@ function track(key: string, schemeOptimized = false) {
 
   // track scheme-optimized keys separately so we know if a scheme-only
   // change can skip re-render (when all accessed keys use DynamicColorIOS)
-  if (schemeOptimized && curSchemeKeys) {
+  if (process.env.THESTRALUI_TARGET === 'native' && schemeOptimized && curSchemeKeys) {
     if (!curSchemeKeys.current) {
       curSchemeKeys.current = new Set()
     }
     curSchemeKeys.current.add(key)
   }
 
-  if (!isProd && process.env.NODE_ENV === 'development' && curProps.debug) {
+  if (!isProd && process.env.NODE_ENV === 'development' && curDebug) {
     console.info(` 🎨 useTheme() tracking key: ${key} schemeOptimized=${schemeOptimized}`)
   }
 }
@@ -102,14 +108,21 @@ export function getThemeProxied(
 
   if (!optimizeForFirstRender) {
     curKeys = _keys
-    curSchemeKeys = _schemeKeys!
+    if (process.env.THESTRALUI_TARGET === 'native') curSchemeKeys = _schemeKeys!
   }
-  curProps = _props
-  curState = _state
+  if (process.env.NODE_ENV === 'development') curDebug = _props.debug
+  if (process.env.THESTRALUI_TARGET === 'native') {
+    curDeopt = _props.deopt
+    curName = _state.name
+    curScheme = _state.scheme
+    curRootScheme = _state.rootScheme
+    curInverses = _state.inverses
+    curLayer = (_state.theme as any)[themeUpdateStateKey]
+  }
 
   const cache = optimizeForFirstRender ? untrackedCache : trackingCache
-  if (cache.has(curState.theme)) {
-    const proxied = cache.get(curState.theme)!
+  if (cache.has(_state.theme)) {
+    const proxied = cache.get(_state.theme)!
     return proxied
   }
 
@@ -121,10 +134,9 @@ export function getThemeProxied(
   const proxied = Object.fromEntries(
     Object.entries(_state.theme).flatMap(([key, value]) => {
       const get = (platform?: 'web') => {
-        if (!curState) return
-
         const outVal = getVariable(value)
-        const { name, scheme } = curState
+        const name = curName
+        const scheme = curScheme
 
         if (process.env.THESTRALUI_TARGET === 'native') {
           // ios can avoid re-rendering for scheme changes (light↔dark) when using DynamicColorIOS.
@@ -136,33 +148,31 @@ export function getThemeProxied(
           // light root) has isInverse=false yet must NOT optimize, or iOS would pick the OS-scheme
           // value (light) instead of the forced dark value.
           const fastSchemeChange = getSetting('fastSchemeChange')
-          const rootMatchesSystem = doesRootSchemeMatchSystem()
+          const rootMatchesSystem = doesRootSchemeMatchSystem(curRootScheme)
           const shouldOptimize =
             scheme &&
             platform !== 'web' &&
             supportsDynamicColorIOS &&
-            !curProps.deopt &&
-            !curState.inverses &&
+            !curDeopt &&
+            !curInverses &&
             fastSchemeChange &&
             rootMatchesSystem
 
           if (
             !isProd &&
             process.env.NODE_ENV === 'development' &&
-            curProps.debug === 'verbose'
+            curDebug === 'verbose'
           ) {
             console.info(
               ` 🎨 useTheme().get(${key}) theme=${name} scheme=${scheme}`,
-              `\n   shouldOptimize=${shouldOptimize} (dynamicColorIOS=${supportsDynamicColorIOS} deopt=${curProps.deopt} inverses=${curState.inverses} fastScheme=${fastSchemeChange} rootMatch=${rootMatchesSystem})`
+              `\n   shouldOptimize=${shouldOptimize} (dynamicColorIOS=${supportsDynamicColorIOS} deopt=${curDeopt} inverses=${curInverses} fastScheme=${fastSchemeChange} rootMatch=${rootMatchesSystem})`
             )
           }
 
           // a ThemeUpdate layer overrides this key: the config.themes
           // pair below would bypass it. use the layer's literal light/dark
           // pair when it has one, otherwise deopt to normal tracking
-          const inlineLayer = (curState.theme as any)?.[themeUpdateStateKey] as
-            | ThemeUpdateLayerInfo
-            | undefined
+          const inlineLayer = curLayer
           const inlineOverridden = !!inlineLayer?.overridden.has(key)
 
           if (shouldOptimize && inlineOverridden) {
@@ -190,7 +200,7 @@ export function getThemeProxied(
             if (
               !isProd &&
               process.env.NODE_ENV === 'development' &&
-              curProps.debug === 'verbose'
+              curDebug === 'verbose'
             ) {
               console.info(
                 ` 🎨 useTheme().get(${key}) using DynamicColorIOS`,
@@ -212,10 +222,10 @@ export function getThemeProxied(
             return dynamicVal
           }
 
-          if (!isProd && process.env.NODE_ENV === 'development' && curProps.debug) {
+          if (!isProd && process.env.NODE_ENV === 'development' && curDebug) {
             console.info(
               ` 🎨 useTheme().get(${key}) tracking key (not optimizing)`,
-              `\n   platform=${platform} dynamicColorIOS=${supportsDynamicColorIOS} deopt=${curProps.deopt} fastScheme=${fastSchemeChange}`
+              `\n   platform=${platform} dynamicColorIOS=${supportsDynamicColorIOS} deopt=${curDeopt} fastScheme=${fastSchemeChange}`
             )
           }
 

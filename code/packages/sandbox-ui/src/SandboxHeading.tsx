@@ -7,10 +7,10 @@ export const SandboxHeading = styled(Text, {
   variants: {
     size: {
       large: {
-        fontSize: 22,
+        fontSize: '2xl',
       },
       small: {
-        fontSize: 16,
+        fontSize: 'base',
       },
     },
   },

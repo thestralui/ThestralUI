@@ -63,11 +63,13 @@ export type SliderContextValue = {
     min: number;
     max: number;
     values: number[];
+    stepThumb(index: number, steps: number): void;
     valueIndexToChangeRef: React.MutableRefObject<number>;
     thumbs: Map<ThestralUIElement, number>;
     orientation: SliderProps['orientation'];
 };
 export type SliderResponderProps = {
+    disabled?: boolean;
     onResponderGrant: (event: any) => void;
     onResponderMove: (event: any) => void;
     onResponderRelease: (event: any) => void;

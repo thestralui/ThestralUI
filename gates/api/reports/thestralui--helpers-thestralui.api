@@ -26,6 +26,10 @@ clamp = export declare function clamp(value: number, [min, max]: [number, number
 composeEventHandlers = export declare function composeEventHandlers<E extends Events>(og?: EventHandler<E> | null, next?: EventHandler<E> | null, { checkDefaultPrevented }?: {
     checkDefaultPrevented?: boolean | undefined;
 }): EventHandler<E> | undefined;
+createFont = export declare function createFont<A extends {
+    size: object;
+    family?: unknown;
+}>(font: A): A;
 cssShorthandLonghands = cssShorthandLonghands: {
     borderBottomColor: true;
     borderBottomStyle: true;
@@ -57,6 +61,7 @@ getThemeScheme = export declare function getThemeScheme(name: string): 'light' |
 getThemedIconSize = getThemedIconSize: (size: string | number | boolean | null | undefined, scaleIcon?: number) => number
 getTokenCategoryName = export declare function getTokenCategoryName(code: number): TokenCategoryName | undefined;
 nativeControlTarget = nativeControlTarget: NativeControlTarget
+needsDefaultAndroidTypeface = export declare function needsDefaultAndroidTypeface(family: unknown, weight: unknown): boolean;
 nonAnimatableStyleProps = nonAnimatableStyleProps: {
     WebkitBoxOrient: true;
     WebkitLineClamp: true;
@@ -95,6 +100,7 @@ nonAnimatableStyleProps = nonAnimatableStyleProps: {
     fontFamily: true;
     fontStyle: true;
     fontVariant: true;
+    fontVariationSettings: true;
     gridColumn: true;
     gridColumnEnd: true;
     gridColumnGap: true;
@@ -2043,6 +2049,7 @@ stylePropsTextOnly = stylePropsTextOnly: {
     fontSize: true;
     fontStyle: true;
     fontVariant: true;
+    fontVariationSettings: true;
     fontWeight: true;
     letterSpacing: true;
     lineHeight: true;
@@ -3463,6 +3470,22 @@ webOnlyStylePropsView = webOnlyStylePropsView: {
     wordWrap: true;
 }
 withStaticProperties = withStaticProperties: <A extends Function, B extends Record<string, any>>(component: A, staticProps: B) => Combined<A, B>
+[./ControlSymbol types] types/ControlSymbol.d.ts
+ControlSymbol = export declare function DrawnControlSymbol({ name, size, color, }: ControlSymbolProps): import("react").JSX.Element;
+SymbolEffect = export type SymbolEffect = 'bounce' | 'pulse' | 'replace';
+SystemSymbol = export declare function SystemSymbol({ children }: SystemSymbolProps & {
+    testID?: string;
+}): import("react").JSX.Element;
+SystemSymbolProps = export type SystemSymbolProps = {
+    name: string;
+    size: number;
+    color?: string | object;
+    weight?: 'regular' | 'medium' | 'semibold' | 'bold';
+    /** A changed trigger plays one effect. A changed name can use the replace transition. */
+    effect?: SymbolEffect;
+    trigger?: string | number | boolean;
+    children?: ReactNode;
+};
 [./controlTextSize types] types/controlTextSize.d.ts
 controlTextSize = controlTextSize: {
     readonly xs: {

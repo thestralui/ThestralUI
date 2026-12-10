@@ -1,10 +1,5 @@
-import {
-  stylePropsInput,
-  stylePropsText,
-  validStyles as validStylesView,
-} from '@thestralui/helpers'
 import type { StaticConfig, StylePiece, ThestralUIInternalConfig } from '../types'
-import { createStylePiece } from '../style'
+import type { createStylePiece } from '../style'
 import type { StyleStaticConfig } from './styleStaticConfig'
 
 const styleStaticConfigCache = new WeakMap<
@@ -15,7 +10,9 @@ const styleStaticConfigCache = new WeakMap<
 export function resolveStyleStaticConfig(
   staticConfig: StaticConfig,
   conf: ThestralUIInternalConfig,
-  revision: number
+  revision: number,
+  validStyles: Readonly<Record<string, boolean>>,
+  makePiece: typeof createStylePiece
 ): StyleStaticConfig {
   let configCache = styleStaticConfigCache.get(staticConfig)
   const cached = configCache?.get(conf)
@@ -33,21 +30,12 @@ export function resolveStyleStaticConfig(
   let baseStyle: Record<string, any> | undefined
   let baseVariantProps: Record<string, any> | undefined
   let defaultProps: Record<string, any> | undefined
-  const validStyles =
-    staticConfig.validStyles ||
-    (staticConfig.isInput
-      ? stylePropsInput
-      : staticConfig.isText
-        ? stylePropsText
-        : validStylesView)
   if (authoredDefaultProps) {
     for (const key in authoredDefaultProps) {
       const isVariant = Boolean(variants?.[key])
       const isStyle =
         key !== 'transition' && (key in validStyles || key in conf.shorthands)
-      if (isStyle && !isVariant) {
-        ;(baseStyle ||= {})[key] = authoredDefaultProps[key]
-      } else if (isVariant && !authoredBaseStyle) {
+      if ((isStyle && !isVariant) || (isVariant && !authoredBaseStyle)) {
         ;(baseStyle ||= {})[key] = authoredDefaultProps[key]
       }
       if (
@@ -77,17 +65,15 @@ export function resolveStyleStaticConfig(
   let baseStylePieces: Record<string, StylePiece> | undefined
   if (resolvedBaseStyle && !(staticConfig as any).disableBaseStylePiece) {
     let directBaseStyle: Record<string, any> | undefined
-    let directBaseKeys: string[] | undefined
     const flushDirectBaseStyle = () => {
-      if (!directBaseStyle || !directBaseKeys) return
-      const piece = createStylePiece(directBaseStyle, 'base')
+      if (!directBaseStyle) return
+      const piece = makePiece(directBaseStyle, 'base')
       baseStylePiece ||= piece
       baseStylePieces ||= {}
-      for (const key of directBaseKeys) {
+      for (const key in directBaseStyle) {
         baseStylePieces[key] = piece
       }
       directBaseStyle = undefined
-      directBaseKeys = undefined
     }
     for (const key in resolvedBaseStyle) {
       const expanded = conf.shorthands[key] || key
@@ -98,7 +84,6 @@ export function resolveStyleStaticConfig(
         expanded in validStyles
       ) {
         ;(directBaseStyle ||= {})[key] = resolvedBaseStyle[key]
-        ;(directBaseKeys ||= []).push(key)
       } else {
         // A default variant between direct declarations must run at that exact
         // authored position. Keeping separate contiguous pieces preserves the

@@ -9,32 +9,37 @@ import {
 import { toStylePropsObject as toObj } from './toStylePropsObject'
 export { tokenCategories } from './tokenCategories'
 
-export const cssShorthandLonghands = toObj(
+export const cssShorthandLonghands = /* @__PURE__ */ toObj(
   'borderWidth borderStyle borderColor borderTopWidth borderTopStyle borderTopColor borderRightWidth borderRightStyle borderRightColor borderBottomWidth borderBottomStyle borderBottomColor borderLeftWidth borderLeftStyle borderLeftColor outlineWidth outlineStyle outlineColor outlineOffset'
 )
 
-const cssTextColors = toObj('color textDecorationColor')
-const textColors = toObj(cssTextColors, 'textShadowColor')
+const cssTextColors = /* @__PURE__ */ toObj('color textDecorationColor')
+const textColors = /* @__PURE__ */ toObj(cssTextColors, 'textShadowColor')
 
-const inputColors = toObj(
+const inputColors = /* @__PURE__ */ toObj(
   'placeholderTextColor selectionColor cursorColor selectionHandleColor'
 )
 
-const nonAnimatableViewProps = toObj(
+const nonAnimatableViewProps = /* @__PURE__ */ toObj(
   'alignContent alignItems alignSelf backfaceVisibility borderCurve borderStyle boxSizing cursor direction display flexDirection flexWrap isolation justifyContent mixBlendMode outlineStyle overflow pointerEvents position visibility'
 )
 
-const nonAnimatableFontProps = toObj('fontFamily fontStyle fontVariant textTransform')
+const nonAnimatableFontProps = /* @__PURE__ */ toObj(
+  'fontFamily fontStyle fontVariant fontVariationSettings textTransform'
+)
 
-const cssTextAlignmentProps = toObj(
+const cssTextAlignmentProps = /* @__PURE__ */ toObj(
   'textAlign textDecorationLine textDecorationStyle userSelect'
 )
 
-const nonAnimatableTextOnlyProps = toObj(cssTextAlignmentProps, 'writingDirection')
+const nonAnimatableTextOnlyProps = /* @__PURE__ */ toObj(
+  cssTextAlignmentProps,
+  'writingDirection'
+)
 
-const nonAnimatableUnitlessProps = toObj('WebkitLineClamp lineClamp')
+const nonAnimatableUnitlessProps = /* @__PURE__ */ toObj('WebkitLineClamp lineClamp')
 
-const webOnlyUnitlessProps = toObj(
+const webOnlyUnitlessProps = /* @__PURE__ */ toObj(
   'animationIterationCount borderImageOutset borderImageSlice borderImageWidth columnCount flexOrder flexPositive flexNegative order orphans tabSize widows zoom scaleZ'
 )
 
@@ -45,14 +50,14 @@ const webOnlyUnitlessProps = toObj(
  * To enable on native with an experimental Yoga build, set the
  * `THESTRALUI_CSS_GRID` environment variable to `"1"`.
  */
-const cssGridProps = toObj(
+const cssGridProps = /* @__PURE__ */ toObj(
   'gridTemplateColumns gridTemplateAreas gridRow gridRowEnd gridRowGap gridRowStart gridColumn gridColumnEnd gridColumnGap gridColumnStart'
 )
 
 const enableCSSGrid =
   process.env.THESTRALUI_TARGET === 'web' || process.env.THESTRALUI_CSS_GRID === '1'
 
-export const nonAnimatableStyleProps = toObj(
+export const nonAnimatableStyleProps = /* @__PURE__ */ toObj(
   nonAnimatableViewProps,
   nonAnimatableFontProps,
   nonAnimatableTextOnlyProps,
@@ -62,7 +67,7 @@ export const nonAnimatableStyleProps = toObj(
   process.env.THESTRALUI_TARGET === 'web' ? nonAnimatableWebTextProps : undefined
 )
 
-export const stylePropsUnitless = toObj(
+export const stylePropsUnitless = /* @__PURE__ */ toObj(
   process.env.THESTRALUI_TARGET === 'web' ? cssStylePropsUnitless : undefined,
   process.env.THESTRALUI_TARGET === 'web' ? nonAnimatableUnitlessProps : undefined,
   process.env.THESTRALUI_TARGET === 'web' ? webOnlyUnitlessProps : undefined,
@@ -70,16 +75,16 @@ export const stylePropsUnitless = toObj(
   'aspectRatio flex flexGrow flexShrink fontWeight opacity zIndex scale scaleX scaleY shadowOpacity'
 )
 
-export const stylePropsTransform = toObj(
+export const stylePropsTransform = /* @__PURE__ */ toObj(
   'x y scale perspective scaleX scaleY skewX skewY matrix rotate rotateY rotateX rotateZ'
 )
 
-const stylePropsFont = toObj(
+const stylePropsFont = /* @__PURE__ */ toObj(
   nonAnimatableFontProps,
   'fontSize fontWeight letterSpacing lineHeight'
 )
 
-export const stylePropsTextOnly = toObj(
+export const stylePropsTextOnly = /* @__PURE__ */ toObj(
   stylePropsFont,
   nonAnimatableTextOnlyProps,
   textColors,
@@ -88,7 +93,7 @@ export const stylePropsTextOnly = toObj(
   process.env.THESTRALUI_TARGET === 'web' ? webOnlyStylePropsText : undefined
 )
 
-export const stylePropsView = toObj(
+export const stylePropsView = /* @__PURE__ */ toObj(
   nonAnimatableViewProps,
   'borderBottomWidth borderLeftWidth borderRightWidth borderBlockWidth borderBlockEndWidth borderBlockStartWidth borderInlineWidth borderInlineEndWidth borderInlineStartWidth borderTopWidth borderWidth transform transformOrigin borderEndWidth borderStartWidth bottom end flexBasis gap columnGap rowGap left margin marginBlock marginBlockEnd marginBlockStart marginInline marginInlineStart marginInlineEnd marginBottom marginEnd marginHorizontal marginLeft marginRight marginStart marginTop marginVertical padding paddingBottom paddingInline paddingBlock paddingBlockEnd paddingBlockStart paddingInlineEnd paddingInlineStart paddingEnd paddingHorizontal paddingLeft paddingRight paddingStart paddingTop paddingVertical right start top inset insetBlock insetBlockEnd insetBlockStart insetInline insetInlineEnd insetInlineStart shadowOffset backgroundColor borderColor borderBlockStartColor borderBlockEndColor borderBlockColor borderBottomColor borderInlineColor borderInlineStartColor borderInlineEndColor borderTopColor borderLeftColor borderRightColor borderEndColor borderStartColor shadowColor outlineColor',
   process.env.THESTRALUI_TARGET === 'web' ? 'caretColor' : undefined,
@@ -102,7 +107,7 @@ export const stylePropsView = toObj(
   process.env.THESTRALUI_TARGET === 'web' ? webOnlyStylePropsView : undefined,
   process.env.THESTRALUI_TARGET === 'web' ? cssStyleProps : undefined,
   process.env.THESTRALUI_TARGET === 'web'
-    ? toObj(
+    ? /* @__PURE__ */ toObj(
         stylePropsFont,
         cssTextColors,
         cssTextAlignmentProps,
@@ -112,12 +117,12 @@ export const stylePropsView = toObj(
     : undefined
 )
 
-export const stylePropsText = toObj(stylePropsView, stylePropsTextOnly)
+export const stylePropsText = /* @__PURE__ */ toObj(stylePropsView, stylePropsTextOnly)
 
-export const stylePropsInput = toObj(stylePropsText, inputColors)
+export const stylePropsInput = /* @__PURE__ */ toObj(stylePropsText, inputColors)
 
 // native recognizes css names so unsupported styles cannot become host props.
-export const stylePropsAll = toObj(
+export const stylePropsAll = /* @__PURE__ */ toObj(
   stylePropsInput,
   cssStyleProps,
   cssGridProps,

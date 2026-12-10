@@ -1913,7 +1913,16 @@ family split (url + color in one value) currently requires authoring
    target evidence. The FastList benchmark brought the corpus to 286 use cases
    on 2026-12-04. The compiler found 1,995 candidates, lowered 1,351,
    flattened 1,345, and retained 644 (32.3%). All five candidates in the
-   new benchmark flattened.
+   new benchmark flattened. On 2026-12-10 all 290 use cases compiled. Of 2,068
+   candidates, 1,370 lowered, 1,364 flattened, and 698 bailed (33.8%).
+   Relative to the previous census of the same corpus, 12 hosts retained
+   React Native accessibility props for runtime ARIA mapping, and four
+   popover trigger elements retained their component type for `asChild` cloning.
+   Every other bailout reason had the same count. The sheet drag use cases
+   then moved three inline `Text` labels into the shared `SheetIntegrationStatus`
+   component outside the use case directory. The census now finds 2,065
+   candidates, lowers 1,367, and flattens 1,361. All 698 bailouts retain
+   their previous reasons.
 6. Add compiler diagnostics, canonical formatting, the ESLint rule, and
    language-service completions backed by the same engine.
 7. Build the static codemod for `$`, camelCase V6 built-ins, and conditional

@@ -23,6 +23,7 @@ import { join } from 'node:path'
 
 import { format } from './format'
 
+import { htmlTypography } from '../src/typography'
 import { ATTRIBUTES, NATIVE_INPUT_TYPES } from '../src/tables/attributes'
 import { EVENTS } from '../src/tables/events'
 import {
@@ -68,6 +69,15 @@ const defaultsFor = (tag: TagName) => ({
 
 const literal = (value: string | number) =>
   typeof value === 'number' ? `${value}` : `'${value}'`
+
+function defaultValue(key: string, value: string | number) {
+  if (key === 'fontFamily' || key === 'fontSize') {
+    const token = Object.entries(htmlTypography).find(([, length]) => length === value)
+    if (!token) throw Error('Missing Strict DOM typography token for ' + value)
+    return 'htmlTypography.' + token[0]
+  }
+  return literal(value)
+}
 
 export function generateHtml(): string {
   return format(htmlSource(), 'html.tsx')
@@ -121,7 +131,7 @@ function htmlSource(): string {
     const props = isText ? 'HtmlTextProps' : 'HtmlViewProps'
     const nonStyle = isText ? 'TextNonStyleProps' : 'StackNonStyleProps'
     const defaults = Object.entries(defaultsFor(tag))
-      .map(([key, value]) => `${key}: ${literal(value)}`)
+      .map(([key, value]) => `${key}: ${defaultValue(key, value)}`)
       .join(', ')
 
     return [
@@ -163,6 +173,9 @@ function htmlSource(): string {
     `} from '../types'`,
     `import { htmlStaticConfig, htmlTextStaticConfig } from './htmlStaticConfig'`,
     `import type { ThestralUIStyleProps } from './styleTypes'`,
+    '',
+    // Embed the Strict DOM defaults while generating the web components.
+    `const htmlTypography = ${JSON.stringify(htmlTypography)} as const`,
     '',
     '/**',
     ' * `StaticConfig.Component` is typed for component values, but a literal tag',
@@ -240,14 +253,6 @@ const nativeRows = () =>
     ([name]) => !RUNTIME_RESOLVED_PROPS.has(name) && !PRIMITIVE_ADAPTED_EVENTS.has(name)
   )
 
-/** the element defaults for one tag on native, matching what the compiler applies */
-const nativeDefaultsFor = (tag: TagName) => ({
-  ...NATIVE_ELEMENT_DEFAULTS,
-  ...(TAGS[tag].display === 'block' ? NATIVE_BLOCK_DEFAULTS : null),
-  ...TAGS[tag].defaults,
-  ...TAGS[tag].nativeDefaults,
-})
-
 const record = (entries: [string, string][]) =>
   `{ ${entries.map(([key, value]) => `${JSON.stringify(key)}: ${value}`).join(', ')} }`
 
@@ -303,13 +308,12 @@ function htmlNativeSource(): string {
     }
     const { backing } = row
     const isText = backing !== 'view' && backing !== 'image'
-    const base = isText ? 'textStaticConfig' : 'viewStaticConfig'
     const element = isText ? 'ThestralUITextElement' : 'ThestralUIElement'
     const props = isText ? 'TextProps' : 'ViewProps'
     const nonStyle = isText ? 'TextNonStyleProps' : 'StackNonStyleProps'
     const styleBase = isText ? 'TextStylePropsBase' : 'StackStyleBase'
-    const defaults = Object.entries(nativeDefaultsFor(tag))
-      .map(([key, value]) => `${key}: ${literal(value)}`)
+    const defaults = Object.entries({ ...row.defaults, ...row.nativeDefaults })
+      .map(([key, value]) => `${key}: ${defaultValue(key, value)}`)
       .join(', ')
     const spec = [
       ...(isText ? ['inherits: true'] : []),
@@ -319,24 +323,12 @@ function htmlNativeSource(): string {
     ]
 
     return [
-      `const ${tag} = domTag(`,
-      `  '${tag}',`,
-      `  createComponent<`,
-      `    MergeHTMLProps<${propsFor(tag)}, ${props}, ${nonStyle}>,`,
-      `    ${element},`,
-      `    MergeHTMLProps<${propsFor(tag)}, ${nonStyle}, ${nonStyle}>,`,
-      `    ${styleBase}`,
-      `  >({`,
-      `    ...${base},`,
-      `    validStyles: ${backing === 'textinput' ? 'domInputValidStyles' : 'domValidStyles'},`,
-      `    isDOM: true,`,
-      `    neverSkipProps: domEventProps,`,
-      `    Component: primitive(${NATIVE_BACKING[backing].primitive}),`,
-      // a text-entry control takes the text style props and the native input path
-      ...(backing === 'textinput' ? ['    isInput: true,'] : []),
-      `    defaultProps: { ...${base}.defaultProps${defaults ? `, ${defaults}` : ''} },`,
-      `  })${spec.length ? `,\n  { ${spec.join(', ')} }` : ''}`,
-      `)`,
+      `const ${tag} = nativeTag<`,
+      `  MergeHTMLProps<${propsFor(tag)}, ${props}, ${nonStyle}>,`,
+      `  ${element},`,
+      `  MergeHTMLProps<${propsFor(tag)}, ${nonStyle}, ${nonStyle}>,`,
+      `  ${styleBase}`,
+      `>('${tag}', ${NATIVE_BACKING[backing].primitive}, ${row.display === 'block'}, { ${spec.join(', ')} }${defaults ? `, { ${defaults} }` : ''})`,
     ].join('\n')
   })
 
@@ -382,6 +374,7 @@ function htmlNativeSource(): string {
     `import type {\n${interfaces.map((name) => `  ${name},`).join('\n')}\n} from '@thestralui/dom'`,
     '',
     `import { stylePropsInput } from '@thestralui/helpers'`,
+    `import { htmlTypography } from '@thestralui/dom/typography'`,
     `import { createComponent } from '../createComponent'`,
     `import type {`,
     `  StackNonStyleProps,`,
@@ -397,7 +390,7 @@ function htmlNativeSource(): string {
     `import type { ViewProps } from '../views/View'`,
     `import { viewStaticConfig } from '../views/View'`,
     `import { domEventProps } from './domEventProps.native'`,
-    `import { createDOMTagFactory, unsupportedDOMTag } from './htmlRuntime.native'`,
+    `import { createDOMTagFactory, unsupportedDOMTag, type DOMTagSpec } from './htmlRuntime.native'`,
     `import {\n${primitives.map((name) => `  ${name},`).join('\n')}\n} from './primitives.native'`,
     '',
     '/**',
@@ -436,12 +429,30 @@ function htmlNativeSource(): string {
     '  ...stylePropsInput,',
     '}',
     '',
-    '/**',
-    ' * `StaticConfig.Component` is typed for ThestralUI components, and the DOM',
-    ' * primitives are plain function components; the compiler injects them the',
-    ' * same way.',
-    ' */',
-    `const primitive = (component: unknown) => component as StaticConfig['Component']`,
+    `const elementDefaults = ${record(Object.entries(NATIVE_ELEMENT_DEFAULTS).map(([key, value]) => [key, literal(value)]))}`,
+    `const blockDefaults = ${record(Object.entries(NATIVE_BLOCK_DEFAULTS).map(([key, value]) => [key, literal(value)]))}`,
+    '',
+    '/** Construct a distinct configuration and default props object for each element. */',
+    'function nativeTag<Props extends Record<string, any>, Ref extends ThestralUIElement, NonStyle, Styles extends object>(',
+    '  tag: string,',
+    '  host: unknown,',
+    '  block: boolean,',
+    '  spec: DOMTagSpec,',
+    "  defaults?: StaticConfig['defaultProps']",
+    ') {',
+    '  const isInput = host === DOMTextInput',
+    '  const base = spec.inherits ? textStaticConfig : viewStaticConfig',
+    '  const frame = createComponent<Props, Ref, NonStyle, Styles>({',
+    '    ...base,',
+    '    validStyles: isInput ? domInputValidStyles : domValidStyles,',
+    '    isDOM: true,',
+    '    neverSkipProps: domEventProps,',
+    "    Component: host as StaticConfig['Component'],",
+    '    ...(isInput && { isInput: true }),',
+    '    defaultProps: { ...base.defaultProps, ...elementDefaults, ...(block && blockDefaults), ...defaults },',
+    '  })',
+    '  return domTag(tag, frame, spec)',
+    '}',
     '',
     '/** regular ThestralUI non-style props win when the strict DOM contract names the same prop */',
     'type MergeHTMLProps<DOMProps, ThestralUIProps, ThestralUINonStyleProps> = Omit<',

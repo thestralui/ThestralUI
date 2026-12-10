@@ -14,15 +14,15 @@
  * occluded. See SheetImplementationCustom's activePositions / keyboardOccludedHeight.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { isWeb } from '@thestralui/constants'
+import { useCallback, useRef, useState } from 'react'
+import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import type {
   KeyboardControllerSheetOptions,
   KeyboardControllerSheetResult,
 } from './types'
 import {
-  getWebKeyboardBottomInset,
   getWebKeyboardResizeHeight,
+  getWebVisualViewportOffsetTop,
   isEditableElement,
   MIN_KEYBOARD_HEIGHT,
 } from './webViewport'
@@ -32,26 +32,9 @@ export function useKeyboardControllerSheet(
 ): KeyboardControllerSheetResult {
   const { enabled } = options
 
-  // initialize from the CURRENT viewport, not blindly from 0/false. when the
-  // sheet opens with the soft keyboard already up (e.g. it was raised by a field
-  // on the page behind, or by an autofocus whose keyboard wins the race against
-  // the first layout), a false initial value makes the sheet's very first render
-  // believe the keyboard is down — it captures a keyboard-free baseline from a
-  // keyboard-shrunk layout and the anchor/seed machinery has to recover. reading
-  // the viewport synchronously here removes that first-render race: the sheet
-  // knows the keyboard is up on render 1 and takes the seed path deterministically.
-  const [keyboardHeight, setKeyboardHeight] = useState(() =>
-    isWeb && enabled && typeof window !== 'undefined' && window.visualViewport
-      ? (() => {
-          const resizeHeight = getWebKeyboardResizeHeight()
-          return resizeHeight >= MIN_KEYBOARD_HEIGHT &&
-            isEditableElement(document.activeElement)
-            ? getWebKeyboardBottomInset()
-            : 0
-        })()
-      : 0
-  )
-  const [isKeyboardVisible, setIsKeyboardVisible] = useState(() => keyboardHeight > 0)
+  const [keyboardHeight, setKeyboardHeight] = useState(0)
+  const [viewportOffsetTop, setViewportOffsetTop] = useState(0)
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false)
 
   // action-sheet pattern: pause keyboard hide events during drag so the sheet
   // position doesn't revert mid-gesture when a TextInput blurs.
@@ -78,7 +61,7 @@ export function useKeyboardControllerSheet(
     }
   }, [])
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!isWeb || !enabled) return
     if (typeof window === 'undefined') return
     const vv = window.visualViewport
@@ -86,7 +69,8 @@ export function useKeyboardControllerSheet(
 
     const update = () => {
       const resizeHeight = getWebKeyboardResizeHeight()
-      const height = getWebKeyboardBottomInset()
+      const offsetTop = getWebVisualViewportOffsetTop()
+      const height = Math.max(0, resizeHeight - offsetTop)
       const tall = resizeHeight >= MIN_KEYBOARD_HEIGHT
       // require an editable element focused to *show* — this rules out URL-bar
       // collapse and other viewport changes that aren't a keyboard. but stay
@@ -109,6 +93,7 @@ export function useKeyboardControllerSheet(
       }
 
       pendingHide.current = false
+      setViewportOffsetTop(offsetTop)
       setIsKeyboardVisible(true)
       setKeyboardHeight((prev) => (prev === height ? prev : height))
     }
@@ -135,6 +120,7 @@ export function useKeyboardControllerSheet(
   return {
     keyboardControllerEnabled: false,
     keyboardHeight,
+    viewportOffsetTop,
     isKeyboardVisible,
     dismissKeyboard,
     pauseKeyboardHandler,

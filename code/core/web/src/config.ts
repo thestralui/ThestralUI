@@ -110,14 +110,16 @@ export const getConfig = () => {
   const config = getConfigFromGlobalOrLocal()
   if (!config) {
     throw new Error(
-      formatDiagnostic(
-        'Err0',
-        'ThestralUIConfig',
-        'no config is available',
-        'Call createThestralUI before rendering and deduplicate ThestralUI package versions',
-        'config',
-        config
-      )
+      process.env.NODE_ENV === 'development'
+        ? formatDiagnostic(
+            'Err0',
+            'ThestralUIConfig',
+            'no config is available',
+            'Call createThestralUI before rendering and deduplicate ThestralUI package versions',
+            'config',
+            config
+          )
+        : 'Err0: no config is available'
     )
   }
   return config

@@ -85,6 +85,39 @@ function ToggledSheet() {
   )
 }
 
+test('inline sheet content leaves accessibility traversal while it stays mounted for layout', async () => {
+  function Fixture() {
+    const [open, setOpen] = React.useState(false)
+    return (
+      <>
+        <View testID="show" onPress={() => setOpen(true)} />
+        <Sheet open={open} onOpenChange={setOpen} disableHideWhenClosed>
+          <Sheet.Container>
+            <Paragraph testID="entry">Hours</Paragraph>
+          </Sheet.Container>
+        </Sheet>
+      </>
+    )
+  }
+  const tree = await renderNative(<Fixture />)
+  const hiddenAncestor = () => {
+    let node = tree.root.findByProps({ testID: 'entry' }).parent
+    while (node) {
+      if (
+        typeof node.type === 'string' &&
+        node.props.accessibilityElementsHidden &&
+        node.props.importantForAccessibility === 'no-hide-descendants'
+      )
+        return true
+      node = node.parent
+    }
+    return false
+  }
+  expect(hiddenAncestor()).toBe(true)
+  await act(async () => tree.root.findByProps({ testID: 'show' }).props.onPress())
+  expect(hiddenAncestor()).toBe(false)
+})
+
 describe('native modal Sheet with unmountChildrenWhenHidden', () => {
   test('keeps initial measurement content mounted before first opening', async () => {
     const tree = await renderNative(
@@ -97,6 +130,23 @@ describe('native modal Sheet with unmountChildrenWhenHidden', () => {
 
     expect(portalWrappers(tree)).toHaveLength(3)
     expect(portalWrappers(tree).every((node) => node.children.length > 0)).toBe(true)
+  })
+
+  test('only the open modal is exposed, including during initial measurement and exit', async () => {
+    const tree = await renderNative(<ToggledSheet />)
+    const host = () => portalWrappers(tree)[0].props
+    const hidden = {
+      accessibilityElementsHidden: true,
+      importantForAccessibility: 'no-hide-descendants',
+    }
+    expect(host()).toMatchObject(hidden)
+    await act(async () => tree.root.findByProps({ testID: 'open' }).props.onPress())
+    expect(host().accessibilityViewIsModal).toBe(true)
+    expect(host().accessibilityElementsHidden).not.toBe(true)
+    expect(host().importantForAccessibility).not.toBe('no-hide-descendants')
+    await act(async () => tree.root.findByProps({ testID: 'close' }).props.onPress())
+    expect(host()).toMatchObject(hidden)
+    expect(host().accessibilityViewIsModal).not.toBe(true)
   })
 
   test('leaves no portal wrapper behind after opening and closing', async () => {
@@ -112,12 +162,16 @@ describe('native modal Sheet with unmountChildrenWhenHidden', () => {
         })
       }
     })
-    await act(async () => vi.advanceTimersByTime(2000))
+    await act(async () => {
+      vi.advanceTimersByTime(2000)
+    })
     expect(hasText(tree, 'sheet content')).toBe(true)
     expect(portalWrappers(tree)).toHaveLength(1)
 
     await act(async () => tree.root.findByProps({ testID: 'close' }).props.onPress())
-    await act(async () => vi.advanceTimersByTime(2000))
+    await act(async () => {
+      vi.advanceTimersByTime(2000)
+    })
     expect(hasText(tree, 'sheet content')).toBe(false)
     expect(portalWrappers(tree)).toHaveLength(0)
   })

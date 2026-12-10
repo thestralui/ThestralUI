@@ -13,11 +13,7 @@ import {
   type NativeStyleLinkState,
   type NativeStyleThemeMapping,
 } from './helpers/nativeStyleEngine'
-import {
-  getThemeProviderScope,
-  getThemeState,
-  ThemeStateContext,
-} from './hooks/useThemeState'
+import { getThemeProviderScope, ThemeStateContext } from './hooks/useThemeState'
 import { hooks } from './setupHooks'
 
 // the host props RN's <Text> passes for a non-pressable text outside a text
@@ -109,7 +105,6 @@ export const _withNativeStyle = (
   // here, outside the per-mount path
   const ScopeContext = ThemeStateContext
   const engineOf = getNativeStyleEngine
-  const scopeState = getThemeState
   const scopeOwner = getThemeProviderScope
   const resolve = resolveNativeStyleMapping
   const linkState = createNativeStyleLinkState
@@ -125,8 +120,8 @@ export const _withNativeStyle = (
     const scope = use(ScopeContext)
     const scopeId = typeof scope === 'string' ? scope : scope.id
     const inText = TextAncestor ? use(TextAncestor) : false
-    const themeState = scopeId && engineOf() ? scopeState(scopeId) : undefined
-    const owner = scopeOwner(scopeId)
+    const owner = scopeOwner(scope)
+    const themeState = engineOf() && owner?.current
     const resetsText = inText && host === 'view'
 
     if (!themeState || !owner) {

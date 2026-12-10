@@ -1,10 +1,6 @@
 import { useContext } from 'react'
 
-import {
-  getThemeUpdateLayer,
-  getThemeProviderParent,
-  ThemeStateContext,
-} from './useThemeState'
+import { getThemeProviderScope, ThemeStateContext } from './useThemeState'
 import { useThemeName } from './useThemeName'
 import type { ThemeUpdateState } from '../helpers/themeUpdateState'
 
@@ -25,11 +21,10 @@ export function usePortalThemeState(): PortalThemeState {
   const name = useThemeName()
   const layers: ThemeUpdateState[] = []
   const scope = useContext(ThemeStateContext)
-  let cursor: string | undefined = typeof scope === 'string' ? scope : scope.id
+  let cursor = getThemeProviderScope(scope)
   while (cursor) {
-    const layer = getThemeUpdateLayer(cursor)
-    if (layer) layers.unshift(layer)
-    cursor = getThemeProviderParent(cursor)
+    if (cursor.layer) layers.unshift(cursor.layer)
+    cursor = getThemeProviderScope(cursor.current.parentScope ?? '')
   }
   return { name, layers }
 }

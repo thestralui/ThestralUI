@@ -23,6 +23,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 // ---------------------------------------------------------------------------
 
 type Descriptor = {
+  callback?: (finished: boolean) => void
   __kind: 'timing' | 'spring'
   toValue: number
   duration: number
@@ -86,13 +87,26 @@ let deferMappers = false
 // commit. the leading's ratio factor is one of these: it is the node's own
 // property, so it rides its own entry while the font size stays on its own.
 let sharedAnimations: Descriptor[] = []
+let queuedJS: (() => void)[] | undefined
 
 vi.mock('react-native-reanimated', async (importOriginal) => {
   const reanimated = await importOriginal<Record<string, any>>()
   return {
     ...reanimated,
-    withTiming: (toValue: number, config?: { duration?: number }) =>
-      describeAnimation('timing', toValue, config?.duration ?? 300),
+    runOnJS:
+      (fn: (...args: any[]) => void) =>
+      (...args: any[]) => {
+        if (queuedJS) queuedJS.push(() => fn(...args))
+        else fn(...args)
+      },
+    withTiming: (
+      toValue: number,
+      config?: { duration?: number },
+      callback?: Descriptor['callback']
+    ) =>
+      Object.assign(describeAnimation('timing', toValue, config?.duration ?? 300), {
+        callback,
+      }),
     // a spring has no duration; this file only declares timing transitions, so
     // a spring reaching here means the test lost track of which entry applies
     withSpring: () => {
@@ -152,7 +166,7 @@ const { ThestralUIProvider, Text, createThestralUI } = await import('@thestralui
 const config = createThestralUI({
   ...getDefaultThestralUIConfig('native'),
   animations: createAnimations({}),
-} as any)
+})
 
 let rendered: TestRenderer.ReactTestRenderer | null = null
 
@@ -161,7 +175,7 @@ const render = async (element: React.ReactElement) => {
   sharedAnimations = []
   await act(async () => {
     rendered = TestRenderer.create(
-      <ThestralUIProvider config={config as any} defaultTheme="light">
+      <ThestralUIProvider config={config} defaultTheme="light">
         {element}
       </ThestralUIProvider>
     )
@@ -176,7 +190,7 @@ const update = async (element: React.ReactElement) => {
   sharedAnimations = []
   await act(async () => {
     rendered!.update(
-      <ThestralUIProvider config={config as any} defaultTheme="light">
+      <ThestralUIProvider config={config} defaultTheme="light">
         {element}
       </ThestralUIProvider>
     )
@@ -202,8 +216,9 @@ const descriptorFor = (style: Record<string, any>, key: string): Descriptor => {
   return style[key] as Descriptor
 }
 
-afterEach(() => {
-  rendered?.unmount()
+afterEach(async () => {
+  await act(async () => rendered?.unmount())
+  queuedJS = undefined
   rendered = null
   mappers = []
   sharedAnimations = []
@@ -573,4 +588,132 @@ test('a leading rebinds when it changes from a ratio to a length and back', asyn
   advance(start(descriptorFor(animating, 'fontSize'), 48), 200)
   // back on the product, at the new ratio, over a font size still climbing
   expect(childStyle()).toEqual({ fontSize: 56, lineHeight: 112 })
+})
+
+test('a retained animated number drops late commands and queued completions from its previous connection', async () => {
+  const driver = createAnimations({})
+  const ref = React.createRef<ReturnType<typeof driver.useAnimatedNumber>>()
+  const finish = vi.fn()
+  function Offset() {
+    const number = driver.useAnimatedNumber(0)
+    React.useImperativeHandle(ref, () => number, [number])
+    return null
+  }
+  const scene = (mode: 'visible' | 'hidden') => (
+    <React.Activity mode={mode}>
+      <Offset />
+    </React.Activity>
+  )
+  await act(async () => {
+    rendered = TestRenderer.create(scene('visible'))
+  })
+  const number = ref.current!
+  const move = () => number.setValue(20, { type: 'timing', duration: 400 }, finish)
+  queuedJS = []
+  move()
+  expect(sharedAnimations).toHaveLength(1)
+  sharedAnimations[0].callback!(true)
+  expect(queuedJS).toHaveLength(1)
+  await act(async () => rendered!.update(scene('hidden')))
+  move()
+  expect(sharedAnimations).toHaveLength(1)
+  number.setValue(999, { type: 'direct' }, finish)
+  expect(number.getValue()).not.toBe(999)
+  await act(async () => rendered!.update(scene('visible')))
+  queuedJS.shift()!()
+  expect(finish).not.toHaveBeenCalled()
+  move()
+  sharedAnimations.at(-1)!.callback!(true)
+  queuedJS.shift()!()
+  expect(finish).toHaveBeenCalledOnce()
+})
+
+test.each(['hidden', 'revealed'] as const)(
+  'a queued mapper completion delivered while %s cannot finish the reconnected update',
+  async (delivery) => {
+    const transition = vi.fn()
+    const scene = (mode: 'visible' | 'hidden', opacity: number) => (
+      <React.Activity mode={mode}>
+        <Text opacity={opacity} transition="opacity 400ms" onTransition={transition}>
+          Details
+        </Text>
+      </React.Activity>
+    )
+    await render(scene('visible', 1))
+    const style = await update(scene('visible', 0.5))
+    // An Activity can reinstall the same mapper without another React render.
+    const mapper = mappers[0]!
+    const animation = descriptorFor(style, 'opacity')
+    queuedJS = []
+    animation.callback!(true)
+    expect(queuedJS).toHaveLength(1)
+    expect(transition.mock.calls.flat()).toEqual([{ phase: 'start', cause: 'update' }])
+    const change = (mode: 'visible' | 'hidden') =>
+      act(async () =>
+        rendered!.update(
+          <ThestralUIProvider config={config} defaultTheme="light">
+            {scene(mode, 0.5)}
+          </ThestralUIProvider>
+        )
+      )
+    await change('hidden')
+    if (delivery === 'revealed') await change('visible')
+    await act(async () => queuedJS!.shift()!())
+    expect(transition).toHaveBeenCalledTimes(1)
+    if (delivery === 'hidden') await change('visible')
+    descriptorFor(mapper(), 'opacity').callback!(true)
+    await act(async () => queuedJS!.shift()!())
+    expect(transition.mock.calls.flat()).toEqual([
+      { phase: 'start', cause: 'update' },
+      { phase: 'end', cause: 'update', finished: true },
+    ])
+  }
+)
+
+test('a delayed pseudo event never reads styles from a disconnected control', async () => {
+  const driver = createAnimations({})
+  const read = vi.fn(() => 0.5)
+  let press!: () => void
+  const withEmitter = createThestralUI({
+    ...getDefaultThestralUIConfig('native'),
+    animations: {
+      ...driver,
+      useAnimations(args) {
+        return driver.useAnimations!({
+          ...args,
+          useStyleEmitter(listener) {
+            press = () =>
+              listener(
+                {
+                  get opacity() {
+                    return read()
+                  },
+                },
+                'opacity 400ms',
+                true
+              )
+            args.useStyleEmitter?.(listener)
+          },
+        })
+      },
+    },
+  })
+  const scene = (mode: 'hidden' | 'visible') => (
+    <ThestralUIProvider config={withEmitter} defaultTheme="light">
+      <React.Activity mode={mode}>
+        <Text opacity={1} transition="opacity 400ms">
+          Hours
+        </Text>
+      </React.Activity>
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    rendered = TestRenderer.create(scene('visible'))
+  })
+  await act(async () => press())
+  expect(read).toHaveBeenCalled()
+  await act(async () => rendered!.update(scene('hidden')))
+  read.mockClear()
+  await act(async () => press())
+  expect(read).not.toHaveBeenCalled()
 })

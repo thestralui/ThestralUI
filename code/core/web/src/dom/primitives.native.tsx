@@ -73,6 +73,7 @@ const inheritableTextProperties = new Set([
   'fontSize',
   'fontStyle',
   'fontVariant',
+  'fontVariationSettings',
   'fontWeight',
   'letterSpacing',
   'lineHeight',

@@ -105,3 +105,27 @@ test('activates a dialog close and sheet handle by their extended targets', asyn
   await pressAboveFrame(page, 'itinerary-handle', 'Resize itinerary')
   await expect(page.getByTestId('sheet-position')).toHaveText('1')
 })
+
+test('forced colors keep the selected tab visible as the selection and palette change', async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await setupPage(page, { name: 'PressTargetCase', type: 'useCase' })
+  const nearby = page.getByTestId('trip-tab-nearby')
+  const saved = page.getByTestId('trip-tab-saved')
+  await expect(nearby).toHaveAttribute('aria-selected', 'true')
+  const selected = await nearby.screenshot()
+  await saved.click()
+  await expect(nearby).toHaveAttribute('aria-selected', 'false')
+  expect(await nearby.screenshot()).not.toEqual(selected)
+  await page.keyboard.press('ArrowLeft')
+  await expect(nearby).toBeFocused()
+  await expect(nearby).toHaveAttribute('aria-selected', 'true')
+  const save = page.getByTestId('trip-button')
+  await save.click()
+  await expect(save).toHaveAttribute('aria-pressed', 'true')
+  await expect(save).toHaveCSS('border-style', 'solid', { pseudo: 'after' })
+  await expect(save).toHaveCSS('pointer-events', 'none', { pseudo: 'after' })
+  await page.emulateMedia({ forcedColors: 'none' })
+  await expect(save).toHaveCSS('content', 'none', { pseudo: 'after' })
+})

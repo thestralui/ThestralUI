@@ -143,12 +143,13 @@ const compilerImplementationVersions = (
 
 function scanOptionsHash(
   options: MetroCompilerScanOptions,
-  projectGeneration: string,
+  project: MetroCompilerProject,
   projectSourcesHash: string,
   islandBuild?: string | null
 ): string {
+  const { generation, cacheStamp } = project
   return contentHash(
-    JSON.stringify({ options, projectGeneration, projectSourcesHash, islandBuild })
+    JSON.stringify({ options, generation, cacheStamp, projectSourcesHash, islandBuild })
   )
 }
 
@@ -337,7 +338,7 @@ export class MetroCompilerFrontend {
     const projectSourcesHash = contentHash(JSON.stringify(projectSources))
     this.#scanOptionsHash = scanOptionsHash(
       options,
-      compilerProject.generation,
+      compilerProject,
       projectSourcesHash,
       this.config.zero?.islandBuild ?? undefined
     )
@@ -536,7 +537,7 @@ export class MetroCompilerFrontend {
     const projectSources = await walkProjectSources(this.config.projectRoot)
     const optionsHash = scanOptionsHash(
       options,
-      compilerProject.generation,
+      compilerProject,
       contentHash(JSON.stringify(projectSources)),
       this.config.zero?.islandBuild ?? undefined
     )

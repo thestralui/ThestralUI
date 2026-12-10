@@ -1,7 +1,7 @@
 # @thestralui/button
 
 [. types] types/index.d.ts
-ButtonBehaviorProps = export type ButtonBehaviorProps = TextParentStyles & ButtonConsumedProps & ButtonHTMLProps;
+ButtonBehaviorProps = export type ButtonBehaviorProps = TextParentStyles & ButtonConsumedProps & ButtonHTMLProps & Pick<RNViewProps, 'onLayout'>;
 ButtonFrame = ButtonFrame: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, import("@thestralui/web").ThestralUIElement, import("@thestralui/web").StackNonStyleProps, import("@thestralui/web").StackStyleBase, {
     disabled?: boolean | undefined;
     variant?: "soft" | undefined;

@@ -7,44 +7,54 @@ package: glass
 ---
 
 <IntroParagraph>
-  Glass draws the platform's own translucent material behind its children: Liquid
-  Glass on iOS 26, a system blur on older iOS and Android, and a backdrop blur on
-  the web. Where none is available, or the reader reduces transparency, it draws
-  a solid theme surface instead.
+  Glass hosts content inside a native Liquid Glass effect on iOS 26. Use
+  GlassButton for actions. UIKit draws the button title, symbol, shape and
+  highlight together, including while a finger holds or leaves the control.
+  Older iOS versions, Android and the web share the same component API.
 </IntroParagraph>
 
 <Highlights
   features={[
     'Real Liquid Glass on iOS 26, including Expo Go',
     'Blur and solid fallbacks that never crash when a module is missing',
-    'Follows Reduce Transparency on iOS and prefers-reduced-transparency on the web',
+    'System glass follows iOS accessibility settings',
     'Tint, surface, radius and spacing come from ThestralUI tokens',
   ]}
 />
 
 ## Installation
 
-Import `Glass` from `thestralui`, or use `@thestralui/glass` as a standalone
-package. Until the first release containing Glass, use the workspace version.
+Import `Glass` and `GlassButton` from `thestralui`. The standalone package exports
+`Glass` and `Glass.Group` at its root, and `GlassButton` from `@thestralui/glass/action`. Until the first release containing Glass, use the workspace version.
 To install the standalone package after release, run the following command.
 
 ```bash
 npm install @thestralui/glass
 ```
 
-The native materials come from two optional Expo modules. Install either, both
-or neither:
+Install the Expo modules for native surfaces and the blur fallback.
 
 ```bash
 npx expo install expo-glass-effect expo-blur
 ```
 
-Glass detects them at runtime. An app without Expo, or without these modules,
-renders the next fallback instead of failing. Expo and the default React Native
-Metro config both allow these optional requires. A custom Metro config needs
-`transformer.allowOptionalDependencies` set to `true`.
+Build the iOS app after installation. Expo autolinks the `ThestralGlass` pod
+from the installed `@thestralui/glass-runtime` dependency, which supplies the UIKit button. Expo Go includes
+the system effect for surfaces. Use a development build for the ThestralUI
+button module. Custom Metro configs need `transformer.allowOptionalDependencies`
+enabled to support optional modules.
 
 ## Usage
+
+Import buttons, menus and presentations from `@thestralui/glass/action`. The other native controls use `@thestralui/glass/native`.
+
+| Control family | Includes |
+| --- | --- |
+| Actions | Glass buttons, filter chips, menus, selectable text, alerts and sharing |
+| Inputs | Pickers, date pickers, sliders, steppers, toggles and color wells |
+| Content | Page indicators, charts, gauges and documents |
+| Services | Maps, Live Photos, service buttons, Apple Pay, Wallet and sign-in |
+| Interactions and appearance | Card and row interactions, commands, undo, refresh, symbols, haptics and system appearance |
 
 ```tsx
 import { Glass, Paragraph } from 'thestralui'
@@ -58,34 +68,47 @@ export function NowPlaying() {
 }
 ```
 
-Glass is a YStack, so it takes every ThestralUI style prop. Set the shape with
-radius tokens and the padding with space tokens. Do not set `backgroundColor`:
-Glass owns its background and uses `tint` and `surface` instead.
+Glass is a YStack, so it takes ThestralUI layout and style props. Set the shape
+with radius tokens, the padding with space tokens, the material colour with
+`tint` and the solid fallback with `surface`.
+
+ThestralUI limits authored surface tint opacity to **60%** so scrolling content can
+remain visible through the material. Both `tint="ink/50"` and a translucent theme
+color are supported. A surface that deliberately conceals the backdrop can document
+its purpose with a nonempty `opaqueTint` string. Development builds warn about
+opaque tints without a reason. The `gates:glass-tint` check also checks static
+tints and palette values. Set `THESTRALUI_UI_WORKSPACE` to include an app in the check.
+
+The 60% ceiling is ThestralUI’s design choice. Apple demonstrates how native tint
+adapts to the content behind the surface. On iOS 26, UIKit also adjusts the effect
+for Reduce Transparency and Increase Contrast. Keep the app’s tint the same as
+these settings change. [Apple’s Liquid Glass demonstration](https://developer.apple.com/videos/play/wwdc2025/219/?time=963)
 
 Wrap glass that sits close together in `Glass.Group`. On iOS 26 nearby glass
 then blends and merges like system controls. Elsewhere the group is a plain
 YStack.
 
 ```tsx
-<Glass.Group spacing="3">
-  <XStack gap="2">
-    <Glass glassStyle="clear" interactive rounded="10" px="4" py="2">
-      <Paragraph>Previous</Paragraph>
-    </Glass>
-    <Glass glassStyle="clear" interactive rounded="10" px="4" py="2">
-      <Paragraph>Next</Paragraph>
-    </Glass>
-  </XStack>
+<Glass.Group spacing="3" flexDirection="row" gap="2">
+  <GlassButton title="Previous" systemImage="chevron.backward" onPress={previous} />
+  <GlassButton title="Next" prominent onPress={next} />
 </Glass.Group>
 ```
+
+For a custom interactive surface, put its content and press handler on the
+same `<Glass interactive>` element. Put layout props on the glass host and pass
+its color with `tint`. UIKit handles the visual response and accessibility
+appearance. Separate fills, borders, shadows and absolute glass backgrounds
+can leave a second shape visible when the user holds the control.
+The `no-layered-glass` rule in `@thestralui/eslint-plugin` checks for glass
+positioned under sibling content and for a painted parent around interactive glass.
 
 ## Performance rules
 
 Every Glass is its own GPU blur or sample pass, so keep the count low.
 
-- Don't render a Glass inside each item of a list or repeated row. Fifty rows
-  means fifty passes and dropped frames. Put one Glass behind the list, or use
-  `Glass.Group` for a few nearby pieces.
+- For a list on a glass surface, mount the list inside one Glass. For a few
+  neighboring glass controls, use `Glass.Group`.
 - Never nest a Glass inside another Glass. Liquid Glass can't sample glass, so
   the inner one renders wrong and costs an extra pass.
 
@@ -99,17 +122,92 @@ Glass picks the first material the platform can draw.
 | Platform | Condition | Renders |
 | --- | --- | --- |
 | iOS 26 and later | `expo-glass-effect` installed and Liquid Glass available | Liquid Glass (`GlassView`). `Glass.Group` becomes `GlassContainer`. |
-| iOS before 26, Android | `expo-blur` installed | `BlurView` with a light or dark system material that follows the theme, plus a `tint` layer when set. Android draws a translucent material unless the app configures an Expo blur target. |
-| Native | Neither module installed, or not an Expo app | The solid `surface` token. |
-| Web | The browser supports `backdrop-filter` | A backdrop blur over `surface` at reduced opacity, or over `tint` when set. |
+| iOS before 26 | `expo-blur` installed | A native blur with the authored tint. |
+| Android 12 and later | Expo Blur with a sibling `GlassBackdrop` sampling target | Hardware-accelerated blur of the underlying content, with a themed tint. |
+| Android | No sampling target, unsupported device or reduced transparency | A tonal surface. The `surface` token sets its color. |
+| iOS 26 with missing native modules | Native host unavailable in the installed binary | Glass retains its content. GlassButton offers a plain platform action when the button module is unavailable. |
+| Older iOS and Android | Blur module unavailable | The solid `surface` token. |
+| Web | The browser supports `backdrop-filter` | Saturated backdrop blur with a translucent tint and a subtle themed edge. |
 | Web | No `backdrop-filter` support | The solid `surface` token. |
-| Any | Reduce Transparency (iOS) or `prefers-reduced-transparency: reduce` (web) | The solid `surface` token. Glass updates when the setting changes. |
+| iOS 26 | Reduce Transparency or Increase Contrast | UIKit adapts the native material. |
+| Older iOS or web | Reduce Transparency or `prefers-reduced-transparency: reduce` | The solid `surface` token. |
+
+### Sampling media on Android
+
+Import `GlassBackdrop` from `@thestralui/glass/native`. Pass the photo or video as
+`content` and position the controls over it as children. Expo Blur samples the
+media independently of the foreground controls. Multiple controls can share
+one target. On iOS and web, the system and browser sample the backdrop directly.
+
+### Carousel page selection
+
+Import `PageIndicator` from `@thestralui/glass/native`. Supply `count`, zero-based
+`page`, `onPageChange` and a localized `accessibilityLabel`. Pass `valueText` for
+a localized position and `direction` for a locally mirrored carousel.
+UIKit provides a single UIPageControl with its own platter. Android and web
+draw a compact window of five positions and expose one adjustable control.
+Drag horizontally to scrub through pages. The web control also supports arrow keys, Home and End.
+
+### System inputs
+
+Import the following controlled components from `@thestralui/glass/native`. Supply a localized
+`label`, the current `value` and an `onValueChange` handler. Each accepts `disabled`,
+`direction`, `style` and `testID`. Rebuild the native app after installing the package.
+
+| Component | Value and options | iOS host |
+| --- | --- | --- |
+| SystemPicker | String value and an array of `{ value, label, testID? }`. Set `presentation` to `menu`, `wheel` or `inline`. | Menu button, UIPickerView or selectable table |
+| SystemDatePicker | Local `Date`, optional `minimumDate` and `maximumDate`. Choose `date`, `time` or `datetime` and `compact`, `inline` or `wheels` presentation. | UIDatePicker |
+| SystemSegmentedControl | String value and the same options as SystemPicker. | UISegmentedControl |
+| SystemSlider | Number with optional `min`, `max` and `step`. The default range is 0 to 100 with continuous updates. | UISlider |
+| SystemStepper | Number with the same bounds and a default step of one. Set `showValue={false}` when an adjacent field already displays the amount. | UIStepper |
+| SystemToggle | Boolean. The system honors the user's On/Off Labels setting. | UISwitch |
+| SystemColorWell | Opaque sRGB color in `#rrggbb` format. | UIColorWell with the system color picker |
+
+Android uses Material selection, date, time and value controls. In the browser, short
+choices form a keyboard-navigable radio group. Pickers use a select or list box,
+date and time use local browser fields, and an inline date opens directly to a month
+calendar. Arrow keys move between calendar days. Range and color inputs retain the
+browser's keyboard and picker behavior.
+
+Give an inline date or date-time field room for the system calendar at large
+accessibility text sizes. On iOS 26.2, a 338 pt Arabic Hijri calendar at the
+largest size placed the month title over a navigation arrow. At 370 pt, the
+month arrows and year selector each responded to a tap. At 386 pt, the header
+had the same spacing as a full-width 402 pt picker. Reclaim adjacent card
+padding when possible. For a narrower form, the system wheels presentation
+offers separate month, day and year columns.
+
+### SystemWindowTint
+
+Mount `SystemWindowTint` once inside the application's root theme to apply its
+`accent` color to the hosting iOS window, including native presentations. When
+the theme changes, controls inherit the new window color. A nested theme can
+give its own inputs a different accent. Removing the bridge restores the
+window's previous tint. Applications without an `accent` theme token retain
+their UIKit colors. Android and web render no element for this component.
+
+On iOS 26, dark inline and compact date calendars use a lighter tone of an
+opaque accent when needed so UIKit can draw legible numerals for both Today
+and another selected day. Time fields and wheels inherit the theme tint.
+
+```tsx
+import { SystemWindowTint } from '@thestralui/glass/native'
+
+function AppContent() {
+  return <>
+    <SystemWindowTint />
+    <Screens />
+  </>
+}
+```
 
 ## Accessibility
 
-Glass adds no role and no accessible element. Its children supply names and
-behavior. Check contrast against the solid `surface` as well as the glass, since
-readers who reduce transparency see the surface.
+A decorative Glass adds no accessibility target. Give actionable Glass the role
+of the control and provide a label for an icon-only action. On iOS 26, check
+contrast with the system’s Reduce Transparency setting enabled. On platforms
+with drawn fallbacks, also check the solid `surface` color.
 
 ## API reference
 
@@ -122,7 +220,7 @@ Glass extends YStack, inheriting `View` props and the
 | --- | --- | --- | --- |
 | `glassStyle` | `"clear" \| "regular"` | `"regular"` | Regular glass frosts the backdrop. Clear glass lets more of it through. |
 | `tint` | `Color` | | Theme or color token that tints the material. An opacity suffix such as `blue-600/40` works on every platform. |
-| `interactive` | `boolean` | `false` | iOS 26 Liquid Glass responds to touch. Other platforms ignore it. |
+| `interactive` | `boolean` | `false` | Enables system press feedback on Liquid Glass when the surface owns its handler and content. Blur, web and solid surfaces dim on press. Disabled controls remain passive. |
 | `surface` | `Color` | `"background"` | Theme or color token drawn when no material is available or transparency is reduced. |
 
 ### Glass.Group
@@ -132,3 +230,164 @@ Glass extends YStack, inheriting `View` props and the
 | Prop | Type | Description |
 | --- | --- | --- |
 | `spacing` | `Space` | Space token: how close Liquid Glass children get before they merge. |
+
+### GlassButton
+
+Set `title` for the visible label and `systemImage` for an SF Symbol. Supply an
+accessibility label for an icon-only action. Pass `onPress`, `disabled` and
+`accessibilityState` on the button. Dragging off before release cancels a touch.
+
+| Prop | Description |
+| --- | --- |
+| `shape` | `capsule`, `roundedRectangle` or `circle`. |
+| `prominent` | Uses the prominent system glass configuration. |
+| `tint`, `foregroundColor` | Set the material tint and foreground using theme colors. |
+| `imagePlacement` | Positions the symbol at the leading edge, trailing edge or top. |
+| `systemImageSize` | Preferred SF Symbol size in points. An icon-only button keeps the symbol inside its content margins as the system text size changes. |
+| `children` | Optional custom label or icon for drawn fallbacks. The native button displays its title and SF Symbol. |
+
+### Button menus
+
+Import `GlassButton`, `PullDownButton`, `PopUpButton` and the `MenuItem` type from
+`@thestralui/glass/action`. On iOS 26 the button owns its UIMenu and the transition
+into it. Web, Android and earlier iOS show the same actions in a drawn menu.
+
+```tsx
+<PullDownButton
+  title="Actions"
+  systemImage="ellipsis"
+  items={[
+    { id: 'share', title: 'Share', systemImage: 'square.and.arrow.up', onPress: share },
+    { id: 'remove', title: 'Remove', destructive: true, disabled: !saved, onPress: remove },
+  ]}
+/>
+
+<PopUpButton
+  title="Choose a list"
+  options={lists.map((list) => ({ value: list.id, title: list.name }))}
+  value={selectedList}
+  onValueChange={setSelectedList}
+/>
+```
+
+Pass a `menu` array directly to `GlassButton` to open it on tap.
+With `menuTrigger="longPress"`, a short tap runs the button's `onPress`.
+A pop-up shows the selected option's title. Its `title` is the placeholder
+when `value` has no matching option.
+
+Give each sibling a stable `id`. An action accepts `state` values of
+`on`, `off` and `mixed`. A `section` or `group` displays its `items` inline.
+A `submenu` reveals another level. A `deferred` element calls its `load`
+function when UIKit requests the contents, or when its drawn level opens.
+The loader may return an array or a promise of more menu items.
+
+```tsx
+<GlassButton
+  title="Open"
+  onPress={open}
+  menuTrigger="longPress"
+  menu={[
+    { type: 'section', id: 'places', title: 'Places', items: nearbyPlaces },
+    {
+      type: 'submenu', id: 'recent', title: 'Recent lists',
+      items: [{ type: 'deferred', id: 'lists', load: loadRecentListActions }],
+    },
+  ]}
+/>
+```
+
+### Context and edit menus
+
+Wrap any view in `ContextMenu` from `@thestralui/glass/action`, including the contents
+of a list row. Its `items` use the same menu model as a glass button. UIKit
+lifts the source view on a long press. Supply `preview` to show custom content
+and `onCommit` to handle a tap on the preview.
+
+```tsx
+<ContextMenu
+  items={[
+    { id: 'open', title: 'Open', onPress: open },
+    { id: 'save', title: 'Save', systemImage: 'bookmark', onPress: save },
+  ]}
+  onCommit={open}
+  commitLabel="Open"
+>
+  <VenueCard venue={venue} />
+</ContextMenu>
+```
+
+Use `SelectableText` for a read-only string. Use `EditMenu` when the application
+owns the selection. Pass its plain text in `selectedText` and any additional
+actions in `items`. UIKit merges those actions with the available system
+commands. An editable ThestralUI input already has its own edit menu.
+
+### Share sheets, action sheets and alerts
+
+Import `ActionPresentationProvider` and `useActionPresentation` from
+`@thestralui/glass/action`. Mount the provider around the app. Descendants call
+`useActionPresentation()` to open one presentation at a time. For an iPad
+popover, give the source control a unique `testID` and pass it as `anchorID`.
+
+```tsx
+const { share } = useActionPresentation()
+
+async function shareVenue() {
+  const result = await share({
+    anchorID: 'share-venue',
+    items: [
+      { type: 'text', value: venue.name },
+      { type: 'url', value: venue.url },
+    ],
+  })
+  if (result.completed) recordShare(result.activityType)
+}
+```
+
+An image item accepts a local file URL or an image data URL on native. On the
+web, use an image data URL in a browser that supports sharing files. Android
+apps that share image attachments install the optional `react-native-share`
+peer. Pass `excludedActivityTypes` to exclude activities supported by the
+platform.
+
+`actionSheet` and `alert` take a title, optional message and actions with stable
+IDs. An action may have a `cancel` or `destructive` role. An alert may also
+supply `fields` with IDs, placeholders, initial values and secure entry. The
+promise resolves with the chosen action ID and the field values keyed by ID.
+Dismissing without choosing an action returns a null action ID.
+
+### Documents, charts and gauges
+
+Import `WebView`, `Chart` and `Gauge` from `@thestralui/glass/native`. Rebuild the native application to install their Expo views.
+
+`WebView` accepts a `title` and either `source={{ html }}` or `source={{ uri }}` for an HTTP or HTTPS document. WKWebView on iOS, Android WebView and the browser iframe display the document with scripts disabled. Supply localized `loading`, `error`, `retry`, `back` and `forward` strings through `labels`. The `height` includes document navigation. `onNavigationStateChange` receives the status, URL and available history directions. The browser can inspect HTTP responses and link navigation for same-origin pages. Cross-origin frames restrict that information.
+
+For consistent HTTP error and retry states on Safari, pass the host's same-origin request function as `loadDocument`. The reader forwards a cancellation signal and resolves relative links and assets against the response URL. An ordinary URI uses the browser's direct iframe when no loader is supplied. Browser isolation limits the status and history a reader can observe for a foreign origin.
+
+On iOS and Android, inline HTML has a transparent canvas so an authored document can share its sheet's background. Set the document's text colors for the surrounding appearance. Remote pages use the platform browser's canvas, including when the app overrides the system appearance.
+
+```tsx
+<WebView
+  title="Seasonal menu"
+  source={{ uri: menuURL }}
+  loadDocument={(uri, signal) => fetch(uri, { signal, mode: 'same-origin' })}
+/>
+```
+
+`Chart` takes an ordered `data` array and one `mark` of `bar`, `line`, `area` or `point`. Provide a chart label, axis labels and a localized `valueLabel` for each observation that needs units. Swift Charts exposes the observations to VoiceOver and Audio Graphs. Android exposes individual observations to TalkBack. On the web, focus the plot and use the arrow keys to inspect points. A readable data table also carries the observations.
+
+```tsx
+<Chart
+  label="Lunch visits"
+  xAxisLabel="Day"
+  yAxisLabel="Visits"
+  mark="bar"
+  data={[
+    { label: 'Monday', value: 12, valueLabel: '12 visits' },
+    { label: 'Tuesday', value: 18, valueLabel: '18 visits' },
+  ]}
+/>
+
+<Gauge label="Offer progress" min={0} max={3} value={2} valueLabel="Ready to confirm" />
+```
+
+The `linear`, `capacity` and `circular` gauge variants support a tint and a caller-supplied range. Values clamp to that range. The visible stage description is also the accessible value. iOS uses SwiftUI gauge styles and Android uses Material progress indicators.

@@ -135,20 +135,21 @@ export function AccordionDefaultOpenCase() {
       <Paragraph id="after-accordion-marker" testID="after-accordion-marker">
         After accordion
       </Paragraph>
-      {[
-        ['default-close-frame-samples', first.label],
-        ['second-frame-samples', second.label],
-      ].map(([id, label]) => (
-        <View
-          key={id}
-          testID={id}
-          accessibilityLabel={label}
-          position="absolute"
-          width={1}
-          height={1}
-          pointerEvents="none"
-        />
-      ))}
+      {!isWeb &&
+        [
+          ['default-close-frame-samples', first.label],
+          ['second-frame-samples', second.label],
+        ].map(([id, label]) => (
+          <View
+            key={id}
+            testID={id}
+            accessibilityLabel={label}
+            position="absolute"
+            width={1}
+            height={1}
+            pointerEvents="none"
+          />
+        ))}
       <View
         id="animated-key-probe"
         testID="animated-key-probe"

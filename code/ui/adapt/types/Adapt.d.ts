@@ -1,4 +1,4 @@
-import type { AllPlatforms, MediaQueryKey } from '@thestralui/core';
+import type { AllPlatforms, MediaQueryKey, StyledContext } from '@thestralui/core';
 import React from 'react';
 type AdaptSlotStore = {
     element: React.ReactNode;
@@ -71,7 +71,28 @@ export type AdaptProps = {
     children: React.JSX.Element | ((contents: React.ReactNode, adapt: AdaptRenderState) => React.ReactNode);
 };
 type Component = (props: any) => any;
-export declare const AdaptContext: import("@thestralui/core").StyledContext<AdaptParentContextI, "Contents" | "active" | "handoff" | "portalName" | "registerContents" | "registerRenderCallback" | "registerTarget" | "scopeName" | "setAdaptConfig" | "slot" | "targetFullyHidden" | "unregisterContents" | "unregisterRenderCallback" | "unregisterTarget">;
+declare function ignoreRegistration(): void;
+declare const adaptDefaults: {
+    registerTarget: typeof ignoreRegistration;
+    unregisterTarget: typeof ignoreRegistration;
+    registerContents: typeof ignoreRegistration;
+    unregisterContents: typeof ignoreRegistration;
+    registerRenderCallback: typeof ignoreRegistration;
+    unregisterRenderCallback: typeof ignoreRegistration;
+    Contents: any;
+    scopeName: string;
+    portalName: string;
+    active: false;
+    setAdaptConfig: typeof ignoreRegistration;
+    slot: null;
+    handoff: {
+        hidden: true;
+        onTransition: typeof ignoreRegistration;
+    };
+    targetFullyHidden: true;
+};
+type AdaptContextKey = keyof typeof adaptDefaults;
+export declare const AdaptContext: StyledContext<AdaptParentContextI, AdaptContextKey>;
 export declare const useAdaptTargetScope: () => string | null;
 export declare const ProvideAdaptContext: ({ children, ...context }: AdaptParentContextI & {
     children: any;
@@ -90,9 +111,6 @@ type AdaptParentProps = {
     state?: unknown;
 };
 export declare const AdaptParent: ({ children, adaptChildren, Contents, scope, open, onOpenChange, state, }: AdaptParentProps) => React.JSX.Element;
-/**
- * Components
- */
 export declare const AdaptContents: ({ scope, ...rest }: {
     scope?: string;
 }) => React.JSX.Element;

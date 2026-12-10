@@ -1,7 +1,16 @@
-import { LegendList, useIsLastItem } from '@legendapp/list/react'
+import { LegendList, type LegendListProps, useIsLastItem } from '@legendapp/list/react'
+import { HorizontalRail } from './HorizontalRail'
 import { useDirection } from '@thestralui/use-direction'
 import { useCallback, useRef } from 'react'
-import { type FastListProps, useListDefaults } from './shared'
+import {
+  type FastListProps,
+  measureSupplement,
+  useListDefaults,
+  useListRenderer,
+  useRowHeights,
+} from './shared'
+
+const horizontalSupplementStyle = { flexShrink: 0 }
 
 function HorizontalSeparator<Item>({
   component: Separator,
@@ -20,39 +29,116 @@ export function FastList<Item>(props: FastListProps<Item>) {
     accessibilityLabel,
     style,
     indicatorStyle,
+    scrollControls,
     onRefresh,
     refreshing,
     ItemSeparatorComponent: Separator,
     renderItem,
     ...list
   } = useListDefaults(props)
+  // Native scroll physics and keyboard options have no DOM attributes.
+  delete list.bounces
+  delete list.accessibilityPageIndex
+  delete list.snapToInterval
+  delete list.decelerationRate
+  delete list.disableIntervalMomentum
+  delete list.keyboardShouldPersistTaps
   const direction = useDirection(dir)
+  const autoHeight =
+    props.horizontal === true &&
+    (props.style?.height == null || props.style.height === 'auto')
+  const { height, measure } = useRowHeights()
+  const contentHeight = autoHeight ? height : undefined
+  const observer = useRef<ResizeObserver>(undefined)
+  const measurements =
+    useRef<WeakMap<Element, { active: boolean; height?: number }>>(undefined)
+  const observe = useCallback(
+    (cell: HTMLDivElement | null) => {
+      if (!cell || typeof ResizeObserver === 'undefined') return
+      const cells = (measurements.current ??= new WeakMap())
+      observer.current ??= new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const saved = cells.get(entry.target)
+          if (!saved?.active) continue
+          saved.height = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height
+          measure(entry.target, saved.height)
+        }
+      })
+      const saved = cells.get(cell) ?? { active: true }
+      cells.set(cell, saved)
+      saved.active = true
+      if (saved.height !== undefined) measure(cell, saved.height)
+      observer.current.observe(cell, { box: 'border-box' })
+      return () => {
+        saved.active = false
+        observer.current?.unobserve(cell)
+        measure(cell)
+      }
+    },
+    [measure]
+  )
+  const measureExtra = (element: React.ReactElement) => <div ref={observe}>{element}</div>
   // The recycler positions cells in physical coordinates. Give the item and
   // its trailing separator their own flex row in the list's reading direction.
   const renderHorizontalItem = useCallback(
     (info: Parameters<typeof renderItem>[0]) => (
-      <div dir={direction} style={{ display: 'flex' }}>
+      <div
+        ref={autoHeight ? observe : undefined}
+        dir={direction}
+        style={{ display: 'flex', width: 'max-content' }}
+      >
         {renderItem(info)}
         {Separator && <HorizontalSeparator component={Separator} item={info.item} />}
       </div>
     ),
-    [direction, renderItem, Separator]
+    [direction, renderItem, Separator, autoHeight, observe]
+  )
+  const renderer = useListRenderer(
+    list.horizontal ? renderHorizontalItem : renderItem,
+    list.extraData,
+    list.getFixedItemSize
   )
   const start = useRef<React.Touch | undefined>(undefined)
   const canPull = !list.horizontal && !!onRefresh && !refreshing
-  return (
+  const scroller = (
     <LegendList
       {...list}
+      ListHeaderComponentStyle={list.horizontal ? horizontalSupplementStyle : undefined}
+      ListFooterComponentStyle={list.horizontal ? horizontalSupplementStyle : undefined}
+      ListHeaderComponent={
+        autoHeight
+          ? measureSupplement(list.ListHeaderComponent, measureExtra)
+          : list.ListHeaderComponent
+      }
+      ListFooterComponent={
+        autoHeight
+          ? measureSupplement(list.ListFooterComponent, measureExtra)
+          : list.ListFooterComponent
+      }
+      contentContainerStyle={
+        list.horizontal
+          ? {
+              ...(contentHeight === undefined ? {} : { height: contentHeight }),
+              overflowY:
+                autoHeight || !list.showsVerticalScrollIndicator ? 'clip' : undefined,
+            }
+          : undefined
+      }
+      onLoad={list.onLoad as LegendListProps<Item>['onLoad']}
+      refScrollView={list.refScrollView as LegendListProps<Item>['refScrollView']}
       key={list.horizontal ? direction : 'vertical'}
-      renderItem={list.horizontal ? renderHorizontalItem : renderItem}
+      {...renderer}
       ItemSeparatorComponent={list.horizontal ? undefined : Separator}
       recycleItems
       rtl={direction === 'rtl'}
       dir={direction}
+      tabIndex={0}
+      role={list.role ?? (accessibilityLabel ? 'region' : undefined)}
       aria-label={accessibilityLabel}
       aria-busy={refreshing}
       style={{
         flex: '1 1 auto',
+        ...(contentHeight !== undefined ? { height: 'auto' } : {}),
         colorScheme:
           indicatorStyle === 'white'
             ? 'dark'
@@ -91,5 +177,12 @@ export function FastList<Item>(props: FastListProps<Item>) {
         if (dy >= 64 && dy > Math.abs(last.clientX - first.clientX)) onRefresh()
       }}
     />
+  )
+  return list.horizontal && scrollControls ? (
+    <HorizontalRail direction={direction} controls={scrollControls}>
+      {scroller}
+    </HorizontalRail>
+  ) : (
+    scroller
   )
 }

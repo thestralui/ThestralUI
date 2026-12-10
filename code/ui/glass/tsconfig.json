@@ -5,10 +5,40 @@
   },
   "references": [
     {
+      "path": "../../core/web"
+    },
+    {
       "path": "../../core/core"
     },
     {
+      "path": "../../core/normalize-css-color"
+    },
+    {
+      "path": "../../core/use-direction"
+    },
+    {
       "path": "../stacks"
+    },
+    {
+      "path": "../button"
+    },
+    {
+      "path": "../dialog"
+    },
+    {
+      "path": "../scroll-view"
+    },
+    {
+      "path": "../input"
+    },
+    {
+      "path": "../image"
+    },
+    {
+      "path": "../popover"
+    },
+    {
+      "path": "../../core/helpers-thestralui"
     }
   ],
   "exclude": [

@@ -100,6 +100,9 @@ CreateThestralUIProps = export type CreateThestralUIProps = {
      * be literals; per-scheme values via { light, dark }.
      */
     variables?: GenericVariables;
+    /** Increased contrast overrides by theme name. Descendant themes inherit the overrides.
+     * A value may be a literal colour or another colour key in the current theme. */
+    highContrastThemes?: Record<string, Record<string, string>>;
     settings?: Partial<GenericThestralUISettings>;
     /**
      * the control size ladder: rung names become the accepted `size` values.
@@ -300,7 +303,7 @@ MediaQueryState = export type MediaQueryState = {
     [key in MediaQueryKey]: boolean;
 };
 MediaStyleObject = export type MediaStyleObject = Omit<StyleObject, 'value'>;
-MessageCatalog = export type MessageCatalog = typeof english;
+MessageCatalog = export type MessageCatalog = Pick<typeof english, CoreMessageKey> & Partial<typeof english>;
 MessageProvider = export declare function MessageProvider({ messages, children, }: {
     messages: Partial<MessageCatalog>;
     children?: ReactNode;
@@ -419,7 +422,7 @@ ResolvedSizing = export type ResolvedSizing = {
     /** the square controls: checkbox box, radio circle, switch track height */
     square: number;
 };
-Role = export type Role = 'alert' | 'alertdialog' | 'application' | 'article' | 'banner' | 'button' | 'cell' | 'checkbox' | 'columnheader' | 'combobox' | 'complementary' | 'contentinfo' | 'definition' | 'dialog' | 'directory' | 'document' | 'feed' | 'figure' | 'form' | 'grid' | 'group' | 'heading' | 'img' | 'link' | 'list' | 'listitem' | 'log' | 'main' | 'marquee' | 'math' | 'menu' | 'menubar' | 'menuitem' | 'meter' | 'navigation' | 'none' | 'note' | 'option' | 'presentation' | 'progressbar' | 'radio' | 'radiogroup' | 'region' | 'row' | 'rowgroup' | 'rowheader' | 'scrollbar' | 'searchbox' | 'separator' | 'slider' | 'spinbutton' | 'status' | 'summary' | 'switch' | 'tab' | 'table' | 'tablist' | 'tabpanel' | 'term' | 'timer' | 'toolbar' | 'tooltip' | 'tree' | 'treegrid' | 'treeitem';
+Role = export type Role = 'alert' | 'alertdialog' | 'application' | 'article' | 'banner' | 'button' | 'cell' | 'checkbox' | 'columnheader' | 'combobox' | 'complementary' | 'contentinfo' | 'definition' | 'dialog' | 'directory' | 'document' | 'feed' | 'figure' | 'form' | 'grid' | 'group' | 'heading' | 'img' | 'link' | 'list' | 'listitem' | 'log' | 'main' | 'marquee' | 'math' | 'menu' | 'menubar' | 'menuitem' | 'menuitemcheckbox' | 'meter' | 'navigation' | 'none' | 'note' | 'option' | 'presentation' | 'progressbar' | 'radio' | 'radiogroup' | 'region' | 'row' | 'rowgroup' | 'rowheader' | 'scrollbar' | 'searchbox' | 'separator' | 'slider' | 'spinbutton' | 'status' | 'summary' | 'switch' | 'tab' | 'table' | 'tablist' | 'tabpanel' | 'term' | 'timer' | 'toolbar' | 'tooltip' | 'tree' | 'treegrid' | 'treeitem';
 Shorthands = export type Shorthands = ThestralUIConfig['shorthands'];
 Size = export type Size = ThemeValueFallbackSize | GetTokenString<keyof Tokens['size']> | OpenStyleString | true;
 SizeKeys = export type SizeKeys = 'width' | 'height' | 'minWidth' | 'minHeight' | 'maxWidth' | 'maxHeight' | 'shadowRadius';
@@ -550,6 +553,10 @@ StaticConfigPublic = export type StaticConfigPublic = {
      * Auto-detected, but can override. Wraps children to space them on top
      */
     isZStack?: boolean;
+    /** @internal The native host measures and fits its own material shape. */
+    ownsNativeRadius?: boolean;
+    /** @internal Host prop enabling system-owned press feedback. */
+    ownsNativePress?: string;
     /** Native-only marker for components backed by a React Native host. */
     isReactNative?: boolean;
     /**
@@ -668,7 +675,8 @@ ThemeProviderProps = export type ThemeProviderProps = {
     isSubtreeRoot?: boolean;
 };
 ThemeState = export type ThemeState = {
-    parentScope?: string | ThemeState;
+    rootScheme?: 'light' | 'dark';
+    parentScope?: string | ThemeState | ThemeScope;
     id: string;
     name: string;
     theme: ThemeParsed;
@@ -887,7 +895,8 @@ ThestralUIProjectInfo = export type ThestralUIProjectInfo = {
     nameToPaths: NameToPaths;
 };
 ThestralUIProvider = ThestralUIProvider: (props: ThestralUIProviderProps) => import("react").JSX.Element
-ThestralUIProviderProps = export type ThestralUIProviderProps = Omit<ThemeProviderProps, 'children'> & {
+ThestralUIProviderProps = export type ThestralUIProviderProps = Omit<ThemeProviderProps, 'children' | 'defaultTheme'> & {
+    defaultTheme?: ThemeProviderProps['defaultTheme'];
     config?: ThestralUIInternalConfig;
     disableInjectCSS?: boolean;
     children?: ReactNode;
@@ -898,11 +907,12 @@ ThestralUIProviderProps = export type ThestralUIProviderProps = Omit<ThemeProvid
         left: number;
     };
 };
-ThestralUIRoot = export declare function ThestralUIRoot({ children, theme, isRootRoot, passThrough, style, }: {
+ThestralUIRoot = export declare function ThestralUIRoot({ children, theme, isRootRoot, passThrough, ref, style, }: {
     children: React.ReactNode;
     theme: ThemeName;
     isRootRoot?: boolean;
     passThrough?: boolean;
+    ref?: React.Ref<HTMLSpanElement>;
     style?: React.CSSProperties;
 }): React.JSX.Element;
 ThestralUISettings = export type ThestralUISettings = ThestralUIConfig['settings'];
@@ -1104,6 +1114,8 @@ getThemeClassNames = export declare function getThemeClassNames(name: string, is
 getThemeProviderChainSizes = getThemeProviderChainSizes: () => {
     layers: number;
     parents: number;
+    listeners: number;
+    listenerParents: number;
 }
 getThemes = getThemes: () => ThestralUIInternalConfig['themes']
 getToken = getToken: (value: Token, group?: keyof Tokens, useVariable?: boolean) => any
@@ -1111,6 +1123,7 @@ getTokenValue = getTokenValue: (value: Token | 'unset' | 'auto', group?: keyof T
 getTokens = getTokens: () => TokensParsed
 getVariable = export declare function getVariable(nameOrVariable: Variable | string | any, group?: TokenCategories): any;
 getVariableValue = export declare function getVariableValue(v: Variable | any, group?: TokenCategories): any;
+hasNativeRadiusDrawing = export declare function hasNativeRadiusDrawing(style: Record<string, unknown>): boolean;
 hooks = hooks: InternalHooks
 html = html: {
     a: import("../index.js").ThestralUIComponent<MergeHTMLProps<StrictDOMAnchorProps, HtmlTextProps, TextNonStyleProps>, ThestralUITextElement, MergeHTMLProps<StrictDOMAnchorProps, TextNonStyleProps, TextNonStyleProps>, ThestralUIStyleProps, {}>;
@@ -1239,6 +1252,7 @@ nonAnimatableStyleProps = nonAnimatableStyleProps: {
     fontFamily: true;
     fontStyle: true;
     fontVariant: true;
+    fontVariationSettings: true;
     gridColumn: true;
     gridColumnEnd: true;
     gridColumnGap: true;
@@ -1338,6 +1352,18 @@ px = export declare function px(value: number): PxValue;
 registerLayoutNode = export declare function registerLayoutNode(node: HTMLElement, onChange: () => void, disableKey?: string): () => void;
 removeNativeStyleScope = export declare function removeNativeStyleScope(scopeId: string): void;
 reservedThemeProps = reservedThemeProps: Record<string, true>
+resolveNativeRadii = export declare function resolveNativeRadii(style: ViewStyle, bounds: Bounds | undefined, rtl: boolean): {
+    frame: ViewStyle;
+    needsBounds: boolean;
+    needsRefit: (width: number, height: number) => boolean;
+    corners: {
+        borderTopLeftRadius: string | number;
+        borderTopRightRadius: string | number;
+        borderBottomLeftRadius: string | number;
+        borderBottomRightRadius: string | number;
+        borderRadius?: string | number | undefined;
+    };
+};
 resolveSizing = export declare function resolveSizing(size: false, env?: SizingEnv): undefined;
 export declare function resolveSizing(size: ComponentSize | true | undefined, env?: SizingEnv): ResolvedSizing;
 export declare function resolveSizing(size: ComponentSize | boolean | undefined, env?: SizingEnv): ResolvedSizing | undefined;
@@ -3222,6 +3248,7 @@ stylePropsTextOnly = stylePropsTextOnly: {
     fontSize: true;
     fontStyle: true;
     fontVariant: true;
+    fontVariationSettings: true;
     fontWeight: true;
     letterSpacing: true;
     lineHeight: true;
@@ -3962,16 +3989,18 @@ useCreateShallowSetState = export declare function useCreateShallowSetState<Stat
 useDidFinishSSR = export declare function useDidFinishSSR(): boolean;
 useEvent = export declare function useEvent<T extends AnyFunction>(callback?: T): T;
 useGet = export declare function useGet<A>(currentValue: A, initialValue?: any, forwardToFunction?: boolean): () => A;
+useHighContrast = useHighContrast: () => boolean
 useIsClientOnly = useIsClientOnly: () => boolean
 useIsTouchDevice = useIsTouchDevice: () => boolean
 useIsomorphicLayoutEffect = useIsomorphicLayoutEffect: typeof useEffect
 useMedia = export declare function useMedia(emitter?: MediaEmitter, debug?: DebugProp, uid?: object): UseMediaState;
-useMessages = export declare function useMessages(): Readonly<MessageCatalog>;
+useMessages = export declare function useMessages(): Readonly<typeof english>;
 usePortalThemeState = export declare function usePortalThemeState(): PortalThemeState;
 useReducedMotion = useReducedMotion: () => boolean
-useStyle = export declare function useStyle(piece?: StylePiece | null): TextStyle | undefined;
+useStyle = export declare function useStyle(piece?: StylePiece | null): (NativeTextStyle & TextStyle) | undefined;
 useTheme = useTheme: () => ThemeProxied
 useThemeName = export declare function useThemeName(): ThemeName;
+useThemeScheme = export declare function useThemeScheme(): "dark" | "light" | undefined;
 validStyles = validStyles: {
     KhtmlBoxAlign: true;
     KhtmlBoxDirection: true;

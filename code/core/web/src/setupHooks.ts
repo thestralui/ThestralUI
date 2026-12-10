@@ -31,6 +31,7 @@ type InternalHooks = {
     View: any
     Text: any
     Pressable?: unknown
+    isRTL?: boolean
     getPixelRatio?: () => number
     TextAncestor: any
     NativeText?: any

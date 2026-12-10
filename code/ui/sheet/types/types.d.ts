@@ -60,7 +60,7 @@ export type SheetProps = SheetScopedProps<{
      * The iOS system sheet does not expose continuous position, so
      * `Sheet.useAnimatedPosition` and `onTransition` are unavailable in this mode.
      */
-    native?: 'ios'[] | boolean;
+    native?: SheetNativePlatforms[] | boolean;
     /**
      * Pass if you're using the CSS animation driver
      */
@@ -154,6 +154,8 @@ export interface KeyboardControllerSheetResult {
      * On web or when keyboard-controller is not available, always 0.
      */
     keyboardHeight: number;
+    /** Mobile web viewport offset measured while the sheet is connected. */
+    viewportOffsetTop?: number;
     /**
      * Whether the keyboard is currently visible.
      */
@@ -184,7 +186,7 @@ export type SheetDragSurfaceProps = {
     panConfig: PanResponderConfig | null;
     children?: ReactNode;
 };
-export type SheetNativePlatforms = 'ios';
+export type SheetNativePlatforms = 'ios' | 'android';
 export type NativeSheetSnapPoint = {
     type: 'percent';
     value: number;

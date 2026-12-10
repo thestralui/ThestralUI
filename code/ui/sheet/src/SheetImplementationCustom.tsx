@@ -2,10 +2,10 @@ import { ProvideAdaptContext, useAdaptContext } from '@thestralui/adapt'
 import { AnimatePresence } from '@thestralui/animate-presence'
 // leaf subpath: the grammar itself belongs to the drivers, not to every sheet
 import { getTransitionResolver } from '@thestralui/animation-helpers/transitionResolver'
-import { useComposedRefs } from '@thestralui/compose-refs'
-import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
+import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { FocusScope } from '@thestralui/focus-scope'
 import {
+  useComposedRefs,
   LayoutMeasurementController,
   View as ThestralUIView,
   useAnimationDriver,
@@ -43,7 +43,7 @@ import {
   getWebKeyboardResizeHeight,
   getMaxViewportHeight,
   getVisibleViewportHeight,
-  getWebVisualViewportOffsetTop,
+  trackSheetViewport,
   MIN_KEYBOARD_HEIGHT,
 } from './webViewport'
 import {
@@ -60,8 +60,11 @@ import type {
 import { useGestureHandlerPan } from './useGestureHandlerPan'
 import { useKeyboardControllerSheet } from './useKeyboardControllerSheet'
 import { SafeAreaInsetsContext, useSafeAreaInsets } from './useSafeAreaInsets'
+import { useSheetListboxTarget } from './useSheetListboxTarget'
 import { useSheetOpenState } from './useSheetOpenState'
 import { useSheetProviderProps } from './useSheetProviderProps'
+
+const isWeb = process.env.THESTRALUI_TARGET !== 'native'
 
 const hiddenSize = 10_000.1
 
@@ -72,8 +75,6 @@ const hiddenSize = 10_000.1
 // and collapses to 0 height when closed so it has no hit area.
 const rnghRootStyleOpen = { width: '100%', height: '100%' } as const
 const rnghRootStyleClosed = { width: '100%', height: 0 } as const
-
-let sheetHiddenStyleSheet: HTMLStyleElement | null = null
 
 // stack of open modal sheets on web so escape only closes the top-most one.
 // pushed on open (child sheets mount their effect after the parent, so the
@@ -110,6 +111,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
     } = props
 
     const state = useSheetOpenState(props)
+    const isListboxTarget = useSheetListboxTarget()
 
     const providerProps = useSheetProviderProps(props, state)
     const {
@@ -130,7 +132,16 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
     const openRef = React.useRef(open)
     openRef.current = open
 
-    const ref = useComposedRefs(forwardedRef, providerProps.contentRef as any)
+    const connected = React.useRef(false)
+    // Child hosts publish their first layout before the parent layout effect.
+    const attachMeasuredHost = React.useCallback((node: unknown) => {
+      if (node) connected.current = true
+    }, [])
+    const ref = useComposedRefs(
+      forwardedRef,
+      providerProps.contentRef as any,
+      attachMeasuredHost
+    )
 
     const animationDriver = useAnimationDriver()
     const reducedMotion = useReducedMotion()
@@ -187,6 +198,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
     // matching the react-native-actions-sheet pattern.
     const {
       keyboardHeight,
+      viewportOffsetTop,
       isKeyboardVisible,
       dismissKeyboard,
       pauseKeyboardHandler,
@@ -248,7 +260,14 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
     // so a small fit sheet keeps its natural height and moves with the keyboard;
     // a tall fit sheet moves until capped at the safe-area top, leaving its tail
     // behind the keyboard for the ScrollView padding to expose.
-    const effScreenSize = isWebKbSheet ? getStableViewportHeight() : screenSize
+    const [fitViewportHeight, setFitViewportHeight] = React.useState(0)
+    const needsFitViewport = hasFit && (!isWeb || !modal || moveOnKeyboardChange)
+    useIsomorphicLayoutEffect(() => {
+      if (isWeb)
+        return trackSheetViewport(needsFitViewport ? setFitViewportHeight : undefined)
+      if (needsFitViewport) setFitViewportHeight(getStableViewportHeight())
+    }, [needsFitViewport])
+    const effScreenSize = isWebKbSheet ? fitViewportHeight : screenSize
 
     // use stableFrameSize when closing to prevent position jumps during the exit
     // animation; while open use the live frameSize.
@@ -297,6 +316,15 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
       [pauseKeyboardHandler, flushPendingHide]
     )
 
+    useIsomorphicLayoutEffect(() => {
+      if (!isWeb || !isDragging) return
+      const style = document.createElement('style')
+      style.textContent =
+        ':root * { user-select: none !important; -webkit-user-select: none !important; }'
+      document.head.appendChild(style)
+      return () => style.remove()
+    }, [isDragging])
+
     // keyboard-adjusted snap positions.
     //
     // WEB + NATIVE: shift snap points up by keyboard height, capped at the
@@ -322,7 +350,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
             isKeyboardVisible,
             keyboardHeight,
             shouldTranslate: true,
-            safeAreaTop: isWeb ? getWebVisualViewportOffsetTop() : safeAreaTopInset,
+            safeAreaTop: viewportOffsetTop ?? safeAreaTopInset,
           })
         )
       }
@@ -335,6 +363,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
       effScreenSize,
       isDragging,
       safeAreaTopInset,
+      viewportOffsetTop,
     ])
 
     // bottom spacer for the part of the sheet hidden by the keyboard after the
@@ -491,6 +520,28 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
       }
     })
 
+    const interruptMotion = useEvent(() => {
+      const pending = pendingTransitionRef.current
+      if (!pending) return
+      pendingTransitionRef.current = null
+      // The interrupted target still needs to be applied on reveal.
+      at.current = NaN
+      stopSpring()
+      emitTransition('end', pending, false)
+    })
+
+    useIsomorphicLayoutEffect(() => {
+      connected.current = true
+      if (isDraggingRef.current) {
+        setIsDragging(false)
+        scrollBridge.setParentDragging(false)
+      }
+      return () => {
+        connected.current = false
+        interruptMotion()
+      }
+    }, [interruptMotion, setIsDragging, scrollBridge])
+
     const animateTo = useEvent((position: number, animationOverride?: any) => {
       if (frameSize === 0) return
 
@@ -575,7 +626,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
         // that leaves a reopened sheet parked offscreen at its close target.
         // it would also null out the superseding move's pending transition
         // and double-emit a completed end for an already-interrupted event.
-        if (at.current !== toValue) return
+        if (pendingTransitionRef.current !== event || at.current !== toValue) return
         syncAnimatedPosition(toValue)
         pendingTransitionRef.current = null
         // use openRef (live) not open (stale closure) — if the sheet was
@@ -591,11 +642,21 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
       pendingTransitionRef.current = event
       emitTransition('start', event)
 
-      if (skipAdaptAnimation.current || reducedMotion) {
+      // UIKit hit-tests moving options at their model frames, which can be ahead
+      // of the rows on screen. Open an unconfigured iOS picker at its detent.
+      const directEntry =
+        process.env.THESTRALUI_TARGET === 'native' &&
+        isListboxTarget &&
+        cause === 'open' &&
+        !transition &&
+        !transitionConfigProp
+      if (skipAdaptAnimation.current || reducedMotion || directEntry) {
         skipAdaptAnimation.current = false
         animatedNumber.setValue(
           toValue,
-          reducedMotion ? { type: 'direct' } : { type: 'timing', duration: 0 },
+          reducedMotion || directEntry
+            ? { type: 'direct' }
+            : { type: 'timing', duration: 0 },
           animationCompleteCallback
         )
         return
@@ -626,10 +687,45 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
             }
           : resolvedConfig
 
+      // At the viewport edge a fitted dialog has no room for spring overshoot.
+      // Use its first arrival time, bounded by one undamped period for springs
+      // that approach critical damping. Other detents retain the authored motion.
+      if (isWeb && modal && hasFit && toValue === 0 && springConfig.type === 'spring') {
+        const mass = springConfig.mass ?? 1
+        const frequency = Math.sqrt((springConfig.stiffness ?? 100) / mass)
+        const ratio = (springConfig.damping ?? 10) / (2 * mass * frequency)
+        if (ratio >= 0 && ratio < 1) {
+          const firstArrival = Math.acos(-ratio) / Math.sqrt(1 - ratio * ratio)
+          const duration = (1000 * Math.min(2 * Math.PI, firstArrival)) / frequency
+          animatedNumber.setValue(
+            toValue,
+            { type: 'timing', duration },
+            animationCompleteCallback
+          )
+          return
+        }
+      }
       animatedNumber.setValue(toValue, springConfig, animationCompleteCallback)
     })
 
+    const previousOpen = React.useRef(open)
     useIsomorphicLayoutEffect(() => {
+      const didClose = previousOpen.current && !open
+      previousOpen.current = open
+      if (isWeb && didClose && (!frameSize || !screenSize)) {
+        // A hidden or not-yet-laid-out host has no distance to animate. Its
+        // overlay still owns its own exit and releases the modal independently.
+        interruptMotion()
+        lastPositionIndexRef.current = -1
+        const exit = {
+          cause: 'close' as const,
+          position: isWeb ? getMaxViewportHeight() : screenSize,
+        }
+        emitTransition('start', exit)
+        setIsFullyClosed(true)
+        emitTransition('end', exit, true)
+        return
+      }
       // we need to do a *three* step process for the css driver
       // first render off screen for ssr safety (hiddenSize)
       // then render to bottom of screen without animation (screenSize)
@@ -642,15 +738,12 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
         // offscreen behind its overlay forever
         animatedNumber.setValue(screenSize, { type: 'direct' })
         syncAnimatedPosition(screenSize)
-        // imperfect but struggling to render properly here
-        setTimeout(() => {
-          setDisableAnimation(false)
-        }, 10)
-        return
       }
 
       if (disableAnimation) {
-        return
+        if (!screenSize || !frameSize) return
+        const timer = setTimeout(() => setDisableAnimation(false), 10)
+        return () => clearTimeout(timer)
       }
 
       // never fight an active drag: the gesture owns the animated position. on
@@ -714,23 +807,6 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
       scrollBridge.paneMinY = minY
       let startY = at.current
 
-      function setPanning(val: boolean) {
-        setIsDragging(val)
-
-        // make unselectable:
-        if (process.env.THESTRALUI_TARGET === 'web') {
-          if (!sheetHiddenStyleSheet) {
-            sheetHiddenStyleSheet = document.createElement('style')
-            if (typeof document.head !== 'undefined') {
-              document.head.appendChild(sheetHiddenStyleSheet)
-            }
-          }
-          sheetHiddenStyleSheet.innerText = val
-            ? ':root * { user-select: none !important; -webkit-user-select: none !important; }'
-            : ''
-        }
-      }
-
       const release = ({ vy }: { dragAt: number; vy: number }) => {
         scrollBridge.setParentDragging(false)
         if (scrollBridge.scrollLock) {
@@ -738,7 +814,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
         }
 
         isExternalDrag = false
-        setPanning(false)
+        setIsDragging(false)
         // use the actual current animated position rather than dragAt + startY.
         // after mid-gesture handoffs (pan→scroll→pan), startY can be stale
         // causing the computed position to be wildly wrong (triggering dismiss).
@@ -814,7 +890,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
       }
 
       const grant = () => {
-        setPanning(true)
+        setIsDragging(true)
         stopSpring()
         startY = getAnimatedPosition()
       }
@@ -833,7 +909,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
       }
 
       scrollBridge.drag = (dy) => {
-        if (!isExternalDrag) {
+        if (!isExternalDrag || !isDraggingRef.current) {
           isExternalDrag = true
           grant()
         }
@@ -846,7 +922,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
       // direct snap to position without release calculation (for handoff cases)
       scrollBridge.snapToPosition = (positionIndex: number) => {
         isExternalDrag = false
-        setPanning(false)
+        setIsDragging(false)
         setPosition(positionIndex)
         animateTo(positionIndex)
       }
@@ -892,12 +968,13 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
     // changes. activePositions shift the frame up by keyboardHeight, capped at
     // the safe-area top; tall web fit sheets keep a frozen height and gain scroll
     // padding for whatever tail remains behind the keyboard.
-    React.useEffect(() => {
+    const followKeyboard = useEvent(() => {
       if (isDragging || isHidden || !open || disableAnimation) return
       if (!frameSize || !screenSize) return
       // timing animation matches the iOS keyboard animation (~250ms)
       animateTo(position, { type: 'timing', duration: 250 })
-    }, [isKeyboardVisible, keyboardHeight])
+    })
+    React.useEffect(followKeyboard, [followKeyboard, isKeyboardVisible, keyboardHeight])
 
     // reconcile position after drag ends — if keyboard dismissed during drag
     // (e.g., input blur), activePositions reverted but onEnd used frozen positions
@@ -929,22 +1006,24 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
       sheetEscapeLayers.push(layer)
 
       const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') {
+        if (event.key === 'Escape' && !event.defaultPrevented) {
           // only the top-most open modal sheet responds so a nested sheet
           // doesn't take its parent down with it
           if (sheetEscapeLayers[sheetEscapeLayers.length - 1] === layer) {
+            event.preventDefault()
             state.setOpen(false)
           }
         }
       }
 
-      document.addEventListener('keydown', onKeyDown)
+      // A dialog inside the sheet handles Escape at document level first.
+      window.addEventListener('keydown', onKeyDown)
       return () => {
         const index = sheetEscapeLayers.indexOf(layer)
         if (index > -1) {
           sheetEscapeLayers.splice(index, 1)
         }
-        document.removeEventListener('keydown', onKeyDown)
+        window.removeEventListener('keydown', onKeyDown)
       }
     }, [modal, open, shouldHideParentSheet, state.setOpen])
 
@@ -984,6 +1063,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
     )
 
     const handleAnimationViewLayout = useEvent((e: LayoutChangeEvent) => {
+      if (!connected.current) return
       // don't update frameSize during exit animation to prevent position jumps
       if (!open && stableFrameSize.current !== 0) {
         return
@@ -1011,17 +1091,20 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
 
     const handleMaxContentViewLayout = React.useCallback(
       (e: LayoutChangeEvent) => {
+        if (!connected.current) return
         // keep maxContentSize at the full pre-keyboard viewport: drop layouts
         // measured while the keyboard is up (the shrunk viewport), unless we have
         // none yet (keyboard-already-up open).
         if (ignoreLayoutForKeyboard() && screenSize > 0) return
         // avoid bugs where it grows forever for whatever reason
-        const next = Math.min(e.nativeEvent?.layout.height, getStableViewportHeight())
+        const viewport = getStableViewportHeight()
+        if (!isWeb && hasFit) setFitViewportHeight(viewport)
+        const next = Math.min(e.nativeEvent?.layout.height, viewport)
         if (!next) return
         // round to avoid sub-pixel churn re-firing size-dependent effects
         setMaxContentSize(Math.round(next))
       },
-      [ignoreLayoutForKeyboard, screenSize]
+      [hasFit, ignoreLayoutForKeyboard, screenSize, setMaxContentSize]
     )
 
     const getAnimatedNumberStyle = React.useCallback(
@@ -1069,6 +1152,8 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
     // immediately; disableHideWhenClosed opts the closed wrapper out of hiding
     // but never overrides the nested-sheet hide.
     const applyHidden = shouldHideParentSheet || (isFullyClosed && !disableHideWhenClosed)
+    const hideFromReader = !open || shouldHideParentSheet
+    const hideInlineContent = !isWeb && !modal && hideFromReader
 
     const forcedContentHeight = hasFit
       ? undefined
@@ -1076,6 +1161,14 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
         ? // Use dvh for modal (viewport-relative), % for inline (container-relative)
           `${maxSnapPoint}${isWeb ? (modal ? 'dvh' : '%') : '%'}`
         : maxSnapPoint
+
+    // Bound the whole fitted sheet, including its header and any siblings of the scroll view.
+    const fitMaxHeight =
+      hasFit && screenSize > 0
+        ? isWeb && modal
+          ? `calc(${screenSize}px - env(safe-area-inset-top, 0px))`
+          : Math.min(screenSize, fitViewportHeight - safeAreaTopInset)
+        : undefined
 
     const setHasScrollView = React.useCallback((val: boolean) => {
       hasScrollView.current = val
@@ -1123,6 +1216,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
                     position="absolute"
                     inset={0}
                     pointerEvents="none"
+                    ref={attachMeasuredHost}
                     onLayout={handleMaxContentViewLayout}
                   />
                 )}
@@ -1130,9 +1224,14 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
                 <AnimatedView
                   ref={ref}
                   role={isWeb && modal ? 'dialog' : undefined}
+                  aria-hidden={isWeb && hideFromReader ? true : undefined}
                   aria-modal={isWeb && modal ? true : undefined}
                   aria-label={isWeb && modal ? ariaLabel : undefined}
                   aria-labelledby={isWeb && modal ? ariaLabelledby : undefined}
+                  accessibilityElementsHidden={hideInlineContent || undefined}
+                  importantForAccessibility={
+                    hideInlineContent ? 'no-hide-descendants' : undefined
+                  }
                   onLayout={handleAnimationViewLayout}
                   // @ts-ignore for CSS driver this is necessary to attach the transition
                   // also motion driver at least though i suspect all drivers?
@@ -1146,6 +1245,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
                       width: '100%',
                       height: forcedContentHeight,
                       minHeight: forcedContentHeight,
+                      maxHeight: fitMaxHeight,
                       ...(applyHidden && { display: 'none' }),
                       ...((shouldHideParentSheet || !open) && {
                         pointerEvents: 'none',
@@ -1185,7 +1285,10 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
     }
 
     // start mounted so we get an accurate measurement the first time
-    const shouldMountChildren = !unmountChildrenWhenHidden || !exitFinished
+    // The native fallback measures its first frame before opening. A web modal can
+    // measure on entry and keep inactive route controls out of the document.
+    const shouldMountChildren =
+      !unmountChildrenWhenHidden || (isWeb ? isVisuallyActive : !exitFinished)
 
     if (modal) {
       // an empty portal still mounts a full-screen wrapper in the native root host
@@ -1212,10 +1315,17 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
         mountedContents
       )
       const modalContents = (
-        <Portal stackZIndex={zIndex} hidden={!isVisuallyActive} {...portalProps}>
+        <Portal
+          stackZIndex={zIndex}
+          hidden={!isVisuallyActive}
+          accessibilityElementsHidden={hideFromReader || undefined}
+          accessibilityViewIsModal={!hideFromReader}
+          {...portalProps}
+        >
           {isWeb ? (
             <FocusScope
               loop
+              focusOnIdle={false}
               enabled={open && !shouldHideParentSheet}
               trapped={open && !shouldHideParentSheet}
               forceUnmount={!open}

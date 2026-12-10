@@ -2,10 +2,14 @@ import { useGetThemedIcon } from '@thestralui/helpers-thestralui'
 import { ButtonNestingContext } from '@thestralui/stacks'
 import type { TextParentStyles } from '@thestralui/text'
 import { textParentProps, wrapChildrenInText } from '@thestralui/text'
-import type { GetProps, ThestralUIComponentPropsBaseBase } from '@thestralui/web'
+import type {
+  GetProps,
+  RNViewProps,
+  ThestralUIComponentPropsBaseBase,
+} from '@thestralui/web'
 import { splitStyleProps, styled, Text, View } from '@thestralui/web'
 import type { FunctionComponent, JSX, ReactNode } from 'react'
-import { useContext, useEffect } from 'react'
+import { cloneElement, isValidElement, useContext, useEffect } from 'react'
 
 export const ButtonFrame = styled(View, {
   // role is the cross-platform one; render only lands on web
@@ -107,7 +111,10 @@ type ButtonHTMLProps = {
   value?: string | readonly string[] | number
 }
 
-export type ButtonBehaviorProps = TextParentStyles & ButtonConsumedProps & ButtonHTMLProps
+export type ButtonBehaviorProps = TextParentStyles &
+  ButtonConsumedProps &
+  ButtonHTMLProps &
+  Pick<RNViewProps, 'onLayout'>
 
 /**
  * What `useButton` returns: the caller's props minus the ones it consumed, plus
@@ -222,9 +229,12 @@ export function useButton<Props extends ButtonBehaviorProps>(
   // two children, and wrapping them separately lays them out with a gap,
   // ellipsizes per fragment, reads as fragments to assistive tech, and throws
   // "Text strings must be rendered within a <Text>" for a bare number on native
+  const host: GetProps<typeof ButtonFrame> = frameProps
+  const slot =
+    host.asChild && isValidElement<{ children?: ReactNode }>(children) ? children : null
   const wrappedChildren = wrapChildrenInText(
     Text,
-    { children, noTextWrap, textProps },
+    { children: slot ? slot.props.children : children, noTextWrap, textProps },
     {
       ...(process.env.THESTRALUI_TARGET === 'native' &&
         !isNested &&
@@ -261,20 +271,30 @@ export function useButton<Props extends ButtonBehaviorProps>(
         }
       : render != null && { render }
 
+  const content = (
+    <ButtonNestingContext.Provider value={true}>
+      {renderIcon(icon)}
+      {wrappedChildren}
+      {renderIcon(iconAfter)}
+    </ButtonNestingContext.Provider>
+  )
   const resolvedProps = {
     ...(process.env.THESTRALUI_TARGET === 'native' &&
       disabled &&
       !isNested && { accessible: true }),
     ...frameProps,
-    'aria-disabled': !!disabled,
+    ...((disabled ||
+      (host['aria-disabled'] == null && host.accessibilityState?.disabled == null)) && {
+      'aria-disabled': !!disabled,
+    }),
     ...interactionProps,
-    children: (
-      <ButtonNestingContext.Provider value={true}>
-        {renderIcon(icon)}
-        {wrappedChildren}
-        {renderIcon(iconAfter)}
-      </ButtonNestingContext.Provider>
-    ),
+    children: slot
+      ? slot.props.children != null || icon || iconAfter
+        ? cloneElement(slot, undefined, content)
+        : slot
+      : host.asChild
+        ? children
+        : content,
   }
 
   return {

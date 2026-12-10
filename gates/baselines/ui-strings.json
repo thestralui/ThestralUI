@@ -15,46 +15,6 @@
       "owner": "thestral-ui",
       "reason": "ThemeDebug prints the closing JSX syntax of the inspected Theme in its developer-only code overlay.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cd1e245b2a61f888a31358645d1475a748766dfe4ba6433709629ff181eb958e",
-      "path": "code/ui/toast/src/ToastItemFrame.tsx",
-      "rule": "literal-children",
-      "owner": "thestral-ui",
-      "reason": "Toast DefaultCloseIcon renders the decorative cross glyph. Toast.Close supplies its localized accessible name.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f55e2fd3d4fa002578690366f8c535cfbbd4ddb2ba7ecf90ea7a2a40f3fff38c",
-      "path": "code/ui/thestralui/src/components/Select.tsx",
-      "rule": "literal-children",
-      "owner": "thestral-ui",
-      "reason": "The styled Select renders a downward triangle as its scroll-down icon.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1af0a4c71de472d58fbc31753f282e5d67c2fdf068e9d8a4f205b73d44249104",
-      "path": "code/ui/thestralui/src/components/Select.tsx",
-      "rule": "literal-children",
-      "owner": "thestral-ui",
-      "reason": "The styled Select renders an upward triangle as its scroll-up icon.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7acf59e1e34b82a12d7e0855a7fd3b05f2097a24dd62a34fd117d9fe69ae48f2",
-      "path": "code/ui/thestralui/src/components/Select.tsx",
-      "rule": "literal-children",
-      "owner": "thestral-ui",
-      "reason": "The styled Select renders a check mark as its selected-item indicator.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "836c22ae98f20b16d43638c8885cb8ae04ab504b2c3eabd30cc8e1d0db438ec6",
-      "path": "code/ui/thestralui/src/views/EnsureFlexed.tsx",
-      "rule": "literal-children",
-      "owner": "thestral-ui",
-      "reason": "EnsureFlexed measures a fixed run of wide glyphs to size its flex container. Translating the sizing run would change layout.",
-      "expires": "2027-03-01"
     }
   ]
 }

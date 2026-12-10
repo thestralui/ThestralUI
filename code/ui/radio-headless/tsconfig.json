@@ -28,9 +28,6 @@
       "path": "../../core/use-controllable-state"
     },
     {
-      "path": "../../core/use-previous"
-    },
-    {
       "path": "../focusable"
     },
     {

@@ -1,0 +1,14 @@
+diff --git a/lib/commonjs/components/gamma/stack/header/StackHeaderConfig.js b/lib/commonjs/components/gamma/stack/header/StackHeaderConfig.js
+new file mode 100644
+index 0000000..2adb688
+--- /dev/null
++++ b/lib/commonjs/components/gamma/stack/header/StackHeaderConfig.js
+@@ -0,0 +1 @@
++module.exports = require('./StackHeaderConfig.web.js');
+diff --git a/lib/module/components/gamma/stack/header/StackHeaderConfig.js b/lib/module/components/gamma/stack/header/StackHeaderConfig.js
+new file mode 100644
+index 0000000..405f098
+--- /dev/null
++++ b/lib/module/components/gamma/stack/header/StackHeaderConfig.js
+@@ -0,0 +1 @@
++export { default } from './StackHeaderConfig.web.js';

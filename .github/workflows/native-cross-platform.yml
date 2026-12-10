@@ -27,6 +27,8 @@ jobs:
           persist-credentials: false
           set-safe-directory: false
       - uses: ./.github/actions/studio-install
+      - run: bun test ./scripts/gates/native-glass.test.ts
+      - run: bun run gates:native-glass
       - run: bun run gates:native-cross-platform
   web:
     needs: gates

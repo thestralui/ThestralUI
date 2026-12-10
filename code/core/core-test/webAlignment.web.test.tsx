@@ -136,33 +136,95 @@ describe('Web Alignment - Accessibility Props', () => {
     })
   })
 
-  describe('RN accessibility props are NOT converted (v2)', () => {
-    test('accessibilityLabel is NOT converted to aria-label', () => {
+  describe('native accessibility aliases on DOM hosts', () => {
+    test('accessibilityLabel maps to aria-label', () => {
       const { viewProps } = simplifiedGetSplitStyles(View, {
         accessibilityLabel: 'Test label',
       })
 
-      // RN props are no longer converted - use aria-label directly
-      expect(viewProps['aria-label']).toBeUndefined()
+      expect(viewProps['aria-label']).toBe('Test label')
+      expect(viewProps).not.toHaveProperty('accessibilityLabel')
     })
 
-    test('accessibilityRole is NOT converted to role', () => {
+    test('accessibilityRole maps to role', () => {
       const { viewProps } = simplifiedGetSplitStyles(View, {
         accessibilityRole: 'button',
       })
 
-      // RN props are no longer converted - use role directly
-      expect(viewProps.role).toBeUndefined()
+      expect(viewProps.role).toBe('button')
+      expect(viewProps).not.toHaveProperty('accessibilityRole')
     })
 
-    test('accessibilityLabelledBy is NOT converted to aria-labelledby', () => {
+    test('accessibilityLabelledBy maps to aria-labelledby', () => {
       const { viewProps } = simplifiedGetSplitStyles(View, {
         accessibilityLabelledBy: 'label-id',
       })
 
-      expect(viewProps['aria-labelledby']).toBeUndefined()
+      expect(viewProps['aria-labelledby']).toBe('label-id')
+      expect(viewProps).not.toHaveProperty('accessibilityLabelledBy')
     })
 
+    test('explicit DOM labels and roles win in either prop order', () => {
+      const dom = {
+        'aria-label': 'Save',
+        'aria-labelledby': 'heading',
+        role: 'menuitem',
+      } as const
+      const native = {
+        accessibilityLabel: 'Draft',
+        accessibilityLabelledBy: 'hint',
+        accessibilityRole: 'button',
+      } as const
+      for (const props of [
+        { ...dom, ...native },
+        { ...native, ...dom },
+      ]) {
+        expect(simplifiedGetSplitStyles(View, props).viewProps).toMatchObject(dom)
+      }
+    })
+
+    test('accessibilityHint is NOT converted to aria-describedby', () => {
+      const { viewProps } = simplifiedGetSplitStyles(View, {
+        accessibilityHint: 'Test hint',
+      })
+
+      expect(viewProps['aria-describedby']).toBeUndefined()
+      const explicit = simplifiedGetSplitStyles(View, {
+        'aria-describedby': 'hint-id',
+        accessibilityHint: 'Read the instructions',
+      })
+      expect(explicit.viewProps['aria-describedby']).toBe('hint-id')
+    })
+
+    test('accessibilityElementsHidden is NOT converted to aria-hidden', () => {
+      const { viewProps } = simplifiedGetSplitStyles(View, {
+        accessibilityElementsHidden: true,
+      })
+
+      expect(viewProps['aria-hidden']).toBeUndefined()
+      const explicit = simplifiedGetSplitStyles(View, {
+        'aria-hidden': false,
+        accessibilityElementsHidden: true,
+      })
+      expect(explicit.viewProps['aria-hidden']).toBe(false)
+    })
+
+    test('nativeID is NOT converted to id (use id instead)', () => {
+      const { viewProps } = simplifiedGetSplitStyles(View, {
+        nativeID: 'my-element',
+      })
+
+      // nativeID is no longer converted - use id directly
+      expect(viewProps.id).toBeUndefined()
+      const explicit = simplifiedGetSplitStyles(View, {
+        id: 'dom-id',
+        nativeID: 'native-id',
+      })
+      expect(explicit.viewProps.id).toBe('dom-id')
+    })
+  })
+
+  describe('RN accessibility props are NOT converted (v2)', () => {
     test('accessibilityHint is NOT converted to aria-describedby', () => {
       const { viewProps } = simplifiedGetSplitStyles(View, {
         accessibilityHint: 'Test hint',

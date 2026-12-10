@@ -93,4 +93,4 @@ export type TextProps = {
   selectable?: boolean
   style?: GenericStyleProp<TextStyle>
   testID?: string | null
-} & ViewProps
+} & Omit<ViewProps, 'style' | 'dir' | 'accessibilityRole'>

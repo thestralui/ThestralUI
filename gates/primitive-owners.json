@@ -176,6 +176,14 @@
     ]
   },
   {
+    "file": "code/ui/glass/src/WebView.tsx",
+    "symbol": "Reader",
+    "hosts": [
+      "iframe"
+    ],
+    "reason": "The approved native content brief assigns the web iframe to WebView. Reader owns the script-disabled document, its loading and error states, and its navigation history."
+  },
+  {
     "file": "code/ui/image/src/Image.tsx",
     "symbol": "StyledImage",
     "hosts": [

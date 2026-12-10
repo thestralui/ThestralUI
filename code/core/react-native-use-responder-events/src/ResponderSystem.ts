@@ -104,7 +104,7 @@ let currentResponder: ResponderInstance = {
   node: null,
   idPath: null,
 }
-const responderTouchHistoryStore = new ResponderTouchHistoryStore()
+let responderTouchHistoryStore = new ResponderTouchHistoryStore()
 
 function changeCurrentResponder(responder: ResponderInstance) {
   currentResponder = responder
@@ -113,6 +113,19 @@ function changeCurrentResponder(responder: ResponderInstance) {
 function getResponderConfig(id: ResponderId): ResponderConfig | any {
   const config = responderListenersMap.get(id)
   return config != null ? config : emptyObject
+}
+
+function dispatchDirect(
+  config: ResponderConfig,
+  name: keyof ResponderConfig,
+  event: ResponderEvent,
+  node?: EventTarget
+) {
+  const handler = config[name]
+  if (handler == null) return
+  if (node !== undefined) event.currentTarget = node
+  event.dispatchConfig.registrationName = name
+  return handler(event)
 }
 
 /**
@@ -238,14 +251,7 @@ function eventListener(domEvent: any) {
   // If there is now a responder, invoke its callbacks for the lifecycle of the gesture.
   if (currentResponder.id != null && currentResponder.node != null) {
     const { id, node } = currentResponder
-    const {
-      onResponderStart,
-      onResponderMove,
-      onResponderEnd,
-      onResponderRelease,
-      onResponderTerminate,
-      onResponderTerminationRequest,
-    } = getResponderConfig(id)
+    const config = getResponderConfig(id)
 
     responderEvent.bubbles = false
     responderEvent.cancelable = false
@@ -253,17 +259,11 @@ function eventListener(domEvent: any) {
 
     // Start
     if (isStartEvent) {
-      if (onResponderStart != null) {
-        responderEvent.dispatchConfig.registrationName = 'onResponderStart'
-        onResponderStart(responderEvent)
-      }
+      dispatchDirect(config, 'onResponderStart', responderEvent)
     }
     // Move
     else if (isMoveEvent) {
-      if (onResponderMove != null) {
-        responderEvent.dispatchConfig.registrationName = 'onResponderMove'
-        onResponderMove(responderEvent)
-      }
+      dispatchDirect(config, 'onResponderMove', responderEvent)
     } else {
       const isTerminateEvent =
         isCancelish(eventType) ||
@@ -287,17 +287,11 @@ function eventListener(domEvent: any) {
 
       // End
       if (isEndEvent) {
-        if (onResponderEnd != null) {
-          responderEvent.dispatchConfig.registrationName = 'onResponderEnd'
-          onResponderEnd(responderEvent)
-        }
+        dispatchDirect(config, 'onResponderEnd', responderEvent)
       }
       // Release
       if (isReleaseEvent) {
-        if (onResponderRelease != null) {
-          responderEvent.dispatchConfig.registrationName = 'onResponderRelease'
-          onResponderRelease(responderEvent)
-        }
+        dispatchDirect(config, 'onResponderRelease', responderEvent)
         changeCurrentResponder(emptyResponder)
       }
       // Terminate
@@ -313,20 +307,15 @@ function eventListener(domEvent: any) {
           // Only call this function is it wasn't already called during negotiation.
           if (wasNegotiated) {
             shouldTerminate = false
-          } else if (onResponderTerminationRequest != null) {
-            responderEvent.dispatchConfig.registrationName =
-              'onResponderTerminationRequest'
-            if (onResponderTerminationRequest(responderEvent) === false) {
-              shouldTerminate = false
-            }
+          } else {
+            shouldTerminate =
+              dispatchDirect(config, 'onResponderTerminationRequest', responderEvent) !==
+              false
           }
         }
 
         if (shouldTerminate) {
-          if (onResponderTerminate != null) {
-            responderEvent.dispatchConfig.registrationName = 'onResponderTerminate'
-            onResponderTerminate(responderEvent)
-          }
+          dispatchDirect(config, 'onResponderTerminate', responderEvent)
           changeCurrentResponder(emptyResponder)
           isEmulatingMouseEvents = false
           trackedTouchCount = 0
@@ -411,58 +400,28 @@ function attemptTransfer(
   const { id: currentId, node: currentNode } = currentResponder
   const { id, node } = wantsResponder
 
-  const { onResponderGrant, onResponderReject } = getResponderConfig(id)
-
+  const requested = getResponderConfig(id)
   responderEvent.bubbles = false
   responderEvent.cancelable = false
   responderEvent.currentTarget = node
 
-  // Set responder
-  if (currentId == null) {
-    if (onResponderGrant != null) {
-      responderEvent.currentTarget = node
-      responderEvent.dispatchConfig.registrationName = 'onResponderGrant'
-      onResponderGrant(responderEvent)
+  if (currentId != null) {
+    const current = getResponderConfig(currentId)
+    if (
+      dispatchDirect(
+        current,
+        'onResponderTerminationRequest',
+        responderEvent,
+        currentNode
+      ) === false
+    ) {
+      dispatchDirect(requested, 'onResponderReject', responderEvent, node)
+      return
     }
-    changeCurrentResponder(wantsResponder)
+    dispatchDirect(current, 'onResponderTerminate', responderEvent, currentNode)
   }
-  // Negotiate with current responder
-  else {
-    const { onResponderTerminate, onResponderTerminationRequest } =
-      getResponderConfig(currentId)
-
-    let allowTransfer = true
-    if (onResponderTerminationRequest != null) {
-      responderEvent.currentTarget = currentNode
-      responderEvent.dispatchConfig.registrationName = 'onResponderTerminationRequest'
-      if (onResponderTerminationRequest(responderEvent) === false) {
-        allowTransfer = false
-      }
-    }
-
-    if (allowTransfer) {
-      // Terminate existing responder
-      if (onResponderTerminate != null) {
-        responderEvent.currentTarget = currentNode
-        responderEvent.dispatchConfig.registrationName = 'onResponderTerminate'
-        onResponderTerminate(responderEvent)
-      }
-      // Grant next responder
-      if (onResponderGrant != null) {
-        responderEvent.currentTarget = node
-        responderEvent.dispatchConfig.registrationName = 'onResponderGrant'
-        onResponderGrant(responderEvent)
-      }
-      changeCurrentResponder(wantsResponder)
-    } else {
-      // Reject responder request
-      if (onResponderReject != null) {
-        responderEvent.currentTarget = node
-        responderEvent.dispatchConfig.registrationName = 'onResponderReject'
-        onResponderReject(responderEvent)
-      }
-    }
-  }
+  dispatchDirect(requested, 'onResponderGrant', responderEvent, node)
+  changeCurrentResponder(wantsResponder)
 }
 
 /* ------------ PUBLIC API ------------ */
@@ -491,38 +450,32 @@ const documentEventsBubblePhase = [
   'selectionchange',
 ]
 
-const isThestralUIResponderActive = Symbol()
-
-export function attachListeners() {
-  if (canUseDOM && !window[isThestralUIResponderActive]) {
-    window.addEventListener('blur', eventListener)
-    documentEventsBubblePhase.forEach((eventType) => {
-      document.addEventListener(eventType, eventListener)
-    })
-    documentEventsCapturePhase.forEach((eventType) => {
-      document.addEventListener(eventType, eventListener, true)
-    })
-    window[isThestralUIResponderActive] = true
-  }
+function listen(method: 'addEventListener' | 'removeEventListener') {
+  if (!canUseDOM) return
+  window[method]('blur', eventListener)
+  for (const type of documentEventsBubblePhase) document[method](type, eventListener)
+  for (const type of documentEventsCapturePhase)
+    document[method](type, eventListener, true)
 }
 
 /**
- * Register a node with the ResponderSystem.
+ * Register a node or update its handlers without interrupting a gesture.
  */
 export function addNode(id: ResponderId, node: any, config: ResponderConfig) {
+  if (responderListenersMap.size === 0) listen('addEventListener')
   setResponderId(node, id)
   responderListenersMap.set(id, config)
 }
 
-/**
- * Unregister a node with the ResponderSystem.
- */
-export function removeNode(id: ResponderId) {
-  if (currentResponder.id === id) {
+export function removeNode(id: ResponderId, node: any) {
+  if (currentResponder.id === id || responderListenersMap.size === 1) {
     terminateResponder()
   }
-  if (responderListenersMap.has(id)) {
-    responderListenersMap.delete(id)
+  setResponderId(node, null, id)
+  responderListenersMap.delete(id)
+  if (responderListenersMap.size === 0) {
+    listen('removeEventListener')
+    responderTouchHistoryStore = new ResponderTouchHistoryStore()
   }
 }
 

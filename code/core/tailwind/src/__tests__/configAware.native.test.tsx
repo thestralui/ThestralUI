@@ -164,8 +164,25 @@ describe('config-aware tokens (NATIVE) — class names follow runtime-owned valu
 
     expect(fromClass.height).toBe(style({ blockSize: '4' }).height)
     expect(fromClass.width).toBe('50%')
-    expect(fromClass.left).toBe(style({ insetInlineStart: '4' }).left)
+    expect(fromClass.start).toBe(tokens.space['4'])
+    expect(style({ insetInlineStart: '4' }).start).toBe(fromClass.start)
+    expect(fromClass.left).toBeUndefined()
     expect(fromClass.bottom).toBe(style({ insetBlockEnd: '-2' }).bottom)
+  })
+
+  test('logical position reaches Yoga alongside physical fallback edges in each direction', () => {
+    for (const direction of ['ltr', 'rtl']) {
+      const edges = { left: 1, right: 2, insetInlineStart: 7, insetInlineEnd: 11 }
+      expect(style({ direction, ...edges })).toMatchObject({
+        direction,
+        left: 1,
+        right: 2,
+        start: 7,
+        end: 11,
+      })
+      expect(style({ insetInlineEnd: 11, inset: 0 }).end).toBeUndefined()
+      expect(style({ inset: 0, insetInlineEnd: 11 }).end).toBe(11)
+    }
   })
 
   test('container sizes, zero radii, and transparent colors render on native', () => {

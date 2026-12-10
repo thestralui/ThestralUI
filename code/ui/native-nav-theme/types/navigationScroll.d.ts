@@ -1,0 +1,60 @@
+import { type RefObject } from 'react';
+import type { ScrollViewProps } from 'react-native';
+/** Combine physical overlay clearance with the insets already applied by the caller and UIKit. */
+export declare function scrollViewportForOverlay({ contentInset, scrollIndicatorInsets, automaticallyAdjustsScrollIndicatorInsets, }: ScrollViewProps, overlay: number, automaticBottom?: number, keyboard?: number): {
+    markerStyle: {
+        flex: number;
+        marginBottom: number;
+    } | {
+        marginBottom?: undefined;
+        flex: number;
+    };
+    scrollProps?: undefined;
+} | {
+    markerStyle: {
+        flex: number;
+        marginBottom: number;
+    } | {
+        marginBottom?: undefined;
+        flex: number;
+    };
+    scrollProps: {
+        contentInset: {
+            left?: number | undefined;
+            right?: number | undefined;
+            top?: number | undefined;
+            bottom: number;
+        };
+        scrollIndicatorInsets: {
+            left?: number | undefined;
+            right?: number | undefined;
+            top?: number | undefined;
+            bottom: number;
+        };
+    };
+};
+type ScrollTarget = {
+    scrollTo(options: {
+        y: number;
+        animated: boolean;
+    }): void;
+};
+type ScrollEvent = {
+    nativeEvent: {
+        contentOffset: {
+            x: number;
+            y: number;
+        };
+    };
+};
+export declare function createNavigationScrollHook(systemHeader: boolean): (scrollRef: RefObject<ScrollTarget | null>, headerHeight?: number, onScrollOffset?: (y: number) => void) => {
+    scrollViewProps: {
+        contentInsetAdjustmentBehavior: 'automatic';
+        scrollToOverflowEnabled: boolean;
+        onScrollBeginDrag(event: ScrollEvent): void;
+        onScroll(event: ScrollEvent): void;
+    };
+    scrollToTop(animated?: boolean): void;
+};
+export {};
+//# sourceMappingURL=navigationScroll.d.ts.map

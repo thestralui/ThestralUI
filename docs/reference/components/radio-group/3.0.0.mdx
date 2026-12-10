@@ -167,6 +167,18 @@ RadioGroup extends View, inheriting all the [ThestralUI standard props](/docs/co
 <PropsTable
   data={[
     {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
+    {
       name: 'dir',
       type: 'Direction',
       description: 'Use ltr or rtl to set the direction for horizontal arrow-key navigation.',
@@ -227,6 +239,18 @@ Item sizes come from the shared [Sizing](/docs/core/sizing) ladder.
 <PropsTable
   data={[
     {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
+    {
       name: 'size',
       required: false,
       type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -267,6 +291,18 @@ RadioGroup.Indicator appears only when the parent Item is checked. It extends [Y
 
 <PropsTable
   data={[
+    {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
     {
       name: 'unstyled',
       required: false,

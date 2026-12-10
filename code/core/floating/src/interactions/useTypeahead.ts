@@ -1,12 +1,13 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useEvent } from '@thestralui/use-event'
 import type { ElementProps, FloatingInteractionContext, UseTypeaheadProps } from './types'
-import { clearTimeoutIfSet, stopEvent } from './utils'
+import { stopEvent } from './utils'
 
 // typeahead: character buffer matching against list items
 // ported from floating-ui/react useTypeahead
 export function useTypeahead(
-  context: FloatingInteractionContext,
+  context: Pick<FloatingInteractionContext, 'open' | 'dataRef'> &
+    Partial<FloatingInteractionContext>,
   props: UseTypeaheadProps
 ): ElementProps {
   const { open, dataRef } = context
@@ -22,25 +23,27 @@ export function useTypeahead(
     selectedIndex = null,
   } = props
 
-  const timeoutIdRef = useRef(-1)
-  const stringRef = useRef('')
-  const prevIndexRef = useRef<number | null>(selectedIndex ?? activeIndex ?? -1)
-  const matchIndexRef = useRef<number | null>(null)
+  const initialIndex = selectedIndex ?? activeIndex ?? -1
+  const bufferRef = useRef({
+    timer: 0,
+    text: '',
+    start: initialIndex as number | null,
+    match: null as number | null,
+  })
 
   useLayoutEffect(() => {
+    const buffer = bufferRef.current
     if (open) {
-      clearTimeoutIfSet(timeoutIdRef)
-      matchIndexRef.current = null
-      stringRef.current = ''
+      clearTimeout(buffer.timer)
+      buffer.match = null
+      buffer.text = ''
     }
   }, [open])
 
   useLayoutEffect(() => {
-    // sync arrow key navigation but not typeahead navigation
-    if (open && stringRef.current === '') {
-      prevIndexRef.current = selectedIndex ?? activeIndex ?? -1
-    }
-  }, [open, selectedIndex, activeIndex])
+    const buffer = bufferRef.current
+    if (open && !buffer.text) buffer.start = initialIndex
+  }, [open, initialIndex])
 
   const setTypingChange = useEvent((value: boolean) => {
     if (!!dataRef.current.typing !== value) {
@@ -50,35 +53,31 @@ export function useTypeahead(
   })
 
   const onKeyDown = useEvent((event: React.KeyboardEvent) => {
-    function getMatchingIndex(
-      list: Array<string | null>,
-      orderedList: Array<string | null>,
-      string: string
-    ) {
-      const str = findMatch
-        ? findMatch(orderedList, string)
-        : orderedList.find(
-            (text) => text?.toLocaleLowerCase().indexOf(string.toLocaleLowerCase()) === 0
-          )
-
-      return str ? list.indexOf(str) : -1
+    const buffer = bufferRef.current
+    const listContent = listRef.current
+    if (!listContent) return
+    const { key } = event
+    function match(items: Array<string | null>) {
+      const query = buffer.text
+      const normalized = query.toLocaleLowerCase()
+      const found = findMatch
+        ? findMatch(items, query)
+        : items.find((item) => item?.toLocaleLowerCase().startsWith(normalized))
+      return found ? listContent.indexOf(found) : -1
     }
 
-    const listContent = listRef.current
-
-    if (stringRef.current.length > 0 && stringRef.current[0] !== ' ') {
-      if (getMatchingIndex(listContent, listContent, stringRef.current) === -1) {
+    if (buffer.text.length > 0 && buffer.text[0] !== ' ') {
+      if (match(listContent) === -1) {
         setTypingChange(false)
-      } else if (event.key === ' ') {
+      } else if (key === ' ') {
         stopEvent(event)
       }
     }
 
     if (
-      listContent == null ||
-      ignoreKeys.includes(event.key) ||
+      ignoreKeys.includes(key) ||
       // character key
-      event.key.length !== 1 ||
+      key.length !== 1 ||
       // modifier key
       event.ctrlKey ||
       event.metaKey ||
@@ -87,7 +86,7 @@ export function useTypeahead(
       return
     }
 
-    if (open && event.key !== ' ') {
+    if (open && key !== ' ') {
       stopEvent(event)
       setTypingChange(true)
     }
@@ -99,35 +98,27 @@ export function useTypeahead(
 
     // allows the user to cycle through items that start with the same letter
     // in rapid succession
-    if (allowRapidSuccessionOfFirstLetter && stringRef.current === event.key) {
-      stringRef.current = ''
-      prevIndexRef.current = matchIndexRef.current
+    if (allowRapidSuccessionOfFirstLetter && buffer.text === key) {
+      buffer.text = ''
+      buffer.start = buffer.match
     }
 
-    stringRef.current += event.key
-    clearTimeoutIfSet(timeoutIdRef)
-    timeoutIdRef.current = window.setTimeout(() => {
-      stringRef.current = ''
-      prevIndexRef.current = matchIndexRef.current
+    buffer.text += key
+    clearTimeout(buffer.timer)
+    buffer.timer = window.setTimeout(() => {
+      buffer.text = ''
+      buffer.start = buffer.match
       setTypingChange(false)
     }, resetMs)
 
-    const prevIndex = prevIndexRef.current
-
-    const index = getMatchingIndex(
-      listContent,
-      [
-        ...listContent.slice((prevIndex || 0) + 1),
-        ...listContent.slice(0, (prevIndex || 0) + 1),
-      ],
-      stringRef.current
-    )
+    const start = (buffer.start || 0) + 1
+    const index = match([...listContent.slice(start), ...listContent.slice(0, start)])
 
     if (index !== -1) {
       onMatch?.(index)
-      matchIndexRef.current = index
-    } else if (event.key !== ' ') {
-      stringRef.current = ''
+      buffer.match = index
+    } else if (key !== ' ') {
+      buffer.text = ''
       setTypingChange(false)
     }
   })

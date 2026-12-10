@@ -1,20 +1,17 @@
-// a namespace import rather than `require('react-native')`: the ESM native artifact
-// (`dist/esm/*.native.js`) is real ESM, where a bare `require` is not defined, and
-// `runtime.tsx` calls this at module scope. The `.default?.` reads keep the same
-// interop the require form relied on, and the CJS builds compile it back to a
-// require, so nothing changes for metro.
 import * as native from 'react-native'
 
-export function getBaseViews() {
-  const rn = native as any
+// CommonJS hosts can expose their primitives on the default export.
+const getDefault = () => (native as any).default
 
+export function getBaseViews() {
   return {
-    View: rn.View || rn.default?.View,
-    Text: rn.Text || rn.default?.Text,
-    TextAncestor: rn.unstable_TextAncestorContext,
-    NativeText: rn.unstable_NativeText,
-    StyleSheet: rn.StyleSheet || rn.default?.StyleSheet,
-    Pressable: rn.Pressable || rn.default?.Pressable,
-    getPixelRatio: (rn.PixelRatio || rn.default?.PixelRatio)?.get,
+    View: native.View || getDefault()?.View,
+    Text: native.Text || getDefault()?.Text,
+    TextAncestor: (native as any).unstable_TextAncestorContext,
+    NativeText: (native as any).unstable_NativeText,
+    StyleSheet: native.StyleSheet || getDefault()?.StyleSheet,
+    Pressable: native.Pressable || getDefault()?.Pressable,
+    isRTL: (native.I18nManager || getDefault()?.I18nManager)?.isRTL,
+    getPixelRatio: (native.PixelRatio || getDefault()?.PixelRatio)?.get,
   }
 }

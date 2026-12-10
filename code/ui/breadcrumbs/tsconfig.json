@@ -12,6 +12,9 @@
     },
     {
       "path": "../../core/use-direction"
+    },
+    {
+      "path": "../../core/helpers-thestralui"
     }
   ],
   "exclude": [

@@ -5,34 +5,16 @@
   },
   "references": [
     {
-      "path": "../../core/compose-refs"
-    },
-    {
       "path": "../../core/constants"
     },
     {
       "path": "../../core/core"
     },
     {
-      "path": "../../core/create-context"
-    },
-    {
       "path": "../../core/helpers"
     },
     {
-      "path": "../../core/start-transition"
-    },
-    {
-      "path": "../../core/use-controllable-state"
-    },
-    {
       "path": "../animate-presence"
-    },
-    {
-      "path": "../collection"
-    },
-    {
-      "path": "../dismissable"
     },
     {
       "path": "../portal"
@@ -44,7 +26,7 @@
       "path": "../text"
     },
     {
-      "path": "../visually-hidden"
+      "path": "../../core/helpers-thestralui"
     }
   ],
   "exclude": [

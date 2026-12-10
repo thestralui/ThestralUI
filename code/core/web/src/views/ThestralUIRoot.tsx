@@ -15,12 +15,14 @@ export function ThestralUIRoot({
   theme,
   isRootRoot,
   passThrough,
+  ref,
   style,
 }: {
   children: React.ReactNode
   theme: ThemeName
   isRootRoot?: boolean
   passThrough?: boolean
+  ref?: React.Ref<HTMLSpanElement>
   style?: React.CSSProperties
 }) {
   const [mounted, setMounted] = React.useState(!isRootRoot)
@@ -42,6 +44,7 @@ export function ThestralUIRoot({
 
   const contents = (
     <span
+      ref={ref}
       style={style}
       // font_body (or default font) sets all font properties via shared CSS rule
       className={`_dsp_contents ${mounted ? '' : 't_unmounted'} ${defaultFontClass}`}

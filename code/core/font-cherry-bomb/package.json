@@ -39,7 +39,8 @@
   },
   "dependencies": {
     "@thestralui/constants": "workspace:*",
-    "@thestralui/core": "workspace:*"
+    "@thestralui/core": "workspace:*",
+    "@thestralui/helpers": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

@@ -25,3 +25,26 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `children` | `(value: boolean) => ReactNode` |
+
+## `@thestralui/stacks:ContentContainer`, `@thestralui/ui:ContentContainer`, `thestralui:ContentContainer`
+
+Inherits [thestralui:View](base-view.generated.md).
+
+| Property | Type |
+| --- | --- |
+| `children?` | `ReactNode` |
+| `download?` | `string \| boolean \| undefined` |
+| `rel?` | `string \| undefined` |
+
+## `@thestralui/stacks:ResponsiveGrid`, `@thestralui/ui:ResponsiveGrid`, `thestralui:ResponsiveGrid`
+
+Inherits [thestralui:View](base-view.generated.md).
+
+| Property | Type |
+| --- | --- |
+| `children?` | `ReactNode` |
+| `download?` | `string \| boolean \| undefined` |
+| `gap?` | `number \| undefined` |
+| `minColumnWidth?` | `number \| undefined` |
+| `rel?` | `string \| undefined` |
+| Excluded inherited properties | `ref` |

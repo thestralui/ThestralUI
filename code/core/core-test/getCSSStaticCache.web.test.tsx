@@ -66,6 +66,10 @@ const referenceGetCSS = (
   const pressTarget =
     ':is([data-pressable],.t_press_target,:where(.is_View,.is_Text,.is_DOM):is(button,[role=button],[role=checkbox],[role=combobox],[role=link],[role=radio],[role=switch],[role=tab]))'
 
+  const enabledTarget = `${pressTarget}:not(:disabled,[aria-disabled=true])`
+  const editable = ':is(input,textarea,[contenteditable]:not([contenteditable=false]))'
+  const hoveredTarget = `:where(${enabledTarget}:hover:not(:has(${pressTarget}:hover)))`
+  const activeTarget = `:where(${enabledTarget}:active:not(:has(${pressTarget}:active)))`
   const designSystem = `._ovs-contain {overscroll-behavior:contain;}
 .t_unmounted .is_View, .t_unmounted .is_Text, .t_unmounted .is_DOM { transition: none !important; }
 :where(.is_View) { display: flex; align-items: stretch; flex-direction: column; flex-basis: auto; box-sizing: border-box; min-height: 0; min-width: 0; flex-shrink: 0; }
@@ -75,7 +79,21 @@ ${htmlResetCSS}
 @layer thestralui {
 :where(.t_sub_theme) { color: var(--${process.env.THESTRALUI_CSS_VARIABLE_PREFIX || ''}color); }
 ${pressTarget} { position: relative; isolation: isolate; }
+:where(${pressTarget}:not(${editable})) { -webkit-user-select: none; user-select: none; }
+:where(${pressTarget} ${editable}) { -webkit-user-select: text; user-select: text; }
+@media (hover: hover) {
+  ${hoveredTarget} { opacity: .88; }
+  ${activeTarget}:where(:hover) { opacity: .72; }
+}
+@media (hover: none) {
+  ${activeTarget} { opacity: .72; }
+}
+:where(${enabledTarget}):focus-visible { outline: 2px solid currentColor; }
+:where(${pressTarget},input.is_View,textarea.is_View):focus-visible { outline-offset: -2px; }
 :where(${pressTarget})::before { content: ''; position: absolute; inset: min(0px, calc(50% - 12px)); z-index: -1; }
+@media (forced-colors: active) {
+  :where(${pressTarget}):where([aria-selected=true],[aria-pressed=true])::after { content: ''; position: absolute; inset: 3px; border: 2px solid Highlight; border-radius: inherit; pointer-events: none; }
+}
 }
 ._dsp_contents {display:contents;}
 ._no_backdrop::backdrop {display: none;}

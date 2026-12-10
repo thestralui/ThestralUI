@@ -17,7 +17,14 @@ export * from '@thestralui/dialog'
 export * from '@thestralui/font-size'
 export * from '@thestralui/field'
 export * from '@thestralui/form'
-export * from '@thestralui/glass'
+export {
+  Glass,
+  type GlassExtraProps,
+  type GlassGroupExtraProps,
+  type GlassGroupProps,
+  type GlassProps,
+} from '@thestralui/glass'
+export { GlassButton, type GlassButtonProps } from '@thestralui/glass/action'
 export * from '@thestralui/group'
 export * from '@thestralui/react-native-media-driver'
 export * from '@thestralui/helpers-thestralui'
@@ -336,6 +343,7 @@ export {
   useDidFinishSSR,
   useEvent,
   useGet,
+  useHighContrast,
   useIsTouchDevice,
   useIsomorphicLayoutEffect,
   useMedia,

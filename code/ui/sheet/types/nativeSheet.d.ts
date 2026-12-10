@@ -2,7 +2,7 @@ import type { Ref } from 'react';
 import type { ViewInstance as View } from '@thestralui/react-native-types';
 import type { ComponentType } from 'react';
 import type { NativeSheetRenderer, SheetNativePlatforms, SheetProps } from './types.js';
-export declare function getNativeSheet(_platform: SheetNativePlatforms): ComponentType<SheetProps & {
+export declare function getNativeSheet(_platform: SheetNativePlatforms, _props?: SheetProps): ComponentType<SheetProps & {
     ref?: Ref<View>;
 }> | null;
 export declare function setupNativeSheet(_platform: SheetNativePlatforms, _Renderer: NativeSheetRenderer): void;

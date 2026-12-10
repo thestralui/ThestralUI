@@ -1,14 +1,17 @@
-import { isIos, isWeb, type ThemeState } from '@thestralui/web'
+import type { ThemeState } from '@thestralui/web'
+import {
+  getTypography,
+  useTypographyOptions,
+  type TypographyOptions,
+  type TypographyRole,
+} from '@thestralui/web/typography'
 import { useThemeWithState } from '@thestralui/web/internal-runtime'
 import { useMemo } from 'react'
 
-const fontFamily = isWeb ? 'system-ui, sans-serif' : isIos ? 'System' : 'sans-serif'
-const fonts = {
-  regular: { fontFamily, fontWeight: '400' },
-  medium: { fontFamily, fontWeight: '500' },
-  bold: { fontFamily, fontWeight: '600' },
-  heavy: { fontFamily, fontWeight: '700' },
-} as const
+function navigationFont(name: TypographyRole, options: TypographyOptions) {
+  const { family: fontFamily, weight: fontWeight } = getTypography(name, options)
+  return { fontFamily, fontWeight }
+}
 
 type ThemeTokens = Readonly<Record<string, unknown>>
 
@@ -19,13 +22,16 @@ function colorValue(token: unknown) {
 
 export function createNativeNavigationTheme(
   tokens: ThemeTokens,
-  scheme: 'light' | 'dark'
+  scheme: 'light' | 'dark',
+  typography: TypographyOptions = {}
 ) {
   const dark = scheme === 'dark'
   const background = colorValue(tokens.background) ?? (dark ? '#000000' : '#ffffff')
   const text = colorValue(tokens.color) ?? (dark ? '#ffffff' : '#000000')
   const primary =
-    colorValue(tokens['accent-background'] ?? tokens.accentBackground) ?? text
+    colorValue(tokens.accent) ??
+    colorValue(tokens['accent-background'] ?? tokens.accentBackground) ??
+    text
   const border =
     colorValue(tokens['border-color'] ?? tokens.borderColor) ??
     (dark ? '#383838' : '#d8d8d8')
@@ -43,7 +49,12 @@ export function createNativeNavigationTheme(
       notification,
       inactive,
     },
-    fonts,
+    fonts: {
+      regular: navigationFont('body', typography),
+      medium: navigationFont('eyebrow', typography),
+      bold: navigationFont('label', typography),
+      heavy: navigationFont('title', typography),
+    },
   }
 }
 
@@ -91,13 +102,25 @@ const subscription = { needsUpdate: () => true }
 export function useNativeNavigationTheme() {
   const [tokens, state]: [ThemeTokens, Pick<ThemeState, 'scheme'>] =
     useThemeWithState(subscription)
+  const typography = useTypographyOptions()
   const scheme = state.scheme ?? 'light'
   return useMemo(() => {
-    const theme = createNativeNavigationTheme(tokens, scheme)
+    const theme = createNativeNavigationTheme(tokens, scheme, typography)
     return {
       theme,
+      surfaces: {
+        hover:
+          colorValue(tokens['background-hover'] ?? tokens.backgroundHover) ??
+          theme.colors.border,
+        press:
+          colorValue(tokens['background-press'] ?? tokens.backgroundPress) ??
+          theme.colors.border,
+        selected:
+          colorValue(tokens['background-active'] ?? tokens.backgroundActive) ??
+          theme.colors.card,
+      },
       nativeStackScreenOptions: getNativeStackScreenOptions(theme),
       tabScreenOptions: getTabScreenOptions(theme),
     }
-  }, [tokens, scheme])
+  }, [tokens, scheme, typography])
 }

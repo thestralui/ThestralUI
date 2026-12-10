@@ -2536,6 +2536,20 @@ export declare const defaultConfig: {
             readonly 'brand-950': string;
         };
     };
+    highContrastThemes: {
+        light: {
+            'border-color': string;
+            'border-color-disabled': string;
+            'outline-color': string;
+            'placeholder-color': string;
+        };
+        dark: {
+            'border-color': string;
+            'border-color-disabled': string;
+            'outline-color': string;
+            'placeholder-color': string;
+        };
+    };
     animations: import("@thestralui/web").AnimationDriverWithAnimatedNumbers<{
         readonly quickest: {
             readonly duration: 120;

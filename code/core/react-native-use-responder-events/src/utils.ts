@@ -57,8 +57,8 @@ function getResponderId(node: any): number | null {
 /**
  * Store the responderId on a host node
  */
-export function setResponderId(node: any, id: any) {
-  if (node != null) {
+export function setResponderId(node: any, id: any, previousId?: any) {
+  if (node != null && (previousId === undefined || getResponderId(node) === previousId)) {
     node[keyName] = id
   }
 }

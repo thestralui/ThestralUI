@@ -25,6 +25,10 @@ clamp = export declare function clamp(value: number, [min, max]: [number, number
 composeEventHandlers = export declare function composeEventHandlers<E extends Events>(og?: EventHandler<E> | null, next?: EventHandler<E> | null, { checkDefaultPrevented }?: {
     checkDefaultPrevented?: boolean | undefined;
 }): EventHandler<E> | undefined;
+createFont = export declare function createFont<A extends {
+    size: object;
+    family?: unknown;
+}>(font: A): A;
 cssShorthandLonghands = cssShorthandLonghands: {
     borderBottomColor: true;
     borderBottomStyle: true;
@@ -49,6 +53,7 @@ cssShorthandLonghands = cssShorthandLonghands: {
 getThemeClassNames = export declare function getThemeClassNames(name: string, isRoot?: boolean, schemeAuthored?: boolean): string;
 getThemeScheme = export declare function getThemeScheme(name: string): 'light' | 'dark' | undefined;
 getTokenCategoryName = export declare function getTokenCategoryName(code: number): TokenCategoryName | undefined;
+needsDefaultAndroidTypeface = export declare function needsDefaultAndroidTypeface(family: unknown, weight: unknown): boolean;
 nonAnimatableStyleProps = nonAnimatableStyleProps: {
     WebkitBoxOrient: true;
     WebkitLineClamp: true;
@@ -87,6 +92,7 @@ nonAnimatableStyleProps = nonAnimatableStyleProps: {
     fontFamily: true;
     fontStyle: true;
     fontVariant: true;
+    fontVariationSettings: true;
     gridColumn: true;
     gridColumnEnd: true;
     gridColumnGap: true;
@@ -2034,6 +2040,7 @@ stylePropsTextOnly = stylePropsTextOnly: {
     fontSize: true;
     fontStyle: true;
     fontVariant: true;
+    fontVariationSettings: true;
     fontWeight: true;
     letterSpacing: true;
     lineHeight: true;

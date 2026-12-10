@@ -1,0 +1,79 @@
+{
+  "name": "@thestralui/glass",
+  "version": "4.0.0",
+  "license": "UNLICENSED",
+  "source": "index.js",
+  "files": [
+    "*.js",
+    "*.cjs",
+    "*.d.ts",
+    "*.d.cts"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./index.cjs",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": {
+        "react-native": "./index.d.ts",
+        "browser": "./index.d.ts",
+        "module": "./index.d.ts",
+        "import": "./index.d.ts",
+        "require": "./index.d.cts",
+        "default": "./index.d.ts"
+      },
+      "react-native": "./index.js",
+      "browser": "./index.js",
+      "module": "./index.js",
+      "import": "./index.js",
+      "require": "./index.cjs",
+      "default": "./index.js"
+    },
+    "./native": {
+      "types": {
+        "react-native": "./n.js",
+        "browser": "./n.js",
+        "module": "./n.js",
+        "import": "./n.js",
+        "require": "./n.cjs",
+        "default": "./n.js"
+      },
+      "react-native": "./n.js",
+      "browser": "./n.js",
+      "module": "./n.js",
+      "import": "./n.js",
+      "require": "./n.cjs",
+      "default": "./n.js"
+    },
+    "./action": {
+      "types": {
+        "react-native": "./a.js",
+        "browser": "./a.js",
+        "module": "./a.js",
+        "import": "./a.js",
+        "require": "./a.cjs",
+        "default": "./a.js"
+      },
+      "react-native": "./a.js",
+      "browser": "./a.js",
+      "module": "./a.js",
+      "import": "./a.js",
+      "require": "./a.cjs",
+      "default": "./a.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {},
+  "scripts": {},
+  "dependencies": {
+    "@thestralui/glass-runtime": "workspace:*"
+  },
+  "devDependencies": {},
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "peerDependenciesMeta": {},
+  "module:jsx": "./index.js"
+}

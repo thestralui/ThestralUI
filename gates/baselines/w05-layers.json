@@ -1,11 +1,11 @@
 {
   "entries": [
     {
-      "fingerprint": "7e8cb2fec5d81ccdd19b69718da941e71782834ceefa3b67f691889939311b0d",
+      "fingerprint": "45cdc24199bfbd362af1ea4775ddf4a34651525186fe2f12d882f9f10a2301e7",
       "path": "code/core/config/src/v6.ts",
       "rule": "default-css-outside-thestralui-layer",
       "owner": "thestral-ui",
-      "reason": "The default config emits unlayered CSS unless THESTRALUI_CSS_LAYER is set. Changing the default precedence needs a consumer compatibility decision.",
+      "reason": "The v6 generator now nests the prefers-contrast query inside the shared theme rule. The default CSS stays unlayered unless THESTRALUI_CSS_LAYER is set, preserving precedence for existing consumers.",
       "expires": "2027-03-01"
     },
     {

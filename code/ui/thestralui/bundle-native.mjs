@@ -2,8 +2,14 @@
 
 import { bundleNative } from '@thestralui/native-bundle'
 
-// Glass's optional native peers resolve from the app at runtime, not at bundle time.
-const external = ['@thestralui/native-registry', 'expo-glass-effect', 'expo-blur']
+// The app supplies the device hosts used by Glass and Sheet.
+const external = [
+  '@thestralui/native-registry',
+  'expo-modules-core',
+  'expo-glass-effect',
+  'expo-blur',
+  'react-native-screens/experimental',
+]
 
 // Bundle for production (native.cjs)
 await bundleNative({

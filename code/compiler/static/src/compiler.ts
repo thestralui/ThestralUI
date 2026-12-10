@@ -165,6 +165,8 @@ const compilerPackageVersions = ['@thestralui/compiler-core', '@thestralui/stati
   }
 )
 
+export const compilerBuildHash: string = contentHash(compilerPackageVersions.join('\n'))
+
 /**
  * The non-module half of every plan cache key. Null when the project named no
  * stamp sources: a stamp that cannot see a config change is worse than no

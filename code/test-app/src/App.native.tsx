@@ -3,7 +3,7 @@ import { setupGestureHandler } from '@thestralui/native/setup-gesture-handler'
 import { useFonts } from 'expo-font'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect, useState } from 'react'
-import { Linking, LogBox, ScrollView, Text, useColorScheme } from 'react-native'
+import { Linking, LogBox, Platform, ScrollView, Text, useColorScheme } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
 import { LaunchArguments } from 'react-native-launch-arguments'
@@ -136,6 +136,7 @@ export default function App() {
   const [loaded] = useFonts({
     Inter: require('@thestralui/font-inter/otf/Inter-Medium.otf'),
     InterBold: require('@thestralui/font-inter/otf/Inter-Bold.otf'),
+    SheetStatusSymbols: require('./assets/SheetStatusSymbols.ttf'),
   })
   if (!loaded) return null
 
@@ -151,7 +152,8 @@ export default function App() {
       {enabled(args.disableKeyboardController) ? (
         screen
       ) : (
-        <KeyboardProvider>{screen}</KeyboardProvider>
+        // On iOS, preloading focuses a hidden text field before the user requests a keyboard.
+        <KeyboardProvider preload={Platform.OS !== 'ios'}>{screen}</KeyboardProvider>
       )}
     </GestureHandlerRootView>
   )

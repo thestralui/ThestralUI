@@ -12,6 +12,7 @@ import {
 } from '@thestralui/core'
 import {
   Sheet as SheetBehavior,
+  SheetSectionRail,
   type SheetProps,
   useSheetContext,
 } from '@thestralui/sheet'
@@ -104,6 +105,7 @@ const sheetParts = {
   Overlay: SheetOverlay,
   Handle: SheetHandle,
   ScrollView: SheetScrollView,
+  SectionRail: SheetSectionRail,
 }
 
 type SheetRef = GetRef<typeof SheetBehavior.Root>

@@ -1,15 +1,15 @@
+import type { TextStyle as NativeTextStyle } from '@thestralui/react-native-types'
 // leaf subpath on purpose, see grammarConfig
 import { getTransitionResolver } from '@thestralui/animation-helpers/transitionResolver'
 import { isAndroid, isClient, supportsDynamicColorIOS } from '@thestralui/constants'
 import {
   StyleObjectIdentifier,
   StyleObjectRules,
+  needsDefaultAndroidTypeface,
   nonAnimatableStyleProps,
   stylePropsAll,
   stylePropsInput,
-  stylePropsText,
   stylePropsTransform,
-  validStyles as validStylesView,
 } from '@thestralui/helpers'
 import {
   addTransformValue,
@@ -17,7 +17,6 @@ import {
   finalizeTransformAccumulator,
   getTransformPartKeys,
   grammarMaxNonPlatformDepth,
-  namedCssColors,
   removeTransformValue,
 } from '@thestralui/style-grammar/runtime'
 import { getConfig, getConfigMaybe, getFont, getSetting } from '../config'
@@ -50,8 +49,6 @@ import type {
 import { stylePieceSymbol } from '../types'
 import {
   type AtomicSlotEntry,
-  addComposition,
-  canGenerateCSS,
   flushDirectStyles,
   registerAtomicSlot,
 } from './getCSSStylesAtomic'
@@ -63,8 +60,26 @@ import {
 } from './borderComponents'
 import { fixStyles } from './expandStyles'
 import { getConfigRevisionState } from './grammarConfig'
-import { mediaState as globalMediaState, mediaKeyMatch } from './mediaState'
-import { getStyleStaticConfig, type StyleStaticConfig } from './styleStaticConfig'
+import { mediaState as globalMediaState } from './mediaState'
+import {
+  type Condition,
+  conditionValue,
+  conditionKey,
+  conditionSelector,
+  conditionTheme,
+  conditionWrappers,
+  conditionResolvedFlag,
+  conditionPlatformPseudoFlag,
+  setConditionUnresolved,
+  commitCondition,
+  conditionFromKey,
+  classifyConditionalObject,
+} from './styleCondition'
+import {
+  getComponentStyleProps,
+  getStyleStaticConfig,
+  type StyleStaticConfig,
+} from './styleStaticConfig'
 import { mergeFrontendCondition, type FrontendClassSink } from './styleFrontend'
 import { nativeTextInputColorProps, normalizeNativeStyle } from './nativeStyleEngine'
 import { warnOnce, warnRefusedValue } from './warnOnce'
@@ -98,12 +113,9 @@ import {
 } from './styleProvenance'
 import { THEME_REF_PREFIX } from './themeRef'
 import { transformsToString } from './transformsToString'
-import {
-  isStylePiece,
-  isStylePieceCacheable,
-  setStylePieceCompiler,
-  setStylePieceResolver,
-} from '../style'
+import { isStylePiece, isStylePieceCacheable, setStylePieceCompiler } from '../style'
+import { styleSlot, webStyleProperty } from './styleSlot'
+import { webFlex, webShadow, writeWebTransform } from './webStyleValues'
 
 export { STYLE_TOKEN_PROVENANCE_KEY, getStyleTokenProvenance } from './styleProvenance'
 export type {
@@ -112,6 +124,11 @@ export type {
   StyleTokenBinding,
   StyleTokenProvenance,
 } from './styleProvenance'
+
+// Metro minifies each module separately. Keep this build-time decision next to
+// the branches that emit classes so an island retains only inline resolution.
+const canGenerateCSS =
+  process.env.THESTRALUI_TARGET === 'web' && process.env.THESTRALUI_RUNTIME !== 'island'
 
 const isProd = process.env.NODE_ENV === 'production'
 export { styleOriginalValues }
@@ -146,299 +163,6 @@ export type StyleSplitter = (
   animationDriver?: AnimationDriverLike | null,
   styleStaticConfig?: StyleStaticConfig
 ) => null | GetStyleResult
-
-// ── conditions ───────────────────────────────────────────────────────────────
-
-type Condition = [
-  value: number,
-  platformRank: number,
-  key: string,
-  selector: string,
-  theme: string,
-  wrappers: string[],
-  atoms: string[],
-  ranks: number[],
-] & { problem?: string }
-
-const conditionValue = 0
-const conditionPlatform = 1
-const conditionKey = 2
-const conditionSelector = 3
-const conditionTheme = 4
-const conditionWrappers = 5
-const conditionAtoms = 6
-const conditionRanks = 7
-
-const conditionResolvedFlag = 16
-const conditionPlatformPseudoFlag = 32
-
-function createCondition(parent?: Condition | null): Condition {
-  return parent
-    ? [
-        parent[conditionValue] & 63,
-        parent[conditionPlatform],
-        '',
-        parent[conditionSelector],
-        parent[conditionTheme],
-        parent[conditionWrappers].slice(),
-        parent[conditionAtoms].slice(),
-        parent[conditionRanks].slice(),
-      ]
-    : [19, 0, '', '', '', [], [], []]
-}
-
-function setConditionUnresolved(condition: Condition, name = '') {
-  condition[conditionValue] &= ~conditionResolvedFlag
-  if (!isProd && process.env.NODE_ENV !== 'production') condition.problem ||= name
-}
-
-function appendConditionWrapper(condition: Condition, wrapper: string) {
-  const wrappers = condition[conditionWrappers]
-  if (!wrappers.includes(wrapper)) wrappers.push(wrapper)
-}
-
-function resolveConditionModifier(
-  state: GetStyleState,
-  condition: Condition,
-  authored: string
-) {
-  const compiled = getConfigRevisionState(state.conf)
-  const modifier = compiled.resolveCondition(authored)
-  if (!modifier) {
-    setConditionUnresolved(condition, authored)
-    return
-  }
-  const [name, kind, rank] = modifier
-
-  const atoms = condition[conditionAtoms]
-  let atomIndex = 0
-  while (atomIndex < atoms.length && atoms[atomIndex] < name) atomIndex++
-  if (atoms[atomIndex] === name) return
-  for (let index = atoms.length; index > atomIndex; index--)
-    atoms[index] = atoms[index - 1]
-  atoms[atomIndex] = name
-
-  if (kind === 3) {
-    condition[conditionPlatform] = Math.max(condition[conditionPlatform], rank)
-    if (!modifier[6]) {
-      condition[conditionValue] &= ~3
-    }
-    return
-  }
-
-  const precedence =
-    kind === 2
-      ? 1 + Math.min(rank, 63)
-      : kind === 6
-        ? 65 + Math.min(rank, 63)
-        : kind === 4
-          ? 129
-          : kind === 5
-            ? 161 + rank
-            : 225 + rank
-  const ranks = condition[conditionRanks]
-  let rankIndex = 0
-  while (rankIndex < ranks.length && ranks[rankIndex] >= precedence) rankIndex++
-  for (let index = ranks.length; index > rankIndex; index--)
-    ranks[index] = ranks[index - 1]
-  ranks[rankIndex] = precedence
-
-  const buildCSS = canGenerateCSS && state.flatShouldDoClasses
-  if (kind === 2) {
-    const query = modifier[3]
-    if (!query) return setConditionUnresolved(condition, name)
-    if (buildCSS) appendConditionWrapper(condition, `@media ${query}`)
-    if (!state.flatMediaState?.[name]) condition[conditionValue] &= ~1
-    ;(state.flatMediaKeys ||= new Set()).add(name)
-    return
-  }
-  if (kind === 4) {
-    if (process.env.THESTRALUI_TARGET === 'native') condition[conditionTheme] = name
-    if (buildCSS) condition[conditionSelector] += `:where(.t_${name}, .t_${name} *)`
-    if (
-      state.flatThemeName !== name &&
-      state.flatThemeName?.startsWith(`${name}_`) !== true
-    ) {
-      condition[conditionValue] &= ~1
-    }
-    return
-  }
-  if (kind === 6) {
-    const size = modifier[4]!
-    const containerName = modifier[5]!
-    const groupName = `@${containerName}`
-    if (buildCSS) {
-      const query = modifier[3]
-      appendConditionWrapper(
-        condition,
-        containerName ? `@container ${containerName} ${query}` : `@container ${query}`
-      )
-    }
-    const component = state.componentState.group?.[groupName]
-    const context = state.flatGroupContext?.[groupName]
-    if (
-      !isProd &&
-      process.env.NODE_ENV === 'development' &&
-      containerName &&
-      !component &&
-      !context &&
-      state.flatGroupContext?.[containerName]
-    ) {
-      warnOnce(
-        `group-container:${containerName}`,
-        `@${size}/${containerName}: targets group="${containerName}", but groups no longer establish query containers. Add container="${containerName}" to that group.`
-      )
-    }
-    const match = component?.media?.[size]
-    if (
-      !(match ?? (context?.state.layout && mediaKeyMatch(size, context.state.layout)))
-    ) {
-      condition[conditionValue] &= ~1
-    }
-    ;(state.flatGroupKeys ||= new Set()).add(groupName)
-    ;(state.flatGroupMedia ||= new Set()).add(size)
-    return
-  }
-
-  const selector = modifier[3]!
-  if (kind === 5) {
-    const groupName = modifier[4]!
-    if (buildCSS) {
-      condition[conditionSelector] += `:where(.t_group_${groupName}${selector} *)`
-    }
-    const component = state.componentState.group?.[groupName]
-    const context = state.flatGroupContext?.[groupName]
-    if (!(component?.pseudo ?? context?.state.pseudo)?.[modifier[5]!]) {
-      condition[conditionValue] &= ~1
-    }
-    ;(state.flatGroupKeys ||= new Set()).add(groupName)
-  } else {
-    if (rank === 0 || rank === 2 || rank === 4) {
-      condition[conditionValue] |= conditionPlatformPseudoFlag
-    } else if (rank === 6) {
-      condition[conditionValue] |= 4
-    } else if (rank === 7) {
-      condition[conditionValue] |= 8
-    }
-    if (buildCSS) {
-      condition[conditionSelector] +=
-        `:where(${selector}${selector[0] === '.' ? `, ${selector} *` : ''})`
-    }
-    const component = state.componentState
-    const active =
-      rank === 1
-        ? component.focusWithin
-        : rank === 3
-          ? component.focusVisible
-          : rank === 4
-            ? component.press || component.pressIn
-            : rank === 5
-              ? component.disabled || state.props.disabled
-              : rank === 6
-                ? component.unmounted
-                : rank === 7
-                  ? state.styleProps.isExiting
-                  : component[name]
-    if (!active) condition[conditionValue] &= ~1
-    if (selector[0] === ':') (state.flatStateKeys ||= new Set()).add(name)
-  }
-  if (rank === 0 && buildCSS) {
-    appendConditionWrapper(condition, '@media (hover: hover)')
-  }
-}
-
-/** resolve a colon-joined condition text (an object key) into the cursor */
-function resolveConditionText(state: GetStyleState, condition: Condition, text: string) {
-  let start = 0
-  for (let index = 0; index <= text.length; index++) {
-    if (index !== text.length && text.charCodeAt(index) !== 58) continue
-    if (index === start) {
-      setConditionUnresolved(condition)
-      return
-    }
-    if (!(condition[conditionValue] & conditionResolvedFlag)) return
-    resolveConditionModifier(state, condition, text.slice(start, index))
-    start = index + 1
-  }
-}
-
-/** pack the accumulated cursor into the condition number, enforcing depth */
-function commitCondition(condition: Condition): number {
-  if (!(condition[conditionValue] & conditionResolvedFlag)) {
-    condition[conditionValue] = 0
-    return 0
-  }
-  const atoms = condition[conditionAtoms]
-  condition[conditionKey] = atoms.join(':')
-  const ranks = condition[conditionRanks]
-  const depth = ranks.length
-  if (depth > 5) {
-    if (!isProd && process.env.NODE_ENV !== 'production') {
-      throw new Error(
-        `a flat value clause supports at most 5 non-platform conditions; received ${depth} in "${condition[conditionKey]}:"`
-      )
-    }
-    return 0
-  }
-  let precedence = condition[conditionPlatform] * 6 + depth
-  for (let index = 0; index < 5; index++) {
-    precedence = precedence * 256 + (ranks[index] || 0)
-  }
-  const value = precedence * 256 + condition[conditionValue]
-  condition[conditionValue] = value
-  return value
-}
-
-function conditionFromKey(state: GetStyleState, key: string, parent?: Condition | null) {
-  if (!key) return createCondition(parent)
-  if (!parent) {
-    // one element's props name the same conditions over and over (`web:` and
-    // `hover:` on width, height, margin, background...). a committed condition
-    // is immutable and reads only pass-fixed state, so resolve each key once.
-    // shouldDoClasses can flip mid-pass and changes what gets built, so it
-    // scopes the cache.
-    const direct = state as DirectState
-    let cache = direct.flatConditions
-    if (
-      cache === undefined ||
-      direct.flatConditionsClassed !== state.flatShouldDoClasses
-    ) {
-      cache = direct.flatConditions = new Map()
-      direct.flatConditionsClassed = state.flatShouldDoClasses
-    }
-    const known = cache.get(key)
-    if (known !== undefined) return known
-    const resolved = createCondition(null)
-    resolveConditionText(state, resolved, key)
-    commitCondition(resolved)
-    cache.set(key, resolved)
-    return resolved
-  }
-  const condition = createCondition(parent)
-  resolveConditionText(state, condition, key)
-  commitCondition(condition)
-  return condition
-}
-
-// does this object's first key open a resolvable modifier chain, or does it
-// name a `default`? the probe resolves through a scratch cursor and the
-// caller's own enumeration does the contribution.
-function classifyConditionalObject(
-  value: Record<string, any>,
-  state: GetStyleState | null,
-  isChain?: (chain: string) => boolean,
-  firstCondition?: Condition
-): number {
-  if ('default' in value) return -1
-  for (const key in value) {
-    if (!key.length) return 0
-    if (!state) return isChain?.(key) ? 1 : 0
-    const condition = firstCondition || createCondition()
-    resolveConditionText(state, condition, key)
-    return commitCondition(condition)
-  }
-  return 0
-}
 
 type StylePass = any[]
 
@@ -500,6 +224,19 @@ function effectiveLifecycleKeys(keys?: Set<string>) {
     )
   }
   return out
+}
+
+const nativeWebRoles: Record<string, string | null> = {
+  adjustable: 'slider',
+  header: 'heading',
+  image: 'img',
+  imagebutton: 'button',
+  keyboardkey: null,
+  none: 'presentation',
+  summary: 'region',
+  tabbar: 'tablist',
+  text: null,
+  togglebutton: 'button',
 }
 
 function contributeProp(
@@ -752,9 +489,13 @@ function contributeProp(
     for (let index = 0; index < length; index++) {
       const style = isArray ? valInit[index] : valInit
       if (!style) continue
+      if (Array.isArray(style)) {
+        contributeProp(pass, 'style', style)
+        continue
+      }
       if (isStylePiece(style)) {
         if (
-          process.env.THESTRALUI_TARGET === 'web' &&
+          canGenerateCSS &&
           styleState.flatShouldDoClasses &&
           applyStylePieceClasses(styleState, style, sourceLayerStyle)
         ) {
@@ -919,7 +660,7 @@ function contributeProp(
     // only text has the native selectable prop. consume the authoring name on
     // either host so a view never receives a text-only host attribute.
     if (keyInit === 'userSelect') {
-      if (isText) viewProps.selectable = valInit !== 'none'
+      if (isText && valInit != null) viewProps.selectable = valInit !== 'none'
       return
     }
     if (!isValidStyleKeyInit) {
@@ -983,6 +724,49 @@ function contributeProp(
         if (!variants?.disabled && !isHOC) {
           return
         }
+      }
+
+      if (!isHOC && keyInit === 'accessibilityLabel') {
+        viewProps['aria-label'] ??= valInit
+        return
+      }
+      if (!isHOC && keyInit === 'accessibilityLabelledBy') {
+        viewProps['aria-labelledby'] ??= Array.isArray(valInit)
+          ? valInit.join(' ')
+          : valInit
+        return
+      }
+      if (!isHOC && keyInit === 'accessibilityRole') {
+        viewProps.role ??= Object.hasOwn(nativeWebRoles, valInit)
+          ? nativeWebRoles[valInit]
+          : valInit
+        return
+      }
+      if (!isHOC && keyInit === 'accessibilityLiveRegion') {
+        viewProps['aria-live'] ??= valInit === 'none' ? 'off' : valInit
+        return
+      }
+      if (!isHOC && keyInit === 'accessibilityState') {
+        const role = props.role ?? props.accessibilityRole
+        const toggle = role === 'togglebutton'
+        const button =
+          role === 'button' ||
+          toggle ||
+          (!role && (props.onPress || elementType === 'button'))
+        for (const state of [
+          'busy',
+          'checked',
+          'disabled',
+          'expanded',
+          'selected',
+        ] as const) {
+          if (valInit?.[state] == null) continue
+          const pressed =
+            (state === 'selected' && button) || (state === 'checked' && toggle)
+          const name = pressed ? 'aria-pressed' : `aria-${state}`
+          viewProps[name] ??= valInit[state]
+        }
+        return
       }
 
       if (keyInit === 'testID') {
@@ -1244,11 +1028,7 @@ export const getSplitStyles: StyleSplitter = (
   const viewProps: GetStyleResult['viewProps'] = {}
   const mediaState = styleProps.mediaState || globalMediaState
 
-  let shouldDoClasses =
-    process.env.THESTRALUI_RUNTIME !== 'island' &&
-    acceptsClassName &&
-    process.env.THESTRALUI_TARGET === 'web' &&
-    !styleProps.noClass
+  let shouldDoClasses = canGenerateCSS && acceptsClassName && !styleProps.noClass
 
   const rulesToInsert: RulesToInsert =
     process.env.THESTRALUI_TARGET === 'native' ? (undefined as any) : {}
@@ -1268,13 +1048,7 @@ export const getSplitStyles: StyleSplitter = (
   if (staticPassthroughClassName) {
     shouldDoClasses = false
   }
-  const validStyles =
-    staticConfig.validStyles ||
-    (staticConfig.isInput
-      ? stylePropsInput
-      : staticConfig.isText
-        ? stylePropsText
-        : validStylesView)
+  const validStyles = getComponentStyleProps(staticConfig)
 
   if (!isProd && process.env.NODE_ENV === 'development' && (globalThis as any).time) {
     // @ts-expect-error
@@ -1450,11 +1224,7 @@ export const getSplitStyles: StyleSplitter = (
         styleState.fontFamily = baseValue
       }
       const piece = styleStaticConfig.baseStylePieces?.[key]
-      if (
-        piece &&
-        process.env.THESTRALUI_TARGET === 'web' &&
-        styleState.flatShouldDoClasses
-      ) {
+      if (piece && canGenerateCSS && styleState.flatShouldDoClasses) {
         if (!appliedBaseStylePieces?.has(piece)) {
           if (applyStylePieceClasses(styleState, piece, sourceLayerBase)) {
             ;(appliedBaseStylePieces ||= new Set()).add(piece)
@@ -1718,7 +1488,15 @@ export const getSplitStyles: StyleSplitter = (
           getVariableValue(authored.face?.[weight]?.[faceStyle]) ===
             getVariableValue(authored.family)
       }
-      if (overrideFace) {
+      if (
+        needsDefaultAndroidTypeface(style.fontFamily, weight) &&
+        (!overrideFace || overrideFace === style.fontFamily) &&
+        (isAndroid || (styleProps.isStatic && nativeSystemFont))
+      ) {
+        // The compiler selects the Android default on the device; a live native
+        // host can use it directly. Preserve the exact requested weight in both.
+        if (!styleProps.isStatic) delete style.fontFamily
+      } else if (overrideFace) {
         style.fontFamily = overrideFace
         styleState.fontFamily = overrideFace
         // If we pass both font family (e.g. InterBold) and a font weight (e.g. 900), android gets confused and just shows the default font, so we remove these:
@@ -1973,7 +1751,7 @@ type CompiledStylePiece = {
 const compiledStylePieces = new WeakMap<StylePiece, CompiledStylePiece>()
 
 const compileStylePieceRuntime = (piece: StylePiece, layer: 'base' | 'style') => {
-  if (process.env.THESTRALUI_TARGET !== 'web') return
+  if (!canGenerateCSS) return
   const conf = getConfigMaybe()
   if (!conf) return
   const themeName = Object.keys(conf.themes)[0] || ''
@@ -2024,9 +1802,13 @@ const compileStylePieceRuntime = (piece: StylePiece, layer: 'base' | 'style') =>
   if (isClient) insertStyleRules(split.rulesToInsert)
 }
 
-setStylePieceCompiler(compileStylePieceRuntime)
+setStylePieceCompiler(compileStylePieceRuntime, resolveStylePieceForTheme)
 
-setStylePieceResolver((piece, theme, themeName) => {
+export function resolveStylePieceForTheme(
+  piece: StylePiece,
+  theme: ThemeParsed,
+  themeName: string
+) {
   const split = getSplitStyles(
     { style: piece },
     stylePieceStaticConfig,
@@ -2038,8 +1820,10 @@ setStylePieceResolver((piece, theme, themeName) => {
       resolveValues: 'value',
     }
   )
-  return (split?.style || {}) as TextStyle
-})
+  // The splitter types every host as a View. Text pieces also retain their
+  // resolved font properties in this same inline object.
+  return (split?.style ?? {}) as TextStyle & NativeTextStyle
+}
 
 const resolvedStylePieceCache = new WeakMap<StylePiece, WeakMap<object, TextStyle>>()
 
@@ -2367,7 +2151,6 @@ type HOCClassNames = [
 type DirectState = GetStyleState & {
   // set while a plain style prop value contributes, so its record stays inline
   flatInlineStyleProp?: boolean
-  flatValueScope?: ValueScopeCache
   flatConditions?: Map<string, Condition>
   flatConditionsClassed?: boolean
   flatPass?: StylePass
@@ -2399,84 +2182,6 @@ const recordNormalize = 2
 const recordRetract = 4
 const recordDefault = 8
 const recordCSS = 16
-
-// react-native spells its RTL-aware props the way a dropped CSS draft did
-// (padding-start, border-end-color, border-top-start-radius, start/end). No
-// browser implements those, so the rules generated for them were inert and the
-// props did nothing on web. rename them onto the CSS logical properties that
-// are RTL-aware in exactly the same way (#3099)
-const webRTLRenames: Record<string, string> = {
-  marginHorizontal: 'marginInline',
-  marginVertical: 'marginBlock',
-  paddingHorizontal: 'paddingInline',
-  paddingVertical: 'paddingBlock',
-  writingDirection: 'direction',
-  paddingStart: 'paddingInlineStart',
-  paddingEnd: 'paddingInlineEnd',
-  marginStart: 'marginInlineStart',
-  marginEnd: 'marginInlineEnd',
-  borderStartWidth: 'borderInlineStartWidth',
-  borderEndWidth: 'borderInlineEndWidth',
-  borderStartColor: 'borderInlineStartColor',
-  borderEndColor: 'borderInlineEndColor',
-  borderStartStyle: 'borderInlineStartStyle',
-  borderEndStyle: 'borderInlineEndStyle',
-  // css orders these block-then-inline, so top-start is start-start
-  borderTopStartRadius: 'borderStartStartRadius',
-  borderTopEndRadius: 'borderStartEndRadius',
-  borderBottomStartRadius: 'borderEndStartRadius',
-  borderBottomEndRadius: 'borderEndEndRadius',
-  start: 'insetInlineStart',
-  end: 'insetInlineEnd',
-}
-
-// the property vocabulary is small and its strings are interned, so these
-// per-property classifications resolve once per process instead of running
-// their string tests on every value of every pass
-const webStyleProperties = new Map<string, string>()
-function webStyleProperty(property: string) {
-  let web = webStyleProperties.get(property)
-  if (web === undefined) {
-    web = webRTLRenames[property] || property
-    webStyleProperties.set(property, web)
-  }
-  return web
-}
-
-const styleSlots = new Map<string, string>()
-function styleSlot(property: string) {
-  let slot = styleSlots.get(property)
-  if (slot === undefined) styleSlots.set(property, (slot = classifyStyleSlot(property)))
-  return slot
-}
-
-function classifyStyleSlot(property: string) {
-  return property.startsWith('border')
-    ? property.includes('Radius')
-      ? 'borderRadius'
-      : 'border'
-    : property.startsWith('margin')
-      ? 'margin'
-      : property.startsWith('padding')
-        ? 'padding'
-        : property.startsWith('background')
-          ? 'background'
-          : property.startsWith('textDecoration')
-            ? 'textDecoration'
-            : property.includes('flex')
-              ? 'flex'
-              : property.startsWith('transition')
-                ? 'transition'
-                : property.startsWith('overflow')
-                  ? 'overflow'
-                  : property === 'top' ||
-                      property === 'right' ||
-                      property === 'bottom' ||
-                      property === 'left' ||
-                      property.startsWith('inset')
-                    ? 'inset'
-                    : property
-}
 
 function writeStyleRecord(
   state: GetStyleState,
@@ -2589,7 +2294,7 @@ function completeResolvedStyles(state: GetStyleState, merge: MergeStyle = mergeS
     const offset = shadow[1] || { width: 0, height: 0 }
     const color = normalizeColor(shadow[0], shadow[2] ?? 1)
     if (color) {
-      const next = `${shadowUnit(offset.width)} ${shadowUnit(offset.height)} ${shadowUnit(shadow[3])} ${color}`
+      const next = webShadow(offset, shadow[3], color)
       emitProperty(
         state,
         'boxShadow',
@@ -2792,311 +2497,7 @@ const borderTargets: Record<string, string[]> = {
   borderInline: ['InlineStart', 'InlineEnd'],
 }
 
-let valueCacheConf: unknown
-let valueCacheRevision = -1
-// themeObject -> `${themeName}\u001f${resolveValues}` -> property -> raw -> resolved
-type ValueMaps = { direct: Map<string, any>; embedded?: Map<string, any> }
-type ValueScopeCache = Map<string, ValueMaps>
-let valueCaches = new WeakMap<object, Map<string, ValueScopeCache>>()
-let valueCacheEntries = 0
-const valueCacheRoot = {}
 const parsedSlices = new WeakMap<object, (string | undefined)[]>()
-
-const cssWideColorKeywords = new Set([
-  'inherit',
-  'initial',
-  'unset',
-  'revert',
-  'revert-layer',
-  'currentcolor',
-  'transparent',
-])
-
-const shadowRecipeProperties = new Set(['boxShadow', 'textShadow', 'filter'])
-// recipe keywords that are neither tokens nor colors
-const shadowRecipeKeywords = new Set(['inset', 'none'])
-
-// `embedded` also runs the embedded-token pass when the direct lookup leaves the
-// value alone, and memoizes that result. it is a regex replace over most string
-// values, so repeating it every render of every element is the single largest
-// cost on this path.
-function configuredValue(
-  state: GetStyleState,
-  property: string,
-  raw: string,
-  embedded = false,
-  nativeColors?: Map<string, unknown>
-): any {
-  const grammar = getConfigRevisionState(state.conf)
-  let name = raw
-  let opacity: number | undefined
-  const slash = raw.lastIndexOf('/')
-  if (slash > 0) {
-    const amount = +raw.slice(slash + 1)
-    if (amount % 1 === 0 && amount >= 0 && amount <= 100) {
-      name = raw.slice(0, slash)
-      opacity = amount
-    }
-  }
-
-  const safeArea = grammar.safeAreaVariable(name)
-  if (safeArea !== undefined) {
-    state.flatUsesSafeArea = true
-    return safeArea
-  }
-
-  const fontProperty =
-    property.startsWith('font') ||
-    property === 'lineHeight' ||
-    property === 'letterSpacing'
-  const resolveValues = state.styleProps.resolveValues
-  let byRaw: Map<string, any> | undefined
-  if (!fontProperty && !nativeColors) {
-    const revision = grammar.revision
-    if (state.conf !== valueCacheConf || revision !== valueCacheRevision) {
-      valueCacheConf = state.conf
-      valueCacheRevision = revision
-      valueCaches = new WeakMap()
-      valueCacheEntries = 0
-      ;(state as DirectState).flatValueScope = undefined
-    }
-    // the scope (theme identity, name, resolveValues) is fixed for a pass,
-    // so resolve it once and key the per-value lookups
-    // off interned property and raw strings instead of joining them into a key
-    const direct = state as DirectState
-    let scope = direct.flatValueScope
-    if (scope === undefined) {
-      const themeObject =
-        state.theme && typeof state.theme === 'object' ? state.theme : valueCacheRoot
-      let byScope = valueCaches.get(themeObject)
-      if (!byScope) valueCaches.set(themeObject, (byScope = new Map()))
-      const scopeKey = `${state.flatThemeName || ''}\u001f${resolveValues}`
-      scope = byScope.get(scopeKey)
-      if (!scope) byScope.set(scopeKey, (scope = new Map()))
-      direct.flatValueScope = scope
-    }
-    let maps = scope.get(property)
-    if (maps === undefined) scope.set(property, (maps = { direct: new Map() }))
-    byRaw = embedded ? (maps.embedded ||= new Map()) : maps.direct
-    const known = byRaw.get(raw)
-    if (known !== undefined || byRaw.has(raw)) return known
-  }
-
-  let lookupName = name.charCodeAt(0) === 36 ? name.slice(1) : name
-  let value: any
-  let fromTheme = false
-  // native FontLanguage swaps fonts through context, web swaps css variables
-  const fonts =
-    fontProperty && state.context?.language
-      ? getDynamicEnv(state).fonts
-      : state.conf.fontsParsed
-  if (property === 'fontFamily') {
-    value = fonts[lookupName]?.family
-  } else {
-    const fontKey =
-      property === 'fontSize'
-        ? 'size'
-        : property === 'fontWeight'
-          ? 'weight'
-          : property === 'lineHeight' || property === 'letterSpacing'
-            ? property
-            : ''
-    if (fontKey) {
-      const font =
-        fonts[state.fontFamily || state.conf.defaultFontToken] ||
-        fonts[state.conf.defaultFontToken]
-      value = font?.[fontKey]?.[lookupName]
-    } else {
-      const category = grammar.tokenCategory(property)
-      const dot = lookupName.indexOf('.')
-      if (dot !== -1) {
-        const prefix = lookupName.slice(0, dot)
-        if (!category || prefix === category || prefix === 'color') {
-          lookupName = lookupName.slice(dot + 1)
-        }
-      }
-      value = category ? state.conf.tokensParsed[category]?.[lookupName] : undefined
-      if (!value) {
-        const first = lookupName.charCodeAt(0)
-        if (
-          category ||
-          !((first >= 48 && first <= 57) || first === 43 || first === 45 || first === 46)
-        ) {
-          value =
-            state.theme?.[lookupName] ||
-            state.conf.themes?.[state.flatThemeName || '']?.[lookupName]
-          fromTheme = !!value
-          if (!value && !category) {
-            value =
-              state.conf.tokensParsed.space?.[lookupName] ||
-              state.conf.tokensParsed.color?.[lookupName]
-          }
-        }
-      }
-    }
-  }
-
-  if (!isProd && process.env.NODE_ENV === 'development') {
-    const category =
-      grammar.tokenCategory(property) ||
-      grammar.tokenCategory(state.conf.shorthands[property] || property)
-    // shadow recipes contain color tokens alongside their lengths.
-    if (
-      category &&
-      category !== 'color' &&
-      category !== 'boxShadow' &&
-      category !== 'textShadow' &&
-      state.conf.tokensParsed.color?.[name]
-    ) {
-      warnOnce(`"${name}" contributes to "color", not "${property}"`)
-    }
-
-    if (!value && !fontProperty) {
-      if (name.charCodeAt(0) === 36 || raw.charCodeAt(0) === 36) {
-        const suggested = name.charCodeAt(0) === 36 ? name.slice(1) : raw.slice(1)
-        warnOnce(
-          `v2-token:${property}=${raw}`,
-          `${property}="${raw}": v3 tokens have no "$" prefix, did you mean "${suggested}"?`
-        )
-      } else if (
-        (category === 'size' ||
-          category === 'space' ||
-          category === 'radius' ||
-          category === 'zIndex') &&
-        /^-?\d+(?:\.\d+)?$/.test(name)
-      ) {
-        let nearest: string | undefined
-        let minDistance = Infinity
-        const rawNum = Number(name)
-        const tokens = category ? state.conf.tokensParsed[category] : undefined
-        if (tokens && Number.isFinite(rawNum)) {
-          for (const key in tokens) {
-            const val = tokens[key]?.val
-            const valNum = typeof val === 'number' ? val : Number(val)
-            if (Number.isFinite(valNum)) {
-              const dist = Math.abs(valNum - rawNum)
-              if (dist < minDistance) {
-                minDistance = dist
-                nearest = key
-              }
-            }
-          }
-        }
-        if (nearest) {
-          warnOnce(
-            `numeric-token:${property}=${raw}`,
-            `${property}="${raw}" was passed to CSS as-is${
-              category === 'zIndex' ? '' : ' with px units'
-            }${nearest ? `; nearest token is "${nearest}"` : ''}`
-          )
-        }
-      } else if (
-        category === 'color' &&
-        /^[a-zA-Z0-9-]+$/.test(name) &&
-        /[a-zA-Z]/.test(name)
-      ) {
-        const lower = name.toLowerCase()
-        if (!namedCssColors.has(lower) && !cssWideColorKeywords.has(lower)) {
-          const themeKeys: string[] = []
-          if (state.theme && typeof state.theme === 'object') {
-            for (const k in state.theme) themeKeys.push(k)
-          }
-          if (state.conf.themes) {
-            const active = state.conf.themes[state.flatThemeName || '']
-            if (active) {
-              for (const k in active) themeKeys.push(k)
-            } else {
-              for (const t in state.conf.themes) {
-                for (const k in state.conf.themes[t]) themeKeys.push(k)
-              }
-            }
-          }
-          let bestMatch: string | undefined
-          let minDistance = 3
-          for (const key of themeKeys) {
-            if (Math.abs(key.length - name.length) > 2) continue
-            const m = name.length
-            const n = key.length
-            const d: number[] = []
-            for (let i = 0; i <= m; i++) d[i] = i
-            for (let j = 1; j <= n; j++) {
-              let prev = d[0]
-              d[0] = j
-              for (let i = 1; i <= m; i++) {
-                const temp = d[i]
-                d[i] =
-                  name[i - 1] === key[j - 1] ? prev : Math.min(prev, d[i], d[i - 1]) + 1
-                prev = temp
-              }
-            }
-            const dist = d[m]
-            if (dist <= 2 && dist < minDistance) {
-              minDistance = dist
-              bestMatch = key
-            }
-          }
-          warnOnce(
-            `unknown-color:${property}=${raw}`,
-            bestMatch
-              ? `unknown color "${name}", did you mean "${bestMatch}"?`
-              : `unknown color "${name}"`
-          )
-        }
-      }
-    }
-  }
-  let out = raw
-  if (isVariable(value)) {
-    out =
-      resolveValues === 'except-theme' && fromTheme
-        ? `${THEME_REF_PREFIX}${lookupName}${opacity !== undefined ? `/${opacity}` : ''}`
-        : resolveVariableValue(nativeColors ? 'color' : property, value, resolveValues)
-    if (opacity !== undefined) {
-      out =
-        process.env.THESTRALUI_TARGET === 'web'
-          ? `color-mix(in srgb, ${out} ${opacity}%, transparent)`
-          : (normalizeColor(out, opacity / 100) ?? out)
-    }
-  }
-  if (nativeColors && out && typeof out === 'object') {
-    const reference = `__thestralui_native_color_${nativeColors.size}`
-    nativeColors.set(reference, out)
-    out = reference
-  }
-  if (embedded && out === raw) {
-    const usedSafeArea = state.flatUsesSafeArea
-    out = grammar.embeddedTokens(raw, (word) => {
-      const resolved = configuredValue(state, property, word, false, nativeColors)
-      // only a bare name can be a color token; literal colors pass through as authored
-      if (
-        resolved !== word ||
-        !shadowRecipeProperties.has(property) ||
-        shadowRecipeKeywords.has(word) ||
-        !/^[a-z][\w-]*$/i.test(word)
-      )
-        return resolved
-      // a shadow recipe word that is not one of the recipe's own tokens is its
-      // color. react native has no currentColor, so it reads the inherited color
-      if (process.env.THESTRALUI_TARGET === 'native' && word === 'currentColor') {
-        const inherited = configuredValue(state, 'color', 'color', false, nativeColors)
-        return inherited === 'color' ? word : inherited
-      }
-      return configuredValue(state, 'color', word, false, nativeColors)
-    })
-    // a safe-area token flips state as it resolves, so a cached hit would lose it
-    if (!usedSafeArea && state.flatUsesSafeArea) return out
-  }
-  if (!fontProperty && !fromTheme && !nativeColors) {
-    if (valueCacheEntries > 8192) {
-      valueCaches = new WeakMap()
-      valueCacheEntries = 0
-    } else {
-      valueCacheEntries++
-      byRaw!.set(raw, out)
-    }
-  }
-  return out
-}
 
 function ownsSourceLayer(state: GetStyleState, property: string, conditional = false) {
   const direct = state as DirectState
@@ -3366,7 +2767,13 @@ function resolveValue(
 ) {
   let value =
     typeof raw === 'string'
-      ? configuredValue(state, property, raw, true, nativeColors)
+      ? getConfigRevisionState(state.conf).configuredValue(
+          state,
+          property,
+          raw,
+          true,
+          nativeColors
+        )
       : raw
   if (
     (process.env.THESTRALUI_TARGET === 'native' || !state.flatShouldDoClasses) &&
@@ -3377,10 +2784,6 @@ function resolveValue(
     value = resolveNumericValue(value)
   }
   return value
-}
-
-function shadowUnit(part: any) {
-  return typeof part === 'number' ? `${part}px` : part || '0px'
 }
 
 function emitWebTextShadow(
@@ -3397,7 +2800,7 @@ function emitWebTextShadow(
   emitProperty(
     state,
     'textShadow',
-    `${shadowUnit(offset.width)} ${shadowUnit(offset.height)} ${shadowUnit(shadow.textShadowRadius)} ${shadow.textShadowColor}`,
+    webShadow(offset, shadow.textShadowRadius, shadow.textShadowColor),
     null,
     originalValue,
     contextOnly
@@ -3458,14 +2861,20 @@ function emitValue(
     propertyKind >= 7 &&
     typeof raw === 'string'
   ) {
-    const composite = grammar.compositeValue(property, raw, state, configuredValue)
+    const composite = grammar.compositeValue(
+      property,
+      raw,
+      state,
+      grammar.configuredValue
+    )
     if (composite !== undefined) {
       emitProperty(state, property, composite, cursor, originalValue, contextOnly)
       return
     }
   }
   if (propertyKind === 5) {
-    const value = typeof raw === 'string' ? configuredValue(state, property, raw) : raw
+    const value =
+      typeof raw === 'string' ? grammar.configuredValue(state, property, raw) : raw
     if (canGenerateCSS && state.flatShouldDoClasses && !condition) {
       state.transformAccumulator ||= createTransformAccumulator()
       addTransformValue(state.transformAccumulator, property, value)
@@ -3487,7 +2896,8 @@ function emitValue(
   if (process.env.THESTRALUI_TARGET === 'web') {
     const webShadowPart = propertyKind < 5 ? propertyKind : 0
     if (webShadowPart || propertyKind === 6) {
-      const value = typeof raw === 'string' ? configuredValue(state, property, raw) : raw
+      const value =
+        typeof raw === 'string' ? grammar.configuredValue(state, property, raw) : raw
       if (state.styleProps.noNormalize !== false) {
         if (webShadowPart) {
           const shadow = ((state as DirectState).flatWebShadow ||= [])
@@ -3571,7 +2981,8 @@ function emitValue(
     property === 'scaleY' ||
     property === 'rotate'
   ) {
-    let value = typeof raw === 'string' ? configuredValue(state, property, raw) : raw
+    let value =
+      typeof raw === 'string' ? grammar.configuredValue(state, property, raw) : raw
     if (
       (process.env.THESTRALUI_TARGET === 'native' || !state.flatShouldDoClasses) &&
       typeof value === 'string' &&
@@ -3599,30 +3010,15 @@ function emitValue(
       emitProperty(state, property, value, cursor, originalValue, contextOnly)
       return
     }
-    const targets =
-      property === 'scale'
-        ? ['--t-scale-x', '--t-scale-y']
-        : [
-            property === 'x'
-              ? '--t-x'
-              : property === 'y'
-                ? '--t-y'
-                : property === 'scaleX'
-                  ? '--t-scale-x'
-                  : property === 'scaleY'
-                    ? '--t-scale-y'
-                    : 'rotate',
-          ]
-    for (const target of targets) {
-      let targetValue = value
-      if (typeof targetValue === 'number') {
-        if (target === '--t-x' || target === '--t-y') targetValue = `${targetValue}px`
-        else if (target === 'rotate') targetValue = `${targetValue}deg`
-      }
-      emitProperty(state, target, targetValue, cursor, originalValue, contextOnly)
-      if (target === '--t-x' || target === '--t-y') addComposition(state, 'translate')
-      else if (target.startsWith('--t-scale')) addComposition(state, 'scale')
-    }
+    writeWebTransform(
+      state,
+      property,
+      value,
+      cursor,
+      originalValue,
+      contextOnly,
+      emitProperty
+    )
     return
   }
 
@@ -3710,19 +3106,7 @@ function emitValue(
     property === 'flex' &&
     typeof value === 'number'
   ) {
-    const compat = state.conf.settings.styleCompat
-    value =
-      value === -1
-        ? '0 auto'
-        : compat === 'legacy'
-          ? `${value} auto`
-          : compat && compat !== 'web'
-            ? value > 0
-              ? `${value} 0 0`
-              : `0 ${-value} auto`
-            : value < 0
-              ? value
-              : `${value} 0px`
+    value = webFlex(value, state.conf.settings.styleCompat)
   }
 
   if (
@@ -4097,15 +3481,7 @@ function contributeValue(
   if (
     process.env.THESTRALUI_TARGET === 'native' &&
     !contextOnly &&
-    !(
-      property in
-      (state.staticConfig.validStyles ||
-        (state.staticConfig.isInput
-          ? stylePropsInput
-          : state.staticConfig.isText
-            ? stylePropsText
-            : validStylesView))
-    ) &&
+    !(property in getComponentStyleProps(state.staticConfig)) &&
     property in stylePropsAll
   ) {
     return

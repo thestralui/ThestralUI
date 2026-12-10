@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/toast",
-  "version": "3.3.3",
+  "version": "4.0.0",
   "license": "UNLICENSED",
   "source": "src/index.ts",
   "files": [
@@ -33,23 +33,16 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
+    "@thestralui/helpers-thestralui": "workspace:*",
     "@thestralui/animate-presence": "workspace:*",
-    "@thestralui/collection": "workspace:*",
-    "@thestralui/compose-refs": "workspace:*",
     "@thestralui/constants": "workspace:*",
     "@thestralui/core": "workspace:*",
-    "@thestralui/create-context": "workspace:*",
-    "@thestralui/dismissable": "workspace:*",
     "@thestralui/get-font-sized": "workspace:*",
     "@thestralui/helpers": "workspace:*",
     "@thestralui/native": "workspace:*",
-    "@thestralui/polyfill-dev": "workspace:*",
     "@thestralui/portal": "workspace:*",
     "@thestralui/stacks": "workspace:*",
-    "@thestralui/start-transition": "workspace:*",
-    "@thestralui/text": "workspace:*",
-    "@thestralui/use-controllable-state": "workspace:*",
-    "@thestralui/visually-hidden": "workspace:*"
+    "@thestralui/text": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",
@@ -57,7 +50,13 @@
     "react-native": "0.88.0"
   },
   "peerDependencies": {
-    "react": ">=19"
+    "react": ">=19",
+    "react-native-safe-area-context": ">=5.6"
   },
-  "module:jsx": "dist/jsx"
+  "module:jsx": "dist/jsx",
+  "peerDependenciesMeta": {
+    "react-native-safe-area-context": {
+      "optional": true
+    }
+  }
 }

@@ -6,5 +6,5 @@
 import * as ResponderSystem from './ResponderSystem.js';
 export * from './utils.js';
 export declare function useResponderEvents(hostRef: any, configIn?: ResponderSystem.ResponderConfig): void;
-export declare function getResponderConfigIfDefined({ onMoveShouldSetResponder, onMoveShouldSetResponderCapture, onResponderEnd, onResponderGrant, onResponderMove, onResponderReject, onResponderRelease, onResponderStart, onResponderTerminate, onResponderTerminationRequest, onScrollShouldSetResponder, onScrollShouldSetResponderCapture, onSelectionChangeShouldSetResponder, onSelectionChangeShouldSetResponderCapture, onStartShouldSetResponder, onStartShouldSetResponderCapture, }: ResponderSystem.ResponderConfig): ResponderSystem.ResponderConfig;
+export declare function getResponderConfigIfDefined(props: ResponderSystem.ResponderConfig): ResponderSystem.ResponderConfig;
 //# sourceMappingURL=useResponderEvents.d.ts.map

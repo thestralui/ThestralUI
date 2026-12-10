@@ -8,6 +8,9 @@
       "path": "../../core/core"
     },
     {
+      "path": "../../core/helpers-thestralui"
+    },
+    {
       "path": "../../core/use-controllable-state"
     },
     {

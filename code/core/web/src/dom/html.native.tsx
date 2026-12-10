@@ -15,6 +15,7 @@ import type {
 } from '@thestralui/dom'
 
 import { stylePropsInput } from '@thestralui/helpers'
+import { htmlTypography } from '@thestralui/dom/typography'
 import { createComponent } from '../createComponent'
 import type {
   StackNonStyleProps,
@@ -30,7 +31,11 @@ import { textStaticConfig } from '../views/Text'
 import type { ViewProps } from '../views/View'
 import { viewStaticConfig } from '../views/View'
 import { domEventProps } from './domEventProps.native'
-import { createDOMTagFactory, unsupportedDOMTag } from './htmlRuntime.native'
+import {
+  createDOMTagFactory,
+  unsupportedDOMTag,
+  type DOMTagSpec,
+} from './htmlRuntime.native'
 import { DOMImage, DOMText, DOMTextInput, DOMView } from './primitives.native'
 
 /**
@@ -177,12 +182,48 @@ const domInputValidStyles = {
   ...stylePropsInput,
 }
 
-/**
- * `StaticConfig.Component` is typed for ThestralUI components, and the DOM
- * primitives are plain function components; the compiler injects them the
- * same way.
- */
-const primitive = (component: unknown) => component as StaticConfig['Component']
+const elementDefaults = { boxSizing: 'content-box', position: 'static' }
+const blockDefaults = {
+  alignItems: 'stretch',
+  display: 'flex',
+  flexBasis: 'auto',
+  flexDirection: 'column',
+  flexShrink: 0,
+  flexWrap: 'nowrap',
+  justifyContent: 'flex-start',
+}
+
+/** Construct a distinct configuration and default props object for each element. */
+function nativeTag<
+  Props extends Record<string, any>,
+  Ref extends ThestralUIElement,
+  NonStyle,
+  Styles extends object,
+>(
+  tag: string,
+  host: unknown,
+  block: boolean,
+  spec: DOMTagSpec,
+  defaults?: StaticConfig['defaultProps']
+) {
+  const isInput = host === DOMTextInput
+  const base = spec.inherits ? textStaticConfig : viewStaticConfig
+  const frame = createComponent<Props, Ref, NonStyle, Styles>({
+    ...base,
+    validStyles: isInput ? domInputValidStyles : domValidStyles,
+    isDOM: true,
+    neverSkipProps: domEventProps,
+    Component: host as StaticConfig['Component'],
+    ...(isInput && { isInput: true }),
+    defaultProps: {
+      ...base.defaultProps,
+      ...elementDefaults,
+      ...(block && blockDefaults),
+      ...defaults,
+    },
+  })
+  return domTag(tag, frame, spec)
+}
 
 /** regular ThestralUI non-style props win when the strict DOM contract names the same prop */
 type MergeHTMLProps<DOMProps, ThestralUIProps, ThestralUINonStyleProps> = Omit<
@@ -191,934 +232,304 @@ type MergeHTMLProps<DOMProps, ThestralUIProps, ThestralUINonStyleProps> = Omit<
 > &
   ThestralUIProps
 
-const a = domTag(
-  'a',
-  createComponent<
-    MergeHTMLProps<StrictDOMAnchorProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMAnchorProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-    },
-  }),
-  { inherits: true, role: 'link' }
-)
+const a = nativeTag<
+  MergeHTMLProps<StrictDOMAnchorProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMAnchorProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('a', DOMText, false, { inherits: true, role: 'link' })
 
-const article = domTag(
-  'article',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-    },
-  }),
-  { wrapsLiteralText: true }
-)
+const article = nativeTag<
+  MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>('article', DOMView, true, { wrapsLiteralText: true })
 
-const aside = domTag(
-  'aside',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-    },
-  }),
-  { wrapsLiteralText: true }
-)
+const aside = nativeTag<
+  MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>('aside', DOMView, true, { wrapsLiteralText: true })
 
-const b = domTag(
-  'b',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      fontWeight: 'bold',
-    },
-  }),
-  { inherits: true }
-)
+const b = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('b', DOMText, false, { inherits: true }, { fontWeight: 'bold' })
 
-const bdi = domTag(
-  'bdi',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-    },
-  }),
-  { inherits: true }
-)
+const bdi = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('bdi', DOMText, false, { inherits: true })
 
-const bdo = domTag(
-  'bdo',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-    },
-  }),
-  { inherits: true }
-)
+const bdo = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('bdo', DOMText, false, { inherits: true })
 
-const blockquote = domTag(
-  'blockquote',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-    },
-  }),
-  { wrapsLiteralText: true }
-)
+const blockquote = nativeTag<
+  MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>('blockquote', DOMView, true, { wrapsLiteralText: true })
 
-const br = domTag(
-  'br',
-  createComponent<
-    MergeHTMLProps<StrictDOMVoidProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMVoidProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-    },
-  }),
-  { inherits: true }
-)
+const br = nativeTag<
+  MergeHTMLProps<StrictDOMVoidProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMVoidProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('br', DOMText, false, { inherits: true })
 
-const button = domTag(
+const button = nativeTag<
+  MergeHTMLProps<StrictDOMButtonProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMButtonProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>(
   'button',
-  createComponent<
-    MergeHTMLProps<StrictDOMButtonProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMButtonProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      borderWidth: 1,
-    },
-  }),
-  { wrapsLiteralText: true, role: 'button' }
+  DOMView,
+  false,
+  { wrapsLiteralText: true, role: 'button' },
+  { borderWidth: 1 }
 )
 
-const code = domTag(
-  'code',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      fontFamily: 'monospace',
-    },
-  }),
-  { inherits: true }
-)
+const code = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('code', DOMText, false, { inherits: true }, { fontFamily: htmlTypography.codeFamily })
 
-const del = domTag(
-  'del',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      textDecorationLine: 'line-through',
-    },
-  }),
-  { inherits: true }
-)
+const del = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('del', DOMText, false, { inherits: true }, { textDecorationLine: 'line-through' })
 
-const div = domTag(
-  'div',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-    },
-  }),
-  { wrapsLiteralText: true }
-)
+const div = nativeTag<
+  MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>('div', DOMView, true, { wrapsLiteralText: true })
 
-const em = domTag(
-  'em',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      fontStyle: 'italic',
-    },
-  }),
-  { inherits: true }
-)
+const em = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('em', DOMText, false, { inherits: true }, { fontStyle: 'italic' })
 
-const fieldset = domTag(
-  'fieldset',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-    },
-  }),
-  { wrapsLiteralText: true }
-)
+const fieldset = nativeTag<
+  MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>('fieldset', DOMView, true, { wrapsLiteralText: true })
 
-const footer = domTag(
-  'footer',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-    },
-  }),
-  { wrapsLiteralText: true }
-)
+const footer = nativeTag<
+  MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>('footer', DOMView, true, { wrapsLiteralText: true })
 
-const form = domTag(
-  'form',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-    },
-  }),
-  { wrapsLiteralText: true }
-)
+const form = nativeTag<
+  MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>('form', DOMView, true, { wrapsLiteralText: true })
 
-const h1 = domTag(
+const h1 = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>(
   'h1',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-      fontSize: '1.5rem',
-      fontWeight: 'bold',
-    },
-  }),
-  { inherits: true, role: 'heading' }
+  DOMText,
+  true,
+  { inherits: true, role: 'heading' },
+  { fontSize: htmlTypography.headingSize, fontWeight: 'bold' }
 )
 
-const h2 = domTag(
+const h2 = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>(
   'h2',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-      fontSize: '1.5rem',
-      fontWeight: 'bold',
-    },
-  }),
-  { inherits: true, role: 'heading' }
+  DOMText,
+  true,
+  { inherits: true, role: 'heading' },
+  { fontSize: htmlTypography.headingSize, fontWeight: 'bold' }
 )
 
-const h3 = domTag(
+const h3 = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>(
   'h3',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-      fontSize: '1.5rem',
-      fontWeight: 'bold',
-    },
-  }),
-  { inherits: true, role: 'heading' }
+  DOMText,
+  true,
+  { inherits: true, role: 'heading' },
+  { fontSize: htmlTypography.headingSize, fontWeight: 'bold' }
 )
 
-const h4 = domTag(
+const h4 = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>(
   'h4',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-      fontSize: '1.5rem',
-      fontWeight: 'bold',
-    },
-  }),
-  { inherits: true, role: 'heading' }
+  DOMText,
+  true,
+  { inherits: true, role: 'heading' },
+  { fontSize: htmlTypography.headingSize, fontWeight: 'bold' }
 )
 
-const h5 = domTag(
+const h5 = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>(
   'h5',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-      fontSize: '1.5rem',
-      fontWeight: 'bold',
-    },
-  }),
-  { inherits: true, role: 'heading' }
+  DOMText,
+  true,
+  { inherits: true, role: 'heading' },
+  { fontSize: htmlTypography.headingSize, fontWeight: 'bold' }
 )
 
-const h6 = domTag(
+const h6 = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>(
   'h6',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-      fontSize: '1.5rem',
-      fontWeight: 'bold',
-    },
-  }),
-  { inherits: true, role: 'heading' }
+  DOMText,
+  true,
+  { inherits: true, role: 'heading' },
+  { fontSize: htmlTypography.headingSize, fontWeight: 'bold' }
 )
 
-const header = domTag(
-  'header',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-    },
-  }),
-  { wrapsLiteralText: true, role: 'header' }
-)
+const header = nativeTag<
+  MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>('header', DOMView, true, { wrapsLiteralText: true, role: 'header' })
 
-const hr = domTag(
+const hr = nativeTag<
+  MergeHTMLProps<StrictDOMVoidProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMVoidProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>(
   'hr',
-  createComponent<
-    MergeHTMLProps<StrictDOMVoidProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMVoidProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-      backgroundColor: 'black',
-      height: 1,
-    },
-  }),
-  { wrapsLiteralText: true }
+  DOMView,
+  true,
+  { wrapsLiteralText: true },
+  { backgroundColor: 'black', height: 1 }
 )
 
-const i = domTag(
-  'i',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      fontStyle: 'italic',
-    },
-  }),
-  { inherits: true }
-)
+const i = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('i', DOMText, false, { inherits: true }, { fontStyle: 'italic' })
 
-const img = domTag(
-  'img',
-  createComponent<
-    MergeHTMLProps<StrictDOMImageProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMImageProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMImage),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      objectFit: 'fill',
-    },
-  })
-)
+const img = nativeTag<
+  MergeHTMLProps<StrictDOMImageProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMImageProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>('img', DOMImage, false, {}, { objectFit: 'fill' })
 
-const input = domTag(
-  'input',
-  createComponent<
-    MergeHTMLProps<StrictDOMInputProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMInputProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domInputValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMTextInput),
-    isInput: true,
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      borderWidth: 1,
-    },
-  }),
-  { inherits: true, entry: 'input' }
-)
+const input = nativeTag<
+  MergeHTMLProps<StrictDOMInputProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMInputProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('input', DOMTextInput, false, { inherits: true, entry: 'input' }, { borderWidth: 1 })
 
-const ins = domTag(
-  'ins',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      textDecorationLine: 'underline',
-    },
-  }),
-  { inherits: true }
-)
+const ins = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('ins', DOMText, false, { inherits: true }, { textDecorationLine: 'underline' })
 
-const kbd = domTag(
-  'kbd',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      fontFamily: 'monospace',
-    },
-  }),
-  { inherits: true }
-)
+const kbd = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('kbd', DOMText, false, { inherits: true }, { fontFamily: htmlTypography.codeFamily })
 
-const label = domTag(
-  'label',
-  createComponent<
-    MergeHTMLProps<StrictDOMLabelProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMLabelProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-    },
-  }),
-  { inherits: true }
-)
+const label = nativeTag<
+  MergeHTMLProps<StrictDOMLabelProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMLabelProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('label', DOMText, false, { inherits: true })
 
-const li = domTag(
-  'li',
-  createComponent<
-    MergeHTMLProps<StrictDOMListItemProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMListItemProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-    },
-  }),
-  { wrapsLiteralText: true, role: 'listitem' }
-)
+const li = nativeTag<
+  MergeHTMLProps<StrictDOMListItemProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMListItemProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>('li', DOMView, true, { wrapsLiteralText: true, role: 'listitem' })
 
-const main = domTag(
-  'main',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-    },
-  }),
-  { wrapsLiteralText: true }
-)
+const main = nativeTag<
+  MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>('main', DOMView, true, { wrapsLiteralText: true })
 
-const mark = domTag(
+const mark = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>(
   'mark',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      backgroundColor: 'yellow',
-      color: 'black',
-    },
-  }),
-  { inherits: true }
+  DOMText,
+  false,
+  { inherits: true },
+  { backgroundColor: 'yellow', color: 'black' }
 )
 
-const nav = domTag(
-  'nav',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-    },
-  }),
-  { wrapsLiteralText: true }
-)
+const nav = nativeTag<
+  MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>('nav', DOMView, true, { wrapsLiteralText: true })
 
-const ol = domTag(
-  'ol',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-    },
-  }),
-  { wrapsLiteralText: true, role: 'list' }
-)
+const ol = nativeTag<
+  MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>('ol', DOMView, true, { wrapsLiteralText: true, role: 'list' })
 
 const optgroup = unsupportedDOMTag(
   'optgroup',
@@ -1130,287 +541,93 @@ const option = unsupportedDOMTag(
   'native has no menu-based select control, so this tag is a native build error'
 )
 
-const p = domTag(
-  'p',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-    },
-  }),
-  { inherits: true }
-)
+const p = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('p', DOMText, true, { inherits: true })
 
-const pre = domTag(
-  'pre',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-      fontFamily: 'monospace',
-    },
-  }),
-  { inherits: true }
-)
+const pre = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('pre', DOMText, true, { inherits: true }, { fontFamily: htmlTypography.codeFamily })
 
-const s = domTag(
-  's',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      textDecorationLine: 'line-through',
-    },
-  }),
-  { inherits: true }
-)
+const s = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('s', DOMText, false, { inherits: true }, { textDecorationLine: 'line-through' })
 
-const section = domTag(
-  'section',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-    },
-  }),
-  { wrapsLiteralText: true }
-)
+const section = nativeTag<
+  MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>('section', DOMView, true, { wrapsLiteralText: true })
 
 const select = unsupportedDOMTag(
   'select',
   'native has no menu-based select control, so this tag is a native build error'
 )
 
-const span = domTag(
-  'span',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-    },
-  }),
-  { inherits: true }
-)
+const span = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('span', DOMText, false, { inherits: true })
 
-const strong = domTag(
-  'strong',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      fontWeight: 'bold',
-    },
-  }),
-  { inherits: true }
-)
+const strong = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('strong', DOMText, false, { inherits: true }, { fontWeight: 'bold' })
 
-const sub = domTag(
-  'sub',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-    },
-  }),
-  { inherits: true }
-)
+const sub = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('sub', DOMText, false, { inherits: true })
 
-const sup = domTag(
-  'sup',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-    },
-  }),
-  { inherits: true }
-)
+const sup = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('sup', DOMText, false, { inherits: true })
 
-const textarea = domTag(
+const textarea = nativeTag<
+  MergeHTMLProps<StrictDOMTextAreaProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMTextAreaProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>(
   'textarea',
-  createComponent<
-    MergeHTMLProps<StrictDOMTextAreaProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMTextAreaProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domInputValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMTextInput),
-    isInput: true,
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      borderWidth: 1,
-      verticalAlign: 'top',
-    },
-  }),
-  { inherits: true, entry: 'textarea' }
+  DOMTextInput,
+  false,
+  { inherits: true, entry: 'textarea' },
+  { borderWidth: 1, verticalAlign: 'top' }
 )
 
-const u = domTag(
-  'u',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
-    ThestralUITextElement,
-    MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-    TextStylePropsBase
-  >({
-    ...textStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMText),
-    defaultProps: {
-      ...textStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      textDecorationLine: 'underline',
-    },
-  }),
-  { inherits: true }
-)
+const u = nativeTag<
+  MergeHTMLProps<StrictDOMProps, TextProps, TextNonStyleProps>,
+  ThestralUITextElement,
+  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
+  TextStylePropsBase
+>('u', DOMText, false, { inherits: true }, { textDecorationLine: 'underline' })
 
-const ul = domTag(
-  'ul',
-  createComponent<
-    MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
-    ThestralUIElement,
-    MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-    StackStyleBase
-  >({
-    ...viewStaticConfig,
-    validStyles: domValidStyles,
-    isDOM: true,
-    neverSkipProps: domEventProps,
-    Component: primitive(DOMView),
-    defaultProps: {
-      ...viewStaticConfig.defaultProps,
-      boxSizing: 'content-box',
-      position: 'static',
-      alignItems: 'stretch',
-      display: 'flex',
-      flexBasis: 'auto',
-      flexDirection: 'column',
-      flexShrink: 0,
-      flexWrap: 'nowrap',
-      justifyContent: 'flex-start',
-    },
-  }),
-  { wrapsLiteralText: true, role: 'list' }
-)
+const ul = nativeTag<
+  MergeHTMLProps<StrictDOMProps, ViewProps, StackNonStyleProps>,
+  ThestralUIElement,
+  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
+  StackStyleBase
+>('ul', DOMView, true, { wrapsLiteralText: true, role: 'list' })
 
 export const html = {
   a,

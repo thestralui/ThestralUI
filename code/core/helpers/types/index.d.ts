@@ -1,3 +1,5 @@
+export { createFont } from './createFont.js';
+export { needsDefaultAndroidTypeface } from './androidTypeface.js';
 export * from '@thestralui/simple-hash';
 export * from './clamp.js';
 export * from './reservedThemeProps.js';

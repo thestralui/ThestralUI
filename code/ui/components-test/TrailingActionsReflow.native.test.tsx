@@ -172,6 +172,57 @@ test('list and footer actions stack at AX5 while labels and explicit sizing surv
   }
 })
 
+test.each(['ltr', 'rtl'] as const)(
+  'single-label choices reserve the trailing check at AX5 in %s',
+  async (direction) => {
+    const longLabel = 'A favourite place by the old harbour and its longer promenade'
+    const setScale = await mount(
+      <>
+        <ListItem
+          testID="titled-choice"
+          checked={false}
+          direction={direction}
+          title={longLabel}
+        />
+        <ListItem testID="composed-choice" checked direction={direction}>
+          <ListItem.Text>Favourites</ListItem.Text>
+        </ListItem>
+        <ListItem testID="other-contents" checked direction={direction}>
+          <ListItem.Text>Account</ListItem.Text>
+          <Button>Manage list</Button>
+        </ListItem>
+      </>
+    )
+    await setScale(ax5)
+    expect(style(host('other-contents')).flexDirection).toBe('column')
+    for (const [id, text] of [
+      ['titled-choice', longLabel],
+      ['composed-choice', 'Favourites'],
+    ]) {
+      const root = host(id)
+      expect(style(root)).toMatchObject({
+        direction,
+        flexDirection: 'row',
+        alignItems: 'center',
+      })
+      const content = parentHost(label(text))
+      expect(style(content)).toMatchObject({ flexShrink: 1, minWidth: 0 })
+      expect(label(text).props.numberOfLines).toBeUndefined()
+      const slots = root.findAll(
+        (node) => typeof node.type === 'string' && node.props['aria-hidden'] === true
+      )
+      expect(slots).toHaveLength(1)
+      expect(style(slots[0])).toMatchObject({ width: 20, height: 20, flexShrink: 0 })
+      expect(parentHost(slots[0])).toBe(root)
+      expect(parentHost(content)).toBe(root)
+      expect(root.findAll((node) => node === content || node === slots[0])).toEqual([
+        content,
+        slots[0],
+      ])
+    }
+  }
+)
+
 test('custom Select shows the whole selected value and option and preserves explicit truncation', async () => {
   const setScale = await mount(
     <Select open value="bay">

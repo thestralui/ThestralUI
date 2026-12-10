@@ -146,13 +146,8 @@ function splitTopLevel(input: string, separator: ',' | ' '): string[] | null {
     if (!matches) continue
 
     const value = input.slice(start, index).trim()
-    if (value) values.push(value)
-    else if (separator === ',') values.push('')
+    if (value || separator === ',') values.push(value)
     start = index + 1
-    if (separator === ' ') {
-      while (start < input.length && /\s/.test(input[start])) start++
-      index = start - 1
-    }
   }
 
   if (depth !== 0 || quote) return null
@@ -166,19 +161,11 @@ function isTime(value: string): boolean {
 
 function isTimingFunction(value: string): boolean {
   if (timingKeywords.has(value)) return true
-  if (/^cubic-bezier\(\s*[^)]+\s*\)$/.test(value)) {
-    const values = value.slice(value.indexOf('(') + 1, -1).split(',')
-    if (values.length !== 4) return false
-    const numbers: number[] = []
-    for (let index = 0; index < values.length; index++) {
-      const number = Number(values[index].trim())
-      if (!Number.isFinite(number)) return false
-      numbers.push(number)
-    }
-    return numbers[0] >= 0 && numbers[0] <= 1 && numbers[2] >= 0 && numbers[2] <= 1
-  }
-  if (/^steps\(\s*[^)]+\s*\)$/.test(value)) {
-    const parts = value.slice(value.indexOf('(') + 1, -1).split(',')
+  const parsed = /^(cubic-bezier|steps|linear)\(\s*([^)]+)\s*\)$/.exec(value)
+  if (!parsed) return false
+  if (parsed[1] === 'linear') return true
+  const parts = parsed[2].split(',')
+  if (parsed[1] === 'steps') {
     if (parts.length > 2) return false
     const count = Number(parts[0].trim())
     if (!Number.isInteger(count) || count <= 0) return false
@@ -191,8 +178,14 @@ function isTimingFunction(value: string): boolean {
     }
     return position !== 'jump-none' || count > 1
   }
-  if (/^linear\(\s*[^)]+\s*\)$/.test(value)) return true
-  return false
+  const xWithinRange = (x: number) => x >= 0 && x <= 1
+  const numbers = parts.map(Number)
+  return (
+    numbers.length === 4 &&
+    numbers.every(Number.isFinite) &&
+    xWithinRange(numbers[0]) &&
+    xWithinRange(numbers[2])
+  )
 }
 
 const springPattern = /^spring\(\s*([^)]*)\s*\)$/
@@ -211,7 +204,7 @@ function parseSpring(
   if (!match) return undefined
 
   const args = splitTopLevel(match[1], ',')
-  if (args === null || args.length === 0 || args.length > 2 || !args[0]) {
+  if (args === null || args.length > 2 || !args[0]) {
     return {
       code: 'transition-invalid-spring',
       token,
@@ -220,7 +213,7 @@ function parseSpring(
   }
 
   const duration = args[0]
-  if (!isTime(duration) || Number(duration.match(timePattern)?.[1]) < 0) {
+  if (!isTime(duration) || Number.parseFloat(duration) < 0) {
     return {
       code: 'transition-invalid-spring',
       token,
@@ -244,25 +237,29 @@ function parseSpring(
   return { type: 'spring', duration, bounce }
 }
 
+function excessComponent(
+  item: string,
+  token: string,
+  count: string
+): TransitionDiagnostic {
+  return {
+    code: 'transition-duplicate-component',
+    item,
+    token,
+    message: `"${item}" has more than ${count}`,
+  }
+}
+
 function parseSingleTransition(
   item: string,
   presetNames: ReadonlySet<string> = noPresetNames
 ): TransitionEntry | TransitionDiagnostic {
   const tokens = splitTopLevel(item, ' ')
-  if (tokens === null || tokens.length === 0) {
+  if (!tokens?.length || tokens.includes('')) {
     return {
       code: 'transition-invalid-token',
       item,
       message: `"${item}" is not a balanced CSS transition`,
-    }
-  }
-  for (let index = 0; index < tokens.length; index++) {
-    if (!tokens[index]) {
-      return {
-        code: 'transition-invalid-token',
-        item,
-        message: `"${item}" is not a balanced CSS transition`,
-      }
     }
   }
 
@@ -289,12 +286,7 @@ function parseSingleTransition(
     }
     if (isTime(token)) {
       if (times.length === 2) {
-        return {
-          code: 'transition-duplicate-component',
-          item,
-          token,
-          message: `"${item}" has more than two time values`,
-        }
+        return excessComponent(item, token, 'two time values')
       }
       times.push(token)
       continue
@@ -304,12 +296,7 @@ function parseSingleTransition(
     if (spring !== undefined) {
       if ('code' in spring) return { ...spring, item }
       if (fused !== undefined) {
-        return {
-          code: 'transition-duplicate-component',
-          item,
-          token,
-          message: `"${item}" has more than one preset or spring`,
-        }
+        return excessComponent(item, token, 'one preset or spring')
       }
       fused = spring
       continue
@@ -317,12 +304,7 @@ function parseSingleTransition(
 
     if (isTimingFunction(token)) {
       if (timingFunction !== undefined) {
-        return {
-          code: 'transition-duplicate-component',
-          item,
-          token,
-          message: `"${item}" has more than one timing function`,
-        }
+        return excessComponent(item, token, 'one timing function')
       }
       timingFunction = token
       continue
@@ -330,12 +312,7 @@ function parseSingleTransition(
 
     if (behaviorValues.has(token)) {
       if (behavior !== undefined) {
-        return {
-          code: 'transition-duplicate-component',
-          item,
-          token,
-          message: `"${item}" has more than one transition behavior`,
-        }
+        return excessComponent(item, token, 'one transition behavior')
       }
       behavior = token as TransitionBehavior
       continue
@@ -345,12 +322,7 @@ function parseSingleTransition(
     // never a property. reserved css names can never be presets.
     if (!reservedPresetNames.has(token) && presetNames.has(token)) {
       if (fused !== undefined) {
-        return {
-          code: 'transition-duplicate-component',
-          item,
-          token,
-          message: `"${item}" has more than one preset or spring`,
-        }
+        return excessComponent(item, token, 'one preset or spring')
       }
       fused = { type: 'preset', name: token }
       continue
@@ -358,12 +330,7 @@ function parseSingleTransition(
 
     if (identifierPattern.test(token) || /^--[-_a-zA-Z0-9]+$/.test(token)) {
       if (property !== undefined) {
-        return {
-          code: 'transition-duplicate-component',
-          item,
-          token,
-          message: `"${item}" has more than one transition property`,
-        }
+        return excessComponent(item, token, 'one transition property')
       }
       property = token
       continue
@@ -397,7 +364,7 @@ function parseSingleTransition(
   } else {
     duration = times[0]
     delay = times[1]
-    if (duration !== undefined && Number(duration.match(timePattern)?.[1]) < 0) {
+    if (duration !== undefined && Number.parseFloat(duration) < 0) {
       return {
         code: 'transition-invalid-duration',
         item,
@@ -407,14 +374,7 @@ function parseSingleTransition(
     }
   }
 
-  if (
-    property === 'none' &&
-    (fused !== undefined ||
-      duration !== undefined ||
-      delay !== undefined ||
-      timingFunction !== undefined ||
-      behavior !== undefined)
-  ) {
+  if (property === 'none' && tokens.length > 1) {
     return {
       code: 'transition-invalid-list',
       item,
@@ -496,14 +456,7 @@ export function parseTransition(
     else entries.push(parsed)
   }
 
-  let hasNone = false
-  for (let index = 0; index < entries.length; index++) {
-    if (entries[index].property === 'none') {
-      hasNone = true
-      break
-    }
-  }
-  if (hasNone && entries.length > 1) {
+  if (entries.length > 1 && entries.some((entry) => entry.property === 'none')) {
     diagnostics.push({
       code: 'transition-invalid-list',
       message: '"none" cannot be combined with other transition items',
@@ -580,7 +533,7 @@ export function parseTransitionLonghands(
         message: `"${property}" is not a transition property`,
       })
     }
-    if (!isTime(duration) || Number(duration.match(timePattern)?.[1]) < 0) {
+    if (!isTime(duration) || Number.parseFloat(duration) < 0) {
       diagnostics.push({
         code: 'transition-invalid-duration',
         token: duration,

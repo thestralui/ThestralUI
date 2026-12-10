@@ -1,7 +1,6 @@
 import { Appearance } from 'react-native'
-import { getRootThemeState } from './useThemeState'
 
-export function doesRootSchemeMatchSystem() {
+export function doesRootSchemeMatchSystem(scheme: 'light' | 'dark' | undefined) {
   // only used on native for now
-  return getRootThemeState()?.scheme === Appearance.getColorScheme()
+  return scheme === Appearance.getColorScheme()
 }

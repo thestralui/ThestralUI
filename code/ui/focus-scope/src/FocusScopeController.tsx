@@ -41,31 +41,18 @@ function FocusScopeController(props: ScopedProps<FocusScopeControllerProps>) {
   const stableOnMountAutoFocus = useEvent(onMountAutoFocus)
   const stableOnUnmountAutoFocus = useEvent(onUnmountAutoFocus)
 
-  const contextValue = React.useMemo(
-    () => ({
-      enabled,
-      loop,
-      trapped,
-      noFocus,
-      onMountAutoFocus: stableOnMountAutoFocus,
-      onUnmountAutoFocus: stableOnUnmountAutoFocus,
-      forceUnmount,
-      focusOnIdle,
-    }),
-    [
-      enabled,
-      loop,
-      trapped,
-      noFocus,
-      stableOnMountAutoFocus,
-      stableOnUnmountAutoFocus,
-      forceUnmount,
-      focusOnIdle,
-    ]
-  )
-
   return (
-    <FocusScopeControllerProvider scope={__scopeFocusScope} {...contextValue}>
+    <FocusScopeControllerProvider
+      scope={__scopeFocusScope}
+      enabled={enabled}
+      loop={loop}
+      trapped={trapped}
+      noFocus={noFocus}
+      onMountAutoFocus={stableOnMountAutoFocus}
+      onUnmountAutoFocus={stableOnUnmountAutoFocus}
+      forceUnmount={forceUnmount}
+      focusOnIdle={focusOnIdle}
+    >
       {children}
     </FocusScopeControllerProvider>
   )

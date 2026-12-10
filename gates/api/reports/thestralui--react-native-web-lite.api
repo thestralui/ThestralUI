@@ -5,3 +5,70 @@ getNativeColorFactories = export declare function getNativeColorFactories(platfo
   PlatformColor(...args: Array<string | { fallback: string }>): unknown
   DynamicColorIOS(colors: Record<string, unknown>): unknown
 }
+[./navigation types] types/navigation.d.ts
+Host = type Host<Props, Instance = HTMLElement & PlatformMethods> = ForwardRefExoticComponent<
+  Props & RefAttributes<Instance>
+>
+PressProps = type PressProps = Omit<ViewProps, 'children' | 'style'> & {
+  children?: import('react').ReactNode
+  style?:
+    | ViewProps['style']
+    | ((state: {
+        pressed: boolean
+        hovered: boolean
+        focused: boolean
+      }) => ViewProps['style'])
+  disabled?: boolean | null
+  onPress?: (event: import('react').SyntheticEvent<HTMLElement>) => void
+  onPressIn?: StackNonStyleProps['onPressIn']
+  onLongPress?: StackNonStyleProps['onLongPress']
+  onHoverIn?: () => void
+  onHoverOut?: () => void
+}
+ScrollMetrics = type ScrollMetrics = { width: number; height: number }
+ScrollProps = type ScrollProps = Omit<ViewProps, 'onScroll'> & {
+  keyboardShouldPersistTaps?: 'handled'
+  contentInsetAdjustmentBehavior?: 'never'
+  automaticallyAdjustContentInsets?: boolean
+  horizontal?: boolean
+  contentContainerStyle?: ViewProps['style']
+  onContentSizeChange?: (width: number, height: number) => void
+  onScroll?: (event: {
+    nativeEvent: {
+      contentOffset: { x: number; y: number }
+      contentSize: ScrollMetrics
+      layoutMeasurement: ScrollMetrics
+    }
+  }) => void
+  onLayout?: (event: LayoutEvent) => void
+  scrollEventThrottle?: number
+  showsHorizontalScrollIndicator?: boolean
+  stickyHeaderIndices?: readonly number[]
+}
+navigation = navigation: {
+  readonly I18nManager: { readonly isRTL: boolean }
+  readonly normalizeColor: (color: number) => string | void
+  readonly Platform: {
+    readonly OS: string
+    readonly isPad?: boolean
+    readonly Version?: number | string
+  }
+  readonly StyleSheet: typeof import('@thestralui/react-native-web-internals').StyleSheet
+  readonly Pressable: Host<PressProps, HTMLElement>
+  readonly ScrollView: Host<ScrollProps, ScrollViewRef>
+  readonly Text: Host<TextProps>
+  readonly TextInput: Host<TextInputProps>
+  readonly View: Host<
+    ViewProps & {
+      collapsable?: boolean
+      accessible?: boolean
+      importantForAccessibility?: 'auto' | 'no-hide-descendants'
+    }
+  >
+  readonly useWindowDimensions: () => {
+    width: number
+    height: number
+    scale: number
+    fontScale: number
+  }
+}

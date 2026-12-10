@@ -14,9 +14,9 @@
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { useContext } from 'react'
 import {
-  createMeasure,
-  createMeasureInWindow,
-  createMeasureLayout,
+  measure,
+  measureInWindow,
+  measureLayout,
   enable,
   useElementLayout,
 } from '@thestralui/use-element-layout'
@@ -85,7 +85,11 @@ export const createThestralUI: typeof createThestralUIWebType = (conf) => {
   return createThestralUIWeb(conf)
 }
 
-const baseViews = getBaseViews()
+const baseViews = process.env.THESTRALUI_TARGET === 'native' ? getBaseViews() : undefined
+
+// DOM hosts handle layout separately and do not accept native responder callbacks.
+const nativeHostProp =
+  /^(?:collapsable|focusable|accessible|accessibilityDisabled|on(?:Responder(?:End|Grant|Move|Reject|Release|Start|Terminate|TerminationRequest)|(?:Move|Scroll|SelectionChange|Start)ShouldSetResponder(?:Capture)?))$/
 
 // setup internal hooks:
 
@@ -96,9 +100,9 @@ setupHooks({
     if (process.env.THESTRALUI_TARGET === 'web') {
       // web only
       if (node && !node['measure']) {
-        node.measure ||= createMeasure(node)
-        node.measureInWindow ||= createMeasureInWindow(node)
-        node.measureLayout ||= createMeasureLayout(node)
+        node.measure = measure.bind(null, node)
+        node.measureInWindow ||= measureInWindow.bind(null, node)
+        node.measureLayout ||= measureLayout.bind(null, node)
       }
     }
   },
@@ -106,60 +110,29 @@ setupHooks({
   usePropsTransform:
     process.env.THESTRALUI_TARGET === 'web'
       ? function usePropsTransform(elementType, propsIn, stateRef) {
-          const isDOM = typeof elementType === 'string'
+          const domProps = typeof elementType === 'string' ? propsIn : undefined
 
-          // map the React Native-shaped public prop surface onto DOM hosts
-          const {
-            // remove event props handles by useResponderEvents
-            onMoveShouldSetResponder,
-            onMoveShouldSetResponderCapture,
-            onResponderEnd,
-            onResponderGrant,
-            onResponderMove,
-            onResponderReject,
-            onResponderRelease,
-            onResponderStart,
-            onResponderTerminate,
-            onResponderTerminationRequest,
-            onScrollShouldSetResponder,
-            onScrollShouldSetResponderCapture,
-            onSelectionChangeShouldSetResponder,
-            onSelectionChangeShouldSetResponderCapture,
-            onStartShouldSetResponder,
-            onStartShouldSetResponderCapture,
+          const { onLayout, hrefAttrs, ...plainDOMProps } = domProps || {}
+          useElementLayout(stateRef, onLayout)
+          if (!domProps) return
 
-            // android
-            collapsable,
-            focusable,
-
-            // deprecated,
-            accessible,
-            accessibilityDisabled,
-
-            onLayout,
-            hrefAttrs,
-
-            ...plainDOMProps
-          } = propsIn
-
-          useElementLayout(stateRef, isDOM ? (onLayout as any) : undefined)
-
-          if (isDOM) {
-            // TODO move into getSplitStyles
-            if (plainDOMProps.href && hrefAttrs) {
-              const { download, rel, target } = hrefAttrs
-              if (download != null) {
-                plainDOMProps.download = download
-              }
-              if (rel) {
-                plainDOMProps.rel = rel
-              }
-              if (typeof target === 'string') {
-                plainDOMProps.target = target.charAt(0) !== '_' ? `_${target}` : target
-              }
-            }
-            return plainDOMProps
+          for (const key of Object.keys(plainDOMProps)) {
+            if (nativeHostProp.test(key)) delete plainDOMProps[key]
           }
+          // TODO move into getSplitStyles
+          if (plainDOMProps.href && hrefAttrs) {
+            const { download, rel, target } = hrefAttrs
+            if (download != null) {
+              plainDOMProps.download = download
+            }
+            if (rel) {
+              plainDOMProps.rel = rel
+            }
+            if (typeof target === 'string') {
+              plainDOMProps.target = target[0] === '_' ? target : `_${target}`
+            }
+          }
+          return plainDOMProps
         }
       : () => undefined,
 

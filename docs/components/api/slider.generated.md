@@ -69,6 +69,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
 | `scope?` | `string \| undefined` |
 | `size?` | `string \| number \| boolean \| null \| undefined` |
+| `stepThumb?` | `((index: number, steps: number) => void) \| undefined` |
 | `thumbs?` | `Map<ThestralUIElement, number> \| undefined` |
 | `valueIndexToChangeRef?` | `MutableRefObject<number> \| undefined` |
 | `values?` | `number[] \| undefined` |

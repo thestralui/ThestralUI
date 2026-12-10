@@ -1,11 +1,36 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { createThestralUI, styled, ThestralUIProvider } from '@thestralui/core'
 import type { ReactElement } from 'react'
 import TestRenderer, { act, type ReactTestRenderer } from 'react-test-renderer'
 import { Button, Checkbox, Input, RadioGroup, Switch, View } from 'thestralui'
+import { LinearGradient } from 'thestralui/linear-gradient'
 import { expect, test } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
+test('a styled gradient preserves horizontal endpoints in its native paint', async () => {
+  const Shade = styled(LinearGradient, { position: 'absolute' })
+  let tree: ReactTestRenderer | undefined
+  try {
+    await act(async () => {
+      tree = TestRenderer.create(
+        <ThestralUIProvider config={config} defaultTheme="light">
+          <Shade colors={['#000', '#fff']} start={[0, 0]} end={[1, 0]} />
+        </ThestralUIProvider>
+      )
+    })
+    const gradients = tree!.root
+      .findAll((node) => typeof node.type === 'string')
+      .flatMap(
+        (node) =>
+          Object.assign({}, ...[node.props.style].flat(Infinity))
+            .experimental_backgroundImage ?? []
+      )
+    expect(gradients.map((gradient) => gradient.direction)).toEqual(['90deg'])
+  } finally {
+    if (tree) await act(async () => tree!.unmount())
+  }
+})
+
 type HostProps = {
   ref: (node: unknown) => void
   testID: string

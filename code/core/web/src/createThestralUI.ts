@@ -16,6 +16,7 @@ import {
 import { scanAllSheets } from './helpers/insertStyleRule'
 import { proxyThemesToParents } from './helpers/proxyThemeToParents'
 import {
+  addHighContrastThemes,
   copyAuthoredThemeScheme,
   ensureThemeVariable,
   getAuthoredThemeScheme,
@@ -245,6 +246,9 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
     const dedupedThemes =
       foundThemes ?? getThemesDeduped(themesIn, tokensParsed, configIn.variables)
     const themes = proxyThemesToParents(dedupedThemes, Object.keys(themesIn))
+    if (process.env.THESTRALUI_TARGET === 'native' && configIn.highContrastThemes) {
+      addHighContrastThemes(themes, configIn.highContrastThemes)
+    }
 
     return {
       themes,

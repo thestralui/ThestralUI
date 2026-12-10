@@ -1,0 +1,75 @@
+'use client'
+
+import { getToken, html, useTheme, type Token } from '@thestralui/core'
+import { Svg, Circle } from '@thestralui/react-native-svg'
+import { useDirection } from '@thestralui/use-direction'
+import { GaugeLabels } from './GaugeLabels'
+import { gaugeReading, gaugeTrack, type GaugeProps } from './gaugeModel'
+
+export function Gauge(props: GaugeProps) {
+  const { label, tint, variant = 'linear', testID } = props
+  const { min, max, value, fraction, text } = gaugeReading(props)
+  const theme = useTheme()
+  const direction = useDirection(props.direction)
+  const trackHeight = gaugeTrack[variant === 'capacity' ? 'capacity' : 'linear']
+  const accent = tint ?? theme.accent?.val ?? 'Highlight'
+  const track = 'color-mix(in srgb, currentColor 18%, transparent)'
+  return (
+    <html.div
+      data-testid={testID}
+      role="meter"
+      aria-label={label}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      aria-valuetext={text}
+      dir={direction}
+      style={{
+        display: 'grid',
+        gap: getToken('1.5' as Token, 'space'),
+        minWidth: 0,
+        color: theme.color?.val,
+      }}
+    >
+      <GaugeLabels label={label} text={text} />
+      {variant === 'circular' ? (
+        <Svg aria-hidden={true} width="48" height="48" viewBox="0 0 48 48">
+          <Circle cx="24" cy="24" r="20" fill="none" stroke={track} strokeWidth="4" />
+          {fraction > 0 && (
+            <Circle
+              cx="24"
+              cy="24"
+              r="20"
+              fill="none"
+              stroke={accent}
+              strokeWidth="4"
+              strokeLinecap="round"
+              pathLength="1"
+              strokeDasharray={`${fraction} 1`}
+              transform="rotate(-90 24 24)"
+            />
+          )}
+        </Svg>
+      ) : (
+        <html.div
+          aria-hidden={true}
+          style={{
+            height: trackHeight,
+            borderRadius: getToken('md' as Token, 'radius') ?? trackHeight,
+            overflow: 'hidden',
+            background: track,
+          }}
+        >
+          <html.div
+            style={{
+              height: '100%',
+              width: `${fraction * 100}%`,
+              borderRadius: 'inherit',
+              background: accent,
+            }}
+          />
+        </html.div>
+      )}
+    </html.div>
+  )
+}

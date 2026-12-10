@@ -1,6 +1,6 @@
 import type { CreateThestralUIProps, ThemeParsed, Variable } from '../types.js';
 export declare function getSharedThemeCSSRule(colorTokens: Record<string, Variable>, keys: Iterable<string>): string | undefined;
-export declare function getThemeCSSRules(props: {
+type ThemeCSSProps = {
     config: CreateThestralUIProps;
     themeName: string;
     theme: ThemeParsed;
@@ -8,5 +8,7 @@ export declare function getThemeCSSRules(props: {
     hasDarkLight?: boolean;
     useMutatedVariables?: boolean;
     sharedKeys?: Set<string>;
-}): string[];
+};
+export declare function getThemeCSSRules(props: ThemeCSSProps): string[];
+export {};
 //# sourceMappingURL=getThemeCSSRules.d.ts.map

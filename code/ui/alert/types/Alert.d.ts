@@ -16,7 +16,9 @@ export type AlertProps = Omit<GetProps<typeof View>, 'children' | 'role' | 'size
     /** Show the dismiss button and receive its activation. */
     onDismiss?: () => void;
     /** Localized name and visible mark for the dismiss action. */
-    messages?: Partial<typeof english>;
+    messages?: Partial<typeof english> & {
+        dismissMark?: string;
+    };
     dismissLabel?: string;
 };
 export declare function createAlert(useAnnouncement: (message: string, live: 'assertive' | 'polite') => void): ({ variant, size, role, title, description, icon, action, onDismiss, messages, dismissLabel, theme, accessibilityLabel, 'aria-label': label, ...frameProps }: AlertProps) => import("react").JSX.Element | null;

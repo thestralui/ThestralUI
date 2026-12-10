@@ -1,3 +1,5 @@
+'use client'
+
 import { isWeb } from '@thestralui/constants'
 import { View, styled } from '@thestralui/core'
 

@@ -128,6 +128,7 @@ test.each([
     const heading = style({ fontFamily: 'heading' })
     export const Fixture = ({ system, index }) => <>
       <Text testID="fixed" color="red" fontFamily="body">A</Text>
+      <Text testID="weighted" color="red" fontFamily="body" fontWeight="600">Label</Text>
       <Text testID="choice" color="red" fontFamily={system ? 'heading' : 'BrandSans'}>B</Text>
       <Text testID="domain" color="red" fontFamily={families[index % 2]}>C</Text>
       <html.span data-testid="dom" style={[heading]}>D</html.span>
@@ -145,6 +146,11 @@ test.each([
     index: number
   }>
   const system = render(<Fixture system index={0} />)
+  expect(styleValue(findPrimitive(system, 'Text', 'weighted'), 'fontFamily')).toBe(
+    os === 'android' ? undefined : family
+  )
+  expect(styleValue(findPrimitive(system, 'Text', 'weighted'), 'fontWeight')).toBe(600)
+
   for (const id of ['fixed', 'choice', 'domain', 'dom', 'fallback']) {
     expect(styleValue(findPrimitive(system, 'Text', id), 'fontFamily'), id).toBe(family)
   }

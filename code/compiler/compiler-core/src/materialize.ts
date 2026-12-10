@@ -94,6 +94,7 @@ export type MaterializedElementEntry =
 export interface MaterializedElement {
   kind: 'element'
   form: ElementIR['form']
+  isElementProp?: true
   id: ResolvedModuleId
   span: SourceSpan
   propsSpan: SourceSpan | null
@@ -259,6 +260,7 @@ function materializeElement(
   return {
     kind: element.kind,
     form: element.form,
+    ...(element.isElementProp && { isElementProp: true as const }),
     id: element.id,
     span: element.span,
     propsSpan: element.propsSpan,

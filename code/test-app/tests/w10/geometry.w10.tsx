@@ -125,7 +125,12 @@ test('T-13 detects overflow, clipping, lost focus and changed input in a tempora
 })
 
 async function targetIssues(control: Locator, minimum: number) {
-  const box = await control.boundingBox()
+  // Firefox's projected viewport coordinates can lose precision at fractional origins.
+  const box = await control.evaluate((element) => {
+    if (!element.getClientRects().length) return null
+    const { width, height } = element.getBoundingClientRect()
+    return { width, height }
+  })
   if (!box) throw Error('Touch target does not have a bounding box')
   return box.width < minimum || box.height < minimum
     ? `${box.width} × ${box.height} CSS px (minimum ${minimum})`
@@ -166,13 +171,20 @@ test.describe('touch pointer', () => {
   })
 
   test('T-14 rejects a 23px high target in a temporary page', async ({ page }) => {
-    await page.setContent('<button style="width:24px;height:24px;padding:0">+</button>')
+    await page.setContent(
+      '<button style="position:absolute;left:1006.8833px;width:24px;height:24px;padding:0">+</button>'
+    )
     const target = page.getByRole('button')
     expect(await targetIssues(target, 24)).toBeUndefined()
     await target.evaluate((el) => {
       el.style.height = '23px'
     })
     expect(await targetIssues(target, 24)).toContain('24 × 23')
+    await target.evaluate((el) => {
+      el.style.height = '23.5px'
+      el.style.transform = 'scaleX(0.5)'
+    })
+    expect(await targetIssues(target, 24)).toContain('12 × 23.5')
   })
 })
 

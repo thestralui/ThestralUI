@@ -1,8 +1,9 @@
+import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { styled, View } from '@thestralui/core'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { ActionText } from './ActionText'
+import { SymbolSlot } from './SymbolSlot'
 import { destinationProps } from './destination'
-import messages from './messages/en'
 import type { OverflowProps } from './types'
 
 const Menu = styled(View, {
@@ -113,16 +114,23 @@ export function Overflow({ items, label, size, dir }: OverflowProps) {
 
   return (
     <div ref={root} onKeyDown={navigate}>
-      <ActionText
-        render={<button type="button" aria-label={label} />}
-        aria-haspopup="menu"
-        aria-controls={open ? id : undefined}
-        aria-expanded={open}
-        size={size}
-        onPress={() => setOpen(!open)}
-      >
-        {messages.overflowGlyph}
-      </ActionText>
+      <SymbolSlot kind="overflow" size={size}>
+        <View
+          render={<button type="button" aria-label={label} />}
+          aria-haspopup="menu"
+          aria-controls={open ? id : undefined}
+          aria-expanded={open}
+          position="absolute"
+          minWidth={44}
+          minHeight={44}
+          alignItems="center"
+          justifyContent="center"
+          cursor="pointer"
+          onPress={() => setOpen(!open)}
+        >
+          <ControlSymbol name="more" />
+        </View>
+      </SymbolSlot>
       {open && (
         <div style={{ position: 'relative' }}>
           <Menu

@@ -1,6 +1,6 @@
 import { Adapt, AdaptParent, useAdaptIsActive } from '@thestralui/adapt'
 import { useComposedRefs } from '@thestralui/compose-refs'
-import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
+import { isIos, isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import type { GetProps } from '@thestralui/core'
 import {
   createChangeEventDetails,
@@ -377,6 +377,8 @@ export const SelectSeparator = styled(View, {
  * Select
  * -----------------------------------------------------------------------------------------------*/
 
+const selectAdaptState = { role: 'listbox' } as const
+
 export function SelectRoot<
   Value extends string = string,
   Multiple extends boolean | undefined = false,
@@ -411,6 +413,9 @@ export function SelectRoot<
       scope={adaptScope}
       adaptChildren={props.children}
       open={open}
+      state={
+        process.env.THESTRALUI_TARGET === 'native' && isIos ? selectAdaptState : undefined
+      }
       onOpenChange={handleAdaptOpenChange}
     >
       <SelectInner

@@ -11,7 +11,7 @@ export function MessageCatalogFixture() {
           <Dialog.Content>
             <Dialog.Title>Preferencias</Dialog.Title>
             <Dialog.Description>Opciones de idioma</Dialog.Description>
-            <Dialog.Close>×</Dialog.Close>
+            <Dialog.Close>Cerrar</Dialog.Close>
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog>

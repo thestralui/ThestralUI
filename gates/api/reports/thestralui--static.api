@@ -463,6 +463,7 @@ checkZeroGraph = export declare function checkZeroGraph(input: {
     forbidden: ZeroForbiddenModule[];
 };
 clearFormatCache = export declare function clearFormatCache(): void;
+compilerBuildHash = compilerBuildHash: string
 compilerProjectStamp = export declare function compilerProjectStamp(input: {
     stampSources: readonly string[];
     hostVersions: readonly string[];

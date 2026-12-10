@@ -1265,14 +1265,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d226b6d4caa41142ac8cb4ccf859d4f19c8046ffac1a4face7e7643162177f26",
-      "path": "code/core/animations-react-native/src/createAnimations.native.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "if (!state.current) { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "60a135b6df10bb51f165d4884049c27b582502a8b7018dba9ffe674cf42543e9",
       "path": "code/core/animations-reanimated/src/createAnimations.tsx",
       "rule": "eslint(no-unused-vars)",
@@ -2473,166 +2465,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "00a16557bb28d02772ba73636dcbeabb02274e57c1ac99d4b74a200b1e6f81fa",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onStartShouldSetResponder, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0b4a4a0075baeb0e63b131ece315c01dbee49e63684c4c70a4ab940ae4536e5c",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onStartShouldSetResponderCapture, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0e60001bbe53669ab9d023f3fc540e8ef9fd2c0a73aed053a656e0925c048c2e",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onMoveShouldSetResponderCapture, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "145942b2407d4a5234aea0361ab69c7a742c85efcf195a22baca09f8ff45c8da",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onResponderReject, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "188aa22647b7ce77f93e9b1c647bc1a88bffbf8d704994710d386e1f21654ef1",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onResponderTerminate, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "19dbc94021d0b3b89bef1efeb652fa044d9da66df1fcb3ddeef299175205a5bc",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onScrollShouldSetResponderCapture, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "340bf0463ce313c1cb3b3eadff7314ed0f0be1574a2e1ee6a4c91db792ef9547",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "accessible, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4f2be11b2aafd56123ffd7ee54b41d2e515f927012f9c4b2d6c757f0645301cc",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onScrollShouldSetResponder, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4f56069b4b667991748be42aa0fef73395ac1f7677758ce61abeb9c1ea0569b5",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onResponderTerminationRequest, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "64021e50f4fb672541c5eed65573058898842f63d3e45b27c25da0678fbc3670",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "collapsable, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "68d45fa0425907731c2f5b6c1d59f092609123a545184598e472fe91ebd22f7e",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onResponderRelease, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "77fd3efe97d86c62f89d93494c0e1dd47469ecd795d6f4cebdf9b2da113fdd7f",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onSelectionChangeShouldSetResponder, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8397dd7ba8ab04d4aa31634c3b78f787dc14c070562597b0ee0192c9e4c2fdc1",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onResponderGrant, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ab2b8ecc7c171e36d7f01be0ec5c18202d748cd662c3fc6f750253ad97197876",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onResponderStart, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b64b569276aa595301bddc8fbea38d925c93bc1caab2d348585dc87205584c53",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onMoveShouldSetResponder, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c80d6790c1d02eab60c2b9422a039796ffd1456a7bd5a5a624ce04b9cbab4138",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onSelectionChangeShouldSetResponderCapture, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d09b7b19eaed37c9db139ac36f5695bdbf8a684c30f67819f1bfbb25cb7486f9",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "accessibilityDisabled, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e85f1f4d966f404c849a6e5a63630acceb1d2c00de7a81c8ff1fa2d1429b3ade",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onResponderMove, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e9b638e48250974a0c9a310ea947be49aaece63b9f625237e843e11ccaf98a1c",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "focusable, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f636c5482ab4addb4e98ec37456efb17941546d1fb78bb5765a0d299b0422f66",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onResponderEnd, — The web host removes this native/responder prop by destructuring; dropping its binding would forward the prop to the DOM.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ad0f07a00c7c680509f75065471ba68b1fba6e110b3f08837be4309c2a4548e9",
       "path": "code/core/create-context/src/create-context.tsx",
       "rule": "react-hooks(exhaustive-deps)",
@@ -3014,54 +2846,6 @@
       "rule": "react(refs)",
       "owner": "thestral-ui",
       "reason": "const pressResponder = pressResponderRef.current // Re-configure to use the current node — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "88a31b2ef55b76923b4acf3e6d168f5dd1a7d2616115fb536190d7b707bf89db",
-      "path": "code/core/react-native-use-responder-events/src/useResponderEvents.ts",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "ResponderSystem.addNode(id, node, config) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dc4ee180cd6415e5746d066357a09abfa551691f9d708edb7ad88a5c95cc319f",
-      "path": "code/core/react-native-use-responder-events/src/useResponderEvents.ts",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "React.useDebugValue(config) — The development build exposes responder debug values. The production path omits this instrumentation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fdcaa9486ae605656bf8d2e97cf04639a491eff3e781117950c49395fc1c4b44",
-      "path": "code/core/react-native-use-responder-events/src/useResponderEvents.ts",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "React.useDebugValue({ — The development build exposes responder debug values. The production path omits this instrumentation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7e493ec1d7a43d53bfc5aee4cc2fb0df7979273b789b679d3b80c80bd7e4ad5f",
-      "path": "code/core/react-native-use-responder-events/src/useResponderEvents.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const node = hostRef?.current?.host || hostRef?.current — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ad1504425bdd5213a81ea2ddb4d2e3ef698a80f73fc1579a7ece7505dbc31cc3",
-      "path": "code/core/react-native-use-responder-events/src/useResponderEvents.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const node = hostRef?.current?.host || hostRef?.current — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cc0b99bddb8f74c8a5ac586fc46b53007e7b6c171092b6fbb208fed330bdf932",
-      "path": "code/core/react-native-use-responder-events/src/useResponderEvents.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "isResponder: node === ResponderSystem.getResponderNode(), — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
       "expires": "2027-03-01"
     },
     {
@@ -3625,46 +3409,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "cc0177afba3ffbd15e775af22098d8b71d7cefb29cc9484f0b34c18a983402ac",
-      "path": "code/core/use-element-layout/src/index.tsx",
-      "rule": "eslint(no-promise-executor-return)",
-      "owner": "thestral-ui",
-      "reason": "if (!node || node.nodeType !== 1) return res(false) — The executor currently returns a scheduling or callback result; verify its completion and cancellation paths before converting to a block.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "458587c99664b988e189ef0ceaa9427b869b4dc200a4150ef87cbfa964768e16",
-      "path": "code/core/use-element-layout/src/index.tsx",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "rAF ? rAF(layoutOnAnimationFrame) : layoutOnAnimationFrame() — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7318a8b4ae39a41b1ea0be692aa2274b832df19840375719ec715f408d687650",
-      "path": "code/core/use-element-layout/src/index.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "usePretransformDimensions() && aNode — usePretransformDimensions reads a measurement setting. Rename the internal predicate after auditing its callers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6a4050f64505cdc21fc12a7096dac40bd9bc09908cf1f47a8dd796bffaa37a01",
-      "path": "code/core/use-element-layout/src/index.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const node = ensureWebElement(ref.current?.host) — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cdad5cdcd6af117c93b7dd86d0d52cf254c657cd6a8b9bc1cbd91e64f53c94e2",
-      "path": "code/core/use-element-layout/src/index.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const node = ensureWebElement(ref.current?.host) — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f18c83dac032a69eb3664818588b0fa11bb4d1a65851c2594239a3a79734780a",
       "path": "code/core/use-event/src/useGet.ts",
       "rule": "react-hooks(exhaustive-deps)",
@@ -3753,7 +3497,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "6e4c97dfd1f948a1075866d313ff70163f1e3c063f74a77835883dc0bd182108",
+      "fingerprint": "8ad93d5dc1b33999a3190da3977d666e3ad5e7db3bd0bd09feeb8e6ac115f0f6",
       "path": "code/core/web/src/_withNativeStyle.tsx",
       "rule": "react-hooks(rules-of-hooks)",
       "owner": "thestral-ui",
@@ -3761,7 +3505,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "09cc4d7dcf9c481e255e67b2a937a313bccc93392eebf843ef6ca1ae4d2dbe3e",
+      "fingerprint": "08321004970e5ede15151b168d2737d1f22cc4c1d7316e051a6ad3af0b6e36c6",
       "path": "code/core/web/src/_withNativeStyle.tsx",
       "rule": "react-hooks(rules-of-hooks)",
       "owner": "thestral-ui",
@@ -3854,14 +3598,6 @@
       "rule": "eslint(no-unused-expressions)",
       "owner": "thestral-ui",
       "reason": "if (!isProd && process.env.NODE_ENV === 'development' && time) time`events-setup` — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1b88ad7b6579f03a4211f9ca70b8ded6558f1c67eb338f02908974dbba8151db",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "if (!isProd && process.env.NODE_ENV === 'development' && time) time`animations` — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
       "expires": "2027-03-01"
     },
     {
@@ -4086,222 +3822,6 @@
       "rule": "eslint(no-useless-assignment)",
       "owner": "thestral-ui",
       "reason": "let overriddenContextProps: GenericProps | null = null — Confirm the overwritten value and its initializer have no required side effects before deleting the assignment.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2bafcf82cd3a054461d668cb514f4acafdac5002d5f2eeec60a9535600584b15",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "}, [displayName]) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "83943b2e99d154bec7e6bc95704a0c44245d3a6ede391966d6ee4b250a6d6a3f",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "setStateShallow({ hasDynGroupChildren: true }) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a2ee9b1d28a0dc2d44ee2f7dcbef362057713c1f3406f7f806f3135a2d97cd1a",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "node = stateRef.current.host as HTMLElement | undefined — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cddbd05ad9f867fc1197443a8f09cd3d497411b9690666586ba2e6b5514c3944",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "useIsomorphicLayoutEffect(() => { — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "473fdcb38e8137ccebf2675055565e783c5c1bf97a119fd7bffaf1c2b0f4f193",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const allGroupContexts = useMemo((): AllGroupContexts | null => { — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b03059be02b440f56be57b26cc58e405cbe88945718248fba2a98b3f75a6d4e3",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "useIsomorphicLayoutEffect(() => { — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5861c196237b67d0e8db1f4eca59306417d96188860084463e1635daad1b9297",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const splitStyles = useSplitStyles( — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "10f542550428c91dfbcc3c00a68939852f1979cb96652f2eba49590d9bea74ca",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "? React.useContext(context) — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c34f2733b4447c05977844b1ea12891d3c1514b8fc38c5b1c0a258a1fc64e533",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const animations = useAnimations({ — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ea9a1945ac108a2a0b6f142ee452d4c2545d90838d8255b5bee91899e1943623",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "useIsomorphicLayoutEffect(() => { — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "104f267fdce51f3084ab780040a9451cbf49af2347cc5fae2ef88fc1fedf1a70",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "!isProd && process.env.NODE_ENV === 'development' ? React.useId() : '' — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3dd59c3fca011ba7f7808090273c82e9847890e2ae7c8f9e63bcdce25ccea36f",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "useIsomorphicLayoutEffect(() => { — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2ad956687989c8b85d3d05a2e3e72f9db4c0795e308e8c0f890ca0125a9b1a53",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "React.useEffect(() => { — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "adbb185acddb5d97c7f9bf30c409f53ef96cd1ee5dc1bee304b0cc843aadc52b",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "useStyleListener( — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "43f46e061ba29172b1d52cc47efd639bc39c85f2318158b5682c26b7dd7b9055",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "useIsomorphicLayoutEffect(() => { — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "83d06dcbea8f0ba20724588c0814a978b286ec9123751ce43978c07f8cb016c2",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const groupContextParent = React.useContext(GroupContext) — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cf5a541009fd64e3a8f0853833f8a5c0c12636d2d3e881ebe94853e1d98900cc",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "usePointerEvents(props, viewProps) — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fa44bc35eee7b4536db5e64038bf2c28969db7f486581786e6f35d45e85504c8",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "useIsomorphicLayoutEffect(() => { — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2f55891d06103cbfdd78691312ef43267c1a99ac4f266d7d52944338c435db22",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "useIsomorphicLayoutEffect(() => { — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dcb2be48080a8d52abd8003e962aae9ef1c031e725a351e89369876c54c17b91",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const mediaState = useMedia(stateRef.current, debugProp, stateRef.current) — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f44a547137aafe9da18aff3e32b7570694573d4610ec7ed207179a9c61b8eb33",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const componentState = useComponentState( — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "583072f5171ac7d6270d106063d4ecfb1e0b2833c6c3d2b59b0c6c73e792aeb4",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "useIsomorphicLayoutEffect(() => { — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e2cfc79ffed92280f68de2d3ba0feed34bbc5051516688168179ea72726a569e",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "pressGesture = useEvents( — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f4efba64efa3d3b19f4d044d2dd6b25a23f509026d1d35efd7c2bb31210bf4fd",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "useIsomorphicLayoutEffect(() => { — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9df745177341f5835d73f8b382f796591604442975c72ca5cf27a2c6e7c3417c",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const componentContext = React.useContext(ComponentContext) — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5eaffd722e9702d48de3d5e89270ca69d2026a761cf610f356d7296f22eb71f8",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const groupSetRevision = useGroupSetRevision(pseudoGroups, mediaGroups) — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e250c2934243c8618c4be6ff534c9087824668bd4ed2fd82f0dc38dd7009352e",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const [theme, themeState] = useThemeWithState(themeStateProps) — The factory returns this lower-case render function to React. Review its platform and animation branches separately before changing hook allocation.",
       "expires": "2027-03-01"
     },
     {
@@ -4681,43 +4201,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "554834d46bd56a5cad1dc5a85a0528f5f3ee23b6f060308d18d84afdb5b937f7",
-      "path": "code/core/web/src/helpers/createStyledContext.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "if (__disableMergeDefaultValues) return values — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "674cc0cd0fd52b90f43838af4a8ab969670c50f6fd763a2bc36ae6abe47da93c",
-      "path": "code/core/web/src/helpers/createStyledContext.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "}, [objectIdentityKey(values)]) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6f943025cb2c5235fe9a7006dcc85b23076db357609d3c439f7f0b1fe6b15432",
-      "path": "code/core/web/src/helpers/createStyledContext.tsx",
-      "rule": "react(use-memo)",
-      "owner": "thestral-ui",
-      "reason": "}, [objectIdentityKey(values)]) — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f4a74e5cd6024435fc62bdb4f98e9b9de37760bff4677aa1be0abe29da307870",
       "path": "code/core/web/src/helpers/expandStyle.ts",
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "import { isAndroid, isWeb } from '@thestralui/constants' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9876a73d43514e95264cb0feed89ab1b22c9b3ae2853781227c52b91fda513b2",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "eslint(no-unreachable-loop)",
-      "owner": "thestral-ui",
-      "reason": "for (const key in value) { — The current loop selects its first matching element or key; retain selection and empty-input behavior when simplifying.",
       "expires": "2027-03-01"
     },
     {
@@ -4838,22 +4326,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "const isStyleLikeKey = isValidStyleKeyInit || isVariant — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8b14c7b1bcfeb84bf38943572eeae259abb3d60a1606b919f1d09b5fd7895e33",
-      "path": "code/core/web/src/helpers/getThemeCSSRules.ts",
-      "rule": "eslint(array-callback-return)",
-      "owner": "thestral-ui",
-      "reason": ".map((x) => { — Verify the absent-value path of this array callback before making every return explicit.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0ca400ae9f7f8efa5cf89f68174c9f6226b1543e56a97b9f1577a92ade326ffb",
-      "path": "code/core/web/src/helpers/getThemeCSSRules.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const [_first, second, ...rest] = parentSelectors — Review removal against module initialization, destructured prop filtering and exported signatures.",
       "expires": "2027-03-01"
     },
     {
@@ -8449,14 +7921,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0419089bd14a52cfac0bf3526dfc72fbc363008d3c6b6ab2268b0776d0e99e90",
-      "path": "code/ui/adapt/src/Adapt.tsx",
-      "rule": "eslint(eqeqeq)",
-      "owner": "thestral-ui",
-      "reason": "if (platform && enabled == false) { — Verify the values accepted by this existing call site before switching comparison semantics.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5b3f5363480baf7f2e03b6f621d210cc09f22c27b5f72da5f2ba6dc4a773b80c",
       "path": "code/ui/adapt/src/Adapt.tsx",
       "rule": "react(refs)",
@@ -9001,22 +8465,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "02ea64a697aca10e471cf173c80fb362aa456c0bfdbc9be7c1f0a93f2a9481e0",
-      "path": "code/ui/field/src/Field.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const messages = Array.from(messagesRef.current.values()) — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3a1749c20f4eebbabe6760d0c795dabbcbda6d1b61aa64c4829019a2dc17fb7e",
-      "path": "code/ui/field/src/Field.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const messages = Array.from(messagesRef.current.values()) — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "506dfe0e3ee1fcfa090253ec3ad5b4850770aefeaf38d1453c79dcbb8cbb4f92",
       "path": "code/ui/field/src/Field.tsx",
       "rule": "react(refs)",
@@ -9025,43 +8473,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "68e1042056b4eed0e2b1ce81e26c00350bf2fee6505845b2bf87545e68fc7b69",
-      "path": "code/ui/field/src/Field.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const label = Array.from(labelsRef.current.values()).at(-1) — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "7b25606c94db1e22fb0648e510f1e9507261a6a2de704fad11c3d89f51c61c00",
       "path": "code/ui/field/src/Field.tsx",
       "rule": "react(refs)",
       "owner": "thestral-ui",
       "reason": "controlIdRef.current = association.controlId — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "94ad28ed0c2fff34ae92b74359e55f833b77b98bbb9c02e764f20f8ce322d7f2",
-      "path": "code/ui/field/src/Field.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const controlId = Array.from(controlIdsRef.current.values()).at(-1) ?? defaultControlId — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "984c3d331a9477841614225f1077466c31a3e7baaad0794110ac90f80fdd74ae",
-      "path": "code/ui/field/src/Field.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const controlId = Array.from(controlIdsRef.current.values()).at(-1) ?? defaultControlId — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cf11f63dc7db1dbbbae4cba6950676dbcbf2177f04754dd4d4a97f88b2b9650b",
-      "path": "code/ui/field/src/Field.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const label = Array.from(labelsRef.current.values()).at(-1) — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
       "expires": "2027-03-01"
     },
     {
@@ -9102,38 +8518,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "children: _children, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1f21e63b1d029f5fc823d7d3c25364ee97bdbca0247c8475bfab4931f38c88d8",
-      "path": "code/ui/focus-scope/src/FocusScope.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const focusScope = focusScopeRef.current — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "26d90b2c7c500cce262dfb46292f72cc13395e2d5429fa5b8043d48b0ee0c886",
-      "path": "code/ui/focus-scope/src/FocusScope.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const focusScope = focusScopeRef.current — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "84040adbc0b532b476d9f2017b534862af5d7d8fb08dbe064cbf4df785b32da9",
-      "path": "code/ui/focus-scope/src/FocusScope.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const focusScope = focusScopeRef.current — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ba960797810be1a1e88dea7941c219af1b4a74e9b53ac4cf6ba7073b675a8ec6",
-      "path": "code/ui/focus-scope/src/FocusScope.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const focusScope = focusScopeRef.current — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
       "expires": "2027-03-01"
     },
     {
@@ -9817,14 +9201,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "b442a7e4939336150bfa8c56f50e4a2785e03d31ffbc8d1f56f7441b910e7820",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "useIsomorphicLayoutEffect(() => { — The placement path reads floating context for supported placements. Verify arrow positioning and native adaptation before restructuring it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "1518b131e7ea731a323d08e0b005216cc3147bbd1d3cb465ed0fd1880ff4255c",
       "path": "code/ui/popper/src/Popper.tsx",
       "rule": "react(immutability)",
@@ -9897,54 +9273,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3dfd0c4d9e5f3993707ec65fcd096b88d047aef4ff4213072c1d403011abebab",
-      "path": "code/ui/portal/src/GorhomPortal.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "dispatch({ — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5be9fb170ae85227e5553d47cdfd8167490b32020e6efaf5e65ee39603f67b29",
-      "path": "code/ui/portal/src/GorhomPortal.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "hostName: hostName, — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bd6fd576ac0e35b74de2356907a4b4277a9d7bfc7618f61081604c8185fadb40",
-      "path": "code/ui/portal/src/GorhomPortal.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "hostName: hostName, — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cfa4133c74b27f953eff2fad80eb71c60d0678ba0e675b43457d65f78ef8cd9a",
-      "path": "code/ui/portal/src/GorhomPortal.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "dispatch({ — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f2777732f83bb9fb155b8eb24dd5d3792ab388aca104f17e6067f3d2745a1f68",
-      "path": "code/ui/portal/src/GorhomPortalItem.native.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "if (passThrough) return — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c912a0d60c1f54a813531b2999f39b970e9e28089f2cfb65de4b1d7c911e5efd",
-      "path": "code/ui/portal/src/Portal.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "import { isServer } from '@thestralui/constants' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "af8930b9e1cc56c8f4e9bfdb4da89d983d56f6e81c54ffee30e61c55bdf0b39f",
       "path": "code/ui/radio-headless/src/useRadioGroup.tsx",
       "rule": "react-hooks(exhaustive-deps)",
@@ -9990,438 +9318,6 @@
       "rule": "react(refs)",
       "owner": "thestral-ui",
       "reason": "bubbles={!hasConsumerStoppedPropagationRef.current} — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "02e99e181313b02d9ea7cdd48ed46856297978e2acb114ff0d0e77c434fa9cd4",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "contentOffset, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "02f804d8aa31fafd4c5a7ff02bc94f5922abbae33ec498bf897c1c6357cf4184",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "experimental_endDraggingSensitivityMultiplier, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0cf40f1625805c82d10ef0671c883005a279ccdd4fae3eb498981b7ef97a6492",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "fadingEdgeLength, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0ebd217a6349da0eea63cb23e9cdede2341b627b45762febf7db19ea1ff54fe8",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "scrollsToTop, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "10587006ec400490d400337e8d6e72935be656688fd3b1ce824de41272e4a369",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onKeyboardDidHide, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1fa0cdc97246c25764ca5064cd84fe17badd34126a7144427f1c9a2827917994",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "stickyHeaderHiddenOnScroll, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "20ac8b61995fe90e4b63be9304dd8ba10e582c9a827fcb4571e29a6a7c9a1c34",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onMomentumScrollBegin, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "222e472a298b4af52e809525d1fb3a71911827fcfbbae76b7030e743fed2ed5d",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "pinchGestureEnabled, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2a368833b29a195798e07277b646b3b74ce65be26e5bc0322c70827fce2cf5b0",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "keyboardShouldPersistTaps, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "321dce03ef0a3d021b8fd4456a15709d12c269baae43608a152ff61f91cdea83",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "invertStickyHeaders, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "42d31103ed3c71574504e61625dc7ae279181514b52d3be7f6a55087b2c2e7e7",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "alwaysBounceVertical, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "43048e9999f68435409b562c665fb6602ed402319175d4c7c7f1dce823b752ea",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "disableScrollViewPanResponder, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "43520f723674b2b0525bd35c116c9d94bee69aedc05092d97cd903aa2b6f6927",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "directionalLockEnabled, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "517e1c07913b9c78356c8e3ace45123e833417d7ee01e8b3e8741367546acb2f",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onKeyboardWillShow, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "54c1d88c9f1e1342b7aa1ef093bdc06b74947506df739771a9ae32eb6996b2f0",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "snapToInterval, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "583b98af78064dce087cd8d84de9e97838804fee7d51bdb73f58a14bb2422833",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onKeyboardWillHide, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5bf78fc76994aba03c19ed3e78796326dc119b8b22c5d0278d52adb86d6308cf",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "automaticallyAdjustContentInsets, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5db210921ef588323b83da0466c825fceba1207cc1dbdf67bc7cc36fbbb4d82b",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "endFillColor, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6cf25bc415189665ec1ff748ccf2bfcf983c4461fa5cb8d4d77929cd3a3d3865",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "keyboardDismissMode, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7430d0947c1065169a2b8776f02621e5174ccae9c2b1454fa51407ea72e6761d",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "bounces, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "79ed861426269757292461628c55cb3961dab95e7006fdaa4fa09ee90986d8f6",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "automaticallyAdjustKeyboardInsets, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7b730f12608bd4c2ba59f2be0eaf3b5d2f40afcaea24dcb2f829de040d1b921c",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "scrollToOverflowEnabled, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7be53c8dbf7c8b891eb968c77b36036f91a6ca7d01cdcba136d32dff9e9a3817",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "maintainVisibleContentPosition, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "80a0c737954c5f9d2253877c9d5766545bfa304b83c6d7f0f8828a9390b6ca14",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "scrollViewRef, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "80f26e7d3772150a51a41e38737e2dfeec94ffa3f8bb940d7ec3958f9f0ea1dd",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "snapToStart, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "955ed1ff07f4f88a216ce9840e83d1fdbc191da0c73346a35fdda05eeab75bdc",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onScrollEndDrag, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "96d4ae561b994774b2b144d35dcb10eaae7aa22af0c69a38a1d9e0e739c14948",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "snapToOffsets, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "971b5e683511aede8969a377d12beec71e4c927e1a8a804b8dd01c6cc41fa2eb",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "decelerationRate, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "99a0ccac702e5b13a05176938d5726bd2b87e8f8a0a5122c0bbbdd1ba1c73ccb",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "removeClippedSubviews, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9edd7a877a368ac57efbb6cb91657c4e49063e5e72673db863d0e12a7bc1b69c",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "contentInset, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9f4f98f4d126f11e543bcb7c3c8912d530e594f4bc7c13a7cc5455450812a91e",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "scrollIndicatorInsets, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "aacbc8d3befd8d0aa072f3b700a386de6365a390e42dce5234f08fc36733262b",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onKeyboardDidShow, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "acaa385518a23594c708a8fff235874ae629c195443f1b58fcb8b072708bfcd6",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onMomentumScrollEnd, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ae5c94445a318115e286fa2d0982086a96e6790a5bb201fb240b10d547a0f0be",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "persistentScrollbar, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b1515dc0ace7793eff092640e1289285c5540aa2ee2c32c7ac541bcafce5de94",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "snapToEnd, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b64b49328a26dec7ca5445db67ebe44c686ac48a31a7b26b0abec1e39992aa3e",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "contentInsetAdjustmentBehavior, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bb578a23d956317145afd5598fc763e9efde3f516f94324a215073242f9a980f",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onScrollToTop, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bc66d0e0896366431706f2fabcf27ce2f6ec5d2d446cda8c4aba0b85ec7c1e68",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "overScrollMode, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c10f775b03b05fb6795fb03e015d1ffe7e35422c1005bc71d1a1617815222701",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "canCancelContentTouches, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c273e0897bfd94c534e16116f69c16b728a1215e73ce3f80eaee22b496d937bf",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "innerViewRef: nativeInnerViewRef, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c4dcb0b358a27fad4aacf378feae7b85cdf56bcffd7ed02d45192689d75ce675",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "scrollsChildToFocus, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d28ccc95c80187ffd511d7598406d8376204eac21e8677f13e196f6d5d8fbc77",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "automaticallyAdjustsScrollIndicatorInsets, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d94e2e57998ceb3a534acd3ba864155b4c3ec6bb5206b23045ebc09d91792136",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "zoomScale, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "de6d42d2267e9c1053d0442031d95fa83c572c27847c4aa57364924460b91ea0",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "indicatorStyle, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "df1de0adc9f9a41ee3f80f186567aaea9ae57afbeff926a88ebd1a98b79e8ad4",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "bouncesZoom, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e0a1bb3ff68b6b2f4a9f2dfc17d42cb763f97cd5093260f09cae8eb620f3c8b9",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "snapToAlignment, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e0cf87cf5fea741f57270142717a893cde96f5f094a33c312b4f60a0dbd726de",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onScrollBeginDrag, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e1326c64741589ab7c77844bc268cbb8d7dd46c2971ca33a33d5e7531e640f73",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "StickyHeaderComponent, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e45b8245e3191b0e4c74c2434ae890656fdd1bd83671917fe568ae628bedeb33",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "minimumZoomScale, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ed7c4664c501a22c66b553fcba37b739571ef060849c47a3fea52a91603f7bec",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "maximumZoomScale, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f2d1e65d72a9dc598dee4b8ba24a852c4551bb9ae8bda923706dda6ec7573e65",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "nestedScrollEnabled, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f893a659d2bd67bf229194c10da68587c142eaf56c67ebc9003b7c784ae02a6d",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "scrollPerfTag, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f951ae286706b83e470d8887dc556f0d8cba4330eb6ae1719b94bd96d4af033a",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "disableIntervalMomentum, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fe5249d60dfb5acfc134d6e32d8a45c077f04c0116562c484c6532bfc71b0b33",
-      "path": "code/ui/scroll-view/src/WebScrollView.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "alwaysBounceHorizontal, — Review removal against module initialization, destructured prop filtering and exported signatures.",
       "expires": "2027-03-01"
     },
     {
@@ -10614,22 +9510,6 @@
       "rule": "react-hooks(exhaustive-deps)",
       "owner": "thestral-ui",
       "reason": "if (!open && isKeyboardVisible) { — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e6ca2b6e170c1b115e7e914822be63d1ebc58ef23be71f2a940ca8752a8ba807",
-      "path": "code/ui/sheet/src/SheetImplementationCustom.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "if (isDragging || isHidden || !open || disableAnimation) return — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fe390df499f38dd67ce26b89df90befafd4a9b5e7d35eb941f46cbfbaa1cf728",
-      "path": "code/ui/sheet/src/SheetImplementationCustom.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "setMaxContentSize(Math.round(next)) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
       "expires": "2027-03-01"
     },
     {
@@ -11150,70 +10030,6 @@
       "rule": "react(use-memo)",
       "owner": "thestral-ui",
       "reason": "delay={React.useMemo(() => delay, [JSON.stringify(delay)])} — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d3dc9d9234c5f5a81294df7a75e275486fd02066af35d752acfbfbb02159bfc7",
-      "path": "code/ui/z-index-stack/src/useStackedZIndex.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "useEffect(() => { — The stacking strategy is selected by the installed renderer. Preserve native stack allocation and cleanup in a renderer-specific refactor.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "124e5057c7939c9025637d3947e00a81986d438da13e6229b5554ca15cd907b5",
-      "path": "code/ui/z-index-stack/src/useStackedZIndex.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const id = useId() — The stacking strategy is selected by the installed renderer. Preserve native stack allocation and cleanup in a renderer-specific refactor.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "07b77c336d05c499903df6ed819fcc88774e8701875d1d3521d33d8055d5457c",
-      "path": "code/ui/z-index-stack/src/useStackedZIndex.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "useEffect(() => { — The stacking strategy is selected by the installed renderer. Preserve native stack allocation and cleanup in a renderer-specific refactor.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b8715750f9dc7e3fb53e66dc09d92bbb362729929111dbebe4142b857e1402c3",
-      "path": "code/ui/z-index-stack/src/useStackedZIndex.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const hardcoded = useContext(ZIndexHardcodedContext) — The stacking strategy is selected by the installed renderer. Preserve native stack allocation and cleanup in a renderer-specific refactor.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "809d9aac4142cd62130fbf72014251e7fa03afb775634a0a634550a8bae80af6",
-      "path": "code/ui/z-index-stack/src/useStackedZIndex.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const id = useId() — The stacking strategy is selected by the installed renderer. Preserve native stack allocation and cleanup in a renderer-specific refactor.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "122ba86be7ebfaa1ed2fe53c3aea54f5f0e39405327ba7cf590e68fa8eb43bd3",
-      "path": "code/ui/z-index-stack/src/useStackedZIndex.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const zIndex = useMemo(() => { — The stacking strategy is selected by the installed renderer. Preserve native stack allocation and cleanup in a renderer-specific refactor.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e83ca3d6ad003b6229b797092bff6f90f86ee480a4f8cef711db5d23343d1e6f",
-      "path": "code/ui/z-index-stack/src/useStackedZIndex.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const zIndex = useMemo(() => { — The stacking strategy is selected by the installed renderer. Preserve native stack allocation and cleanup in a renderer-specific refactor.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cf0ddcd38cabdf8955fc609996a7a7a48d49273f8d89679ec4570442ae50ffbb",
-      "path": "code/ui/z-index-stack/src/useStackedZIndex.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const stackingContextLevel = useContext(ZIndexStackContext) — The stacking strategy is selected by the installed renderer. Preserve native stack allocation and cleanup in a renderer-specific refactor.",
       "expires": "2027-03-01"
     },
     {

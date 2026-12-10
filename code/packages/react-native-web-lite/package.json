@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/react-native-web-lite",
-  "version": "3.3.3",
+  "version": "3.4.0",
   "description": "React Native for Web",
   "keywords": [
     "react",
@@ -23,6 +23,14 @@
     "src"
   ],
   "type": "module",
+  "sideEffects": [
+    "**/Dimensions/index.*",
+    "**/Linking/index.*",
+    "./src/index.tsx",
+    "./src/without-animated.tsx",
+    "./dist/*/index.*",
+    "./dist/*/without-animated.*"
+  ],
   "main": "dist/cjs",
   "module": "dist/esm",
   "exports": {
@@ -99,6 +107,12 @@
       "import": "./dist/esm/nativeColors.mjs",
       "require": "./dist/cjs/nativeColors.cjs",
       "default": "./dist/esm/nativeColors.mjs"
+    },
+    "./navigation": {
+      "types": "./types/navigation.d.ts",
+      "import": "./dist/esm/navigation.mjs",
+      "require": "./dist/cjs/navigation.cjs",
+      "default": "./dist/esm/navigation.mjs"
     }
   },
   "scripts": {

@@ -1,6 +1,5 @@
-import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { formatDiagnostic, ThestralUIRoot, useThemeName } from '@thestralui/web'
-import { useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { allPortalHosts, portalListeners } from './constants'
 import type { PortalItemProps } from './types'
@@ -23,38 +22,24 @@ export const GorhomPortalItem = (props: PortalItemProps) => {
     }
   }
 
-  const cur = allPortalHosts.get(props.hostName || '')
-  const [node, setNode] = useState<HTMLElement | null | undefined>(cur)
-
-  // Register listener only once per hostName
-  useIsomorphicLayoutEffect(() => {
-    if (!props.hostName) return
-
-    const listener = (newNode: HTMLElement | null) => {
-      setNode(newNode)
-    }
-
-    portalListeners[props.hostName] ||= new Set()
-    portalListeners[props.hostName].add(listener)
-
-    // check if host was already registered before we added our listener
-    // this handles the race where PortalHost's ref callback runs before our effect
-    const existingHost = allPortalHosts.get(props.hostName)
-    if (existingHost && existingHost !== node) {
-      setNode(existingHost)
-    }
-
-    return () => {
-      portalListeners[props.hostName!]?.delete(listener)
-    }
-  }, [props.hostName])
-
-  // Sync with Map value in separate effect
-  useIsomorphicLayoutEffect(() => {
-    if (cur && cur !== node) {
-      setNode(cur)
-    }
-  }, [cur, node])
+  const hostName = props.passThrough ? undefined : props.hostName
+  const subscribe = useCallback(
+    (listener: () => void) => {
+      if (!hostName) return () => {}
+      const listeners = (portalListeners[hostName] ||= new Set())
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+        if (!listeners.size) delete portalListeners[hostName]
+      }
+    },
+    [hostName]
+  )
+  const getHost = useCallback(
+    () => (hostName ? allPortalHosts.get(hostName) : undefined),
+    [hostName]
+  )
+  const node = useSyncExternalStore(subscribe, getHost, () => undefined)
 
   if (props.passThrough) {
     return props.children

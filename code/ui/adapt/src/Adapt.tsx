@@ -5,7 +5,7 @@ import {
   isWeb,
   useIsomorphicLayoutEffect,
 } from '@thestralui/constants'
-import type { AllPlatforms, MediaQueryKey } from '@thestralui/core'
+import type { AllPlatforms, MediaQueryKey, StyledContext } from '@thestralui/core'
 import { createStyledContext, useMedia } from '@thestralui/core'
 import { withStaticProperties } from '@thestralui/helpers'
 import { StackZIndexContext } from '@thestralui/z-index-stack'
@@ -143,45 +143,24 @@ const emptyRegistrations = {
   unregisterRenderCallback: ignoreRegistration,
 }
 
-const adaptContextKeys = [
-  'Contents',
-  'scopeName',
-  'portalName',
-  'active',
-  'setAdaptConfig',
-  'slot',
-  'handoff',
-  'targetFullyHidden',
-  'registerTarget',
-  'unregisterTarget',
-  'registerContents',
-  'unregisterContents',
-  'registerRenderCallback',
-  'unregisterRenderCallback',
-] as const
-
-export const AdaptContext = createStyledContext<
-  AdaptParentContextI,
-  (typeof adaptContextKeys)[number]
->(
-  {
-    Contents: null as any,
-    scopeName: '',
-    portalName: '',
-    active: false,
-    setAdaptConfig: () => {},
-    slot: null,
-    handoff: {
-      hidden: true,
-      onTransition: () => {},
-    },
-    targetFullyHidden: true,
-    ...emptyRegistrations,
+const adaptDefaults = {
+  Contents: null as any,
+  scopeName: '',
+  portalName: '',
+  active: false,
+  setAdaptConfig: ignoreRegistration,
+  slot: null,
+  handoff: {
+    hidden: true,
+    onTransition: ignoreRegistration,
   },
-  {
-    keys: adaptContextKeys,
-  }
-)
+  targetFullyHidden: true,
+  ...emptyRegistrations,
+} satisfies AdaptParentContextI
+
+type AdaptContextKey = keyof typeof adaptDefaults
+export const AdaptContext: StyledContext<AdaptParentContextI, AdaptContextKey> =
+  createStyledContext<Pick<AdaptParentContextI, AdaptContextKey>>(adaptDefaults)
 
 const AdaptCapabilitiesContext = createContext<AdaptCapabilitiesValue>({})
 
@@ -195,18 +174,14 @@ export const ProvideAdaptContext = ({
   ...context
 }: AdaptParentContextI & { children: any }) => {
   const scope = context.scopeName || ''
-  const lastScope = useContext(LastAdaptContextScope)
+  const lastScope = useContext(LastAdaptContextScope) || context.lastScope
 
   return (
-    <LastAdaptContextScope.Provider value={lastScope || context.lastScope || ''}>
-      <AdaptContext.Provider
-        scope={scope}
-        lastScope={lastScope || context.lastScope}
-        {...context}
-      >
+    <LastAdaptContextScope value={lastScope || ''}>
+      <AdaptContext.Provider scope={scope} lastScope={lastScope} {...context}>
         {children}
       </AdaptContext.Provider>
-    </LastAdaptContextScope.Provider>
+    </LastAdaptContextScope>
   )
 }
 
@@ -267,11 +242,6 @@ function findAdaptConfig(children: React.ReactNode, scope: string): AdaptConfig 
 }
 
 function createRegistrations(scope: string) {
-  // Only the development diagnostics inspect registrations.
-  if (process.env.NODE_ENV !== 'development') {
-    return { callbacks: emptyRegistrations, isEmpty: () => true }
-  }
-
   const counts = { target: 0, contents: 0, render: 0 }
   function unregister(kind: keyof typeof counts) {
     counts[kind] = Math.max(0, counts[kind] - 1)
@@ -299,6 +269,34 @@ function createRegistrations(scope: string) {
       unregisterRenderCallback: () => unregister('render'),
     },
   }
+}
+
+// Only development tracks registrations for the missing/duplicate target warnings.
+const useRegistrations =
+  process.env.NODE_ENV === 'development'
+    ? useDevelopmentRegistrations
+    : () => emptyRegistrations
+
+function useDevelopmentRegistrations(
+  scope: string,
+  active: boolean,
+  rawActiveRef: React.RefObject<boolean>
+) {
+  const registrations = React.useMemo(() => createRegistrations(scope), [scope])
+  React.useEffect(() => {
+    if (!active) return
+
+    const timer = setTimeout(() => {
+      if (rawActiveRef.current && registrations.isEmpty()) {
+        console.error(
+          `Adapt is active in scope "${scope}" but no target registered with useAdaptTarget(), Adapt.Contents marker, or render callback consumed it.`
+        )
+      }
+    })
+
+    return () => clearTimeout(timer)
+  }, [active, rawActiveRef, registrations, scope])
+  return registrations.callbacks
 }
 
 export const AdaptParent = ({
@@ -335,7 +333,6 @@ export const AdaptParent = ({
   const [exiting, setExiting] = React.useState(false)
   const [present, setPresent] = React.useState(false)
   const [targetFullyHidden, setTargetFullyHidden] = React.useState(!open)
-  const registrations = React.useMemo(() => createRegistrations(scope), [scope])
   const rawActiveRef = React.useRef(false)
   const openRef = React.useRef(open)
   const wasTargetHiddenRef = React.useRef(!rawActive)
@@ -349,12 +346,10 @@ export const AdaptParent = ({
   )
 
   useIsomorphicLayoutEffect(() => {
-    if (shouldStartExit) {
-      setExiting(true)
-    }
-  }, [shouldStartExit])
+    if (shouldStartExit) setExiting(true)
+    else if (rawActive && exiting) setExiting(false)
+    if (rawActive || !active) setPresent(rawActive)
 
-  useIsomorphicLayoutEffect(() => {
     // committed snapshot: skipNextAnimation compares the next render against
     // these, and onTransition reads them non-reactively
     rawActiveRef.current = rawActive
@@ -364,30 +359,10 @@ export const AdaptParent = ({
     }
     wasTargetHiddenRef.current = targetHidden
 
-    if (open && rawActive) {
-      setTargetFullyHidden(false)
-      return
-    }
-
-    // once closed and the target is no longer active (exit finished or never
-    // started), mark it hidden. an active exit waits for the target's
-    // close-complete transition to fire the handoff below.
-    if (!open && !active) {
-      setTargetFullyHidden(true)
-    }
-  }, [active, open, rawActive, targetHidden])
-
-  useIsomorphicLayoutEffect(() => {
-    if (rawActive) {
-      setPresent(true)
-    } else if (!active) {
-      setPresent(false)
-    }
-
-    if (rawActive && exiting) {
-      setExiting(false)
-    }
-  }, [active, exiting, rawActive])
+    // An active exit waits for its close-complete transition.
+    if (open && rawActive) setTargetFullyHidden(false)
+    else if (!open && !active) setTargetFullyHidden(true)
+  }, [active, exiting, open, rawActive, shouldStartExit, targetHidden])
 
   const handoff = React.useMemo<AdaptTargetHandoff>(
     () => ({
@@ -411,25 +386,12 @@ export const AdaptParent = ({
     [skipNextAnimation, targetHidden]
   )
 
-  React.useEffect(() => {
-    if (process.env.NODE_ENV !== 'development') return
-    if (!active) return
-
-    const timer = setTimeout(() => {
-      if (rawActiveRef.current && registrations.isEmpty()) {
-        console.error(
-          `Adapt is active in scope "${scope}" but no target registered with useAdaptTarget(), Adapt.Contents marker, or render callback consumed it.`
-        )
-      }
-    })
-
-    return () => clearTimeout(timer)
-  }, [active, registrations, scope])
+  const registrations = useRegistrations(scope, active, rawActiveRef)
 
   const FinalContents = Contents || AdaptSlotContents
 
   return (
-    <LastAdaptContextScope.Provider value={scope}>
+    <LastAdaptContextScope value={scope}>
       <ProvideAdaptContext
         Contents={FinalContents}
         active={active}
@@ -442,17 +404,31 @@ export const AdaptParent = ({
         state={state}
         handoff={handoff}
         targetFullyHidden={targetFullyHidden}
-        {...registrations.callbacks}
+        {...registrations}
       >
         {children}
       </ProvideAdaptContext>
-    </LastAdaptContextScope.Provider>
+    </LastAdaptContextScope>
   )
 }
 
 /**
  * Components
  */
+
+function useAdaptRegistration(
+  active: boolean,
+  context: AdaptParentContextI,
+  kind: 'Contents' | 'RenderCallback' | 'Target'
+) {
+  const register = context[`register${kind}`]
+  const unregister = context[`unregister${kind}`]
+  useIsomorphicLayoutEffect(() => {
+    if (!active) return
+    register.call(context)
+    return () => unregister.call(context)
+  }, [active, register, unregister])
+}
 
 export const AdaptContents = ({ scope, ...rest }: { scope?: string }) => {
   const context = useAdaptContext(scope)
@@ -465,20 +441,13 @@ export const AdaptContents = ({ scope, ...rest }: { scope?: string }) => {
     )
   }
 
-  useIsomorphicLayoutEffect(() => {
-    if (!context.active) return
-
-    context.registerContents()
-    return () => {
-      context.unregisterContents()
-    }
-  }, [context.active, context.registerContents, context.unregisterContents])
+  useAdaptRegistration(context.active, context, 'Contents')
 
   // forwards props
   return (
-    <AdaptTargetScope.Provider value={null}>
+    <AdaptTargetScope value={null}>
       {React.createElement(context.Contents, { ...rest, scope, key: `stable` })}
-    </AdaptTargetScope.Provider>
+    </AdaptTargetScope>
   )
 }
 
@@ -498,52 +467,30 @@ export const Adapt = withStaticProperties(
       }
     }, [when, platform, context.setAdaptConfig])
 
-    useIsomorphicLayoutEffect(() => {
-      if (!enabled || !isRenderCallback) return
-
-      context.registerRenderCallback()
-      return () => {
-        context.unregisterRenderCallback()
-      }
-    }, [
-      enabled,
-      isRenderCallback,
-      context.registerRenderCallback,
-      context.unregisterRenderCallback,
-    ])
+    useAdaptRegistration(enabled && isRenderCallback, context, 'RenderCallback')
 
     let output: React.ReactNode
 
     if (isRenderCallback) {
       const Component = context?.Contents
-      output = children(Component ? <Component /> : null, getAdaptRenderState(context))
+      output = children(Component ? <Component /> : null, {
+        active: enabled,
+        ...adaptTarget(context),
+      })
     } else {
       output = children
     }
 
     return (
-      <AdaptTargetScope.Provider value={context.scopeName}>
+      <AdaptTargetScope value={context.scopeName}>
         <StackZIndexContext>{!enabled ? null : output}</StackZIndexContext>
-      </AdaptTargetScope.Provider>
+      </AdaptTargetScope>
     )
   },
   {
     Contents: AdaptContents,
   }
 )
-
-export const AdaptPortalContents = (props: {
-  children: React.ReactNode
-  scope?: string
-}) => {
-  const { active, slot } = useAdaptContext(props.scope)
-
-  return (
-    <AdaptSlotPublisher isActive={active} slot={slot}>
-      {props.children}
-    </AdaptSlotPublisher>
-  )
-}
 
 function AdaptSlotContents({ scope }: { scope?: string }) {
   const { slot } = useAdaptContext(scope)
@@ -553,15 +500,12 @@ function AdaptSlotContents({ scope }: { scope?: string }) {
   return slot?.element ?? null
 }
 
-function AdaptSlotPublisher({
-  isActive,
-  slot,
-  children,
-}: {
-  isActive: boolean
-  slot: AdaptSlotStore | null
+export const AdaptPortalContents = (props: {
   children: React.ReactNode
-}) {
+  scope?: string
+}) => {
+  const { children, scope } = props
+  const { active: isActive, slot } = useAdaptContext(scope)
   const publishedRef = React.useRef<{
     isActive: boolean
     element: React.ReactNode
@@ -575,7 +519,7 @@ function AdaptSlotPublisher({
     if (!slot) return
 
     const published = publishedRef.current
-    if (published && published.isActive === isActive && published.element === children) {
+    if (published?.isActive === isActive && published.element === children) {
       return
     }
 
@@ -600,39 +544,27 @@ function AdaptSlotPublisher({
     }
   }, [slot])
 
-  return isActive ? null : children
+  return <>{isActive ? null : children}</>
 }
 
-const emptySubscribe = () => () => {}
+const emptySubscribe = () => ignoreRegistration
 const emptySnapshot = () => 0
+
+const adaptPlatforms: Partial<Record<NonNullable<AdaptPlatform>, boolean>> = {
+  touch: isTouchable,
+  native: !isWeb,
+  web: isWeb,
+  ios: isIos,
+  android: isAndroid,
+}
 
 const useAdaptIsActiveGiven = (config: AdaptConfig | null) => {
   const media = useMedia()
   const when = config?.when
   const platform = config?.platform
-
-  let enabled = false
-
-  if (platform === 'touch') enabled = isTouchable
-  else if (platform === 'native') enabled = !isWeb
-  else if (platform === 'web') enabled = isWeb
-  else if (platform === 'ios') enabled = isIos
-  else if (platform === 'android') enabled = isAndroid
-
-  // platform narrows every `when`, including `when={true}`
-  if (platform && enabled == false) {
-    return false
-  }
-
-  if (when === true) {
-    return true
-  }
-
-  if (when && typeof when === 'string') {
-    enabled = media[when]
-  }
-
-  return enabled
+  if (platform && adaptPlatforms[platform] !== true) return false
+  if (typeof when === 'string' && when) return media[when]
+  return when === true || !!platform
 }
 
 export const useAdaptIsActive = (scope?: string) => {
@@ -644,21 +576,13 @@ export function useAdaptTarget<State = unknown>(
 ): AdaptTarget<State> | null {
   const context = useAdaptContext(scope)
   const targetScope = useAdaptTargetScope()
-  const isTarget = scope !== undefined || targetScope === context.scopeName
+  const active =
+    context.active && (scope !== undefined || targetScope === context.scopeName)
+  useAdaptRegistration(active, context, 'Target')
+  return active ? adaptTarget<State>(context) : null
+}
 
-  useIsomorphicLayoutEffect(() => {
-    if (!context.active || !isTarget) return
-
-    context.registerTarget()
-    return () => {
-      context.unregisterTarget()
-    }
-  }, [context.active, context.registerTarget, context.unregisterTarget, isTarget])
-
-  if (!context.active || !isTarget) {
-    return null
-  }
-
+function adaptTarget<State>(context: AdaptParentContextI): AdaptTarget<State> {
   return {
     open: context.open,
     onOpenChange: context.onOpenChange,
@@ -689,23 +613,9 @@ export const AdaptCapabilities = ({
     [dismiss, overlay, parent.dismiss, parent.overlay, parent.scroll, scroll]
   )
 
-  return (
-    <AdaptCapabilitiesContext.Provider value={value}>
-      {children}
-    </AdaptCapabilitiesContext.Provider>
-  )
+  return <AdaptCapabilitiesContext value={value}>{children}</AdaptCapabilitiesContext>
 }
 
 export const useAdaptedCapabilities = () => {
   return useContext(AdaptCapabilitiesContext)
-}
-
-function getAdaptRenderState(context: AdaptParentContextI): AdaptRenderState {
-  return {
-    active: context.active,
-    open: context.open,
-    onOpenChange: context.onOpenChange,
-    state: context.state,
-    handoff: context.handoff,
-  }
 }

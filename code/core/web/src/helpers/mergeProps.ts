@@ -54,5 +54,10 @@ export const mergeComponentProps = (
     }
   }
 
+  // Native gives role priority, so an inherited role would mask the caller's trait.
+  if (process.env.THESTRALUI_TARGET === 'native') {
+    const caller = props as GenericProps
+    if (caller.accessibilityRole != null && caller.role == null) delete out.role
+  }
   return [out, overriddenContext] as const
 }
