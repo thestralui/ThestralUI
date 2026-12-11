@@ -94,7 +94,18 @@ describe('Accordion (auto-height, native) layout', () => {
   beforeEach(launchDefaultOpenCase)
 
   it('default-open item shows content, closed sibling sits below it (no overlap)', async () => {
-    await expect(element(by.id('def-content-text'))).toBeVisible()
+    // open at rest from the first commit: the wrapper is already content-tall, no mount animation
+    const wrapper = await frame('def-height')
+    const initial = await frame('def-content')
+    assert.ok(
+      initial.height > 10 && Math.abs(wrapper.height - initial.height) <= 1,
+      `default-open wrapper ${wrapper.height} should equal content ${initial.height} on mount`
+    )
+    // the harness SafeAreaView applies its top inset in a later commit, and detox judges
+    // visibility from the on-screen (presentation) layers, so wait for the settled screen
+    await waitFor(element(by.id('def-content-text')))
+      .toBeVisible()
+      .withTimeout(POLL_DEADLINE_MS)
     await device.takeScreenshot('accordion-default-open')
 
     const content = await frame('def-content')
