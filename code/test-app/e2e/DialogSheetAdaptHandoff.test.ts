@@ -13,6 +13,8 @@ async function getText(id: string) {
 async function openDialog() {
   await withSync(() => testElement('dialog-adapt-open').tap())
   await waitFor(testElement('dialog-adapt-content')).toExist().withTimeout(10000)
+  // UIKit can report the final button frame while the sheet is still moving.
+  await waitFor(testElement('dialog-adapt-sheet-settled')).toExist().withTimeout(10000)
 }
 
 describe('DialogSheetAdaptHandoff', () => {

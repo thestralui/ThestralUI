@@ -61,6 +61,7 @@ export function DialogSheetAdaptHandoffCase() {
   const [open, setOpen] = useState(false)
   const [adapted, setAdapted] = useState(true)
   const [revision, setRevision] = useState(0)
+  const [sheetSettled, setSheetSettled] = useState(false)
   useEffect(() => {
     host.__dialogAdaptHandoff = { setOpen, setAdapted, setRevision }
     return () => {
@@ -96,6 +97,7 @@ export function DialogSheetAdaptHandoffCase() {
             dismissOnSnapToBottom
             transition="medium"
             onTransition={({ phase, cause, finished }) => {
+              setSheetSettled(phase === 'end' && finished === true && cause !== 'close')
               if (phase === 'end' && finished !== false) {
                 const observations = (host.__dialogAdaptSheetAnim ??= [])
                 observations.push({ open: cause !== 'close', t: performance.now() })
@@ -108,7 +110,9 @@ export function DialogSheetAdaptHandoffCase() {
               padding="4"
               paddingBottom="8"
             >
-              <Sheet.Background />
+              <Sheet.Background
+                testID={sheetSettled ? 'dialog-adapt-sheet-settled' : undefined}
+              />
               <YStack testID="dialog-adapt-target">
                 <Adapt.Contents />
               </YStack>
