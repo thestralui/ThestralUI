@@ -966,7 +966,8 @@ test.describe('Toast Timer Interactions', () => {
 
   test('drag pauses auto-dismiss timer and resumes on cancel', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    // measure after the 80px/400ms entrance settles; a mid-entrance box presses below the card
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     // wait 2 seconds (half the 4s duration)
