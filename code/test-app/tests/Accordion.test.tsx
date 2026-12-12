@@ -220,8 +220,16 @@ for (const animationDriver of ['css', 'reanimated', 'motion']) {
     expect(beforeReverse, reversalTiming).toBeLessThan(result.openHeight * 0.8)
     expect(afterReverse, reversalTiming).toBeGreaterThan(1)
     expect(afterReverse, reversalTiming).toBeLessThan(result.openHeight - 1)
+    // The close keeps moving between the last sampled frame and the reverse
+    // commit; allow that travel at the observed closing speed (plus one frame).
+    const [previous, last] = result.closingBeforeReverse.slice(-2)
+    const closingSpeed =
+      previous && last
+        ? Math.max(0, previous.height - last.height) / (last.at - previous.at)
+        : 0
+    const elapsedSinceSample = result.committed.at - (last?.at ?? result.reversedAt) + 17
     expect(Math.abs(afterReverse - beforeReverse), reversalTiming).toBeLessThan(
-      result.openHeight * 0.2
+      Math.max(result.openHeight * 0.2, closingSpeed * elapsedSinceSample * 1.5)
     )
     if (animationDriver === 'css') {
       expect(result.cssReverseMs, reversalTiming).toBeGreaterThan(0)

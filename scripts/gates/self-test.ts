@@ -37,13 +37,17 @@ export function withSourceFixture(name: string, inspect: (root: string) => void)
 }
 
 export function runFixtureGate(root: string, args: string[] = [], env = process.env) {
+  const started = performance.now()
   const result = spawnSync(process.execPath, [join(import.meta.dir, 'run.ts'), ...args], {
     cwd: root,
     env,
     encoding: 'utf8',
   })
   if (result.error) throw result.error
-  return { status: result.status, output: result.stdout + result.stderr }
+  const killed = result.signal
+    ? `\n[run.ts ${args.join(' ')} killed by ${result.signal} after ${Math.round(performance.now() - started)} ms]`
+    : ''
+  return { status: result.status, output: result.stdout + result.stderr + killed }
 }
 
 type ProbeResult = void | string[] | { rule: string }[] | { violations: unknown[] }
