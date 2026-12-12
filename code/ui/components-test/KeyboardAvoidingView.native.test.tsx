@@ -94,7 +94,8 @@ function renderForm(
   screenY: number,
   initialHeight: number,
   width = frame.width,
-  pendingMeasurements?: (() => void)[]
+  pendingMeasurements?: (() => void)[],
+  includeBottomSafeArea?: boolean
 ) {
   expect(SheetKeyboardAvoidingView).toBe(KeyboardAvoidingView)
   let height = initialHeight
@@ -111,6 +112,7 @@ function renderForm(
   const tree = render(
     <ThestralUIProvider config={config} defaultTheme="light">
       <KeyboardAvoidingView
+        includeBottomSafeArea={includeBottomSafeArea}
         ref={ref}
         testID="form"
         paddingBottom="$4"
@@ -155,6 +157,16 @@ function renderForm(
 test('useKeyboardVisible recognizes an already open keyboard on mount', () => {
   vi.mocked(Keyboard.metrics).mockReturnValue(coordinates(500))
   expect(renderHook(useKeyboardVisible).result.current).toBe(true)
+})
+
+test('an edge-to-edge form reserves only keyboard overlap when its footer handles the safe area', () => {
+  setSafeBottom(34)
+  const form = renderForm(0, 800, 390, undefined, false)
+  expect(form.bottomInset()).toBe(0)
+  emit('keyboardWillShow', 500)
+  expect(form.bottomInset()).toBe(300)
+  emit('keyboardWillHide', 800)
+  expect(form.bottomInset()).toBe(0)
 })
 
 test('useKeyboardVisible follows completed show and hide events', () => {

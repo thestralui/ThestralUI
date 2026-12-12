@@ -1,21 +1,20 @@
 import { getTokenCategoryName, propToTokenCategoryCode } from '../runtime/tokenCategories'
 import { modifierAliases } from '../runtime/stateModifiers'
 
+import type { TokenCategory } from '../runtime/utilityProps'
+
 export { modifierAliases }
 
-export type StandardTokenCategory =
-  | 'space'
-  | 'size'
-  | 'radius'
-  | 'zIndex'
-  | 'color'
-  | 'fontFamily'
-  | 'fontSize'
-  | 'fontWeight'
-  | 'lineHeight'
-  | 'letterSpacing'
-
-export type TokenCategory = StandardTokenCategory | (string & {})
+export {
+  borderSideSuffix,
+  getTokenCategory,
+  insetAxisProps,
+  percentUtilityProps,
+  radiusCornerProps,
+  sizeUtilityProps,
+  type StandardTokenCategory,
+  type TokenCategory,
+} from '../runtime/utilityProps'
 
 export type Convenience =
   | 'alignment-alias'
@@ -278,10 +277,6 @@ export const grammarEntries: readonly GrammarEntry[] = grammarEntrySpecs.map((en
 export const propToGrammarEntry: Readonly<Record<string, GrammarEntry>> = Object.freeze(
   Object.fromEntries(grammarEntries.map((entry) => [entry.prop, entry]))
 )
-
-export function getTokenCategory(prop: string): TokenCategory | null {
-  return (getTokenCategoryName(propToTokenCategoryCode[prop]) as TokenCategory) || null
-}
 
 export const prefixToEntries: Readonly<Record<string, readonly GrammarEntry[]>> =
   Object.freeze(
@@ -654,41 +649,6 @@ export const wholeClassConveniences: Readonly<Record<string, Convenience>> =
     'inset-y-0': 'sizing-keyword',
   })
 
-export const borderSideSuffix: Readonly<Record<string, readonly string[]>> =
-  Object.freeze({
-    t: ['Top'],
-    r: ['Right'],
-    b: ['Bottom'],
-    l: ['Left'],
-    x: ['Left', 'Right'],
-    y: ['Top', 'Bottom'],
-  })
-
-export const radiusCornerProps: Readonly<Record<string, readonly string[]>> =
-  Object.freeze({
-    tl: ['borderTopLeftRadius'],
-    tr: ['borderTopRightRadius'],
-    bl: ['borderBottomLeftRadius'],
-    br: ['borderBottomRightRadius'],
-    t: ['borderTopLeftRadius', 'borderTopRightRadius'],
-    b: ['borderBottomLeftRadius', 'borderBottomRightRadius'],
-    l: ['borderTopLeftRadius', 'borderBottomLeftRadius'],
-    r: ['borderTopRightRadius', 'borderBottomRightRadius'],
-    ss: ['borderStartStartRadius'],
-    se: ['borderStartEndRadius'],
-    es: ['borderEndStartRadius'],
-    ee: ['borderEndEndRadius'],
-    s: ['borderStartStartRadius', 'borderEndStartRadius'],
-    e: ['borderStartEndRadius', 'borderEndEndRadius'],
-  })
-
-export const sizeUtilityProps: readonly string[] = ['width', 'height']
-
-export const insetAxisProps: Readonly<Record<string, readonly string[]>> = Object.freeze({
-  x: ['left', 'right'],
-  y: ['top', 'bottom'],
-})
-
 export const textAlignKeywords: ReadonlySet<string> = new Set([
   'left',
   'center',
@@ -696,11 +656,4 @@ export const textAlignKeywords: ReadonlySet<string> = new Set([
   'justify',
   'start',
   'end',
-])
-
-export const percentUtilityProps: ReadonlySet<string> = new Set([
-  'opacity',
-  'scale',
-  'scaleX',
-  'scaleY',
 ])

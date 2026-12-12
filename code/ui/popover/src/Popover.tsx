@@ -49,10 +49,15 @@ import {
 import { needsPortalRepropagation, Portal } from '@thestralui/portal'
 import { RemoveScroll } from '@thestralui/remove-scroll'
 import { ScrollView, type ScrollViewProps } from '@thestralui/scroll-view'
+import {
+  hasSystemPresentation,
+  SystemPresentation,
+} from '@thestralui/sheet/system-presentation'
 import type { YStackProps } from '@thestralui/stacks'
 import { YStack } from '@thestralui/stacks'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import * as React from 'react'
+import { ResponsivePopover } from './ResponsivePopover'
 import { useFloatingContext } from './useFloatingContext'
 
 // adapted from radix-ui popover
@@ -88,6 +93,10 @@ export const closeLastOpenedPopover = () => {
 type PopoverVia = 'hover' | 'press'
 
 export type PopoverProps = ScopedPopoverProps<PopperProps> & {
+  /** Use the platform presentation, anchored on regular-width iOS and adaptive on iPhone. */
+  native?: boolean
+  /** Identifier of an external initiating control, such as a native toolbar item. */
+  anchorID?: string
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean, via?: PopoverVia) => void
@@ -134,6 +143,9 @@ export type PopoverProps = ScopedPopoverProps<PopperProps> & {
 export type PopoverScopes = string
 
 type PopoverContextValue = {
+  native?: boolean
+  anchorID?: string
+  customAnchorRef?: React.RefObject<any>
   popoverScope: string
   adaptScope: string
   id: string
@@ -244,6 +256,8 @@ export function usePopoverTriggerSetup(open: boolean) {
 }
 
 export type PopoverContextProviderProps = {
+  native?: boolean
+  anchorID?: string
   scope: string
   children: React.ReactNode
   // PopoverContext values
@@ -280,6 +294,8 @@ export const PopoverContextProvider = React.memo(
     triggerRef,
     id = '',
     contentId,
+    native,
+    anchorID,
     hasCustomAnchor = false,
     onCustomAnchorAdd = voidFn,
     onCustomAnchorRemove = voidFn,
@@ -291,6 +307,7 @@ export const PopoverContextProvider = React.memo(
     hoverable,
     closeReasonRef,
   }: PopoverContextProviderProps) => {
+    const customAnchorRef = React.useRef<ThestralUIElement>(null)
     const [branches] = React.useState(() => new Set<HTMLElement>())
     const { setActiveTrigger, registerTrigger, unregisterTrigger } =
       usePopoverTriggerSetup(open)
@@ -298,6 +315,9 @@ export const PopoverContextProvider = React.memo(
     return (
       <PopoverContext.Provider
         scope={scope}
+        native={native}
+        anchorID={anchorID}
+        customAnchorRef={customAnchorRef}
         popoverScope={scope}
         adaptScope={adaptScope}
         id={id}
@@ -348,13 +368,14 @@ const PopoverAnchorComponent = createRefComponent<ThestralUIElement, PopoverAnch
     const { scope, ...rest } = props
     const context = usePopoverContext(scope)
     const { onCustomAnchorAdd, onCustomAnchorRemove } = context || {}
+    const anchorRef = useComposedRefs(forwardedRef, context.customAnchorRef)
 
     React.useEffect(() => {
       onCustomAnchorAdd()
       return () => onCustomAnchorRemove()
     }, [onCustomAnchorAdd, onCustomAnchorRemove])
 
-    return <PopperAnchor scope={scope} {...rest} ref={forwardedRef} />
+    return <PopperAnchor scope={scope} {...rest} ref={anchorRef} />
   }
 )
 
@@ -437,7 +458,7 @@ const PopoverTriggerComponent = createRefComponent<
       ref={composedTriggerRef}
       onPress={composeEventHandlers(rest.onPress as any, () => {
         if (disablePressTrigger) return
-        triggerContext.setActiveTrigger(triggerId)
+        activateSelf()
         triggerContext.onOpenToggle()
       })}
       onMouseEnter={composeEventHandlers(rest.onMouseEnter as any, activateSelf)}
@@ -521,6 +542,46 @@ export const PopoverContent = createStyledHOC(
         setIsFullyHidden(false)
       }
     }, [open, isFullyHidden])
+
+    if (context.native && hasSystemPresentation()) {
+      return (
+        <SystemPresentation
+          kind="popover"
+          open={open}
+          onOpenChange={(next) => context.onOpenChange(next, 'press')}
+          onDismiss={() => setIsFullyHidden(true)}
+          anchorID={context.anchorID}
+          anchorRef={
+            context.hasCustomAnchor ? context.customAnchorRef : context.triggerRef
+          }
+          anchorRect={context.anchorTo}
+          dismissible={!context.disableDismissable}
+        >
+          {(open || !isFullyHidden || forceMount || context.keepChildrenMounted) && (
+            <YStack {...contentImplProps} ref={composedRefs} />
+          )}
+        </SystemPresentation>
+      )
+    }
+
+    if (context.native && !context.breakpointActive) {
+      return (
+        <ResponsivePopover
+          open={open}
+          onOpenChange={(next) => context.onOpenChange(next, 'press')}
+          anchorID={context.anchorID}
+          anchorRef={
+            (context.hasCustomAnchor && context.customAnchorRef) || context.triggerRef
+          }
+          anchorRect={context.anchorTo}
+          dismissible={!context.disableDismissable}
+          label={props['aria-label']}
+          keepMounted={Boolean(forceMount || context.keepChildrenMounted)}
+        >
+          <YStack {...contentImplProps} ref={composedRefs} />
+        </ResponsivePopover>
+      )
+    }
 
     // when adapted to a Sheet, the content is portaled into the sheet via
     // Adapt.Contents. its mount lifecycle must follow the sheet's slide-out
@@ -936,7 +997,7 @@ export const PopoverArrow = createStyledHOC(
     const context = usePopoverContext(scope)
     const isAdapted = useAdaptIsActive(context.adaptScope)
 
-    if (isAdapted) {
+    if (isAdapted || (context.native && hasSystemPresentation())) {
       return null
     }
 
@@ -1086,6 +1147,8 @@ const PopoverInner = createRefComponent<
     scope = DEFAULT_SCOPE,
     keepChildrenMounted: keepChildrenMountedProp,
     hoverable,
+    native,
+    anchorID,
     disableFocus = !hoverable,
     disableDismissable,
     zIndex,
@@ -1164,6 +1227,8 @@ const PopoverInner = createRefComponent<
         scope={scope}
         open={open}
         onOpenChange={handleOpenChange}
+        native={native}
+        anchorID={anchorID}
         onOpenToggle={onOpenToggle}
         triggerRef={triggerRef}
         id={id}

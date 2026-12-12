@@ -15,6 +15,10 @@ export declare const closeOpenPopovers: () => boolean;
 export declare const closeLastOpenedPopover: () => boolean;
 type PopoverVia = 'hover' | 'press';
 export type PopoverProps = ScopedPopoverProps<PopperProps> & {
+    /** Use the platform presentation, anchored on regular-width iOS and adaptive on iPhone. */
+    native?: boolean;
+    /** Identifier of an external initiating control, such as a native toolbar item. */
+    anchorID?: string;
     open?: boolean;
     defaultOpen?: boolean;
     onOpenChange?: (open: boolean, via?: PopoverVia) => void;
@@ -53,6 +57,9 @@ export type PopoverProps = ScopedPopoverProps<PopperProps> & {
 };
 export type PopoverScopes = string;
 type PopoverContextValue = {
+    native?: boolean;
+    anchorID?: string;
+    customAnchorRef?: React.RefObject<any>;
     popoverScope: string;
     adaptScope: string;
     id: string;
@@ -102,6 +109,8 @@ export declare function usePopoverTriggerSetup(open: boolean): {
     unregisterTrigger: (id: string) => void;
 };
 export type PopoverContextProviderProps = {
+    native?: boolean;
+    anchorID?: string;
     scope: string;
     children: React.ReactNode;
     open: boolean;
@@ -125,7 +134,7 @@ export type PopoverContextProviderProps = {
  * Provider that sets up both PopoverContext and PopoverTriggerContext.
  * Use this in Tooltip or other components that need popover trigger behavior.
  */
-export declare const PopoverContextProvider: React.MemoExoticComponent<({ scope, children, open, onOpenChange, onOpenToggle, triggerRef, id, contentId, hasCustomAnchor, onCustomAnchorAdd, onCustomAnchorRemove, anchorTo, adaptScope, breakpointActive, keepChildrenMounted, disableDismissable, hoverable, closeReasonRef, }: PopoverContextProviderProps) => React.JSX.Element>;
+export declare const PopoverContextProvider: React.MemoExoticComponent<({ scope, children, open, onOpenChange, onOpenToggle, triggerRef, id, contentId, native, anchorID, hasCustomAnchor, onCustomAnchorAdd, onCustomAnchorRemove, anchorTo, adaptScope, breakpointActive, keepChildrenMounted, disableDismissable, hoverable, closeReasonRef, }: PopoverContextProviderProps) => React.JSX.Element>;
 export type PopoverAnchorProps = ScopedPopoverProps<YStackProps>;
 declare const PopoverAnchorComponent: import("@thestralui/compose-refs").RefComponent<ThestralUIElement, PopoverAnchorProps>;
 export declare const PopoverAnchor: typeof PopoverAnchorComponent;

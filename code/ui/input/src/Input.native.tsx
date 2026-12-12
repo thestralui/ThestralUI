@@ -35,6 +35,7 @@ export const Input = createStyledHOC(
       id,
       rows,
       autoComplete,
+      autoFocus,
       enterKeyHint,
 
       // Callbacks
@@ -124,16 +125,13 @@ export const Input = createStyledHOC(
     const { ref, composedRef } = useNativeInputRef(forwardedRef)
 
     // Convert web type to native props (if not explicitly overridden)
-    let secureTextEntry = secureTextEntryProp ?? false
+    const secureTextEntry = secureTextEntryProp ?? type === 'password'
     let keyboardType: RNTextInputProps['keyboardType'] = keyboardTypeProp ?? 'default'
     let inputMode: RNTextInputProps['inputMode'] = inputModeProp
 
     // only derive from type if native props weren't explicitly set
-    if (!secureTextEntryProp && !keyboardTypeProp && !inputModeProp) {
+    if (!keyboardTypeProp && !inputModeProp) {
       switch (type) {
-        case 'password':
-          secureTextEntry = true
-          break
         case 'email':
           keyboardType = 'email-address'
           inputMode = 'email'
@@ -245,6 +243,8 @@ export const Input = createStyledHOC(
 
     const finalProps: any = {
       ...rest,
+      id,
+      disabled,
       editable: !disabled && !readOnly,
       secureTextEntry,
       keyboardType,
@@ -255,7 +255,7 @@ export const Input = createStyledHOC(
       numberOfLines,
       selection,
       autoComplete: autoComplete as any,
-      autoFocus: autoFocusNative,
+      autoFocus: autoFocusNative ?? autoFocus,
 
       // callbacks
       onChangeText: handleChangeText,

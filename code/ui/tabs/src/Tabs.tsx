@@ -176,12 +176,10 @@ export const TabsTab = createStyledHOC(
     // corners on every tab but the first
     const groupItemProps = useGroupItem({ disabled })
     const { isSelected, tabProps } = useTab({
-      baseId: context.baseId,
+      ...context,
       value,
       selectedValue: context.value,
       disabled,
-      activationMode: context.activationMode,
-      onChange: context.onChange,
     })
     const [layout, setLayout] = React.useState<TabLayout | null>(null)
     const triggerRef = React.useRef<ThestralUIElement>(null)
@@ -292,10 +290,9 @@ export const TabsContent = createStyledHOC(
     const { __scopeTabs, value, forceMount, ...contentProps } = props
     const context = useTabsContext(__scopeTabs)
     const { shouldMount, contentProps: headlessContentProps } = useTabContent({
-      baseId: context.baseId,
+      ...context,
       value,
       selectedValue: context.value,
-      orientation: context.orientation,
       forceMount,
     })
 
@@ -321,7 +318,7 @@ const TabsComponent = createStyledHOC(
     const props: TabsProps = propsIn
     const {
       __scopeTabs,
-      value: valueProp,
+      value,
       onValueChange,
       defaultValue,
       orientation,
@@ -334,14 +331,7 @@ const TabsComponent = createStyledHOC(
       direction,
       tabsProps: headlessTabsProps,
       ...context
-    } = useTabs({
-      value: valueProp,
-      onValueChange,
-      defaultValue,
-      orientation,
-      dir,
-      activationMode,
-    })
+    } = useTabs({ value, onValueChange, defaultValue, orientation, dir, activationMode })
 
     return (
       <TabsProvider scope={__scopeTabs} {...context} onChange={setValue} dir={direction}>

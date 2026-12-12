@@ -38,6 +38,18 @@ Inherits [ThestralUI props](/docs/core/style-props) as well as:
 <PropsTable
   data={[
     {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
+    {
       name: 'href',
       required: false,
       type: 'string',

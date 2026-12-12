@@ -1,82 +1,199 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import type { GlassExtraProps } from '@thestralui/glass'
+import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import type { RefProp, ThestralUIElement } from '@thestralui/core'
+import type { GlassProps } from '@thestralui/glass'
+import { createElement, type FunctionComponent, type ReactNode } from 'react'
 import { afterEach, beforeEach, expect, vi } from 'vitest'
-import TestRenderer, { act } from 'react-test-renderer'
+import TestRenderer, { act, type ReactTestInstance } from 'react-test-renderer'
 
 const a11y = vi.hoisted(() => {
-  let changed: ((value: boolean) => void) | undefined
-  return {
+  const state = {
     initial: false,
-    subscribe: (cb: (value: boolean) => void) => {
-      changed = cb
-    },
-    change: (value: boolean) => changed?.(value),
+    contrastInitial: Promise.resolve(false),
+    contrastEvents: new Map<string, (value: boolean) => void>(),
+    change: (value: boolean) =>
+      state.contrastEvents.get('reduceTransparencyChanged')?.(value),
   }
+  const native = require('react-native')
+  const platform = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
+  native.Platform.OS = platform
+  native.Platform.Version = platform === 'android' ? 36 : '18.0'
+  native.AccessibilityInfo = {
+    isReduceTransparencyEnabled: () => Promise.resolve(state.initial),
+    isDarkerSystemColorsEnabled: () =>
+      platform === 'ios' ? state.contrastInitial : Promise.resolve(false),
+    isHighTextContrastEnabled: () =>
+      platform === 'android' ? state.contrastInitial : Promise.resolve(false),
+    addEventListener: (event: string, cb: (value: boolean) => void) => {
+      state.contrastEvents.set(event, cb)
+      return {
+        remove: () => {
+          if (state.contrastEvents.get(event) === cb) state.contrastEvents.delete(event)
+        },
+      }
+    },
+  }
+  return state
 })
 
 export { a11y }
 
 vi.mock('react-native', async (load) => {
   const rn = await load<typeof import('react-native')>()
+  const { normalizeCSSColor } = await import('@thestralui/normalize-css-color')
   return {
     ...rn,
-    AccessibilityInfo: {
-      isReduceTransparencyEnabled: () => Promise.resolve(a11y.initial),
-      addEventListener: (_event: string, cb: (value: boolean) => void) =>
-        a11y.subscribe(cb),
+    AccessibilityInfo: require('react-native').AccessibilityInfo,
+    Platform: require('react-native').Platform,
+    BackHandler: { addEventListener: () => ({ remove() {} }) },
+    // RN processColor returns ARGB; the renderer peer otherwise passes strings through.
+    processColor: (color: string) => {
+      const rgba = normalizeCSSColor(color)
+      return rgba == null ? null : ((rgba << 24) | (rgba >>> 8)) >>> 0
+    },
+    I18nManager: { isRTL: false },
+    StyleSheet: {
+      ...rn.StyleSheet,
+      flatten: (style: unknown) => Object.assign({}, ...[style].flat(Infinity)),
     },
   }
 })
 
-type Natives = Partial<Record<'GlassView' | 'GlassContainer' | 'BlurView', string>>
+type Natives = Partial<
+  Record<
+    | 'GlassView'
+    | 'GlassContainer'
+    | 'BlurView'
+    | 'BlurTargetView'
+    | 'NativeButton'
+    | 'NativeInput'
+    | 'NativeWindowTint'
+    | 'NativePageControl',
+    string
+  >
+>
 const base = getDefaultThestralUIConfig()
+const radiusShorthand = { rounded: 'borderRadius' } as const
+type ConfiguredGlassProps = GlassProps &
+  RefProp<ThestralUIElement> & {
+    [Key in keyof typeof radiusShorthand]?: GlassProps[(typeof radiusShorthand)[Key]]
+  }
+type ConfiguredGlass = typeof import('@thestralui/glass').Glass &
+  FunctionComponent<ConfiguredGlassProps>
 
 // The native entry captures optional host components when its module loads.
 export async function loadGlass(
   natives?: Natives,
   theme: 'light' | 'dark' = 'light',
   glassStyle?: 'clear' | 'regular',
-  colors: Pick<GlassExtraProps, 'tint' | 'surface'> = { tint: 'ink/80', surface: 'ink' },
+  content:
+    | ConfiguredGlassProps
+    | ((
+        Glass: ConfiguredGlass,
+        View: typeof import('@thestralui/core').View
+      ) => ReactNode) = { tint: 'ink/80', surface: 'ink' },
   entry?: Pick<typeof import('@thestralui/glass'), 'Glass'> &
-    Pick<typeof import('@thestralui/core'), 'ThestralUIProvider' | 'createThestralUI'>
+    Pick<
+      typeof import('@thestralui/core'),
+      'ThestralUIProvider' | 'createThestralUI' | 'View'
+    >,
+  createNodeMock?: TestRenderer.TestRendererOptions['createNodeMock']
 ) {
   vi.resetModules()
   if (natives) {
     vi.doMock('../glass/dist/esm/nativeModules.native.js', () => ({
-      loadGlassModules: () => natives,
+      // Expo exports components which forward their props and children to native views.
+      loadGlassModules: () =>
+        Object.fromEntries(
+          Object.entries(natives).map(([name, host]) => [
+            name,
+            (props: Record<string, unknown>) => createElement(host, props),
+          ])
+        ),
     }))
   } else {
     vi.doUnmock('../glass/dist/esm/nativeModules.native.js')
   }
   // Keep the provider and component in the same module instance after a reset.
-  const { ThestralUIProvider, createThestralUI } =
+  const { ThestralUIProvider, createThestralUI, View } =
     entry ?? (await import('@thestralui/core'))
   const { Glass } = entry ?? (await import('@thestralui/glass'))
+  const nativeControls = natives?.BlurTargetView
+    ? await import('@thestralui/glass/native')
+    : undefined
   const config = createThestralUI({
     ...base,
+    shorthands: { ...base.shorthands, ...radiusShorthand },
+    tokens: { ...base.tokens, radius: { ...base.tokens.radius, full: 9999 } },
     themes: {
       ...base.themes,
-      light: { ...base.themes.light, ink: '#141315' },
+      ocean: Object.defineProperty(
+        { ...base.themes.dark },
+        Symbol.for('thestralui.theme.scheme'),
+        {
+          value: 'dark',
+        }
+      ),
+      darkness: base.themes.light,
+      light_brand: { ...base.themes.light, accent: '#5b3fff' },
+      dark_brand: { ...base.themes.dark, accent: '#6b51ff' },
+      dark_brand_local: { ...base.themes.dark, accent: '#f13e75' },
+      light: {
+        ...base.themes.light,
+        ink: '#141315',
+        dynamicGlass: {
+          isVar: true,
+          key: 'dynamicGlass',
+          name: 'dynamicGlass',
+          variable: '',
+          val: {
+            dynamic: {
+              light: '#fff6',
+              dark: '#1116',
+              highContrastLight: '#fffe',
+              highContrastDark: '#111d',
+            },
+          },
+        },
+      },
       dark: { ...base.themes.dark, ink: '#f6f6f6' },
     },
   })
   let tree!: TestRenderer.ReactTestRenderer
+  const scene = typeof content === 'function' ? await content(Glass, View) : undefined
+  const material =
+    typeof content === 'function' ? (
+      scene
+    ) : (
+      <Glass.Group spacing="4">
+        <Glass
+          testID="outer"
+          glassStyle={glassStyle}
+          interactive
+          borderRadius="6"
+          padding="4"
+          {...content}
+        >
+          <Glass testID="inner" glassStyle={glassStyle} />
+        </Glass>
+      </Glass.Group>
+    )
   await act(async () => {
     tree = TestRenderer.create(
       <ThestralUIProvider config={config} defaultTheme={theme}>
-        <Glass.Group spacing="4">
-          <Glass
-            testID="outer"
-            glassStyle={glassStyle}
-            {...colors}
-            interactive
-            borderRadius="6"
-            padding="4"
-          >
-            <Glass testID="inner" glassStyle={glassStyle} />
-          </Glass>
-        </Glass.Group>
-      </ThestralUIProvider>
+        {nativeControls ? (
+          <nativeControls.GlassBackdrop content={<View testID="background-media" />}>
+            {material}
+          </nativeControls.GlassBackdrop>
+        ) : (
+          material
+        )}
+      </ThestralUIProvider>,
+      {
+        createNodeMock:
+          createNodeMock ??
+          ((node) => (node.type === 'BlurTargetView' ? { nativeTag: 42 } : null)),
+      }
     )
   })
   const find = (type: string) => tree.root.findAll((node) => String(node.type) === type)
@@ -100,21 +217,89 @@ const materials = [
     glassStyle: 'regular',
     white: 'rgba(255,255,255,0.6)',
     intensity: 80,
-    androidIntensity: 62,
-    alphaByte: 153,
   },
   {
     glassStyle: 'clear',
     white: 'rgba(255,255,255,0.25)',
     intensity: 50,
-    androidIntensity: 26,
-    alphaByte: 64,
   },
 ] as const
 
 export const materialCases = themes.flatMap((theme) =>
   materials.map((material) => ({ ...theme, ...material }))
 )
+
+export function hostChildren(parent: ReactTestInstance) {
+  return parent.findAll((node) => node !== parent && typeof node.type === 'string', {
+    deep: false,
+  })
+}
+
+export const layoutFrame = (deliver: () => void) =>
+  act(async () => {
+    deliver()
+    await new Promise<void>((done) => {
+      requestAnimationFrame(() => done())
+    })
+  })
+
+export async function expectCapsuleAfterResize(host: 'GlassView' | 'BlurView' | 'View') {
+  const onLayout = vi.fn()
+  const { tree, find, style, tintLayers } = await loadGlass(
+    host === 'View'
+      ? {}
+      : {
+          [host]: host,
+          ...(host === 'BlurView' && process.env.TEST_NATIVE_PLATFORM === 'android'
+            ? { BlurTargetView: 'BlurTargetView' }
+            : {}),
+        },
+    'light',
+    'regular',
+    { rounded: 'full', tint: 'ink', onLayout }
+  )
+  const frame = find(host).find((node) => node.props.testID === 'outer')!
+  try {
+    // A host without synchronous bounds keeps its children and starts with an open clip.
+    expect(style(frame).borderTopLeftRadius).toBe(0)
+    expect(hostChildren(frame)).not.toHaveLength(0)
+    for (const [width, height, radius] of [
+      [360, 200, 100],
+      [44, 160, 22],
+      [91, 90, 45],
+      [0, 0, 0],
+      [360, 40, 20],
+    ]) {
+      const event = { nativeEvent: { layout: { x: 0, y: 0, width, height } } }
+      await layoutFrame(() => frame.props.onLayout(event))
+      expect(onLayout).toHaveBeenLastCalledWith(event)
+      expect(style(frame)).toMatchObject({
+        overflow: 'hidden',
+        borderTopLeftRadius: radius,
+        borderTopRightRadius: radius,
+        borderBottomLeftRadius: radius,
+        borderBottomRightRadius: radius,
+      })
+      if (host === 'GlassView') expect(tintLayers(frame)).toHaveLength(0)
+      if (host === 'BlurView') {
+        const tint = style(tintLayers(frame)[0])
+        expect(tint.overflow).toBeUndefined()
+        expect(tint.borderTopLeftRadius).toBeUndefined()
+      }
+    }
+    expect(onLayout).toHaveBeenCalledTimes(5)
+  } finally {
+    await act(async () => tree.unmount())
+  }
+}
+
+export async function pressControl(node: ReactTestInstance) {
+  await act(async () => {
+    expect(node.props.onStartShouldSetResponder(pressEvent())).toBe(true)
+    node.props.onResponderGrant(pressEvent())
+    node.props.onResponderRelease(pressEvent())
+  })
+}
 
 export function expectSolidSurfaces(
   { find, style }: Awaited<ReturnType<typeof loadGlass>>,
@@ -134,6 +319,8 @@ export function expectSolidSurfaces(
 
 beforeEach(() => {
   a11y.initial = false
+  a11y.contrastInitial = Promise.resolve(false)
+  a11y.contrastEvents.clear()
 })
 
 afterEach(() => {

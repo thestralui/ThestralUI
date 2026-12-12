@@ -269,9 +269,14 @@ test.describe('Sheet.ScrollView inside snapPointsMode="fit"', () => {
     expect(scrollviewBox).toBeTruthy()
     expect(viewport).toBeTruthy()
 
-    // the fix caps the SCROLLVIEW (not the frame) at screenSize. frame is scrollview
-    // + handle + frame padding so it can be slightly larger. assert the scrollview cap.
     expect(scrollviewBox!.height).toBeLessThanOrEqual(viewport!.height + 1)
+    const dialog = page.getByRole('dialog')
+    const dialogBox = await dialog.boundingBox()
+    expect(dialogBox!.height).toBeLessThanOrEqual(viewport!.height + 1)
+    expect(dialogBox!.y).toBeGreaterThanOrEqual(-1)
+    expect(scrollviewBox!.y + scrollviewBox!.height).toBeLessThanOrEqual(
+      viewport!.height + 1
+    )
     expect(scrollviewBox!.height).toBeGreaterThan(viewport!.height * 0.5)
 
     // first row is visible, last row should NOT be visible without scrolling.
@@ -298,6 +303,9 @@ test.describe('Sheet.ScrollView inside snapPointsMode="fit"', () => {
     // content must be taller than viewport (scrollable)
     expect(scrolled.sh).toBeGreaterThan(scrolled.ch)
     expect(scrolled.ok).toBe(true)
+    await expect(page.getByTestId('scrollview-fit-tall-close')).toBeInViewport({
+      ratio: 1,
+    })
   })
 
   test('tall content: close button dismisses sheet', async ({ page }) => {

@@ -80,31 +80,21 @@ export function useControllableState<
   }, [onChangeCb, state, propWins])
 
   const setter = useEvent((next, details?: Details) => {
-    if (preventUpdate) return
-    if (details?.isCanceled) return
+    if (preventUpdate || details?.isCanceled) return
 
-    if (details) {
-      const nextValue = typeof next === 'function' ? next(previous.current) : next
-      onChangeCb(nextValue, details)
-      if (details.isCanceled) return
-
+    if (details || propWins) {
+      next = typeof next === 'function' ? next(previous.current) : next
+      if (details) {
+        onChangeCb(next, details)
+        if (details.isCanceled) return
+      } else {
+        onChangeCb(next)
+      }
       if (propWins) return
-
-      previous.current = nextValue
-      transitionFn(() => {
-        setState(nextValue)
-      })
-      return
+      previous.current = next
     }
 
-    if (propWins) {
-      const nextValue = typeof next === 'function' ? next(previous.current) : next
-      onChangeCb(nextValue)
-    } else {
-      transitionFn(() => {
-        setState(next)
-      })
-    }
+    transitionFn(() => setState(next))
   })
 
   return [value as T, setter as ControllableStateSetter<T, Details>]

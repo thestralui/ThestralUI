@@ -5,28 +5,8 @@
 import { type StyleObject } from '@thestralui/helpers';
 import type { GetStyleState, ViewStyleObject } from '../types.js';
 export { styleToCSS } from './styleToCSS.js';
-export declare const canGenerateCSS: boolean;
-type DirectAtomicState = GetStyleState & {
-    flatAtomics?: Map<string, StyleObject>;
-};
-export type AtomicSlotEntry = [
-    property: string,
-    value: any,
-    condition: number,
-    identity: string,
-    selector: string,
-    wrappers: readonly string[] | undefined,
-    original?: any,
-    flags?: number,
-    lifecycle?: boolean,
-    baseVariant?: boolean
-];
-export type SlotIdentity = [
-    identifier: string,
-    rules: string[],
-    value: any,
-    styleObject?: unknown
-];
+import { type DirectAtomicState, type AtomicSlotEntry, type SlotIdentity } from './atomicSlotCache.js';
+export type { AtomicSlotEntry, SlotIdentity } from './atomicSlotCache.js';
 export declare function registerAtomicSlot(state: DirectAtomicState, atomicKey: string, entries: readonly AtomicSlotEntry[]): void;
 export declare function flushDirectStyles(state: GetStyleState, clear?: boolean): void;
 export declare function addComposition(state: GetStyleState, property: 'translate' | 'scale'): void;

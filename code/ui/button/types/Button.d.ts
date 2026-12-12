@@ -1,6 +1,6 @@
 import type { TextParentStyles } from '@thestralui/text';
 import { textParentProps } from '@thestralui/text';
-import type { GetProps, ThestralUIComponentPropsBaseBase } from '@thestralui/web';
+import type { GetProps, RNViewProps, ThestralUIComponentPropsBaseBase } from '@thestralui/web';
 import type { FunctionComponent, JSX, ReactNode } from 'react';
 export declare const ButtonFrame: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, import("@thestralui/web").ThestralUIElement, import("@thestralui/web").StackNonStyleProps, import("@thestralui/web").StackStyleBase, {
     disabled?: boolean | undefined;
@@ -55,7 +55,7 @@ type ButtonHTMLProps = {
     name?: string;
     value?: string | readonly string[] | number;
 };
-export type ButtonBehaviorProps = TextParentStyles & ButtonConsumedProps & ButtonHTMLProps;
+export type ButtonBehaviorProps = TextParentStyles & ButtonConsumedProps & ButtonHTMLProps & Pick<RNViewProps, 'onLayout'>;
 /**
  * What `useButton` returns: the caller's props minus the ones it consumed, plus
  * the ones it decides. Spelled out rather than cast, so a skin that spreads the

@@ -95,7 +95,9 @@ test('exposes the native announcement separately from the action and dismiss con
     expect(urgent.findAll((node) => node.props.testID === 'retry')).toHaveLength(0)
     const hidden = host(
       tree.root,
-      (node) => node.props.accessibilityElementsHidden === true
+      (node) =>
+        node.props.accessibilityElementsHidden === true &&
+        node.findAll((child) => child.props.testID === 'decoration').length > 0
     )
     expect(hidden.props.importantForAccessibility).toBe('no-hide-descendants')
     expect(host(hidden, (node) => node.props.testID === 'decoration')).toBeDefined()
@@ -141,9 +143,23 @@ test('keeps title and description contrast at least 4.5:1 in light, dark and nes
         const surface = paintedColor(frame.backgroundColor, appearance)
         const background = luminance(surface)
         surfaces.add(surface)
-        for (const label of [props.title, props.description, '×']) {
-          const text = host(tree.root, (node) => node.children.includes(label))
-          const foreground = luminance(paintedColor(style(text).color, appearance))
+        const mark = host(tree.root, (node) => node.props.testID === 'symbol-close')
+        const strokes = mark.findAll(
+          (node) => typeof node.type === 'string' && Boolean(style(node).backgroundColor)
+        )
+        expect(strokes).toHaveLength(2)
+        const inks = [
+          ...[props.title, props.description].map((label) => ({
+            label,
+            ink: style(host(tree.root, (node) => node.children.includes(label))).color,
+          })),
+          ...strokes.map((stroke) => ({
+            label: 'Dismiss',
+            ink: style(stroke).backgroundColor,
+          })),
+        ]
+        for (const { label, ink } of inks) {
+          const foreground = luminance(paintedColor(ink, appearance))
           const ratio =
             (Math.max(foreground, background) + 0.05) /
             (Math.min(foreground, background) + 0.05)

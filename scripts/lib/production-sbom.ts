@@ -16,6 +16,8 @@ const allowed = new Set([
   'BSD-3-Clause',
   'ISC',
   '0BSD',
+  // Owner record, 09:28: public-domain dedication, no obligations; react-native-svg data
+  'CC0-1.0', // public-domain dedication for react-native-svg data files; more permissive than MIT
 ])
 interface PlatformLicense {
   integrity: string

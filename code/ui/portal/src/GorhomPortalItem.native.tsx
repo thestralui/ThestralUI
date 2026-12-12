@@ -5,7 +5,7 @@ import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { MessageProvider, useEvent, useMessages } from '@thestralui/core'
 import { getPortal, NativePortal } from '@thestralui/native'
 import { Theme, useThemeName } from '@thestralui/web'
-import { useEffect, useId } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { usePortal } from './GorhomPortal'
 import type { PortalItemProps } from './types'
 
@@ -77,44 +77,37 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
     </MessageProvider>
   )
 
-  const handleOnMount = useEvent(() => {
-    if (_providedHandleOnMount) {
-      _providedHandleOnMount(() => addUpdatePortal(name, themedChildren))
-    } else {
-      addUpdatePortal(name, themedChildren)
-    }
+  const connection = useRef<{ id: symbol; publish?: (id: symbol) => void } | null>(null)
+  const publish = useEvent((id: symbol) => addUpdatePortal(name, themedChildren, id))
+  const handlePublish = useEvent((phase: 'mount' | 'update') => {
+    const owner = connection.current
+    if (!owner) return
+    const place = () => owner.publish?.(owner.id)
+    const handle = phase === 'mount' ? _providedHandleOnMount : _providedHandleOnUpdate
+    if (handle) handle(place)
+    else place()
   })
-
-  const handleOnUnmount = useEvent(() => {
-    if (_providedHandleOnUnmount) {
-      _providedHandleOnUnmount(() => removePortal(name))
-    } else {
-      removePortal(name)
-    }
-  })
-
-  const handleOnUpdate = useEvent(() => {
-    if (_providedHandleOnUpdate) {
-      _providedHandleOnUpdate(() => addUpdatePortal(name, themedChildren))
-    } else {
-      addUpdatePortal(name, themedChildren)
-    }
+  const handleOnUnmount = useEvent((remove: () => void) => {
+    if (_providedHandleOnUnmount) _providedHandleOnUnmount(remove)
+    else remove()
   })
 
   useIsomorphicLayoutEffect(() => {
     if (passThrough) return
-
-    handleOnMount()
+    const owner: NonNullable<typeof connection.current> = { id: Symbol(name), publish }
+    connection.current = owner
+    handlePublish('mount')
     return () => {
-      handleOnUnmount()
+      // Deferred publications lose access to this item as soon as it disconnects.
+      owner.publish = undefined
+      connection.current = null
+      handleOnUnmount(() => removePortal(name, owner.id))
     }
-  }, [])
+  }, [name, passThrough, removePortal, publish, handlePublish, handleOnUnmount])
 
   useEffect(() => {
-    if (passThrough) return
-
-    handleOnUpdate()
-  }, [children, themeName, messages])
+    if (!passThrough) handlePublish('update')
+  }, [children, themeName, messages, passThrough, name, addUpdatePortal, handlePublish])
 
   return passThrough ? children : null
 }

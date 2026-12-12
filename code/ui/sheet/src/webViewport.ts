@@ -59,8 +59,18 @@ export function getStableLayoutViewportHeight(): number {
  */
 let _maxViewportHeight = 0
 let _visibleViewportHeight = 0
+let mountedSheets = 0
+let stableHeight = 0
+const fitSheets = new Set<(height: number) => void>()
 function updateMaxViewportHeight(): void {
+  if (typeof window === 'undefined') return
   const ch = globalThis.document?.documentElement?.clientHeight || 0
+  const layoutHeight =
+    ch || Math.max(window.innerHeight || 0, window.visualViewport?.height || 0)
+  if (layoutHeight !== stableHeight) {
+    stableHeight = layoutHeight
+    fitSheets.forEach((report) => report(layoutHeight))
+  }
   _visibleViewportHeight = Math.max(ch, window.innerHeight || 0)
   _maxViewportHeight = Math.max(
     _maxViewportHeight,
@@ -70,16 +80,36 @@ function updateMaxViewportHeight(): void {
   )
 }
 
-export function getMaxViewportHeight(): number {
-  if (typeof window === 'undefined') return 0
-  if (!_maxViewportHeight) {
+export function trackSheetViewport(report?: (height: number) => void) {
+  if (typeof window === 'undefined') return () => {}
+  if (mountedSheets++ === 0) {
     updateMaxViewportHeight()
-    // sample viewport changes outside render and animation setup. reading
-    // clientHeight on every open forces pending style and layout work on Safari.
     window.addEventListener('resize', updateMaxViewportHeight)
     window.visualViewport?.addEventListener('resize', updateMaxViewportHeight)
   }
-  return _maxViewportHeight
+  if (report) {
+    fitSheets.add(report)
+    report(stableHeight)
+  }
+  return () => {
+    if (report) fitSheets.delete(report)
+    if (--mountedSheets === 0) {
+      window.removeEventListener('resize', updateMaxViewportHeight)
+      window.visualViewport?.removeEventListener('resize', updateMaxViewportHeight)
+    }
+  }
+}
+
+export function getMaxViewportHeight(): number {
+  if (typeof window === 'undefined') return 0
+  return mountedSheets
+    ? _maxViewportHeight
+    : Math.max(
+        _maxViewportHeight,
+        window.screen?.height || 0,
+        window.innerHeight || 0,
+        window.visualViewport?.height || 0
+      )
 }
 
 /**
@@ -88,7 +118,6 @@ export function getMaxViewportHeight(): number {
  * display:none and never re-measures, so its own screen size goes stale.
  */
 export function getVisibleViewportHeight(): number {
-  getMaxViewportHeight()
   return _visibleViewportHeight
 }
 

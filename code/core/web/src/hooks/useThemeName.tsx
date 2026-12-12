@@ -1,10 +1,14 @@
 import type { ThemeName } from '../types'
 import { useThemeState } from './useThemeState'
 
-// can probably simplify this way down
-const forceUpdateState = { forceClassName: true, deopt: true, needsUpdate: () => true }
-const forceKeys = { current: new Set(['']) }
+// A name or scheme reader follows its provider without tracking individual tokens.
+const followProvider = { forceClassName: true }
+const noTrackedKeys = { current: null }
 
 export function useThemeName(): ThemeName {
-  return useThemeState(forceUpdateState, false, forceKeys)?.name || ''
+  return useThemeState(followProvider, false, noTrackedKeys).name || ''
+}
+
+export function useThemeScheme() {
+  return useThemeState(followProvider, false, noTrackedKeys).scheme
 }

@@ -117,6 +117,18 @@ Contains every component for the slider.
 <PropsTable
   data={[
     {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
+    {
       name: 'size',
       required: false,
       type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -224,6 +236,18 @@ Slider.Thumb inherits `YStack`, extending all the default [props](/docs/core/sty
 
 <PropsTable
   data={[
+    {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
     {
       name: 'index',
       required: true,

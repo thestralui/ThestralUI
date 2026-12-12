@@ -87,6 +87,7 @@ export const FormTrigger = createStyledHOC(
     return (
       <FormTriggerFrame
         role="button"
+        {...(isWeb && !triggerProps.asChild && { minWidth: 24, minHeight: 24 })}
         {...triggerProps}
         ref={forwardedRef}
         onPress={composeEventHandlers(onPress, context.onSubmit as any)}

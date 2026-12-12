@@ -57,7 +57,7 @@ function keyNames(key: string, apple: boolean): [symbol: string, spoken: string]
       return apple ? ['⌘', 'Command'] : ['Meta', 'Meta']
     case 'ctrl':
     case 'control':
-      return [apple ? '⌃' : 'Ctrl', 'Control']
+      return ['Ctrl', 'Control']
     case 'alt':
     case 'option':
       return apple ? ['⌥', 'Option'] : ['Alt', 'Alt']

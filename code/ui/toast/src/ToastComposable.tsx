@@ -21,6 +21,7 @@ import { SizableText } from '@thestralui/text'
 import * as React from 'react'
 import type { SwipeDirection } from './types'
 import type { ExternalToast, ToastT, ToastToDismiss } from './ToastState'
+import { ToastInsetObserver } from './ToastInsetObserver'
 import { ToastState } from './ToastState'
 import type { BurntToastOptions } from './types'
 import { dispatchNativeToast } from './dispatchNativeToast'
@@ -485,6 +486,7 @@ const ToastViewport = createStyledHOC(
     } = props
 
     const ctx = useToastContext('Toast.Viewport')
+    const [screenBottom, setScreenBottom] = React.useState<number>()
     const listRef = React.useRef<ThestralUIElement>(null)
     const viewportRef = useComposedRefs(ref, listRef)
     const hoverTimeoutRef = React.useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -518,7 +520,10 @@ const ToastViewport = createStyledHOC(
     const edgeProps =
       yPosition === 'top'
         ? { top: 'safe' as const, marginTop: edgeOffset('top') }
-        : { bottom: 'safe' as const, marginBottom: edgeOffset('bottom') }
+        : {
+            bottom: screenBottom ?? ('safe' as const),
+            marginBottom: edgeOffset('bottom'),
+          }
 
     const sideProps = isWeb
       ? xPosition === 'left'
@@ -577,7 +582,9 @@ const ToastViewport = createStyledHOC(
       <ToastViewportFrame
         ref={viewportRef}
         role={isWeb ? 'region' : undefined}
-        aria-label={`${label} ${hotkeyLabel}`}
+        aria-label={
+          isWeb ? `${label} ${hotkeyLabel}` : ctx.toasts.length > 1 ? label : undefined
+        }
         {...(nativeIos && {
           // A collapsed stack is one control. Expanded and single items expose their text and actions.
           accessible: collapsedIosStack,
@@ -634,13 +641,9 @@ const ToastViewport = createStyledHOC(
               onPointerUp: () => ctx.setInteracting(false),
               onPointerCancel: () => ctx.setInteracting(false),
             }
-          : {
-              onPress: () => {
-                if (ctx.toasts.length > 1) {
-                  ctx.setExpanded((prev) => !prev)
-                }
-              },
-            })}
+          : ctx.toasts.length > 1
+            ? { onPress: () => ctx.setExpanded((prev) => !prev) }
+            : { accessible: false })}
         {...(isWeb && {
           onFocus: onFocusChange(true),
           onBlur: onFocusChange(false),
@@ -651,15 +654,21 @@ const ToastViewport = createStyledHOC(
       </ToastViewportFrame>
     )
 
-    if (portalToRoot) {
-      return (
-        <Portal zIndex={portalZIndex}>
-          <ToastContext.Provider {...ctx}>{content}</ToastContext.Provider>
-        </Portal>
-      )
-    }
-
-    return content
+    const placed = portalToRoot ? (
+      <Portal zIndex={portalZIndex}>
+        <ToastContext.Provider {...ctx}>{content}</ToastContext.Provider>
+      </Portal>
+    ) : (
+      content
+    )
+    return !isWeb && yPosition === 'bottom' ? (
+      <>
+        <ToastInsetObserver portalToRoot={portalToRoot} onInset={setScreenBottom} />
+        {placed}
+      </>
+    ) : (
+      placed
+    )
   }
 )
 

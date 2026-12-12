@@ -6,6 +6,7 @@ import ActionSheet, {
 } from 'react-native-actions-sheet'
 import { getGestureHandler, isKeyboardControllerEnabled } from '@thestralui/native'
 import { Button, Input, Sheet, Text, XStack, YStack } from 'thestralui'
+import { SheetIntegrationStatus } from '../components/SheetIntegrationStatus'
 
 export function SheetKeyboardDragCase() {
   const reference = useRef<ActionSheetRef>(null)
@@ -54,12 +55,16 @@ export function SheetKeyboardDragCase() {
         Keyboard handoff during a drag
       </Text>
       <XStack gap="3">
-        <Text testID="sheet-keyboard-drag-rngh-status">
-          RNGH: {getGestureHandler().isEnabled ? '✓' : '✗'}
-        </Text>
-        <Text testID="sheet-keyboard-drag-kbc-status">
-          KBC: {isKeyboardControllerEnabled() ? '✓' : '○'}
-        </Text>
+        <SheetIntegrationStatus
+          testID="sheet-keyboard-drag-rngh-status"
+          name="RNGH"
+          enabled={getGestureHandler().isEnabled}
+        />
+        <SheetIntegrationStatus
+          testID="sheet-keyboard-drag-kbc-status"
+          name="KBC"
+          enabled={isKeyboardControllerEnabled()}
+        />
       </XStack>
       <Text testID="sheet-keyboard-drag-instructions">
         Focus either field, then pull the handle down.

@@ -1,2 +1,1164 @@
 # @thestralui/react-native-svg
 
+[. react-native types] types/index.native.d.ts
+AccessibilityProps = export interface AccessibilityProps {
+    accessibilityLabel?: string;
+    accessible?: boolean;
+    testID?: string;
+}
+AlignmentBaseline = export type AlignmentBaseline = 'baseline' | 'text-bottom' | 'alphabetic' | 'ideographic' | 'middle' | 'central' | 'mathematical' | 'text-top' | 'bottom' | 'center' | 'top' | 'text-before-edge' | 'text-after-edge' | 'before-edge' | 'after-edge' | 'hanging';
+AstProps = export type AstProps = SvgProps & {
+    ast: JsxAST | null;
+} & AdditionalProps;
+BaselineShift = export type BaselineShift = 'sub' | 'super' | 'baseline' | ReadonlyArray<NumberProp> | NumberProp;
+BooleanProp = export type BooleanProp = boolean | 'true' | 'false';
+Circle = export default class Circle extends Shape<CircleProps> {
+    static displayName: string;
+    static defaultProps: {
+        cx: number;
+        cy: number;
+        r: number;
+    };
+    render(): React.JSX.Element;
+}
+CircleProps = export interface CircleProps extends CommonPathProps {
+    cx?: NumberProp;
+    cy?: NumberProp;
+    opacity?: NumberProp;
+    r?: NumberProp;
+}
+ClipPath = export default class ClipPath extends Shape<ClipPathProps> {
+    static displayName: string;
+    render(): React.JSX.Element;
+}
+ClipPathProps = export interface ClipPathProps {
+    children?: ReactNode;
+    id?: string;
+}
+ClipProps = export interface ClipProps {
+    clipRule?: FillRule;
+    clipPath?: string;
+}
+ColorProps = export interface ColorProps {
+    color?: ColorValue;
+}
+ColumnMajorTransformMatrix = export type ColumnMajorTransformMatrix = [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number
+];
+CommonFilterProps = export interface CommonFilterProps {
+    filter?: string;
+}
+CommonMarkerProps = export interface CommonMarkerProps {
+    marker?: string;
+    markerStart?: string;
+    markerMid?: string;
+    markerEnd?: string;
+}
+CommonMaskProps = export interface CommonMaskProps {
+    mask?: string;
+}
+CommonPathProps = export interface CommonPathProps extends ColorProps, FillProps, StrokeProps, ClipProps, TransformProps, VectorEffectProps, ResponderProps, TouchableProps, DefinitionProps, CommonMarkerProps, CommonMaskProps, CommonFilterProps, NativeProps, AccessibilityProps {
+}
+DefinitionProps = export interface DefinitionProps {
+    id?: string;
+}
+Defs = export default class Defs extends Component<React.PropsWithChildren> {
+    static displayName: string;
+    render(): React.JSX.Element;
+}
+Ellipse = export default class Ellipse extends Shape<EllipseProps> {
+    static displayName: string;
+    static defaultProps: {
+        cx: number;
+        cy: number;
+        rx: number;
+        ry: number;
+    };
+    render(): React.JSX.Element;
+}
+EllipseProps = export interface EllipseProps extends CommonPathProps {
+    cx?: NumberProp;
+    cy?: NumberProp;
+    opacity?: NumberProp;
+    rx?: NumberProp;
+    ry?: NumberProp;
+}
+FeBlend = export default class FeBlend extends FilterPrimitive<FeBlendProps> {
+    static displayName: string;
+    static defaultProps: {
+        mode: string;
+        x?: import("../..").NumberProp;
+        y?: import("../..").NumberProp;
+        width?: import("../..").NumberProp;
+        height?: import("../..").NumberProp;
+        result?: string;
+    };
+    render(): React.JSX.Element;
+}
+FeBlendProps = export interface FeBlendProps {
+    in?: string;
+    in2?: string;
+    mode?: BlendMode;
+}
+FeColorMatrix = export default class FeColorMatrix extends FilterPrimitive<FeColorMatrixProps> {
+    static displayName: string;
+    static defaultProps: React.ComponentProps<typeof FeColorMatrix>;
+    render(): React.JSX.Element;
+}
+FeColorMatrixProps = export type FeColorMatrixProps = {
+    in?: string;
+    type?: FilterColorMatrixType;
+    values?: NumberArray;
+};
+FeComponentTransfer = export default class FeComponentTransfer extends FilterPrimitive<FeComponentTransferProps> {
+    static displayName: string;
+    static defaultProps: {
+        x?: import("../..").NumberProp;
+        y?: import("../..").NumberProp;
+        width?: import("../..").NumberProp;
+        height?: import("../..").NumberProp;
+        result?: string;
+    };
+    render(): null;
+}
+FeComponentTransferProps = export interface FeComponentTransferProps {
+    in?: string;
+    children?: React.ReactElement | Array<React.ReactElement>;
+}
+FeComposite = export default class FeComposite extends FilterPrimitive<FeCompositeProps> {
+    static displayName: string;
+    static defaultProps: {
+        k1: number;
+        k2: number;
+        k3: number;
+        k4: number;
+        x?: NumberProp;
+        y?: NumberProp;
+        width?: NumberProp;
+        height?: NumberProp;
+        result?: string;
+    };
+    render(): React.JSX.Element;
+}
+FeCompositeProps = export interface FeCompositeProps {
+    in?: string;
+    in2?: string;
+    operator?: FeCompositeOperator;
+    k1?: NumberProp;
+    k2?: NumberProp;
+    k3?: NumberProp;
+    k4?: NumberProp;
+}
+FeConvolveMatrix = export default class FeConvolveMatrix extends FilterPrimitive<FeConvolveMatrixProps> {
+    static displayName: string;
+    static defaultProps: {
+        x?: NumberProp;
+        y?: NumberProp;
+        width?: NumberProp;
+        height?: NumberProp;
+        result?: string;
+    };
+    render(): null;
+}
+FeConvolveMatrixProps = export interface FeConvolveMatrixProps {
+    in?: string;
+    order?: NumberArray;
+    kernelMatrix?: NumberArray;
+    divisor?: NumberProp;
+    bias?: NumberProp;
+    targetX?: NumberProp;
+    targetY?: NumberProp;
+    edgeMode?: EdgeMode;
+    kernelUnitLength?: NumberArray;
+    preserveAlpha?: BooleanProp;
+}
+FeDiffuseLighting = export default class FeDiffuseLighting extends FilterPrimitive<FeDiffuseLightingProps> {
+    static displayName: string;
+    static defaultProps: {
+        x?: NumberProp;
+        y?: NumberProp;
+        width?: NumberProp;
+        height?: NumberProp;
+        result?: string;
+    };
+    render(): null;
+}
+FeDiffuseLightingProps = export interface FeDiffuseLightingProps {
+    in?: string;
+    surfaceScale?: NumberProp;
+    diffuseConstant?: NumberProp;
+    kernelUnitLength?: NumberArray;
+}
+FeDisplacementMap = export default class FeDisplacementMap extends FilterPrimitive<FeDisplacementMapProps> {
+    static displayName: string;
+    static defaultProps: {
+        x?: NumberProp;
+        y?: NumberProp;
+        width?: NumberProp;
+        height?: NumberProp;
+        result?: string;
+    };
+    render(): null;
+}
+FeDisplacementMapProps = export interface FeDisplacementMapProps {
+    in?: string;
+    in2?: string;
+    scale?: NumberProp;
+    xChannelSelector?: ChannelSelector;
+    yChannelSelector?: ChannelSelector;
+}
+FeDistantLight = export default class FeDistantLight extends Component<FeDistantLightProps> {
+    static displayName: string;
+    static defaultProps: {};
+    render(): null;
+}
+FeDistantLightProps = export interface FeDistantLightProps {
+    azimuth?: NumberProp;
+    elevation?: NumberProp;
+}
+FeDropShadow = export default class FeDropShadow extends FilterPrimitive<FeDropShadowProps> {
+    static displayName: string;
+    static defaultProps: {
+        x?: NumberProp;
+        y?: NumberProp;
+        width?: NumberProp;
+        height?: NumberProp;
+        result?: string;
+    };
+    render(): React.JSX.Element;
+}
+FeDropShadowProps = export interface FeDropShadowProps {
+    in?: string;
+    stdDeviation?: NumberArray;
+    dx?: NumberProp;
+    dy?: NumberProp;
+    floodColor?: ColorValue;
+    floodOpacity?: NumberProp;
+}
+FeFlood = export default class FeFlood extends FilterPrimitive<FeFloodProps> {
+    static displayName: string;
+    static defaultProps: React.ComponentProps<typeof FeFlood>;
+    render(): React.JSX.Element;
+}
+FeFloodProps = export interface FeFloodProps {
+    in?: string;
+    floodColor?: ColorValue;
+    floodOpacity?: NumberProp;
+}
+FeFuncA = export declare class FeFuncA extends FeComponentTransferFunction {
+    static displayName: string;
+    channel: FunctionChannel;
+}
+FeFuncAProps = export type FeFuncAProps = FeComponentTransferFunctionProps;
+FeFuncB = export declare class FeFuncB extends FeComponentTransferFunction {
+    static displayName: string;
+    channel: FunctionChannel;
+}
+FeFuncBProps = export type FeFuncBProps = FeComponentTransferFunctionProps;
+FeFuncG = export declare class FeFuncG extends FeComponentTransferFunction {
+    static displayName: string;
+    channel: FunctionChannel;
+}
+FeFuncGProps = export type FeFuncGProps = FeComponentTransferFunctionProps;
+FeFuncR = export declare class FeFuncR extends FeComponentTransferFunction {
+    static displayName: string;
+    channel: FunctionChannel;
+}
+FeFuncRProps = export type FeFuncRProps = FeComponentTransferFunctionProps;
+FeGaussianBlur = export default class FeGaussianBlur extends FilterPrimitive<FeGaussianBlurProps> {
+    static displayName: string;
+    static defaultProps: React.ComponentProps<typeof FeGaussianBlur>;
+    render(): React.JSX.Element;
+}
+FeGaussianBlurProps = export interface FeGaussianBlurProps {
+    in?: string;
+    stdDeviation?: NumberArray;
+    edgeMode?: FilterEdgeMode;
+}
+FeImage = export default class FeImage extends FilterPrimitive<FeImageProps> {
+    static displayName: string;
+    static defaultProps: {
+        x?: import("../..").NumberProp;
+        y?: import("../..").NumberProp;
+        width?: import("../..").NumberProp;
+        height?: import("../..").NumberProp;
+        result?: string;
+    };
+    render(): null;
+}
+FeImageProps = export interface FeImageProps {
+    href?: string;
+    preserveAspectRatio?: string;
+    crossOrigin?: 'anonymous' | 'use-credentials' | '';
+}
+FeMerge = export default class FeMerge extends FilterPrimitive<FeMergeProps> {
+    static displayName: string;
+    static defaultProps: {
+        x?: import("../..").NumberProp;
+        y?: import("../..").NumberProp;
+        width?: import("../..").NumberProp;
+        height?: import("../..").NumberProp;
+        result?: string;
+    };
+    render(): React.JSX.Element;
+}
+FeMergeNode = export default class FeMergeNode extends FilterPrimitive<FeMergeNodeProps> {
+    static displayName: string;
+    setNativeProps: () => void;
+    render(): null;
+}
+FeMergeNodeProps = export interface FeMergeNodeProps {
+    in?: string;
+    parent?: React.Component;
+}
+FeMergeProps = export interface FeMergeProps {
+    children?: React.ReactElement | Array<React.ReactElement>;
+}
+FeMorphology = export default class FeMorphology extends FilterPrimitive<FeMorphologyProps> {
+    static displayName: string;
+    static defaultProps: {
+        x?: import("../..").NumberProp;
+        y?: import("../..").NumberProp;
+        width?: import("../..").NumberProp;
+        height?: import("../..").NumberProp;
+        result?: string;
+    };
+    render(): null;
+}
+FeMorphologyProps = export interface FeMorphologyProps {
+    in?: string;
+    operator?: 'erode' | 'dilate';
+    radius?: NumberArray;
+}
+FeOffset = export default class FeOffset extends FilterPrimitive<FeOffsetProps> {
+    static displayName: string;
+    static defaultProps: React.ComponentProps<typeof FeOffset>;
+    render(): React.JSX.Element;
+}
+FeOffsetProps = export interface FeOffsetProps {
+    in?: string;
+    dx?: NumberProp;
+    dy?: NumberProp;
+}
+FePointLight = export default class FePointLight extends Component<FePointLightProps> {
+    static displayName: string;
+    static defaultProps: {};
+    render(): null;
+}
+FePointLightProps = export interface FePointLightProps {
+    x?: NumberProp;
+    y?: NumberProp;
+    z?: NumberProp;
+}
+FeSpecularLighting = export default class FeSpecularLighting extends FilterPrimitive<FeSpecularLightingProps> {
+    static displayName: string;
+    static defaultProps: {
+        x?: NumberProp;
+        y?: NumberProp;
+        width?: NumberProp;
+        height?: NumberProp;
+        result?: string;
+    };
+    render(): null;
+}
+FeSpecularLightingProps = export interface FeSpecularLightingProps {
+    in?: string;
+    surfaceScale?: NumberProp;
+    specularConstant?: NumberProp;
+    specularExponent?: NumberProp;
+    kernelUnitLength?: NumberArray;
+}
+FeSpotLight = export default class FeSpotLight extends Component<FeSpotLightProps> {
+    static displayName: string;
+    static defaultProps: {};
+    render(): null;
+}
+FeSpotLightProps = export interface FeSpotLightProps {
+    x?: NumberProp;
+    y?: NumberProp;
+    z?: NumberProp;
+    pointsAtX?: NumberProp;
+    pointsAtY?: NumberProp;
+    pointsAtZ?: NumberProp;
+    specularExponent?: NumberProp;
+    limitingConeAngle?: NumberProp;
+}
+FeTile = export default class FeTile extends FilterPrimitive<FeTileProps> {
+    static displayName: string;
+    static defaultProps: {
+        x?: import("../..").NumberProp;
+        y?: import("../..").NumberProp;
+        width?: import("../..").NumberProp;
+        height?: import("../..").NumberProp;
+        result?: string;
+    };
+    render(): null;
+}
+FeTileProps = export interface FeTileProps {
+    in?: string;
+}
+FeTurbulence = export default class FeTurbulence extends FilterPrimitive<FeTurbulenceProps> {
+    static displayName: string;
+    static defaultProps: {
+        x?: NumberProp;
+        y?: NumberProp;
+        width?: NumberProp;
+        height?: NumberProp;
+        result?: string;
+    };
+    render(): null;
+}
+FeTurbulenceProps = export interface FeTurbulenceProps {
+    baseFrequency?: NumberArray;
+    numOctaves?: NumberProp;
+    seed?: NumberProp;
+    stitchTiles?: 'stitch' | 'noStitch';
+    type?: 'fractalNoise' | 'turbulence';
+}
+FillProps = export interface FillProps {
+    fill?: ColorValue;
+    fillOpacity?: NumberProp;
+    fillRule?: FillRule;
+}
+FillRule = export type FillRule = 'evenodd' | 'nonzero';
+Filter = export default class Filter extends Shape<FilterProps> {
+    static displayName: string;
+    static defaultProps: React.ComponentProps<typeof Filter>;
+    render(): React.JSX.Element;
+}
+FilterColorMatrixType = export type FilterColorMatrixType = 'matrix' | 'saturate' | 'hueRotate' | 'luminanceToAlpha';
+FilterEdgeMode = export type FilterEdgeMode = 'duplicate' | 'wrap' | 'none';
+FilterPrimitiveCommonProps = export interface FilterPrimitiveCommonProps {
+    x?: NumberProp;
+    y?: NumberProp;
+    width?: NumberProp;
+    height?: NumberProp;
+    result?: string;
+}
+FilterProps = export interface FilterProps {
+    children?: React.ReactNode;
+    id?: string;
+    x?: NumberProp;
+    y?: NumberProp;
+    width?: NumberProp;
+    height?: NumberProp;
+    filterUnits?: Units;
+    primitiveUnits?: Units;
+}
+FontObject = export interface FontObject {
+    fontStyle?: FontStyle;
+    fontVariant?: FontVariant;
+    fontWeight?: FontWeight;
+    fontStretch?: FontStretch;
+    fontSize?: NumberProp;
+    fontFamily?: string;
+    textAnchor?: TextAnchor;
+    textDecoration?: TextDecoration;
+    letterSpacing?: NumberProp;
+    wordSpacing?: NumberProp;
+    kerning?: NumberProp;
+    fontFeatureSettings?: string;
+    fontVariantLigatures?: FontVariantLigatures;
+    fontVariationSettings?: string;
+}
+FontProps = export interface FontProps extends FontObject {
+    font?: FontObject;
+}
+FontStretch = export type FontStretch = 'normal' | 'wider' | 'narrower' | 'ultra-condensed' | 'extra-condensed' | 'condensed' | 'semi-condensed' | 'semi-expanded' | 'expanded' | 'extra-expanded' | 'ultra-expanded';
+FontStyle = export type FontStyle = 'normal' | 'italic' | 'oblique';
+FontVariant = export type FontVariant = 'normal' | 'small-caps';
+FontVariantLigatures = export type FontVariantLigatures = 'normal' | 'none';
+FontWeight = export type FontWeight = NumberProp | 'normal' | 'bold' | 'bolder' | 'lighter' | '100' | '200' | '300' | '400' | '500' | '600' | '700' | '800' | '900';
+ForeignObject = export default class ForeignObject extends G<ForeignObjectProps> {
+    static displayName: string;
+    static defaultProps: {
+        x: string;
+        y: string;
+        width: string;
+        height: string;
+    };
+    render(): React.JSX.Element;
+}
+ForeignObjectProps = export interface ForeignObjectProps {
+    children?: ReactNode;
+    x?: NumberProp;
+    y?: NumberProp;
+    width?: NumberProp;
+    height?: NumberProp;
+}
+G = export default class G<P> extends Shape<GProps & P> {
+    static displayName: string;
+    setNativeProps: (props: GProps & P & {
+        matrix?: number[];
+    }) => void;
+    render(): React.JSX.Element;
+}
+GProps = export interface GProps extends CommonPathProps, FontProps {
+    children?: ReactNode;
+    opacity?: NumberProp;
+}
+HitSlop = export interface HitSlop {
+    hitSlop?: Insets | number | undefined;
+}
+Image = export default class SvgImage extends Shape<ImageProps> {
+    static displayName: string;
+    static defaultProps: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+        preserveAspectRatio: string;
+    };
+    render(): React.JSX.Element;
+}
+ImageProps = export interface ImageProps extends CommonPathProps {
+    x?: NumberProp;
+    y?: NumberProp;
+    width?: NumberProp;
+    height?: NumberProp;
+    xlinkHref?: RNImageProps['source'] | string;
+    href?: RNImageProps['source'] | string;
+    preserveAspectRatio?: string;
+    opacity?: NumberProp;
+    onLoad?: (e: NativeSyntheticEvent<ImageLoadEventData>) => void;
+}
+JsxAST = export interface JsxAST extends AST {
+    children: (JSX.Element | string)[];
+}
+LengthAdjust = export type LengthAdjust = 'spacing' | 'spacingAndGlyphs';
+Line = export default class Line extends Shape<LineProps> {
+    static displayName: string;
+    static defaultProps: {
+        x1: number;
+        y1: number;
+        x2: number;
+        y2: number;
+    };
+    render(): React.JSX.Element;
+}
+LineProps = export interface LineProps extends CommonPathProps {
+    opacity?: NumberProp;
+    x1?: NumberProp;
+    x2?: NumberProp;
+    y1?: NumberProp;
+    y2?: NumberProp;
+}
+LinearGradient = export default class LinearGradient extends Shape<LinearGradientProps> {
+    static displayName: string;
+    static defaultProps: {
+        x1: string;
+        y1: string;
+        x2: string;
+        y2: string;
+    };
+    render(): React.JSX.Element;
+}
+LinearGradientProps = export interface LinearGradientProps {
+    children?: ReactElement[];
+    x1?: NumberProp;
+    x2?: NumberProp;
+    y1?: NumberProp;
+    y2?: NumberProp;
+    gradientUnits?: Units;
+    gradientTransform?: TransformProps['transform'];
+    id?: string;
+}
+Linecap = export type Linecap = 'butt' | 'square' | 'round';
+Linejoin = export type Linejoin = 'miter' | 'bevel' | 'round';
+LocalSvg = export declare function LocalSvg(): never;
+Marker = export default class Marker extends Shape<MarkerProps> {
+    static displayName: string;
+    static defaultProps: {
+        refX: number;
+        refY: number;
+        orient: string;
+        markerWidth: number;
+        markerHeight: number;
+        markerUnits: string;
+    };
+    render(): React.JSX.Element;
+}
+MarkerProps = export interface MarkerProps {
+    children?: ReactNode;
+    id?: string;
+    viewBox?: string;
+    preserveAspectRatio?: string;
+    refX?: NumberProp;
+    refY?: NumberProp;
+    markerWidth?: NumberProp;
+    markerHeight?: NumberProp;
+    markerUnits?: MarkerUnits;
+    orient?: Orient | NumberProp;
+}
+Mask = export default class Mask extends Shape<MaskProps> {
+    static displayName: string;
+    static defaultProps: {
+        x: string;
+        y: string;
+        width: string;
+        height: string;
+    };
+    render(): React.JSX.Element;
+}
+MaskProps = export interface MaskProps extends CommonPathProps {
+    children?: ReactNode;
+    id?: string;
+    x?: NumberProp;
+    y?: NumberProp;
+    width?: NumberProp;
+    height?: NumberProp;
+    maskUnits?: Units;
+    maskContentUnits?: Units;
+    maskType?: MaskType;
+    style?: {
+        maskType: MaskType;
+    };
+}
+MaskType = export type MaskType = 'alpha' | 'luminance';
+Middleware = export type Middleware = (ast: XmlAST) => XmlAST;
+NativeProps = export interface NativeProps {
+    onLayout?: (event: LayoutChangeEvent) => void;
+}
+NumberArray = export type NumberArray = NumberProp[] | NumberProp;
+NumberProp = export type NumberProp = string | number;
+Path = export default class Path extends Shape<PathProps> {
+    static displayName: string;
+    render(): React.JSX.Element;
+}
+PathProps = export interface PathProps extends CommonPathProps {
+    d?: string;
+    opacity?: NumberProp;
+}
+Pattern = export default class Pattern extends Shape<PatternProps> {
+    static displayName: string;
+    static defaultProps: {
+        x: string;
+        y: string;
+        width: string;
+        height: string;
+    };
+    render(): React.JSX.Element;
+}
+PatternProps = export interface PatternProps extends TransformProps {
+    children?: ReactNode;
+    id?: string;
+    x?: NumberProp;
+    y?: NumberProp;
+    width?: NumberProp;
+    height?: NumberProp;
+    patternTransform?: TransformProps['transform'];
+    patternUnits?: Units;
+    patternContentUnits?: Units;
+    viewBox?: string;
+    preserveAspectRatio?: string;
+}
+Polygon = export default class Polygon extends Shape<PolygonProps> {
+    static displayName: string;
+    static defaultProps: {
+        points: string;
+    };
+    setNativeProps: (props: PolygonProps & {
+        d?: string;
+    }) => void;
+    render(): React.JSX.Element;
+}
+PolygonProps = export interface PolygonProps extends CommonPathProps {
+    opacity?: NumberProp;
+    points?: string | ReadonlyArray<NumberProp>;
+}
+Polyline = export default class Polyline extends Shape<PolylineProps> {
+    static displayName: string;
+    static defaultProps: {
+        points: string;
+    };
+    setNativeProps: (props: PolylineProps & {
+        d?: string;
+    }) => void;
+    render(): React.JSX.Element;
+}
+PolylineProps = export interface PolylineProps extends CommonPathProps {
+    opacity?: NumberProp;
+    points?: string | ReadonlyArray<NumberProp>;
+}
+RNSVGCircle = _default: import("react-native").HostComponent<NativeProps>
+RNSVGClipPath = _default: import("react-native").HostComponent<NativeProps>
+RNSVGDefs = _default: import("react-native").HostComponent<NativeProps>
+RNSVGEllipse = _default: import("react-native").HostComponent<NativeProps>
+RNSVGFeColorMatrix = _default: import("react-native").HostComponent<NativeProps>
+RNSVGFeComposite = _default: import("react-native").HostComponent<NativeProps>
+RNSVGFeGaussianBlur = _default: import("react-native").HostComponent<NativeProps>
+RNSVGFeMerge = _default: import("react-native").HostComponent<NativeProps>
+RNSVGFeOffset = _default: import("react-native").HostComponent<NativeProps>
+RNSVGFilter = _default: import("react-native").HostComponent<NativeProps>
+RNSVGForeignObject = _default: import("react-native").HostComponent<NativeProps>
+RNSVGGroup = _default: import("react-native").HostComponent<NativeProps>
+RNSVGImage = _default: import("react-native").HostComponent<NativeProps>
+RNSVGLine = _default: import("react-native").HostComponent<NativeProps>
+RNSVGLinearGradient = _default: import("react-native").HostComponent<NativeProps>
+RNSVGMarker = _default: import("react-native").HostComponent<NativeProps>
+RNSVGMask = _default: import("react-native").HostComponent<NativeProps>
+RNSVGPath = _default: import("react-native").HostComponent<NativeProps>
+RNSVGPattern = _default: import("react-native").HostComponent<NativeProps>
+RNSVGRadialGradient = _default: import("react-native").HostComponent<NativeProps>
+RNSVGRect = _default: import("react-native").HostComponent<NativeProps>
+RNSVGSvgAndroid = _default: import("react-native").HostComponent<NativeProps>
+RNSVGSvgIOS = _default: import("react-native").HostComponent<NativeProps>
+RNSVGSymbol = _default: import("react-native").HostComponent<NativeProps>
+RNSVGTSpan = _default: import("react-native").HostComponent<NativeProps>
+RNSVGText = _default: import("react-native").HostComponent<NativeProps>
+RNSVGTextPath = _default: import("react-native").HostComponent<NativeProps>
+RNSVGUse = _default: import("react-native").HostComponent<NativeProps>
+RadialGradient = export default class RadialGradient extends Shape<RadialGradientProps> {
+    static displayName: string;
+    static defaultProps: {
+        cx: string;
+        cy: string;
+        r: string;
+    };
+    render(): React.JSX.Element;
+}
+RadialGradientProps = export interface RadialGradientProps {
+    children?: ReactElement[];
+    fx?: NumberProp;
+    fy?: NumberProp;
+    rx?: NumberProp;
+    ry?: NumberProp;
+    cx?: NumberProp;
+    cy?: NumberProp;
+    r?: NumberProp;
+    gradientUnits?: Units;
+    gradientTransform?: TransformProps['transform'];
+    id?: string;
+}
+Rect = export default class Rect extends Shape<RectProps> {
+    static displayName: string;
+    static defaultProps: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    };
+    render(): React.JSX.Element;
+}
+RectProps = export interface RectProps extends CommonPathProps {
+    x?: NumberProp;
+    y?: NumberProp;
+    width?: NumberProp;
+    height?: NumberProp;
+    rx?: NumberProp;
+    ry?: NumberProp;
+    opacity?: NumberProp;
+}
+ResponderInstanceProps = export type ResponderInstanceProps = {
+    touchableHandleResponderMove?: (e: GestureResponderEvent) => void;
+    touchableHandleResponderGrant?: (e: GestureResponderEvent) => void;
+    touchableHandleResponderRelease?: (e: GestureResponderEvent) => void;
+    touchableHandleResponderTerminate?: (e: GestureResponderEvent) => void;
+    touchableHandleStartShouldSetResponder?: (e: GestureResponderEvent) => boolean;
+    touchableHandleResponderTerminationRequest?: (e: GestureResponderEvent) => boolean;
+};
+ResponderProps = export interface ResponderProps extends GestureResponderHandlers {
+    pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
+}
+Shape = export default class Shape<P> extends Component<P> {
+    [x: string]: unknown;
+    root: (Shape<P> & NativeMethods) | null;
+    constructor(props: Readonly<P> | P);
+    refMethod: (instance: (Shape<P> & NativeMethods) | null) => void;
+    getNativeScrollRef(): (Shape<P> & NativeMethods) | null;
+    setNativeProps: (props: P & {
+        matrix?: ColumnMajorTransformMatrix;
+        fill?: ColorValue;
+    } & TransformProps) => void;
+    getBBox: (options?: SVGBoundingBoxOptions) => SVGRect | undefined;
+    getCTM: () => SVGMatrix;
+    getScreenCTM: () => SVGMatrix;
+    isPointInFill: (options: DOMPointInit) => boolean | undefined;
+    isPointInStroke: (options: DOMPointInit) => boolean | undefined;
+    getTotalLength: () => number | undefined;
+    getPointAtLength: (length: number) => SVGPoint;
+}
+Stop = export default class Stop extends Component<StopProps> {
+    static displayName: string;
+    setNativeProps: () => void;
+    render(): null;
+}
+StopProps = export interface StopProps {
+    stopColor?: ColorValue;
+    stopOpacity?: NumberProp;
+    offset?: NumberProp;
+    parent?: Component;
+}
+StrokeProps = export interface StrokeProps {
+    stroke?: ColorValue;
+    strokeWidth?: NumberProp;
+    strokeOpacity?: NumberProp;
+    strokeDasharray?: ReadonlyArray<NumberProp> | NumberProp;
+    strokeDashoffset?: NumberProp;
+    strokeLinecap?: Linecap;
+    strokeLinejoin?: Linejoin;
+    strokeMiterlimit?: NumberProp;
+    vectorEffect?: VectorEffect;
+}
+Styles = export type Styles = {
+    [property: string]: string;
+};
+Svg = export default class Svg extends Shape<SvgProps> {
+    static displayName: string;
+    static defaultProps: {
+        preserveAspectRatio: string;
+    };
+    measureInWindow: (callback: MeasureInWindowOnSuccessCallback) => void;
+    measure: (callback: MeasureOnSuccessCallback) => void;
+    measureLayout: (relativeToNativeNode: number, onSuccess: MeasureLayoutOnSuccessCallback, onFail: () => void) => void;
+    setNativeProps: (props: SvgProps & {
+        bbWidth?: NumberProp;
+        bbHeight?: NumberProp;
+    }) => void;
+    toDataURL: (callback: (base64: string) => void, options?: object) => void;
+    render(): React.JSX.Element;
+}
+SvgAst = export declare function SvgAst({ ast, override }: AstProps): JSX.Element | null;
+SvgCss = export declare function SvgCss(): never;
+SvgCssUri = export declare function SvgCssUri(): never;
+SvgFromUri = export declare class SvgFromUri extends Component<UriProps, UriState> {
+    state: {
+        xml: null;
+    };
+    componentDidMount(): void;
+    componentDidUpdate(prevProps: {
+        uri: string | null;
+    }): void;
+    fetch(uri: string | null): Promise<void>;
+    render(): JSX.Element;
+}
+SvgFromXml = export declare class SvgFromXml extends Component<XmlProps, XmlState> {
+    state: {
+        ast: null;
+    };
+    componentDidMount(): void;
+    componentDidUpdate(prevProps: {
+        xml: string | null;
+    }): void;
+    parse(xml: string | null): void;
+    render(): JSX.Element;
+}
+SvgProps = export interface SvgProps extends GProps, ViewProps, HitSlop {
+    width?: NumberProp;
+    height?: NumberProp;
+    viewBox?: string;
+    preserveAspectRatio?: string;
+    color?: ColorValue;
+    title?: string;
+}
+SvgUri = export declare function SvgUri(props: UriProps): JSX.Element | null;
+SvgWithCss = export declare function SvgWithCss(): never;
+SvgWithCssUri = export declare function SvgWithCssUri(): never;
+SvgXml = export declare function SvgXml(props: XmlProps): JSX.Element | null;
+Symbol = export default class Symbol extends Shape<SymbolProps> {
+    static displayName: string;
+    render(): React.JSX.Element;
+}
+SymbolProps = export interface SymbolProps {
+    children?: ReactNode;
+    id?: string;
+    viewBox?: string;
+    preserveAspectRatio?: string;
+    opacity?: NumberProp;
+}
+TSpan = export default class TSpan extends Shape<TSpanProps> {
+    static displayName: string;
+    setNativeProps: (props: TSpanProps & {
+        matrix?: ColumnMajorTransformMatrix;
+        style?: [] | unknown;
+    }) => void;
+    render(): React.JSX.Element;
+}
+TSpanProps = export interface TSpanProps extends CommonPathProps, FontProps {
+    children?: TextChild;
+    x?: NumberArray;
+    y?: NumberArray;
+    dx?: NumberArray;
+    dy?: NumberArray;
+    rotate?: NumberArray;
+    inlineSize?: NumberProp;
+}
+Text = export default class Text extends Shape<TextProps> {
+    static displayName: string;
+    setNativeProps: (props: TextProps & {
+        matrix?: ColumnMajorTransformMatrix;
+        style?: [] | unknown;
+    }) => void;
+    render(): React.JSX.Element;
+}
+TextAnchor = export type TextAnchor = 'start' | 'middle' | 'end';
+TextDecoration = export type TextDecoration = 'none' | 'underline' | 'overline' | 'line-through' | 'blink';
+TextPath = export default class TextPath extends Shape<TextPathProps> {
+    static displayName: string;
+    setNativeProps: (props: object & {
+        matrix?: ColumnMajorTransformMatrix;
+        style?: [] | unknown;
+    } & TransformProps) => void;
+    render(): React.JSX.Element;
+}
+TextPathMethod = export type TextPathMethod = 'align' | 'stretch';
+TextPathMidLine = export type TextPathMidLine = 'sharp' | 'smooth';
+TextPathProps = export interface TextPathProps extends TextSpecificProps {
+    children?: TextChild;
+    xlinkHref?: string;
+    href?: string;
+    startOffset?: NumberProp;
+    method?: TextPathMethod;
+    spacing?: TextPathSpacing;
+    midLine?: TextPathMidLine;
+    side?: string;
+}
+TextPathSpacing = export type TextPathSpacing = 'auto' | 'exact';
+TextProps = export interface TextProps extends TextSpecificProps {
+    children?: ReactNode;
+    x?: NumberArray;
+    y?: NumberArray;
+    dx?: NumberArray;
+    dy?: NumberArray;
+    rotate?: NumberArray;
+    opacity?: NumberProp;
+    inlineSize?: NumberProp;
+}
+TextSpecificProps = export interface TextSpecificProps extends CommonPathProps, FontProps {
+    alignmentBaseline?: AlignmentBaseline;
+    baselineShift?: BaselineShift;
+    verticalAlign?: NumberProp;
+    lengthAdjust?: LengthAdjust;
+    textLength?: NumberProp;
+    /**
+     * @deprecated Use other font props instead.
+     */
+    fontData?: null | {
+        [name: string]: unknown;
+    };
+    fontFeatureSettings?: string;
+}
+TouchableProps = export interface TouchableProps {
+    disabled?: boolean;
+    touchSoundDisabled?: boolean;
+    onPress?: (event: GestureResponderEvent) => void;
+    onPressIn?: (event: GestureResponderEvent) => void;
+    onPressOut?: (event: GestureResponderEvent) => void;
+    onLongPress?: (event: GestureResponderEvent) => void;
+    delayPressIn?: number;
+    delayPressOut?: number;
+    delayLongPress?: number;
+}
+TransformProps = export interface TransformProps {
+    /**
+     * @deprecated Use translateX and translateY in transform prop instead.
+     */
+    translate?: NumberArray;
+    /**
+     * @deprecated Use translateX in transform prop instead.
+     */
+    translateX?: NumberProp;
+    /**
+     * @deprecated Use translateY in transform prop instead.
+     */
+    translateY?: NumberProp;
+    /**
+     * @deprecated
+     */
+    origin?: NumberArray;
+    /**
+     * @deprecated
+     */
+    originX?: NumberProp;
+    /**
+     * @deprecated
+     */
+    originY?: NumberProp;
+    /**
+     * @deprecated Use scaleX and scaleY in transform prop instead.
+     */
+    scale?: NumberArray;
+    /**
+     * @deprecated Use scaleX in transform prop instead.
+     */
+    scaleX?: NumberProp;
+    /**
+     * @deprecated Use scaleY in transform prop instead.
+     */
+    scaleY?: NumberProp;
+    /**
+     * @deprecated Use skewX and skewY in transform prop instead.
+     */
+    skew?: NumberArray;
+    /**
+     * @deprecated Use skewX in transform prop instead.
+     */
+    skewX?: NumberProp;
+    /**
+     * @deprecated Use skewY in transform prop instead.
+     */
+    skewY?: NumberProp;
+    /**
+     * @deprecated Use rotate in transform prop instead.
+     */
+    rotation?: NumberProp;
+    /**
+     * @deprecated Use translateX in transform prop instead.
+     */
+    x?: NumberArray;
+    /**
+     * @deprecated Use translateY in transform prop instead.
+     */
+    y?: NumberArray;
+    transform?: ColumnMajorTransformMatrix | string | TransformsStyle['transform'];
+}
+TransformedProps = export interface TransformedProps {
+    rotation: number;
+    originX: number;
+    originY: number;
+    scaleX: number;
+    scaleY: number;
+    skewX: number;
+    skewY: number;
+    x: number;
+    y: number;
+}
+Units = export type Units = 'userSpaceOnUse' | 'objectBoundingBox';
+UriProps = export type UriProps = SvgProps & {
+    uri: string | null;
+} & AdditionalProps;
+UriState = export type UriState = {
+    xml: string | null;
+};
+Use = export default class Use extends Shape<UseProps> {
+    static displayName: string;
+    static defaultProps: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    };
+    render(): React.JSX.Element;
+}
+UseProps = export interface UseProps extends CommonPathProps {
+    children?: ReactNode;
+    xlinkHref?: string;
+    href?: string;
+    width?: NumberProp;
+    height?: NumberProp;
+    x?: NumberProp;
+    y?: NumberProp;
+    opacity?: NumberProp;
+}
+VectorEffect = export type VectorEffect = 'none' | 'non-scaling-stroke' | 'nonScalingStroke' | 'default' | 'inherit' | 'uri';
+VectorEffectProps = export interface VectorEffectProps {
+    vectorEffect?: 'none' | 'non-scaling-stroke' | 'nonScalingStroke' | 'default' | 'inherit' | 'uri';
+}
+WithLocalSvg = export declare function WithLocalSvg(): never;
+XmlAST = export interface XmlAST extends AST {
+    children: (XmlAST | string)[];
+    parent: XmlAST | null;
+}
+XmlProps = export type XmlProps = SvgProps & {
+    xml: string | null;
+} & AdditionalProps;
+XmlState = export type XmlState = {
+    ast: JsxAST | null;
+};
+camelCase = camelCase: (phrase: string) => string
+default = export default class Svg extends Shape<SvgProps> {
+    static displayName: string;
+    static defaultProps: {
+        preserveAspectRatio: string;
+    };
+    measureInWindow: (callback: MeasureInWindowOnSuccessCallback) => void;
+    measure: (callback: MeasureOnSuccessCallback) => void;
+    measureLayout: (relativeToNativeNode: number, onSuccess: MeasureLayoutOnSuccessCallback, onFail: () => void) => void;
+    setNativeProps: (props: SvgProps & {
+        bbWidth?: NumberProp;
+        bbHeight?: NumberProp;
+    }) => void;
+    toDataURL: (callback: (base64: string) => void, options?: object) => void;
+    render(): React.JSX.Element;
+}
+extractedProps = export type extractedProps = {
+    name?: string;
+    mask?: string;
+    opacity?: number;
+    matrix?: number[];
+    propList?: string[];
+    onSvgLayout?: CodegenTypes.DirectEventHandler<OnSvgLayoutEvent>;
+    ref?: (instance: React.Component | null) => void;
+    markerStart?: string;
+    markerMid?: string;
+    markerEnd?: string;
+    clipPath?: string;
+    clipRule?: number;
+    display?: string;
+    testID?: string;
+    accessibilityLabel?: string;
+    accessible?: boolean;
+    [touchableProperty: string]: unknown;
+};
+fetchText = export declare function fetchText(uri?: string): Promise<string | null>;
+inlineStyles = export declare function inlineStyles(): never;
+loadLocalRawResource = export declare function loadLocalRawResource(): never;
+parse = export declare function parse(source: string, middleware?: Middleware): JsxAST | null;
+[. types] types/index.d.ts
+Circle = Circle: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGCircleElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGCircleElement>>
+ClipPath = ClipPath: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGClipPathElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGClipPathElement>>
+Defs = Defs: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGDefsElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGDefsElement>>
+Ellipse = Ellipse: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGEllipseElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGEllipseElement>>
+FeBlend = FeBlend: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEBlendElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEBlendElement>>
+FeColorMatrix = FeColorMatrix: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEColorMatrixElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEColorMatrixElement>>
+FeComponentTransfer = FeComponentTransfer: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEComponentTransferElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEComponentTransferElement>>
+FeComposite = FeComposite: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFECompositeElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFECompositeElement>>
+FeConvolveMatrix = FeConvolveMatrix: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEConvolveMatrixElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEConvolveMatrixElement>>
+FeDiffuseLighting = FeDiffuseLighting: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEDiffuseLightingElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEDiffuseLightingElement>>
+FeDisplacementMap = FeDisplacementMap: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEDisplacementMapElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEDisplacementMapElement>>
+FeDistantLight = FeDistantLight: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEDistantLightElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEDistantLightElement>>
+FeDropShadow = FeDropShadow: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEDropShadowElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEDropShadowElement>>
+FeFlood = FeFlood: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEFloodElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEFloodElement>>
+FeFuncA = FeFuncA: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEFuncAElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEFuncAElement>>
+FeFuncB = FeFuncB: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEFuncBElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEFuncBElement>>
+FeFuncG = FeFuncG: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEFuncGElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEFuncGElement>>
+FeFuncR = FeFuncR: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEFuncRElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEFuncRElement>>
+FeGaussianBlur = FeGaussianBlur: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEGaussianBlurElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEGaussianBlurElement>>
+FeImage = FeImage: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEImageElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEImageElement>>
+FeMerge = FeMerge: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEMergeElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEMergeElement>>
+FeMergeNode = FeMergeNode: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEMergeNodeElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEMergeNodeElement>>
+FeMorphology = FeMorphology: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEMorphologyElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEMorphologyElement>>
+FeOffset = FeOffset: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEOffsetElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEOffsetElement>>
+FePointLight = FePointLight: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFEPointLightElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFEPointLightElement>>
+FeSpecularLighting = FeSpecularLighting: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFESpecularLightingElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFESpecularLightingElement>>
+FeSpotLight = FeSpotLight: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFESpotLightElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFESpotLightElement>>
+FeTile = FeTile: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFETileElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFETileElement>>
+FeTurbulence = FeTurbulence: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFETurbulenceElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFETurbulenceElement>>
+Filter = Filter: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGFilterElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGFilterElement>>
+ForeignObject = ForeignObject: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGForeignObjectElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGForeignObjectElement>>
+G = G: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGGElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGGElement>>
+Image = Image: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGImageElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGImageElement>>
+Line = Line: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGLineElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGLineElement>>
+LinearGradient = LinearGradient: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGLinearGradientElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGLinearGradientElement>>
+Marker = Marker: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGMarkerElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGMarkerElement>>
+Mask = Mask: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGMaskElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGMaskElement>>
+Path = Path: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGPathElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGPathElement>>
+Pattern = Pattern: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGPatternElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGPatternElement>>
+Polygon = Polygon: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGPolygonElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGPolygonElement>>
+Polyline = Polyline: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGPolylineElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGPolylineElement>>
+RadialGradient = RadialGradient: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGRadialGradientElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGRadialGradientElement>>
+Rect = Rect: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGRectElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGRectElement>>
+Shape = Shape: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGElement>>
+Stop = Stop: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGStopElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGStopElement>>
+Svg = Svg: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGSVGElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGSVGElement>>
+Symbol = Symbol: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGSymbolElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGSymbolElement>>
+TSpan = TSpan: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGTSpanElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGTSpanElement>>
+Text = Text: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGTextElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGTextElement>>
+TextPath = TextPath: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGTextPathElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGTextPathElement>>
+Use = Use: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGUseElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGUseElement>>
+default = Svg: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGSVGElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGSVGElement>>

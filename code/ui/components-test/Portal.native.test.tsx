@@ -72,3 +72,160 @@ describe('native Portal zIndex', () => {
     expect(zIndicesOf(tree)).toContain(1234)
   })
 })
+
+test('moves native fallback content when a mounted portal changes name, host, or pass-through', async () => {
+  const { PortalHost, PortalItem } = await import('@thestralui/portal')
+  const show = (name: string, host: string, passThrough = false) => (
+    <ThestralUIProvider config={conf} defaultTheme="light">
+      <PortalProvider shouldAddRootHost={false}>
+        {['a', 'b'].map((key) => (
+          <PortalHost
+            key={key}
+            name={key}
+            render={(children) => <View testID={key}>{children}</View>}
+          />
+        ))}
+        <PortalItem name={name} hostName={host} passThrough={passThrough}>
+          <View testID="hours" />
+        </PortalItem>
+      </PortalProvider>
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    rendered = TestRenderer.create(show('first', 'a'))
+  })
+  const withinHost = (name: string) =>
+    rendered!.root
+      .findAllByProps({ testID: name })
+      .at(-1)!
+      .findAllByProps({ testID: 'hours' }).length > 0
+  expect(withinHost('a')).toBe(true)
+  await act(async () => rendered!.update(show('second', 'b')))
+  expect(withinHost('a')).toBe(false)
+  expect(withinHost('b')).toBe(true)
+  await act(async () => rendered!.update(show('second', 'b', true)))
+  expect(withinHost('b')).toBe(false)
+  expect(rendered!.root.findAllByProps({ testID: 'hours' }).length).toBeGreaterThan(0)
+  await act(async () => rendered!.update(show('second', 'b')))
+  expect(withinHost('b')).toBe(true)
+})
+
+test('reconnects an external portal when its native host Activity returns', async () => {
+  const { PortalHost, PortalItem } = await import('@thestralui/portal')
+  let active = 0
+  function Content() {
+    React.useLayoutEffect(() => {
+      active++
+      return () => {
+        active--
+      }
+    }, [])
+    return <View testID="hours" />
+  }
+  const item = (
+    <PortalItem hostName="venue">
+      <Content />
+    </PortalItem>
+  )
+  const show = (visible: boolean) => (
+    <ThestralUIProvider config={conf} defaultTheme="light">
+      <PortalProvider shouldAddRootHost={false}>
+        <React.Activity mode={visible ? 'visible' : 'hidden'}>
+          <PortalHost name="venue" />
+        </React.Activity>
+        {item}
+      </PortalProvider>
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    rendered = TestRenderer.create(show(true))
+  })
+  const scene = rendered!
+  for (let i = 0; i < 50; i++) {
+    expect(active).toBe(1)
+    await act(async () => scene.update(show(false)))
+    expect(active).toBe(0)
+    await act(async () => scene.update(show(true)))
+    expect(active).toBe(1)
+  }
+  await act(async () => rendered!.update(<></>))
+  expect(active).toBe(0)
+})
+
+test('ignores deferred fallback publications from a disconnected item', async () => {
+  const { PortalHost, PortalItem } = await import('@thestralui/portal')
+  const pending: Array<() => void> = []
+  const hold = (publish: () => void) => {
+    pending.push(publish)
+  }
+  const scene = (item: boolean, visible: boolean) => (
+    <ThestralUIProvider config={conf} defaultTheme="light">
+      <PortalProvider shouldAddRootHost={false}>
+        <PortalHost name="venue" />
+        {item && (
+          <React.Activity mode={visible ? 'visible' : 'hidden'}>
+            <PortalItem
+              name="hours"
+              hostName="venue"
+              handleOnMount={hold}
+              handleOnUpdate={hold}
+            >
+              <View testID="published-hours" />
+            </PortalItem>
+          </React.Activity>
+        )}
+      </PortalProvider>
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    rendered = TestRenderer.create(scene(true, true))
+  })
+  const view = rendered!
+  expect(pending).toHaveLength(2)
+  const old = pending.splice(0)
+  await act(async () => view.update(scene(true, false)))
+  await act(async () => old.forEach((publish) => publish()))
+  expect(view.root.findAllByProps({ testID: 'published-hours' })).toHaveLength(0)
+  await act(async () => view.update(scene(true, true)))
+  expect(pending).toHaveLength(2)
+  await act(async () => old.forEach((publish) => publish()))
+  expect(view.root.findAllByProps({ testID: 'published-hours' })).toHaveLength(0)
+  const current = pending.splice(0)
+  await act(async () => current[0]())
+  expect(view.root.findAllByProps({ testID: 'published-hours' }).length).toBeGreaterThan(
+    0
+  )
+  await act(async () => view.update(scene(false, false)))
+  await act(async () => current[1]())
+  expect(view.root.findAllByProps({ testID: 'published-hours' })).toHaveLength(0)
+})
+
+test('a deferred removal cannot delete a replacement in the same native host', async () => {
+  const { PortalHost, PortalItem } = await import('@thestralui/portal')
+  const removals: Array<() => void> = []
+  const scene = (key: string) => (
+    <ThestralUIProvider config={conf} defaultTheme="light">
+      <PortalProvider shouldAddRootHost={false}>
+        <PortalHost name="venue" />
+        <PortalItem
+          key={key}
+          name="detail"
+          hostName="venue"
+          handleOnUnmount={(remove) => removals.push(remove)}
+        >
+          <View testID={key} />
+        </PortalItem>
+      </PortalProvider>
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    rendered = TestRenderer.create(scene('old-hours'))
+  })
+  const view = rendered!
+  await act(async () => view.update(scene('new-hours')))
+  const count = () => view.root.findAllByProps({ testID: 'new-hours' }).length
+  expect(count()).toBeGreaterThan(0)
+  expect(removals).toHaveLength(1)
+  await act(async () => removals[0]())
+  expect(count()).toBeGreaterThan(0)
+})

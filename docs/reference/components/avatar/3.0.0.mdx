@@ -55,6 +55,18 @@ Avatar.Fallback extends [YStack](/docs/components/stacks), plus:
 <PropsTable
   data={[
     {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
+    {
       name: 'delay',
       required: false,
       type: 'number',

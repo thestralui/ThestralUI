@@ -561,7 +561,7 @@ getBoundingClientRect = getBoundingClientRect: (node: HTMLElement | null) => voi
 getLocaleDirection = export declare function getLocaleDirection(locale: Locale): WritingDirection;
 getLowestCommonAncestor = export declare function getLowestCommonAncestor(pathA: Array<any>, pathB: Array<any>): any;
 getModality = export declare function getModality(): Modality;
-getResponderConfigIfDefined = export declare function getResponderConfigIfDefined({ onMoveShouldSetResponder, onMoveShouldSetResponderCapture, onResponderEnd, onResponderGrant, onResponderMove, onResponderReject, onResponderRelease, onResponderStart, onResponderTerminate, onResponderTerminationRequest, onScrollShouldSetResponder, onScrollShouldSetResponderCapture, onSelectionChangeShouldSetResponder, onSelectionChangeShouldSetResponderCapture, onStartShouldSetResponder, onStartShouldSetResponderCapture, }: ResponderSystem.ResponderConfig): ResponderSystem.ResponderConfig;
+getResponderConfigIfDefined = export declare function getResponderConfigIfDefined(props: ResponderSystem.ResponderConfig): ResponderSystem.ResponderConfig;
 getResponderPaths = export declare function getResponderPaths(domEvent: any): {
     idPath: Array<number>;
     nodePath: Array<any>;
@@ -598,7 +598,7 @@ processColor = processColor: (color?: string | number) => number | null
 processStyle = processStyle: typeof preprocess
 registerAsset = export declare function registerAsset(asset: PackagerAsset): number;
 requestIdleCallback = requestIdleCallback: typeof _requestIdleCallback | (((callback: IdleRequestCallback, options?: IdleRequestOptions) => number) & typeof globalThis.requestIdleCallback)
-setResponderId = export declare function setResponderId(node: any, id: any): void;
+setResponderId = export declare function setResponderId(node: any, id: any, previousId?: any): void;
 setValueForStyles = export declare function setValueForStyles(node: any, styles: any): void;
 styleProps = styleProps: {
     classList: boolean;

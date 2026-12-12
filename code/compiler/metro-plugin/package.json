@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/metro-plugin",
-  "version": "3.3.3",
+  "version": "4.0.0",
   "license": "UNLICENSED",
   "type": "module",
   "source": "src/index.ts",

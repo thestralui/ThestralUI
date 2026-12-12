@@ -1,0 +1,115 @@
+import type { SFSymbol } from 'sf-symbols-typescript'
+import type { ReactElement } from 'react'
+
+export interface NavigationAction {
+  id: string
+  label: string
+  systemImage?: SFSymbol
+  /** Compact action artwork on drawn platforms. The accessible name remains the full label. */
+  icon?: ReactElement
+  /** A portrait URL and initials for its loading or unavailable state. */
+  portrait?: { uri?: string; initials: string; cornerRadius?: number; size?: number }
+  /** Native bar button with leading artwork and an optional second line. */
+  content?: {
+    title: string
+    subtitle?: string
+    imageURI: string
+    imageSize: number
+    /** An explicit width, or UIKit's fitting width when omitted. */
+    width?: number
+    /** Lower bound for UIKit's fitting width when the item has no explicit width. */
+    minWidth?: number
+    disclosure?: boolean
+    material?: 'plain' | 'glass'
+    /** An authored tint for the system glass plate behind the artwork and value. */
+    materialTint?: string
+    /** Title ink over a branded material. */
+    foregroundColor?: string
+  }
+  /** A system symbol with stable ink during contact on a locally tinted glass circle. */
+  symbolGlass?: {
+    diameter: number
+    pointSize: number
+    tint: string
+    foregroundColor: string
+  }
+  /** Visible contents of a value pill. The label remains its spoken name. */
+  value?: string
+  /** Use the footnote role for a compact numeric value in a crowded header. */
+  compactValue?: boolean
+  /** Let UIKit render the header action directly on the navigation bar. */
+  hidesSharedBackground?: boolean
+  onPress: () => void
+  disabled?: boolean
+  selected?: boolean
+  expanded?: boolean
+}
+
+export interface NavigationMenu {
+  id: string
+  label: string
+  systemImage?: SFSymbol
+  /** Show the selected title in a single system glass menu button on iOS. */
+  material?: 'glass'
+  /** Attach the disclosure to the actionable line in a two-line header. */
+  disclosureLine?: 'title' | 'subtitle'
+  actions: readonly NavigationAction[]
+}
+
+/** A control with its own background, menu and accessibility activation. */
+export interface NavigationControl {
+  id: string
+  control: ReactElement
+}
+
+export type NavigationItem = NavigationAction | NavigationMenu | NavigationControl
+
+export interface NavigationBarProps {
+  title: string
+  /** Localized route name for the system history menu when a media header has no visible title. */
+  historyTitle?: string
+  subtitle?: string
+  titleMenu?: NavigationMenu
+  titleAlignment?: 'leading' | 'center'
+  /** Override the compact bar surface and type for a branded section. */
+  backgroundColor?: string
+  foregroundColor?: string
+  titleRole?: 'title' | 'label' | 'eyebrow'
+  /** Render a static iOS title at its place in the page, with room to wrap below the native bar. */
+  titlePlacement?: 'bar' | 'content'
+  largeTitle?: boolean
+  leading?: readonly NavigationItem[]
+  trailing?: readonly NavigationItem[]
+  /** Hide the system back item when the section supplies its own leading navigation. */
+  hideBackButton?: boolean
+  /** Drawn platforms use this action. A custom system image replaces UIKit’s default back item. */
+  back?: NavigationAction
+}
+
+export interface NavigationToolbarProps {
+  /** Remove the toolbar and its hit surface while the route presents an overlay. */
+  hidden?: boolean
+  /** Each array is a group of adjacent bar items. */
+  groups: readonly (readonly NavigationItem[])[]
+}
+
+export interface NavigationSearchFieldProps {
+  value: string
+  onChangeText: (text: string) => void
+  label: string
+  placeholder?: string
+  autoFocus?: boolean
+  /** Set the system submit key without changing the search delegate action. */
+  submitKey?: 'return' | 'search'
+  /** Keep a dedicated search row beneath the title on iOS. */
+  placement?: 'integrated' | 'stacked'
+  /** A secondary command inside the UIKit and web search fields. */
+  accessory?: Pick<NavigationAction, 'id' | 'label' | 'systemImage' | 'icon' | 'onPress'>
+  dismissLabel?: string
+  dismissTestID?: string
+  /** Blur when the surrounding search scope changes. */
+  dismissOnChange?: string | number
+  onFocusChange?: (focused: boolean) => void
+  onSubmit?: (text: string) => void
+  testID?: string
+}

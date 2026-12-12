@@ -122,7 +122,7 @@ export function resolveSingleUnit(val: string, ctx: UnitContext): number {
   }
 }
 
-export function evaluateCalc(expr: string, ctx: UnitContext): number {
+function evaluateCalc(expr: string, ctx: UnitContext): number {
   let s = expr.trim()
   if (s.toLowerCase().startsWith('calc(') && s.endsWith(')')) {
     s = s.slice(5, -1).trim()

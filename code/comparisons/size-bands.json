@@ -21,6 +21,7 @@
   "@thestralui/focusable": "primitives",
   "@thestralui/form": "simple",
   "@thestralui/glass": "simple",
+  "@thestralui/glass-runtime": "simple",
   "@thestralui/group": "simple",
   "@thestralui/image": "simple",
   "@thestralui/input": "inputs",

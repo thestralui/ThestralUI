@@ -230,6 +230,7 @@ export type Role =
   | 'menu'
   | 'menubar'
   | 'menuitem'
+  | 'menuitemcheckbox'
   | 'meter'
   | 'navigation'
   | 'none'
@@ -407,6 +408,8 @@ export interface WebOnlyPressEvents {
   onLongPress?: PressableProps['onLongPress']
   onPressIn?: PressableProps['onPress']
   onPressOut?: PressableProps['onPress']
+  onHoverIn?: DivAttributes['onMouseEnter']
+  onHoverOut?: DivAttributes['onMouseLeave']
   onMouseEnter?: DivAttributes['onMouseEnter']
   onMouseLeave?: DivAttributes['onMouseLeave']
   onMouseDown?: DivAttributes['onMouseDown']
@@ -478,8 +481,15 @@ export type ThemeProviderProps = {
   isSubtreeRoot?: boolean
 }
 
+export type ThemeScope = {
+  id: string
+  current: ThemeState
+  layer?: UseThemeWithStateProps['_themeUpdate']
+}
+
 export type ThemeState = {
-  parentScope?: string | ThemeState
+  rootScheme?: 'light' | 'dark'
+  parentScope?: string | ThemeState | ThemeScope
   id: string
   name: string
   theme: ThemeParsed
@@ -641,6 +651,16 @@ export type ComponentContextI = NativeTextContext & {
 }
 
 export type ThestralUIComponentStateRef = {
+  webPress?: {
+    active?: boolean
+    touchId?: number
+    cancel?: (event: Event) => void
+    lastTouch?: number
+    suppressClick?: boolean
+    timer?: ReturnType<typeof setTimeout>
+    onLongPress?: (event: any) => void
+  }
+  layoutDisconnected?: boolean
   startedUnhydrated: boolean
   optimizeForFirstRender?: boolean
 
@@ -1543,6 +1563,10 @@ export type CreateThestralUIProps = {
    * be literals; per-scheme values via { light, dark }.
    */
   variables?: GenericVariables
+
+  /** Increased contrast overrides by theme name. Descendant themes inherit the overrides.
+   * A value may be a literal colour or another colour key in the current theme. */
+  highContrastThemes?: Record<string, Record<string, string>>
 
   settings?: Partial<GenericThestralUISettings>
 
@@ -2934,17 +2958,12 @@ export interface TextStylePropsBase
 
 type LooseCombinedObjects<A extends object, B extends object> = A | B | (A & B)
 
-// v2: Removed A11yDeprecated - use web-standard props instead:
+// Web-standard props are preferred. The renderer also accepts these native aliases:
 // - accessibilityLabel → aria-label
+// - accessibilityLabelledBy → aria-labelledby
 // - accessibilityRole → role
-// - accessibilityHint → aria-describedby
 // - accessibilityState → aria-disabled, aria-selected, aria-checked, aria-busy, aria-expanded
-// - accessibilityValue → aria-valuemin, aria-valuemax, aria-valuenow, aria-valuetext
-// - accessibilityElementsHidden → aria-hidden
-// - accessibilityViewIsModal → aria-modal
 // - accessibilityLiveRegion → aria-live
-// - accessible → tabIndex={0}
-// - nativeID → id
 
 export interface StackNonStyleProps
   extends
@@ -3173,7 +3192,11 @@ export type ThestralUIComponentExpectingVariants<
   Variants extends object = {},
 > = ThestralUIComponent<Props, any, any, any, Variants>
 
-export type ThestralUIProviderProps = Omit<ThemeProviderProps, 'children'> & {
+export type ThestralUIProviderProps = Omit<
+  ThemeProviderProps,
+  'children' | 'defaultTheme'
+> & {
+  defaultTheme?: ThemeProviderProps['defaultTheme']
   config?: ThestralUIInternalConfig
   disableInjectCSS?: boolean
   children?: ReactNode
@@ -3303,6 +3326,12 @@ export type StaticConfigPublic = {
    * Auto-detected, but can override. Wraps children to space them on top
    */
   isZStack?: boolean
+
+  /** @internal The native host measures and fits its own material shape. */
+  ownsNativeRadius?: boolean
+
+  /** @internal Host prop enabling system-owned press feedback. */
+  ownsNativePress?: string
 
   /** Native-only marker for components backed by a React Native host. */
   isReactNative?: boolean

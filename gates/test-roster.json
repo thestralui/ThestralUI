@@ -1784,7 +1784,10 @@
         "EmptyFixture renders without errors",
         "FieldFixture renders without errors",
         "FormsFixture renders without errors",
+        "GlassActionsFixture renders without errors",
         "GlassFixture renders without errors",
+        "GlassSystemInputsFixture renders without errors",
+        "GlassTripFixture renders without errors",
         "GroupFixture renders without errors",
         "HeadingsFixture renders without errors",
         "ImageFixture renders without errors",
@@ -1802,9 +1805,11 @@
         "SeparatorFixture renders without errors",
         "ShapesFixture renders without errors",
         "SheetFixture renders without errors",
+        "SheetSectionRailFixture renders without errors",
         "SkeletonFixture renders without errors",
         "SliderFixture renders without errors",
         "SpinnerFixture renders without errors",
+        "StacksContentFixture renders without errors",
         "StacksFixture renders without errors",
         "SwitchFixture renders without errors",
         "TabsFixture renders without errors",
@@ -1954,6 +1959,10 @@
         "Button renders with type=\"button\" by default",
         "Form.Trigger submits the form when clicked",
         "pressing Enter in input submits form, not regular button click"
+      ],
+      "code/test-app/tests/GlassFamilies.test.tsx": [
+        "Glass actions share the bookmark state and expose the station dialog",
+        "Glass trip controls update progress and expose the guide and pass"
       ],
       "code/test-app/tests/GlobalScopedTriggerIsolation.test.tsx": [
         "Global Scoped Trigger Isolation > memoized shared popover and menu triggers keep unrelated render counts stable"
@@ -2348,10 +2357,14 @@
         "Popover popup conformance > keeps the popup open when focus-outside details are canceled",
         "Popover popup conformance > keeps the popup open when pointer-outside details are canceled"
       ],
+      "code/test-app/tests/PressFeedback.test.tsx": [
+        "default feedback belongs to the active host and dragging its label leaves no selection"
+      ],
       "code/test-app/tests/PressTarget.test.tsx": [
         "activates a compact list item and toast actions by their extended targets",
         "activates a dialog close and sheet handle by their extended targets",
         "exposes visible text and explicit names on the interactive elements",
+        "forced colors keep the selected tab visible as the selection and palette change",
         "keeps compact visuals and accepts the four corners of the 24 px target",
         "keeps each control target hittable across the size scale"
       ],
@@ -3319,7 +3332,10 @@
         "EmptyFixture renders without errors",
         "FieldFixture renders without errors",
         "FormsFixture renders without errors",
+        "GlassActionsFixture renders without errors",
         "GlassFixture renders without errors",
+        "GlassSystemInputsFixture renders without errors",
+        "GlassTripFixture renders without errors",
         "GroupFixture renders without errors",
         "HeadingsFixture renders without errors",
         "ImageFixture renders without errors",
@@ -3337,9 +3353,11 @@
         "SeparatorFixture renders without errors",
         "ShapesFixture renders without errors",
         "SheetFixture renders without errors",
+        "SheetSectionRailFixture renders without errors",
         "SkeletonFixture renders without errors",
         "SliderFixture renders without errors",
         "SpinnerFixture renders without errors",
+        "StacksContentFixture renders without errors",
         "StacksFixture renders without errors",
         "SwitchFixture renders without errors",
         "TabsFixture renders without errors",
@@ -3489,6 +3507,10 @@
         "Button renders with type=\"button\" by default",
         "Form.Trigger submits the form when clicked",
         "pressing Enter in input submits form, not regular button click"
+      ],
+      "code/test-app/tests/GlassFamilies.test.tsx": [
+        "Glass actions share the bookmark state and expose the station dialog",
+        "Glass trip controls update progress and expose the guide and pass"
       ],
       "code/test-app/tests/GlobalScopedTriggerIsolation.test.tsx": [
         "Global Scoped Trigger Isolation > memoized shared popover and menu triggers keep unrelated render counts stable"
@@ -3883,10 +3905,14 @@
         "Popover popup conformance > keeps the popup open when focus-outside details are canceled",
         "Popover popup conformance > keeps the popup open when pointer-outside details are canceled"
       ],
+      "code/test-app/tests/PressFeedback.test.tsx": [
+        "default feedback belongs to the active host and dragging its label leaves no selection"
+      ],
       "code/test-app/tests/PressTarget.test.tsx": [
         "activates a compact list item and toast actions by their extended targets",
         "activates a dialog close and sheet handle by their extended targets",
         "exposes visible text and explicit names on the interactive elements",
+        "forced colors keep the selected tab visible as the selection and palette change",
         "keeps compact visuals and accepts the four corners of the 24 px target",
         "keeps each control target hittable across the size scale"
       ],
@@ -4515,7 +4541,10 @@
         "EmptyFixture renders without errors",
         "FieldFixture renders without errors",
         "FormsFixture renders without errors",
+        "GlassActionsFixture renders without errors",
         "GlassFixture renders without errors",
+        "GlassSystemInputsFixture renders without errors",
+        "GlassTripFixture renders without errors",
         "GroupFixture renders without errors",
         "HeadingsFixture renders without errors",
         "ImageFixture renders without errors",
@@ -4533,9 +4562,11 @@
         "SeparatorFixture renders without errors",
         "ShapesFixture renders without errors",
         "SheetFixture renders without errors",
+        "SheetSectionRailFixture renders without errors",
         "SkeletonFixture renders without errors",
         "SliderFixture renders without errors",
         "SpinnerFixture renders without errors",
+        "StacksContentFixture renders without errors",
         "StacksFixture renders without errors",
         "SwitchFixture renders without errors",
         "TabsFixture renders without errors",
@@ -4685,6 +4716,10 @@
         "Button renders with type=\"button\" by default",
         "Form.Trigger submits the form when clicked",
         "pressing Enter in input submits form, not regular button click"
+      ],
+      "code/test-app/tests/GlassFamilies.test.tsx": [
+        "Glass actions share the bookmark state and expose the station dialog",
+        "Glass trip controls update progress and expose the guide and pass"
       ],
       "code/test-app/tests/GlobalScopedTriggerIsolation.test.tsx": [
         "Global Scoped Trigger Isolation > memoized shared popover and menu triggers keep unrelated render counts stable"
@@ -5079,10 +5114,14 @@
         "Popover popup conformance > keeps the popup open when focus-outside details are canceled",
         "Popover popup conformance > keeps the popup open when pointer-outside details are canceled"
       ],
+      "code/test-app/tests/PressFeedback.test.tsx": [
+        "default feedback belongs to the active host and dragging its label leaves no selection"
+      ],
       "code/test-app/tests/PressTarget.test.tsx": [
         "activates a compact list item and toast actions by their extended targets",
         "activates a dialog close and sheet handle by their extended targets",
         "exposes visible text and explicit names on the interactive elements",
+        "forced colors keep the selected tab visible as the selection and palette change",
         "keeps compact visuals and accepts the four corners of the 24 px target",
         "keeps each control target hittable across the size scale"
       ],
@@ -6236,6 +6275,7 @@
         "Metro compiler cache > publishes optional diagnostic fields as valid stable JSON without blob churn"
       ],
       "code/compiler/metro-plugin/test/frontend.test.ts": [
+        "E4 Metro compiler frontend > includes the local compiler build in Metro’s transformed-module cache",
         "E4 Metro compiler frontend > keeps the plan-cache options hash stable when a sibling bundler re-emits content-hashed output",
         "E4 Metro compiler frontend > plans project source when the Metro entry lives in node_modules",
         "E4 Metro compiler frontend > publishes and applies native dynamic opacity plans with direct shorthands",
@@ -6570,10 +6610,14 @@
         "flatten-tests > bails on pointer event handlers — usePointerEvents maps them to touch at runtime",
         "flatten-tests > bails on runtime event handlers — a bare RN View ignores onPress",
         "flatten-tests > bails on the container props — they provide the '@' context descendants read",
+        "flatten-tests > disabled native stacks preserve their accessibility state with or without a press handler",
+        "flatten-tests > extracts scalar native clips and retains patterned or mixed corners (fast path false)",
+        "flatten-tests > extracts scalar native clips and retains patterned or mixed corners (fast path true)",
         "flatten-tests > flattened media queries",
         "flatten-tests > flattened without extra attributes",
         "flatten-tests > keeps theme tokens inline on a state-clause bailout",
         "flatten-tests > preserves the complete runtime candidate on a state-clause bailout",
+        "flatten-tests > retains native modal mapping and an authored trait that overrides a styled role",
         "flatten-tests > reuses a lowered static style across native renders",
         "flatten-tests > work with experimentalFlattenThemesOnNative",
         "flatten-tests > work with experimentalFlattenThemesOnNative + ternary"
@@ -6666,8 +6710,10 @@
         "static evaluation diagnostics > bundles the reanimated compiler driver for web config evaluation",
         "static evaluation diagnostics > configured webpack component resolution fails unless explicitly ignored",
         "static evaluation diagnostics > connects a bundled dependency failure to the configured import",
+        "static evaluation diagnostics > discovers Sheet without loading the device-only Material window during extraction",
         "static evaluation diagnostics > evaluates a bare reanimated component package on the sync path",
         "static evaluation diagnostics > keeps the built-in ignore list exact and reviewable",
+        "static evaluation diagnostics > loads native glass components in Node without initializing the device bridge",
         "static evaluation diagnostics > only ignores evaluation failures named by the project",
         "static evaluation diagnostics > reports the failed module, importer, reason, and remediation",
         "static evaluation diagnostics > reports top-level await when the requested output cannot represent it",
@@ -6761,17 +6807,25 @@
         "tsconfig path resolution > parses JSONC and resolves the most specific alias from the config directory"
       ],
       "code/compiler/static-tests/tests/webAlignment.web.test.tsx": [
+        "JSX keeps conditional, parenthesized and aliased slot roots clonable",
+        "a stack with onClick keeps its keyboard activation after web extraction",
         "accessibilityLabel is NOT converted to aria-label",
         "accessibilityRole is NOT converted to role",
+        "an element supplied as a list slot can still receive native layout props when cloned",
         "aria-hidden is preserved in extracted output",
         "aria-label is preserved in extracted output",
         "boxShadow is extracted to CSS correctly",
+        "createElement keeps conditional, parenthesized and aliased slot roots clonable",
         "focusable is NOT converted to tabIndex",
         "id is preserved in extracted output",
+        "jsx-runtime keeps conditional, parenthesized and aliased slot roots clonable",
         "onClick is preserved in extracted output",
         "onPointerDown is preserved in extracted output",
         "onPress keeps the component on the runtime event path",
+        "retains the host that maps accessibilityLabelledBy={props.ids} to ARIA",
+        "retains the host that maps accessibilityRole=\"tab\" accessibilityState={props.state} accessibilityLabel=\"Dining\" to ARIA",
         "role is preserved in extracted output",
+        "styled native accessibility defaults retain their mapping on the client",
         "tabIndex is preserved in extracted output"
       ],
       "code/compiler/static-tests/tests/webpack.test.tsx": [
@@ -6918,12 +6972,21 @@
       "code/core/core-test/abProbe.web.test.tsx": [
         "a variant press clause converts to :active; inline restates it"
       ],
+      "code/core/core-test/accessibleLayoutLifetime.web.test.tsx": [
+        "the last accessible layout subscriber releases its resize observer and rem probe"
+      ],
       "code/core/core-test/animatedByHookOrder.web.test.tsx": [
         "animatedBy driver switching hook stability > switching away from an avoidReRenders driver does not change hook count",
         "animatedBy driver switching hook stability > switching to an avoidReRenders driver does not change hook count"
       ],
       "code/core/core-test/animatedNumberDriver.web.test.tsx": [
         "core CSS driver rejects animated-number hooks with the extras migration"
+      ],
+      "code/core/core-test/animationLifetime.web.test.tsx": [
+        "detaching a CSS enter cancels its pending frame after 0 ms",
+        "detaching a CSS enter cancels its pending frame after 16 ms",
+        "detaching a CSS update releases its wait, sampled false",
+        "detaching a CSS update releases its wait, sampled true"
       ],
       "code/core/core-test/atomicIdentifierRuleIdentity.web.test.tsx": [
         "a clause matrix over one styled component keeps every rule set distinct",
@@ -7422,7 +7485,8 @@
         "Android TV - platform style props > tv and androidtv both apply on Android TV",
         "Android TV - platform style props > tv applies on Android TV (Platform.isTV === true)",
         "Android TV - platform style props > tvos does NOT apply on Android TV",
-        "Android TV - platform style props > web does NOT apply on Android TV"
+        "Android TV - platform style props > web does NOT apply on Android TV",
+        "Android text preserves exact system weight through measurement and keeps a named family"
       ],
       "code/core/core-test/getSplitStyles.ios.test.tsx": [
         "DynamicColorIOS preserved in object format > backgroundImage as object preserves through expandStyle",
@@ -7450,6 +7514,7 @@
         "getSplitStyles > LinearGradient's backgroundImage parses to a native gradient",
         "getSplitStyles > a font-size-only media change recalculates leading in either prop order",
         "getSplitStyles > an adapted dialog portal resolves native layout without text style warnings",
+        "getSplitStyles > an omitted selection style leaves native text available to an enclosing edit interaction",
         "getSplitStyles > background lowers single colors to backgroundColor and drops web-only values",
         "getSplitStyles > border properties are correctly applied",
         "getSplitStyles > compiler variable getters preserve native pixel units",
@@ -7486,6 +7551,7 @@
         "getSplitStyles > numeric lineHeight 1.5 multiplies the final font size in either prop order",
         "getSplitStyles > numeric lineHeight 24 multiplies the final font size in either prop order",
         "getSplitStyles > numeric strings are ratios and explicit px lengths stay absolute",
+        "getSplitStyles > passes variable font axes through native styled text",
         "getSplitStyles > shadow properties are correctly combined",
         "getSplitStyles > shorthand properties are expanded",
         "getSplitStyles > style prop gets merged correctly",
@@ -7731,6 +7797,7 @@
         "a host re-rendered after a theme switch keeps its link",
         "a host revealed after a theme switch while frozen repaints the live theme (#4333)",
         "a media flip recomputes fresh styles and null-resets sm-only keys",
+        "a native animation media change keeps measured clipped radii",
         "a re-render drops the push its theme listener queued from older props",
         "a real re-render resets the warm cache",
         "a remount after the react root is known links by walking fibers",
@@ -7748,6 +7815,7 @@
         "inline compiled elements preserve React keys (engine: true)",
         "inline compiled views render in their parent and follow scope broadcasts",
         "keys dropped by a re-render are pushed as null resets",
+        "native theme commits retain the measured dashed contour",
         "re-toggling a pushed theme is warm: bare entry, no style computation",
         "theme toggle commits through the engine with zero re-renders"
       ],
@@ -7856,20 +7924,32 @@
         "Manual press observer pairs pressIn with one pressOut > overlapping touch-downs still clear on the single up that follows",
         "Manual press observer pairs pressIn with one pressOut > touch cancel clears the wash",
         "Manual press observer pairs pressIn with one pressOut > touch down shows the wash and touch up clears it",
+        "a material-owned press keeps its frame styles while delivering actions",
         "responder press events pair pressIn with one pressOut > a grant blocked by external ownership still flushes the prior pending release",
         "responder press events pair pressIn with one pressOut > a normal press fires one pressIn, one press, one pressOut",
         "responder press events pair pressIn with one pressOut > dragging outside cancels the action and leaves one matched press pair",
         "responder press events pair pressIn with one pressOut > release while external ownership is held still fires onPressOut",
-        "responder press events pair pressIn with one pressOut > terminate after a scheduled release fires onPressOut exactly once"
+        "responder press events pair pressIn with one pressOut > terminate after a scheduled release fires onPressOut exactly once",
+        "the held style lasts through long press until the responder releases"
       ],
       "code/core/core-test/pressPairing.web.test.tsx": [
+        "web press pairing > a drag from an inner action onto its outer row activates neither",
+        "web press pairing > a hover-only stack receives enter and leave without press handlers",
+        "web press pairing > a keyboard-focused inline host matches focus and focus-visible together",
         "web press pairing > a mouse press long after a touch still presses",
-        "web press pairing > a tap presses once although the browser echoes it as mouse events"
+        "web press pairing > a second finger lifting cannot finish the first finger’s hold",
+        "web press pairing > a short tap and a held press each activate one action",
+        "web press pairing > a tap presses once although the browser echoes it as mouse events",
+        "web press pairing > leaving, touch cancellation and unmount discard a pending hold",
+        "web press pairing > window blur, a removed handler and Activity hide revoke scheduled holds"
       ],
       "code/core/core-test/pressTarget.native.test.tsx": [
         "a slotted native pressable keeps its larger edge and the measured minimum",
         "gives actionable hosts a button role while preserving native control semantics",
+        "keeps automatic vertical hit insets at zero for a row with height 0",
+        "keeps automatic vertical hit insets at zero for a row with height undefined",
         "recomputes each hit inset after layout and retains larger caller insets",
+        "registers Android hardware clicks on enabled actions and delivers each activation once",
         "rounds Android touch insets outward to complete physical pixels"
       ],
       "code/core/core-test/programEligibility.native.test.tsx": [
@@ -7907,6 +7987,9 @@
       ],
       "code/core/core-test/renderProp.native.test.tsx": [
         "native view optimization uses the custom render host"
+      ],
+      "code/core/core-test/rendererPressable.native.test.tsx": [
+        "the native Pressable renderer delivers release, cancellation and disabled interaction"
       ],
       "code/core/core-test/reservedTokenNames.web.test.tsx": [
         "a color token named transparent is a config creation error",
@@ -8014,6 +8097,10 @@
         "safe-area values do not force a second commit on web mount"
       ],
       "code/core/core-test/schemePin.ios.test.tsx": [
+        "a hidden second root cannot change the dynamic colours of a visible route",
+        "a mounted label follows an app theme switch with the device in dark appearance",
+        "a mounted label follows an app theme switch with the device in light appearance",
+        "revealing a subscribed label only redraws it after a missed theme change",
         "scheme pinning on ios > black and white pin their scheme in both halves of the pair",
         "scheme pinning on ios > light and dark follow the OS when the root already matches it"
       ],
@@ -8367,7 +8454,8 @@
         "text colors never leak as DOM attributes on a View"
       ],
       "code/core/core-test/themeColorTokenAliases.web.test.tsx": [
-        "color token aliases no theme overrides are declared once on the root"
+        "color token aliases no theme overrides are declared once on the root",
+        "higher contrast uses the current palette, including nested and deduplicated themes"
       ],
       "code/core/core-test/themeDevProps.web.test.tsx": [
         "a real unknown Theme prop still warns once",
@@ -8475,6 +8563,14 @@
         "updateConfig > ignores inherited config keys",
         "updateConfig > updates own config keys"
       ],
+      "code/core/core-test/useStyle.native.test.tsx": [
+        "a retained root refreshes a replaced palette on reveal, initially hidden=false",
+        "a retained root refreshes a replaced palette on reveal, initially hidden=true",
+        "optional style pieces follow the mounted theme in first-render mode",
+        "optional style pieces follow the mounted theme in updates mode",
+        "refreshes a same-name palette for a mounted consumer (hidden=false)",
+        "refreshes a same-name palette for a mounted consumer (hidden=true)"
+      ],
       "code/core/core-test/useTheme.ios.test.tsx": [
         "useTheme > compound styles preserve dynamic theme colors in dark appearance",
         "useTheme > compound styles preserve dynamic theme colors in light appearance",
@@ -8555,6 +8651,7 @@
         "Web Alignment - Native Accessibility Mapping > Web aria-* props should map to RN accessibilityX props > aria-valuemin/max/now/text are passed through on native",
         "Web Alignment - Native Accessibility Mapping > Web aria-* props should map to RN accessibilityX props > id is passed through on native",
         "Web Alignment - Native Accessibility Mapping > Web aria-* props should map to RN accessibilityX props > role maps correctly on native",
+        "Web Alignment - Native Accessibility Mapping > the optimized host receives the resolved role, state, modal flag and focusability",
         "Web Alignment - Native Event Mapping > RN event props still work (kept for cross-platform compatibility) > onPress is passed through on native",
         "Web Alignment - Native Event Mapping > RN event props still work (kept for cross-platform compatibility) > onPressIn is passed through on native",
         "Web Alignment - Native Event Mapping > RN event props still work (kept for cross-platform compatibility) > onPressOut is passed through on native",
@@ -8568,6 +8665,7 @@
         "Web Alignment - Native Focus Mapping > Web tabIndex should map to native focusable > tabIndex={-1} maps to focusable={false} in optimized native views",
         "Web Alignment - Native Focus Mapping > Web tabIndex should map to native focusable > tabIndex={0} is passed through on native",
         "Web Alignment - Native Focus Mapping > Web tabIndex should map to native focusable > tabIndex={0} maps to focusable={true} in optimized native views",
+        "Web Alignment - Native Focus Mapping > optimized Android actions register native clicks and preserve keyboard opt-out",
         "Web Alignment - Native Shadow Props > Legacy shadow props should NOT work after migration > shadowColor should be ignored after migration",
         "Web Alignment - Native Shadow Props > Legacy shadow props should NOT work after migration > shadowOffset should be ignored after migration",
         "Web Alignment - Native Shadow Props > Legacy shadow props should NOT work after migration > shadowOpacity should be ignored after migration",
@@ -8577,9 +8675,6 @@
       "code/core/core-test/webAlignment.web.test.tsx": [
         "Web Alignment - Accessibility Props > RN accessibility props are NOT converted (v2) > accessibilityElementsHidden is NOT converted to aria-hidden",
         "Web Alignment - Accessibility Props > RN accessibility props are NOT converted (v2) > accessibilityHint is NOT converted to aria-describedby",
-        "Web Alignment - Accessibility Props > RN accessibility props are NOT converted (v2) > accessibilityLabel is NOT converted to aria-label",
-        "Web Alignment - Accessibility Props > RN accessibility props are NOT converted (v2) > accessibilityLabelledBy is NOT converted to aria-labelledby",
-        "Web Alignment - Accessibility Props > RN accessibility props are NOT converted (v2) > accessibilityRole is NOT converted to role",
         "Web Alignment - Accessibility Props > RN accessibility props are NOT converted (v2) > nativeID is NOT converted to id (use id instead)",
         "Web Alignment - Accessibility Props > Web props should work (aria-*, role) > aria-busy is passed through to viewProps",
         "Web Alignment - Accessibility Props > Web props should work (aria-*, role) > aria-checked is passed through to viewProps",
@@ -8595,6 +8690,13 @@
         "Web Alignment - Accessibility Props > Web props should work (aria-*, role) > aria-valuemin/max/now/text are passed through to viewProps",
         "Web Alignment - Accessibility Props > Web props should work (aria-*, role) > id is passed through to viewProps",
         "Web Alignment - Accessibility Props > Web props should work (aria-*, role) > role is passed through to viewProps",
+        "Web Alignment - Accessibility Props > native accessibility aliases on DOM hosts > accessibilityElementsHidden is NOT converted to aria-hidden",
+        "Web Alignment - Accessibility Props > native accessibility aliases on DOM hosts > accessibilityHint is NOT converted to aria-describedby",
+        "Web Alignment - Accessibility Props > native accessibility aliases on DOM hosts > accessibilityLabel maps to aria-label",
+        "Web Alignment - Accessibility Props > native accessibility aliases on DOM hosts > accessibilityLabelledBy maps to aria-labelledby",
+        "Web Alignment - Accessibility Props > native accessibility aliases on DOM hosts > accessibilityRole maps to role",
+        "Web Alignment - Accessibility Props > native accessibility aliases on DOM hosts > explicit DOM labels and roles win in either prop order",
+        "Web Alignment - Accessibility Props > native accessibility aliases on DOM hosts > nativeID is NOT converted to id (use id instead)",
         "Web Alignment - Event Handlers > RN event props still work (kept for cross-platform compatibility) > onPress is passed through to viewProps",
         "Web Alignment - Event Handlers > RN event props still work (kept for cross-platform compatibility) > onPressIn is passed through to viewProps",
         "Web Alignment - Event Handlers > RN event props still work (kept for cross-platform compatibility) > onPressOut is passed through to viewProps",
@@ -8723,6 +8825,27 @@
         "no-host-elements > valid > const a = <Theme.Provider />",
         "no-host-elements > valid > const a = <YStack><Text>hi</Text></YStack>",
         "no-host-elements > valid > const a = <svg><path d=\"M0\" /></svg>",
+        "no-layered-glass > invalid > import * as T from 'thestralui'; const styles = StyleSheet.create({ backing: StyleSheet.absoluteFillObject }); const a = <View><View style={[styles.backing]}><T.Glass /></View><Title /></View>",
+        "no-layered-glass > invalid > import { Glass as Material } from '@thestralui/glass'; function Glass(p) { return <Material {...p}/> } const GlassFill = () => <Glass pos=\"absolute\" />",
+        "no-layered-glass > invalid > import { Glass } from '@thestralui/glass'; const Shell = styled(View, { bg: 'red' }); const a = <Shell><Glass interactive={enabled}><Text>Go</Text></Glass></Shell>",
+        "no-layered-glass > invalid > import { Glass } from '@thestralui/glass'; const a = <><Glass interactive/><View style={{position:'absolute', shadowRadius:2}}/></>",
+        "no-layered-glass > invalid > import { Glass } from '@thestralui/glass'; const a = <><Glass/><Svg style={StyleSheet.absoluteFill}><Rect fill=\"white\" stroke=\"gray\" /></Svg></>",
+        "no-layered-glass > invalid > import { Glass } from '@thestralui/glass'; const a = <Glass outlineWidth={1}><View>{on && <View bg=\"white\" />}</View></Glass>",
+        "no-layered-glass > invalid > import { Glass } from '@thestralui/glass'; const a = <Poster><Glass position=\"absolute\" pointerEvents=\"none\"><View /></Glass><Text>Badge</Text></Poster>",
+        "no-layered-glass > invalid > import { Glass } from '@thestralui/glass'; const a = <Stack borderWidth={1}><Glass><Title /></Glass></Stack>",
+        "no-layered-glass > invalid > import { Glass } from '@thestralui/glass'; const a = <View bg=\"red\">{items.map(i => <Glass key={i} interactive />)}</View>",
+        "no-layered-glass > invalid > import { Glass } from '@thestralui/glass'; const a = <View><Glass interactive /><Text>Go</Text></View>",
+        "no-layered-glass > invalid > import { Glass } from '@thestralui/glass'; const a = <View><Glass position=\"absolute\" /><Text>Go</Text></View>",
+        "no-layered-glass > invalid > import { Glass } from '@thestralui/glass'; const a = <View><Glass position=\"absolute\" inset={0}><View /></Glass><Title /></View>",
+        "no-layered-glass > invalid > import { GlassButton as Action } from 'thestralui'; const shell = { borderWidth: 2 }; const a = <View style={[ok && shell]}>{ready && <Action title=\"Go\" />}</View>",
+        "no-layered-glass > valid > import { Glass } from '@thestralui/glass'; const Badge = ({ item }) => <Poster><Photo /><Glass position=\"absolute\" insetInlineStart=\"2\" t=\"2\" pointerEvents=\"none\"><Type>{item.badge}</Type></Glass></Poster>",
+        "no-layered-glass > valid > import { Glass } from '@thestralui/glass'; const Header = () => <Stack><Glass><Row><Text>Title</Text><Text bg=\"red\">Live</Text></Row></Glass><Section bg=\"surface\"><Feed /></Section></Stack>",
+        "no-layered-glass > valid > import { Glass } from '@thestralui/glass'; const a = <Glass position=\"absolute\"><Text>Floating</Text></Glass>",
+        "no-layered-glass > valid > import { Glass } from '@thestralui/glass'; const a = <Stack bg=\"blue\"><Glass interactive={false}><Text>Title</Text></Glass></Stack>",
+        "no-layered-glass > valid > import { Glass } from '@thestralui/glass'; const a = <Stack rounded=\"full\"><Glass interactive><Text>Go</Text></Glass></Stack>",
+        "no-layered-glass > valid > import { Glass } from '@thestralui/glass'; const a = <View><Glass position=\"absolute\"><Text>Toolbar</Text></Glass><Feed /></View>",
+        "no-layered-glass > valid > import { Glass } from '@thestralui/glass'; function render(Glass) { return <View bg=\"blue\"><Glass interactive /></View> }",
+        "no-layered-glass > valid > import { GlassButton } from 'thestralui'; const a = <Stack><GlassButton title=\"Go\" position=\"absolute\" /></Stack>",
         "no-nested-glass > invalid > import { Glass as Pane } from '@thestralui/glass'; const a = <Pane>{open && <Pane />}</Pane>",
         "no-nested-glass > invalid > import { Glass } from '@thestralui/glass'; const a = <Glass><Glass.Group><Glass /></Glass.Group></Glass>",
         "no-nested-glass > invalid > import { Glass } from '@thestralui/glass'; const a = <Glass><YStack><Glass /></YStack></Glass>",
@@ -9551,6 +9674,7 @@
         "config-aware tokens (NATIVE) — class names follow runtime-owned values > container sizes, zero radii, and transparent colors render on native",
         "config-aware tokens (NATIVE) — class names follow runtime-owned values > fontFamily.sans wins font-sans and resolves the configured token",
         "config-aware tokens (NATIVE) — class names follow runtime-owned values > logical layout candidates reach the rendered native style",
+        "config-aware tokens (NATIVE) — class names follow runtime-owned values > logical position reaches Yoga alongside physical fallback edges in each direction",
         "config-aware tokens (NATIVE) — class names follow runtime-owned values > named and none shadows compose with rings in either authored order on native",
         "config-aware tokens (NATIVE) — class names follow runtime-owned values > outline and shadow use their prop-named token domains",
         "config-aware tokens (NATIVE) — class names follow runtime-owned values > overriding space.4 does not mutate the distinct size.4 domain",
@@ -10964,6 +11088,9 @@
         "v3 flat-value typo warnings > 5. settings.styleValueSyntax > warns in development when styleValueSyntax is string and object-form conditional arrives",
         "v3 flat-value typo warnings > keeps Vite evaluation config fallback quiet without hiding real duplicates"
       ],
+      "code/core/web/src/inspectorTypography.test.tsx": [
+        "the visible inspector caption follows its local role, scale and browser units"
+      ],
       "code/core/web/src/opacityModifier.test-d.ts": [
         "opacity modifier types > ColorTokens accepts opacity modifier syntax",
         "opacity modifier types > FontColorTokens accepts opacity modifier syntax",
@@ -11011,6 +11138,15 @@
         "styled v3 overloads > static class strings are typed as static style input leaves only",
         "styled v3 overloads > third advanced static config is preserved",
         "styled v3 overloads > unknown variant props are rejected"
+      ],
+      "code/core/web/src/typography.test.ts": [
+        "Android Fabric measures intermediate weights on its default face and named faces keep their family",
+        "Arabic text keeps its cursive joins at the same size on every renderer",
+        "Bold Text increases the authored native weight while preserving the Dynamic Type curve and size",
+        "UIKit compact tab captions preserve the icon area under both preview and system scaling",
+        "a native control and an RN label share one base size, family, weight and scaling curve",
+        "compact Material and browser bars enlarge localized captions within each destination",
+        "wide web maps semantic roles to root-relative lengths and the chosen theme family"
       ],
       "code/core/web/src/variables.test-d.ts": [
         "config variables inference > GenericVariables accepts literals, references, and scheme pairs",
@@ -11111,6 +11247,30 @@
       "code/tests/v3-canary/tests/native-runtime.test.tsx": [
         "shared v3 canary on native > renders claimed tokens, context variants, and copied skins"
       ],
+      "code/ui/components-test/ActionImageLayout.native.test.tsx": [
+        "ios action children measure and retain their image across input states",
+        "macos action children measure and retain their image across input states"
+      ],
+      "code/ui/components-test/ActionMenu.android.test.tsx": [
+        "Android draws a selection menu that dispatches its chosen value"
+      ],
+      "code/ui/components-test/ActionMenu.native.test.tsx": [
+        "UIButton keeps its primary and long-press actions distinct and only loads a deferred menu when opened",
+        "a popup with selection  displays Choose a list and reports each option by its value",
+        "a popup with selection two displays Weekend and reports each option by its value",
+        "deferred actions use the originally presented row across renders and release callbacks on unmount",
+        "earlier iOS draws a selection menu that dispatches its chosen value"
+      ],
+      "code/ui/components-test/ActionMenu.web.test.tsx": [
+        "drawn menu actions use the dark palette on their button host",
+        "drawn menu actions use the light palette on their button host",
+        "drawn menus open lazily, navigate a submenu and dispatch its deferred action once",
+        "drawn popups label selection and leave unavailable options inactive"
+      ],
+      "code/ui/components-test/ActivityTheme.native.test.tsx": [
+        "Liquid Glass keeps authored tints when UIKit gives its content the opposite appearance",
+        "a mounted header restores its text, tint and material scheme when its route is revealed"
+      ],
       "code/ui/components-test/Adapt.native.test.tsx": [
         "Adapt native live slot contents > exposes target state and releases the presence latch on handoff completion",
         "Adapt native live slot contents > keeps active published children mounted across parent re-renders",
@@ -11136,6 +11296,8 @@
       ],
       "code/ui/components-test/AnimatedLeadingRatio.native.test.tsx": [
         "a changing ratio moves the leading over a font size that is standing still",
+        "a computed numeric style reads the latest shared position when its Activity returns",
+        "a delayed pseudo style cancels on detach and ignores events in flight",
         "a descendant keeps its host component across the ancestor's animation",
         "a descendant with its own font size ignores the ancestor",
         "a descendant with no font size of its own follows the ancestor being animated",
@@ -11146,8 +11308,11 @@
         "a ratio and a font size moving on different clocks stay one ratio throughout",
         "a ratio leading is the product of the font size being animated, frame by frame",
         "an absolute leading keeps its own value while the font size animates",
+        "an animated number stops its running handle and ignores late commands while hidden",
         "an inherited absolute leading still binds the font size it sits next to",
         "an opacity animation over an unchanged font size keeps the native driver",
+        "stops timing and delayed style handles on hide across 50 route cycles",
+        "stops timing and delayed style handles on unmount across 50 route cycles",
         "the leading follows a font size the transition names alone"
       ],
       "code/ui/components-test/AspectRatio.native.test.tsx": [
@@ -11196,6 +11361,10 @@
         "public Button skin native behavior > delayed press callbacks receive the grant event with its nativeEvent",
         "public Button skin native behavior > handles a press and removes disabled press responders"
       ],
+      "code/ui/components-test/Chart.web.test.tsx": [
+        "all marks share the localized accessible data and keep categories in reading order",
+        "empty, constant and out-of-domain data always have a usable numeric scale"
+      ],
       "code/ui/components-test/Checkbox.native.test.tsx": [
         "toggles a directly styled checkbox on native"
       ],
@@ -11215,12 +11384,14 @@
       ],
       "code/ui/components-test/Chip.native.test.tsx": [
         "exposes separate accessible native controls for selection and removal",
+        "keeps a trailing disclosure symbol inside one native chip action",
         "updates single selection and wraps native tags without grouping their touch targets"
       ],
       "code/ui/components-test/Chip.web.test.tsx": [
         "disables selection and removal when the group is disabled",
         "exposes independent selection and removal actions for a standalone chip",
         "keeps focus on a remaining chip after Delete and Backspace",
+        "places decorative leading and trailing symbols on either side of the accessible name",
         "roves in reading order across enabled chips in RTL",
         "tracks multiple choices and respects a controlled single value"
       ],
@@ -11241,11 +11412,40 @@
       "code/ui/components-test/ContextMenuTriggerStyle.native.test.tsx": [
         "cross-platform context menu preserves native trigger style (#4245)"
       ],
+      "code/ui/components-test/ControlSymbol.native.test.tsx": [
+        "check decoration delegates the requested size and theme ink to checkmark",
+        "close decoration delegates the requested size and theme ink to xmark",
+        "down decoration delegates the requested size and theme ink to chevron.down",
+        "left decoration delegates the requested size and theme ink to chevron.left",
+        "minus decoration delegates the requested size and theme ink to minus",
+        "more decoration delegates the requested size and theme ink to ellipsis",
+        "plus decoration delegates the requested size and theme ink to plus",
+        "right decoration delegates the requested size and theme ink to chevron.right",
+        "up decoration delegates the requested size and theme ink to chevron.up"
+      ],
       "code/ui/components-test/DebugProfile.web.test.tsx": [
         "debug=\"profile\" renders in development when no profiling timer is installed"
       ],
+      "code/ui/components-test/DetailLifecycle.native.test.tsx": [
+        "a retained screen skips theme snapshots on refresh and on a hidden prop update",
+        "departing, retaining and pre-rendering a detail screen release its theme subscriptions",
+        "the last theme accessor releases its departing route children"
+      ],
+      "code/ui/components-test/DetailLifetime.web.test.tsx": [
+        "fifty detail visits and fifty retained reveals release browser resources and stay idle while hidden"
+      ],
+      "code/ui/components-test/DialogBack.android.test.tsx": [
+        "Android Back consumes the most recently opened modal before the route"
+      ],
       "code/ui/components-test/DismissablePointerDown.web.test.tsx": [
         "handles the first outside pointerdown after a layer opens during pointerdown"
+      ],
+      "code/ui/components-test/ElementLayout.web.test.tsx": [
+        "a controller disabled during a position sample skips its queued geometry",
+        "disposing a disabled layout controller releases its scope id",
+        "resized hosts use the configured geometry and respect suspended layout",
+        "the first resize reaches a loaded rail before a filter replaces it",
+        "the last layout host cancels delayed frames and in-flight position observations"
       ],
       "code/ui/components-test/Empty.native.test.tsx": [
         "native readers reach the heading and action while the illustration stays decorative",
@@ -11258,70 +11458,244 @@
         "the sizing text in EnsureFlexed is hidden from assistive technology"
       ],
       "code/ui/components-test/FastList.native.test.tsx": [
+        "a retained rail keeps its reading host while rechecking the native preference",
+        "checks virtualized fixed extents on demand, including beyond the initial sample",
+        "discarded reader events and pending queries cannot change a remounted rail",
         "forwards caller sizing, separator, indicator and refresh choices",
         "keeps every horizontal item mounted while the screen reader is active",
+        "lets measured ticket pages own their resting offsets after a data or viewport change",
+        "measures natural horizontal items without constraining them to the provisional lane width",
+        "measures unusable fixed extents and adopts a measured size on resize",
+        "rechecks a stable sizing callback after its external measurement changes",
         "resolves sizing, separators and indicators through the active theme",
-        "uses the configured border width token on each axis",
+        "the shared reader listener set returns to its baseline on 50 disconnects",
+        "uses the configured vertical separator and leaves horizontal chip rails clear",
         "uses the native RTL direction while preserving data order and accepts a local direction"
       ],
       "code/ui/components-test/FastList.web.test.tsx": [
         "a downward pull from the start refreshes once and respects the controlled state",
+        "a ltr rail pages in reading order and exposes only the available edges",
+        "a rtl rail pages in reading order and exposes only the available edges",
+        "below-rail paging controls occupy a separate sibling after the scroll viewport",
+        "horizontal headers and footers keep their intrinsic width as the rail fills",
+        "initializes a measured viewport before item widths resolve and repositions cells after resize",
+        "remeasures wrapped, translated and scaled rows in the same horizontal scrollport",
         "the trailing separator follows a changed ltr row count",
-        "the trailing separator follows a changed rtl row count"
+        "the trailing separator follows a changed rtl row count",
+        "uses measured ticket edges for mandatory browser snap positions"
       ],
-      "code/ui/components-test/FastListAccessibility.native.test.tsx": [
+      "code/ui/components-test/FastListAccessibility.android.test.tsx": [
+        "a native adjustable pager exposes each selected page and bounds the reader mount across 1,002 cells",
+        "a populated Android RTL strip includes its leading header after an empty first layout",
+        "aligns a 192-wide first RTL tab after measuring different widths and preserves a drag",
+        "aligns a 96-wide first RTL tab after measuring different widths and preserves a drag",
+        "aligns a short mirrored tab strip to its reading edge inside the scroll viewport",
+        "an Android drag during initial layout owns the strip before its header adjustment",
+        "an explicit RTL scrollToIndex keeps its position across pending and subsequent content measurements",
+        "an explicit RTL scrollToOffset keeps its position across pending and subsequent content measurements",
+        "applies the platform RTL scroll policy as content changes (starts empty: false)",
+        "applies the platform RTL scroll policy as content changes (starts empty: true)",
+        "defers iOS horizontal footer anchoring until the initial cells have loaded",
+        "equivalent key extractors preserve row contents across parent updates",
         "exposes every RTL row and its action in data order after scrolling and reordering",
         "installs a controlled refresh control on the native scroll view",
+        "keeps a recycled action inside its native container when its text grows",
+        "keeps the authored page when an RTL pager measures its content again",
+        "keeps the leading iOS tab visible as horizontal tabs acquire their measured widths",
+        "leaves explicit rail positions, callback-driven carousels and snapping clients in control",
+        "measures the latest horizontal row heights without replacing the scroll view",
+        "new horizontal lists enter the current reading mode (false) with one scroll host each",
+        "new horizontal lists enter the current reading mode (true) with one scroll host each",
+        "opens a locally mirrored fixed rail at its physical reading edge until the first drag",
         "places the initial iOS RTL viewport at the first item (starts empty: false)",
         "places the initial iOS RTL viewport at the first item (starts empty: true)",
-        "updates mounted rows when the direction or scroll axis changes"
+        "publishes the first height immediately and coalesces later cell layouts in one frame",
+        "releases native rail measurements, preferences and frame work on hide for 50 cycles",
+        "releases native rail measurements, preferences and frame work on unmount for 50 cycles",
+        "revealing a retained rail restores measured rows and supplements without a new layout event",
+        "scroll events within a recycled window leave its item renders stable",
+        "starts Android RTL tabs by logical index and honors explicit scroll positions",
+        "starts mirrored pages at the logical first cell and retains caller positioning",
+        "the horizontal scroll host hides its vertical indicator and keeps row controls in reading order",
+        "updates mounted rows when the direction or scroll axis changes",
+        "uses cell heights delivered while a native route is hidden when it reappears"
+      ],
+      "code/ui/components-test/FastListAccessibility.native.test.tsx": [
+        "a native adjustable pager exposes each selected page and bounds the reader mount across 1,002 cells",
+        "aligns a short mirrored tab strip to its reading edge inside the scroll viewport",
+        "an explicit RTL scrollToIndex keeps its position across pending and subsequent content measurements",
+        "an explicit RTL scrollToOffset keeps its position across pending and subsequent content measurements",
+        "applies the platform RTL scroll policy as content changes (starts empty: false)",
+        "applies the platform RTL scroll policy as content changes (starts empty: true)",
+        "defers iOS horizontal footer anchoring until the initial cells have loaded",
+        "equivalent key extractors preserve row contents across parent updates",
+        "exposes every RTL row and its action in data order after scrolling and reordering",
+        "installs a controlled refresh control on the native scroll view",
+        "keeps the authored page when an RTL pager measures its content again",
+        "keeps the leading iOS tab visible as horizontal tabs acquire their measured widths",
+        "measures the latest horizontal row heights without replacing the scroll view",
+        "new horizontal lists enter the current reading mode (false) with one scroll host each",
+        "new horizontal lists enter the current reading mode (true) with one scroll host each",
+        "places the initial iOS RTL viewport at the first item (starts empty: false)",
+        "places the initial iOS RTL viewport at the first item (starts empty: true)",
+        "publishes the first height immediately and coalesces later cell layouts in one frame",
+        "releases native rail measurements, preferences and frame work on hide for 50 cycles",
+        "releases native rail measurements, preferences and frame work on unmount for 50 cycles",
+        "revealing a retained rail restores measured rows and supplements without a new layout event",
+        "scroll events within a recycled window leave its item renders stable",
+        "starts Android RTL tabs by logical index and honors explicit scroll positions",
+        "the horizontal scroll host hides its vertical indicator and keeps row controls in reading order",
+        "updates mounted rows when the direction or scroll axis changes",
+        "uses cell heights delivered while a native route is hidden when it reappears"
+      ],
+      "code/ui/components-test/FastListInitialPage.android.test.tsx": [
+        "an RTL pager aligns the measured first page when its child loads before the parent layout"
       ],
       "code/ui/components-test/FullscreenProps.web.test.tsx": [
         "fullscreen prop removal > does not register fullscreen as a stack or scroll-view variant"
       ],
+      "code/ui/components-test/Gauge.web.test.tsx": [
+        "a gauge updates its bounded numeric reading and its localized description together",
+        "nonfinite values and a degenerate range have a finite empty reading"
+      ],
+      "code/ui/components-test/GaugeSizing.native.test.tsx": [
+        "the mounted iOS gauge derives circular width from measured height and releases horizontal bars to their parent"
+      ],
       "code/ui/components-test/Glass.android.test.tsx": [
-        "Android draws one 'clear' tint in 'dark'",
-        "Android draws one 'clear' tint in 'light'",
-        "Android draws one 'regular' tint in 'dark'",
-        "Android draws one 'regular' tint in 'light'",
+        "Android below API 31 keeps a tonal surface when the Expo peer and media are present",
+        "Android blur clips the overlay with its physical RTL radii",
         "Android draws the solid 'dark' surfaces when blur is unavailable or transparency is reduced",
-        "Android draws the solid 'light' surfaces when blur is unavailable or transparency is reduced"
+        "Android draws the solid 'light' surfaces when blur is unavailable or transparency is reduced",
+        "Android gives a compact filled action one full target and expands its fill for large text",
+        "Android keeps the child press target above its tint and on the solid fallback",
+        "Android prominent actions use one filled target with a sampling target present",
+        "Android provides a solid tonal surface without a sampling target in 'dark'",
+        "Android provides a solid tonal surface without a sampling target in 'light'",
+        "Android regular Save keeps light text on a dark tonal surface while enabled",
+        "Android samples a sibling target with a themed 'clear' material in 'dark'",
+        "Android samples a sibling target with a themed 'clear' material in 'light'",
+        "Android samples a sibling target with a themed 'regular' material in 'dark'",
+        "Android samples a sibling target with a themed 'regular' material in 'light'",
+        "BlurView keeps a full radius circular across wide, narrow and near-square layouts",
+        "GlassButton preserves the icon and label content in Android blur",
+        "View keeps a full radius circular across wide, narrow and near-square layouts",
+        "a Material action exposes its new enabled state to accessibility after editing"
       ],
       "code/ui/components-test/Glass.native.test.tsx": [
-        "Liquid Glass paints 'clear' tints in 'dark'",
-        "Liquid Glass paints 'clear' tints in 'light'",
-        "Liquid Glass paints 'regular' tints in 'dark'",
-        "Liquid Glass paints 'regular' tints in 'light'",
+        "BlurView keeps a full radius circular across wide, narrow and near-square layouts",
+        "BlurView supplies whole-control press feedback in the fallback",
+        "BlurView uses its latest frame when a mounted square becomes a capsule",
+        "Glass warns for a resolved opaque tint and accepts an explicit reason or a 60% tint",
+        "Glass warns when an authored dynamic theme tint hides the material only in Increase Contrast",
+        "GlassView keeps a full radius circular across wide, narrow and near-square layouts",
+        "GlassView uses its latest frame when a mounted square becomes a capsule",
+        "Liquid Glass follows the resolved scheme of a named palette",
+        "Liquid Glass passes 'clear' tints to UIKit in 'dark'",
+        "Liquid Glass passes 'clear' tints to UIKit in 'light'",
+        "Liquid Glass passes 'regular' tints to UIKit in 'dark'",
+        "Liquid Glass passes 'regular' tints to UIKit in 'light'",
         "Liquid Glass renders the native GlassView with token-resolved props",
         "Reduce Transparency restores the dark solid surfaces after blur",
-        "Reduce Transparency swaps Liquid Glass for the solid surface and back",
+        "UIKit owns transparency changes without replacing the glass or its children",
+        "View keeps a full radius circular across wide, narrow and near-square layouts",
+        "View supplies whole-control press feedback in the fallback",
+        "a Button owns the only press animation when its child Glass is ornamental",
+        "a Button slotted onto Glass delegates its only press to the material",
+        "a fitted glass surface discards an authored 0-unit border and contains its label",
+        "a fitted glass surface discards an authored 4-unit border and contains its label",
         "a missing optional peer is detected safely by the real loader",
-        "expo-blur draws 'clear' with the 'dark' tint",
-        "expo-blur draws 'clear' with the 'light' tint",
-        "expo-blur draws 'regular' with the 'dark' tint",
-        "expo-blur draws 'regular' with the 'light' tint",
+        "an empty interactive background cannot lift away from a sibling label",
+        "an inset capsule gets its first radius from the Fabric host and preserves its ref",
+        "blur retains measured corners when maxHeight keeps its frame unchanged",
+        "disabling Glass removes touch feedback and preserves its content instance",
+        "expo-blur samples the Android backdrop for 'clear' with the 'dark' tint",
+        "expo-blur samples the Android backdrop for 'clear' with the 'light' tint",
+        "expo-blur samples the Android backdrop for 'regular' with the 'dark' tint",
+        "expo-blur samples the Android backdrop for 'regular' with the 'light' tint",
+        "fixed bounds fit before measurement and a position change preserves the shape",
         "iOS blur draws 'clear' with the 'dark' tint",
         "iOS blur draws 'clear' with the 'light' tint",
         "iOS blur draws 'regular' with the 'dark' tint",
         "iOS blur draws 'regular' with the 'light' tint",
+        "material host owns the clipped 'capsule' shape",
+        "material host owns the clipped 'fixed radius' shape",
+        "material host owns the clipped 'logical LTR' shape",
+        "material host owns the clipped 'logical RTL' shape",
+        "material host owns the clipped 'mixed corners' shape",
+        "material host owns the clipped 'sheet' shape",
+        "material host owns the clipped 'square' shape",
+        "neighbours share an active native container and their controls receive presses",
+        "one overlap factor scales even the corners away from the limiting edge",
+        "portable glass preserves the dark solid palette through a transparency cycle",
+        "portable glass preserves the light solid palette through a transparency cycle",
+        "square headers forward layout without reading Fabric or scheduling a render",
+        "system contrast and transparency adapt a fallback without an opaque caller tint",
+        "the interactive effect receives the press and renders only its authored content",
         "with neither module it renders the solid dark surfaces",
         "with neither module it renders the solid light surfaces",
         "with neither module it renders the solid theme surface",
         "without Liquid Glass it falls back to expo-blur with a token tint layer"
       ],
       "code/ui/components-test/Glass.web.test.tsx": [
+        "GlassButton exposes the fallback title, click and disabled state on web",
+        "a browser with single-filter support still frosts the backdrop",
         "a light theme uses its custom solid surface when blur is unavailable",
+        "a prominent web action paints the solid fallback surface even when backdrop blur is available",
         "an explicit tint retains its theme token and alpha in dark",
         "an explicit tint retains its theme token and alpha in light",
+        "an unstyled prominent action uses the theme primary fill and its paired foreground",
         "browsers without backdrop-filter get the solid surface",
         "clear has a translucent white fill over an unamplified backdrop",
         "clear keeps its white fill in a colored light theme",
+        "clear saturates its blurred backdrop beneath the highlight",
+        "compact filled buttons draw only the authored outline around their optical surface",
+        "interactive Glass keeps feedback, edges and label on one target with 'omitted' opacity",
+        "interactive Glass keeps feedback, edges and label on one target with 'undefined' opacity",
         "prefers-reduced-transparency renders the solid surface and follows changes",
         "reduced transparency draws the dark theme background",
         "regular has a translucent white fill over an unamplified backdrop",
         "regular keeps its white fill in a colored light theme",
+        "regular saturates its blurred backdrop beneath the highlight",
         "web Glass blurs the backdrop and tints it with the surface token",
-        "web Glass blurs the backdrop behind its children"
+        "web Glass blurs the backdrop behind its children",
+        "web Glass clips its content and filter on one directional shape"
+      ],
+      "code/ui/components-test/GlassButton.native.test.tsx": [
+        "a capsule button delegates content, shape, action and accessibility to one native control",
+        "a circle button delegates content, shape, action and accessibility to one native control",
+        "a compact capsule keeps the full host bounds for touches",
+        "a disabled native button has no activation callback",
+        "a filter chip presents its leading symbol, title, trailing disclosure and outline in one control",
+        "a new titled control leaves room for UIKit to supply its first measured size",
+        "a photo action can keep a dark native material within a light page",
+        "a regular titled button passes its symbol ink to its single native control",
+        "a roundedRectangle button delegates content, shape, action and accessibility to one native control",
+        "a system button exposes its current value on the control that receives focus",
+        "an opaque action uses one filled system button with its requested ink",
+        "button and picker send the same themed role to their UIKit controls",
+        "compact titled controls resolve token padding and enforce the minimum on each edge",
+        "iOS 26 binaries missing native modules retain plain content and a working action",
+        "older runtimes use the drawn control and preserve its press action",
+        "the drawn title applies the role and resolves its leading exactly once"
+      ],
+      "code/ui/components-test/GlassLifecycle.native.test.tsx": [
+        "a retired transparency query and listener cannot replace a reconnected material",
+        "disconnects Glass preferences and material refits on hide for 50 cycles",
+        "disconnects Glass preferences and material refits on unmount for 50 cycles",
+        "reveal keeps the confirmed contrast until the new native query completes",
+        "the contrast store releases the removed platform subscription object"
+      ],
+      "code/ui/components-test/GlassScroll.native.test.tsx": [
+        "scrolling and size changes that preserve the fitted material need no React work"
+      ],
+      "code/ui/components-test/HighContrast.android.test.tsx": [
+        "high contrast text strengthens Android Glass while the initial setting is in flight",
+        "initial contrast selects authored hairlines, text and nested disabled colours"
+      ],
+      "code/ui/components-test/HighContrast.native.test.tsx": [
+        "UIKit owns increased contrast without adding a border or a second tint",
+        "a contrast override confined to a nested dark theme activates under a light root",
+        "initial contrast selects authored hairlines, text and nested disabled colours"
       ],
       "code/ui/components-test/HostPassthrough.native.test.tsx": [
         "'Button' points to its native host and detaches",
@@ -11329,6 +11703,7 @@
         "'Input' points to its native host and detaches",
         "'RadioGroup.Item' points to its native host and detaches",
         "'Switch' points to its native host and detaches",
+        "a styled gradient preserves horizontal endpoints in its native paint",
         "self-test rejects a native ref sent to a wrapper"
       ],
       "code/ui/components-test/HostPassthrough.web.test.tsx": [
@@ -11372,6 +11747,7 @@
         "'Collapsible.Trigger' forwards to 'button' and detaches on unmount",
         "'CollapsibleContentFrame' forwards to 'div' and detaches on unmount",
         "'CollapsibleTriggerFrame' forwards to 'button' and detaches on unmount",
+        "'ContentContainer' forwards to 'div' and detaches on unmount",
         "'ContextMenu.Arrow' forwards to 'div' and detaches on unmount",
         "'ContextMenu.CheckboxItem' forwards to 'div[role=\"menuitemcheckbox\"]' and detaches on unmount",
         "'ContextMenu.Content' forwards to 'div[role=\"menu\"]' and detaches on unmount",
@@ -11417,6 +11793,7 @@
         "'FormFrame' forwards to 'form' and detaches on unmount",
         "'Glass' forwards to 'div' and detaches on unmount",
         "'Glass.Group' forwards to 'div' and detaches on unmount",
+        "'GlassButton' forwards to 'button' and detaches on unmount",
         "'Group' forwards to 'div' and detaches on unmount",
         "'Group.Item' forwards to 'button' and detaches on unmount",
         "'GroupFrame' forwards to 'div' and detaches on unmount",
@@ -11483,6 +11860,7 @@
         "'RadioGroupIndicatorFrame' forwards to 'div' and detaches on unmount",
         "'RadioGroupItemFrame' forwards to 'button' and detaches on unmount",
         "'Range' forwards to 'div' and detaches on unmount",
+        "'ResponsiveGrid' forwards to 'div' and detaches on unmount",
         "'ScrollView' forwards to 'div' and detaches on unmount",
         "'Select.Group' forwards to 'div[role=\"group\"]' and detaches on unmount",
         "'Select.Group' forwards to 'select' and detaches on unmount",
@@ -11514,6 +11892,7 @@
         "'Sheet.Handle' forwards to 'div' and detaches on unmount",
         "'Sheet.Overlay' forwards to 'div' and detaches on unmount",
         "'Sheet.ScrollView' forwards to 'div' and detaches on unmount",
+        "'Sheet.SectionRail' forwards to 'div' and detaches on unmount",
         "'SizableText' forwards to 'span' and detaches on unmount",
         "'Slider' forwards to 'div' and detaches on unmount",
         "'Slider.Thumb' forwards to 'div[role=\"slider\"]' and detaches on unmount",
@@ -11566,7 +11945,8 @@
         "every public web component and compound slot is classified",
         "self-test rejects a component that sends the ref to a wrapper",
         "the HTML checkbox exposes mixed state and submits its owner’s accepted value",
-        "the HTML checkbox uses the referenced label and excludes indicator children"
+        "the HTML checkbox uses the referenced label and excludes indicator children",
+        "the gradient paints below unpositioned children inside its own stacking context"
       ],
       "code/ui/components-test/Image.native.test.tsx": [
         "Image keeps layout dimensions out of native source metadata",
@@ -11587,7 +11967,20 @@
         "Input web type prop > should render with type=\"password\"",
         "Input web type prop > should render with type=\"search\"",
         "Input web type prop > should render with type=\"tel\"",
-        "Input web type prop > should render with type=\"url\""
+        "Input web type prop > should render with type=\"url\"",
+        "lets Enter confirm an IME candidate before submitting the completed text"
+      ],
+      "code/ui/components-test/InteractionMenu.android.test.tsx": [
+        "an Android hold opens the drawn actions while the text stays selectable"
+      ],
+      "code/ui/components-test/InteractionMenu.native.test.tsx": [
+        "a drawn row cancels a pending hold on scroll and handles its current item after reuse",
+        "custom selected content exposes the original text and its localized copy command on drawn hosts",
+        "the amount field preserves native editing and selectable copy uses a read-only multiline text view"
+      ],
+      "code/ui/components-test/InteractionMenu.web.test.tsx": [
+        "keyboard edit menu copies exactly the selected content",
+        "right click preserves the regular row action and commits the custom preview"
       ],
       "code/ui/components-test/Kbd.android.test.tsx": [
         "Android uses Control for the primary modifier on the native text host"
@@ -11606,13 +11999,29 @@
         "Android measures partial overlap and clears it when adjustResize shrinks the host",
         "a delayed measurement cannot restore the inset after dismissal",
         "a form mounted over an open keyboard measures its own overlap without a safe-area provider",
+        "an edge-to-edge form reserves only keyboard overlap when its footer handles the safe area",
         "iOS combines token padding with the larger of safe area and keyboard overlap",
         "useKeyboardVisible follows completed show and hide events",
         "useKeyboardVisible recognizes an already open keyboard on mount"
       ],
       "code/ui/components-test/ListItem.native.test.tsx": [
+        "ListItem native composition > a choice publishes checked=false and one noninteractive platform accessory",
+        "ListItem native composition > a choice publishes checked=true and one noninteractive platform accessory",
         "ListItem native composition > passes root text styles and shorthands to wrapped text",
         "ListItem native composition > re-provides size and color to child icons"
+      ],
+      "code/ui/components-test/ListItemSelection.web.test.tsx": [
+        "presentation rows keep their resting paint while actionable rows retain pointer feedback",
+        "selectable menu rows reserve one accessory and change their visible and accessible check together"
+      ],
+      "code/ui/components-test/MaterialPresentation.android.test.tsx": [
+        "Android opens confirmation and direct sharing in system windows above a sheet",
+        "Material maps the authored selection to ascending detents and reports physical dismissal",
+        "a fit detent reserves its native drag handle outside the authored content",
+        "changing the resting fraction keeps the Material window, child context and edits",
+        "fractional detents keep fixed sheet actions inside the visible content area",
+        "the installed Material dialog receives the active appearance and maps the chosen action",
+        "the standalone Sheet inside an open Popover keeps its own content mounted"
       ],
       "code/ui/components-test/MenuNoAdapter.native.test.tsx": [
         "native menu without a registered adapter > ContextMenu renders scoped content through the iOS fallback portal",
@@ -11633,6 +12042,36 @@
         "composes scoped translations and gives component labels precedence",
         "preserves the English accessible names without a provider"
       ],
+      "code/ui/components-test/NativeControlSemantics.native.test.tsx": [
+        "a disabled field exposes its name, host ID and disabled state independently of readOnly",
+        "a disabled outlined Button fits its dashed contour when large text reflows",
+        "a disabled stack announces its action and state, preserving the selected trait",
+        "a field forwards autofocus and honors its native override",
+        "a modal stack sends its isolation flag to the native view and can clear it",
+        "an authored native role takes precedence over the Button default and yields to an explicit role",
+        "an explicit disabled state on a Button matches the inactive responder",
+        "clipping scales unequal corners by one factor across every edge",
+        "compact Button and stack keep the platform touch area in plain content",
+        "compact Button and stack keep the platform touch area in scroll content",
+        "compact Button and stack keep the platform touch area in sheet content",
+        "compact Button and stack keep the platform touch area in sheet-scroll content",
+        "detached controls ignore queued native layout before reading geometry",
+        "fits rounded geometry for {\"borderStyle\":\"dotted\"} without adding a layout listener to a solid pill",
+        "fits rounded geometry for {\"outlineStyle\":\"dotted\"} without adding a layout listener to a solid pill",
+        "fits rounded geometry for {\"overflow\":\"scroll\"} without adding a layout listener to a solid pill",
+        "intrinsic clipped frames retain their corners before layout and while clipping changes",
+        "multiline text accepts whole native replacements without key presses",
+        "native list actions expose a control trait, keep an explicit role and leave static rows ungrouped",
+        "password masking is independent of the chosen keyboard",
+        "single line text accepts whole native replacements without key presses"
+      ],
+      "code/ui/components-test/NativeMediaLifetime.native.test.tsx": [
+        "configured queries stay current without constructing new query lists on resize",
+        "hidden React consumers read the confirmed preference without starting a platform request",
+        "reads live dimensions without installing observers and drops queued resizes from past connections",
+        "shares reduced-motion subscriptions across lists and discards detached events and queries",
+        "standalone reduced-motion reads share a single refresh without retaining an observer"
+      ],
       "code/ui/components-test/NativeMenuAdapter.native.test.tsx": [
         "native menu adapters > a mounted menu picks up an adapter registered after its first render",
         "native menu adapters > maps ThestralUI menu primitives to Expo UI actions"
@@ -11648,8 +12087,33 @@
         "theme updates with the native registry present",
         "theme updates with the native registry unlinked"
       ],
+      "code/ui/components-test/NavigationHeader.web.test.tsx": [
+        "a toolbar portrait has bounded decorative media and recovers when the profile changes",
+        "each wide route hosts its own toolbar actions beside its title and moves them back on resize"
+      ],
+      "code/ui/components-test/NavigationPressable.web.test.tsx": [
+        "a consumed mouse hold suppresses route selection on release"
+      ],
       "code/ui/components-test/PackedConsumerHydration.web.test.tsx": [
         "the packed consumer enables its counter after hydration"
+      ],
+      "code/ui/components-test/PageIndicator.android.test.tsx": [
+        "RTL touch scrubbing selects each crossed dot once in the original visible window",
+        "TalkBack increments and decrements a bounded carousel with one adjustable control"
+      ],
+      "code/ui/components-test/PageIndicator.native.test.tsx": [
+        "a controlled scrub reconciles refused pages and drops stale events after a resize",
+        "one UIKit page control owns the page, value, direction and change event"
+      ],
+      "code/ui/components-test/PageIndicator.web.test.tsx": [
+        "a large RTL carousel has one keyboard stop, five visible pages and localized values",
+        "horizontal scrubbing keeps its original page when the five visible dots move"
+      ],
+      "code/ui/components-test/PlatformBehaviours.web.test.tsx": [
+        "a local drag retains its identifier, and external text is ignored",
+        "an app navigation chord reaches the command scope from an editor that stops bubbling",
+        "keyboard commands preserve text editing and modal focus",
+        "undo restores the preceding list and a new edit clears redo"
       ],
       "code/ui/components-test/PopoverTrigger.web.test.tsx": [
         "a trigger accepts children after an empty render and can still open the popover",
@@ -11668,8 +12132,33 @@
         "scoped Popper hover guard > isCanceled keeps the accepted reference and skips repositioning (interaction props: true)"
       ],
       "code/ui/components-test/Portal.native.test.tsx": [
+        "a deferred removal cannot delete a replacement in the same native host",
+        "ignores deferred fallback publications from a disconnected item",
+        "moves native fallback content when a mounted portal changes name, host, or pass-through",
         "native Portal zIndex > clamps an out-of-range zIndex instead of letting it wrap negative",
-        "native Portal zIndex > leaves an in-range zIndex untouched"
+        "native Portal zIndex > leaves an in-range zIndex untouched",
+        "reconnects an external portal when its native host Activity returns"
+      ],
+      "code/ui/components-test/PortalLifetime.web.test.tsx": [
+        "hides content portaled to the document when the owning route hides",
+        "pauses portaled child effects when only the host Activity hides",
+        "releases the final listener bucket and host across 50 route lifetimes"
+      ],
+      "code/ui/components-test/PortalStackLifetime.web.test.tsx": [
+        "a fixed value moves its registration when the portal changes stacking depth",
+        "hidden prerenders and 50 mounting and departing levels leave no empty layer records"
+      ],
+      "code/ui/components-test/PresentationColors.android.test.tsx": [
+        "Android presentations resolve dark labels, errors and editable values on the native host",
+        "Android presentations resolve light labels, errors and editable values on the native host"
+      ],
+      "code/ui/components-test/PresentationSkin.native.test.tsx": [
+        "the styled Popover leaves the platform surface visible behind its content"
+      ],
+      "code/ui/components-test/PresentationWindow.android.test.tsx": [
+        "keeps the share preview and its actions inside an Android dialog window until dismissal",
+        "paints a theme-foreground ring on Android input focus in dark appearance",
+        "paints a theme-foreground ring on Android input focus in light appearance"
       ],
       "code/ui/components-test/PressName.native.test.tsx": [
         "a native press host owns the current visible label and preserves explicit names"
@@ -11678,7 +12167,18 @@
         "a custom close caption names its host and a custom glyph uses the localized fallback",
         "a pressable view exposes its computed name and keyboard activation",
         "a select trigger uses its contents, explicit label, or associated HTML label",
-        "a slotted press host preserves its name and native link semantics"
+        "a slotted Button gives its action and icons to the supplied host",
+        "a slotted press host preserves its name and native link semantics",
+        "a view with onClick exposes its name and activates once per key",
+        "a view with onPress exposes its name and activates once per key",
+        "an explicit button is reachable and activates once from the keyboard",
+        "an explicit role preserves keyboard activation owned by the asChild host",
+        "an explicit role preserves keyboard activation owned by the render host",
+        "an explicit tab is reachable and activates once from the keyboard",
+        "explicit keyboard handlers own activation on a role pressable",
+        "native names, roles and states reach the web host, with explicit ARIA taking priority",
+        "native tab bar and toggle roles expose their web equivalents",
+        "public buttons and pressable list items preserve native names and label references"
       ],
       "code/ui/components-test/PressableFamilies.native.test.tsx": [
         "applies the minimum to measured press hosts at size lg",
@@ -11699,16 +12199,20 @@
         "initial updater run with a raw primitive: 'timing on a painted color'"
       ],
       "code/ui/components-test/ReanimatedLeadingRatio.native.test.tsx": [
+        "a delayed pseudo event never reads styles from a disconnected control",
         "a descendant with its own font size mounts no binding at all",
         "a descendant with transition opacity 400ms reads the ancestor mirror",
         "a descendant with transition undefined reads the ancestor mirror",
         "a font size and a ratio changing together paint their true product",
         "a leading rebinds when it changes from a ratio to a length and back",
         "a leading with no painted predecessor starts from the font size it is a ratio of",
+        "a queued mapper completion delivered while hidden cannot finish the reconnected update",
+        "a queued mapper completion delivered while revealed cannot finish the reconnected update",
         "a ratio changing over a font size at rest moves on the entry that names it",
         "a ratio interrupted mid-flight keeps the leading continuous",
         "a ratio leading follows a font size the transition names alone",
         "a ratio leading is the font size times the ratio, frame for frame",
+        "a retained animated number drops late commands and queued completions from its previous connection",
         "an absolute leading keeps its own clock",
         "an inherited absolute leading binds the font size and keeps its own length",
         "coalesced commits retain the painted transform before a mapper starts",
@@ -11749,6 +12253,24 @@
         "web stylesheet updates preserve CSS as a text node",
         "writes the select scrollbar stylesheet through a text node"
       ],
+      "code/ui/components-test/ResponderLifetime.web.test.tsx": [
+        "URL-bearing anchors and their wrapped refs register the actual DOM element",
+        "changing the host or hiding a captured responder terminates it and a revealed host accepts fresh input",
+        "completed and interrupted drags suppress clicks for 250 ms without scheduling hidden work",
+        "fifty visits and fifty retained reveals release the responder registry and its document and window listeners",
+        "touch capture works on the first commit and an active gesture survives callback updates and sibling disposal"
+      ],
+      "code/ui/components-test/ResponsiveGrid.native.test.tsx": [
+        "a native grid recalculates equal column widths when its container resizes"
+      ],
+      "code/ui/components-test/ResponsiveGrid.web.test.tsx": [
+        "ContentContainer centers narrow viewports and ResponsiveGrid fills the available columns",
+        "a centered content column admits narrow viewports and its grid fills the available columns"
+      ],
+      "code/ui/components-test/ResponsivePresentation.web.test.tsx": [
+        "Escape dismisses a confirmation before its requesting modal sheet",
+        "an external anchor opens an adaptive modal, locks the page and receives focus after Escape"
+      ],
       "code/ui/components-test/RovingFocus.web.test.tsx": [
         "Shift+Tab takes the roving group out of the tab order before focus moves",
         "a late arrow-key move does not pull focus back after it left the group",
@@ -11769,6 +12291,18 @@
         "unmount disconnects every observer that measured a Tabs trigger",
         "unmount releases the Dialog portal, scroll lock, and pointer and focus listeners"
       ],
+      "code/ui/components-test/ScrollLayout.native.test.tsx": [
+        "a named scrollport preserves control order and delivers scroll events without React commits"
+      ],
+      "code/ui/components-test/ScrollLayout.web.test.tsx": [
+        "a compact horizontal rail opts out of the default scrollport growth",
+        "enabled scrollports take keyboard focus and preserve an explicit opt-out",
+        "horizontal scrollToEnd follows the current writing direction",
+        "nested native style arrays preserve precedence on a styled DOM host",
+        "scroll tracking restarts on reveal and runs only with a consumer",
+        "the base stylesheet keeps a press target focus indicator inside clipped bounds",
+        "trailing scroll events follow the current listener and stop on unmount"
+      ],
       "code/ui/components-test/Select.native.test.tsx": [
         "Select native content > does not render closed items through the native portal fallback",
         "Select native content > renders the selected item label while closed"
@@ -11785,7 +12319,13 @@
         "adapted Select trigger > references its open listbox with viewport id available-options",
         "adapted Select trigger > references its open listbox with viewport id undefined"
       ],
+      "code/ui/components-test/ShareAttachments.android.test.tsx": [
+        "Android cancellation resolves without claiming an image transfer and an invalid attachment never opens a text chooser",
+        "Android sends local and inline image attachments separately from the URL and text in one chooser"
+      ],
       "code/ui/components-test/SheetFirstOpen.native.test.tsx": [
+        "a fitted sheet caps its entire surface and lets the body shrink around a fixed header",
+        "a layout listener preserves sheet scroll measurements as the body empties and grows",
         "native modal Sheet first open > animates in even when the driver drops completion callbacks"
       ],
       "code/ui/components-test/SheetGestureState.native.test.tsx": [
@@ -11796,7 +12336,22 @@
       "code/ui/components-test/SheetGestureState.web.test.tsx": [
         "keeps the ScrollView handler ref stable without constructing a native pan on web"
       ],
+      "code/ui/components-test/SheetLifetime.native.test.tsx": [
+        "cancels the measured first-open delay on unmount and resumes it on reveal",
+        "ignores a queued layout delivered to the detached sheet surface",
+        "reads current keyboard geometry on reveal after missing a change while hidden",
+        "stops an active motion and ignores late completions across 50 hide/reveal cycles"
+      ],
+      "code/ui/components-test/SheetLifetime.web.test.tsx": [
+        "a fitted modal accepts its first child layout at mount and on Activity reveal",
+        "a fitted modal closed before its first layout unmounts and can reopen",
+        "a hidden sheet retains the keyboard offset until its viewport listener reconnects",
+        "a retained fit sheet with keyboard avoidance does no layout reads on hidden prop updates",
+        "releases document selection when navigation interrupts a sheet drag",
+        "samples the viewport only while a sheet is connected and samples again on reveal"
+      ],
       "code/ui/components-test/SheetNativeRenderer.native.test.tsx": [
+        "a tall native detent keeps custom content visible over the system surface",
         "native renderer normalizes constant detents and mounts one content tree",
         "native renderer normalizes fit detents and mounts one content tree",
         "native renderer normalizes mixed detents and mounts one content tree",
@@ -11806,8 +12361,10 @@
         "unregistered native sheets render with the custom implementation"
       ],
       "code/ui/components-test/SheetPortal.native.test.tsx": [
+        "inline sheet content leaves accessibility traversal while it stays mounted for layout",
         "native modal Sheet with unmountChildrenWhenHidden > keeps initial measurement content mounted before first opening",
-        "native modal Sheet with unmountChildrenWhenHidden > leaves no portal wrapper behind after opening and closing"
+        "native modal Sheet with unmountChildrenWhenHidden > leaves no portal wrapper behind after opening and closing",
+        "native modal Sheet with unmountChildrenWhenHidden > only the open modal is exposed, including during initial measurement and exit"
       ],
       "code/ui/components-test/SheetReanimated.native.test.tsx": [
         "Sheet with reanimated native driver > can switch from modal to inline without reanimated render errors"
@@ -11815,6 +12372,9 @@
       "code/ui/components-test/SheetScope.native.test.tsx": [
         "Sheet scope > binds sheet open state to the matching scoped controller",
         "Sheet scope > isolates double-sheet context values by scope"
+      ],
+      "code/ui/components-test/SheetSectionRail.native.test.tsx": [
+        "the sheet rail follows measured sections in either scroll direction and supports direct selection"
       ],
       "code/ui/components-test/SheetViewport.web.test.tsx": [
         "retains the largest viewport without measuring layout on each sheet render",
@@ -11842,6 +12402,22 @@
       "code/ui/components-test/Slider.web.test.tsx": [
         "Slider measurement interval > is lazy, shared, and scoped to intersecting sliders",
         "Slider measurement interval > respects the interval disable guard when a slider becomes active"
+      ],
+      "code/ui/components-test/SliderAdjustment.native.test.tsx": [
+        "VoiceOver adjusts the focused range thumb by one step per gesture",
+        "VoiceOver describes the actual position in +0…4000000000",
+        "VoiceOver describes the actual position in -40…40",
+        "VoiceOver describes the actual position in 100…200",
+        "VoiceOver describes the actual position in 5…5",
+        "a native slider yields touches to its scroll view while it cannot change",
+        "a range with no active span paints an empty native track (+0, 10, [])",
+        "a range with no active span paints an empty native track (5, 5, [ 5 ])",
+        "a thumb formats its fixed and offset values in the declared reader language",
+        "an empty range removes its native thumb and restores its value after loading",
+        "one adjustment preserves the origin and step precision (+0, 1e-310)",
+        "one adjustment preserves the origin and step precision (+0, 1e-7)",
+        "one adjustment preserves the origin and step precision (0.25, 0.5)",
+        "the native value describes a fractional position and preserves authored units"
       ],
       "code/ui/components-test/StateOwnership.native.test.tsx": [
         "'Accordion' native state ownership > commits the request when its initial state comes from a default",
@@ -11903,6 +12479,81 @@
         "keeps the active Popover trigger expanded when its owner vetoes closing",
         "preserves an edit when only the transition setting changes under most-recent-wins"
       ],
+      "code/ui/components-test/SystemAppearance.native.test.tsx": [
+        "each UIKit preference reaches the subscriber, live settings win the initial read, and feedback uses its semantic kind"
+      ],
+      "code/ui/components-test/SystemAppearance.web.test.tsx": [
+        "live contrast updates share a single subscription and symbols retain their browser artwork"
+      ],
+      "code/ui/components-test/SystemInputs.android.test.tsx": [
+        "Material text receives the custom family and the unscaled sp role",
+        "Material widgets receive controlled state, local direction, and labeled choices through the Android bridge",
+        "a rejected platform edit restores the controlled switch, segment and slider on the native host",
+        "a stepper reserves both actions in a form row and a menu adopts its native text width"
+      ],
+      "code/ui/components-test/SystemInputs.native.test.tsx": [
+        "UIKit bridges follow authored accents across nested themes and return to system defaults",
+        "UIKit input hosts carry controlled values, layout, appearance and native events",
+        "UIKit receives the authored weight when the typography provider applies Bold Text",
+        "late native inputs cannot select removed options or edit a fixed range",
+        "slider steps remain valid across overflowing spans and subnormal magnitudes"
+      ],
+      "code/ui/components-test/SystemInputs.web.test.tsx": [
+        "Glass system inputs expose browser semantics and controlled updates",
+        "a checked browser switch uses theme colours and follows the system high-contrast palette",
+        "a closed picker leaves room for enlarged labels and keeps the native RTL selection",
+        "a switch keeps a full touch target as the app enlarges label text",
+        "an inline web picker presents a labeled radio group with native keyboard and disabled semantics",
+        "compact dates preserve local fields and inline month navigation respects the allowed days",
+        "inline calendars preserve localized weekday and day widths when text is enlarged",
+        "numeric values clamp, snap to fractional intervals and tolerate degenerate ranges",
+        "selection, numeric and boolean controls expose browser semantics and controlled updates",
+        "the full-width segment bar retains the labelled native radio choices",
+        "the segment thumb starts at the previous label even when the group wraps or mirrors",
+        "the selected calendar day uses the app accent and retains system colours in forced-colour mode",
+        "web inputs inherit the shared family and the wide role in rem"
+      ],
+      "code/ui/components-test/SystemPopover.native.test.tsx": [
+        "a native popover presents one child at its external anchor and releases it after physical dismissal"
+      ],
+      "code/ui/components-test/SystemPresentationHost.native.test.tsx": [
+        "the RTL UIKit host matches its viewport, mounts one native scroll view and reconciles controlled requests"
+      ],
+      "code/ui/components-test/SystemPresentationResolution.native.test.tsx": [
+        "Expo Metro resolves the shipped presentation provider and drawn actions on android",
+        "Expo Metro resolves the shipped presentation provider and drawn actions on ios",
+        "Expo Metro resolves the shipped presentation provider and drawn actions on web"
+      ],
+      "code/ui/components-test/SystemPresentations.native.test.tsx": [
+        "the drawn native dialog returns selection when the UIKit module is unavailable"
+      ],
+      "code/ui/components-test/SystemPresentations.web.test.tsx": [
+        "Web Share receives the local image bytes and the mixed URL and text payload",
+        "a confirmation initially focuses its enabled cancel action",
+        "a payment confirmation opens above the sheet that requested it",
+        "action sheet preserves destructive, disabled and cancel actions",
+        "actionSheet fits a phone bottom edge and a bounded desktop dialog",
+        "alert returns edited fields and the activated action; a pending request is protected",
+        "presentation actions pair the dark surface and label",
+        "presentation actions pair the light surface and label",
+        "share draws text, URLs and images, and returns cancellation when the presenter unmounts",
+        "share fits a phone bottom edge and a bounded desktop dialog"
+      ],
+      "code/ui/components-test/SystemServices.native.test.tsx": [
+        "declines, transport failures and dismissed sheets never approve the bill",
+        "portable cluster counters contain enlarged text with the touch target centered on the place",
+        "the native bridge preserves service, map and photo identities across actions and source changes",
+        "the payment sheet receives the exact amount and succeeds only after merchant acceptance"
+      ],
+      "code/ui/components-test/SystemServices.web.test.tsx": [
+        "a bundled service area fills a wide viewport and constrains pan and zoom to its bounds",
+        "a keyboard can move and zoom the map while retaining focus",
+        "browse map clusters merge diagonal touch bounds and remain distinct from adjacent pins",
+        "map credits can wrap inside a narrow viewport and retain each provider link",
+        "map tiles wrap the date line, clamp to the poles and reject invalid places",
+        "portable media and services render the supplied accessible alternatives",
+        "visible pins group at browse scale and can be opened individually after zooming"
+      ],
       "code/ui/components-test/ThemeSSRClasses.web.test.tsx": [
         "theme classes under a server-guessed scheme > a bare name inherits the scheme and stays scheme-relative",
         "theme classes under a server-guessed scheme > a bare scheme name pins the scheme it names",
@@ -11919,6 +12570,7 @@
         "Toast native context > gives the native viewport room for absolute toast items",
         "Toast native context > keeps the close label from a scoped catalog through the native portal fallback",
         "Toast native context > keeps toast context through the native portal fallback",
+        "Toast native context > places notices above the current screen inset as tab chrome changes",
         "Toast native context > throws a setup error when useToasts is outside Toast",
         "Toast native context > unmount before expiry cancels the duration callback for a visible toast"
       ],
@@ -11942,6 +12594,8 @@
         "independent providers share the platform listener and release it after the last unmount",
         "list and footer actions stack at AX5 while labels and explicit sizing survive the change",
         "menu triggers wrap at AX1 through AX5 and respect explicit layout",
+        "single-label choices reserve the trailing check at AX5 in ltr",
+        "single-label choices reserve the trailing check at AX5 in rtl",
         "styled toast offsets follow measured AX5 content and action labels can grow",
         "unstyled toast offsets follow measured AX5 content and action labels can grow"
       ],
@@ -11950,7 +12604,11 @@
         "mounted controls reflow at AX5 fontSize, retain their actions and restore the default layout",
         "mounted controls reflow at AX5 zoom, retain their actions and restore the default layout"
       ],
+      "code/ui/components-test/TypographyText.web.test.tsx": [
+        "a web text root uses the app body role while nested text inherits its parent"
+      ],
       "code/ui/components-test/V6DefaultSize.native.test.tsx": [
+        "v6 default component size on native > an enlarged field grows above its target and an unsized field keeps its authored frame",
         "v6 default component size on native > keeps Tailwind numeric tokens",
         "v6 default component size on native > renders usable Button and Input geometry around the default type"
       ],
@@ -11959,10 +12617,16 @@
         "closing the native Dialog restores screen-reader focus to the trigger"
       ],
       "code/ui/components-test/W10DialogReturn.web.test.tsx": [
+        "Dialog recovers focus when the active action is replaced and dismisses on Escape",
+        "Sheet recovers focus when the active action is replaced and dismisses on Escape",
+        "a modal sheet owns the next keystroke as soon as it opens",
+        "a trapped dialog keeps keyboard focus when its final control disappears",
         "a trapped focus scope wraps Option+Tab like Tab, as Safari users move with it",
+        "open sheets and dialogs isolate document siblings while preserving their nested portals",
         "restores focus to each pointer opener even when another trigger mounted last",
         "returns to the prior focus when a modal removes its opener while closing",
-        "simultaneous sibling dismissal respects focus ownership in both opening orders"
+        "simultaneous sibling dismissal respects focus ownership in both opening orders",
+        "unmount during idle restores focus before the document is torn down"
       ],
       "code/ui/components-test/W10FieldSemantics.web.test.tsx": [
         "distinguishes an externally labeled icon button from an ID or a blank label",
@@ -11995,6 +12659,15 @@
         "switch.toggle",
         "tabs.select-details",
         "toast.reading-order"
+      ],
+      "code/ui/components-test/WebView.web.test.tsx": [
+        "URI-only navigation embeds a same-origin page directly when no document transport is supplied",
+        "a custom document placeholder keeps its loading announcement and yields to errors",
+        "a reader without navigation status uses the actual response and retains its document base",
+        "an embedded document reports loading and errors, and retry loads a fresh frame",
+        "in-document links, back and forward remain inside the frame and a new source resets history",
+        "native link activation in a script-disabled WebKit document updates its reader history",
+        "the reader leaves response framing policies with the browser"
       ],
       "code/ui/components-test/button-size-v5.web.test.tsx": [
         "button sizes under the v5 config > renders md with v5 keys and pinned geometry"
@@ -12095,11 +12768,115 @@
         "TextArea types > TextArea accepts style props",
         "TextArea types > TextArea has rows prop"
       ],
+      "code/ui/native-nav-theme/test/navigationStack.test.tsx": [
+        "Android navigation keeps enabled ink opaque and uses a single Material press layer",
+        "Android search keeps its dismiss action during forward and reverse focus transfers for \"\"",
+        "Android search keeps its dismiss action during forward and reverse focus transfers for \"Saffron\"",
+        "a branded back action keeps its material and focus ring readable in a light browser",
+        "a circular header action preserves its selected and expanded state and the full hit area",
+        "a compound item can grow beyond its minimum as UIKit measures a larger value",
+        "a covered toolbar removes its hit surface and restores its actions after dismissal",
+        "a dedicated search row stays below its title",
+        "a deep-linked first route retains its title and supplied return destination",
+        "a media dismissal replaces the standard stack back item with its own native action",
+        "a media header preserves its destination name while its visual title is absent",
+        "a menu control owns its header background and receives presses on each platform",
+        "a mounted system stack defers header child updates until UIKit finishes its layout pass",
+        "a narrow search region allows its accessory to wrap below the readable editor",
+        "a page title wraps both native text roles and retains the system history and actions",
+        "a plain location action keeps its UIKit icon and activation",
+        "a rounded portrait crops the initials within its larger action target",
+        "a section can continue its surface behind the system bar and select a compact title",
+        "a section may replace the system back item with its category switcher",
+        "a symbol on a tinted header has one native material and keeps its named action",
+        "a trailing portrait is pinned to the route so the compact UIKit bar cannot send it into overflow",
+        "a two-line leading control is a single accessible native item",
+        "a very narrow detail toolbar reserves a line for its heading and subtitle",
+        "a visible native title also names the route in navigation history",
+        "a wide toolbar field offers a shortcut, retains its query and leaves the focus order clear",
+        "a wide toolbar orders the visible Back action before the page heading",
+        "an accessibility-sized compact android header gives its title menu a separate row",
+        "an accessibility-sized compact web header gives its title menu a separate row",
+        "an individual value pill can use the smaller role without changing the header title",
+        "android 35 draws navigation controls without a native controller",
+        "drawn Back follows the route direction when it differs from the device",
+        "drawn bars own just their screen edges and theme the header, search, and payment action",
+        "drawn header, group and search retain accessible controls and menu activation",
+        "focusing a compact search accessory keeps its pointer target stationary through activation",
+        "ios 18.6 draws navigation controls without a native controller",
+        "native large titles and trailing actions preserve the system scroll edge and back controls",
+        "native toolbar groups map onto system items and flexible separating space",
+        "resigns the keyboard on departure and restores the query when native search returns",
+        "scrolling to the expanded title preserves its adjusted origin after collapse",
+        "section search keeps its accessory and editor in the same search region at both widths",
+        "system search moves an enlarged body line into its own row and restores its placement",
+        "the android category menu attaches a single symbol to its area line",
+        "the android value pill retains its tonal shape through focus and press",
+        "the configured type roles reach stack titles, native toolbar items and the drawn search field",
+        "the cross-fade preference replaces spatial navigation without disabling interactive back",
+        "the declared header appearance travels with glass content into the system toolbar",
+        "the drawn back glyph inherits the explicit header foreground",
+        "the focused Material search hint uses enabled secondary ink in dark appearance false",
+        "the focused Material search hint uses enabled secondary ink in dark appearance true",
+        "the host stack preserves the system back gesture and honors reduced motion",
+        "the search controller receives an initial query, edits, external changes and scope dismissal",
+        "the system and drawn toolbar expose and activate the localized action Home",
+        "the system and drawn toolbar expose and activate the localized action Høømëë",
+        "the system and drawn toolbar expose and activate the localized action الرئيسية",
+        "the title menu, subtitle and balance keep their actions and spoken names in a drawn bar",
+        "the web category menu attaches a single symbol to its area line",
+        "the web value pill retains its tonal shape through focus and press",
+        "web search keeps Close in the tab order across the group and restores the editor on dismissal"
+      ],
+      "code/ui/native-nav-theme/test/navigationTabs.test.tsx": [
+        "a browser sidebar uses route URLs, allows opening in a new tab and owns the search shortcut",
+        "a caller can supply the accent of the system tab capsule",
+        "a compact Android navigation bar includes the gesture inset and a selected icon indicator",
+        "a custom caption role styles the system tab and the drawn destination label",
+        "a floating notice leaves the iOS scroll marker full-height and releases its inset on dismissal",
+        "compact android destinations use the fitting caption at an enlarged preview",
+        "compact web destinations use the fitting caption at an enlarged preview",
+        "constrained browser tabs retain readable captions and horizontal keyboard access",
+        "drawn tabs and sidebar retain labels, badges and route selection",
+        "earlier iOS and Android do not load the system tab and split hosts",
+        "enabled tab destinations keep distinct ink through the Android state layer in dark appearance false",
+        "enabled tab destinations keep distinct ink through the Android state layer in dark appearance true",
+        "iPad delegates its columns to the system and restores tabs at compact widths",
+        "native scroll clearance preserves author insets and counts the automatic tab inset once",
+        "native sidebar commands leave hardware key handling to the navigation controller",
+        "only compact web receives a requested centered capsule and separated peer targets",
+        "requires an enabled native build before mounting optional split and scroll hosts",
+        "system detail follows the split column’s horizontal safe areas as the sidebar moves",
+        "system tabs preserve native gestures and pass local direction, icons, badges and search role",
+        "tablet web uses navigation above the route while desktop uses a divided sidebar",
+        "the companion occupies reserved space in the compact drawn tab row",
+        "the icon-only header retains each native destination and its spoken label",
+        "the system tab label stays inside the iPhone bar at an accessibility size"
+      ],
       "code/ui/native-nav-theme/test/navigationTheme.test.tsx": [
         "a mounted navigator follows scheme changes and nested palettes",
         "applies the card, scene, title and control colors to each navigator",
         "maps wrapped and literal semantic tokens to navigation colors",
-        "resolves the legacy palette and supplies colors for sparse themes"
+        "resolves the legacy palette and supplies colors for sparse themes",
+        "uses the application accent when a base palette also supplies accent-background"
+      ],
+      "code/ui/native-nav-theme/test/sectionScroll.test.tsx": [
+        "VoiceOver can advance from the media controls to details during an automatic scroll",
+        "a centered mosaic keeps its reading order with column weights [ 2, 2, 0.8 ]",
+        "a centered mosaic keeps its reading order with column weights [ 51, 44, 5 ]",
+        "a growing footer keeps media controls inside the remaining viewport at rest",
+        "a landscape cutout insets the controls inside their own media viewport",
+        "a mosaic uses the full frame for a single photo and one column for secondary photos",
+        "a stationary movie header follows the media and toolbar heights after rotation",
+        "each compact disclosure has a real clipped native parent for its expanded hit region",
+        "sticky controls and a growing footer each reserve space outside the scrolling body",
+        "the 30% reading line tracks an upcoming section while a direct jump preserves a short section",
+        "the 96 reading line tracks an upcoming section while a direct jump preserves a short section",
+        "the card clips the anchored media controls and removes covered controls from interaction",
+        "the iOS media scroller extends beneath a resizing footer and keeps its last row reachable",
+        "the iOS section scroller extends beneath a resizing footer and keeps its last row reachable",
+        "the selected venue section follows a stationary content resize at the end of the list",
+        "the selected venue section follows a stationary viewport resize at the end of the list"
       ],
       "code/ui/progress/src/progressTypes.test-d.ts": [
         "Progress size prop > carries the named rungs",

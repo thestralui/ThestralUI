@@ -4,7 +4,7 @@ tags:
 ---
 - launchApp:
     arguments:
-      RCT_jsLocation: localhost:9034
+      RCT_jsLocation: 127.0.0.1:9034
       directUseCase: AlertDialogFixture
 - assertVisible: 'Show Alert'
 # Test: tap button, dialog appears

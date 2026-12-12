@@ -1,6 +1,6 @@
 import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import { ThestralUIProvider, View, createThestralUI, styled } from '@thestralui/core'
 import {
   getGestureHandler,
   unstable_claimExternalPressOwnership,
@@ -193,6 +193,50 @@ describe('Manual press observer pairs pressIn with one pressOut', () => {
     await act(async () => capture.onTouchesCancelled())
     expect(backgroundOf(rendered, 'row')).not.toBe('red')
   })
+})
+
+test('a material-owned press keeps its frame styles while delivering actions', async () => {
+  const Material = styled(View, {}, { ownsNativePress: 'accessible' })
+  const onPress = vi.fn()
+  const onPressIn = vi.fn()
+  const rendered = await render(
+    <Material
+      accessible
+      testID="material"
+      opacity="1 press:0.4"
+      background="white active:red"
+      onPressIn={onPressIn}
+      onPress={onPress}
+    />
+  )
+  const node = responderNode(rendered)
+  await act(async () => node.props.onResponderGrant(pressEvent()))
+  expect(onPressIn).toHaveBeenCalledTimes(1)
+  expect(flattenStyle(hostByTestID(rendered, 'material').props.style)).toMatchObject({
+    opacity: 1,
+    backgroundColor: '#fff',
+  })
+  await act(async () => node.props.onResponderRelease(pressEvent()))
+  expect(onPress).toHaveBeenCalledTimes(1)
+  await act(async () => rendered.unmount())
+})
+
+test('the held style lasts through long press until the responder releases', async () => {
+  vi.useFakeTimers()
+  const longPress = vi.fn()
+  const tree = await render(
+    <View testID="hold" opacity="1 press:0.4" onLongPress={longPress} />
+  )
+  const node = responderNode(tree)
+  await act(async () => node.props.onResponderGrant(pressEvent()))
+  await act(async () => {
+    vi.advanceTimersByTime(600)
+  })
+  expect(longPress).toHaveBeenCalledTimes(1)
+  expect(flattenStyle(hostByTestID(tree, 'hold').props.style).opacity).toBe(0.4)
+  await act(async () => node.props.onResponderRelease(pressEvent()))
+  expect(flattenStyle(hostByTestID(tree, 'hold').props.style).opacity).toBe(1)
+  await act(async () => tree.unmount())
 })
 
 describe('responder press events pair pressIn with one pressOut', () => {

@@ -72,8 +72,7 @@ export function setupMediaListeners() {
 
   for (const key in mediaQueryConfig) {
     const str = mediaObjectToString(mediaQueryConfig[key])
-    const getMatch = () => matchMedia(str)
-    const match = getMatch()
+    const match = matchMedia(str)
     if (!match) {
       throw new Error(
         !isProd && process.env.NODE_ENV !== 'production'
@@ -96,7 +95,7 @@ export function setupMediaListeners() {
     })
 
     function update() {
-      const next = !!getMatch().matches
+      const next = !!match.matches
       if (next === getMedia()[key]) return
       setMediaState({ ...getMedia(), [key]: next })
       updateMediaListeners()
@@ -467,7 +466,11 @@ export function useMedia(
           // native fast path (experimental): uid is createComponent's
           // stateRef.current; when the component can commit the media-driven
           // style change straight to the native tree, skip the re-render
-          if ((ref.uid as any)?.nativeMediaUpdate?.(forceUpdate)) return
+          if (
+            process.env.THESTRALUI_TARGET === 'native' &&
+            (ref.uid as any)?.nativeMediaUpdate?.(forceUpdate)
+          )
+            return
           forceUpdate()
         }
       }

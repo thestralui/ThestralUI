@@ -1,0 +1,105 @@
+import { isNativeHost } from './nativeRendererHost'
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import { act, create } from 'react-test-renderer'
+import { expect, test, vi } from 'vitest'
+import {
+  hasSystemPresentation,
+  SystemPresentation,
+} from '../sheet/src/system-presentation.native'
+
+vi.mock('react-native', async (original) => {
+  const native = await original<typeof import('react-native')>()
+  return {
+    ...native,
+    Platform: { ...native.Platform, OS: 'ios' },
+    useWindowDimensions: () => ({ width: 393, height: 852, scale: 3, fontScale: 1 }),
+  }
+})
+
+test('the RTL UIKit host matches its viewport, mounts one native scroll view and reconciles controlled requests', async () => {
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  const path = require.resolve('expo-modules-core')
+  const previous = require.cache[path]
+  const { Module } = require('node:module')
+  const expo = new Module(path)
+  expo.exports = { requireNativeViewManager: () => 'PresentationContentView' }
+  require.cache[path] = expo
+  vi.stubGlobal('expo', { modules: { ThestralPresentation: { contentAvailable: true } } })
+  const closed = vi.fn()
+  const removed = vi.fn()
+  const position = vi.fn()
+  const element = (open: boolean) => (
+    <ThestralUIProvider config={config} defaultTheme="dark">
+      <View direction="rtl">
+        <SystemPresentation
+          kind="popover"
+          anchorID="source"
+          open={open}
+          onOpenChange={closed}
+          onPositionChange={position}
+          onDismiss={removed}
+        >
+          <View testID="inside-scroll" />
+        </SystemPresentation>
+      </View>
+    </ThestralUIProvider>
+  )
+  let tree!: ReturnType<typeof create>
+  try {
+    expect(hasSystemPresentation()).toBe(true)
+    await act(async () => {
+      tree = create(element(true))
+    })
+    const host = () =>
+      tree.root.find((node) => isNativeHost(node, 'PresentationContentView'))
+    const scroll = () =>
+      host().findAll(
+        (node) => typeof node.type === 'string' && /scrollview/i.test(node.type)
+      )[0]
+    expect(host().props.appearance).toBe('dark')
+    expect(host().props.style.width).toBe(360)
+    expect(host().props.style.height).toBe(852)
+    expect(
+      scroll().findAll(
+        (node) => typeof node.type === 'string' && node.props.testID === 'inside-scroll'
+      )
+    ).toHaveLength(1)
+    await act(async () => {
+      host().props.onViewport({ nativeEvent: { width: 320, height: 255 } })
+    })
+    expect(
+      host().find(
+        (node) => typeof node.type === 'string' && node.props.collapsable === false
+      ).props.style
+    ).toMatchObject({ width: 320, height: 255 })
+    await act(async () => {
+      scroll().props.onContentSizeChange(320, 280)
+    })
+    expect(host().props.fitHeight).toBe(280)
+    expect(host().props.style).toMatchObject({ width: 320, height: 255 })
+    await act(async () => {
+      host().props.onSelectedPosition({ nativeEvent: { position: 1 } })
+    })
+    expect(position).toHaveBeenCalledWith(1)
+    expect(host().props.position).toBe(0)
+    await act(async () => {
+      host().props.onRemoved({ nativeEvent: { interactive: true } })
+    })
+    expect(closed).toHaveBeenCalledWith(false)
+    expect(host().props.open).toBe(true)
+    expect(removed).not.toHaveBeenCalled()
+    await act(async () => {
+      tree.update(element(false))
+    })
+    await act(async () => {
+      host().props.onRemoved({ nativeEvent: { interactive: false } })
+    })
+    expect(removed).toHaveBeenCalledOnce()
+  } finally {
+    await act(async () => tree?.unmount())
+    vi.unstubAllGlobals()
+    if (previous) require.cache[path] = previous
+    else delete require.cache[path]
+  }
+})

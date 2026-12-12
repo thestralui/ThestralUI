@@ -1,0 +1,9 @@
+export declare function useVoiceOver(): boolean;
+export declare function PortraitImage({ uri, onError }: {
+    uri: string;
+    onError: () => void;
+}): import("react").FunctionComponentElement<Omit<import("react-native").ImageProps, "ref"> & {
+    ref?: React.Ref<import("react-native").HostInstance> | undefined;
+}>;
+export { I18nManager, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, } from 'react-native';
+//# sourceMappingURL=navigationPrimitives.native.d.ts.map

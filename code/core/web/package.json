@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/web",
-  "version": "3.4.0",
+  "version": "4.0.0",
   "license": "UNLICENSED",
   "author": "roopism",
   "repository": {
@@ -35,23 +35,21 @@
       "browser": "./reset.css",
       "default": "./reset.css"
     },
-    ".": {
-      "types": "./types/index.d.ts",
-      "react-native": "./dist/esm/index.native.js",
-      "browser": "./dist/esm/index.mjs",
-      "module": "./dist/esm/index.mjs",
-      "import": "./dist/esm/index.mjs",
-      "require": "./dist/cjs/index.cjs",
-      "default": "./dist/esm/index.mjs"
+    "./inject-styles": {
+      "types": "./types/inject-styles.d.ts",
+      "react-native": "./dist/esm/inject-styles.mjs",
+      "browser": "./dist/esm/inject-styles.mjs",
+      "module": "./dist/esm/inject-styles.mjs",
+      "import": "./dist/esm/inject-styles.mjs",
+      "default": "./dist/cjs/inject-styles.cjs"
     },
-    "./theme-update": {
-      "types": "./types/theme-update.d.ts",
-      "react-native": "./dist/esm/theme-update.native.js",
-      "browser": "./dist/esm/theme-update.mjs",
-      "module": "./dist/esm/theme-update.mjs",
-      "import": "./dist/esm/theme-update.mjs",
-      "require": "./dist/cjs/theme-update.cjs",
-      "default": "./dist/esm/theme-update.mjs"
+    "./internal-runtime": {
+      "types": "./types/internal-runtime.d.ts",
+      "react-native": "./dist/esm/internal-runtime.native.js",
+      "browser": "./dist/esm/internal-runtime.mjs",
+      "module": "./dist/esm/internal-runtime.mjs",
+      "require": "./dist/cjs/internal-runtime.cjs",
+      "default": "./dist/esm/internal-runtime.mjs"
     },
     "./dom": {
       "react-native": {
@@ -61,43 +59,46 @@
       "types": "./types/dom/index.d.ts",
       "browser": "./dist/esm/dom/index.mjs",
       "module": "./dist/esm/dom/index.mjs",
-      "import": "./dist/esm/dom/index.mjs",
       "require": "./dist/cjs/dom/index.cjs",
       "default": "./dist/esm/dom/index.mjs"
     },
-    "./internal-runtime": {
-      "types": "./types/internal-runtime.d.ts",
-      "react-native": "./dist/esm/internal-runtime.native.js",
-      "browser": "./dist/esm/internal-runtime.mjs",
-      "module": "./dist/esm/internal-runtime.mjs",
-      "import": "./dist/esm/internal-runtime.mjs",
-      "require": "./dist/cjs/internal-runtime.cjs",
-      "default": "./dist/esm/internal-runtime.mjs"
+    ".": {
+      "types": "./types/index.d.ts",
+      "react-native": "./dist/esm/index.native.js",
+      "browser": "./dist/esm/index.mjs",
+      "module": "./dist/esm/index.mjs",
+      "require": "./dist/cjs/index.cjs",
+      "default": "./dist/esm/index.mjs"
     },
     "./static-resolve": {
       "types": "./types/static-resolve.d.ts",
       "react-native": "./dist/esm/static-resolve.native.js",
       "browser": "./dist/esm/static-resolve.mjs",
       "module": "./dist/esm/static-resolve.mjs",
-      "import": "./dist/esm/static-resolve.mjs",
       "require": "./dist/cjs/static-resolve.cjs",
       "default": "./dist/esm/static-resolve.mjs"
     },
-    "./inject-styles": {
-      "types": "./types/inject-styles.d.ts",
-      "react-native": "./dist/esm/inject-styles.mjs",
-      "browser": "./dist/esm/inject-styles.mjs",
-      "module": "./dist/esm/inject-styles.mjs",
-      "import": "./dist/esm/inject-styles.mjs",
-      "require": "./dist/cjs/inject-styles.cjs",
-      "default": "./dist/cjs/inject-styles.cjs"
+    "./theme-update": {
+      "types": "./types/theme-update.d.ts",
+      "react-native": "./dist/esm/theme-update.native.js",
+      "browser": "./dist/esm/theme-update.mjs",
+      "module": "./dist/esm/theme-update.mjs",
+      "require": "./dist/cjs/theme-update.cjs",
+      "default": "./dist/esm/theme-update.mjs"
+    },
+    "./typography": {
+      "types": "./types/typography.d.ts",
+      "react-native": "./dist/esm/typography.native.js",
+      "browser": "./dist/esm/typography.mjs",
+      "module": "./dist/esm/typography.mjs",
+      "require": "./dist/cjs/typography.cjs",
+      "default": "./dist/esm/typography.mjs"
     },
     "./keyboard-frame": {
       "types": "./types/keyboard-frame.d.ts",
       "react-native": "./dist/esm/keyboard-frame.native.js",
       "browser": "./dist/esm/keyboard-frame.mjs",
       "module": "./dist/esm/keyboard-frame.mjs",
-      "import": "./dist/esm/keyboard-frame.mjs",
       "require": "./dist/cjs/keyboard-frame.cjs",
       "default": "./dist/esm/keyboard-frame.mjs"
     }
@@ -124,7 +125,6 @@
     "@thestralui/types": "workspace:*",
     "@thestralui/use-did-finish-ssr": "workspace:*",
     "@thestralui/use-event": "workspace:*",
-    "@thestralui/use-force-update": "workspace:*",
     "csstype": "^3.0.10"
   },
   "devDependencies": {

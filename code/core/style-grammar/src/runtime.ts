@@ -39,7 +39,7 @@ export {
   percentUtilityProps,
   radiusCornerProps,
   sizeUtilityProps,
-} from './tooling/registry'
+} from './runtime/utilityProps'
 export { splitColorOpacitySuffix, type ColorOpacitySuffix } from './runtime/colorOpacity'
 export { getSafeAreaEdge, safeAreaVariableNames } from './runtime/safeAreaVariables'
 export {

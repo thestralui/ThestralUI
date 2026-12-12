@@ -3,6 +3,8 @@ import type { StackZIndexProp } from '@thestralui/z-index-stack';
 import { CSSProperties, ReactNode } from 'react';
 export type PortalProps = {
     zIndex?: ViewProps['zIndex'];
+    accessibilityElementsHidden?: boolean;
+    accessibilityViewIsModal?: boolean;
     passThrough?: boolean;
     stackZIndex?: StackZIndexProp;
     children?: ReactNode;

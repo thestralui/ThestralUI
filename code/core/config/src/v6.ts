@@ -27,7 +27,15 @@ export const tokens = {
   color: themeTokens.color,
 } as const
 
+const contrastColors = {
+  'border-color': 'color',
+  'border-color-disabled': 'color',
+  'outline-color': 'color',
+  'placeholder-color': 'color',
+}
+
 export const defaultConfig = {
+  highContrastThemes: { light: contrastColors, dark: contrastColors },
   ...createV6Config(colors),
   animations,
 } satisfies CreateThestralUIProps

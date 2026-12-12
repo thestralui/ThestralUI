@@ -72,6 +72,8 @@ export type ElementEntryIR = ElementPropIR | ElementSpreadIR | ElementChildIR
 export interface ElementIRBase {
   kind: 'element'
   form: ElementForm
+  /** A non-children prop can be cloned by its recipient. */
+  isElementProp?: true
   id: ResolvedModuleId
   span: SourceSpan
   /** JSX opening element or compiled props argument, used for punctuation-safe edits. */

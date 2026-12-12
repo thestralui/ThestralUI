@@ -1,10 +1,11 @@
 # popover public props
 
-## `@thestralui/popover:Popover`, `@thestralui/ui:Popover`
+## `@thestralui/popover:Popover`, `@thestralui/ui:Popover`, `thestralui:Popover`
 
 | Property | Type |
 | --- | --- |
 | `allowFlip?` | `boolean \| { padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; } \| Derivable<{ padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; }> \| undefined` |
+| `anchorID?` | `string \| undefined` |
 | `children?` | `ReactNode` |
 | `defaultOpen?` | `boolean \| undefined` |
 | `disableDismissable?` | `boolean \| undefined` |
@@ -12,6 +13,7 @@
 | `disableRTL?` | `boolean \| undefined` |
 | `hoverable?` | `boolean \| UseHoverProps \| undefined` |
 | `keepChildrenMounted?` | `boolean \| "lazy" \| undefined` |
+| `native?` | `boolean \| undefined` |
 | `offset?` | `OffsetOptions \| undefined` |
 | `onOpenChange?` | `((open: boolean, via?: PopoverVia \| undefined) => void) \| undefined` |
 | `open?` | `boolean \| undefined` |
@@ -181,17 +183,20 @@ The declaration exposes no named props.
 | Property | Type |
 | --- | --- |
 | `adaptScope?` | `string \| undefined` |
+| `anchorID?` | `string \| undefined` |
 | `anchorTo?` | `Rect \| undefined` |
 | `branches?` | `Set<HTMLElement> \| undefined` |
 | `breakpointActive?` | `boolean \| undefined` |
 | `children?` | `ReactNode` |
 | `closeReasonRef?` | `RefObject<OpenChangeReason \| undefined> \| undefined` |
 | `contentId?` | `string \| undefined` |
+| `customAnchorRef?` | `RefObject<any> \| undefined` |
 | `disableDismissable?` | `boolean \| undefined` |
 | `hasCustomAnchor?` | `boolean \| undefined` |
 | `hoverable?` | `boolean \| object \| undefined` |
 | `id?` | `string \| undefined` |
 | `keepChildrenMounted?` | `boolean \| "lazy" \| undefined` |
+| `native?` | `boolean \| undefined` |
 | `onCustomAnchorAdd?` | `(() => void) \| undefined` |
 | `onCustomAnchorRemove?` | `(() => void) \| undefined` |
 | `onOpenChange?` | `((open: boolean, via: "hover" \| "press") => void) \| undefined` |
@@ -213,6 +218,7 @@ The declaration exposes no named props.
 | Property | Type |
 | --- | --- |
 | `adaptScope?` | `string \| undefined` |
+| `anchorID?` | `string \| undefined` |
 | `anchorTo?` | `Rect \| undefined` |
 | `breakpointActive?` | `boolean \| undefined` |
 | `closeReasonRef?` | `RefObject<OpenChangeReason \| undefined> \| undefined` |
@@ -222,6 +228,7 @@ The declaration exposes no named props.
 | `hoverable?` | `boolean \| object \| undefined` |
 | `id?` | `string \| undefined` |
 | `keepChildrenMounted?` | `boolean \| "lazy" \| undefined` |
+| `native?` | `boolean \| undefined` |
 | `onCustomAnchorAdd?` | `(() => void) \| undefined` |
 | `onCustomAnchorRemove?` | `(() => void) \| undefined` |
 | `children` | `ReactNode` |
@@ -272,27 +279,3 @@ The declaration exposes no named props.
 | Property | Type |
 | --- | --- |
 | `children` | `(value: number \| undefined) => ReactNode` |
-
-## `thestralui:Popover`
-
-| Property | Type |
-| --- | --- |
-| `allowFlip?` | `boolean \| { padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; } \| Derivable<{ padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| "alignment" \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; fallbackPlacements?: Placement[] \| undefined; fallbackStrategy?: "initialPlacement" \| "bestFit" \| undefined; fallbackAxisSideDirection?: "start" \| "end" \| "none" \| undefined; flipAlignment?: boolean \| undefined; boundary?: Boundary \| undefined; }> \| undefined` |
-| `children?` | `ReactNode` |
-| `defaultOpen?` | `boolean \| undefined` |
-| `disableDismissable?` | `boolean \| undefined` |
-| `disableFocus?` | `boolean \| undefined` |
-| `disableRTL?` | `boolean \| undefined` |
-| `hoverable?` | `boolean \| UseHoverProps \| undefined` |
-| `keepChildrenMounted?` | `boolean \| "lazy" \| undefined` |
-| `offset?` | `OffsetOptions \| undefined` |
-| `onOpenChange?` | `((open: boolean, via?: "hover" \| "press" \| undefined) => void) \| undefined` |
-| `open?` | `boolean \| undefined` |
-| `passThrough?` | `boolean \| undefined` |
-| `placement?` | `Placement \| undefined` |
-| `ref?` | `Ref<Popover> \| undefined` |
-| `resize?` | `boolean \| Omit<{ padding?: Padding \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; apply?: ((args: { x: number; y: number; platform: { detectOverflow: (state: MiddlewareState, options?: DetectOverflowOptions \| Derivable<DetectOverflowOptions> \| undefined) => Promise<SideObject>; } & Platform; placement: Placement; strategy: Strategy; initialPlacement: Placement; middlewareData: MiddlewareData; rects: ElementRects; elements: Elements; } & { availableWidth: number; availableHeight: number; }) => Promisable<void>) \| undefined; }, "apply"> \| undefined` |
-| `scope?` | `string \| undefined` |
-| `stayInFrame?` | `boolean \| { padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; } \| Derivable<{ padding?: Padding \| undefined; mainAxis?: boolean \| undefined; crossAxis?: boolean \| undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; }> \| undefined` |
-| `strategy?` | `Strategy \| undefined` |
-| `zIndex?` | `number \| undefined` |

@@ -20,6 +20,7 @@ import {
   useResponderEvents,
 } from '@thestralui/react-native-web-internals'
 import * as React from 'react'
+import { useTypography } from '@thestralui/web/typography'
 
 import { useCreateElement } from '../createElement/index'
 import type { PlatformMethods } from '../types'
@@ -55,6 +56,7 @@ const Text = React.forwardRef<HTMLElement & PlatformMethods, TextProps>(
       ...rest
     } = props
 
+    const body = useTypography('body')
     const hasTextAncestor = React.useContext(TextAncestorContext)
     const hostRef = React.useRef(null)
     const { direction: contextDirection } = useLocaleContext()
@@ -111,6 +113,7 @@ const Text = React.forwardRef<HTMLElement & PlatformMethods, TextProps>(
     supportedProps.style = [
       numberOfLines != null && numberOfLines > 1 && { WebkitLineClamp: numberOfLines },
       hasTextAncestor === true ? styles.textHasAncestor$raw : styles.text,
+      !hasTextAncestor && body.style,
       numberOfLines === 1 && styles.textOneLine,
       numberOfLines != null && numberOfLines > 1 && styles.textMultiLine,
       props.style,
@@ -160,7 +163,6 @@ const textStyle = {
   boxSizing: 'border-box',
   color: 'black',
   display: 'inline',
-  font: '14px System',
   listStyle: 'none',
   margin: 0,
   padding: 0,

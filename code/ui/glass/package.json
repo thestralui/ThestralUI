@@ -1,12 +1,15 @@
 {
-  "name": "@thestralui/glass",
+  "name": "@thestralui/glass-runtime",
   "version": "4.0.0",
   "license": "UNLICENSED",
   "source": "src/index.ts",
   "files": [
     "src",
     "types",
-    "dist"
+    "dist",
+    "expo-module.config.json",
+    "android",
+    "ios"
   ],
   "type": "module",
   "sideEffects": false,
@@ -23,6 +26,24 @@
       "import": "./dist/esm/index.mjs",
       "require": "./dist/cjs/index.cjs",
       "default": "./dist/esm/index.mjs"
+    },
+    "./native": {
+      "types": "./types/controls.d.ts",
+      "react-native": "./dist/esm/controls.native.js",
+      "browser": "./dist/esm/controls.mjs",
+      "module": "./dist/esm/controls.mjs",
+      "import": "./dist/esm/controls.mjs",
+      "require": "./dist/cjs/controls.cjs",
+      "default": "./dist/esm/controls.mjs"
+    },
+    "./action": {
+      "types": "./types/actions.d.ts",
+      "react-native": "./dist/esm/actions.native.js",
+      "browser": "./dist/esm/actions.mjs",
+      "module": "./dist/esm/actions.mjs",
+      "import": "./dist/esm/actions.mjs",
+      "require": "./dist/cjs/actions.cjs",
+      "default": "./dist/esm/actions.mjs"
     }
   },
   "publishConfig": {},
@@ -33,8 +54,23 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
+    "@thestralui/helpers-thestralui": "workspace:*",
+    "@thestralui/button": "workspace:*",
     "@thestralui/core": "workspace:*",
-    "@thestralui/stacks": "workspace:*"
+    "@thestralui/dialog": "workspace:*",
+    "@thestralui/image": "workspace:*",
+    "@thestralui/input": "workspace:*",
+    "@thestralui/normalize-css-color": "workspace:*",
+    "@thestralui/popover": "workspace:*",
+    "@thestralui/react-native-svg": "workspace:*",
+    "@thestralui/scroll-view": "workspace:*",
+    "@thestralui/slider": "workspace:*",
+    "@thestralui/switch": "workspace:*",
+    "@thestralui/stacks": "workspace:*",
+    "@thestralui/use-direction": "workspace:*",
+    "@thestralui/use-window-dimensions": "workspace:*",
+    "@thestralui/web": "workspace:*",
+    "parse5": "8.0.1"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",
@@ -44,7 +80,9 @@
   "peerDependencies": {
     "expo-blur": "*",
     "expo-glass-effect": "*",
+    "expo-modules-core": "*",
     "react": ">=19",
+    "react-native-share": ">=12",
     "react-native-web": "*"
   },
   "peerDependenciesMeta": {
@@ -52,6 +90,12 @@
       "optional": true
     },
     "expo-glass-effect": {
+      "optional": true
+    },
+    "expo-modules-core": {
+      "optional": true
+    },
+    "react-native-share": {
       "optional": true
     }
   },

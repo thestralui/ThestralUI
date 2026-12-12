@@ -1,0 +1,252 @@
+import UIKit
+import LinkPresentation
+
+struct PresentationFailure: LocalizedError {
+  let reason: String
+  init(_ reason: String) { self.reason = reason }
+  var errorDescription: String? { reason }
+}
+
+private final class ShareLinkSource: NSObject, UIActivityItemSource {
+  let url: URL
+  let metadata: LPLinkMetadata
+
+  init(url: URL, title: String, image: UIImage?) {
+    self.url = url
+    metadata = LPLinkMetadata()
+    metadata.url = url
+    metadata.originalURL = url
+    metadata.title = title
+    if let image {
+      let provider = NSItemProvider(object: image)
+      metadata.imageProvider = provider
+      metadata.iconProvider = provider
+    }
+  }
+
+  func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any { url }
+
+  func activityViewController(_ activityViewController: UIActivityViewController,
+                              itemForActivityType activityType: UIActivity.ActivityType?) -> Any? { url }
+
+  func activityViewControllerLinkMetadata(_ activityViewController: UIActivityViewController) -> LPLinkMetadata? { metadata }
+}
+
+@MainActor
+enum SystemPresentations {
+  /// UIKit invalidates these constraints as the docked keyboard moves, including interactive dismissal.
+  static func constrainBody(_ body: UIView, in root: UIView, keyboardTop: NSLayoutYAxisAnchor) -> NSLayoutConstraint {
+    body.translatesAutoresizingMaskIntoConstraints = false
+    let safe = root.safeAreaLayoutGuide
+    let top = body.topAnchor.constraint(equalTo: safe.topAnchor)
+    let preferredBottom = body.bottomAnchor.constraint(equalTo: safe.bottomAnchor)
+    preferredBottom.priority = .defaultHigh
+    NSLayoutConstraint.activate([
+      top, body.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
+      body.trailingAnchor.constraint(equalTo: safe.trailingAnchor), preferredBottom,
+      body.bottomAnchor.constraint(lessThanOrEqualTo: safe.bottomAnchor),
+      body.bottomAnchor.constraint(lessThanOrEqualTo: keyboardTop)
+    ])
+    return top
+  }
+
+  static func styleContent(_ content: UIViewController, sheet: UISheetPresentationController?, anchored: Bool) {
+    let appearance = content.overrideUserInterfaceStyle
+    for presentation in [content.presentationController, sheet].compactMap({ $0 }) {
+      if #available(iOS 17, *) {
+        presentation.traitOverrides.userInterfaceStyle = appearance
+      } else if presentation.overrideTraitCollection?.userInterfaceStyle != appearance {
+        presentation.overrideTraitCollection = UITraitCollection(userInterfaceStyle: appearance)
+      }
+    }
+    if #available(iOS 26.1, *), let popover = content.popoverPresentationController {
+      if anchored {
+        if !(popover.backgroundEffect is UIGlassEffect) {
+          popover.backgroundEffect = UIGlassEffect(style: .regular)
+        }
+      } else if popover.backgroundEffect != nil {
+        popover.backgroundEffect = nil
+      }
+    }
+    // The sheet's default background tracks the selected detent. Supplying a separate
+    // glass override on 26.2 removes that system surface from the rendered sheet.
+  }
+
+  private static func localImage(_ value: String?) -> UIImage? {
+    guard let value, let url = URL(string: value) else { return nil }
+    if url.isFileURL { return UIImage(contentsOfFile: url.path) }
+    if url.scheme == "data", let data = try? Data(contentsOf: url) { return UIImage(data: data) }
+    return nil
+  }
+
+  static func activityItems(_ request: [String: Any]) throws -> [Any] {
+    guard let items = request["items"] as? [[String: Any]], !items.isEmpty else {
+      throw PresentationFailure("Sharing requires a nonempty item.")
+    }
+    return try items.map { item in
+      guard let value = item["value"] as? String, !value.isEmpty else {
+        throw PresentationFailure("A share item needs a value.")
+      }
+      switch item["type"] as? String {
+      case "text": return value
+      case "url":
+        if let url = URL(string: value), url.scheme != nil {
+          if let preview = item["preview"] as? [String: Any], let title = preview["title"] as? String, !title.isEmpty {
+            return ShareLinkSource(url: url, title: title, image: localImage(preview["imageURL"] as? String))
+          }
+          return url
+        }
+      case "image":
+        if let image = localImage(value) { return image }
+      default: break
+      }
+      throw PresentationFailure("Invalid share item. Use an absolute URL or a local image.")
+    }
+  }
+
+  static func share(_ request: [String: Any]) throws -> UIActivityViewController {
+    let controller = UIActivityViewController(activityItems: try activityItems(request), applicationActivities: nil)
+    controller.excludedActivityTypes = (request["excludedActivityTypes"] as? [String])?.map(UIActivity.ActivityType.init(rawValue:))
+    return controller
+  }
+
+  static func dialog(_ request: [String: Any], style: UIAlertController.Style,
+                     onAction: @escaping (String, [String: String]) -> Void) throws -> UIAlertController {
+    let alert = UIAlertController(title: request["title"] as? String,
+                                  message: request["message"] as? String, preferredStyle: style)
+    guard let actions = request["actions"] as? [[String: Any]], !actions.isEmpty else {
+      throw PresentationFailure("A dialog needs an action.")
+    }
+    guard actions.filter({ $0["role"] as? String == "cancel" }).count <= 1 else {
+      throw PresentationFailure("A dialog can have one cancel action.")
+    }
+    if style == .alert {
+      for field in request["fields"] as? [[String: Any]] ?? [] {
+        alert.addTextField {
+          $0.accessibilityIdentifier = field["id"] as? String
+          $0.accessibilityLabel = field["label"] as? String ?? field["placeholder"] as? String ?? field["id"] as? String
+          $0.placeholder = field["placeholder"] as? String
+          $0.text = field["value"] as? String
+          $0.isSecureTextEntry = field["secure"] as? Bool ?? false
+          if let token = ControlTypography(request["fieldTypography"] as? [String: Any]) {
+            $0.font = token.font(for: $0.traitCollection)
+            if #available(iOS 17.0, *) {
+              $0.registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (field: UITextField, _) in
+                field.font = token.font(for: field.traitCollection)
+              }
+            }
+          }
+        }
+      }
+    }
+    for item in actions {
+      guard let id = item["id"] as? String, let title = item["title"] as? String else {
+        throw PresentationFailure("A dialog action needs an ID and a title.")
+      }
+      let role = item["role"] as? String
+      let action = UIAlertAction(title: title, style: role == "cancel" ? .cancel : role == "destructive" ? .destructive : .default) { [weak alert] _ in
+        onAction(id, values(in: alert))
+      }
+      action.accessibilityIdentifier = id
+      action.isEnabled = item["disabled"] as? Bool != true
+      alert.addAction(action)
+    }
+    return alert
+  }
+
+  static func values(in alert: UIAlertController?) -> [String: String] {
+    var result: [String: String] = [:]
+    for field in alert?.textFields ?? [] {
+      if let id = field.accessibilityIdentifier { result[id] = field.text ?? "" }
+    }
+    return result
+  }
+
+  static func prepare(_ controller: UIViewController, anchorID: String?, host: UIView,
+                      dismissal: UIPopoverPresentationControllerDelegate) {
+    // UIKit owns the internal presentation delegate of an alert and observes activity completion itself.
+    if (controller as? UIAlertController)?.preferredStyle == .alert { return }
+    guard let popover = controller.popoverPresentationController else { return }
+    anchor(popover, to: anchorID, in: host)
+    if controller is UIAlertController { popover.delegate = dismissal }
+  }
+
+  static func anchor(_ popover: UIPopoverPresentationController?, to id: String?, in host: UIView) {
+    guard let popover else { return }
+    if let id, let source = find(id, in: host.window ?? host) {
+      popover.sourceView = source
+      popover.sourceRect = source.bounds
+    } else {
+      popover.sourceView = host
+      popover.sourceRect = CGRect(x: host.bounds.midX, y: host.bounds.midY, width: PlatformLayout.minimumFittingDimension, height: PlatformLayout.minimumFittingDimension)
+      popover.permittedArrowDirections = []
+    }
+  }
+
+  private static func find(_ id: String, in view: UIView) -> UIView? {
+    guard !view.isHidden, view.alpha > 0.01 else { return nil }
+    if view.accessibilityIdentifier == id, !view.bounds.isEmpty,
+       view.window.map({ $0.bounds.intersects(view.convert(view.bounds, to: $0)) }) ?? true { return view }
+    for child in view.subviews.reversed() {
+      if let match = find(id, in: child) { return match }
+    }
+    return nil
+  }
+}
+
+/// Maps ThestralUI's descending snap positions to UIKit's ascending detents.
+@MainActor
+struct PresentationDetents: Equatable {
+  enum Point: Equatable {
+    case percent(CGFloat)
+    case height(CGFloat)
+    case fit
+
+    func height(maximum: CGFloat, content: CGFloat) -> CGFloat {
+      let requested: CGFloat
+      switch self {
+      case .percent(let value): requested = maximum * value / 100
+      case .height(let value): requested = value
+      case .fit: requested = content
+      }
+      return min(maximum, max(1, requested))
+    }
+  }
+
+  let points: [Point]
+
+  init(_ values: [[String: Any]]) {
+    points = values.compactMap { value in
+      switch value["type"] as? String {
+      case "fit": return .fit
+      case "height": return (value["value"] as? NSNumber).map { .height(CGFloat(truncating: $0)) }
+      case "percent": return (value["value"] as? NSNumber).map { .percent(CGFloat(truncating: $0)) }
+      default: return nil
+      }
+    }
+  }
+
+  func identifier(_ position: Int) -> UISheetPresentationController.Detent.Identifier {
+    switch points[position] {
+    case .percent(50): return .medium
+    case .percent(100): return .large
+    default: return .init("position-\(position)")
+    }
+  }
+
+  func configure(_ sheet: UISheetPresentationController, position: Int, locked: Bool, contentHeight: @escaping () -> CGFloat) {
+    let indices = points.indices.reversed().filter { !locked || $0 == position }
+    sheet.detents = indices.map { index in
+      let point = points[index]
+      if point == .percent(50) { return .medium() }
+      if point == .percent(100) { return .large() }
+      return .custom(identifier: identifier(index)) { context in
+        point.height(maximum: context.maximumDetentValue, content: contentHeight())
+      }
+    }
+    sheet.selectedDetentIdentifier = identifier(position)
+    sheet.prefersGrabberVisible = !locked
+    sheet.prefersScrollingExpandsWhenScrolledToEdge = !locked
+    sheet.prefersEdgeAttachedInCompactHeight = true
+  }
+}

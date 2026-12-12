@@ -170,20 +170,3 @@ export function findRule(rulesToInsert: any, prop: string, pseudo?: string) {
   }
   return null
 }
-
-// find ANY rule by property name (for tests that don't care about modifiers)
-export function findAnyRule(rulesToInsert: any, prop: string) {
-  for (const rule of Object.values(rulesToInsert || {})) {
-    const r = rule as any
-    if (r[StyleObjectProperty] === prop) {
-      return r
-    }
-    for (const css of r[StyleObjectRules] || []) {
-      const value = declarationValue(css, prop)
-      if (value !== undefined) {
-        return [prop, value, r[StyleObjectIdentifier], r[StyleObjectPseudo], [css]]
-      }
-    }
-  }
-  return null
-}

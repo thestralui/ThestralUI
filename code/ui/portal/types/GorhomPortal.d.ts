@@ -13,11 +13,13 @@ export interface AddUpdatePortalAction {
     hostName: string;
     portalName: string;
     node: ReactNode;
+    owner?: symbol;
 }
 export interface RemovePortalAction {
     type: ACTIONS;
     hostName: string;
     portalName: string;
+    owner?: symbol;
 }
 export interface RegisterHostAction {
     type: ACTIONS;
@@ -31,9 +33,9 @@ export type ActionTypes = AddUpdatePortalAction | RemovePortalAction | RegisterH
 export declare const usePortal: (hostName?: string) => {
     registerHost: () => void;
     deregisterHost: () => void;
-    addPortal: (name: string, node: ReactNode) => void;
-    updatePortal: (name: string, node: ReactNode) => void;
-    removePortal: (name: string) => void;
+    addPortal: (name: string, node: ReactNode, owner?: symbol) => void;
+    updatePortal: (name: string, node: ReactNode, owner?: symbol) => void;
+    removePortal: (name: string, owner?: symbol) => void;
 };
 export interface PortalProviderProps {
     /**

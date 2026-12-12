@@ -23,6 +23,9 @@
 #                  driver makes `maestro test` hang with no exit, so without it
 #                  the loop never advances and the job sits idle until the
 #                  runner's 45-min cap                        (default: 360)
+#   MAESTRO_FLOW_LAUNCHER
+#                  optional provisioner that runs the supplied watchdog and CLI
+#                  command once its host resources are ready
 #   MAESTRO_DEVICE_ID
 #                  simulator UDID to target explicitly        (default: booted)
 #   MAESTRO_APP_PATH
@@ -45,9 +48,10 @@ FLOW_TIMEOUT="${FLOW_TIMEOUT:-360}"
 MAESTRO_DEVICE_ID="${MAESTRO_DEVICE_ID:-}"
 MAESTRO_APP_PATH="${MAESTRO_APP_PATH:-}"
 
+scripts_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 1
 if [ -n "${CI:-}" ]; then
   MAX_ATTEMPTS=1
-  gate="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/scripts/gates/test-reports.gate.ts"
+  gate="$scripts_dir/../../scripts/gates/test-reports.gate.ts"
   reports="$(mktemp -d "${RUNNER_TEMP:-/tmp}/maestro-junit.XXXXXX")" || exit 1
 fi
 
@@ -101,40 +105,17 @@ recover_sim() {
   fi
 }
 
-# run `maestro test <flow>` with a hard per-attempt timeout. when the iOS
-# xcuitest driver wedges (e.g. "Request for viewHierarchy failed, code: 500"),
-# maestro hangs with no exit — without a timeout the retry loop below never
-# advances and the whole job sits idle until the runner's 45-min cap (observed:
-# a 28-min hang on one flow that then got force-cancelled = red CI for a flake).
-# on timeout we SIGTERM then SIGKILL maestro's PROCESS GROUP — `set -m` gives the
-# backgrounded job its own pgid, so killing -$pid also reaps the child
-# xcodebuild/driver processes — then recover_sim resets state and the next
-# attempt re-establishes a fresh driver. returns maestro's exit code, or 124.
 run_flow_with_timeout() {
   local flow="$1"
-  set -m
+  local command=("$scripts_dir/maestro-flow-timeout.sh" "$FLOW_TIMEOUT" "${maestro_cmd[@]}" test "$flow" --no-ansi)
   if [ -n "${CI:-}" ]; then
     bun "$gate" capture "$report" || return 1
-    "${maestro_cmd[@]}" test "$flow" --no-ansi --format junit --output "$report" &
-  else
-    "${maestro_cmd[@]}" test "$flow" --no-ansi &
+    command+=(--format junit --output "$report")
   fi
-  local pid=$!
-  set +m
-  local waited=0
-  while kill -0 "$pid" 2>/dev/null; do
-    if [ "$waited" -ge "$FLOW_TIMEOUT" ]; then
-      echo "::warning::flow exceeded ${FLOW_TIMEOUT}s — killing maestro (wedged xcuitest driver?)"
-      kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
-      sleep 10
-      kill -KILL -"$pid" 2>/dev/null || kill -KILL "$pid" 2>/dev/null
-      wait "$pid" 2>/dev/null
-      return 124
-    fi
-    sleep 5
-    waited=$((waited + 5))
-  done
-  wait "$pid" || return $?
+  if [ -n "${MAESTRO_FLOW_LAUNCHER:-}" ]; then
+    command=("$MAESTRO_FLOW_LAUNCHER" "${command[@]}")
+  fi
+  "${command[@]}" || return $?
   if [ -n "${CI:-}" ]; then
     bun "$gate" maestro "$flow" "$report" || return 1
   fi

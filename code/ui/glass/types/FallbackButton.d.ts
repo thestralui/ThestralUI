@@ -1,0 +1,3 @@
+import type { GlassButtonProps } from './types.js';
+export declare function FallbackButton({ typographyRole, size: titleSize, menu, menuTrigger, menuSelection: _selection, title, contentSizeCategory: _category, materialAppearance: _appearance, highlightedTint: _highlightedTint, systemImage: _symbol, systemImageSize: _symbolSize, systemImageColor: _symbolColor, symbolEffect: _symbolEffect, compactHeight, compactWidth: _compactWidth, imagePlacement, foregroundColor, disabledForegroundColor: _disabledForegroundColor, shape, prominent, filled, children, tint, opaqueTint, surface, ...props }: GlassButtonProps): import("react").JSX.Element;
+//# sourceMappingURL=FallbackButton.d.ts.map

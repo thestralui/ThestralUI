@@ -39,7 +39,7 @@ module.exports = {
     // restart, so trade a little resolve speed for correctness
     unsafeCache: false,
     mainFields: ['module:jsx', 'browser', 'module', 'main'],
-    extensions: ['.web.tsx', '.web.ts', '.web.js', '.ts', '.tsx', '.js'],
+    extensions: require('./web-extensions.cjs'),
     alias: {
       ...(w12Web && {
         './usecases/index.web$': path.resolve(

@@ -175,12 +175,88 @@ tester.run('no-nested-glass', rules['no-nested-glass'], {
   ],
 })
 
+tester.run('no-layered-glass', rules['no-layered-glass'], {
+  valid: [
+    `${glass} const Badge = ({ item }) => <Poster><Photo /><Glass position="absolute" insetInlineStart="2" t="2" pointerEvents="none"><Type>{item.badge}</Type></Glass></Poster>`,
+    `${glass} const a = <View><Glass position="absolute"><Text>Toolbar</Text></Glass><Feed /></View>`,
+    {
+      code: `${glass} const Header = () => <Stack><Glass><Row><Text>Title</Text><Text bg="red">Live</Text></Row></Glass><Section bg="surface"><Feed /></Section></Stack>`,
+      options: [{ checkLayers: true }],
+    },
+    `${glass} const a = <Glass position="absolute"><Text>Floating</Text></Glass>`,
+    `${glass} const a = <Stack rounded="full"><Glass interactive><Text>Go</Text></Glass></Stack>`,
+    `${glass} const a = <Stack bg="blue"><Glass interactive={false}><Text>Title</Text></Glass></Stack>`,
+    `${glass} function render(Glass) { return <View bg="blue"><Glass interactive /></View> }`,
+    `import { GlassButton } from 'thestralui'; const a = <Stack><GlassButton title="Go" position="absolute" /></Stack>`,
+  ],
+  invalid: [
+    {
+      code: `${glass} const a = <Poster><Glass position="absolute" pointerEvents="none"><View /></Glass><Text>Badge</Text></Poster>`,
+      errors: [{ messageId: 'backdrop' }],
+    },
+    {
+      code: `${glass} const a = <View><Glass position="absolute" inset={0}><View /></Glass><Title /></View>`,
+      errors: [{ messageId: 'backdrop' }],
+    },
+    {
+      code: `${glass} const a = <Stack borderWidth={1}><Glass><Title /></Glass></Stack>`,
+      options: [{ checkLayers: true }],
+      errors: [{ messageId: 'frame' }],
+    },
+    {
+      code: `${glass} const a = <View><Glass position="absolute" /><Text>Go</Text></View>`,
+      errors: [{ messageId: 'backdrop' }],
+    },
+    {
+      code: `import { Glass as Material } from '@thestralui/glass'; function Glass(p) { return <Material {...p}/> } const GlassFill = () => <Glass pos="absolute" />`,
+      errors: [{ messageId: 'backdrop' }],
+    },
+    {
+      code: `import * as T from 'thestralui'; const styles = StyleSheet.create({ backing: StyleSheet.absoluteFillObject }); const a = <View><View style={[styles.backing]}><T.Glass /></View><Title /></View>`,
+      errors: [{ messageId: 'backdrop' }],
+    },
+    {
+      code: `import { GlassButton as Action } from 'thestralui'; const shell = { borderWidth: 2 }; const a = <View style={[ok && shell]}>{ready && <Action title="Go" />}</View>`,
+      errors: [{ messageId: 'frame' }],
+    },
+    {
+      code: `${glass} const a = <View bg="red">{items.map(i => <Glass key={i} interactive />)}</View>`,
+      errors: [{ messageId: 'frame' }],
+    },
+    {
+      code: `${glass} const Shell = styled(View, { bg: 'red' }); const a = <Shell><Glass interactive={enabled}><Text>Go</Text></Glass></Shell>`,
+      errors: [{ messageId: 'frame' }],
+    },
+    {
+      code: `${glass} const a = <><Glass/><Svg style={StyleSheet.absoluteFill}><Rect fill="white" stroke="gray" /></Svg></>`,
+      options: [{ checkLayers: true }],
+      errors: [{ messageId: 'layer' }, { messageId: 'layer' }],
+    },
+    {
+      code: `${glass} const a = <><Glass interactive/><View style={{position:'absolute', shadowRadius:2}}/></>`,
+      options: [{ checkLayers: true }],
+      errors: [{ messageId: 'layer' }],
+    },
+    {
+      code: `${glass} const a = <View><Glass interactive /><Text>Go</Text></View>`,
+      options: [{ checkLayers: true }],
+      errors: [{ messageId: 'action' }],
+    },
+    {
+      code: `${glass} const a = <Glass outlineWidth={1}><View>{on && <View bg="white" />}</View></Glass>`,
+      options: [{ checkLayers: true }],
+      errors: [{ messageId: 'paint' }, { messageId: 'layer' }],
+    },
+  ],
+})
+
 describe('configs.app', () => {
   it('turns every guard rule on as an error', () => {
     const app = configs.app
     for (const name of [
       'no-foreign-ui',
       'no-host-elements',
+      'no-layered-glass',
       'no-style-overrides',
       'require-icon-button-label',
       'strict-tokens',

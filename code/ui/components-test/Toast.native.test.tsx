@@ -63,6 +63,25 @@ class ErrorBoundary extends React.Component<
 }
 
 describe('Toast native context', () => {
+  test('places notices above the current screen inset as tab chrome changes', async () => {
+    const tree = await renderNative(
+      <Toast position="bottom-center">
+        <Toast.Viewport testID="credit" portalToRoot={false} offset={12} />
+      </Toast>
+    )
+    const observer = tree.root.find((node) => typeof node.props.onInset === 'function')
+    for (const bottom of [96, 54, 0]) {
+      await act(async () => observer.props.onInset(bottom))
+      const host = tree.root.find(
+        (node) => typeof node.type === 'string' && node.props.testID === 'credit'
+      )
+      expect(Object.assign({}, ...[host.props.style].flat(Infinity))).toMatchObject({
+        bottom,
+        marginBottom: 12,
+      })
+    }
+  })
+
   test('gives the native viewport room for absolute toast items', async () => {
     const tree = await renderNative(
       <Toast>

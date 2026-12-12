@@ -91,7 +91,7 @@ View: import("../index.js").ThestralUIComponent<ViewProps, ThestralUIElement, St
 canUseDOM = canUseDOM: boolean
 getBoundingClientRect = getBoundingClientRect: (node: HTMLElement | null) => void | DOMRect
 getLowestCommonAncestor = export declare function getLowestCommonAncestor(pathA: Array<any>, pathB: Array<any>): any;
-getResponderConfigIfDefined = export declare function getResponderConfigIfDefined({ onMoveShouldSetResponder, onMoveShouldSetResponderCapture, onResponderEnd, onResponderGrant, onResponderMove, onResponderReject, onResponderRelease, onResponderStart, onResponderTerminate, onResponderTerminationRequest, onScrollShouldSetResponder, onScrollShouldSetResponderCapture, onSelectionChangeShouldSetResponder, onSelectionChangeShouldSetResponderCapture, onStartShouldSetResponder, onStartShouldSetResponderCapture, }: ResponderSystem.ResponderConfig): ResponderSystem.ResponderConfig;
+getResponderConfigIfDefined = export declare function getResponderConfigIfDefined(props: ResponderSystem.ResponderConfig): ResponderSystem.ResponderConfig;
 getResponderPaths = export declare function getResponderPaths(domEvent: any): {
     idPath: Array<number>;
     nodePath: Array<any>;
@@ -100,6 +100,6 @@ hasTargetTouches = export declare function hasTargetTouches(target: any, touches
 hasValidSelection = export declare function hasValidSelection(domEvent: any): boolean;
 isPrimaryPointerDown = export declare function isPrimaryPointerDown(domEvent: any): boolean;
 isSelectionValid = export declare function isSelectionValid(): boolean;
-setResponderId = export declare function setResponderId(node: any, id: any): void;
+setResponderId = export declare function setResponderId(node: any, id: any, previousId?: any): void;
 usePressEvents = export declare function usePressEvents(_: any, config?: any): any;
 useResponderEvents = export declare function useResponderEvents(hostRef: any, configIn?: ResponderSystem.ResponderConfig): void;

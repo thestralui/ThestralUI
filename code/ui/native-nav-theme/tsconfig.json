@@ -7,6 +7,12 @@
   "references": [
     {
       "path": "../../core/web"
+    },
+    {
+      "path": "../../packages/react-native-web-lite"
+    },
+    {
+      "path": "../stacks"
     }
   ],
   "exclude": [

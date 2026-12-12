@@ -29,6 +29,12 @@ import type {
 import { htmlStaticConfig, htmlTextStaticConfig } from './htmlStaticConfig'
 import type { ThestralUIStyleProps } from './styleTypes'
 
+const htmlTypography = {
+  codeFamily: 'monospace',
+  surroundingSize: '1em',
+  headingSize: '1.5rem',
+} as const
+
 /**
  * `StaticConfig.Component` is typed for component values, but a literal tag
  * string is what the web frontend renders and what `createComponent` already
@@ -175,7 +181,10 @@ const code = createComponent<
   ...htmlTextStaticConfig,
   Component: tag('code'),
   displayName: 'code',
-  defaultProps: { fontFamily: 'monospace', fontSize: '1em' },
+  defaultProps: {
+    fontFamily: htmlTypography.codeFamily,
+    fontSize: htmlTypography.surroundingSize,
+  },
 })
 
 const del = createComponent<
@@ -255,7 +264,7 @@ const h1 = createComponent<
   ...htmlTextStaticConfig,
   Component: tag('h1'),
   displayName: 'h1',
-  defaultProps: { fontSize: '1.5rem', fontWeight: 'bold' },
+  defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
 })
 
 const h2 = createComponent<
@@ -267,7 +276,7 @@ const h2 = createComponent<
   ...htmlTextStaticConfig,
   Component: tag('h2'),
   displayName: 'h2',
-  defaultProps: { fontSize: '1.5rem', fontWeight: 'bold' },
+  defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
 })
 
 const h3 = createComponent<
@@ -279,7 +288,7 @@ const h3 = createComponent<
   ...htmlTextStaticConfig,
   Component: tag('h3'),
   displayName: 'h3',
-  defaultProps: { fontSize: '1.5rem', fontWeight: 'bold' },
+  defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
 })
 
 const h4 = createComponent<
@@ -291,7 +300,7 @@ const h4 = createComponent<
   ...htmlTextStaticConfig,
   Component: tag('h4'),
   displayName: 'h4',
-  defaultProps: { fontSize: '1.5rem', fontWeight: 'bold' },
+  defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
 })
 
 const h5 = createComponent<
@@ -303,7 +312,7 @@ const h5 = createComponent<
   ...htmlTextStaticConfig,
   Component: tag('h5'),
   displayName: 'h5',
-  defaultProps: { fontSize: '1.5rem', fontWeight: 'bold' },
+  defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
 })
 
 const h6 = createComponent<
@@ -315,7 +324,7 @@ const h6 = createComponent<
   ...htmlTextStaticConfig,
   Component: tag('h6'),
   displayName: 'h6',
-  defaultProps: { fontSize: '1.5rem', fontWeight: 'bold' },
+  defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
 })
 
 const header = createComponent<
@@ -405,7 +414,10 @@ const kbd = createComponent<
   ...htmlTextStaticConfig,
   Component: tag('kbd'),
   displayName: 'kbd',
-  defaultProps: { fontFamily: 'monospace', fontSize: '1em' },
+  defaultProps: {
+    fontFamily: htmlTypography.codeFamily,
+    fontSize: htmlTypography.surroundingSize,
+  },
 })
 
 const label = createComponent<
@@ -517,7 +529,11 @@ const pre = createComponent<
   ...htmlTextStaticConfig,
   Component: tag('pre'),
   displayName: 'pre',
-  defaultProps: { fontFamily: 'monospace', fontSize: '1em', overflow: 'auto' },
+  defaultProps: {
+    fontFamily: htmlTypography.codeFamily,
+    fontSize: htmlTypography.surroundingSize,
+    overflow: 'auto',
+  },
 })
 
 const s = createComponent<

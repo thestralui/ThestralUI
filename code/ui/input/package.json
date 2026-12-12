@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/input",
-  "version": "3.3.3",
+  "version": "3.4.0",
   "license": "UNLICENSED",
   "source": "src/index.ts",
   "files": [

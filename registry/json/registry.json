@@ -169,6 +169,7 @@
       "description": "v2-look Input and TextArea: theme palette, border, background, body font, and hover/focus color styling on the unstyled @thestralui/ui Input/TextArea behavior (which keeps only structural sizing + the native outline reset).",
       "dependencies": [
         "@thestralui/core",
+        "@thestralui/helpers-thestralui",
         "@thestralui/input"
       ],
       "categories": [

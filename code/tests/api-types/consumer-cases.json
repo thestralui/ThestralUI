@@ -546,6 +546,152 @@
       "reject": "\"frosted\""
     }
   },
+  "@thestralui/glass-runtime": {
+    "Glass": {
+      "prop": "glassStyle",
+      "accept": "\"clear\" as \"regular\" | \"clear\"",
+      "reject": "\"frosted\""
+    }
+  },
+  "@thestralui/glass/action": {
+    "GlassButton": {
+      "prop": "shape",
+      "accept": "'capsule'",
+      "reject": "'triangle'"
+    },
+    "SystemFilterChip": {
+      "prop": "disclosure",
+      "accept": "true",
+      "reject": "'visible'"
+    },
+    "ContextMenu": {
+      "prop": "onCommit",
+      "accept": "() => {}",
+      "reject": "true"
+    },
+    "EditMenu": {
+      "prop": "selectedText",
+      "accept": "'Selection'",
+      "reject": "{}"
+    },
+    "PopUpButton": {
+      "prop": "options",
+      "accept": "[{ value: 'early', title: 'Early' }]",
+      "reject": "[{ value: 'early' }]"
+    },
+    "PullDownButton": {
+      "prop": "items",
+      "accept": "[{ type: 'group', id: 'sort', items: [] }]",
+      "reject": "[{ type: 'group', id: 'sort' }]"
+    },
+    "SelectableText": {
+      "prop": "children",
+      "accept": "'Select me'",
+      "reject": "12"
+    },
+    "ActionPresentationProvider": {
+      "prop": "children",
+      "accept": "'Content'",
+      "reject": "Symbol()"
+    }
+  },
+  "@thestralui/glass/native": {
+    "SystemSymbol": {
+      "prop": "weight",
+      "accept": "'semibold'",
+      "reject": "'ultra'"
+    },
+    "SystemWindowTint": {
+      "prop": "",
+      "accept": "()",
+      "reject": "__undeclaredProp"
+    },
+    "CardInteraction": {
+      "prop": "value",
+      "accept": "'card-1'",
+      "reject": "1"
+    },
+    "CommandScope": {
+      "prop": "commands",
+      "accept": "[{ id: 'search', title: 'Search', key: 'k', onPress: () => {} }]",
+      "reject": "[{ id: 'search', title: 'Search' }]"
+    },
+    "SwipeActionRow": {
+      "prop": "action",
+      "accept": "{ title: 'Archive', onPress: () => {} }",
+      "reject": "{ title: 'Archive' }"
+    },
+    "Chart": {
+      "prop": "mark",
+      "accept": "'bar'",
+      "reject": "'heatmap'"
+    },
+    "Gauge": {
+      "prop": "variant",
+      "accept": "'circular'",
+      "reject": "'arc'"
+    },
+    "WebView": {
+      "prop": "source",
+      "accept": "{ uri: 'https://example.test' }",
+      "reject": "{ uri: 'https://example.test', html: '<p>text</p>' }"
+    },
+    "PageIndicator": {
+      "prop": "page",
+      "accept": "2",
+      "reject": "'two'"
+    },
+    "SystemColorWell": {
+      "prop": "value",
+      "accept": "'#102030'",
+      "reject": "0x102030"
+    },
+    "SystemDatePicker": {
+      "prop": "value",
+      "accept": "new Date(0)",
+      "reject": "'yesterday'"
+    },
+    "SystemPicker": {
+      "prop": "presentation",
+      "accept": "'wheel'",
+      "reject": "'grid'"
+    },
+    "SystemSegmentedControl": {
+      "prop": "iosSelectionStyle",
+      "accept": "'highContrast'",
+      "reject": "'outline'"
+    },
+    "SystemSlider": {
+      "prop": "value",
+      "accept": "0.5",
+      "reject": "'half'"
+    },
+    "SystemStepper": {
+      "prop": "step",
+      "accept": "2",
+      "reject": "'two'"
+    },
+    "SystemToggle": {
+      "prop": "value",
+      "accept": "true",
+      "reject": "'on'"
+    },
+    "LivePhoto": {
+      "prop": "height",
+      "accept": "64",
+      "reject": "'64px'"
+    },
+    "Map": {
+      "prop": "center",
+      "accept": "{ latitude: 1, longitude: 2 }",
+      "reject": "{ latitude: 1 }"
+    },
+    "SystemServiceButton": {
+      "prop": "kind",
+      "accept": "'appleWallet'",
+      "reject": "'wallet'"
+    }
+  },
   "@thestralui/group": {
     "Group": {
       "prop": "orientation",
@@ -1135,6 +1281,11 @@
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "SheetSectionRail": {
+      "prop": "sections",
+      "accept": "[{ id: 'delivery' }]",
+      "reject": "[{ id: 4 }]"
     }
   },
   "@thestralui/sheet/keyboard-avoiding-view": {
@@ -1225,6 +1376,16 @@
       "prop": "value",
       "accept": "Boolean(1)",
       "reject": "Symbol()"
+    },
+    "ContentContainer": {
+      "prop": "children",
+      "accept": "'Section'",
+      "reject": "Symbol()"
+    },
+    "ResponsiveGrid": {
+      "prop": "minColumnWidth",
+      "accept": "220",
+      "reject": "'wide'"
     },
     "XStack": {
       "prop": "position",
@@ -1569,6 +1730,11 @@
       "accept": "Boolean(1)",
       "reject": "Symbol()"
     },
+    "ContentContainer": {
+      "prop": "children",
+      "accept": "'Section'",
+      "reject": "Symbol()"
+    },
     "ContextMenu": {
       "prop": "open",
       "accept": "Boolean(1)",
@@ -1748,6 +1914,11 @@
       "prop": "",
       "accept": "",
       "reject": "__undeclaredProp"
+    },
+    "GlassButton": {
+      "prop": "shape",
+      "accept": "'capsule'",
+      "reject": "'triangle'"
     },
     "Group": {
       "prop": "orientation",
@@ -2084,6 +2255,11 @@
       "accept": "Boolean(1)",
       "reject": "Symbol()"
     },
+    "ResponsiveGrid": {
+      "prop": "minColumnWidth",
+      "accept": "220",
+      "reject": "'wide'"
+    },
     "ScrollView": {
       "prop": "position",
       "accept": "\"unset\"",
@@ -2298,6 +2474,11 @@
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "SheetSectionRail": {
+      "prop": "sections",
+      "accept": "[{ id: 'delivery' }]",
+      "reject": "[{ id: 4 }]"
     },
     "SizableText": {
       "prop": "position",
@@ -2904,6 +3085,11 @@
       "accept": "Boolean(1)",
       "reject": "Symbol()"
     },
+    "ContentContainer": {
+      "prop": "children",
+      "accept": "'Section'",
+      "reject": "Symbol()"
+    },
     "ContextMenu": {
       "prop": "open",
       "accept": "Boolean(1)",
@@ -3384,6 +3570,11 @@
       "accept": "Boolean(1)",
       "reject": "Symbol()"
     },
+    "ResponsiveGrid": {
+      "prop": "minColumnWidth",
+      "accept": "220",
+      "reject": "'wide'"
+    },
     "ScrollView": {
       "prop": "position",
       "accept": "\"unset\"",
@@ -3598,6 +3789,11 @@
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "SheetSectionRail": {
+      "prop": "sections",
+      "accept": "[{ id: 'delivery' }]",
+      "reject": "[{ id: 4 }]"
     },
     "SizableText": {
       "prop": "position",

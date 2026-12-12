@@ -387,6 +387,7 @@
       "@thestralui/core:getTokens",
       "@thestralui/core:getVariable",
       "@thestralui/core:getVariableValue",
+      "@thestralui/core:hasNativeRadiusDrawing",
       "@thestralui/core:hooks",
       "@thestralui/core:html",
       "@thestralui/core:insertFont",
@@ -427,6 +428,7 @@
       "@thestralui/core:registerLayoutNode",
       "@thestralui/core:removeNativeStyleScope",
       "@thestralui/core:reservedThemeProps",
+      "@thestralui/core:resolveNativeRadii",
       "@thestralui/core:resolveSizing",
       "@thestralui/core:resolveTextMetrics",
       "@thestralui/core:resolveThemeName",
@@ -473,6 +475,7 @@
       "@thestralui/core:useDidFinishSSR",
       "@thestralui/core:useEvent",
       "@thestralui/core:useGet",
+      "@thestralui/core:useHighContrast",
       "@thestralui/core:useIsClientOnly",
       "@thestralui/core:useIsTouchDevice",
       "@thestralui/core:useIsomorphicLayoutEffect",
@@ -483,6 +486,7 @@
       "@thestralui/core:useStyle",
       "@thestralui/core:useTheme",
       "@thestralui/core:useThemeName",
+      "@thestralui/core:useThemeScheme",
       "@thestralui/core:validStyles",
       "@thestralui/core:variableToString",
       "@thestralui/core:viewStaticConfig",
@@ -561,6 +565,7 @@
       "@thestralui/ui:mediaState",
       "@thestralui/ui:mutateThemes",
       "@thestralui/ui:nativeControlTarget",
+      "@thestralui/ui:needsDefaultAndroidTypeface",
       "@thestralui/ui:nonAnimatableStyleProps",
       "@thestralui/ui:nonAnimatableWebTextProps",
       "@thestralui/ui:nonAnimatableWebViewProps",
@@ -690,6 +695,7 @@
       "thestralui:mediaState",
       "thestralui:mutateThemes",
       "thestralui:nativeControlTarget",
+      "thestralui:needsDefaultAndroidTypeface",
       "thestralui:nonAnimatableStyleProps",
       "thestralui:nonAnimatableWebTextProps",
       "thestralui:nonAnimatableWebViewProps",
@@ -743,6 +749,7 @@
       "thestralui:useForceUpdate",
       "thestralui:useGet",
       "thestralui:useGetThemedIcon",
+      "thestralui:useHighContrast",
       "thestralui:useIsPresent",
       "thestralui:useIsTouchDevice",
       "thestralui:useIsomorphicLayoutEffect",
@@ -1026,8 +1033,10 @@
     "id": "glass",
     "owner": "thestral-ui",
     "exports": [
+      "@thestralui/glass-runtime:Glass",
       "@thestralui/glass:Glass",
-      "thestralui:Glass"
+      "thestralui:Glass",
+      "thestralui:GlassButton"
     ],
     "doc": "docs/reference/components/glass/1.0.0.mdx",
     "stories": [
@@ -1726,6 +1735,7 @@
       "@thestralui/sheet:SheetOverlay",
       "@thestralui/sheet:SheetRoot",
       "@thestralui/sheet:SheetScrollView",
+      "@thestralui/sheet:SheetSectionRail",
       "@thestralui/sheet:getNativeSheet",
       "@thestralui/sheet:setupNativeSheet",
       "@thestralui/sheet:useSheetContext",
@@ -1744,6 +1754,7 @@
       "@thestralui/ui:SheetOverlay",
       "@thestralui/ui:SheetRoot",
       "@thestralui/ui:SheetScrollView",
+      "@thestralui/ui:SheetSectionRail",
       "@thestralui/ui:getNativeSheet",
       "@thestralui/ui:setupNativeSheet",
       "@thestralui/ui:useSheetContext",
@@ -1762,6 +1773,7 @@
       "thestralui:SheetOverlay",
       "thestralui:SheetRoot",
       "thestralui:SheetScrollView",
+      "thestralui:SheetSectionRail",
       "thestralui:getNativeSheet",
       "thestralui:setupNativeSheet",
       "thestralui:useSheetContext",
@@ -1771,11 +1783,13 @@
     ],
     "doc": "docs/reference/components/sheet/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/SheetFixture.tsx"
+      "code/test-app/src/families/SheetFixture.tsx",
+      "code/test-app/src/families/SheetSectionRailFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/SheetFirstOpen.native.test.tsx",
-      "code/test-app/e2e/DialogSheetAdaptHandoff.test.ts"
+      "code/test-app/e2e/DialogSheetAdaptHandoff.test.ts",
+      "code/ui/components-test/SheetSectionRail.native.test.tsx"
     ]
   },
   {
@@ -1873,28 +1887,40 @@
       "@thestralui/core:View",
       "@thestralui/react-native-web:View",
       "@thestralui/stacks:ButtonNestingContext",
+      "@thestralui/stacks:ContentContainer",
+      "@thestralui/stacks:ResponsiveGrid",
       "@thestralui/stacks:XStack",
       "@thestralui/stacks:YStack",
       "@thestralui/stacks:ZStack",
+      "@thestralui/stacks:contentColumnStyle",
       "@thestralui/ui:ButtonNestingContext",
+      "@thestralui/ui:ContentContainer",
+      "@thestralui/ui:ResponsiveGrid",
       "@thestralui/ui:View",
       "@thestralui/ui:XStack",
       "@thestralui/ui:YStack",
       "@thestralui/ui:ZStack",
+      "@thestralui/ui:contentColumnStyle",
       "thestralui:ButtonNestingContext",
+      "thestralui:ContentContainer",
+      "thestralui:ResponsiveGrid",
       "thestralui:View",
       "thestralui:XStack",
       "thestralui:YStack",
-      "thestralui:ZStack"
+      "thestralui:ZStack",
+      "thestralui:contentColumnStyle"
     ],
     "doc": "docs/reference/components/stacks/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/StacksFixture.tsx"
+      "code/test-app/src/families/StacksFixture.tsx",
+      "code/test-app/src/families/StacksContentFixture.tsx"
     ],
     "tests": [
       "code/test-app/tests/DialogFocusScope.animated.test.tsx",
       "code/test-app/e2e/SheetPressRegression.test.ts",
-      "code/test-app/tests/RenderProp.test.tsx"
+      "code/test-app/tests/RenderProp.test.tsx",
+      "code/ui/components-test/ResponsiveGrid.native.test.tsx",
+      "code/ui/components-test/ResponsiveGrid.web.test.tsx"
     ]
   },
   {

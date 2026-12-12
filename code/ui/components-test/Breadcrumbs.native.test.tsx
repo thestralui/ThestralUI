@@ -60,7 +60,9 @@ test('exposes native link and current page state and hides RTL separators', () =
   expect(onPress).toHaveBeenCalledOnce()
   const current = textHost(root, 'Settings')
   expect(current.props.accessibilityState).toMatchObject({ selected: true })
-  const separator = textHost(root, '‹')
+  const separator = root.findAll(
+    (node) => typeof node.type === 'string' && node.props.testID === 'symbol-left'
+  )[0]
   expect(separator.props.accessibilityElementsHidden).toBe(true)
   expect(separator.props.importantForAccessibility).toBe('no-hide-descendants')
 })

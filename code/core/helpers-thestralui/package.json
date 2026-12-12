@@ -50,6 +50,15 @@
       "import": "./dist/esm/performance/index.mjs",
       "require": "./dist/cjs/performance/index.cjs",
       "default": "./dist/esm/performance/index.mjs"
+    },
+    "./ControlSymbol": {
+      "types": "./types/ControlSymbol.d.ts",
+      "react-native": "./dist/esm/ControlSymbol.native.js",
+      "browser": "./dist/esm/ControlSymbol.mjs",
+      "module": "./dist/esm/ControlSymbol.mjs",
+      "import": "./dist/esm/ControlSymbol.mjs",
+      "require": "./dist/cjs/ControlSymbol.cjs",
+      "default": "./dist/esm/ControlSymbol.mjs"
     }
   },
   "publishConfig": {},
@@ -75,6 +84,12 @@
     "vitest": "4.1.11"
   },
   "peerDependencies": {
-    "react": ">=19"
+    "react": ">=19",
+    "expo-modules-core": "*"
+  },
+  "peerDependenciesMeta": {
+    "expo-modules-core": {
+      "optional": true
+    }
   }
 }

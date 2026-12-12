@@ -35,7 +35,7 @@ Paragraph = Paragraph: import("@thestralui/web").ThestralUIComponent<import("@th
 }, import("@thestralui/web").StaticConfigPublic>
 ParagraphProps = export type ParagraphProps = GetProps<typeof Paragraph>;
 SizableText = SizableText: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, import("@thestralui/web").ThestralUITextElement, import("@thestralui/web").TextNonStyleProps, import("@thestralui/web").TextStylePropsBase, {
-    size?: import("@thestralui/get-font-sized").GetFontSizedInput | undefined;
+    size?: GetFontSizedInput | undefined;
 }, import("@thestralui/web").StaticConfigPublic>
 SizableTextProps = export type SizableTextProps = GetProps<typeof SizableText>;
 Span = Span: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, import("@thestralui/web").ThestralUITextElement, import("@thestralui/web").TextNonStyleProps, import("@thestralui/web").TextStylePropsBase, {}, import("@thestralui/web").StaticConfigPublic>
@@ -66,6 +66,7 @@ textParentProps = textParentProps: {
     readonly fontSize: true;
     readonly fontStyle: true;
     readonly fontVariant: true;
+    readonly fontVariationSettings: true;
     readonly fontWeight: true;
     readonly letterSpacing: true;
     readonly lineHeight: true;

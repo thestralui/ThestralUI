@@ -78,5 +78,3 @@ export type CreateNativeToastsFn = (
       nativeToastRef?: NativeToastRef
     }
   | boolean
-
-export type HideNativeToastsFn = (ref?: NativeToastRef) => void

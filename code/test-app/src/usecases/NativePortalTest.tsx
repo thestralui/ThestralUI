@@ -10,6 +10,7 @@ const fruits = ['Apple', 'Pear', 'Blackberry']
 export function NativePortalTest() {
   const [fruit, choose] = useState('apple')
   const [visible, show] = useState(false)
+  const [sheetSettled, setSheetSettled] = useState(false)
   const { type } = getPortal().state
   return (
     <YStack padding="4" gap="4">
@@ -95,10 +96,15 @@ export function NativePortalTest() {
         onOpenChange={show}
         transition="medium"
         dismissOnSnapToBottom
+        onTransition={({ phase, cause, finished }) => {
+          setSheetSettled(phase === 'end' && finished === true && cause !== 'close')
+        }}
       >
         <Sheet.Overlay bg="shadow-color" transition="lazy" opacity="enter:0 exit:0" />
         <Sheet.Container testID="native-portal-sheet-frame" padding="4">
-          <Sheet.Background />
+          <Sheet.Background
+            testID={sheetSettled ? 'native-portal-sheet-settled' : undefined}
+          />
           <Text testID="native-portal-sheet-text">Sheet content works!</Text>
           <Button testID="native-portal-sheet-close" onPress={() => show(false)}>
             Close Sheet

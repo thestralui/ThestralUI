@@ -227,7 +227,7 @@ function createWebStubs(): NativeMenuComponents {
 export const createNativeMenu = (
   MenuType: 'ContextMenu' | 'Menu'
 ): NativeMenuComponents => {
-  if (isWeb) {
+  if (process.env.THESTRALUI_TARGET === 'web' || isWeb) {
     return createWebStubs()
   }
 

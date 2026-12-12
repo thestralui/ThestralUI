@@ -1,5 +1,5 @@
 import { getBurnt } from '@thestralui/native'
-import type { CreateNativeToastsFn, HideNativeToastsFn } from './types'
+import type { CreateNativeToastsFn } from './types'
 
 export const createNativeToast: CreateNativeToastsFn = (
   title,
@@ -20,12 +20,6 @@ export const createNativeToast: CreateNativeToastsFn = (
     ...burntOptions,
   })
   return true
-}
-
-export const hideNativeToast: HideNativeToastsFn = () => {
-  const burnt = getBurnt()
-  if (!burnt.isEnabled) return
-  burnt.state.dismissAllAlerts!()
 }
 
 export async function requestNotificationPermission(): Promise<null> {

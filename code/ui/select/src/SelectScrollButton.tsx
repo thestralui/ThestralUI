@@ -1,5 +1,15 @@
-import { createStyledHOC, styled, type ThestralUIElement, View } from '@thestralui/core'
-import { autoUpdate, useFloatingRaw as useFloating } from '@thestralui/floating'
+import {
+  createStyledHOC,
+  registerLayoutNode,
+  styled,
+  type ThestralUIElement,
+  View,
+} from '@thestralui/core'
+import {
+  getOverflowAncestors,
+  useFloatingRaw as useFloating,
+  type ReferenceType,
+} from '@thestralui/floating'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { composeEventHandlers } from '@thestralui/helpers'
 import * as React from 'react'
@@ -10,6 +20,35 @@ import type { SelectScrollButtonProps, SelectScrollButtonExtraProps } from './ty
 export const SelectScrollButtonFrame = styled(View, {
   displayName: 'SelectScrollButton',
 })
+
+// The list moves as one surface. Share its position samples across the arrows
+// and keep scroll and viewport changes synchronous with floating placement.
+function observeScrollButton(
+  reference: ReferenceType,
+  button: HTMLElement,
+  update: () => void
+) {
+  const owner = reference as HTMLElement
+  const release = registerLayoutNode(owner, update)
+  const size =
+    typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(update)
+  size?.observe(button)
+  size?.observe(owner)
+  const events = new AbortController()
+  for (const ancestor of new Set([
+    ...getOverflowAncestors(owner),
+    ...getOverflowAncestors(button),
+  ])) {
+    ancestor.addEventListener('scroll', update, { passive: true, signal: events.signal })
+    ancestor.addEventListener('resize', update, { signal: events.signal })
+  }
+  update()
+  return () => {
+    release()
+    size?.disconnect()
+    events.abort()
+  }
+}
 
 function createScrollButton(dir: 'up' | 'down', displayName: string) {
   const scrollUp = dir === 'up'
@@ -37,7 +76,7 @@ function createScrollButton(dir: 'up' | 'down', displayName: string) {
           reference: floatingRef?.current,
         },
         placement: scrollUp ? 'top' : 'bottom',
-        whileElementsMounted: autoUpdate,
+        whileElementsMounted: observeScrollButton,
       })
 
       const composedRef = useComposedRefs<HTMLElement | ThestralUIElement | null>(

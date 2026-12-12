@@ -52,6 +52,30 @@ it('exposes independent selection and removal actions for a standalone chip', ()
   expect(chip).toHaveAttribute('aria-pressed', 'false')
 })
 
+it('places decorative leading and trailing symbols on either side of the accessible name', () => {
+  const view = render(
+    <Chip
+      icon={<svg data-testid="filter-icon" />}
+      trailingIcon={<svg data-testid="disclosure-icon" />}
+    >
+      Filters
+    </Chip>,
+    { wrapper: Provider }
+  )
+  const button = view.getByRole('button', { name: 'Filters' })
+  const label = within(button).getByText('Filters')
+  const leading = view.getByTestId('filter-icon')
+  const trailing = view.getByTestId('disclosure-icon')
+  expect(leading.closest('[aria-hidden="true"]')).toBeTruthy()
+  expect(trailing.closest('[aria-hidden="true"]')).toBeTruthy()
+  expect(
+    leading.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy()
+  expect(
+    label.compareDocumentPosition(trailing) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy()
+})
+
 it('tracks multiple choices and respects a controlled single value', () => {
   const change = vi.fn()
   const children = (

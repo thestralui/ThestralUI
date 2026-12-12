@@ -1194,6 +1194,13 @@ export function createAnimations<A extends AnimationsConfig>(
     // =========================================================================
     useAnimatedNumber(initial): UniversalAnimatedNumber<ReanimatedAnimatedNumber> {
       const sharedValue = useSharedValue(initial)
+      const connection = useRef<object | null>({})
+      useIsomorphicLayoutEffect(() => {
+        connection.current ??= {}
+        return () => {
+          connection.current = null
+        }
+      }, [])
 
       return useMemo(
         () => ({
@@ -1208,6 +1215,8 @@ export function createAnimations<A extends AnimationsConfig>(
           },
 
           setValue(next, config = { type: 'spring' }, onFinish) {
+            const current = connection.current
+            if (!current) return
             if (config.type === 'direct') {
               sharedValue.value = next
               onFinish?.()
@@ -1215,11 +1224,17 @@ export function createAnimations<A extends AnimationsConfig>(
               // animations must start on the ui thread in reanimated 4.x -
               // withSpring/withTiming return animation descriptors that only
               // work when assigned to a SharedValue inside the UI runtime
-              const cb = onFinish
+              // A completion can already be on its way to JS when the route detaches.
+              const finishOnJS =
+                onFinish &&
+                (() => {
+                  if (connection.current === current) onFinish()
+                })
+              const cb = finishOnJS
                 ? (finished?: boolean) => {
                     'worklet'
                     if (finished !== false) {
-                      runOnJS(onFinish)()
+                      runOnJS(finishOnJS)()
                     }
                   }
                 : undefined
@@ -1239,7 +1254,7 @@ export function createAnimations<A extends AnimationsConfig>(
           },
 
           stop() {
-            cancelAnimation(sharedValue)
+            if (connection.current) cancelAnimation(sharedValue)
           },
         }),
         [sharedValue]
@@ -1542,6 +1557,19 @@ export function createAnimations<A extends AnimationsConfig>(
         exitCycleIdRef.current++
         pendingExitKeysRef.current.clear()
       }
+
+      const connected = useRef(false)
+      useIsomorphicLayoutEffect(() => {
+        connected.current = true
+        updateCycleIdShared.value = updateCycleIdRef.current
+        return () => {
+          connected.current = false
+          // Queued UI completions keep their old IDs when the mapper reconnects.
+          updateCycleIdRef.current++
+          exitCycleIdRef.current++
+          enterCycleIdRef.current++
+        }
+      }, [updateCycleIdShared])
 
       // update shared values (using effect to avoid writing during render)
       useIsomorphicLayoutEffect(() => {
@@ -1868,7 +1896,7 @@ export function createAnimations<A extends AnimationsConfig>(
         // while exiting, the exit render owns the style — a pseudo flip mid-exit
         // (hover-out as the element fades under the cursor) must not re-latch the
         // base style over the in-flight exit targets.
-        if (isExitingJSRef.current) return
+        if (!connected.current || isExitingJSRef.current) return
         // track whether a self pseudo is active so the render-time layout effect knows whether
         // this emitter snapshot is a transient override to keep latched or a base it can drop.
         pseudoActiveRef.current = pseudoActive === true

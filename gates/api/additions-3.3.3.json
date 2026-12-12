@@ -1,0 +1,2864 @@
+[
+  {
+    "package": "@thestralui/accordion",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Accordion.onHoverIn"
+  },
+  {
+    "package": "@thestralui/accordion",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Accordion.onHoverOut"
+  },
+  {
+    "package": "@thestralui/accordion",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AccordionContentProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/accordion",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AccordionContentProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/accordion",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AccordionHeaderProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/accordion",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AccordionHeaderProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/accordion",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AccordionItemProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/accordion",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AccordionItemProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/accordion",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AccordionMultipleProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/accordion",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AccordionMultipleProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/accordion",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AccordionSingleProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/accordion",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AccordionSingleProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/accordion",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AccordionTriggerProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/accordion",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AccordionTriggerProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogAction.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogAction.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogActionProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogActionProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogCancel.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogCancel.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogCancelProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogCancelProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogContent.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogContent.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogContentProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogContentProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogDescription.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogDescription.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogDescriptionProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogDescriptionProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogDestructive.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogDestructive.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogDestructiveProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogDestructiveProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogOverlay.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogOverlay.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogOverlayProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogOverlayProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogPortal.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogPortal.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogPortalProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogPortalProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogTitle.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogTitle.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogTitleProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogTitleProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogTrigger.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogTrigger.onHoverOut"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogTriggerProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AlertDialogTriggerProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Avatar.onHoverIn"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Avatar.onHoverOut"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AvatarFallback.onHoverIn"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AvatarFallback.onHoverOut"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AvatarFallbackFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AvatarFallbackFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AvatarFallbackProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AvatarFallbackProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AvatarFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AvatarFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AvatarImage.onHoverIn"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AvatarImage.onHoverOut"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AvatarImageProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AvatarImageProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AvatarProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/avatar",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types AvatarProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Card.onHoverIn"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Card.onHoverOut"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CardBackground.onHoverIn"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CardBackground.onHoverOut"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CardFooter.onHoverIn"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CardFooter.onHoverOut"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CardFooterProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CardFooterProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CardFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CardFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CardHeader.onHoverIn"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CardHeader.onHoverOut"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CardHeaderProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CardHeaderProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CardProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/card",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CardProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/checkbox",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Checkbox.onHoverIn"
+  },
+  {
+    "package": "@thestralui/checkbox",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Checkbox.onHoverOut"
+  },
+  {
+    "package": "@thestralui/checkbox",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CheckboxFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/checkbox",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CheckboxFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/checkbox",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CheckboxIndicatorFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/checkbox",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CheckboxIndicatorFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/checkbox",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CheckboxIndicatorProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/checkbox",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CheckboxIndicatorProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/checkbox",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CheckboxProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/checkbox",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CheckboxProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Collapsible.onHoverIn"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Collapsible.onHoverOut"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CollapsibleContent.onHoverIn"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CollapsibleContent.onHoverOut"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CollapsibleContentFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CollapsibleContentFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CollapsibleContentProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CollapsibleContentProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CollapsibleProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CollapsibleProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CollapsibleTrigger.onHoverIn"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CollapsibleTrigger.onHoverOut"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CollapsibleTriggerFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CollapsibleTriggerFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CollapsibleTriggerProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/collapsible",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CollapsibleTriggerProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/compiler-core",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types CompleteElementIR.isElementProp"
+  },
+  {
+    "package": "@thestralui/compiler-core",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types ElementIR.isElementProp"
+  },
+  {
+    "package": "@thestralui/compiler-core",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types ElementIRBase.isElementProp"
+  },
+  {
+    "package": "@thestralui/compiler-core",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types IncompleteElementIR.isElementProp"
+  },
+  {
+    "package": "@thestralui/compiler-core",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types MaterializedElement.isElementProp"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuAnchorProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuAnchorProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuArrowProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuArrowProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuCheckboxItemProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuCheckboxItemProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuContentProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuContentProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuGroupProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuGroupProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuItemIconProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuItemIconProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuItemIndicatorProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuItemIndicatorProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuItemProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuItemProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuItemSubTitleProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuItemSubTitleProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuItemTitleProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuItemTitleProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuLabelProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuLabelProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuRadioGroupProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuRadioGroupProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuRadioItemProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuRadioItemProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuSeparatorProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuSeparatorProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuSubContentProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuSubContentProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuSubTriggerProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MenuSubTriggerProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogClose.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogClose.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogCloseProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogCloseProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogContent.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogContent.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogContentFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogContentFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogContentProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogContentProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogDescription.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogDescription.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogDescriptionProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogDescriptionProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogOverlay.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogOverlay.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogOverlayFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogOverlayFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogOverlayProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogOverlayProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogPortal.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogPortal.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogPortalFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogPortalFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogPortalProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogPortalProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogTitle.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogTitle.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogTitleProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogTitleProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogTrigger.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogTrigger.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogTriggerProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types DialogTriggerProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/dom",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added declaration entry ./typography types"
+  },
+  {
+    "package": "@thestralui/dom",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added subpaths ./typography"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Field.onHoverIn"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Field.onHoverOut"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldDescriptionFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldDescriptionFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldDescriptionProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldDescriptionProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldErrorFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldErrorFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldErrorProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldErrorProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldItemFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldItemFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldItemProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldItemProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldLabelFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldLabelFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldLabelProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldLabelProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/field",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FieldProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/form",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Form.onHoverIn"
+  },
+  {
+    "package": "@thestralui/form",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Form.onHoverOut"
+  },
+  {
+    "package": "@thestralui/form",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FormFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/form",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FormFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/form",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FormProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/form",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FormProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/form",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FormTrigger.onHoverIn"
+  },
+  {
+    "package": "@thestralui/form",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FormTrigger.onHoverOut"
+  },
+  {
+    "package": "@thestralui/form",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FormTriggerProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/form",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FormTriggerProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Group.onHoverIn"
+  },
+  {
+    "package": "@thestralui/group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Group.onHoverOut"
+  },
+  {
+    "package": "@thestralui/group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types GroupFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types GroupFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types GroupProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types GroupProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types XGroup.onHoverIn"
+  },
+  {
+    "package": "@thestralui/group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types XGroup.onHoverOut"
+  },
+  {
+    "package": "@thestralui/group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types YGroup.onHoverIn"
+  },
+  {
+    "package": "@thestralui/group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types YGroup.onHoverOut"
+  },
+  {
+    "package": "@thestralui/helpers",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added export . types needsDefaultAndroidTypeface"
+  },
+  {
+    "package": "@thestralui/helpers",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added export . types createFont"
+  },
+  {
+    "package": "@thestralui/image",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Image.onHoverIn"
+  },
+  {
+    "package": "@thestralui/image",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Image.onHoverOut"
+  },
+  {
+    "package": "@thestralui/image",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ImageProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/image",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ImageProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/input",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types Input.onHoverIn"
+  },
+  {
+    "package": "@thestralui/input",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types Input.onHoverOut"
+  },
+  {
+    "package": "@thestralui/input",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types InputProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/input",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types InputProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/input",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types TextArea.onHoverIn"
+  },
+  {
+    "package": "@thestralui/input",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types TextArea.onHoverOut"
+  },
+  {
+    "package": "@thestralui/input",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types TextAreaProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/input",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types TextAreaProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/label",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Label.onHoverIn"
+  },
+  {
+    "package": "@thestralui/label",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Label.onHoverOut"
+  },
+  {
+    "package": "@thestralui/label",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types LabelFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/label",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types LabelFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/label",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types LabelProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/label",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types LabelProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/linear-gradient",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types LinearGradient.onHoverIn"
+  },
+  {
+    "package": "@thestralui/linear-gradient",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types LinearGradient.onHoverOut"
+  },
+  {
+    "package": "@thestralui/linear-gradient",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types LinearGradientProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/linear-gradient",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types LinearGradientProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/list-item",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ListItemBehaviorProps.checked"
+  },
+  {
+    "package": "@thestralui/list-item",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ListItemBehaviorProps.fontVariationSettings"
+  },
+  {
+    "package": "@thestralui/list-item",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ListItemFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/list-item",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ListItemFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/list-item",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ListItemFrameProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/list-item",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ListItemFrameProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/list-item",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ListItemSubtitle.onHoverIn"
+  },
+  {
+    "package": "@thestralui/list-item",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ListItemSubtitle.onHoverOut"
+  },
+  {
+    "package": "@thestralui/list-item",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ListItemText.onHoverIn"
+  },
+  {
+    "package": "@thestralui/list-item",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ListItemText.onHoverOut"
+  },
+  {
+    "package": "@thestralui/list-item",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ListItemTitle.onHoverIn"
+  },
+  {
+    "package": "@thestralui/list-item",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ListItemTitle.onHoverOut"
+  },
+  {
+    "package": "@thestralui/logo",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types LogoWords.onHoverIn"
+  },
+  {
+    "package": "@thestralui/logo",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types LogoWords.onHoverOut"
+  },
+  {
+    "package": "@thestralui/logo",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types ThestralUILogo.onHoverIn"
+  },
+  {
+    "package": "@thestralui/logo",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types ThestralUILogo.onHoverOut"
+  },
+  {
+    "package": "@thestralui/native",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added subpaths ./android-typography"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperAnchor.onHoverIn"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperAnchor.onHoverOut"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperAnchorProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperAnchorProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperArrow.onHoverIn"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperArrow.onHoverOut"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperArrowFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperArrowFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperArrowProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperArrowProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperContent.onHoverIn"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperContent.onHoverOut"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperContentFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperContentFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperContentProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/popper",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types PopperContentProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/portal",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types ActionTypes.owner"
+  },
+  {
+    "package": "@thestralui/portal",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types AddUpdatePortalAction.owner"
+  },
+  {
+    "package": "@thestralui/portal",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types Portal.accessibilityElementsHidden"
+  },
+  {
+    "package": "@thestralui/portal",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types Portal.accessibilityViewIsModal"
+  },
+  {
+    "package": "@thestralui/portal",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types PortalProps.accessibilityElementsHidden"
+  },
+  {
+    "package": "@thestralui/portal",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types PortalProps.accessibilityViewIsModal"
+  },
+  {
+    "package": "@thestralui/portal",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types RemovePortalAction.owner"
+  },
+  {
+    "package": "@thestralui/progress",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Progress.onHoverIn"
+  },
+  {
+    "package": "@thestralui/progress",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Progress.onHoverOut"
+  },
+  {
+    "package": "@thestralui/progress",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ProgressFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/progress",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ProgressFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/progress",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ProgressIndicator.onHoverIn"
+  },
+  {
+    "package": "@thestralui/progress",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ProgressIndicator.onHoverOut"
+  },
+  {
+    "package": "@thestralui/progress",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ProgressIndicatorFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/progress",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ProgressIndicatorFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/progress",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ProgressIndicatorProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/progress",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ProgressIndicatorProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/progress",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ProgressProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/progress",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ProgressProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/react-native-svg",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added declaration entry . react-native types"
+  },
+  {
+    "package": "@thestralui/react-native-svg",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added declaration entry . types"
+  },
+  {
+    "package": "@thestralui/react-native-web",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Text.onHoverIn"
+  },
+  {
+    "package": "@thestralui/react-native-web",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Text.onHoverOut"
+  },
+  {
+    "package": "@thestralui/react-native-web",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types View.onHoverIn"
+  },
+  {
+    "package": "@thestralui/react-native-web",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types View.onHoverOut"
+  },
+  {
+    "package": "@thestralui/react-native-web-lite",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added declaration entry ./navigation types"
+  },
+  {
+    "package": "@thestralui/react-native-web-lite",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added subpaths ./navigation"
+  },
+  {
+    "package": "@thestralui/roving-focus",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types RovingFocusGroup.onHoverIn"
+  },
+  {
+    "package": "@thestralui/roving-focus",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types RovingFocusGroup.onHoverOut"
+  },
+  {
+    "package": "@thestralui/roving-focus",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types RovingFocusGroupItem.onHoverIn"
+  },
+  {
+    "package": "@thestralui/roving-focus",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types RovingFocusGroupItem.onHoverOut"
+  },
+  {
+    "package": "@thestralui/roving-focus",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types RovingFocusGroupProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/roving-focus",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types RovingFocusGroupProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/roving-focus",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types RovingFocusItemProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/roving-focus",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added optional prop . types RovingFocusItemProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/separator",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Separator.onHoverIn"
+  },
+  {
+    "package": "@thestralui/separator",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Separator.onHoverOut"
+  },
+  {
+    "package": "@thestralui/shapes",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Circle.onHoverIn"
+  },
+  {
+    "package": "@thestralui/shapes",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Circle.onHoverOut"
+  },
+  {
+    "package": "@thestralui/shapes",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CircleProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/shapes",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types CircleProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/shapes",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Square.onHoverIn"
+  },
+  {
+    "package": "@thestralui/shapes",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Square.onHoverOut"
+  },
+  {
+    "package": "@thestralui/shapes",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SquareProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/shapes",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SquareProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Range.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Range.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Slider.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Slider.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderActive.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderActive.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderActiveFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderActiveFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderActiveProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderActiveProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderHorizontalProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderHorizontalProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderThumb.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderThumb.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderThumbFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderThumbFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderThumbProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderThumbProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderTrack.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderTrack.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderTrackFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderTrackFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderTrackProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderTrackProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderVerticalProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SliderVerticalProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Thumb.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Thumb.onHoverOut"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Track.onHoverIn"
+  },
+  {
+    "package": "@thestralui/slider",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Track.onHoverOut"
+  },
+  {
+    "package": "@thestralui/spacer",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Spacer.onHoverIn"
+  },
+  {
+    "package": "@thestralui/spacer",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Spacer.onHoverOut"
+  },
+  {
+    "package": "@thestralui/spinner",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Spinner.onHoverIn"
+  },
+  {
+    "package": "@thestralui/spinner",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Spinner.onHoverOut"
+  },
+  {
+    "package": "@thestralui/spinner",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SpinnerProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/spinner",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SpinnerProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added export . types ContentContainer"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added export . types ResponsiveGrid"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added export . types ResponsiveGridProps"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added export . types contentColumnStyle"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types XStack.onHoverIn"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types XStack.onHoverOut"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types XStackProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types XStackProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types YStack.onHoverIn"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types YStack.onHoverOut"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types YStackProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types YStackProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ZStack.onHoverIn"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ZStack.onHoverOut"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ZStackProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/stacks",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ZStackProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/static",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added export . types compilerBuildHash"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Switch.onHoverIn"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Switch.onHoverOut"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SwitchBaseProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SwitchBaseProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SwitchFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SwitchFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SwitchProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SwitchProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SwitchThumb.onHoverIn"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SwitchThumb.onHoverOut"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SwitchThumbBaseProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SwitchThumbBaseProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SwitchThumbFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SwitchThumbFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SwitchThumbProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/switch",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SwitchThumbProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Tabs.onHoverIn"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Tabs.onHoverOut"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsContent.onHoverIn"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsContent.onHoverOut"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsContentFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsContentFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsContentProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsContentProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsList.onHoverIn"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsList.onHoverOut"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsListFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsListFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsListProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsListProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsTab.onHoverIn"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsTab.onHoverOut"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsTabFrame.onHoverIn"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsTabFrame.onHoverOut"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsTabProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/tabs",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TabsTabProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/test-design-system",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MyMediaVariantText.onHoverIn"
+  },
+  {
+    "package": "@thestralui/test-design-system",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MyMediaVariantText.onHoverOut"
+  },
+  {
+    "package": "@thestralui/test-design-system",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MySizableText.onHoverIn"
+  },
+  {
+    "package": "@thestralui/test-design-system",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MySizableText.onHoverOut"
+  },
+  {
+    "package": "@thestralui/test-design-system",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MyStack.onHoverIn"
+  },
+  {
+    "package": "@thestralui/test-design-system",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types MyStack.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Em.onHoverIn"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Em.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types H1.onHoverIn"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types H1.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types H2.onHoverIn"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types H2.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types H3.onHoverIn"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types H3.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types H4.onHoverIn"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types H4.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types H5.onHoverIn"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types H5.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types H6.onHoverIn"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types H6.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Heading.onHoverIn"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Heading.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types HeadingProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types HeadingProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Paragraph.onHoverIn"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Paragraph.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ParagraphProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ParagraphProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SizableText.onHoverIn"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SizableText.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SizableTextProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types SizableTextProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Span.onHoverIn"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Span.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Strong.onHoverIn"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Strong.onHoverOut"
+  },
+  {
+    "package": "@thestralui/text",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TextParentStyles.fontVariationSettings"
+  },
+  {
+    "package": "@thestralui/toast",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ToastItemProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/toast",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ToastItemProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/toast",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ToastViewportProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/toast",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ToastViewportProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/toggle-group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ToggleGroup.onHoverIn"
+  },
+  {
+    "package": "@thestralui/toggle-group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ToggleGroup.onHoverOut"
+  },
+  {
+    "package": "@thestralui/toggle-group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ToggleGroupItemProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/toggle-group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ToggleGroupItemProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/toggle-group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ToggleGroupMultipleProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/toggle-group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ToggleGroupMultipleProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/toggle-group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ToggleGroupProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/toggle-group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ToggleGroupProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/toggle-group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ToggleGroupSingleProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/toggle-group",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types ToggleGroupSingleProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/tooltip",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TooltipContentProps.onHoverIn"
+  },
+  {
+    "package": "@thestralui/tooltip",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TooltipContentProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/visually-hidden",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types VisuallyHidden.onHoverIn"
+  },
+  {
+    "package": "@thestralui/visually-hidden",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types VisuallyHidden.onHoverOut"
+  }
+]

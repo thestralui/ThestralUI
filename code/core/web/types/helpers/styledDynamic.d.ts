@@ -1,7 +1,4 @@
-import type { GenericFonts, GetStyleState, LanguageContextType, StyledDynamic, StyledDynamicEnv, StyledDynamicFn, StyledDynamicProp } from '../types.js';
-export declare function getFontsForLanguage(fonts: GenericFonts, language: LanguageContextType): {
-    [x: string]: import("../index.js").GenericFont<string | number | symbol>;
-};
+import type { GetStyleState, StyledDynamic, StyledDynamicEnv, StyledDynamicFn, StyledDynamicProp } from '../types.js';
 export declare function isStyledDynamic(value: unknown): value is StyledDynamic;
 /**
  * `styled.dynamic<T>()` declares a typed variant prop that is consumed by

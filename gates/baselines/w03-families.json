@@ -5049,14 +5049,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4b2f49c4c00708f7f13871cb2ade4f2ea174ec4b665a201517d02738863cc1dc",
-      "path": "docs/reference/components/image/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Accessibility props.role.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "e64ad79cfe91be41eb3cf96c9a1c54cd75ca746699c18addbb37b0f1eff049c9",
       "path": "docs/reference/components/image/2.0.0.mdx",
       "rule": "S-39-site-missing",

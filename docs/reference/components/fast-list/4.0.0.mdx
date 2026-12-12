@@ -54,7 +54,9 @@ export function Route() {
 
 `estimatedItemSize` is a starting estimate for the row height or horizontal item width. It defaults to size token `4`, with a fallback of 44. The recycler measures rendered items, so rows may grow with their content. When using `getFixedItemSize`, include the trailing separator in each item's exact extent. The last item has no separator.
 
-Separators use the theme’s border color and border width token `1`, with a fallback thickness of one logical pixel. Pass `ItemSeparatorComponent` to customize them, or `null` to remove them. Scroll indicators follow the theme on iOS and use the browser’s color scheme on web. Android draws its system indicator.
+Vertical lists separate rows using the theme’s border color and border width token `1`, with a fallback thickness of one logical pixel. Pass `ItemSeparatorComponent` to customize the divider, or `null` to remove it. Horizontal lists omit dividers by default. The checkpoint example supplies a decorative vertical divider through `ItemSeparatorComponent` when the route is horizontal.
+
+Scroll indicators follow the theme on iOS and use the browser’s color scheme on web. Android draws its system indicator.
 
 Use `horizontal` with `dir="rtl"` for a route that starts at the right edge. Supply items in reading order and label each actionable row with its purpose. While a native screen reader is active, horizontal lists keep every row mounted so focus can reach offscreen items. Memory use then grows with the number of items.
 

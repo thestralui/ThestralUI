@@ -1,23 +1,115 @@
-import type { ColorTokens, GetProps, SpaceTokens, ThemeTokens } from '@thestralui/core'
+import type {
+  ColorTokens,
+  GetProps,
+  RNThestralUIViewNonStyleProps,
+  SpaceTokens,
+  StackStyleBase,
+  StaticConfigPublic,
+  TamaDefer,
+  ThemeTokens,
+  ThestralUIComponent,
+  ThestralUIElement,
+} from '@thestralui/core'
+import type { TypographyRole } from '@thestralui/web/typography'
+import type { SymbolEffect } from './appearanceModel'
+import type { MenuItem } from './menuModel'
 import type { YStack } from '@thestralui/stacks'
+import type { ReactNode } from 'react'
 
 export type GlassExtraProps = {
   /** `regular` frosts the backdrop; `clear` lets more of it through. Default `regular`. */
   glassStyle?: 'regular' | 'clear'
   /** Theme or color token that tints the material. */
   tint?: ColorTokens | ThemeTokens
-  /** iOS 26 Liquid Glass responds to touch. Other platforms ignore it. */
+  /** Explain why this surface requires an authored tint above 60% opacity. */
+  opaqueTint?: string
+  /** Let the system effect respond to touches on this enabled surface and its content. */
   interactive?: boolean
   /** Theme or color token drawn when no material is available or transparency is reduced. Default `background`. */
   surface?: ColorTokens | ThemeTokens
 }
 
-export type GlassProps = Omit<GetProps<typeof YStack>, keyof GlassExtraProps> &
-  GlassExtraProps
+type GlassHostProps = {
+  children?: ReactNode
+  rel?: string
+  download?: boolean | string
+}
+type MaterialFrame<Extra> = ThestralUIComponent<
+  TamaDefer,
+  ThestralUIElement,
+  Omit<RNThestralUIViewNonStyleProps, keyof GlassHostProps | keyof Extra> &
+    GlassHostProps &
+    Extra,
+  StackStyleBase,
+  {},
+  StaticConfigPublic
+>
+export type GlassComponent = MaterialFrame<GlassExtraProps> & {
+  Group: MaterialFrame<GlassGroupExtraProps>
+}
+type SurfaceProps = Omit<GetProps<typeof YStack>, keyof GlassHostProps> & GlassHostProps
+export type GlassProps = Omit<SurfaceProps, keyof GlassExtraProps> & GlassExtraProps
 
 export type GlassGroupExtraProps = {
   /** Space token: how close Liquid Glass children get before they merge. */
   spacing?: SpaceTokens
 }
 
-export type GlassGroupProps = GetProps<typeof YStack> & GlassGroupExtraProps
+export type GlassGroupProps = SurfaceProps & GlassGroupExtraProps
+
+export type GlassButtonProps = Omit<
+  GlassProps,
+  | 'interactive'
+  | 'size'
+  | 'glassStyle'
+  | 'onPress'
+  | 'onPressIn'
+  | 'onPressOut'
+  | 'onLongPress'
+  | 'onClick'
+> & {
+  /** Select the title's semantic size while preserving the native minimum touch target. */
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+  /** Override the size's role on every platform. The default size md uses label. */
+  typographyRole?: TypographyRole
+  /** Localized title drawn by the system button. */
+  title?: string
+  /** SF Symbol used by the iOS button. Supply children for custom fallback content. */
+  systemImage?: string
+  /** Additional leading SF Symbol in a title with a trailing disclosure. */
+  leadingSystemImage?: string
+  /** Decoration applied to the title text of an inline choice. */
+  titleUnderline?: 'dotted'
+  /** Preferred SF Symbol size in points. Icon-only controls fit the symbol inside their content margins. */
+  systemImageSize?: number
+  /** Ink for the iOS button's SF Symbol when it differs from its title. Prominent glass uses the system foreground. */
+  systemImageColor?: GlassProps['tint']
+  /** Animate a changed symbol or selection through the system button. */
+  symbolEffect?: SymbolEffect
+  /** Optical height of the iOS title button or solid fallback, centered in its full touch target. */
+  compactHeight?: number
+  /** Optical width of an icon-only iOS button when compactHeight is set. Defaults to its compact height. */
+  compactWidth?: number
+  imagePlacement?: 'leading' | 'trailing' | 'top'
+  'aria-pressed'?: boolean
+  /** Override the system Dynamic Type category for an app-requested accessibility size. */
+  contentSizeCategory?: 'accessibilityExtraExtraExtraLarge'
+  shape?: 'capsule' | 'roundedRectangle' | 'circle'
+  /** Override the iOS system button's material appearance over fixed artwork. Defaults to the current theme. */
+  materialAppearance?: 'light' | 'dark'
+  /** Backing tint of regular iOS glass during a sustained press over variable artwork. */
+  highlightedTint?: GlassProps['tint']
+  /** Native prominent glass adjusts its tint for legibility and uses the system title color. */
+  prominent?: boolean
+  /** Use an opaque system fill for a solid action alongside glass controls. */
+  filled?: boolean
+  /** Regular and drawn button content color. On prominent iOS glass UIKit selects the foreground for contrast. */
+  foregroundColor?: GlassProps['tint']
+  /** Keep an informational title legible when the iOS system control is disabled. */
+  disabledForegroundColor?: GlassProps['tint']
+  /** Menu owned by the button. The primary action opens it by default. */
+  menu?: readonly MenuItem[]
+  menuTrigger?: 'press' | 'longPress'
+  menuSelection?: 'single'
+  onPress?: () => void
+}

@@ -2,7 +2,6 @@
 // MIT License Copyright (c) 2020 Mo Gorhom
 // fixing SSR issue
 
-import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { getPortal, NativePortalHost, NativePortalProvider } from '@thestralui/native'
 import { startTransition } from '@thestralui/start-transition'
 import type { ReactNode } from 'react'
@@ -12,13 +11,14 @@ import React, {
   useCallback,
   useContext,
   useMemo,
-  useReducer,
+  useState,
 } from 'react'
 import { allPortalHosts, portalListeners } from './constants'
 
 interface PortalType {
   name: string
   node: ReactNode
+  owner?: symbol
 }
 
 enum ACTIONS {
@@ -37,12 +37,14 @@ export interface AddUpdatePortalAction {
   hostName: string
   portalName: string
   node: ReactNode
+  owner?: symbol
 }
 
 export interface RemovePortalAction {
   type: ACTIONS
   hostName: string
   portalName: string
+  owner?: symbol
 }
 
 export interface RegisterHostAction {
@@ -61,90 +63,49 @@ export type ActionTypes =
   | RegisterHostAction
   | UnregisterHostAction
 
-const registerHost = (state: Record<string, Array<PortalType>>, hostName: string) => {
-  if (!(hostName in state)) {
-    state[hostName] = []
-  }
-  return state
-}
+function reducer(state: Record<string, PortalType[]>, action: ActionTypes) {
+  const { hostName, type } = action
+  const host = Object.hasOwn(state, hostName) ? state[hostName] : undefined
+  const next = { ...state }
 
-const deregisterHost = (state: Record<string, Array<PortalType>>, hostName: string) => {
-  delete state[hostName]
-  return state
-}
-
-const addUpdatePortal = (
-  state: Record<string, Array<PortalType>>,
-  hostName: string,
-  portalName: string,
-  node: any
-) => {
-  if (!(hostName in state)) {
-    state = registerHost(state, hostName)
-  }
-
-  /**
-   * updated portal, if it was already added.
-   */
-  const index = state[hostName].findIndex((item) => item.name === portalName)
-  if (index !== -1) {
-    state[hostName][index].node = node
+  if (type === ACTIONS.REGISTER_HOST) {
+    if (!host) next[hostName] = []
+  } else if (type === ACTIONS.DEREGISTER_HOST) {
+    delete next[hostName]
   } else {
-    state[hostName].push({
-      name: portalName,
-      node,
-    })
-  }
-  return state
-}
-
-const removePortal = (
-  state: Record<string, Array<PortalType>>,
-  hostName: string,
-  portalName: string
-) => {
-  if (!(hostName in state)) {
-    if (process.env.NODE_ENV === 'development') {
-      console.info(
-        `Failed to remove portal '${portalName}', '${hostName}' was not registered!`
-      )
-    }
-    return state
-  }
-
-  const index = state[hostName].findIndex((item) => item.name === portalName)
-  if (index !== -1) state[hostName].splice(index, 1)
-  return state
-}
-
-const reducer = (state: Record<string, Array<PortalType>>, action: ActionTypes) => {
-  const { type } = action
-  switch (type) {
-    case ACTIONS.REGISTER_HOST:
-      return registerHost({ ...state }, action.hostName)
-    case ACTIONS.DEREGISTER_HOST:
-      return deregisterHost({ ...state }, action.hostName)
-    case ACTIONS.ADD_UPDATE_PORTAL:
-      return addUpdatePortal(
-        { ...state },
-        action.hostName,
-        (action as AddUpdatePortalAction).portalName,
-        (action as AddUpdatePortalAction).node
-      )
-    case ACTIONS.REMOVE_PORTAL:
-      return removePortal(
-        { ...state },
-        action.hostName,
-        (action as RemovePortalAction).portalName
-      )
-    default:
+    const { portalName, node, owner } = action as AddUpdatePortalAction
+    const index = host?.findIndex((item) => item.name === portalName) ?? -1
+    if (type === ACTIONS.ADD_UPDATE_PORTAL) {
+      const entries = host?.slice() ?? []
+      entries[index < 0 ? entries.length : index] = { name: portalName, node, owner }
+      next[hostName] = entries
+    } else if (type === ACTIONS.REMOVE_PORTAL) {
+      if (!host || index < 0 || (owner && host[index].owner !== owner)) {
+        if (process.env.NODE_ENV === 'development' && !host) {
+          console.info(
+            `Failed to remove portal '${portalName}', '${hostName}' was not registered!`
+          )
+        }
+        return state
+      }
+      if (host.length === 1) delete next[hostName]
+      else {
+        const entries = host.slice()
+        entries.splice(index, 1)
+        next[hostName] = entries
+      }
+    } else {
       return state
+    }
   }
+  return next
 }
 
-const PortalStateContext = createContext<Record<string, Array<PortalType>> | null>(null)
-const PortalDispatchContext = createContext<React.Dispatch<ActionTypes> | null>(null)
-const PortalProviderActiveContext = createContext(false)
+type PortalState = Record<string, PortalType[]>
+type PortalUpdate = (state: PortalState) => PortalState
+
+const PortalStateContext = createContext<PortalState | null>(null)
+const PortalDispatchContext = createContext<React.Dispatch<PortalUpdate> | null>(null)
 
 const usePortalState = (hostName: string) => {
   const state = useContext(PortalStateContext)
@@ -167,46 +128,25 @@ export const usePortal = (hostName = 'root') => {
     )
   }
 
-  //#region methods
-  const registerHost = useCallback(() => {
-    dispatch({
-      type: ACTIONS.REGISTER_HOST,
-      hostName: hostName,
-    })
-  }, [])
-
-  const deregisterHost = useCallback(() => {
-    dispatch({
-      type: ACTIONS.DEREGISTER_HOST,
-      hostName: hostName,
-    })
-  }, [])
-
-  const addUpdatePortal = useCallback((name: string, node: ReactNode) => {
-    dispatch({
-      type: ACTIONS.ADD_UPDATE_PORTAL,
-      hostName,
-      portalName: name,
-      node,
-    })
-  }, [])
-
-  const removePortal = useCallback((name: string) => {
-    dispatch({
-      type: ACTIONS.REMOVE_PORTAL,
-      hostName,
-      portalName: name,
-    })
-  }, [])
-  //#endregion
-
-  return {
-    registerHost,
-    deregisterHost,
-    addPortal: addUpdatePortal,
-    updatePortal: addUpdatePortal,
-    removePortal,
-  }
+  return useMemo(() => {
+    const publish = (action: ActionTypes) => dispatch((state) => reducer(state, action))
+    const addUpdatePortal = (name: string, node: ReactNode, owner?: symbol) =>
+      publish({
+        type: ACTIONS.ADD_UPDATE_PORTAL,
+        hostName,
+        portalName: name,
+        node,
+        owner,
+      })
+    return {
+      registerHost: () => publish({ type: ACTIONS.REGISTER_HOST, hostName }),
+      deregisterHost: () => publish({ type: ACTIONS.DEREGISTER_HOST, hostName }),
+      addPortal: addUpdatePortal,
+      updatePortal: addUpdatePortal,
+      removePortal: (name: string, owner?: symbol) =>
+        publish({ type: ACTIONS.REMOVE_PORTAL, hostName, portalName: name, owner }),
+    }
+  }, [dispatch, hostName])
 }
 
 export interface PortalProviderProps {
@@ -234,10 +174,10 @@ const PortalProviderComponent = ({
   shouldAddRootHost = true,
   children,
 }: PortalProviderProps) => {
-  const isAlreadyInProvider = useContext(PortalProviderActiveContext)
+  const parentDispatch = useContext(PortalDispatchContext)
 
   if (process.env.NODE_ENV === 'development') {
-    if (isAlreadyInProvider && shouldAddRootHost) {
+    if (parentDispatch && shouldAddRootHost) {
       console.warn(
         `[thestralui] Nested PortalProvider with shouldAddRootHost detected. ` +
           `This causes hydration mismatches. ThestralUIProvider from 'thestralui' already includes PortalProvider - ` +
@@ -246,29 +186,23 @@ const PortalProviderComponent = ({
     }
   }
 
-  const [state, dispatch] = useReducer(reducer, INITIAL_STATE)
-  const transitionDispatch = useMemo(() => {
-    const next = (value: any) => {
-      startTransition(() => {
-        dispatch(value)
-      })
-    }
-    return next as typeof dispatch
-  }, [dispatch])
+  const [state, setState] = useState<PortalState>(INITIAL_STATE)
+  const transitionDispatch = useCallback(
+    (update: PortalUpdate) => startTransition(() => setState(update)),
+    [setState]
+  )
 
   const portalState = getPortal().state
 
   // when teleport is enabled, use NativePortalProvider as the wrapper
   // the Gorhom context is still needed for fallback cases
   const content = (
-    <PortalProviderActiveContext.Provider value={true}>
-      <PortalDispatchContext.Provider value={transitionDispatch}>
-        <PortalStateContext.Provider value={state}>
-          {children}
-          {shouldAddRootHost && <PortalHost name={rootHostName} />}
-        </PortalStateContext.Provider>
-      </PortalDispatchContext.Provider>
-    </PortalProviderActiveContext.Provider>
+    <PortalDispatchContext.Provider value={transitionDispatch}>
+      <PortalStateContext.Provider value={state}>
+        {children}
+        {shouldAddRootHost && <PortalHost name={rootHostName} />}
+      </PortalStateContext.Provider>
+    </PortalDispatchContext.Provider>
   )
 
   // wrap with NativePortalProvider if teleport is available
@@ -316,38 +250,25 @@ export const PortalHost = memo(function PortalHost(props: PortalHostProps) {
 })
 
 function PortalHostWeb(props: PortalHostProps) {
-  // if not layout effect race issues
-  useIsomorphicLayoutEffect(() => {
-    return () => {
-      allPortalHosts.delete(props.name)
-    }
-  }, [props.name])
-
-  return (
-    <div
-      style={{ display: 'contents' }}
-      ref={(node) => {
-        if (node) {
-          allPortalHosts.set(props.name, node)
-          portalListeners[props.name]?.forEach((x) => x(node))
-        }
-      }}
-    />
+  const hostRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (!node) return
+      allPortalHosts.set(props.name, node)
+      portalListeners[props.name]?.forEach((listener) => listener(node))
+      return () => {
+        if (allPortalHosts.get(props.name) !== node) return
+        allPortalHosts.delete(props.name)
+        portalListeners[props.name]?.forEach((listener) => listener(null))
+      }
+    },
+    [props.name]
   )
+  return <div style={{ display: 'contents' }} ref={hostRef} />
 }
 
 function PortalHostNonNative(props: PortalHostProps) {
   const { name, forwardProps, render = defaultRenderer } = props
   const state = usePortalState(name)
-  const { registerHost, deregisterHost } = usePortal(props.name)
-
-  useIsomorphicLayoutEffect(() => {
-    registerHost()
-    return () => {
-      deregisterHost()
-    }
-  }, [])
-
   if (forwardProps) {
     return render(
       state.map((item) => {

@@ -153,6 +153,18 @@ every context you use.
 <PropsTable
   data={[
     {
+      name: 'accessibilityElementsHidden',
+      required: false,
+      type: 'boolean',
+      description: 'Hides the portal content from assistive technologies on iOS.',
+    },
+    {
+      name: 'accessibilityViewIsModal',
+      required: false,
+      type: 'boolean',
+      description: 'Asks VoiceOver to focus on the portal content.',
+    },
+    {
       name: 'zIndex',
       type: 'number',
       description: `Fixed z-index value for the portal.`,

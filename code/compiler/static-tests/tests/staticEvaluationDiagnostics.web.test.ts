@@ -10,10 +10,16 @@ import {
   bundleConfig,
   loadComponentsInner,
   loadComponentsInnerSync,
+  type LoadedComponents,
+  type ThestralUIProjectInfo,
 } from '../../static/src/extractor/bundleConfig'
 import { getThestralUIConfigPathFromOptionsConfig } from '../../static/src/extractor/getThestralUIConfigPathFromOptionsConfig'
 import { registerRequire } from '../../static/src/registerRequire'
 import { thestraluiStaticEvaluationModules } from '../../static/src/staticEvaluationIgnoredModules'
+
+type DiscoveredConfig = Pick<ThestralUIProjectInfo, 'dependencies'> & {
+  components: LoadedComponents[]
+}
 
 const root = mkdtempSync(join(tmpdir(), 'thestralui-static-evaluation-'))
 const driverRoot = join(root, 'driver')
@@ -52,6 +58,51 @@ afterAll(() => {
 })
 
 describe('static evaluation diagnostics', () => {
+  test('loads native glass components in Node without initializing the device bridge', async () => {
+    const entry = join(driverRoot, 'glass-controls.ts')
+    writeFileSync(
+      entry,
+      "export { Glass } from '@thestralui/glass'\nexport { GlassButton } from '@thestralui/glass/action'\n"
+    )
+    const result: DiscoveredConfig | undefined = await bundleConfig(
+      {
+        root: process.cwd(),
+        config: 'tests/lib/thestralui.config.cjs',
+        components: [entry],
+        platform: 'native',
+        nativePlatform: 'ios',
+      },
+      true
+    )
+    expect(result?.components.some(({ nameToInfo }) => 'GlassButton' in nameToInfo)).toBe(
+      true
+    )
+    expect(result?.dependencies).not.toEqual(
+      expect.arrayContaining([expect.stringContaining('/expo-modules-core/')])
+    )
+  })
+
+  test('discovers Sheet without loading the device-only Material window during extraction', async () => {
+    const entry = join(driverRoot, 'material-controls.ts')
+    writeFileSync(entry, "export { SheetContainer } from '@thestralui/sheet'\n")
+    const result: DiscoveredConfig | undefined = await bundleConfig(
+      {
+        root: process.cwd(),
+        config: 'tests/lib/thestralui.config.cjs',
+        components: [entry],
+        platform: 'native',
+        nativePlatform: 'android',
+      },
+      true
+    )
+    expect(
+      result?.components.some(({ nameToInfo }) => 'SheetContainer' in nameToInfo)
+    ).toBe(true)
+    expect(result?.dependencies).not.toEqual(
+      expect.arrayContaining([expect.stringContaining('/react-native-screens/')])
+    )
+  })
+
   test.each(['native', 'web'] as const)(
     'bundles the reanimated compiler driver for %s config evaluation',
     async (platform) => {

@@ -58,6 +58,7 @@ export declare const nonAnimatableStyleProps: {
     fontFamily: true;
     fontStyle: true;
     fontVariant: true;
+    fontVariationSettings: true;
     gridColumn: true;
     gridColumnEnd: true;
     gridColumnGap: true;
@@ -203,6 +204,7 @@ export declare const stylePropsTextOnly: {
     fontSize: true;
     fontStyle: true;
     fontVariant: true;
+    fontVariationSettings: true;
     fontWeight: true;
     letterSpacing: true;
     lineHeight: true;

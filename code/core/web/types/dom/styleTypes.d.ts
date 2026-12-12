@@ -348,6 +348,7 @@ interface TextStyle {
     fontSize?: number;
     fontStyle?: 'normal' | 'italic';
     fontVariant?: readonly FontVariantValue[];
+    fontVariationSettings?: string | Readonly<Record<string, number>>;
     fontWeight?: 'normal' | 'bold' | '100' | '200' | '300' | '400' | '500' | '600' | '700' | '800' | '900' | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 'ultralight' | 'thin' | 'light' | 'medium' | 'regular' | 'semibold' | 'condensedBold' | 'condensed' | 'heavy' | 'black';
     letterSpacing?: number;
     lineHeight?: number | Px | `${number}`;

@@ -1,0 +1,12 @@
+import { type ReactNode } from 'react';
+import type { ViewStyle } from 'react-native';
+import type { NavigationBarProps, NavigationSearchFieldProps, NavigationToolbarProps } from './stackTypes.js';
+export declare function DrawnNavigationBar({ title, subtitle, titleMenu, titleRole, backgroundColor, foregroundColor, largeTitle, back, leading, trailing, columnStyle, compactTitle, toolbarSlot, }: NavigationBarProps & {
+    columnStyle?: ViewStyle;
+    compactTitle?: boolean;
+    toolbarSlot?: ReactNode;
+}): import("react").JSX.Element;
+export declare function ToolbarGroups({ groups }: Pick<NavigationToolbarProps, 'groups'>): import("react").JSX.Element[];
+export declare function DrawnNavigationToolbar({ groups, hidden }: NavigationToolbarProps): import("react").JSX.Element | null;
+export declare function DrawnSearchField({ value, onChangeText, label, placeholder, autoFocus, onFocusChange, onSubmit, testID, dismissLabel, dismissTestID, dismissOnChange, }: NavigationSearchFieldProps): import("react").JSX.Element;
+//# sourceMappingURL=stackFallback.d.ts.map

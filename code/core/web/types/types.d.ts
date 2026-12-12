@@ -44,7 +44,7 @@ export type ThestralUIComponentState = {
     group?: Record<string, ChildGroupState>;
     hasDynGroupChildren?: boolean;
 };
-export type Role = 'alert' | 'alertdialog' | 'application' | 'article' | 'banner' | 'button' | 'cell' | 'checkbox' | 'columnheader' | 'combobox' | 'complementary' | 'contentinfo' | 'definition' | 'dialog' | 'directory' | 'document' | 'feed' | 'figure' | 'form' | 'grid' | 'group' | 'heading' | 'img' | 'link' | 'list' | 'listitem' | 'log' | 'main' | 'marquee' | 'math' | 'menu' | 'menubar' | 'menuitem' | 'meter' | 'navigation' | 'none' | 'note' | 'option' | 'presentation' | 'progressbar' | 'radio' | 'radiogroup' | 'region' | 'row' | 'rowgroup' | 'rowheader' | 'scrollbar' | 'searchbox' | 'separator' | 'slider' | 'spinbutton' | 'status' | 'summary' | 'switch' | 'tab' | 'table' | 'tablist' | 'tabpanel' | 'term' | 'timer' | 'toolbar' | 'tooltip' | 'tree' | 'treegrid' | 'treeitem';
+export type Role = 'alert' | 'alertdialog' | 'application' | 'article' | 'banner' | 'button' | 'cell' | 'checkbox' | 'columnheader' | 'combobox' | 'complementary' | 'contentinfo' | 'definition' | 'dialog' | 'directory' | 'document' | 'feed' | 'figure' | 'form' | 'grid' | 'group' | 'heading' | 'img' | 'link' | 'list' | 'listitem' | 'log' | 'main' | 'marquee' | 'math' | 'menu' | 'menubar' | 'menuitem' | 'menuitemcheckbox' | 'meter' | 'navigation' | 'none' | 'note' | 'option' | 'presentation' | 'progressbar' | 'radio' | 'radiogroup' | 'region' | 'row' | 'rowgroup' | 'rowheader' | 'scrollbar' | 'searchbox' | 'separator' | 'slider' | 'spinbutton' | 'status' | 'summary' | 'switch' | 'tab' | 'table' | 'tablist' | 'tabpanel' | 'term' | 'timer' | 'toolbar' | 'tooltip' | 'tree' | 'treegrid' | 'treeitem';
 export type ThestralUIComponentPropsBaseBase = {
     target?: string;
     htmlFor?: string;
@@ -162,6 +162,8 @@ export interface WebOnlyPressEvents {
     onLongPress?: PressableProps['onLongPress'];
     onPressIn?: PressableProps['onPress'];
     onPressOut?: PressableProps['onPress'];
+    onHoverIn?: DivAttributes['onMouseEnter'];
+    onHoverOut?: DivAttributes['onMouseLeave'];
     onMouseEnter?: DivAttributes['onMouseEnter'];
     onMouseLeave?: DivAttributes['onMouseLeave'];
     onMouseDown?: DivAttributes['onMouseDown'];
@@ -215,8 +217,14 @@ export type ThemeProviderProps = {
      */
     isSubtreeRoot?: boolean;
 };
+export type ThemeScope = {
+    id: string;
+    current: ThemeState;
+    layer?: UseThemeWithStateProps['_themeUpdate'];
+};
 export type ThemeState = {
-    parentScope?: string | ThemeState;
+    rootScheme?: 'light' | 'dark';
+    parentScope?: string | ThemeState | ThemeScope;
     id: string;
     name: string;
     theme: ThemeParsed;
@@ -319,6 +327,16 @@ export type ComponentContextI = NativeTextContext & {
     } | null;
 };
 export type ThestralUIComponentStateRef = {
+    webPress?: {
+        active?: boolean;
+        touchId?: number;
+        cancel?: (event: Event) => void;
+        lastTouch?: number;
+        suppressClick?: boolean;
+        timer?: ReturnType<typeof setTimeout>;
+        onLongPress?: (event: any) => void;
+    };
+    layoutDisconnected?: boolean;
     startedUnhydrated: boolean;
     optimizeForFirstRender?: boolean;
     host?: ThestralUIElement;
@@ -923,6 +941,9 @@ export type CreateThestralUIProps = {
      * be literals; per-scheme values via { light, dark }.
      */
     variables?: GenericVariables;
+    /** Increased contrast overrides by theme name. Descendant themes inherit the overrides.
+     * A value may be a literal colour or another colour key in the current theme. */
+    highContrastThemes?: Record<string, Record<string, string>>;
     settings?: Partial<GenericThestralUISettings>;
     /**
      * the control size ladder: rung names become the accepted `size` values.
@@ -1832,7 +1853,8 @@ export type StaticComponentObject<Props, Ref, NonStyledProps, BaseStyles extends
     resolve(resolver: StyledResolver<Props extends TamaDefer ? GetFinalProps<NonStyledProps, BaseStyles, VariantProps> : Props, WithThemeAndShorthands<BaseStyles, {}>>): ThestralUIComponent<Props, Ref, NonStyledProps, BaseStyles, VariantProps, ParentStaticProperties>;
 };
 export type ThestralUIComponentExpectingVariants<Props = {}, Variants extends object = {}> = ThestralUIComponent<Props, any, any, any, Variants>;
-export type ThestralUIProviderProps = Omit<ThemeProviderProps, 'children'> & {
+export type ThestralUIProviderProps = Omit<ThemeProviderProps, 'children' | 'defaultTheme'> & {
+    defaultTheme?: ThemeProviderProps['defaultTheme'];
     config?: ThestralUIInternalConfig;
     disableInjectCSS?: boolean;
     children?: ReactNode;
@@ -1928,6 +1950,10 @@ export type StaticConfigPublic = {
      * Auto-detected, but can override. Wraps children to space them on top
      */
     isZStack?: boolean;
+    /** @internal The native host measures and fits its own material shape. */
+    ownsNativeRadius?: boolean;
+    /** @internal Host prop enabling system-owned press feedback. */
+    ownsNativePress?: string;
     /** Native-only marker for components backed by a React Native host. */
     isReactNative?: boolean;
     /**

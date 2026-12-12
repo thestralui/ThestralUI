@@ -16,7 +16,7 @@ AdaptConfig = export type AdaptConfig = Pick<AdaptProps, 'when' | 'platform'>;
 AdaptContents = AdaptContents: ({ scope, ...rest }: {
     scope?: string;
 }) => React.JSX.Element
-AdaptContext = AdaptContext: import("@thestralui/core").StyledContext<AdaptParentContextI, "Contents" | "active" | "handoff" | "portalName" | "registerContents" | "registerRenderCallback" | "registerTarget" | "scopeName" | "setAdaptConfig" | "slot" | "targetFullyHidden" | "unregisterContents" | "unregisterRenderCallback" | "unregisterTarget">
+AdaptContext = AdaptContext: StyledContext<AdaptParentContextI, AdaptContextKey>
 AdaptParent = AdaptParent: ({ children, adaptChildren, Contents, scope, open, onOpenChange, state, }: AdaptParentProps) => React.JSX.Element
 AdaptParentContextI = export type AdaptParentContextI = {
     Contents: Component;

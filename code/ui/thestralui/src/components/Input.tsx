@@ -13,6 +13,7 @@ import {
   Theme,
   type ThemeName,
 } from '@thestralui/core'
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { Input as UiInput, TextArea as UiTextArea } from '@thestralui/input'
 
 export type InputSize = ComponentSize | boolean
@@ -26,6 +27,7 @@ const fieldSize = styled.dynamic<NamedSize | boolean>((value) => {
   if (!preset?.fontSize) return
   const { paddingInline, paddingBlock, radius, fontSize } = preset
   return {
+    ...nativeControlTarget.minimumFrame,
     paddingInline,
     paddingBlock,
     borderRadius: radius,

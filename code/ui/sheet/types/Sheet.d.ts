@@ -36,9 +36,9 @@ type ExtraBackgroundProps = {
 export declare const SheetBackground: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "disableHideBottomOverflow" | "scope"> & Omit<ExtraBackgroundProps, "scope"> & {
     scope?: import("./types.js").SheetScopes;
 }, import("@thestralui/core").StackStyleBase, Omit<{}, "disableHideBottomOverflow" | "scope">, import("@thestralui/core").StaticConfigPublic>;
-export declare const SheetRoot: import("@thestralui/compose-refs").RefComponent<RNView, SheetProps>;
-export declare const Sheet: import("@thestralui/helpers").Combined<import("@thestralui/compose-refs").RefComponent<RNView, SheetProps>, {
-    Root: import("@thestralui/compose-refs").RefComponent<RNView, SheetProps>;
+export declare const SheetRoot: import("@thestralui/core").RefComponent<RNView, SheetProps>;
+export declare const Sheet: import("@thestralui/core").Combined<import("@thestralui/core").RefComponent<RNView, SheetProps>, {
+    Root: import("@thestralui/core").RefComponent<RNView, SheetProps>;
     Controlled: FunctionComponent<Omit<SheetProps, 'open' | 'onOpenChange'> & {
         ref?: Ref<RNView>;
     }> & {

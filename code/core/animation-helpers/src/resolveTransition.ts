@@ -99,7 +99,11 @@ export function forAnimationState(
 
 function timeToMs(value: string): number {
   // the grammar guarantees a `<number>ms` or `<number>s` token here
-  return value.endsWith('ms') ? Number.parseFloat(value) : Number.parseFloat(value) * 1000
+  return Number.parseFloat(value) * (value.endsWith('ms') ? 1 : 1000)
+}
+
+function numberValue(value: unknown) {
+  return typeof value === 'number' ? value : undefined
 }
 
 function springTiming(
@@ -107,15 +111,15 @@ function springTiming(
   bounce: number,
   extra?: Record<string, unknown>
 ): DriverTiming {
-  const mass = typeof extra?.mass === 'number' ? extra.mass : 1
+  const mass = numberValue(extra?.mass) ?? 1
   const physics = springFromDurationBounce({ duration: durationMs, bounce }, mass)
   return {
     kind: 'spring',
     durationMs,
     bounce,
     // authored physics win over the derived pair, so the escape hatch is exact
-    stiffness: typeof extra?.stiffness === 'number' ? extra.stiffness : physics.stiffness,
-    damping: typeof extra?.damping === 'number' ? extra.damping : physics.damping,
+    stiffness: numberValue(extra?.stiffness) ?? physics.stiffness,
+    damping: numberValue(extra?.damping) ?? physics.damping,
     mass,
     extra,
   }
@@ -141,40 +145,35 @@ export function presetToTiming(preset: unknown): DriverTiming | null {
 
   if (!preset || typeof preset !== 'object') return null
   const config = preset as Record<string, unknown>
-  const duration = typeof config.duration === 'number' ? config.duration : undefined
-  const hasPhysics =
-    typeof config.stiffness === 'number' || typeof config.damping === 'number'
+  const duration = numberValue(config.duration)
+  const stiffness = numberValue(config.stiffness)
+  const damping = numberValue(config.damping)
+  const bounce = numberValue(config.bounce)
 
-  const stiffness = typeof config.stiffness === 'number' ? config.stiffness : undefined
-  const damping = typeof config.damping === 'number' ? config.damping : undefined
-
-  const isSpring =
-    config.type === 'spring' || typeof config.bounce === 'number' || hasPhysics
-
-  if (isSpring) {
-    const mass = typeof config.mass === 'number' ? config.mass : 1
+  if (
+    config.type === 'spring' ||
+    bounce !== undefined ||
+    stiffness !== undefined ||
+    damping !== undefined
+  ) {
+    const mass = numberValue(config.mass) ?? 1
     if (stiffness !== undefined) {
-      const canonical = springToDurationBounce({
+      const physics = {
         stiffness,
         damping: damping ?? 2 * Math.sqrt(stiffness * mass),
         mass,
-      })
+      }
+      const canonical = springToDurationBounce(physics)
       return {
         kind: 'spring',
         durationMs: duration ?? canonical.duration,
-        bounce: typeof config.bounce === 'number' ? config.bounce : canonical.bounce,
-        stiffness,
-        damping: damping ?? 2 * Math.sqrt(stiffness * mass),
-        mass,
+        bounce: bounce ?? canonical.bounce,
+        ...physics,
         extra: config,
       }
     }
     if (duration !== undefined) {
-      return springTiming(
-        duration,
-        typeof config.bounce === 'number' ? config.bounce : 0,
-        config
-      )
+      return springTiming(duration, bounce ?? 0, config)
     }
     return null
   }
@@ -215,15 +214,12 @@ function timingToDriver(
 
   // authored overrides land on top of the preset, in the preset's own terms
   const overrides = timing.config as Record<string, unknown>
-  if (base.kind === 'spring' || typeof overrides.bounce === 'number') {
-    const overrideDuration =
-      typeof overrides.duration === 'number'
-        ? overrides.duration
-        : typeof overrides.duration === 'string'
-          ? timeToMs(overrides.duration)
-          : undefined
-    const overrideBounce =
-      typeof overrides.bounce === 'number' ? overrides.bounce : undefined
+  const overrideDuration =
+    typeof overrides.duration === 'string'
+      ? timeToMs(overrides.duration)
+      : numberValue(overrides.duration)
+  const overrideBounce = numberValue(overrides.bounce)
+  if (base.kind === 'spring' || overrideBounce !== undefined) {
     const durationMs = overrideDuration ?? base.durationMs
     const bounce = overrideBounce ?? (base.kind === 'spring' ? base.bounce : 0)
     let carried = base.kind === 'spring' ? base.extra : undefined
@@ -240,12 +236,7 @@ function timingToDriver(
 
   return {
     kind: 'timing',
-    durationMs:
-      typeof overrides.duration === 'number'
-        ? overrides.duration
-        : typeof overrides.duration === 'string'
-          ? timeToMs(overrides.duration)
-          : base.durationMs,
+    durationMs: overrideDuration ?? base.durationMs,
     easing: typeof overrides.easing === 'string' ? overrides.easing : base.easing,
   }
 }
@@ -341,16 +332,14 @@ function buildResolved(
   }
   if (parsed.value.kind !== 'transition') return emptyResolved
 
+  const resolveState = (entries?: readonly TransitionEntry[]) =>
+    entries ? fromEntries(entries, animations, shorthands, null, null) : null
   return fromEntries(
     parsed.value.entries,
     animations,
     shorthands,
-    parsed.value.enter
-      ? fromEntries(parsed.value.enter, animations, shorthands, null, null)
-      : null,
-    parsed.value.exit
-      ? fromEntries(parsed.value.exit, animations, shorthands, null, null)
-      : null
+    resolveState(parsed.value.enter),
+    resolveState(parsed.value.exit)
   )
 }
 
@@ -489,13 +478,7 @@ export function entryToCSS(entry: ResolvedEntry): string {
  */
 export function toCSSTransition(resolved: ResolvedTransition): string | undefined {
   if (resolved.none) return 'none'
-  if (!resolved.entries.length) return undefined
-
-  let out = ''
-  for (const entry of resolved.entries) {
-    out += `${out ? ', ' : ''}${entryToCSS(entry)}`
-  }
-  return out || undefined
+  return resolved.entries.map(entryToCSS).join(', ') || undefined
 }
 
 // see `transitionResolver.ts`: this is what keeps the grammar out of a bundle

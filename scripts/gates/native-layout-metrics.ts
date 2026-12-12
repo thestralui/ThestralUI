@@ -1,0 +1,105 @@
+import { writeFileSync } from 'node:fs'
+
+// The two Apple packages are separate CocoaPods modules. Keep their shared point
+// values here and emit a typed, self-contained bridge for each installable package.
+const apple = { minimumHitTarget: 44, minimumFittingDimension: 1 }
+const glass = {
+  segmentSelectionClearance: 3,
+  buttonImageGap: 4,
+  directionalDisclosureXHeight: 0.8,
+  roundedButtonRadius: 12,
+  listRowEstimate: 48,
+  accessoryGap: 8,
+  compactRowLineHeight: 28,
+  listAccessorySymbol: 21,
+  popoverWidth: 360,
+  maximumPopoverHeight: 680,
+  minimumSheetHeight: 72,
+  sheetHandleInset: 20,
+  circularGaugeSize: 52,
+  linearGaugeHeight: 18,
+  chartBarRadius: 2,
+  chartAxisSpacing: 6,
+}
+const navigation = {
+  profileImageSize: 34,
+  itemSymbolSize: 18,
+  itemImageSize: 20,
+  titleLineGap: 1,
+  titleImageGap: 5,
+  titleVerticalInset: 9,
+  titleHorizontalInset: 8,
+  avatarStroke: 1,
+  compactActionGap: 6,
+  actionLabelReservation: 52,
+  itemVerticalInset: 2,
+  glassItemHorizontalInset: 3,
+  plainItemLeadingInset: 4,
+  plainItemImageGap: 10,
+  searchAccessorySymbol: 13,
+  searchAccessoryGap: 4,
+  searchAccessoryVerticalInset: 2,
+  searchAccessoryLeadingInset: 6,
+  searchAccessoryTrailingInset: 8,
+  searchAccessoryMargin: 7,
+  compactSearchTopInset: 3,
+}
+const material = {
+  zero: 0,
+  minimumFittingDimension: 1,
+  minimumHitTarget: 48,
+  colorSwatchSize: 24,
+  pickerGap: 8,
+  dialogInset: 24,
+  dialogSwatchRadius: 12,
+  dialogSwatchHeight: 40,
+  chartAxisGutter: 8,
+  chartPlotInset: 4,
+  chartAxisTopInset: 2,
+  chartLabelGap: 6,
+  chartAxisLabelOffset: 5,
+  chartBarMaximum: 42,
+  chartLineWidth: 2.5,
+  chartBarRadius: 2,
+  chartPointRadius: 4,
+  chartLabelInset: 2,
+  segmentDividerPixels: 1,
+}
+
+const notice = '// Generated from scripts/gates/native-layout-metrics.ts.\n'
+function swift(metrics: Record<string, number>) {
+  return (
+    notice +
+    'import CoreGraphics\n\nenum PlatformLayout {\n' +
+    Object.entries({ ...apple, ...metrics })
+      .map(([name, value]) => '  static let ' + name + ': CGFloat = ' + value)
+      .join('\n') +
+    '\n}\n'
+  )
+}
+function kotlin(metrics: Record<string, number>) {
+  return (
+    notice +
+    'package ui.thestral.presentation\n\ninternal object PlatformLayout {\n' +
+    Object.entries(metrics)
+      .map(
+        ([name, value]) =>
+          '  const val ' + name + ' = ' + value + (Number.isInteger(value) ? '' : 'f')
+      )
+      .join('\n') +
+    '\n}\n'
+  )
+}
+
+export const nativeMetricFiles = new Map([
+  ['code/ui/glass/ios/PlatformLayout.swift', swift(glass)],
+  ['code/ui/native-nav-theme/ios/PlatformLayout.swift', swift(navigation)],
+  [
+    'code/ui/glass/android/src/main/java/ui/thestral/presentation/PlatformLayout.kt',
+    kotlin(material),
+  ],
+])
+
+if (import.meta.main && process.argv.includes('--write')) {
+  for (const [path, source] of nativeMetricFiles) writeFileSync(path, source)
+}

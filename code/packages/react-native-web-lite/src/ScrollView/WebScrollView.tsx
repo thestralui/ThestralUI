@@ -15,18 +15,8 @@ const View = LiteView as any
 // react-native-web-lite) so @thestralui/scroll-view no longer pulls react-native
 // into web bundles. the native implementation lives in ScrollView.native.tsx.
 
-export interface ScrollViewMethods {
-  getScrollResponder: () => any
-  getScrollableNode: () => HTMLElement
-  getInnerViewNode: () => HTMLElement
-  getInnerViewRef: () => HTMLElement
-  getNativeScrollRef: () => HTMLElement
-  scrollTo: (options?: { x?: number; y?: number; animated?: boolean }) => void
-  scrollToEnd: (options?: { animated?: boolean }) => void
-  flashScrollIndicators: () => void
-}
-
-export type ScrollViewRef = HTMLElement & ScrollViewMethods
+export type { ScrollViewMethods, ScrollViewRef } from './types'
+import type { ScrollViewRef } from './types'
 
 function mergeRefs(...refs: any[]) {
   return (node: any) => {

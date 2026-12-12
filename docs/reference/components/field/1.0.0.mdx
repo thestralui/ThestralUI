@@ -235,6 +235,18 @@ Contains the field state and validation behavior. It accepts
 <PropsTable
   data={[
     {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
+    {
       name: 'name',
       type: 'string',
       description: `The key used when Form projects submitted values and external errors.`,
@@ -292,6 +304,18 @@ Renders the current validation or Form error when the field is invalid.
 <PropsTable
   data={[
     {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
+    {
       name: 'match',
       type: 'boolean | keyof FieldValidityState',
       description: `Shows for all errors by default, for one ValidityState key, or always when true.`,
@@ -305,6 +329,18 @@ Creates label and description scope for one member of a grouped field.
 
 <PropsTable
   data={[
+    {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
     {
       name: 'disabled',
       type: 'boolean',

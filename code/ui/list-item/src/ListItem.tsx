@@ -1,3 +1,4 @@
+import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { labelTruncation } from '@thestralui/helpers-thestralui/labelTruncation'
 import { getThemedIconSize, useGetThemedIcon } from '@thestralui/helpers-thestralui'
 import { YStack } from '@thestralui/stacks'
@@ -7,13 +8,14 @@ import type { ColorTokens, ComponentSize, GetProps } from '@thestralui/web'
 import {
   createStyledContext,
   getConfig,
+  isAndroid,
   resolveSizing,
   splitStyleProps,
   styled,
   View,
 } from '@thestralui/web'
 import type { FunctionComponent, JSX, ReactNode } from 'react'
-import { useId } from 'react'
+import { Children, useId } from 'react'
 
 type IconProp = JSX.Element | FunctionComponent<{ color?: any; size?: any }> | null
 
@@ -89,6 +91,8 @@ export type ListItemIconProps = {
  * The props `useListItem` reads and replaces, so exactly what its result omits.
  */
 type ListItemConsumedProps = {
+  /** A controlled choice row with a platform selection accessory. */
+  checked?: boolean
   children?: ReactNode
   icon?: IconProp
   iconAfter?: IconProp
@@ -146,6 +150,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   })
   const {
     children,
+    checked,
     icon,
     iconAfter,
     iconSize,
@@ -156,12 +161,25 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   } = listItemProps
   const { noTextWrap, textProps, ...textStyleProps } = wrappedTextProps
   const host: GetProps<typeof ListItemFrame> = frameProps
+  const labelChoice =
+    checked !== undefined &&
+    !icon &&
+    !iconAfter &&
+    (children == null || (!title && !subTitle && Children.count(children) === 1))
+  const webChoice =
+    process.env.THESTRALUI_TARGET === 'web' &&
+    checked !== undefined &&
+    (host.onPress || host.onClick) &&
+    [undefined, 'li', 'div', 'span'].some((tag) => tag === host.render) &&
+    !host.asChild
   const fallbackId = useId()
   const nameFromContents =
     process.env.THESTRALUI_TARGET === 'web' &&
     (host.onPress || host.onClick || host.onLongPress) &&
     !host['aria-label'] &&
-    !host['aria-labelledby']
+    !host.accessibilityLabel &&
+    !host['aria-labelledby'] &&
+    !host.accessibilityLabelledBy
 
   // the frame publishes size and color to every part below it, but an `icon`
   // prop is themed here, before the frame renders, so it reads them itself
@@ -182,7 +200,39 @@ export function useListItem<Props extends ListItemBehaviorProps>(
 
   return {
     props: {
+      ...(labelChoice && {
+        flexDirection: 'row' as const,
+        alignItems: 'center' as const,
+      }),
       ...frameProps,
+      ...(process.env.THESTRALUI_TARGET === 'native' &&
+        !host.role &&
+        !host.accessibilityRole &&
+        (host.onPress || host.onLongPress) && {
+          role: 'button',
+        }),
+      ...(checked !== undefined && {
+        ...(!host.role && !host.accessibilityRole && { role: 'checkbox' as const }),
+        'aria-checked': checked,
+        accessibilityState: { ...host.accessibilityState, checked },
+      }),
+      ...(webChoice && {
+        tabIndex: host.disabled ? -1 : (host.tabIndex ?? 0),
+        ...(!host.disabled &&
+          !host.onKeyDown &&
+          !host.onKeyUp && {
+            onKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+              if (
+                event.currentTarget === event.target &&
+                !event.nativeEvent.isComposing &&
+                (event.key === 'Enter' || event.key === ' ')
+              ) {
+                event.preventDefault()
+                if (!event.repeat) event.currentTarget.click()
+              }
+            },
+          }),
+      }),
       ...(nameFromContents && {
         id: host.id ?? fallbackId,
         'aria-labelledby': host.id ?? fallbackId,
@@ -191,7 +241,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
       children: (
         <>
           {icon ? getThemedIcon(icon) : null}
-          {title || subTitle ? (
+          {title || subTitle || labelChoice ? (
             <YStack flexGrow={1} flexShrink={1} minWidth={0}>
               {typeof title === 'string' ? (
                 <ListItemTitle {...textStyleProps} {...textProps}>
@@ -213,6 +263,30 @@ export function useListItem<Props extends ListItemBehaviorProps>(
             wrappedChildren
           )}
           {iconAfter ? getThemedIcon(iconAfter) : null}
+          {checked !== undefined && (
+            <View
+              aria-hidden
+              accessible={false}
+              pointerEvents="none"
+              width={20}
+              height={20}
+              flexShrink={0}
+              alignItems="center"
+              justifyContent="center"
+              borderWidth={isAndroid ? 2 : 0}
+              borderRadius={isAndroid ? '1' : 0}
+              borderColor="color"
+              backgroundColor={isAndroid && checked ? 'color' : 'transparent'}
+            >
+              {checked && (
+                <ControlSymbol
+                  name="check"
+                  color={isAndroid ? 'background' : 'color'}
+                  size={isAndroid ? 14 : 20}
+                />
+              )}
+            </View>
+          )}
         </>
       ),
     },

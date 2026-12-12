@@ -1,27 +1,16 @@
 /**
  * Web event handling - maps RN-style events to DOM events
  */
+import type { ThestralUIComponentStateRef } from './types.js';
 import type { ThestralUIComponentEvents } from './interfaces/ThestralUIComponentEvents.js';
 type EventKeys = keyof ThestralUIComponentEvents;
 type EventLikeObject = {
     [key in EventKeys]?: any;
 };
-export declare function getWebEvents<E extends EventLikeObject>(events: E, webStyle?: boolean): {
+export declare function getWebEvents<E extends EventLikeObject>(events: E, instance: ThestralUIComponentStateRef, hostProps: Record<string, any>, webStyle?: boolean): {
     [x: string]: any;
     onMouseEnter: any;
     onMouseLeave: any;
-    onMouseDown: ((e: {
-        timeStamp: number;
-    }) => void) | undefined;
-    onMouseUp: ((e: {
-        timeStamp: number;
-    }) => void) | undefined;
-    onTouchStart: ((e: {
-        timeStamp: number;
-    }) => void) | undefined;
-    onTouchEnd: ((e: {
-        timeStamp: number;
-    }) => void) | undefined;
     onFocus: any;
     onBlur: any;
 };

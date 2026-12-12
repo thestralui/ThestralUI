@@ -8,16 +8,21 @@
  */
 
 import * as React from 'react'
-import { View, createThestralUI, getSplitStyles } from '@thestralui/core'
+import {
+  Text,
+  View,
+  ThestralUIProvider,
+  createThestralUI,
+  getSplitStyles,
+  isAndroid,
+} from '@thestralui/core'
 import { render } from '@testing-library/react-native'
-import { beforeAll, describe, expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 
 import { createOptimizedView } from '../core/src/createOptimizedView.native'
 import config from '../config-default'
 
-beforeAll(() => {
-  createThestralUI(config.getDefaultThestralUIConfig('native'))
-})
+const nativeConfig = createThestralUI(config.getDefaultThestralUIConfig('native'))
 
 function getSplitStylesFor(props: Record<string, any>, Component = View) {
   return getSplitStyles(
@@ -47,9 +52,12 @@ function getSplitStylesFor(props: Record<string, any>, Component = View) {
 const TextAncestor = React.createContext(false)
 
 function OptimizedViewProbe({ viewProps }: { viewProps: Record<string, any> }) {
-  return createOptimizedView(null, viewProps, {
-    TextAncestor,
-  }) as React.ReactElement<any>
+  return createOptimizedView(
+    null,
+    viewProps,
+    { TextAncestor },
+    false
+  ) as React.ReactElement<any>
 }
 
 function getOptimizedViewProps(viewProps: Record<string, any>) {
@@ -59,6 +67,32 @@ function getOptimizedViewProps(viewProps: Record<string, any>) {
 }
 
 describe('Web Alignment - Native Accessibility Mapping', () => {
+  test('the optimized host receives the resolved role, state, modal flag and focusability', () => {
+    const page = render(
+      <ThestralUIProvider config={nativeConfig} defaultTheme="light">
+        <View
+          role="tab"
+          testID="venue"
+          aria-modal
+          disabled
+          tabIndex={-1}
+          accessibilityState={{ selected: true }}
+        >
+          <Text>Venue</Text>
+        </View>
+      </ThestralUIProvider>
+    )
+    const target = page.getByTestId('venue', { includeHiddenElements: true })
+    const host = getOptimizedViewProps({ ...target.props })
+    expect(host).toMatchObject({
+      accessibilityRole: 'tab',
+      accessibilityLabel: 'Venue',
+      accessibilityState: { disabled: true, selected: true },
+      accessibilityViewIsModal: true,
+      focusable: false,
+    })
+  })
+
   describe('Web aria-* props should map to RN accessibilityX props', () => {
     test('aria-label maps to accessibilityLabel on native', () => {
       const result = getSplitStylesFor({
@@ -183,6 +217,21 @@ describe('Web Alignment - Native Accessibility Mapping', () => {
 })
 
 describe('Web Alignment - Native Focus Mapping', () => {
+  test('optimized Android actions register native clicks and preserve keyboard opt-out', () => {
+    const page = render(
+      <ThestralUIProvider config={nativeConfig} defaultTheme="light">
+        <View testID="choice" onPress={() => {}} />
+        <View testID="opt-out" onPress={() => {}} tabIndex={-1} />
+      </ThestralUIProvider>
+    )
+    const host = (id: string) =>
+      getOptimizedViewProps({
+        ...page.getByTestId(id, { includeHiddenElements: true }).props,
+      })
+    expect(host('choice').focusable).toBe(isAndroid ? true : undefined)
+    expect(host('opt-out').focusable).toBe(false)
+  })
+
   describe('Web tabIndex should map to native focusable', () => {
     test('tabIndex={0} is passed through on native', () => {
       const result = getSplitStylesFor({

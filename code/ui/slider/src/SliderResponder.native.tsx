@@ -3,6 +3,7 @@ import { View } from 'react-native'
 import type { SliderResponderProps } from './types'
 
 export const SliderResponder = ({
+  disabled = false,
   onResponderGrant,
   onResponderMove,
   onResponderRelease,
@@ -10,10 +11,10 @@ export const SliderResponder = ({
 }: SliderResponderProps) => {
   return (
     <View
-      onMoveShouldSetResponderCapture={() => true}
-      onMoveShouldSetResponder={() => true}
-      onStartShouldSetResponder={() => true}
-      onResponderTerminationRequest={() => false}
+      onMoveShouldSetResponderCapture={() => !disabled}
+      onMoveShouldSetResponder={() => !disabled}
+      onStartShouldSetResponder={() => !disabled}
+      onResponderTerminationRequest={() => disabled}
       onResponderGrant={onResponderGrant}
       onResponderMove={onResponderMove}
       onResponderRelease={onResponderRelease}

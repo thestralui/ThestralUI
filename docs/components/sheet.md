@@ -55,3 +55,5 @@ Token values come from the consumer’s ThestralUI configuration.
 - Fixture — [SheetFixture.tsx](../../code/test-app/src/families/SheetFixture.tsx)
 - Test — [SheetFirstOpen.native.test.tsx](../../code/ui/components-test/SheetFirstOpen.native.test.tsx)
 - Test — [DialogSheetAdaptHandoff.test.ts](../../code/test-app/e2e/DialogSheetAdaptHandoff.test.ts)
+- Fixture — [SheetSectionRailFixture.tsx](../../code/test-app/src/families/SheetSectionRailFixture.tsx)
+- Test — [SheetSectionRail.native.test.tsx](../../code/ui/components-test/SheetSectionRail.native.test.tsx)

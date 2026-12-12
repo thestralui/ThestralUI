@@ -1217,30 +1217,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "7ade55dca778c17aa8c1b750d8527d9c674b27a9dae83299df94e3865b7eba9c",
-      "path": "code/ui/glass/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/glass . Glass.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fdca6c34a6952d96ea8369e3ddf14a72bd0bb69dba1f8b026d0845c585e20801",
-      "path": "code/ui/glass/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/glass . Glass.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "40882f2d7b0f9487d22d338cf37e6a23622378af14969e62a7626e91251eca18",
-      "path": "code/ui/glass/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/glass . Glass.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "1cd4a0066e9698f252b6962dce8d4c3aa006afecf9322da50da53157b89689e6",
       "path": "code/ui/group/types/index.d.ts",
       "rule": "any-component-prop",
@@ -2681,120 +2657,120 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4e3459a07fbd104748bd5bfc520e7192e56a9515fbb0eccdff874565a50295fd",
-      "path": "code/ui/sheet/types/index.d.ts",
+      "fingerprint": "73421f1d084404d80cc78f3129b4563e91e4336c81d1c8521d35d74d1a8c9fbd",
+      "path": "code/ui/sheet/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/sheet . SheetHandle.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "6e56760fe31283899f917353eeac69d03e280102d3c5ad5b09d071351f4281ac",
-      "path": "code/ui/sheet/types/index.d.ts",
+      "fingerprint": "dd0caf99b6372f1e01507d4fd13c4ca016c2fa05ed27657161fb01a3358cdeaa",
+      "path": "code/ui/sheet/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/sheet . SheetHandle.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c8970abb4e449862d196b6fb4bfa675f4989ea532672b2e411fe57606579b771",
-      "path": "code/ui/sheet/types/index.d.ts",
+      "fingerprint": "044510f66918f9595cab10a1d3736a173c837104d055a91cb8206fdd82a0a0ca",
+      "path": "code/ui/sheet/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/sheet . SheetHandle.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "55a11395f707224fe11c2ade6e9059088b9a6b972b8db35177465e741f126e04",
-      "path": "code/ui/sheet/types/index.d.ts",
+      "fingerprint": "ba27c6a918b85d834b1182ad8cedc7beefe25b0c6ee7a3dd3bc9ba27ea0d9e97",
+      "path": "code/ui/sheet/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/sheet . SheetOverlay.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d4cf23db604ed586cee63a9d8347a0e6120cee2f9f6de09b63b92245682ca952",
-      "path": "code/ui/sheet/types/index.d.ts",
+      "fingerprint": "a5ab7f60b2a10b456abb2338a23c471b59bb9933ac763335549621a375170f4e",
+      "path": "code/ui/sheet/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/sheet . SheetOverlay.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "bef6097a2a57f1ec55c16868234bd276d011a75ed5e12f3a6f1599d8a734e13b",
-      "path": "code/ui/sheet/types/index.d.ts",
+      "fingerprint": "720aa7536862ba207a5844bf63759c3793b53d5d3c9f17e94d614aaf1dadb0a2",
+      "path": "code/ui/sheet/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/sheet . SheetOverlay.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1339fc2b40b251035d45256b08ea31f5bf8e8e8caa4035bde18a991a512906ff",
-      "path": "code/ui/sheet/types/index.d.ts",
+      "fingerprint": "17f55a7d8ca3a0c3ba63b542b032c093e3a8f1b937ec2341050e803311ec5177",
+      "path": "code/ui/sheet/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/sheet . SheetContainer.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "ec54b7df8764deac4f6d5e85b6bd132da42139078a248cb2945b23a1a67bacf1",
-      "path": "code/ui/sheet/types/index.d.ts",
+      "fingerprint": "1593ecc0da2fdfbf81b3920f0af3ea5168f58e38411a73cf7d2c70ac6ccdfc3f",
+      "path": "code/ui/sheet/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/sheet . SheetContainer.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "be07f9ec5392ce7479f154c4d5bbc9c5584c3d319a5cf060c00564f45f3b9dfc",
-      "path": "code/ui/sheet/types/index.d.ts",
+      "fingerprint": "4fd4d28a0d259e706fb5e81daf4f8df1e965ea463de4e33e6e99a1e05aa54261",
+      "path": "code/ui/sheet/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/sheet . SheetContainer.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "6d97ee6abc727689bbbc556320076d838e51f7534eb53526371bbb36ad1fb943",
-      "path": "code/ui/sheet/types/index.d.ts",
+      "fingerprint": "ed63ab331205cfeda39ecd91cb8632e92ff6c7d85096e009dca6a1cac3349d4e",
+      "path": "code/ui/sheet/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/sheet . SheetBackground.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "76fdefb3f3cfe276c49d0be713c17801ebcf0bb3c33429d5a90fc14dbbdf56af",
-      "path": "code/ui/sheet/types/index.d.ts",
+      "fingerprint": "e78d9d09efe5dfc66debe64d40125614a6a652633ddae1f126be1e2e0ae899e6",
+      "path": "code/ui/sheet/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/sheet . SheetBackground.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "7e3ecf7f0aca839489ea6dd7b463e88f759e7a544a7a3e4629ac20acac560822",
-      "path": "code/ui/sheet/types/index.d.ts",
+      "fingerprint": "444a1e9805757ba2bba34f90e19e5f03ef98155393be8351ef63e0e67bc75820",
+      "path": "code/ui/sheet/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/sheet . SheetBackground.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "786957b47868ef5897a33bfc2f2c121c78d7f3929ec8c7ff04f5407e18efb12a",
-      "path": "code/ui/sheet/types/index.d.ts",
+      "fingerprint": "aec52ffb524fb40121cc2f36e216883e5b2d76ea680d1d28736478e0b65f02f7",
+      "path": "code/ui/sheet/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/sheet . SheetScrollView.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "623c061376e9ed28c193883aa60b877920c7457dc9f6f75dc953a463c43676ca",
-      "path": "code/ui/sheet/types/index.d.ts",
+      "fingerprint": "dde8f25c655d4bef96ac697f449edc3a27a98343098685e48a6ebd397b34b516",
+      "path": "code/ui/sheet/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/sheet . SheetScrollView.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2838bd8bba7e716180925c26cdcdef65a8732eabfbd061a0056c7559ae54b1cd",
-      "path": "code/ui/sheet/types/index.d.ts",
+      "fingerprint": "2ad3616cfb1920149bbcf0b9354b23a8e5b9af993f028e9ecbd63977d955155c",
+      "path": "code/ui/sheet/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/sheet . SheetScrollView.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
@@ -6849,30 +6825,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "273692287af00373a33b8e3859278f8eca06490e3ed303b1ae5e5ec3597c4034",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . Glass.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d70f870157fd5e70894dea3bf2cf00649840124b082a0331821333d76d36da36",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . Glass.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2afac93df04fafbf6e1adfbf45081072f3b24c32b6806421e46e1dfd04ad9940",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . Glass.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "8c2c05ad0a43d3a50f59ec99addaab70c4e0e20da59c495e27b39a99fc5a9138",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -10238,30 +10190,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./web ButtonText.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "02dedc0e27ff5206444f4486927947228bc89a7d93c4db2010b17415ef38ba9d",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web Glass.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a26812df3e2784783bb3c3d44871f15b6783caaf1adfacab768a800d648a207f",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web Glass.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a7120f497b057506f9709db327d477ffa06f6650f66e3efa8f815831eb80a196",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web Glass.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -13633,30 +13561,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "77c90c30363b182c1ef5ed74724e352df78bc59d78227656499ea30f07bebbbf",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native Glass.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "73a8c00ebc2e72cf34f8634c1873334d4a74b934cd68dc136e0c87f487539fa1",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native Glass.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "96da170e750f4af05563b99677104fba611aba37220d865a378aad65dbdf0cf5",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native Glass.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f52b95fdff56f369a4d9d05de8f3a22e1923b311f9a7b5e892a74d697e9ba3ea",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -17022,30 +16926,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./native-test ButtonText.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4ccab305564eeaa4f531fab1e90637eb12ec7962a9fd99e2b12ff5997029ebe3",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test Glass.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1177399bf0f5bf8d5366eeaf45e35a61434fbac537b5074662ea84fcc6658d7f",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test Glass.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2e6239555995112c6dbd1783602b289ee7c59c8c871813156052acd3022b7136",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test Glass.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {

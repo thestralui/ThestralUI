@@ -39,6 +39,7 @@
     "@thestralui/compose-refs": "workspace:*",
     "@thestralui/constants": "workspace:*",
     "@thestralui/core": "workspace:*",
+    "@thestralui/dialog": "workspace:*",
     "@thestralui/dismissable": "workspace:*",
     "@thestralui/floating": "workspace:*",
     "@thestralui/focus-scope": "workspace:*",

@@ -81,10 +81,8 @@ const outlined = {
 export const ListItemFrame = styled(ListItemBehaviorFrame, {
   context: ListItemContext,
   displayName: 'ListItem',
-  backgroundColor:
-    'background hover:background-hover press:background-press disabled:background/50',
-  borderColor:
-    'border-color hover:border-color-hover press:border-color-press disabled:border-color-disabled',
+  backgroundColor: 'background disabled:background/50',
+  borderColor: 'border-color disabled:border-color-disabled',
   color: 'color',
   cursor: 'default',
 
@@ -95,11 +93,7 @@ export const ListItemFrame = styled(ListItemBehaviorFrame, {
       outlined,
     },
 
-    active: {
-      true: {
-        backgroundColor: 'hover:background',
-      },
-    },
+    active: { true: {} },
 
     disabled: {
       true: {
@@ -111,6 +105,17 @@ export const ListItemFrame = styled(ListItemBehaviorFrame, {
   defaultVariants: {
     size: 'md',
   },
+}).resolve((props) => {
+  if (props.role === 'presentation' || props.role === 'none') return
+  return {
+    backgroundColor:
+      props.variant === 'outlined'
+        ? 'hover:transparent press:transparent'
+        : props.active
+          ? 'hover:background press:background-press'
+          : 'hover:background-hover press:background-press',
+    borderColor: 'hover:border-color-hover press:border-color-press',
+  }
 })
 
 export const ListItemText = styled(ListItemBehaviorText, {

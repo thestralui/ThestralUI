@@ -43,6 +43,8 @@ export type ListItemIconProps = {
  * The props `useListItem` reads and replaces, so exactly what its result omits.
  */
 type ListItemConsumedProps = {
+    /** A controlled choice row with a platform selection accessory. */
+    checked?: boolean;
     children?: ReactNode;
     icon?: IconProp;
     iconAfter?: IconProp;

@@ -81,6 +81,23 @@ it('exposes separate accessible native controls for selection and removal', asyn
   expect(control('Mint').props.accessibilityState.selected).toBe(false)
 })
 
+it('keeps a trailing disclosure symbol inside one native chip action', async () => {
+  await mount(
+    <Chip accessibilityLabel="Special formats" trailingIcon={<TestSymbol />}>
+      Special formats
+    </Chip>
+  )
+  const button = control('Special formats')
+  const symbol = button.findByType(TestSymbol)
+  const hidden = symbol.parent
+  expect(hidden?.props.importantForAccessibility).toBe('no-hide-descendants')
+  expect(hidden?.props.accessible).toBe(false)
+})
+
+function TestSymbol() {
+  return null
+}
+
 it('updates single selection and wraps native tags without grouping their touch targets', async () => {
   const change = vi.fn()
   await mount(

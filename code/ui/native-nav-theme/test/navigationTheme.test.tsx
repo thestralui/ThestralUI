@@ -105,6 +105,14 @@ test('resolves the legacy palette and supplies colors for sparse themes', () => 
   }
 })
 
+test('uses the application accent when a base palette also supplies accent-background', () => {
+  const theme = createNativeNavigationTheme(
+    { accent: { val: '#5b3fff' }, 'accent-background': '#155dfc' },
+    'light'
+  )
+  expect(getTabScreenOptions(theme).tabBarActiveTintColor).toBe('#5b3fff')
+})
+
 test('applies the card, scene, title and control colors to each navigator', () => {
   const theme = createNativeNavigationTheme(light, 'light')
   const colors = {

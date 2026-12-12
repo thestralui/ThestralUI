@@ -535,30 +535,31 @@ test.describe('Toast Edge Cases', () => {
   })
 
   test('swipe one toast while others animating entry', async ({ page }) => {
-    // create a toast
     await createToast(page)
-
-    // immediately create more while swiping first
-    const box = await getToastBoundingBox(page)
-
-    // start swipe
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
+    const box = await getHittableFrontToastBox(page)
+    expect(box).toBeTruthy()
+    const startX = box!.x + box!.width / 2
+    const startY = box!.y + box!.height / 2
+    await page.mouse.move(startX, startY)
     await page.mouse.down()
 
-    // trigger more toasts mid-swipe
-    await page.click('[data-testid="toast-success"]')
-    await page.click('[data-testid="toast-error"]')
+    // Activate the other toasts without releasing the captured pointer.
+    await page.getByTestId('toast-success').press('Enter')
+    await page.getByTestId('toast-error').press('Enter')
+    const cards = page.locator(':is([role="status"], [role="alert"])')
+    await expect(cards).toHaveCount(3, { timeout: 2000 })
 
-    // complete swipe
-    await page.mouse.move(box!.x + box!.width / 2 + 100, box!.y + box!.height / 2, {
-      steps: 5,
-    })
+    await page.mouse.move(startX + 100, startY, { steps: 5 })
     await page.mouse.up()
 
-    await page.waitForTimeout(800)
-
-    // first toast dismissed, two new ones exist
-    expect(await getToastCount(page)).toBe(2)
+    await expect(cards.filter({ hasText: 'This is a default toast' })).toHaveCount(0, {
+      timeout: 2000,
+    })
+    await expect(cards).toHaveCount(2)
+    await expect(
+      cards.filter({ hasText: 'Operation completed successfully!' })
+    ).toBeVisible()
+    await expect(cards.filter({ hasText: 'Something went wrong' })).toBeVisible()
   })
 
   test('hover back while toast is closing does not break', async ({ page }) => {
@@ -965,7 +966,8 @@ test.describe('Toast Timer Interactions', () => {
 
   test('drag pauses auto-dismiss timer and resumes on cancel', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    // measure after the 80px/400ms entrance settles; a mid-entrance box presses below the card
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     // wait 2 seconds (half the 4s duration)

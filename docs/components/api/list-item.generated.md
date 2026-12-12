@@ -52,6 +52,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `active?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
+| `checked?` | `boolean \| undefined` |
 | `children?` | `ReactNode` |
 | `color?` | `((GetThemeValueForKey<"color"> \| FlatStyleObject<GetThemeValueForKey<"color"> \| undefined>) & Color) \| undefined` |
 | `disabled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
@@ -59,6 +60,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `font?` | `FlatStyleValue<string \| undefined>` |
 | `fontStyle?` | `FlatStyleValue<"unset" \| "normal" \| "italic" \| undefined>` |
 | `fontVariant?` | `FlatStyleValue<"unset" \| readonly ____FontVariant_Internal[] \| undefined>` |
+| `fontVariationSettings?` | `FlatStyleValue<____FontVariationSettings_Internal \| undefined>` |
 | `fontWeight?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"fontWeight"> \| 100 \| 200 \| 300 \| 400 \| 500 \| 600 \| 700 \| 800 \| 900 \| undefined>` |
 | `icon?` | `Element \| FunctionComponent<{ color?: any; size?: any; }> \| null \| undefined` |
 | `iconAfter?` | `Element \| FunctionComponent<{ color?: any; size?: any; }> \| null \| undefined` |

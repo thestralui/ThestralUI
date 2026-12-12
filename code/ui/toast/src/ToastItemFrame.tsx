@@ -9,9 +9,9 @@
  * also the shadcn registry source.
  */
 
+import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { styled } from '@thestralui/core'
 import { XStack, YStack } from '@thestralui/stacks'
-import { SizableText } from '@thestralui/text'
 
 /* -------------------------------------------------------------------------------------------------
  * ToastPositionWrapper - handles absolute positioning and stacking animations
@@ -75,8 +75,4 @@ export const ToastActionFrame = styled(XStack, {
  * DefaultCloseIcon - dependency-free glyph (inherits color; the skin sets it).
  * -----------------------------------------------------------------------------------------------*/
 
-export const DefaultCloseIcon = () => (
-  <SizableText size="5" lineHeight="1">
-    ✕
-  </SizableText>
-)
+export const DefaultCloseIcon = () => <ControlSymbol name="close" />

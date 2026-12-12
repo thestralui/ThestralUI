@@ -3,7 +3,6 @@ import React from 'react'
 import type { StyledContext, StyledContextOptions } from '../types'
 import { isPlainObject } from './isObj'
 import { mergeProps } from './mergeProps'
-import { objectIdentityKey } from './objectIdentityKey'
 
 type EmptyDefault = Record<PropertyKey, never>
 type EmptyDefaultOptions = string | { namespace?: string; keys?: never }
@@ -69,13 +68,11 @@ export const createStyledContext = (<VariantProps extends Record<string, any>>(
     typeof namespaceOrOptions === 'string'
       ? namespaceOrOptions
       : namespaceOrOptions.namespace || ''
-  const defaultKeys = isPlainObject(defaultValues)
-    ? (Object.keys(defaultValues) as StyledContextKey<VariantProps>[])
-    : undefined
   const propKeys =
-    typeof namespaceOrOptions === 'object' && namespaceOrOptions.keys
-      ? namespaceOrOptions.keys
-      : defaultKeys
+    (typeof namespaceOrOptions === 'object' && namespaceOrOptions.keys) ||
+    (isPlainObject(defaultValues)
+      ? (Object.keys(defaultValues) as StyledContextKey<VariantProps>[])
+      : undefined)
 
   const OGContext = React.createContext<VariantProps | undefined>(defaultValues)
   const OGProvider = OGContext.Provider
@@ -105,16 +102,31 @@ export const createStyledContext = (<VariantProps extends Record<string, any>>(
     ...values
   }: VariantProps & { children?: ReactNode; scope: string }) => {
     const scope = getNamespacedScope(scopeIn)
-    const next = React.useMemo(() => {
-      if (__disableMergeDefaultValues) return values
-      return mergeProps(defaultValues || {}, values)
-    }, [objectIdentityKey(values)])
+    const [previous, setPrevious] = React.useState(values)
+    const keys = Object.keys(values)
+    const previousKeys = Object.keys(previous)
+    if (
+      keys.length !== previousKeys.length ||
+      keys.some(
+        (key, index) =>
+          key !== previousKeys[index] || !Object.is(previous[key], values[key])
+      )
+    ) {
+      setPrevious(values)
+    }
+    const next = React.useMemo(
+      () =>
+        __disableMergeDefaultValues || !defaultValues
+          ? previous
+          : mergeProps(defaultValues, previous),
+      [previous, __disableMergeDefaultValues]
+    )
 
     const ScopedProvider = scope ? getOrCreateScopedContext(scope).Provider : OGProvider
     return (
-      <LastScopeInNamespace.Provider value={scope}>
+      <LastScopeInNamespace value={scope}>
         <ScopedProvider value={next as VariantProps}>{children}</ScopedProvider>
-      </LastScopeInNamespace.Provider>
+      </LastScopeInNamespace>
     )
   }
 
@@ -126,7 +138,7 @@ export const createStyledContext = (<VariantProps extends Record<string, any>>(
         : lastScopeInNamespace
       : scopeIn
     const context = scope ? getOrCreateScopedContext(scope) : OGContext
-    return React.useContext(context!) as VariantProps
+    return React.useContext(context) as VariantProps
   }
 
   // @ts-expect-error we are overriding default provider

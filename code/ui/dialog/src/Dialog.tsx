@@ -48,6 +48,7 @@ import { H2, Paragraph } from '@thestralui/text'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import { StackZIndexContext } from '@thestralui/z-index-stack'
 import * as React from 'react'
+import { useDialogBack } from './useDialogBack'
 import { useNativeFocusReturn } from './useNativeFocusReturn'
 
 // Dist folds the target at build time. Source consumers can resolve prebuilt constants.
@@ -284,6 +285,7 @@ const DialogPortal = createRefComponent<ThestralUIElement, DialogPortalProps>(
           // this makes sure its above typical stacking contexts
           stackZIndex={100000}
           passThrough={isAdapted}
+          accessibilityViewIsModal={context.modal && context.open}
           // hide the host while closed (covers keepChildrenMounted content, see
           // Portal.tsx); isVisible stays true through the exit animation
           hidden={!isVisible}
@@ -534,25 +536,10 @@ const DialogContent = createStyledHOC(
       />
     )
 
-    if (isAdapted) {
-      if (!isWeb || context.disableRemoveScroll) {
-        return contents
-      }
-
-      return (
-        <RemoveScroll enabled={context.open && context.modal}>
-          <div data-remove-scroll-container className="_dsp_contents">
-            {contents}
-          </div>
-        </RemoveScroll>
-      )
-    }
-
-    if (!presence.shouldRender) {
-      return null
-    }
-
-    const animated = (
+    if (!isAdapted && !presence.shouldRender) return null
+    const body = isAdapted ? (
+      contents
+    ) : (
       <Animate
         type="presence"
         present={Boolean(context.open)}
@@ -562,10 +549,7 @@ const DialogContent = createStyledHOC(
         <React.Fragment key={context.contentId}>{contents}</React.Fragment>
       </Animate>
     )
-
-    if (!isWeb || context.disableRemoveScroll) {
-      return animated
-    }
+    if (!isWeb || context.disableRemoveScroll) return body
 
     // RemoveScroll must stay OUTSIDE the presence boundary: the exiting clone
     // freezes props, so an enabled={open} baked inside it would keep the body
@@ -573,7 +557,7 @@ const DialogContent = createStyledHOC(
     return (
       <RemoveScroll enabled={context.open && context.modal}>
         <div data-remove-scroll-container className="_dsp_contents">
-          {animated}
+          {body}
         </div>
       </RemoveScroll>
     )
@@ -605,10 +589,26 @@ const DialogContentModal = createRefComponent<ThestralUIElement, DialogContentTy
         trapFocus={context.open}
         disableOutsidePointerEvents
         onCloseAutoFocus={composeEventHandlers(props.onCloseAutoFocus, (event) => {
-          if (context.triggerRef.current) {
-            event.cancel()
-            context.triggerRef.current.focus()
+          const trigger = context.triggerRef.current
+          if (!trigger) return
+          event.cancel()
+          if (!('closest' in trigger) || !trigger.closest('[inert]')) {
+            trigger.focus()
+            return
           }
+
+          // A nested modal can still isolate the opener during this close commit.
+          const doc = trigger.ownerDocument
+          const previous = doc.activeElement
+          queueMicrotask(() => {
+            if (
+              trigger.isConnected &&
+              !trigger.closest('[inert]') &&
+              (doc.activeElement === previous || doc.activeElement === doc.body)
+            ) {
+              trigger.focus()
+            }
+          })
         })}
         onPointerDownOutside={composeEventHandlers(
           props.onPointerDownOutside,
@@ -939,11 +939,14 @@ function getState(open: boolean) {
 
 const TITLE_WARNING_NAME = 'DialogTitleWarning'
 
-const [DialogWarningProvider, useWarningContext] = createContext(TITLE_WARNING_NAME, {
-  contentName: CONTENT_NAME,
-  titleName: 'DialogTitle',
-  docsSlug: 'dialog',
-})
+const [DialogWarningProvider, useWarningContext] = /* @__PURE__ */ createContext(
+  TITLE_WARNING_NAME,
+  {
+    contentName: CONTENT_NAME,
+    titleName: 'DialogTitle',
+    docsSlug: 'dialog',
+  }
+)
 
 type TitleWarningProps = {
   titleId?: string
@@ -1055,6 +1058,7 @@ const Dialog = withStaticProperties(
       onChange: onOpenChange,
     })
 
+    useDialogBack(!!open && modal, setOpen)
     useNativeFocusReturn(open, triggerRef)
 
     const onOpenToggle = React.useCallback(() => {

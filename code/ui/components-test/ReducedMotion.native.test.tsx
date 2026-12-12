@@ -9,13 +9,23 @@ import { NativeMediaQueryList } from '../../core/react-native-media-driver/src/m
 const motion = vi.hoisted(() => {
   let changed!: (value: boolean) => void
   const initial = Promise.withResolvers<boolean>()
+  let firstRead = true
+  let current = false
   return {
     platform: 'ios',
     initial,
+    read: () => {
+      if (!firstRead) return Promise.resolve(current)
+      firstRead = false
+      return initial.promise
+    },
     subscribe: (cb: typeof changed) => {
       changed = cb
     },
-    change: (value: boolean) => changed(value),
+    change: (value: boolean) => {
+      current = value
+      changed(value)
+    },
   }
 })
 vi.mock('react-native', async (load) => {
@@ -30,7 +40,7 @@ vi.mock('react-native', async (load) => {
       },
     },
     AccessibilityInfo: {
-      isReduceMotionEnabled: () => motion.initial.promise,
+      isReduceMotionEnabled: motion.read,
       addEventListener: (_event: string, cb: (value: boolean) => void) =>
         motion.subscribe(cb),
     },

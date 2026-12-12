@@ -1,6 +1,6 @@
 import React from 'react'
 
-import type { StaticShapeStyle, StylePiece, TextStyle, ThemeParsed } from './types'
+import type { StaticShapeStyle, StylePiece, ThemeParsed, TextStyle } from './types'
 import { stylePieceSymbol } from './types'
 import { warnOnce } from './helpers/warnOnce'
 
@@ -13,18 +13,21 @@ type StylePieceResolver = (
   theme: ThemeParsed,
   themeName: string
 ) => TextStyle
-
+export let resolveRenderedStylePiece: StylePieceResolver | undefined
 let compileStylePiece: StylePieceCompiler | undefined
-let resolveStylePiece: StylePieceResolver | undefined
 const uncacheablePieces = new WeakSet<StylePiece>()
 const flatClausePattern = /(?:^|\s)@?[A-Za-z][A-Za-z0-9-]*(?:\/[A-Za-z0-9_-]+)?:/
 
-export function setStylePieceCompiler(compiler: StylePieceCompiler) {
+export function setStylePieceCompiler(
+  compiler: StylePieceCompiler,
+  resolver: StylePieceResolver
+) {
   compileStylePiece = compiler
+  if (process.env.THESTRALUI_TARGET === 'web') resolveRenderedStylePiece = resolver
 }
 
-export function setStylePieceResolver(resolver: StylePieceResolver) {
-  resolveStylePiece = resolver
+export function setStandaloneStyleCompiler(compiler: StylePieceCompiler) {
+  compileStylePiece ??= compiler
 }
 
 export function isStylePiece(value: unknown): value is StylePiece {
@@ -89,14 +92,4 @@ export function style(definition: StaticShapeStyle): StylePiece {
     }
   }
   return createStylePiece(definition)
-}
-
-export function resolveStylePieceForTheme(
-  piece: StylePiece,
-  theme: ThemeParsed,
-  themeName: string
-): TextStyle {
-  return resolveStylePiece
-    ? resolveStylePiece(piece, theme, themeName)
-    : piece[stylePieceSymbol].styleObject
 }

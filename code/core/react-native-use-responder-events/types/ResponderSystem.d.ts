@@ -23,15 +23,11 @@ export type ResponderConfig = {
     onSelectionChangeShouldSetResponder?: ((e: ResponderEvent) => boolean) | null;
     onSelectionChangeShouldSetResponderCapture?: ((e: ResponderEvent) => boolean) | null;
 };
-export declare function attachListeners(): void;
 /**
- * Register a node with the ResponderSystem.
+ * Register a node or update its handlers without interrupting a gesture.
  */
 export declare function addNode(id: ResponderId, node: any, config: ResponderConfig): void;
-/**
- * Unregister a node with the ResponderSystem.
- */
-export declare function removeNode(id: ResponderId): void;
+export declare function removeNode(id: ResponderId, node: any): void;
 /**
  * Allow the current responder to be terminated from within components to support
  * more complex requirements, such as use with other React libraries for working

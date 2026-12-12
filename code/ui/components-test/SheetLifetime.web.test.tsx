@@ -1,0 +1,251 @@
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { Sheet, useSheetContext } from '@thestralui/sheet'
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
+import { Activity, useLayoutEffect } from 'react'
+import { afterEach, expect, test, vi } from 'vitest'
+
+const config = createThestralUI(getDefaultThestralUIConfig())
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+test('samples the viewport only while a sheet is connected and samples again on reveal', () => {
+  const viewport = Object.assign(new EventTarget(), { height: 800 })
+  vi.stubGlobal('visualViewport', viewport)
+  const add = vi.spyOn(viewport, 'addEventListener')
+  const remove = vi.spyOn(viewport, 'removeEventListener')
+  let height = 800
+  const read = vi
+    .spyOn(document.documentElement, 'clientHeight', 'get')
+    .mockImplementation(() => height)
+  const outstanding = () =>
+    add.mock.calls.filter(([event]) => event === 'resize').length -
+    remove.mock.calls.filter(([event]) => event === 'resize').length
+  const sheet = (
+    <Sheet open>
+      <Sheet.Background />
+      <Sheet.Container />
+    </Sheet>
+  )
+  const content = (visible: boolean, key: number) => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <Activity key={key} mode={visible ? 'visible' : 'hidden'}>
+        {sheet}
+      </Activity>
+    </ThestralUIProvider>
+  )
+  const view = render(content(true, 0))
+  for (let i = 0; i < 50; i++) {
+    expect(outstanding()).toBe(1)
+    view.rerender(content(false, i))
+    expect(outstanding()).toBe(0)
+    read.mockClear()
+    height += 10
+    viewport.dispatchEvent(new Event('resize'))
+    expect(read).not.toHaveBeenCalled()
+    view.rerender(content(true, i))
+    expect(read).toHaveBeenCalled()
+    view.rerender(content(true, i + 1))
+    expect(outstanding()).toBe(1)
+  }
+  view.unmount()
+  expect(outstanding()).toBe(0)
+}, 20000)
+
+test('releases document selection when navigation interrupts a sheet drag', () => {
+  function Body() {
+    const { scrollBridge, setFrameSize } = useSheetContext()
+    useLayoutEffect(() => setFrameSize(320), [setFrameSize])
+    return (
+      <button type="button" onClick={() => scrollBridge?.startPanDrag?.()}>
+        Drag
+      </button>
+    )
+  }
+  const sheet = (
+    <Sheet open>
+      <Sheet.Container>
+        <Body />
+      </Sheet.Container>
+    </Sheet>
+  )
+  const scene = (visible: boolean) => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <Activity mode={visible ? 'visible' : 'hidden'}>{sheet}</Activity>
+    </ThestralUIProvider>
+  )
+  const view = render(scene(true))
+  const locked = () =>
+    Array.from(document.head.querySelectorAll('style')).some((style) =>
+      (style.textContent || style.innerText)?.includes('user-select: none !important')
+    )
+  for (let i = 0; i < 2; i++) {
+    fireEvent.click(view.getByRole('button', { name: 'Drag' }))
+    expect(locked()).toBe(true)
+    view.rerender(scene(false))
+    expect(locked()).toBe(false)
+    view.rerender(scene(true))
+    expect(locked()).toBe(false)
+  }
+  fireEvent.click(view.getByRole('button', { name: 'Drag' }))
+  view.unmount()
+  expect(locked()).toBe(false)
+})
+
+test('a retained fit sheet with keyboard avoidance does no layout reads on hidden prop updates', () => {
+  const viewport = Object.assign(new EventTarget(), { height: 800, offsetTop: 0 })
+  vi.stubGlobal('visualViewport', viewport)
+  const read = vi
+    .spyOn(document.documentElement, 'clientHeight', 'get')
+    .mockReturnValue(800)
+  function Geometry() {
+    return (
+      <span data-testid="anchor-height">{Sheet.useAnimatedPosition().screenSize}</span>
+    )
+  }
+  const route = (visible: boolean, title: string) => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <Activity mode={visible ? 'visible' : 'hidden'}>
+        <Sheet open snapPointsMode="fit" moveOnKeyboardChange aria-label={title}>
+          <Sheet.Container>
+            <Sheet.ScrollView>
+              <Geometry />
+            </Sheet.ScrollView>
+          </Sheet.Container>
+        </Sheet>
+      </Activity>
+    </ThestralUIProvider>
+  )
+  const view = render(route(false, 'Venue'))
+  expect(read).not.toHaveBeenCalled()
+  view.rerender(route(true, 'Venue'))
+  expect(read).toHaveBeenCalled()
+  expect(view.getByTestId('anchor-height').textContent).toBe('800')
+  read.mockReturnValue(900)
+  act(() => viewport.dispatchEvent(new Event('resize')))
+  expect(view.getByTestId('anchor-height').textContent).toBe('900')
+  view.rerender(route(false, 'Venue'))
+  read.mockClear()
+  view.rerender(route(false, 'Hours'))
+  expect(read).not.toHaveBeenCalled()
+  read.mockReturnValue(700)
+  view.rerender(route(true, 'Hours'))
+  expect(view.getByTestId('anchor-height').textContent).toBe('700')
+  expect(read).toHaveBeenCalled()
+})
+
+test('a fitted modal accepts its first child layout at mount and on Activity reveal', () => {
+  let height = 640
+  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockImplementation(
+    () => height
+  )
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+    () => new DOMRect(0, 0, 320, height)
+  )
+  function Geometry() {
+    const context = useSheetContext()
+    if (context.onlyShowContainer) throw new Error('Expected the custom sheet')
+    const { screenSize, frameSize } = context
+    return (
+      <span data-testid="measured">
+        {screenSize}/{frameSize}
+      </span>
+    )
+  }
+  const sheet = (
+    <Sheet modal open snapPointsMode="fit" moveOnKeyboardChange>
+      <Sheet.Container>
+        <Geometry />
+      </Sheet.Container>
+    </Sheet>
+  )
+  const scene = (visible: boolean) => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <Activity mode={visible ? 'visible' : 'hidden'}>{sheet}</Activity>
+    </ThestralUIProvider>
+  )
+  const view = render(scene(true))
+  expect(view.getByTestId('measured').textContent).toBe('640/640')
+  view.rerender(scene(false))
+  view.rerender(scene(true))
+  expect(view.getByTestId('measured').textContent).toBe('640/640')
+  view.rerender(scene(false))
+  height = 480
+  view.rerender(scene(true))
+  expect(view.getByTestId('measured').textContent).toBe('480/480')
+})
+
+test('a hidden sheet retains the keyboard offset until its viewport listener reconnects', () => {
+  let top = 30
+  const offset = vi.fn(() => top)
+  const viewport = Object.assign(new EventTarget(), { height: 500 })
+  Object.defineProperty(viewport, 'offsetTop', { get: offset })
+  vi.stubGlobal('visualViewport', viewport)
+  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800)
+  function Geometry() {
+    const context = useSheetContext()
+    if (context.onlyShowContainer) throw new Error('Expected the custom sheet')
+    return <span data-testid="keyboard">{String(context.isKeyboardVisible)}</span>
+  }
+  const scene = (visible: boolean, first: number) => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <input aria-label="Search" />
+      <Activity mode={visible ? 'visible' : 'hidden'}>
+        <Sheet
+          open
+          moveOnKeyboardChange
+          snapPointsMode="constant"
+          snapPoints={[first, 200]}
+        >
+          <Sheet.Container>
+            <Geometry />
+          </Sheet.Container>
+        </Sheet>
+      </Activity>
+    </ThestralUIProvider>
+  )
+  const view = render(scene(true, 360))
+  act(() => view.getByRole('textbox').focus())
+  expect(view.getByTestId('keyboard').textContent).toBe('true')
+  view.rerender(scene(false, 360))
+  offset.mockClear()
+  top = 55
+  view.rerender(scene(false, 300))
+  expect(offset).not.toHaveBeenCalled()
+  view.rerender(scene(true, 300))
+  expect(offset).toHaveBeenCalled()
+  expect(view.getByTestId('keyboard').textContent).toBe('true')
+})
+
+test('a fitted modal closed before its first layout unmounts and can reopen', async () => {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, 0, 0, 0)
+  )
+  const scene = (open: boolean) => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <Sheet
+        modal
+        open={open}
+        snapPointsMode="fit"
+        snapPoints={['fit']}
+        unmountChildrenWhenHidden
+      >
+        <Sheet.Overlay />
+        <Sheet.Container data-testid="venue-hours">
+          <Sheet.ScrollView>Hours</Sheet.ScrollView>
+        </Sheet.Container>
+      </Sheet>
+    </ThestralUIProvider>
+  )
+  const view = render(scene(false))
+  expect(view.queryByTestId('venue-hours')).toBeNull()
+  view.rerender(scene(true))
+  expect(view.getByTestId('venue-hours')).toBeTruthy()
+  view.rerender(scene(false))
+  await waitFor(() => expect(view.queryByTestId('venue-hours')).toBeNull())
+  view.rerender(scene(true))
+  expect(view.getByTestId('venue-hours')).toBeTruthy()
+})

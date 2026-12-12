@@ -9,6 +9,7 @@ export declare const textParentProps: {
     readonly fontSize: true;
     readonly fontStyle: true;
     readonly fontVariant: true;
+    readonly fontVariationSettings: true;
     readonly fontWeight: true;
     readonly letterSpacing: true;
     readonly lineHeight: true;

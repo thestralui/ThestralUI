@@ -1,0 +1,76 @@
+import { useEffect, useState, useSyncExternalStore } from 'react'
+
+type Direction = 'undo' | 'redo'
+interface Change {
+  id: number
+  undo: () => void
+  redo: () => void
+}
+export interface NativeHistory {
+  register: (id: number, title: string) => void
+  perform: (direction: Direction) => void
+  subscribe: (fn: (id: number, direction: Direction) => void) => () => void
+  clear: () => void
+}
+
+let nextID = 0
+export class UndoHistory {
+  private past: Change[] = []
+  private future: Change[] = []
+  private listeners = new Set<() => void>()
+  constructor(private native?: NativeHistory) {}
+
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn)
+    return () => {
+      this.listeners.delete(fn)
+    }
+  }
+
+  get availability() {
+    return (this.past.length ? 1 : 0) | (this.future.length ? 2 : 0)
+  }
+  record(title: string, undo: () => void, redo: () => void) {
+    const id = ++nextID
+    this.past.push({ id, undo, redo })
+    this.future.length = 0
+    this.native?.register(id, title)
+    this.listeners.forEach((fn) => fn())
+  }
+
+  replay = (id: number, direction: Direction) => {
+    const [from, to] =
+      direction === 'undo' ? [this.past, this.future] : [this.future, this.past]
+    const change = from.at(-1)
+    if (change?.id !== id) return
+    from.pop()
+    to.push(change)
+    change[direction]()
+    this.listeners.forEach((fn) => fn())
+  }
+
+  perform = (direction: Direction) => {
+    const change = (direction === 'undo' ? this.past : this.future).at(-1)
+    if (!change) return
+    if (this.native) this.native.perform(direction)
+    else this.replay(change.id, direction)
+  }
+}
+
+export function useHistory(makeNative?: () => NativeHistory | undefined) {
+  const [native] = useState(() => makeNative?.())
+  const [history] = useState(() => new UndoHistory(native))
+  useEffect(() => {
+    const remove = native?.subscribe(history.replay)
+    return () => {
+      remove?.()
+      native?.clear()
+    }
+  }, [history, native])
+  const availability = useSyncExternalStore(
+    history.subscribe,
+    () => history.availability,
+    () => 0
+  )
+  return { history, canUndo: !!(availability & 1), canRedo: !!(availability & 2) }
+}

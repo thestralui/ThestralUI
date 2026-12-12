@@ -112,6 +112,18 @@ function MySwitch({ defaultChecked, onCheckedChange, ...props }) {
 <PropsTable
   data={[
     {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
+    {
       name: 'size',
       required: false,
       type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -189,6 +201,18 @@ function MySwitch({ defaultChecked, onCheckedChange, ...props }) {
 <PropsTable
   data={[
     {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
+    {
       name: 'unstyled',
       type: 'boolean',
       default: 'false',
@@ -222,6 +246,18 @@ const { switchProps, switchRef, bubbleInput } = useSwitch(
 
 <PropsTable
   data={[
+    {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
     {
       name: 'labeledBy',
       type: 'string',

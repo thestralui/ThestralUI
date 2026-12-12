@@ -4,6 +4,8 @@
 
 | Property | Type |
 | --- | --- |
+| `accessibilityElementsHidden?` | `boolean \| undefined` |
+| `accessibilityViewIsModal?` | `boolean \| undefined` |
 | `children?` | `ReactNode` |
 | `hidden?` | `boolean \| undefined` |
 | `open?` | `boolean \| undefined` |

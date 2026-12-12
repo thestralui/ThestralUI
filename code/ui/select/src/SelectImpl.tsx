@@ -3,10 +3,7 @@ import {
   offset,
   shift,
   useFloatingRaw as useFloatingDom,
-  useInteractions,
-  useListNavigation,
   useTypeahead,
-  type FloatingInteractionContext,
   type Middleware,
   type SideObject,
 } from '@thestralui/floating'
@@ -28,6 +25,8 @@ import {
   useSelectItemParentContext,
 } from './context'
 import type { SelectImplProps, SelectOpenChangeDetails } from './types'
+
+const allHandlers = { checkDefaultPrevented: false }
 
 const matchTriggerWidth: Middleware = {
   name: 'matchTriggerWidth',
@@ -179,144 +178,174 @@ export const SelectInlineImpl = (
       )
     }
   )
-  const referenceElement = refs.reference.current as Element | null
-  const floatingElement = refs.floating.current
-  const interactionContext: FloatingInteractionContext = React.useMemo(
-    () => ({
-      open,
-      onOpenChange,
-      refs: {
-        reference: refs.reference as any,
-        floating: refs.floating,
-        domReference: refs.reference as any,
-      },
-      elements: {
-        reference: referenceElement,
-        floating: floatingElement,
-        domReference: referenceElement,
-      },
-      dataRef,
-    }),
-    [open, onOpenChange, refs, referenceElement, floatingElement]
-  )
-
-  // Mouse selection starts on down so the user can drag to an option. A
-  // keyboard or assistive click has no pointer sequence and toggles on click.
   const pointerDown = React.useRef(false)
-  const triggerPress = React.useMemo(() => {
-    const toggle = (event: React.MouseEvent) =>
-      onOpenChange(!open, event.nativeEvent || event, 'click')
-    return {
-      reference: {
-        onPointerDown(event: React.PointerEvent) {
-          pointerDown.current = !!event.pointerType
-        },
-        onMouseDown(event: React.MouseEvent) {
-          if (event.button !== 0) return
-          if (!open) event.preventDefault()
-          toggle(event)
-        },
-        onClick(event: React.MouseEvent) {
-          if (!pointerDown.current) toggle(event)
-          pointerDown.current = false
-        },
-        onKeyDown() {
-          pointerDown.current = false
-        },
-      },
-    }
-  }, [open, onOpenChange])
 
-  const interactions = useInteractions([
-    triggerPress,
-    // useDismiss removed - already handled by Dismissable in SelectContent
-    useListNavigation(interactionContext, {
-      listRef: listItemsRef,
-      // items focus themselves from the active-index emitter, and the hook's
-      // own index syncs from item focus, so it never needs the value
-      activeIndex: null,
-      selectedIndex,
-      onNavigate: (index) => navigate(index, 'list-navigation'),
-      disabledIndices: registry.getDisabledIndices(),
-      scrollItemIntoView: false,
-      // items own hover: the hook's leave handler would focus the viewport when
-      // a scroll moves the list under a still pointer, losing the keyboard position
-      focusItemOnHover: false,
-    }),
-    useTypeahead(interactionContext, {
+  // Items own their active index and keyboard focus in every presentation. The
+  // floating viewport only needs to handle keys which reach it or its trigger.
+  const onListKeyDown = useEvent((event: React.KeyboardEvent) => {
+    if (event.which === 229) return
+    const { key, currentTarget } = event
+    const down = key === 'ArrowDown'
+    const up = key === 'ArrowUp'
+    const onTrigger = currentTarget === refs.reference.current
+    if (!down && !up && (onTrigger || (key !== 'Home' && key !== 'End'))) return
+    if (!open && !onTrigger) return
+    if (
+      !down &&
+      !up &&
+      (refs.reference.current as Element | null)?.matches(
+        '[role=combobox]:is(input:not([disabled]):not([type=hidden]), textarea:not([disabled]), [contenteditable]:not([contenteditable=false]))'
+      )
+    )
+      return
+    event.preventDefault()
+    event.stopPropagation()
+    if (!open) {
+      onOpenChange(true, event.nativeEvent, 'list-navigation')
+      return
+    }
+    const direction = down || key === 'Home' ? 1 : -1
+    const atEdge = (!down && !up) || currentTarget.matches(':focus')
+    const current = onTrigger ? selectedIndex : activeIndexRef.current
+    const next = registry.nextEnabledIndex(atEdge ? null : current, direction)
+    if (next < 0) return
+    if (!atEdge && current != null && (next - current) * direction < 0) return
+    navigate(next, 'list-navigation')
+  })
+  const onItemFocus = useEvent((event: React.FocusEvent<HTMLElement>) => {
+    if (!open) return
+    const index = listItemsRef.current.indexOf(event.currentTarget)
+    if (index >= 0) navigate(index, 'list-navigation')
+  })
+  const typeahead = useTypeahead(
+    { open, dataRef },
+    {
       listRef: listContentRef,
       onMatch: (index) => {
         if (open) navigate(index, 'keyboard')
       },
       selectedIndex,
       activeIndex: null,
+    }
+  )
+  const getItemProps = React.useCallback(
+    (props: React.HTMLProps<HTMLElement> = {}) => ({
+      ...props,
+      onFocus: composeEventHandlers(props.onFocus, onItemFocus, allHandlers),
+      onClick: composeEventHandlers(
+        props.onClick,
+        (event) => {
+          event.currentTarget.focus({ preventScroll: true })
+        },
+        allHandlers
+      ),
     }),
-  ])
+    [onItemFocus]
+  )
 
-  // the trigger and viewport getters. items get getItemProps alone, which is
-  // stable once the list mounts, so the floating element mounting (a new
-  // identity here) never re-renders the list
-  const interactionsContext = React.useMemo(() => {
-    return {
-      getReferenceProps(props: Record<string, any> = {}) {
-        return interactions.getReferenceProps({
+  const interactionsContext = React.useMemo(
+    () => ({
+      getReferenceProps(props: React.HTMLProps<Element> = {}) {
+        const toggle = (event: React.MouseEvent) =>
+          onOpenChange(!open, event.nativeEvent, 'click')
+        return {
           ...props,
-          // the press that opens is the pointer's last real position: WebKit
-          // replays a mousemove there whenever the list scrolls under it (say a
-          // keyboard move scrolling the next item into view), and that replay
-          // must not read as a hover
-          onMouseDown: composeEventHandlers(props.onMouseDown, (event: any) => {
-            const last = lastPointerRef.current
-            last.x = event.clientX
-            last.y = event.clientY
-          }),
-          onKeyDown: composeEventHandlers(props.onKeyDown, (event: any) => {
-            const nativeEvent = event.nativeEvent || event
-            latestKeyboardEventRef.current = nativeEvent
-            if (
-              event.key === 'Enter' ||
-              event.code === 'Space' ||
-              (event.key === ' ' && !dataRef.current.typing)
-            ) {
-              event.preventDefault()
-              onOpenChange(true, nativeEvent, 'list-navigation')
-            }
-          }),
-        })
+          onPointerDown: composeEventHandlers(
+            props.onPointerDown,
+            (event) => {
+              pointerDown.current = !!event.pointerType
+            },
+            allHandlers
+          ),
+          onMouseDown: composeEventHandlers(
+            props.onMouseDown,
+            (event) => {
+              // A scroll can replay a stationary mouse move. Keep its position so
+              // it cannot move focus away from the option chosen with the keyboard.
+              if (!event.defaultPrevented) {
+                lastPointerRef.current.x = event.clientX
+                lastPointerRef.current.y = event.clientY
+              }
+              if (event.button !== 0) return
+              if (!open) event.preventDefault()
+              toggle(event)
+            },
+            allHandlers
+          ),
+          onClick: composeEventHandlers(
+            props.onClick,
+            (event) => {
+              if (!pointerDown.current) toggle(event)
+              pointerDown.current = false
+            },
+            allHandlers
+          ),
+          onKeyDown: composeEventHandlers(
+            props.onKeyDown,
+            (event) => {
+              if (!event.defaultPrevented) {
+                latestKeyboardEventRef.current = event.nativeEvent
+                if (
+                  event.key === 'Enter' ||
+                  event.code === 'Space' ||
+                  (event.key === ' ' && !dataRef.current.typing)
+                ) {
+                  event.preventDefault()
+                  onOpenChange(true, event.nativeEvent, 'list-navigation')
+                }
+              }
+              pointerDown.current = false
+              onListKeyDown(event)
+              typeahead.reference?.onKeyDown?.(event)
+            },
+            allHandlers
+          ),
+        }
       },
-      getFloatingProps(props?: Parameters<typeof interactions.getFloatingProps>[0]) {
+      getFloatingProps(props?: React.HTMLProps<HTMLElement>) {
         const onPointerInside = () => {
           isMouseOutside.current = false
           setControlledScrolling(false)
         }
-        return interactions.getFloatingProps({
+        return {
+          'aria-orientation': 'vertical',
           ref: refs.floating,
+          ...typeahead.floating,
           ...props,
           onPointerEnter: onPointerInside,
           onPointerLeave() {
             isMouseOutside.current = true
           },
           onPointerMove: onPointerInside,
-          onKeyDown(event) {
-            latestKeyboardEventRef.current = event.nativeEvent || event
+          onKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+            latestKeyboardEventRef.current = event.nativeEvent
             setControlledScrolling(true)
+            onListKeyDown(event)
+            typeahead.floating?.onKeyDown?.(event)
           },
-          onContextMenu(e) {
-            e.preventDefault()
+          onKeyUp: composeEventHandlers(
+            props?.onKeyUp,
+            typeahead.floating?.onKeyUp,
+            allHandlers
+          ),
+          onContextMenu(event: React.MouseEvent) {
+            event.preventDefault()
           },
           onScroll: updateScrollArrows,
-        })
+        }
       },
-    }
-  }, [
-    refs,
-    interactions,
-    onOpenChange,
-    updateScrollArrows,
-    lastPointerRef,
-    dataRef,
-    setControlledScrolling,
-  ])
+    }),
+    [
+      open,
+      refs,
+      typeahead,
+      onListKeyDown,
+      setControlledScrolling,
+      onOpenChange,
+      updateScrollArrows,
+      lastPointerRef,
+    ]
+  )
 
   const floatingPosition = React.useMemo(
     () => ({ position: strategy, top: y ?? '', left: x ?? '' }),
@@ -416,7 +445,7 @@ export const SelectInlineImpl = (
         allowMouseUpRef={allowMouseUpRef}
         allowSelectRef={allowSelectRef}
         dataRef={dataRef as any}
-        getItemProps={interactions.getItemProps}
+        getItemProps={getItemProps}
         listRef={listItemsRef}
         selectTimeoutRef={selectTimeoutRef}
       >

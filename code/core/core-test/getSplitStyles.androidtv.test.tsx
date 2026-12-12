@@ -10,7 +10,8 @@
  * ios, tvos, and web do not.
  */
 
-import { View, createThestralUI } from '@thestralui/core'
+import { createThestralUI } from '@thestralui/core'
+import type { TextStyle } from '@thestralui/react-native-types'
 import { beforeAll, describe, expect, test } from 'vitest'
 
 // Set THESTRALUI_TARGET before importing getSplitStyles
@@ -18,6 +19,8 @@ process.env.THESTRALUI_TARGET = 'native'
 
 // Import directly from source so mocks apply
 import { getSplitStyles } from '../web/src/helpers/getSplitStyles'
+import { Text } from '../web/src/views/Text'
+import { View } from '../web/src/views/View'
 
 // Mock @thestralui/constants to simulate Android TV environment:
 // - isAndroid: true (Platform.OS === 'android')
@@ -42,7 +45,10 @@ beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig('native'))
 })
 
-function getSplitStylesFor(props: Record<string, any>, Component = View) {
+function getSplitStylesFor(
+  props: Record<string, any>,
+  Component: { staticConfig: Parameters<typeof getSplitStyles>[1] } = View
+): NonNullable<ReturnType<typeof getSplitStyles>> & { style: TextStyle | null } {
   return getSplitStyles(
     props,
     Component.staticConfig,
@@ -161,4 +167,20 @@ describe('Android TV - platform style props', () => {
     expect(result.style?.opacity).toBe(1)
     expect(result.style?.zIndex).toBe(1337)
   })
+})
+
+test('Android text preserves exact system weight through measurement and keeps a named family', () => {
+  expect(
+    getSplitStylesFor({ fontFamily: 'sans-serif', fontWeight: '600' }, Text).style
+  ).toMatchObject({ fontWeight: 600 })
+  expect(
+    getSplitStylesFor({ fontFamily: 'sans-serif', fontWeight: '600' }, Text).style
+      ?.fontFamily
+  ).toBeUndefined()
+  expect(
+    getSplitStylesFor({ fontFamily: 'sans-serif', fontWeight: '600' }, Text).style
+  ).not.toHaveProperty('fontFamily')
+  expect(
+    getSplitStylesFor({ fontFamily: 'CustomFace', fontWeight: '600' }, Text).style
+  ).toMatchObject({ fontFamily: 'CustomFace', fontWeight: 600 })
 })

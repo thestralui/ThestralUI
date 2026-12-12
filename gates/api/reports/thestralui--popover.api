@@ -76,8 +76,10 @@ PopoverContentTypeProps = export interface PopoverContentTypeProps extends Omit<
     animatePosition?: boolean | 'even-when-repositioning';
 }
 PopoverContext = PopoverContext: import("@thestralui/core").StyledContext<PopoverContextValue, never>
-PopoverContextProvider = PopoverContextProvider: React.MemoExoticComponent<({ scope, children, open, onOpenChange, onOpenToggle, triggerRef, id, contentId, hasCustomAnchor, onCustomAnchorAdd, onCustomAnchorRemove, anchorTo, adaptScope, breakpointActive, keepChildrenMounted, disableDismissable, hoverable, closeReasonRef, }: PopoverContextProviderProps) => React.JSX.Element>
+PopoverContextProvider = PopoverContextProvider: React.MemoExoticComponent<({ scope, children, open, onOpenChange, onOpenToggle, triggerRef, id, contentId, native, anchorID, hasCustomAnchor, onCustomAnchorAdd, onCustomAnchorRemove, anchorTo, adaptScope, breakpointActive, keepChildrenMounted, disableDismissable, hoverable, closeReasonRef, }: PopoverContextProviderProps) => React.JSX.Element>
 PopoverContextProviderProps = export type PopoverContextProviderProps = {
+    native?: boolean;
+    anchorID?: string;
     scope: string;
     children: React.ReactNode;
     open: boolean;
@@ -98,6 +100,10 @@ PopoverContextProviderProps = export type PopoverContextProviderProps = {
     closeReasonRef?: React.RefObject<OpenChangeReason | undefined>;
 };
 PopoverProps = export type PopoverProps = ScopedPopoverProps<PopperProps> & {
+    /** Use the platform presentation, anchored on regular-width iOS and adaptive on iPhone. */
+    native?: boolean;
+    /** Identifier of an external initiating control, such as a native toolbar item. */
+    anchorID?: string;
     open?: boolean;
     defaultOpen?: boolean;
     onOpenChange?: (open: boolean, via?: PopoverVia) => void;

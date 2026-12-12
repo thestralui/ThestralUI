@@ -15,30 +15,21 @@ const isProd = process.env.NODE_ENV === 'production'
 // only cache thestralui styles
 // kept separate: allSelectors stores rule text for inspection, totalSelectorsInserted counts stylesheet insertions
 const scannedCache = new WeakMap<CSSStyleSheet, string>()
-const totalSelectorsInserted = new Map<string, number>()
+const totalSelectorsInserted: Record<string, number> = Object.create(null)
 const allSelectors: Record<string, string> = {}
-const allRules: Record<string, string> = {}
-const allRuleSets: Record<string, string[]> = {}
+const ruleSets: Record<string, [text: string, rules: string[]]> = {}
 
 export const getAllSelectors = () => allSelectors
-export const getRulesForIdentifier = (identifier: string) => allRuleSets[identifier]
+export const getRulesForIdentifier = (identifier: string) => ruleSets[identifier]?.[1]
 
-// updateRules is the only writer, so one flag there covers every change
-let sortedRules: string[] = []
-let sortedRulesStale = true
-
-export const getAllRules = () => {
-  if (process.env.THESTRALUI_RUNTIME !== 'island') {
-    if (sortedRulesStale) {
-      // Sort by identifier to ensure deterministic CSS output order
-      const sortedKeys = Object.keys(allRules).sort()
-      sortedRules = sortedKeys.map((key) => allRules[key])
-      sortedRulesStale = false
-    }
-    return sortedRules
-  }
-  return []
-}
+// Keep a stable SSR snapshot until a rule changes.
+let sortedRules: string[] | undefined
+export const getAllRules = () =>
+  process.env.THESTRALUI_RUNTIME === 'island'
+    ? []
+    : (sortedRules ??= Object.keys(ruleSets)
+        .sort()
+        .map((key) => ruleSets[key][0]))
 
 export function wrapStyleRules(css: string): string {
   const layer = process.env.THESTRALUI_CSS_LAYER
@@ -97,14 +88,9 @@ export function scanAllSheets(
   }
 }
 
-function trackInsertedStyle(id: string) {
-  const next = (totalSelectorsInserted.get(id) || 0) + 1
-  totalSelectorsInserted.set(id, next)
-  return next
-}
-
-const bailAfterEnv = process.env.THESTRALUI_BAIL_AFTER_SCANNING_X_CSS_RULES
-const bailAfter = bailAfterEnv ? +bailAfterEnv : 8000
+const bailAfter = /* @__PURE__ */ Number(
+  process.env.THESTRALUI_BAIL_AFTER_SCANNING_X_CSS_RULES || 8000
+)
 
 function updateSheetStyles(
   sheet: CSSStyleSheet,
@@ -221,12 +207,8 @@ function addThemesFromCSS(cssStyleRule: CSSStyleRule, tokens?: TokensParsed) {
     }
   }
 
-  const rulesWithBraces = (cssStyleRule.cssText || '').slice(
-    cssStyleRule.selectorText.length + 2,
-    -1
-  )
-
-  const rules = rulesWithBraces.split(';')
+  // Read the rule's own declarations. Nested preference queries hold overrides.
+  const rules = cssStyleRule.style.cssText.split(';')
 
   // get theme object parsed. color token aliases no theme overrides live in a
   // shared root rule, so every theme starts from the token defaults
@@ -348,21 +330,17 @@ const getIdentifierFromThestralUISelector = (selector: string) => {
 let sheet: Pick<CSSStyleSheet, 'cssRules' | 'insertRule'> | null = null
 
 let mountedProviders = 0
-let trackAllRules = true
 export function stopAccumulatingRules() {
   mountedProviders++
-  trackAllRules = false
   return () => {
     mountedProviders--
-    trackAllRules = mountedProviders === 0
   }
 }
 
 export function updateRules(identifier: string, rules: string[]) {
-  if (process.env.THESTRALUI_RUNTIME !== 'island' && trackAllRules) {
-    allRules[identifier] = rules.join(' ')
-    allRuleSets[identifier] = rules
-    sortedRulesStale = true
+  if (process.env.THESTRALUI_RUNTIME !== 'island' && !mountedProviders) {
+    ruleSets[identifier] = [rules.join(' '), rules]
+    sortedRules = undefined
   }
   return true
 }
@@ -389,15 +367,12 @@ export function insertStyleRules(rulesToInsert: RulesToInsert) {
     }
     const rootSheet = document.head.appendChild(styleTag).sheet
     const layer = process.env.THESTRALUI_CSS_LAYER
+    sheet = rootSheet
     if (rootSheet && layer) {
-      rootSheet.insertRule(`@layer ${layer} {}`, rootSheet.cssRules.length)
-      const layerRule = rootSheet.cssRules[rootSheet.cssRules.length - 1]
-      sheet =
-        'cssRules' in layerRule && 'insertRule' in layerRule
-          ? (layerRule as CSSGroupingRule)
-          : rootSheet
-    } else {
-      sheet = rootSheet
+      const index = rootSheet.insertRule(`@layer ${layer} {}`, rootSheet.cssRules.length)
+      const layerRule = rootSheet.cssRules[index]
+      if ('cssRules' in layerRule && 'insertRule' in layerRule)
+        sheet = layerRule as CSSGroupingRule
     }
   }
 
@@ -413,7 +388,7 @@ export function insertStyleRules(rulesToInsert: RulesToInsert) {
 
     const rules = styleObject[StyleObjectRules]
     allSelectors[identifier] = rules.join('\n')
-    trackInsertedStyle(identifier)
+    totalSelectorsInserted[identifier] = (totalSelectorsInserted[identifier] || 0) + 1
     updateRules(identifier, rules)
 
     try {
@@ -451,15 +426,13 @@ export function insertStyleRules(rulesToInsert: RulesToInsert) {
 // this causes many bugs. We defaulted to "2" here for safety, meaning we sacrificed some performance
 // setting THESTRALUI_INSERT_SELECTOR_TRIES=1 will be faster so long as you are concatting your CSS together
 
-const maxToInsert = process.env.THESTRALUI_INSERT_SELECTOR_TRIES
-  ? +process.env.THESTRALUI_INSERT_SELECTOR_TRIES
-  : 1
+const maxToInsert = +(process.env.THESTRALUI_INSERT_SELECTOR_TRIES || 1)
 
 export function shouldInsertStyleRules(identifier: string) {
   if (process.env.IS_STATIC === 'is_static') {
     return true
   }
-  const total = totalSelectorsInserted.get(identifier) || 0
+  const total = totalSelectorsInserted[identifier] || 0
   if (!isProd && process.env.NODE_ENV === 'development') {
     if (total > +(process.env.THESTRALUI_STYLE_INSERTION_WARNING_LIMIT || 10)) {
       console.warn(

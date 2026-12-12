@@ -5,7 +5,9 @@ type ContainerProps = Omit<RNThestralUIViewNonStyleProps, 'children' | 'rel' | '
     rel?: string;
     download?: boolean | string;
 };
-export declare const KeyboardAvoidingView: ThestralUIComponent<TamaDefer, ThestralUIElement, ContainerProps, StackStyleBase, {}, StaticConfigPublic>;
+export declare const KeyboardAvoidingView: ThestralUIComponent<TamaDefer, ThestralUIElement, ContainerProps, StackStyleBase, {
+    includeBottomSafeArea?: boolean;
+}, StaticConfigPublic>;
 export type KeyboardAvoidingViewProps = GetProps<typeof KeyboardAvoidingView>;
 export {};
 //# sourceMappingURL=KeyboardAvoidingView.d.ts.map

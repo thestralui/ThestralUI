@@ -897,14 +897,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "06ccf1735267c6dbf170d1cac3a224a14cf713b85101f65045ce266b09d70dd8",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line react-hooks/rules-of-hooks` applies at `React.useContext(NativeMenuContext)`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "066e06aec34dba0b73785abb3828da948aa50e7d10e902be4efa2618ecbfa917",
       "path": "code/core/web/src/createComponent.tsx",
       "rule": "@ts-ignore",
@@ -2342,14 +2334,6 @@
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `whenMouse((event: PointerEvent<Element>) => {`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7ea040cbaa2f6b9d39a7f49f82cce4f3e1714d0b2912eb4b689efd025f5953ed",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `const contentRect = context.content?.getBoundingClientRect()`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
     },
     {

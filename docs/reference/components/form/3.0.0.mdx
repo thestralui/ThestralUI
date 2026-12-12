@@ -169,6 +169,18 @@ Accepts [ThestralUI Props](/docs/core/style-props), plus:
 <PropsTable
   data={[
     {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
+    {
       name: 'onSubmit',
       type: '(values, details) => void | Promise<void>',
       description: `Called after synchronous validation passes with projected Field values and submit details.`,
@@ -206,6 +218,18 @@ Accepts [ThestralUI Props](/docs/core/style-props), plus:
 
 <PropsTable
   data={[
+    {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
     {
       name: 'scope',
       type: 'string',

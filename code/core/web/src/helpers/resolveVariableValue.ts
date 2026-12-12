@@ -1,5 +1,8 @@
-import { isVariable } from '../createVariable'
 import type { ResolveVariableAs, Variable } from '../types'
+
+export function isVariable(v: Variable | any): v is Variable {
+  return v && typeof v === 'object' && 'isVar' in v
+}
 
 export function resolveVariableValue(
   key: string,

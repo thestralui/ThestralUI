@@ -89,6 +89,7 @@ export default [
 | `require-icon-button-label` | An icon-only Button with no visible text or accessible label. Supply an `aria-label` or associate a label with the control. |
 | `strict-tokens` | A `createThestralUI` call whose settings do not set `allowedStyleValues: 'strict'`, the setting that makes only tokens type-check. |
 | `no-glass-in-list` | A `Glass` from `@thestralui/glass` rendered in a list cell: an inline `renderItem`, `renderSectionHeader` or `renderSectionFooter` callback, or a `.map` callback in JSX. Each Glass is its own GPU pass. A warning. |
+| `no-layered-glass` | An empty glass backdrop positioned absolutely, or a background or border on the parent of interactive Glass or GlassButton. Place the content inside the system surface and pass its colour as a native tint. |
 | `no-nested-glass` | A `Glass` inside another `Glass` in the same JSX tree. `Glass.Group` is not a Glass and may wrap them. A warning. |
 
 Lists, `Platform`, `StyleSheet` and other React Native APIs stay available.

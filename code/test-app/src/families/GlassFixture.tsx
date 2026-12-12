@@ -1,7 +1,9 @@
-import { Glass, Paragraph, XStack } from 'thestralui'
+import { useState } from 'react'
+import { Glass, GlassButton, Paragraph } from 'thestralui'
 import { LinearGradient } from 'thestralui/linear-gradient'
 
 export function GlassFixture() {
+  const [tinted, setTinted] = useState(false)
   return (
     <LinearGradient
       colors={['red-500', 'yellow-400', 'blue-600']}
@@ -11,26 +13,23 @@ export function GlassFixture() {
       p="5"
       gap="4"
     >
-      <Glass rounded="6" p="4" gap="1">
+      <Glass tint={tinted ? 'blue-600/40' : undefined} rounded="6" p="4" gap="1">
         <Paragraph fontWeight="600">Regular glass</Paragraph>
         <Paragraph>Frosted over the backdrop</Paragraph>
       </Glass>
-      <Glass.Group spacing="4">
-        <XStack gap="3">
-          <Glass glassStyle="clear" interactive rounded="10" px="4" py="2">
-            <Paragraph>Clear</Paragraph>
-          </Glass>
-          <Glass
-            glassStyle="clear"
-            tint="blue-600/40"
-            interactive
-            rounded="10"
-            px="4"
-            py="2"
-          >
-            <Paragraph>Tinted</Paragraph>
-          </Glass>
-        </XStack>
+      <Glass.Group spacing="4" flexDirection="row" gap="3">
+        <GlassButton
+          title="Clear"
+          accessibilityState={{ selected: !tinted }}
+          onPress={() => setTinted(false)}
+        />
+        <GlassButton
+          title="Tinted"
+          tint="blue-600/40"
+          prominent
+          accessibilityState={{ selected: tinted }}
+          onPress={() => setTinted(true)}
+        />
       </Glass.Group>
     </LinearGradient>
   )

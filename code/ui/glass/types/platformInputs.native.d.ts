@@ -1,0 +1,3 @@
+import * as apple from './InputControls.ios.js';
+export declare const SystemPicker: typeof apple.SystemPicker, SystemSegmentedControl: typeof apple.SystemSegmentedControl, SystemDatePicker: typeof apple.SystemDatePicker, SystemSlider: typeof apple.SystemSlider, SystemStepper: typeof apple.SystemStepper, SystemToggle: typeof apple.SystemToggle, SystemColorWell: typeof apple.SystemColorWell;
+//# sourceMappingURL=platformInputs.native.d.ts.map

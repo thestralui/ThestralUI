@@ -1,0 +1,142 @@
+import {
+  resolveNativeRadii,
+  styled,
+  useComposedRefs,
+  useEvent,
+  View,
+} from '@thestralui/core'
+import type { GetProps, RefProp, ThestralUIElement } from '@thestralui/core'
+import { useDirection } from '@thestralui/use-direction'
+import { type ComponentType, useState, useLayoutEffect, useRef } from 'react'
+import { I18nManager, StyleSheet, View as NativeView, type ViewProps } from 'react-native'
+import { nativeGlassLayout } from './nativeAppearance'
+import type { GlassProps } from './types'
+
+type Size = { width: number; height: number }
+type NativeBounds = { offsetWidth?: number; offsetHeight?: number }
+type MaterialProps = GetProps<typeof View> &
+  RefProp<ThestralUIElement> & {
+    materialColor?: GlassProps['tint']
+    opaqueTint?: string
+    glassEffectStyle?: GlassProps['glassStyle']
+    isInteractive?: boolean
+    tint?: string
+    blurMethod?: string
+    blurTarget?: { current: NativeView }
+    intensity?: number
+  }
+
+const pendingRefits = new Set<() => void>()
+let refitFrame: number | undefined
+
+function scheduleRefit(refit: () => void) {
+  pendingRefits.add(refit)
+  refitFrame ??= requestAnimationFrame(() => {
+    refitFrame = undefined
+    const batch = Array.from(pendingRefits)
+    pendingRefits.clear()
+    for (const update of batch) update()
+  })
+}
+
+function cancelRefit(refit: () => void) {
+  pendingRefits.delete(refit)
+  if (!pendingRefits.size && refitFrame !== undefined) {
+    cancelAnimationFrame(refitFrame)
+    refitFrame = undefined
+  }
+}
+
+export function materialFrame(
+  Host: ComponentType<any>,
+  inlineProps: string[],
+  trackSquare = false,
+  liquid = false
+) {
+  // Expo BlurView only exposes its inner effect. Its outer frame may acquire a radius later.
+  function Surface({ style, children, onLayout, ref, ...props }: MaterialProps) {
+    const [size, setSize] = useState<Size>()
+    const measured = useRef<Size>(undefined)
+    const connected = useRef(false)
+    const host = useRef<ThestralUIElement>(null)
+    const composedRef = useComposedRefs(host, ref)
+    const nativeStyle = StyleSheet.flatten(style as ViewProps['style']) ?? {}
+    const direction =
+      nativeStyle.direction === 'inherit' ? undefined : nativeStyle.direction
+    const rtl = useDirection(direction, I18nManager.isRTL ? 'rtl' : 'ltr') === 'rtl'
+    const { frame, corners, needsBounds, needsRefit } = resolveNativeRadii(
+      nativeStyle,
+      size,
+      rtl
+    )
+    const refitLatest = useEvent(() => {
+      const bounds = measured.current
+      if (bounds && needsRefit(bounds.width, bounds.height)) setSize(bounds)
+    })
+    const rememberSize = useEvent((width: number, height: number, immediate = false) => {
+      const last = measured.current
+      if (last?.width !== width || last.height !== height)
+        measured.current = { width, height }
+      if (!needsRefit(width, height)) return
+      if (!last || immediate) setSize(measured.current)
+      else scheduleRefit(refitLatest)
+    })
+    useLayoutEffect(() => {
+      connected.current = true
+      if (needsBounds) {
+        const instance = host.current as
+          | (NativeBounds & { getNativeRef?(): NativeBounds | null })
+          | null
+        const node = instance?.getNativeRef?.() ?? instance
+        // Fabric supplies untransformed layout bounds before paint, including for an inset GlassView.
+        const width = node?.offsetWidth
+        const height = node?.offsetHeight
+        if (typeof width === 'number' && typeof height === 'number') {
+          rememberSize(width, height, true)
+        } else {
+          refitLatest()
+        }
+      }
+      return () => {
+        connected.current = false
+        cancelRefit(refitLatest)
+      }
+    }, [needsBounds, rememberSize, refitLatest])
+    // A new radius can make an earlier resize relevant even when that resize needed no render.
+    useLayoutEffect(() => {
+      if (size !== measured.current && !pendingRefits.has(refitLatest)) refitLatest()
+    })
+    const measure: NonNullable<typeof onLayout> = (event) => {
+      if (!connected.current) return
+      const { width, height } = event.nativeEvent.layout
+      rememberSize(width, height)
+      onLayout?.(event)
+    }
+
+    return (
+      <Host
+        {...props}
+        ref={composedRef}
+        onLayout={needsBounds || trackSquare || onLayout ? measure : undefined}
+        style={[
+          liquid ? nativeGlassLayout(frame) : frame,
+          corners,
+          { overflow: liquid && props.isInteractive ? 'visible' : 'hidden' },
+        ]}
+      >
+        {children}
+      </Host>
+    )
+  }
+  return styled(
+    View as ComponentType<MaterialProps>,
+    { displayName: 'Glass', render: <Surface /> },
+    {
+      ownsNativeRadius: true,
+      ...(liquid && { ownsNativePress: 'isInteractive' }),
+      inlineProps: new Set(inlineProps),
+    }
+  )
+}
+
+export const PlainFrame = materialFrame(NativeView, [], false, true)

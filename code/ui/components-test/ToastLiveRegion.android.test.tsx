@@ -12,7 +12,7 @@ test('Android delivers the severity of in-app toast updates to the host view', a
     tree = TestRenderer.create(
       <ThestralUIProvider config={config} defaultTheme="light">
         <Toast toasterId="android" duration={Infinity}>
-          <Toast.Viewport portalToRoot={false}>
+          <Toast.Viewport testID="viewport" portalToRoot={false}>
             <Toast.List />
           </Toast.Viewport>
         </Toast>
@@ -27,6 +27,12 @@ test('Android delivers the severity of in-app toast updates to the host view', a
       await act(async () => {
         toast[type](type, { id: 'update', toasterId: 'android' })
       })
+      const viewport = tree.root.find(
+        (node) => typeof node.type === 'string' && node.props.testID === 'viewport'
+      )
+      expect(viewport.props.accessible).toBe(false)
+      expect(viewport.props.accessibilityLabel).toBeUndefined()
+      expect(viewport.props.onStartShouldSetResponder).toBeUndefined()
       const hosts = tree.root.findAll(
         (node) =>
           typeof node.type === 'string' && node.props.accessibilityLiveRegion === live

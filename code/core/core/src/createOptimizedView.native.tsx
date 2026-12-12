@@ -115,9 +115,8 @@ export function createOptimizedView(
   return React.createElement(TextAncestor.Provider, { value: false }, finalElement)
 }
 
-export function getAccessibilityRoleFromRole(role) {
-  const value: unknown = role
-  switch (value) {
+function getAccessibilityRoleFromRole(role: unknown) {
+  switch (role) {
     case 'heading':
       return 'header'
     case 'img':
@@ -150,6 +149,6 @@ export function getAccessibilityRoleFromRole(role) {
     case 'tablist':
     case 'timer':
     case 'toolbar':
-      return value
+      return role
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/dom",
-  "version": "3.3.3",
+  "version": "3.4.0",
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": false,
@@ -9,6 +9,7 @@
     "src/index.ts",
     "src/events.ts",
     "src/props.ts",
+    "src/typography.ts",
     "src/tables/attributes.ts",
     "src/tables/compatibility.ts",
     "src/tables/events.ts",
@@ -31,6 +32,15 @@
       "import": "./dist/esm/index.mjs",
       "require": "./dist/cjs/index.cjs",
       "default": "./dist/esm/index.mjs"
+    },
+    "./typography": {
+      "types": "./types/typography.d.ts",
+      "react-native": "./dist/esm/typography.native.js",
+      "browser": "./dist/esm/typography.mjs",
+      "module": "./dist/esm/typography.mjs",
+      "import": "./dist/esm/typography.mjs",
+      "require": "./dist/cjs/typography.cjs",
+      "default": "./dist/esm/typography.mjs"
     }
   },
   "publishConfig": {},

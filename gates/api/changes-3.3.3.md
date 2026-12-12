@@ -4,7 +4,7 @@ These candidate versions use the npm releases pinned in `releases.json`.
 Exact entry-specific breaking changes and consumer instructions are in
 [`migrations.json`](./migrations.json).
 
-## Additions in 3.4.0
+## Additions in the 3.4.0 and 4.0.0 candidates
 
 | Package | Public change |
 | --- | --- |
@@ -56,4 +56,58 @@ Ordinary `ReadOnlyNode` values retain a string `textContent`.
 | `@thestralui/config` and `@thestralui/config-default` 4.0.0 | The v5, v5-subtle, v6, and fallback defaults use Reanimated on iOS/Android and CSS on web. Both platforms retain their shared presets. To use RN Animated without loading Reanimated, compose `@thestralui/config/v6-base` with `@thestralui/themes` and `@thestralui/config/animations-rn`. |
 | `@thestralui/animations-reanimated` 4.0.0 | Install `react-native-reanimated@4.7.1` and `react-native-worklets@0.13.0` in the app. Bare React Native needs `react-native-worklets/plugin` last in Babel. Expo's Babel preset configures it automatically. Rebuild native binaries. |
 | `@thestralui/native-registry` and `thestralui` 4.0.0 | The native UI entry automatically registers an available registry. Include the registry and `react-native-nitro-modules@0.37.1` in the app for autolinking, install iOS pods, and rebuild. Binaries without the module render themes through React. |
-| `@thestralui/web` and `@thestralui/core` 3.4.0, `thestralui` 4.0.0 | `createThestralUI` accepts the optional boolean `settings.nativeStyleEngine`. Set it to `false` to use the React theme path on native. Compiler style-table emission still uses `experimental.nativeFastPath`. |
+| `@thestralui/web` and `@thestralui/core` 4.0.0, `thestralui` 4.0.0 | `createThestralUI` accepts the optional boolean `settings.nativeStyleEngine`. Set it to `false` to use the React theme path on native. Compiler style-table emission still uses `experimental.nativeFastPath`. |
+
+## Native controls and styling
+
+The native changes affect stored component types as well as JSX call sites. Rebuild typed skins and render adapters against the same versions of the component package, core and web.
+
+- The public role union admits `menuitemcheckbox`. Handle that role when translating ARIA roles to a native accessibility host or switching exhaustively on a role. If an adapter stores a component, resolver, driver or project configuration under its exact previous type, derive its annotation again from the installed entry.
+- Button and ListItem send `fontVariationSettings` to their text. A custom skin that needs the original setting can read it from its input. Forward Button layout events using the React Native View callback signature. Use ListItem's optional `checked` input for a controlled choice row.
+- The system-sheet renderer can receive Android and iOS platform names. A custom renderer can select either supported implementation and narrow the platform before calling native-only code. Popover now accepts a native mode and an external anchor identifier.
+- A custom slider context provider must implement `stepThumb(index, steps)`. Apply the signed step count to the indexed thumb through the existing value-update path so bounds, disabled state and change notifications still apply.
+- Public components that accept the web press props can receive `onHoverIn` and `onHoverOut`. The active browser mouse-enter and mouse-leave event types apply. Portal actions can carry an owner symbol, and native portal accessibility flags are exposed on the portal.
+- Web and native SVG entries now declare the bindings each platform actually ships. Import the documented SVG component for the target. The native platform resolves the types of the pinned native SVG package.
+
+The browser navigation adapter imports the named `navigation` export from `@thestralui/react-native-web-lite/navigation`. It exposes the browser controls, their element and scroll refs, the direction flag, and the supported press callbacks.
+
+## Native candidate versions
+
+The 62 candidates below use the 3.3.3 reference. The 477 newly versioned additions are listed by package, entry and binding. [Public additions](./additions-3.3.3.json)
+
+| Candidate | Packages |
+| --- | --- |
+| 4.0.0 | `@thestralui/accordion`, `@thestralui/alert-dialog`, `@thestralui/avatar`, `@thestralui/button`, `@thestralui/card`, `@thestralui/checkbox`, `@thestralui/cli`, `@thestralui/collapsible`, `@thestralui/config`, `@thestralui/core`, `@thestralui/create-menu`, `@thestralui/dialog`, `@thestralui/field`, `@thestralui/form`, `@thestralui/group`, `@thestralui/image`, `@thestralui/label`, `@thestralui/linear-gradient`, `@thestralui/list-item`, `@thestralui/menu`, `@thestralui/metro-plugin`, `@thestralui/popover`, `@thestralui/popper`, `@thestralui/progress`, `@thestralui/radio-group`, `@thestralui/react-native-web`, `@thestralui/select`, `@thestralui/separator`, `@thestralui/shapes`, `@thestralui/sheet`, `@thestralui/slider`, `@thestralui/spacer`, `@thestralui/spinner`, `@thestralui/stacks`, `@thestralui/static`, `@thestralui/switch`, `@thestralui/tabs`, `@thestralui/test-design-system`, `@thestralui/text`, `@thestralui/toast`, `@thestralui/toggle-group`, `@thestralui/tooltip`, `@thestralui/ui`, `@thestralui/visually-hidden`, `@thestralui/vite-plugin`, `@thestralui/web`, `thestralui` |
+| 3.5.0 | `@thestralui/eslint-plugin` |
+| 3.4.0 | `@thestralui/compiler-core`, `@thestralui/context-menu`, `@thestralui/dom`, `@thestralui/helpers`, `@thestralui/helpers-thestralui`, `@thestralui/input`, `@thestralui/logo`, `@thestralui/native`, `@thestralui/portal`, `@thestralui/react-native-svg`, `@thestralui/react-native-use-responder-events`, `@thestralui/react-native-web-internals`, `@thestralui/react-native-web-lite`, `@thestralui/roving-focus` |
+
+| Package | Additional public change |
+| --- | --- |
+| `@thestralui/config` | The v6 default config publishes its highContrastThemes overrides. |
+| `@thestralui/context-menu` | ContextMenu.Arrow now accepts the optional onHoverIn and onHoverOut callbacks through its inherited stack props. |
+| `@thestralui/eslint-plugin` | Registers the no-layered-glass rule. |
+| `@thestralui/helpers` | Font packages can import the server-safe `createFont` constructor without initializing a renderer. |
+| `@thestralui/helpers-thestralui` | Publishes the ControlSymbol and SystemSymbol subpath. |
+| `@thestralui/menu` | The compound menu uses the shared optional hover callback props. |
+| `@thestralui/native` | Load the Android typography XML plugin from the Node-based Expo prebuild configuration. |
+| `@thestralui/react-native-svg` | The native SVG renderer uses the application-installed react-native-svg peer ^15.16.0. The web entry renders browser SVG components. |
+| `@thestralui/react-native-use-responder-events` | setResponderId accepts the optional previous responder ID during replacement. |
+| `@thestralui/react-native-web-internals` | Re-exports the new optional previous responder ID argument. |
+
+## Standalone Glass imports in 4.0.0
+
+The standalone root exports `Glass`, including its `Group` static, and the surface and group prop types. Apps using the native controls from a 4.0.0 preview should update their import paths. The `thestralui` exports for `Glass` and `GlassButton` keep their names.
+
+Import the actions and their types from `@thestralui/glass/action`. The remaining controls and their types use `@thestralui/glass/native`. The packed action entry declares 9 values and 15 types. The native entry declares 30 values and 28 types. ESM and CommonJS consumers see identical names and signatures through the declarations next to each JavaScript entry.
+
+| Control family | Bindings and associated types |
+| --- | --- |
+| Actions | GlassButton, SystemFilterChip, PopUpButton, PullDownButton, ContextMenu, EditMenu, SelectableText, ActionPresentationProvider, and useActionPresentation |
+| Inputs | SystemPicker, SystemSegmentedControl, SystemDatePicker, SystemSlider, SystemStepper, SystemToggle, and SystemColorWell |
+| Content | Chart, Gauge, WebView, and PageIndicator |
+| Services | Map, LivePhoto, SystemServiceButton, Apple payment and sign-in functions, Wallet passes, and photo selection |
+| Interactions and appearance | CardInteraction, SwipeActionRow, CommandScope, undo and refresh hooks, SystemSymbol, SystemWindowTint, preferences, and haptics |
+| Backdrop | GlassBackdrop and GlassBackdropProps |
+| System colors | System color tokens |
+
+The public package installs its platform implementation in `@thestralui/glass-runtime`. Neither Glass package has a pinned stable npm release. The packed API reports list each declaration and export condition for this first release. [Glass API](reports/thestralui--glass.api) · [Platform implementation API](reports/thestralui--glass-runtime.api)

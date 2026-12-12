@@ -149,6 +149,8 @@ type OverflowValue = 'auto' | 'hidden' | 'scroll' | 'visible'
 type VisiblilityValue = 'hidden' | 'visible'
 
 export type LayoutStyles = {
+  gap?: number | string
+
   alignContent?:
     | 'center'
     | 'flex-end'

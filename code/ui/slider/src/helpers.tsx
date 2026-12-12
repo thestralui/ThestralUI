@@ -12,8 +12,7 @@ export function getNextSortedValues(
 
 export function convertValueToPercentage(value: number, min: number, max: number) {
   const maxSteps = max - min
-  const percentPerStep = 100 / maxSteps
-  return percentPerStep * (value - min)
+  return maxSteps > 0 ? ((value - min) / maxSteps) * 100 : 0
 }
 
 /**
@@ -105,10 +104,12 @@ export function linearScale(
 }
 
 export function getDecimalCount(value: number) {
-  return (String(value).split('.')[1] || '').length
+  const [mantissa, exponent = '0'] = String(value).split('e')
+  return Math.max(0, (mantissa.split('.')[1]?.length ?? 0) - Number(exponent))
 }
 
 export function roundValue(value: number, decimalCount: number) {
   const rounder = 10 ** decimalCount
-  return Math.round(value * rounder) / rounder
+  const scaled = value * rounder
+  return Number.isFinite(scaled) ? Math.round(scaled) / rounder : value
 }

@@ -340,8 +340,8 @@ const nativeInlineExpansions: Record<string, string[]> = {
   paddingInline: ['paddingEnd', 'paddingStart'],
   paddingInlineStart: ['paddingStart'],
   paddingInlineEnd: ['paddingEnd'],
-  insetInlineStart: ['left'],
-  insetInlineEnd: ['right'],
+  insetInlineStart: ['start'],
+  insetInlineEnd: ['end'],
 }
 
 // react native ranks an rtl-aware longhand (paddingStart, borderTopStartRadius)
@@ -351,6 +351,7 @@ const nativeInlineExpansions: Record<string, string[]> = {
 const paddingLogicals = ['paddingStart', 'paddingEnd']
 const marginLogicals = ['marginStart', 'marginEnd']
 export const nativeShorthandLogicals: Record<string, string[]> = {
+  inset: ['start', 'end'],
   padding: paddingLogicals,
   paddingHorizontal: paddingLogicals,
   margin: marginLogicals,

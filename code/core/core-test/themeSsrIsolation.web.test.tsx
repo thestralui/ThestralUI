@@ -13,7 +13,11 @@ vi.mock('../web/src/config', () => ({
   }),
 }))
 
-import { ThemeStateContext, useThemeState } from '../web/src/hooks/useThemeState'
+import {
+  getThemeProviderScope,
+  ThemeStateContext,
+  useThemeState,
+} from '../web/src/hooks/useThemeState'
 
 function Scope({
   name,
@@ -27,7 +31,9 @@ function Scope({
   const keys = useRef(null)
   const state = useThemeState({ name }, root, keys, undefined, true)
   return (
-    <ThemeStateContext.Provider value={state.id}>{children}</ThemeStateContext.Provider>
+    <ThemeStateContext.Provider value={getThemeProviderScope(state)!}>
+      {children}
+    </ThemeStateContext.Provider>
   )
 }
 

@@ -1,18 +1,24 @@
 {
   "name": "@thestralui/react-native-svg",
-  "version": "3.3.3",
+  "version": "3.4.0",
   "license": "UNLICENSED",
   "type": "module",
   "files": [
     "src",
+    "types",
     "dist"
   ],
   "main": "dist/cjs/index.cjs",
   "module": "dist/esm/index.mjs",
+  "types": "./types/index.d.ts",
   "exports": {
     "./package.json": "./package.json",
     ".": {
-      "react-native": "./dist/esm/index.native.js",
+      "react-native": {
+        "types": "./types/index.native.d.ts",
+        "default": "./dist/esm/index.native.js"
+      },
+      "types": "./types/index.d.ts",
       "browser": "./dist/esm/index.mjs",
       "module": "./dist/esm/index.mjs",
       "import": "./dist/esm/index.mjs",
@@ -32,6 +38,12 @@
     "react-native-svg": "15.16.0"
   },
   "peerDependencies": {
-    "react": ">=19"
+    "react": ">=19",
+    "react-native-svg": "^15.16.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native-svg": {
+      "optional": true
+    }
   }
 }

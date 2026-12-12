@@ -5,7 +5,7 @@
       "path": "code/comparisons/default-app.tsx",
       "rule": "libraryGzip-60kb",
       "owner": "thestral-ui",
-      "reason": "The fixed six-component starter with default themes retains 116,555 B gzip with React external. Reducing its Dialog, Sheet and Select dependency graph needs component-level work. The basket ceiling enforces zero growth.",
+      "reason": "The default app library measures 115,809 B gzip. The starter retains the new section rail, control symbols, modal isolation, press tracking and viewport handling. React peers are external.",
       "expires": "2027-03-01"
     },
     {
@@ -13,7 +13,7 @@
       "path": "code/comparisons/default-app.tsx",
       "rule": "coldGzip-60kb",
       "owner": "thestral-ui",
-      "reason": "The complete cold starter build is 186,028 B gzip including React and React DOM. The measured cold ceiling enforces zero growth while the starter and its dependency graph are reduced.",
+      "reason": "The cold browser transfer measures 185,119 B gzip. The hydrated starter renders the same controls with React and the DOM renderer bundled. A clean Chromium page opened the dialog, entered a name and saved it.",
       "expires": "2027-03-01"
     }
   ]

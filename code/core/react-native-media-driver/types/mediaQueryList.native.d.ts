@@ -4,9 +4,8 @@ export declare class NativeMediaQueryList implements MediaQueryList {
 	private query;
 	private listeners;
 	private reducedMotionExpected;
-	private get orientation();
+	private disconnect?;
 	constructor(query: string);
-	private notify;
 	addListener(listener: Listener): void;
 	removeListener(listener: Listener): void;
 	match(query: string, { width, height }: {
@@ -14,6 +13,7 @@ export declare class NativeMediaQueryList implements MediaQueryList {
 		height: number;
 	}): boolean;
 	get matches(): boolean;
+	getSnapshot(): boolean;
 }
 export {};
 

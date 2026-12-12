@@ -1,5 +1,5 @@
-import { composeRefs } from '@thestralui/compose-refs'
 import {
+  composeRefs,
   createRefComponent,
   createStyledHOC,
   isWeb,
@@ -18,9 +18,7 @@ import { useSheetScrollViewGestures } from './useSheetScrollViewGestures'
 import {
   getStableLayoutViewportHeight,
   getWebKeyboardBottomInset,
-  getWebKeyboardResizeHeight,
   isEditableElement,
-  MIN_KEYBOARD_HEIGHT,
 } from './webViewport'
 
 const SHEET_SCROLL_VIEW_NAME = 'SheetScrollView'
@@ -45,6 +43,7 @@ const SheetScrollViewCustom = createRefComponent<ScrollViewRef, SheetScrollViewP
       scope,
       children,
       onScroll,
+      onLayout,
       scrollEnabled: scrollEnabledProp,
       style,
       ...props
@@ -57,15 +56,7 @@ const SheetScrollViewCustom = createRefComponent<ScrollViewRef, SheetScrollViewP
     const panGestureRef = React.useContext(SheetPanGestureRefContext)
     const { scrollBridge, setHasScrollView, hasFit, screenSize } = context
     const keyboardOccludedHeight = Math.max(0, context.keyboardOccludedHeight || 0)
-    // OR a LIVE DOM check: context.isKeyboardVisible (React state) lags the
-    // viewport resize, so on the open-transition render this component can re-run
-    // with the shrunk consumer maxHeight BEFORE the context flag flips. reading
-    // the keyboard height straight from visualViewport closes that race so the
-    // height freeze engages on the same render that would otherwise collapse it.
-    const isKeyboardVisible =
-      hasFit &&
-      (context.isKeyboardVisible === true ||
-        (isWeb && getWebKeyboardResizeHeight() >= MIN_KEYBOARD_HEIGHT))
+    const isKeyboardVisible = context.isKeyboardVisible
     const [scrollEnabled] = useControllableState({
       prop: scrollEnabledProp,
       defaultProp: true,
@@ -74,7 +65,7 @@ const SheetScrollViewCustom = createRefComponent<ScrollViewRef, SheetScrollViewP
 
     const [hasScrollableContent, setHasScrollableContent] = useState(true)
     const parentHeight = useRef(0)
-    const contentHeight = useRef(0)
+    const contentHeight = useRef<number | undefined>(undefined)
     // the sheet's authoritative pre-keyboard frame height (see SheetImpl). a
     // scroll-view-local high-water mark used to live here, but it was unreliable
     // (the ref could read 0 if the view remounted on focus / never laid out while
@@ -90,6 +81,8 @@ const SheetScrollViewCustom = createRefComponent<ScrollViewRef, SheetScrollViewP
           flex: undefined as undefined,
           height: undefined as undefined,
           maxHeight: screenSize || undefined,
+          flexShrink: 1,
+          minHeight: 0,
         }
       : { flex: 1 }
     const contentContainerStyle = hasFit ? undefined : sheetContentStyle
@@ -239,7 +232,7 @@ const SheetScrollViewCustom = createRefComponent<ScrollViewRef, SheetScrollViewP
     }, [setHasScrollView, scrollBridge, forceScrollTo, setScrollEnabled])
 
     const updateScrollable = () => {
-      if (parentHeight.current && contentHeight.current) {
+      if (parentHeight.current && contentHeight.current !== undefined) {
         setHasScrollableContent(contentHeight.current > parentHeight.current)
       }
     }
@@ -300,6 +293,7 @@ const SheetScrollViewCustom = createRefComponent<ScrollViewRef, SheetScrollViewP
         onLayout={(event) => {
           parentHeight.current = Math.ceil(event.nativeEvent.layout.height)
           updateScrollable()
+          onLayout?.(event)
         }}
         onScroll={(event) => {
           const { y } = event.nativeEvent.contentOffset
@@ -341,7 +335,7 @@ export const SheetScrollView = createStyledHOC(
   (propsIn: SheetScopedProps<{}>, ref) => {
     const { scope, ...props }: SheetScrollViewProps = propsIn
     const context = useSheetContext(scope)
-    return context.onlyShowContainer ? (
+    return !isWeb && context.onlyShowContainer ? (
       <ScrollView {...props} ref={ref} />
     ) : (
       <SheetScrollViewCustom {...props} scope={scope} ref={ref} />

@@ -1,0 +1,266 @@
+import { navRadius, navSpace } from './navigationMetrics'
+import { useTypography } from '@thestralui/web/typography'
+import { useEffect, useRef, useState } from 'react'
+import { useNativeNavigationTheme } from './index'
+import { NavigationButton } from './NavigationButton'
+import { wideNavigationWidth } from './navigationLayout'
+import { listenForSearchShortcut } from './searchShortcut'
+import { searchKey, searchKeyShortcuts } from './searchKeys'
+import { Text, useWindowDimensions } from './navigationPrimitives'
+import { DrawnSearchField } from './stackFallback'
+import type { NavigationSearchFieldProps } from './stackTypes'
+
+export function WebSearchField(props: NavigationSearchFieldProps) {
+  const { width } = useWindowDimensions()
+  return width >= wideNavigationWidth ? (
+    <SearchRegion {...props} />
+  ) : (
+    <CompactSearch {...props} />
+  )
+}
+
+function SearchRegion({
+  value,
+  label,
+  placeholder,
+  autoFocus,
+  onChangeText,
+  onFocusChange,
+  onSubmit,
+  dismissOnChange,
+  testID,
+  accessory,
+  compact = false,
+}: NavigationSearchFieldProps & { compact?: boolean }) {
+  const {
+    theme: { colors },
+    surfaces,
+  } = useNativeNavigationTheme()
+  const body = useTypography('body')
+  const shortcut = useTypography('footnote')
+  const action = useTypography('label')
+  const input = useRef<HTMLInputElement>(null)
+  const [focused, setFocused] = useState(false)
+  const previousScope = useRef(dismissOnChange)
+  useEffect(() => {
+    if (previousScope.current !== dismissOnChange) input.current?.blur()
+    previousScope.current = dismissOnChange
+  }, [dismissOnChange])
+  useEffect(
+    () =>
+      listenForSearchShortcut(() => {
+        if (!input.current?.getClientRects().length) return false
+        input.current.focus()
+      }, true),
+    []
+  )
+  function focus(next: boolean) {
+    setFocused(next)
+    onFocusChange?.(next)
+  }
+  return (
+    <div
+      role="search"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        columnGap: navSpace.twoAndHalf,
+        flexWrap: compact && accessory ? 'wrap' : 'nowrap',
+        flex: '0 1 24rem',
+        width: compact ? '100%' : '24rem',
+        maxWidth: '100%',
+        minWidth: 0,
+        paddingInline: navSpace.three,
+        boxSizing: 'border-box',
+        borderRadius: compact ? navRadius.row : navRadius.field,
+        border: '1px solid ' + (focused ? colors.text : colors.border),
+        outline: focused ? '2px solid ' + colors.text : undefined,
+        outlineOffset: 1,
+        background: compact ? surfaces.selected : colors.card,
+        color: colors.text,
+      }}
+    >
+      <input
+        ref={input}
+        type="search"
+        value={value}
+        aria-label={label}
+        aria-keyshortcuts={searchKeyShortcuts}
+        placeholder={placeholder ?? label}
+        autoFocus={autoFocus}
+        data-testid={testID}
+        onFocus={() => focus(true)}
+        onBlur={() => focus(false)}
+        onChange={(event) => onChangeText(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') onSubmit?.(event.currentTarget.value)
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            event.currentTarget.blur()
+          }
+        }}
+        style={{
+          flex: '1 1 8ch',
+          minWidth: compact && accessory ? 'min(100%, 8ch)' : 0,
+          height: 40,
+          color: 'inherit',
+          background: 'transparent',
+          outline: 0,
+          border: 0,
+          padding: 0,
+          ...body.style,
+        }}
+      />
+      {accessory && (
+        <NavigationButton
+          accessibilityRole="button"
+          accessibilityLabel={accessory.label}
+          testID={accessory.id}
+          onPress={accessory.onPress}
+          style={{
+            flexDirection: 'row',
+            gap: navSpace.one,
+            paddingHorizontal: navSpace.oneAndHalf,
+            minHeight: 42,
+          }}
+        >
+          {accessory.icon}
+          <Text {...action.textProps} style={[action.style, { color: colors.text }]}>
+            {accessory.label}
+          </Text>
+        </NavigationButton>
+      )}
+      {!compact && (
+        <kbd
+          aria-hidden="true"
+          style={{
+            paddingBlock: navSpace.pixel,
+            paddingInline: navSpace.oneAndHalf,
+            borderRadius: navRadius.key,
+            border: '1px solid ' + colors.border,
+            background: surfaces.hover,
+            color: colors.text,
+            ...shortcut.style,
+          }}
+        >
+          {searchKey}
+        </kbd>
+      )}
+    </div>
+  )
+}
+
+function CompactSearch({
+  dismissLabel,
+  dismissTestID,
+  dismissOnChange,
+  onChangeText,
+  onFocusChange,
+  ...field
+}: NavigationSearchFieldProps) {
+  const { theme } = useNativeNavigationTheme()
+  const action = useTypography('label')
+  const group = useRef<HTMLDivElement>(null)
+  const previousScope = useRef(dismissOnChange)
+  const editing = useRef(false)
+  const restoringFocus = useRef(false)
+  const [showDismiss, setShowDismiss] = useState(false)
+
+  function notify(focused: boolean) {
+    if (editing.current === focused) return
+    editing.current = focused
+    onFocusChange?.(focused)
+  }
+  function activate() {
+    if (restoringFocus.current) return
+    setShowDismiss(true)
+    notify(true)
+  }
+  function dismiss() {
+    restoringFocus.current = true
+    group.current?.querySelector('input')?.focus()
+    restoringFocus.current = false
+    setShowDismiss(false)
+    notify(false)
+  }
+  useEffect(() => {
+    if (previousScope.current !== dismissOnChange) setShowDismiss(false)
+    previousScope.current = dismissOnChange
+  }, [dismissOnChange])
+
+  return (
+    <div
+      ref={group}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        paddingInlineEnd: showDismiss && dismissLabel ? navSpace.four : 0,
+      }}
+      onFocusCapture={(event) => {
+        // Revealing Close changes the row width. A press on an accessory must
+        // stay on that same button until the pointer is released.
+        if (event.target === group.current?.querySelector('input')) activate()
+      }}
+      onBlurCapture={(event) => {
+        if (event.currentTarget.contains(event.relatedTarget)) return
+        setShowDismiss(false)
+        notify(false)
+      }}
+      onPointerDownCapture={(event) => {
+        if (event.target === group.current?.querySelector('input')) activate()
+      }}
+      onKeyDownCapture={(event) => {
+        if (event.key !== 'Escape') return
+        event.preventDefault()
+        event.stopPropagation()
+        dismiss()
+      }}
+    >
+      <div
+        style={{
+          flex: '1 1 min(100%, 12rem)',
+          minWidth: 0,
+          ...(field.accessory && {
+            paddingBlock: navSpace.oneAndHalf,
+            paddingInline: navSpace.four,
+          }),
+        }}
+      >
+        {field.accessory ? (
+          <SearchRegion
+            {...field}
+            compact
+            dismissOnChange={dismissOnChange}
+            onChangeText={onChangeText}
+          />
+        ) : (
+          <DrawnSearchField
+            {...field}
+            dismissOnChange={dismissOnChange}
+            onChangeText={(value) => {
+              activate()
+              onChangeText(value)
+            }}
+          />
+        )}
+      </div>
+      {showDismiss && dismissLabel && (
+        <NavigationButton
+          accessibilityRole="button"
+          accessibilityLabel={dismissLabel}
+          testID={dismissTestID}
+          onPress={dismiss}
+          style={{ paddingLeft: navSpace.three, paddingRight: navSpace.three }}
+        >
+          <Text
+            {...action.textProps}
+            style={[action.style, { color: theme.colors.text }]}
+          >
+            {dismissLabel}
+          </Text>
+        </NavigationButton>
+      )}
+    </div>
+  )
+}

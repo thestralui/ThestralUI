@@ -113,6 +113,7 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
         })}
       >
         <SliderResponder
+          disabled={context.disabled}
           onResponderGrant={handleResponderGrant}
           onResponderMove={handleResponderMove}
           onResponderRelease={handleResponderRelease}

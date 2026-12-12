@@ -92,13 +92,13 @@ test('reveals hidden pages in order and restores focus when dismissed', async ()
 test('mirrors decorative separators while preserving link order in RTL', () => {
   const short = [items[0], items[1], items[4]]
   const app = render(trail({ items: short, dir: 'ltr' }))
-  for (const separator of app.getAllByText('›')) {
+  for (const separator of app.getAllByTestId('symbol-right')) {
     expect(separator).toHaveAttribute('aria-hidden', 'true')
   }
   app.rerender(trail({ items: short, dir: 'rtl' }))
   const nav = app.getByRole('navigation')
   expect(nav).toHaveAttribute('dir', 'rtl')
-  const separators = within(nav).getAllByText('‹')
+  const separators = within(nav).getAllByTestId('symbol-left')
   expect(separators).toHaveLength(short.length - 1)
   for (const separator of separators)
     expect(separator).toHaveAttribute('aria-hidden', 'true')

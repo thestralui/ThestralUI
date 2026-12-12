@@ -1793,14 +1793,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "7727fd5b8c6c2fba49ed789f810f83842e702c13e7fd9c5f38e38aa909703b3a",
-      "path": "code/core/animations-react-native/src/createAnimations.native.tsx",
-      "rule": "TS7005",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Variable 'resolve' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "d98f96e198309cd765335a7844a370f6308cc6499b5bf1325c06b353d247009f",
       "path": "code/core/animations-react-native/src/createAnimations.native.tsx",
       "rule": "TS7016",
@@ -1814,22 +1806,6 @@
       "rule": "TS7017",
       "owner": "thestral-ui",
       "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because type 'typeof globalThis' has no index signature.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7d37e2b948c7afea70f0c3b71d45e9bb7592cc51328c8595e80097c54a766dba",
-      "path": "code/core/animations-react-native/src/createAnimations.native.tsx",
-      "rule": "TS7031",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Binding element 'finished' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2e2e8108f0f397e3d94380711d87e81f05a8af94d32b2bcbd5ac06aede84966b",
-      "path": "code/core/animations-react-native/src/createAnimations.native.tsx",
-      "rule": "TS7034",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Variable 'resolve' implicitly has type 'any' in some locations where its type cannot be determined.",
       "expires": "2027-03-01"
     },
     {
@@ -1962,14 +1938,6 @@
     },
     {
       "fingerprint": "7256fc3a93cbaad08ba408cc009ce6ce48bad5b746418fd1fbb22504e7d84652",
-      "path": "code/core/animations-react-native/src/createAnimations.native.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"_value\"' can't be used to index type 'AnimatedValue'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "731e48648b8e444dc6aee9f6a86b306dba840d1f2b7ec01cb9662c0c287b6155",
       "path": "code/core/animations-react-native/src/createAnimations.native.tsx",
       "rule": "TS7053",
       "owner": "thestral-ui",
@@ -2790,14 +2758,6 @@
       "rule": "TS7017",
       "owner": "thestral-ui",
       "reason": "Existing test input requires strict migration. Element implicitly has an 'any' type because type 'typeof globalThis' has no index signature.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "86a3a3d9921778ee8596fdd3ab3f2236cec15c1ab8a8e518a93f84aba064c015",
-      "path": "code/core/core-test/defaultThemeOrder.web.test.tsx",
-      "rule": "TS2741",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'defaultTheme' is missing in type '{ config: ThestralUIInternalConfig<{ color: { black: Variable<string>; white: Variable<string>; }; space: { [x: string]: Variable<number>; };…",
       "expires": "2027-03-01"
     },
     {
@@ -4673,14 +4633,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "a886366f309aa31b34d73d5e770f8d2047eaee93fbbf23981818605aa0411db2",
-      "path": "code/core/core-test/getSplitStyles.androidtv.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'import(\"code/core/web/types/types\").StaticConfig' is not assignable to parameter of type 'import(\"code/core/web/src/types\").StaticConfig'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "413d83a44f9ff21f00885376cf0fd70e830f0ca2a48be82b311e970a96b5bbb4",
       "path": "code/core/core-test/getSplitStyles.ios.test.tsx",
       "rule": "TS2339",
@@ -4694,22 +4646,6 @@
       "rule": "TS2345",
       "owner": "thestral-ui",
       "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "030c4e295849ee47556c9b9039df88a982da42022c7bfeca0770f2a2fa8f4554",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2339",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'userSelect' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "47c4977d2997a515206cd930f2e77bd081976e79aa0d6bf83c1a64338aa7e4f6",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2339",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'color' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
       "expires": "2027-03-01"
     },
     {
@@ -4729,14 +4665,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e589e9fb15847726e8a15acead366807ade40a69c9187308d1d09e3611d52ac3",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2339",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'fontSize' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "efe819f6bcc05d00ef67f9be810ffb97a1102f1d896151a99b37c3c2c54a4229",
       "path": "code/core/core-test/getSplitStyles.native.test.tsx",
       "rule": "TS2339",
@@ -4745,403 +4673,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "fe56fbe5c836a4ed8a4a308ec5a95bc63635f5e752454ddd8197d3eddd095377",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2339",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'fontSize' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "08a800694f7f6bea6de71f408be60791b20461860350a95e42d0134abf32ff8b",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "0a9730a7addf70559cabb654518f280061edcdb934c7027840392b3b6cb078ec",
       "path": "code/core/core-test/getSplitStyles.native.test.tsx",
       "rule": "TS2345",
       "owner": "thestral-ui",
       "reason": "Existing test input requires strict migration. Argument of type 'Record<string, any> | undefined' is not assignable to parameter of type 'Record<string, any>'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "100043115d9af68b56bbd3d58b9f98b2598aa7a75acfa34fb457382a24904ea2",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'ThestralUIComponent<TamaDefer, ThestralUITextElement, RNThestralUITextNonStyleProps, TextStylePropsBase, { size?: string | undefined; }, StaticConfigPublic>' is not assignable…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "125e35787013f403be15f50cd6489975121f6b55c7158c5b3ad5071bc1f910ff",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "15c633d18578d5058b6f94950ada313356bd87e587d9786ad7f80d35b37a3e6e",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "17da8493abf19fd9db6a3af71322913493d10563866b6f23676b580d51419aff",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1d74f631a891d4a9d1d2bfdc2410830aa840c450ef71fd8f2af60645b4fafa6a",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "29e3e5772e8e64b9fc6eb0dfcadc53a92e890546a8e3f7db9a4e47c9b39940e5",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "49adf322822cbe2383beee0189f8c8daaa5f652edd419b73cbf09d113eb938d9",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5197b3f16f0f7be962a2058ab79be0fca03c4fab572ef666e82284b851aafc4b",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "53d1c7813b708bf833c2d1249d4fa6eb657057ed318f7df6e5ef29a45a09104e",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "603b5c6912801f8671db8b3fc7adf478027b16fcae75bacd514aa307181db44b",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'ThestralUIComponent<TamaDefer, ThestralUITextElement, RNThestralUITextNonStyleProps, TextStylePropsBase, { test?: boolean | undefined; }, StaticConfigPublic>' is not assignable…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "682ca5ea4f802fe5ae0c1290f9d880d5151b6fde5ad84aadfc876eeba05098a7",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6d85d7f3211ac3c44af027b07abec4eb6a251a6a2df11d435ba5ad497aeb7fde",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8788e309736d2936735e55608c0bb8d9a3cbb91eaaf8ea77ecf00f8ea290aa85",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8d65109877df339ea8f944777e4431831cb86781360e5b78082d64605370b1f5",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8f48ec28ba7328f36ff15479ec734ac3f30f09f7629790065207a21f4efcac2a",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "918becc1ee8da1f4da5245a42bd3985d1561c7950fd8598e4ff8e714aaacfea1",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a8255abea32c3a718cadb29867496f821c0b83d121e677c2861b82a2f4149608",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b76ede71030b2f08dff3c6d22d5ec414ad29ad095304a99332fe43005cb2ca1c",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'ThestralUIComponent<TamaDefer, ThestralUITextElement, RNThestralUITextNonStyleProps, TextStylePropsBase, {}, { ...; }>' is not assignable to parameter of type 'RNThestralUIView |…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c23c49b3ea18794c87be07101bd99d9d334719cf4379ee36f59980e00a402db7",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c7cb6651976d88f05a097240c0e592a8143eef9b8190b58e43edef52be3540a5",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cd50dc4e43ddefef74548bb78295c0cdcf83893c944e922595607cd22547303a",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d1ae143ccb4db6a15456b74e8f5b15493fd13484aac4eb542e4662b969983ad9",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d5292bb2a0a84bc63e46322c92911aa8c498e04a48cc0df36faa2cef494697fa",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d9da902f00011413c9419b56ba80a1fa1eee6c9dd4117dccaef2f2ccdd75d608",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e2aa17bd8e4410bcb5cbc021990123b759b793f0f144234dab166fa061ac8fb1",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ea8ba6dca199fca768225529972bd48a17c9be8836c4fcf75328a37f8a8cf061",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f041725b24903e935959a4114d51f245267e81838aea236c9e0d82a254f16c78",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'ThestralUIComponent<TamaDefer, ThestralUITextElement, RNThestralUITextNonStyleProps, TextStylePropsBase, { leading?: any; }, StaticConfigPublic>' is not assignable to parameter…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f1ed7c28e76ff4bf246c1ea3acb2264c27c9cb49155d2fcfabc77b00ac50a385",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fcde6e94824253d96eb401dd22c873731af5c76b1fd5e9fefcf553f3b5a1032e",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fe395c98faa6563d45739adc4db12c460259148e30f21d5f7541b64ebee63023",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2345",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Argument of type 'RNThestralUIText' is not assignable to parameter of type 'RNThestralUIView | undefined'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "13fa5ee16aaa7474b9f553cff65f39a8e6137674f38c50909d069dc95a40fee1",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "182751f1248ccfc6e67b9d2f55eef618d40d2f5d5dc4398311edf6ee807086cd",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "20663d59ccffe1048a24e8a761501c7cefb79296474dc21764994ca9a69210e2",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "341f33ed63fa1d3b09182e41ca3096b637278e6ea9abb04c0c163a9464c92f27",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "417337113e41066fa08cc6cec60babd4e7bdda5e9912f8d37cbd6dbec1f074c1",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4c9c6fea3c8c96bd8b99989106d1287eb4b306f84649f582c143762588dbaa09",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "57ec44b1225058b5f0c7622da76b0f3f87a7ca3ab8fa6a99f17faf16ffc74c9f",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "610b40700032616284e2c3437ada8dde69a28b95b1d70e4d5ed40721d180c3b3",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6964c7c35bcbcf1675a8e0a30af999568da3f48664b9293f5d6654c9b349bad5",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "724e69a2ffee7976fb3610d19a97d56bda511fc66a66aa0ff29a106c8c57d32c",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9e9249fda24766215464314e02383e6c5898e66d35e08bd16d9fccb003ca2f81",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ae0df4746a096bc1e9ed381d41ed21c50f0d339d71f58b0ad22b88edfcba37fd",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b6339a8db35d28c6348c9f0b5450539e97fc2caac5a22969d1e9954257986953",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bc0141309292326a011787573879c229957fb72367bb8b9977c837bd2710e0bd",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d7d5e4c7b9d3148b620b020bec53e5951f4e8a15c1cc0928abc2fbdf8a36acdc",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d7fcc6a06648f01750daf6f1773ae55961dbef886d9c4de152ec121f86eff605",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "db90cf39de89ca21597378b66af3089899f9d9c839484b574179f87071cab216",
-      "path": "code/core/core-test/getSplitStyles.native.test.tsx",
-      "rule": "TS2551",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'lineHeight' does not exist on type '{ display?: \"contents\" | \"flex\" | \"none\" | undefined; width?: DimensionValue | undefined; height?: DimensionValue | undefined; bottom?:…",
       "expires": "2027-03-01"
     },
     {
@@ -6633,30 +6169,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "68489a055238a495069748943e301e9379bbac8e55337860394d05f4c1c60582",
-      "path": "code/core/core-test/styledInputFontTokens.native.test.tsx",
-      "rule": "TS2741",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'defaultTheme' is missing in type '{ config: ThestralUIInternalConfig<{ color: { black: Variable<string>; white: Variable<string>; }; space: { [x: string]: Variable<number>; };…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6d3a52f2120c97dfebd78b7206b2694e175d428c14d17164c0a6dd68665e98f4",
-      "path": "code/core/core-test/styledInputFontTokens.native.test.tsx",
-      "rule": "TS2741",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'defaultTheme' is missing in type '{ config: ThestralUIInternalConfig<{ color: { black: Variable<string>; white: Variable<string>; }; space: { [x: string]: Variable<number>; };…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2125f49f6620b1c09e92d3bc978964241a931de538620437728ea636e6888f18",
-      "path": "code/core/core-test/styledInputFontTokens.native.test.tsx",
-      "rule": "TS2741",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'defaultTheme' is missing in type '{ config: ThestralUIInternalConfig<{ color: { black: Variable<string>; white: Variable<string>; }; space: { [x: string]: Variable<number>; };…",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "10c57cb5bdaf57cc5c9b20665403279b75d0001c4ab34d1e03b9bd929839fdcd",
       "path": "code/core/core-test/styledInputFontTokens.web.test.tsx",
       "rule": "TS2322",
@@ -6670,30 +6182,6 @@
       "rule": "TS2353",
       "owner": "thestral-ui",
       "reason": "Existing test input requires strict migration. Object literal may only specify known properties, and 'fontFamily' does not exist in type 'StyledOptions<any, StaticConfigPublic, VariantDefinitions<any, StaticConfigPublic>, undefined,…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "82076d8ec8e5b7f06288df9974c94673bc7c726aa7f6801eadf3a0308ddb2607",
-      "path": "code/core/core-test/styledInputFontTokens.web.test.tsx",
-      "rule": "TS2741",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'defaultTheme' is missing in type '{ config: ThestralUIInternalConfig<{ color: { black: Variable<string>; white: Variable<string>; }; space: { [x: string]: Variable<number>; };…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e93bf2468ad86682cdbfa94d224a167083ef0570a2e9d3207dc44524f25cab78",
-      "path": "code/core/core-test/styledInputFontTokens.web.test.tsx",
-      "rule": "TS2741",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'defaultTheme' is missing in type '{ config: ThestralUIInternalConfig<{ color: { black: Variable<string>; white: Variable<string>; }; space: { [x: string]: Variable<number>; };…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6ebd247168f11c8d59d417bf16f945867f70349c1e4deeb30336b60b1fbdbdd0",
-      "path": "code/core/core-test/styledInputFontTokens.web.test.tsx",
-      "rule": "TS2741",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'defaultTheme' is missing in type '{ config: ThestralUIInternalConfig<{ color: { black: Variable<string>; white: Variable<string>; }; space: { [x: string]: Variable<number>; };…",
       "expires": "2027-03-01"
     },
     {
@@ -6966,14 +6454,6 @@
       "rule": "TS2322",
       "owner": "thestral-ui",
       "reason": "Existing test input requires strict migration. Type '{ transition: string; className: string; }' is not assignable to type 'IntrinsicAttributes & Omit<ViewProps, \"children\" | \"display\" | \"hitSlop\" | \"pointerEvents\" | \"style\" | keyof…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e465f9e3e0d7c062a0727dcc04bc2b66db8b46ae92659e38c4fca9ac0c05743c",
-      "path": "code/core/core-test/tailwindLifecycle.web.test.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type 'AnimationDriverWithAnimatedNumbers' is not assignable to type 'AnimationsConfig | undefined'.",
       "expires": "2027-03-01"
     },
     {
@@ -8465,14 +7945,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "86c52d24318b84d7d4ab63cd39b4ee7ff5e65f94d6244b29cd08f8abe0b3a507",
-      "path": "code/core/core-test/webAlignment.native.test.tsx",
-      "rule": "TS2554",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Expected 4 arguments, but got 3.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "a27551dece2fa1e8fce6b2da647dad22e9275daa936f983c5083fc4086f9ac90",
       "path": "code/core/core-test/zeroRuntimeGuards.web.test.tsx",
       "rule": "TS2322",
@@ -8502,14 +7974,6 @@
       "rule": "TS2345",
       "owner": "thestral-ui",
       "reason": "Existing test input requires strict migration. Argument of type '{ animations: AnimationDriverWithAnimatedNumbers<{ quickest: { readonly duration: 120; readonly bounce: 0.2; }; quickestLessBouncy: { readonly duration: 120; readonly…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a150fc3f7287c5853baf79cc3409bb9de1d32d3fcc1d953fb00918c1e7f0102a",
-      "path": "code/core/core/src/createOptimizedView.native.tsx",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'role' implicitly has an 'any' type.",
       "expires": "2027-03-01"
     },
     {
@@ -9337,22 +8801,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3038fd1b14f006f2f939862d66fa31381cdc4a74ca712342b7dc8630bf64fbc0",
-      "path": "code/core/react-native-use-responder-events/src/ResponderSystem.ts",
-      "rule": "TS7015",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because index expression is not of type 'number'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7764f8a3a58de379743bbb4a8033807f96987056e3f4d7045bc2c4f4698f5bc5",
-      "path": "code/core/react-native-use-responder-events/src/ResponderSystem.ts",
-      "rule": "TS7015",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because index expression is not of type 'number'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "71f2a92ca6ba561f5171abb176a703745bd8341cb43f3c290412776a6207de7b",
       "path": "code/core/react-native-use-responder-events/src/ResponderSystem.ts",
       "rule": "TS7053",
@@ -9377,23 +8825,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "a04bc0a609cdf78d3a3ef079ba1b41d1dc4137e3f7310c91b8842cbee42c42ea",
-      "path": "code/core/react-native-use-responder-events/src/ResponderTouchHistoryStore.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'touchHistory' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "b46107c9de7ce8274b191d928fad2ec4942d6c589c7424f5dc98c5b4ba0521eb",
-      "path": "code/core/react-native-use-responder-events/src/ResponderTouchHistoryStore.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'touchHistory' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b48ebc8e5d4aa2ee2983401f660d943f5f35f6aa6c63d5fb089a0dc138edc9be",
       "path": "code/core/react-native-use-responder-events/src/ResponderTouchHistoryStore.ts",
       "rule": "TS7006",
       "owner": "thestral-ui",
@@ -17017,22 +16449,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "8ce1121fc5ca3d5eb874e41aea2e81522fa55c01f5735b9c43045a471b6230e8",
-      "path": "code/core/web/src/helpers/getCSSStylesAtomic.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bd2dc823c0dce9bb6b15a644061084b1bbe6b80adb12e3f888d848748c220614",
-      "path": "code/core/web/src/helpers/getCSSStylesAtomic.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "da884ebed50f392202ecd485c9050339575459b9df2362915a316a29e62d358c",
       "path": "code/core/web/src/helpers/getCSSStylesAtomic.ts",
       "rule": "TS7053",
@@ -17062,14 +16478,6 @@
       "rule": "TS7053",
       "owner": "thestral-ui",
       "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'GenericShorthands'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "05551c0825991dfc59deaf4e9b277c76cde315c4c5deb52a2cdfba59f359ce5a",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'TokenifyRecord<{}>'.",
       "expires": "2027-03-01"
     },
     {
@@ -17113,51 +16521,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "6f584390b62b61d8f5fde6d830545fe694667cb243f5fe2ade1e2fbeb8aa643b",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'GenericShorthands'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8d3c382aced09e234ff7d3a64dcabf46175fbcc5338d7a0f692409b700665b3f",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'TokenifyRecord<{}>'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "932b12acbe0bbe3b97657495f6455852c10454d76b025371ffcce9f47981de6e",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'PseudoGroupState'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "a1431ab8eb5acca7503f69b9395deef6f210c82ceaa98e52eab7ae2527812d27",
       "path": "code/core/web/src/helpers/getSplitStyles.tsx",
       "rule": "TS7053",
       "owner": "thestral-ui",
       "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'TextStyle'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c032bd7b32a21ffab3839b4b15b272202ed3867c9659b316745331b3cc57a180",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'TokenifyRecord<{}>'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c489bdaf5aaef268883f37f18f16a7149419ae3299a5c1af99b5fb33498e613d",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'TokenifyRecord<{}>'.",
       "expires": "2027-03-01"
     },
     {
@@ -17190,22 +16558,6 @@
       "rule": "TS7053",
       "owner": "thestral-ui",
       "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'GenericShorthands'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e8234d739dfd1e332c483a3992850fbf4cc4e09c4179abd5d64903afa8722bf7",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'TokenifyRecord<{ [key: string]: VariableVal; }> | TokenifyRecord<{}>'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ea6ac24b44b66278271c634cdacf9267056a99dfbe2358db96c5fb1addea53bb",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'ThestralUIComponentState'.",
       "expires": "2027-03-01"
     },
     {
@@ -17270,14 +16622,6 @@
       "rule": "TS7053",
       "owner": "thestral-ui",
       "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{ KhtmlBoxFlex: true; KhtmlBoxFlexGroup: true; KhtmlBoxOrdinalGroup: true;…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c0c9551e13a28997d45758361f746c0f0a184736069994cd0d936f5d3d51ff58",
-      "path": "code/core/web/src/helpers/objectIdentityKey.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.",
       "expires": "2027-03-01"
     },
     {
@@ -17878,38 +17222,6 @@
       "rule": "TS7006",
       "owner": "thestral-ui",
       "reason": "Existing package input requires strict migration. Parameter 'state' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "aac95cdb857ef67f88f64c13e80c31537972fcd6c9adb5a5e9e954759aad3357",
-      "path": "code/packages/build/__tests__/fixtures/inferred-native-props/consumer.ts",
-      "rule": "TS2307",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Cannot find module './types' or its corresponding type declarations.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "91b2da6751239d2f6b51b207ef9830290f6d6497b64bff2b4f381ace2d42ba85",
-      "path": "code/packages/build/__tests__/fixtures/inferred-native-props/consumer.ts",
-      "rule": "TS2578",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Unused '@ts-expect-error' directive.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bc15765cb9652b2902b0c70968ff3329b5a5369eb06597f64642f48721e3dfed",
-      "path": "code/packages/build/__tests__/fixtures/inferred-native-props/consumer.ts",
-      "rule": "TS2578",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Unused '@ts-expect-error' directive.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f4dad88ab8908ee81b3bb370180096dbf13ce047273c1ba000adbc774886ddea",
-      "path": "code/packages/build/__tests__/fixtures/inferred-native-props/consumer.ts",
-      "rule": "TS2578",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Unused '@ts-expect-error' directive.",
       "expires": "2027-03-01"
     },
     {
@@ -21001,14 +20313,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3cfcb35d653aea953bd4e8f82bed80eea2b89c77f78a13e3911129525120f1b5",
-      "path": "code/packages/react-native-web-lite/src/Pressable/index.tsx",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'forwardedRef' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5adee8f30532f0641a06a6730ac162511ca471e1d0a70507aecb1a14431b3612",
       "path": "code/packages/react-native-web-lite/src/Pressable/index.tsx",
       "rule": "TS7006",
@@ -23297,30 +22601,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "62f70e21bdb67b2e3ed1ce88fcdca00b597bf5f489ac34c2d3ab333c9dd1aba8",
-      "path": "code/ui/components-test/SheetFirstOpen.native.test.tsx",
-      "rule": "TS2769",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. No overload matches this call.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "28b4cb3d4ff1f90422e3dba3ebda2fd6db6a6f91ee6a514b1a606f4195707eda",
-      "path": "code/ui/components-test/SheetPortal.native.test.tsx",
-      "rule": "TS2769",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. No overload matches this call.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "391b96d08b499770b461f51460791fdab4dcfa71c4c65832bb062d6615ff5406",
-      "path": "code/ui/components-test/SheetPortal.native.test.tsx",
-      "rule": "TS2769",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. No overload matches this call.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "2a4df2930c6a43e1fba63e9981d4aaeb24e7a74f4d77a9091979c83c817dfa80",
       "path": "code/ui/components-test/SheetReanimated.native.test.tsx",
       "rule": "TS2322",
@@ -23510,22 +22790,6 @@
       "rule": "TS7006",
       "owner": "thestral-ui",
       "reason": "Existing package input requires strict migration. Parameter 'intent' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "65288d8fbe7005a9eda03fbd9d8bdc612fe03dc114b9fab0f660ac7a7fedd717",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'event' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7b437901b8cffac1c9515f4f288759cd19017d89d4a6c158682a02e15cf6220b",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'event' implicitly has an 'any' type.",
       "expires": "2027-03-01"
     },
     {

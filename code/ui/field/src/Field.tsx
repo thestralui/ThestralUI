@@ -146,9 +146,11 @@ function getText(children: React.ReactNode): string | undefined {
 
 function useAssociation(prefix: string, parent?: AssociationContextValue | null) {
   const defaultControlId = `${prefix}-control`
-  const controlIdsRef = React.useRef(new Map<symbol, string>())
-  const labelsRef = React.useRef(new Map<symbol, { id: string; text?: string }>())
-  const messagesRef = React.useRef(new Map<symbol, { id: string; text?: string }>())
+  const [controls] = React.useState(() => new Map<symbol, string>())
+  const [labels] = React.useState(() => new Map<symbol, { id: string; text?: string }>())
+  const [descriptions] = React.useState(
+    () => new Map<symbol, { id: string; text?: string }>()
+  )
   const [, update] = React.useReducer((value) => value + 1, 0)
 
   function register<T>(entries: Map<symbol, T>, value: T) {
@@ -162,21 +164,21 @@ function useAssociation(prefix: string, parent?: AssociationContextValue | null)
   }
 
   const registerControlId = React.useCallback(
-    (id: string) => register(controlIdsRef.current, id),
-    []
+    (id: string) => register(controls, id),
+    [controls]
   )
   const registerLabel = React.useCallback(
-    (id: string, text?: string) => register(labelsRef.current, { id, text }),
-    []
+    (id: string, text?: string) => register(labels, { id, text }),
+    [labels]
   )
   const registerMessage = React.useCallback(
-    (id: string, text?: string) => register(messagesRef.current, { id, text }),
-    []
+    (id: string, text?: string) => register(descriptions, { id, text }),
+    [descriptions]
   )
 
-  const controlId = Array.from(controlIdsRef.current.values()).at(-1) ?? defaultControlId
-  const label = Array.from(labelsRef.current.values()).at(-1)
-  const messages = Array.from(messagesRef.current.values())
+  const controlId = Array.from(controls.values()).at(-1) ?? defaultControlId
+  const label = Array.from(labels.values()).at(-1)
+  const messages = Array.from(descriptions.values())
 
   return {
     controlId,
@@ -208,19 +210,13 @@ function getStyleState(state: FieldState, disabled = state.disabled): FieldStyle
 }
 
 function getDataProps(state: FieldState, disabled = state.disabled): FieldDataProps {
-  if (!isWeb) {
-    return {}
+  const data: FieldDataProps = {}
+  if (isWeb) {
+    const flags = getStyleState(state, disabled)
+    let name: keyof FieldStyleState
+    for (name in flags) data[`data-${name}`] = flags[name] ? '' : undefined
   }
-
-  return {
-    'data-valid': state.valid === true ? '' : undefined,
-    'data-invalid': state.valid === false ? '' : undefined,
-    'data-touched': state.touched ? '' : undefined,
-    'data-dirty': state.dirty ? '' : undefined,
-    'data-filled': state.filled ? '' : undefined,
-    'data-focused': state.focused ? '' : undefined,
-    'data-disabled': disabled ? '' : undefined,
-  }
+  return data
 }
 
 function useControlContext(
@@ -897,7 +893,7 @@ const FieldComponent = createStyledHOC(
               <FieldStyledContext.Provider {...styleState}>
                 <FieldFrame
                   {...fieldProps}
-                  {...getDataProps(state)}
+                  {...controlContext.dataProps}
                   disabled={disabled}
                   ref={forwardedRef}
                 >
@@ -1077,7 +1073,7 @@ const FieldItem = createStyledHOC(
             <FieldStyledContext.Provider {...styleState}>
               <FieldItemFrame
                 {...itemProps}
-                {...getDataProps(root.state, disabled)}
+                {...controlContext.dataProps}
                 disabled={disabled}
                 ref={forwardedRef}
               >

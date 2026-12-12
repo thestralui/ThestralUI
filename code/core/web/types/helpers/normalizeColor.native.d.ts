@@ -1,4 +1,3 @@
-export { rgba } from '@thestralui/normalize-css-color';
 type DynamicColor = {
     dynamic: Record<string, string>;
 };
@@ -9,4 +8,5 @@ export declare const getRgba: (color: string) => {
     b: number;
     a: number;
 } | undefined;
+export {};
 //# sourceMappingURL=normalizeColor.native.d.ts.map

@@ -2,6 +2,14 @@
 
 [. types] types/index.d.ts
 ButtonNestingContext = ButtonNestingContext: React.Context<boolean>
+ContentContainer = ContentContainer: ThestralUIComponent<TamaDefer, ThestralUIElement, ContainerProps, StackStyleBase, {}, StaticConfigPublic>
+ResponsiveGrid = export declare function ResponsiveGrid({ minColumnWidth, gap, ...props }: ResponsiveGridProps): import("react").JSX.Element;
+ResponsiveGridProps = export type ResponsiveGridProps = Omit<GetProps<typeof ContentContainer>, 'gap'> & {
+    /** The minimum preferred column width, in layout points. */
+    minColumnWidth?: number;
+    /** The space between adjacent cells, in layout points. */
+    gap?: number;
+};
 StackVariants = export interface StackVariants {
 }
 XStack = XStack: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>
@@ -13,3 +21,10 @@ ZStack = ZStack: import("@thestralui/core").ThestralUIComponent<import("@thestra
     isZStack: true;
 }>
 ZStackProps = export type ZStackProps = YStackProps;
+contentColumnStyle = contentColumnStyle: {
+    readonly alignSelf: 'center';
+    readonly width: '100%';
+    readonly maxWidth: 1120;
+    readonly minWidth: 0;
+    readonly paddingHorizontal: 24;
+}

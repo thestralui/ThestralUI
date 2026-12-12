@@ -104,6 +104,45 @@ describe('ListItem native composition', () => {
     expect(style.fontStyle).toBe('italic')
   })
 
+  test.each([false, true])(
+    'a choice publishes checked=%s and one noninteractive platform accessory',
+    async (checked) => {
+      const rendered = await renderListItem(
+        <ListItem
+          role="menuitemcheckbox"
+          checked={checked}
+          testID="choice"
+          title="Favourites"
+          onPress={() => {}}
+        />
+      )
+      const row = rendered.root.find(
+        (node) => typeof node.type === 'string' && node.props.testID === 'choice'
+      )
+      expect(row.props.role ?? row.props.accessibilityRole).toBe('checkbox')
+      expect(row.props.accessibilityState.checked).toBe(checked)
+      const accessory = row.find(
+        (node) =>
+          typeof node.type === 'string' &&
+          node.props['aria-hidden'] === true &&
+          node.props.accessible === false
+      )
+      const style = flattenStyle(accessory.props.style)
+      expect(style.width).toBe(20)
+      expect(style.borderTopWidth).toBe(
+        process.env.TEST_NATIVE_PLATFORM === 'android' ? 2 : 0
+      )
+      expect(style.pointerEvents).toBe('none')
+      const marks = accessory.findAll(
+        (node) => typeof node.type === 'string' && node.props.testID === 'symbol-check'
+      )
+      expect(marks).toHaveLength(checked ? 1 : 0)
+      if (checked)
+        expect(flattenStyle(marks[0].props.style).height).toBeLessThanOrEqual(20)
+      await act(async () => rendered.unmount())
+    }
+  )
+
   test('re-provides size and color to child icons', async () => {
     const iconProps: any[] = []
 

@@ -9,7 +9,7 @@
  * integration is only used for imperative dismissal.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { Keyboard, Platform } from 'react-native'
 import type {
   KeyboardControllerSheetOptions,
@@ -28,16 +28,35 @@ try {
   // @thestralui/native not available
 }
 
+function observeKeyboard(
+  enabled: boolean,
+  show: (height: number) => void,
+  hide: () => void
+) {
+  const height = enabled ? Keyboard.metrics()?.height : 0
+  if (height) show(height)
+  else hide()
+  if (!enabled) return
+
+  const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow'
+  const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide'
+  const showListener = Keyboard.addListener(showEvent, (event) =>
+    show(event.endCoordinates.height)
+  )
+  const hideListener = Keyboard.addListener(hideEvent, hide)
+  return () => {
+    showListener.remove()
+    hideListener.remove()
+  }
+}
+
 export function useKeyboardControllerSheet(
   options: KeyboardControllerSheetOptions
 ): KeyboardControllerSheetResult {
   const { enabled } = options
 
-  // a keyboard that is already up when the sheet mounts never fires a show event
-  const [keyboardHeight, setKeyboardHeight] = useState(() =>
-    enabled ? (Keyboard.metrics()?.height ?? 0) : 0
-  )
-  const [isKeyboardVisible, setIsKeyboardVisible] = useState(keyboardHeight > 0)
+  const [keyboardHeight, setKeyboardHeight] = useState(0)
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false)
   const keyboardControllerEnabled = isKeyboardControllerEnabled()
 
   // action-sheet pattern: pause keyboard hide events during drag
@@ -73,30 +92,28 @@ export function useKeyboardControllerSheet(
   // module availability does not prove that KeyboardProvider is mounted. Its
   // event emitter is silent without the provider, while React Native's keyboard
   // notifications are available in both configurations.
-  useEffect(() => {
-    if (!enabled) return
-
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow'
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide'
-
-    const showListener = Keyboard.addListener(showEvent, (e) => {
-      pendingHide.current = false
-      setKeyboardHeight(e.endCoordinates.height)
-      setIsKeyboardVisible(true)
-    })
-
-    const hideListener = Keyboard.addListener(hideEvent, () => {
-      if (pauseKeyboardHandler.current) {
-        pendingHide.current = true
-        return
+  useLayoutEffect(() => {
+    // Keyboard events can arrive while an Activity has detached its listeners.
+    const unsubscribe = observeKeyboard(
+      enabled,
+      (height) => {
+        pendingHide.current = false
+        setKeyboardHeight(height)
+        setIsKeyboardVisible(true)
+      },
+      () => {
+        if (pauseKeyboardHandler.current) {
+          pendingHide.current = true
+          return
+        }
+        setIsKeyboardVisible(false)
+        setKeyboardHeight(0)
       }
-      setIsKeyboardVisible(false)
-      setKeyboardHeight(0)
-    })
-
+    )
     return () => {
-      showListener.remove()
-      hideListener.remove()
+      pendingHide.current = false
+      pauseKeyboardHandler.current = false
+      unsubscribe?.()
     }
   }, [enabled])
 

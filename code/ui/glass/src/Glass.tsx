@@ -1,22 +1,34 @@
-import { createStyledHOC, styled, withStaticProperties } from '@thestralui/core'
+import {
+  createStyledHOC,
+  getVariableValue,
+  styled,
+  useTheme,
+  withStaticProperties,
+} from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 import { useSyncExternalStore } from 'react'
-import { defaultTint } from './material'
-import type { GlassGroupProps, GlassProps } from './types'
+import {
+  defaultTint,
+  hasGlassAction,
+  isGlassEnabled,
+  withPressFeedback,
+} from './material'
+import { warnIfOpaqueGlassTint } from './warnIfOpaqueGlassTint'
+import type { GlassComponent, GlassGroupProps, GlassProps } from './types'
 
-const GlassFrame = styled(YStack, { displayName: 'Glass' })
+const GlassFrame = styled(YStack, {
+  displayName: 'Glass',
+  overflow: 'hidden',
+  borderWidth: 1,
+  borderColor: 'color/14',
+})
 const GlassGroupFrame = styled(YStack, { displayName: 'GlassGroup' })
 
-// A single 24px blur in Firefox can lose alpha even on a flat, opaque
-// backdrop. Desaturate first, then blur with two passes of the same total variance.
+// Two passes preserve backdrop alpha in Firefox with the same total blur variance.
 const regularPass = `blur(${24 / Math.SQRT2}px)`
-const filters = {
-  regular: { blur: 'blur(24px)', neutral: `grayscale(1) ${regularPass} ${regularPass}` },
-  clear: { blur: 'blur(8px)', neutral: 'blur(8px) grayscale(1)' },
-}
-const neutralQuery =
-  `(backdrop-filter: ${filters.regular.neutral}) or ` +
-  `(-webkit-backdrop-filter: ${filters.regular.neutral})`
+const regularBlur = `${regularPass} ${regularPass} saturate(1.4)`
+const clearBlur = 'blur(8px) saturate(1.25)'
+const regularQuery = `(backdrop-filter: ${regularBlur}) or (-webkit-backdrop-filter: ${regularBlur})`
 
 const reduceQuery = '(prefers-reduced-transparency: reduce)'
 const canMatch = () => typeof window !== 'undefined' && !!window.matchMedia
@@ -37,16 +49,28 @@ function getMode() {
     return 'solid'
   }
   // Probe the full filter list so a browser that only accepts blur keeps its material.
-  if (CSS.supports(neutralQuery)) return 'neutral'
+  if (CSS.supports(regularQuery)) return regularBlur
   return CSS.supports('backdrop-filter', 'blur(1px)') ||
     CSS.supports('-webkit-backdrop-filter', 'blur(1px)')
-    ? 'blur'
+    ? 'blur(24px)'
     : 'solid'
 }
 
 // the server renders the blur; a client that cannot blur or reduces transparency swaps to the solid surface
-const useGlassMode = () =>
-  useSyncExternalStore(subscribe, getMode, () => 'neutral' as const)
+const useGlassMode = () => useSyncExternalStore(subscribe, getMode, () => regularBlur)
+
+const useTintWarning: (tint: GlassProps['tint'], reason?: string) => void =
+  process.env.NODE_ENV === 'production'
+    ? () => {}
+    : function useDevelopmentTintWarning(tint, reason) {
+        const theme = useTheme()
+        if (tint != null)
+          warnIfOpaqueGlassTint(
+            tint,
+            theme[tint]?.val ?? getVariableValue(tint, 'color'),
+            reason
+          )
+      }
 
 const GlassGroup = createStyledHOC(
   GlassGroupFrame,
@@ -55,29 +79,34 @@ const GlassGroup = createStyledHOC(
   )
 )
 
-export const Glass = withStaticProperties(
+export const Glass: GlassComponent = withStaticProperties(
   createStyledHOC(
     GlassFrame,
     (
       {
         glassStyle = 'regular',
         tint,
-        interactive: _interactive,
+        opaqueTint,
+        interactive,
         surface = 'background',
         ...rest
       }: GlassProps,
       ref
     ) => {
+      useTintWarning(tint, opaqueTint)
       const mode = useGlassMode()
-      return mode !== 'solid' ? (
+      const filter =
+        glassStyle === 'regular' ? mode : mode === regularBlur ? clearBlur : 'blur(8px)'
+      return (
         <GlassFrame
           ref={ref as any}
-          {...rest}
-          backgroundColor={tint ?? defaultTint[glassStyle]}
-          backdropFilter={filters[glassStyle][mode]}
+          {...withPressFeedback(
+            rest,
+            interactive && isGlassEnabled(rest) && hasGlassAction(rest, rest.children)
+          )}
+          backgroundColor={mode === 'solid' ? surface : (tint ?? defaultTint[glassStyle])}
+          backdropFilter={mode === 'solid' ? undefined : filter}
         />
-      ) : (
-        <GlassFrame ref={ref as any} {...rest} backgroundColor={surface} />
       )
     }
   ),

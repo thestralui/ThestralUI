@@ -9,6 +9,7 @@ import {
   type ComponentContextI,
 } from '@thestralui/core'
 import { DialogPortalFrame } from '@thestralui/dialog'
+import type { TextStyle } from '@thestralui/react-native-types'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 
 import config from '../config-default'
@@ -18,6 +19,16 @@ beforeAll(() => {
 })
 
 describe('getSplitStyles', () => {
+  test('passes variable font axes through native styled text', () => {
+    const axes = "'wght' 600"
+    for (const props of [
+      { fontVariationSettings: axes },
+      { style: { fontVariationSettings: axes } },
+    ]) {
+      expect(getSplitStylesFor(props, Text).style?.fontVariationSettings).toBe(axes)
+    }
+  })
+
   test.each([1.5, 24, 0])(
     'numeric lineHeight %s multiplies the final font size in either prop order',
     (lineHeight) => {
@@ -689,6 +700,13 @@ describe('getSplitStyles', () => {
     expect(style?.paddingTop).toBeUndefined()
   })
 
+  test('an omitted selection style leaves native text available to an enclosing edit interaction', () => {
+    const text = getSplitStylesFor({ userSelect: undefined }, Text, {
+      resolveValues: 'value',
+    })
+    expect(text.viewProps?.selectable).toBeUndefined()
+  })
+
   test('userSelect lowers to the Text selectable prop', () => {
     // userSelect reached native through two dead ends: webOnlyStylePropsView put
     // it in the skip list, which returned before the mapping ran, and it is also
@@ -712,15 +730,15 @@ describe('getSplitStyles', () => {
 
 function getSplitStylesFor(
   props: Record<string, any>,
-  Component = View,
+  Component: { staticConfig: Parameters<typeof getSplitStyles>[1] } = View,
   options: {
     context?: Partial<ComponentContextI>
     mediaState?: Record<string, any>
     groupContext?: any
-    resolveValues?: 'none' | 'value' | 'web' | 'auto'
-    prevStyle?: Record<string, unknown> | null
+    resolveValues?: Parameters<typeof getSplitStyles>[5]['resolveValues']
+    prevStyle?: Parameters<typeof getSplitStyles>[5]['prevStyle']
   } = {}
-) {
+): NonNullable<ReturnType<typeof getSplitStyles>> & { style: TextStyle | null } {
   return getSplitStyles(
     props,
     Component.staticConfig,

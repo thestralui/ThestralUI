@@ -3,14 +3,14 @@
   "totals": {
     "files": 290,
     "failed": 0,
-    "found": 2068,
-    "lowered": 1386,
-    "flattened": 1380,
+    "found": 2065,
+    "lowered": 1367,
+    "flattened": 1361,
     "styled": 36,
-    "bailed": 682
+    "bailed": 698
   },
   "classifications": {
-    "recoverable": 38,
+    "recoverable": 54,
     "structurallyRetained": 644
   },
   "structuralClasses": {
@@ -62,6 +62,7 @@
     "local/unsupported-target: disableOptimization keeps the component on the runtime path": 15,
     "local/dynamic-style-value: Component resolver prop testID could not be evaluated": 14,
     "local/unsupported-target: ListItem is never flattened (behavior HOC)": 12,
+    "local/unsupported-target: Native accessibility props require runtime ARIA mapping": 12,
     "local/unsupported-target: onLayout requires ThestralUI runtime event mapping": 12,
     "local/unsupported-target: onPress requires ThestralUI runtime event mapping": 10,
     "local/unsupported-target: ScrollView is never flattened (behavior HOC)": 10,
@@ -77,6 +78,7 @@
     "local/dynamic-style-value: Style prop bg could not be safely extracted": 4,
     "local/dynamic-style-value: Style prop x could not be safely extracted": 4,
     "local/unsupported-target: Anchor is never flattened (behavior HOC)": 4,
+    "local/unsupported-target: Element-valued props retain their component contract": 4,
     "local/unsupported-target: Form is never flattened (behavior HOC)": 4,
     "local/unsupported-target: TextArea is never flattened (behavior HOC)": 4,
     "local/dynamic-style-value: Style prop group could not be evaluated": 3,

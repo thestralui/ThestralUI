@@ -10,7 +10,6 @@ import {
 import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { ResetPresence, usePresence } from '@thestralui/use-presence'
 import type {
-  AnimatedNumberStrategy,
   AnimationDriverWithAnimatedNumbers,
   NativeTextMetrics,
   TransitionProp,
@@ -175,64 +174,55 @@ let animatedTextInput:
 export function useAnimatedNumber(
   initial: number
 ): UniversalAnimatedNumber<Animated.Value> {
-  const state = React.useRef(
-    null as any as {
-      val: Animated.Value
-      composite: Animated.CompositeAnimation | null
-      strategy: AnimatedNumberStrategy
+  const state = React.useRef<{
+    val: Animated.Value
+    composite: Animated.CompositeAnimation | null
+    connected: boolean
+  }>(null)
+  const number = (state.current ??= {
+    composite: null,
+    val: new Animated.Value(initial),
+    connected: true,
+  })
+  useIsomorphicLayoutEffect(() => {
+    number.connected = true
+    return () => {
+      number.connected = false
+      number.composite?.stop()
+      number.composite = null
     }
-  )
-  if (!state.current) {
-    state.current = {
-      composite: null,
-      val: new Animated.Value(initial),
-      strategy: { type: 'spring' },
-    }
-  }
+  }, [number])
 
   return {
-    getInstance() {
-      return state.current.val
-    },
+    getInstance: () => number.val,
     getValue() {
-      return state.current.val['_value']
+      const value = number.val
+      if ('_value' in value && typeof value._value === 'number') return value._value
+      throw new Error('Animated.Value requires a numeric current value')
     },
     stop() {
-      state.current.composite?.stop()
-      state.current.composite = null
+      number.composite?.stop()
+      number.composite = null
     },
-    setValue(next: number, { type, ...config } = { type: 'spring' }, onFinish) {
-      const val = state.current.val
-
-      const handleFinish = onFinish
-        ? ({ finished }) => (finished ? onFinish() : null)
-        : undefined
-
+    setValue(next, { type, ...config } = { type: 'spring' }, onFinish) {
+      if (!number.connected) return
+      number.composite?.stop()
       if (type === 'direct') {
-        state.current.composite?.stop()
-        state.current.composite = null
-        val.setValue(next)
-        // a direct set finishes the moment it lands. not calling back stranded
-        // everything waiting on it (sheet snap, presence completion).
+        number.composite = null
+        number.val.setValue(next)
         onFinish?.()
-      } else if (type === 'spring') {
-        state.current.composite?.stop()
-        const composite = Animated.spring(val, {
-          ...config,
-          toValue: next,
-          useNativeDriver: isFabric,
-        })
-        composite.start(handleFinish)
-        state.current.composite = composite
       } else {
-        state.current.composite?.stop()
-        const composite = Animated.timing(val, {
+        const composite = Animated[type === 'spring' ? 'spring' : 'timing'](number.val, {
           ...config,
           toValue: next,
           useNativeDriver: isFabric,
         })
-        composite.start(handleFinish)
-        state.current.composite = composite
+        number.composite = composite
+        composite.start(({ finished }) => {
+          if (number.composite !== composite) return
+          number.composite = null
+          if (finished) onFinish?.()
+        })
       }
     },
   }
@@ -263,21 +253,19 @@ export const useAnimatedNumberStyle: UseAnimatedNumberStyle<RNAnimatedNum> = (
   const instance = value.getInstance()
   const animatedStyle = getStyle(instance)
   const usesAnimatedNode = hasAnimatedNode(animatedStyle)
-  const [current, setCurrent] = React.useState(value.getValue())
 
-  // preserve the native animated-node path for direct mappings. callbacks
-  // that do arithmetic require numeric values, so drive those through the
-  // value listener and render the computed style.
-  React.useEffect(() => {
-    if (usesAnimatedNode) return
-
-    const id = instance.addListener(({ value: next }) => {
-      setCurrent(next)
-    })
-    return () => {
-      instance.removeListener(id)
-    }
-  }, [instance, usesAnimatedNode])
+  // Direct mappings stay on the native graph. Arithmetic styles observe the
+  // numeric snapshot, including changes missed while the consumer was hidden.
+  const subscribe = React.useCallback(
+    (notify: () => void) => {
+      if (usesAnimatedNode) return () => {}
+      const id = instance.addListener(notify)
+      return () => instance.removeListener(id)
+    },
+    [instance, usesAnimatedNode]
+  )
+  const snapshot = () => (usesAnimatedNode ? 0 : value.getValue())
+  const current = React.useSyncExternalStore(subscribe, snapshot, snapshot)
 
   return usesAnimatedNode ? animatedStyle : getStyle(current)
 }
@@ -460,6 +448,40 @@ export function createAnimations<A extends AnimationsConfig>(
           }
         >()
       )
+      const handles = React.useRef<Map<Animated.Value, Animated.CompositeAnimation>>(null)
+      useIsomorphicLayoutEffect(() => {
+        const active = new Map<Animated.Value, Animated.CompositeAnimation>()
+        handles.current = active
+        return () => {
+          handles.current = null
+          for (const animation of active.values()) animation.stop()
+          active.clear()
+        }
+      }, [])
+
+      function play(
+        value: Animated.Value,
+        toValue: number,
+        { type, delay, ...config }: AnimationConfig,
+        useNativeDriver: boolean,
+        onEnd?: (finished: boolean) => void
+      ) {
+        const active = handles.current
+        if (!active) return
+        active.get(value)?.stop()
+        value.stopAnimation()
+        const animation = Animated[type](value, { ...config, toValue, useNativeDriver })
+        const handle = delay
+          ? Animated.sequence([Animated.delay(delay), animation])
+          : animation
+        active.set(value, handle)
+        handle.start(({ finished }) => {
+          if (handles.current !== active) return
+          if (active.get(value) === handle) active.delete(value)
+          onEnd?.(finished)
+        })
+      }
+
       const pseudoActiveRef = React.useRef(false)
 
       // exit cycle guards to prevent stale/duplicate completion
@@ -510,8 +532,7 @@ export function createAnimations<A extends AnimationsConfig>(
       ]
 
       const res = React.useMemo(() => {
-        const runners: Function[] = []
-        const completions: Promise<void>[] = []
+        const runners: (() => Promise<void>)[] = []
 
         // Determine animation state for enter/exit transitions
         // Use 'enter' if we're entering OR if we just finished entering
@@ -797,7 +818,6 @@ export function createAnimations<A extends AnimationsConfig>(
 
         return {
           runners,
-          completions,
           textChannel,
           style: [nonAnimatedStyle, animatedStyle],
         }
@@ -849,35 +869,20 @@ export function createAnimations<A extends AnimationsConfig>(
               animationState
             )
 
-            let resolve
-            const promise = new Promise<void>((res) => {
-              resolve = res
-            })
-            completions.push(promise)
-
-            runners.push(() => {
-              value.stopAnimation()
-
-              // `delay` drives the sequence below, so it must not also ride
-              // along in the config or every delayed animation waits twice
-              const { type, delay, ...config } = animationConfig
-              const animation = Animated[type || 'spring'](value, {
-                toValue: animateToValue,
-                ...config,
-                useNativeDriver: useNativeDriverForNode,
-              })
-              const animation2 = delay
-                ? Animated.sequence([Animated.delay(delay), animation])
-                : animation
-
-              animation2.start(({ finished }) => {
-                // always resolve during exit (element is leaving anyway)
-                // for non-exit, only resolve on successful completion
-                if (finished || isExiting) {
-                  resolve()
-                }
-              })
-            })
+            runners.push(
+              () =>
+                new Promise<void>((resolve) => {
+                  play(
+                    value,
+                    animateToValue,
+                    animationConfig,
+                    useNativeDriverForNode,
+                    (finished) => {
+                      if (finished || isExiting) resolve()
+                    }
+                  )
+                })
+            )
           }
 
           if (process.env.NODE_ENV === 'development') {
@@ -914,7 +919,8 @@ export function createAnimations<A extends AnimationsConfig>(
       }, [justStoppedExiting])
 
       useIsomorphicLayoutEffect(() => {
-        res.runners.forEach((r) => r())
+        const lifetime = handles.current
+        const completions = res.runners.map((run) => run())
 
         // capture current cycle id
         const cycleId = exitCycleIdRef.current
@@ -945,21 +951,25 @@ export function createAnimations<A extends AnimationsConfig>(
         // don't register as updates.
         if (cause === 'update') {
           const sig = args[0] as string
-          if (prevStyleSigRef.current === null || prevStyleSigRef.current === sig) {
+          const continuing = prevStyleSigRef.current === sig
+          if (
+            prevStyleSigRef.current === null ||
+            (continuing && !updateInFlightRef.current)
+          ) {
             prevStyleSigRef.current = sig
             return
           }
           prevStyleSigRef.current = sig
-          if (res.completions.length === 0) return
-          if (updateInFlightRef.current) {
+          if (completions.length === 0) return
+          if (!continuing && updateInFlightRef.current) {
             // superseded before finishing
             emit('end', 'update', false)
           }
           updateInFlightRef.current = true
           const uid = ++updateCycleIdRef.current
-          emit('start', 'update')
-          Promise.all(res.completions).then(() => {
-            if (uid !== updateCycleIdRef.current) return
+          if (!continuing) emit('start', 'update')
+          Promise.all(completions).then(() => {
+            if (handles.current !== lifetime || uid !== updateCycleIdRef.current) return
             updateInFlightRef.current = false
             emit('end', 'update', true)
           })
@@ -970,7 +980,7 @@ export function createAnimations<A extends AnimationsConfig>(
         prevStyleSigRef.current = args[0] as string
 
         // handle zero-completion case immediately (enter/exit report a pair)
-        if (res.completions.length === 0) {
+        if (completions.length === 0) {
           emit('start', cause)
           emit('end', cause, true)
           if (isExiting && !exitCompletedRef.current) {
@@ -990,7 +1000,8 @@ export function createAnimations<A extends AnimationsConfig>(
           emit('start', 'exit')
         }
 
-        Promise.all(res.completions).then(() => {
+        Promise.all(completions).then(() => {
+          if (handles.current !== lifetime) return
           // guard against stale cycle completion
           if (isExiting && cycleId !== exitCycleIdRef.current) return
           if (isExiting && exitCompletedRef.current) return
@@ -1023,6 +1034,7 @@ export function createAnimations<A extends AnimationsConfig>(
         pseudoActive?: boolean,
         nextMetrics?: NativeTextMetrics
       ) => {
+        if (!handles.current) return
         pseudoActiveRef.current = pseudoActive === true
         const runners: Function[] = []
         const seenAnimateKeys = new Set<string>()
@@ -1217,14 +1229,7 @@ export function createAnimations<A extends AnimationsConfig>(
             'default'
           )
           runners.push(() => {
-            value.stopAnimation()
-            const { type, delay, ...config } = animationConfig
-            const anim = Animated[type || 'spring'](value, {
-              toValue: animateToValue,
-              ...config,
-              useNativeDriver: useNativeDriverForNode,
-            })
-            ;(delay ? Animated.sequence([Animated.delay(delay), anim]) : anim).start()
+            play(value, animateToValue, animationConfig, useNativeDriverForNode)
           })
 
           return value

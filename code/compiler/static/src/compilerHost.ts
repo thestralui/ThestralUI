@@ -31,6 +31,7 @@ import {
   stylePropsInput,
   stylePropsText,
   validStyles as validStylesView,
+  needsDefaultAndroidTypeface,
 } from '@thestralui/helpers'
 import {
   ATTRIBUTES,
@@ -51,7 +52,7 @@ import {
   parseTransition,
   parseValue,
 } from '@thestralui/style-grammar/tooling'
-import { isValidStyleKey } from '@thestralui/web'
+import { hasNativeRadiusDrawing, isValidStyleKey } from '@thestralui/web'
 import type {
   AnimationDriver,
   StaticConfig,
@@ -657,6 +658,14 @@ function cssOwnersConflict(left: Set<string>, right: Set<string>): boolean {
   return false
 }
 
+const nativeAccessibilityAliases = new Set([
+  'accessibilityLabel',
+  'accessibilityLabelledBy',
+  'accessibilityRole',
+  'accessibilityState',
+  'accessibilityLiveRegion',
+])
+
 const runtimeEventProps = new Set([
   'onHoverIn',
   'onHoverOut',
@@ -771,12 +780,15 @@ const nativeSystemFont = Object.freeze({ nativeSystemFont: true })
 function serializeNativeStyle(style: unknown): string {
   if (!staticObject(style) || style.fontFamily !== nativeSystemFont)
     return JSON.stringify(style)
+  const androidFamily = needsDefaultAndroidTypeface('sans-serif', style.fontWeight)
+    ? 'undefined'
+    : "'sans-serif'"
   const fields = Object.entries(style)
     .filter(([, value]) => value !== undefined)
     .map(([key, value]) => {
       const source =
         value === nativeSystemFont
-          ? "(require('react-native').Platform.OS === 'android' ? 'sans-serif' : 'System')"
+          ? `(require('react-native').Platform.OS === 'android' ? ${androidFamily} : 'System')`
           : JSON.stringify(value)
       return `${JSON.stringify(key)}:${source}`
     })
@@ -2022,6 +2034,13 @@ export function createThestralUICompilerHost(
           rule: 6,
         })
       }
+      if (platform === 'web' && input.element.isElementProp) {
+        return bailout(
+          input,
+          'local/unsupported-target',
+          'Element-valued props retain their component contract'
+        )
+      }
       // A zero graph has no runtime left to merge a spread into, and a spread the
       // compiler evaluated is still a prop set it cannot attribute to an author's
       // style intent. Both shapes are rejected, so the message is one message.
@@ -2056,6 +2075,31 @@ export function createThestralUICompilerHost(
         } else {
           props[entry.name] = entry.value.value
         }
+      }
+      const needsAccessibilityMapping = (name: string) =>
+        platform === 'web'
+          ? nativeAccessibilityAliases.has(name)
+          : name === 'disabled' ||
+            name === 'aria-modal' ||
+            (name === 'accessibilityRole' &&
+              component.staticConfig.defaultProps?.role != null)
+      if (
+        !component.domTag &&
+        (input.element.entries.some(
+          (entry) => entry.kind === 'prop' && needsAccessibilityMapping(entry.name)
+        ) ||
+          Object.keys(props).some(needsAccessibilityMapping) ||
+          Object.keys(component.staticConfig.defaultProps ?? {}).some(
+            needsAccessibilityMapping
+          ))
+      ) {
+        return bailout(
+          input,
+          'local/unsupported-target',
+          platform === 'web'
+            ? 'Native accessibility props require runtime ARIA mapping'
+            : 'Native host accessibility props require runtime mapping'
+        )
       }
       if (component.staticConfig.resolvers?.length) {
         const unresolvedProps = input.element.entries.filter(
@@ -2189,7 +2233,8 @@ export function createThestralUICompilerHost(
         // view reports layout itself.
         const needsRuntimeMapping = (name: string) =>
           runtimeEventProps.has(name) ||
-          (platform === 'web' && name === 'onLayout') ||
+          (platform === 'web' &&
+            (name === 'onLayout' || (!component.domTag && name === 'onClick'))) ||
           (platform === 'native' &&
             !component.domTag &&
             nativePointerEventProps.has(name))
@@ -3036,6 +3081,40 @@ export function createThestralUICompilerHost(
 
       if (platform === 'native') {
         const nativeStyleResolved = split.viewProps?.style
+        // Separate conditional props can supply the clip and its radius on the same view.
+        let mayClipCorners = false
+        let mayHaveRadius = false
+        let needsCustomFit = !!component.domTag || !!component.staticConfig.isText
+        const needsMeasuredCorners = (style: Record<string, unknown>) => {
+          mayClipCorners ||= hasNativeRadiusDrawing(style)
+          const collapsed = collapseNativeShorthands(style) as Record<string, unknown>
+          const radiusKeys = Object.keys(collapsed).filter(
+            (key) => key.startsWith('border') && key.endsWith('Radius')
+          )
+          mayHaveRadius ||= radiusKeys.some((key) => !!collapsed[key])
+          // Native View applies the same overlap factor to all four corners of a scalar clip.
+          needsCustomFit ||=
+            hasNativeRadiusDrawing({
+              borderStyle: style.borderStyle,
+              outlineStyle: style.outlineStyle,
+            }) ||
+            radiusKeys.some(
+              (key) =>
+                key !== 'borderRadius' ||
+                typeof collapsed[key] !== 'number' ||
+                !Number.isFinite(collapsed[key]) ||
+                collapsed[key] < 0
+            )
+          return mayClipCorners && mayHaveRadius && needsCustomFit
+        }
+        const measuredCornerReason =
+          'Native rounded clips and non-solid borders require host layout'
+        if (
+          staticObject(nativeStyleResolved) &&
+          needsMeasuredCorners(nativeStyleResolved)
+        ) {
+          return bailout(input, 'local/unsupported-target', measuredCornerReason)
+        }
         // Theme-backed values arrive as sentinel strings under
         // resolveValues: 'except-theme'. Split them out the way V2's
         // extractToNative did: plain styles stay hoisted and static, themed
@@ -3264,6 +3343,9 @@ export function createThestralUICompilerHost(
                   partialStaticConfig(component.staticConfig)
                 )
                 const itemStyle = itemSplit?.viewProps?.style
+                if (staticObject(itemStyle) && needsMeasuredCorners(itemStyle)) {
+                  return bailout(input, 'local/unsupported-target', measuredCornerReason)
+                }
                 if (
                   !isSerializableNativeStyle(itemStyle) ||
                   core.containsThemeRef(itemStyle)
@@ -3593,6 +3675,7 @@ export function createThestralUICompilerHost(
             if (!staticObject(branchStyle)) {
               return `${what} did not resolve to a static native style`
             }
+            if (needsMeasuredCorners(branchStyle)) return measuredCornerReason
             // a value (e.g. through a variant) may change viewProps beyond
             // style; the style array cannot express those, so any non-style
             // difference sends the element to the runtime path

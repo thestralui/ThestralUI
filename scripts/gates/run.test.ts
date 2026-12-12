@@ -127,7 +127,8 @@ test('a normal run, malformed write request and CI write request preserve the ba
       entry.expires,
     ]
     for (const args of [[name], flags, [name, '--write-baseline'], [name, '--typo']]) {
-      expect(runFixtureGate(root, args).status).toBe(1)
+      const run = runFixtureGate(root, args)
+      expect(run.status, run.output).toBe(1)
       expect(await readFile(file, 'utf8')).toBe(original)
     }
     for (const env of [{ CI: 'true' }, { GITHUB_ACTIONS: 'true' }]) {

@@ -4,7 +4,7 @@ tags:
 ---
 - launchApp:
     arguments:
-      RCT_jsLocation: localhost:9034
+      RCT_jsLocation: 127.0.0.1:9034
 
 # Dismiss any system dialogs (Apple Account Verification, etc.)
 - tapOn:

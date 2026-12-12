@@ -65,14 +65,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "b027a0a95670b3f56715554e0cca3195a962b8253eb27ec9dd412f1fd614b12c",
-      "path": "code/ui/dialog/src/Dialog.tsx",
-      "rule": "S-10",
-      "owner": "thestral-ui",
-      "reason": "The RemoveScroll container is a display-contents DOM node across both modal transitions. Migrate its wrapper together with scroll-lock, layout and focus verification.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "c8e45576d1813b1c525566e886494c2534e484ccd448fe7ad5eebf9615dc6991",
       "path": "code/ui/dialog/src/Dialog.tsx",
       "rule": "S-10",
@@ -889,30 +881,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0d51c09099172af829becb30ffb9e5c3f749d0d9d9c0fd4a8e226f49394e034f",
-      "path": "code/ui/sheet/src/webViewport.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The resize callback is registered only after the exported Sheet viewport helper checks for window. Move the callback into a web implementation while retaining mobile-browser measurements. Site: native DOM access: window.screen",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "36f7bc115dab4c548ad54841aeb6efbf469920cd45720162974f29b7ff0b2c82",
-      "path": "code/ui/sheet/src/webViewport.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The resize callback is registered only after the exported Sheet viewport helper checks for window. Move the callback into a web implementation while retaining mobile-browser measurements. Site: native DOM access: window.visualViewport",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8fca5e342ef071ea63d1a59fd4da3b150317c670e2f193d10dbc1bb7be3d9727",
-      "path": "code/ui/sheet/src/webViewport.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The resize callback is registered only after the exported Sheet viewport helper checks for window. Move the callback into a web implementation while retaining mobile-browser measurements. Site: native DOM access: window.innerHeight",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "6166c393199d9d3e1a06129675263e2301fc4ec9bd7806c361e84e014a51a09b",
       "path": "code/ui/slider/src/Slider.tsx",
       "rule": "S-11",
@@ -1177,14 +1145,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e2ebafd3867285cbe891b3ef7c5b6fda1977ee2f21d18e3762b231b96fdfe93a",
-      "path": "code/core/codemod-flat-values/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/codemod-flat-values entry reaches navigator in code/core/constants/src/constants.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "2db7dda022de281377f5e717bad0e181002186acc1b56bd720aff7e4dc79923a",
       "path": "code/core/config-default/src/index.ts",
       "rule": "S-17",
@@ -1257,14 +1217,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1b0c864d17dd3ae4ba24f448110e0b7bad2add11f6b17e09b4ea0647a1bb459e",
-      "path": "code/core/constants/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/constants entry reaches navigator in code/core/constants/src/constants.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "b2b543cdffaed7c8a82f623e013bb9f01d9fd0e32dfde48978b3e1a881b9f9da",
       "path": "code/core/core/src/index.tsx",
       "rule": "S-17",
@@ -1334,14 +1286,6 @@
       "rule": "S-17",
       "owner": "thestral-ui",
       "reason": "The public @thestralui/floating entry reaches document in code/core/floating/src/interactions/safePolygon.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fc521b72042867082af1676283bc9707d774e106eab508cd9a523e27d5b9c058",
-      "path": "code/core/font-cherry-bomb/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/font-cherry-bomb entry reaches navigator in code/core/constants/src/constants.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
       "expires": "2027-03-01"
     },
     {
@@ -1457,14 +1401,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "84dc0e762fe110795252db0bff4b6abb4c65d74fa6a37a7f78aafb309cb2bcc4",
-      "path": "code/core/helpers/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/helpers entry reaches navigator in code/core/constants/src/constants.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "a0d3da07fbdc61ab26ffad3274f0325734925e686db828b2d3f6376f2772a0b5",
       "path": "code/core/native/src/index.ts",
       "rule": "S-17",
@@ -1489,11 +1425,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e6c42e53468c256a2734bb37a3ddf164eeb0b729a4f50b5474ffd107937dacac",
+      "fingerprint": "2077220139db5b60410dc988be4fd301106517edd98514cfe525e168f5b69590",
       "path": "code/core/react-native-use-responder-events/src/index.ts",
       "rule": "S-17",
       "owner": "thestral-ui",
-      "reason": "The public @thestralui/react-native-use-responder-events entry reaches useEffect in code/core/react-native-use-responder-events/src/useResponderEvents.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
+      "reason": "The public @thestralui/react-native-use-responder-events entry reaches useRef in code/core/react-native-use-responder-events/src/useResponderEvents.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
       "expires": "2027-03-01"
     },
     {
@@ -1985,14 +1921,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "5c7b4c43b3295cf5a5192b664ed8b8909b508887939aebc6e570870c2fc4227d",
-      "path": "code/ui/separator/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/separator entry reaches navigator in code/core/constants/src/constants.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "7201c47eefa150b3a8c249b39f829a9092097f283359b9904071443ca2ed061c",
       "path": "code/ui/shapes/src/index.ts",
       "rule": "S-17",
@@ -2145,14 +2073,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "ec37d449e6af378eb81c948141a8e97b4fdb54b9a7c55f31cf681916862bee4a",
-      "path": "code/ui/thestralui/src/components/Popover.tsx",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public thestralui/popover entry reaches useIsomorphicLayoutEffect in code/core/core/src/runtime.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "33f6a393baea2f64c6020f593466ba847973611f1f3c72fb07e0358d0a286e3e",
       "path": "code/ui/thestralui/src/components/Progress.tsx",
       "rule": "S-17",
@@ -2294,14 +2214,6 @@
       "rule": "S-17",
       "owner": "thestral-ui",
       "reason": "The public @thestralui/ui entry reaches useRef in code/core/use-debounce/src/index.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e5ae1e54b31fabf71dcc1f36ce2ed5455a7fefe8c68cc60ee6162940260e3790",
-      "path": "code/ui/visually-hidden/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/visually-hidden entry reaches navigator in code/core/constants/src/constants.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
       "expires": "2027-03-01"
     },
     {

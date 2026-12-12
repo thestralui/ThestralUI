@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/native",
-  "version": "3.3.3",
+  "version": "3.4.0",
   "license": "UNLICENSED",
   "description": "Native setup modules for ThestralUI - portals, gesture handler, worklets, and more",
   "type": "module",
@@ -12,6 +12,7 @@
     "src",
     "types",
     "dist",
+    "android-typography.cjs",
     "gesture-handler",
     "gesture-handler.cjs",
     "setup-burnt",
@@ -71,6 +72,9 @@
     }
   },
   "exports": {
+    "./android-typography": {
+      "node": "./android-typography.cjs"
+    },
     "./package.json": "./package.json",
     ".": {
       "types": "./types/index.d.ts",
@@ -177,7 +181,8 @@
     "build": "thestralui-build",
     "watch": "thestralui-build --watch",
     "clean": "thestralui-build clean",
-    "clean:build": "thestralui-build clean:build"
+    "clean:build": "thestralui-build clean:build",
+    "test": "node --test test/*.test.cjs"
   },
   "dependencies": {
     "@thestralui/compose-refs": "workspace:*",
@@ -187,6 +192,7 @@
     "@expo/ui": "~58.0.20",
     "@thestralui/build": "workspace:*",
     "burnt": "^0.13.0",
+    "expo": "58.0.14",
     "react": "19.3.0",
     "react-native": "0.88.0",
     "react-native-gesture-handler": "3.3.0",
@@ -200,6 +206,7 @@
   "peerDependencies": {
     "@expo/ui": "*",
     "burnt": "*",
+    "expo": "*",
     "one": "*",
     "react": "*",
     "react-native": "*",
@@ -243,6 +250,9 @@
       "optional": true
     },
     "one": {
+      "optional": true
+    },
+    "expo": {
       "optional": true
     }
   }

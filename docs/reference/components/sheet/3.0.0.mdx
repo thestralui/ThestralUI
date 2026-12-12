@@ -117,8 +117,8 @@ Contains every component for the sheet.
     },
     {
       name: 'native',
-      type: 'boolean | "ios"[]',
-      description: `(iOS only) Render with the system renderer registered through setupNativeSheet. UIKit does not expose continuous position, so Sheet.useAnimatedPosition() and onTransition are unavailable in this mode.`,
+      type: 'boolean | SheetNativePlatforms[]',
+      description: `Request the system sheet on the selected platforms. An installed system renderer owns the presentation and detents.`,
     },
     {
       name: 'disableDrag',
@@ -198,6 +198,18 @@ Contains the sheet content and layout props. Extends
 <PropsTable
   data={[
     {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
+    {
       name: 'adjustPaddingForOffscreenContent',
       type: 'boolean',
       description: `Adds padding for currently offscreen content so flex children size to the visible sheet area.`,
@@ -217,6 +229,18 @@ and `shadow*` on `Sheet.Background`; keep layout props like
 
 <PropsTable
   data={[
+    {
+      name: 'onHoverIn',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer enters the component.',
+    },
+    {
+      name: 'onHoverOut',
+      required: false,
+      type: 'MouseEventHandler<HTMLDivElement>',
+      description: 'Runs when the pointer leaves the component.',
+    },
     {
       name: 'disableHideBottomOverflow',
       type: 'boolean',
@@ -336,11 +360,19 @@ apply on every driver.
 
 ## Native system renderers
 
-Register a renderer at app startup to use system presentation with `<Sheet native>`.
-Without a registered renderer, Sheet uses its custom implementation. ThestralUI
-owns open and position state, context, Adapt, and the lifetime of one content
-tree. The renderer owns platform presentation, authored detents, gestures,
-keyboard handling, and physical dismissal.
+Use `<Sheet native>` to request a platform presentation. On iOS, a native build
+containing `@thestralui/glass` supplies a UIKit sheet with its system material,
+grabber, scroll expansion and keyboard handling. For example,
+`snapPoints={[100, 50]} defaultPosition={1}` opens at the medium detent and can
+expand to large. Place content inside a transparent `Sheet.Container` and use
+`Sheet.ScrollView` for content that can scroll.
+
+On Android, the standalone form sheet from `react-native-screens/experimental`
+supplies a Material sheet for supported detents. Sheet uses its custom renderer
+when the optional native host is unavailable.
+
+A renderer registered at app startup takes precedence. ThestralUI owns open
+and position state, context, Adapt and the lifetime of one content tree.
 
 ```tsx
 import { setupNativeSheet, type NativeSheetRendererProps } from '@thestralui/sheet'
@@ -378,7 +410,7 @@ state. Forward interaction requests and physical completion separately. Preserve
 the native library's content container and lazy mounting behavior, and check
 parent-declined close and reopen during dismissal against its actual events.
 The previous `setupNativeSheet('ios', modalModule)` object registration is
-replaced by this component contract; no modal dependency is built into ThestralUI.
+replaced by this component contract.
 
 Native renderers decide which Sheet options their platform can represent.
 Reject unsupported combinations before presenting. A native iOS system sheet

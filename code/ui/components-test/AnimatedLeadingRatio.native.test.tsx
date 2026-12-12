@@ -59,7 +59,7 @@ class AnimatedValue {
   }
   stopAnimation() {
     const index = running.findIndex((anim) => anim.value === this)
-    if (index >= 0) running.splice(index, 1)
+    if (index >= 0) running.splice(index, 1)[0].done?.({ finished: false })
   }
   addListener(cb: (v: { value: number }) => void) {
     const id = String(this._listeners.size)
@@ -134,11 +134,19 @@ vi.mock('react-native', async (importOriginal) => {
     spring: () => {
       throw new Error('unexpected spring in a timing-only test')
     },
-    sequence: () => {
-      throw new Error('unexpected sequence: no transition here declares a delay')
-    },
-    delay: () => {
-      throw new Error('unexpected delay')
+    delay: (ms: number) => timing(new AnimatedValue(0), { toValue: 1, duration: ms }),
+    sequence(parts: ReturnType<typeof timing>[]) {
+      let index = 0
+      return {
+        start(done?: Running['done']) {
+          const advance: NonNullable<Running['done']> = (result) => {
+            if (!result.finished || index === parts.length) done?.(result)
+            else parts[index++].start(advance)
+          }
+          advance({ finished: true })
+        },
+        stop: () => parts[index - 1]?.stop(),
+      }
     },
   }
   return {
@@ -162,6 +170,7 @@ const { createAnimations } = await import('@thestralui/animations-react-native')
 const { ThestralUIProvider, Text, createThestralUI } = await import('@thestralui/core')
 
 const timings = { slow: 'ease 400ms', quick: 'ease 100ms' }
+const { useAnimatedNumber } = createAnimations(timings)
 
 const config = createThestralUI({
   ...getDefaultThestralUIConfig('native'),
@@ -226,8 +235,8 @@ beforeEach(() => {
   activeConfig = config
 })
 
-afterEach(() => {
-  rendered?.unmount()
+afterEach(async () => {
+  await act(async () => rendered?.unmount())
   rendered = null
 })
 
@@ -722,4 +731,161 @@ test('a leading multiplied off an ancestor keeps the descendant on the JS driver
     [0.5, false],
   ])
   expect(paintedChild('lineHeight')).toBe(24)
+})
+
+test.each(['unmount', 'hide'] as const)(
+  'stops timing and delayed style handles on %s across 50 route cycles',
+  async (exit) => {
+    const onTransition = vi.fn()
+    const scene = (mode: 'visible' | 'hidden', opacity: number) => (
+      <React.Activity mode={mode}>
+        <Text opacity={opacity} transition="opacity 400ms" onTransition={onTransition}>
+          Venue
+        </Text>
+        <Text opacity={opacity} transition="opacity 400ms 100ms">
+          Hours
+        </Text>
+      </React.Activity>
+    )
+    const baseline = running.length
+    const visit = async () => {
+      if (rendered) await update(scene('visible', 1))
+      else await render(scene('visible', 1))
+      await act(async () => {
+        stepClock(100)
+        stepClock(400)
+      })
+      onTransition.mockClear()
+      await update(scene('visible', 0.5))
+      await act(async () => stepClock(50))
+      expect(onTransition.mock.calls.flat()).toEqual([
+        { phase: 'start', cause: 'update' },
+      ])
+      expect(running.length).toBe(baseline + 2)
+      if (exit === 'hide') await update(scene('hidden', 0.5))
+      else {
+        await act(async () => rendered!.unmount())
+        rendered = null
+      }
+      expect(running.length).toBe(baseline)
+      await act(async () => stepClock(1000))
+      expect(onTransition).toHaveBeenCalledTimes(1)
+      expect(running.length).toBe(baseline)
+      if (exit === 'hide') {
+        await update(scene('visible', 0.5))
+        await act(async () => {
+          stepClock(100)
+          stepClock(400)
+        })
+        expect(onTransition.mock.calls.flat()).toEqual([
+          { phase: 'start', cause: 'update' },
+          { phase: 'end', cause: 'update', finished: true },
+        ])
+        expect(read(paintedStyle(0).opacity)).toBe(0.5)
+        expect(read(paintedStyle(1).opacity)).toBe(0.5)
+      }
+    }
+    for (let cycle = 0; cycle < 50; cycle++) await visit()
+  }
+)
+
+test('an animated number stops its running handle and ignores late commands while hidden', async () => {
+  const offset = React.createRef<ReturnType<typeof useAnimatedNumber>>()
+  const done = vi.fn()
+  function Offset() {
+    const number = useAnimatedNumber(0)
+    React.useImperativeHandle(offset, () => number, [number])
+    return null
+  }
+  const scene = (mode: 'visible' | 'hidden') => (
+    <React.Activity mode={mode}>
+      <Offset />
+    </React.Activity>
+  )
+  await render(scene('visible'))
+  const number = offset.current!
+  const move = (target: number) =>
+    number.setValue(target, { type: 'timing', duration: 100 }, done)
+  move(24)
+  await act(async () => stepClock(50))
+  expect(number.getValue()).toBe(12)
+  await update(scene('hidden'))
+  expect(running).toHaveLength(0)
+  move(40)
+  expect(running).toHaveLength(0)
+  await act(async () => stepClock(100))
+  expect(number.getValue()).toBe(12)
+  expect(done).not.toHaveBeenCalled()
+  await update(scene('visible'))
+  move(30)
+  await act(async () => stepClock(100))
+  expect(number.getValue()).toBe(30)
+  expect(done).toHaveBeenCalledOnce()
+  move(60)
+  await act(async () => rendered!.unmount())
+  rendered = null
+  expect(running).toHaveLength(0)
+})
+
+test('a delayed pseudo style cancels on detach and ignores events in flight', async () => {
+  const driver = createAnimations(timings)
+  let press!: () => void
+  const withEmitter = createThestralUI({
+    ...getDefaultThestralUIConfig('native'),
+    animations: {
+      ...driver,
+      useAnimations(args) {
+        return driver.useAnimations!({
+          ...args,
+          useStyleEmitter(listener) {
+            press = () => listener({ opacity: 0.5 }, 'opacity 400ms 100ms', true)
+            args.useStyleEmitter?.(listener)
+          },
+        })
+      },
+    },
+  })
+  const control = (
+    <Text opacity={1} transition="slow">
+      Details
+    </Text>
+  )
+  const scene = (mode: 'visible' | 'hidden') => (
+    <React.Activity mode={mode}>{control}</React.Activity>
+  )
+  await render(scene('visible'), withEmitter)
+  await act(async () => stepClock(400))
+  await act(async () => press())
+  expect(running).toHaveLength(1)
+  await update(scene('hidden'))
+  expect(running).toHaveLength(0)
+  await act(async () => press())
+  expect(running).toHaveLength(0)
+})
+
+test('a computed numeric style reads the latest shared position when its Activity returns', async () => {
+  const driver = createAnimations(timings)
+  const position = React.createRef<ReturnType<typeof useAnimatedNumber>>()
+  function FadingLabel({ value }: { value: ReturnType<typeof useAnimatedNumber> }) {
+    const style = driver.useAnimatedNumberStyle(value, (x) => ({ opacity: x / 10 }))
+    return React.createElement('Label', { style })
+  }
+  function Detail({ mode }: { mode: 'visible' | 'hidden' }) {
+    const value = useAnimatedNumber(1)
+    React.useImperativeHandle(position, () => value, [value])
+    return (
+      <React.Activity mode={mode}>
+        <FadingLabel value={value} />
+      </React.Activity>
+    )
+  }
+  const opacity = () => rendered!.root.findByType('Label' as any).props.style.opacity
+  await render(<Detail mode="visible" />)
+  expect(opacity()).toBe(0.1)
+  await update(<Detail mode="hidden" />)
+  const number = position.current!
+  expect((number.getInstance() as unknown as AnimatedValue)._listeners.size).toBe(0)
+  await act(async () => number.setValue(6, { type: 'direct' }))
+  await update(<Detail mode="visible" />)
+  expect(opacity()).toBe(0.6)
 })

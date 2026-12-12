@@ -3,7 +3,7 @@ import { initialLargeText, observeLargeText } from './observeLargeText'
 
 const listeners = new Set<() => void>()
 let largeText: boolean | undefined
-let disconnect: () => void
+let disconnect: (() => void) | undefined
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
@@ -17,7 +17,8 @@ function subscribe(listener: () => void) {
   return () => {
     listeners.delete(listener)
     if (!listeners.size) {
-      disconnect()
+      disconnect?.()
+      disconnect = undefined
       largeText = undefined
     }
   }

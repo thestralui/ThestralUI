@@ -2,12 +2,11 @@
 
 // Styled Select = the unstyled @thestralui/ui Select behavior primitive + the
 // default v2-look skin, layered here in `thestralui`. Single skin definition; the
-// shadcn registry item is generated from this file. Default chevron/check icons
-// are dependency-free glyphs (see IconGlyph) so `thestralui` stays lean and native-
-// bundleable — no react-native-svg pulled into the core package. Consumers can
-// pass their own icon components as children of the icon parts.
+// shadcn registry item is generated from this file. Consumers can replace the default symbols.
 //
 // Each named size projects the shared control sizing table into static variants.
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
+import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { controlTextSize } from '@thestralui/helpers-thestralui/controlTextSize'
 import { labelTruncation } from '@thestralui/helpers-thestralui/labelTruncation'
 import {
@@ -118,15 +117,7 @@ export const SelectValue = styled(SelectBehavior.Value, {
   ...selectText,
 }).resolve(labelTruncation)
 
-const IconGlyph = styled(SizableText, {
-  displayName: 'SelectIconGlyph',
-  color: 'color',
-  fontSize: 16,
-  lineHeight: 1,
-  userSelect: 'none',
-})
-
-const downChevron = <IconGlyph>▾</IconGlyph>
+const downChevron = <ControlSymbol name="down" />
 
 export const SelectIcon = styled(SelectBehavior.Icon, {
   context: SelectContext,
@@ -153,6 +144,8 @@ export const SelectLabel = styled(SelectBehavior.Label, {
 export const SelectItem = styled(SelectBehavior.Item, {
   displayName: 'SelectItem',
   ...selectRow,
+  // Adjacent options need their own touch area inside each row's layout.
+  ...(process.env.THESTRALUI_TARGET === 'native' && nativeControlTarget.minimumFrame),
   overflow: 'hidden',
   cursor: 'default',
   outlineOffset: -1,
@@ -180,7 +173,7 @@ export const SelectItemIndicator = styled(SelectBehavior.ItemIndicator, {
   alignItems: 'center',
   justifyContent: 'center',
   marginLeft: 'auto',
-  children: <IconGlyph fontSize={14}>✓</IconGlyph>,
+  children: <ControlSymbol name="check" size={14} />,
 })
 
 export const SelectIndicator = styled(SelectBehavior.Indicator, {
@@ -210,7 +203,7 @@ const scrollButtonStyle = {
 export const SelectScrollUpButton = styled(SelectBehavior.ScrollUpButton, {
   displayName: 'SelectScrollUpButton',
   ...scrollButtonStyle,
-  children: <IconGlyph>▴</IconGlyph>,
+  children: <ControlSymbol name="up" />,
 })
 
 export const SelectScrollDownButton = styled(SelectBehavior.ScrollDownButton, {

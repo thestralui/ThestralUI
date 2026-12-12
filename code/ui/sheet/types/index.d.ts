@@ -8,4 +8,5 @@ export * from './SheetScrollView.js';
 export * from './nativeSheet.js';
 export * from './types.js';
 export * from './contexts.js';
+export { SheetSectionRail } from './SheetSectionRail.js';
 //# sourceMappingURL=index.d.ts.map

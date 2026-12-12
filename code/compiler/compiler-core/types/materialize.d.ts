@@ -82,6 +82,7 @@ export type MaterializedElementEntry = {
 export interface MaterializedElement {
     kind: 'element';
     form: ElementIR['form'];
+    isElementProp?: true;
     id: ResolvedModuleId;
     span: SourceSpan;
     propsSpan: SourceSpan | null;

@@ -44,6 +44,7 @@ export interface LoadCompilerProjectInput {
  * evaluation stay with the adapter through the two callbacks.
  */
 export declare function loadCompilerProject({ root, target, options: optionsIn, generation, rebuild, hostVersions, missingProjectMessage, load, resolveComponents, }: LoadCompilerProjectInput): Promise<CompilerProject>;
+export declare const compilerBuildHash: string;
 /**
  * The non-module half of every plan cache key. Null when the project named no
  * stamp sources: a stamp that cannot see a config change is worse than no

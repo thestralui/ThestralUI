@@ -22,6 +22,9 @@ import { device } from 'detox'
 const DEFAULT_LAUNCH_ARGS = {
   disableKeyboardController: true,
   detoxEnableSynchronization: 0,
+  // Sync is off, so DetoxSync's request tracking only adds risk: its untrack can
+  // SIGSEGV on a CFNetwork queue during launch. Ignoring every URL skips tracking.
+  detoxURLBlacklistRegex: '\\(".*"\\)',
 }
 
 // Detox returns from launchApp once RCTContentDidAppearNotification fires, but

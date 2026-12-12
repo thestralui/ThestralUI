@@ -7,6 +7,8 @@ export const ScrollView = styled(
   {
     displayName: 'ScrollView',
     scrollEnabled: true,
+    flexGrow: 1,
+    flexShrink: 1,
   },
   {
     acceptsClassName: true,

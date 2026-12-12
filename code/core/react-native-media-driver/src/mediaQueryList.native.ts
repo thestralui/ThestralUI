@@ -3,8 +3,6 @@ import { AccessibilityInfo, Dimensions } from 'react-native'
 
 import { matchQuery } from './matchQuery'
 
-type Orientation = 'landscape' | 'portrait'
-
 type Listener = () => void
 
 // detect prefers-reduced-motion queries so we can subscribe to
@@ -15,73 +13,95 @@ const REDUCED_MOTION_RE = /\(\s*prefers-reduced-motion\s*:\s*([a-z-]+)\s*\)/i
 // shared subscription to AccessibilityInfo so we set up a single native listener
 // regardless of how many media queries use it
 let reducedMotionEnabled = false
-let reducedMotionInitialized = false
-const reducedMotionListeners = new Set<() => void>()
+const reducedMotionListeners = new Set<Listener>()
+let stopReducedMotion: (() => void) | undefined
 
-function ensureReducedMotionSubscription() {
-  if (reducedMotionInitialized) return
-  reducedMotionInitialized = true
-  let receivedChange = false
-  AccessibilityInfo?.isReduceMotionEnabled?.()
-    .then((value) => {
-      if (!receivedChange && value !== reducedMotionEnabled) {
-        reducedMotionEnabled = value
-        reducedMotionListeners.forEach((cb) => cb())
+let pendingMotionRead: object | undefined
+
+function publishReducedMotion(value: boolean) {
+  if (value === reducedMotionEnabled) return
+  reducedMotionEnabled = value
+  reducedMotionListeners.forEach((notify) => notify())
+}
+
+function refreshReducedMotion() {
+  if (pendingMotionRead) return
+  const result = AccessibilityInfo?.isReduceMotionEnabled?.()
+  if (!result) return
+  const read = {}
+  pendingMotionRead = read
+  function finish(value?: boolean) {
+    if (pendingMotionRead !== read) return
+    pendingMotionRead = undefined
+    if (value !== undefined) publishReducedMotion(value)
+  }
+  result.then(finish, () => finish())
+}
+
+function subscribeReducedMotion(listener: Listener) {
+  reducedMotionListeners.add(listener)
+  if (reducedMotionListeners.size === 1) {
+    let active = true
+    pendingMotionRead = undefined
+    const subscription = AccessibilityInfo?.addEventListener?.(
+      'reduceMotionChanged',
+      (value) => {
+        if (!active) return
+        pendingMotionRead = undefined
+        publishReducedMotion(value)
       }
-    })
-    .catch(() => {})
-  AccessibilityInfo?.addEventListener?.('reduceMotionChanged', (value: boolean) => {
-    receivedChange = true
-    if (value === reducedMotionEnabled) return
-    reducedMotionEnabled = value
-    reducedMotionListeners.forEach((cb) => cb())
-  })
+    )
+    refreshReducedMotion()
+    stopReducedMotion = () => {
+      active = false
+      pendingMotionRead = undefined
+      subscription?.remove()
+    }
+  }
+  return () => {
+    reducedMotionListeners.delete(listener)
+    if (!reducedMotionListeners.size) {
+      stopReducedMotion?.()
+      stopReducedMotion = undefined
+    }
+  }
 }
 
 export class NativeMediaQueryList implements MediaQueryList {
-  private listeners: Listener[] = []
-  private reducedMotionExpected: 'reduce' | 'no-preference' | null = null
-
-  private get orientation(): Orientation {
-    const windowDimensions = Dimensions.get('window')
-    return windowDimensions.height > windowDimensions.width ? 'portrait' : 'landscape'
-  }
+  private listeners = new Set<Listener>()
+  private reducedMotionExpected: string | undefined
+  private disconnect?: () => void
 
   constructor(private query: string) {
-    const reducedMotionMatch = query.match(REDUCED_MOTION_RE)
-    if (reducedMotionMatch) {
-      // accessibility-driven query, ignore dimensions
-      this.reducedMotionExpected = reducedMotionMatch[1] as 'reduce' | 'no-preference'
-      ensureReducedMotionSubscription()
-      return
-    }
-    this.notify()
-    Dimensions.addEventListener('change', () => {
-      this.notify()
-    })
-  }
-
-  private notify() {
-    this.listeners.forEach((listener) => {
-      listener()
-    })
+    this.reducedMotionExpected = query.match(REDUCED_MOTION_RE)?.[1]
   }
 
   addListener(listener: Listener): void {
+    if (this.listeners.has(listener)) return
+    this.listeners.add(listener)
+    if (this.listeners.size !== 1) return
+    const notify = () => this.listeners.forEach((observer) => observer())
     if (this.reducedMotionExpected) {
-      reducedMotionListeners.add(listener)
-      this.listeners.push(listener)
-      return
+      this.disconnect = subscribeReducedMotion(notify)
+    } else {
+      let active = true
+      const subscription = Dimensions.addEventListener('change', () => {
+        if (active) notify()
+      })
+      this.disconnect = () => {
+        active = false
+        subscription?.remove()
+      }
     }
-    this.listeners.push(listener)
   }
 
   removeListener(listener: Listener): void {
-    if (this.reducedMotionExpected) {
-      reducedMotionListeners.delete(listener)
+    this.listeners.delete(listener)
+    if (!this.listeners.size) {
+      const disconnect = this.disconnect
+      this.disconnect = undefined
+      disconnect?.()
     }
-    const index = this.listeners.indexOf(listener)
-    if (index !== -1) this.listeners.splice(index, 1)
   }
 
   match(query: string, { width, height }: { width: number; height: number }): boolean {
@@ -99,6 +119,11 @@ export class NativeMediaQueryList implements MediaQueryList {
   }
 
   get matches(): boolean {
+    if (this.reducedMotionExpected && !reducedMotionListeners.size) refreshReducedMotion()
+    return this.getSnapshot()
+  }
+
+  getSnapshot(): boolean {
     if (this.reducedMotionExpected) {
       return this.reducedMotionExpected === 'reduce'
         ? reducedMotionEnabled
@@ -107,7 +132,8 @@ export class NativeMediaQueryList implements MediaQueryList {
     const windowDimensions = Dimensions.get('window')
     const matches = matchQuery(this.query, {
       type: 'screen',
-      orientation: this.orientation,
+      orientation:
+        windowDimensions.height > windowDimensions.width ? 'portrait' : 'landscape',
       ...windowDimensions,
       'device-width': windowDimensions.width,
       'device-height': windowDimensions.height,

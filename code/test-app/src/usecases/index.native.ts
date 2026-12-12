@@ -10,7 +10,16 @@ const loaders: Record<string, () => ComponentType<any>> = {
   AlertDialogFixture: () => require('../families/AlertDialogFixture').AlertDialogFixture,
   KeyboardAvoidingViewFixture: () =>
     require('../families/KeyboardAvoidingViewFixture').KeyboardAvoidingViewFixture,
+  GlassActionsFixture: () =>
+    require('../families/GlassActionsFixture').GlassActionsFixture,
+  GlassTripFixture: () => require('../families/GlassTripFixture').GlassTripFixture,
   GlassFixture: () => require('../families/GlassFixture').GlassFixture,
+  StacksContentFixture: () =>
+    require('../families/StacksContentFixture').StacksContentFixture,
+  SheetSectionRailFixture: () =>
+    require('../families/SheetSectionRailFixture').SheetSectionRailFixture,
+  GlassSystemInputsFixture: () =>
+    require('../families/GlassSystemInputsFixture').GlassSystemInputsFixture,
   BadgeFixture: () => require('../families/BadgeFixture').BadgeFixture,
   SelectFixture: () => require('../families/SelectFixture').SelectFixture,
   SheetFixture: () => require('../families/SheetFixture').SheetFixture,

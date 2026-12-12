@@ -1,14 +1,35 @@
-import { createRefComponent, styled, withStaticProperties } from '@thestralui/core'
-import { Popover as UiPopover } from '@thestralui/popover'
+'use client'
+
+import {
+  createRefComponent,
+  createStyledHOC,
+  styled,
+  withStaticProperties,
+} from '@thestralui/core'
+import {
+  Popover as UiPopover,
+  usePopoverContext,
+  type PopoverProps,
+} from '@thestralui/popover'
 import * as React from 'react'
 
-export const PopoverContent = styled(UiPopover.Content, {
+const DrawnPopoverContent = styled(UiPopover.Content, {
   displayName: 'PopoverContent',
   padding: '4',
   borderRadius: '4',
   backgroundColor: 'background',
   alignItems: 'center',
 })
+
+export const PopoverContent = createStyledHOC(
+  UiPopover.Content,
+  function PopoverContent(props, ref) {
+    const { native } = usePopoverContext(props.scope)
+    const Content = native ? UiPopover.Content : DrawnPopoverContent
+    return <Content {...props} ref={ref} />
+  },
+  { displayName: 'PopoverContent', staticConfig: { memo: true } }
+)
 
 export const PopoverArrow = styled(UiPopover.Arrow, {
   displayName: 'PopoverArrow',
@@ -18,7 +39,7 @@ export const PopoverArrow = styled(UiPopover.Arrow, {
 
 const PopoverRoot = createRefComponent<
   React.ComponentRef<typeof UiPopover>,
-  React.ComponentProps<typeof UiPopover>
+  PopoverProps
 >(function Popover(props, ref) {
   return <UiPopover {...props} ref={ref} />
 })

@@ -80,7 +80,7 @@ async function mountSheet(props: SheetProps) {
         <Sheet.Handle />
         <Sheet.Overlay />
         <Sheet.Container testID="native-sheet-container">
-          <Sheet.Background />
+          <Sheet.Background backgroundColor="red" testID="fallback-sheet-paint" />
           <Sheet.ScrollView>
             <Content />
           </Sheet.ScrollView>
@@ -106,6 +106,24 @@ async function mountSheet(props: SheetProps) {
     },
   }
 }
+
+test('a tall native detent keeps custom content visible over the system surface', async () => {
+  const fixture = await mountSheet({
+    defaultOpen: true,
+    defaultPosition: 1,
+    snapPoints: [100, 88],
+  })
+  expect(fixture.renderer().position).toBe(1)
+  expect(fixture.renderer().snapPoints[1]).toEqual({ type: 'percent', value: 88 })
+  for (const position of [1, 0, 1]) {
+    await act(async () => fixture.renderer().onPositionChange(position))
+    expect(fixture.renderer().position).toBe(position)
+    const hosts = fixture.tree.root.findAll((node) => typeof node.type === 'string')
+    expect(hosts.some((node) => node.props.testID === 'fallback-sheet-paint')).toBe(false)
+    expect(hosts.filter((node) => node.props.testID === 'sheet-content')).toHaveLength(1)
+  }
+  expect(fixture.mounted).toHaveBeenCalledTimes(1)
+})
 
 test.each([
   [

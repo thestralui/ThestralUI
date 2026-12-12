@@ -648,3 +648,9 @@ TagRow = export type TagRow = {
 	/** why support is limited, surfaced verbatim by the compiler diagnostic */
 	note?: string;
 };
+[./typography types] types/typography.d.ts
+htmlTypography = htmlTypography: {
+	readonly codeFamily: "monospace";
+	readonly surroundingSize: "1em";
+	readonly headingSize: "1.5rem";
+}

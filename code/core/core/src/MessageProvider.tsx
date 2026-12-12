@@ -3,10 +3,21 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import english from './messages/en'
 
-export type MessageCatalog = typeof english
+type CoreMessageKey =
+  | 'dialog.close'
+  | 'select.valueSeparator'
+  | 'sheet.handle'
+  | 'slider.minimum'
+  | 'slider.maximum'
+  | 'slider.value'
+  | 'toast.region'
+  | 'toast.close'
+
+export type MessageCatalog = Pick<typeof english, CoreMessageKey> &
+  Partial<typeof english>
 const MessageContext = createContext(english)
 
-export function useMessages(): Readonly<MessageCatalog> {
+export function useMessages(): Readonly<typeof english> {
   return useContext(MessageContext)
 }
 
@@ -21,9 +32,8 @@ export function MessageProvider({
   const parent = useMessages()
   const value = useMemo(() => {
     const merged = { ...parent }
-    for (const key of Object.keys(messages) as (keyof MessageCatalog)[]) {
-      const message = messages[key]
-      if (message !== undefined) merged[key] = message
+    for (const [key, message] of Object.entries(messages)) {
+      if (message !== undefined) merged[key as keyof MessageCatalog] = message
     }
     return merged
   }, [messages, parent])

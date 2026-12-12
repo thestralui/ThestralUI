@@ -1,7 +1,9 @@
+import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { createStyledHOC, isWeb, styled, View } from '@thestralui/core'
 import { SizableText, type SizableTextProps } from '@thestralui/text'
 import { useDirection } from '@thestralui/use-direction'
 import { ActionText } from './ActionText'
+import { SymbolSlot } from './SymbolSlot'
 import messages from './messages/en'
 import type { ComponentType } from 'react'
 import type { BreadcrumbItem, BreadcrumbsProps, OverflowProps } from './types'
@@ -52,21 +54,19 @@ export function createBreadcrumbs(
       const label = props['aria-label'] ?? accessibilityLabel ?? messages.label
       const limit = Number.isNaN(maxItems) ? 5 : Math.max(3, Math.floor(maxItems))
       const firstTrailing = items.length > limit ? items.length - limit + 2 : 1
-      const separator = (
-        <SizableText
-          size={size}
-          color="color"
-          {...(isWeb
-            ? { 'aria-hidden': true, dir: 'ltr' as const }
-            : {
-                accessible: false,
-                accessibilityElementsHidden: true,
-                importantForAccessibility: 'no-hide-descendants' as const,
-                writingDirection: 'ltr' as const,
-              })}
-        >
-          {messages.separator[direction]}
-        </SizableText>
+      const chevron = (
+        <ControlSymbol
+          name={direction === 'rtl' ? 'left' : 'right'}
+          size={14}
+          color={isWeb ? 'placeholder-color' : 'color'}
+        />
+      )
+      const separator = isWeb ? (
+        <SymbolSlot kind="separator" size={size}>
+          {chevron}
+        </SymbolSlot>
+      ) : (
+        chevron
       )
 
       const renderItem = (item: BreadcrumbItem, index: number) => {

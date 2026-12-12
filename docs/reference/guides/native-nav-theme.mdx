@@ -153,6 +153,89 @@ On iOS 26 and later, the system draws the native tab bar's glass background
 using the content beneath it. The trigger's `contentStyle` gives that content
 the theme's screen background. [Expo native tab properties](https://docs.expo.dev/versions/latest/sdk/router/native-tabs/#backgroundcolor)
 
+## System navigation components
+
+With Expo Router 58, mount `NavigationStackProvider` once in the root layout and
+put `NavigationStack` inside it. The provider takes the router hosts installed
+by your app. This keeps the navigation state and the screen registered with
+UIKit in the same router instance.
+
+```tsx
+import { Stack } from 'expo-router'
+import { ThemeProvider, useIsFocused, useNavigationState, useRoute } from 'expo-router/react-navigation'
+import {
+  NavigationStack,
+  NavigationStackProvider,
+  type NavigationStackHosts,
+} from '@thestralui/native-nav-theme/stack'
+
+const hosts: NavigationStackHosts = {
+  Stack,
+  ThemeProvider,
+  useIsFocused,
+  useIsFirstRoute() {
+    const route = useRoute()
+    return useNavigationState((state) => state.routes[0]?.key === route.key)
+  },
+}
+
+export default function RootLayout() {
+  return (
+    <NavigationStackProvider value={hosts}>
+      <NavigationStack />
+    </NavigationStackProvider>
+  )
+}
+```
+
+Render `NavigationTabs` in the tabs layout. Pass the app’s `{ NativeTabs, Tabs }`
+from `expo-router/native-tabs` and `expo-router/js-tabs` as its `router` prop.
+Each item names a child route and supplies a localized label. Items also accept
+`symbol`, `selectedSymbol`, `badge`, `accessibilityLabel`, and a `renderIcon`
+for the drawn bar. Set `role="search"` on the search item. Use a nested
+`NavigationStack` in each tab that needs a header. Wrap the primary scroll view
+in `NavigationScrollContent` and set its `contentInsetAdjustmentBehavior` to
+`automatic` so the controller can track scrolling. For a scroll-to-top action,
+import `useNavigationScrollToTop` from `@thestralui/native-nav-theme/stack`.
+Pass the scroll view ref, current header height, and an optional vertical-offset
+callback. Spread the returned `scrollViewProps` onto the scroll view and call
+`scrollToTop(animated)` from the action. This restores the expanded system title
+after scrolling. Drawn headers use a scroll origin of zero.
+
+On iOS, `avoidTabAccessory` gives the last scroll item room above the system
+tab bar and its accessory. The scroll view extends behind floating chrome and
+ends at a docked software keyboard. For a floating action or notice, provide its measured distance
+from the bottom of the viewport to the top of the overlay through
+`NavigationScrollBottomInset.Provider`. This also reaches nested primary lists.
+
+A route can render `NavigationBar` with a `title`, `largeTitle`, and
+`leading` or `trailing` actions. Give each action a stable `id`, localized
+`label`, optional `systemImage`, and `onPress`. An item with an `actions` array
+opens a menu. `NavigationToolbar` takes an array of action groups in `groups`.
+Set its `hidden` prop while a sheet covers the route. This removes the system
+toolbar’s touch area and restores the toolbar when the sheet closes.
+For search, bind `NavigationSearchField` to `value` and `onChangeText` and
+supply a localized `label`. It presents the search field in the navigation bar
+on iOS 26. Web, Android, and earlier iOS use the same component props.
+
+The drawn header owns its top and horizontal safe areas, and the action toolbar
+owns its lower and horizontal safe areas. Mount the bars at the route edges
+without extra inset spacers. A drawn action can supply an `icon` element for
+its compact button. Both the compact control and the corresponding system item
+keep `label` as their accessible name.
+
+Place `NavigationSplitView` around the stack for an adaptive iPad layout.
+Pass `NavigationSidebar` as its `sidebar`, reuse the tab items, and bind
+`selected` and `onSelect` to the current route. The default sidebar threshold
+is 768 points. Set each tab’s `href` to its browser URL to enable link previews,
+opening a new tab, and keyboard navigation in the web sidebar. Command-K on
+macOS or Control-K on other systems activates the sidebar’s search destination.
+For the UIKit split controller and explicit scroll-view registration,
+include `"expo-router"` in the Expo app config’s `plugins` array, run iOS
+prebuild and install the pods, then set `nativeSplitEnabled` on
+`NavigationSplitView`. The plugin enables the corresponding native hosts in
+react-native-screens. Compact iPhone layouts continue to use the system tabs.
+
 ## Sub-themes
 
 Wrap the navigator component that calls the hook in a ThestralUI `Theme`. For

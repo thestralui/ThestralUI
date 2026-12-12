@@ -190,6 +190,87 @@ describe('flatten-tests', () => {
     expect(code).not.toContain('__ThestralUINativeView')
   })
 
+  test('disabled native stacks preserve their accessibility state with or without a press handler', async () => {
+    const { code } = await extractForNative(`
+      import { XStack, styled } from 'thestralui'
+      const Inactive = styled(XStack, { disabled: true })
+      export function Controls({ press }) {
+        return <>
+          <XStack role="button" accessibilityLabel="Pay" disabled width={60} />
+          <XStack role="button" accessibilityLabel="Book" disabled width={60} onPress={press} />
+          <Inactive role="button" accessibilityLabel="Save" width={60} />
+        </>
+      }
+    `)
+    expect(code.match(/<XStack /g)).toHaveLength(2)
+    expect(code).toContain('accessibilityLabel="Pay"')
+    expect(code).toContain('accessibilityLabel="Book"')
+    expect(code).toContain('<Inactive role="button" accessibilityLabel="Save"')
+  })
+
+  test.each([false, true])(
+    'extracts scalar native clips and retains patterned or mixed corners (fast path %s)',
+    async (nativeFastPath) => {
+      const { code } = await extractForNative(
+        `
+        import { XStack, styled } from 'thestralui'
+        import { html, style } from '@thestralui/core/dom'
+        const Clipped = styled(XStack, { overflow: 'hidden', borderRadius: 100 })
+        const frame = style({ overflow: 'hidden' })
+        const corners = style({ borderRadius: 75 })
+        export function Rows({ dashed, radius }) {
+          return <>
+            <Clipped testID="clip" />
+            <XStack testID="dash" borderStyle="dashed" borderRadius={9999} />
+            <XStack testID="outline" outlineStyle="dotted" borderRadius={20} />
+            <XStack testID="percent" overflow="hidden" borderRadius="50%" />
+            <XStack testID="negative" overflow="hidden" borderRadius={-8} />
+            <XStack testID="conditional" borderStyle={dashed ? 'dotted' : 'solid'} borderRadius={80} />
+            <XStack testID="dynamic" overflow="hidden" borderRadius={radius ? 30 : 75} />
+            <XStack testID="combined" overflow={dashed ? 'hidden' : 'visible'} borderRadius={radius ? 0 : 75} />
+            <XStack testID="mixed" overflow="hidden" borderRadius={30} borderTopStartRadius={0} />
+            <XStack testID="mixedDynamic" overflow="hidden" borderRadius={30} borderBottomRightRadius={radius ? 0 : 14} />
+            <XStack testID="ordinary" borderStyle="solid" borderRadius={15} />
+            <html.div testID="styled" style={[frame, corners]} />
+          </>
+        }
+      `,
+        { options: { experimental: { nativeFastPath } } }
+      )
+      expect(code).toMatch(/<__ThestralUINative\w+ [^>]*testID="clip"/)
+      expect(code).toContain('<html.div testID="styled"')
+      for (const id of ['dynamic', 'combined']) {
+        expect(code).toMatch(new RegExp(`<__ThestralUIStableView\\d+ testID="${id}"`))
+      }
+      for (const id of [
+        'dash',
+        'outline',
+        'percent',
+        'negative',
+        'conditional',
+        'mixed',
+        'mixedDynamic',
+      ]) {
+        expect(code).toContain(`<XStack testID="${id}"`)
+      }
+      expect(code).toMatch(/<__ThestralUINative\w+ testID="ordinary"/)
+    }
+  )
+
+  test('retains native modal mapping and an authored trait that overrides a styled role', async () => {
+    const { code } = await extractForNative(`
+      import { XStack, styled } from 'thestralui'
+      const Action = styled(XStack, { role: 'button' })
+      export function Controls({ modal }) {
+        return <XStack aria-modal={modal} width={80}>
+          <Action accessibilityRole="link" accessibilityLabel="Map" width={40} />
+        </XStack>
+      }
+    `)
+    expect(code).toContain('<XStack aria-modal={modal}')
+    expect(code).toContain('<Action accessibilityRole="link"')
+  })
+
   test(`bails on pointer event handlers — usePointerEvents maps them to touch at runtime`, async () => {
     const output = await extractForNative(`
       import { View } from 'thestralui'

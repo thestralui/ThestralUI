@@ -29,8 +29,8 @@ export type StateCallbackType = {
 
 type ViewStyleProp = ViewProps['style']
 
-type Props = ViewProps & {
-  children: React.ReactNode | ((state: StateCallbackType) => React.ReactNode)
+type Props = Omit<ViewProps, 'children' | 'style'> & {
+  children?: React.ReactNode | ((state: StateCallbackType) => React.ReactNode)
   // Duration (in milliseconds) from `onPressIn` before `onLongPress` is called.
   delayLongPress?: number | null
   // Duration (in milliseconds) from `onPressStart` is called after pointerdown
@@ -67,7 +67,10 @@ type Props = ViewProps & {
  * Component used to build display components that should respond to whether the
  * component is currently pressed or not.
  */
-function Pressable(props: Props, forwardedRef): React.ReactNode {
+function Pressable(
+  props: Props,
+  forwardedRef: React.ForwardedRef<HTMLElement>
+): React.ReactNode {
   const {
     children,
     delayLongPress,
@@ -229,7 +232,7 @@ const styles = StyleSheet.create({
   },
 })
 
-const PressableComponent = memo(forwardRef(Pressable as any))
+const PressableComponent = memo(forwardRef<HTMLElement, Props>(Pressable))
 PressableComponent.displayName = 'Pressable'
 
 export { PressableComponent as Pressable }

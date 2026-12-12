@@ -24,6 +24,7 @@ export declare function isEditableElement(el: Element | null): boolean;
  * visualViewport), so it stays constant while the keyboard animates in/out.
  */
 export declare function getStableLayoutViewportHeight(): number;
+export declare function trackSheetViewport(report?: (height: number) => void): () => void;
 export declare function getMaxViewportHeight(): number;
 /**
  * the visible layout viewport height as of the last resize, cached with the

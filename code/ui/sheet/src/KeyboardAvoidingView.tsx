@@ -25,11 +25,14 @@ export const KeyboardAvoidingView: ThestralUIComponent<
   ThestralUIElement,
   ContainerProps,
   StackStyleBase,
-  {},
+  { includeBottomSafeArea?: boolean },
   StaticConfigPublic
 > = styled(YStack, {
   displayName: 'KeyboardAvoidingView',
   flex: 1,
+  variants: {
+    includeBottomSafeArea: { true: {}, false: {} },
+  },
 })
 
 export type KeyboardAvoidingViewProps = GetProps<typeof KeyboardAvoidingView>

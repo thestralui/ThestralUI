@@ -1,5 +1,7 @@
 import {
   View as ThestralUIView,
+  useEvent,
+  setRef,
   type RNViewProps,
   type StackNonStyleProps,
   type ViewProps,
@@ -75,16 +77,6 @@ export type WebScrollViewProps = Omit<StackNonStyleProps, 'onScroll' | 'style'> 
     onMomentumScrollEnd?: WebScrollEventHandler
   }
 
-function mergeRefs(...refs: any[]) {
-  return (node: any) => {
-    for (const ref of refs) {
-      if (!ref) continue
-      if (typeof ref === 'function') ref(node)
-      else ref.current = node
-    }
-  }
-}
-
 function normalizeScrollEvent(e: any) {
   const target = e.target
   return {
@@ -118,11 +110,6 @@ function normalizeScrollEvent(e: any) {
   }
 }
 
-function shouldEmitScrollEvent(lastTick: number, eventThrottle: number) {
-  const timeSinceLastTick = Date.now() - lastTick
-  return eventThrottle > 0 && timeSinceLastTick >= eventThrottle
-}
-
 function resolveStyles(...inputs: any[]) {
   return inputs.flat(Infinity).filter(Boolean)
 }
@@ -132,20 +119,13 @@ function joinClassNames(...parts: (string | undefined | false)[]): string | unde
   return joined || undefined
 }
 
-const commonStyle = {
-  flexGrow: 1,
-  flexShrink: 1,
-} as const
-
 const styles = {
   baseVertical: {
-    ...commonStyle,
     flexDirection: 'column',
     overflowX: 'hidden',
     overflowY: 'auto',
   },
   baseHorizontal: {
-    ...commonStyle,
     flexDirection: 'row',
     overflowX: 'auto',
     overflowY: 'hidden',
@@ -178,6 +158,64 @@ const styles = {
   },
 } as const
 
+// These native options have no corresponding DOM attribute or browser event.
+const nativeScrollProps = new Set<string>([
+  'StickyHeaderComponent',
+  'alwaysBounceHorizontal',
+  'alwaysBounceVertical',
+  'automaticallyAdjustContentInsets',
+  'automaticallyAdjustKeyboardInsets',
+  'automaticallyAdjustsScrollIndicatorInsets',
+  'bounces',
+  'bouncesZoom',
+  'canCancelContentTouches',
+  'contentInset',
+  'contentInsetAdjustmentBehavior',
+  'contentOffset',
+  'decelerationRate',
+  'directionalLockEnabled',
+  'disableIntervalMomentum',
+  'disableScrollViewPanResponder',
+  'endFillColor',
+  'experimental_endDraggingSensitivityMultiplier',
+  'fadingEdgeLength',
+  'indicatorStyle',
+  'innerViewRef',
+  'invertStickyHeaders',
+  'keyboardDismissMode',
+  'keyboardShouldPersistTaps',
+  'maintainVisibleContentPosition',
+  'maximumZoomScale',
+  'minimumZoomScale',
+  'nestedScrollEnabled',
+  'onKeyboardDidHide',
+  'onKeyboardDidShow',
+  'onKeyboardWillHide',
+  'onKeyboardWillShow',
+  'onMomentumScrollBegin',
+  'onMomentumScrollEnd',
+  'onScrollBeginDrag',
+  'onScrollEndDrag',
+  'onScrollToTop',
+  'overScrollMode',
+  'persistentScrollbar',
+  'pinchGestureEnabled',
+  'removeClippedSubviews',
+  'scrollIndicatorInsets',
+  'scrollPerfTag',
+  'scrollToOverflowEnabled',
+  'scrollViewRef',
+  'scrollsChildToFocus',
+  'scrollsToTop',
+  'snapToAlignment',
+  'snapToEnd',
+  'snapToInterval',
+  'snapToOffsets',
+  'snapToStart',
+  'stickyHeaderHiddenOnScroll',
+  'zoomScale',
+] satisfies (keyof WebScrollViewProps)[])
+
 export const WebScrollView = React.forwardRef<ScrollViewRef, WebScrollViewProps>(
   (props, forwardedRef) => {
     const {
@@ -195,70 +233,30 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, WebScrollViewProps>
       showsHorizontalScrollIndicator,
       showsVerticalScrollIndicator,
       style,
-      // strip react-native-only props that shouldn't reach the DOM
-      StickyHeaderComponent,
-      alwaysBounceHorizontal,
-      alwaysBounceVertical,
-      automaticallyAdjustContentInsets,
-      automaticallyAdjustKeyboardInsets,
-      automaticallyAdjustsScrollIndicatorInsets,
-      bouncesZoom,
-      canCancelContentTouches,
-      experimental_endDraggingSensitivityMultiplier,
-      innerViewRef: nativeInnerViewRef,
-      onKeyboardDidHide,
-      onKeyboardDidShow,
-      onKeyboardWillHide,
-      onKeyboardWillShow,
-      persistentScrollbar,
-      scrollViewRef,
-      scrollsChildToFocus,
-      scrollsToTop,
-      stickyHeaderHiddenOnScroll,
-      zoomScale,
-      keyboardShouldPersistTaps,
-      keyboardDismissMode,
-      contentOffset,
-      contentInset,
-      contentInsetAdjustmentBehavior,
-      decelerationRate,
-      directionalLockEnabled,
-      disableIntervalMomentum,
-      disableScrollViewPanResponder,
-      endFillColor,
-      fadingEdgeLength,
-      indicatorStyle,
-      invertStickyHeaders,
-      maintainVisibleContentPosition,
-      maximumZoomScale,
-      minimumZoomScale,
-      nestedScrollEnabled,
-      onScrollToTop,
-      overScrollMode,
-      pinchGestureEnabled,
-      removeClippedSubviews,
-      scrollIndicatorInsets,
-      scrollPerfTag,
-      scrollToOverflowEnabled,
-      snapToAlignment,
-      snapToEnd,
-      snapToInterval,
-      snapToOffsets,
-      snapToStart,
-      bounces,
-      // drag and momentum phases come from native gestures the web has no
-      // equivalent for, so they never fire here
-      onScrollBeginDrag,
-      onScrollEndDrag,
-      onMomentumScrollBegin,
-      onMomentumScrollEnd,
       ...rest
     } = props
 
+    for (const key of Object.keys(rest)) {
+      if (nativeScrollProps.has(key)) delete rest[key as keyof typeof rest]
+    }
+
     const scrollNodeRef = React.useRef<any>(null)
     const innerViewRef = React.useRef<any>(null)
-    const scrollState = React.useRef({ isScrolling: false, scrollLastTick: 0 })
-    const scrollTimeout = React.useRef<any>(null)
+    const scrollRef = React.useRef<{
+      timer?: ReturnType<typeof setTimeout>
+      lastTick: number
+    }>({
+      lastTick: 0,
+    })
+    const emitScroll = useEvent((event: any) => onScroll?.(normalizeScrollEvent(event)))
+    const tracksScroll = !!onScroll
+    React.useEffect(() => {
+      const scroll = scrollRef.current
+      return () => {
+        clearTimeout(scroll.timer)
+        scroll.timer = undefined
+      }
+    }, [tracksScroll])
 
     const scrollTo = (options?: { x?: number; y?: number; animated?: boolean }) => {
       const node = scrollNodeRef.current
@@ -276,7 +274,8 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, WebScrollViewProps>
       const node = scrollNodeRef.current
       if (node == null) return
       const animated = (options && options.animated) !== false
-      const x = horizontal ? node.scrollWidth : 0
+      const rtl = horizontal && getComputedStyle(node).direction === 'rtl'
+      const x = horizontal ? node.scrollWidth * (rtl ? -1 : 1) : 0
       const y = horizontal ? 0 : node.scrollHeight
       scrollTo({ x, y, animated })
     }
@@ -294,32 +293,28 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, WebScrollViewProps>
           node.scrollToEnd = scrollToEnd
           node.flashScrollIndicators = () => {}
         }
-        mergeRefs(forwardedRef)(node)
+        setRef(forwardedRef, node)
       },
       [forwardedRef, horizontal]
     )
 
     function handleScroll(e: any) {
       e.stopPropagation()
-      if (e.target !== scrollNodeRef.current) return
-      if (scrollTimeout.current != null) {
-        clearTimeout(scrollTimeout.current)
-      }
-      scrollTimeout.current = setTimeout(() => {
-        scrollState.current.isScrolling = false
-        onScroll?.(normalizeScrollEvent(e))
+      if (!tracksScroll || e.target !== scrollNodeRef.current) return
+      const scroll = scrollRef.current
+      const first = scroll.timer === undefined
+      clearTimeout(scroll.timer)
+      scroll.timer = setTimeout(() => {
+        scroll.timer = undefined
+        emitScroll(e)
       }, 100)
-      if (scrollState.current.isScrolling) {
-        if (
-          shouldEmitScrollEvent(scrollState.current.scrollLastTick, scrollEventThrottle)
-        ) {
-          scrollState.current.scrollLastTick = Date.now()
-          onScroll?.(normalizeScrollEvent(e))
-        }
-      } else {
-        scrollState.current.isScrolling = true
-        scrollState.current.scrollLastTick = Date.now()
-        onScroll?.(normalizeScrollEvent(e))
+      const now = Date.now()
+      if (
+        first ||
+        (scrollEventThrottle > 0 && now - scroll.lastTick >= scrollEventThrottle)
+      ) {
+        scroll.lastTick = now
+        emitScroll(e)
       }
     }
 
@@ -377,6 +372,7 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, WebScrollViewProps>
     const scrollView = (
       <View
         {...rest}
+        tabIndex={rest.tabIndex ?? (scrollEnabled ? 0 : undefined)}
         className={joinClassNames(rest.className, extraClassName)}
         ref={setScrollNodeRef}
         onScroll={handleScroll}
@@ -387,7 +383,7 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, WebScrollViewProps>
     )
 
     if (refreshControl) {
-      const refreshStyle = resolveStyles(baseStyle, style)
+      const refreshStyle = resolveStyles({ flexGrow: 1, flexShrink: 1 }, baseStyle, style)
       return React.cloneElement(
         refreshControl,
         {
