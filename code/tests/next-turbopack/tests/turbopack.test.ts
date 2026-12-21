@@ -43,7 +43,8 @@ function reset() {
   if (existsSync(CSS)) unlinkSync(CSS)
 }
 
-describe('Turbopack + ThestralUI CLI optimization', () => {
+// Each case spawns a full `npx thestralui build`; vitest's 5s default is shorter than a cold CLI start on a loaded host.
+describe('Turbopack + ThestralUI CLI optimization', { timeout: 60_000 }, () => {
   beforeEach(() => reset())
   afterEach(() => reset())
   afterAll(() => reset())

@@ -108,10 +108,22 @@ for (const scenario of readScenarios(join(__dirname, '../../test-app/scenarios')
         </PortalProvider>
       </ThestralUIProvider>
     )
-    const get = (target: Target) =>
-      target.role === 'text'
-        ? app.getByText(target.name, { exact: true })
-        : app.getByRole(target.role, { name: target.name })
+    const get = (target: Target) => {
+      if (target.role === 'text') return app.getByText(target.name, { exact: true })
+      const control = app.getByRole(target.role, { name: target.name })
+      if (target.role === 'slider' && process.env.TEST_NATIVE_PLATFORM === 'android') {
+        // Android maps the slider role directly to SeekBar. Adding the
+        // legacy adjustable tag would reject a handled reader action.
+        expect(control.props.accessible).toBe(true)
+        expect(control.props.accessibilityRole).toBeUndefined()
+        expect(control.props.accessibilityActions).toEqual([
+          { name: 'increment' },
+          { name: 'decrement' },
+        ])
+        expect(control.props.onAccessibilityAction).toBeTypeOf('function')
+      }
+      return control
+    }
     await runScenario(
       scenario,
       async (target) => {

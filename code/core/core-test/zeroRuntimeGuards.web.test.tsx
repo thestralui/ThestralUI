@@ -29,13 +29,11 @@ function withRuntime<T>(value: string | undefined, run: () => T): T {
 describe('zero-runtime guards', () => {
   test(`createComponent throws under the zero literal and builds without it`, () => {
     expect(() =>
-      withRuntime('zero', () =>
-        createComponent({ Component: 'div', acceptsClassName: true })
-      )
+      withRuntime('zero', () => createComponent({ acceptsClassName: true }))
     ).toThrow(/zero-runtime.*No ThestralUI component renderer ships in this mode/s)
 
     const component = withRuntime('full', () =>
-      createComponent({ Component: 'div', acceptsClassName: true })
+      createComponent({ acceptsClassName: true })
     )
     expect(typeof component).toBe('object')
   })

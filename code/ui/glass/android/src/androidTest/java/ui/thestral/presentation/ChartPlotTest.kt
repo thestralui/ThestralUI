@@ -1,9 +1,15 @@
 package ui.thestral.presentation
 
+import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.ScrollView
+import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -11,6 +17,105 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChartPlotTest {
+  @Test fun samplesFollowTheVisiblePlotWhenScrollingPastAFixedFooter() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      scenario.onActivity { activity ->
+        val pane = FrameLayout(activity)
+        val scroll = ScrollView(activity).apply { clipChildren = false }
+        val content = FrameLayout(activity)
+        val plot = ChartPlot(activity)
+        val data = ChartConfig().apply {
+          points = listOf("Noon", "Dusk").map { name ->
+            ChartPoint().apply { label = name; valueLabel = "47%" }
+          }
+        }
+        activity.setContentView(pane)
+        pane.addView(scroll, 480, 300)
+        scroll.addView(content)
+        content.addView(View(activity), 480, 900)
+        content.addView(plot, FrameLayout.LayoutParams(480, 160).apply { topMargin = 340 })
+        val exact = View.MeasureSpec.EXACTLY
+        pane.measure(View.MeasureSpec.makeMeasureSpec(480, exact), View.MeasureSpec.makeMeasureSpec(600, exact))
+        pane.layout(0, 0, 480, 600)
+        val reader = requireNotNull(plot.accessibilityNodeProvider)
+        for (direction in listOf("ltr", "rtl")) {
+          data.direction = direction
+          plot.configure(data)
+          for ((offset, height) in listOf(0 to 0, 60 to 20, 200 to 160, 450 to 50, 520 to 0)) {
+            scroll.scrollTo(0, offset)
+            for (id in data.points.indices) {
+              val sample = requireNotNull(reader.createAccessibilityNodeInfo(id))
+              val bounds = Rect().also { sample.getBoundsInScreen(it) }
+              assertEquals("sample $id at $offset", height, bounds.height())
+              assertEquals(height > 0, sample.isVisibleToUser)
+              assertEquals(height > 0, sample.isImportantForAccessibility)
+              assertEquals("${data.points[id].label}, 47%", sample.contentDescription)
+            }
+          }
+        }
+      }
+    }
+  }
+
+  @Test fun unevenIntervalsKeepBothEndpointsAtMaximumPhoneScale() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    runner.runOnMainSync {
+      val context = runner.targetContext
+      val enlarged = android.content.res.Configuration(context.resources.configuration).apply { fontScale = 1.3f }
+      val plot = ChartPlot(context.createConfigurationContext(enlarged))
+      val density = plot.resources.displayMetrics.density
+      plot.layout(0, 0, (346 * density).toInt(), (184 * density).toInt())
+      val hours = listOf("11 ص", "1 م", "3 م", "5 م", "7 م", "9 م", "11 م")
+      val results = mutableListOf<List<String>>()
+      for (readingOrder in listOf("rtl", "ltr")) {
+        plot.configure(ChartConfig().apply {
+          direction = readingOrder
+          high = 100.0
+          typography = MaterialTypography().apply { size = 36.0 }
+          ticks = listOf(0, 50, 100).map { ChartTick().apply { label = it.toString(); value = it.toDouble() } }
+          points = hours.map { ChartPoint().apply { label = it; value = 50.0 } }
+        })
+        val image = Bitmap.createBitmap(plot.width, plot.height, Bitmap.Config.ARGB_8888)
+        val visible = mutableListOf<String>()
+        val spans = mutableListOf<Pair<Float, Float>>()
+        var valueEdge = Float.NEGATIVE_INFINITY
+        var timeEdge = Float.POSITIVE_INFINITY
+        val canvas = object : Canvas(image) {
+          override fun drawText(text: String, x: Float, y: Float, paint: Paint) {
+            val ink = Rect()
+            paint.getTextBounds(text, 0, text.length, ink)
+            if (paint.textAlign == Paint.Align.CENTER) {
+              if (text == hours.first()) timeEdge = y + ink.top
+              val half = paint.measureText(text) / 2
+              spans += (x - half) to (x + half)
+              visible += text
+            } else {
+              valueEdge = maxOf(valueEdge, y + ink.bottom)
+            }
+            super.drawText(text, x, y, paint)
+          }
+        }
+        canvas.drawColor(Color.WHITE)
+        plot.draw(canvas)
+        if (InstrumentationRegistry.getArguments().getString("chartEvidence") == "true") {
+          context.openFileOutput("endpoints-$readingOrder.png", 0).use {
+            image.compress(Bitmap.CompressFormat.PNG, 100, it)
+          }
+        }
+        image.recycle()
+        val gap = timeEdge - valueEdge
+        assertTrue("Axis ink gap in $readingOrder was $gap px", gap.isFinite() && gap >= PlatformLayout.chartLabelGap * density - 1f)
+        assertTrue(spans.all { it.first >= -0.1f && it.second <= plot.width + 0.1f })
+        assertTrue(spans.sortedBy { it.first }.zipWithNext().all { it.first.second < it.second.first })
+        results += visible
+      }
+      for (visible in results) {
+        assertEquals(hours.first(), visible.first())
+        assertEquals(hours.last(), visible.last())
+      }
+    }
+  }
+
   @Test fun largeArabicEndpointsUseTheEntireSpaceBetweenNeighboringTicks() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {

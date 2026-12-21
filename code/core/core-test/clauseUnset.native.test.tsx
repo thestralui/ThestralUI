@@ -46,7 +46,7 @@ const split = (
     mergeDefaultProps: true,
   })
 
-const expectNoKey = (result: { style?: Record<string, any> }, key: string) => {
+const expectNoKey = (result: ReturnType<typeof split>, key: string) => {
   expect(key in (result.style ?? {})).toBe(false)
 }
 

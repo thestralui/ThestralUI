@@ -27,6 +27,7 @@ let getRenders = 0
 const GetReader = memo(function GetReader() {
   getRenders++
   const theme = useTheme()
+  if (!theme.background) throw new Error('Expected a background token')
   // .get() on web => a CSS variable; NOT tracked, so no subscription.
   void theme.background.get()
   return null
@@ -36,6 +37,7 @@ let valRenders = 0
 const ValReader = memo(function ValReader() {
   valRenders++
   const theme = useTheme()
+  if (!theme.background) throw new Error('Expected a background token')
   // .val => the raw value; tracked, so it subscribes and re-renders on change.
   void theme.background.val
   return null

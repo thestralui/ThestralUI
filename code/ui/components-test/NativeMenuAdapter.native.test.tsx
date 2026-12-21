@@ -49,15 +49,11 @@ describe('native menu adapters', () => {
   })
 
   test('maps ThestralUI menu primitives to Expo UI actions', async () => {
-    let menuViewProps: MenuViewProps | null = null
     const onOpen = vi.fn()
     const onSelect = vi.fn()
     const onCheckedChange = vi.fn()
 
-    function MenuView(props: MenuViewProps) {
-      menuViewProps = props
-      return <>{props.children}</>
-    }
+    const MenuView = vi.fn(({ children }: MenuViewProps) => <>{children}</>)
 
     function Trigger() {
       return null
@@ -85,7 +81,7 @@ describe('native menu adapters', () => {
               <ContextMenu.ItemTitle>Favorite</ContextMenu.ItemTitle>
             </ContextMenu.CheckboxItem>
             <ContextMenu.Sub key="move">
-              <ContextMenu.SubTrigger>
+              <ContextMenu.SubTrigger key="move-trigger">
                 <ContextMenu.ItemTitle>Move</ContextMenu.ItemTitle>
               </ContextMenu.SubTrigger>
               <ContextMenu.SubContent>
@@ -99,7 +95,8 @@ describe('native menu adapters', () => {
       )
     })
 
-    const props = menuViewProps!
+    expect(MenuView).toHaveBeenCalled()
+    const [props] = MenuView.mock.lastCall!
     expect(props.title).toBe('Project actions')
     expect(props.shouldOpenOnLongPress).toBe(true)
     expect(props.actions).toEqual([

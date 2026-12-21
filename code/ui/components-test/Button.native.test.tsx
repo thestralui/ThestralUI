@@ -1,6 +1,6 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { Button } from 'thestralui'
-import { ThestralUIProvider, View, createThestralUI, styled } from '@thestralui/core'
+import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
 import {
   getGestureHandler,
   unstable_claimExternalPressOwnership,
@@ -11,6 +11,7 @@ import type { ReactNode } from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import { isNativeHost } from './nativeRendererHost'
 
 const conf = createThestralUI(getDefaultThestralUIConfig())
 const GESTURE_ENABLED_FREEZE_KEY = '__thestralui_gesture_enabled_freeze__'
@@ -83,7 +84,9 @@ function findWrappedText(rendered: TestRenderer.ReactTestRenderer) {
   const nodes = rendered.root.findAll((node) => node.props.children === 'HELLO')
   const textNode = nodes.find((node) => {
     const type = node.type
-    return type === 'Text' || (typeof type === 'function' && type.name === 'Text')
+    return (
+      isNativeHost(node, 'Text') || (typeof type === 'function' && type.name === 'Text')
+    )
   })
 
   if (!textNode) {
@@ -154,7 +157,6 @@ describe('Button native text', () => {
       <View
         width={10}
         height={10}
-        minPressDuration={0}
         onPressIn={onPressIn}
         onPress={onPress}
         onPressOut={onPressOut}
@@ -190,12 +192,7 @@ describe('Button native text', () => {
     const onPressOut = vi.fn()
 
     const rendered = await renderButton(
-      <Button
-        minPressDuration={0}
-        onPressIn={onPressIn}
-        onPress={onPress}
-        onPressOut={onPressOut}
-      >
+      <Button onPressIn={onPressIn} onPress={onPress} onPressOut={onPressOut}>
         HELLO
       </Button>
     )
@@ -232,7 +229,7 @@ describe('public Button skin native behavior', () => {
     vi.useFakeTimers()
     const onPress = vi.fn()
     const rendered = await renderButton(
-      <Button testID="button-skin-native" minPressDuration={0} onPress={onPress}>
+      <Button testID="button-skin-native" onPress={onPress}>
         HELLO
       </Button>
     )
@@ -253,12 +250,7 @@ describe('public Button skin native behavior', () => {
     expect(onPress).toHaveBeenCalledTimes(1)
 
     const disabled = await renderButton(
-      <Button
-        testID="button-skin-native-disabled"
-        disabled
-        minPressDuration={0}
-        onPress={onPress}
-      >
+      <Button testID="button-skin-native-disabled" disabled onPress={onPress}>
         HELLO
       </Button>
     )

@@ -5,13 +5,29 @@ import {
   StyleObjectRules,
   StyleObjectValue,
 } from '@thestralui/helpers'
-import type { SplitStyleProps } from '../web/src'
+import type { TextStyle } from '@thestralui/react-native-types'
+import type { CSSProperties } from 'react'
+import type { GetStyleResult, SplitStyleProps } from '../web/src'
 import { getConfig, getSplitStyles } from '../web/src'
 import { getStyleStaticConfig } from '../web/src/helpers/styleStaticConfig'
 import { defaultComponentState } from '../web/src/defaultComponentState'
 import { mergeComponentProps } from '../web/src/helpers/mergeProps'
 
 const emptyObj = {} as any
+
+// These fixtures exercise text and CSS properties as well as native view styles.
+// Preserve the concrete view fields and inspect extra host properties as unknown.
+type FixtureStyle = Partial<Record<keyof TextStyle | keyof CSSProperties, unknown>>
+type FixtureSplit = GetStyleResult & { style: FixtureStyle | null }
+
+export function requireStyleResult(result: GetStyleResult | null): FixtureSplit {
+  if (result === null) throw new Error('Expected a style split for this fixture')
+  return result
+}
+
+export function splitFixtureStyles(...args: Parameters<typeof getSplitStyles>) {
+  return requireStyleResult(getSplitStyles(...args))
+}
 
 export function simplifiedGetSplitStyles(
   component: any,
@@ -83,13 +99,13 @@ export function simplifiedGetSplitStyles(
     undefined,
     undefined,
     styleStaticConfig
-  )!
+  )
   return exposeClassProperties(result)
 }
 
-export function exposeClassProperties<T extends any>(result: T): T {
-  for (const styleObject of Object.values(result?.rulesToInsert || {})) {
-    const rule = styleObject as any
+export function exposeClassProperties(split: GetStyleResult | null) {
+  const result = requireStyleResult(split)
+  for (const rule of Object.values(result.rulesToInsert || {})) {
     const identifier = rule[StyleObjectIdentifier]
     for (const css of rule[StyleObjectRules] || []) {
       const declarations = css.matchAll(/[;{]([a-z][\w-]*):/g)

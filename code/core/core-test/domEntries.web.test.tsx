@@ -36,10 +36,8 @@ describe('being compile-only', () => {
   })
 
   test('every tag fails the same way, naming itself', () => {
-    for (const tag of Object.keys(dom.html)) {
-      expect(() => (dom.html as Record<string, () => unknown>)[tag]()).toThrow(
-        new RegExp(`<html\\.${tag}>`)
-      )
+    for (const [tag, component] of Object.entries(dom.html)) {
+      expect(() => component({})).toThrow(new RegExp(`<html\\.${tag}>`))
     }
   })
 

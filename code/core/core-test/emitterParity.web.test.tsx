@@ -5,6 +5,7 @@ import config from '../config-default'
 import { Text, View, createThestralUI, getSplitStyles } from '../web/src'
 import { defaultComponentState } from '../web/src/defaultComponentState'
 import { styleToCSS } from '../web/src/helpers/getCSSStylesAtomic'
+import { createMockAnimationDriver } from './mockAnimationDriver'
 import { getStyleValue, simplifiedGetSplitStyles } from './utils'
 
 beforeAll(() => {
@@ -67,10 +68,7 @@ test('class and inline paths preserve the same shadow and border results', () =>
 })
 
 test('inline animation drivers apply derived border defaults discretely', () => {
-  const animationDriver = {
-    inputStyle: 'value' as const,
-    outputStyle: 'inline' as const,
-  }
+  const animationDriver = createMockAnimationDriver({ inputStyle: 'value' })
   const borderDefault = simplifiedGetSplitStyles(
     View,
     { borderTopWidth: 2 },

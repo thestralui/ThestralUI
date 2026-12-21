@@ -1,3 +1,4 @@
+import { requireStyleResult } from './utils'
 import {
   Text,
   View,
@@ -40,7 +41,7 @@ function getResultFor(
       noClassNames: false,
       resolveValues: 'auto',
     } as any,
-    {},
+    undefined,
     {
       animationDriver: {},
       groups: { state: {} },
@@ -49,7 +50,7 @@ function getResultFor(
     undefined,
     true
   )
-  return result
+  return requireStyleResult(result)
 }
 
 function getStyleFor(

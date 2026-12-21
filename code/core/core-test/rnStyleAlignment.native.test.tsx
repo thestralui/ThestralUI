@@ -1,3 +1,4 @@
+import { requireStyleResult } from './utils'
 import { Text, View, createThestralUI, getSplitStyles } from '@thestralui/core'
 import { beforeAll, describe, expect, test } from 'vitest'
 
@@ -7,8 +8,11 @@ beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig('native'))
 })
 
-function getSplitStylesFor(props: Record<string, any>, Component = View) {
-  return getSplitStyles(
+function getSplitStylesFor(
+  props: Record<string, any>,
+  Component: Pick<typeof View, 'staticConfig'> = View
+) {
+  const result = getSplitStyles(
     props,
     Component.staticConfig,
     {} as any,
@@ -28,7 +32,7 @@ function getSplitStylesFor(props: Record<string, any>, Component = View) {
       noClassNames: false,
       resolveValues: 'auto',
     } as any,
-    {},
+    undefined,
     {
       animationDriver: {},
       groups: { state: {} },
@@ -37,6 +41,7 @@ function getSplitStylesFor(props: Record<string, any>, Component = View) {
     undefined,
     true
   )
+  return requireStyleResult(result)
 }
 
 describe('RN 0.76+ Style Alignment - Native', () => {

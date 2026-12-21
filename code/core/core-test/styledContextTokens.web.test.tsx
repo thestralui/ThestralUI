@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 
 import config from '../config-default'
-import { View, Text, createStyledContext, createThestralUI, styled } from '../core/src'
+import { View, createStyledContext, createThestralUI, styled } from '@thestralui/core'
 import { getStyleValue, rulesForProperty, simplifiedGetSplitStyles } from './utils'
 
 beforeAll(() => {
@@ -147,7 +147,8 @@ describe('styled context token preservation', () => {
       myCustomProp: '4' as string,
     })
 
-    const Parent = styled(View, {
+    const ContextView = styled(View, { context: ThemeContext })
+    const Parent = styled(ContextView, {
       displayName: 'Parent',
       context: ThemeContext,
 

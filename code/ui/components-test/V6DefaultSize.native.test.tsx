@@ -3,6 +3,7 @@ import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import TestRenderer, { act } from 'react-test-renderer'
 import { Button, Input } from 'thestralui'
 import { describe, expect, test } from 'vitest'
+import { isNativeHost } from './nativeRendererHost'
 
 const config = createThestralUI(v6)
 
@@ -68,10 +69,10 @@ describe('v6 default component size on native', () => {
   test('renders usable Button and Input geometry around the default type', async () => {
     const rendered = await renderDefaultControls()
     const button = rendered.root.find(
-      (node) => node.type === 'View' && node.props.role === 'button'
+      (node) => isNativeHost(node, 'View') && node.props.role === 'button'
     )
     const buttonText = rendered.root.find(
-      (node) => node.type === 'Text' && node.props.children === 'Save'
+      (node) => isNativeHost(node, 'Text') && node.props.children === 'Save'
     )
     const input = rendered.root.find(
       (node) =>

@@ -1,5 +1,6 @@
 process.env.THESTRALUI_TARGET = 'web'
 
+import { isVariable } from '../web/src/createVariable'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { simpleHash } from '@thestralui/helpers'
 import { expect, test } from 'vitest'
@@ -22,7 +23,7 @@ test('color token aliases no theme overrides are declared once on the root', () 
       dark: { background: '#000000', color: '#ffffff', overridden: '#bbbbbb' },
       dark_sub: { background: '#101010', color: '#eeeeee', overridden: '#cccccc' },
     },
-  } as any)
+  })
 
   const rules = conf.getCSS().split('\n')
   const sharedRules = rules.filter((rule) => rule.includes(alias('shared')))
@@ -35,7 +36,11 @@ test('color token aliases no theme overrides are declared once on the root', () 
   expect(sharedRules[0]).not.toContain(alias('overridden'))
 
   // the JS themes still carry every token
-  expect(conf.themes.dark_sub.shared.val).toBe('#111111')
+  const nested = conf.themes.dark_sub
+  if (!('shared' in nested) || !isVariable(nested.shared)) {
+    throw new Error('Expected an inherited color variable')
+  }
+  expect(nested.shared.val).toBe('#111111')
 })
 
 test('higher contrast uses the current palette, including nested and deduplicated themes', () => {

@@ -6,10 +6,10 @@ import {
   insertFont,
   getSplitStyles,
   styled,
-  type ComponentContextI,
 } from '@thestralui/core'
 import { DialogPortalFrame } from '@thestralui/dialog'
-import type { TextStyle } from '@thestralui/react-native-types'
+import type { ComponentContextI } from '../web/src/types'
+import { requireStyleResult } from './utils'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 
 import config from '../config-default'
@@ -264,11 +264,11 @@ describe('getSplitStyles', () => {
     process.env.NODE_ENV = 'development'
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
     try {
-      const result = getSplitStylesFor(
-        DialogPortalFrame.staticConfig.defaultProps,
-        DialogPortalFrame,
-        { resolveValues: 'value' }
-      )
+      const defaults = DialogPortalFrame.staticConfig.defaultProps
+      if (!defaults) throw new Error('Missing portal frame defaults')
+      const result = getSplitStylesFor(defaults, DialogPortalFrame, {
+        resolveValues: 'value',
+      })
 
       expect(result.style).toMatchObject({ position: 'absolute', alignItems: 'center' })
       expect(result.style?.color).toBeUndefined()
@@ -738,8 +738,8 @@ function getSplitStylesFor(
     resolveValues?: Parameters<typeof getSplitStyles>[5]['resolveValues']
     prevStyle?: Parameters<typeof getSplitStyles>[5]['prevStyle']
   } = {}
-): NonNullable<ReturnType<typeof getSplitStyles>> & { style: TextStyle | null } {
-  return getSplitStyles(
+) {
+  const result = getSplitStyles(
     props,
     Component.staticConfig,
     {} as any,
@@ -764,11 +764,12 @@ function getSplitStylesFor(
     options.groupContext,
     undefined,
     undefined
-  )!
+  )
+  return requireStyleResult(result)
 }
 
 function getThemeStylesView(props: Record<string, any>, themeName: string, tag?: string) {
-  return getSplitStyles(
+  const result = getSplitStyles(
     props,
     Text.staticConfig,
     {} as any,
@@ -789,5 +790,6 @@ function getThemeStylesView(props: Record<string, any>, themeName: string, tag?:
     undefined,
     undefined,
     tag
-  )!
+  )
+  return requireStyleResult(result)
 }

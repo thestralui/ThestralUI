@@ -8,6 +8,13 @@ import {
   // the @thestralui/core alias in the native test config rewrites deep imports,
   // so this reaches the source directly
 } from '../web/src/dom/primitives.native'
+import type {
+  clickFromPress,
+  errorFromImage,
+  keyFromKeyPress,
+  loadFromImage,
+  textEntryChange,
+} from '../web/src/dom/adapters'
 import * as React from 'react'
 import { Image, Pressable, Text, TextInput, View } from 'react-native'
 import { act, create } from 'react-test-renderer'
@@ -29,6 +36,35 @@ vi.mock('react-native', async (importOriginal) => ({
  * separate component path so it can consume viewport scale without taxing
  * elements that do not expose a ref.
  */
+
+// React 19 exposes unknown props on elements returned by the JSX runtime.
+// Inspect the actual host props without cloning them or rendering the primitive.
+function isHostProps(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function hostProps({ props }: React.ReactElement) {
+  if (!isHostProps(props)) throw new Error('Expected native host props')
+  return props
+}
+
+type HostEvents = {
+  onPress: ReturnType<typeof clickFromPress>
+  onChange: NonNullable<ReturnType<typeof textEntryChange>>
+  onKeyPress: ReturnType<typeof keyFromKeyPress>
+  onLoad: ReturnType<typeof loadFromImage>
+  onError: ReturnType<typeof errorFromImage>
+}
+
+function dispatch<K extends keyof HostEvents>(
+  element: React.ReactElement,
+  name: K,
+  ...args: Parameters<HostEvents[K]>
+) {
+  const handler = hostProps(element)[name]
+  if (typeof handler !== 'function') throw new Error('Missing native handler ' + name)
+  handler(...args)
+}
 
 const press = (pageX = 4, pageY = 8) => ({ nativeEvent: { pageX, pageY } })
 const typed = (text: string) => ({ nativeEvent: { text } })
@@ -71,12 +107,12 @@ describe('a view with a click handler', () => {
   test('becomes a Pressable, because a react native View cannot press', () => {
     const element = DOMView({ onClick: () => {}, style: { flexGrow: 1 } })
     expect(element.type).toBe(Pressable)
-    expect(element.props.style).toEqual({ flexGrow: 1 })
+    expect(hostProps(element).style).toEqual({ flexGrow: 1 })
   })
 
   test('adapts the press into a dom click payload', () => {
     const onClick = vi.fn()
-    DOMView({ onClick }).props.onPress(press(12, 34))
+    dispatch(DOMView({ onClick }), 'onPress', press(12, 34))
     expect(onClick).toHaveBeenCalledTimes(1)
     const event = onClick.mock.calls[0][0]
     expect(event.type).toBe('click')
@@ -89,13 +125,13 @@ describe('a view with a click handler', () => {
 
   test('leaves onClick off the react native element', () => {
     const element = DOMView({ onClick: () => {} })
-    expect('onClick' in element.props).toBe(false)
-    expect(typeof element.props.onPress).toBe('function')
+    expect('onClick' in hostProps(element)).toBe(false)
+    expect(typeof hostProps(element).onPress).toBe('function')
   })
 
   test('cancelling does nothing rather than throwing, since there is nothing to cancel', () => {
     const onClick = vi.fn()
-    DOMView({ onClick }).props.onPress(press())
+    dispatch(DOMView({ onClick }), 'onPress', press())
     const event = onClick.mock.calls[0][0]
     expect(() => {
       event.preventDefault()
@@ -105,9 +141,9 @@ describe('a view with a click handler', () => {
 
   test('becomes a Pressable when given a ThestralUI/RN press handler directly', () => {
     const onPress = vi.fn()
-    const element = DOMView({ onPress, style: { flexDirection: 'row' } } as any)
+    const element = DOMView({ onPress, style: { flexDirection: 'row' } })
     expect(element.type).toBe(Pressable)
-    expect(element.props.onPress).toBe(onPress)
+    expect(hostProps(element).onPress).toBe(onPress)
   })
 })
 
@@ -115,15 +151,15 @@ describe('a text with a click handler', () => {
   test('stays one Text, because react native Text presses on its own', () => {
     const element = DOMText({ onClick: () => {}, children: 'hi' })
     expect(element.type).toBe(Text)
-    expect(element.props.children).toBe('hi')
-    expect(typeof element.props.onPress).toBe('function')
+    expect(hostProps(element).children).toBe('hi')
+    expect(typeof hostProps(element).onPress).toBe('function')
   })
 })
 
 describe('an image', () => {
   test('reports the decoded size on load', () => {
     const onLoad = vi.fn()
-    DOMImage({ onLoad }).props.onLoad({
+    dispatch(DOMImage({ onLoad }), 'onLoad', {
       nativeEvent: { source: { width: 3, height: 5 } },
     })
     expect(onLoad).toHaveBeenCalledWith({
@@ -134,7 +170,7 @@ describe('an image', () => {
 
   test('reports an error with no payload to invent', () => {
     const onError = vi.fn()
-    DOMImage({ onError }).props.onError()
+    dispatch(DOMImage({ onError }), 'onError')
     expect(onError).toHaveBeenCalledWith({ type: 'error' })
   })
 
@@ -142,8 +178,8 @@ describe('an image', () => {
     const onClick = vi.fn()
     const onLoad = vi.fn()
     const element = DOMImage({ onClick, onLoad, source: { uri: 'a.png' } })
-    expect(element.props.source).toEqual({ uri: 'a.png' })
-    element.props.onPress(press())
+    expect(hostProps(element).source).toEqual({ uri: 'a.png' })
+    dispatch(element, 'onPress', press())
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 })
@@ -151,13 +187,13 @@ describe('an image', () => {
 describe('a text input', () => {
   test('reports a change from the typed text', () => {
     const onChange = vi.fn()
-    DOMTextInput({ onChange }).props.onChange(typed('abc'))
+    dispatch(DOMTextInput({ onChange }), 'onChange', typed('abc'))
     expect(onChange).toHaveBeenCalledWith({ target: { value: 'abc' }, type: 'change' })
   })
 
   test('reports an input from the typed text', () => {
     const onInput = vi.fn()
-    DOMTextInput({ onInput }).props.onChange(typed('abc'))
+    dispatch(DOMTextInput({ onInput }), 'onChange', typed('abc'))
     expect(onInput).toHaveBeenCalledWith({ target: { value: 'abc' }, type: 'input' })
   })
 
@@ -167,13 +203,13 @@ describe('a text input', () => {
       onChange: () => calls.push('change'),
       onInput: () => calls.push('input'),
     })
-    element.props.onChange(typed('ab'))
+    dispatch(element, 'onChange', typed('ab'))
     expect(calls).toEqual(['change', 'input'])
   })
 
   test('adapts a key press, which react native reports as the key', () => {
     const onKeyDown = vi.fn()
-    DOMTextInput({ onKeyDown }).props.onKeyPress({ nativeEvent: { key: 'Enter' } })
+    dispatch(DOMTextInput({ onKeyDown }), 'onKeyPress', { nativeEvent: { key: 'Enter' } })
     expect(onKeyDown).toHaveBeenCalledWith({ key: 'Enter', type: 'keydown' })
   })
 
@@ -184,22 +220,22 @@ describe('a text input', () => {
       editable: false,
       onChange: () => {},
     })
-    expect(element.props.value).toBe('v')
-    expect(element.props.placeholder).toBe('p')
-    expect(element.props.editable).toBe(false)
+    expect(hostProps(element).value).toBe('v')
+    expect(hostProps(element).placeholder).toBe('p')
+    expect(hostProps(element).editable).toBe(false)
   })
 })
 
 describe('the ref', () => {
   test('reaches the host untouched, so no wrapper is built per element', () => {
     const ref = { current: null }
-    expect(DOMView({ ref }).props.ref).toBe(ref)
-    expect(DOMText({ ref, onClick: () => {} }).props.ref).toBe(ref)
-    expect(DOMTextInput({ ref, onChange: () => {} }).props.ref).toBe(ref)
+    expect(hostProps(DOMView({ ref })).ref).toBe(ref)
+    expect(hostProps(DOMText({ ref, onClick: () => {} })).ref).toBe(ref)
+    expect(hostProps(DOMTextInput({ ref, onChange: () => {} })).ref).toBe(ref)
   })
 
   test('exposes a stable DOM-shaped facade when the compiler supplies a tag', () => {
-    const ref = { current: null as null | Record<string, any> }
+    const ref = React.createRef<Pick<HTMLElement, 'nodeName' | 'tagName' | 'focus'>>()
     const firstHost = {
       focus: vi.fn(function (this: unknown) {
         expect(this).toBe(firstHost)
@@ -223,7 +259,10 @@ describe('the ref', () => {
   })
 
   test('provides text-selection methods on input refs', () => {
-    const ref = { current: null as null | Record<string, any> }
+    const ref =
+      React.createRef<
+        Pick<HTMLInputElement, 'setSelectionRange' | 'selectionStart' | 'selectionEnd'>
+      >()
     const setSelection = vi.fn()
     act(() => {
       create(<DOMTextInput __tag="input" ref={ref} />, {
@@ -237,7 +276,8 @@ describe('the ref', () => {
   })
 
   test('scales DOM geometry through the viewport provider', () => {
-    const ref = { current: null as null | Record<string, any> }
+    const ref =
+      React.createRef<Pick<HTMLElement, 'offsetWidth' | 'getBoundingClientRect'>>()
     const host = {
       offsetWidth: 30,
       getBoundingClientRect: () => ({ x: 2, y: 4, width: 30, height: 20 }),
@@ -262,11 +302,11 @@ describe('the ref', () => {
   test('honors callback-ref cleanup and null cleanup semantics', () => {
     const host = { focus: vi.fn() }
     const cleanup = vi.fn()
-    const withCleanup = vi.fn(() => cleanup)
+    const withCleanup = vi.fn((_node: unknown) => cleanup)
     const callback = createDOMRefCallback(withCleanup, 'section', 1)
     const returnedCleanup = callback(host)
     expect(withCleanup).toHaveBeenCalledTimes(1)
-    expect(withCleanup.mock.calls[0]?.[0].nodeName).toBe('SECTION')
+    expect(withCleanup.mock.calls[0]?.[0]).toHaveProperty('nodeName', 'SECTION')
     expect(typeof returnedCleanup).toBe('function')
     returnedCleanup?.()
     expect(cleanup).toHaveBeenCalledTimes(1)
@@ -278,7 +318,7 @@ describe('the ref', () => {
     }
     const nullingCallback = createDOMRefCallback(withoutCleanup, 'aside', 1)
     nullingCallback(host)
-    expect((values[0] as { nodeName: string }).nodeName).toBe('ASIDE')
+    expect(values[0]).toHaveProperty('nodeName', 'ASIDE')
     const nullingCleanup = nullingCallback(host)
     expect(values[1]).toBeNull()
     expect(values[2]).toBe(values[0])
@@ -290,8 +330,8 @@ describe('the ref', () => {
     const host = { focus: vi.fn() }
     const firstCleanup = vi.fn()
     const secondCleanup = vi.fn()
-    const firstRef = vi.fn(() => firstCleanup)
-    const secondRef = vi.fn(() => secondCleanup)
+    const firstRef = vi.fn((_node: unknown) => firstCleanup)
+    const secondRef = vi.fn((_node: unknown) => secondCleanup)
     let renderer: ReturnType<typeof create>
 
     act(() => {
@@ -300,7 +340,7 @@ describe('the ref', () => {
       })
     })
     expect(firstRef).toHaveBeenCalledTimes(1)
-    expect(firstRef.mock.calls[0]?.[0].nodeName).toBe('SECTION')
+    expect(firstRef.mock.calls[0]?.[0]).toHaveProperty('nodeName', 'SECTION')
 
     act(() => renderer.update(<DOMView __tag="section" ref={secondRef} />))
     expect(firstCleanup).toHaveBeenCalledOnce()
@@ -314,6 +354,6 @@ describe('the ref', () => {
   })
 
   test('renders br as a newline without a runtime child scan', () => {
-    expect(DOMText({ __tag: 'br' }).props.children).toBe('\n')
+    expect(hostProps(DOMText({ __tag: 'br' })).children).toBe('\n')
   })
 })

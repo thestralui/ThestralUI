@@ -13,14 +13,14 @@ const base = getDefaultThestralUIConfig()
 // takes the forceClassName path, covered by the last test here.
 const conf = createThestralUI({
   ...base,
-  settings: { ...(base as any).settings, addThemeClassName: 'html' },
+  settings: { ...base.settings, addThemeClassName: 'html' },
   themes: {
     ...base.themes,
     light_blue: { background: 'lightblue', color: 'navy' },
     light_blue_Button: { background: 'skyblue', color: 'navy' },
     dark_blue_Button: { background: 'navy', color: 'skyblue' },
   },
-} as any)
+})
 
 // the server does not know the reader's scheme, so it renders under a guessed
 // root theme. a scheme-qualified class like t_light_blue outranks the root

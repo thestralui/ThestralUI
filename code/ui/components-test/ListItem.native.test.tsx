@@ -3,6 +3,7 @@ import { ThestralUIProvider, View, createFont, createThestralUI } from '@thestra
 import { ListItem } from 'thestralui'
 import TestRenderer, { act } from 'react-test-renderer'
 import { describe, expect, test } from 'vitest'
+import { isNativeHost } from './nativeRendererHost'
 
 const baseConfig = getDefaultThestralUIConfig('native')
 const testFont = createFont({
@@ -81,7 +82,9 @@ function findWrappedText(rendered: TestRenderer.ReactTestRenderer) {
     .findAll((node) => node.props.children === 'HELLO')
     .find((node) => {
       const type = node.type
-      return type === 'Text' || (typeof type === 'function' && type.name === 'Text')
+      return (
+        isNativeHost(node, 'Text') || (typeof type === 'function' && type.name === 'Text')
+      )
     })
 
   if (!text) {

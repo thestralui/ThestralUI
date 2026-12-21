@@ -28,7 +28,7 @@ describe('style() pieces on native', () => {
       paddingBottom: 4,
       paddingLeft: 4,
     })
-    expect(result.style.backgroundColor).toBeTruthy()
+    expect(result.style?.backgroundColor).toBeTruthy()
   })
 
   test('caches a static piece once per active theme', () => {
@@ -61,7 +61,7 @@ describe('style() pieces on native', () => {
       { theme, themeName: 'light', mediaState: { sm: true } }
     )
 
-    expect(large.style.opacity).toBe(1)
-    expect(small.style.opacity).toBe(0.5)
+    expect(large.style?.opacity).toBe(1)
+    expect(small.style?.opacity).toBe(0.5)
   })
 })

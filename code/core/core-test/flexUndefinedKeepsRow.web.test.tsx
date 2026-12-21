@@ -3,9 +3,10 @@
 // atomic slot with flexDirection and flexWrap, so <XStack flex={undefined}>
 // must keep the styled row instead of dropping the whole slot
 
+import { splitFixtureStyles } from './utils'
 import { beforeAll, expect, test } from 'vitest'
 import config from '../config-default'
-import { View, createThestralUI, getSplitStyles, styled } from '../web/src'
+import { View, createThestralUI, styled } from '../web/src'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig() as any)
@@ -14,7 +15,7 @@ beforeAll(() => {
 const Row = styled(View, { flexDirection: 'row' })
 
 const split = (props: Record<string, any>) =>
-  getSplitStyles(
+  splitFixtureStyles(
     props,
     Row.staticConfig,
     undefined as any,

@@ -216,6 +216,7 @@ test('a re-render drops the push its theme listener queued from older props', as
   let setPageSub: (sub: 'red' | 'blue') => void = () => {}
   const Page = React.memo(function Page() {
     const theme = useTheme()
+    if (!theme.background) throw new Error('Expected a background token')
     return <Square testID="raw" backgroundColor={theme.background.val as any} />
   })
   function PageHarness() {
@@ -424,7 +425,7 @@ test('keys dropped by a re-render are pushed as null resets', async () => {
 
   // re-render without borderWidth: the render itself must re-push with a
   // null reset so RN's sticky nativeProps merge cannot resurrect the 4
-  tree.rerender(<Harness />, { createNodeMock: () => ({}) })
+  tree.rerender(<Harness />)
   await flush()
 
   const entries = mock.entries()

@@ -1,8 +1,9 @@
+import { splitFixtureStyles } from './utils'
 import { render } from '@testing-library/react-native'
 import { beforeAll, expect, test } from 'vitest'
 
 import config from '../config-default'
-import { ThestralUIProvider, View, createThestralUI, getSplitStyles } from '../web/src'
+import { ThestralUIProvider, View, createThestralUI } from '../web/src'
 
 // React Native transform arrays are matrix-multiplied in authored order, so the
 // runtime keeps the authored order rather than imposing a canonical one.
@@ -19,7 +20,7 @@ beforeAll(() => {
 })
 
 const split = (props: Record<string, any>, state: Record<string, any> = {}) =>
-  getSplitStyles(
+  splitFixtureStyles(
     props,
     View.staticConfig,
     conf.themes.light,

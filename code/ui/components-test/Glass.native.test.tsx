@@ -1,6 +1,6 @@
 import { Profiler, useState } from 'react'
 import { act } from 'react-test-renderer'
-import { afterEach, expect, test, vi } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import {
   a11y,
   expectCapsuleAfterResize,
@@ -9,6 +9,8 @@ import {
   layoutFrame,
   loadGlass,
   materialCases as materials,
+  mockGlassPlatform,
+  nativeBlur,
   pressControl,
 } from './glassNativeFixture'
 // The native accessibility fixture must be installed before the public entry loads.
@@ -211,7 +213,7 @@ test.each(['BlurView', 'View'] as const)(
   '%s supplies whole-control press feedback in the fallback',
   async (name) => {
     const { tree, find, style } = await loadGlass(
-      name === 'View' ? {} : { BlurView: name },
+      name === 'View' ? {} : nativeBlur,
       'light',
       'regular',
       (Glass, View) => (
@@ -238,8 +240,6 @@ test.each(['BlurView', 'View'] as const)(
     }
   }
 )
-
-afterEach(() => vi.unstubAllEnvs())
 
 test('Liquid Glass renders the native GlassView with token-resolved props', async () => {
   const { tree, find, style, tintLayers } = await loadGlass(full, 'light', 'clear', {
@@ -455,7 +455,7 @@ test('fixed bounds fit before measurement and a position change preserves the sh
 
 test('blur retains measured corners when maxHeight keeps its frame unchanged', async () => {
   const { tree, find, style } = await loadGlass(
-    { BlurView: 'BlurView' },
+    nativeBlur,
     'light',
     'regular',
     (Glass, View) => {
@@ -491,7 +491,7 @@ test.each(['GlassView', 'BlurView'] as const)(
     let width = 160
     let height = 80
     const { tree, find, style } = await loadGlass(
-      { [host]: host },
+      host === 'BlurView' ? nativeBlur : { GlassView: host },
       'light',
       'regular',
       (Glass, View) => {
@@ -506,10 +506,12 @@ test.each(['GlassView', 'BlurView'] as const)(
         return <Shape />
       },
       undefined,
-      (element) =>
-        host === 'GlassView' && element.type === host
-          ? { getNativeRef: () => ({ offsetWidth: width, offsetHeight: height }) }
-          : null
+      host === 'GlassView'
+        ? (element) =>
+            element.type === host
+              ? { getNativeRef: () => ({ offsetWidth: width, offsetHeight: height }) }
+              : null
+        : undefined
     )
     try {
       const [material] = find(host)
@@ -597,7 +599,7 @@ test.each(shapeCases)(
     try {
       for (const host of ['GlassView', 'BlurView'] as const) {
         const { tree, find, style, tintLayers } = await loadGlass(
-          { [host]: host },
+          host === 'BlurView' ? nativeBlur : { GlassView: host },
           'light',
           'regular',
           { borderRadius: undefined, ...props }
@@ -629,7 +631,7 @@ test.each(shapeCases)(
 
 test('without Liquid Glass it falls back to expo-blur with a token tint layer', async () => {
   const { tree, find, style, tintLayers } = await loadGlass(
-    { BlurView: 'BlurView' },
+    nativeBlur,
     'light',
     'clear',
     { tint: 'color/50' }
@@ -645,7 +647,9 @@ test('without Liquid Glass it falls back to expo-blur with a token tint layer', 
   expect(tintLayers(find('BlurView')[1])).toHaveLength(1)
   expect(style(tintLayers(outer)[0]).backgroundColor).toBe('rgba(0,0,0,0.5)')
   expect(style(tintLayers(find('BlurView')[1])[0]).backgroundColor).toBe(
-    'rgba(255,255,255,0.25)'
+    process.env.TEST_NATIVE_PLATFORM === 'android'
+      ? 'rgba(255,255,255,0.68)'
+      : 'rgba(255,255,255,0.25)'
   )
   await act(async () => tree.unmount())
 })
@@ -695,50 +699,44 @@ test.each(materials)(
 test.each(materials)(
   'expo-blur samples the Android backdrop for $glassStyle with the $theme tint',
   async ({ theme, glassStyle, ink, intensity }) => {
-    vi.stubEnv('TEST_NATIVE_PLATFORM', 'android')
-    const { Platform } = await import('react-native')
-    const original = { OS: Platform.OS, Version: Platform.Version }
-    Object.assign(Platform, { OS: 'android', Version: 36 })
-    try {
-      const { tree, find, style, tintLayers } = await loadGlass(
-        { BlurView: 'BlurView', BlurTargetView: 'BlurTargetView' },
-        theme,
-        glassStyle
-      )
-      const [outer, inner] = find('BlurView')
-      for (const view of [outer, inner]) {
-        expect(view.props).toMatchObject({
-          blurMethod: 'dimezisBlurViewSdk31Plus',
-          blurTarget: { current: { nativeTag: 42 } },
-          intensity,
-          tint:
-            theme === 'dark'
-              ? 'systemUltraThinMaterialDark'
-              : 'systemUltraThinMaterialLight',
-        })
-      }
-      expect(find('GlassView')).toHaveLength(0)
-      expect(find('GlassContainer')).toHaveLength(0)
-      expect(tintLayers(outer)).toHaveLength(2)
-      expect(style(tintLayers(outer)[0])).toMatchObject({
-        backgroundColor: ink,
-        pointerEvents: 'none',
+    mockGlassPlatform('android')
+    const { tree, find, style, tintLayers } = await loadGlass(
+      { BlurView: 'BlurView', BlurTargetView: 'BlurTargetView' },
+      theme,
+      glassStyle
+    )
+    const [outer, inner] = find('BlurView')
+    for (const view of [outer, inner]) {
+      expect(view.props).toMatchObject({
+        blurMethod: 'dimezisBlurViewSdk31Plus',
+        blurTarget: { current: { nativeTag: 42 } },
+        intensity,
+        tint:
+          theme === 'dark'
+            ? 'systemUltraThinMaterialDark'
+            : 'systemUltraThinMaterialLight',
       })
-      expect(tintLayers(inner)).toHaveLength(1)
-      expect(style(tintLayers(inner)[0]).backgroundColor).toBe(
-        theme === 'dark' ? 'rgba(0,0,0,0.68)' : 'rgba(255,255,255,0.68)'
-      )
-      expect(style(tintLayers(inner)[0]).pointerEvents).toBe('none')
-      await act(async () => tree.unmount())
-    } finally {
-      Object.assign(Platform, original)
     }
+    expect(find('GlassView')).toHaveLength(0)
+    expect(find('GlassContainer')).toHaveLength(0)
+    expect(tintLayers(outer)).toHaveLength(2)
+    expect(style(tintLayers(outer)[0])).toMatchObject({
+      backgroundColor: ink,
+      pointerEvents: 'none',
+    })
+    expect(tintLayers(inner)).toHaveLength(1)
+    expect(style(tintLayers(inner)[0]).backgroundColor).toBe(
+      theme === 'dark' ? 'rgba(0,0,0,0.68)' : 'rgba(255,255,255,0.68)'
+    )
+    expect(style(tintLayers(inner)[0]).pointerEvents).toBe('none')
+    await act(async () => tree.unmount())
   }
 )
 
 test.each(materials)(
   'iOS blur draws $glassStyle with the $theme tint',
   async ({ theme, glassStyle, ink, intensity: iosIntensity, white }) => {
+    mockGlassPlatform('ios')
     const { tree, find, style, tintLayers } = await loadGlass(
       { BlurView: 'BlurView' },
       theme,
@@ -824,7 +822,7 @@ test.each([
   'portable glass preserves the %s solid palette through a transparency cycle',
   async (theme, ink, background) => {
     a11y.initial = true
-    const glass = await loadGlass({ BlurView: 'BlurView' }, theme)
+    const glass = await loadGlass(nativeBlur, theme)
     try {
       expectSolidSurfaces(glass, ink, background)
       await act(async () => a11y.change(false))
@@ -838,7 +836,7 @@ test.each([
 )
 
 test('Reduce Transparency restores the dark solid surfaces after blur', async () => {
-  const glass = await loadGlass({ BlurView: 'BlurView' }, 'dark')
+  const glass = await loadGlass(nativeBlur, 'dark')
   expect(glass.find('BlurView')).toHaveLength(2)
   await act(async () => a11y.change(true))
   expectSolidSurfaces(glass, '#f6f6f6', '#000')
@@ -885,7 +883,7 @@ test('Glass warns for a resolved opaque tint and accepts an explicit reason or a
 
 test('system contrast and transparency adapt a fallback without an opaque caller tint', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-  const glass = await loadGlass({ BlurView: 'BlurView' }, 'dark', 'regular', {
+  const glass = await loadGlass(nativeBlur, 'dark', 'regular', {
     tint: 'ink/40',
     surface: 'ink',
   })
@@ -893,13 +891,13 @@ test('system contrast and transparency adapt a fallback without an opaque caller
     glass.style(glass.tintLayers(glass.find('BlurView')[0])[0]).backgroundColor
   try {
     expect(overlay()).toBe('rgba(246,246,246,0.4)')
-    await act(async () => a11y.contrastEvents.get('darkerSystemColorsChanged')!(true))
+    await act(async () => a11y.contrastEvents.get(a11y.contrastEvent)!(true))
     expect(overlay()).toBe('rgba(246,246,246,0.7)')
     await act(async () => a11y.change(true))
     expectSolidSurfaces(glass, '#f6f6f6', '#000')
     await act(async () => a11y.change(false))
     expect(overlay()).toBe('rgba(246,246,246,0.7)')
-    await act(async () => a11y.contrastEvents.get('darkerSystemColorsChanged')!(false))
+    await act(async () => a11y.contrastEvents.get(a11y.contrastEvent)!(false))
     expect(overlay()).toBe('rgba(246,246,246,0.4)')
     expect(
       warn.mock.calls.filter(([message]) => String(message).startsWith('Glass tint'))

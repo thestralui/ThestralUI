@@ -1,0 +1,39 @@
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { ScrollView } from '@thestralui/scroll-view'
+import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+import { expect, test, vi } from 'vitest'
+
+vi.mock('react-native', async (load) => {
+  const native = await load<typeof import('react-native')>()
+  return { ...native, Platform: { ...native.Platform, OS: 'android' } }
+})
+
+const config = createThestralUI(getDefaultThestralUIConfig('native'))
+
+test('a form can prevent edge stretch from intercepting the next tap without changing other scroll views', async () => {
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config} defaultTheme="light">
+          <ScrollView testID="form" bounces={false} />
+          <ScrollView testID="rail" horizontal bounces={false} overScrollMode="always" />
+          <ScrollView testID="list" bounces={false} overScrollMode="auto" />
+          <ScrollView testID="feed" />
+          <ScrollView testID="menu" bounces />
+        </ThestralUIProvider>
+      )
+    })
+    const mode = (id: string) =>
+      tree.root.find((node) => typeof node.type === 'string' && node.props.testID === id)
+        .props.overScrollMode
+    expect(mode('form')).toBe('never')
+    expect(mode('rail')).toBe('always')
+    expect(mode('list')).toBe('auto')
+    expect(mode('feed')).toBeUndefined()
+    expect(mode('menu')).toBeUndefined()
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})

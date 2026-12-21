@@ -7,18 +7,9 @@ import { render } from '@testing-library/react'
 import type { FC } from 'react'
 import { Button } from 'thestralui'
 import { describe, expect, test, vi } from 'vitest'
+import { tokenValue } from './renderedToken'
 
 const config = createThestralUI(defaultConfig)
-
-const tokenValue = (
-  value: string,
-  tokens: Record<string, { val: unknown; variable: string }>
-) => {
-  const configured = Object.values(tokens).find((token) => token.variable === value)
-  if (configured) return configured.val
-  const pixels = /^(-?\d+(?:\.\d+)?)px$/.exec(value)
-  return pixels ? Number(pixels[1]) : value
-}
 
 const CaptureIcon = themed(((props: any) => (
   <output data-testid="icon" data-size={props.size} />

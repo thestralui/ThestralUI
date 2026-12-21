@@ -36,12 +36,11 @@ function DetachCase() {
     <ThestralUIProvider config={conf} defaultTheme="light">
       <View
         testID="row"
-        minPressDuration={0}
         bg={selected ? 'blue' : 'white hover:green press:red'}
         onPress={selected ? undefined : () => setSelected(true)}
       />
-      <View testID="select" minPressDuration={0} onPress={() => setSelected(true)} />
-      <View testID="reset" minPressDuration={0} onPress={() => setSelected(false)} />
+      <View testID="select" onPress={() => setSelected(true)} />
+      <View testID="reset" onPress={() => setSelected(false)} />
     </ThestralUIProvider>
   )
 }

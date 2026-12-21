@@ -1,12 +1,48 @@
 {
   "extends": "../../../tsconfig.json",
   "compilerOptions": {
-    "composite": true
+    "composite": true,
+    "tsBuildInfoFile": "./dist/fixtures.tsbuildinfo",
+    "paths": {
+      "thestralui": [
+        "../../ui/thestralui"
+      ],
+      "@thestralui/*": [
+        "../*",
+        "../../ui/*",
+        "../../packages/*"
+      ],
+      "@thestralui/web": [
+        "../web/src"
+      ],
+      "@thestralui/web/types/*": [
+        "../web/src/*"
+      ],
+      "@thestralui/web/theme-update": [
+        "../web/src/theme-update"
+      ]
+    }
   },
   "include": [
     "*.ts",
     "*.tsx",
-    "../core/src/**/*"
+    "../../ui/progress/src",
+    "../../ui/select/src",
+    "../../ui/text/src",
+    "../../ui/thestralui/src",
+    "../animations-css/src",
+    "../animations-motion/src",
+    "../config/src",
+    "../core/src/**/*",
+    "../create-theme/src",
+    "../get-font-sized/src",
+    "../helpers-icon/src",
+    "../native/src",
+    "../tailwind/src/*",
+    "../tailwind/src/vite",
+    "../tailwind/src/__tests__/utils.tsx",
+    "../theme/src",
+    "../to-tailwind/src"
   ],
   "exclude": [
     "types",

@@ -5,7 +5,7 @@
  * A chained clause applies only when both conditions are true.
  */
 
-import { beforeAll, describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test, vi } from 'vitest'
 
 // Set THESTRALUI_TARGET before importing getSplitStyles
 process.env.THESTRALUI_TARGET = 'native'

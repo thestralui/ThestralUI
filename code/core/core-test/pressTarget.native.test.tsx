@@ -6,6 +6,7 @@ import {
   ThestralUIProvider,
   View,
 } from '@thestralui/core'
+import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
 import { NativeMenuContext } from '@thestralui/native'
 import type { ComponentProps } from 'react'
 import { PixelRatio, Pressable, Text, TextInput, type ViewProps } from 'react-native'
@@ -64,6 +65,61 @@ test('registers Android hardware clicks on enabled actions and delivers each act
       action.onClick({ ...click, target: 2, stopPropagation() {} })
     })
     expect(onPress).toHaveBeenCalledExactlyOnceWith(click)
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
+
+test('shows Android input focus on just the owning action and clears it on blur', async () => {
+  const onFocus = vi.fn()
+  const onPress = vi.fn()
+  let tree!: TestRenderer.ReactTestRenderer
+  await act(async () => {
+    tree = TestRenderer.create(
+      <ThestralUIProvider config={config} defaultTheme="light">
+        <View
+          testID="action"
+          onFocus={onFocus}
+          onPress={onPress}
+          outlineWidth={{ 'focus-visible': 2 }}
+          outlineStyle={{ 'focus-visible': 'solid' }}
+          outlineOffset={{ 'focus-visible': -2 }}
+        />
+      </ThestralUIProvider>
+    )
+  })
+  try {
+    const host = () =>
+      tree.root.find(
+        (node) => typeof node.type === 'string' && node.props.testID === 'action'
+      ).props
+    const style = () => Object.assign({}, ...[host().style].flat(Infinity))
+    const focus = { currentTarget: 1, target: 1 }
+    await act(async () => {
+      host().onResponderGrant(pressEvent())
+      host().onResponderRelease(pressEvent())
+    })
+    expect(style().outlineWidth).toBeUndefined()
+    expect(onPress).toHaveBeenCalledTimes(1)
+    const child = { ...focus, target: 2 }
+    await act(async () => host().onFocus(child))
+    expect(onFocus).toHaveBeenCalledWith(child)
+    expect(style().outlineWidth).toBeUndefined()
+    await act(async () => host().onBlur(child))
+    await act(async () => host().onFocus(focus))
+    expect(onFocus).toHaveBeenCalledWith(focus)
+    if (isAndroid) {
+      expect(style()).toMatchObject({
+        outlineWidth: 2,
+        outlineStyle: 'solid',
+        outlineOffset: -2,
+      })
+    } else {
+      expect(style().outlineWidth).toBeUndefined()
+    }
+    await act(async () => host().onBlur(focus))
+    expect(style().outlineWidth).toBeUndefined()
+    expect(onPress).toHaveBeenCalledTimes(1)
   } finally {
     await act(async () => tree.unmount())
   }

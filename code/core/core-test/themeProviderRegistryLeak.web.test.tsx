@@ -1,5 +1,7 @@
 process.env.THESTRALUI_TARGET = 'web'
 
+import type { ComponentType } from 'react'
+import type { VariableValIn } from '../web/src/types'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import {
   createThestralUI,
@@ -7,13 +9,22 @@ import {
   ThestralUIProvider,
   Theme,
 } from '@thestralui/core'
-import { ThemeUpdate } from '@thestralui/web/theme-update'
+import {
+  ThemeUpdate as ThemeUpdateHost,
+  type ThemeUpdateProps,
+} from '@thestralui/web/theme-update'
 import { render } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { createPortal } from 'react-dom'
 import { describe, expect, test } from 'vitest'
 
 const conf = createThestralUI(getDefaultThestralUIConfig())
+
+// Register the inline keys for this configuration locally. Other fixtures mount
+// different themes in the same TypeScript project.
+const ThemeUpdate: ComponentType<
+  ThemeUpdateProps & Partial<Record<keyof typeof conf.themes.light, VariableValIn>>
+> = ThemeUpdateHost
 
 // the portal-bridge chain (inlineThemeLayers + themeProviderParents) is keyed by
 // a per-mount useId, so nothing ever reuses a retired entry: anything left in

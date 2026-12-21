@@ -1,9 +1,10 @@
 // browser views accept canonical css for inheritance. native-only text fields
 // remain consumed, and authored styles must never leak as dom attributes.
 
+import { splitFixtureStyles } from './utils'
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import config from '../config-default'
-import { Text, View, createThestralUI, getSplitStyles } from '../web/src'
+import { Text, View, createThestralUI } from '../web/src'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig() as any)
@@ -16,7 +17,7 @@ afterEach(() => {
 const opts = { isAnimated: false, noClass: false, resolveValues: 'auto' } as any
 
 const split = (props: Record<string, any>, staticConfig: any) =>
-  getSplitStyles(
+  splitFixtureStyles(
     props,
     staticConfig,
     undefined as any,

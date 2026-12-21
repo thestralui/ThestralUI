@@ -17,6 +17,10 @@ import { remountDirectUseCase } from './utils/navigation'
 import { safeLaunchApp } from './utils/detox'
 
 const isAndroid = () => device.getPlatform() === 'android'
+// The reference sheet reports its settled position from a spring on the UI thread.
+// On a loaded CI host its main thread can stall for seconds, so wait for the exact
+// settled value longer instead of accepting a different one.
+const SETTLE_DEADLINE_MS = 30_000
 
 describe('SheetDragResist', () => {
   beforeAll(async () => {
@@ -300,8 +304,8 @@ describe('SheetDragResist', () => {
       const startY = isAndroid() ? 0.09 : 0.34
       await frame.longPressAndDrag(100, 0.5, startY, frame, 0.5, 0.84, 'slow', 200)
 
-      await waitFor(snap).toHaveText('Snap index: 1').withTimeout(5000)
-      await waitFor(percent).toHaveText('Sheet open: 50%').withTimeout(5000)
+      await waitFor(snap).toHaveText('Snap index: 1').withTimeout(SETTLE_DEADLINE_MS)
+      await waitFor(percent).toHaveText('Sheet open: 50%').withTimeout(SETTLE_DEADLINE_MS)
     })
   })
 })

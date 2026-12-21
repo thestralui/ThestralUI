@@ -113,7 +113,7 @@ afterEach(() => {
 
 describe('flat value program SSR', () => {
   test('the shared precedence table evaluates identically and emits its program blocks during SSR', () => {
-    const serverConfig = createThestralUI(config.getDefaultThestralUIConfig() as any)
+    const serverConfig = createThestralUI(config.getDefaultThestralUIConfig())
 
     for (const fixture of flatValuePrecedenceFixtures) {
       for (const scenario of fixture.scenarios) {
@@ -157,7 +157,7 @@ describe('flat value program SSR', () => {
 
   test('does not ship config revision diagnostics in production', () => {
     vi.stubEnv('NODE_ENV', 'production')
-    const productionConfig = createThestralUI(config.getDefaultThestralUIConfig() as any)
+    const productionConfig = createThestralUI(config.getDefaultThestralUIConfig())
     const html = renderToString(
       <ThestralUIProvider config={productionConfig} defaultTheme="light" disableInjectCSS>
         <div>production content</div>
@@ -168,7 +168,7 @@ describe('flat value program SSR', () => {
   })
 
   test('names the config inputs that differ between server and hydration', async () => {
-    const base = config.getDefaultThestralUIConfig() as any
+    const base = config.getDefaultThestralUIConfig()
     const serverConfig = createThestralUI({
       ...base,
       themes: {
@@ -220,7 +220,7 @@ describe('flat value program SSR', () => {
   })
 
   test('hydrates deterministic contiguous blocks and dedupes late insertion', async () => {
-    const serverConfig = createThestralUI(config.getDefaultThestralUIConfig() as any)
+    const serverConfig = createThestralUI(config.getDefaultThestralUIConfig())
     const initialProps = {
       backgroundColor: 'red hover:blue',
       p: '4 sm:6',
@@ -251,7 +251,7 @@ describe('flat value program SSR', () => {
 
     // a separate config object with identical content models the client process.
     // its content-derived config revision must produce the server's class names.
-    const clientConfig = createThestralUI(config.getDefaultThestralUIConfig() as any)
+    const clientConfig = createThestralUI(config.getDefaultThestralUIConfig())
     const clientSplit = split(initialProps)
     expect(clientConfig).not.toBe(serverConfig)
     expect(clientSplit.classNames).toMatchObject(serverSplit.classNames)

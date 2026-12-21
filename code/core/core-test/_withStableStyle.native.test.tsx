@@ -3,6 +3,7 @@ process.env.THESTRALUI_TARGET = 'native'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, _withStableStyle, createThestralUI } from '@thestralui/core'
 import { render } from '@testing-library/react-native'
+import { cloneElement } from 'react'
 import { View } from 'react-native'
 import { describe, expect, test, vi } from 'vitest'
 
@@ -19,6 +20,33 @@ const config = createThestralUI({
 })
 
 describe('_withStableStyle', () => {
+  test('a cloned list element retains compiled insets and accepts native overrides', () => {
+    const Wrapped = _withStableStyle(View, (_theme, [wide]) => [
+      { flexDirection: 'column' },
+      { paddingLeft: wide ? 0 : 22, paddingRight: wide ? 0 : 22 },
+    ])
+    const element = <Wrapped _expressions={[false]} testID="empty" />
+    const onLayout = vi.fn()
+    const read = (style: unknown) => {
+      // VirtualizedList supplies onLayout and a style prop even for a non-inverted list.
+      const tree = render(cloneElement(element, { onLayout, style }))
+      const host = tree.UNSAFE_getByType(View)
+      expect(host.props.onLayout).toBe(onLayout)
+      const result = Object.assign({}, ...[host.props.style].flat(Infinity))
+      tree.unmount()
+      return result
+    }
+    const base = { flexDirection: 'column', paddingLeft: 22, paddingRight: 22 }
+    expect(read(undefined)).toEqual(base)
+    expect(read(null)).toEqual(base)
+    const transform = [{ scaleY: -1 }]
+    expect(read([{ transform }, { paddingLeft: 12 }])).toEqual({
+      ...base,
+      transform,
+      paddingLeft: 12,
+    })
+  })
+
   test('renders correctly with ThestralUIProvider', () => {
     const Wrapped = _withStableStyle(
       View,

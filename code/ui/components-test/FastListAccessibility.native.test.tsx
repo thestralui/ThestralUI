@@ -94,9 +94,11 @@ function contents(
   layout: {
     horizontal?: boolean
     accessibilityPageIndex?: number
+    accessibilityScrollMode?: FastListProps<string>['accessibilityScrollMode']
     dir?: 'ltr' | 'rtl'
     onScrollBeginDrag?: () => void
     role?: 'tablist'
+    decelerationRate?: FastListProps<string>['decelerationRate']
     ref?: FastListProps<string>['ref']
   } = {
     horizontal: true,
@@ -226,18 +228,75 @@ test('defers iOS horizontal footer anchoring until the initial cells have loaded
 
 test('aligns a short mirrored tab strip to its reading edge inside the scroll viewport', async () => {
   const short = items.slice(0, 2)
-  const strip = (dir: 'rtl' | 'ltr') =>
-    contents(short, { horizontal: true, role: 'tablist', dir })
+  const size = { ...viewport, width: itemWidth * 5 }
+  const strip = (dir: 'rtl' | 'ltr', role?: 'tablist') =>
+    contents(short, { horizontal: true, role, dir }, size)
   await act(async () => {
-    tree = TestRenderer.create(strip('rtl'))
+    tree = TestRenderer.create(strip('rtl', 'tablist'))
   })
   const style = () =>
     Object.assign({}, ...scrollView().props.contentContainerStyle.flat(Infinity))
-  if (Platform.OS === 'ios') {
-    expect(style()).toMatchObject({ flexGrow: 1, justifyContent: 'flex-end' })
-  }
-  await act(async () => tree.update(strip('ltr')))
+  expect(style()).toMatchObject({ flexGrow: 1, justifyContent: 'flex-end' })
+  await setReader(true)
+  expect(style()).toMatchObject({ flexGrow: 1, justifyContent: 'flex-end' })
+  await act(async () => tree.update(strip('ltr', 'tablist')))
   expect(style().justifyContent).toBeUndefined()
+  await act(async () => tree.update(strip('rtl')))
+  expect(style().justifyContent).toBeUndefined()
+})
+
+export async function verifyAndroidRailSupplements() {
+  const strip = (dir: 'rtl' | 'ltr', role?: 'tablist') => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <FastList
+        horizontal
+        role={role}
+        dir={dir}
+        data={items.slice(0, 2)}
+        style={{ ...viewport, width: 360 }}
+        ListHeaderComponent={<View testID="date" style={{ width: 120 }} />}
+        ListFooterComponent={<View testID="gutter" style={{ width: 12 }} />}
+        getFixedItemSize={() => itemWidth}
+        renderItem={Row}
+      />
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    tree = TestRenderer.create(strip('rtl', 'tablist'))
+  })
+  const content = () =>
+    Object.assign({}, ...scrollView().props.contentContainerStyle.flat(Infinity))
+  const recycler = () => tree.root.findByType(LegendList).props
+  // Only the outer row changes direction. The recycler already positions cells
+  // from the right in a physical LTR viewport.
+  expect(content()).toMatchObject({ flexDirection: 'row-reverse', flexGrow: 1 })
+  expect(content().justifyContent).not.toBe('flex-end')
+  expect(recycler().style.direction).toBe('ltr')
+  expect(recycler().ListHeaderComponentStyle).toEqual({ direction: 'rtl' })
+  expect(recycler().ListFooterComponentStyle).toEqual({ direction: 'rtl' })
+  await act(async () => tree.update(strip('rtl')))
+  expect(content().flexDirection).toBe('row-reverse')
+  await act(async () => tree.update(strip('ltr', 'tablist')))
+  expect(content().flexDirection).not.toBe('row-reverse')
+  expect(recycler().ListHeaderComponentStyle).toBeUndefined()
+}
+
+test('Android horizontal tabs settle quickly for the next press and respect explicit momentum', async () => {
+  if (Platform.OS !== 'android') return
+  const strip = { horizontal: true, role: 'tablist' as const, dir: 'ltr' as const }
+  const rate = () => tree.root.findByType(LegendList).props.decelerationRate
+  await act(async () => {
+    tree = TestRenderer.create(contents(items, strip))
+  })
+  expect(rate()).toBe('fast')
+  await act(async () =>
+    tree.update(contents(items, { ...strip, decelerationRate: 0.94 }))
+  )
+  expect(rate()).toBe(0.94)
+  await act(async () => tree.update(contents(items, { ...strip, horizontal: false })))
+  expect(rate()).toBeUndefined()
+  await act(async () => tree.update(contents(items, { horizontal: true, dir: 'rtl' })))
+  expect(rate()).toBeUndefined()
 })
 
 test('keeps the leading iOS tab visible as horizontal tabs acquire their measured widths', async () => {
@@ -390,7 +449,20 @@ export async function mountMeasuredTabStrip(
     },
   })
   const ref = createRef<LegendListRef>()
+  let nativeEnds = 0
+  let measuredWidth = viewport.width
+  let extent = width
   const host = {
+    get scrollWidth() {
+      return extent
+    },
+    get scrollLeft() {
+      return offsets.at(-1) ?? 0
+    },
+    scrollToEnd: () => {
+      nativeEnds++
+      host.scrollTo({ x: Math.max(0, width - measuredWidth) })
+    },
     scrollTo: ({ x }: { x: number }) => {
       offsets.push(x)
       queueMicrotask(() => scrollView().props.onScroll(event(x)))
@@ -398,11 +470,17 @@ export async function mountMeasuredTabStrip(
     measure: (report: (...geometry: number[]) => void) =>
       report(0, 0, viewport.width, viewport.height, 0, 0),
   }
-  const contents = (data: string[]) => (
+  const contents = (
+    data: string[],
+    selectedTabIndex?: number,
+    selectedTabOffset?: number
+  ) => (
     <ThestralUIProvider config={config} defaultTheme="light">
       <FastList
         horizontal
         role="tablist"
+        selectedTabIndex={selectedTabIndex}
+        selectedTabOffset={selectedTabOffset}
         dir="rtl"
         ref={ref}
         data={data}
@@ -456,16 +534,32 @@ export async function mountMeasuredTabStrip(
   })
   await act(nextFrame)
   const hostView = scrollView()
-  const measureContent = () =>
+  const measureContent = (newWidth = width) =>
     act(async () => {
-      hostView.props.onContentSizeChange(width, viewport.height)
+      extent = newWidth
+      scrollView().props.onContentSizeChange(newWidth, viewport.height)
       await nextFrame()
     })
   await measureContent()
   return {
     offsets,
+    select: (index: number, offset?: number) =>
+      act(async () => {
+        tree.update(contents(tabs, index, offset))
+        await nextFrame()
+      }),
     width,
     viewportWidth: viewport.width,
+    nativeEnds: () => nativeEnds,
+    maintainsAnchor: () =>
+      tree.root.findByType(LegendList).props.maintainVisibleContentPosition,
+    resize: (width: number) =>
+      act(async () => {
+        measuredWidth = width
+        layout({ ...viewport, width })
+        await nextFrame()
+        await nextFrame()
+      }),
     firstVisible: () => ref.current!.getState().start,
     firstLeft: () => {
       const labels = tree.root.findAll((node) => String(node.type) === 'Text')
@@ -526,6 +620,223 @@ export async function verifyFixedRailReadingEdge() {
   await act(nextFrame)
   expect(onScrollBeginDrag).toHaveBeenCalledWith(drag)
   expect(scrollToEnd).not.toHaveBeenCalled()
+}
+
+export async function verifyMeasuredPager(
+  dir: 'rtl' | 'ltr',
+  count: number,
+  index: number,
+  dropFirstCommand: boolean | 'provisional' = false
+) {
+  const width = 412
+  const page = 298
+  const leading = (width - page) / 2
+  const interval = page + 8
+  const records = Array.from({ length: count }, (_, i) => String(i))
+  const ref = createRef<LegendListRef>()
+  let physicalX = dropFirstCommand === 'provisional' ? interval - leading : 0
+  const scrollTo = vi.fn(({ x }: { x: number }) => {
+    if (!dropFirstCommand || scrollTo.mock.calls.length > 1) physicalX = x
+  })
+  const scene = (mode: 'visible' | 'hidden') => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <Activity mode={mode}>
+        <FastList
+          horizontal
+          ref={ref}
+          dir={dir}
+          data={records}
+          estimatedItemSize={interval}
+          getFixedItemSize={(_, i) => (i === count - 1 ? page : interval)}
+          snapToInterval={interval}
+          initialScrollIndex={{ index, viewOffset: leading }}
+          ListHeaderComponent={<View style={{ width: leading }} />}
+          ListFooterComponent={<View style={{ width: leading }} />}
+          renderItem={({ item }) => <Text>{item}</Text>}
+        />
+      </Activity>
+    </ThestralUIProvider>
+  )
+  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] })
+  try {
+    await act(async () => {
+      tree = TestRenderer.create(scene('visible'), {
+        createNodeMock: ({ type, props }) => {
+          if (type === 'ScrollView') {
+            return {
+              scrollTo,
+              get scrollLeft() {
+                const offset = physicalX
+                // On API 31 the initial contentOffset survives the first frame, then
+                // the native layout clamps the uncommitted position back to zero.
+                if (dropFirstCommand === 'provisional' && offset === interval - leading)
+                  physicalX = 0
+                return offset
+              },
+              measure: (report: (...dims: number[]) => void) =>
+                report(0, 0, width, 44, 0, 0),
+            }
+          }
+          if (type !== 'View') return null
+          const style = Object.assign(
+            {},
+            ...[(props as { style?: unknown }).style].flat(Infinity)
+          )
+          const size = style.position === 'absolute' ? interval : leading
+          return {
+            offsetHeight: style.flexDirection === 'row' ? 346 : 0,
+            measure: (report: (...dims: number[]) => void) =>
+              report(0, 0, size, 346, 0, 0),
+          }
+        },
+      })
+    })
+    const layer = () =>
+      scrollView().find(
+        (node) =>
+          String(node.type) === 'View' &&
+          node.props.style?.minHeight != null &&
+          node.props.style?.opacity != null
+      )
+    expect(layer().props.style.opacity).toBe(1)
+    expect(layer().props.pointerEvents).not.toBe('none')
+    expect(ref.current!.getState().scroll).toBe(index * interval)
+    const physical = dir === 'rtl' ? count - 1 - index : index
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({
+      x: physical * interval,
+      y: 0,
+      animated: false,
+    })
+    const labels = tree.root.findAll((node) => String(node.type) === 'Text')
+    expect(labels.map((label) => label.children[0])).toContain(String(index))
+    expect(labels.length).toBeLessThan(count)
+    await act(async () => {
+      vi.advanceTimersToNextFrame()
+      vi.advanceTimersToNextFrame()
+    })
+    expect(physicalX).toBe(physical * interval)
+    expect(scrollTo).toHaveBeenCalledTimes(dropFirstCommand ? 2 : 1)
+    await act(async () => tree.update(scene('hidden')))
+    await act(async () => tree.update(scene('visible')))
+    expect(scrollTo).toHaveBeenCalledTimes(dropFirstCommand ? 2 : 1)
+  } finally {
+    vi.useRealTimers()
+  }
+}
+
+export async function verifyMirroredPagerReflow(
+  interrupt: 'layout' | 'drag' | 'page' | 'keyboard' | 'dropped'
+) {
+  reader.enabled = true
+  const width = 909
+  const page = 238
+  const interval = page + 8
+  const leading = (width - page) / 2
+  const records = Array.from({ length: 1002 }, (_, i) => String(i))
+  const ref = createRef<LegendListRef>()
+  let physicalX = 0
+  let dropNext = false
+  const scrollTo = vi.fn(({ x }: { x: number }) => {
+    if (dropNext) dropNext = false
+    else physicalX = x
+  })
+  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] })
+  const settle = () =>
+    act(async () => {
+      for (let i = 0; i < 6; i++) vi.advanceTimersToNextFrame()
+    })
+  try {
+    await act(async () => {
+      tree = TestRenderer.create(
+        <ThestralUIProvider config={config} defaultTheme="light">
+          <FastList
+            horizontal
+            ref={ref}
+            dir="rtl"
+            data={records}
+            estimatedItemSize={interval}
+            getFixedItemSize={(_, i) => (i === records.length - 1 ? page : interval)}
+            snapToInterval={interval}
+            accessibilityPageIndex={1}
+            initialScrollIndex={{ index: 1, viewOffset: leading }}
+            ListHeaderComponent={<View style={{ width: leading }} />}
+            ListFooterComponent={<View style={{ width: leading }} />}
+            renderItem={({ item }) => <Text>{item}</Text>}
+          />
+        </ThestralUIProvider>,
+        {
+          createNodeMock: ({ type, props }) => {
+            if (type === 'ScrollView') {
+              return {
+                scrollTo,
+                get scrollLeft() {
+                  return physicalX
+                },
+                measure: (report: (...dims: number[]) => void) =>
+                  report(0, 0, width, 44, 0, 0),
+              }
+            }
+            if (type !== 'View') return null
+            const style = Object.assign(
+              {},
+              ...[(props as { style?: unknown }).style].flat(Infinity)
+            )
+            return {
+              measure: (report: (...dims: number[]) => void) =>
+                report(
+                  0,
+                  0,
+                  style.position === 'absolute' ? interval : leading,
+                  44,
+                  0,
+                  0
+                ),
+            }
+          },
+        }
+      )
+    })
+    await settle()
+    expect(physicalX).toBe(1000 * interval)
+    if (interrupt === 'drag') {
+      scrollView().props.onScrollBeginDrag({
+        nativeEvent: { contentOffset: { x: physicalX, y: 0 } },
+      })
+    } else if (interrupt === 'page') {
+      await act(async () => {
+        void ref.current!.scrollToOffset({ offset: interval * 2, animated: false })
+      })
+      await settle()
+      expect(physicalX).toBe(999 * interval)
+    } else if (interrupt === 'keyboard') {
+      // A keyboard can reach the end without beginning a drag. The recycler
+      // observes that movement, unlike a silent reset during layout.
+      physicalX = 0
+      await act(async () => {
+        scrollView().props.onScroll({
+          nativeEvent: {
+            contentOffset: { x: 0, y: 0 },
+            contentSize: { width: width + 1001 * interval, height: 44 },
+            layoutMeasurement: { width, height: 44 },
+          },
+        })
+      })
+      await settle()
+      expect(ref.current!.getState().scroll).toBe(1001 * interval)
+    }
+    // The first 44 dp measurement can settle before enlarged captions arrive.
+    // Android then lays out the scroller again at physical zero.
+    physicalX = 0
+    dropNext = interrupt === 'dropped'
+    scrollTo.mockClear()
+    await act(async () => layout({ width, height: 2698 }))
+    await settle()
+    const manual = interrupt === 'drag' || interrupt === 'keyboard'
+    expect(physicalX).toBe(manual ? 0 : (interrupt === 'page' ? 999 : 1000) * interval)
+    expect(scrollTo).toHaveBeenCalledTimes(manual ? 0 : interrupt === 'dropped' ? 2 : 1)
+  } finally {
+    vi.useRealTimers()
+  }
 }
 
 export async function verifySnappingRailStart() {
@@ -814,8 +1125,48 @@ test('exposes every RTL row and its action in data order after scrolling and reo
   expect(labels().length).toBeLessThan(reordered.length * 2)
 })
 
+export async function verifyReaderScrollWindow(dir: 'rtl' | 'ltr') {
+  const records = Array.from({ length: 1000 }, (_, i) => `Card ${i}`)
+  const props = { horizontal: true, dir, accessibilityScrollMode: 'window' as const }
+  await setReader(true)
+  await act(async () => {
+    tree = TestRenderer.create(contents(records, props))
+  })
+  await act(async () => layout())
+  const host = scrollView()
+  const width = records.length * itemWidth
+  // Native accessibility scroll actions emit ordinary physical scroll events.
+  // The reader must keep the full range, with distinct actions on every page.
+  for (const index of [0, 2, 500, 998, 996, 0]) {
+    const x =
+      dir === 'rtl' ? width - viewport.width - index * itemWidth : index * itemWidth
+    await act(async () => {
+      host.props.onScroll({
+        nativeEvent: {
+          contentOffset: { x, y: 0 },
+          contentSize: { width, height: viewport.height },
+          layoutMeasurement: viewport,
+        },
+      })
+    })
+    expect(tree.root.findAllByType(Row).length).toBeLessThan(20)
+    for (const item of records.slice(index, index + 2)) {
+      const actions = accessibleHosts().filter(
+        (node) => node.props.accessibilityLabel === `Open ${item}`
+      )
+      expect(actions).toHaveLength(1)
+      expect(labels()).toContain(item)
+      actions[0]!.props.onPress()
+      expect(press).toHaveBeenLastCalledWith(item)
+    }
+  }
+  await setReader(false)
+  expect(scrollView()).toBe(host)
+  await setReader(true)
+  expect(scrollView()).toBe(host)
+}
+
 test('a native adjustable pager exposes each selected page and bounds the reader mount across 1,002 cells', async () => {
-  if (Platform.OS !== 'ios') return
   const records = Array.from({ length: 1002 }, (_, index) => `Poster ${index}`)
   const externalPager = (index: number, dir: 'ltr' | 'rtl' = 'rtl', data = records) =>
     contents(data, { horizontal: true, dir, accessibilityPageIndex: index })
@@ -827,6 +1178,13 @@ test('a native adjustable pager exposes each selected page and bounds the reader
   const assertPage = (title: string) => {
     expect(tree.root.findAllByType(Row).length).toBeLessThan(20)
     expect(labels()).toEqual([title, `Open ${title}`])
+    if (Platform.OS === 'android') {
+      for (const row of tree.root.findAllByType(Row)) {
+        expect(row.parent?.props.importantForAccessibility).toBe(
+          row.props.item === title ? 'auto' : 'no-hide-descendants'
+        )
+      }
+    }
     accessibleHosts().at(-1)!.props.onPress()
     expect(press).toHaveBeenLastCalledWith(title)
   }
@@ -991,6 +1349,185 @@ test('measures the latest horizontal row heights without replacing the scroll vi
   expect(extent()).toBe(44)
   expect(scrollView()).toBe(host)
 })
+
+export async function verifyInitialRailHeight() {
+  const heights = [216, 232]
+  const scene = (loaded: boolean) => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      {loaded ? (
+        <FastList
+          horizontal
+          dir="ltr"
+          data={items.slice(0, 2)}
+          getFixedItemSize={() => itemWidth}
+          renderItem={({ item }) => <Text>{item}</Text>}
+        />
+      ) : (
+        <View style={{ height: 232 }} />
+      )}
+      <Text>Explore</Text>
+    </ThestralUIProvider>
+  )
+  let mounted = 0
+  await act(async () => {
+    tree = TestRenderer.create(scene(false), {
+      createNodeMock: ({ type, props }) => {
+        if (type === 'ScrollView') {
+          return {
+            measure: (report: (...dimensions: number[]) => void) =>
+              report(0, 0, viewport.width, 44, 0, 0),
+          }
+        }
+        const { style, onLayout } = props as {
+          style?: { flexDirection?: string }
+          onLayout?: unknown
+        }
+        if (type === 'View' && style?.flexDirection === 'row' && onLayout) {
+          return { offsetHeight: heights[mounted++] }
+        }
+        return null
+      },
+    })
+  })
+  await act(async () => tree.update(scene(true)))
+  const extent = () =>
+    Object.assign({}, ...scrollView().props.contentContainerStyle.flat(Infinity)).height
+  expect(extent()).toBe(232)
+  const rows = tree.root.findAll(
+    (node) =>
+      String(node.type) === 'View' &&
+      node.props.style?.flexDirection === 'row' &&
+      node.props.onLayout
+  )
+  expect(rows).toHaveLength(2)
+  await act(async () => {
+    for (const row of rows) {
+      row.props.onLayout({
+        nativeEvent: { layout: { x: 0, y: 0, width: itemWidth, height: 184.5 } },
+      })
+    }
+  })
+  await act(nextFrame)
+  expect(extent()).toBe(184.5)
+}
+
+export async function verifyReaderRailHeight() {
+  const scene = (data: string[], dir: 'ltr' | 'rtl' = 'rtl') => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <FastList
+        horizontal
+        dir={dir}
+        data={data}
+        getFixedItemSize={() => itemWidth}
+        renderItem={({ item }) => <Text testID={item}>{item}</Text>}
+      />
+      <Pressable accessibilityRole="button" testID="following-action" />
+    </ThestralUIProvider>
+  )
+  const first = items.slice(0, 2)
+  await act(async () => {
+    tree = TestRenderer.create(scene(first))
+  })
+  const extent = () =>
+    Object.assign({}, ...[scrollView().props.contentContainerStyle].flat(Infinity)).height
+  async function measure(label: string, height: number) {
+    const text = tree.root.find(
+      (node) => String(node.type) === 'Text' && node.props.testID === label
+    )
+    let row = text.parent
+    while (row && !(String(row.type) === 'View' && row.props.onLayout)) row = row.parent
+    await act(async () => {
+      row!.props.onLayout({ nativeEvent: { layout: { ...viewport, height } } })
+    })
+    await act(nextFrame)
+  }
+  await act(async () => layout())
+  await measure(first[0], 560)
+  expect(extent()).toBe(560)
+  for (const [enabled, prior, next] of [
+    [true, 560, 632],
+    [false, 632, 208],
+  ] as const) {
+    const old = scrollView()
+    await setReader(enabled)
+    await act(nextFrame)
+    expect(scrollView()).not.toBe(old)
+    // No replacement row has a layout yet. A collapse here can leave
+    // the following action offscreen just after a reader requests it.
+    expect(extent()).toBe(prior)
+    await act(async () => layout())
+    await measure(first[0], next)
+    expect(extent()).toBe(next)
+  }
+  const replacement = items.slice(3, 5)
+  await act(async () => tree.update(scene(replacement, 'ltr')))
+  await act(async () => layout({ width: 288, height: 120 }))
+  await measure(replacement[0], 0)
+  expect(extent()).toBe(0)
+  await measure(replacement[0], 92)
+  expect(extent()).toBe(92)
+  await act(async () => tree.update(scene([])))
+  await act(nextFrame)
+  expect(extent()).toBe(0)
+  await act(async () => tree.update(scene(first)))
+  await act(async () => layout())
+  await measure(first[0], 236)
+  expect(extent()).toBe(236)
+}
+
+export async function verifyPageHeight(direction: 'ltr' | 'rtl') {
+  const pages = items.slice(0, 2)
+  const scene = (index?: number) => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <FastList
+        horizontal
+        dir={direction}
+        data={pages}
+        autoHeightPageIndex={index}
+        snapToInterval={viewport.width}
+        getFixedItemSize={() => viewport.width}
+        renderItem={({ item }) => <Text testID={item}>{item}</Text>}
+      />
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    tree = TestRenderer.create(scene(0))
+  })
+  await act(async () => layout(viewport))
+  const host = scrollView()
+  const extent = () =>
+    Object.assign({}, ...host.props.contentContainerStyle.flat(Infinity)).height
+  async function measure(index: number, height: number) {
+    const label = tree.root.find(
+      (node) => String(node.type) === 'Text' && node.props.testID === pages[index]
+    )
+    let row = label.parent
+    while (row && !(String(row.type) === 'View' && row.props.onLayout)) row = row.parent
+    await act(async () => {
+      row!.props.onLayout({ nativeEvent: { layout: { ...viewport, height } } })
+    })
+    await act(nextFrame)
+  }
+  async function select(index?: number) {
+    await act(async () => tree.update(scene(index)))
+    await act(nextFrame)
+    expect(scrollView()).toBe(host)
+  }
+  await measure(0, 344)
+  await measure(1, 441)
+  expect(extent()).toBe(344)
+  await select(1)
+  expect(extent()).toBe(441)
+  // Rotation can reflow an off-screen page without a second layout on selection.
+  await measure(0, 208.5)
+  expect(extent()).toBe(441)
+  await select(0)
+  expect(extent()).toBe(208.5)
+  await select()
+  expect(extent()).toBe(441)
+  await select(99)
+  expect(extent()).toBe(441)
+}
 
 export async function verifyGrowingRowContainer() {
   await act(async () => {
@@ -1619,3 +2156,32 @@ test.each(['unmount', 'hide'] as const)(
     }
   }
 )
+
+test('a fitted Android tab strip retains its scrolled host through touch passthrough', async () => {
+  if (Platform.OS !== 'android') return
+  const tabs = items.slice(0, 5)
+  const options = {
+    horizontal: true,
+    dir: 'rtl' as const,
+    role: 'tablist' as const,
+    selectedTabIndex: 3,
+    selectedTabOffset: viewport.width,
+    accessibilityScrollMode: { pageSize: tabs.length },
+  }
+  await act(async () => {
+    tree = TestRenderer.create(contents(tabs, options))
+  })
+  await setReader(true)
+  await act(async () => layout())
+  const host = scrollView()
+  const ids = labels()
+  expect(ids).toContain('Open Row 4')
+  for (const enabled of [false, true]) {
+    await setReader(enabled)
+    expect(scrollView()).toBe(host)
+    expect(labels()).toEqual(ids)
+  }
+  await setReader(false)
+  await act(async () => tree.update(contents(items, options)))
+  expect(tree.root.findByType(LegendList).props.recycleItems).toBe(true)
+})

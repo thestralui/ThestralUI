@@ -3,16 +3,17 @@
 // the native program evaluator resolves by name, so it must resolve against
 // the active family rather than whichever font registered the name last.
 
+import { splitFixtureStyles } from './utils'
 import { beforeAll, expect, test } from 'vitest'
 import config from '../config-default'
-import { Text, View, createThestralUI, getSplitStyles } from '../web/src'
+import { Text, View, createThestralUI, isAndroid } from '../web/src'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig() as any)
 })
 
 const split = (props: Record<string, any>, staticConfig = Text.staticConfig) =>
-  getSplitStyles(
+  splitFixtureStyles(
     props,
     staticConfig,
     undefined as any,
@@ -61,6 +62,13 @@ test('fontFamily resolves the configured family value, not the literal name', ()
   const result = split({ fontFamily: 'heading' })
   expect(result.fontFamily).toBe('heading')
   expect(result.style?.fontFamily).toBe('Heading')
+})
+
+test('the fallback body uses the platform system font before parsing', () => {
+  const nativeFamily = isAndroid ? 'sans-serif' : 'System'
+  expect(config.getDefaultThestralUIConfig().fonts.body.family).toBe(nativeFamily)
+  expect(config.getDefaultThestralUIConfig('native').fonts.body.family).toBe(nativeFamily)
+  expect(config.getDefaultThestralUIConfig('web').fonts.body.family).toBe('System')
 })
 
 test('each family resolves its own value, not the last-registered font', () => {

@@ -27,7 +27,7 @@ const Base = styled(View, {
   } as const,
 })
 
-const Hoc = createStyledHOC(Base, (props: any, ref: any) => <Base ref={ref} {...props} />)
+const Hoc = createStyledHOC(Base, (props, ref) => <Base ref={ref} {...props} />)
 
 const Outer = styled(Hoc, {
   variants: {

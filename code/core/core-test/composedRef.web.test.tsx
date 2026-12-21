@@ -2,10 +2,15 @@ process.env.THESTRALUI_TARGET = 'web'
 
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { act, render } from '@testing-library/react'
-import { StrictMode, useState } from 'react'
+import { createRef, StrictMode, useLayoutEffect, useState } from 'react'
 import { describe, expect, test } from 'vitest'
 
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import {
+  type ThestralUIElement,
+  ThestralUIProvider,
+  View,
+  createThestralUI,
+} from '@thestralui/core'
 
 const conf = createThestralUI(getDefaultThestralUIConfig())
 
@@ -32,17 +37,19 @@ const modes = [
 
 describe.each(modes)('composed ref (%s)', (_name, Mode) => {
   test('a swapped forwarded ref receives the host node', () => {
-    const first: { current: HTMLElement | null } = { current: null }
-    const second: { current: HTMLElement | null } = { current: null }
+    const first = createRef<ThestralUIElement>()
+    const second = createRef<ThestralUIElement>()
 
     let swap: () => void = () => {}
 
     function Test() {
       const [useSecond, setUseSecond] = useState(false)
-      swap = () => setUseSecond(true)
+      useLayoutEffect(() => {
+        swap = () => setUseSecond(true)
+      }, [])
       return (
         <ThestralUIProvider config={conf} defaultTheme="light">
-          <View ref={useSecond ? (second as any) : (first as any)} />
+          <View ref={useSecond ? second : first} />
         </ThestralUIProvider>
       )
     }
@@ -64,14 +71,20 @@ describe.each(modes)('composed ref (%s)', (_name, Mode) => {
 
   test('a swapped callback ref is invoked with the host node', () => {
     const calls: Array<['a' | 'b', boolean]> = []
-    const refA = (node: any) => calls.push(['a', !!node])
-    const refB = (node: any) => calls.push(['b', !!node])
+    const refA = (node: ThestralUIElement | null) => {
+      calls.push(['a', !!node])
+    }
+    const refB = (node: ThestralUIElement | null) => {
+      calls.push(['b', !!node])
+    }
 
     let swap: () => void = () => {}
 
     function Test() {
       const [useB, setUseB] = useState(false)
-      swap = () => setUseB(true)
+      useLayoutEffect(() => {
+        swap = () => setUseB(true)
+      }, [])
       return (
         <ThestralUIProvider config={conf} defaultTheme="light">
           <View ref={useB ? refB : refA} />
@@ -96,13 +109,17 @@ describe.each(modes)('composed ref (%s)', (_name, Mode) => {
     // the cache exists so react doesn't tear the host off and reattach it every
     // render, so the handover must only fire when the ref identity actually changes
     const calls: boolean[] = []
-    const ref = (node: any) => calls.push(!!node)
+    const ref = (node: ThestralUIElement | null) => {
+      calls.push(!!node)
+    }
 
     let rerender: () => void = () => {}
 
     function Test() {
       const [, setTick] = useState(0)
-      rerender = () => setTick((t) => t + 1)
+      useLayoutEffect(() => {
+        rerender = () => setTick((t) => t + 1)
+      }, [])
       return (
         <ThestralUIProvider config={conf} defaultTheme="light">
           <View ref={ref} />

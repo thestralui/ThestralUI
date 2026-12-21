@@ -157,7 +157,7 @@ describe('Toast native context', () => {
   })
 
   test('throws a setup error when useToasts is outside Toast', async () => {
-    let caught: Error | null = null
+    const caught: { error?: Error } = {}
     let missingRoot: TestRenderer.ReactTestRenderer | null = null
 
     function MissingRoot() {
@@ -167,13 +167,13 @@ describe('Toast native context', () => {
 
     await act(async () => {
       missingRoot = TestRenderer.create(
-        <ErrorBoundary onError={(error) => (caught = error)}>
+        <ErrorBoundary onError={(error) => (caught.error = error)}>
           <MissingRoot />
         </ErrorBoundary>
       )
     })
 
-    expect(caught?.message).toBe('`useToasts` must be used within `Toast`')
+    expect(caught.error?.message).toBe('`useToasts` must be used within `Toast`')
 
     await act(async () => {
       missingRoot?.unmount()
