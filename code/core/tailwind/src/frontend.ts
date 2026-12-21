@@ -1,6 +1,5 @@
 import {
   type FrontendStaticConfig,
-  type FrontendStaticConfigNormalization,
   type StyleFrontend,
   type StyleFrontendConfig,
 } from '@thestralui/core/internal-runtime'
@@ -33,7 +32,7 @@ export function parseStaticStyle(
 function normalizeTailwindStaticConfig(
   staticConfig: FrontendStaticConfig,
   config: StyleFrontendConfig
-): FrontendStaticConfigNormalization {
+): ReturnType<NonNullable<StyleFrontend['normalizeStaticConfig']>> {
   let variants = staticConfig.variants
   if (variants) {
     variants = Object.fromEntries(

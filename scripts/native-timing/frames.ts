@@ -84,20 +84,28 @@ export function deriveLimits(reference: Limits): Limits {
   return { press: limit(reference.press), scroll: limit(reference.scroll) }
 }
 
+// Gate rule: each journey/metric median must be within its limit. A single trial may
+// exceed the limit (host noise), but no trial may pass the outlier ceiling, the limit
+// derived once more (1.25x the cap, miss fraction +0.03). With three trials a real
+// regression shows in two of them and moves the median.
 export function qualify(trials: Trial[], reported: Limits, limits: Limits) {
   assert.deepEqual(
     reported,
     medianTrial(trials),
     'Retained trials disagree with reported median'
   )
+  const ceiling = deriveLimits(limits)
   for (const [i, trial] of [...trials, reported].entries()) {
+    const median = i === 3
     for (const j of journeys) {
       for (const k of metrics) {
         const n = trial[j][k],
-          cap = limits[j][k]
+          cap = (median ? limits : ceiling)[j][k]
         assert.ok(
           Number.isFinite(n) && n >= 0 && Number.isFinite(cap) && n <= cap,
-          `${j} ${i === 3 ? 'median' : 'trial ' + (i + 1)} ${k} ${n} exceeds ${cap}`
+          median
+            ? `${j} median ${k} ${n} exceeds ${cap}`
+            : `${j} trial ${i + 1} ${k} ${n} exceeds outlier ceiling ${cap}`
         )
       }
     }

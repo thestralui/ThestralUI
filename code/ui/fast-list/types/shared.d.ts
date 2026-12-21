@@ -17,10 +17,34 @@ export type FastListProps<Item> = Pick<LegendListProps<Item>, 'ListHeaderCompone
     ItemSeparatorComponent?: LegendListProps<Item>['ItemSeparatorComponent'] | null;
     style?: CSSProperties & ViewStyle;
     dir?: 'ltr' | 'rtl';
-    /** For iOS horizontal lists with a separate adjustable pager covering every item.
-     * VoiceOver traverses the selected cell's controls, then the pager, with a bounded render window.
+    /** For native horizontal lists with a separate adjustable pager covering every item.
+     * The reader traverses the selected cell’s controls, then the pager, with a bounded render window.
      */
     accessibilityPageIndex?: number;
+    /** Size an Android horizontal pager to this full-width item. Omit while
+     * dragging to accommodate every mounted page. Fixed heights take precedence.
+     */
+    autoHeightPageIndex?: number;
+    /** On Android, use the native horizontal scroll actions to traverse a fixed-width
+     * rail one window at a time. For a bounded rail or tab strip, supply its page
+     * size to keep the current page in reading order during touch passthrough.
+     * A longer dataset falls back to the normal reader policy.
+     */
+    accessibilityScrollMode?: 'all' | 'window' | {
+        pageSize: number;
+    };
+    /** Reveal the selected Android tab on selection changes, preserving manual scrolling. */
+    selectedTabIndex?: number;
+    /** Logical scroll offset for a measured group containing the selected Android tab.
+     * Applied on selection or geometry changes. Manual scrolling remains free.
+     */
+    selectedTabOffset?: number;
+    /** Non-interactive content shown until an Android horizontal list has laid out its initial page. */
+    loadingPlaceholder?: ReactElement;
+    /** Keep the Android preview until the initial cell reports a display or error.
+     * Omit for synchronous content. Release on a page change or a manual drag.
+     */
+    initialContentReady?: boolean;
     /** Paging controls and edge fades for a horizontal rail on wide pointer-driven web layouts. */
     scrollControls?: {
         previousLabel: string;
@@ -38,7 +62,7 @@ export declare function useRowHeights(): {
     height: number | undefined;
     measure: (cell: object, next?: number) => void;
 };
-export declare function useMeasureRowHeight(publish: (height: number) => void): (cell: object, next?: number) => void;
+export declare function useMeasureRowHeight(publish: (height: number) => void, recyclerKey?: string): (cell: object, next?: number) => void;
 export declare function measureSupplement(slot: FastListProps<unknown>['ListHeaderComponent'], wrap: (element: ReactElement) => ReactElement): ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | null | undefined;
 export declare function useListRenderer<Item>(renderItem: FastListProps<Item>['renderItem'], extraData: unknown, getFixedItemSize: FastListProps<Item>['getFixedItemSize']): {
     renderItem: (props: import("@legendapp/list/react").LegendListRenderItemProps<Item, string | undefined>) => React.ReactNode;

@@ -27,6 +27,10 @@ export function getDirectShare(
   return undefined
 }
 
+export function shareTextActions(_value: string) {
+  return {}
+}
+
 function localImage(uri: string, name: string) {
   const match = /^data:(image\/[a-z0-9.+-]+);base64,([\s\S]+)$/i.exec(uri)
   if (!match) throw new Error('Web image sharing requires an image data URL.')

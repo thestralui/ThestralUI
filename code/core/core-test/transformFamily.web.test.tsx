@@ -1,9 +1,10 @@
 process.env.THESTRALUI_TARGET = 'web'
 
+import { splitFixtureStyles } from './utils'
 import { beforeAll, expect, test } from 'vitest'
 import { render } from '@testing-library/react'
 import config from '../config-default'
-import { ThestralUIProvider, View, createThestralUI, getSplitStyles } from '../web/src'
+import { ThestralUIProvider, View, createThestralUI } from '../web/src'
 
 // The transform family through contribution and lowering. `x`/`y` and the two
 // scale axes write per-axis custom properties; one composing rule turns them into
@@ -15,7 +16,7 @@ beforeAll(() => {
 })
 
 const split = (props: Record<string, any>) =>
-  getSplitStyles(
+  splitFixtureStyles(
     props,
     View.staticConfig,
     conf.themes.light,

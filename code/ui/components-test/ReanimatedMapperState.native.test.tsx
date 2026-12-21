@@ -51,5 +51,5 @@ test('does not mutate mapper shared-value objects during the JS-thread render', 
     })
   ).resolves.toBeUndefined()
 
-  rendered?.unmount()
+  await act(async () => rendered?.unmount())
 })

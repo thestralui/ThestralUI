@@ -3,6 +3,10 @@ export declare const presentationPalette: {
         readonly dark: '#ffaaa4';
         readonly light: '#a32d25';
     };
+    readonly disabledDestructive: {
+        readonly dark: '#d48d88';
+        readonly light: '#96544e';
+    };
     readonly scrim: 'rgba(0,0,0,0.32)';
 };
 /** Fallback colours follow the requested theme even on a platform without semantic colours. */

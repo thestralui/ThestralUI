@@ -1,5 +1,6 @@
 process.env.THESTRALUI_TARGET = 'web'
 
+import { requireStyleResult } from './utils'
 import { describe, expect, test } from 'vitest'
 import { Text, createThestralUI, fluid, getSplitStyles } from '@thestralui/core'
 import configDefault from '../config-default'
@@ -13,17 +14,19 @@ describe('fluid() and dynamic units on web', () => {
   })
 
   test('getSplitStyles passes clamp and cqi through to CSS styles on web', () => {
-    const split = getSplitStyles(
-      {
-        fontSize: 'clamp(18px, 2cqi + 10px, 36px)',
-        padding: '2rem',
-        width: '50vw',
-      },
-      Text.staticConfig,
-      config.themes.light,
-      'light',
-      { unmounted: true } as any,
-      {} as any
+    const split = requireStyleResult(
+      getSplitStyles(
+        {
+          fontSize: 'clamp(18px, 2cqi + 10px, 36px)',
+          padding: '2rem',
+          width: '50vw',
+        },
+        Text.staticConfig,
+        config.themes.light,
+        'light',
+        { unmounted: true } as any,
+        {} as any
+      )
     )
 
     // On web, rulesToInsert contains the exact atomic CSS rules with clamp and cqi

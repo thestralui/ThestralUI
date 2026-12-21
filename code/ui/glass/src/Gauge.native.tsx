@@ -14,6 +14,18 @@ const Track = optionalNativeView(
   'GaugeTrackView'
 )
 
+// React Native converts Android ranges to signed integers, then floats.
+// Keep exact public units where possible and otherwise use the Material
+// track's resolution. The spoken text still comes from the original value.
+function fitsReaderRange(value: number) {
+  return (
+    Number.isInteger(value) &&
+    value >= -2147483648 &&
+    value <= 2147483647 &&
+    Math.fround(value) === value
+  )
+}
+
 export function Gauge(props: GaugeProps) {
   const { label, variant = 'linear', testID } = props
   const { min, max, value, fraction, text } = gaugeReading(props)
@@ -22,13 +34,19 @@ export function Gauge(props: GaugeProps) {
   const direction = useDirection(props.direction, I18nManager.isRTL ? 'rtl' : 'ltr')
   const tint = props.tint ?? theme.accent?.val ?? theme.color?.val
   const trackHeight = gaugeTrack[variant === 'capacity' ? 'capacity' : 'linear']
+  const android = Platform.OS === 'android'
+  const reading =
+    android && !(fitsReaderRange(min) && fitsReaderRange(max) && fitsReaderRange(value))
+      ? { min: 0, max: 10000, now: Math.round(fraction * 10000), text }
+      : { min, max, now: value, text }
   return (
     <View
       testID={testID}
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label}
-      accessibilityValue={{ min, max, now: value, text }}
+      accessibilityValue={reading}
+      {...(android && ({ padding: '2', margin: '-2' } as const))}
       gap="1.5"
       style={{ direction, alignSelf: 'stretch' }}
     >

@@ -30,6 +30,8 @@ export interface TypographyOptions {
     platform?: Platform;
     /** Increase the role weight when the user requests heavier text. */
     boldText?: boolean;
+    /** Use accessibility line metrics. The provider follows the Android system setting. */
+    largeText?: boolean;
     bodyFamily?: string;
     headingFamily?: string;
     wide?: boolean;
@@ -37,7 +39,7 @@ export interface TypographyOptions {
     roles?: Partial<Record<TypographyRole, Partial<RoleDefinition>>>;
 }
 /** The preview factor changes the base metrics. The OS user preference still applies once. */
-export declare function getTypography(name: TypographyRole, options?: TypographyOptions, layout?: 'compactTab'): {
+export declare function getTypography(name: TypographyRole, options?: TypographyOptions, layout?: 'compactTab' | 'choice' | 'insetChoice' | 'preview'): {
     family: string;
     size: number;
     weight: Weight;
@@ -47,6 +49,9 @@ export declare function getTypography(name: TypographyRole, options?: Typography
     materialRole: string;
     maxFontSizeMultiplier: number;
     style: {
+        overflow?: "visible" | undefined;
+        padding?: number | undefined;
+        margin?: number | undefined;
         fontFamily: string | undefined;
         fontSize: number;
         fontWeight: Weight;

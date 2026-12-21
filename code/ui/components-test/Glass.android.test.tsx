@@ -1,3 +1,6 @@
+import { useLayoutEffect, useState } from 'react'
+import type { Token } from '@thestralui/core'
+import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
 import { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import {
@@ -157,6 +160,60 @@ test.each(themes)(
   }
 )
 
+test('Android titled controls keep a minimum inset after token shorthands and logical overrides resolve', async () => {
+  const screen = await loadGlass(blur, 'dark', 'regular', async () => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <>
+        <GlassButton testID="plain" title="Pay" />
+        <GlassButton
+          testID="sort"
+          filled
+          compactHeight={30}
+          title="Sort"
+          {...{ px: '0' }}
+        />
+        <GlassButton testID="chip" filled title="Filters" {...{ px: '3' }} />
+        <GlassButton
+          testID="rtl"
+          direction="rtl"
+          title="دفع"
+          paddingHorizontal={0}
+          paddingEnd="3"
+        />
+        <GlassButton
+          testID="custom"
+          prominent
+          title="Save"
+          style={{ paddingLeft: 1, paddingRight: 23 }}
+        />
+        <GlassButton testID="icon" systemImage="bookmark" accessibilityLabel="Bookmark" />
+      </>
+    )
+  })
+  try {
+    const { getTokenValue } = await import('@thestralui/core')
+    const minimum = getTokenValue('2' as Token, 'space')
+    const authored = getTokenValue('3' as Token, 'space')
+    const face = (id: string) =>
+      screen.style(
+        [...screen.find('View'), ...screen.find('BlurView')].find(
+          (node) => node.props.testID === id
+        )!
+      )
+    for (const id of ['plain', 'sort']) {
+      expect(face(id)).toMatchObject({ paddingLeft: minimum, paddingRight: minimum })
+    }
+    expect(face('chip')).toMatchObject({ paddingLeft: authored, paddingRight: authored })
+    expect(face('rtl')).toMatchObject({ paddingEnd: authored, paddingRight: minimum })
+    expect(face('custom')).toMatchObject({ paddingLeft: minimum, paddingRight: 23 })
+    expect(face('icon').paddingLeft).toBeUndefined()
+    expect(face('icon').paddingRight).toBeUndefined()
+  } finally {
+    await act(async () => screen.tree.unmount())
+  }
+})
+
 test('Android regular Save keeps light text on a dark tonal surface while enabled', async () => {
   const screen = await loadGlass(
     { BlurView: 'BlurView' },
@@ -227,6 +284,83 @@ test('Android prominent actions use one filled target with a sampling target pre
     await act(async () => screen.tree.unmount())
   }
 })
+
+test.each(themes)(
+  'Android preserves the disabled ink and surface of a filled action in $theme',
+  async ({ theme, surface, background }) => {
+    const screen = await loadGlass(blur, theme, 'regular', async () => {
+      const { GlassButton } = await import('@thestralui/glass/action')
+      return (
+        <>
+          <GlassButton
+            prominent
+            testID="submit"
+            title="Submit"
+            surface="background"
+            foregroundColor="background"
+            disabledForegroundColor="ink"
+            disabled
+          />
+          <GlassButton
+            filled
+            testID="save"
+            title="Save"
+            surface="ink"
+            foregroundColor="background"
+            disabledForegroundColor="ink"
+          />
+          <GlassButton prominent title="More" testID="more" disabled />
+        </>
+      )
+    })
+    try {
+      const face = (id: string) =>
+        screen.find('View').find((node) => node.props.testID === id)!
+      const title = (text: string) =>
+        screen.find('Text').find((node) => node.props.children === text)!
+      expect(screen.style(face('submit'))).toMatchObject({
+        opacity: 1,
+        backgroundColor: background,
+      })
+      expect(screen.style(title('Submit')).color).toBe(surface)
+      expect(screen.style(title('Save')).color).toBe(background)
+      expect(screen.style(face('more')).opacity).toBeLessThan(1)
+    } finally {
+      await act(async () => screen.tree.unmount())
+    }
+  }
+)
+
+test.each(themes)(
+  'Android composites disabled custom labels once over the whole $theme action',
+  async ({ theme }) => {
+    const screen = await loadGlass({}, theme, 'regular', async () => {
+      const { GlassButton } = await import('@thestralui/glass/action')
+      const { Text } = await import('@thestralui/core')
+      return (
+        <>
+          <GlassButton title="Unavailable" testID="regular" disabled>
+            <Text color="ink">جميع الطاولات محجوزة</Text>
+          </GlassButton>
+          <GlassButton title="Book" testID="filled" filled disabled />
+          <GlassButton title="Available" testID="active" />
+        </>
+      )
+    })
+    try {
+      const face = (id: string) =>
+        screen.find('View').find((node) => node.props.testID === id)!
+      for (const id of ['regular', 'filled']) {
+        expect(face(id).props.needsOffscreenAlphaCompositing).toBe(true)
+        expect(screen.style(face(id)).opacity).toBeGreaterThanOrEqual(0.64)
+        expect(screen.style(face(id)).opacity).toBeLessThan(1)
+      }
+      expect(face('active').props.needsOffscreenAlphaCompositing).toBeFalsy()
+    } finally {
+      await act(async () => screen.tree.unmount())
+    }
+  }
+)
 
 test('a Material action exposes its new enabled state to accessibility after editing', async () => {
   const screen = await loadGlass(blur, 'light', 'regular', async () => {
@@ -310,3 +444,921 @@ test('Android gives a compact filled action one full target and expands its fill
     await act(async () => screen.tree.unmount())
   }
 })
+
+test('Android keeps enlarged labels inside the outline of a compact filled action', async () => {
+  const screen = await loadGlass({}, 'light', 'regular', async () => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <GlassButton
+        testID="family"
+        title="Family friendly"
+        compactHeight={30}
+        borderWidth={1}
+        borderColor="ink"
+        filled
+      />
+    )
+  })
+  try {
+    const action = screen.find('View').find((node) => node.props.testID === 'family')!
+    const [layer, content] = hostChildren(action)
+    const face = hostChildren(layer)[0]
+    const inset = screen.style(content)
+    const start = inset.paddingTop ?? inset.paddingVertical ?? 0
+    const end = inset.paddingBottom ?? inset.paddingVertical ?? 0
+    const outline = screen.style(face).borderTopWidth ?? screen.style(face).borderWidth
+    expect(outline).toBe(1)
+    expect(start).toBeGreaterThan(outline)
+    expect(end).toBe(start)
+    for (const line of [16, 28, 56, 16]) {
+      const layout = { width: 160, height: line + start + end, x: 0, y: 0 }
+      await act(async () => content.props.onLayout({ nativeEvent: { layout } }))
+      expect(screen.style(face).height).toBe(Math.max(30, layout.height))
+      expect(screen.style(action).minHeight).toBe(48)
+    }
+  } finally {
+    await act(async () => screen.tree.unmount())
+  }
+})
+
+test.each([undefined, 32])(
+  'Android restores a filled highlight on interrupted contact at compact height %s',
+  async (compactHeight) => {
+    const activate = vi.fn()
+    const screen = await loadGlass({}, 'light', 'regular', async () => {
+      const { GlassButton } = await import('@thestralui/glass/action')
+      return (
+        <GlassButton
+          title="Pay"
+          testID="pay"
+          filled
+          surface="background"
+          highlightedTint="ink"
+          compactHeight={compactHeight}
+          onPress={activate}
+        />
+      )
+    })
+    try {
+      const button = () => screen.find('View').find((n) => n.props.testID === 'pay')!
+      const face = () =>
+        compactHeight ? hostChildren(hostChildren(button())[0])[0] : button()
+      const color = () => screen.style(face()).backgroundColor
+      const idle = color()
+      expect(idle).not.toBe('#141315')
+      await act(async () => button().props.onResponderGrant(pressEvent()))
+      expect(color()).toBe('#141315')
+      expect(screen.style(button()).opacity ?? 1).toBe(1)
+      if (compactHeight)
+        expect(screen.style(button()).backgroundColor).toBe('transparent')
+      await act(async () => button().props.onResponderTerminate(pressEvent()))
+      expect(color()).toBe(idle)
+      expect(activate).not.toHaveBeenCalled()
+      await pressControl(button())
+      expect(activate).toHaveBeenCalledOnce()
+      expect(color()).toBe(idle)
+    } finally {
+      await act(async () => screen.tree.unmount())
+    }
+  }
+)
+
+test.each(themes)(
+  'Android shows a pressed state around compact icons on $theme materials',
+  async ({ theme, surface }) => {
+    const activate = vi.fn()
+    const screen = await loadGlass(blur, theme, 'regular', async (_Glass, View) => {
+      const { GlassButton } = await import('@thestralui/glass/action')
+      return (
+        <GlassButton
+          testID="settings"
+          shape="circle"
+          compactHeight={44}
+          foregroundColor="ink"
+          accessibilityLabel="Settings"
+          onPress={activate}
+        >
+          <View testID="glyph" />
+        </GlassButton>
+      )
+    })
+    try {
+      const action = screen.find('View').find((node) => node.props.testID === 'settings')!
+      const face = () => hostChildren(action)[0]
+      for (const reduced of [false, true]) {
+        if (reduced) await act(async () => a11y.change(true))
+        const idle = screen.tintLayers(face()).length
+        expect(idle).toBe(reduced ? 0 : 1)
+        await act(async () => action.props.onResponderGrant(pressEvent()))
+        expect(screen.tintLayers(face())).toHaveLength(idle + 1)
+        const state = screen.tintLayers(face())[idle]
+        expect(screen.style(state)).toMatchObject({
+          backgroundColor: surface,
+          opacity: 0.1,
+        })
+        expect(state.props.pointerEvents ?? screen.style(state).pointerEvents).toBe(
+          'none'
+        )
+        expect(screen.style(action).opacity ?? 1).toBe(1)
+        expect(screen.style(face())).toMatchObject({
+          width: 44,
+          height: 44,
+          overflow: 'hidden',
+        })
+        expect(hostChildren(face()).at(-1)?.props.testID).toBe('glyph')
+        await act(async () => action.props.onResponderTerminate(pressEvent()))
+        expect(screen.tintLayers(face())).toHaveLength(idle)
+        expect(activate).not.toHaveBeenCalled()
+      }
+      await pressControl(action)
+      expect(activate).toHaveBeenCalledOnce()
+      expect(screen.tintLayers(face())).toHaveLength(0)
+    } finally {
+      await act(async () => screen.tree.unmount())
+    }
+  }
+)
+
+test('a compact icon respects an authored highlight and clears contact on disable', async () => {
+  const activate = vi.fn()
+  const screen = await loadGlass({}, 'light', 'regular', async (_Glass, View) => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    const { useState } = await import('react')
+    function Actions() {
+      const [disabled, setDisabled] = useState(false)
+      return (
+        <>
+          <GlassButton
+            title="Edit"
+            testID="edit"
+            onPress={() => setDisabled(!disabled)}
+          />
+          <GlassButton
+            testID="mark"
+            shape="roundedRectangle"
+            compactHeight={32}
+            surface="background"
+            highlightedTint="ink"
+            disabled={disabled}
+            accessibilityLabel="Mark"
+            onPress={activate}
+          >
+            <View testID="glyph" />
+          </GlassButton>
+        </>
+      )
+    }
+    return <Actions />
+  })
+  try {
+    const action = screen.find('View').find((node) => node.props.testID === 'mark')!
+    const edit = screen.find('View').find((node) => node.props.testID === 'edit')!
+    const face = () => hostChildren(action)[0]
+    const fill = () => screen.style(face()).backgroundColor
+    expect(fill()).toBe('#fff')
+    await act(async () => action.props.onResponderGrant(pressEvent()))
+    expect(fill()).toBe('#141315')
+    expect(screen.tintLayers(face())).toHaveLength(0)
+    await pressControl(edit)
+    expect(fill()).toBe('#fff')
+    await pressControl(edit)
+    expect(fill()).toBe('#fff')
+    expect(activate).not.toHaveBeenCalled()
+    await pressControl(action)
+    expect(activate).toHaveBeenCalledOnce()
+  } finally {
+    await act(async () => screen.tree.unmount())
+  }
+})
+
+test('Android keeps a compact circular material inside one full-size selection target', async () => {
+  const activate = vi.fn()
+  const screen = await loadGlass(blur, 'dark', 'regular', async (_Glass, View) => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <GlassButton
+        testID="follow"
+        shape="circle"
+        compactHeight={32}
+        surface="ink"
+        accessibilityLabel="Follow film"
+        accessibilityState={{ selected: true }}
+        onPress={activate}
+      >
+        <View testID="glyph" />
+      </GlassButton>
+    )
+  })
+  try {
+    const action = screen.find('View').find((node) => node.props.testID === 'follow')!
+    expect(screen.style(action)).toMatchObject({ minWidth: 48, minHeight: 48 })
+    expect(action.props.accessibilityLabel).toBe('Follow film')
+    expect(action.props.accessibilityState.selected).toBe(true)
+    const [material] = screen.find('BlurView')
+    expect(screen.style(material)).toMatchObject({ width: 32, height: 32 })
+    expect(material.props.accessibilityLabel).toBeUndefined()
+    expect(material.findByProps({ testID: 'glyph' })).toBeTruthy()
+    await pressControl(action)
+    await act(async () => a11y.change(true))
+    expect(screen.find('BlurView')).toHaveLength(0)
+    const solid = screen.find('View').find((node) => screen.style(node).width === 32)!
+    expect(screen.style(solid)).toMatchObject({ height: 32, backgroundColor: '#f6f6f6' })
+    await pressControl(action)
+    expect(activate).toHaveBeenCalledTimes(2)
+  } finally {
+    await act(async () => screen.tree.unmount())
+  }
+})
+
+test('Android honors the window blur switch even when React Native reports no transparency preference', async () => {
+  let changed!: (event: { reduced: boolean }) => void
+  const remove = vi.fn()
+  const addListener = vi.fn((name, listener) => {
+    expect(name).toBe('transparencyChanged')
+    changed = listener
+    return { remove }
+  })
+  vi.stubGlobal('expo', {
+    modules: { ThestralMaterial: { isTransparencyReduced: () => true, addListener } },
+  })
+  try {
+    const { tree, find } = await loadGlass(blur, 'light')
+    try {
+      expect(find('BlurView')).toHaveLength(0)
+      expect(addListener).toHaveBeenCalledOnce()
+      await act(async () => changed({ reduced: false }))
+      expect(find('BlurView')).toHaveLength(2)
+      await act(async () => changed({ reduced: true }))
+      expect(find('BlurView')).toHaveLength(0)
+    } finally {
+      await act(async () => tree.unmount())
+    }
+    expect(remove).toHaveBeenCalledOnce()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test('Android uses an explicit material highlight without fading the title over artwork', async () => {
+  const activate = vi.fn()
+  const down = vi.fn()
+  const up = vi.fn()
+  const screen = await loadGlass({}, 'light', 'regular', async () => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <GlassButton
+        title="Photos"
+        testID="over-art"
+        surface="background"
+        highlightedTint="ink"
+        {...{ onPressIn: down, onPressOut: up }}
+        onPress={activate}
+      />
+    )
+  })
+  try {
+    const button = () => screen.find('View').find((n) => n.props.testID === 'over-art')!
+    const style = () => screen.style(button())
+    const idle = style().backgroundColor
+    expect(idle).not.toBe('#141315')
+    await act(async () => button().props.onResponderGrant(pressEvent()))
+    expect(style().backgroundColor).toBe('#141315')
+    expect(style().opacity ?? 1).toBe(1)
+    await act(async () => button().props.onResponderTerminate(pressEvent()))
+    expect(style().backgroundColor).toBe(idle)
+    expect(activate).not.toHaveBeenCalled()
+    expect(down).toHaveBeenCalledOnce()
+    expect(up).toHaveBeenCalledOnce()
+    await pressControl(button())
+    expect(activate).toHaveBeenCalledOnce()
+    expect(style().backgroundColor).toBe(idle)
+  } finally {
+    await act(async () => screen.tree.unmount())
+  }
+})
+
+test('a compact rectangular bookmark keeps a single 48 dp Android press target', async () => {
+  const activate = vi.fn()
+  const screen = await loadGlass(blur, 'dark', 'regular', async (_Glass, View) => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <GlassButton
+        testID="bookmark"
+        shape="roundedRectangle"
+        compactHeight={32}
+        surface="ink"
+        accessibilityLabel="Bookmark"
+        onPress={activate}
+      >
+        <View testID="mark" />
+      </GlassButton>
+    )
+  })
+  try {
+    const action = screen.find('View').find((n) => n.props.testID === 'bookmark')!
+    expect(screen.style(action)).toMatchObject({ minWidth: 48, minHeight: 48 })
+    const [material] = screen.find('BlurView')
+    expect(screen.style(material)).toMatchObject({ width: 32, height: 32 })
+    expect(material.findByProps({ testID: 'mark' })).toBeTruthy()
+    await pressControl(action)
+    expect(activate).toHaveBeenCalledOnce()
+  } finally {
+    await act(async () => screen.tree.unmount())
+  }
+})
+
+test('a compact Android title keeps its material and contrast through press and release', async () => {
+  const activate = vi.fn()
+  const screen = await loadGlass({}, 'light', 'regular', async () => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <GlassButton
+        testID="gallery"
+        title="Gallery"
+        compactHeight={32}
+        surface="background"
+        highlightedTint="ink"
+        onPress={activate}
+      />
+    )
+  })
+  try {
+    const action = screen.find('View').find((n) => n.props.testID === 'gallery')!
+    expect(screen.style(action)).toMatchObject({ minWidth: 48, minHeight: 48 })
+    const face = () => screen.find('View').find((n) => screen.style(n).minHeight === 32)!
+    expect(
+      face().findAll((node) => node.children.includes('Gallery')).length
+    ).toBeGreaterThan(0)
+    // In an auto-width result row the action must leave room for its siblings.
+    expect(screen.style(face()).flexGrow ?? 0).toBe(0)
+    const idle = screen.style(face()).backgroundColor
+    await act(async () => action.props.onResponderGrant(pressEvent()))
+    expect(screen.style(face()).backgroundColor).toBe('#141315')
+    expect(screen.style(action).opacity ?? 1).toBe(1)
+    await act(async () => action.props.onResponderRelease(pressEvent()))
+    expect(screen.style(face()).backgroundColor).toBe(idle)
+    expect(activate).toHaveBeenCalledOnce()
+  } finally {
+    await act(async () => screen.tree.unmount())
+  }
+})
+
+test.each(['solid', 'blur'])(
+  'Android secondary actions keep a Material touch target on %s surfaces',
+  async (surface) => {
+    const activate = vi.fn()
+    const screen = await loadGlass(
+      surface === 'blur' ? blur : {},
+      'light',
+      'regular',
+      async (Glass, View) => {
+        const { GlassButton } = await import('@thestralui/glass/action')
+        return (
+          <Glass.Group>
+            <GlassButton testID="details" title="Details" onPress={activate} />
+            <GlassButton
+              testID="check"
+              accessibilityLabel="Done"
+              shape="circle"
+              onPress={activate}
+            >
+              <View testID="mark" />
+            </GlassButton>
+          </Glass.Group>
+        )
+      }
+    )
+    try {
+      for (const id of ['details', 'check']) {
+        const action = [...screen.find('View'), ...screen.find('BlurView')].find(
+          (node) => node.props.testID === id
+        )!
+        expect(screen.style(action)).toMatchObject({ minWidth: 48, minHeight: 48 })
+        await pressControl(action)
+      }
+      expect(activate).toHaveBeenCalledTimes(2)
+    } finally {
+      await act(async () => screen.tree.unmount())
+    }
+  }
+)
+
+test.each(['bookmark', 'row'])(
+  'a held Android menu consumes the %s release and leaves later taps available',
+  async (target) => {
+    const toggle = vi.fn(),
+      share = vi.fn()
+    const { tree } = await loadGlass({}, 'light', 'regular', async (_Glass, View) => {
+      const { ContextMenu, GlassButton } = await import('@thestralui/glass/action')
+      const { PortalProvider } = await import('@thestralui/portal')
+      return (
+        <PortalProvider shouldAddRootHost>
+          <ContextMenu
+            testID="photo"
+            items={[{ id: 'share', title: 'Share', onPress: share }]}
+          >
+            {target === 'row' ? (
+              <View>
+                <View testID="row" role="button" onPress={toggle}>
+                  <View testID="photo-thumbnail" />
+                </View>
+              </View>
+            ) : (
+              <GlassButton
+                testID="bookmark"
+                compactHeight={32}
+                shape="roundedRectangle"
+                accessibilityLabel="Save"
+                onPress={toggle}
+              >
+                <View testID="mark" />
+              </GlassButton>
+            )}
+          </ContextMenu>
+        </PortalProvider>
+      )
+    })
+    const host = (id: string) =>
+      tree.root.findAll((n) => typeof n.type === 'string' && n.props.testID === id)[0]
+    const child = () => host(target).props
+    const parent = () => host('photo').props
+    const down = () => {
+      parent().onTouchStart(pressEvent())
+      child().onResponderGrant(pressEvent())
+    }
+    const up = () => {
+      parent().onTouchEnd(pressEvent())
+      child().onResponderRelease(pressEvent())
+    }
+    vi.useFakeTimers()
+    try {
+      await act(async () => {
+        down()
+        vi.advanceTimersByTime(550)
+      })
+      expect(!!host('share')).toBe(true)
+      await act(async () => up())
+      expect(toggle).not.toHaveBeenCalled()
+      const item = tree.root.findAll(
+        (n) => n.props.testID === 'share' && n.props.onPress
+      )[0]
+      await act(async () => item.props.onPress())
+      expect(share).toHaveBeenCalledOnce()
+      await act(async () => child().onClick(pressEvent()))
+      expect(toggle).toHaveBeenCalledOnce()
+      await act(async () => {
+        down()
+        up()
+      })
+      expect(toggle).toHaveBeenCalledTimes(2)
+      for (const kind of ['move', 'cancel']) {
+        await act(async () => {
+          down()
+          if (kind === 'move') parent().onTouchMove(pressEvent(80, 80))
+          else parent().onTouchCancel(pressEvent())
+          child().onResponderTerminate(pressEvent())
+          vi.advanceTimersByTime(600)
+        })
+        expect(!!host('share')).toBe(false)
+        expect(toggle).toHaveBeenCalledTimes(2)
+      }
+    } finally {
+      await act(async () => tree.unmount())
+      vi.useRealTimers()
+    }
+  }
+)
+
+test.each(['timer', 'release'])(
+  'an open Android context menu consumes a later child hold from the %s',
+  async (delivery) => {
+    const hold = vi.fn()
+    const tap = vi.fn()
+    const share = vi.fn()
+    const { tree } = await loadGlass({}, 'light', 'regular', async (_Glass, View) => {
+      const { ContextMenu } = await import('@thestralui/glass/action')
+      const { PortalProvider } = await import('@thestralui/portal')
+      return (
+        <PortalProvider shouldAddRootHost>
+          <ContextMenu
+            testID="photo"
+            items={[{ id: 'share', title: 'Share', onPress: share }]}
+          >
+            <View testID="row" delayLongPress={650} onLongPress={hold} onPress={tap} />
+          </ContextMenu>
+        </PortalProvider>
+      )
+    })
+    const host = (id: string) =>
+      tree.root.findAll((n) => typeof n.type === 'string' && n.props.testID === id)[0]
+        ?.props
+    vi.useFakeTimers()
+    try {
+      const down = pressEvent()
+      await act(async () => {
+        host('photo').onTouchStart(down)
+        host('row').onResponderGrant(down)
+        vi.advanceTimersByTime(550)
+      })
+      expect(host('share')).toBeDefined()
+      await act(async () => {
+        // UP can report the full duration before the JS timer runs.
+        if (delivery === 'timer') vi.advanceTimersByTime(150)
+        const up = pressEvent()
+        up.nativeEvent.touches = []
+        up.nativeEvent.timestamp = down.nativeEvent.timestamp + 700
+        host('photo').onTouchEnd(up)
+        host('row').onResponderRelease(up)
+        vi.advanceTimersByTime(200)
+      })
+      expect(hold).not.toHaveBeenCalled()
+      expect(tap).not.toHaveBeenCalled()
+      const action = tree.root.findAll(
+        (n) => n.props.testID === 'share' && n.props.onPress
+      )[0]
+      await act(async () => action.props.onPress())
+      expect(share).toHaveBeenCalledOnce()
+
+      await act(async () => {
+        host('photo').onTouchStart(pressEvent())
+        host('row').onResponderGrant(pressEvent())
+        host('photo').onTouchCancel(pressEvent())
+        host('row').onResponderTerminate(pressEvent())
+        vi.advanceTimersByTime(700)
+      })
+      expect(hold).not.toHaveBeenCalled()
+      expect(host('share')).toBeUndefined()
+      await act(async () => {
+        host('photo').onTouchStart(pressEvent())
+        host('row').onResponderGrant(pressEvent())
+        // A 9 dp move cancels the menu's 8 dp hold but stays inside the
+        // child's 10 dp Pressability limit. Its own hold is still live.
+        const move = pressEvent(19, 10)
+        host('photo').onTouchMove(move)
+        host('row').onResponderMove(move)
+        vi.advanceTimersByTime(700)
+        host('photo').onTouchEnd(pressEvent())
+        host('row').onResponderRelease(pressEvent())
+      })
+      expect(hold).toHaveBeenCalledOnce()
+      expect(tap).not.toHaveBeenCalled()
+      expect(host('share')).toBeUndefined()
+    } finally {
+      await act(async () => tree.unmount())
+      vi.useRealTimers()
+    }
+  }
+)
+
+test.each(['solid', 'blur'])(
+  'a %s rectangular icon keeps its authored face inside the Android action',
+  async (surface) => {
+    const activate = vi.fn()
+    const scene = await loadGlass(
+      surface === 'blur' ? blur : {},
+      'light',
+      'regular',
+      async (_Glass, View) => {
+        const { GlassButton } = await import('@thestralui/glass/action')
+        return (
+          <GlassButton
+            testID="directions"
+            shape="roundedRectangle"
+            compactWidth={48}
+            compactHeight={40}
+            accessibilityLabel="Directions"
+            onPress={activate}
+          >
+            <View testID="route" />
+          </GlassButton>
+        )
+      }
+    )
+    try {
+      const action = scene.find('View').find((n) => n.props.testID === 'directions')!
+      expect(scene.style(action)).toMatchObject({ minWidth: 48, minHeight: 48 })
+      const face = scene
+        .find(surface === 'blur' ? 'BlurView' : 'View')
+        .find((n) => scene.style(n).height === 40)!
+      expect(scene.style(face)).toMatchObject({ width: 48, height: 40 })
+      expect(face.findByProps({ testID: 'route' })).toBeTruthy()
+      await pressControl(action)
+      expect(activate).toHaveBeenCalledOnce()
+    } finally {
+      await act(async () => scene.tree.unmount())
+    }
+  }
+)
+
+test('a rectangular Android title reserves its authored width and can grow to fit translations', async () => {
+  const scene = await loadGlass({}, 'light', 'regular', async () => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <GlassButton
+        title="Visited?"
+        testID="visited"
+        shape="roundedRectangle"
+        compactWidth={113}
+        compactHeight={40}
+        onPress={vi.fn()}
+      />
+    )
+  })
+  try {
+    const action = scene.find('View').find((n) => n.props.testID === 'visited')!
+    const face = scene.find('View').find((n) => scene.style(n).minHeight === 40)!
+    expect(scene.style(action).minHeight).toBe(48)
+    expect(scene.style(face).minWidth).toBe(113)
+    expect(scene.style(face).width).toBeUndefined()
+    expect(
+      face.findAll((node) => node.children.includes('Visited?')).length
+    ).toBeGreaterThan(0)
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})
+
+test('an Android circular action can share its row height without stretching its face', async () => {
+  const activate = vi.fn()
+  const screen = await loadGlass(blur, 'dark', 'regular', async (_Glass, View) => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <View flexDirection="row" alignItems="center" flexWrap="wrap">
+        <View minHeight={56} />
+        <GlassButton
+          testID="row-icon"
+          shape="circle"
+          width={48}
+          height={48}
+          matchRowHeight
+          accessibilityLabel="Follow"
+          onPress={activate}
+        >
+          <View testID="mark" />
+        </GlassButton>
+      </View>
+    )
+  })
+  try {
+    const [action] = screen.find('View').filter((n) => n.props.testID === 'row-icon')
+    expect(screen.style(action)).toMatchObject({
+      width: 48,
+      minHeight: 48,
+      alignSelf: 'stretch',
+      alignItems: 'center',
+      justifyContent: 'center',
+    })
+    expect(screen.style(action).height).toBeUndefined()
+    const [face] = screen.find('BlurView')
+    expect(screen.style(face)).toMatchObject({ width: 48, height: 48 })
+    expect(face.props.accessible).toBe(false)
+    expect(face.findByProps({ testID: 'mark' })).toBeTruthy()
+    await pressControl(action)
+    expect(activate).toHaveBeenCalledOnce()
+  } finally {
+    await act(async () => screen.tree.unmount())
+  }
+})
+
+test('Android reserves the compact rectangular icon width beside a wrapping RTL title', async () => {
+  const screen = await loadGlass(blur, 'light', 'regular', async (_Glass, View) => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <View direction="rtl" flexDirection="row" alignItems="flex-start">
+        <View flex={1} minWidth={0} height={112} />
+        <GlassButton
+          testID="interest"
+          shape="roundedRectangle"
+          width={44}
+          height={44}
+          minWidth={48}
+          minHeight={48}
+          compactHeight={32}
+          surface="ink"
+          accessibilityLabel="تحمّس للفيلم"
+        >
+          <View testID="flame" width={20} height={20} />
+        </GlassButton>
+      </View>
+    )
+  })
+  try {
+    const action = screen.find('View').find((node) => node.props.testID === 'interest')!
+    expect(screen.style(action)).toMatchObject({ minWidth: 48, minHeight: 48 })
+    for (const reduced of [false, true]) {
+      if (reduced) await act(async () => a11y.change(true))
+      const material = screen
+        .find(reduced ? 'View' : 'BlurView')
+        .find((node) => screen.style(node).height === 32)!
+      expect(screen.style(material)).toMatchObject({ width: 32, minWidth: 32 })
+      expect(screen.style(material).maxWidth).toBeUndefined()
+      expect(material.findByProps({ testID: 'flame' })).toBeTruthy()
+    }
+  } finally {
+    await act(async () => screen.tree.unmount())
+  }
+})
+
+test.each([
+  'parent-first',
+  'child-first',
+  'shorter-child',
+  'longer-child',
+  'edge-child',
+  'queued-short-child',
+  'sibling-contact',
+  'termination',
+  'two-finger',
+  'replacement',
+  'excursion',
+  'cancel',
+] as const)(
+  'the Android context menu and its trigger resolve one contact once (%s)',
+  async (delivery) => {
+    const tap = vi.fn()
+    const hold = vi.fn()
+    const { tree } = await loadGlass({}, 'light', 'regular', async (_, View) => {
+      const { ContextMenu } = await import('@thestralui/glass/action')
+      const { PortalProvider } = await import('@thestralui/portal')
+      return (
+        <PortalProvider shouldAddRootHost>
+          <ContextMenu
+            testID="record"
+            items={[{ id: 'choices', title: 'Options', onPress: vi.fn() }]}
+          >
+            <View
+              testID="nested"
+              onPress={tap}
+              onLongPress={delivery.endsWith('-child') ? hold : undefined}
+              delayLongPress={
+                delivery === 'shorter-child' || delivery === 'queued-short-child'
+                  ? 250
+                  : 650
+              }
+            />
+          </ContextMenu>
+        </PortalProvider>
+      )
+    })
+    const host = (id: string) =>
+      tree.root.findAll((n) => typeof n.type === 'string' && n.props.testID === id)[0]
+        ?.props
+    vi.useFakeTimers()
+    try {
+      const down = pressEvent()
+      const up = delivery === 'edge-child' ? pressEvent(19, 10) : pressEvent()
+      up.nativeEvent.timestamp = down.nativeEvent.timestamp + 730
+      up.nativeEvent.touches = []
+      await act(async () => {
+        host('record').onTouchStart(down)
+        host('nested').onResponderGrant(down)
+        if (delivery === 'two-finger' || delivery === 'replacement') {
+          const move = pressEvent()
+          if (delivery === 'two-finger')
+            move.nativeEvent.touches.push({ pageX: 40, pageY: 50 })
+          else Object.assign(move.nativeEvent, { identifier: 1 })
+          host('record').onTouchMove(move)
+          host('nested').onResponderMove(move)
+          vi.advanceTimersByTime(730)
+        }
+        if (delivery === 'sibling-contact') {
+          const second = pressEvent()
+          second.nativeEvent.touches.push({ pageX: 220, pageY: 50 })
+          host('nested').onResponderStart(second)
+          vi.advanceTimersByTime(730)
+        }
+        if (delivery === 'termination') {
+          host('nested').onResponderTerminate(up)
+          vi.advanceTimersByTime(730)
+          host('record').onTouchEnd(up)
+          return
+        }
+        if (delivery === 'excursion') host('record').onTouchMove(pressEvent(30, 30))
+        if (delivery === 'cancel') {
+          host('record').onTouchCancel(up)
+          host('nested').onResponderTerminate(up)
+          vi.advanceTimersByTime(730)
+          return
+        }
+        if (delivery === 'shorter-child') vi.advanceTimersByTime(730)
+        const parentFirst =
+          delivery === 'parent-first' || delivery === 'queued-short-child'
+        if (parentFirst) host('record').onTouchEnd(up)
+        host('nested').onResponderRelease(up)
+        if (!parentFirst) host('record').onTouchEnd(up)
+        vi.advanceTimersByTime(800)
+      })
+      expect(tap).toHaveBeenCalledTimes(delivery === 'excursion' ? 1 : 0)
+      expect(hold).toHaveBeenCalledTimes(
+        ['shorter-child', 'edge-child', 'queued-short-child'].includes(delivery) ? 1 : 0
+      )
+      if (hold.mock.calls.length) expect(hold.mock.calls[0][0]).toBe(down)
+      expect(!!host('choices')).toBe(
+        ['parent-first', 'child-first', 'longer-child'].includes(delivery)
+      )
+    } finally {
+      await act(async () => tree.unmount())
+      vi.useRealTimers()
+    }
+  }
+)
+
+test('the Android menu respects the child delay captured on grant', async () => {
+  const hold = vi.fn()
+  let change!: (ms: number) => void
+  const { tree } = await loadGlass({}, 'light', 'regular', async (_, View) => {
+    const { ContextMenu } = await import('@thestralui/glass/action')
+    const { PortalProvider } = await import('@thestralui/portal')
+    function Child() {
+      const [ms, setMs] = useState(250)
+      useLayoutEffect(() => {
+        change = setMs
+      }, [])
+      return (
+        <View testID="row" delayLongPress={ms} onPress={vi.fn()} onLongPress={hold} />
+      )
+    }
+    return (
+      <PortalProvider shouldAddRootHost>
+        <ContextMenu
+          testID="outer"
+          items={[{ id: 'options', title: 'Options', onPress: vi.fn() }]}
+        >
+          <Child />
+        </ContextMenu>
+      </PortalProvider>
+    )
+  })
+  const host = (id: string) =>
+    tree.root.findAll((n) => typeof n.type === 'string' && n.props.testID === id)[0]
+      ?.props
+  vi.useFakeTimers()
+  try {
+    const down = pressEvent()
+    await act(async () => {
+      host('outer').onTouchStart(down)
+      host('row').onResponderGrant(down)
+      vi.advanceTimersByTime(100)
+      change(650)
+    })
+    await act(async () => {
+      vi.advanceTimersByTime(160)
+    })
+    expect(hold).toHaveBeenCalledOnce()
+    await act(async () => {
+      vi.advanceTimersByTime(500)
+    })
+    expect(host('options')).toBeUndefined()
+  } finally {
+    await act(async () => tree.unmount())
+    vi.useRealTimers()
+  }
+})
+
+test.each(['timer', 'queued'])(
+  'nested Android menus have a single owner for the %s hold',
+  async (delivery) => {
+    const { tree } = await loadGlass({}, 'light', 'regular', async (_, View) => {
+      const { ContextMenu, EditMenu } = await import('@thestralui/glass/action')
+      const { PortalProvider } = await import('@thestralui/portal')
+      return (
+        <PortalProvider shouldAddRootHost>
+          <ContextMenu
+            testID="outer"
+            items={[{ id: 'share', title: 'Share', onPress: vi.fn() }]}
+          >
+            <EditMenu
+              testID="inner"
+              selectedText="Selected"
+              items={[{ id: 'edit', title: 'Edit', onPress: vi.fn() }]}
+            >
+              <View testID="row" />
+            </EditMenu>
+          </ContextMenu>
+        </PortalProvider>
+      )
+    })
+    const host = (id: string) =>
+      tree.root.findAll((n) => typeof n.type === 'string' && n.props.testID === id)[0]
+        ?.props
+    vi.useFakeTimers()
+    try {
+      const down = pressEvent()
+      const up = pressEvent()
+      up.nativeEvent.timestamp = down.nativeEvent.timestamp + 730
+      up.nativeEvent.touches = []
+      await act(async () => {
+        host('inner').onTouchStart(down)
+        host('outer').onTouchStart(down)
+        if (delivery === 'timer') vi.advanceTimersByTime(730)
+        host('inner').onTouchEnd(up)
+        host('outer').onTouchEnd(up)
+      })
+      expect(host('edit')).toBeDefined()
+      expect(host('share')).toBeUndefined()
+    } finally {
+      await act(async () => tree.unmount())
+      vi.useRealTimers()
+    }
+  }
+)

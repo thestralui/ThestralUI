@@ -1,0 +1,14 @@
+import type { ComponentType, PropsWithChildren } from 'react'
+export { View as ScrollFocusRegion } from './navigationPrimitives'
+
+export function mediaLayoutHeight(height: number) {
+  return height
+}
+
+export type SectionReaderProps = PropsWithChildren<{
+  accessible: false
+  collapsable: false
+  keepRowsVisible?: boolean
+}>
+
+export const SectionReaderGroup: ComponentType<SectionReaderProps> | undefined = undefined

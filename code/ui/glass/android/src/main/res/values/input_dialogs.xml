@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <style name="ThestralColorDialogMotion" parent="@android:style/Animation.Dialog">
+    <item name="android:windowEnterAnimation">@anim/thestral_color_dialog_enter</item>
+  </style>
+  <!-- Material 3 centres its endpoint thumb about 22 dp from the edge.
+       Allow 27 dp on each side so the native hover and reader bounds still
+       cover 48 dp after clipping and fractional-density rounding. -->
+  <style name="ThestralSliderTouch" parent="">
+    <item name="minTouchTargetSize">54dp</item>
+  </style>
   <style name="ThestralInputLight" parent="Theme.Material3.Light.Dialog">
     <item name="materialCalendarStyle">@style/Widget.Material3.MaterialCalendar</item>
     <item name="materialCalendarHeaderLayout">@style/Widget.Material3.MaterialCalendar.HeaderLayout</item>

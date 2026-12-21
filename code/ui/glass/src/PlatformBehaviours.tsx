@@ -1,10 +1,20 @@
 import { useEffect, type DragEvent } from 'react'
 import { View } from '@thestralui/core'
 import type { PropsWithChildren } from 'react'
-import type { AppCommand, CardInteractionProps, SwipeActionProps } from './behaviourTypes'
+import type {
+  AppCommand,
+  CardInteractionProps,
+  ReaderRevealGroupProps,
+  SwipeActionProps,
+} from './behaviourTypes'
 import { useHistory } from './undoHistory'
 
 const transferType = 'application/x-thestralui-card'
+
+/** Reveal a fitting rail and caption together on fresh Android reader focus. */
+export function ReaderRevealGroup({ children }: ReaderRevealGroupProps) {
+  return <>{children}</>
+}
 
 export function CardInteraction({
   children,

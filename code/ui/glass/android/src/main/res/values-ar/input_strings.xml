@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="thestral_color_format_error">أدخل رمز لون من ٦ خانات مثل \u2066#12AB34\u2069</string>
+  <string name="thestral_stepper_decrease">تقليل %1$s</string>
+  <string name="thestral_stepper_increase">زيادة %1$s</string>
+</resources>

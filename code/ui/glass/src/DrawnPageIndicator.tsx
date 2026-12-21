@@ -1,14 +1,23 @@
-import { isWeb, View } from '@thestralui/core'
+import { isAndroid, isWeb, View } from '@thestralui/core'
 import { useDirection } from '@thestralui/use-direction'
 import { useRef, type PointerEvent } from 'react'
 import type { AccessibilityActionEvent } from 'react-native'
-import { pageRange, type PageIndicatorProps } from './pageIndicatorModel'
+import {
+  pageCellWidth,
+  pageDotSize,
+  pageMarkGap,
+  pageRange,
+  pillMarkers,
+  type PageIndicatorProps,
+} from './pageIndicatorModel'
 import { Glass } from './Glass'
+import { minimumControlSize } from './presentationMetrics'
 
 const actions = [{ name: 'increment' }, { name: 'decrement' }] as const
 
 export function DrawnPageIndicator({
   compact = false,
+  androidActiveShape,
   count,
   page,
   onPageChange,
@@ -17,9 +26,14 @@ export function DrawnPageIndicator({
   testID,
   direction,
   Frame = View,
-}: PageIndicatorProps & { Frame?: typeof View }) {
+  decorative = false,
+}: PageIndicatorProps & { Frame?: typeof View; decorative?: boolean }) {
   const dir = useDirection(direction)
   const { total, index, visible, start } = pageRange(count, page)
+  const marks =
+    isAndroid && compact && androidActiveShape === 'pill'
+      ? pillMarkers(visible, index - start)
+      : undefined
   const pointer = useRef<{ id: number; x: number; page: number; last: number } | null>(
     null
   )
@@ -58,21 +72,29 @@ export function DrawnPageIndicator({
   return (
     <Frame
       testID={testID}
-      accessible
-      accessibilityRole="adjustable"
-      aria-label={accessibilityLabel}
-      aria-valuemin={1}
-      aria-valuemax={total}
-      aria-valuenow={index + 1}
-      aria-valuetext={valueText}
-      {...(!isWeb && {
-        accessibilityValue: { min: 1, max: total, now: index + 1, text: valueText },
-        accessibilityActions: actions,
-        onAccessibilityAction: ({ nativeEvent }: AccessibilityActionEvent) => {
-          if (nativeEvent.actionName === 'increment') select(index + 1)
-          if (nativeEvent.actionName === 'decrement') select(index - 1)
-        },
+      accessible={!decorative}
+      {...(!decorative && {
+        // Android's legacy adjustable tag dispatches the action but returns
+        // the View's failed scroll result. The slider role also maps to SeekBar.
+        ...(isAndroid
+          ? { role: 'slider' as const }
+          : { accessibilityRole: 'adjustable' as const }),
+        'aria-label': accessibilityLabel,
+        'aria-valuemin': 1,
+        'aria-valuemax': total,
+        'aria-valuenow': index + 1,
+        'aria-valuetext': valueText,
+        tabIndex: 0 as const,
       })}
+      {...(!isWeb &&
+        !decorative && {
+          accessibilityValue: { min: 1, max: total, now: index + 1, text: valueText },
+          accessibilityActions: actions,
+          onAccessibilityAction: ({ nativeEvent }: AccessibilityActionEvent) => {
+            if (nativeEvent.actionName === 'increment') select(index + 1)
+            if (nativeEvent.actionName === 'decrement') select(index - 1)
+          },
+        })}
       {...(isWeb && {
         touchAction: 'pan-y' as const,
         onClick: (event) => {
@@ -88,7 +110,6 @@ export function DrawnPageIndicator({
           pointer.current = null
         },
       })}
-      tabIndex={0}
       onKeyDown={
         isWeb
           ? (event) => {
@@ -108,7 +129,14 @@ export function DrawnPageIndicator({
           : undefined
       }
       direction={dir}
-      height={44}
+      height={minimumControlSize}
+      minWidth={
+        marks
+          ? Math.max(minimumControlSize, visible * pageCellWidth)
+          : isAndroid
+            ? minimumControlSize
+            : undefined
+      }
       alignItems="center"
       justifyContent="center"
       borderRadius="8"
@@ -131,10 +159,11 @@ export function DrawnPageIndicator({
         {Array.from({ length: visible }, (_, offset) => {
           const value = start + offset
           const selected = value === index
+          const mark = marks?.[offset]
           return (
             <View
               key={value}
-              width={16}
+              width={mark ? mark + pageMarkGap : pageCellWidth}
               height={compact ? 44 : 28}
               alignItems="center"
               justifyContent="center"
@@ -144,14 +173,16 @@ export function DrawnPageIndicator({
             >
               <View
                 pointerEvents="none"
-                width={selected ? 8 : 6}
-                height={selected ? 8 : 6}
+                width={mark ?? (selected ? 8 : pageDotSize)}
+                height={mark ? Math.min(mark, pageDotSize) : selected ? 8 : pageDotSize}
                 borderRadius="2"
                 backgroundColor={
                   compact
                     ? selected
                       ? 'color'
-                      : 'color/45'
+                      : isAndroid
+                        ? 'color/50'
+                        : 'color/45'
                     : selected
                       ? 'white'
                       : 'white/66'

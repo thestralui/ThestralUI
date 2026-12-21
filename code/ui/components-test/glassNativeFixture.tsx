@@ -3,27 +3,32 @@ import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
 import type { RefProp, ThestralUIElement } from '@thestralui/core'
 import type { GlassProps } from '@thestralui/glass'
 import { createElement, type FunctionComponent, type ReactNode } from 'react'
-import { afterEach, beforeEach, expect, vi } from 'vitest'
+import { afterEach, beforeEach, expect, onTestFinished, vi } from 'vitest'
 import TestRenderer, { act, type ReactTestInstance } from 'react-test-renderer'
 
 const a11y = vi.hoisted(() => {
+  const native = require('react-native')
+  const platform = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
   const state = {
+    get contrastEvent() {
+      return native.Platform.OS === 'android'
+        ? 'highTextContrastChanged'
+        : 'darkerSystemColorsChanged'
+    },
     initial: false,
     contrastInitial: Promise.resolve(false),
     contrastEvents: new Map<string, (value: boolean) => void>(),
     change: (value: boolean) =>
       state.contrastEvents.get('reduceTransparencyChanged')?.(value),
   }
-  const native = require('react-native')
-  const platform = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
   native.Platform.OS = platform
   native.Platform.Version = platform === 'android' ? 36 : '18.0'
   native.AccessibilityInfo = {
     isReduceTransparencyEnabled: () => Promise.resolve(state.initial),
     isDarkerSystemColorsEnabled: () =>
-      platform === 'ios' ? state.contrastInitial : Promise.resolve(false),
+      native.Platform.OS === 'ios' ? state.contrastInitial : Promise.resolve(false),
     isHighTextContrastEnabled: () =>
-      platform === 'android' ? state.contrastInitial : Promise.resolve(false),
+      native.Platform.OS === 'android' ? state.contrastInitial : Promise.resolve(false),
     addEventListener: (event: string, cb: (value: boolean) => void) => {
       state.contrastEvents.set(event, cb)
       return {
@@ -37,6 +42,27 @@ const a11y = vi.hoisted(() => {
 })
 
 export { a11y }
+
+// An Android blur samples a mounted sibling. A missing target is a separate solid case.
+export const nativeBlur = {
+  BlurView: 'BlurView',
+  ...(process.env.TEST_NATIVE_PLATFORM === 'android'
+    ? { BlurTargetView: 'BlurTargetView' }
+    : {}),
+}
+
+// Explicit platform cases select the bridge before loadGlass imports the public entry.
+// The native constants read the environment as well as React Native's platform.
+export function mockGlassPlatform(os: 'android' | 'ios') {
+  const { Platform } = require('react-native')
+  const original = { OS: Platform.OS, Version: Platform.Version }
+  vi.stubEnv('TEST_NATIVE_PLATFORM', os)
+  Object.assign(Platform, { OS: os, Version: os === 'android' ? 36 : '18.0' })
+  onTestFinished(() => {
+    Object.assign(Platform, original)
+    vi.unstubAllEnvs()
+  })
+}
 
 vi.mock('react-native', async (load) => {
   const rn = await load<typeof import('react-native')>()
@@ -246,14 +272,7 @@ export const layoutFrame = (deliver: () => void) =>
 export async function expectCapsuleAfterResize(host: 'GlassView' | 'BlurView' | 'View') {
   const onLayout = vi.fn()
   const { tree, find, style, tintLayers } = await loadGlass(
-    host === 'View'
-      ? {}
-      : {
-          [host]: host,
-          ...(host === 'BlurView' && process.env.TEST_NATIVE_PLATFORM === 'android'
-            ? { BlurTargetView: 'BlurTargetView' }
-            : {}),
-        },
+    host === 'View' ? {} : host === 'BlurView' ? nativeBlur : { GlassView: host },
     'light',
     'regular',
     { rounded: 'full', tint: 'ink', onLayout }

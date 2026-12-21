@@ -286,6 +286,35 @@ test('each compact disclosure has a real clipped native parent for its expanded 
   await act(async () => tree.unmount())
 })
 
+test('wrapping disclosures keep separate native hit regions and constrain long labels', async () => {
+  let tree!: TestRenderer.ReactTestRenderer
+  await act(async () => {
+    tree = TestRenderer.create(
+      <DisclosureRows wrap spacing={8}>
+        <button type="button">address</button>
+        <button type="button">hours</button>
+      </DisclosureRows>
+    )
+  })
+  try {
+    const [address, hours] = tree.root.findAllByType('button').map((node) => node.parent)
+    expect(address).not.toBe(hours)
+    expect(address?.parent?.props.style).toMatchObject({
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8,
+    })
+    for (const parent of [address, hours]) {
+      expect(parent?.props).toMatchObject({
+        collapsable: false,
+        style: { overflow: 'hidden', maxWidth: '100%' },
+      })
+    }
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
+
 test.each([
   { weights: undefined, expected: [2, 2, 0.8] },
   { weights: { supporting: 51, primary: 44, trailing: 5 }, expected: [51, 44, 5] },

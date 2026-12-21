@@ -16,6 +16,20 @@ function median(arr: number[]) {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
 }
 
+function checkTimeMs(diagnostics: string) {
+  const match = /^Check time:\s+(\d+(?:\.\d+)?)s\s*$/m.exec(diagnostics)
+  if (!match) throw new Error('Missing TypeScript check time in extended diagnostics')
+  return Number(match[1]) * 1000
+}
+
+test('converts TypeScript check time from seconds regardless of precision', () => {
+  expect(checkTimeMs('Check time:     2.46s')).toBe(2460)
+  expect(checkTimeMs('Check time:     0.774s\nEmit time:      0.001s')).toBe(774)
+  expect(() => checkTimeMs('Total time:     1.000s')).toThrow(
+    /Missing TypeScript check time/
+  )
+})
+
 // warm up, then take median of 5 runs
 runBaseline()
 const baselines = Array.from({ length: 5 }, runBaseline)
@@ -24,13 +38,10 @@ const baseline = median(baselines)
 console.info('baselines', baselines.join(', '), '→ median', baseline)
 
 test('performance of types', { timeout: 5 * 60 * 1000 }, async () => {
-  const out = execSync(`bun run typecheck --extendedDiagnostics || exit 0`, {
+  const out = execSync('bun run typecheck --extendedDiagnostics', {
     cwd: join(__dirname, '..', '..'),
   }).toString()
-  const [_, checkTime] = out.match(/Check time:\s+([^\s]+)/) ?? []
-  const [seconds, ms] = checkTime.replace('s', '').split('.')
-
-  const total = +seconds * 1000 + +ms * 10
+  const total = checkTimeMs(out)
 
   // uncached time to build the whole repo / time to run the baseline
   const initial = 2460 / 14

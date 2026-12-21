@@ -48,6 +48,21 @@ class GaugeTrackTest {
     return host
   }
 
+  @Test fun invalidProgressClearsThePreviousReadingAndAcceptsTheNextUpdate() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      scenario.onActivity {
+        val host = attachGauge(it, 48)
+        val track = host.getChildAt(0) as LinearProgressIndicator
+        for ((input, expected) in listOf(Double.NaN to 0, Double.POSITIVE_INFINITY to 10000,
+            Double.NEGATIVE_INFINITY to 0, 0.375 to 3750)) {
+          host.configuration.fraction = input
+          host.update()
+          assertEquals(expected, track.progress)
+        }
+      }
+    }
+  }
+
   @Test fun changingStyleOrAppearanceLaysOutTheNewTrackInAnUnchangedHost() {
     val runner = InstrumentationRegistry.getInstrumentation()
     ActivityScenario.launch(Activity::class.java).use { scenario ->

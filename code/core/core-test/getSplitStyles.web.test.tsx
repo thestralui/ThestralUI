@@ -13,9 +13,13 @@ import {
   insertFont,
   styled,
 } from '../web/src'
-import { getSplitStyles } from '../web/src'
 import { defaultComponentState } from '../web/src/defaultComponentState'
-import { getStyleValue, rulesForProperty, simplifiedGetSplitStyles } from './utils'
+import {
+  splitFixtureStyles,
+  getStyleValue,
+  rulesForProperty,
+  simplifiedGetSplitStyles,
+} from './utils'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig())
@@ -153,13 +157,13 @@ describe('getSplitStyles', () => {
     'numeric lineHeight %s is unitless in classes and inline',
     (lineHeight) => {
       for (const noClass of [false, true]) {
-        const result = getSplitStyles(
+        const result = splitFixtureStyles(
           { fontSize: 20, lineHeight },
           Text.staticConfig,
           {},
           '',
           defaultComponentState,
-          { noClass }
+          { isAnimated: false, noClass }
         )!
         if (noClass) {
           expect(result.style?.lineHeight).toBe(lineHeight)
@@ -182,13 +186,13 @@ describe('getSplitStyles', () => {
       ['1.5', '1.5'],
     ] as const) {
       const lineHeight = createVariable({ key: 'leading', name: 'leading', val: value })
-      const result = getSplitStyles(
+      const result = splitFixtureStyles(
         { fontSize: 20, lineHeight },
         Text.staticConfig,
         {},
         '',
         defaultComponentState,
-        { noClass: true, resolveValues: 'value' }
+        { isAnimated: false, noClass: true, resolveValues: 'value' }
       )!
       expect(result.style?.lineHeight).toBe(expected)
     }
@@ -205,13 +209,13 @@ describe('getSplitStyles', () => {
       ['tinyPixel', '1.5px'],
       ['pixels', '24px'],
     ] as const) {
-      const result = getSplitStyles(
+      const result = splitFixtureStyles(
         { fontFamily: 'leading-test', fontSize: 20, lineHeight },
         Text.staticConfig,
         {},
         '',
         defaultComponentState,
-        { noClass: true, resolveValues: 'value' }
+        { isAnimated: false, noClass: true, resolveValues: 'value' }
       )!
       expect(result.style?.lineHeight).toBe(expected)
       expect(font.lineHeight[lineHeight].val).toBe(
@@ -226,13 +230,13 @@ describe('getSplitStyles', () => {
       const theme = getConfig().themes.light!
       const background = theme.background!
       for (const resolveValues of ['auto', 'value'] as const) {
-        const result = getSplitStyles(
+        const result = splitFixtureStyles(
           { backgroundColor: input === 'variable' ? background : '$background' },
           View.staticConfig,
           theme,
           'light',
           defaultComponentState,
-          { noClass: true, resolveValues }
+          { isAnimated: false, noClass: true, resolveValues }
         )!
         expect(result.style?.backgroundColor).toBe(
           resolveValues === 'auto' ? background.variable : background.val
@@ -243,13 +247,13 @@ describe('getSplitStyles', () => {
 
   test('inline rotation preserves CSS variables', () => {
     const angle = createVariable({ key: 'angle', name: 'angle', val: '45deg' })
-    const result = getSplitStyles(
+    const result = splitFixtureStyles(
       { rotate: angle },
       View.staticConfig,
       {},
       'light',
       defaultComponentState,
-      { noClass: true, resolveValues: 'auto' }
+      { isAnimated: false, noClass: true, resolveValues: 'auto' }
     )!
     expect(result.style?.transform).toBe(`rotate(${angle.variable})`)
   })
@@ -564,7 +568,7 @@ describe('getSplitStyles', () => {
     // when using an inline animation driver (noClass: true), dark should
     // de-opt to inline styles rather than CSS classes, so the animation driver
     // manages the theme-appropriate value directly
-    const darkResult = getSplitStyles(
+    const darkResult = splitFixtureStyles(
       {
         backgroundColor: 'red dark:blue',
       },
@@ -598,7 +602,7 @@ describe('getSplitStyles', () => {
     expect(themeMediaKey).toBeUndefined()
 
     // in light theme, the dark clause should not apply
-    const lightResult = getSplitStyles(
+    const lightResult = splitFixtureStyles(
       {
         backgroundColor: 'red dark:blue',
       },

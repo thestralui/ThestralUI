@@ -3,6 +3,7 @@ process.env.THESTRALUI_TARGET = 'web'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import {
   ThestralUIProvider,
+  type ThestralUIWebElement,
   createRefComponent,
   createThestralUI,
 } from '@thestralui/core'
@@ -38,7 +39,7 @@ test('createRefComponent passes the ref prop to the render function', () => {
 })
 
 test('Dialog.Portal forwards the consumer ref to its frame', async () => {
-  const consumerRef = React.createRef<HTMLDivElement>()
+  const consumerRef = React.createRef<ThestralUIWebElement<HTMLDivElement>>()
 
   render(
     <ThestralUIProvider config={config} defaultTheme="light">

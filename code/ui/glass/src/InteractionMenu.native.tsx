@@ -1,4 +1,4 @@
-import { View } from '@thestralui/core'
+import { isAndroid, View } from '@thestralui/core'
 import { optionalNativeView } from './optionalNativeView'
 import * as Drawn from './DrawnInteractionMenu'
 import type { ContextMenuProps, EditMenuProps } from './interactionTypes'
@@ -52,11 +52,13 @@ function SystemInteraction({
   )
 }
 
+// A pending hold and its open menu belong to the original Android trigger.
+// Retire the presentation when a list rebinds that trigger to another item.
 export function ContextMenu(props: ContextMenuProps) {
   return Host ? (
     <SystemInteraction key={props.testID} {...props} mode="context" />
   ) : (
-    <Drawn.ContextMenu {...props} />
+    <Drawn.ContextMenu key={isAndroid ? props.testID : undefined} {...props} />
   )
 }
 
@@ -64,6 +66,6 @@ export function EditMenu(props: EditMenuProps) {
   return Host ? (
     <SystemInteraction key={props.testID} {...props} mode="edit" />
   ) : (
-    <Drawn.EditMenu {...props} />
+    <Drawn.EditMenu key={isAndroid ? props.testID : undefined} {...props} />
   )
 }

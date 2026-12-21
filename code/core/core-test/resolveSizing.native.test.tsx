@@ -3,10 +3,10 @@ process.env.THESTRALUI_TARGET = 'native'
 // native twin of resolveSizing.web.test.tsx: the derivation reads the same
 // platform-invariant type keys, so the numbers agree on both targets.
 
-import { expect, test } from 'vitest'
+import { expect, expectTypeOf, test } from 'vitest'
 
 import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, getConfig, resolveSizing } from '../web/src'
+import { createThestralUI, getConfig, resolveSizing, type SizingEnv } from '../web/src'
 
 createThestralUI(defaultConfig as any)
 
@@ -17,6 +17,13 @@ const env = {
   tokens: conf.tokensParsed,
   font: conf.fontsParsed[conf.defaultFontToken],
 }
+
+test('the active font works without app-level type registration', () => {
+  expectTypeOf(env.font).toExtend<NonNullable<SizingEnv['font']>>()
+  expectTypeOf<{ size: { md: boolean } }>().not.toExtend<NonNullable<SizingEnv['font']>>()
+  const font = { ...env.font, lineHeight: { ...env.font.lineHeight, sm: 26 } }
+  expect(resolveSizing('md', { ...env, font })).toMatchObject({ height: 42 })
+})
 
 test('rungs derive the frozen px', () => {
   expect(resolveSizing('md', env)).toMatchObject({ height: 36, icon: 16, square: 22 })

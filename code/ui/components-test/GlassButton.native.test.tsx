@@ -1,7 +1,13 @@
 import type { Token } from '@thestralui/core'
 import { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import { hostChildren, loadGlass, pressControl } from './glassNativeFixture'
+import {
+  hostChildren,
+  loadGlass,
+  mockGlassPlatform,
+  nativeBlur,
+  pressControl,
+} from './glassNativeFixture'
 
 test('a regular titled button passes its symbol ink to its single native control', async () => {
   const { tree, find } = await loadGlass(
@@ -366,7 +372,7 @@ test('a disabled native button has no activation callback', async () => {
 test('older runtimes use the drawn control and preserve its press action', async () => {
   const action = vi.fn()
   const { tree, find, style } = await loadGlass(
-    { BlurView: 'BlurView' },
+    nativeBlur,
     'light',
     'regular',
     async (_Glass, View) => {
@@ -383,7 +389,9 @@ test('older runtimes use the drawn control and preserve its press action', async
   expect(hostChildren(surface).map((child) => child.props.testID)).toContain(
     'fallback-label'
   )
-  expect(style(surface).minHeight).toBe(44)
+  expect(style(surface).minHeight).toBe(
+    process.env.TEST_NATIVE_PLATFORM === 'android' ? 48 : 44
+  )
   await pressControl(surface)
   expect(action).toHaveBeenCalledOnce()
   await act(async () => tree.unmount())
@@ -441,6 +449,7 @@ test('iOS 26 binaries missing native modules retain plain content and a working 
 })
 
 test('button and picker send the same themed role to their UIKit controls', async () => {
+  mockGlassPlatform('ios')
   const scene = await loadGlass(
     { NativeButton: 'GlassButtonView', NativeInput: 'SystemInputView' },
     'light',

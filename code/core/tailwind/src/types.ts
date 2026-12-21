@@ -1,7 +1,9 @@
 import type {
   FrontendHTMLTag,
   FrontendStaticConfig,
+  StyleFrontend,
 } from '@thestralui/core/internal-runtime'
+import type { TransitionObjectBase } from '@thestralui/style-grammar/transitions'
 import type {
   AriaAttributes,
   ComponentPropsWithoutRef,
@@ -22,6 +24,20 @@ import type {
   ViewProps as ReactNativeViewProps,
   ViewStyle,
 } from '@thestralui/react-native-types'
+
+// Preserve the component transition contract recursively without importing
+// the regular frontend's component and style declarations. Its transition
+// value combines preset names (string without a registered driver) and an
+// open CSS string. Keep both for exact prop compatibility.
+type TailwindTransitionConfig = {
+  [Key in keyof TransitionObjectBase]: Key extends 'enter' | 'exit'
+    ? TailwindTransition
+    : TransitionObjectBase[Key]
+}
+type TailwindTransition =
+  | string
+  | (string & {})
+  | (TailwindTransitionConfig & { [property: string]: unknown })
 
 type WebEventProps = {
   onMouseEnter?: HTMLAttributes<HTMLDivElement>['onMouseEnter']
@@ -104,6 +120,7 @@ type TailwindCommonProps = AriaAttributes &
       | { top?: number; left?: number; bottom?: number; right?: number }
       | null
     animatedBy?: string | null
+    transition?: TailwindTransition | null
     onPress?: PressableProps['onPress']
     onLongPress?: PressableProps['onLongPress']
     onPressIn?: PressableProps['onPress']
@@ -198,7 +215,7 @@ export interface TailwindComponent<
 > extends FunctionComponent<
   NonStyleProps & TailwindStyleProps & VariantProps & { ref?: ReactRef<Ref> }
 > {
-  staticConfig: FrontendStaticConfig
+  staticConfig: FrontendStaticConfig & { styleFrontend: Required<StyleFrontend> }
   /** phantom carrier so `styled()` can recover the parts of a parent component */
   __tailwind?: { ref: Ref; props: NonStyleProps; variants: VariantProps }
 }

@@ -4,7 +4,7 @@ import { getVariableValue, useTheme, useThemeScheme } from '@thestralui/core'
 import {
   createContext,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -53,7 +53,11 @@ export function ActionPresentationProvider({ children }: PropsWithChildren) {
     (scheme === 'dark' ? theme.accentSoft : undefined) ?? theme.accent
   )
   const actionColor = typeof accent === 'string' ? accent : undefined
-  const [visible, setVisible] = useState<Presentation | null>(null)
+  const [visible, setVisible] = useState<{ id: number; surface: Presentation } | null>(
+    null
+  )
+  const mounted = useRef(true)
+  const sequence = useRef(0)
   const pending = useRef<Presentation | 'system' | null>(null)
   const actions = useMemo<PresentationActions>(() => {
     async function showSystem<Result>(present: () => Promise<Result>) {
@@ -68,13 +72,17 @@ export function ActionPresentationProvider({ children }: PropsWithChildren) {
     function show(next: Presentation) {
       if (pending.current) throw new Error('Another presentation is active.')
       pending.current = next
-      setVisible(next)
+      // A dismissal and its replacement can be batched into one render.
+      // Each request needs its own field values, errors and chooser state.
+      setVisible({ id: ++sequence.current, surface: next })
     }
-    function dismiss() {
+    function dismiss(surface: Presentation) {
+      if (pending.current !== surface) return
       pending.current = null
       setVisible(null)
     }
     const dialog = async (kind: 'alert' | 'actionSheet', request: AlertRequest) => {
+      if (!mounted.current) return { action: null, values: {} }
       checkDialog(request)
       const system = getSystemPresentation()
       if (system) {
@@ -88,20 +96,27 @@ export function ActionPresentationProvider({ children }: PropsWithChildren) {
         getWindowAlert(request, scheme === 'dark', actionColor, { title, body, label })
       if (alert) return showSystem(alert)
       return new Promise<DialogResult>((resolve) => {
-        show({
+        const surface: Presentation = {
           kind,
-          request,
+          // An open dialog owns the choices and editor identities it displayed.
+          request: {
+            ...request,
+            actions: request.actions.map((action) => ({ ...action })),
+            fields: request.fields?.map((field) => ({ ...field })),
+          },
           finish(result) {
-            dismiss()
+            dismiss(surface)
             resolve(result)
           },
-        })
+        }
+        show(surface)
       })
     }
     return {
       alert: (request) => dialog('alert', request),
       actionSheet: (request) => dialog('actionSheet', request),
       async share(request) {
+        if (!mounted.current) return { completed: false, activityType: null }
         if (!request.items.length || request.items.some((item) => !item.value))
           throw new Error('Sharing requires a nonempty item.')
         const system = getSystemPresentation()
@@ -109,32 +124,41 @@ export function ActionPresentationProvider({ children }: PropsWithChildren) {
         const share = getDirectShare(request)
         if (share) return showSystem(share)
         return new Promise<ShareResult>((resolve) => {
-          show({
+          const surface: Presentation = {
             kind: 'share',
-            request,
+            // Keep the preview and eventual chooser payload in sync even if
+            // the caller reuses the list while the preview is open.
+            request: {
+              ...request,
+              items: request.items.map((item) => ({ ...item })),
+              excludedActivityTypes: request.excludedActivityTypes?.slice(),
+            },
+            isActive: () => pending.current === surface,
             finish(result) {
-              dismiss()
+              dismiss(surface)
               resolve(result)
             },
-          })
+          }
+          show(surface)
         })
       },
     }
   }, [scheme, actionColor, title, body, label])
-  useEffect(
-    () => () => {
+  useLayoutEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
       const current = pending.current
       if (current === 'system') return
       if (current?.kind === 'share')
         current.finish({ completed: false, activityType: null })
       else current?.finish({ action: null, values: {} })
-    },
-    []
-  )
+    }
+  }, [])
   return (
     <PresentationContext.Provider value={actions}>
       {children}
-      {visible && <PresentationSurface presentation={visible} />}
+      {visible && <PresentationSurface key={visible.id} presentation={visible.surface} />}
     </PresentationContext.Provider>
   )
 }

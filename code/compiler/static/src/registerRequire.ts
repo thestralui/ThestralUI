@@ -5,7 +5,10 @@ import { createRequire } from 'node:module'
 
 import { esbuildIgnoreFilesRegex } from './extractor/bundle'
 import { requireThestralUICore } from './helpers/requireThestralUICore'
-import { getNativeColorFactories } from '@thestralui/react-native-web-lite/nativeColors'
+import {
+  getNativeColorFactories,
+  getNativeEvaluationPlatform,
+} from '@thestralui/react-native-web-lite/nativeColors'
 import {
   getStaticEvaluationModuleReplacement,
   isIgnoredStaticEvaluationModule,
@@ -240,10 +243,16 @@ export function registerRequire(
     }
 
     if (platform === 'native' && path === 'react-native') {
-      return (nativeModule ||= {
-        ...og.apply(this, ['@thestralui/react-native-web-lite']),
-        ...getNativeColorFactories(nativePlatform || process.env.EXPO_OS || 'ios'),
-      })
+      if (!nativeModule) {
+        const host = og.apply(this, ['@thestralui/react-native-web-lite'])
+        const device = nativePlatform || process.env.EXPO_OS || 'ios'
+        nativeModule = {
+          ...host,
+          Platform: { ...host.Platform, ...getNativeEvaluationPlatform(device) },
+          ...getNativeColorFactories(device),
+        }
+      }
+      return nativeModule
     }
 
     if (

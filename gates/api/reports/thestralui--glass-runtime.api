@@ -299,6 +299,10 @@ MapProps = export type MapProps = {
         zoomIn: string;
         zoomOut: string;
         cluster?: (count: number) => string;
+        /** The localized number painted inside a group of places. */
+        count?: (count: number) => string;
+        /** Dismiss the place list when zoom cannot separate its markers. */
+        cancel?: string;
     };
     /** Optional georeferenced image of a service area, in XYZ tile coordinates. */
     basemap?: {

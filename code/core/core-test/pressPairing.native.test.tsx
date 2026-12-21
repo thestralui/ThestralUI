@@ -249,7 +249,6 @@ describe('responder press events pair pressIn with one pressOut', () => {
     const rendered = await render(
       <View
         testID="row"
-        minPressDuration={0}
         onPress={() => {}}
         onPressIn={onPressIn}
         onPressOut={onPressOut}
@@ -336,12 +335,7 @@ describe('responder press events pair pressIn with one pressOut', () => {
     const onPressIn = vi.fn()
     const onPressOut = vi.fn()
     const rendered = await render(
-      <View
-        minPressDuration={0}
-        onPress={onPress}
-        onPressIn={onPressIn}
-        onPressOut={onPressOut}
-      />
+      <View onPress={onPress} onPressIn={onPressIn} onPressOut={onPressOut} />
     )
     const responder = responderNode(rendered)
     await act(async () => {
@@ -365,7 +359,6 @@ describe('responder press events pair pressIn with one pressOut', () => {
     const rendered = await render(
       <View
         testID="row"
-        minPressDuration={0}
         onPress={onPress}
         onPressIn={onPressIn}
         onPressOut={onPressOut}

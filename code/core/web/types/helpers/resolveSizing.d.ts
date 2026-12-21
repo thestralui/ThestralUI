@@ -1,10 +1,10 @@
-import type { ComponentSize, Font, GenericSizing, ThestralUIConfig, TokensParsed } from '../types.js';
+import type { ComponentSize, Font, Fonts, GenericFont, GenericSizing, ThestralUIConfig, TokensParsed } from '../types.js';
 /** the env slice resolveSizing reads: a styled.dynamic env or hand-built */
 export type SizingEnv = {
     sizing: GenericSizing;
     fonts: ThestralUIConfig['fonts'];
     tokens: TokensParsed;
-    font?: Font;
+    font?: [Fonts] extends [never] ? GenericFont : Font;
 };
 /**
  * the default control ladder, transcribed from the Button frame/text tables

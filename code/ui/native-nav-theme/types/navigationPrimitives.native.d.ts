@@ -1,3 +1,7 @@
+import { type View } from 'react-native';
+export declare function hideSearchKeyboard(row: View, restoring?: boolean): boolean;
+export declare function focusSelectedTab(view: View): (() => void) | undefined;
+export declare function enterKeyType(): "default" | "none";
 export declare function useVoiceOver(): boolean;
 export declare function PortraitImage({ uri, onError }: {
     uri: string;

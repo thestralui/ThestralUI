@@ -3,16 +3,17 @@
 // capability matrix (detected RN minor, no fallback) and drops with a note —
 // never a silent approximation, never a leak to the host.
 
+import { splitFixtureStyles } from './utils'
 import { beforeAll, expect, test } from 'vitest'
 import config from '../config-default'
-import { View, createThestralUI, getSplitStyles } from '../web/src'
+import { View, createThestralUI } from '../web/src'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig() as any)
 })
 
 const split = (props: Record<string, any>) =>
-  getSplitStyles(
+  splitFixtureStyles(
     props,
     View.staticConfig,
     undefined as any,

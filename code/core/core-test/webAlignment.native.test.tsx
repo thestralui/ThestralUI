@@ -24,7 +24,10 @@ import config from '../config-default'
 
 const nativeConfig = createThestralUI(config.getDefaultThestralUIConfig('native'))
 
-function getSplitStylesFor(props: Record<string, any>, Component = View) {
+function getSplitStylesFor(
+  props: Record<string, any>,
+  Component: typeof View | typeof Text = View
+) {
   return getSplitStyles(
     props,
     Component.staticConfig,
@@ -52,21 +55,38 @@ function getSplitStylesFor(props: Record<string, any>, Component = View) {
 const TextAncestor = React.createContext(false)
 
 function OptimizedViewProbe({ viewProps }: { viewProps: Record<string, any> }) {
-  return createOptimizedView(
-    null,
-    viewProps,
-    { TextAncestor },
-    false
-  ) as React.ReactElement<any>
+  return createOptimizedView(null, viewProps, { TextAncestor }, false)
 }
 
 function getOptimizedViewProps(viewProps: Record<string, any>) {
-  const { UNSAFE_getByType } = render(<OptimizedViewProbe viewProps={viewProps} />)
+  const { UNSAFE_root } = render(<OptimizedViewProbe viewProps={viewProps} />)
 
-  return UNSAFE_getByType('RCTView').props
+  const hosts = UNSAFE_root.findAll((node) => Object.is(node.type, 'RCTView'))
+  expect(hosts).toHaveLength(1)
+  return hosts[0].props
 }
 
 describe('Web Alignment - Native Accessibility Mapping', () => {
+  test('a slider reaches the native host with one Android adjustment path', () => {
+    const onAccessibilityAction = () => {}
+    const actions = [{ name: 'increment' }, { name: 'decrement' }]
+    const host = getOptimizedViewProps({
+      role: 'slider',
+      'aria-valuemin': 0,
+      'aria-valuenow': 3,
+      'aria-valuemax': 6,
+      accessibilityActions: actions,
+      onAccessibilityAction,
+      accessible: true,
+    })
+    expect(host.role).toBe('slider')
+    expect(host.accessibilityRole).toBe(isAndroid ? undefined : 'adjustable')
+    expect(host.accessibilityValue).toMatchObject({ min: 0, now: 3, max: 6 })
+    expect(host.accessible).toBe(true)
+    expect(host.accessibilityActions).toBe(actions)
+    expect(host.onAccessibilityAction).toBe(onAccessibilityAction)
+  })
+
   test('the optimized host receives the resolved role, state, modal flag and focusability', () => {
     const page = render(
       <ThestralUIProvider config={nativeConfig} defaultTheme="light">
@@ -168,6 +188,25 @@ describe('Web Alignment - Native Accessibility Mapping', () => {
 
       expect(result.viewProps['aria-live']).toBe('polite')
     })
+
+    test.each(['polite', 'assertive', 'off'])(
+      'Android text maps a %s live region directly on the changing label',
+      (mode) => {
+        for (const value of ['Guests · 2', 'Guests · 11']) {
+          const { viewProps } = getSplitStylesFor(
+            { 'aria-live': mode, 'aria-label': value },
+            Text
+          )
+          expect(viewProps['aria-label']).toBe(value)
+          if (isAndroid) {
+            expect(viewProps.accessibilityLiveRegion).toBe(mode === 'off' ? 'none' : mode)
+            expect(viewProps['aria-live']).toBeUndefined()
+          } else {
+            expect(viewProps['aria-live']).toBe(mode)
+          }
+        }
+      }
+    )
 
     test('aria-valuemin/max/now/text are passed through on native', () => {
       const result = getSplitStylesFor({

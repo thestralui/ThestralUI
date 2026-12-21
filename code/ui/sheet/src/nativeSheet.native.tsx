@@ -1,7 +1,11 @@
 import { createRefComponent } from '@thestralui/core'
 import type { ViewInstance as View } from '@thestralui/react-native-types'
 import { useMemo, useRef, useState } from 'react'
-import { getMaterialSheet, supportsMaterialSheet } from './materialSheet.native'
+import {
+  getMaterialSheet,
+  hasMaterialSheetPaneTitle,
+  supportsMaterialSheet,
+} from './materialSheet.native'
 import { Platform } from 'react-native'
 import { SheetNativeSystemContext, SheetProvider, useSheetContext } from './SheetContext'
 import type {
@@ -42,6 +46,13 @@ export function getNativeSheet(platform: SheetNativePlatforms, props?: SheetProp
     }
   }
   return nativeSheets[platform] ?? null
+}
+
+/** Whether the native sheet publishes its label as an Android pane title.
+ * Callers can omit their own title announcement when Android owns it. */
+export function hasNativeSheetPaneTitle(props?: SheetProps): boolean {
+  const renderer = getNativeSheet('android', props)
+  return !!renderer && renderer === installedMaterialSheet && hasMaterialSheetPaneTitle()
 }
 
 export function setupNativeSheet(

@@ -83,6 +83,11 @@
       "outputs": [],
       "cache": false
     },
+    "test:android": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "cache": false
+    },
     "clean": {
       "outputs": ["dist/**/*"],
       "cache": false

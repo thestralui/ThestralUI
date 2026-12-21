@@ -2,6 +2,7 @@
 // matching semantic token. Keep destructive ink legible in each scheme.
 export const presentationPalette = {
   destructive: { dark: '#ffaaa4', light: '#a32d25' },
+  disabledDestructive: { dark: '#d48d88', light: '#96544e' },
   scrim: 'rgba(0,0,0,0.32)',
 } as const
 

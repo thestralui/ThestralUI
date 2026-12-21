@@ -2,7 +2,7 @@ import type { ViewProps } from '@thestralui/web';
 import type { ImageResizeMode, ImageSourcePropType, Image as RNImage, ImageAndroid as RNImageAndroid, ImageProps as RNImageProps } from '@thestralui/react-native-types';
 type RNImageType = typeof RNImage;
 type KeyofViewProps = keyof ViewProps;
-export type ImageProps = ViewProps & Omit<RNImageProps, KeyofViewProps | 'source' | 'resizeMode' | 'style'> & {
+export type ImageProps = ViewProps & Omit<RNImageProps, KeyofViewProps | 'src' | 'source' | 'resizeMode' | 'style'> & {
     /**
      * The image source URL or require() result.
      * Preferred over `source` for better web alignment.

@@ -83,6 +83,8 @@ test.each(['dark', 'light'] as const)(
         'Cancel',
       ])
         expect(style(textHost(value)).color).toBe(ink)
+      expect(textHost('Venue').props.selectable).toBe(false)
+      expect(textHost('Amber Window').props.selectable).toBe(true)
       const frames = tree.root.findAll((node) => isNativeHost(node, 'View')).map(style)
       expect(frames).toEqual(
         expect.arrayContaining([

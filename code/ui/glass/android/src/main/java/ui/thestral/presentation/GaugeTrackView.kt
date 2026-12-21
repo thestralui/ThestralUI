@@ -11,9 +11,11 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
+import expo.modules.kotlin.types.OptimizedRecord
 import expo.modules.kotlin.views.ExpoView
 import kotlin.math.roundToInt
 
+@OptimizedRecord
 class GaugeConfiguration : Record {
   @Field var fraction = 0.0
   @Field var variant = "linear"
@@ -75,7 +77,8 @@ class GaugeTrackView(context: Context, appContext: AppContext) : ExpoView(contex
     widget.setIndicatorColor(color)
     widget.trackColor = ColorUtils.setAlphaComponent(color, 65)
     widget.layoutDirection = if (config.direction == "rtl") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-    val progress = (config.fraction.coerceIn(0.0, 1.0) * widget.max).roundToInt()
+    val fraction = if (config.fraction.isNaN()) 0.0 else config.fraction.coerceIn(0.0, 1.0)
+    val progress = (fraction * widget.max).roundToInt()
     if (widget.progress != progress) {
       widget.setProgressCompat(progress, false)
       // Material's queued spring can replay its starting value on the next frame,

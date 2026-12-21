@@ -1,7 +1,8 @@
 process.env.THESTRALUI_TARGET = 'native'
 
+import { splitFixtureStyles } from './utils'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { View, Text, createThestralUI, getSplitStyles, styled } from '../web/src'
+import { View, Text, createThestralUI, styled } from '../web/src'
 import { getStyleTokenProvenance } from '../web/src/helpers/styleProvenance'
 import { describe, expect, test } from 'vitest'
 
@@ -29,7 +30,7 @@ function splitInspect(
   props: Record<string, any>,
   staticConfig = View.staticConfig
 ) {
-  const result = getSplitStyles(
+  const result = splitFixtureStyles(
     props,
     staticConfig,
     config.themes[themeName] ?? {},
@@ -41,7 +42,8 @@ function splitInspect(
     undefined,
     undefined,
     undefined
-  )!
+  )
+  if (!result.style) throw new Error('Token provenance requires resolved inline styles')
   return {
     resolved: result.style,
     provenance: getStyleTokenProvenance(result.style),
@@ -134,7 +136,7 @@ if (provenanceEnabled) {
 
     test('a media-selected token overrides the base token in provenance', () => {
       // media state is easiest to force through the low-level splitter.
-      const result = getSplitStyles(
+      const result = splitFixtureStyles(
         { backgroundColor: 'background sm:color' },
         View.staticConfig,
         {} as any,

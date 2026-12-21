@@ -2,7 +2,11 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import React from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import { stylePropsBuilder } from 'react-native-reanimated/src/common/style/propsBuilder'
+
+// Run the actual native source against its own shipped declaration.
+const { stylePropsBuilder } = await vi.importActual<
+  typeof import('react-native-reanimated/lib/typescript/common/style/propsBuilder')
+>('react-native-reanimated/src/common/style/propsBuilder')
 
 let mapper: (() => Record<string, unknown>) | undefined
 

@@ -61,6 +61,7 @@ describe('native opaque theme colors', () => {
       })
       function Consumer() {
         const theme = useTheme()
+        if (!theme.color) throw new Error('Expected the platform color token')
         themeColor = theme.color.get('web')
         nativeThemeColor = theme.color.get()
         return (

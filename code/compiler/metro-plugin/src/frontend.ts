@@ -254,6 +254,18 @@ function compilerTarget(platform: string | null): CompilerTarget {
   return platform === 'web' ? 'web' : 'native'
 }
 
+function projectOptions(
+  options: Partial<ThestralUIOptions> = {},
+  platform: string | null
+): Partial<ThestralUIOptions> {
+  // The compiler has a single native target, but config tokens can depend
+  // on Platform.OS. Preserve Metro's device choice throughout evaluation.
+  if (platform === 'ios' || platform === 'android' || platform === 'macos') {
+    return { ...options, nativePlatform: platform }
+  }
+  return options
+}
+
 function retainsLiveGraph(options: MetroCompilerScanOptions): boolean {
   return options.dev && options.hot
 }
@@ -348,7 +360,11 @@ export class MetroCompilerFrontend {
       try {
         const id = await realpath(file)
         if (!entryRoots.includes(id)) speculativeRoots.add(id)
-      } catch {}
+      } catch {
+        // A candidate can disappear between the directory walk and realpath.
+        // Required imports still go through the entry closure below.
+        continue
+      }
     }
     for (const watcher of this.#watchers.values()) watcher.close()
     this.#watchers.clear()
@@ -692,8 +708,8 @@ export class MetroCompilerFrontend {
     return Static.loadCompilerProject({
       root: this.config.projectRoot,
       target,
-      options: this.config.thestraluiOptions ?? {},
-      hostVersions: compilerImplementationVersions,
+      options: projectOptions(this.config.thestraluiOptions, options.platform),
+      hostVersions: [...compilerImplementationVersions, options.platform ?? 'default'],
       missingProjectMessage:
         'Unable to load the ThestralUI project for Metro compilation',
       generation: (projectInfo, componentModules, normalizedOptions) => {
@@ -702,6 +718,7 @@ export class MetroCompilerFrontend {
             cacheVersion: METRO_COMPILER_CACHE_VERSION,
             compilerImplementationVersions,
             componentModules,
+            nativePlatform: normalizedOptions.nativePlatform,
             configCss: projectInfo.thestraluiConfig?.getCSS?.() ?? '',
             disablePartialExtraction: !!normalizedOptions.disablePartialExtraction,
             experimentalNativeFastPath:
@@ -899,13 +916,17 @@ export class MetroCompilerFrontend {
     ) {
       return
     }
-    const target = compilerTarget(this.#scanOptions.platform)
+    const platform = this.#scanOptions.platform
+    const target = compilerTarget(platform)
     const materialized = materializeModule(graph, id)
     // Metro has no module runner; packages a file uses that are not in
     // `components` evaluate under the static-evaluation require hooks, once
     await this.#discovery.prepare(materialized, registry, ({ id: moduleId }) =>
       Static.evaluateComponentModule(
-        { ...this.config.thestraluiOptions, platform: target },
+        {
+          ...projectOptions(this.config.thestraluiOptions, platform),
+          platform: target,
+        },
         moduleId
       )
     )

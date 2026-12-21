@@ -1,4 +1,9 @@
-import { ThestralUIProvider, createThestralUI, html } from '@thestralui/core'
+import {
+  ThestralUIProvider,
+  type ThestralUIWebElement,
+  createThestralUI,
+  html,
+} from '@thestralui/core'
 import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
 import { expect, test, vi } from 'vitest'
@@ -8,7 +13,7 @@ import { getDefaultThestralUIConfig } from '../config-default'
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 
 test('the Strict DOM platform fixture renders and interacts on web', () => {
-  const mainRef = createRef<HTMLElement>()
+  const mainRef = createRef<ThestralUIWebElement>()
   const onClick = vi.fn()
   const { getByLabelText, getByRole } = render(
     <ThestralUIProvider config={config} defaultTheme="light">

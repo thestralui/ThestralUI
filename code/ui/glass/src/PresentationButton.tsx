@@ -1,9 +1,10 @@
-import { presentationCorners } from './presentationMetrics'
+import { minimumControlSize, presentationCorners } from './presentationMetrics'
 import { ButtonFrame } from '@thestralui/button'
 import { isAndroid, styled } from '@thestralui/core'
 
 export const PresentationButton = styled(ButtonFrame, {
-  minHeight: 44,
+  minHeight: minimumControlSize,
+  minWidth: isAndroid ? minimumControlSize : undefined,
   borderWidth: 0,
   borderRadius: presentationCorners.button,
   backgroundColor: 'background hover:background-hover press:background-press',

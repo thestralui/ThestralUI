@@ -1,4 +1,11 @@
-import { Alert, Platform, Share } from 'react-native'
+import {
+  Alert,
+  findNodeHandle,
+  Platform,
+  Share,
+  type AccessibilityActionEvent,
+  type LayoutChangeEvent,
+} from 'react-native'
 import type {
   AlertRequest,
   DialogResult,
@@ -51,8 +58,16 @@ export function getWindowAlert(
     | undefined
   if (material)
     return async (): Promise<DialogResult> => {
-      const labels = request.actions.map((action) => action.title)
-      const cancelIndex = request.actions.findIndex((action) => action.role === 'cancel')
+      // Android returns a position. Resolve it against the choices that
+      // were shown, even if the caller has since reused the action list.
+      const ids: string[] = []
+      const labels: string[] = []
+      let cancelIndex = -1
+      for (const { id, title, role } of request.actions) {
+        if (role === 'cancel') cancelIndex = ids.length
+        ids.push(id)
+        labels.push(title)
+      }
       const index =
         material.themedAlert && typography
           ? await material.themedAlert({
@@ -72,7 +87,7 @@ export function getWindowAlert(
               dark,
               actionColor ?? null
             )
-      return { action: index == null ? null : request.actions[index].id, values: {} }
+      return { action: index == null ? null : (ids[index] ?? null), values: {} }
     }
   return () =>
     new Promise<DialogResult>((resolve) => {
@@ -80,10 +95,10 @@ export function getWindowAlert(
       Alert.alert(
         request.title,
         request.message,
-        request.actions.map((action) => ({
-          text: action.title,
-          style: action.role ?? 'default',
-          onPress: () => finish(action.id),
+        request.actions.map(({ id, title, role }) => ({
+          text: title,
+          style: role ?? 'default',
+          onPress: () => finish(id),
         })),
         { cancelable: true, onDismiss: () => finish(null) }
       )
@@ -92,6 +107,28 @@ export function getWindowAlert(
 
 export function getDirectShare(request: ShareRequest) {
   if (Platform.OS === 'android' && request.direct) return shareOptions(request)[0].run
+}
+
+// A reader's long press has no touch coordinates for Android's word picker.
+// Leave physical selection to TextView and select the whole item for this action.
+export function shareTextActions(value: string) {
+  const material =
+    Platform.OS === 'android' && (globalThis as any).expo?.modules?.ThestralMaterial
+  if (!value || !material?.selectShareText) return
+  return {
+    ...(material.prepareShareText && {
+      onLayout(event: LayoutChangeEvent) {
+        const tag = findNodeHandle(event.currentTarget)
+        if (tag != null) void material.prepareShareText(tag, value).catch(() => {})
+      },
+    }),
+    accessibilityActions: [{ name: 'longpress' }],
+    onAccessibilityAction(event: AccessibilityActionEvent) {
+      if (event.nativeEvent.actionName !== 'longpress') return
+      const tag = findNodeHandle(event.currentTarget)
+      if (tag != null) void material.selectShareText(tag, value).catch(() => {})
+    },
+  }
 }
 
 export function shareOptions(request: ShareRequest): ShareOption[] {

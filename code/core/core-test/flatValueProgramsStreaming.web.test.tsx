@@ -84,7 +84,7 @@ function chunksSpanned(chunks: string[], block: string): number {
 }
 
 async function streamWithSuspense(shellProps: object, lateProps: object) {
-  const streamConfig = createThestralUI(config.getDefaultThestralUIConfig() as any)
+  const streamConfig = createThestralUI(config.getDefaultThestralUIConfig())
   let ready = false
   let release!: () => void
   const waiting = new Promise<void>((resolve) => {

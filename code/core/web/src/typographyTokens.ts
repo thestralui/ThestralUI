@@ -72,6 +72,8 @@ export interface TypographyOptions {
   platform?: Platform
   /** Increase the role weight when the user requests heavier text. */
   boldText?: boolean
+  /** Use accessibility line metrics. The provider follows the Android system setting. */
+  largeText?: boolean
   bodyFamily?: string
   headingFamily?: string
   wide?: boolean
@@ -99,7 +101,7 @@ function usesArabicScript(language: string | undefined) {
 export function getTypography(
   name: TypographyRole,
   options: TypographyOptions = {},
-  layout?: 'compactTab'
+  layout?: 'compactTab' | 'choice' | 'insetChoice' | 'preview'
 ) {
   const entry = options.roles?.[name]
     ? { ...roles[name], ...options.roles[name] }
@@ -123,10 +125,35 @@ export function getTypography(
     compactTab && target !== 'web'
       ? Math.min(entry.maxFontSizeMultiplier || Infinity, tabLimit / size)
       : entry.maxFontSizeMultiplier
-  const lineHeight = Math.round(size * entry.leading * 100) / 100
-  const letterSpacing = usesArabicScript(options.language)
-    ? 0
-    : entry.letterSpacing * scale
+  const arabic = usesArabicScript(options.language)
+  // Android converts the font size and the line height from sp independently.
+  // At 200% a 23.4 sp label can have a 76 px line for 72 px type at xhdpi.
+  // RN's fixed line span also replaces the font padding. Display sizes are
+  // beyond the steepest part of the sp curve, but the default hero leading
+  // still clips dots under the baseline. Keep existing, more generous roles.
+  const arabicLeading = entry.family === 'body' ? 2 : name === 'hero' ? 1.55 : 0
+  const leading =
+    target === 'android' && arabic && options.largeText && !compactTab
+      ? Math.max(arabicLeading, entry.leading)
+      : entry.leading
+  const lineHeight = Math.round(size * leading * 100) / 100
+  // An inset choice reserves space around its label. Extend Android's
+  // drawing bounds into that space for marks at the start of a wrapped
+  // line and for the system high-contrast outline. Matching margins keep
+  // the text advance, wrapping width and control height unchanged.
+  const inkInset =
+    target === 'android' && name === 'label' && layout === 'insetChoice'
+      ? Math.ceil(size / 12)
+      : 0
+  // At large Android sizes the inherited negative display tracking can
+  // join adjacent capitals on the system face. Respect custom tracking.
+  const naturalDisplaySpacing =
+    target === 'android' &&
+    options.largeText &&
+    name === 'display' &&
+    family === defaults.android &&
+    options.roles?.[name]?.letterSpacing == null
+  const letterSpacing = arabic || naturalDisplaySpacing ? 0 : entry.letterSpacing * scale
   const { textStyle, materialRole } = entry
   const weight = options.boldText
     ? (String(Math.min(900, Number(entry.weight) + 200)) as Weight)
@@ -144,6 +171,20 @@ export function getTypography(
     materialRole,
     maxFontSizeMultiplier,
     style: {
+      // Final Arabic letters can extend beyond their measured advance. At
+      // large system sizes the nonlinear sp curve can also put accents and
+      // descenders outside the line. Let choices use their existing inset
+      // without moving neighbouring controls when the language changes.
+      // In a right-aligned ellipsized preview, the first Latin glyph of
+      // the last line can also extend into the card's existing gutter.
+      ...(target === 'android' &&
+        ((arabic &&
+          (entry.family === 'heading' || name === 'footnote' || layout === 'preview')) ||
+          (name === 'label' && layout === 'choice' && (arabic || options.largeText)) ||
+          inkInset > 0) && {
+          overflow: 'visible' as const,
+        }),
+      ...(inkInset > 0 && { padding: inkInset, margin: -inkInset }),
       fontFamily:
         target === 'android' && needsDefaultAndroidTypeface(family, weight)
           ? undefined

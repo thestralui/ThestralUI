@@ -10,6 +10,7 @@ import {
 } from '../web/src'
 import { render } from '@testing-library/react-native'
 import { View as NativeView } from 'react-native'
+import type { ComponentPropsWithoutRef } from 'react'
 import { expect, test } from 'vitest'
 
 // regression: styled HOCs pass data-disable-theme to the inner component of
@@ -52,9 +53,18 @@ test('styled HOC leaf updates token color on theme switch (native)', () => {
 })
 
 test('nested styled HOC resolves a native state-string before the host leaf', () => {
-  const NativeLeaf = createStyledHOC(View, (props, ref) => (
-    <NativeView ref={ref} {...props} />
-  ))
+  const NativeLeaf = createStyledHOC(
+    View,
+    (props: ComponentPropsWithoutRef<typeof NativeView>, ref) => (
+      <NativeView
+        {...props}
+        ref={(node) => {
+          if (typeof ref === 'function') return ref(node)
+          if (ref) ref.current = node
+        }}
+      />
+    )
+  )
   const Skin = styled(NativeLeaf, {})
   const AppSkin = styled(Skin, {
     opacity: '1 enter:0 exit:0',

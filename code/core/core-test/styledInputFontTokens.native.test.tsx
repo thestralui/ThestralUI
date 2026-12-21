@@ -51,29 +51,24 @@ describe('styled input font tokens', () => {
     ]) {
       test(`${name}: ${placement}`, () => {
         const Parent =
-          placement === 'inherited family'
-            ? styled(Base as any, { fontFamily: '$body' })
-            : Base
-        const Component = styled(
-          Parent as any,
-          {
-            ...(placement === 'root' ? tokens : {}),
-            ...(placement === 'root family' ? { fontFamily: '$body' } : {}),
-            variants: {
-              size: {
-                sm: {
-                  ...(placement === 'branch family' ? { fontFamily: '$body' } : {}),
-                  ...tokens,
-                },
+          placement === 'inherited family' ? styled(Base, { fontFamily: '$body' }) : Base
+        const Component = styled(Parent, {
+          ...(placement === 'root' ? tokens : {}),
+          ...(placement === 'root family' ? { fontFamily: '$body' } : {}),
+          variants: {
+            size: {
+              sm: {
+                ...(placement === 'branch family' ? { fontFamily: '$body' } : {}),
+                ...tokens,
               },
             },
-          } as any
-        )
+          },
+        } as const)
         const tree = render(
           <ThestralUIProvider config={config}>
             <Component
               testID="target"
-              {...(placement === 'root' ? {} : { size: 'sm' })}
+              {...(placement === 'root' ? {} : { size: 'sm' as const })}
             />
           </ThestralUIProvider>
         )

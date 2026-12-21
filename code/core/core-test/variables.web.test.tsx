@@ -1,5 +1,7 @@
 process.env.THESTRALUI_TARGET = 'web'
 
+import type { ComponentType } from 'react'
+import type { VariableValIn } from '../web/src/types'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { render, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
@@ -21,7 +23,8 @@ import {
   getInlineValuesFromProps,
   getMergedInlineTheme,
   getVariablesCSSRules,
-  ThemeUpdate,
+  ThemeUpdate as ThemeUpdateHost,
+  type ThemeUpdateProps,
   type InlineValueIssue,
 } from '@thestralui/web/theme-update'
 
@@ -36,6 +39,13 @@ const conf = createThestralUI({
     chained: 'surfaceBorder',
   },
 })
+
+// Register the inline keys for this configuration locally. Other fixtures mount
+// different themes in the same TypeScript project.
+const ThemeUpdate: ComponentType<
+  ThemeUpdateProps & Partial<Record<keyof typeof conf.themes.light, VariableValIn>>
+> = ThemeUpdateHost
+
 const inlineSelector = (identifier: string) => `.${identifier}:not(#t_theme_full_name)`
 
 describe('createThestralUI variables', () => {

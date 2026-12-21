@@ -2,16 +2,17 @@
 // atomic class: its values are usually per-instance and often animated, and
 // consumers read them back through element.style
 
+import { splitFixtureStyles } from './utils'
 import { beforeAll, expect, test } from 'vitest'
 import config from '../config-default'
-import { View, createThestralUI, getSplitStyles } from '../web/src'
+import { View, createThestralUI } from '../web/src'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig() as any)
 })
 
 const split = (props: Record<string, any>) =>
-  getSplitStyles(
+  splitFixtureStyles(
     props,
     View.staticConfig,
     undefined as any,
@@ -27,6 +28,6 @@ test('the style prop stays inline while the same value as a prop becomes a class
   expect(viaStyle.viewProps.className ?? '').not.toContain('padding-left')
 
   const viaProp = split({ paddingLeft: 426 })
-  expect(viaProp.viewProps.style?.paddingLeft).toBeUndefined()
+  expect(viaProp.viewProps.style ?? {}).not.toHaveProperty('paddingLeft')
   expect(JSON.stringify(viaProp.rulesToInsert ?? [])).toContain('padding-left')
 })

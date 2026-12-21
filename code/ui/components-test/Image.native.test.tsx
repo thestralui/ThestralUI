@@ -1,9 +1,15 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createImage } from '@thestralui/image'
-import { ThestralUIProvider, createThestralUI, setMediaState } from '@thestralui/core'
+import {
+  ThestralUIProvider,
+  createThestralUI,
+  getMedia,
+  setMediaState,
+} from '@thestralui/core'
 import React from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
+import { isNativeHost } from './nativeRendererHost'
 
 const conf = createThestralUI(getDefaultThestralUIConfig('native'))
 const HostImage = React.forwardRef<any, any>((props, ref) =>
@@ -11,8 +17,13 @@ const HostImage = React.forwardRef<any, any>((props, ref) =>
 )
 const Image = createImage({ Component: HostImage })
 
+const isHostImage = (node: TestRenderer.ReactTestInstance) =>
+  isNativeHost(node, 'image-host')
+
+const initialMedia = getMedia()
+
 afterEach(() => {
-  setMediaState({})
+  setMediaState(initialMedia)
 })
 
 function flattenStyle(style: any): Record<string, any> {
@@ -27,7 +38,7 @@ test('Image resolves ThestralUI styles and preserves native image props', async 
   const source = { uri: 'https://example.com/image.png' }
   const onLoad = vi.fn()
   let rendered: TestRenderer.ReactTestRenderer
-  setMediaState({ sm: true } as any)
+  setMediaState({ ...initialMedia, sm: true })
 
   await act(async () => {
     rendered = TestRenderer.create(
@@ -51,7 +62,7 @@ test('Image resolves ThestralUI styles and preserves native image props', async 
     )
   })
 
-  const hostImage = rendered!.root.findByType('image-host')
+  const hostImage = rendered!.root.find(isHostImage)
   const style = flattenStyle(hostImage.props.style)
 
   expect(style).toMatchObject({
@@ -110,7 +121,7 @@ test('Image prefers src when both source props are provided', async () => {
     )
   })
 
-  expect(rendered!.root.findByType('image-host').props.source).toMatchObject({
+  expect(rendered!.root.find(isHostImage).props.source).toMatchObject({
     uri: 'https://example.com/preferred.png',
   })
 
@@ -143,7 +154,7 @@ test('Image keeps layout dimensions out of native source metadata', async () => 
     )
   })
 
-  const [numericImage, percentageImage] = rendered!.root.findAllByType('image-host')
+  const [numericImage, percentageImage] = rendered!.root.findAll(isHostImage)
   expect(flattenStyle(numericImage.props.style)).toMatchObject({
     width: 120,
     height: 80,

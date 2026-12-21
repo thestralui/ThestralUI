@@ -100,11 +100,6 @@ async function getHittableFrontToastBox(page: Page) {
   return card.boundingBox()
 }
 
-async function getToastBoundingBox(page: Page) {
-  const toast = await page.$('[data-front="true"], :is([role="status"], [role="alert"])')
-  return toast?.boundingBox()
-}
-
 test.describe('Toast Gestures', () => {
   test.beforeEach(async ({ page }) => {
     await setupToastPage(page)
@@ -113,7 +108,7 @@ test.describe('Toast Gestures', () => {
 
   test('swipe right dismisses toast', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     const startX = box!.x + box!.width / 2
@@ -132,7 +127,7 @@ test.describe('Toast Gestures', () => {
 
   test('swipe left is resisted and snaps back', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     const startX = box!.x + box!.width / 2
@@ -179,7 +174,7 @@ test.describe('Toast Gestures', () => {
 
   test('slow drag below threshold snaps back', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     const startX = box!.x + box!.width / 2
@@ -203,7 +198,7 @@ test.describe('Toast Gestures', () => {
 
   test('partial swipe and release snaps back', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     const startX = box!.x + box!.width / 2
@@ -344,7 +339,7 @@ test.describe('Toast Stacking', () => {
     await createToast(page)
     await page.waitForTimeout(200)
 
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     // start swipe to dismiss first toast
@@ -396,7 +391,7 @@ test.describe('Toast Complex Interactions', () => {
     expect(await getToastCount(page)).toBe(3)
 
     // swipe dismiss front toast
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
@@ -518,7 +513,7 @@ test.describe('Toast Edge Cases', () => {
     expect(toasts.length).toBe(4)
 
     // hover over first toast
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
     await page.waitForTimeout(200)
 
@@ -564,7 +559,7 @@ test.describe('Toast Edge Cases', () => {
 
   test('hover back while toast is closing does not break', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
 
     // start swipe to dismiss
     await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
@@ -585,7 +580,7 @@ test.describe('Toast Edge Cases', () => {
 
   test('double click does not cause issues', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
 
     // double click on toast
     await page.mouse.dblclick(box!.x + box!.width / 2, box!.y + box!.height / 2)
@@ -660,7 +655,7 @@ test.describe('Toast Auto-dismiss', () => {
   test('hover pauses auto-dismiss timer', async ({ page }) => {
     await createToast(page)
 
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
 
     // hover over toast for 3s (timer should pause)
     await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
@@ -699,7 +694,7 @@ test.describe('Toast Gesture Physics', () => {
 
   test('collapsed mode locks cross-axis movement to zero', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     const startX = box!.x + box!.width / 2
@@ -729,7 +724,7 @@ test.describe('Toast Gesture Physics', () => {
     page,
   }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     const startX = box!.x + box!.width / 2
@@ -753,7 +748,7 @@ test.describe('Toast Gesture Physics', () => {
 
   test('fast flick in wrong direction does NOT dismiss', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     const startX = box!.x + box!.width / 2
@@ -813,7 +808,7 @@ test.describe('Toast Gesture Physics', () => {
 
   test('orphaned pointer move without pointer down is ignored', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     const startX = box!.x + box!.width / 2
@@ -833,7 +828,7 @@ test.describe('Toast Gesture Physics', () => {
 
   test('right-click during drag triggers cancel and snaps back', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     const startX = box!.x + box!.width / 2
@@ -869,7 +864,7 @@ test.describe('Toast Stacking Drag Interactions', () => {
     expect(toasts.length).toBe(4)
 
     // expand by hovering
-    const frontBox = await getToastBoundingBox(page)
+    const frontBox = await getHittableFrontToastBox(page)
     expect(frontBox).toBeTruthy()
     await page.mouse.move(
       frontBox!.x + frontBox!.width / 2,
@@ -938,7 +933,7 @@ test.describe('Toast Stacking Drag Interactions', () => {
 
   test('escape key during drag cancels drag and dismisses toast', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     // start drag
@@ -997,9 +992,58 @@ test.describe('Toast Timer Interactions', () => {
     expect(await getToastCount(page)).toBe(0)
   })
 
+  test('cancelled drag keeps one timer that resumes from the time left', async ({
+    page,
+  }) => {
+    await createToast(page)
+    const box = await getHittableFrontToastBox(page)
+    expect(box).toBeTruthy()
+    const x = box!.x + box!.width / 2
+    const y = box!.y + box!.height / 2
+
+    // let about half of the 4s duration pass, then drag a little and release
+    await page.waitForTimeout(1700)
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 20, y, { steps: 5 })
+    await page.waitForTimeout(300)
+    await page.mouse.up()
+    await page.waitForTimeout(500) // snap back, then the timer resumes
+
+    // holding the card pauses again; a leftover timeout would dismiss it here
+    await page.mouse.down()
+    await page.waitForTimeout(3000)
+    expect(await getToastCount(page)).toBe(1)
+    await page.mouse.up()
+
+    // about 1.4s was left, so it goes well before a fresh 4s countdown would end
+    await page.waitForTimeout(300)
+    expect(await getToastCount(page)).toBe(1)
+    expect(await waitForToastCount(page, 0, 3000)).toBe(true)
+  })
+
+  test('hover pauses a stack and resumes from the time left', async ({ page }) => {
+    await createToast(page)
+    await createToast(page, 'success')
+    await page.waitForTimeout(2000)
+    const box = await getHittableFrontToastBox(page)
+    expect(box).toBeTruthy()
+
+    // hovering a stack expands it, which pauses every timer past its full duration
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
+    await page.waitForTimeout(4500)
+    expect(await getToastCount(page)).toBe(2)
+
+    // leaving resumes with under 2s left, not a fresh 4s countdown
+    await page.mouse.move(0, 0)
+    await page.waitForTimeout(300)
+    expect(await getToastCount(page)).toBe(2)
+    expect(await waitForToastCount(page, 0, 3000)).toBe(true)
+  })
+
   test('multiple rapid hovers do not corrupt timer state', async ({ page }) => {
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     // rapidly hover in and out multiple times
@@ -1028,7 +1072,7 @@ test.describe('Toast Position Swipe Directions', () => {
     await page.waitForSelector('[data-testid="toast-default"]', { timeout: 10000 })
 
     await createToast(page)
-    const box = await getToastBoundingBox(page)
+    const box = await getHittableFrontToastBox(page)
     expect(box).toBeTruthy()
 
     // swipe right

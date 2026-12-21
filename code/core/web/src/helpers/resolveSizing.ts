@@ -3,6 +3,8 @@ import { getVariableValue } from '../createVariable'
 import type {
   ComponentSize,
   Font,
+  Fonts,
+  GenericFont,
   GenericSizing,
   SizeRecipe,
   ThestralUIConfig,
@@ -16,7 +18,9 @@ export type SizingEnv = {
   sizing: GenericSizing
   fonts: ThestralUIConfig['fonts']
   tokens: TokensParsed
-  font?: Font
+  // Without a registered default, getConfig() supplies a generic font. Parsing
+  // the missing default would instead give every scale a value type of never.
+  font?: [Fonts] extends [never] ? GenericFont : Font
 }
 
 /**

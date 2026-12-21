@@ -1,6 +1,13 @@
-import type { FrontendHTMLTag, FrontendStaticConfig } from '@thestralui/core/internal-runtime';
+import type { FrontendHTMLTag, FrontendStaticConfig, StyleFrontend } from '@thestralui/core/internal-runtime';
+import type { TransitionObjectBase } from '@thestralui/style-grammar/transitions';
 import type { AriaAttributes, ComponentPropsWithoutRef, CSSProperties, FunctionComponent, HTMLAttributes, ReactElement, ReactNode, Ref as ReactRef } from 'react';
 import type { PressableProps, StyleProp, TextInstance as ReactNativeText, TextProps as ReactNativeTextProps, TextStyle, ViewInstance as ReactNativeView, ViewProps as ReactNativeViewProps, ViewStyle } from '@thestralui/react-native-types';
+type TailwindTransitionConfig = {
+    [Key in keyof TransitionObjectBase]: Key extends 'enter' | 'exit' ? TailwindTransition : TransitionObjectBase[Key];
+};
+type TailwindTransition = string | (string & {}) | (TailwindTransitionConfig & {
+    [property: string]: unknown;
+});
 type WebEventProps = {
     onMouseEnter?: HTMLAttributes<HTMLDivElement>['onMouseEnter'];
     onMouseLeave?: HTMLAttributes<HTMLDivElement>['onMouseLeave'];
@@ -78,6 +85,7 @@ type TailwindCommonProps = AriaAttributes & WebEventProps & {
         right?: number;
     } | null;
     animatedBy?: string | null;
+    transition?: TailwindTransition | null;
     onPress?: PressableProps['onPress'];
     onLongPress?: PressableProps['onLongPress'];
     onPressIn?: PressableProps['onPress'];
@@ -135,7 +143,9 @@ export type TailwindStyledOptions<Variants extends TailwindVariantDefinitions> =
 export interface TailwindComponent<Ref = any, NonStyleProps = {}, VariantProps = {}> extends FunctionComponent<NonStyleProps & TailwindStyleProps & VariantProps & {
     ref?: ReactRef<Ref>;
 }> {
-    staticConfig: FrontendStaticConfig;
+    staticConfig: FrontendStaticConfig & {
+        styleFrontend: Required<StyleFrontend>;
+    };
     /** phantom carrier so `styled()` can recover the parts of a parent component */
     __tailwind?: {
         ref: Ref;

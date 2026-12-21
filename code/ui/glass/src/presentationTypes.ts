@@ -68,7 +68,12 @@ export interface PresentationActions {
 }
 
 export type Presentation =
-  | { kind: 'share'; request: ShareRequest; finish: (result: ShareResult) => void }
+  | {
+      kind: 'share'
+      request: ShareRequest
+      isActive: () => boolean
+      finish: (result: ShareResult) => void
+    }
   | {
       kind: 'alert' | 'actionSheet'
       request: AlertRequest

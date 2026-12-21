@@ -8,6 +8,7 @@ export { NavigationHeaderCircle } from './NavigationHeaderCircle'
 export { NavigationStack, type NavigationStackProps } from './NavigationStack'
 export { NavigationStackProvider, type NavigationStackHosts } from './stackHosts'
 export type * from './stackTypes'
+export { NavigationScrollGroup, NavigationScrollGroups } from './navigationScrollGroups'
 
 export const usesSystemNavigationBar = false
 

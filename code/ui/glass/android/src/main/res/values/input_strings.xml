@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="thestral_color_format_error">Use 6 hex digits, like #12AB34</string>
+  <string name="thestral_stepper_decrease">Decrease %1$s</string>
+  <string name="thestral_stepper_increase">Increase %1$s</string>
+</resources>

@@ -1,19 +1,54 @@
 import { isAndroid } from '@thestralui/constants'
 import { getTokenValue, useEvent, type Token } from '@thestralui/core'
-import { ScrollView } from '@thestralui/scroll-view'
+import type { ScrollView } from '@thestralui/scroll-view'
 import { XStack, YStack } from '@thestralui/stacks'
 import {
+  memo,
   useLayoutEffect,
   useRef,
   useState,
   type ComponentPropsWithRef,
   type ReactNode,
 } from 'react'
+import { SectionScrollView } from './SectionScrollView'
+import { getStableViewportHeight } from './stableViewportHeight'
+
+// One Android touch target. A partial leading row can be left behind by focus restoration.
+const materialRowHeight = 48
 
 const scrollProps = {
   keyboardShouldPersistTaps: 'handled',
   scrollEventThrottle: 16,
 } as const
+
+// Measuring the viewport changes the last wrapper's height. Preserve the
+// editors and rail controls unless their own data, selection or renderer
+// changes. Descendants still subscribe to theme and layout independently.
+function Panel<T>({
+  section,
+  render,
+}: {
+  section: T
+  render: (section: T) => ReactNode
+}) {
+  return render(section)
+}
+const SectionPanel = memo(Panel) as typeof Panel
+
+function Item<T extends { id: string }>({
+  section,
+  selected,
+  select,
+  render,
+}: {
+  section: T
+  selected: boolean
+  select: (id: string) => void
+  render: (section: T, selected: boolean, select: () => void) => ReactNode
+}) {
+  return render(section, selected, () => select(section.id))
+}
+const SectionItem = memo(Item) as typeof Item
 
 /** Two independent scroll regions inside a bounded sheet or dialog.
  * Selection follows the visible section. The final section can reach the leading edge
@@ -24,6 +59,8 @@ export function SheetSectionRail<T extends { id: string }>({
   renderItem,
   renderSection,
   railWidth,
+  sectionPaddingVertical,
+  sectionTrailingSpace = 0,
   navigationLabel,
   contentLabel,
   ...props
@@ -34,6 +71,10 @@ export function SheetSectionRail<T extends { id: string }>({
   renderItem: (section: T, selected: boolean, select: () => void) => ReactNode
   renderSection: (section: T) => ReactNode
   railWidth: number
+  /** Space above and below each panel. A panel's trailing space does not keep it selected. */
+  sectionPaddingVertical?: number
+  /** Non-interactive space inside a rendered panel, after its final option. */
+  sectionTrailingSpace?: number
   navigationLabel: string
   contentLabel: string
 }) {
@@ -41,11 +82,21 @@ export function SheetSectionRail<T extends { id: string }>({
   const rail = useRef<ScrollView>(null)
   const rowBounds = useRef(new Map<string, { y: number; height: number }>()).current
   const railLayout = useRef({ height: 0, offset: 0 })
-  const starts = useRef(new Map<string, number>()).current
+  const sectionBounds = useRef(new Map<string, { y: number; height: number }>())
+  const bodyLayout = useRef({ width: 0, height: 0, offset: 0, screenHeight: 0 })
+  const bodyScroll = useRef({ active: false, manual: false, anchorHeight: 0 })
   const first = sections[0]?.id
   const [selected, setSelected] = useState(first)
-  const [viewport, setViewport] = useState(0)
+  const [viewport, setViewport] = useState({ width: 0, height: 0 })
   const current = sections.some((section) => section.id === selected) ? selected : first
+  const inset =
+    sectionPaddingVertical && Number.isFinite(sectionPaddingVertical)
+      ? Math.max(0, sectionPaddingVertical)
+      : 0
+
+  const trailing = Number.isFinite(sectionTrailingSpace)
+    ? Math.max(0, sectionTrailingSpace)
+    : 0
 
   const revealCurrent = useEvent(() => {
     const row = current && rowBounds.get(current)
@@ -60,19 +111,75 @@ export function SheetSectionRail<T extends { id: string }>({
   })
   useLayoutEffect(revealCurrent, [current, revealCurrent])
 
+  // In a width-capped Android dialog, moving accessibility focus can scroll
+  // past the heading and into a row. For larger offsets, restore the start
+  // only if the previously visible content will still fit. Window managers
+  // can report that extra height over several frames.
+  useLayoutEffect(() => {
+    if (!isAndroid || !viewport.width || !viewport.height) return
+    const previous = bodyLayout.current
+    const { offset } = previous
+    // A wide dialog can keep its width cap through rotation. Distinguish
+    // that reflow from a keyboard covering the same physical display.
+    const screenHeight = getStableViewportHeight()
+    bodyLayout.current = { ...viewport, offset, screenHeight }
+    const reflow =
+      previous.width !== viewport.width || previous.screenHeight !== screenHeight
+    const scroll = bodyScroll.current
+    if (reflow || viewport.height < previous.height) scroll.anchorHeight = viewport.height
+    const section = sectionBounds.current.get(current)
+    if (
+      !previous.width ||
+      !section ||
+      section.y === offset ||
+      scroll.active ||
+      scroll.manual
+    )
+      return
+    const grew = viewport.height > previous.height
+    const hidden = offset - section.y
+    const canReveal =
+      grew && hidden > 0 && hidden <= viewport.height - scroll.anchorHeight
+    if (
+      ((reflow || canReveal) && section.height <= viewport.height) ||
+      (Math.abs(hidden) < materialRowHeight && (reflow || grew))
+    ) {
+      scroll.anchorHeight = viewport.height
+      body.current?.scrollTo({ y: section.y, animated: false })
+    }
+  }, [current, viewport])
+
+  function startScrolling() {
+    bodyScroll.current.active = true
+  }
+
+  function stopScrolling() {
+    bodyScroll.current.active = false
+  }
+
   function follow(offset: number) {
+    const layout = bodyLayout.current
+    if (offset !== layout.offset) {
+      layout.offset = offset
+      const scroll = bodyScroll.current
+      scroll.anchorHeight = layout.height
+      scroll.manual = scroll.active
+    }
     let next = first
+    // Advance once the previous panel's last option leaves the viewport.
+    // Keep the wrapper start for direct jumps so the leading inset stays visible.
+    const leadingEdge = offset + Math.max(1, inset + trailing)
     for (const { id } of sections) {
-      const start = starts.get(id)
+      const start = sectionBounds.current.get(id)?.y
       if (start === undefined) continue
-      if (start > offset + 1) break
+      if (start > leadingEdge) break
       next = id
     }
     setSelected(next)
   }
 
   const selectSection = useEvent((id: string) => {
-    const y = starts.get(id)
+    const y = sectionBounds.current.get(id)?.y
     if (y === undefined) return
     body.current?.scrollTo({ y, animated: false })
     setSelected(id)
@@ -81,7 +188,7 @@ export function SheetSectionRail<T extends { id: string }>({
   return (
     <XStack flex={1} minHeight={0} {...props}>
       <YStack width={railWidth} maxWidth="45%" minHeight={0}>
-        <ScrollView
+        <SectionScrollView
           ref={rail}
           // Adjacent Android hit bounds round outwards at fractional display densities.
           contentContainerStyle={
@@ -108,32 +215,47 @@ export function SheetSectionRail<T extends { id: string }>({
                 if (section.id === current) revealCurrent()
               }}
             >
-              {renderItem(section, current === section.id, () =>
-                selectSection(section.id)
-              )}
+              <SectionItem
+                section={section}
+                selected={current === section.id}
+                select={selectSection}
+                render={renderItem}
+              />
             </YStack>
           ))}
-        </ScrollView>
+        </SectionScrollView>
       </YStack>
-      <ScrollView
+      <SectionScrollView
         ref={body}
         flex={1}
         minWidth={0}
         aria-label={contentLabel}
         {...scrollProps}
-        onLayout={(event) => setViewport(event.nativeEvent.layout.height)}
+        onScrollBeginDrag={isAndroid ? startScrolling : undefined}
+        onScrollEndDrag={isAndroid ? stopScrolling : undefined}
+        onMomentumScrollBegin={isAndroid ? startScrolling : undefined}
+        onMomentumScrollEnd={isAndroid ? stopScrolling : undefined}
+        onTouchCancel={isAndroid ? stopScrolling : undefined}
+        onLayout={(event) => {
+          const { width, height } = event.nativeEvent.layout
+          setViewport({ width, height })
+        }}
         onScroll={(event) => follow(event.nativeEvent.contentOffset.y)}
       >
         {sections.map((section, index) => (
           <YStack
             key={section.id}
-            minHeight={index === sections.length - 1 ? viewport : undefined}
-            onLayout={(event) => starts.set(section.id, event.nativeEvent.layout.y)}
+            paddingVertical={inset || undefined}
+            minHeight={index === sections.length - 1 ? viewport.height : undefined}
+            onLayout={(event) => {
+              const { y, height } = event.nativeEvent.layout
+              sectionBounds.current.set(section.id, { y, height })
+            }}
           >
-            {renderSection(section)}
+            <SectionPanel section={section} render={renderSection} />
           </YStack>
         ))}
-      </ScrollView>
+      </SectionScrollView>
     </XStack>
   )
 }

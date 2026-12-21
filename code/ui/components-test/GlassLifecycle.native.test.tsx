@@ -8,6 +8,7 @@ import { AccessibilityInfo } from 'react-native'
 import Renderer, { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import { Glass } from '@thestralui/glass'
+import { GlassBackdrop } from '@thestralui/glass/native'
 
 const { FallbackGlass } = await vi.importActual<
   typeof import('../glass/src/FallbackGlass.native')
@@ -17,6 +18,7 @@ vi.mock('../glass/dist/esm/nativeModules.native.js', () => ({
   loadGlassModules: () => ({
     GlassView: (props: object) => createElement('GlassView', props),
     BlurView: (props: object) => createElement('BlurView', props),
+    BlurTargetView: (props: object) => createElement('BlurTargetView', props),
     GlassContainer: (props: object) => createElement('GlassContainer', props),
   }),
 }))
@@ -116,14 +118,19 @@ test('a retired transparency query and listener cannot replace a reconnected mat
   const scene = (mode: 'visible' | 'hidden') => (
     <Activity mode={mode}>
       <ThestralUIProvider config={config} defaultTheme="light">
-        <FallbackGlass />
+        <GlassBackdrop content={createElement('View')}>
+          <FallbackGlass />
+        </GlassBackdrop>
       </ThestralUIProvider>
     </Activity>
   )
   let tree!: Renderer.ReactTestRenderer
   try {
     await act(async () => {
-      tree = Renderer.create(scene('visible'))
+      tree = Renderer.create(scene('visible'), {
+        createNodeMock: (node) =>
+          node.type === 'BlurTargetView' ? { nativeTag: 42 } : null,
+      })
     })
     const original = add.mock.calls.find(
       ([event]) => event === 'reduceTransparencyChanged'
@@ -134,7 +141,14 @@ test('a retired transparency query and listener cannot replace a reconnected mat
       original(true)
       first.resolve(true)
     })
-    expect(tree.root.findAll((node) => String(node.type) === 'BlurView')).toHaveLength(1)
+    const blur = tree.root.findAll((node) => String(node.type) === 'BlurView')
+    expect(blur).toHaveLength(1)
+    if (process.env.TEST_NATIVE_PLATFORM === 'android') {
+      expect(blur[0].props).toMatchObject({
+        blurMethod: 'dimezisBlurViewSdk31Plus',
+        blurTarget: { current: { nativeTag: 42 } },
+      })
+    }
     expect(query).toHaveBeenCalledTimes(2)
   } finally {
     await act(async () => tree?.unmount())
@@ -180,7 +194,7 @@ test('the contrast store releases the removed platform subscription object', asy
     .spyOn(AccessibilityInfo, 'addEventListener')
     .mockImplementation((event, listener) => {
       const handle = attach(event, listener)
-      if (event === 'darkerSystemColorsChanged') subscription = new WeakRef(handle)
+      if (event === a11y.contrastEvent) subscription = new WeakRef(handle)
       return handle
     })
   function Preference() {

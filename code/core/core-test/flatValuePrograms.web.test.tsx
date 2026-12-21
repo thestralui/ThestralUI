@@ -6,14 +6,18 @@
 import { beforeAll, expect, test, vi } from 'vitest'
 import { H4 } from '../../ui/text/src/Headings'
 import config from '../config-default'
-import { Text, View, createThestralUI, getSplitStyles, styled } from '../web/src'
+import { Text, View, createThestralUI, styled } from '../web/src'
 import {
   flatValuePrecedenceFixtures,
   reverseFixtureProgram,
   type FlatValueFixtureConditions,
   type FlatValuePrecedenceFixture,
 } from './flatValuePrecedenceFixtures'
-import { exposeClassProperties, simplifiedGetSplitStyles } from './utils'
+import {
+  splitFixtureStyles,
+  exposeClassProperties,
+  simplifiedGetSplitStyles,
+} from './utils'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig() as any)
@@ -23,7 +27,7 @@ const opts = { isAnimated: false, noClass: false, resolveValues: 'auto' } as any
 
 const split = (props: Record<string, any>) =>
   exposeClassProperties(
-    getSplitStyles(
+    splitFixtureStyles(
       props,
       View.staticConfig,
       undefined as any,
@@ -136,7 +140,7 @@ test('flat conditional objects are the structured form of clause strings', () =>
   expect(object.classNames).toEqual(string.classNames)
   expect(object.rulesToInsert).toEqual(string.rulesToInsert)
   expect(object.programStates?.has('hover')).toBe(true)
-  expect(object.hasMedia?.has('sm')).toBe(true)
+  expect(object.hasMedia instanceof Set && object.hasMedia.has('sm')).toBe(true)
 })
 
 test('flat conditional objects work through style props and styled variants', () => {
@@ -173,7 +177,7 @@ test('flat conditional objects work through style props and styled variants', ()
 })
 
 test('plain structured style values remain leaves', () => {
-  const result = getSplitStyles(
+  const result = splitFixtureStyles(
     { shadowColor: 'red', shadowOffset: { width: 2, height: 4 } },
     View.staticConfig,
     undefined as any,
@@ -639,7 +643,7 @@ test('noClass configurations evaluate programs inline like native', () => {
   // The animated-inline path uses the same shared precedence evaluation as
   // native: the base applies now, states re-evaluate through re-renders, and
   // no program classes are inserted.
-  const result = getSplitStyles(
+  const result = splitFixtureStyles(
     { backgroundColor: 'red hover:blue' },
     View.staticConfig,
     undefined as any,
@@ -653,7 +657,7 @@ test('noClass configurations evaluate programs inline like native', () => {
     false
   )
 
-  const hovered = getSplitStyles(
+  const hovered = splitFixtureStyles(
     { backgroundColor: 'red hover:blue' },
     View.staticConfig,
     undefined as any,
@@ -665,7 +669,7 @@ test('noClass configurations evaluate programs inline like native', () => {
 })
 
 test('web platform clauses apply on the inline path; native ones do not', () => {
-  const result = getSplitStyles(
+  const result = splitFixtureStyles(
     { backgroundColor: 'red native:green web:blue' },
     View.staticConfig,
     undefined as any,
@@ -693,7 +697,7 @@ test('a plain style prop value stays inline over a direct property program', () 
   })
   // the inline value owns the property, so the program's classes are dropped
   expect(result.classNames.backgroundColor).toBeUndefined()
-  expect(result.viewProps.style?.backgroundColor).toBe('green')
+  expect(result.viewProps.style).toHaveProperty('backgroundColor', 'green')
 })
 
 test('direct properties replace styled and variant property programs', () => {
@@ -739,7 +743,7 @@ test('direct properties replace styled and variant property programs', () => {
 
 test('animatable defaults do not displace a program', () => {
   // S3: the program marks usedKeys ownership, so applyDefaultStyle skips it
-  const result = getSplitStyles(
+  const result = splitFixtureStyles(
     { opacity: '0.5 hover:1 enter:0' },
     View.staticConfig,
     undefined as any,
@@ -753,7 +757,7 @@ test('animatable defaults do not displace a program', () => {
 })
 
 test('Input colors route into their real CSS selectors', () => {
-  const result = getSplitStyles(
+  const result = splitFixtureStyles(
     {
       placeholderTextColor: 'gray',
       selectionColor: 'blue',
@@ -781,7 +785,7 @@ test('a multi-value style prop shorthand stays inline beside a longhand program'
     style: { padding: '10px 20px' },
     paddingTop: '4 hover:8',
   })
-  expect(result.viewProps.style?.padding).toBe('10px 20px')
+  expect(result.viewProps.style).toHaveProperty('padding', '10px 20px')
   expect(result.classNames.paddingTop).toMatch(/^_p-/)
   const rules = rulesFor(result, result.classNames.paddingTop)
   expect(rules.some((rule) => rule.includes('padding-top:var(--t-space-4)'))).toBe(true)
@@ -793,7 +797,7 @@ test('a style prop shorthand stays inline over direct longhands', () => {
     paddingLeft: 100,
     paddingTop: '4 hover:8',
   })
-  expect(result.viewProps.style?.padding).toBe(10)
+  expect(result.viewProps.style).toHaveProperty('padding', 10)
   expect(result.classNames.paddingLeft).toMatch(/^_p-/)
   expect(JSON.stringify(result.rulesToInsert ?? {})).not.toContain('padding:10px')
 })

@@ -100,7 +100,7 @@ describe('given a default Checkbox', () => {
   let indicator: HTMLElement | null
 
   beforeEach(() => {
-    rendered = render(<CheckboxTest size={true} />)
+    rendered = render(<CheckboxTest />)
     checkbox = rendered.getByRole(CHECKBOX_ROLE)
     indicator = rendered.queryByTestId(INDICATOR_TEST_ID)
   })

@@ -389,6 +389,16 @@ export type ThestralUIComponentPropsBaseBase = {
   hitSlop?: number | Insets | null
 
   /**
+   * Native press retention distance outside the hit area. On Android,
+   * setting this and hitSlop to zero keeps an exact cell boundary.
+   */
+  pressRetentionOffset?: number | Insets | null
+
+  /** Native press feedback delays in milliseconds. */
+  delayPressIn?: number
+  delayPressOut?: number
+
+  /**
    * Select which animation driver to use for this component.
    * Pass a string key matching a driver registered in the `animations` config.
    * Example: `<View animatedBy="spring">` when config has `animations: { default: css, spring: moti }`
@@ -406,6 +416,7 @@ export interface Insets {
 export interface WebOnlyPressEvents {
   onPress?: PressableProps['onPress']
   onLongPress?: PressableProps['onLongPress']
+  delayLongPress?: PressableProps['delayLongPress']
   onPressIn?: PressableProps['onPress']
   onPressOut?: PressableProps['onPress']
   onHoverIn?: DivAttributes['onMouseEnter']
@@ -641,6 +652,10 @@ export type ComponentSetStateShallow = React.Dispatch<
 export type ComponentSetState = Dispatch<SetStateAction<ThestralUIComponentState>>
 
 export type ComponentContextI = NativeTextContext & {
+  androidMenuHold?: React.RefObject<boolean> & {
+    resolve?: (event: GestureReponderEvent, childHoldDelay?: number) => void
+    cancel?: () => void
+  }
   largeText?: boolean
   disableSSR?: boolean
   inText: boolean
@@ -651,6 +666,10 @@ export type ComponentContextI = NativeTextContext & {
 }
 
 export type ThestralUIComponentStateRef = {
+  cancelNativeMenuPress?: () => void
+  androidPressActions?: number
+  androidPressTarget?: string
+  androidNativeID?: string
   webPress?: {
     active?: boolean
     touchId?: number
@@ -2020,11 +2039,20 @@ export type ColorStyleProp = ThemeValueFallbackColor | ColorTokens
 // fonts
 type DefaultFont = ThestralUISettings['defaultFont']
 
-export type Fonts = DefaultFont extends string
-  ? ThestralUIConfig['fonts'][DefaultFont]
+type RegisteredFont<Family, Name> = [Name] extends [string]
+  ? Family[Name & keyof Family]
   : never
 
+export type Fonts = RegisteredFont<ThestralUIConfig['fonts'], DefaultFont>
+
 export type Font = ParseFont<Fonts>
+
+// A family can omit optional scales such as transform and letter spacing.
+type ScaleKeys<Family, Scale> = Family extends object
+  ? Scale extends keyof Family
+    ? keyof Family[Scale]
+    : never
+  : never
 
 export type GetTokenFontKeysFor<
   A extends
@@ -2036,7 +2064,7 @@ export type GetTokenFontKeysFor<
     | 'transform'
     | 'style'
     | 'color',
-> = keyof ThestralUIConfig['fonts']['body'][A]
+> = ScaleKeys<RegisteredFont<ThestralUIConfig['fonts'], 'body'>, A>
 
 export type FontTokens = GetTokenString<keyof ThestralUIConfig['fonts']>
 export type FontFamilyTokens = FontTokens
@@ -3472,9 +3500,11 @@ export interface StyledDynamicProp<Val = any> {
 }
 
 /** `styled.dynamic<T>(fn)`: value -> style fragment, invoked per clause payload */
-export interface StyledDynamicFn<Val = any, Output extends object = Record<string, any>> {
+export interface StyledDynamicFn<
+  Val = any,
+  Output extends object = Record<string, any>,
+> extends StyledDynamicProp<Val> {
   (value: Val, env: StyledDynamicEnv): Partial<Output> | null | undefined
-  [styledDynamicSymbol]: true
 }
 
 export type StyledDynamic<Val = any, Output extends object = Record<string, any>> =
@@ -3571,7 +3601,7 @@ export type GetVariantProps<
 export type VariantDefinitionFromProps<MyProps, Val> = MyProps extends object
   ? {
       [propName: string]:
-        | StyledDynamic<any, MyProps>
+        | StyledDynamic<Val, MyProps>
         | {
             [Key in string | number | 'true' | 'false']?: MyProps | StaticStyleInput
           }

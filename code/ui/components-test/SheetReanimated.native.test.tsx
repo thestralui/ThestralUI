@@ -41,7 +41,7 @@ function InnerSheet() {
     <Sheet modal open={false} snapPoints={[90]} dismissOnSnapToBottom transition="medium">
       <Sheet.Overlay transition="medium" bg="shadow-2" opacity="enter:0 exit:0" />
       <Sheet.Handle />
-      <Sheet.Container flex={1} justify="center" items="center" gap="5">
+      <Sheet.Container flex={1} justifyContent="center" alignItems="center" gap="5">
         <Sheet.Background />
         <YStack p="5" gap="8">
           <Paragraph>inner sheet</Paragraph>
@@ -64,7 +64,7 @@ function ReanimatedSheet({ modal }: { modal: boolean }) {
     >
       <Sheet.Overlay transition="lazy" bg="shadow-6" opacity="enter:0 exit:0" />
       <Sheet.Handle />
-      <Sheet.Container p="4" justify="center" items="center" gap="5">
+      <Sheet.Container p="4" justifyContent="center" alignItems="center" gap="5">
         <Sheet.Background />
         <Button>close</Button>
         <Input width={200} />
@@ -116,6 +116,6 @@ describe('Sheet with reanimated native driver', () => {
     })
 
     expect(logs).toEqual([])
-    rendered?.unmount()
+    await act(async () => rendered?.unmount())
   })
 })

@@ -1,26 +1,38 @@
 process.env.THESTRALUI_TARGET = 'web'
 
 import { describe, expectTypeOf, test } from 'vitest'
+import { createAnimations } from '@thestralui/animations-css/extras'
 import {
   createThestralUI,
   type AnimationDriver,
-  type InferThestralUIConfig,
-} from '../core/src'
+  type TransitionProp,
+} from '@thestralui/core'
 import config from '../config-default'
 
 describe('transition type inference', () => {
   test('InferThestralUIConfig extracts animation keys from AnimationDriver', () => {
-    const tamaConf = createThestralUI(config.getDefaultThestralUIConfig())
+    const defaults = config.getDefaultThestralUIConfig()
+    const base = createThestralUI(defaults)
+    // The parsed type allows a driver map too. Only a single driver's own
+    // animation table carries the preset names.
+    type Presets<T> = T extends { useAnimations: unknown; animations: infer A }
+      ? keyof A
+      : never
+    type DefaultNames = keyof typeof defaults.animations.animations
+    expectTypeOf<Presets<typeof base.animations>>().toEqualTypeOf<DefaultNames>()
 
-    // Test that the config type properly infers animation keys
-    type ConfigType = typeof tamaConf
-    type AnimationsType = ConfigType['animations']
-
-    // AnimationsType should be AnimationDriver<Config> where Config has our animation keys
-    // The 'animations' property on the driver should have the animation names as keys
-    type AnimationNames = keyof AnimationsType['animations']
-
-    // These should all be valid animation names from config-default
+    // A duration is valid directly. To exercise it as a named preset as well,
+    // register it on a real driver alongside the stock bouncy and lazy keys.
+    expectTypeOf<'100ms'>().toExtend<TransitionProp>()
+    const tamaConf = createThestralUI({
+      ...defaults,
+      animations: createAnimations({
+        ...defaults.animations.animations,
+        '100ms': { duration: 100, bounce: 0 },
+      }),
+    })
+    type AnimationNames = Presets<typeof tamaConf.animations>
+    expectTypeOf<AnimationNames>().toEqualTypeOf<DefaultNames | '100ms'>()
     type TestBouncy = 'bouncy' extends AnimationNames ? true : false
     type TestLazy = 'lazy' extends AnimationNames ? true : false
     type Test100ms = '100ms' extends AnimationNames ? true : false

@@ -309,6 +309,7 @@ describe('first-render optimization mode', () => {
     function Reader() {
       const theme = useTheme()
       const media = useMedia()
+      if (!theme.background) throw new Error('Expected a background token')
       const background = theme.background.val
       const backgroundAlias = theme['background']
 

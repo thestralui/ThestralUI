@@ -16,7 +16,17 @@ export type MapProps = {
   height?: number
   testID?: string
   onSelect?: (id: string) => void
-  labels?: { zoomIn: string; zoomOut: string; cluster?: (count: number) => string }
+  labels?: {
+    zoomIn: string
+    zoomOut: string
+    cluster?: (count: number) => string
+    /** Distinguish equally sized groups and the place chooser on the portable map. */
+    group?: (count: number, member: MapMarker, action: 'zoom' | 'choose') => string
+    /** The localized number painted inside a group of places. */
+    count?: (count: number) => string
+    /** Dismiss the place list when zoom cannot separate its markers. */
+    cancel?: string
+  }
   /** Optional georeferenced image of a service area, in XYZ tile coordinates. */
   basemap?: {
     source: string

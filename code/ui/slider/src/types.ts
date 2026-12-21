@@ -87,11 +87,13 @@ export type SliderContextValue = {
   stepThumb(index: number, steps: number): void
   valueIndexToChangeRef: React.MutableRefObject<number>
   thumbs: Map<ThestralUIElement, number>
+  androidDrag?: { index: number | null; locked: Set<number> }
   orientation: SliderProps['orientation']
 }
 
 export type SliderResponderProps = {
   disabled?: boolean
+  isLocked?: () => boolean
   onResponderGrant: (event: any) => void
   onResponderMove: (event: any) => void
   onResponderRelease: (event: any) => void

@@ -25,6 +25,7 @@ import {
 } from './material'
 import { warnIfOpaqueGlassTint } from './warnIfOpaqueGlassTint'
 import { BlurTargetContext } from './GlassBackdrop.native'
+import { observeMaterialTransparency } from './materialTransparency.native'
 import { materialFrame } from './materialFrame.native'
 import { loadGlassModules } from './nativeModules'
 import type { GlassProps } from './types'
@@ -44,7 +45,7 @@ const BlurFrame =
     ['tint', 'intensity', 'materialColor', 'blurTarget', 'blurMethod'],
     true
   )
-const SolidFrame = materialFrame(NativeView, [])
+export const SolidFrame = materialFrame(NativeView, [])
 function materialTint(
   tint: ColorValue | { dynamic: Record<string, ColorValue> } | undefined,
   scheme: 'light' | 'dark',
@@ -96,26 +97,30 @@ function setReduced(value: boolean) {
   listeners.forEach((listener) => listener())
 }
 
+function observeTransparency() {
+  let active = true
+  let changed = false
+  const subscription = AccessibilityInfo.addEventListener?.(
+    'reduceTransparencyChanged',
+    (value) => {
+      changed = true
+      if (active) setReduced(value)
+    }
+  )
+  AccessibilityInfo.isReduceTransparencyEnabled?.().then(
+    (value) => active && !changed && setReduced(value),
+    () => {}
+  )
+  return () => {
+    active = false
+    subscription?.remove()
+  }
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener)
   if (listeners.size === 1) {
-    let active = true
-    let changed = false
-    const subscription = AccessibilityInfo.addEventListener?.(
-      'reduceTransparencyChanged',
-      (value) => {
-        changed = true
-        if (active) setReduced(value)
-      }
-    )
-    AccessibilityInfo.isReduceTransparencyEnabled?.().then(
-      (value) => active && !changed && setReduced(value),
-      () => {}
-    )
-    stopTransparency = () => {
-      active = false
-      subscription?.remove()
-    }
+    stopTransparency = observeMaterialTransparency(setReduced) ?? observeTransparency()
   }
   return () => {
     listeners.delete(listener)

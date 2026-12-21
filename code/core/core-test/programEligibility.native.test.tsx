@@ -1,16 +1,17 @@
 // native scalar conditions resolve before they reach the host. structured
 // transform parts keep their composite owner.
 
+import { splitFixtureStyles } from './utils'
 import { beforeAll, expect, test } from 'vitest'
 import config from '../config-default'
-import { Text, View, createThestralUI, getSplitStyles } from '../web/src'
+import { Text, View, createThestralUI } from '../web/src'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig() as any)
 })
 
 const split = (props: Record<string, any>, state: Record<string, any> = {}) =>
-  getSplitStyles(
+  splitFixtureStyles(
     props,
     View.staticConfig,
     undefined as any,
@@ -62,7 +63,7 @@ test('boxShadow clauses evaluate on native and parse to RN objects', () => {
 
 test('textShadow clauses evaluate and expand to RN longhands', () => {
   const value = '1px 1px 2px red hover:2px 2px 4px blue'
-  const hovered = getSplitStyles(
+  const hovered = splitFixtureStyles(
     { textShadow: value },
     Text.staticConfig,
     undefined as any,

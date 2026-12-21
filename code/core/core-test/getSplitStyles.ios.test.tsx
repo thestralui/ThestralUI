@@ -1,5 +1,6 @@
 import { Text, View, createThestralUI } from '@thestralui/core'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
+import type { TextStyle } from '@thestralui/react-native-types'
 import { isColorStyleKey } from '../web/src/helpers/getDynamicVal'
 
 // Set THESTRALUI_TARGET before importing getSplitStyles
@@ -128,7 +129,7 @@ describe('getSplitStyles iOS specific', () => {
 
     // Act
     const result = getSplitStylesWithTheme(props, 'light', Text)
-    const style = result?.style ?? {}
+    const style: TextStyle = result?.style ?? {}
 
     // Assert - just verify the structure is correct
     expect(style.backgroundColor).toHaveProperty('dynamic')
@@ -339,7 +340,7 @@ describe('DynamicColorIOS preserved in object format', () => {
 function getSplitStylesWithTheme(
   props: Record<string, any>,
   themeName: string,
-  Component = View
+  Component: Pick<typeof View, 'staticConfig'> = View
 ) {
   return getSplitStyles(
     props,

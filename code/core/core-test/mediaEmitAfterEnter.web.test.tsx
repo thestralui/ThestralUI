@@ -36,11 +36,7 @@ describe('avoidReRenders media emitter lifecycle', () => {
 
     render(
       <ThestralUIProvider config={conf} defaultTheme="light">
-        <View
-          transition="100ms"
-          enterStyle={{ opacity: 0 }}
-          backgroundColor="blue sm:red"
-        />
+        <View transition="100ms" opacity="1 enter:0" backgroundColor="blue sm:red" />
       </ThestralUIProvider>
     )
 

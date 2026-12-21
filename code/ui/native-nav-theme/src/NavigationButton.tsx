@@ -3,6 +3,7 @@ import { normalizeColor } from '@thestralui/web'
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentRef,
@@ -42,11 +43,20 @@ type Props = Pick<
   onPress: (event: PressEvent) => void
   onLongPress?: PressableProps['onLongPress']
   onFocusChange?: (focused: boolean) => void
+  onTabSelected?: (node: ComponentRef<typeof Pressable>) => void | (() => void)
+  /** A smaller Android surface inside the hit target draws its own state layer. */
+  onInsetPressChange?: (pressed: boolean) => void
   style?: StyleProp<ViewStyle>
   prominent?: boolean
   selected?: boolean
   revealInTabStrip?: boolean
   circular?: boolean
+  /** Keep the native ripple visible over an opaque inset icon. */
+  foregroundRipple?: boolean
+  /** Mask Android state layers without imposing a fixed size on text actions. */
+  clipAction?: boolean
+  /** Keep the Android ripple mask concentric with a rounded portrait. */
+  clipRadius?: number
   tonal?: boolean
   foregroundColor?: string
   href?: string
@@ -57,11 +67,16 @@ export function NavigationButton({
   children,
   onPress,
   onFocusChange,
+  onTabSelected,
+  onInsetPressChange,
   style,
   prominent,
   selected,
   revealInTabStrip,
   circular,
+  foregroundRipple,
+  clipAction,
+  clipRadius,
   tonal,
   foregroundColor,
   href,
@@ -72,6 +87,14 @@ export function NavigationButton({
     surfaces,
   } = useNativeNavigationTheme()
   const anchor = useRef<ComponentRef<typeof Pressable>>(null)
+  const active = props.accessibilityState?.selected
+  const previous = useRef(active)
+  useLayoutEffect(() => {
+    const wasActive = previous.current
+    previous.current = active
+    if (wasActive === false && active && anchor.current)
+      return onTabSelected?.(anchor.current)
+  }, [active, onTabSelected])
   const reveal = useCallback(() => {
     if (
       revealInTabStrip &&
@@ -87,6 +110,10 @@ export function NavigationButton({
   const [focused, setFocused] = useState(false)
   const [hovered, setHovered] = useState(false)
   const android = Platform.OS === 'android'
+  const clip =
+    android && clipRadius !== undefined
+      ? { borderRadius: clipRadius, flexShrink: 0 }
+      : undefined
   const webAnchor = Platform.OS === 'web' && href != null
   const link = webAnchor && href !== ''
   const hoverFill = foregroundColor
@@ -140,18 +167,26 @@ export function NavigationButton({
       }}
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
-      {...(android && {
-        android_ripple: {
-          color: normalizeColor(
-            prominent ? colors.card : (foregroundColor ?? colors.text),
-            0.1
-          ),
-          ...(circular && { borderless: true, radius: navRadius.action }),
-        },
-      })}
+      {...(android &&
+        onInsetPressChange && {
+          onPressIn: () => onInsetPressChange(true),
+          onPressOut: () => onInsetPressChange(false),
+        })}
+      {...(android &&
+        !onInsetPressChange && {
+          android_ripple: {
+            color: normalizeColor(
+              prominent ? colors.card : (foregroundColor ?? colors.text),
+              0.1
+            ),
+            ...(circular && { borderless: true, radius: navRadius.action }),
+            ...(foregroundRipple && { foreground: true }),
+          },
+        })}
       style={({ pressed }) => [
         styles.control,
         style,
+        clip,
         {
           ...(link && { color: colors.text, textDecorationLine: 'none' }),
           borderColor: focused ? (foregroundColor ?? colors.text) : restingOutline,
@@ -181,10 +216,13 @@ export function NavigationButton({
       {children}
     </Pressable>
   )
-  // Android clips child drawing to a rounded view. A ripple drawn on the
-  // pressable's own background otherwise reaches the corners of its hit box.
-  return android && (tonal || circular) ? (
-    <View collapsable={false} style={styles.roundedClip}>
+  // Android clips child drawing to a rounded view. The native focus highlight
+  // and ripple can reach the corners even when the pressable clips its content.
+  return android && (clipAction || tonal || circular || clip) ? (
+    <View
+      collapsable={false}
+      style={clip ? { ...styles.roundedClip, ...clip } : styles.roundedClip}
+    >
       {control}
     </View>
   ) : (

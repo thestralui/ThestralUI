@@ -124,7 +124,9 @@ function SearchRegion({
             minHeight: 42,
           }}
         >
-          {accessory.icon}
+          {typeof accessory.icon === 'function'
+            ? accessory.icon(navSpace.five)
+            : accessory.icon}
           <Text {...action.textProps} style={[action.style, { color: colors.text }]}>
             {accessory.label}
           </Text>

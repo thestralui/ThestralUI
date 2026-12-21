@@ -86,10 +86,12 @@ export type GlassButtonProps = Omit<
   systemImageColor?: GlassProps['tint']
   /** Animate a changed symbol or selection through the system button. */
   symbolEffect?: SymbolEffect
-  /** Optical height of the iOS title button or solid fallback, centered in its full touch target. */
+  /** Optical height of the iOS button, solid title or Android material inside its touch target. */
   compactHeight?: number
-  /** Optical width of an icon-only iOS button when compactHeight is set. Defaults to its compact height. */
+  /** Optical width with compactHeight. Icons default to a square. Android rectangular titles may grow beyond this width. */
   compactWidth?: number
+  /** Stretch the Android circular icon's touch target to its row, keeping its face centered. */
+  matchRowHeight?: boolean
   imagePlacement?: 'leading' | 'trailing' | 'top'
   'aria-pressed'?: boolean
   /** Override the system Dynamic Type category for an app-requested accessibility size. */
@@ -97,7 +99,7 @@ export type GlassButtonProps = Omit<
   shape?: 'capsule' | 'roundedRectangle' | 'circle'
   /** Override the iOS system button's material appearance over fixed artwork. Defaults to the current theme. */
   materialAppearance?: 'light' | 'dark'
-  /** Backing tint of regular iOS glass during a sustained press over variable artwork. */
+  /** Backing tint of regular iOS glass or an Android material button while pressed. */
   highlightedTint?: GlassProps['tint']
   /** Native prominent glass adjusts its tint for legibility and uses the system title color. */
   prominent?: boolean
@@ -105,7 +107,7 @@ export type GlassButtonProps = Omit<
   filled?: boolean
   /** Regular and drawn button content color. On prominent iOS glass UIKit selects the foreground for contrast. */
   foregroundColor?: GlassProps['tint']
-  /** Keep an informational title legible when the iOS system control is disabled. */
+  /** Preserve a disabled iOS title or a filled Android action's ink without fading its surface. Custom children supply their own ink. */
   disabledForegroundColor?: GlassProps['tint']
   /** Menu owned by the button. The primary action opens it by default. */
   menu?: readonly MenuItem[]

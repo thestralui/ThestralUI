@@ -12,6 +12,7 @@
 // it names. partial rule assertions and an undefined theme previously let two
 // name-resolution divergences pass for the wrong reason.
 
+import { requireStyleResult } from './utils'
 import { defaultConfig as v6 } from '@thestralui/config/v6'
 import { ThestralUIProvider, createThestralUI, getSplitStyles } from '@thestralui/core'
 import { renderToString } from 'react-dom/server'
@@ -41,13 +42,15 @@ beforeAll(() => {
 const opts = { isAnimated: false, noClass: false, resolveValues: 'auto' } as any
 
 const splitFlat = (props: Record<string, any>) =>
-  getSplitStyles(
-    props,
-    TailwindView.staticConfig,
-    CFG.themes.light,
-    'light',
-    { unmounted: false } as any,
-    opts
+  requireStyleResult(
+    getSplitStyles(
+      props,
+      TailwindView.staticConfig,
+      CFG.themes.light,
+      'light',
+      { unmounted: false } as any,
+      opts
+    )
   )
 
 const splitClass = (className: string) => {

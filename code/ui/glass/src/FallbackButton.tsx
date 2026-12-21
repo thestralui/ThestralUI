@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { presentationCorners } from './presentationMetrics'
+import { minimumControlSize, presentationCorners } from './presentationMetrics'
 import {
   Text,
   View,
@@ -12,7 +12,7 @@ import { useButtonTypography } from './useControlTypography'
 import { isGlassEnabled } from './material'
 import { MenuFallback } from './MenuFallback'
 import { Glass } from './Glass'
-import type { GlassButtonProps } from './types'
+import type { GlassButtonProps, GlassProps } from './types'
 
 function CompactContent({
   height,
@@ -28,6 +28,14 @@ function CompactContent({
   children: React.ReactNode
 }) {
   const [contentHeight, setContentHeight] = useState(0)
+  // The outline is painted inside the face. Include a stroke of clear
+  // material on either side of the line when Android enlarges the label.
+  const stroke =
+    typeof button.borderWidth === 'string'
+      ? getTokenValue(button.borderWidth as Token, 'space')
+      : button.borderWidth
+  const inset =
+    isAndroid && typeof stroke === 'number' && stroke > 0 ? stroke * 2 : undefined
   return (
     <>
       <View
@@ -55,6 +63,7 @@ function CompactContent({
         maxWidth="100%"
         flexShrink={1}
         flexDirection={button.flexDirection}
+        paddingVertical={inset}
         alignItems="center"
         justifyContent="center"
         gap={button.gap}
@@ -67,6 +76,8 @@ function CompactContent({
 }
 
 export function FallbackButton({
+  filledFrame,
+  materialIconFrame: MaterialIconFrame,
   typographyRole,
   size: titleSize,
   menu,
@@ -75,16 +86,17 @@ export function FallbackButton({
   title,
   contentSizeCategory: _category,
   materialAppearance: _appearance,
-  highlightedTint: _highlightedTint,
+  highlightedTint,
   systemImage: _symbol,
   systemImageSize: _symbolSize,
-  systemImageColor: _symbolColor,
+  systemImageColor,
   symbolEffect: _symbolEffect,
   compactHeight,
-  compactWidth: _compactWidth,
+  compactWidth,
+  matchRowHeight,
   imagePlacement,
   foregroundColor,
-  disabledForegroundColor: _disabledForegroundColor,
+  disabledForegroundColor,
   shape = 'capsule',
   prominent,
   filled,
@@ -93,18 +105,66 @@ export function FallbackButton({
   opaqueTint,
   surface,
   ...props
-}: GlassButtonProps) {
+}: GlassButtonProps & {
+  materialIconFrame?: React.ComponentType<
+    GlassProps & { pressedInk?: GlassProps['tint'] }
+  >
+  filledFrame?: React.ComponentType<
+    React.ComponentProps<typeof View> & {
+      renderInsetTitle?: (
+        padding: React.ComponentProps<typeof View>['style']
+      ) => React.ReactNode
+    }
+  >
+  minimumTitleInset?: number
+}) {
   const typography = useButtonTypography({ typographyRole, size: titleSize })
   const theme = useTheme()
   const solid = prominent || filled
   const brand = solid && theme['accent-background'] && theme['accent-color']
   const fill = surface ?? tint ?? (brand ? 'accent-background' : 'color')
+  const enabled = isGlassEnabled(props)
+  // A filled Material action can specify a tonal disabled palette. Fading
+  // the whole layer would also fade its label a second time over the fill.
+  const disabledInk = isAndroid && solid && !enabled ? disabledForegroundColor : undefined
+  // Android may apply view alpha per drawing operation. Composite a disabled
+  // action as a unit so joined glyphs and overlapping icons fade only once.
+  const fadeMaterial = isAndroid && !enabled && disabledInk == null
+  const disabledOpacity = disabledInk != null ? 1 : isAndroid ? 0.64 : 0.48
   const color =
+    disabledInk ??
     foregroundColor ??
     (solid ? (brand && !surface && !tint ? 'accent-color' : 'background') : 'color')
-  const enabled = isGlassEnabled(props)
-  const Frame = solid ? View : Glass
-  const size = solid && isAndroid ? 48 : 44
+  const [pressed, setPressed] = useState(false)
+  // A whole-control fade over an image can erase text contrast. An explicit
+  // Android highlight replaces the material color and keeps the title opaque.
+  const highlights = isAndroid && enabled && highlightedTint != null
+  const contact = highlights && pressed ? highlightedTint : undefined
+  // An Android material can be optically smaller than its touch
+  // target. Keep press and selection semantics on the single outer host.
+  const stretchIcon = isAndroid && matchRowHeight && shape === 'circle'
+  const iconHeight = compactHeight ?? (stretchIcon ? minimumControlSize : undefined)
+  const compactIcon =
+    isAndroid &&
+    !solid &&
+    !title &&
+    children != null &&
+    (shape === 'circle' || shape === 'roundedRectangle') &&
+    iconHeight &&
+    iconHeight > 0
+  // Fading a face over the same surface only dims the covered glyph. Put
+  // the Material pressed state under the icon, clipped by its optical face.
+  const iconFeedback =
+    compactIcon && enabled && highlightedTint == null && !!(props.onPress || menu?.length)
+  const trackPress = highlights || iconFeedback
+  if (pressed && !trackPress) setPressed(false)
+  const compactTitle =
+    isAndroid &&
+    !solid &&
+    title &&
+    shape !== 'circle' &&
+    compactHeight &&
+    compactHeight > 0
   const rectangular = shape === 'roundedRectangle'
   const radius =
     props.borderRadius ??
@@ -118,53 +178,167 @@ export function FallbackButton({
       {title ?? props['aria-label'] ?? props.accessibilityLabel}
     </Text>
   )
-  const control = (trigger = {}) => (
-    <Frame
-      role="button"
-      cursor="pointer"
-      alignItems="center"
-      justifyContent="center"
-      flexDirection={direction}
-      borderRadius={radius}
-      minWidth={size}
-      minHeight={size}
-      {...(solid
-        ? ({
-            backgroundColor: fill,
-            borderWidth: 0,
-            outlineColor: 'focus-visible:outline-color',
-            outlineWidth: 'focus-visible:2px',
-            outlineStyle: 'focus-visible:solid',
-            opacity: enabled ? 'hover:0.96 press:0.92' : 0.48,
-          } as const)
-        : {
-            tint: tint ?? 'background/86',
-            opaqueTint:
-              tint == null
-                ? 'Preserve the drawn action’s label contrast over media.'
-                : opaqueTint,
-            surface,
-            interactive: true,
-            opacity: enabled ? undefined : 0.48,
-          })}
-      {...props}
-      {...(compact ? { backgroundColor: 'transparent', borderWidth: 0 } : {})}
-      {...trigger}
-    >
-      {compact ? (
-        <CompactContent
-          height={compactHeight}
-          fill={fill}
-          radius={radius}
-          button={{ ...props, flexDirection: direction }}
+  const material = {
+    tint: tint ?? ('background/86' as const),
+    opaqueTint:
+      tint == null
+        ? 'Preserve the drawn action’s label contrast over media.'
+        : opaqueTint,
+    surface,
+  }
+  const layout = {
+    role: 'button',
+    ...(fadeMaterial && { needsOffscreenAlphaCompositing: true }),
+    cursor: 'pointer',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: direction,
+    borderRadius: radius,
+    minWidth: minimumControlSize,
+    minHeight: minimumControlSize,
+  } as const
+  const interaction = {
+    borderWidth: 0,
+    outlineColor: 'focus-visible:outline-color',
+    outlineWidth: 'focus-visible:2px',
+    outlineStyle: 'focus-visible:solid',
+    opacity: enabled ? 'hover:0.96 press:0.92' : disabledOpacity,
+  } as const
+  const control = (trigger = {}) => {
+    const events: typeof props & Pick<GlassProps, 'onPressIn' | 'onPressOut'> = {
+      ...props,
+      ...trigger,
+    }
+    const feedback = trackPress
+      ? {
+          opacity: props.opacity ?? 1,
+          onPressIn: (event: Parameters<NonNullable<GlassProps['onPressIn']>>[0]) => {
+            setPressed(true)
+            events.onPressIn?.(event)
+          },
+          onPressOut: (event: Parameters<NonNullable<GlassProps['onPressOut']>>[0]) => {
+            setPressed(false)
+            events.onPressOut?.(event)
+          },
+        }
+      : undefined
+    const paint =
+      contact == null ? material : { ...material, tint: contact, surface: contact }
+    if (compactTitle && filledFrame) {
+      const Frame = filledFrame
+      // When an Arabic menu title outgrows its face, the line can fill the
+      // entire target. Leave the 4 dp reader outline and 2 dp of separation
+      // outside the face, preserving the label size and compact material.
+      const protectTitle =
+        menu?.length &&
+        children == null &&
+        typography.token.lineHeight > compactHeight &&
+        /[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]/.test(title)
+      return (
+        <Frame
+          {...layout}
+          paddingVertical={protectTitle ? 6 : undefined}
+          opacity={interaction.opacity}
+          {...events}
+          {...feedback}
+          renderInsetTitle={(padding) => (
+            <Glass
+              {...paint}
+              accessible={false}
+              pointerEvents="none"
+              borderRadius={radius}
+              style={padding}
+              flexShrink={1}
+              flexDirection={direction}
+              minHeight={compactHeight}
+              minWidth={
+                rectangular && compactWidth && compactWidth > 0 ? compactWidth : undefined
+              }
+              alignItems="center"
+              justifyContent="center"
+              gap={props.gap}
+            >
+              {content}
+            </Glass>
+          )}
+        />
+      )
+    }
+    if (compactIcon && MaterialIconFrame) {
+      const iconWidth =
+        rectangular && compactWidth && compactWidth > 0 ? compactWidth : iconHeight
+      // A wrapping row can measure its remaining width as zero before Yoga
+      // applies the touch minimum. A smaller face already fits that minimum.
+      const fixedWidth = rectangular && iconWidth <= minimumControlSize
+      if (stretchIcon) {
+        // The adjacent title can grow with the system font. Let Yoga size the
+        // target to this flex line so revealing either action shows the row.
+        delete events.height
+        delete (events as { h?: unknown }).h
+        events.alignSelf = 'stretch'
+      }
+      return (
+        <View {...layout} opacity={interaction.opacity} {...events} {...feedback}>
+          <MaterialIconFrame
+            pressedInk={iconFeedback && pressed ? (systemImageColor ?? color) : undefined}
+            {...paint}
+            pointerEvents="none"
+            accessible={false}
+            width={iconWidth}
+            height={iconHeight}
+            minWidth={fixedWidth ? iconWidth : undefined}
+            maxWidth={fixedWidth ? undefined : '100%'}
+            maxHeight="100%"
+            borderRadius={radius}
+            alignItems="center"
+            justifyContent="center"
+          >
+            {content}
+          </MaterialIconFrame>
+        </View>
+      )
+    }
+    if (solid) {
+      const FilledFrame = filledFrame ?? View
+      return (
+        <FilledFrame
+          {...layout}
+          {...interaction}
+          {...events}
+          {...feedback}
+          backgroundColor={
+            compact ? 'transparent' : (contact ?? events.backgroundColor ?? fill)
+          }
+          {...(compact && { borderWidth: 0 })}
         >
-          {content}
-        </CompactContent>
-      ) : (
-        content
-      )}
-    </Frame>
-  )
+          {compact ? (
+            <CompactContent
+              height={compactHeight}
+              fill={contact ?? fill}
+              radius={radius}
+              button={{ ...props, flexDirection: direction }}
+            >
+              {content}
+            </CompactContent>
+          ) : (
+            content
+          )}
+        </FilledFrame>
+      )
+    }
+    return (
+      <Glass
+        {...layout}
+        {...paint}
+        interactive
+        opacity={enabled ? undefined : disabledOpacity}
+        {...events}
+        {...feedback}
+      >
+        {content}
+      </Glass>
+    )
+  }
   return menu?.length ? (
     <MenuFallback button={{ ...props, title, menu, menuTrigger }}>{control}</MenuFallback>
   ) : (

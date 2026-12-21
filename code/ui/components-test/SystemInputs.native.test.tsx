@@ -1,8 +1,15 @@
 import { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import { loadGlass } from './glassNativeFixture'
+import { loadGlass, mockGlassPlatform } from './glassNativeFixture'
 import { createRef, useImperativeHandle, useState } from 'react'
 import { inputRange } from '../glass/src/inputControlModel'
+
+vi.mock('../glass/dist/esm/materialInputHost.native.js', () => ({
+  MaterialInput: 'MaterialInputView',
+}))
+
+const android = process.env.TEST_NATIVE_PLATFORM === 'android'
+const inputHost = android ? 'MaterialInputView' : 'SystemInputView'
 
 test('slider steps remain valid across overflowing spans and subnormal magnitudes', () => {
   expect(inputRange(7e307, -1.5e308, 1.5e308, 5e307).value / 5e307).toBeCloseTo(1, 12)
@@ -44,7 +51,9 @@ test('late native inputs cannot select removed options or edit a fixed range', a
     }
   )
   const send = (input: number, value: string | number) =>
-    scene.find('SystemInputView')[input].props.onInputChange({ nativeEvent: { value } })
+    scene.find(inputHost)[input].props.onInputChange({
+      nativeEvent: { value: android ? String(value) : value },
+    })
   try {
     await act(async () => owner.current!.replace(['three']))
     await act(async () => {
@@ -66,7 +75,7 @@ test('late native inputs cannot select removed options or edit a fixed range', a
   }
 })
 
-test('UIKit receives the authored weight when the typography provider applies Bold Text', async () => {
+test('the native input receives the authored weight when the typography provider applies Bold Text', async () => {
   const scene = await loadGlass(
     { NativeInput: 'SystemInputView' },
     'light',
@@ -94,7 +103,7 @@ test('UIKit receives the authored weight when the typography provider applies Bo
     }
   )
   try {
-    const weights = scene.find('SystemInputView').map(({ props }) => {
+    const weights = scene.find(inputHost).map(({ props }) => {
       const { weight, baseWeight } = props.configuration.typography
       return [weight, baseWeight]
     })
@@ -108,7 +117,47 @@ test('UIKit receives the authored weight when the typography provider applies Bo
   }
 })
 
+test('Material controls track the nested colour scheme and restore the outer theme', async () => {
+  mockGlassPlatform('android')
+  const owner = createRef<{ setDark(value: boolean): void }>()
+  const scene = await loadGlass(
+    { NativeInput: 'SystemInputView', NativeWindowTint: 'SystemWindowTintView' },
+    'light',
+    undefined,
+    async () => {
+      const { Theme } = await import('@thestralui/core')
+      const { SystemToggle, SystemWindowTint } = await import('@thestralui/glass/native')
+      function Content() {
+        const [dark, setDark] = useState(false)
+        useImperativeHandle(owner, () => ({ setDark }), [])
+        return (
+          <>
+            <Theme name={dark ? 'dark_brand' : 'light_brand'}>
+              <SystemWindowTint />
+              <SystemToggle label="Updates" value onValueChange={() => {}} />
+            </Theme>
+            <SystemToggle label="Offers" value={false} onValueChange={() => {}} />
+          </>
+        )
+      }
+      return <Content />
+    }
+  )
+  try {
+    for (const dark of [false, true, false]) {
+      await act(async () => owner.current!.setDark(dark))
+      const controls = scene.find('MaterialInputView')
+      expect(controls.map(({ props }) => props.configuration.dark)).toEqual([dark, false])
+      expect(scene.find('SystemInputView')).toHaveLength(0)
+      expect(scene.find('SystemWindowTintView')).toHaveLength(0)
+    }
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})
+
 test('UIKit bridges follow authored accents across nested themes and return to system defaults', async () => {
+  mockGlassPlatform('ios')
   const scene = await loadGlass(
     {
       NativeInput: 'SystemInputView',
@@ -177,6 +226,7 @@ test('UIKit bridges follow authored accents across nested themes and return to s
 })
 
 test('UIKit input hosts carry controlled values, layout, appearance and native events', async () => {
+  mockGlassPlatform('ios')
   const changed = vi.fn()
   const start = new Date(2026, 11, 8, 15, 30)
   const end = new Date(2026, 11, 9, 12)

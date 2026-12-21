@@ -1,3 +1,4 @@
+import { isAndroid } from '@thestralui/core'
 import { useDirection } from '@thestralui/use-direction'
 import { useRef, useState } from 'react'
 import { I18nManager, type NativeSyntheticEvent } from 'react-native'
@@ -23,7 +24,15 @@ function VisiblePageIndicator({
   const direction = useDirection(props.direction, I18nManager.isRTL ? 'rtl' : 'ltr')
   const latest = useRef(0)
   const [acknowledged, setAcknowledged] = useState(0)
-  if (!NativePageControl) return <TouchPageIndicator {...props} direction={direction} />
+  // A recycled carousel must start with its own native selection revision.
+  if (!NativePageControl)
+    return (
+      <TouchPageIndicator
+        key={isAndroid ? props.testID : undefined}
+        {...props}
+        direction={direction}
+      />
+    )
   return (
     <NativePageControl
       accessible={false}

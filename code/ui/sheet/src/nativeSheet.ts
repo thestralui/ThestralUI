@@ -15,3 +15,8 @@ export function setupNativeSheet(
   _platform: SheetNativePlatforms,
   _Renderer: NativeSheetRenderer
 ) {}
+
+/** Whether the native sheet publishes its label as an Android pane title. */
+export function hasNativeSheetPaneTitle(_props?: SheetProps): boolean {
+  return false
+}

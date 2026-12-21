@@ -1,20 +1,23 @@
 import {
   createStyledHOC,
   getTokenValue,
+  isAndroid,
   styled,
   useThemeScheme,
   Text,
+  View,
   type Token,
 } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 import { useState } from 'react'
 import { I18nManager, StyleSheet, type NativeSyntheticEvent } from 'react-native'
 import { useDirection } from '@thestralui/use-direction'
-import { PlainFrame } from './materialFrame.native'
+import { PlainFrame, resolveInset } from './materialFrame.native'
 import { MenuFallback } from './MenuFallback'
 import { useNativeMenu } from './useNativeMenu'
 import { useButtonTypography } from './useControlTypography'
 import { FallbackButton } from './FallbackButton'
+import { FallbackGlass, SolidFrame } from './FallbackGlass.native'
 import { isGlassEnabled } from './material'
 import {
   isSystemGlassPlatform,
@@ -22,18 +25,15 @@ import {
   useMaterialColor,
 } from './nativeAppearance'
 import { loadGlassModules } from './nativeModules'
-import type { GlassButtonProps } from './types'
+import type { GlassButtonProps, GlassProps } from './types'
 
 const { NativeButton } = loadGlassModules()
 const Frame = styled(YStack, { displayName: 'GlassButton' })
 type Size = { width: number; height: number }
 const minimumSize = { width: 44, height: 44 }
 const minimumBounds = { minWidth: 44, minHeight: 44 }
-function resolveInset(value: unknown, minimum?: number) {
-  const points =
-    typeof value === 'string' ? getTokenValue(value as Token, 'space') : value
-  if (typeof points === 'number' && Number.isFinite(points))
-    return Math.max(minimum ?? 0, points)
+function titleInset(size: number) {
+  return getTokenValue('2' as Token, 'space') ?? size / 2
 }
 
 const SystemButton =
@@ -82,9 +82,7 @@ const SystemButton =
         resolved.paddingInlineEnd ??
         (rtl ? resolved.paddingLeft : resolved.paddingRight) ??
         padding
-      const minimum = props.title
-        ? (getTokenValue('2' as Token, 'space') ?? props.typography.size / 2)
-        : undefined
+      const minimum = props.title ? titleInset(props.typography.size) : undefined
       // UIKit supplies the intrinsic content size. Authored Yoga dimensions retain precedence.
       return (
         <NativeButton
@@ -169,10 +167,57 @@ const SystemButton =
     }
   )
 
+// Only Android uses a Material state layer. Keep its paint inside the
+// clipped blur or solid fallback, independent of the system glass path.
+function MaterialIconFrame({
+  pressedInk,
+  children,
+  ...face
+}: GlassProps & { pressedInk?: GlassProps['tint'] }) {
+  return (
+    <FallbackGlass {...face}>
+      {pressedInk != null ? (
+        <View
+          aria-hidden
+          pointerEvents="none"
+          position="absolute"
+          inset={0}
+          backgroundColor={pressedInk}
+          opacity={0.1}
+        />
+      ) : null}
+      {children}
+    </FallbackGlass>
+  )
+}
+
 export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref) => {
   const typography = useButtonTypography(props)
-  if (!SystemButton && (props.filled || !isSystemGlassPlatform()))
-    return <FallbackButton {...props} />
+  if (!SystemButton && (props.filled || !isSystemGlassPlatform())) {
+    // An open menu must not follow a recycled trigger to a different record.
+    // Lists can share either identifier across rows. Android also retains
+    // a stale expanded tag when a disabled trigger drops that property.
+    const menuKey =
+      isAndroid && props.menu?.length
+        ? JSON.stringify([props.testID, props.nativeID, isGlassEnabled(props)])
+        : undefined
+    if (isAndroid && props.title)
+      return (
+        <FallbackButton
+          key={menuKey}
+          {...props}
+          filledFrame={SolidFrame}
+          minimumTitleInset={titleInset(typography.token.size)}
+        />
+      )
+    return (
+      <FallbackButton
+        key={menuKey}
+        {...props}
+        materialIconFrame={isAndroid ? MaterialIconFrame : undefined}
+      />
+    )
+  }
   const {
     title,
     systemImage,
@@ -211,6 +256,7 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
     accessible,
     ...rest
   } = props
+  delete rest.matchRowHeight
   const label = ariaLabel ?? accessibilityLabel
   const enabled = isGlassEnabled({
     disabled,

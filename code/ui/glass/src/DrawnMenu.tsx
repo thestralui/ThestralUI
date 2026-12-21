@@ -1,54 +1,102 @@
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
-import { presentationPalette } from './systemColorPalette'
+import { presentationPalette, systemColorPalettes } from './systemColorPalette'
+import { minimumControlSize } from './presentationMetrics'
 import { useControlTypography } from './useControlTypography'
 import { PresentationButton } from './PresentationButton'
-import { Text, useThemeScheme, View } from '@thestralui/core'
+import { isAndroid, Text, useThemeScheme, View } from '@thestralui/core'
 import { Popover } from '@thestralui/popover'
 import { ScrollView } from '@thestralui/scroll-view'
-import { type ReactNode, useEffect, useState } from 'react'
+import { useMenuSymbolSize } from './useCompactPresentation'
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import type { AccessibilityActionEvent } from 'react-native'
 import type { MenuItem } from './menuModel'
 
-type MenuProps = { items: readonly MenuItem[]; onDismiss: () => void }
+type MenuProps = { items: readonly MenuItem[]; onDismiss: () => boolean }
 
 function DeferredRows({
   item,
   onDismiss,
 }: {
   item: Extract<MenuItem, { type: 'deferred' }>
-  onDismiss: () => void
+  onDismiss: () => boolean
 }) {
-  const [rows, setRows] = useState<readonly MenuItem[]>([])
+  // Returning to a previous loader starts a new request. Its last successful
+  // actions may no longer be available while this request is pending.
+  const request = useMemo(() => ({ load: item.load }), [item.load])
+  const [result, setResult] = useState<{
+    request: typeof request
+    rows: readonly MenuItem[]
+  }>()
   useEffect(() => {
     let active = true
     Promise.resolve()
-      .then(item.load)
+      .then(request.load)
       .then(
-        (result) => {
-          if (active) setRows(result)
+        (rows) => {
+          if (active) setResult({ request, rows })
         },
         () => {
-          if (active) setRows([])
+          if (active) setResult(undefined)
         }
       )
     return () => {
       active = false
     }
-  }, [item.load])
-  return <MenuRows items={rows} onDismiss={onDismiss} />
+  }, [request])
+  return result?.request === request ? (
+    <MenuRows items={result.rows} onDismiss={onDismiss} />
+  ) : null
 }
 
 function MenuRows({ items, onDismiss }: MenuProps) {
   const row = useControlTypography('body')
+  const mark = useMenuSymbolSize(row.token.size)
+  // Once a single line fills a Material target, use the tighter vertical
+  // inset so expanding a deferred group leaves room for trailing actions.
+  const vertical = isAndroid && row.token.lineHeight >= minimumControlSize ? '2' : '3'
   const header = useControlTypography('label')
   const [expanded, setExpanded] = useState<string>()
-  const destructiveColor = presentationPalette.destructive[useThemeScheme() ?? 'light']
-  return items.map((item) => {
+  const scheme = useThemeScheme() ?? 'light'
+  // A deferred group can disappear or replace its actions while the menu stays open.
+  // A revoked row may later return as the same immutable object. An Android
+  // command must still belong to the presentation in which it was issued.
+  const revision = useMemo(() => ({ items }), [items])
+  const active = useRef<typeof revision | null>(null)
+  useLayoutEffect(() => {
+    active.current = revision
+    return () => {
+      active.current = null
+    }
+  }, [revision])
+  return items.map((item, index) => {
+    // Give a restored action a fresh native target as well as a new callback.
+    const key = isAndroid
+      ? `${'disabled' in item && item.disabled ? 'disabled' : 'enabled'}:${item.id}`
+      : item.id
+    const isCurrent = () =>
+      active.current?.items[index] === item && (!isAndroid || active.current === revision)
     if (item.type === 'deferred')
-      return <DeferredRows key={item.id} item={item} onDismiss={onDismiss} />
+      return <DeferredRows key={key} item={item} onDismiss={onDismiss} />
     if ('items' in item) {
       const submenu = item.type === 'submenu'
+      const isExpanded = expanded === item.id
+      const disclose = (command: 'activate' | 'expand' | 'collapse') => {
+        if (!isCurrent()) return
+        setExpanded((current) => {
+          if (command === 'expand') return item.id
+          if (command === 'collapse') return current === item.id ? undefined : current
+          return current === item.id ? undefined : item.id
+        })
+      }
       return (
-        <View key={item.id} role="group">
+        <View key={key} role="group">
           {submenu ? (
             <PresentationButton
               flexDirection="row"
@@ -56,32 +104,63 @@ function MenuRows({ items, onDismiss }: MenuProps) {
               justifyContent="flex-start"
               testID={item.id}
               role="menuitem"
-              accessibilityState={{ expanded: expanded === item.id }}
-              onPress={() => setExpanded(expanded === item.id ? undefined : item.id)}
+              accessibilityState={{ expanded: isExpanded }}
+              {...(isAndroid && {
+                // Android advertises directional actions from expanded state.
+                // Handle them here so the children change with the native tag.
+                // Keep ordinary clicks on the native, non-coalescing press path.
+                accessibilityActions: [{ name: isExpanded ? 'collapse' : 'expand' }],
+                onAccessibilityAction: ({ nativeEvent }: AccessibilityActionEvent) => {
+                  const command = nativeEvent.actionName
+                  if (command === 'expand' || command === 'collapse') disclose(command)
+                },
+              })}
+              onPress={() => disclose('activate')}
             >
-              <Text {...row.text} padding="3" color="color">
+              <Text
+                {...row.text}
+                flexShrink={isAndroid ? 1 : undefined}
+                paddingHorizontal="3"
+                paddingVertical={vertical}
+                color="color"
+              >
                 {item.title}
               </Text>
-              <ControlSymbol name="right" size={14} />
+              {isAndroid ? (
+                // Keep the vertical disclosure independent of the row's RTL layout.
+                <View direction="ltr">
+                  <ControlSymbol name={isExpanded ? 'up' : 'down'} size={mark} />
+                </View>
+              ) : (
+                <ControlSymbol name="right" size={14} />
+              )}
             </PresentationButton>
           ) : item.title ? (
             <Text {...header.text} padding="2" color="color">
               {item.title}
             </Text>
           ) : null}
-          {(!submenu || expanded === item.id) && (
+          {(!submenu || isExpanded) && (
             <MenuRows items={item.items} onDismiss={onDismiss} />
           )}
         </View>
       )
     }
     const checked = item.state === 'mixed' ? 'mixed' : item.state === 'on'
+    // Opaque secondary ink keeps the action legible without darkening the
+    // intersections of joined glyphs in Android's text renderer.
+    const muted = isAndroid && item.disabled
+    const color = item.destructive
+      ? presentationPalette[muted ? 'disabledDestructive' : 'destructive'][scheme]
+      : muted
+        ? systemColorPalettes[scheme].systemSecondaryLabel
+        : 'color'
     return (
       <PresentationButton
         flexDirection="row"
         alignItems="center"
         justifyContent="flex-start"
-        key={item.id}
+        key={key}
         testID={item.id}
         role={
           (process.env.THESTRALUI_TARGET === 'web' && item.state !== undefined
@@ -97,20 +176,21 @@ function MenuRows({ items, onDismiss }: MenuProps) {
         }}
         disabled={item.disabled}
         onPress={() => {
-          onDismiss()
-          item.onPress()
+          if (isCurrent() && !item.disabled && onDismiss()) item.onPress()
         }}
       >
         <Text
           {...row.text}
-          padding="3"
-          color={item.destructive ? destructiveColor : 'color'}
-          opacity={item.disabled ? 0.5 : 1}
+          flexShrink={isAndroid ? 1 : undefined}
+          paddingHorizontal="3"
+          paddingVertical={vertical}
+          color={color}
+          opacity={item.disabled && !muted ? 0.5 : 1}
         >
           {item.title}
         </Text>
         {checked && (
-          <ControlSymbol name={checked === 'mixed' ? 'minus' : 'check'} size={14} />
+          <ControlSymbol name={checked === 'mixed' ? 'minus' : 'check'} size={mark} />
         )}
       </PresentationButton>
     )
@@ -121,27 +201,77 @@ export function DrawnMenu({
   items,
   onDismiss,
   header,
+  onCommit,
+  commitLabel,
   anchorID,
   label,
-}: MenuProps & { header?: ReactNode; anchorID: string; label?: string }) {
+}: Omit<MenuProps, 'onDismiss'> & {
+  onDismiss: (selected: boolean) => void
+  header?: ReactNode
+  onCommit?: () => void
+  commitLabel?: string
+  anchorID: string
+  label?: string
+}) {
+  // A preview can lose its action and later regain the same callback. The
+  // earlier Android press belongs to the previous grant of that action.
+  const preview = useMemo(() => ({ header, onCommit }), [header, onCommit])
+  const activePreview = useRef(preview)
+  useLayoutEffect(() => {
+    activePreview.current = preview
+  }, [preview])
+  // Presses from different rows can arrive before the portal unmounts.
+  const dismissed = useRef(false)
+  useLayoutEffect(() => {
+    dismissed.current = false
+    return () => {
+      // Disabling the trigger can remove this menu without an explicit dismissal.
+      dismissed.current = true
+    }
+  }, [])
+  const dismiss = (selected = false) => {
+    if (dismissed.current) return false
+    dismissed.current = true
+    onDismiss(selected)
+    return true
+  }
   return (
     <Popover
       native
       open
       anchorID={anchorID}
       onOpenChange={(open) => {
-        if (!open) onDismiss()
+        if (!open) dismiss()
       }}
     >
-      <Popover.Content aria-label={label} onAccessibilityEscape={onDismiss}>
+      <Popover.Content aria-label={label} onAccessibilityEscape={() => dismiss()}>
         <ScrollView
           role="menu"
           flexGrow={0}
           flexShrink={1}
           keyboardShouldPersistTaps="handled"
         >
-          {header}
-          <MenuRows items={items} onDismiss={onDismiss} />
+          {header && onCommit ? (
+            <PresentationButton
+              accessibilityRole="button"
+              accessibilityLabel={commitLabel}
+              onPress={() => {
+                const active = activePreview.current
+                if (
+                  (isAndroid
+                    ? active === preview
+                    : active.header === header && active.onCommit === onCommit) &&
+                  dismiss(true)
+                )
+                  onCommit()
+              }}
+            >
+              {header}
+            </PresentationButton>
+          ) : (
+            header
+          )}
+          <MenuRows items={items} onDismiss={() => dismiss(true)} />
         </ScrollView>
       </Popover.Content>
     </Popover>

@@ -3,14 +3,14 @@
 
 import { beforeAll, expect, test, vi } from 'vitest'
 import config from '../config-default'
-import { Text, View, createThestralUI, getSplitStyles, styled } from '../web/src'
+import { Text, View, createThestralUI, styled } from '../web/src'
 import {
   flatValuePrecedenceFixtures,
   reverseFixtureProgram,
   type FlatValueFixtureConditions,
   type FlatValuePrecedenceFixture,
 } from './flatValuePrecedenceFixtures'
-import { simplifiedGetSplitStyles } from './utils'
+import { splitFixtureStyles, simplifiedGetSplitStyles } from './utils'
 
 // Exercise the table on a concrete native platform so both `native:` and the
 // more-specific `ios:` containment level are covered in this exact surface.
@@ -32,7 +32,7 @@ const split = (
   styleProps: Record<string, any> = {},
   groupContext?: Record<string, any>
 ) =>
-  getSplitStyles(
+  splitFixtureStyles(
     props,
     View.staticConfig,
     undefined as any,
@@ -212,7 +212,7 @@ test('flat conditional objects match clause strings on native', () => {
   expect(object.style?.backgroundColor).toBe('#ffc0cb')
   expect(object.style).toEqual(string.style)
   expect(object.programStates?.has('hover')).toBe(true)
-  expect(object.hasMedia?.has('sm')).toBe(true)
+  expect(object.hasMedia instanceof Set && object.hasMedia.has('sm')).toBe(true)
 })
 
 test('flat conditional objects work in styled defaults and variants on native', () => {
@@ -554,7 +554,9 @@ test('@ drops a non-size clause while the viewport spelling remains media', () =
     mediaState: { hoverNone: true },
   })
   expect(viewport.style?.backgroundColor).toBe('blue')
-  expect(viewport.hasMedia?.has('hoverNone')).toBe(true)
+  expect(viewport.hasMedia instanceof Set && viewport.hasMedia.has('hoverNone')).toBe(
+    true
+  )
 })
 
 test('named container clauses target the named entry and prefer subscribed state', () => {
@@ -672,7 +674,7 @@ test('direct properties replace styled and variant property programs', () => {
 })
 
 test('textDecoration splits into the three RN longhand props on native', () => {
-  const result = getSplitStyles(
+  const result = splitFixtureStyles(
     { textDecoration: 'underline dotted red' },
     Text.staticConfig,
     undefined as any,

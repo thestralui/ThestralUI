@@ -222,6 +222,10 @@ function getESBuildConfig(
         name: 'external',
         setup(build) {
           if (platform === 'native') {
+            const device = JSON.stringify(nativePlatform || process.env.EXPO_OS || 'ios')
+            const lite = JSON.stringify(
+              nodeRequire.resolve('@thestralui/react-native-web-lite')
+            )
             build.onResolve({ filter: /^react-native$/ }, () => ({
               path: 'react-native',
               namespace: 'thestralui-native-evaluation',
@@ -229,10 +233,13 @@ function getESBuildConfig(
             build.onLoad(
               { filter: /.*/, namespace: 'thestralui-native-evaluation' },
               () => ({
-                // resolve from the compiler and bundle only the pure native color helper.
-                contents: `export * from ${JSON.stringify(nodeRequire.resolve('@thestralui/react-native-web-lite'))}
-import { getNativeColorFactories } from ${JSON.stringify(nodeRequire.resolve('@thestralui/react-native-web-lite/nativeColors'))}
-export const { PlatformColor, DynamicColorIOS } = getNativeColorFactories(${JSON.stringify(nativePlatform || process.env.EXPO_OS || 'ios')})`,
+                // The host exports web defaults. Override the native values
+                // in this bundle only so concurrent Metro builds stay isolated.
+                contents: `export * from ${lite}
+import { Platform as host } from ${lite}
+import { getNativeColorFactories, getNativeEvaluationPlatform } from ${JSON.stringify(nodeRequire.resolve('@thestralui/react-native-web-lite/nativeColors'))}
+export const Platform = { ...host, ...getNativeEvaluationPlatform(${device}) }
+export const { PlatformColor, DynamicColorIOS } = getNativeColorFactories(${device})`,
                 loader: 'js',
                 resolveDir: build.initialOptions.absWorkingDir || process.cwd(),
               })

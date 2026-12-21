@@ -1,4 +1,4 @@
-export declare function getDefaultThestralUIConfig(_platform?: 'native' | 'web'): {
+export declare function getDefaultThestralUIConfig(platform?: 'native' | 'web'): {
     animations: import("@thestralui/web").AnimationDriverWithAnimatedNumbers<{
         quickest: {
             readonly duration: 120;

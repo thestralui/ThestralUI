@@ -12,7 +12,7 @@ type RNImageType = typeof RNImage
 type KeyofViewProps = keyof ViewProps
 
 export type ImageProps = ViewProps &
-  Omit<RNImageProps, KeyofViewProps | 'source' | 'resizeMode' | 'style'> & {
+  Omit<RNImageProps, KeyofViewProps | 'src' | 'source' | 'resizeMode' | 'style'> & {
     /**
      * The image source URL or require() result.
      * Preferred over `source` for better web alignment.

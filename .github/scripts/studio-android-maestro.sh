@@ -20,23 +20,14 @@ owner=$(lsof -nP -i4TCP@127.0.0.1:"$console" -sTCP:LISTEN -t)
 [[ $owner =~ ^[0-9]+$ ]]
 lsof -nP -a -p "$owner" -i4TCP@127.0.0.1:"$endpoint" -sTCP:LISTEN >/dev/null
 
-# Give Dadb exclusive access to the guest until the direct session closes.
+# Maestro reaches the guest through this job's private ADB server (one socket per stream), so it must stay running.
 server=${STUDIO_W12_ADB_PID:?}
 [[ $server =~ ^[0-9]+$ ]]
-owns_server() {
-  lsof -nP -a -p "$server" -i4TCP@127.0.0.1:"$ANDROID_ADB_SERVER_PORT" -sTCP:LISTEN >/dev/null
-}
-resume_server() {
-  if owns_server; then kill -CONT "$server" 2>/dev/null || true; fi
-}
-owns_server
-trap resume_server EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
-kill -STOP "$server"
+lsof -nP -a -p "$server" -i4TCP@127.0.0.1:"$ANDROID_ADB_SERVER_PORT" -sTCP:LISTEN >/dev/null
 
-# Direct device discovery names the verified guest by its TCP endpoint.
 export MAESTRO_PLATFORM=android STUDIO_ANDROID_MAESTRO=1
 export MAESTRO_OPTS="${MAESTRO_OPTS:+$MAESTRO_OPTS }-Duser.home=${key%/.android/adbkey}"
-echo "Maestro on $serial ($expected) uses 127.0.0.1:$endpoint, owned by PID $owner"
-"${W12_MAESTRO_CLI:?}" --host 127.0.0.1 --port "$endpoint" --device "127.0.0.1:$endpoint" "$@"
+echo "Maestro on $serial ($expected, guest PID $owner) uses private ADB server $ANDROID_ADB_SERVER_PORT (PID $server)"
+# Only the Studio client adapter may receive the guest endpoint.
+[[ ${W12_MAESTRO_CLI:?} == "${STUDIO_OPS:?}/native-android-maestro-client.py" ]]
+exec "${W12_MAESTRO_CLI:?}" --host 127.0.0.1 --port "$endpoint" --device "127.0.0.1:$endpoint" "$@"

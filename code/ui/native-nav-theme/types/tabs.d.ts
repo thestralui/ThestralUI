@@ -3,6 +3,8 @@ import type { SFSymbol } from 'sf-symbols-typescript';
 import type { NavigationIconRenderer, TabRouter } from './tabRouter.js';
 export type { TabRouter } from './tabRouter.js';
 type Direction = 'rtl' | 'ltr';
+/** Match the Android rail behind the status icons to the focused detail header. */
+export declare function useNavigationStatusBarBackground(color?: string): void;
 /** Distance from the lower scroll viewport edge to the top of an overlaid control. */
 export declare const NavigationScrollBottomInset: import("react").Context<number>;
 /** True when the enclosing split navigator is presenting its sidebar. */
@@ -44,9 +46,13 @@ export declare function NavigationAccessoryButton({ symbol, label, icon, onPress
 /** Mount in a route layout, with one child route (or stack) per item. */
 export declare function NavigationTabs({ router: { Tabs, NativeTabs }, items, direction, accessory, hidden, selectedTintColor, compactWebCapsule, iconOnly, minimizeBehavior, }: NavigationTabsProps): import("react").JSX.Element;
 /** Wrap one primary scroll view directly to register it with the owning native screen. */
-export declare function NavigationScrollContent({ children, avoidTabAccessory, }: {
+export declare function NavigationScrollContent({ children, avoidTabAccessory, embedded, obscured, }: {
     children: React.ReactElement;
     avoidTabAccessory?: boolean;
+    /** A toolbar or pane whose parent already accounts for system and accessory insets. */
+    embedded?: 'intrinsic' | 'fill';
+    /** Exclude a covered Android pane from reader, keyboard and pointer input. */
+    obscured?: boolean;
 }): import("react").JSX.Element;
 export interface NavigationSplitViewProps extends PropsWithChildren {
     sidebar: ReactNode;

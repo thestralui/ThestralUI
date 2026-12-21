@@ -1,5 +1,6 @@
 process.env.THESTRALUI_TARGET = 'native'
 
+import { requireStyleResult } from './utils'
 import { Dimensions, PixelRatio } from 'react-native'
 import { describe, expect, test, vi } from 'vitest'
 import { fluid } from '../web/src/helpers/fluid'
@@ -172,20 +173,22 @@ describe('getSplitStyles integration on native', () => {
       },
     }
 
-    const split = getSplitStyles(
-      {
-        fontSize: 'clamp(16px, 2cqi + 10px, 32px)',
-        padding: '2rem',
-        width: '50vw',
-      },
-      Text.staticConfig,
-      config.themes.light,
-      'light',
-      { unmounted: true } as any,
-      {} as any,
-      undefined,
-      undefined,
-      groupContext
+    const split = requireStyleResult(
+      getSplitStyles(
+        {
+          fontSize: 'clamp(16px, 2cqi + 10px, 32px)',
+          padding: '2rem',
+          width: '50vw',
+        },
+        Text.staticConfig,
+        config.themes.light,
+        'light',
+        { unmounted: true } as any,
+        {} as any,
+        undefined,
+        undefined,
+        groupContext
+      )
     )
 
     expect(split?.style?.fontSize).toBe(22)
@@ -198,16 +201,18 @@ describe('getSplitStyles integration on native', () => {
     const configDefault = (await import('../config-default')).default
     const config = createThestralUI(configDefault.getDefaultThestralUIConfig('native'))
 
-    const split = getSplitStyles(
-      {
-        fontSize: 20,
-        padding: '1.5em',
-      },
-      Text.staticConfig,
-      config.themes.light,
-      'light',
-      { unmounted: true } as any,
-      {} as any
+    const split = requireStyleResult(
+      getSplitStyles(
+        {
+          fontSize: 20,
+          padding: '1.5em',
+        },
+        Text.staticConfig,
+        config.themes.light,
+        'light',
+        { unmounted: true } as any,
+        {} as any
+      )
     )
 
     expect(split?.style?.fontSize).toBe(20)

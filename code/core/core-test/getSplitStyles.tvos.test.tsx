@@ -11,7 +11,7 @@
  */
 
 import { View, createThestralUI } from '@thestralui/core'
-import { beforeAll, describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test, vi } from 'vitest'
 
 // Set THESTRALUI_TARGET before importing getSplitStyles
 process.env.THESTRALUI_TARGET = 'native'

@@ -27,7 +27,7 @@ afterEach(() => {
 
 test('compiled artifacts finalize animated transforms inline', () => {
   const { createThestralUI, getSplitStyles, View } = runtime
-  const conf = createThestralUI(config.default.getDefaultThestralUIConfig() as any)
+  const conf = createThestralUI(config.default.getDefaultThestralUIConfig())
   const result = getSplitStyles(
     {
       transition: 'quick',
@@ -64,7 +64,7 @@ test('compiled artifacts finalize animated transforms inline', () => {
 
 test('outputCSS retains responsive runtime styles during SSR', () => {
   const { createThestralUI, styled, View, ThestralUIProvider } = runtime
-  const conf = createThestralUI(config.default.getDefaultThestralUIConfig() as any)
+  const conf = createThestralUI(config.default.getDefaultThestralUIConfig())
   const Container = styled(View, {
     marginHorizontal: 'auto',
     paddingHorizontal: '18px lg:7px xl:0',

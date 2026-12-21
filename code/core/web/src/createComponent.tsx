@@ -1629,7 +1629,14 @@ export function createComponent<
     useIsomorphicLayoutEffect(() => {
       const attached = stateRef.current.attachedForwardedRef
       if (attached === forwardedRef) return
-      if (attached) setRef<ThestralUIElement | null>(attached, null)
+      // An earlier sibling may already have claimed this object ref in
+      // the same layout pass. Only release a host we still own.
+      if (
+        attached &&
+        (typeof attached === 'function' || attached.current === stateRef.current.host)
+      ) {
+        setRef<ThestralUIElement | null>(attached, null)
+      }
       stateRef.current.attachedForwardedRef = forwardedRef
       if (stateRef.current.host) {
         setRef<ThestralUIElement>(forwardedRef, stateRef.current.host)
@@ -1789,6 +1796,15 @@ export function createComponent<
 
     const pressAction =
       onPress || onLongPress || (process.env.THESTRALUI_TARGET === 'web' && onClick)
+    // A recycled row can keep its handlers attached while changing records.
+    // Either identifier can be shared by all rows. Compare them separately
+    // so a change to either ends the contact, while fresh callbacks still
+    // work for the same record.
+    // Track tap and hold independently. Either action can disappear or
+    // become available while the other keeps the same responder attached.
+    const androidPressActions = isAndroid ? (onPress ? 1 : 0) | (onLongPress ? 2 : 0) : 0
+    const androidPressTarget = androidPressActions ? viewProps.testID : undefined
+    const androidNativeID = isAndroid && pressAction ? viewProps.nativeID : undefined
     const hasRealPressEvents = Boolean(pressAction || onPressOut || onPressIn)
     const needsPressState = Boolean(hasDynamicGroupChildren || runtimePressStyle)
     const attachPress = Boolean(
@@ -1841,9 +1857,15 @@ export function createComponent<
     if (pressTarget) {
       if (process.env.THESTRALUI_TARGET === 'native') {
         applyNativePressTarget(viewProps, splitStyles?.style, stateRef.current)
-        viewProps.accessible ??= true
+        // Android maps "accessible" to keyboard focus. Setting it implicitly on
+        // a skipped target can scroll a hidden carousel copy into view on mount.
+        // Keep the reading label and respect an explicit accessibility choice.
+        const skipFocus =
+          isAndroid && viewProps.tabIndex === -1 && viewProps.accessible == null
+        viewProps.accessible ??= !skipFocus
+        if (skipFocus) viewProps.importantForAccessibility ??= 'yes'
         if (
-          viewProps.accessible &&
+          (viewProps.accessible || skipFocus) &&
           !viewProps['aria-labelledby'] &&
           !viewProps.accessibilityLabelledBy
         ) {
@@ -1943,6 +1965,12 @@ export function createComponent<
 
             onPress: (e) => {
               unPress()
+              // The context menu won this contact. The nested row still
+              // needs its release cleanup, but must not also activate.
+              if (isAndroid && componentContext.androidMenuHold) {
+                componentContext.androidMenuHold.resolve?.(e)
+                if (componentContext.androidMenuHold.current) return
+              }
               if (process.env.THESTRALUI_TARGET === 'web') {
                 // @ts-ignore
                 onClick?.(e)
@@ -1954,7 +1982,12 @@ export function createComponent<
               }
               onPress?.(e)
             },
-            onLongPress,
+            onLongPress:
+              isAndroid && componentContext.androidMenuHold && onLongPress
+                ? (e) => {
+                    if (!componentContext.androidMenuHold?.current) onLongPress(e)
+                  }
+                : onLongPress,
           }),
           ...(attachFocus && {
             onFocus: (e) => {
@@ -1964,7 +1997,16 @@ export function createComponent<
                 next.focusWithin = true
               }
               next.focus = true
-              if (runtimeFocusVisibleStyle) next.focusVisible = lastInteractionWasKeyboard
+              if (runtimeFocusVisibleStyle) {
+                // Android actions receive input focus from keys or explicit
+                // focus requests. Taps use the responder path. Focus bubbles
+                // from children, so only outline the action that owns it.
+                next.focusVisible = isAndroid
+                  ? !!pressTarget &&
+                    !staticConfig.isInput &&
+                    e?.target === e?.currentTarget
+                  : lastInteractionWasKeyboard
+              }
               setStateShallow(next)
               onFocus?.(e)
             },
@@ -1995,17 +2037,46 @@ export function createComponent<
         current.webPress.timer = undefined
         if (disabled) current.webPress = undefined
       }
+      // A press clause can keep the observer attached when the actual
+      // action goes away. A new action must start with a fresh contact.
+      const actionChanged =
+        isAndroid &&
+        (current.androidPressActions !== androidPressActions ||
+          current.androidPressTarget !== androidPressTarget ||
+          current.androidNativeID !== androidNativeID)
+      if (actionChanged) {
+        current.androidPressActions = androidPressActions
+        current.androidPressTarget = androidPressTarget
+        current.androidNativeID = androidNativeID
+      }
+      const cancelMenu = current.cancelNativeMenuPress
+      if (!shouldAttach || !attachPress || actionChanged) cancelMenu?.()
       const hadPressPlumbing = current.hadAttachPress
       current.hadAttachPress = attachPress
-      if (hadPressPlumbing && !attachPress && !pseudoGroups?.size) {
+      if (
+        ((hadPressPlumbing && !attachPress) || (actionChanged && cancelMenu)) &&
+        !pseudoGroups?.size
+      ) {
         const clearPress = current.setStateShallow ?? current.baseSetStateShallow
         clearPress?.(releasedPress)
       }
-    }, [attachPress, pseudoGroups, disabled, !!onLongPress])
+    }, [
+      attachPress,
+      shouldAttach,
+      androidPressActions,
+      androidPressTarget,
+      androidNativeID,
+      pseudoGroups,
+      disabled,
+      !!onLongPress,
+    ])
 
     if (process.env.THESTRALUI_TARGET === 'native' && events && !asChild) {
       // replicating TouchableWithoutFeedback
       Object.assign(events, {
+        androidPressActions,
+        androidPressTarget,
+        androidMenuHold: isAndroid ? componentContext.androidMenuHold : undefined,
         cancelable: !viewProps.rejectResponderTermination,
         disabled: disabled,
         hitSlop: viewProps.hitSlop,

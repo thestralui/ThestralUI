@@ -96,5 +96,5 @@ test('an own configured constructor key is ordinary media', () => {
     backgroundColor: 'red constructor:blue',
   })
   expect(rulesFor(result).join('')).toContain('@media (min-width: 1005px)')
-  expect(result.hasMedia?.has('constructor')).toBe(true)
+  expect(result.hasMedia instanceof Set && result.hasMedia.has('constructor')).toBe(true)
 })

@@ -3,21 +3,11 @@ import '@testing-library/jest-dom'
 import { defaultConfig as v6 } from '@thestralui/config/v6'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { render } from '@testing-library/react'
-import { Button, H1, Input } from 'thestralui'
+import { Button, Input } from 'thestralui'
 import { describe, expect, test } from 'vitest'
+import { tokenValue } from './renderedToken'
 
 const config = createThestralUI(v6)
-
-function resolveRenderedValue(
-  value: string,
-  tokens: Record<string, { val: unknown; variable: string }>
-) {
-  const configured = Object.values(tokens).find((token) => token.variable === value)
-  if (configured) return configured.val
-
-  const pixels = /^(-?\d+(?:\.\d+)?)px$/.exec(value)
-  return pixels ? Number(pixels[1]) : value
-}
 
 function DefaultControls() {
   return (
@@ -51,44 +41,20 @@ describe('v6 default component size on web', () => {
     // the default named size (md) never sets a height: line-height plus padding
     expect({
       buttonHeight: buttonStyle.height,
-      buttonPadding: resolveRenderedValue(
-        buttonStyle.paddingInline,
-        config.tokensParsed.space
-      ),
-      buttonPaddingBlock: resolveRenderedValue(
-        buttonStyle.paddingBlock,
-        config.tokensParsed.space
-      ),
-      buttonRadius: resolveRenderedValue(
-        buttonStyle.borderRadius,
-        config.tokensParsed.radius
-      ),
-      buttonFontSize: resolveRenderedValue(
-        buttonTextStyle.fontSize,
-        config.fontsParsed.body.size
-      ),
-      buttonLineHeight: resolveRenderedValue(
+      buttonPadding: tokenValue(buttonStyle.paddingInline, config.tokensParsed.space),
+      buttonPaddingBlock: tokenValue(buttonStyle.paddingBlock, config.tokensParsed.space),
+      buttonRadius: tokenValue(buttonStyle.borderRadius, config.tokensParsed.radius),
+      buttonFontSize: tokenValue(buttonTextStyle.fontSize, config.fontsParsed.body.size),
+      buttonLineHeight: tokenValue(
         buttonTextStyle.lineHeight,
         config.fontsParsed.body.lineHeight
       ),
       inputHeight: inputStyle.height,
-      inputPadding: resolveRenderedValue(
-        inputStyle.paddingInline,
-        config.tokensParsed.space
-      ),
-      inputPaddingBlock: resolveRenderedValue(
-        inputStyle.paddingBlock,
-        config.tokensParsed.space
-      ),
-      inputRadius: resolveRenderedValue(
-        inputStyle.borderRadius,
-        config.tokensParsed.radius
-      ),
-      inputFontSize: resolveRenderedValue(
-        inputStyle.fontSize,
-        config.fontsParsed.body.size
-      ),
-      inputLineHeight: resolveRenderedValue(
+      inputPadding: tokenValue(inputStyle.paddingInline, config.tokensParsed.space),
+      inputPaddingBlock: tokenValue(inputStyle.paddingBlock, config.tokensParsed.space),
+      inputRadius: tokenValue(inputStyle.borderRadius, config.tokensParsed.radius),
+      inputFontSize: tokenValue(inputStyle.fontSize, config.fontsParsed.body.size),
+      inputLineHeight: tokenValue(
         inputStyle.lineHeight,
         config.fontsParsed.body.lineHeight
       ),

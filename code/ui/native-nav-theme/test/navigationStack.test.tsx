@@ -6,6 +6,8 @@ import { afterEach, expect, test, vi } from 'vitest'
 import {
   NavigationBar,
   NavigationSearchField,
+  NavigationScrollGroup,
+  NavigationScrollGroups,
   NavigationStack,
   NavigationStackProvider,
   NavigationToolbar,
@@ -17,7 +19,15 @@ import {
   DrawnNavigationToolbar,
   DrawnSearchField,
 } from '../src/stackFallback'
+import { createNavigationScrollHook } from '../src/navigationScroll'
+import {
+  scrollGroupAdjustment,
+  scrollRowOffsets,
+  type ScrollGroups,
+} from '../src/navigationScrollGroups'
 import { NavigationDirection } from '../src/navigationLayout'
+import { NavigationSplitView } from '../src/tabs'
+import { SafeAreaInsetsContext } from '../src/navigationSafeArea'
 import { NavigationItemButton, NavigationPortrait } from '../src/navigationTypography'
 import { NavigationHeaderCircle } from '../src/NavigationHeaderCircle'
 import { WebSearchField } from '../src/WebSearchField'
@@ -28,6 +38,7 @@ const platform = vi.hoisted(() => ({
   width: 393,
   fontScale: 1,
 }))
+const hideSearchKeyboard = vi.hoisted(() => vi.fn())
 const appearance = vi.hoisted(() => ({ dark: false }))
 const screenFlags = vi.hoisted(() => ({
   experiment: {
@@ -37,18 +48,35 @@ const screenFlags = vi.hoisted(() => ({
   },
 }))
 vi.mock('react-native-screens', () => ({ featureFlags: screenFlags }))
-vi.mock('react-native', () => ({ Platform: platform }))
+vi.mock('../src/tabHosts', () => ({ getTabHosts: () => undefined }))
+vi.mock('react-native', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-native')>()),
+  Platform: platform,
+  Image: 'img',
+}))
 vi.mock('@thestralui/glass', () => ({ Glass: 'material' }))
 vi.mock('@thestralui/react-native-svg', () => ({ Svg: 'svg', Path: 'path' }))
-vi.mock('../src/navigationSafeArea', () => ({
+vi.mock('../src/navigationSafeArea', async () => ({
+  SafeAreaInsetsContext: (await import('react')).createContext(null),
   SafeAreaView: 'safe-view',
   SafeAreaProvider: 'safe-provider',
 }))
-vi.mock('../src/navigationPrimitives', () => ({
+vi.mock('../src/navigationPrimitives', async () => ({
   Platform: platform,
+  hideSearchKeyboard,
+  enterKeyType: (
+    await vi.importActual<typeof import('../src/navigationPrimitives.native')>(
+      '../src/navigationPrimitives.native'
+    )
+  ).enterKeyType,
+  PortraitImage: (
+    await vi.importActual<typeof import('../src/navigationPrimitives.native')>(
+      '../src/navigationPrimitives.native'
+    )
+  ).PortraitImage,
   I18nManager: { isRTL: false },
   useWindowDimensions: () => ({ width: platform.width, fontScale: platform.fontScale }),
-  StyleSheet: { create: (styles: object) => styles },
+  StyleSheet: { create: (styles: object) => styles, hairlineWidth: 0.5 },
   View: 'div',
   Text: 'span',
   TextInput: 'input',
@@ -369,6 +397,44 @@ test.each(['web', 'android'])(
   }
 )
 
+test.each([
+  { line: 'title', system: 1.3, preview: 1, cap: 0 },
+  { line: 'subtitle', system: 2, preview: 1, cap: 0 },
+  { line: 'title', system: 2, preview: 1.56, cap: 0 },
+  { line: 'subtitle', system: 2, preview: 1.56, cap: 1.5 },
+] as const)(
+  'Android scales the $line disclosure with its own role at $system × $preview, capped at $cap',
+  async ({ line, system, preview, cap }) => {
+    platform.OS = 'android'
+    platform.fontScale = system
+    try {
+      await render(
+        <TypographyProvider
+          scale={preview}
+          roles={{ caption: { maxFontSizeMultiplier: cap } }}
+        >
+          <DrawnNavigationBar
+            title="Lantern Quarter"
+            titleRole="eyebrow"
+            subtitle="Bellhaven"
+            titleMenu={{ ...menu, disclosureLine: line }}
+          />
+        </TypographyProvider>
+      )
+      const symbol = tree.root.findByType('svg')
+      const text = symbol.parent!.parent!.findByType('span')
+      expect(text.children).toEqual([line === 'title' ? 'Lantern Quarter' : 'Bellhaven'])
+      const size = Object.assign({}, ...text.props.style).fontSize
+      expect(symbol.props.width).toBeCloseTo(
+        size * 0.78 * Math.min(system, cap || Infinity)
+      )
+      expect(symbol.props.height).toBe(symbol.props.width)
+    } finally {
+      platform.OS = 'ios'
+    }
+  }
+)
+
 test('a circular header action preserves its selected and expanded state and the full hit area', async () => {
   const onPress = vi.fn()
   await render(
@@ -401,6 +467,114 @@ test('a circular header action preserves its selected and expanded state and the
   await act(async () => button.props.onPress({}))
   expect(onPress).toHaveBeenCalledOnce()
 })
+
+test.each(['ltr', 'rtl'] as const)(
+  'Android %s header places a tinted symbol inside one focused 48 dp action',
+  async (direction) => {
+    platform.OS = 'android'
+    const open = vi.fn()
+    const symbolGlass = {
+      diameter: 40,
+      pointSize: 18,
+      tint: '#30233a',
+      foregroundColor: '#f8f1ff',
+    }
+    try {
+      await render(
+        <NavigationDirection.Provider value={direction}>
+          <DrawnNavigationBar
+            title="Cinema"
+            subtitle="Harbour"
+            titleMenu={menu}
+            leading={[
+              {
+                id: 'sections',
+                label: 'All sections',
+                icon: <i />,
+                symbolGlass,
+                onPress: open,
+              },
+            ]}
+          />
+        </NavigationDirection.Provider>
+      )
+      const buttons = tree.root.findAllByType('button')
+      expect(buttons.map((n) => n.props.testID)).toEqual(['sections', 'options'])
+      const [control, title] = buttons
+      const style = () =>
+        Object.assign({}, ...control!.props.style({ pressed: false }).flat(2))
+      expect(style()).toMatchObject({ minWidth: 48, minHeight: 48, width: 48 })
+      expect(control!.props.accessibilityLabel).toBe('All sections')
+      expect(control!.props.android_ripple).toMatchObject({
+        foreground: true,
+        radius: 24,
+      })
+      const face = control!.findByType('i').parent!
+      expect(face.props.pointerEvents).toBe('none')
+      expect(face.props.style).toMatchObject({
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: symbolGlass.tint,
+      })
+      const bar = tree.root
+        .findAllByType('div')
+        .find(
+          (n) =>
+            Array.isArray(n.props.style) &&
+            Object.assign({}, ...n.props.style).minHeight === 64
+        )!
+      const layout = Object.assign({}, ...bar.props.style)
+      const caption = title!.parent!.parent!
+      expect(layout.paddingStart).toBe(16)
+      expect(layout.gap).toBe(4)
+      expect(Object.assign({}, ...caption.props.style).paddingStart).toBe(0)
+      // Fabric can map physical padding to the same edge as a logical inset.
+      for (const row of [layout, Object.assign({}, ...caption.props.style)]) {
+        expect(row.paddingLeft).toBeUndefined()
+        expect(row.paddingRight).toBeUndefined()
+        expect(row.paddingEnd).toBe(8)
+      }
+      await act(async () => control!.props.onFocus())
+      expect(style().borderColor).toBe(symbolGlass.foregroundColor)
+      await act(async () => control!.props.onPress({}))
+      expect(open).toHaveBeenCalledOnce()
+      await act(async () => control!.props.onBlur())
+      expect(style().borderColor).toBe('transparent')
+    } finally {
+      platform.OS = 'ios'
+    }
+  }
+)
+
+test.each(['web', 'android'])(
+  '%s leaves a plain header icon and invalid circle unstyled',
+  async (os) => {
+    platform.OS = os
+    try {
+      const circle = {
+        diameter: os === 'web' ? 40 : NaN,
+        pointSize: 18,
+        tint: '#321',
+        foregroundColor: '#fff',
+      }
+      await render(
+        <DrawnNavigationBar
+          title="Area"
+          leading={[
+            { ...action, id: 'first', icon: <i /> },
+            { ...action, id: 'second', icon: <i />, symbolGlass: circle },
+          ]}
+        />
+      )
+      for (const icon of tree.root.findAllByType('i')) {
+        expect(icon.parent!.type).toBe('button')
+      }
+    } finally {
+      platform.OS = 'ios'
+    }
+  }
+)
 
 test('the drawn back glyph inherits the explicit header foreground', async () => {
   await render(
@@ -492,6 +666,206 @@ test('a rounded portrait crops the initials within its larger action target', as
     .find((node) => node.props.style?.overflow === 'hidden')
   expect(mask?.props.style).toMatchObject({ width: 32, height: 32, borderRadius: 8 })
 })
+
+test.each([
+  [42, 8, 42, 8, 48],
+  [56, 0, 56, 0, 60],
+  [40, 99, 40, 20, 48],
+  [undefined, undefined, 32, 16, 48],
+  [0, -2, 32, 0, 48],
+  [-5, 6, 32, 6, 48],
+  [Number.NaN, Number.NaN, 32, 16, 48],
+  [Infinity, Infinity, 32, 16, 48],
+] as const)(
+  'Android portrait size %s and corner radius %s apply to the photo and initials',
+  async (size, cornerRadius, edge, radius, target) => {
+    platform.OS = 'android'
+    try {
+      const open = vi.fn()
+      await render(
+        <DrawnNavigationBar
+          title="Harbour"
+          trailing={[
+            {
+              id: 'profile',
+              label: 'Open profile',
+              portrait: {
+                uri: 'file:///account.png',
+                initials: 'MA',
+                size,
+                cornerRadius,
+              },
+              onPress: open,
+            },
+          ]}
+        />
+      )
+      const button = tree.root.findByType('button')
+      const image = button.findByType('img')
+      const mask = image.parent!.parent!
+      expect(mask.props.style).toMatchObject({
+        width: edge,
+        height: edge,
+        overflow: 'hidden',
+        borderRadius: radius,
+      })
+      expect(image.props.style).toMatchObject({ width: '100%', height: '100%' })
+      const clipRadius = radius + (target - edge) / 2
+      expect(button.parent!.props.style).toMatchObject({
+        overflow: 'hidden',
+        borderRadius: clipRadius,
+      })
+      expect(
+        Object.assign({}, ...button.props.style({ pressed: true }).flat(2))
+      ).toMatchObject({
+        width: target,
+        height: target,
+        minWidth: 48,
+        minHeight: 48,
+        borderRadius: clipRadius,
+      })
+      await act(async () => image.props.onError())
+      expect(button.findAllByType('img')).toHaveLength(0)
+      expect(mask.findByType('span').children).toEqual(['MA'])
+      expect(button.props.accessibilityLabel).toBe('Open profile')
+      await act(async () => button.props.onPress({}))
+      expect(open).toHaveBeenCalledOnce()
+    } finally {
+      platform.OS = 'ios'
+    }
+  }
+)
+
+test('Android header fits the leading artwork and value beside the account portrait', async () => {
+  platform.OS = 'android'
+  try {
+    await render(
+      <DrawnNavigationBar
+        title="Harbour"
+        trailing={[
+          {
+            id: 'credits',
+            label: '405 credits',
+            value: '405',
+            icon: <i />,
+            onPress: vi.fn(),
+          },
+          {
+            id: 'profile',
+            label: 'Account',
+            portrait: { initials: 'MA', size: 42 },
+            onPress: vi.fn(),
+          },
+        ]}
+      />
+    )
+    const [pill, profile] = tree.root.findAllByType('button')
+    expect(
+      Object.assign({}, ...pill.props.style({ pressed: false }).flat(2))
+    ).toMatchObject({
+      paddingLeft: 6,
+      paddingRight: 6,
+      gap: 4,
+      minWidth: 48,
+      minHeight: 48,
+    })
+    expect(pill.findByType('span').children).toEqual(['405'])
+    expect(pill.findAllByType('i')).toHaveLength(1)
+    expect(profile.props.accessibilityLabel).toBe('Account')
+    const group = tree.root.find(
+      (node) =>
+        node.type === 'div' &&
+        node.findAllByType('button').length === 2 &&
+        Object.assign({}, ...[node.props.style].flat()).paddingEnd === 12
+    )
+    expect(Object.assign({}, ...group.props.style).gap).toBe(10)
+  } finally {
+    platform.OS = 'ios'
+  }
+})
+
+test.each([1, 3.12])(
+  'Android keeps a fitting portrait pair on one line at a 411 dp width and scale %s',
+  async (scale) => {
+    platform.OS = 'android'
+    platform.width = 411
+    try {
+      await render(
+        <TypographyProvider scale={scale}>
+          <DrawnNavigationBar
+            title="Lantern Quarter"
+            subtitle="Bellhaven"
+            titleRole="eyebrow"
+            titleMenu={{ id: 'choose', label: 'Location', actions: [action] }}
+            leading={[
+              { id: 'location', label: 'Location', icon: <i />, onPress: vi.fn() },
+            ]}
+            trailing={[
+              {
+                id: 'wallet',
+                label: '405 credits',
+                value: '405',
+                icon: <i />,
+                onPress: vi.fn(),
+              },
+              {
+                id: 'profile',
+                label: 'Account',
+                portrait: { initials: 'MA', size: 42 },
+                onPress: vi.fn(),
+              },
+            ]}
+          />
+        </TypographyProvider>
+      )
+      const bar = tree.root.findByType('safe-view' as never).findAllByType('div')[0]
+      const group = bar
+        .findAllByType('div')
+        .find(
+          (node) =>
+            node.findAllByType('button').length === 2 &&
+            node.findAllByType('button').some((child) => child.props.testID === 'wallet')
+        )!
+      const layout = Object.assign({}, ...group.props.style)
+      if (scale > 1) {
+        expect(layout).toMatchObject({ flexWrap: 'wrap', flexShrink: 1 })
+        return
+      }
+      const [wallet, profile] = group
+        .findAllByType('button')
+        .map((child) =>
+          Object.assign({}, ...child.props.style({ pressed: false }).flat(2))
+        )
+      const header = Object.assign({}, ...bar.props.style)
+      // The Pixel measures the 405 label at 69 px and the location control at
+      // 273 px at 2.625 px/dp. Include title padding and both 48 dp touch targets.
+      const pill = Math.max(
+        wallet.minWidth,
+        wallet.paddingLeft +
+          wallet.paddingRight +
+          wallet.borderWidth * 2 +
+          23 +
+          wallet.gap +
+          69 / 2.625
+      )
+      const pair = pill + layout.gap + profile.width + layout.paddingEnd
+      const needed =
+        header.paddingLeft +
+        48 +
+        header.gap * 2 +
+        273 / 2.625 +
+        16 +
+        pair +
+        header.paddingRight
+      expect(Math.ceil(needed)).toBe(330)
+      expect(needed).toBeLessThan(platform.width)
+      expect(layout).toMatchObject({ flexWrap: 'nowrap', flexShrink: 0 })
+    } finally {
+      platform.OS = 'ios'
+      platform.width = 393
+    }
+  }
+)
 
 test('the title menu, subtitle and balance keep their actions and spoken names in a drawn bar', async () => {
   const choose = vi.fn()
@@ -746,6 +1120,430 @@ test('a wide toolbar field offers a shortcut, retains its query and leaves the f
   }
 })
 
+const useAndroidScroll = createNavigationScrollHook(false)
+
+test('a measured rail can extend past its column without a native clipping ancestor', async () => {
+  const groups: ScrollGroups = new Set()
+  const measure = vi.fn(() => ({ top: 1278, height: 1400 }))
+  await act(async () => {
+    tree = TestRenderer.create(
+      <NavigationScrollGroups.Provider value={groups}>
+        <NavigationScrollGroup minimumVisibleHeight={210}>
+          <section style={{ marginInline: -22 }}>Movies</section>
+        </NavigationScrollGroup>
+      </NavigationScrollGroups.Provider>,
+      { createNodeMock: () => ({ getBoundingClientRect: measure }) }
+    )
+  })
+  // Only the layout reference may be attached. Native IDs, event handlers
+  // or disabling flattening create a new boundary in the accessibility tree.
+  const host = tree.root.findByType('section').parent!
+  expect(host.type).toBe('div')
+  expect(Object.keys(host.props).sort()).toEqual(['children', 'ref'])
+  expect(groups.size).toBe(1)
+  expect([...groups][0].view.getBoundingClientRect?.()).toEqual({
+    top: 1278,
+    height: 1400,
+  })
+  await act(async () => tree.update(<main />))
+  expect(groups.size).toBe(0)
+})
+
+test.each([
+  { name: 'heading and subtitle', top: 1742, height: 485, inset: 21, shift: 203 },
+  { name: 'wrapped action', top: 1782, height: 510, inset: 21, shift: 268 },
+  { name: 'oversized action', top: 1782, height: 1800, inset: 21, shift: 0 },
+  { name: 'whole action', top: 1020, height: 420, inset: 21, shift: 0 },
+  { name: 'offscreen action', top: 2045, height: 450, inset: 21, shift: 0 },
+  { name: 'departing action', top: 680, height: 450, inset: 21, shift: 0 },
+  { name: 'coupon preview', top: 2042, height: 352, minimum: 96, inset: 0, shift: 93 },
+  { name: 'departing sliver', top: 66, height: 752, minimum: 96, inset: 0, shift: 53 },
+  { name: 'departing preview', top: 109, height: 752, minimum: 96, inset: 0, shift: 0 },
+  { name: 'departed preview', top: 13, height: 752, minimum: 96, inset: 0, shift: 0 },
+  {
+    name: 'two poster actions',
+    top: 1909,
+    height: 1400,
+    minimum: 210,
+    inset: 0,
+    shift: 74,
+  },
+])(
+  'Android finishes an enlarged forward scroll with a fitting $name',
+  async ({ top, height, inset, minimum, shift }) => {
+    platform.OS = 'android'
+    const scrollTo = vi.fn()
+    const ref = {
+      current: { scrollTo, getBoundingClientRect: () => ({ top: 765, height: 1280 }) },
+    }
+    const measure = vi.fn(() => ({ top, height }))
+    function Feed() {
+      const { scrollViewProps, scrollGroups } = useAndroidScroll(
+        ref,
+        0,
+        undefined,
+        'immediate'
+      )
+      return createElement(
+        'main',
+        scrollViewProps,
+        <NavigationScrollGroups.Provider value={scrollGroups}>
+          <NavigationScrollGroup clearance={inset} minimumVisibleHeight={minimum}>
+            <span>Read more</span>
+          </NavigationScrollGroup>
+        </NavigationScrollGroups.Provider>
+      )
+    }
+    try {
+      await act(async () => {
+        tree = TestRenderer.create(<Feed />, {
+          createNodeMock: () => ({ getBoundingClientRect: measure }),
+        })
+      })
+      const pane = tree.root.findByType('main').props
+      pane.onScrollBeginDrag(scrollEvent(200))
+      pane.onScroll(scrollEvent(558))
+      expect(measure).not.toHaveBeenCalled()
+      pane.onMomentumScrollEnd(scrollEvent(830))
+      expect(measure).toHaveBeenCalledOnce()
+      if (shift)
+        expect(scrollTo).toHaveBeenCalledWith({ y: 830 + shift, animated: false })
+      else expect(scrollTo).not.toHaveBeenCalled()
+      // A programmatic correction must not pull the next group into view.
+      pane.onMomentumScrollEnd(scrollEvent(830 + shift))
+      expect(measure).toHaveBeenCalledOnce()
+    } finally {
+      platform.OS = 'ios'
+    }
+  }
+)
+
+test.each([
+  { name: 'wrapped link', pane: 1280, start: 955, height: 510, clearance: 21 },
+  { name: 'category tile', pane: 1185, start: 1046, height: 160, clearance: 0 },
+])(
+  'Android aligns a $name against the final event during a pending Fabric commit',
+  ({ pane, start, height, clearance }) => {
+    const offset = 1400
+    const host = {
+      scrollTop: 0,
+      getBoundingClientRect: () => ({ top: 100, height: pane }),
+    }
+    const view = {
+      getBoundingClientRect: () => ({
+        top: 100 + start + offset - host.scrollTop,
+        height,
+      }),
+    }
+    const groups = new Set([{ view, clearance }])
+    // The same physical stop must not depend on which scroll event Fabric
+    // had incorporated into the shadow tree when it returned the rectangles.
+    for (const committed of [offset - 360, offset - 8, offset, offset + 12]) {
+      host.scrollTop = committed
+      expect(scrollGroupAdjustment(host, groups, true, offset)).toBe(
+        start + height + clearance - pane
+      )
+    }
+  }
+)
+
+test.each([true, false])(
+  'Android fitting a heading also clears the outgoing Save row, forward=%s',
+  (forward) => {
+    const pane = { top: 100, height: 1200 }
+    const host = { getBoundingClientRect: () => pane }
+    function group(start: number, height: number, minimumVisibleHeight?: number) {
+      const top = pane.top + (forward ? start : pane.height - start - height)
+      const view = { getBoundingClientRect: vi.fn(() => ({ top, height })) }
+      return { view, minimumVisibleHeight, clearance: 0 }
+    }
+    const save = group(8, 96, 96)
+    const heading = group(1052, 250)
+    const next = group(1340, 128)
+    for (const groups of [
+      new Set([save, heading, next]),
+      new Set([next, heading, save]),
+    ]) {
+      expect(scrollGroupAdjustment(host, groups, forward, 400)).toBe(forward ? 104 : -104)
+    }
+    expect(save.view.getBoundingClientRect).toHaveBeenCalledTimes(2)
+  }
+)
+
+test('Android prepares native stops before the first fling reaches an enlarged row', async () => {
+  platform.OS = 'android'
+  const scrollTo = vi.fn()
+  const host = {
+    scrollTo,
+    scrollTop: 0,
+    getBoundingClientRect: () => ({ top: 303, height: 1185 }),
+  }
+  const groups: ScrollGroups = new Set()
+  for (let i = 0; i < 7; i++) {
+    const view = {
+      getBoundingClientRect: () => ({
+        top: 2028 + 176 * i - host.scrollTop,
+        height: 160,
+      }),
+    }
+    groups.add({ view, clearance: 0 })
+  }
+  function Feed() {
+    const { scrollViewProps, scrollGroups } = useAndroidScroll(
+      { current: host },
+      0,
+      undefined,
+      'rows'
+    )
+    return createElement('main', {
+      ...scrollViewProps,
+      ref: () => {
+        for (const row of groups) scrollGroups!.add(row)
+      },
+    })
+  }
+  try {
+    await act(async () => {
+      tree = TestRenderer.create(<Feed />)
+    })
+    const pane = () => tree.root.findByType('main').props
+    expect(pane().snapToOffsets).toBeUndefined()
+    await act(async () => pane().onScrollBeginDrag(scrollEvent(0)))
+    expect(pane().snapToStart).toBe(false)
+    expect(pane().snapToEnd).toBe(false)
+    const stops: number[] = pane().snapToOffsets
+    // The uncorrected fling stops at 1195, with only 127 of 160 px of the
+    // fourth row visible. Native momentum must land on the complete row.
+    expect(stops.find((y) => y >= 1195)).toBe(1228)
+    for (const y of stops) {
+      for (const { view } of groups) {
+        const start = view.getBoundingClientRect!().top - 303 - y
+        expect(
+          start >= 1185 || start + 160 <= 0 || (start >= 0 && start + 160 <= 1185)
+        ).toBe(true)
+      }
+    }
+    await act(async () => pane().onMomentumScrollEnd(scrollEvent(1228)))
+    expect(scrollTo).not.toHaveBeenCalled()
+    expect(pane().snapToOffsets).toBeUndefined()
+    host.scrollTop = 1228
+    await act(async () => pane().onScrollBeginDrag(scrollEvent(1237)))
+    expect(pane().snapToOffsets).toEqual(stops)
+    await act(async () => pane().onTouchStartCapture())
+    expect(pane().snapToOffsets).toBeUndefined()
+    await act(async () => pane().onMomentumScrollEnd(scrollEvent(800)))
+    expect(scrollTo).not.toHaveBeenCalled()
+  } finally {
+    platform.OS = 'ios'
+  }
+})
+
+test.each(['disabled', 'replaced', 'reduced'] as const)(
+  'Android discards stale row stops when alignment is %s during a drag',
+  async (change) => {
+    platform.OS = 'android'
+    const scrollTo = vi.fn()
+    const ref = {
+      current: {
+        scrollTo,
+        scrollTop: 0,
+        getBoundingClientRect: () => ({ top: 303, height: 1185 }),
+      },
+    }
+    function Feed({ mode }: { mode?: 'rows' | 'immediate' }) {
+      const { scrollViewProps, scrollGroups } = useAndroidScroll(ref, 0, undefined, mode)
+      return createElement(
+        'main',
+        scrollViewProps,
+        <NavigationScrollGroups.Provider value={scrollGroups}>
+          <NavigationScrollGroup>
+            <span>Visit</span>
+          </NavigationScrollGroup>
+        </NavigationScrollGroups.Provider>
+      )
+    }
+    try {
+      await act(async () => {
+        tree = TestRenderer.create(<Feed mode="rows" />, {
+          createNodeMock: () => ({
+            getBoundingClientRect: () => ({ top: 2556, height: 160 }),
+          }),
+        })
+      })
+      const pane = () => tree.root.findByType('main').props
+      await act(async () => pane().onScrollBeginDrag(scrollEvent(0)))
+      expect(pane().snapToOffsets).toContain(1228)
+      if (change === 'replaced') ref.current = { ...ref.current }
+      await act(async () =>
+        tree.update(
+          <Feed
+            mode={
+              change === 'replaced'
+                ? 'rows'
+                : change === 'reduced'
+                  ? 'immediate'
+                  : undefined
+            }
+          />
+        )
+      )
+      expect(pane().snapToOffsets).toBeUndefined()
+      if (change === 'reduced') {
+        await act(async () => pane().onMomentumScrollEnd(scrollEvent(1195)))
+        expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ y: 1228, animated: false })
+        scrollTo.mockClear()
+      }
+      await act(async () => tree.update(<Feed mode="rows" />))
+      expect(pane().snapToOffsets).toBeUndefined()
+      await act(async () => pane().onMomentumScrollEnd(scrollEvent(1195)))
+      expect(scrollTo).not.toHaveBeenCalled()
+      await act(async () => pane().onScrollBeginDrag(scrollEvent(0)))
+      expect(pane().snapToOffsets).toContain(1228)
+    } finally {
+      platform.OS = 'ios'
+    }
+  }
+)
+
+test('Android leaves tall, missing or widely separated rows freely scrollable', () => {
+  const host = { getBoundingClientRect: () => ({ top: 0, height: 300 }) }
+  const row = (top: number, height: number) => ({
+    view: { getBoundingClientRect: () => ({ top, height }) },
+    clearance: 0,
+  })
+  expect(scrollRowOffsets(host, new Set([row(20, 400)]), 0)).toBeUndefined()
+  expect(scrollRowOffsets(host, new Set([row(20, 0)]), 0)).toBeUndefined()
+  expect(scrollRowOffsets(host, new Set([row(20, 60), row(990, 60)]), 0)).toBeUndefined()
+})
+
+test('a reverse drag aligns the entering edge only until another touch or a return to the top', async () => {
+  platform.OS = 'android'
+  const scrollTo = vi.fn()
+  const ref = {
+    current: { scrollTo, getBoundingClientRect: () => ({ top: 100, height: 500 }) },
+  }
+  function Feed() {
+    const { scrollViewProps, scrollGroups, scrollToTop } = useAndroidScroll(
+      ref,
+      0,
+      undefined,
+      'animated'
+    )
+    return createElement(
+      'main',
+      { ...scrollViewProps, onClick: () => scrollToTop(false) },
+      <NavigationScrollGroups.Provider value={scrollGroups}>
+        <NavigationScrollGroup clearance={8}>
+          <span>Read more</span>
+        </NavigationScrollGroup>
+      </NavigationScrollGroups.Provider>
+    )
+  }
+  try {
+    await act(async () => {
+      tree = TestRenderer.create(<Feed />, {
+        createNodeMock: () => ({
+          getBoundingClientRect: () => ({ top: 80, height: 120 }),
+        }),
+      })
+    })
+    const pane = tree.root.findByType('main').props
+    pane.onScrollBeginDrag(scrollEvent(480))
+    pane.onTouchStartCapture()
+    pane.onMomentumScrollEnd(scrollEvent(390))
+    expect(scrollTo).not.toHaveBeenCalled()
+    pane.onScrollBeginDrag(scrollEvent(480))
+    pane.onMomentumScrollEnd(scrollEvent(390))
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 362, animated: true })
+    pane.onScrollBeginDrag(scrollEvent(360))
+    pane.onClick()
+    pane.onMomentumScrollEnd(scrollEvent(200))
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 0, animated: false })
+  } finally {
+    platform.OS = 'ios'
+  }
+})
+
+test('Android settles grouped rows after a reader page changes the accessory inset', async () => {
+  platform.OS = 'android'
+  const frames = new Map<number, () => void>()
+  let serial = 0
+  vi.stubGlobal('requestAnimationFrame', (callback: () => void) => {
+    frames.set(++serial, callback)
+    return serial
+  })
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id))
+  function frame() {
+    const callbacks = [...frames.values()]
+    frames.clear()
+    for (const callback of callbacks) callback()
+  }
+  let end = 1832
+  let y = 1705
+  const scrollTo = vi.fn()
+  const ref = {
+    current: { scrollTo, getBoundingClientRect: () => ({ top: 327, height: end - 327 }) },
+  }
+  const rows = [
+    [173, 186],
+    [1475, 125],
+    [1631, 127],
+    [1769, 185],
+    [1996, 207],
+  ].map(([top, height]) => ({
+    view: { getBoundingClientRect: vi.fn(() => ({ top: top + 1705 - y, height })) },
+    clearance: 0,
+    minimumVisibleHeight: 'full' as const,
+  }))
+  function Feed() {
+    const { scrollGroups, scrollViewProps, alignAfterInsetChange } = useAndroidScroll(
+      ref,
+      0,
+      undefined,
+      'immediate'
+    )
+    for (const row of rows) scrollGroups?.add(row)
+    return createElement('main', {
+      ...scrollViewProps,
+      onClick: () => alignAfterInsetChange(false),
+    })
+  }
+  try {
+    await act(async () => {
+      tree = TestRenderer.create(<Feed />)
+    })
+    const pane = tree.root.findByType('main').props
+    pane.onScroll(scrollEvent(2200))
+    pane.onClick()
+    frame()
+    pane.onScroll(scrollEvent(y))
+    pane.onMomentumScrollEnd(scrollEvent(y))
+    frame()
+    expect(scrollTo).not.toHaveBeenCalled()
+    frame()
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 1504, animated: false })
+    for (const row of rows) expect(row.view.getBoundingClientRect).toHaveBeenCalledOnce()
+    y = 1504
+    end = 2051
+    pane.onScroll(scrollEvent(y))
+    pane.onClick()
+    frame()
+    frame()
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 1423, animated: false })
+    pane.onClick()
+    frame()
+    pane.onTouchStartCapture()
+    frame()
+    expect(scrollTo).toHaveBeenCalledTimes(2)
+    pane.onClick()
+    await act(async () => tree.update(<main />))
+    expect(frames.size).toBe(0)
+  } finally {
+    vi.unstubAllGlobals()
+    platform.OS = 'ios'
+  }
+})
+
 test('scrolling to the expanded title preserves its adjusted origin after collapse', async () => {
   const ref = { current: { scrollTo: vi.fn() } }
   const onScrollOffset = vi.fn()
@@ -780,6 +1578,46 @@ test('scrolling to the expanded title preserves its adjusted origin after collap
   await act(async () => tree.update(<Screen height={52} />))
   view().onClick()
   expect(ref.current.scrollTo).toHaveBeenLastCalledWith({ y: -148, animated: false })
+})
+
+test('only an expanded Android split fades the detail stack beside its fixed sidebar', async () => {
+  const { OS, width } = platform
+  const split = (reducedMotion = false, preferCrossFade = false) => (
+    <TypographyProvider platform={platform.OS as 'ios' | 'android' | 'web'}>
+      <NavigationStackProvider value={hosts}>
+        <NavigationSplitView sidebar={<nav />} minimumWidth={960}>
+          <NavigationStack
+            reducedMotion={reducedMotion}
+            preferCrossFade={preferCrossFade}
+          />
+        </NavigationSplitView>
+      </NavigationStackProvider>
+    </TypographyProvider>
+  )
+  const options = () => tree.root.findByType('main').props.screenOptions
+  const refresh = async () => tree.update(split())
+  try {
+    platform.OS = 'android'
+    platform.width = 959
+    await act(async () => {
+      tree = TestRenderer.create(split())
+    })
+    expect(options().animation).toBe('default')
+    platform.width = 960
+    await act(refresh)
+    expect(options()).toMatchObject({ animation: 'fade', gestureEnabled: true })
+    await act(async () => tree.update(split(true)))
+    expect(options().animation).toBe('none')
+    await act(async () => tree.update(split(true, true)))
+    expect(options().animation).toBe('fade')
+    for (const os of ['ios', 'web']) {
+      platform.OS = os
+      await act(refresh)
+      expect(options().animation).toBe('default')
+    }
+  } finally {
+    Object.assign(platform, { OS, width })
+  }
 })
 
 test('the host stack preserves the system back gesture and honors reduced motion', async () => {
@@ -1103,6 +1941,102 @@ test.each([
   }
 })
 
+test('Android refreshes a plain header after side navigation moves and preserves mounted editors', async () => {
+  platform.OS = 'android'
+  const bar = (left: number, editing: boolean) => (
+    <SafeAreaInsetsContext.Provider value={{ left, right: 0, top: 24, bottom: 0 }}>
+      <DrawnNavigationBar
+        title="معرض المكوّنات"
+        back={back}
+        trailing={editing ? [{ id: 'field', control: <input /> }] : undefined}
+      />
+    </SafeAreaInsetsContext.Provider>
+  )
+  try {
+    await act(async () => {
+      tree = TestRenderer.create(bar(0, false))
+    })
+    const edge = () => tree.root.findByType('safe-view' as never)
+    const initial = edge()
+    await act(async () => tree.update(bar(48, false)))
+    const landscape = edge()
+    expect(landscape).not.toBe(initial)
+    await act(async () => tree.update(bar(0, false)))
+    expect(edge()).not.toBe(landscape)
+    expect(edge().props.edges).toEqual(['left', 'right'])
+    await act(async () => tree.update(bar(48, true)))
+    const editor = tree.root.findByType('input')
+    await act(async () => tree.update(bar(0, true)))
+    expect(tree.root.findByType('input')).toBe(editor)
+  } finally {
+    platform.OS = 'ios'
+  }
+})
+
+test('Android reserves the measured status inset on the very first header layout and follows its provider', async () => {
+  platform.OS = 'android'
+  const header = (top: number) => (
+    <SafeAreaInsetsContext.Provider value={{ top, right: 0, bottom: 24, left: 0 }}>
+      <DrawnNavigationBar title="Amber Window" back={back} />
+    </SafeAreaInsetsContext.Provider>
+  )
+  try {
+    await act(async () => {
+      tree = TestRenderer.create(header(48))
+    })
+    const edge = tree.root.findByType('safe-view' as never)
+    const style = () => Object.assign({}, ...edge.props.style)
+    expect(style().paddingTop).toBe(48)
+    expect(edge.props.edges).toEqual(['left', 'right'])
+    await act(async () => tree.update(header(0)))
+    expect(style().paddingTop).toBe(0)
+    await act(async () => tree.update(header(22)))
+    expect(style().paddingTop).toBe(22)
+  } finally {
+    platform.OS = 'ios'
+  }
+})
+
+test.each([
+  [24, 54, 54],
+  [64, 54, 64],
+  [0, 42.5, 42.5],
+  [24, 0, 24],
+  [24, -10, 24],
+  [24, Number.NaN, 24],
+  [24, Infinity, 24],
+  [-2, 0, 0],
+] as const)(
+  'Android takes the larger of status inset %s and minimum %s once',
+  async (top, minimum, expected) => {
+    platform.OS = 'android'
+    try {
+      await render(
+        <SafeAreaInsetsContext.Provider value={{ top, right: 0, bottom: 0, left: 0 }}>
+          <DrawnNavigationBar title="Harbour" minimumTopInset={minimum} />
+        </SafeAreaInsetsContext.Provider>
+      )
+      const edge = tree.root.findByType('safe-view' as never)
+      expect(edge.props.edges).toEqual(['left', 'right'])
+      expect(Object.assign({}, ...edge.props.style).paddingTop).toBe(expected)
+    } finally {
+      platform.OS = 'ios'
+    }
+  }
+)
+
+test('Android keeps native top-edge protection when no inset provider is mounted', async () => {
+  platform.OS = 'android'
+  try {
+    await render(<DrawnNavigationBar title="Harbour" minimumTopInset={54} />)
+    const edge = tree.root.findByType('safe-view' as never)
+    expect(edge.props.edges).toEqual(['top', 'left', 'right'])
+    expect(Object.assign({}, ...edge.props.style).paddingTop).toBeUndefined()
+  } finally {
+    platform.OS = 'ios'
+  }
+})
+
 test('drawn bars own just their screen edges and theme the header, search, and payment action', async () => {
   await render(
     <>
@@ -1261,6 +2195,87 @@ test.each(['', 'Saffron'])(
     }
   }
 )
+
+test('Android search resumes on a fresh keyboard visit after Close restores the editor', async () => {
+  platform.OS = 'android'
+  vi.useFakeTimers()
+  try {
+    const focus = vi.fn()
+    await render(
+      <DrawnSearchField
+        value="Saffron"
+        label="Search"
+        dismissLabel="Close"
+        onChangeText={vi.fn()}
+        onFocusChange={focus}
+      />
+    )
+    const editor = tree.root.findByType('input')
+    await act(async () => editor.props.onFocus())
+    const close = tree.root.findByType('button')
+    await act(async () => editor.props.onBlur())
+    await act(async () => close.props.onFocus())
+    await act(async () => close.props.onPress({}))
+    // The native field takes focus when its sibling leaves the tree.
+    await act(async () => editor.props.onFocus())
+    expect(tree.root.findAllByType('button')).toHaveLength(0)
+    await act(async () => editor.props.onBlur())
+    await act(async () => {
+      vi.advanceTimersByTime(32)
+    })
+    // Tab back without a touch event or an edit to the query.
+    await act(async () => editor.props.onFocus())
+    expect(tree.root.findByType('button').props.accessibilityLabel).toBe('Close')
+    expect(editor.props.value).toBe('Saffron')
+    expect(focus.mock.calls).toEqual([[true], [false], [true]])
+  } finally {
+    vi.useRealTimers()
+    platform.OS = 'ios'
+  }
+})
+
+test('Android search ends one editing session when scope changes with Close focused', async () => {
+  platform.OS = 'android'
+  vi.useFakeTimers()
+  try {
+    const focus = vi.fn()
+    const field = (scope: string) => (
+      <DrawnSearchField
+        value="Saffron"
+        label="Search"
+        dismissLabel="Close"
+        dismissOnChange={scope}
+        onChangeText={vi.fn()}
+        onFocusChange={focus}
+      />
+    )
+    await act(async () => {
+      tree = TestRenderer.create(field('all'))
+    })
+    const editor = tree.root.findByType('input')
+    await act(async () => editor.props.onFocus())
+    await act(async () => editor.props.onBlur())
+    const close = tree.root.findByType('button')
+    await act(async () => close.props.onFocus())
+    // A quick reverse transfer stays within the same editing session.
+    await act(async () => {
+      close.props.onBlur()
+      editor.props.onFocus()
+      editor.props.onBlur()
+      close.props.onFocus()
+    })
+    await act(async () => tree.update(field('venues')))
+    await act(async () => {
+      vi.advanceTimersByTime(32)
+    })
+    expect(tree.root.findAllByType('button')).toHaveLength(0)
+    expect(editor.props.value).toBe('Saffron')
+    expect(focus.mock.calls).toEqual([[true], [false]])
+  } finally {
+    vi.useRealTimers()
+    platform.OS = 'ios'
+  }
+})
 
 test('drawn Back follows the route direction when it differs from the device', async () => {
   await render(
@@ -1454,4 +2469,1003 @@ test('a very narrow detail toolbar reserves a line for its heading and subtitle'
     platform.OS = 'ios'
     platform.width = 393
   }
+})
+
+test('Android search places the magnifier and command in the editor and restores it after Close', async () => {
+  platform.OS = 'android'
+  try {
+    const ask = vi.fn()
+    await render(
+      <DrawnSearchField
+        value=""
+        label="Search"
+        placeholder="Search nearby venues"
+        onChangeText={vi.fn()}
+        dismissLabel="Close"
+        accessory={{ id: 'ask', label: 'Ask', icon: <i />, onPress: ask }}
+      />
+    )
+    const editor = tree.root.findByType('input')
+    const field = editor.parent!
+    expect(field.findByType('svg').props['aria-hidden']).toBe(true)
+    const command = () => field.findByType('button')
+    expect(command().props.testID).toBe('ask')
+    expect(command().props.accessibilityLabel).toBe('Ask')
+    expect(command().findByType('span').children).toEqual(['Ask'])
+    await act(async () => command().props.onPress({}))
+    expect(ask).toHaveBeenCalledOnce()
+    await act(async () => editor.props.onFocus())
+    expect(
+      tree.root.findAllByType('button').map((x) => x.props.accessibilityLabel)
+    ).toEqual(['Close'])
+    await act(async () => tree.root.findByType('button').props.onPress({}))
+    expect(command().props.testID).toBe('ask')
+    expect(tree.root.findByType('input')).toBe(editor)
+  } finally {
+    platform.OS = 'ios'
+  }
+})
+
+test.each(['stacked', 'integrated'] as const)(
+  'Android %s search keeps full-sized contacts and styles the section row independently',
+  async (placement) => {
+    platform.OS = 'android'
+    const stacked = placement === 'stacked'
+    try {
+      const ask = vi.fn()
+      await render(
+        <DrawnSearchField
+          placement={placement}
+          backgroundColor="#301825"
+          foregroundColor="#f8f1ff"
+          label="Search"
+          value=""
+          onChangeText={vi.fn()}
+          dismissLabel="Close"
+          accessory={{ id: 'ask', label: 'Ask', icon: <i />, onPress: ask }}
+        />
+      )
+      const editor = tree.root.findByType('input')
+      const field = editor.parent!
+      const row = field.parent!
+      const rowStyle = Object.assign({}, ...[row.props.style].flat())
+      expect(rowStyle).toMatchObject({
+        paddingLeft: stacked ? 24 : 16,
+        paddingRight: stacked ? 24 : 16,
+        paddingTop: stacked ? 4 : 6,
+        paddingBottom: stacked ? 16 : 6,
+      })
+      expect(rowStyle.backgroundColor).toBe(stacked ? '#301825' : undefined)
+      const surface = () => Object.assign({}, ...field.props.style)
+      expect(surface()).toMatchObject({
+        minHeight: stacked ? 48 : 52,
+        borderWidth: stacked ? 0 : 2,
+      })
+      expect(Object.assign({}, ...editor.props.style).minHeight).toBe(48)
+      const command = field.findByType('button')
+      expect(
+        Object.assign({}, ...command.props.style({ pressed: false }).flat(2))
+      ).toMatchObject({
+        minWidth: 48,
+        minHeight: 48,
+      })
+      if (stacked) {
+        expect(surface()).toMatchObject({ outlineWidth: 1, outlineOffset: -1 })
+        const plate = command.findByType('i').parent!
+        expect(plate.type).toBe('div')
+        expect(plate.props.pointerEvents).toBe('none')
+        expect(Object.assign({}, ...plate.props.style)).toMatchObject({
+          borderRadius: 24,
+          minHeight: 32,
+          backgroundColor: normalizeColor('black', 0.12),
+        })
+      } else {
+        expect(command.findByType('i').parent).toBe(command)
+      }
+      await act(async () => command.props.onPress({}))
+      expect(ask).toHaveBeenCalledOnce()
+      await act(async () => editor.props.onFocus())
+      const close = tree.root.findByType('button')
+      expect(close.props.accessibilityLabel).toBe('Close')
+      expect(
+        Object.assign({}, ...close.findByType('span').props.style.flat()).color
+      ).toBe(stacked ? '#f8f1ff' : 'black')
+      if (stacked) {
+        expect(surface()).toMatchObject({
+          outlineWidth: 2,
+          outlineOffset: -2,
+          outlineColor: 'black',
+        })
+      }
+    } finally {
+      platform.OS = 'ios'
+    }
+  }
+)
+
+test.each(['stacked', 'integrated'] as const)(
+  'Android %s search clips the keyboard highlight without constraining a text action to a circle',
+  async (placement) => {
+    platform.OS = 'android'
+    try {
+      await render(
+        <DrawnSearchField
+          placement={placement}
+          foregroundColor="#f8f1ff"
+          label="Search"
+          value="Saffron"
+          onChangeText={vi.fn()}
+          dismissLabel="Close"
+        />
+      )
+      const editor = tree.root.findByType('input')
+      await act(async () => editor.props.onFocus())
+      const close = tree.root.findByType('button')
+      await act(async () => close.props.onFocus())
+      const face = Object.assign({}, ...close.props.style({ pressed: false }).flat(2))
+      expect(face).toMatchObject({
+        minHeight: 48,
+        minWidth: 48,
+        flexShrink: 1,
+        borderWidth: 2,
+        borderColor: placement === 'stacked' ? '#f8f1ff' : 'black',
+        borderRadius: 24,
+      })
+      expect(face.width).toBeUndefined()
+      expect(close.props.android_ripple.borderless).not.toBe(true)
+      const mask = close.parent!
+      expect(mask.type).toBe('div')
+      expect(mask.props.collapsable).toBe(false)
+      expect(mask.props.style).toMatchObject({
+        overflow: 'hidden',
+        borderRadius: face.borderRadius,
+        flexShrink: 1,
+      })
+      expect(mask.findAllByType('button')).toEqual([close])
+    } finally {
+      platform.OS = 'ios'
+    }
+  }
+)
+
+test.each(['stacked', 'integrated'] as const)(
+  'Android %s search reserves a working editor beside a long translated dismissal',
+  async (placement) => {
+    platform.OS = 'android'
+    platform.width = 320
+    platform.fontScale = 2
+    try {
+      const dismissLabel = 'Schließen und zur Ergebnisliste zurückkehren'
+      await render(
+        <DrawnSearchField
+          placement={placement}
+          label="Suchen"
+          value="Saffron"
+          onChangeText={vi.fn()}
+          dismissLabel={dismissLabel}
+        />
+      )
+      const editor = tree.root.findByType('input')
+      const field = editor.parent!
+      const readStyle = () => Object.assign({}, ...field.props.style)
+      expect(readStyle().minWidth).toBe(0)
+      await act(async () => editor.props.onFocus())
+      const style = readStyle()
+      const chrome =
+        style.paddingStart +
+        field.findByType('svg').props.width +
+        style.gap +
+        style.paddingEnd +
+        2 * style.borderWidth
+      expect(style.minWidth - chrome).toBeGreaterThanOrEqual(48)
+      const close = tree.root.findByType('button')
+      expect(close.props.accessibilityLabel).toBe(dismissLabel)
+      expect(close.findByType('span').props.numberOfLines).toBeUndefined()
+      expect(close.parent!.props.style.flexShrink).toBe(1)
+      await act(async () => close.props.onPress({}))
+      expect(readStyle().minWidth).toBe(0)
+      expect(editor.props.value).toBe('Saffron')
+    } finally {
+      platform.width = 393
+      platform.OS = 'ios'
+    }
+  }
+)
+
+test.each(['return', 'search', undefined] as const)(
+  'Android search respects the requested %s key and submits the query once',
+  async (submitKey) => {
+    platform.OS = 'android'
+    const submit = vi.fn()
+    const change = vi.fn()
+    try {
+      await render(
+        <DrawnSearchField
+          value="Saffron Orbit"
+          submitKey={submitKey}
+          label="Search"
+          onChangeText={change}
+          onSubmit={submit}
+        />
+      )
+      const editor = tree.root.findByType('input')
+      expect(editor.props.returnKeyType).toBe(submitKey === 'return' ? 'none' : 'search')
+      await act(async () =>
+        editor.props.onSubmitEditing({ nativeEvent: { text: editor.props.value } })
+      )
+      expect(submit.mock.calls).toEqual([['Saffron Orbit']])
+      expect(change).not.toHaveBeenCalled()
+    } finally {
+      platform.OS = 'ios'
+    }
+  }
+)
+
+test('Android search measures mixed-script hints with native font metrics at large text sizes', async () => {
+  platform.OS = 'android'
+  platform.width = 1280
+  platform.fontScale = 2
+  try {
+    const hint = 'ابحث عن Saffron Orbit'
+    await render(
+      <TypographyProvider
+        language="ar"
+        scale={1.56}
+        roles={{ body: { size: 14, leading: 20 / 14 } }}
+      >
+        <DrawnSearchField
+          value=""
+          label="بحث"
+          placeholder={hint}
+          onChangeText={vi.fn()}
+        />
+      </TypographyProvider>
+    )
+    const editor = tree.root.findByType('input')
+    expect(editor.props.placeholder).toBe(hint)
+    expect(editor.props.allowFontScaling).toBe(true)
+    const style = Object.assign({}, ...editor.props.style)
+    expect(style.fontSize).toBeCloseTo(21.84)
+    expect(style.lineHeight).toBeUndefined()
+    expect(style.includeFontPadding).toBe(true)
+    expect(style.textAlignVertical).toBe('center')
+    expect(style.paddingVertical).toBe(0)
+    expect(style.minHeight).toBeGreaterThanOrEqual(62.4)
+  } finally {
+    platform.OS = 'ios'
+    platform.width = 393
+  }
+})
+
+test('Android large text keeps a named search command and the full prompt for the reader', async () => {
+  platform.OS = 'android'
+  platform.fontScale = 2
+  try {
+    await render(
+      <DrawnSearchField
+        value=""
+        label="بحث"
+        placeholder="ابحث عن مطعم قريب"
+        onChangeText={vi.fn()}
+        accessory={{ id: 'ask', label: 'اسأل', icon: <i />, onPress: vi.fn() }}
+      />
+    )
+    expect(tree.root.findByType('input').props).toMatchObject({
+      placeholder: 'بحث',
+      accessibilityHint: 'ابحث عن مطعم قريب',
+    })
+    const ask = tree.root.findByType('button')
+    expect(ask.props.accessibilityLabel).toBe('اسأل')
+    expect(ask.findAllByType('span')).toHaveLength(0)
+    expect(ask.findAllByType('i')).toHaveLength(1)
+  } finally {
+    platform.OS = 'ios'
+  }
+})
+
+test('Android section search confines its pressed state to the inset accessory', async () => {
+  platform.OS = 'android'
+  try {
+    await render(
+      <DrawnSearchField
+        placement="stacked"
+        label="Search"
+        value=""
+        onChangeText={vi.fn()}
+        accessory={{ id: 'ask', label: 'Ask', icon: <i />, onPress: vi.fn() }}
+      />
+    )
+    const command = tree.root.findByType('button')
+    const plate = () => Object.assign({}, ...command.findByType('i').parent!.props.style)
+    const idle = plate()
+    expect(command.props.android_ripple).toBeUndefined()
+    await act(async () => command.props.onPressIn())
+    expect(plate()).toMatchObject({
+      borderRadius: idle.borderRadius,
+      minHeight: idle.minHeight,
+      backgroundColor: normalizeColor('black', 0.22),
+    })
+    await act(async () => command.props.onPressOut())
+    expect(plate()).toEqual(idle)
+  } finally {
+    platform.OS = 'ios'
+  }
+})
+
+test('compact Android header values keep their 48 dp action outside the smaller state layer', async () => {
+  platform.OS = 'android'
+  const onPress = vi.fn()
+  try {
+    await render(
+      <DrawnNavigationBar
+        title="Area"
+        trailing={[
+          {
+            id: 'credits',
+            label: 'Credits',
+            value: '405',
+            compactValue: true,
+            icon: <i />,
+            onPress,
+          },
+        ]}
+      />
+    )
+    const button = tree.root.findByType('button')
+    expect(
+      Object.assign({}, ...button.props.style({ pressed: false }).flat(2))
+    ).toMatchObject({ minHeight: 48, borderWidth: 2 })
+    const face = () => Object.assign({}, ...button.findByType('i').parent!.props.style)
+    expect(face()).toMatchObject({ minHeight: 40, backgroundColor: '#eee' })
+    await act(async () => button.props.onPressIn())
+    expect(face().backgroundColor).toBe('#ddd')
+    await act(async () => button.props.onPressOut())
+    expect(face().backgroundColor).toBe('#eee')
+    button.props.onPress({})
+    expect(onPress).toHaveBeenCalledOnce()
+  } finally {
+    platform.OS = 'ios'
+  }
+})
+
+test('Android preserves the scroll viewport as the header divider appears', async () => {
+  platform.OS = 'android'
+  try {
+    const edge = () =>
+      Object.assign({}, ...tree.root.findByType('safe-view' as never).props.style)
+    await render(<DrawnNavigationBar title="Harbour" backgroundColor="#421256" />)
+    expect(edge()).toMatchObject({ borderBottomWidth: 0.5, borderColor: 'transparent' })
+    await act(async () => tree.update(<DrawnNavigationBar title="Harbour" />))
+    expect(edge().borderBottomWidth).toBe(0.5)
+    expect(edge().borderColor).not.toBe('transparent')
+  } finally {
+    platform.OS = 'ios'
+  }
+})
+
+test('Android keeps the editor and its changing action in one native keyboard row', async () => {
+  platform.OS = 'android'
+  try {
+    await render(
+      <>
+        <DrawnNavigationBar title="Search" back={back} />
+        <DrawnSearchField
+          placement="stacked"
+          label="Search"
+          value="Saffron"
+          onChangeText={vi.fn()}
+          dismissLabel="Close"
+          accessory={{ id: 'ask', label: 'Ask', onPress: vi.fn() }}
+        />
+        <button type="button">First result</button>
+      </>
+    )
+    const editor = tree.root.findByType('input')
+    const row = editor.parent!.parent!
+    const check = (label: string) => {
+      // Flattening these controls into the page lets an overlapping full-width
+      // layer sort the results before the inset editor in Android's focus search.
+      expect(row.props.collapsable).toBe(false)
+      expect(row.props.accessible).not.toBe(true)
+      expect(row.findByType('input')).toBe(editor)
+      expect(row.findAllByType('button').map((n) => n.props.accessibilityLabel)).toEqual([
+        label,
+      ])
+    }
+    check('Ask')
+    await act(async () => editor.props.onFocus())
+    check('Close')
+    const close = row.findByType('button')
+    await act(async () => {
+      editor.props.onBlur()
+      close.props.onFocus()
+    })
+    await act(async () => close.props.onPress({}))
+    check('Ask')
+    await act(async () => editor.props.onFocus())
+    await act(async () => editor.props.onBlur())
+    await act(async () => editor.props.onFocus())
+    check('Close')
+    expect(editor.props.value).toBe('Saffron')
+  } finally {
+    platform.OS = 'ios'
+  }
+})
+
+test('the enlarged Android inline location fits its disclosure and one line of text between full touch targets', async () => {
+  const density = 2.625
+  platform.OS = 'android'
+  platform.width = 1080 / density
+  platform.fontScale = 1.3
+  try {
+    await render(
+      <TypographyProvider language="ar" scale={3.12 / platform.fontScale}>
+        <DrawnNavigationBar
+          title="أفلام"
+          titleRole="eyebrow"
+          subtitle="Lantern Quarter"
+          titleMenu={{ ...menu, disclosureLine: 'subtitle' }}
+          leading={[
+            { id: 'categories', label: 'Categories', icon: <i />, onPress: vi.fn() },
+          ]}
+          trailing={[
+            {
+              id: 'profile',
+              label: 'Profile',
+              portrait: { initials: 'MA', size: 42 },
+              onPress: vi.fn(),
+            },
+          ]}
+        />
+      </TypographyProvider>
+    )
+    const bar = tree.root.findByType('safe-view' as never).findAllByType('div')[0]
+    const layout = Object.assign({}, ...bar.props.style)
+    const [leading, area, portrait] = bar.findAllByType('button')
+    expect(area.props.testID).toBe(menu.id)
+    const [left, control, right] = [leading, area, portrait].map((node) =>
+      Object.assign({}, ...node.props.style({ pressed: false }).flat(2))
+    )
+    const arrow = area.findByType('svg')
+    const gap = arrow.parent!.parent!.props.style.gap
+    // The original 1080 px Android capture measured this untranslated
+    // location at 691 px with Arabic AX5 and system text at 1.3.
+    const required =
+      691 / density +
+      gap +
+      arrow.props.width +
+      2 * (control.paddingHorizontal + control.borderWidth)
+    const available =
+      platform.width -
+      layout.paddingLeft -
+      layout.paddingRight -
+      2 * layout.gap -
+      left.width -
+      right.width
+    expect([left.width, right.width]).toEqual([48, 48])
+    expect(arrow.props.width).toBeCloseTo(12 * 3.12 * 0.78)
+    expect(required).toBeLessThanOrEqual(available)
+  } finally {
+    platform.width = 393
+    platform.OS = 'ios'
+  }
+})
+
+test.each([
+  { width: 411, size: 42, inline: true },
+  { width: 320, size: 42, inline: false },
+  { width: 411, size: 80, inline: false },
+])(
+  'Android fits an enlarged area selector between two icon actions at $width dp with a $size dp portrait',
+  async ({ width, size, inline }) => {
+    platform.OS = 'android'
+    platform.width = width
+    platform.fontScale = 1.3
+    try {
+      await render(
+        <TypographyProvider scale={3.12 / platform.fontScale}>
+          <DrawnNavigationBar
+            title="أفلام"
+            titleRole="eyebrow"
+            subtitle="Lantern Quarter"
+            titleMenu={{ ...menu, disclosureLine: 'subtitle' }}
+            leading={[
+              { id: 'categories', label: 'Categories', icon: <i />, onPress: vi.fn() },
+            ]}
+            trailing={[
+              {
+                id: 'profile',
+                label: 'Profile',
+                portrait: { initials: 'MA', size },
+                onPress: vi.fn(),
+              },
+            ]}
+          />
+        </TypographyProvider>
+      )
+      const bar = tree.root.findByType('safe-view' as never).findAllByType('div')[0]
+      expect(bar.findAllByType('button').map((node) => node.props.testID)).toEqual(
+        inline ? ['categories', menu.id, 'profile'] : [menu.id, 'categories', 'profile']
+      )
+      const title = bar
+        .findAllByType('div')
+        .find((node) =>
+          [node.props.style].flat().some((style) => style?.flexBasis === '100%')
+        )
+      expect(!!title).toBe(!inline)
+      if (inline)
+        expect(Object.assign({}, ...bar.props.style)).toMatchObject({
+          paddingLeft: 4,
+          paddingRight: 4,
+          gap: 2,
+        })
+    } finally {
+      platform.width = 393
+      platform.OS = 'ios'
+    }
+  }
+)
+
+function isSearchFieldGroup({ type, props }: ReactElement) {
+  return (
+    type === 'div' &&
+    typeof props === 'object' &&
+    props !== null &&
+    'collapsable' in props &&
+    props.collapsable === false
+  )
+}
+
+test('Android search hides the IME only on confirmed departure from the whole field', async () => {
+  platform.OS = 'android'
+  vi.useFakeTimers()
+  hideSearchKeyboard.mockClear()
+  try {
+    const group = {}
+    await act(async () => {
+      tree = TestRenderer.create(
+        <DrawnSearchField
+          label="Search"
+          value="Saffron"
+          onChangeText={vi.fn()}
+          dismissLabel="Close"
+        />,
+        {
+          createNodeMock: (node) => (isSearchFieldGroup(node) ? group : null),
+        }
+      )
+    })
+    const editor = tree.root.findByType('input')
+    await act(async () => editor.props.onFocus())
+    const close = tree.root.findByType('button')
+    await act(async () => {
+      editor.props.onBlur()
+      close.props.onFocus()
+      vi.advanceTimersByTime(32)
+      close.props.onBlur()
+      editor.props.onFocus()
+      vi.advanceTimersByTime(32)
+    })
+    expect(hideSearchKeyboard).not.toHaveBeenCalled()
+    await act(async () => editor.props.onBlur())
+    expect(hideSearchKeyboard).not.toHaveBeenCalled()
+    await act(async () => {
+      vi.advanceTimersByTime(32)
+    })
+    expect(hideSearchKeyboard).toHaveBeenCalledExactlyOnceWith(group)
+    await act(async () => editor.props.onFocus())
+    expect(tree.root.findByType('button').props.accessibilityLabel).toBe('Close')
+    expect(editor.props.value).toBe('Saffron')
+  } finally {
+    vi.useRealTimers()
+    platform.OS = 'ios'
+  }
+})
+
+test('Android Close keeps keyboard navigation in the search row without another blur', async () => {
+  platform.OS = 'android'
+  vi.useFakeTimers()
+  const row = {}
+  const field = { focus: vi.fn(), blur: vi.fn() }
+  const changed = vi.fn()
+  hideSearchKeyboard.mockClear()
+  hideSearchKeyboard.mockReturnValueOnce(true)
+  try {
+    await act(async () => {
+      tree = TestRenderer.create(
+        <DrawnSearchField
+          value="Saffron"
+          label="Search"
+          dismissLabel="Close"
+          onChangeText={vi.fn()}
+          onFocusChange={changed}
+          accessory={{ id: 'ask', label: 'Ask', onPress: vi.fn() }}
+        />,
+        {
+          createNodeMock: (node) =>
+            node.type === 'input' ? field : isSearchFieldGroup(node) ? row : null,
+        }
+      )
+    })
+    const editor = tree.root.findByType('input')
+    await act(async () => editor.props.onFocus())
+    const close = tree.root.findByType('button')
+    await act(async () => {
+      editor.props.onBlur()
+      close.props.onFocus()
+    })
+    await act(async () => close.props.onPress({}))
+    expect(field.focus).toHaveBeenCalledOnce()
+    expect(field.blur).not.toHaveBeenCalled()
+    expect(hideSearchKeyboard).toHaveBeenCalledExactlyOnceWith(row, true)
+    await act(async () => {
+      editor.props.onFocus()
+      vi.advanceTimersByTime(32)
+    })
+    expect(tree.root.findByType('button').props.testID).toBe('ask')
+    expect(changed.mock.calls).toEqual([[true], [false]])
+    await act(async () => {
+      editor.props.onBlur()
+      vi.advanceTimersByTime(32)
+      editor.props.onFocus()
+    })
+    expect(tree.root.findByType('button').props.accessibilityLabel).toBe('Close')
+    expect(changed.mock.calls).toEqual([[true], [false], [true]])
+    expect(editor.props.value).toBe('Saffron')
+  } finally {
+    hideSearchKeyboard.mockReset()
+    vi.useRealTimers()
+    platform.OS = 'ios'
+  }
+})
+
+test('Android fits a measured one-line translation beside Back and keeps long headings stacked', async () => {
+  platform.OS = 'android'
+  platform.width = 411
+  platform.fontScale = 1.3
+  try {
+    await render(
+      <NavigationDirection.Provider value="rtl">
+        <SafeAreaInsetsContext.Provider
+          value={{ top: 24, right: 0, bottom: 48, left: 0 }}
+        >
+          <TypographyProvider scale={2.4}>
+            <DrawnNavigationBar title="بحث" back={back} />
+          </TypographyProvider>
+        </SafeAreaInsetsContext.Provider>
+      </NavigationDirection.Provider>
+    )
+    const bar = tree.root.findByType('safe-view' as never).findAllByType('div')[0]
+    const direction = () => Object.assign({}, ...bar.props.style).flexDirection
+    const measure = async (...sizes: number[]) => {
+      const heading = bar.findByType('span')
+      await act(async () =>
+        heading.props.onTextLayout({
+          nativeEvent: { lines: sizes.map((width) => ({ width })) },
+        })
+      )
+    }
+    expect(direction()).toBe('column')
+    await measure(280, 53)
+    expect(direction()).toBe('column')
+    await measure(328)
+    expect(direction()).toBe('column')
+    await measure(93)
+    expect(direction()).toBe('row')
+    expect(bar.findByType('button').props.accessibilityLabel).toBe(back.label)
+    await act(async () => bar.props.onLayout({ nativeEvent: { layout: { width: 176 } } }))
+    expect(direction()).toBe('column')
+    await act(async () => bar.props.onLayout({ nativeEvent: { layout: { width: 177 } } }))
+    expect(direction()).toBe('row')
+  } finally {
+    platform.OS = 'ios'
+    platform.width = 393
+  }
+})
+
+test('Android search fits its shaped example to the editor independently of the command', async () => {
+  platform.OS = 'android'
+  platform.width = 411
+  platform.fontScale = 1.3
+  try {
+    const example = 'Search for Saffron Orbit'
+    await render(
+      <TypographyProvider roles={{ body: { size: 14 } }}>
+        <DrawnSearchField
+          label="Search"
+          value=""
+          placeholder={example}
+          onChangeText={vi.fn()}
+          accessory={{ id: 'ask', label: 'Ask Outing', icon: <i />, onPress: vi.fn() }}
+        />
+      </TypographyProvider>
+    )
+    const editor = tree.root.findByType('input')
+    const resize = (width: number) =>
+      act(async () => editor.props.onLayout({ nativeEvent: { layout: { width } } }))
+    const hint = tree.root.findAllByType('span').find((s) => s.props.onTextLayout)!
+    expect(hint.props).toMatchObject({
+      'aria-hidden': true,
+      accessible: false,
+      pointerEvents: 'none',
+    })
+    await act(async () =>
+      hint.props.onTextLayout({
+        nativeEvent: { lines: [{ width: 116.1 }, { width: 92.4 }] },
+      })
+    )
+    await resize(191.6)
+    expect(editor.props).toMatchObject({
+      placeholder: 'Search',
+      accessibilityHint: example,
+    })
+    expect(tree.root.findByType('button').findByType('span').children).toEqual([
+      'Ask Outing',
+    ])
+    await resize(209)
+    expect(editor.props.placeholder).toBe(example)
+    expect(editor.props.accessibilityHint).toBeUndefined()
+    expect(tree.root.findByType('input')).toBe(editor)
+  } finally {
+    platform.OS = 'ios'
+    platform.width = 393
+  }
+})
+
+test('Android uses the returned RTL pane for a plain Back bar when the window still reports landscape', async () => {
+  platform.OS = 'android'
+  platform.width = 914
+  platform.fontScale = 1.3
+  try {
+    await render(
+      <NavigationDirection.Provider value="rtl">
+        <SafeAreaInsetsContext.Provider
+          value={{ top: 24, right: 0, bottom: 48, left: 0 }}
+        >
+          <TypographyProvider scale={3.12 / platform.fontScale}>
+            <DrawnNavigationBar title="معرض المكوّنات" back={back} />
+          </TypographyProvider>
+        </SafeAreaInsetsContext.Provider>
+      </NavigationDirection.Provider>
+    )
+    const bar = tree.root.findByType('safe-view' as never).findAllByType('div')[0]
+    expect(Object.assign({}, ...bar.props.style).direction).toBe('rtl')
+    const props = () => Object.assign({}, ...bar.props.style)
+    expect(props().flexDirection).toBe('row')
+    await act(async () => bar.props.onLayout({ nativeEvent: { layout: { width: 411 } } }))
+    expect(props()).toMatchObject({
+      direction: 'rtl',
+      flexDirection: 'column',
+      alignItems: 'flex-start',
+      flexWrap: 'nowrap',
+    })
+    const heading = bar.findAll((node) => node.props.accessibilityRole === 'header')[0]
+    expect(Object.assign({}, ...heading.props.style)).toMatchObject({
+      alignSelf: 'stretch',
+      flexGrow: 0,
+    })
+    await act(async () => bar.props.onLayout({ nativeEvent: { layout: { width: 640 } } }))
+    expect(props().flexDirection).toBe('row')
+  } finally {
+    platform.OS = 'ios'
+    platform.width = 393
+    platform.fontScale = 1
+  }
+})
+
+test.each([
+  [1280, 1, 1, 0, 20, true],
+  [1280, 2, 1, 0, 40, true],
+  [1280, 2, 1.56, 0, 62.4, true],
+  [1280, 2, 1, 1.25, 25, true],
+  [393, 2, 1.56, 0, 20, false],
+] as const)(
+  'Android search sizes command artwork with its label at width %i, scale %f × %f and limit %f',
+  async (width, fontScale, scale, limit, expected, labelled) => {
+    platform.OS = 'android'
+    platform.width = width
+    platform.fontScale = fontScale
+    try {
+      const icon = (size: number) => <i data-size={size} />
+      await render(
+        <TypographyProvider
+          scale={scale}
+          roles={{ footnote: { maxFontSizeMultiplier: limit } }}
+        >
+          <DrawnSearchField
+            placement="stacked"
+            label="Search"
+            value=""
+            onChangeText={vi.fn()}
+            accessory={{ id: 'ask', label: 'Ask', icon, onPress: vi.fn() }}
+          />
+        </TypographyProvider>
+      )
+      const command = tree.root.findByType('button')
+      expect(command.props.accessibilityLabel).toBe('Ask')
+      expect(command.findByType('i').props['data-size']).toBeCloseTo(expected)
+      expect(command.findAllByType('span')).toHaveLength(labelled ? 1 : 0)
+    } finally {
+      platform.OS = 'ios'
+      platform.width = 393
+      platform.fontScale = 1
+    }
+  }
+)
+
+test.each([true, false])(
+  'a full action at the departing edge clears the remaining strip, forward=%s',
+  (forward) => {
+    const host = { getBoundingClientRect: () => ({ top: 100, height: 500 }) }
+    function measure(remaining: number, height: number) {
+      const top = 100 + (forward ? remaining - height : 500 - remaining)
+      const view = { getBoundingClientRect: vi.fn(() => ({ top, height })) }
+      const groups: ScrollGroups = new Set([
+        { view, minimumVisibleHeight: 'full', clearance: 8 },
+      ])
+      const delta = scrollGroupAdjustment(host, groups, forward, 400)
+      expect(view.getBoundingClientRect).toHaveBeenCalledOnce()
+      return delta
+    }
+    for (const height of [48, 135]) {
+      expect(measure(16, height)).toBe(forward ? 16 : -16)
+      expect(measure(height, height)).toBe(0)
+      expect(measure(0, height)).toBe(0)
+    }
+    expect(measure(16, 515)).toBe(0)
+  }
+)
+
+test.each([true, false])(
+  'Android projects an exit across the opposite edge in one correction, forward=%s',
+  (forward) => {
+    const pane = { top: 297, height: 1033 }
+    const host = { getBoundingClientRect: () => pane }
+    function group(top: number, height: number, minimum: number | 'full') {
+      const start = forward ? top : pane.height - top - height
+      const measure = vi.fn(() => ({ top: pane.top + start, height }))
+      return {
+        view: { getBoundingClientRect: measure },
+        minimumVisibleHeight: minimum,
+        clearance: 0,
+      }
+    }
+    // Clearing a 38 px strip introduces 28 px of a 96 px action. Finishing
+    // the action then leaves a second strip at the departing edge.
+    const open = group(38 - 292, 292, 96)
+    const heading = group(pane.height + 10, 96, 'full')
+    const next = group(50, 96, 'full')
+    for (const groups of [
+      new Set([open, heading, next]),
+      new Set([next, heading, open]),
+    ]) {
+      expect(scrollGroupAdjustment(host, groups, forward, 480)).toBe(forward ? 146 : -146)
+    }
+    for (const { view } of [open, heading, next]) {
+      expect(view.getBoundingClientRect).toHaveBeenCalledTimes(2)
+    }
+  }
+)
+
+test.each([
+  { name: 'phone link', top: 474, end: 1857, start: 1815, height: 126, minimum: 'full' },
+  { name: 'tablet poster', top: 297, end: 1330, start: 1284, height: 560, minimum: 210 },
+  {
+    name: 'tablet category',
+    top: 297,
+    end: 1330,
+    start: 1326,
+    height: 96,
+    minimum: 'full',
+  },
+] as const)(
+  'Android clears the measured $name after a reverse fling',
+  ({ top, end, start, height, minimum }) => {
+    const host = { getBoundingClientRect: () => ({ top, height: end - top }) }
+    const view = { getBoundingClientRect: () => ({ top: start, height }) }
+    const groups: ScrollGroups = new Set([
+      { view, minimumVisibleHeight: minimum, clearance: 0 },
+    ])
+    expect(scrollGroupAdjustment(host, groups, false, 480)).toBe(start - end)
+  }
+)
+
+test('Android clears a departing directory link and completes the entering Save controls in one stop', () => {
+  const host = { getBoundingClientRect: () => ({ top: 474, height: 1383 }) }
+  function action(top: number) {
+    return {
+      view: { getBoundingClientRect: () => ({ top, height: 126 }) },
+      minimumVisibleHeight: 'full' as const,
+      clearance: 0,
+    }
+  }
+  const groups = new Set([action(1856), action(449), action(452)])
+  const correction = scrollGroupAdjustment(host, groups, false, 480)
+  expect(correction).toBe(-25)
+  for (const { view } of groups) {
+    const { top, height } = view.getBoundingClientRect()
+    const y = top - correction
+    expect(y >= 1857 || (y >= 474 && y + height <= 1857)).toBe(true)
+  }
+})
+
+test('Android settles inside one viewport and ignores a horizontally recycled title', () => {
+  const host = {
+    getBoundingClientRect: () => ({ left: 232, width: 1048, top: 80, height: 500 }),
+  }
+  const group = (top: number, height: number, left = 232) => ({
+    view: { getBoundingClientRect: () => ({ top: 80 + top, height, left, width: 208 }) },
+    minimumVisibleHeight: 'full' as const,
+    clearance: 0,
+  })
+  const title = group(-110, 313, 1281)
+  const entering = group(580, 90)
+  const groups = new Set([title, entering])
+  expect(scrollGroupAdjustment(host, groups, true, 500)).toBe(0)
+  groups.add(group(-50, 150))
+  expect(scrollGroupAdjustment(host, groups, true, 500)).toBe(170)
+  groups.add(group(660, 430))
+  // A chain of protected rows must never skip a full pane of content.
+  expect(scrollGroupAdjustment(host, groups, true, 500)).toBeLessThanOrEqual(500)
+})
+
+test('Android resolves a five-pixel returning action and the opposite card preview in one stop', () => {
+  const host = { getBoundingClientRect: () => ({ top: 474, height: 1383 }) }
+  const groups: ScrollGroups = new Set()
+  function row(top: number, height: number, minimum: number | 'full', clearance = 0) {
+    const view = { getBoundingClientRect: vi.fn(() => ({ top, height })) }
+    groups.add({ view, minimumVisibleHeight: minimum, clearance })
+  }
+  // The tap row opposite the entering coupon has two actions, each 48 dp.
+  // Completing the coupon alone would leave a fragment of the second action.
+  row(287, 192, 'full')
+  row(1523, 515, 252)
+  row(75, 168, 'full', 21)
+  row(1365, 126, 'full')
+  row(-62, 126, 'full')
+  row(1197, 126, 'full')
+  row(-212, 118, 'full')
+  const correction = scrollGroupAdjustment(host, groups, false, 1030)
+  expect(correction).toBe(-686)
+  for (const { view } of groups) {
+    expect(view.getBoundingClientRect).toHaveBeenCalledOnce()
+    const { top, height } = view.getBoundingClientRect!()
+    const y = top - correction
+    expect(y >= 1857 || (y >= 474 && y + height <= 1857)).toBe(true)
+  }
+})
+
+test.each([
+  { name: 'finish a caption and its pager', map: 706, expected: 240 },
+  { name: 'keep the visible action while clearing a heading', map: 374, expected: -81 },
+  { name: 'restore a clipped action', map: 173, expected: -154 },
+])('Android reader expansion can $name', ({ map, expected }) => {
+  const host = { getBoundingClientRect: () => ({ top: 327, height: 1724 }) }
+  const groups: ScrollGroups = new Set()
+  function row(top: number, height: number, preserveOnExpand = false) {
+    const measure = vi.fn(() => ({ top, height }))
+    groups.add({
+      view: { getBoundingClientRect: measure },
+      minimumVisibleHeight: 'full',
+      preserveOnExpand,
+      clearance: 0,
+    })
+  }
+  row(map, 186, true)
+  if (map === 706) {
+    // A reader returned to the reminder with the service row flush
+    // against the header. Removing the reminder exposed half a caption.
+    row(326, 225)
+    row(1987, 146)
+    row(2164, 127)
+    row(2302, 185)
+  } else if (map === 374) {
+    row(1676, 125)
+    row(1832, 127)
+    row(1970, 185)
+  }
+  expect(scrollGroupAdjustment(host, groups, 'expand', 1504)).toBe(expected)
+  for (const { view } of groups) expect(view.getBoundingClientRect).toHaveBeenCalledOnce()
+  expect(map - expected).toBeGreaterThanOrEqual(327)
+  expect(map + 186 - expected).toBeLessThanOrEqual(2051)
 })

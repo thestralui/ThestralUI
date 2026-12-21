@@ -3,7 +3,11 @@ process.env.THESTRALUI_TARGET = 'web'
 import { describe, expect, test } from 'vitest'
 
 import config from '../config-default'
-import { createThemes } from '../create-theme/src/createThemes'
+import {
+  createThemes,
+  type ThemeDefinitionContext,
+} from '../create-theme/src/createThemes'
+import { isVariable } from '../web/src/createVariable'
 import { createThestralUI } from '../web/src'
 
 describe('createThestralUI', () => {
@@ -20,19 +24,18 @@ describe('createThestralUI', () => {
   })
 
   test('keeps authored theme scheme through config parsing without CSS tokens', () => {
-    const themes = createThemes(
-      { color: { gray: '#888' } },
-      {
-        light: { scheme: 'light', values: { background: 'gray' } },
-        dark: { scheme: 'dark', values: { background: 'gray' } },
-        children: {
-          inverse: ({ parent }) => ({
+    const tree = {
+      light: { scheme: 'light', values: { background: 'gray' } },
+      dark: { scheme: 'dark', values: { background: 'gray' } },
+      children: {
+        inverse: ({ parent }: ThemeDefinitionContext) =>
+          ({
             scheme: parent.scheme === 'light' ? 'dark' : 'light',
             values: { background: 'gray' },
-          }),
-        },
-      }
-    )
+          }) as const,
+      },
+    } as const
+    const themes = createThemes({ color: { gray: '#888' } }, tree)
     const parsed = createThestralUI({ ...config.getDefaultThestralUIConfig(), themes })
     const key = Symbol.for('thestralui.theme.scheme')
     expect(Reflect.get(parsed.themes.light_inverse, key)).toBe('dark')
@@ -75,8 +78,13 @@ describe('createThestralUI', () => {
     const rootFontRule = theme.themeConfig.cssRuleSets.find((rule) =>
       rule.includes('.is_View')
     )
-    expect(rootFontRule).toContain(theme.fontsParsed['body'].family.variable)
-    expect(rootFontRule).not.toContain(theme.fontsParsed['aaa'].lineHeight['3'].variable)
+    const body = theme.fontsParsed.body.family
+    const alternateHeight = theme.fontsParsed.aaa.lineHeight?.['3']
+    if (!isVariable(body) || !isVariable(alternateHeight)) {
+      throw new Error('Expected parsed font variables')
+    }
+    expect(rootFontRule).toContain(body.variable)
+    expect(rootFontRule).not.toContain(alternateHeight.variable)
     expect(rootFontRule).not.toContain('line-height')
     expect(rootFontRule).toContain(':where(')
   })

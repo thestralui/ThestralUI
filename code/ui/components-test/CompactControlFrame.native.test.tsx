@@ -6,7 +6,8 @@ import { Checkbox, RadioGroup, Slider, Switch } from 'thestralui'
 import { expect, test, vi } from 'vitest'
 
 const config = createThestralUI(defaultConfig)
-const minimum = process.env.TEST_NATIVE_PLATFORM === 'android' ? 48 : 44
+const android = process.env.TEST_NATIVE_PLATFORM === 'android'
+const minimum = android ? 48 : 44
 
 function style(node: ReactTestInstance) {
   return Object.assign({}, ...[node.props.style].flat(Infinity))
@@ -31,6 +32,19 @@ test('compact marks retain their sizes and the larger hosts own interaction', as
           <Slider.Track />
           <Slider.Thumb index={0} testID="thumb" />
         </Slider>
+        {android && (
+          <>
+            <Slider dir="ltr" defaultValue={[20, 80]} width={180}>
+              <Slider.Track />
+              <Slider.Thumb index={0} testID="ltr-start" />
+              <Slider.Thumb index={1} testID="ltr-end" />
+            </Slider>
+            <Slider dir="rtl" defaultValue={[80]} width={180}>
+              <Slider.Track />
+              <Slider.Thumb index={0} testID="rtl-end" />
+            </Slider>
+          </>
+        )}
         <Slider orientation="vertical" defaultValue={[20]} height={180}>
           <Slider.Track />
           <Slider.Thumb index={0} testID="tall-thumb" minHeight={64} />
@@ -68,7 +82,18 @@ test('compact marks retain their sizes and the larger hosts own interaction', as
 
     const thumb = host('thumb')
     const thumbStyle = style(thumb)
-    expect(thumbStyle.transform).toContainEqual({ translateX: 13 })
+    if (android) {
+      // A 20-point mark is inset 3 points at 20% and 80%. The complete
+      // translation, including that inset, mirrors around the track center.
+      expect(style(host('ltr-start')).transform).toContainEqual({ translateX: -7 })
+      expect(style(host('ltr-end')).transform).toContainEqual({ translateX: -13 })
+      expect(thumbStyle.right).toBe('20%')
+      expect(thumbStyle.transform).toContainEqual({ translateX: 7 })
+      expect(style(host('rtl-end')).right).toBe('80%')
+      expect(style(host('rtl-end')).transform).toContainEqual({ translateX: 13 })
+    } else {
+      expect(thumbStyle.transform).toContainEqual({ translateX: 13 })
+    }
     expect(thumbStyle.marginStart ?? thumbStyle.marginLeft).toBe(-(minimum - 20) / 2)
     const tallThumb = style(host('tall-thumb'))
     expect(tallThumb.minHeight).toBe(64)

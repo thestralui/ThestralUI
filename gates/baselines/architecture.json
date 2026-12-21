@@ -1945,14 +1945,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "565e511a4a3001d1c3b4dbd23500170fdf3aa91db991ece5c1ba539d6c9529a8",
-      "path": "code/ui/slider/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/slider entry reaches useDirection in code/ui/slider/src/Slider.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "c229e235465aa1ae294dccf379bf9a090130ceed537211703c773e100b79a620",
       "path": "code/ui/spacer/src/index.ts",
       "rule": "S-17",

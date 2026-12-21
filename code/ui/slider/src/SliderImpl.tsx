@@ -44,6 +44,7 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
       ...sliderProps
     } = props
     const context = useSliderContext(__scopeSlider)
+    const { androidDrag, values } = context
 
     const handleResponderGrant = React.useCallback(
       (event: any) => {
@@ -114,6 +115,9 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
       >
         <SliderResponder
           disabled={context.disabled}
+          isLocked={
+            androidDrag ? () => androidDrag.locked.size === values.length : undefined
+          }
           onResponderGrant={handleResponderGrant}
           onResponderMove={handleResponderMove}
           onResponderRelease={handleResponderRelease}

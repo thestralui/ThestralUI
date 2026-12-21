@@ -5,7 +5,7 @@ import { render } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, test } from 'vitest'
 
-const config = createThestralUI(getDefaultThestralUIConfig('web') as any)
+const config = createThestralUI(getDefaultThestralUIConfig('web'))
 
 describe('menu content without an explicit Menu.Portal', () => {
   test('renders the trigger and the content', () => {

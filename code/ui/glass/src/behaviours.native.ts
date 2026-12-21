@@ -2,6 +2,7 @@
 
 export {
   CardInteraction,
+  ReaderRevealGroup,
   SwipeActionRow,
   CommandScope,
   useUndoHistory,
@@ -9,5 +10,11 @@ export {
 } from './PlatformBehaviours'
 export type { AppCommand, RowAction } from './behaviourTypes'
 export { SystemWindowTint } from './SystemWindowTint.native'
-export { SystemSymbol, performHaptic, useSystemPreferences } from './SystemAppearance'
+export {
+  SystemSymbol,
+  performHaptic,
+  requestReaderFocus,
+  useMaterialSelectionReveal,
+  useSystemPreferences,
+} from './SystemAppearance'
 export type { HapticFeedback, SymbolEffect, SystemSymbolProps } from './appearanceModel'

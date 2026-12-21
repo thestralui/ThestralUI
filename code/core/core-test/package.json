@@ -14,7 +14,8 @@
     "test:token-provenance": "NODE_ENV=development THESTRALUI_ENABLE_STYLE_TOKEN_PROVENANCE=1 THESTRALUI_TARGET=native vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts getSplitStyles.tokenProvenance.native.test.tsx",
     "test:androidtv": "TEST_NATIVE_PLATFORM=androidtv THESTRALUI_TARGET=native vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts *.androidtv.test.tsx",
     "test:tvos": "TEST_NATIVE_PLATFORM=tvos THESTRALUI_TARGET=native vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts *.tvos.test.tsx",
-    "test": "bun run test:native && bun run test:token-provenance && bun run test:web && bun run test:ios && bun run test:androidtv && bun run test:tvos",
+    "check:types": "tsc --noEmit --pretty false -p tsconfig.json && tsc --pretty false -p registered-font",
+    "test": "bun run check:types && bun run test:native && bun run test:token-provenance && bun run test:web && bun run test:ios && bun run test:androidtv && bun run test:tvos",
     "test:update": "bun run test:native --update && bun run test:web --update"
   },
   "devDependencies": {

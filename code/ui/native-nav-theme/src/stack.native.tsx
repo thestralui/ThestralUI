@@ -35,6 +35,7 @@ export { NavigationHeaderCircle } from './NavigationHeaderCircle'
 export { NavigationStack, type NavigationStackProps } from './NavigationStack'
 export { NavigationStackProvider, type NavigationStackHosts } from './stackHosts'
 export type * from './stackTypes'
+export { NavigationScrollGroup, NavigationScrollGroups } from './navigationScrollGroups'
 
 export const usesSystemNavigationBar =
   Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) >= 26

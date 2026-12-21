@@ -361,6 +361,8 @@ Import `WebView`, `Chart` and `Gauge` from `@thestralui/glass/native`. Rebuild t
 
 `WebView` accepts a `title` and either `source={{ html }}` or `source={{ uri }}` for an HTTP or HTTPS document. WKWebView on iOS, Android WebView and the browser iframe display the document with scripts disabled. Supply localized `loading`, `error`, `retry`, `back` and `forward` strings through `labels`. The `height` includes document navigation. `onNavigationStateChange` receives the status, URL and available history directions. The browser can inspect HTTP responses and link navigation for same-origin pages. Cross-origin frames restrict that information.
 
+For a short, noninteractive HTML document, use `source={{ html, accessibility: 'staticText' }}`. Android reads each text block and heading from one WebView layout so assistive services can reach every field in document order. This mode retains native WebView scrolling for oversized or zoomed pages. Leave it off for links, forms and other interactive content.
+
 For consistent HTTP error and retry states on Safari, pass the host's same-origin request function as `loadDocument`. The reader forwards a cancellation signal and resolves relative links and assets against the response URL. An ordinary URI uses the browser's direct iframe when no loader is supplied. Browser isolation limits the status and history a reader can observe for a foreign origin.
 
 On iOS and Android, inline HTML has a transparent canvas so an authored document can share its sheet's background. Set the document's text colors for the surrounding appearance. Remote pages use the platform browser's canvas, including when the app overrides the system appearance.

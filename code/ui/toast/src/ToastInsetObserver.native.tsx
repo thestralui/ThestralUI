@@ -3,10 +3,10 @@ import { Dimensions, Platform } from 'react-native'
 import { View, type ThestralUIElement } from '@thestralui/core'
 import type { ToastInsetObserverProps } from './ToastInsetObserver'
 
-// A screen's local safe area changes with the native tab bar and its accessory.
+// Only the host knows whether tabs already consume the taskbar or system inset.
 // Window-level safe-area tokens alone cannot observe that change.
 function getListener() {
-  if (Platform.OS === 'ios') {
+  if (Platform.OS === 'ios' || Platform.OS === 'android') {
     try {
       return (
         require('react-native-safe-area-context') as typeof import('react-native-safe-area-context')

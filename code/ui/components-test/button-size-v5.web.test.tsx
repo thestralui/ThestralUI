@@ -5,20 +5,9 @@ import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { render } from '@testing-library/react'
 import { Button } from 'thestralui'
 import { describe, expect, it } from 'vitest'
+import { tokenValue } from './renderedToken'
 
-const conf = createThestralUI(v5Config as any)
-
-// jsdom does not resolve css variables, so map token-backed values back
-// through the parsed tokens (same helper as button-size.web.test.tsx)
-const tokenValue = (
-  value: string,
-  tokens: Record<string, { val: unknown; variable: string }>
-) => {
-  const configured = Object.values(tokens).find((token) => token.variable === value)
-  if (configured) return configured.val
-  const pixels = /^(-?\d+(?:\.\d+)?)px$/.exec(value)
-  return pixels ? Number(pixels[1]) : value
-}
+const conf = createThestralUI(v5Config)
 
 const renderButton = (size?: any) =>
   render(
@@ -38,7 +27,7 @@ describe('button sizes under the v5 config', () => {
     expect(frameStyle.minHeight).toBe('38px')
     expect(tokenValue(frameStyle.paddingBlock, conf.tokensParsed.space)).toBe(7)
     const font = conf.fontsParsed[conf.defaultFontToken]
-    expect(tokenValue(textStyle.fontSize, font.size as any)).toBe(14)
-    expect(tokenValue(textStyle.lineHeight, font.lineHeight as any)).toBe(21)
+    expect(tokenValue(textStyle.fontSize, font.size)).toBe(14)
+    expect(tokenValue(textStyle.lineHeight, font.lineHeight)).toBe(21)
   })
 })

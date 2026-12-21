@@ -18,6 +18,22 @@ afterEach(() => {
 })
 
 describe('claimed candidates resolve to native style values', () => {
+  test('parent markers and ordinary plans emit only their own native entries', () => {
+    const seen: unknown[] = []
+    const resolve = (candidate: string) =>
+      tailwindStyleFrontend.resolveClassName!(candidate, getConfig(), (entry) => {
+        seen.push(entry.slice(0, 2))
+      })
+
+    expect(resolve('group/rail')).toBe(false)
+    expect(resolve('opacity-50')).toBe(false)
+    expect(resolve('unclaimed-utility')).toBeNull()
+    expect(seen).toEqual([
+      ['group', 'rail'],
+      ['opacity', 0.5],
+    ])
+  })
+
   test('a token candidate resolves through the config', () => {
     const styles = splitTailwindStyles(View, { className: 'p-4' })
     const expected = getConfig().tokensParsed.space['4'].val

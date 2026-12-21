@@ -1,6 +1,8 @@
 'use client'
 
 import { createElement, useContext, useMemo, type ReactNode } from 'react'
+import { isAndroid } from '@thestralui/constants'
+import { useAccessibleLayout } from './hooks/useAccessibleLayout'
 import { TypographyContext, useTypographyOptions } from './typographyOptions'
 export { useTypographyOptions } from './typographyOptions'
 
@@ -10,11 +12,15 @@ import {
   type TypographyRole,
 } from './typographyTokens'
 
+const useLargeAndroidText = isAndroid ? useAccessibleLayout : () => false
+
 export function TypographyProvider({
   children,
   ...options
 }: TypographyOptions & { children?: ReactNode }) {
   const parent = useContext(TypographyContext)
+  const systemLargeText = useLargeAndroidText()
+  const largeText = options.largeText ?? parent.largeText ?? systemLargeText
   const { language, platform, bodyFamily, headingFamily, roles, scale, wide, boldText } =
     options
   const value = useMemo(
@@ -24,16 +30,31 @@ export function TypographyProvider({
       bodyFamily: bodyFamily ?? parent.bodyFamily,
       headingFamily: headingFamily ?? parent.headingFamily,
       boldText: boldText ?? parent.boldText,
+      largeText,
       roles: roles ? { ...parent.roles, ...roles } : parent.roles,
       scale: scale ?? parent.scale,
       wide: wide ?? parent.wide,
     }),
-    [parent, language, platform, bodyFamily, headingFamily, roles, scale, wide, boldText]
+    [
+      parent,
+      language,
+      platform,
+      bodyFamily,
+      headingFamily,
+      roles,
+      scale,
+      wide,
+      boldText,
+      largeText,
+    ]
   )
   return createElement(TypographyContext.Provider, { value }, children)
 }
 
-export function useTypography(role: TypographyRole, layout?: 'compactTab') {
+export function useTypography(
+  role: TypographyRole,
+  layout?: Parameters<typeof getTypography>[2]
+) {
   const options = useTypographyOptions()
   return useMemo(() => getTypography(role, options, layout), [role, options, layout])
 }

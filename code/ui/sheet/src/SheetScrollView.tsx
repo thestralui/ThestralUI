@@ -6,13 +6,14 @@ import {
   View,
   type GetProps,
 } from '@thestralui/core'
+import { isAndroid } from '@thestralui/constants'
 import type { ScrollViewRef } from '@thestralui/scroll-view'
 import { ScrollView } from '@thestralui/scroll-view'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import React, { useEffect, useRef, useState } from 'react'
 import { SheetPanGestureRefContext } from './GestureSheetContext'
 import { getGestureHandlerState, isGestureHandlerEnabled } from './gestureState'
-import { useSheetContext } from './SheetContext'
+import { MaterialSheetViewportContext, useSheetContext } from './SheetContext'
 import type { SheetScopedProps } from './types'
 import { useSheetScrollViewGestures } from './useSheetScrollViewGestures'
 import {
@@ -330,15 +331,48 @@ const SheetScrollViewCustom = createRefComponent<ScrollViewRef, SheetScrollViewP
   }
 )
 
+// Increasing the peek cannot enlarge a scroller with its own height cap.
+// Native style arrays can carry that constraint independently of style props.
+function hasHeightConstraint(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(hasHeightConstraint)
+  if (!value || typeof value !== 'object') return false
+  return (
+    ('height' in value && value.height != null) ||
+    ('h' in value && value.h != null) ||
+    ('maxHeight' in value && value.maxHeight != null) ||
+    ('maxH' in value && value.maxH != null) ||
+    ('mah' in value && value.mah != null)
+  )
+}
+
 export const SheetScrollView = createStyledHOC(
   ScrollView,
   (propsIn: SheetScopedProps<{}>, ref) => {
     const { scope, ...props }: SheetScrollViewProps = propsIn
     const context = useSheetContext(scope)
-    return !isWeb && context.onlyShowContainer ? (
-      <ScrollView {...props} ref={ref} />
-    ) : (
-      <SheetScrollViewCustom {...props} scope={scope} ref={ref} />
+    const measureViewport = React.useContext(MaterialSheetViewportContext)
+    if (isWeb || !context.onlyShowContainer) {
+      return <SheetScrollViewCustom {...props} scope={scope} ref={ref} />
+    }
+    if (!isAndroid) return <ScrollView {...props} ref={ref} />
+    if (
+      measureViewport &&
+      !props.horizontal &&
+      !hasHeightConstraint(props) &&
+      !hasHeightConstraint(props.style)
+    ) {
+      const onLayout = props.onLayout
+      props.onLayout = (event) => {
+        const { width, height } = event.nativeEvent.layout
+        if (width > 0) measureViewport(height)
+        onLayout?.(event)
+      }
+    }
+    // An inner scroller cannot measure the space available to the sheet.
+    return (
+      <MaterialSheetViewportContext.Provider value={null}>
+        <ScrollView {...props} ref={ref} />
+      </MaterialSheetViewportContext.Provider>
     )
   },
   {

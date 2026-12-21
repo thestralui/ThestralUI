@@ -19,19 +19,9 @@ export declare function getClosestValueIndex(values: number[], nextValue: number
  * within the bounds of the slider when reaching the edges
  */
 export declare function getThumbInBoundsOffset(width: number, left: number, direction: number): number;
-/**
- * Verifies the minimum steps between all values is greater than or equal
- * to the expected minimum steps.
- *
- * @example
- * // returns false
- * hasMinStepsBetweenValues([1,2,3], 2);
- *
- * @example
- * // returns true
- * hasMinStepsBetweenValues([1,2,3], 1);
- */
-export declare function hasMinStepsBetweenValues(values: number[], minStepsBetweenValues: number): boolean;
+/** Check sorted neighbours without rounding an authored off-grid thumb onto a tick. */
+export declare function hasMinStepsBetweenValues(values: number[], steps: number, step?: number): boolean;
+export declare function snapValueToStep(value: number, min: number, step: number, rounding?: 'nearest' | 'floor'): number;
 export declare function linearScale(input: readonly [number, number], output: readonly [number, number]): (value: number) => number;
 export declare function getDecimalCount(value: number): number;
 export declare function roundValue(value: number, decimalCount: number): number;

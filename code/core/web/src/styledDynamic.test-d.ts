@@ -1,12 +1,27 @@
 import { describe, expectTypeOf, test } from 'vitest'
 
-import type { FlatStyleValue, GetProps, StyledDynamicEnv } from './types'
+import type {
+  FlatStyleValue,
+  GetProps,
+  StyledDynamicEnv,
+  VariantDefinitionFromProps,
+} from './types'
 import { styled } from './styled'
 import { View } from './views/View'
 
 type Cond<T> = FlatStyleValue<T> | undefined
 
 describe('styled.dynamic', () => {
+  test('an explicit variant value constrains dynamic declarations', () => {
+    type Size = VariantDefinitionFromProps<{ width: number }, 'compact' | 'large'>['size']
+    expectTypeOf(styled.dynamic<'compact'>()).toExtend<Size>()
+    expectTypeOf(
+      styled.dynamic<'compact' | 'large'>(() => ({ width: 1 }))
+    ).toExtend<Size>()
+    expectTypeOf(styled.dynamic<'unrelated'>()).not.toExtend<Size>()
+    expectTypeOf(styled.dynamic<number>(() => ({ width: 1 }))).not.toExtend<Size>()
+  })
+
   test('function form: value type flows to the prop and the callback', () => {
     const Sized = styled(View, {
       variants: {

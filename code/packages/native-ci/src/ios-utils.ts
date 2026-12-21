@@ -18,7 +18,8 @@ export function hasBootedSimulator(): boolean {
 }
 
 /**
- * Get the UDID of the first booted iOS simulator, or null if none.
+ * Use the same simulator as Detox, falling back to the first booted device
+ * only when no device was explicitly requested.
  */
 export function getBootedSimulatorUDID(): string | null {
   try {
@@ -26,8 +27,11 @@ export function getBootedSimulatorUDID(): string | null {
       encoding: 'utf-8',
       stdio: ['pipe', 'pipe', 'pipe'],
     })
-    const match = output.match(/\(([A-F0-9-]{36})\)/i)
-    return match ? match[1] : null
+    const requested = process.env.DETOX_DEVICE_UDID?.toUpperCase()
+    for (const match of output.matchAll(/\(([A-F0-9-]{36})\)/gi)) {
+      if (!requested || match[1].toUpperCase() === requested) return match[1]
+    }
+    return null
   } catch {
     return null
   }
@@ -38,6 +42,12 @@ export function getBootedSimulatorUDID(): string | null {
  */
 export function ensureBootedSimulator(): void {
   if (hasBootedSimulator()) return
+
+  const requested = process.env.DETOX_DEVICE_UDID
+  if (requested) {
+    execFileSync('xcrun', ['simctl', 'bootstatus', requested, '-b'], { stdio: 'inherit' })
+    return
+  }
 
   console.info('No booted iOS simulator found, booting one...')
   try {

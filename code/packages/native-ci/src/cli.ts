@@ -105,7 +105,7 @@ if [ "$1" = "devicectl" ] && [ "$2" = "--json-output" ] && [ "$4" = "list" ] && 
   exit 0
 fi
 
-exec /usr/bin/xcrun "$@"
+exec "$NATIVE_CI_XCRUN" "$@"
 `
   )
   chmodSync(xcrunPath, 0o755)
@@ -291,7 +291,8 @@ try {
         process.chdir(options.projectRoot)
 
         // resolve the target simulator UDID once and use it consistently
-        const udid = getBootedSimulatorUDID()!
+        const udid = getBootedSimulatorUDID()
+        if (!udid) throw new Error('No matching booted iOS simulator for Maestro')
 
         // ensure the app is built and installed on the target simulator
         const bundleId = getMaestroBundleId(options.projectRoot)
@@ -305,19 +306,20 @@ try {
           const udidArgs = ['--udid', udid]
           const debugDir = `${options.projectRoot}/.maestro-debug`
           const xcrunShimDir = createMaestroXcrunShim()
-          const previousPath = process.env.PATH
-
           try {
-            process.env.PATH = `${xcrunShimDir}:${previousPath ?? ''}`
+            // Keep simctl on the same device set as the installation above.
+            const env = {
+              ...process.env,
+              NATIVE_CI_XCRUN:
+                Bun.which('xcrun', { PATH: process.env.PATH }) ?? '/usr/bin/xcrun',
+              PATH: `${xcrunShimDir}:${process.env.PATH ?? ''}`,
+            }
             const result =
-              await $`maestro test ${flowArg} --exclude-tags=util --no-ansi --debug-output=${debugDir} ${udidArgs}`.nothrow()
+              await $`maestro test ${flowArg} --exclude-tags=util --no-ansi --debug-output=${debugDir} ${udidArgs}`
+                .env(env)
+                .nothrow()
             return result.exitCode
           } finally {
-            if (previousPath === undefined) {
-              delete process.env.PATH
-            } else {
-              process.env.PATH = previousPath
-            }
             rmSync(xcrunShimDir, { recursive: true, force: true })
           }
         })

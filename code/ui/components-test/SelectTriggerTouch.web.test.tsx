@@ -55,7 +55,7 @@ function renderAdaptedSelect(viewportId?: string) {
         </Select.Adapt>
         <Select.Content>
           <Select.Viewport id={viewportId}>
-            <Select.Item index={0} value="a">
+            <Select.Item value="a">
               <Select.ItemText>A</Select.ItemText>
             </Select.Item>
           </Select.Viewport>

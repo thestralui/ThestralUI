@@ -1,14 +1,17 @@
 import { TypographyProvider } from '@thestralui/web/typography'
-import { act, createElement, type PropsWithChildren } from 'react'
+import { act, createElement, useContext, type PropsWithChildren } from 'react'
 import { normalizeColor } from '@thestralui/web'
 import TestRenderer from 'react-test-renderer'
 import { beforeEach, expect, test, vi } from 'vitest'
+import { SafeAreaInsetsContext } from '../src/navigationSafeArea'
 import { scrollViewportForOverlay } from '../src/navigationScroll'
 import {
   NavigationScrollContent,
+  NavigationScrollBottomInset,
   NavigationSidebar,
   NavigationSplitView,
   NavigationTabs,
+  useNavigationStatusBarBackground,
   type NavigationTab,
 } from '../src/tabs'
 
@@ -19,8 +22,10 @@ const state = vi.hoisted(() => ({
   pad: false,
   os: 'ios',
   dark: false,
+  focusSelectedTab: vi.fn(),
 }))
 vi.mock('../src/navigationPrimitives', () => ({
+  focusSelectedTab: state.focusSelectedTab,
   Platform: {
     get OS() {
       return state.os
@@ -39,11 +44,22 @@ vi.mock('../src/navigationPrimitives', () => ({
 }))
 // The controlled Platform mock exercises the web branch in each renderer project.
 vi.mock('../src/searchShortcut', async () => vi.importActual('../src/searchShortcut.ts'))
-vi.mock('../src/navigationSafeArea', async () => ({
-  SafeAreaInsetsContext: (await import('react')).createContext({ bottom: 24 }),
-  SafeAreaProvider: 'safe-provider',
-  SafeAreaView: 'safe-view',
-}))
+vi.mock('../src/navigationSafeArea', async () => {
+  const { createContext, createElement } = await import('react')
+  const SafeAreaInsetsContext = createContext({ top: 0, left: 0, right: 0, bottom: 24 })
+  return {
+    SafeAreaInsetsContext,
+    SafeAreaProvider: ({ children, ...props }: PropsWithChildren) =>
+      createElement(
+        'safe-provider',
+        props,
+        <SafeAreaInsetsContext.Provider value={{ top: 0, left: 4, right: 6, bottom: 48 }}>
+          {children}
+        </SafeAreaInsetsContext.Provider>
+      ),
+    SafeAreaView: 'safe-view',
+  }
+})
 vi.mock('../src/index', () => ({
   useNativeNavigationTheme: () => ({
     surfaces: { hover: '#eee', press: '#ddd', selected: '#eee' },
@@ -268,6 +284,35 @@ test('the companion occupies reserved space in the compact drawn tab row', async
   await act(async () => tree.unmount())
 })
 
+test('a retained Android tab hands off reader focus only when it becomes selected', async () => {
+  Object.assign(state, { system: false, os: 'android' })
+  state.focusSelectedTab.mockClear()
+  const cancel = vi.fn()
+  state.focusSelectedTab.mockReturnValueOnce(cancel)
+  const tree = await render(<NavigationTabs router={router} items={items} />)
+  const button = tree.root.findAllByType('address')[0].props.options.tabBarButton
+  const host = {}
+  const screen = (active: boolean) =>
+    button({ role: 'tab', children: 'Home', 'aria-selected': active })
+  let tab!: TestRenderer.ReactTestRenderer
+  await act(async () => {
+    tab = TestRenderer.create(screen(true), { createNodeMock: () => host })
+  })
+  await act(async () => tab.update(screen(false)))
+  expect(state.focusSelectedTab).not.toHaveBeenCalled()
+  await act(async () => tab.update(screen(true)))
+  await act(async () => tab.update(screen(true)))
+  expect(state.focusSelectedTab).toHaveBeenCalledTimes(1)
+  expect(state.focusSelectedTab).toHaveBeenCalledWith(host)
+  expect(cancel).not.toHaveBeenCalled()
+  await act(async () => tab.update(screen(false)))
+  expect(cancel).toHaveBeenCalledTimes(1)
+  await act(async () => {
+    tab.unmount()
+    tree.unmount()
+  })
+})
+
 test('only compact web receives a requested centered capsule and separated peer targets', async () => {
   Object.assign(state, { system: false, os: 'web', width: 393 })
   const renderTabs = () => (
@@ -323,6 +368,57 @@ test('drawn tabs and sidebar retain labels, badges and route selection', async (
   await act(async () => tree.unmount())
 })
 
+test('Android exposes the sidebar title once before the selected destination', async () => {
+  Object.assign(state, { system: false, os: 'android', width: 1280 })
+  const onSelect = vi.fn()
+  const tree = await render(
+    <NavigationSidebar
+      testID="rail"
+      title="Library"
+      items={items}
+      selected="home"
+      onSelect={onSelect}
+    />
+  )
+  try {
+    const rail = tree.root.findByType('scroll-view' as never)
+    expect(rail.props.testID).toBe('rail')
+    expect(rail.props.accessibilityLabel).toBeUndefined()
+    expect(rail.props.importantForAccessibility).not.toBe('no-hide-descendants')
+    const heading = rail.findByProps({ accessibilityRole: 'header' })
+    expect(heading.children).toEqual(['Library'])
+    const actions = rail.findAllByType('pressable' as never)
+    expect(actions.map((row) => row.props.accessibilityLabel)).toEqual(['Home', 'Search'])
+    expect(actions[0].props.accessibilityState.selected).toBe(true)
+    actions[1].props.onPress()
+    expect(onSelect).toHaveBeenCalledWith('search')
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
+
+test('Android clips the keyboard highlight and ripple to each sidebar row', async () => {
+  Object.assign(state, { system: false, os: 'android', width: 1280 })
+  const tree = await render(
+    <NavigationSidebar items={items} selected="home" onSelect={vi.fn()} />
+  )
+  try {
+    for (const row of tree.root.findAllByType('pressable' as never)) {
+      await act(async () => row.props.onFocus())
+      const style = Object.assign({}, ...row.props.style({ pressed: false }).flat())
+      expect(style.borderColor).toBe('black')
+      expect(style.borderRadius).toBeGreaterThan(0)
+      expect(row.parent?.props).toMatchObject({
+        collapsable: false,
+        style: { borderRadius: style.borderRadius, overflow: 'hidden' },
+      })
+      await act(async () => row.props.onBlur())
+    }
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
+
 test('requires an enabled native build before mounting optional split and scroll hosts', async () => {
   Object.assign(state, { pad: true, width: 1024 })
   const screen = (enabled: boolean) => (
@@ -343,7 +439,10 @@ test('requires an enabled native build before mounting optional split and scroll
 })
 
 const device = vi.hoisted(() => ({ OS: 'ios', Version: '18.6' as string | number }))
-vi.mock('react-native', () => ({ Platform: device }))
+vi.mock('react-native', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-native')>()),
+  Platform: device,
+}))
 
 test('earlier iOS and Android do not load the system tab and split hosts', async () => {
   const { getTabHosts } = await vi.importActual<typeof import('../src/tabHosts.native')>(
@@ -473,6 +572,31 @@ test('a compact Android navigation bar includes the gesture inset and a selected
   await act(async () => tree.unmount())
 })
 
+test('Android reserves the entire indicator and a caption gap for Arabic marks', async () => {
+  Object.assign(state, { system: false, os: 'android' })
+  const movies = { name: 'movies', label: 'أفلام', renderIcon: () => <i /> }
+  const tree = await render(
+    <TypographyProvider platform="android" language="ar">
+      <NavigationTabs router={router} items={[movies]} direction="rtl" />
+    </TypographyProvider>
+  )
+  const options = tree.root.findByType(router.Tabs).props.screenOptions
+  const tab = tree.root.findByType('address').props.options
+  const icon = tab.tabBarIcon({ focused: true, color: 'white', size: 23 })
+  const indicator = Object.assign({}, ...icon.props.style)
+  const bar = options.tabBarStyle.at(-1)
+  expect(indicator.height).toBe(32)
+  expect(options.tabBarIconStyle).toMatchObject({
+    height: indicator.height,
+    marginBottom: 4,
+  })
+  expect(bar.height).toBe(80 + 24)
+  const caption = options.tabBarLabel({ children: movies.label, color: 'white' })
+  expect(caption.props.children).toBe(movies.label)
+  expect(caption.props.allowFontScaling).toBe(true)
+  await act(async () => tree.unmount())
+})
+
 test.each([false, true])(
   'enabled tab destinations keep distinct ink through the Android state layer in dark appearance %s',
   async (dark) => {
@@ -569,6 +693,130 @@ test.each(['android', 'web'] as const)(
   }
 )
 
+test.each(['rtl', 'ltr'] as const)(
+  'Android shares spare %s tab width only when every caption fits',
+  async (direction) => {
+    Object.assign(state, { system: false, os: 'android', width: 412 })
+    const long = { name: 'events', label: 'Ëxxpëërïëëñççës' }
+    const screen = (withAction = false) => (
+      <NavigationTabs
+        router={router}
+        items={[...items, long]}
+        direction={direction}
+        accessory={withAction ? <article /> : undefined}
+      />
+    )
+    const tree = await render(screen())
+    const options = () => tree.root.findByType(router.Tabs).props.screenOptions
+    const widths = () =>
+      tree.root
+        .findAllByType(router.Tabs.Screen)
+        .map((route) => route.props.options.tabBarItemStyle?.minWidth)
+    const measure = async (children: string, ...lines: number[]) => {
+      const caption = options().tabBarLabel({ children, color: 'black' })
+      expect(caption.props.textBreakStrategy).toBe('balanced')
+      await act(async () => {
+        caption.props.onTextLayout({
+          nativeEvent: { lines: lines.map((width, i) => ({ width, y: i * 24 })) },
+        })
+      })
+    }
+    try {
+      const ordinary = options().tabBarStyle.at(-1).height
+      await measure(items[0].label, 76)
+      await measure(long.label, 118, 32)
+      expect(widths()).toEqual([undefined, undefined, undefined])
+      await measure(items[1].label, 80)
+      expect(widths()).toEqual([92, 96, 166])
+      expect(options().tabBarStyle.at(-1).height).toBe(ordinary + 24)
+      await measure(long.label, 150)
+      expect(widths()).toEqual([92, 96, 166])
+      expect(options().tabBarStyle.at(-1).height).toBe(ordinary)
+      await act(async () => tree.update(screen(true)))
+      expect(widths()).toEqual([undefined, undefined, undefined])
+      state.width = 600
+      await act(async () => tree.update(screen()))
+      expect(widths()).toEqual([undefined, undefined, undefined])
+    } finally {
+      await act(async () => tree.unmount())
+    }
+  }
+)
+
+test('Android reserves the tallest wrapped caption and releases it after resizing or replacing the route', async () => {
+  Object.assign(state, { system: false, os: 'android', width: 412 })
+  const long = [{ name: 'events', label: 'Ëxxpëërïëëñççës' }, ...items]
+  const screen = (destinations: readonly NavigationTab[]) => (
+    <TypographyProvider platform="android" scale={3.12}>
+      <NavigationTabs router={router} items={destinations} />
+    </TypographyProvider>
+  )
+  const tree = await render(screen(long))
+  const options = () => tree.root.findByType(router.Tabs).props.screenOptions
+  const height = () => options().tabBarStyle.at(-1).height
+  const measure = async (children: string, ...offsets: number[]) => {
+    const caption = options().tabBarLabel({ children, color: 'black' })
+    await act(async () => {
+      caption.props.onTextLayout({ nativeEvent: { lines: offsets.map((y) => ({ y })) } })
+    })
+  }
+  try {
+    const ordinary = height()
+    await measure(long[0].label, 2, 26)
+    await measure(long[1].label, 2)
+    expect(height()).toBe(ordinary + 24)
+    await measure(long[2].label, 1, 24.5, 48)
+    expect(height()).toBe(ordinary + 47)
+    await measure(long[2].label, 1)
+    expect(height()).toBe(ordinary + 24)
+    await act(async () => tree.update(screen(items)))
+    expect(height()).toBe(ordinary)
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
+
+test.each(['rtl', 'ltr'] as const)(
+  'Android %s enlarged rails reclaim horizontal padding without reducing row targets',
+  async (direction) => {
+    Object.assign(state, { system: false, os: 'android', width: 1280 })
+    const screen = (scale: number) => (
+      <TypographyProvider platform="android" scale={scale}>
+        <NavigationSplitView
+          direction={direction}
+          sidebar={<NavigationSidebar items={items} onSelect={vi.fn()} />}
+        >
+          <article />
+        </NavigationSplitView>
+      </TypographyProvider>
+    )
+    const tree = await render(screen(1))
+    const metrics = () => {
+      const scroll = tree.root.findByType('scroll-view' as never)
+      const outer = Object.assign({}, ...scroll.props.contentContainerStyle)
+      const first = scroll.findAllByType('pressable' as never)[0]
+      const row = Object.assign({}, ...first.props.style({ pressed: false }).flat())
+      const inset =
+        (outer.paddingHorizontal ?? outer.padding) * 2 +
+        row.paddingLeft +
+        row.paddingRight +
+        row.gap
+      return { inset, minHeight: row.minHeight }
+    }
+    try {
+      const regular = metrics()
+      await act(async () => tree.update(screen(3.12)))
+      const large = metrics()
+      expect(regular.inset - large.inset).toBeGreaterThanOrEqual(40)
+      expect(large.minHeight).toBeGreaterThanOrEqual(48)
+      await act(async () => tree.update(screen(1)))
+      expect(metrics()).toEqual(regular)
+    } finally {
+      await act(async () => tree.unmount())
+    }
+  }
+)
+
 test('constrained browser tabs retain readable captions and horizontal keyboard access', async () => {
   Object.assign(state, { system: false, os: 'web', width: 196 })
   const four = [
@@ -588,4 +836,208 @@ test('constrained browser tabs retain readable captions and horizontal keyboard 
   expect(options.tabBarItemStyle.minWidth).toBeGreaterThanOrEqual(68)
   expect(options.tabBarStyle.at(-1).overflowX).toBe('auto')
   await act(async () => tree.unmount())
+})
+
+test.each(['ltr', 'rtl'] as const)(
+  'Android %s rail protects status icons through focus changes, resizing and rotation',
+  async (direction) => {
+    Object.assign(state, { os: 'android', system: false, width: 1280 })
+    function Header({ color }: { color: string }) {
+      useNavigationStatusBarBackground(color)
+      return null
+    }
+    const screen = (top: number, feed: boolean, movie: boolean) => (
+      <SafeAreaInsetsContext.Provider value={{ top, left: 0, right: 0, bottom: 56 }}>
+        <NavigationSplitView sidebar="Sidebar" direction={direction}>
+          {feed && <Header color="#2b0c5c" />}
+          {movie && <Header color="#160b24" />}
+        </NavigationSplitView>
+      </SafeAreaInsetsContext.Provider>
+    )
+    const tree = await render(screen(24, true, false))
+    const strips = () =>
+      tree.root.findAll(
+        (node) => node.type === ('view' as never) && node.props.pointerEvents === 'none'
+      )
+    try {
+      expect(strips()).toHaveLength(1)
+      expect(strips()[0].props.style[0]).toMatchObject({ start: 0, end: -1 })
+      expect(strips()[0].props.style).toContainEqual({
+        height: 24,
+        backgroundColor: '#2b0c5c',
+      })
+      await act(async () => tree.update(screen(32, true, true)))
+      await act(async () => tree.update(screen(32, false, true)))
+      expect(strips()[0].props.style).toContainEqual({
+        height: 32,
+        backgroundColor: '#160b24',
+      })
+      state.width = 450
+      await act(async () => tree.update(screen(32, false, true)))
+      expect(strips()).toHaveLength(0)
+      state.width = 840
+      await act(async () => tree.update(screen(24, false, true)))
+      expect(strips()).toHaveLength(1)
+      await act(async () => tree.update(screen(24, false, false)))
+      expect(strips()).toHaveLength(0)
+    } finally {
+      await act(async () => tree.unmount())
+    }
+  }
+)
+
+test.each(['ltr', 'rtl'] as const)(
+  'Android %s keeps route transitions inside the detail pane and gives large labels room',
+  async (direction) => {
+    Object.assign(state, { os: 'android', system: false, width: 1280 })
+    const screen = (scale: number) => (
+      <TypographyProvider
+        platform="android"
+        scale={scale}
+        roles={{ title: { size: 18 } }}
+      >
+        <NavigationSplitView sidebar="Sidebar" direction={direction}>
+          <article />
+        </NavigationSplitView>
+      </TypographyProvider>
+    )
+    const tree = await render(screen(1))
+    const panes = () =>
+      tree.root.findAll((node) => (node.type as unknown) === 'view').slice(1)
+    const rail = () => Object.assign({}, ...panes()[0].props.style)
+    try {
+      expect(rail()).toMatchObject({ width: '22%', maxWidth: 232 })
+      expect(panes()[1].props.style).toMatchObject({ overflow: 'hidden' })
+      expect(panes()[1].props.collapsable).toBe(false)
+      await act(async () => tree.update(screen(3.12)))
+      // Allow a long destination and its icon without sacrificing most of the route.
+      expect(rail().width).toBeGreaterThanOrEqual(360)
+      expect(rail().width).toBeLessThanOrEqual(state.width * 0.36)
+      const previewWidth = rail().width
+      state.fontScale = 2
+      await act(async () => tree.update(screen(1.56)))
+      expect(rail().width).toBe(previewWidth)
+      state.width = 800
+      await act(async () => tree.update(screen(1.56)))
+      expect(rail().width).toBeLessThanOrEqual(state.width * 0.36)
+      state.width = 420
+      await act(async () => tree.update(screen(1.56)))
+      expect(panes()).toHaveLength(1)
+      expect(panes()[0].props.style.overflow).toBeUndefined()
+    } finally {
+      await act(async () => tree.unmount())
+    }
+  }
+)
+
+test('Android measures system edges inside the space left by a floating action', async () => {
+  Object.assign(state, { os: 'android', system: false })
+  const scene = (clearance: number) => (
+    <NavigationScrollBottomInset.Provider value={clearance}>
+      <NavigationScrollContent>
+        <main />
+      </NavigationScrollContent>
+    </NavigationScrollBottomInset.Provider>
+  )
+  const tree = await render(scene(104))
+  try {
+    const pane = () => tree.root.find((node) => String(node.type) === 'safe-provider')
+    expect(pane().props.style.marginBottom).toBe(104)
+    const safe = pane().find((node) => String(node.type) === 'safe-view')
+    expect(safe.props.edges).toEqual(['left', 'right', 'bottom'])
+    const scroll = safe.findByType('main')
+    await act(async () => tree.update(scene(0)))
+    expect(pane().props.style.marginBottom).toBe(0)
+    expect(pane().findByType('main')).toBe(scroll)
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
+
+test.each(['intrinsic', 'fill'] as const)(
+  'embedded Android %s scrolling panes keep reveal without applying the outer insets again',
+  async (embedded) => {
+    Object.assign(state, { os: 'android', system: false })
+    const tree = await render(
+      <NavigationScrollBottomInset.Provider value={104}>
+        <NavigationScrollContent embedded={embedded}>
+          <main />
+        </NavigationScrollContent>
+      </NavigationScrollBottomInset.Provider>
+    )
+    try {
+      const content = tree.root.findByType('main')
+      const pane = content.parent!
+      expect(String(pane.type)).toBe('view')
+      expect(pane.props.style?.flex).toBe(embedded === 'fill' ? 1 : undefined)
+      expect(
+        tree.root.findAll((node) => String(node.type) === 'safe-provider')
+      ).toHaveLength(0)
+    } finally {
+      await act(async () => tree.unmount())
+    }
+  }
+)
+
+test('Android sheet descendants keep the live window top after a pane consumes its title', async () => {
+  Object.assign(state, { os: 'android', system: false })
+  function SheetInsets() {
+    const insets = useContext(SafeAreaInsetsContext)
+    return <output>{JSON.stringify(insets)}</output>
+  }
+  const scene = (top: number) => (
+    <SafeAreaInsetsContext.Provider value={{ top, right: 0, left: 0, bottom: 32 }}>
+      <NavigationScrollContent>
+        <SheetInsets />
+      </NavigationScrollContent>
+    </SafeAreaInsetsContext.Provider>
+  )
+  const tree = await render(scene(24))
+  const read = () => JSON.parse(String(tree.root.findByType('output').children[0]))
+  try {
+    expect(read()).toEqual({ top: 24, left: 4, right: 6, bottom: 48 })
+    await act(async () => tree.update(scene(36)))
+    expect(read()).toEqual({ top: 36, left: 4, right: 6, bottom: 48 })
+    await act(async () => tree.update(scene(0)))
+    expect(read().top).toBe(0)
+    await act(async () =>
+      tree.update(
+        <SafeAreaInsetsContext.Provider value={null}>
+          <NavigationScrollContent>
+            <SheetInsets />
+          </NavigationScrollContent>
+        </SafeAreaInsetsContext.Provider>
+      )
+    )
+    expect(read()).toEqual({ top: 0, left: 4, right: 6, bottom: 48 })
+    const safe = tree.root.find((node) => String(node.type) === 'safe-view')
+    expect(safe.props.edges).toEqual(['left', 'right', 'bottom'])
+    expect(safe.props.style.paddingTop).toBeUndefined()
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
+
+test('a covered Android pane leaves the schedule mounted and restores traversal on dismissal', async () => {
+  Object.assign(state, { os: 'android', system: false })
+  const scene = (obscured: boolean) => (
+    <NavigationScrollContent embedded="fill" obscured={obscured}>
+      <main />
+    </NavigationScrollContent>
+  )
+  const tree = await render(scene(false))
+  try {
+    const content = tree.root.findByType('main')
+    await act(async () => tree.update(scene(true)))
+    expect(content.parent?.props.importantForAccessibility).toBe('no-hide-descendants')
+    expect(content.parent?.props.pointerEvents).toBe('none')
+    await act(async () => tree.update(scene(false)))
+    expect(tree.root.findByType('main')).toBe(content)
+    expect(content.parent?.props.importantForAccessibility).not.toBe(
+      'no-hide-descendants'
+    )
+    expect(content.parent?.props.pointerEvents).not.toBe('none')
+  } finally {
+    await act(async () => tree.unmount())
+  }
 })

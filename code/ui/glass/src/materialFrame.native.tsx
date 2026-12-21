@@ -4,11 +4,19 @@ import {
   useComposedRefs,
   useEvent,
   View,
+  getTokenValue,
+  type Token,
 } from '@thestralui/core'
 import type { GetProps, RefProp, ThestralUIElement } from '@thestralui/core'
 import { useDirection } from '@thestralui/use-direction'
 import { type ComponentType, useState, useLayoutEffect, useRef } from 'react'
-import { I18nManager, StyleSheet, View as NativeView, type ViewProps } from 'react-native'
+import {
+  I18nManager,
+  StyleSheet,
+  View as NativeView,
+  type ViewProps,
+  type ViewStyle,
+} from 'react-native'
 import { nativeGlassLayout } from './nativeAppearance'
 import type { GlassProps } from './types'
 
@@ -24,6 +32,10 @@ type MaterialProps = GetProps<typeof View> &
     blurMethod?: string
     blurTarget?: { current: NativeView }
     intensity?: number
+    minimumTitleInset?: number
+    renderInsetTitle?: (
+      padding: React.ComponentProps<typeof View>['style']
+    ) => React.ReactNode
   }
 
 const pendingRefits = new Set<() => void>()
@@ -54,7 +66,15 @@ export function materialFrame(
   liquid = false
 ) {
   // Expo BlurView only exposes its inner effect. Its outer frame may acquire a radius later.
-  function Surface({ style, children, onLayout, ref, ...props }: MaterialProps) {
+  function Surface({
+    style,
+    children,
+    onLayout,
+    ref,
+    minimumTitleInset,
+    renderInsetTitle,
+    ...props
+  }: MaterialProps) {
     const [size, setSize] = useState<Size>()
     const measured = useRef<Size>(undefined)
     const connected = useRef(false)
@@ -69,6 +89,12 @@ export function materialFrame(
       size,
       rtl
     )
+    // The style compiler has expanded shorthands here. Clamp the actual edges
+    // independently so a larger authored inset survives, including in RTL.
+    const titlePadding =
+      minimumTitleInset == null
+        ? undefined
+        : buttonPadding(nativeStyle, minimumTitleInset)
     const refitLatest = useEvent(() => {
       const bounds = measured.current
       if (bounds && needsRefit(bounds.width, bounds.height)) setSize(bounds)
@@ -120,11 +146,18 @@ export function materialFrame(
         onLayout={needsBounds || trackSquare || onLayout ? measure : undefined}
         style={[
           liquid ? nativeGlassLayout(frame) : frame,
+          // Resolve the authored padding once. A compact titled material
+          // wraps its own label inside the larger native action.
+          renderInsetTitle && titlePadding
+            ? Object.fromEntries(Object.keys(titlePadding).map((side) => [side, 0]))
+            : titlePadding,
           corners,
           { overflow: liquid && props.isInteractive ? 'visible' : 'hidden' },
         ]}
       >
-        {children}
+        {renderInsetTitle
+          ? renderInsetTitle(titlePadding as React.ComponentProps<typeof View>['style'])
+          : children}
       </Host>
     )
   }
@@ -134,9 +167,34 @@ export function materialFrame(
     {
       ownsNativeRadius: true,
       ...(liquid && { ownsNativePress: 'isInteractive' }),
-      inlineProps: new Set(inlineProps),
+      inlineProps: new Set([...inlineProps, 'minimumTitleInset', 'renderInsetTitle']),
     }
   )
+}
+
+export function resolveInset(value: unknown, minimum?: number) {
+  const points =
+    typeof value === 'string' ? getTokenValue(value as Token, 'space') : value
+  if (typeof points === 'number' && Number.isFinite(points))
+    return Math.max(minimum ?? 0, points)
+}
+
+function buttonPadding(style: ViewStyle, minimum: number) {
+  const inset = (value: ViewStyle['padding']) =>
+    resolveInset(value, minimum) ?? value ?? minimum
+  const horizontal = style.paddingHorizontal ?? style.paddingInline ?? style.padding
+  return {
+    paddingLeft: inset(style.paddingLeft ?? horizontal),
+    paddingRight: inset(style.paddingRight ?? horizontal),
+    ...(style.paddingStart != null && { paddingStart: inset(style.paddingStart) }),
+    ...(style.paddingEnd != null && { paddingEnd: inset(style.paddingEnd) }),
+    ...(style.paddingInlineStart != null && {
+      paddingInlineStart: inset(style.paddingInlineStart),
+    }),
+    ...(style.paddingInlineEnd != null && {
+      paddingInlineEnd: inset(style.paddingInlineEnd),
+    }),
+  }
 }
 
 export const PlainFrame = materialFrame(NativeView, [], false, true)
