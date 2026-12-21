@@ -1,3 +1,4 @@
+import type { TransitionProp } from '@thestralui/core';
 import type { FrontendHTMLTag, FrontendStaticConfig } from '@thestralui/core/internal-runtime';
 import type { AriaAttributes, ComponentPropsWithoutRef, CSSProperties, FunctionComponent, HTMLAttributes, ReactElement, ReactNode, Ref as ReactRef } from 'react';
 import type { PressableProps, StyleProp, TextInstance as ReactNativeText, TextProps as ReactNativeTextProps, TextStyle, ViewInstance as ReactNativeView, ViewProps as ReactNativeViewProps, ViewStyle } from '@thestralui/react-native-types';
@@ -78,6 +79,7 @@ type TailwindCommonProps = AriaAttributes & WebEventProps & {
         right?: number;
     } | null;
     animatedBy?: string | null;
+    transition?: TransitionProp | null;
     onPress?: PressableProps['onPress'];
     onLongPress?: PressableProps['onLongPress'];
     onPressIn?: PressableProps['onPress'];

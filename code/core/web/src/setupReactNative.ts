@@ -1,3 +1,4 @@
+import { isAndroid } from '@thestralui/constants'
 import type { StaticConfig } from './types'
 
 export function getReactNativeConfig(Component: any) {
@@ -20,7 +21,9 @@ export function getReactNativeConfig(Component: any) {
 const RNConfigs = {
   Image: {
     isReactNative: true,
-    inlineProps: new Set(['src', 'width', 'height']),
+    // Android resolves an asset's intrinsic dimensions ahead of top-level
+    // width and height. Layout styles override the metadata on every render.
+    inlineProps: new Set(isAndroid ? ['src'] : ['src', 'width', 'height']),
   },
   Text: {
     isReactNative: true,

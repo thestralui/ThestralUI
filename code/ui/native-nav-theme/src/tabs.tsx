@@ -4,15 +4,25 @@ import { useTypography } from '@thestralui/web/typography'
 import { SystemAccessoryButton, useNavigationFont } from './navigationTypography'
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
   type PropsWithChildren,
   type ReactNode,
 } from 'react'
+import { ScrollFocusRegion } from './scrollFocusRegion'
 import { navigationLabelColor } from './navigationLabelColor'
-import { NavigationDirection, wideNavigationWidth } from './navigationLayout'
+import {
+  ExpandedSplit,
+  NavigationDirection,
+  wideNavigationWidth,
+} from './navigationLayout'
 import { secondaryNavigationInk } from './navigationColors'
 import {
+  focusSelectedTab,
   I18nManager,
   Platform,
   ScrollView,
@@ -27,6 +37,7 @@ import {
   SafeAreaInsetsContext,
 } from './navigationSafeArea'
 import type { SFSymbol } from 'sf-symbols-typescript'
+import type { TextLayoutEvent } from 'react-native'
 import type { NavigationIconRenderer, TabRouter } from './tabRouter'
 export type { TabRouter } from './tabRouter'
 
@@ -36,9 +47,25 @@ import { NavigationButton, isTabPress } from './NavigationButton'
 import { getTabHosts, SystemScrollContent, SystemSplitContent } from './tabHosts'
 
 type Direction = 'rtl' | 'ltr'
-const ExpandedSplit = createContext(false)
 const TopNavigation = createContext(false)
+const railDividerWidth = 1
+const railIconSize = 22
+const railMaxWidth = 232
+const tabIndicatorHeight = 32
+const tabIndicatorWidth = 58
 const NativeScrollRegistration = createContext(false)
+const SplitStatusBar = createContext<((color: string) => () => void) | undefined>(
+  undefined
+)
+
+/** Match the Android rail behind the status icons to the focused detail header. */
+export function useNavigationStatusBarBackground(color?: string) {
+  const register = useContext(SplitStatusBar)
+  useLayoutEffect(() => {
+    if (color) return register?.(color)
+  }, [color, register])
+}
+
 /** Distance from the lower scroll viewport edge to the top of an overlaid control. */
 export const NavigationScrollBottomInset = createContext(0)
 
@@ -123,6 +150,28 @@ export function NavigationTabs({
   const { width, fontScale } = useWindowDimensions()
   const android = Platform.OS === 'android'
   const expanded = useContext(ExpandedSplit)
+  const [captions, setCaptions] = useState<
+    ReadonlyMap<string, { extra: number; width: number }>
+  >(() => new Map())
+  // The router clips each destination to the tab bar. Measure extra lines in
+  // native points so an enlarged caption keeps its full size and the system
+  // navigation inset is still added exactly once.
+  function measureCaption(label: string, { nativeEvent: { lines } }: TextLayoutEvent) {
+    const extra = lines.length > 1 ? Math.ceil(lines[lines.length - 1].y - lines[0].y) : 0
+    // Native line widths include the spaces at soft breaks. Keep the single
+    // line requirement after reflow so the tab does not shrink and wrap again.
+    const width = Math.ceil(lines.reduce((sum, line) => sum + line.width, 0))
+    setCaptions((current) => {
+      const previous = current.get(label)
+      if (previous?.extra === extra && previous.width === width) return current
+      const next = new Map(current)
+      for (const key of current.keys()) {
+        if (!items.some((item) => item.label === key)) next.delete(key)
+      }
+      next.set(label, { extra, width })
+      return next
+    })
+  }
   if (systemTabs) {
     return (
       <NativeTabs
@@ -183,6 +232,26 @@ export function NavigationTabs({
   )
   const scrollable =
     capsule && capsuleWidth < items.length * Math.max(56, caption.size * 5)
+  const extraHeight =
+    android && captions.size
+      ? Math.max(0, ...items.map(({ label }) => captions.get(label)?.extra ?? 0))
+      : 0
+  // Keep equal destinations unless a longer caption needs space that its
+  // neighbours can spare. Allow for the router's padding and the focus rim.
+  // A narrow bar or a hard line break still uses the measured height above.
+  const barWidth =
+    width - (insets?.left ?? 0) - (insets?.right ?? 0) - (accessory ? 64 : 0)
+  const minimums =
+    android && !hidden && !expanded
+      ? items.map(
+          ({ label }) =>
+            Math.max(tabIndicatorWidth, captions.get(label)?.width ?? Infinity) +
+            navSpace.four
+        )
+      : []
+  const fitCaptions =
+    minimums.some((size) => size > barWidth / items.length) &&
+    minimums.reduce((sum, size) => sum + size, 0) <= barWidth
   const navigator = (
     <Tabs
       activityEnabled
@@ -195,6 +264,9 @@ export function NavigationTabs({
         tabBarActiveTintColor: selectedTintColor ?? theme.colors.text,
         tabBarInactiveTintColor: secondaryNavigationInk(theme.colors),
         tabBarLabelPosition: 'below-icon',
+        // The router's 28 dp icon slot lets our indicator cover the first
+        // Arabic marks. Keep the label gap inside the existing 80 dp bar.
+        ...(android && { tabBarIconStyle: styles.androidIconSlot }),
         tabBarLabelStyle: caption.style,
         ...(scrollable && {
           tabBarItemStyle: { minWidth: Math.max(68, caption.size * 7) },
@@ -203,6 +275,10 @@ export function NavigationTabs({
         tabBarLabel: ({ color, children }) => (
           <Text
             {...caption.textProps}
+            {...(android && {
+              textBreakStrategy: 'balanced' as const,
+              onTextLayout: (event: TextLayoutEvent) => measureCaption(children, event),
+            })}
             style={[
               caption.style,
               {
@@ -220,10 +296,10 @@ export function NavigationTabs({
           {
             direction,
             height:
-              (android ? 80 : 60) +
+              (android ? 80 + extraHeight : 60) +
               Math.max(0, fontScale - 1) * caption.lineHeight +
               (insets?.bottom ?? 0),
-            paddingTop: android ? navSpace.twoAndHalf : navSpace.one,
+            paddingTop: android ? navSpace.oneAndHalf : navSpace.one,
             ...(accessory &&
               !hidden &&
               !expanded &&
@@ -247,7 +323,7 @@ export function NavigationTabs({
         ],
       }}
     >
-      {items.map((item) => (
+      {items.map((item, index) => (
         <Tabs.Screen
           key={item.name}
           name={item.name}
@@ -256,12 +332,14 @@ export function NavigationTabs({
             tabBarAccessibilityLabel: item.accessibilityLabel ?? item.label,
             tabBarButtonTestID: item.testID,
             tabBarBadge: item.badge,
+            ...(fitCaptions && { tabBarItemStyle: { minWidth: minimums[index] } }),
             tabBarButton: (button) => (
               <NavigationButton
                 testID={button.testID}
                 accessibilityRole={button.role === 'button' ? 'button' : 'tab'}
                 accessibilityLabel={button['aria-label']}
                 accessibilityState={{ selected: button['aria-selected'] }}
+                onTabSelected={android ? focusSelectedTab : undefined}
                 // A route without a URL still dispatches its keyboard click from an anchor.
                 href={button.href ?? (Platform.OS === 'web' ? '' : undefined)}
                 selected={capsule && !!button['aria-selected']}
@@ -325,16 +403,77 @@ export function NavigationTabs({
   )
 }
 
+// A pane below a header measures zero at the top. A window-level Material
+// sheet opened inside it still needs the status bar inset when fully expanded.
+// Only pass that information through context. The pane applies no top padding.
+function AndroidPaneInsets({ top, children }: PropsWithChildren<{ top?: number }>) {
+  const pane = useContext(SafeAreaInsetsContext)
+  const value = useMemo(
+    () => (pane && pane.top === 0 && top ? { ...pane, top } : pane),
+    [pane, top]
+  )
+  return (
+    <SafeAreaInsetsContext.Provider value={value}>
+      {children}
+    </SafeAreaInsetsContext.Provider>
+  )
+}
+
 /** Wrap one primary scroll view directly to register it with the owning native screen. */
 export function NavigationScrollContent({
   children,
   avoidTabAccessory,
+  embedded,
+  obscured,
 }: {
   children: React.ReactElement
   avoidTabAccessory?: boolean
+  /** A toolbar or pane whose parent already accounts for system and accessory insets. */
+  embedded?: 'intrinsic' | 'fill'
+  /** Exclude a covered Android pane from reader, keyboard and pointer input. */
+  obscured?: boolean
 }) {
   const registered = useContext(NativeScrollRegistration)
+  const windowTop = useContext(SafeAreaInsetsContext)?.top
   const minimumBottomInset = useContext(NavigationScrollBottomInset)
+  const isolation = obscured
+    ? ({
+        importantForAccessibility: 'no-hide-descendants',
+        pointerEvents: 'none',
+      } as const)
+    : undefined
+  if (embedded) {
+    // Track nested Android reader targets without giving a secondary scroller
+    // ownership of the screen's primary scroll registration or safe area.
+    return Platform.OS === 'android' ? (
+      <ScrollFocusRegion
+        {...isolation}
+        style={embedded === 'fill' ? styles.detail : undefined}
+      >
+        {children}
+      </ScrollFocusRegion>
+    ) : (
+      children
+    )
+  }
+  if (Platform.OS === 'android') {
+    // Android reveals a descendant against the scroll viewport, ignoring any
+    // content padding after the last row. Measure the exposed pane itself,
+    // after the tab bar or a floating accessory has claimed its space.
+    return (
+      <SafeAreaProvider
+        style={{ flex: 1, marginBottom: Math.max(0, minimumBottomInset) }}
+      >
+        <SafeAreaView style={styles.detail} edges={['left', 'right', 'bottom']}>
+          <AndroidPaneInsets top={windowTop}>
+            <ScrollFocusRegion {...isolation} style={styles.detail}>
+              {children}
+            </ScrollFocusRegion>
+          </AndroidPaneInsets>
+        </SafeAreaView>
+      </SafeAreaProvider>
+    )
+  }
   return registered ? (
     <SystemScrollContent
       avoidTabAccessory={avoidTabAccessory}
@@ -362,12 +501,33 @@ export function NavigationSplitView({
   nativeSplitEnabled = false,
   direction,
 }: NavigationSplitViewProps) {
-  const { width } = useWindowDimensions()
+  const { width, fontScale = 1 } = useWindowDimensions()
   const title = useTypography('title')
+  const label = useTypography('label')
   const { theme } = useNativeNavigationTheme()
   const native = getTabHosts()
   const nativePad = native && Platform.OS === 'ios' && Platform.isPad
   const expanded = width >= minimumWidth && (!native || !!nativePad)
+  // The system draws a single foreground across the whole window. A dark
+  // campaign over light navigation must carry its backdrop across the rail.
+  const insets = useContext(SafeAreaInsetsContext)
+  const [backgrounds, setBackgrounds] = useState<{ color: string }[]>([])
+  const register = useCallback((color: string) => {
+    const entry = { color }
+    setBackgrounds((current) => [...current, entry])
+    return () => setBackgrounds((current) => current.filter((item) => item !== entry))
+  }, [])
+  const androidRail = expanded && Platform.OS === 'android'
+  // Keep room for five em of heading or six em of label alongside the icon.
+  // The preview changes the authored size. Android applies the system scale once.
+  const railInsets = (navSpace.four + navSpace.three) * 2
+  const preferredWidth =
+    railInsets +
+    Math.max(
+      title.size * fontScale * 5,
+      label.size * fontScale * 6 + railIconSize + navSpace.three
+    )
+  const statusColor = backgrounds.at(-1)?.color
   const detail = (
     <ExpandedSplit.Provider value={expanded}>
       <NativeScrollRegistration.Provider value={nativeSplitEnabled && !!native}>
@@ -428,7 +588,14 @@ export function NavigationSplitView({
                   borderLeftWidth: !top && direction === 'rtl' ? 1 : 0,
                   borderRightWidth: !top && direction !== 'rtl' ? 1 : 0,
                 }
-              : { borderEndWidth: 1 },
+              : {
+                  borderEndWidth: railDividerWidth,
+                  ...(androidRail &&
+                    preferredWidth > railMaxWidth && {
+                      width: Math.min(width * 0.36, preferredWidth),
+                      maxWidth: width * 0.36,
+                    }),
+                },
             {
               backgroundColor:
                 Platform.OS === 'web'
@@ -439,9 +606,27 @@ export function NavigationSplitView({
           ]}
         >
           <TopNavigation.Provider value={top}>{sidebar}</TopNavigation.Provider>
+          {androidRail && statusColor && !!insets?.top && (
+            <View
+              pointerEvents="none"
+              accessible={false}
+              style={[
+                styles.railStatusBar,
+                { height: insets.top, backgroundColor: statusColor },
+              ]}
+            />
+          )}
         </View>
       )}
-      <View style={styles.detail}>{detail}</View>
+      {/* Android slides the outgoing route past the edge of its pane. */}
+      <View
+        style={androidRail ? styles.androidDetail : styles.detail}
+        collapsable={androidRail ? false : undefined}
+      >
+        <SplitStatusBar.Provider value={androidRail ? register : undefined}>
+          {detail}
+        </SplitStatusBar.Provider>
+      </View>
     </View>
   )
 }
@@ -469,7 +654,11 @@ export function NavigationSidebar({
   const heading = useTypography('title')
   const label = useTypography('subheadline')
   const selectedLabel = useTypography('label')
-  const { width } = useWindowDimensions()
+  const { width, fontScale = 1 } = useWindowDimensions()
+  // Once the type outgrows its icon, reclaim the nested insets before taking
+  // any more space from the adjacent pane. Keep the full vertical hit area.
+  const largeRail =
+    Platform.OS === 'android' && selectedLabel.size * fontScale > railIconSize
   const wrapTop = top && width < selectedLabel.size * 32
   const badge = useTypography('caption')
   const searchRoute = items.find((item) => item.role === 'search')?.name
@@ -482,10 +671,13 @@ export function NavigationSidebar({
       <ScrollView
         horizontal={top && !wrapTop}
         {...(Platform.OS === 'web' && { accessibilityRole: 'navigation' as const })}
-        accessibilityLabel={title}
+        // Android already exposes the heading. Naming its scroll host as well
+        // creates a second focus stop spanning the rail on route changes.
+        accessibilityLabel={Platform.OS === 'android' ? undefined : title}
         testID={testID}
         contentContainerStyle={[
           top ? styles.topContent : styles.sidebarContent,
+          largeRail && styles.largeRailContent,
           wrapTop && { flexWrap: 'wrap' },
         ]}
       >
@@ -512,13 +704,18 @@ export function NavigationSidebar({
               accessibilityRole={Platform.OS === 'web' && item.href ? 'link' : 'tab'}
               href={item.href}
               selected={focused}
+              clipRadius={navRadius.row}
               accessibilityState={{ selected: focused }}
               accessibilityLabel={item.accessibilityLabel ?? item.label}
               testID={item.testID}
               onPress={() => onSelect(item.name)}
-              style={[styles.row, top && styles.topItem]}
+              style={[
+                styles.row,
+                top && styles.topItem,
+                largeRail && styles.largeRailRow,
+              ]}
             >
-              {item.renderIcon?.({ focused, color: colors.text, size: 22 })}
+              {item.renderIcon?.({ focused, color: colors.text, size: railIconSize })}
               <Text
                 {...type.textProps}
                 style={[styles.label, type.style, { color: colors.text }]}
@@ -547,11 +744,13 @@ export function NavigationSidebar({
 
 const styles = StyleSheet.create({
   columns: { flex: 1, flexDirection: 'row' },
+  railStatusBar: { position: 'absolute', top: 0, start: 0, end: -railDividerWidth },
   detail: { flex: 1, minWidth: 0 },
+  androidDetail: { flex: 1, minWidth: 0, overflow: 'hidden' },
   sidebar: {
     width: '22%',
     minWidth: 176,
-    maxWidth: 232,
+    maxWidth: railMaxWidth,
     borderStyle: 'solid',
   },
   top: { flexShrink: 0, borderStyle: 'solid' },
@@ -576,6 +775,12 @@ const styles = StyleSheet.create({
     gap: navSpace.two,
   },
   sidebarContent: { padding: navSpace.four, gap: navSpace.oneAndHalf },
+  largeRailContent: { paddingHorizontal: navSpace.oneAndHalf },
+  largeRailRow: {
+    paddingLeft: navSpace.one,
+    paddingRight: navSpace.one,
+    gap: navSpace.one,
+  },
   heading: {
     marginLeft: navSpace.three,
     marginRight: navSpace.three,
@@ -602,9 +807,10 @@ const styles = StyleSheet.create({
     paddingLeft: navSpace.badgeInset,
     paddingRight: navSpace.badgeInset,
   },
+  androidIconSlot: { height: tabIndicatorHeight, marginBottom: navSpace.one },
   tabIndicator: {
-    width: 58,
-    height: 32,
+    width: tabIndicatorWidth,
+    height: tabIndicatorHeight,
     borderRadius: navRadius.menu,
     justifyContent: 'center',
     alignItems: 'center',

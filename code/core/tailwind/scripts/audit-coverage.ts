@@ -1,12 +1,22 @@
+/// <reference types="bun" />
+
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import type { FrontendClassPlanEntry } from '@thestralui/core/internal-runtime'
 import { __unstable__loadDesignSystem } from 'tailwindcss'
 
-import { defaultConfig } from '../../config/src/v6'
-import { stylePropsAll } from '../../helpers/src/validStyleProps'
-import { createThestralUI } from '../../web/src/createThestralUI'
+import { defaultConfig } from '@thestralui/config/v6'
+import { createThestralUI } from '@thestralui/web'
 import { resolveTailwindCandidate } from '../src/candidate'
+import { createNativeCoverageCheck } from './native-coverage'
+
+// A JavaScript compatibility alias once left the audit without a typed sink.
+type Assert<T extends true> = T
+export type AuditEntryContract = [
+  Assert<readonly ['opacity', number] extends FrontendClassPlanEntry ? true : false>,
+  Assert<[false, number] extends FrontendClassPlanEntry ? false : true>,
+]
 
 type FamilyAudit = {
   total: number
@@ -19,6 +29,7 @@ type FamilyAudit = {
 }
 
 type TargetAudit = {
+  preCompositionFlags: number
   registrySize: number
   owned: number
   nativeReady: number
@@ -29,19 +40,15 @@ type TargetAudit = {
 const repositoryRoot = path.resolve(import.meta.dir, '../../../..')
 const themePath = path.join(repositoryRoot, 'node_modules/tailwindcss/theme.css')
 const reportPath = path.join(repositoryRoot, 'plans/tailwind-coverage-audit.md')
-const nativeBehaviorProps = new Set([
-  'container',
-  'containerType',
-  'group',
-  'numberOfLines',
-])
 
 async function auditTarget(): Promise<TargetAudit> {
   const theme = await readFile(themePath, 'utf8')
   const designSystem = await __unstable__loadDesignSystem(
     `${theme}\n@tailwind utilities;`
   )
-  const config = createThestralUI(defaultConfig as any)
+  const config = createThestralUI(defaultConfig)
+  const check = createNativeCoverageCheck(config, target === 'native')
+  let preCompositionFlags = 0
   const families: Record<string, FamilyAudit> = {}
   let owned = 0
   let nativeReady = 0
@@ -64,7 +71,7 @@ async function auditTarget(): Promise<TargetAudit> {
     })
     audit.total++
 
-    const entries: Parameters<Parameters<typeof resolveTailwindCandidate>[2]>[0][] = []
+    const entries: FrontendClassPlanEntry[] = []
     const preserveRaw = resolveTailwindCandidate(candidate, config, (entry) => {
       entries.push(entry)
     })
@@ -76,14 +83,13 @@ async function auditTarget(): Promise<TargetAudit> {
     audit.owned++
     audit.ownedCandidates.push(candidate)
     owned++
-    const unsupported = entries.find(
-      ([property]) => !stylePropsAll[property] && !nativeBehaviorProps.has(property)
-    )
-    if (unsupported) {
+    const { raw, invalid: unsupported } = check(candidate, entries)
+    if (raw.length) preCompositionFlags++
+    if (unsupported !== undefined) {
       audit.unsafeOwned++
       unsafeOwned++
       if (audit.unsafeExamples.length < 3) {
-        audit.unsafeExamples.push(`${candidate} → ${unsupported[0]}`)
+        audit.unsafeExamples.push(`${candidate} → ${unsupported}`)
       }
       continue
     }
@@ -92,6 +98,7 @@ async function auditTarget(): Promise<TargetAudit> {
   }
 
   return {
+    preCompositionFlags,
     registrySize: designSystem.getClassList().length,
     owned,
     nativeReady,
@@ -149,8 +156,9 @@ async function writeReport(web: TargetAudit, native: TargetAudit) {
     'frontend resolver once for web and once for native. “Web-owned” candidates become',
     'ThestralUI atomics; unowned candidates remain available to the official Tailwind engine.',
     '“Native-ready” candidates are both claimed on native and restricted to properties in',
-    "ThestralUI's native runtime allowlist. Composer parts such as `from-*` count when the",
-    'resolver accepts the part; runtime suites separately prove the complete multi-class value.',
+    "ThestralUI's native runtime allowlist. The audit records pre-composition flags, requires",
+    'each internal contribution to be read by the composer, and checks standalone and paired',
+    'outputs. The native runtime tests verify the values that reach the host.',
     '',
     '## Snapshot',
     '',
@@ -162,6 +170,7 @@ async function writeReport(web: TargetAudit, native: TargetAudit) {
     `| Native-ready owned candidates | ${native.nativeReady.toLocaleString('en-US')} |`,
     `| Explicitly web-only / native-gated candidates | ${gated.toLocaleString('en-US')} |`,
     `| Native-only lowerings | ${nativeOnly.toLocaleString('en-US')} |`,
+    `| Candidates flagged before composition | ${native.preCompositionFlags.toLocaleString('en-US')} |`,
     `| Unsafe native-owned candidates | ${native.unsafeOwned.toLocaleString('en-US')} |`,
     `| Complete / partial / missing web families | ${completeFamilies} / ${partialFamilies} / ${missingFamilies} |`,
     '',

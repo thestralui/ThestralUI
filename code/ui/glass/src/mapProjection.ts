@@ -1,10 +1,40 @@
+import { isAndroid } from '@thestralui/constants'
+import { minimumControlSize } from './presentationMetrics'
 import type { MapMarker } from './systemServiceTypes'
 
 const latitudeLimit = 85.05112878
 export const tileSize = 256
+export const pinGlyph = { width: 30, height: 36, minWidth: 20 } as const
+export const zoomControls = { inset: 8, gap: 2 } as const
+
+type MapFrame = { left: number; top: number; size: number; tipUp: boolean }
+type MapPin = {
+  marker: MapMarker
+  x: number
+  y: number
+  count: number
+  frame: MapFrame
+  choices?: Set<string>
+}
+
+function intersects(a: MapFrame, b: MapFrame) {
+  return (
+    a.left < b.left + b.size &&
+    b.left < a.left + a.size &&
+    a.top < b.top + b.size &&
+    b.top < a.top + a.size
+  )
+}
 
 export function centeredOrigin(center: number, extent: number) {
   return center - extent / 2
+}
+
+// Keep Android hit targets in view without changing their geographic coordinates.
+export function clusterCenter(center: number, span: number, extent: number) {
+  if (!isAndroid) return center
+  const radius = Math.min(span, extent) / 2
+  return Math.max(radius, Math.min(span - radius, center))
 }
 
 export function mapZoom(value = 13) {
@@ -72,7 +102,7 @@ export function fitMapCamera(
   image?: import('./systemServiceTypes').MapProps['basemap']
 ) {
   if (!image || image.rows <= 0 || image.columns <= 0)
-    return { ...camera, raster: undefined }
+    return { ...camera, raster: undefined, minZoom: 1, maxZoom: 19 }
   const minZoom =
     image.zoom +
     Math.ceil(
@@ -80,7 +110,8 @@ export function fitMapCamera(
         Math.max(width / (tileSize * image.columns), height / (tileSize * image.rows))
       )
     )
-  const zoom = mapZoom(Math.max(minZoom, Math.min(image.zoom + 3, camera.zoom)))
+  const maxZoom = image.zoom + 3
+  const zoom = mapZoom(Math.max(minZoom, Math.min(maxZoom, camera.zoom)))
   const unit = tileSize * 2 ** (zoom - image.zoom)
   const raster = {
     left: image.tileX * unit,
@@ -101,6 +132,8 @@ export function fitMapCamera(
     x: clamp(camera.x, raster.left, raster.width, width),
     y: clamp(camera.y, raster.top, raster.height, height),
     zoom,
+    minZoom: Math.max(1, minZoom),
+    maxZoom: Math.min(19, maxZoom),
     raster,
   }
 }
@@ -112,9 +145,61 @@ export function visibleMapPins(
   width: number,
   height: number,
   group: boolean,
-  clusterTarget = 44
+  clusterTarget: number = minimumControlSize
 ) {
-  const pins: { marker: MapMarker; x: number; y: number; count: number }[] = []
+  // Use the same rectangle for collision detection and rendering. Keep the
+  // geographic point separate so a merge or zoom never uses a shifted target.
+  const zoomLeft = width - zoomControls.inset - minimumControlSize
+  const zoomEnd = zoomControls.inset + minimumControlSize * 2 + zoomControls.gap
+  function frameAt(x: number, y: number, single: boolean, below = false): MapFrame {
+    const size = single ? minimumControlSize : clusterTarget
+    const underZoom =
+      x + pinGlyph.width / 2 > zoomLeft &&
+      y >= zoomEnd &&
+      y - (size + pinGlyph.height) / 2 < zoomEnd
+    const tipUp =
+      isAndroid &&
+      single &&
+      (below || ((y < pinGlyph.height || underZoom) && y + pinGlyph.height <= height))
+    const centerY = single ? y + ((tipUp ? 1 : -1) * pinGlyph.height) / 2 : y
+    let top = centeredOrigin(clusterCenter(centerY, height, size), size)
+    let left = centeredOrigin(clusterCenter(x, width, size), size)
+    // A pan can place even a single pin entirely under the zoom buttons.
+    // Move its rendered frame, leaving the projected point intact for zoom.
+    if (isAndroid && top < zoomEnd && left + size > zoomLeft) {
+      if (zoomLeft >= size) left = zoomLeft - size
+      else if (height >= zoomEnd + size) top = zoomEnd
+    }
+    return { left, top, size, tipUp }
+  }
+  // Each merge can move the centroid into a third target. At the zoom limit
+  // keep the member IDs so the user can still select each individual place.
+  function mergeOverlaps(pin: MapPin, placed: MapPin[]) {
+    let index = 0
+    while (index < placed.length) {
+      const near = placed[index]
+      if (!intersects(pin.frame, near.frame)) {
+        index++
+        continue
+      }
+      if (!group) {
+        const choices = near.choices ?? new Set([near.marker.id])
+        if (pin.choices) {
+          for (const id of pin.choices) choices.add(id)
+        } else choices.add(pin.marker.id)
+        pin.choices = choices
+      }
+      const total = pin.count + near.count
+      pin.x = (pin.x * pin.count + near.x * near.count) / total
+      pin.y = (pin.y * pin.count + near.y * near.count) / total
+      pin.marker = near.marker
+      pin.count = total
+      pin.frame = frameAt(pin.x, pin.y, false)
+      placed.splice(index, 1)
+      index = 0
+    }
+  }
+  const pins: MapPin[] = []
   const world = tileSize * 2 ** camera.zoom
   for (const marker of markers) {
     if (!validMarker(marker)) continue
@@ -123,35 +208,64 @@ export function visibleMapPins(
     const x = width / 2 + dx - Math.round(dx / world) * world
     const y = height / 2 + point.y - camera.y
     if (x < 0 || x > width || y < 0 || y > height) continue
-    const pointPin = { marker, x, y, count: 1 }
-    if (group) {
-      // A pin's tip sits at its coordinate. A cluster is centered on its coordinate.
-      // Recheck after each merge because the weighted center can reach another group.
-      let index = 0
-      while (index < pins.length) {
-        const near = pins[index]
-        const target = pointPin.count === 1 ? 44 : clusterTarget
-        const neighbourTarget = near.count === 1 ? 44 : clusterTarget
-        const separation = (target + neighbourTarget) / 2
-        const middle = pointPin.y - (pointPin.count === 1 ? 18 : 0)
-        const neighbourMiddle = near.y - (near.count === 1 ? 18 : 0)
-        if (
-          Math.abs(pointPin.x - near.x) >= separation ||
-          Math.abs(middle - neighbourMiddle) >= separation
-        ) {
-          index++
-          continue
-        }
-        const total = pointPin.count + near.count
-        pointPin.x = (pointPin.x * pointPin.count + near.x * near.count) / total
-        pointPin.y = (pointPin.y * pointPin.count + near.y * near.count) / total
-        pointPin.marker = near.marker
-        pointPin.count = total
-        pins.splice(index, 1)
-        index = 0
-      }
-    }
+    const pointPin = { marker, x, y, count: 1, frame: frameAt(x, y, true) }
+    if (group) mergeOverlaps(pointPin, pins)
     pins.push(pointPin)
   }
-  return pins
+  // At maximum zoom, try placing the lower pin below its coordinate, then
+  // sharing the gap between two points before resorting to a place list.
+  // Keep the projected anchors and never displace an unrelated action.
+  const size = minimumControlSize
+  if (isAndroid && !group && pins.length * size * size <= width * height) {
+    // Work from north to south without changing the reader's source order.
+    for (const pin of [...pins].sort((a, b) => a.y - b.y)) {
+      const near = pins.find(
+        (other) => other !== pin && intersects(pin.frame, other.frame)
+      )
+      if (!near) continue
+      const lower = pin.y > near.y ? pin : near
+      if (lower.y + pinGlyph.height <= height) {
+        const candidate = frameAt(lower.x, lower.y, true, true)
+        if (
+          !pins.some((other) => other !== lower && intersects(candidate, other.frame))
+        ) {
+          lower.frame = candidate
+          continue
+        }
+      }
+      const [west, east] = pin.x < near.x ? [pin, near] : [near, pin]
+      if (east.x - west.x < pinGlyph.minWidth) continue
+      // First use equal space. A third action can leave less room on one side.
+      for (const split of [
+        (west.x + east.x) / 2,
+        west.x + pinGlyph.minWidth / 2,
+        east.x - pinGlyph.minWidth / 2,
+      ]) {
+        if (split < size || split + size > width) continue
+        const a = { ...west.frame, left: split - size }
+        const b = { ...east.frame, left: split }
+        if (a.top < zoomEnd && split > zoomLeft) continue
+        if (b.top < zoomEnd && split + size > zoomLeft) continue
+        if (
+          pins.some(
+            (other) =>
+              other !== west &&
+              other !== east &&
+              (intersects(a, other.frame) || intersects(b, other.frame))
+          )
+        )
+          continue
+        west.frame = a
+        east.frame = b
+        break
+      }
+    }
+  }
+  if (!isAndroid || group) return pins
+  const placed: MapPin[] = []
+  for (const pin of pins) {
+    mergeOverlaps(pin, placed)
+    placed.push(pin)
+  }
+  return placed
 }

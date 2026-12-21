@@ -1,0 +1,130 @@
+/**
+ * Fit whole cells at the reading edge without shrinking any target or changing
+ * scroll behavior. Add `extra` to each of the first `count` natural sizes.
+ * A number describes a repeating size. For measured items, leave unknown
+ * sizes undefined until layout. An underfilled finite list keeps its spacing.
+ */
+export function fitVisibleItems(
+  viewport: number,
+  minimum: number | readonly (number | undefined)[],
+  gap = 0
+): { count: number; extra: number } {
+  const empty = { count: 0, extra: 0 }
+  if (!Number.isFinite(viewport) || viewport <= 0 || !Number.isFinite(gap) || gap < 0)
+    return empty
+
+  if (typeof minimum === 'number') {
+    if (!Number.isFinite(minimum) || minimum <= 0) return empty
+    const count = Math.floor((viewport + gap) / (minimum + gap))
+    return count > 0
+      ? { count, extra: Math.max(0, (viewport - (count - 1) * gap) / count - minimum) }
+      : empty
+  }
+
+  let used = 0
+  for (let index = 0; index < minimum.length; index++) {
+    const size = minimum[index]
+    if (size == null || !Number.isFinite(size) || size <= 0) return empty
+    const next = used + (index ? gap : 0) + size
+    if (next > viewport) {
+      return index ? { count: index, extra: (viewport - used) / index } : empty
+    }
+    used = next
+  }
+  return { count: minimum.length, extra: 0 }
+}
+
+/**
+ * Extra width to distribute at one end of a measured row when Android
+ * reveals the first or last action flush with the viewport. Land halfway
+ * into the gap so pixel rounding cannot expose the adjacent control.
+ */
+export function fitItemEdge(
+  viewport: number,
+  sizes: readonly (number | undefined)[],
+  gap: number,
+  edge: 'start' | 'end'
+): number {
+  if (sizes.some((size) => size == null || !Number.isFinite(size) || size <= 0)) return 0
+  const { count, extra } = fitVisibleItems(
+    viewport,
+    edge === 'start' ? sizes : sizes.slice().reverse(),
+    gap
+  )
+  const spare = count * extra
+  return spare > gap ? spare - gap / 2 : 0
+}
+
+type TabPage = { width: number; offset: number; gapAfter?: number }
+
+/** Partition a measured strip into whole groups. Only the first group uses
+ * the outer inset. Later groups sit between two separators, so selecting a
+ * neighbour never leaves an earlier label cut in half at the reading edge.
+ * Offsets are logical in either writing direction. Keep freely scrolling
+ * natural sizes until every label has a usable measurement. Supply the
+ * Android pixel ratio to align full-page advances. Use gapAfter, when set,
+ * for the rendered separator and for the recycler's cell extent.
+ */
+export function fitTabPages(
+  viewport: number,
+  minimum: readonly (number | undefined)[],
+  gap: number,
+  pixelRatio?: number
+): TabPage[] | undefined {
+  const available = viewport - 2 * gap
+  if (!Number.isFinite(available) || !Number.isFinite(gap) || gap < 0 || available <= 0)
+    return
+  // A full-width first tab ends at the viewport edge. Every subsequent
+  // advance subtracts a separator. A half-pixel advance can expose the
+  // next tab when Fabric and Android round in opposite directions. Keep
+  // the first inset and tab widths, adding less than one physical pixel
+  // to each interior separator so every scroll command lands on a pixel.
+  if (
+    pixelRatio &&
+    Number.isFinite(pixelRatio) &&
+    pixelRatio > 0 &&
+    minimum.length > 2 &&
+    minimum.every((size) => size === available)
+  ) {
+    const extra = ((gap * pixelRatio) % 1) / pixelRatio
+    if (extra > 0) {
+      const step = viewport - gap + extra
+      return minimum.map((_, i) => ({
+        width: available,
+        offset: i === 0 ? 0 : viewport + (i - 1) * step,
+        ...(i > 0 && i + 1 < minimum.length && { gapAfter: gap + extra }),
+      }))
+    }
+  }
+  const cells: TabPage[] = []
+  let first = 0
+  let used = 0
+  let offset = 0
+  const finish = () => {
+    const extra = (available - used) / (cells.length - first)
+    for (let i = first; i < cells.length; i++) {
+      cells[i].width += extra
+      cells[i].offset = offset
+    }
+    first = cells.length
+    used = 0
+    offset += offset === 0 ? viewport : viewport - gap
+  }
+  for (const size of minimum) {
+    if (size == null || !Number.isFinite(size) || size <= 0 || size > available) return
+    if (used && used + gap + size > available) finish()
+    cells.push({ width: size, offset })
+    used += (used ? gap : 0) + size
+  }
+  if (first === 0) return
+  // At the end, retain as many previous tabs as fit at their existing widths.
+  // A short last label should not span a tablet by itself.
+  for (let i = first - 1; i >= 0; i--) {
+    const advance = cells[i].width + gap
+    if (used + advance > available) break
+    used += advance
+    offset -= advance
+  }
+  finish()
+  return cells
+}

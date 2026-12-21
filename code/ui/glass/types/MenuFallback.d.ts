@@ -4,7 +4,9 @@ type TriggerProps = {
     id?: string;
     nativeID?: string;
     'aria-haspopup': 'menu';
-    'aria-expanded': boolean;
+    'aria-expanded'?: boolean;
+    accessibilityActions?: GlassButtonProps['accessibilityActions'];
+    onAccessibilityAction?: GlassButtonProps['onAccessibilityAction'];
     onPress?: () => void;
     onLongPress?: () => void;
     onContextMenu?: (event: {

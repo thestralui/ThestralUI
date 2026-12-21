@@ -17,6 +17,12 @@ export const SheetOverlayLayerContext = React.createContext<React.EffectCallback
 // caller is outside Sheet entirely.
 export const SheetNativeSystemContext = React.createContext(false)
 
+// The Material dialog owns its stops, but only the scrolling body knows
+// how much space is left between the author's fixed header and actions.
+export const MaterialSheetViewportContext = React.createContext<
+  ((height: number) => void) | null
+>(null)
+
 export type SheetAnimatedPositionContextValue = {
   // the exact animated number driving the frame's translateY (px from screen
   // top). drive drag-linked effects off this via useAnimatedNumberStyle.

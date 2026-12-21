@@ -42,6 +42,10 @@ export function PortraitImage({ uri, onError }: { uri: string; onError: () => vo
 }
 export const I18nManager: Primitives['I18nManager'] = web.I18nManager
 export const Platform: Primitives['Platform'] = web.Platform
+export const focusSelectedTab = undefined
+export const hideSearchKeyboard:
+  | ((row: ComponentRef<Primitives['View']>, restoring?: boolean) => boolean)
+  | undefined = undefined
 type LinkProps = ComponentPropsWithoutRef<Primitives['Pressable']> & { href?: string }
 
 type LinkComponent = ForwardRefExoticComponent<
@@ -123,6 +127,9 @@ function Heading(props: TextProps) {
 
 export function Text(props: TextProps): ReactElement {
   return createElement(props.accessibilityRole === 'header' ? Heading : web.Text, props)
+}
+export function enterKeyType() {
+  return 'enter' as const
 }
 export const TextInput: Primitives['TextInput'] = web.TextInput
 export const View: Primitives['View'] = web.View

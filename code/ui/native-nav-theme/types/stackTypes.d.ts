@@ -66,6 +66,8 @@ export interface NavigationControl {
 export type NavigationItem = NavigationAction | NavigationMenu | NavigationControl;
 export interface NavigationBarProps {
     title: string;
+    /** Android top clearance in dp. The safe-area provider's inset always takes precedence when larger. */
+    minimumTopInset?: number;
     /** Localized route name for the system history menu when a media header has no visible title. */
     historyTitle?: string;
     subtitle?: string;
@@ -99,10 +101,17 @@ export interface NavigationSearchFieldProps {
     autoFocus?: boolean;
     /** Set the system submit key without changing the search delegate action. */
     submitKey?: 'return' | 'search';
-    /** Keep a dedicated search row beneath the title on iOS. */
+    /** Keep a dedicated search row beneath the title on iOS and Android. */
     placement?: 'integrated' | 'stacked';
-    /** A secondary command inside the UIKit and web search fields. */
-    accessory?: Pick<NavigationAction, 'id' | 'label' | 'systemImage' | 'icon' | 'onPress'>;
+    /** Android stacked row surface around the editor, for continuity with a branded header. */
+    backgroundColor?: string;
+    /** Android dismiss action ink on the stacked row surface. */
+    foregroundColor?: string;
+    /** A secondary command inside the search field. */
+    accessory?: Pick<NavigationAction, 'id' | 'label' | 'systemImage' | 'onPress'> & {
+        /** Draw at the supplied logical size to follow the command label on Android. */
+        icon?: ReactElement | ((size: number) => ReactElement);
+    };
     dismissLabel?: string;
     dismissTestID?: string;
     /** Blur when the surrounding search scope changes. */

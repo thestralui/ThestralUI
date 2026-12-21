@@ -19,7 +19,11 @@ export function gaugeReading({ value, min, max, valueLabel }: GaugeProps) {
   const bounded = inputRange(value, min, max)
   const range = bounded.max > bounded.min ? bounded : { min: 0, max: 1, value: 0 }
   const span = range.max - range.min
-  const fraction = span > 0 ? (range.value - range.min) / span : 0
+  // Opposite finite endpoints can overflow the span. Only rescale that
+  // case so the smallest positive intervals retain their precision.
+  const fraction = Number.isFinite(span)
+    ? (range.value - range.min) / span
+    : (range.value / 2 - range.min / 2) / (range.max / 2 - range.min / 2)
   return {
     ...range,
     fraction,

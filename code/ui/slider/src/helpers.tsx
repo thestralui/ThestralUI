@@ -11,8 +11,13 @@ export function getNextSortedValues(
 }
 
 export function convertValueToPercentage(value: number, min: number, max: number) {
-  const maxSteps = max - min
-  return maxSteps > 0 ? ((value - min) / maxSteps) * 100 : 0
+  if (!(max > min)) return 0
+  const span = max - min
+  // Opposite finite endpoints may have a difference larger than Number.MAX_VALUE.
+  const position = Number.isFinite(span)
+    ? (value - min) / span
+    : (value / 2 - min / 2) / (max / 2 - min / 2)
+  return position * 100
 }
 
 /**
@@ -56,39 +61,43 @@ export function getThumbInBoundsOffset(width: number, left: number, direction: n
   return (quarterWidth - offset(left)) * direction
 }
 
-/**
- * Gets an array of steps between each value.
- *
- * @example
- * // returns [1, 9]
- * getStepsBetweenValues([10, 11, 20]);
- */
-function getStepsBetweenValues(values: number[]) {
-  return values.slice(0, -1).map((value, index) => values[index + 1] - value)
-}
-
-/**
- * Verifies the minimum steps between all values is greater than or equal
- * to the expected minimum steps.
- *
- * @example
- * // returns false
- * hasMinStepsBetweenValues([1,2,3], 2);
- *
- * @example
- * // returns true
- * hasMinStepsBetweenValues([1,2,3], 1);
- */
-export function hasMinStepsBetweenValues(
-  values: number[],
-  minStepsBetweenValues: number
-) {
-  if (minStepsBetweenValues > 0) {
-    const stepsBetweenValues = getStepsBetweenValues(values)
-    const actualMinStepsBetweenValues = Math.min(...stepsBetweenValues)
-    return actualMinStepsBetweenValues >= minStepsBetweenValues
+/** Check sorted neighbours without rounding an authored off-grid thumb onto a tick. */
+export function hasMinStepsBetweenValues(values: number[], steps: number, step = 1) {
+  if (!(steps > 0)) return true
+  const required = steps * step
+  for (let i = 1; i < values.length; i++) {
+    const gap = values[i] - values[i - 1]
+    if (gap >= required) continue
+    if (!(gap > 0)) return false
+    // Subtraction can put a valid decimal gap just below the threshold, e.g.
+    // 0.3 - 0.2. Preserve the precision of the controls and the requested gap.
+    const precision = Math.max(
+      getDecimalCount(values[i]),
+      getDecimalCount(values[i - 1]),
+      getDecimalCount(steps) + getDecimalCount(step)
+    )
+    if (roundValue(gap, precision) < roundValue(required, precision)) return false
   }
   return true
+}
+
+export function snapValueToStep(
+  value: number,
+  min: number,
+  step: number,
+  rounding: 'nearest' | 'floor' = 'nearest'
+) {
+  const distance = value - min
+  const position = Number.isFinite(distance)
+    ? distance / step
+    : (value / 2 - min / 2) / (step / 2)
+  // Match the Material input range. Express tolerance in ticks so decimal
+  // division (0.3 / 0.1) cannot discard a complete final step.
+  const ticks = rounding === 'floor' ? Math.floor(position + 1e-10) : Math.round(position)
+  // At this magnitude one machine unit already spans many ticks.
+  if (!Number.isFinite(ticks)) return value
+  const offset = ticks * step
+  return Number.isFinite(offset) ? min + offset : (min / 2 + ticks * (step / 2)) * 2
 }
 
 // https://github.com/tmcw-up-for-adoption/simple-linear-scale/blob/master/index.js
@@ -98,8 +107,11 @@ export function linearScale(
 ) {
   return (value: number) => {
     if (input[0] === input[1] || output[0] === output[1]) return output[0]
-    const ratio = (output[1] - output[0]) / (input[1] - input[0])
-    return output[0] + ratio * (value - input[0])
+    const span = output[1] - output[0]
+    const progress = (value - input[0]) / (input[1] - input[0])
+    if (Number.isFinite(span)) return output[0] + span * progress
+    // Interpolate the endpoints directly when the signed range overflows.
+    return output[0] * (1 - progress) + output[1] * progress
   }
 }
 

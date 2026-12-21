@@ -78,10 +78,32 @@ export type FastListProps<Item> = Pick<
     ItemSeparatorComponent?: LegendListProps<Item>['ItemSeparatorComponent'] | null
     style?: CSSProperties & ViewStyle
     dir?: 'ltr' | 'rtl'
-    /** For iOS horizontal lists with a separate adjustable pager covering every item.
-     * VoiceOver traverses the selected cell's controls, then the pager, with a bounded render window.
+    /** For native horizontal lists with a separate adjustable pager covering every item.
+     * The reader traverses the selected cell’s controls, then the pager, with a bounded render window.
      */
     accessibilityPageIndex?: number
+    /** Size an Android horizontal pager to this full-width item. Omit while
+     * dragging to accommodate every mounted page. Fixed heights take precedence.
+     */
+    autoHeightPageIndex?: number
+    /** On Android, use the native horizontal scroll actions to traverse a fixed-width
+     * rail one window at a time. For a bounded rail or tab strip, supply its page
+     * size to keep the current page in reading order during touch passthrough.
+     * A longer dataset falls back to the normal reader policy.
+     */
+    accessibilityScrollMode?: 'all' | 'window' | { pageSize: number }
+    /** Reveal the selected Android tab on selection changes, preserving manual scrolling. */
+    selectedTabIndex?: number
+    /** Logical scroll offset for a measured group containing the selected Android tab.
+     * Applied on selection or geometry changes. Manual scrolling remains free.
+     */
+    selectedTabOffset?: number
+    /** Non-interactive content shown until an Android horizontal list has laid out its initial page. */
+    loadingPlaceholder?: ReactElement
+    /** Keep the Android preview until the initial cell reports a display or error.
+     * Omit for synchronous content. Release on a page change or a manual drag.
+     */
+    initialContentReady?: boolean
     /** Paging controls and edge fades for a horizontal rail on wide pointer-driven web layouts. */
     scrollControls?: {
       previousLabel: string
@@ -118,7 +140,10 @@ export function useRowHeights() {
 }
 
 // Track mounted cells, since a recycled slot can change height without changing identity.
-export function useMeasureRowHeight(publish: (height: number) => void) {
+export function useMeasureRowHeight(
+  publish: (height: number) => void,
+  recyclerKey?: string
+) {
   const sizes = useRef<Map<object, number>>(null)
   const maximum = useRef(0)
   const pending = useRef(false)
@@ -129,17 +154,21 @@ export function useMeasureRowHeight(publish: (height: number) => void) {
       maximum.current = 0
       pending.current = false
     },
-    []
+    // An Android reader can replace the entire recycler. Discard its
+    // pending detachments without publishing an empty intermediate row.
+    [recyclerKey]
   )
   return useCallback(
     (cell: object, next?: number) => {
       if (next === undefined && !sizes.current) return
+      // Accept a measured zero from the replacement recycler as well.
+      const first = recyclerKey !== undefined && !sizes.current
       const cells = (sizes.current ??= new Map())
       const previous = cells.get(cell)
       if (previous === next) return
       if (next === undefined) cells.delete(cell)
       else cells.set(cell, next)
-      if (next !== undefined && next > maximum.current) {
+      if (next !== undefined && (first || next > maximum.current)) {
         maximum.current = next
         publish(next)
       } else if (previous === maximum.current && !pending.current) {
@@ -157,7 +186,7 @@ export function useMeasureRowHeight(publish: (height: number) => void) {
         })
       }
     },
-    [publish]
+    [publish, recyclerKey]
   )
 }
 

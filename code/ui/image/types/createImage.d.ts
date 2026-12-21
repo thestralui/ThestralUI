@@ -78,7 +78,7 @@ export declare function createImage<C extends ComponentType<any>>(options: Creat
     queryCache: (urls: Array<string>) => Promise<{
         [url: string]: 'memory' | 'disk' | 'disk/memory';
     }>;
-} & import("react").FC<import("@thestralui/web").StackNonStyleProps & import("@thestralui/web").WithThemeValues<Omit<import("@thestralui/web").StackStyleBase, never>> & import("@thestralui/web").WithFlatVariantValues<{}> & import("@thestralui/web").WithShorthands<import("@thestralui/web").WithThemeValues<import("@thestralui/web").StackStyleBase>> & Omit<import("@thestralui/react-native-types").ImageProps, "resizeMode" | "source" | keyof import("@thestralui/web").StackNonStyleProps | keyof import("@thestralui/web").StackStyleBase> & {
+} & import("react").FC<import("@thestralui/web").StackNonStyleProps & import("@thestralui/web").WithThemeValues<Omit<import("@thestralui/web").StackStyleBase, never>> & import("@thestralui/web").WithFlatVariantValues<{}> & import("@thestralui/web").WithShorthands<import("@thestralui/web").WithThemeValues<import("@thestralui/web").StackStyleBase>> & Omit<import("@thestralui/react-native-types").ImageProps, "resizeMode" | "source" | "src" | keyof import("@thestralui/web").StackNonStyleProps | keyof import("@thestralui/web").StackStyleBase> & {
     src?: string | number;
     source?: import("@thestralui/react-native-types").ImageSourcePropType;
     resizeMode?: ImageResizeMode;

@@ -8,6 +8,7 @@ export declare const SheetProvider: React.Provider<SheetContextValue> & React.Pr
 }>, useSheetContext: (scope?: string) => SheetContextValue;
 export declare const SheetOverlayLayerContext: React.Context<React.EffectCallback | null>;
 export declare const SheetNativeSystemContext: React.Context<boolean>;
+export declare const MaterialSheetViewportContext: React.Context<((height: number) => void) | null>;
 export type SheetAnimatedPositionContextValue = {
     value: UniversalAnimatedNumber<any>;
     screenSize: number;

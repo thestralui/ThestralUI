@@ -5,6 +5,8 @@ import type { MenuItem } from './menuModel'
 type InteractionProps = {
   children: ReactNode
   items: readonly MenuItem[]
+  /** Localized name for the Android hold action, including menus with deferred items. */
+  accessibilityLabel?: string
   style?: StyleProp<ViewStyle>
   testID?: string
 }

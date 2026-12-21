@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="thestral_color_format_error">יש להזין קוד צבע בן 6 ספרות, למשל \u2066#12AB34\u2069</string>
+  <string name="thestral_stepper_decrease">הפחתת %1$s</string>
+  <string name="thestral_stepper_increase">הגדלת %1$s</string>
+</resources>

@@ -11,3 +11,8 @@ export * from './nativeSheet'
 export * from './types'
 export * from './contexts'
 export { SheetSectionRail } from './SheetSectionRail'
+export {
+  hasSheetRestoration,
+  useHasSheetRestoration,
+  useSheetRestoration,
+} from './useSheetRestoration'

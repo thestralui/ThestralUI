@@ -2,13 +2,18 @@ package ui.thestral.presentation
 
 import android.content.ClipData
 import android.content.Context
+import android.os.Bundle
 import android.view.DragEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.view.ViewCompat
+import com.facebook.react.uimanager.RootView
 import com.google.android.material.behavior.SwipeDismissBehavior
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.modules.Module
@@ -30,6 +35,8 @@ class ThestralBehavioursModule : Module() {
     }
     View(SwipeActionView::class) {
       Events("onActivate", "onRowSwipe")
+      Prop("title") { view: SwipeActionView, value: String? -> view.actionTitle = value }
+      Prop("rowLabel") { view: SwipeActionView, value: String? -> view.rowLabel = value }
       GroupView<SwipeActionView> {
         AddChildView { parent: SwipeActionView, child: View, index: Int -> parent.row.addView(child, index) }
         GetChildCount { it.row.childCount }
@@ -41,16 +48,70 @@ class ThestralBehavioursModule : Module() {
   }
 }
 
+/** A drag must start from a stationary hold on one card. Never upgrade
+ * scrolling, multiple fingers or an interrupted sequence into a transfer. */
+internal class CardDragGesture(private val slop: Int) {
+  private var item: String? = null
+  private var originX = 0f
+  private var originY = 0f
+  val pending get() = item != null
+
+  fun cancel() { item = null }
+
+  fun handle(event: MotionEvent, value: String?): Boolean {
+    when (event.actionMasked) {
+      MotionEvent.ACTION_DOWN -> {
+        item = value
+        originX = event.x
+        originY = event.y
+      }
+      MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> cancel()
+      MotionEvent.ACTION_MOVE -> {
+        if (item == null || value != item || event.pointerCount != 1) {
+          cancel()
+        } else {
+          // Android can batch a scroll and a later sample across the hold
+          // deadline. Decide at the first crossing, as with separate events.
+          val last = event.historySize
+          for (sample in 0..last) {
+            val x = if (sample == last) event.x else event.getHistoricalX(sample)
+            val y = if (sample == last) event.y else event.getHistoricalY(sample)
+            if (hypot(x - originX, y - originY) <= slop) continue
+            cancel()
+            val time = if (sample == last) event.eventTime else event.getHistoricalEventTime(sample)
+            return event.getToolType(0) == MotionEvent.TOOL_TYPE_MOUSE ||
+              time - event.downTime >= ViewConfiguration.getLongPressTimeout()
+          }
+        }
+      }
+    }
+    return false
+  }
+}
+
 class CardInteractionView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
   var value: String? = null
+    set(next) {
+      if (field == next) return
+      // A recycled cell can return to its original item between moves.
+      // Retire the contact and its scroll reservation at the first rebind.
+      if (gesture.pending) {
+        gesture.cancel()
+        releaseHold()
+      }
+      field = next
+    }
   var acceptsDrop = false
   private val onDragState by EventDispatcher<Map<String, Boolean>>()
   private val onTransfer by EventDispatcher<Map<String, String>>()
-  private val slop = ViewConfiguration.get(context).scaledTouchSlop
-  private var originX = 0f
-  private var originY = 0f
+  private val gesture = CardDragGesture(ViewConfiguration.get(context).scaledTouchSlop)
   private var dragging = false
   private val reserveHeldCard = Runnable { parent?.requestDisallowInterceptTouchEvent(true) }
+
+  private fun releaseHold() {
+    removeCallbacks(reserveHeldCard)
+    parent?.requestDisallowInterceptTouchEvent(false)
+  }
 
   init {
     setOnDragListener { _, event ->
@@ -75,39 +136,40 @@ class CardInteractionView(context: Context, appContext: AppContext) : ExpoView(c
 
   override fun onTouchEvent(event: MotionEvent): Boolean = super.onTouchEvent(event) || value != null
 
+  override fun onRequestSendAccessibilityEvent(child: View, event: AccessibilityEvent): Boolean {
+    val accepted = super.onRequestSendAccessibilityEvent(child, event)
+    if (accepted && event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED) revealActivatedCard(child)
+    return accepted
+  }
+
   override fun onDetachedFromWindow() {
+    gesture.cancel()
     removeCallbacks(reserveHeldCard)
+    if (dragging) {
+      dragging = false
+      onDragState(mapOf("dragging" to false))
+    }
     super.onDetachedFromWindow()
   }
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+    val item = value
+    val pending = gesture.pending
+    val start = gesture.handle(event, item)
     if (event.actionMasked == MotionEvent.ACTION_DOWN) {
       removeCallbacks(reserveHeldCard)
-      if (value != null) {
-        // Leave ordinary scrolling to the list. Once a stationary finger is held,
-        // keep its first movement from being intercepted by the enclosing scroller.
+      if (gesture.pending) {
+        // Keep a held card's first movement from being intercepted by its scroller.
         postDelayed(reserveHeldCard, (ViewConfiguration.getLongPressTimeout() - ViewConfiguration.getTapTimeout()).coerceAtLeast(0).toLong())
       }
-      originX = event.x
-      originY = event.y
+    } else if (pending && !gesture.pending) {
+      releaseHold()
     }
-    if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
-      removeCallbacks(reserveHeldCard)
-      parent?.requestDisallowInterceptTouchEvent(false)
-    }
-    val item = value
-    if (event.actionMasked == MotionEvent.ACTION_MOVE && item != null && !dragging) {
-      // Preserve normal rail scrolling and the card's stationary touch context menu.
-      val lifted = event.getToolType(0) == MotionEvent.TOOL_TYPE_MOUSE ||
-        event.eventTime - event.downTime > ViewConfiguration.getLongPressTimeout()
-      val displaced = hypot(event.x - originX, event.y - originY) > slop
-      if (displaced) removeCallbacks(reserveHeldCard)
-      if (lifted && displaced) {
-        dragging = startDragAndDrop(ClipData.newPlainText("", ""), View.DragShadowBuilder(this), LocalCard(item, this), 0)
-        if (dragging) {
-          onDragState(mapOf("dragging" to true))
-          return true
-        }
+    if (start && item != null && !dragging) {
+      dragging = startDragAndDrop(ClipData.newPlainText("", ""), View.DragShadowBuilder(this), LocalCard(item, this), 0)
+      if (dragging) {
+        onDragState(mapOf("dragging" to true))
+        return true
       }
     }
     return super.dispatchTouchEvent(event)
@@ -117,14 +179,104 @@ class CardInteractionView(context: Context, appContext: AppContext) : ExpoView(c
 class SwipeActionView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
   private val onActivate by EventDispatcher<Map<String, String>>()
   private val onRowSwipe by EventDispatcher<Map<String, String>>()
-  val row = FrameLayout(context)
+  var actionTitle: String? = null
+  var rowLabel: String? = null
+  val row: FrameLayout = object : FrameLayout(context) {
+    // The Material delegate adds a generic Dismiss to the container after
+    // node initialization. Keep the named child as the sole action when
+    // present. Otherwise preserve the Material command and name its target.
+    @Suppress("DEPRECATION")
+    private fun hasAction(title: String, group: ViewGroup = this): Boolean {
+      // React can supply the label, button role and click action only in
+      // its delegate. Inspect descendants directly, never this frame or
+      // a node's parent. The row may be recycled between requests.
+      for (index in 0 until group.childCount) {
+        val child = group.getChildAt(index)
+        if (!child.isShown || child.importantForAccessibility == IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS) continue
+        if (child.isImportantForAccessibility || child.isClickable || ViewCompat.hasAccessibilityDelegate(child)) {
+          val node = child.createAccessibilityNodeInfo()
+          try {
+            val named = node.contentDescription?.toString() == title || node.text?.toString() == title
+            if (named && node.isImportantForAccessibility &&
+              (node.isClickable || node.actionList.any { it.id == AccessibilityNodeInfo.ACTION_CLICK })) return true
+          } finally {
+            node.recycle()
+          }
+        }
+        if (child is ViewGroup && hasAction(title, child)) return true
+      }
+      return false
+    }
+
+    override fun createAccessibilityNodeInfo(): AccessibilityNodeInfo {
+      val info = super.createAccessibilityNodeInfo()
+      val title = actionTitle?.takeIf { it.isNotBlank() } ?: return info
+      val action = AccessibilityNodeInfo.AccessibilityAction.ACTION_DISMISS
+      if (info.removeAction(action)) {
+        if (hasAction(title)) {
+          info.isImportantForAccessibility = false
+        } else {
+          info.contentDescription = rowLabel?.takeIf { it.isNotBlank() } ?: title
+          info.addAction(AccessibilityNodeInfo.AccessibilityAction(action.id, title))
+        }
+      }
+      return info
+    }
+
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
+      if (action == AccessibilityNodeInfo.ACTION_DISMISS &&
+        (!isShown || !isEnabled || actionTitle?.let { hasAction(it) } == true)) return false
+      return super.performAccessibilityAction(action, arguments)
+    }
+  }
   private val coordinator = CoordinatorLayout(context)
+  private val dismiss = SwipeDismissBehavior<View>()
+  private val touches = MaterialSingleTouch(control = this)
+  private var dragRoot: RootView? = null
+
+  private fun startNativeDrag(event: MotionEvent) {
+    // Material cancels its Android child, but Pressability is owned by
+    // the React root. Tell that dispatcher to cancel the same press.
+    // A standalone native host can end at a non-View window parent.
+    var ancestor = parent
+    while (ancestor is View) {
+      if (ancestor is RootView) {
+        dragRoot = ancestor
+        ancestor.onChildStartedNativeGesture(this, event)
+        return
+      }
+      ancestor = ancestor.parent
+    }
+  }
+
+  override fun dispatchTouchEvent(event: MotionEvent): Boolean =
+    touches.dispatchControl(this, event) { contact ->
+      // Material treats CANCEL as a release with zero velocity. Once the
+      // row is past halfway, even that release would commit Remove. Return
+      // the full-width child to its origin before Material measures travel.
+      if (contact.actionMasked == MotionEvent.ACTION_CANCEL &&
+        dismiss.dragState == SwipeDismissBehavior.STATE_DRAGGING) {
+        row.offsetLeftAndRight(-row.left)
+        row.alpha = 1f
+      }
+      val handled = super.dispatchTouchEvent(contact)
+      when (contact.actionMasked) {
+        MotionEvent.ACTION_MOVE -> if (dragRoot == null &&
+          dismiss.dragState == SwipeDismissBehavior.STATE_DRAGGING) startNativeDrag(contact)
+        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+          dragRoot?.onChildEndedNativeGesture(this, contact)
+          dragRoot = null
+        }
+      }
+      handled
+    }
 
   init {
-    val dismiss = SwipeDismissBehavior<View>()
     dismiss.setSwipeDirection(SwipeDismissBehavior.SWIPE_DIRECTION_END_TO_START)
     dismiss.setListener(object : SwipeDismissBehavior.OnDismissListener {
-      override fun onDragStateChanged(state: Int) { onRowSwipe(emptyMap()) }
+      override fun onDragStateChanged(state: Int) {
+        if (state == SwipeDismissBehavior.STATE_DRAGGING) onRowSwipe(emptyMap())
+      }
       override fun onDismiss(view: View) { onActivate(emptyMap()) }
     })
     coordinator.addView(row, CoordinatorLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).also { it.behavior = dismiss })

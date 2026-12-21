@@ -10,6 +10,7 @@ import android.text.TextUtils
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
@@ -20,21 +21,25 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
+import expo.modules.kotlin.types.OptimizedRecord
 import expo.modules.kotlin.views.ExpoView
 import kotlin.math.ceil
 import kotlin.math.floor
 
+@OptimizedRecord
 class ChartPoint : Record {
   @Field var label = ""
   @Field var value = 0.0
   @Field var valueLabel = ""
 }
 
+@OptimizedRecord
 class ChartTick : Record {
   @Field var label = ""
   @Field var value = 0.0
 }
 
+@OptimizedRecord
 class ChartConfig : Record {
   @Field var mark = "bar"
   @Field var label = ""
@@ -77,20 +82,47 @@ class ChartPlot(context: Context) : View(context) {
   private val pen = Paint(Paint.ANTI_ALIAS_FLAG)
   private val path = Path()
   private var categoryDescent = labels.paint.descent()
+  private var firstLabelWidth = PlatformLayout.zero.toFloat()
+  private var widestTick = 0f
+  private var axisClearance = 0f
   var chartColor: Int? = null
   private val rtl get() = config.direction == "rtl"
-  private val axisWidth get() = ((config.ticks.maxOfOrNull { labels.paint.measureText(it.label) } ?: 0f) + PlatformLayout.chartAxisGutter * dp).coerceAtMost(width / 3f)
+  private val axisWidth get() = (widestTick + PlatformLayout.chartAxisGutter * dp).coerceAtMost(width / 3f)
   private val leftEdge get() = if (rtl) PlatformLayout.chartPlotInset * dp else axisWidth
   private val plotWidth get() = (width - axisWidth - PlatformLayout.chartPlotInset * dp).coerceAtLeast(1f)
   private val topEdge get() = labels.paint.textSize / 2 + PlatformLayout.chartAxisTopInset * dp
   private val categoryBaseline get() = height - categoryDescent
-  private val end get() = (categoryBaseline + labels.paint.ascent() - PlatformLayout.chartLabelGap * dp).coerceAtLeast(topEdge + 1f)
+  private val end: Float get() {
+    // A wide endpoint can extend under the value axis. Reserve the two
+    // labels' actual ink before positioning the grid, in either direction.
+    val reserve = if (firstLabelWidth > slot) axisClearance else 0f
+    val ascent = maxOf(-labels.paint.ascent(), reserve)
+    return (categoryBaseline - ascent - PlatformLayout.chartLabelGap * dp).coerceAtLeast(topEdge + 1f)
+  }
   private val slot get() = plotWidth / maxOf(1, config.points.size)
   private fun x(index: Int) = leftEdge + ((if (rtl) config.points.lastIndex - index else index) + .5f) * slot
   private fun y(value: Double) = end - ((value - config.low) / (config.high - config.low)).toFloat() * (end - topEdge)
   private fun slotAt(x: Float): Int {
     val n = floor((x - leftEdge) / slot).toInt()
     return if (rtl) config.points.lastIndex - n else n
+  }
+
+  // A scrolling React parent can allow drawing outside its bounds. In that
+  // case getLocalVisibleRect alone includes pixels behind the fixed footer.
+  @Suppress("DEPRECATION")
+  private fun sampleBounds(local: Rect): Rect {
+    val visible = Rect()
+    if (!isAttachedToWindow || local.isEmpty) return visible
+    val host = AccessibilityNodeInfo.obtain()
+    super.onInitializeAccessibilityNodeInfo(host)
+    if (host.isVisibleToUser) host.getBoundsInScreen(visible)
+    host.recycle()
+    if (visible.isEmpty) return Rect()
+    val origin = IntArray(2)
+    getLocationOnScreen(origin)
+    local.offset(origin[PlatformLayout.zero] - scrollX, origin[1] - scrollY)
+    if (!visible.intersect(local)) visible.setEmpty()
+    return visible
   }
 
   private val accessibility = object : ExploreByTouchHelper(this) {
@@ -103,7 +135,11 @@ class ChartPlot(context: Context) : View(context) {
       val point = config.points.getOrNull(id)
       node.contentDescription = point?.let { "${it.label}, ${it.valueLabel}" } ?: ""
       val center = x(id)
-      node.setBoundsInParent(Rect(floor(center - slot / 2).toInt(), 0, ceil(center + slot / 2).toInt(), height))
+      val local = if (point == null) Rect() else Rect(floor(center - slot / 2).toInt(), 0, ceil(center + slot / 2).toInt(), height)
+      node.setBoundsInParent(local)
+      val visible = sampleBounds(local)
+      node.setBoundsInScreen(visible)
+      node.isImportantForAccessibility = !visible.isEmpty
     }
     override fun onPerformActionForVirtualView(id: Int, action: Int, args: Bundle?) = false
   }
@@ -120,10 +156,24 @@ class ChartPlot(context: Context) : View(context) {
     val paint = labels.paint
     val ink = Rect()
     categoryDescent = paint.descent()
+    val first = config.points.firstOrNull()
+    firstLabelWidth = first?.let { paint.measureText(it.label) } ?: 0f
+    var firstAscent = 0f
     for (point in config.points) {
       paint.getTextBounds(point.label, 0, point.label.length, ink)
+      if (point === first) firstAscent = -ink.top.toFloat()
       categoryDescent = maxOf(categoryDescent, ink.bottom + dp)
     }
+    // Value labels are vertically centred on their ticks, so their lowest
+    // pixel lies below the grid by the baseline offset plus the ink descent.
+    widestTick = 0f
+    var tickDescent = PlatformLayout.zero
+    for (tick in config.ticks) {
+      widestTick = maxOf(widestTick, paint.measureText(tick.label))
+      paint.getTextBounds(tick.label, 0, tick.label.length, ink)
+      tickDescent = maxOf(tickDescent, ink.bottom)
+    }
+    axisClearance = firstAscent + tickDescent - (paint.ascent() + paint.descent()) / 2
     contentDescription = listOfNotNull(config.label, config.summary).joinToString(". ")
     accessibility.invalidateRoot()
     invalidate()
@@ -198,14 +248,23 @@ class ChartPlot(context: Context) : View(context) {
     text.textAlign = Paint.Align.CENTER
     val labelWidth = points.maxOf { text.measureText(it.label) } + PlatformLayout.chartLabelGap * dp
     val stride = ceil(labelWidth / step).toInt().coerceAtLeast(1)
-    val lastTick = points.lastIndex / stride * stride
-    val leftmost = if (rtl) lastTick else 0
-    val rightmost = if (rtl) 0 else lastTick
-    val halfInterval = stride * step / 2
-    for (i in points.indices step stride) {
+    // A fixed stride can stop short of the final category. Spread the available
+    // intervals across the whole axis and share space at actual tick midpoints.
+    val intervals = if (points.size == 1) 0 else maxOf(1, points.lastIndex / stride)
+    fun tickAt(order: Int): Int =
+      if (intervals == 0) 0 else ((order.toLong() * points.lastIndex + intervals / 2) / intervals).toInt()
+
+    for (order in PlatformLayout.zero..intervals) {
+      val i = tickAt(order)
       val position = x(i)
-      val left = if (i == leftmost) PlatformLayout.zero.toFloat() else position - halfInterval + PlatformLayout.chartLabelInset * dp
-      val right = if (i == rightmost) width.toFloat() else position + halfInterval - PlatformLayout.chartLabelInset * dp
+      val previous = order + if (rtl) 1 else -1
+      val next = order + if (rtl) -1 else 1
+      val left = if (previous in PlatformLayout.zero..intervals) {
+        (position + x(tickAt(previous))) / 2 + PlatformLayout.chartLabelInset * dp
+      } else PlatformLayout.zero.toFloat()
+      val right = if (next in PlatformLayout.zero..intervals) {
+        (position + x(tickAt(next))) / 2 - PlatformLayout.chartLabelInset * dp
+      } else width.toFloat()
       val available = (right - left).coerceAtLeast(0f)
       val label = TextUtils.ellipsize(points[i].label, text, available, TextUtils.TruncateAt.END)
       val halfWidth = minOf(text.measureText(label.toString()), available) / 2

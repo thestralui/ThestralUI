@@ -145,6 +145,14 @@ export type ThestralUIComponentPropsBaseBase = {
      */
     hitSlop?: number | Insets | null;
     /**
+     * Native press retention distance outside the hit area. On Android,
+     * setting this and hitSlop to zero keeps an exact cell boundary.
+     */
+    pressRetentionOffset?: number | Insets | null;
+    /** Native press feedback delays in milliseconds. */
+    delayPressIn?: number;
+    delayPressOut?: number;
+    /**
      * Select which animation driver to use for this component.
      * Pass a string key matching a driver registered in the `animations` config.
      * Example: `<View animatedBy="spring">` when config has `animations: { default: css, spring: moti }`
@@ -160,6 +168,7 @@ export interface Insets {
 export interface WebOnlyPressEvents {
     onPress?: PressableProps['onPress'];
     onLongPress?: PressableProps['onLongPress'];
+    delayLongPress?: PressableProps['delayLongPress'];
     onPressIn?: PressableProps['onPress'];
     onPressOut?: PressableProps['onPress'];
     onHoverIn?: DivAttributes['onMouseEnter'];
@@ -313,6 +322,10 @@ export type ReactComponentWithRef<Props, Ref> = ComponentType<Props & {
 export type ComponentSetStateShallow = React.Dispatch<React.SetStateAction<Partial<ThestralUIComponentState>>>;
 export type ComponentSetState = Dispatch<SetStateAction<ThestralUIComponentState>>;
 export type ComponentContextI = NativeTextContext & {
+    androidMenuHold?: React.RefObject<boolean> & {
+        resolve?: (event: GestureReponderEvent, childHoldDelay?: number) => void;
+        cancel?: () => void;
+    };
     largeText?: boolean;
     disableSSR?: boolean;
     inText: boolean;
@@ -327,6 +340,10 @@ export type ComponentContextI = NativeTextContext & {
     } | null;
 };
 export type ThestralUIComponentStateRef = {
+    cancelNativeMenuPress?: () => void;
+    androidPressActions?: number;
+    androidPressTarget?: string;
+    androidNativeID?: string;
     webPress?: {
         active?: boolean;
         touchId?: number;
@@ -1197,9 +1214,11 @@ export type RadiusTokens = Radius;
 export type Token = GetTokenString<keyof Tokens['radius']> | GetTokenString<keyof Tokens['zIndex']> | GetTokenString<keyof Tokens['color']> | GetTokenString<keyof Tokens['space']> | GetTokenString<keyof Tokens['size']>;
 export type ColorStyleProp = ThemeValueFallbackColor | ColorTokens;
 type DefaultFont = ThestralUISettings['defaultFont'];
-export type Fonts = DefaultFont extends string ? ThestralUIConfig['fonts'][DefaultFont] : never;
+type RegisteredFont<Family, Name> = [Name] extends [string] ? Family[Name & keyof Family] : never;
+export type Fonts = RegisteredFont<ThestralUIConfig['fonts'], DefaultFont>;
 export type Font = ParseFont<Fonts>;
-export type GetTokenFontKeysFor<A extends 'size' | 'weight' | 'letterSpacing' | 'family' | 'lineHeight' | 'transform' | 'style' | 'color'> = keyof ThestralUIConfig['fonts']['body'][A];
+type ScaleKeys<Family, Scale> = Family extends object ? Scale extends keyof Family ? keyof Family[Scale] : never : never;
+export type GetTokenFontKeysFor<A extends 'size' | 'weight' | 'letterSpacing' | 'family' | 'lineHeight' | 'transform' | 'style' | 'color'> = ScaleKeys<RegisteredFont<ThestralUIConfig['fonts'], 'body'>, A>;
 export type FontTokens = GetTokenString<keyof ThestralUIConfig['fonts']>;
 export type FontFamilyTokens = FontTokens;
 export type FontSize = GetTokenString<GetTokenFontKeysFor<'size'>> | number | RemString | true;
@@ -2064,9 +2083,8 @@ export interface StyledDynamicProp<Val = any> {
     __value?: Val;
 }
 /** `styled.dynamic<T>(fn)`: value -> style fragment, invoked per clause payload */
-export interface StyledDynamicFn<Val = any, Output extends object = Record<string, any>> {
+export interface StyledDynamicFn<Val = any, Output extends object = Record<string, any>> extends StyledDynamicProp<Val> {
     (value: Val, env: StyledDynamicEnv): Partial<Output> | null | undefined;
-    [styledDynamicSymbol]: true;
 }
 export type StyledDynamic<Val = any, Output extends object = Record<string, any>> = StyledDynamicProp<Val> | StyledDynamicFn<Val, Output>;
 /**
@@ -2104,7 +2122,7 @@ export type GetVariantProps<A extends StylableComponent, IsText extends boolean 
     __tama: [any, any, any, infer BaseStyles, infer VariantProps, any];
 } ? BaseStyles extends object ? WithThemeAndShorthands<BaseStyles, VariantProps> : {} : WithThemeAndShorthands<IsText extends true ? TextStylePropsBase : StackStyleBase>;
 export type VariantDefinitionFromProps<MyProps, Val> = MyProps extends object ? {
-    [propName: string]: StyledDynamic<any, MyProps> | {
+    [propName: string]: StyledDynamic<Val, MyProps> | {
         [Key in string | number | 'true' | 'false']?: MyProps | StaticStyleInput;
     };
 } : {};

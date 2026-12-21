@@ -23,6 +23,7 @@ function insetFor(dimension: unknown, density?: number) {
 
 type PressProps = {
   hitSlop?: number | Insets | null
+  pressRetentionOffset?: number | Insets | null
   onLayout?: (event: LayoutEvent) => void
 }
 
@@ -52,6 +53,10 @@ export function applyNativePressTarget(
   density?: number
 ) {
   if (process.env.THESTRALUI_TARGET === 'web') return
+  // A clipped grid can give each cell an exact hit and release boundary.
+  // Restoring automatic insets after layout would let a neighboring cell
+  // finish this press even though its parent clips the initial touch.
+  if (isAndroid && props.hitSlop === 0 && props.pressRetentionOffset === 0) return
   if (density === undefined && isAndroid)
     density = hooks.getBaseViews?.().getPixelRatio?.()
   const requested = props.hitSlop

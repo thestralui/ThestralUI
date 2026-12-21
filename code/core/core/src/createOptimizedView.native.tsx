@@ -1,3 +1,4 @@
+import { isAndroid } from '@thestralui/constants'
 import React, { Context } from 'react' // native only, taken from react-native
 
 /**
@@ -85,7 +86,12 @@ export function createOptimizedView(
     viewProps.importantForAccessibility = 'no-hide-descendants'
   }
 
-  if (role) {
+  // Android maps role=slider to SeekBar itself. Adding the legacy
+  // adjustable tag makes the delegate return the View's scroll result
+  // even after it has dispatched an increment or decrement.
+  if (isAndroid && role === 'slider') {
+    delete viewProps.accessibilityRole
+  } else if (role) {
     viewProps.accessibilityRole = getAccessibilityRoleFromRole(role)
   }
 

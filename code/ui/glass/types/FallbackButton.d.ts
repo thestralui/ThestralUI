@@ -1,3 +1,12 @@
-import type { GlassButtonProps } from './types.js';
-export declare function FallbackButton({ typographyRole, size: titleSize, menu, menuTrigger, menuSelection: _selection, title, contentSizeCategory: _category, materialAppearance: _appearance, highlightedTint: _highlightedTint, systemImage: _symbol, systemImageSize: _symbolSize, systemImageColor: _symbolColor, symbolEffect: _symbolEffect, compactHeight, compactWidth: _compactWidth, imagePlacement, foregroundColor, disabledForegroundColor: _disabledForegroundColor, shape, prominent, filled, children, tint, opaqueTint, surface, ...props }: GlassButtonProps): import("react").JSX.Element;
+import { View } from '@thestralui/core';
+import type { GlassButtonProps, GlassProps } from './types.js';
+export declare function FallbackButton({ filledFrame, materialIconFrame: MaterialIconFrame, typographyRole, size: titleSize, menu, menuTrigger, menuSelection: _selection, title, contentSizeCategory: _category, materialAppearance: _appearance, highlightedTint, systemImage: _symbol, systemImageSize: _symbolSize, systemImageColor, symbolEffect: _symbolEffect, compactHeight, compactWidth, matchRowHeight, imagePlacement, foregroundColor, disabledForegroundColor, shape, prominent, filled, children, tint, opaqueTint, surface, ...props }: GlassButtonProps & {
+    materialIconFrame?: React.ComponentType<GlassProps & {
+        pressedInk?: GlassProps['tint'];
+    }>;
+    filledFrame?: React.ComponentType<React.ComponentProps<typeof View> & {
+        renderInsetTitle?: (padding: React.ComponentProps<typeof View>['style']) => React.ReactNode;
+    }>;
+    minimumTitleInset?: number;
+}): import("react").JSX.Element;
 //# sourceMappingURL=FallbackButton.d.ts.map

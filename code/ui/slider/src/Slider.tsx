@@ -1,7 +1,7 @@
 // forked from radix-ui
 
 import { composeRefs, useComposedRefs } from '@thestralui/compose-refs'
-import { isIos, isWeb } from '@thestralui/constants'
+import { isAndroid, isIos, isWeb } from '@thestralui/constants'
 import type { GestureReponderEvent, GetProps, ThestralUIElement } from '@thestralui/core'
 import {
   createStyledHOC,
@@ -45,6 +45,7 @@ import {
   hasMinStepsBetweenValues,
   linearScale,
   roundValue,
+  snapValueToStep,
 } from './helpers'
 import { SliderFrame, SliderImpl } from './SliderImpl'
 import type {
@@ -91,27 +92,85 @@ function removeActiveSliderMeasureListener(listener: Function) {
 // need no offset at all - which is why onSlideStart was already correct. that also
 // closes the window where the cached offset is stale: nothing re-measures on scroll,
 // only on resize, an IntersectionObserver threshold crossing, and a 1s interval.
-// native measures the track and the touch against the screen, so it keeps the offset.
-function getSlideHandlers(
-  { onSlideStart, onSlideMove, onSlideEnd }: SliderHorizontalProps,
+// On Android, a parent scroll changes the page origin without a new layout.
+// Move and release can hit different children, so only trust the local position
+// on grant and keep one page origin for the entire contact.
+function useSlideHandlers(
+  {
+    __scopeSlider,
+    onSlideStart,
+    onSlideMove,
+    onSlideEnd,
+  }: ScopedProps<SliderHorizontalProps>,
+  sliderRef: React.RefObject<View | null>,
   { size, offset }: { size: number; offset: number },
   orientation: SliderImplProps['orientation'],
   range: [number, number]
 ): Pick<SliderImplProps, 'onSlideStart' | 'onSlideMove' | 'onSlideEnd'> {
+  const context = useSliderContext(__scopeSlider)
+  const contact = React.useRef<
+    { page: number; local: number; position: number } | 'cancelled' | null
+  >(null)
   const horizontal = orientation === 'horizontal'
   const scale = linearScale([0, size], range)
-  function getValue(event: GestureReponderEvent, start = false) {
+  // A contact is tied to a physical frame. Once the rail moves or
+  // resizes, samples in the previous coordinate system are stale.
+  React.useInsertionEffect(() => {
+    if (isAndroid && contact.current) contact.current = 'cancelled'
+  }, [size, offset])
+  function getValue(event: GestureReponderEvent, target?: 'track' | 'thumb') {
     const touch = event.nativeEvent
-    const position =
-      isWeb || start
-        ? touch[horizontal ? 'locationX' : 'locationY']
-        : touch[horizontal ? 'pageX' : 'pageY'] - offset
-    const value = scale(position)
+    const page = touch[horizontal ? 'pageX' : 'pageY']
+    let position =
+      isWeb || target ? touch[horizontal ? 'locationX' : 'locationY'] : page - offset
+    if (isAndroid && target) {
+      if (!(size > 0)) {
+        contact.current = 'cancelled'
+        return
+      }
+      // Fabric measures synchronously in the same root coordinates as pageX/Y.
+      // Older hosts may answer later. Never let a late callback move the origin.
+      let measured: number | undefined
+      if (Number.isFinite(page)) {
+        sliderRef.current?.measure((_x, _y, width, height, pageX, pageY) => {
+          if ((horizontal ? width : height) > 0) measured = horizontal ? pageX : pageY
+        })
+      }
+      if (target === 'thumb') {
+        // The contact can start anywhere on the mark, and an endpoint can
+        // be inset from the edge. Start movement at the bound value.
+        const value = context.values[context.valueIndexToChangeRef.current]
+        if (value === undefined) return
+        const percent = convertValueToPercentage(value, context.min, context.max)
+        position = ((range[0] === context.min ? percent : 100 - percent) * size) / 100
+      } else if (measured !== undefined) {
+        position = page - measured
+      }
+      contact.current = Number.isFinite(page)
+        ? { page, position, local: measured === undefined ? position : page - measured }
+        : null
+    } else if (isAndroid && !target && contact.current) {
+      const start = contact.current
+      if (start === 'cancelled') return
+      const delta = page - start.page
+      // An inset or off-center grip leaves a different amount of physical
+      // travel to each edge. Map that distance to the remaining value range.
+      const end = delta < 0 ? 0 : size
+      const travel = end - start.local
+      position =
+        start.position === start.local || delta * travel <= 0
+          ? start.position + delta
+          : start.position + (delta / travel) * (end - start.position)
+    }
+    // Preserve continuous values inside the rail. A gesture can finish
+    // well beyond either edge, even though the committed tick is bounded.
+    if (isAndroid && !Number.isFinite(position)) return
+    const value = scale(isAndroid ? clamp(position, [0, size]) : position)
     return size > 0 && Number.isFinite(value) ? value : undefined
   }
   return {
     onSlideStart(event, target) {
-      const value = getValue(event, true)
+      const value = getValue(event, target)
       if (value !== undefined) onSlideStart?.(value, target, event)
     },
     onSlideMove(event) {
@@ -120,6 +179,7 @@ function getSlideHandlers(
     },
     onSlideEnd(event) {
       const value = getValue(event)
+      contact.current = null
       if (value !== undefined) onSlideEnd?.(event, value)
     },
   }
@@ -131,8 +191,7 @@ function getSlideHandlers(
 
 const SliderHorizontal = createRefComponent<View, SliderHorizontalProps>(
   (props: ScopedProps<SliderHorizontalProps>, forwardedRef) => {
-    const { min, max, dir, onStepKeyDown, ...sliderProps } = props
-    const direction = useDirection(dir)
+    const { min, max, dir: direction = 'ltr', onStepKeyDown, ...sliderProps } = props
     const isDirectionLTR = direction === 'ltr'
     const sliderRef = React.useRef<View>(null)
     const [state, setState_] = React.useState(() => ({ size: 0, offset: 0 }))
@@ -166,8 +225,9 @@ const SliderHorizontal = createRefComponent<View, SliderHorizontalProps>(
           {...sliderProps}
           orientation="horizontal"
           onLayout={measure}
-          {...getSlideHandlers(
+          {...useSlideHandlers(
             props,
+            sliderRef,
             state,
             'horizontal',
             isDirectionLTR ? [min, max] : [max, min]
@@ -222,7 +282,7 @@ const SliderVertical = createRefComponent<View, SliderVerticalProps>(
           {...sliderProps}
           orientation="vertical"
           onLayout={measure}
-          {...getSlideHandlers(props, state, 'vertical', [max, min])}
+          {...useSlideHandlers(props, sliderRef, state, 'vertical', [max, min])}
           onStepKeyDown={(event) => {
             const isBackKey = BACK_KEYS.ltr.includes(event.key)
             onStepKeyDown?.({ event, direction: isBackKey ? -1 : 1 })
@@ -276,8 +336,6 @@ function useSliderMeasure(sliderRef: React.RefObject<View | null>, measure: () =
 /* -------------------------------------------------------------------------------------------------
  * SliderTrack
  * -----------------------------------------------------------------------------------------------*/
-
-type SliderTrackElement = ThestralUIElement
 
 // Unstyled track frame: fill + clip only. Track color and radius live in the
 // thestralui skin (code/ui/thestralui/src/components/Slider.tsx).
@@ -438,6 +496,8 @@ function spokenValueFormatter(style: 'decimal' | 'percent', language?: string) {
   }
 }
 
+const adjustmentActions = [{ name: 'increment' }, { name: 'decrement' }] as const
+
 const SliderThumb = createStyledHOC(
   SliderThumbFrame,
   function SliderThumb(props: ScopedProps<SliderThumbProps>, forwardedRef) {
@@ -451,12 +511,12 @@ const SliderThumb = createStyledHOC(
     const value = context.values[index] as number | undefined
     const percent =
       value === undefined ? 0 : convertValueToPercentage(value, context.min, context.max)
-    // Fabric truncates the numeric fields to integers, then divides now by
-    // (max - min) without subtracting min. Preserve the actual spoken position.
+    // Native range metadata truncates fractional values to integers. Preserve the
+    // actual spoken position when that metadata cannot describe the range.
     let valueStyle: 'decimal' | 'percent' | undefined
     if (
       process.env.THESTRALUI_TARGET === 'native' &&
-      isIos &&
+      (isIos || isAndroid) &&
       thumbProps['aria-valuetext'] == null &&
       thumbProps.accessibilityValue?.text == null &&
       value !== undefined &&
@@ -487,11 +547,12 @@ const SliderThumb = createStyledHOC(
     const label = getLabel(index, context.values.length, messages)
     const sizeIn = (sizeProp ?? context.size ?? true) as string | number | boolean
     // for SSR
-    const [size, setSize] = React.useState(() => thumbSize(sizeIn))
-
-    const thumbInBoundsOffset = size
-      ? getThumbInBoundsOffset(size, percent, orientation.direction)
-      : 0
+    const [dimensions, setDimensions] = React.useState(() => {
+      const size = thumbSize(sizeIn)
+      return { size, crossSize: size, targetInset: 0 }
+    })
+    const { size, crossSize, targetInset } = dimensions
+    const updateDimensions = useCreateShallowSetState(setDimensions)
 
     React.useEffect(() => {
       if (thumb) {
@@ -502,37 +563,81 @@ const SliderThumb = createStyledHOC(
       }
     }, [thumb, context.thumbs, index])
 
+    // Android may deliver an action queued before this thumb was disabled,
+    // removed or assigned another index. Consult the last committed binding.
+    const activeIndex = React.useRef<number | undefined>(undefined)
+    const adjustable = value !== undefined && !thumbProps.disabled && !context.disabled
+    const { androidDrag } = context
+    const present = value !== undefined
+    React.useInsertionEffect(() => {
+      if (!androidDrag || !present) return
+      if (thumbProps.disabled) androidDrag.locked.add(index)
+      return () => {
+        androidDrag.locked.delete(index)
+        // Re-enabling or replacing an endpoint cannot resume its old drag.
+        if (androidDrag.index === index) androidDrag.index = null
+      }
+    }, [androidDrag, present, thumbProps.disabled, index])
+    React.useInsertionEffect(() => {
+      if (!adjustable) return
+      activeIndex.current = index
+      return () => {
+        activeIndex.current = undefined
+      }
+    }, [adjustable, index])
+
     if (value === undefined) return null
 
-    const positionalStyles =
-      context.orientation === 'horizontal'
-        ? {
-            x: (thumbInBoundsOffset - size / 2) * orientation.direction,
-            y: -size / 2,
-            top: '50%',
-            ...(size === 0 && {
-              top: 'auto',
-              bottom: 'auto',
-            }),
-          }
-        : {
-            x: -size / 2,
-            y: size / 2,
-            left: '50%',
-            ...(size === 0 && {
-              left: 'auto',
-              right: 'auto',
-            }),
-          }
+    // Measure from the logical start, then mirror the complete translation
+    // once. Keep the centered touch host inside the rail at either limit.
+    const horizontal = context.orientation === 'horizontal'
+    let inset =
+      horizontal && size
+        ? getThumbInBoundsOffset(size, percent, isAndroid ? 1 : orientation.direction)
+        : 0
+    if (isAndroid && orientation.size > 0) {
+      const length = orientation.size
+      const position = (percent / 100) * length
+      const radius = Math.min(length / 2, size / 2 + targetInset)
+      inset = clamp(position + inset, [radius, length - radius]) - position
+    }
+
+    const positionalStyles = horizontal
+      ? {
+          x: (inset - size / 2) * orientation.direction,
+          y: -crossSize / 2,
+          top: '50%',
+          ...(size === 0 && {
+            top: 'auto',
+            bottom: 'auto',
+          }),
+        }
+      : {
+          x: -crossSize / 2,
+          y: size / 2 - inset,
+          left: '50%',
+          ...(size === 0 && {
+            left: 'auto',
+            right: 'auto',
+          }),
+        }
 
     return (
       <SliderThumbFrame
         ref={composedRefs}
-        {...(process.env.THESTRALUI_TARGET === 'native' && isIos
+        {...(process.env.THESTRALUI_TARGET === 'native' && (isIos || isAndroid)
           ? {
-              accessibilityRole: 'adjustable' as const,
+              // Android's legacy adjustable tag dispatches the action but returns
+              // the View's failed scroll result. The slider role also maps to SeekBar.
+              ...(isIos
+                ? { accessibilityRole: 'adjustable' as const }
+                : { role: 'slider' as const }),
+              ...(isAndroid && {
+                accessible: true,
+                accessibilityActions: adjustable ? adjustmentActions : [],
+              }),
               onAccessibilityAction: ({ nativeEvent }: AccessibilityActionEvent) => {
-                if (thumbProps.disabled) return
+                if (activeIndex.current !== index) return
                 if (nativeEvent.actionName === 'increment') context.stepThumb(index, 1)
                 if (nativeEvent.actionName === 'decrement') context.stepThumb(index, -1)
               },
@@ -555,7 +660,18 @@ const SliderThumb = createStyledHOC(
         {...thumbProps}
         aria-valuetext={valueText}
         onLayout={(e) => {
-          setSize(e.nativeEvent.layout[orientation.sizeProp])
+          const { layout } = e.nativeEvent
+          const main = layout[orientation.sizeProp]
+          // With a compact skin, layout is the mark inside the larger
+          // host. A direct mark reports its position relative to the rail.
+          updateDimensions({
+            size: main,
+            crossSize: isAndroid ? layout[horizontal ? 'height' : 'width'] : main,
+            targetInset:
+              isAndroid && thumbProps.render && e.currentTarget !== thumb
+                ? Math.max(0, layout[horizontal ? 'x' : 'y'])
+                : 0,
+          })
         }}
         onFocus={composeEventHandlers(props.onFocus, () => {
           context.valueIndexToChangeRef.current = index
@@ -596,8 +712,16 @@ const SliderComponent = createRefComponent(
     const sliderRef = React.useRef<View>(null)
     const composedRefs = useComposedRefs(sliderRef, forwardedRef)
     const thumbRefs = React.useRef<SliderContextValue['thumbs']>(new Map())
+    // Reader adjustments and focus events must never retarget an active drag.
+    const dragRef = React.useRef<SliderContextValue['androidDrag']>(undefined)
+    if (isAndroid && !dragRef.current) {
+      dragRef.current = { index: 0, locked: new Set() }
+    }
+    const androidDrag = dragRef.current
+    const lockedThumbs = androidDrag?.locked
     const valueIndexToChangeRef = React.useRef<number>(0)
     const isHorizontal = orientation === 'horizontal'
+    const direction = useDirection(sliderProps.dir)
     // We set this to true by default so that events bubble to forms without JS (SSR)
     // const isFormControl =
     //   sliderRef.current instanceof HTMLElement ? Boolean(sliderRef.current.closest('form')) : true
@@ -606,17 +730,50 @@ const SliderComponent = createRefComponent(
       prop: value,
       defaultProp: defaultValue,
       transition: true,
-      onChange: (value: number[]) => {
+      onChange: (next: number[]) => {
+        // A controlled setter forwards even a rejected edit. updateValues
+        // returns the owner's original array when no thumb can move.
+        if (next === value) return
         updateThumbFocus(valueIndexToChangeRef.current)
-        onValueChange(value)
+        onValueChange(next)
       },
     })
 
+    // The last partial interval has no additional tick. Clamping a rounded
+    // step to the raw maximum would emit an off-grid value. Keep the
+    // authored bounds for rendering and continuous gesture coordinates.
+    const decimalCount = Math.max(getDecimalCount(min), getDecimalCount(step))
+    const lastTick =
+      isAndroid && max > min && step > 0
+        ? Math.min(
+            max,
+            roundValue(snapValueToStep(max, min, step, 'floor'), decimalCount)
+          )
+        : max
     const disabled =
       disabledProp ||
       !values.length ||
-      !(max > min) ||
+      !(lastTick > min) ||
       !(step > 0 && Number.isFinite(step))
+
+    // Keep ordinary controlled value updates in the same gesture, but retire
+    // a contact whose field, domain, or physical axis has been replaced.
+    React.useInsertionEffect(() => {
+      if (!androidDrag) return
+      return () => {
+        androidDrag.index = null
+      }
+    }, [
+      androidDrag,
+      name,
+      min,
+      max,
+      step,
+      minStepsBetweenThumbs,
+      values.length,
+      orientation,
+      direction,
+    ])
 
     if (isWeb) {
       React.useEffect(() => {
@@ -651,28 +808,39 @@ const SliderComponent = createRefComponent(
     }
 
     function handleSlideMove(value: number, event: GestureReponderEvent) {
-      updateValues(value, valueIndexToChangeRef.current)
+      const index = androidDrag ? androidDrag.index : valueIndexToChangeRef.current
+      if (index == null) return
+      updateValues(value, index)
       onSlideMove?.(event, value)
     }
 
     function updateValues(
-      value: number | ((previous: number) => number),
+      value: number | ((previous: number) => number | undefined),
       atIndex: number
     ) {
-      const decimalCount = Math.max(getDecimalCount(min), getDecimalCount(step))
       setValues((prevValues = []) => {
-        if (prevValues[atIndex] === undefined) {
+        if (prevValues[atIndex] === undefined || lockedThumbs?.has(atIndex)) {
           return prevValues
         }
         const requested = typeof value === 'function' ? value(prevValues[atIndex]) : value
-        const snapToStep = roundValue(
-          Math.round((requested - min) / step) * step + min,
-          decimalCount
-        )
-        const nextValue = clamp(snapToStep, [min, max])
+        if (requested === undefined) return prevValues
+        const snapToStep = roundValue(snapValueToStep(requested, min, step), decimalCount)
+        const nextValue = clamp(snapToStep, [min, lastTick])
         const nextValues = getNextSortedValues(prevValues, nextValue, atIndex)
-        if (hasMinStepsBetweenValues(nextValues, minStepsBetweenThumbs * step)) {
-          valueIndexToChangeRef.current = nextValues.indexOf(nextValue)
+        // Sorting a moving thumb past a locked neighbour changes that
+        // neighbour's bound value even when it wasn't the active thumb.
+        if (lockedThumbs?.size) {
+          for (const index of lockedThumbs) {
+            if (nextValues[index] !== prevValues[index]) return prevValues
+          }
+        }
+        if (hasMinStepsBetweenValues(nextValues, minStepsBetweenThumbs, step)) {
+          const nextIndex =
+            androidDrag && nextValues[atIndex] === nextValue
+              ? atIndex
+              : nextValues.indexOf(nextValue)
+          if (androidDrag && typeof value === 'number') androidDrag.index = nextIndex
+          valueIndexToChangeRef.current = nextIndex
           return String(nextValues) === String(prevValues) ? prevValues : nextValues
         }
         return prevValues
@@ -680,7 +848,18 @@ const SliderComponent = createRefComponent(
     }
 
     const stepThumb = useEvent((index: number, steps: number) => {
-      if (!disabled) updateValues((previous) => previous + step * steps, index)
+      if (disabled) return
+      updateValues((previous) => {
+        if (!isAndroid) return previous + step * steps
+        // A restored value may predate a change to the step. Count the
+        // nearest tick as the first move only when it lies ahead, and
+        // never pull a value above the last tick down on an increment.
+        if (steps > 0 ? previous >= lastTick : previous <= min) return
+        const nearest = roundValue(snapValueToStep(previous, min, step), decimalCount)
+        const direction = Math.sign(steps)
+        const first = (nearest - previous) * direction > 0 ? direction : 0
+        return nearest + step * (steps - first)
+      }, index)
     })
 
     const SliderOriented = isHorizontal ? SliderHorizontal : SliderVertical
@@ -693,6 +872,7 @@ const SliderComponent = createRefComponent(
         max={max}
         valueIndexToChangeRef={valueIndexToChangeRef}
         thumbs={thumbRefs.current}
+        androidDrag={androidDrag}
         values={values}
         stepThumb={stepThumb}
         orientation={orientation}
@@ -702,20 +882,31 @@ const SliderComponent = createRefComponent(
           aria-disabled={disabled}
           data-disabled={disabled ? '' : undefined}
           {...sliderProps}
+          dir={isHorizontal ? direction : sliderProps.dir}
           ref={composedRefs as any}
           min={min}
           max={max}
-          onSlideEnd={disabled ? undefined : onSlideEnd}
+          onSlideEnd={
+            disabled
+              ? undefined
+              : (event, value) => {
+                  if (androidDrag?.index !== null) onSlideEnd?.(event, value)
+                }
+          }
           onSlideStart={
             disabled
               ? undefined
               : (value: number, target, event) => {
-                  // when starting on the track, move it right away
-                  // when starting on thumb, dont jump until movemenet as it feels weird
-                  if (target !== 'thumb') {
-                    const closestIndex = getClosestValueIndex(values, value)
-                    updateValues(value, closestIndex)
+                  const index =
+                    target === 'thumb'
+                      ? valueIndexToChangeRef.current
+                      : getClosestValueIndex(values, value)
+                  if (androidDrag) {
+                    androidDrag.index = androidDrag.locked.has(index) ? null : index
+                    if (androidDrag.index === null) return
                   }
+                  // A track press moves immediately. A thumb waits for movement.
+                  if (target !== 'thumb') updateValues(value, index)
                   onSlideStart?.(event, value, target)
                 }
           }

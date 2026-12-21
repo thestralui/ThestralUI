@@ -9,4 +9,5 @@ export * from './nativeSheet.js';
 export * from './types.js';
 export * from './contexts.js';
 export { SheetSectionRail } from './SheetSectionRail.js';
+export { hasSheetRestoration, useHasSheetRestoration, useSheetRestoration, } from './useSheetRestoration.js';
 //# sourceMappingURL=index.d.ts.map

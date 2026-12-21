@@ -5,9 +5,11 @@ internal object PlatformLayout {
   const val zero = 0
   const val minimumFittingDimension = 1
   const val minimumHitTarget = 48
+  const val twoLineListHeight = 72
   const val colorSwatchSize = 24
   const val pickerGap = 8
   const val dialogInset = 24
+  const val dialogMaxWidth = 560
   const val dialogSwatchRadius = 12
   const val dialogSwatchHeight = 40
   const val chartAxisGutter = 8

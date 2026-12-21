@@ -1,9 +1,9 @@
 import { shorthands } from '@thestralui/shorthands'
-import { createFont, createTokens } from '@thestralui/web'
+import { createFont, createTokens, isAndroid } from '@thestralui/web'
 import { animations } from './animations'
 
 // basic fallback theme just to have compiler load in decent tate
-export function getDefaultThestralUIConfig(_platform: 'native' | 'web' = 'web') {
+export function getDefaultThestralUIConfig(platform?: 'native' | 'web') {
   // the control ladder resolves its geometry from these type keys, so the
   // fallback fonts carry the same tailwind scale v6 does
   const typeSize = { xs: 12, sm: 14, base: 16, lg: 18, xl: 20 }
@@ -33,7 +33,9 @@ export function getDefaultThestralUIConfig(_platform: 'native' | 'web' = 'web') 
   })
 
   const font = createFont({
-    family: 'System',
+    // Consumers can read this before native font parsing. Match the Android
+    // system family there too, while preserving explicit web configurations.
+    family: isAndroid && platform !== 'web' ? 'sans-serif' : 'System',
     size: {
       1: 15,
       4: 15,

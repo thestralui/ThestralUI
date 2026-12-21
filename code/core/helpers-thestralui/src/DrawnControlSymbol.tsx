@@ -1,6 +1,6 @@
 'use client'
 
-import { isWeb, View } from '@thestralui/web'
+import { isAndroid, isWeb, View } from '@thestralui/web'
 
 import type { ControlSymbolProps } from './controlSymbolTypes'
 // Ratios in the scalable three-dot glyph are relative to its em square.
@@ -14,6 +14,10 @@ export function DrawnControlSymbol({
   color = 'color',
 }: ControlSymbolProps) {
   const stroke = Math.max(1, size / 9)
+  const side = size * 0.47
+  // After rotation the tip extends by side / √2, but the open end only
+  // extends by stroke / √2. Center the ink without moving the slot.
+  const offset = (side - stroke) / (2 * Math.SQRT2)
   const line = {
     position: 'absolute',
     width: size * 0.78,
@@ -42,8 +46,18 @@ export function DrawnControlSymbol({
       </View>
     ) : (
       <View
-        width={size * (name === 'check' ? 0.33 : 0.47)}
-        height={size * (name === 'check' ? 0.66 : 0.47)}
+        width={name === 'check' ? size * 0.33 : side}
+        height={name === 'check' ? size * 0.66 : side}
+        top={
+          isAndroid && (name === 'up' || name === 'down')
+            ? name === 'up'
+              ? offset
+              : -offset
+            : undefined
+        }
+        // Android swaps the stroke edge in an RTL layout. These angles
+        // already describe a physical glyph, independent of reading order.
+        direction={isAndroid ? 'ltr' : undefined}
         borderColor={color}
         borderRightWidth={stroke}
         borderBottomWidth={stroke}

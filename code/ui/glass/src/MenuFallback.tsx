@@ -1,5 +1,6 @@
-import { useId, useState, type ReactNode } from 'react'
-import { isWeb } from '@thestralui/core'
+import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { AccessibilityActionEvent } from 'react-native'
+import { isAndroid, isWeb } from '@thestralui/core'
 import { DrawnMenu } from './DrawnMenu'
 import type { GlassButtonProps } from './types'
 import { isGlassEnabled } from './material'
@@ -8,7 +9,9 @@ type TriggerProps = {
   id?: string
   nativeID?: string
   'aria-haspopup': 'menu'
-  'aria-expanded': boolean
+  'aria-expanded'?: boolean
+  accessibilityActions?: GlassButtonProps['accessibilityActions']
+  onAccessibilityAction?: GlassButtonProps['onAccessibilityAction']
   onPress?: () => void
   onLongPress?: () => void
   onContextMenu?: (event: { preventDefault: () => void }) => void
@@ -28,6 +31,35 @@ export function MenuFallback({
   const show = () => setOpen(true)
   const longPress = button.menuTrigger === 'longPress'
   const enabled = isGlassEnabled(button)
+  const authored = button.accessibilityActions
+  const actions = useMemo(() => {
+    if (!isAndroid) return
+    // A localized label can describe a system command without replacing it.
+    // Advertise only the direction that applies to the current presentation.
+    const custom = (authored ?? []).filter(
+      ({ name }) =>
+        name !== 'expand' && name !== 'collapse' && !(longPress && name === 'longpress')
+    )
+    if (!enabled) return custom
+    const names = [open ? 'collapse' : 'expand']
+    if (longPress && !open) names.push('longpress')
+    return [
+      ...custom,
+      ...names.map(
+        (name) => authored?.find((action) => action.name === name) ?? { name }
+      ),
+    ]
+  }, [authored, enabled, longPress, open])
+  // Don't reopen a retired menu from a queued reader command after re-enabling it.
+  const active = useRef<typeof actions>(undefined)
+  useLayoutEffect(() => {
+    active.current = actions
+    return () => {
+      active.current = undefined
+    }
+  }, [actions])
+  // Losing permission to use the trigger ends this presentation.
+  if (open && !enabled) setOpen(false)
   return (
     <>
       {children({
@@ -35,7 +67,21 @@ export function MenuFallback({
           ? { id: elementID ?? (button.testID ? undefined : localID) }
           : { nativeID: elementID ?? (button.testID ? undefined : localID) }),
         'aria-haspopup': 'menu',
-        'aria-expanded': open,
+        'aria-expanded': isAndroid && !enabled ? undefined : open,
+        ...(actions && {
+          accessibilityActions: actions,
+          onAccessibilityAction: (event: AccessibilityActionEvent) => {
+            if (active.current !== actions) return
+            if (!enabled) return
+            const command = event.nativeEvent.actionName
+            if (button.onAccessibilityAction && authored?.some((a) => a.name === command))
+              button.onAccessibilityAction(event)
+            else if (command === 'expand' || (command === 'longpress' && longPress))
+              show()
+            else if (command === 'collapse') setOpen(false)
+            else button.onAccessibilityAction?.(event)
+          },
+        }),
         onPress: enabled ? (longPress ? button.onPress : show) : undefined,
         onLongPress: enabled && longPress ? show : undefined,
         onContextMenu:
@@ -51,7 +97,15 @@ export function MenuFallback({
           anchorID={anchorID}
           label={button.accessibilityLabel ?? button['aria-label'] ?? button.title}
           items={button.menu}
-          onDismiss={() => setOpen(false)}
+          onDismiss={(selected) => {
+            // The chosen action can immediately open another Material sheet.
+            // Register before dispatch so its first attachment owns the return.
+            if (isAndroid && selected) {
+              const host = (globalThis as any).expo?.modules?.ThestralMaterial
+              void host?.prepareMenuReturn?.(anchorID).catch(() => {})
+            }
+            setOpen(false)
+          }}
         />
       )}
     </>

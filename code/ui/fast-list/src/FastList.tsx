@@ -39,6 +39,12 @@ export function FastList<Item>(props: FastListProps<Item>) {
   // Native scroll physics and keyboard options have no DOM attributes.
   delete list.bounces
   delete list.accessibilityPageIndex
+  delete list.autoHeightPageIndex
+  delete list.accessibilityScrollMode
+  delete list.selectedTabIndex
+  delete list.selectedTabOffset
+  delete list.loadingPlaceholder
+  delete list.initialContentReady
   delete list.snapToInterval
   delete list.decelerationRate
   delete list.disableIntervalMomentum

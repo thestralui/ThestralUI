@@ -1,3 +1,4 @@
+import type { TransitionProp } from '@thestralui/core'
 import type {
   FrontendHTMLTag,
   FrontendStaticConfig,
@@ -104,6 +105,7 @@ type TailwindCommonProps = AriaAttributes &
       | { top?: number; left?: number; bottom?: number; right?: number }
       | null
     animatedBy?: string | null
+    transition?: TransitionProp | null
     onPress?: PressableProps['onPress']
     onLongPress?: PressableProps['onLongPress']
     onPressIn?: PressableProps['onPress']

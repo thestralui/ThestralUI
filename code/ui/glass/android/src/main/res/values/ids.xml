@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <item name="thestral_selection_reveal" type="id" />
+  <item name="thestral_tab_observer" type="id" />
+  <item name="thestral_share_text" type="id" />
+  <item name="thestral_sheet_backdrop" type="id" />
+  <item name="thestral_sheet_pane" type="id" />
+</resources>

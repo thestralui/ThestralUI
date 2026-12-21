@@ -1,7 +1,7 @@
 import { createStyledHOC, styled } from '@thestralui/core'
 import type { SizableTextProps } from '@thestralui/text'
 import { SizableText } from '@thestralui/text'
-import { Linking } from 'react-native'
+import { Linking, Platform, type AccessibilityActionEvent } from 'react-native'
 
 export interface AnchorExtraProps {
   href?: string
@@ -20,16 +20,33 @@ const AnchorFrame = styled(SizableText, {
 
 export const Anchor = createStyledHOC(
   AnchorFrame,
-  ({ href, target, rel, ...props }: AnchorProps, ref) => {
+  ({ href, target: _target, rel: _rel, ...props }: AnchorProps, ref) => {
+    const activate: NonNullable<AnchorProps['onPress']> = (event) => {
+      props.onPress?.(event)
+      if (href !== undefined) Linking.openURL(href)
+    }
+    // React Native announces links on Android without adding ACTION_CLICK
+    // to a text host. Leave an explicit activation handler in control.
+    const actions = props.accessibilityActions ?? []
+    const reader =
+      Platform.OS === 'android' &&
+      !props.disabled &&
+      !props.accessibilityState?.disabled &&
+      !props['aria-disabled'] &&
+      (href !== undefined || props.onPress) &&
+      !actions.some((action) => action.name === 'activate')
     return (
       <AnchorFrame
         {...props}
-        onPress={(event) => {
-          props.onPress?.(event)
-          if (href !== undefined) {
-            Linking.openURL(href)
-          }
-        }}
+        onPress={activate}
+        {...(reader && {
+          accessibilityActions: [...actions, { name: 'activate' }],
+          onAccessibilityAction: (event: AccessibilityActionEvent) => {
+            if (event.nativeEvent.actionName === 'activate') {
+              activate(event as unknown as Parameters<typeof activate>[0])
+            } else props.onAccessibilityAction?.(event)
+          },
+        })}
         ref={ref as any}
       />
     )

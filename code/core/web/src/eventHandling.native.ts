@@ -39,6 +39,55 @@ const getIsNativeDesktop = () => {
   return isNativeDesktopCache
 }
 
+type MenuPointer = { id: number; absoluteX: number; absoluteY: number }
+type MenuTouch = { numberOfTouches: number; changedTouches?: MenuPointer[] }
+
+// Registration must not read the current gesture or start a hold during render.
+class MenuPressObserver {
+  begin!: () => void
+  end!: (event?: unknown, fire?: boolean) => void
+
+  private origin?: MenuPointer
+
+  // This observer never activates, so it does not receive a tap recognizer's
+  // movement or pointer checks. Use Android's 10 dp hold limit in window
+  // coordinates, including when the first displaced sample arrives on UP.
+  private accepts(event: MenuTouch) {
+    const from = this.origin
+    const to = event?.changedTouches?.[0]
+    return (
+      !from ||
+      (to &&
+        from.id === to.id &&
+        Math.hypot(to.absoluteX - from.absoluteX, to.absoluteY - from.absoluteY) <= 10)
+    )
+  }
+
+  down = (event: MenuTouch) => {
+    // A fresh DOWN can follow an interrupted stream with no final event.
+    this.cancel()
+    if (event?.numberOfTouches > 1) return
+    this.origin = event?.changedTouches?.[0]
+    this.begin()
+  }
+
+  move = (event: MenuTouch) => {
+    if (event?.numberOfTouches > 1 || !this.accepts(event)) this.cancel()
+  }
+
+  up = (event: MenuTouch) => {
+    // Android reports how many contacts remain after this release.
+    const fire = !event?.numberOfTouches && this.accepts(event)
+    this.origin = undefined
+    this.end(undefined, fire)
+  }
+
+  cancel = () => {
+    this.origin = undefined
+    this.end()
+  }
+}
+
 const responderClaim = () => true
 const responderWrapperStyle = { display: 'contents' } as const
 
@@ -169,13 +218,25 @@ export function useEvents(
     const pressActiveRef = useRef(false)
     const beginPress = (e?: any) => {
       if (pressActiveRef.current) return
+      // The manual observer stays mounted while its trigger is disabled.
+      if (
+        isInsideNativeMenu &&
+        (stateRef.current.layoutDisconnected || !callbacksRef.current.onPress)
+      )
+        return
       pressActiveRef.current = true
       if (isInsideNativeMenu) {
+        stateRef.current.cancelNativeMenuPress = () => {
+          clearLongPress()
+          pressActiveRef.current = false
+          stateRef.current.cancelNativeMenuPress = undefined
+        }
         clearLongPress()
         longPressedRef.current = false
         if (callbacksRef.current.onLongPress) {
           longPressTimerRef.current = setTimeout(() => {
             longPressTimerRef.current = null
+            if (stateRef.current.layoutDisconnected) return
             longPressedRef.current = true
             callbacksRef.current.onLongPress?.(e ?? {})
           }, callbacksRef.current.delayLongPress ?? 500)
@@ -187,6 +248,11 @@ export function useEvents(
       clearLongPress()
       if (!pressActiveRef.current) return
       pressActiveRef.current = false
+      if (isInsideNativeMenu) {
+        stateRef.current.cancelNativeMenuPress = undefined
+        // RNGH can deliver the last sample after a recycled trigger unmounts.
+        if (stateRef.current.layoutDisconnected) return
+      }
       if (firePress && !longPressedRef.current) callbacksRef.current.onPress?.(e ?? {})
       callbacksRef.current.onPressOut?.(e ?? {})
     }
@@ -206,7 +272,10 @@ export function useEvents(
     const useResponderFallback = Boolean(
       !isInsideNativeMenu && (hasRealPressEvents || (getIsAndroid() && hasPressEvents))
     )
-    useMainThreadPressEvents(events, viewProps, useResponderFallback, debugName)
+    Object.assign(
+      viewProps,
+      useMainThreadPressEvents(events, viewProps, useResponderFallback, debugName)
+    )
 
     if (everEnabled) {
       // store callbacks in refs so gesture doesn't need to be recreated on every render
@@ -240,21 +309,17 @@ export function useEvents(
           // Inside native menus on Android: use Manual gesture with manualActivation
           // so it never goes ACTIVE (which would send ACTION_CANCEL to MenuView).
           // Press callbacks fire via onTouchesDown/Up instead.
+          const press = new MenuPressObserver()
           const manual = Gesture.Manual()
             .runOnJS(true)
             .manualActivation(true)
-            .onTouchesDown(() => {
-              beginPress()
-            })
-            .onTouchesUp(() => {
-              endPress(undefined, true)
-            })
-            .onTouchesCancelled(() => {
-              endPress()
-            })
-            .onFinalize(() => {
-              endPress()
-            })
+            .onTouchesDown(press.down)
+            .onTouchesMove(press.move)
+            .onTouchesUp(press.up)
+            .onTouchesCancelled(press.cancel)
+            .onFinalize(press.cancel)
+          press.begin = beginPress
+          press.end = endPress
           gestureRef.current = manual
         } else if (!getIsAndroid()) {
           // press-clause-only (events.onPress was synthesized to drive press state
@@ -291,7 +356,10 @@ export function useEvents(
     return null
   }
 
-  useMainThreadPressEvents(events, viewProps, hasPressEvents, debugName)
+  Object.assign(
+    viewProps,
+    useMainThreadPressEvents(events, viewProps, hasPressEvents, debugName)
+  )
 
   return null
 }

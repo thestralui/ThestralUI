@@ -1,10 +1,11 @@
-import { presentationCorners } from './presentationMetrics'
+import { minimumControlSize, presentationCorners } from './presentationMetrics'
 import { presentationPalette } from './systemColorPalette'
 import { useControlTypography } from './useControlTypography'
 import { ButtonText, useButton } from '@thestralui/button'
 import {
   getToken,
   getTokenValue,
+  isAndroid,
   isWeb,
   Text,
   useMessages,
@@ -22,7 +23,7 @@ import { useCompactPresentation } from './useCompactPresentation'
 import { useRef, useState, type ReactNode, type RefObject } from 'react'
 import { PresentationButton } from './PresentationButton'
 import { PresentationPortal } from './PresentationPortal'
-import { shareOptions } from './presentationHost'
+import { shareOptions, shareTextActions } from './presentationHost'
 import type { Presentation } from './presentationTypes'
 
 function ActionButton(props: {
@@ -48,6 +49,9 @@ export function PresentationSurface({ presentation }: { presentation: Presentati
   const destructiveColor = presentationPalette.destructive[useThemeScheme() ?? 'light']
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  // Native presses and Back can arrive before the disabled buttons commit.
+  // Only a rejected share may reopen this preview for another attempt.
+  const sharing = useRef(false)
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       presentation.kind === 'share'
@@ -58,21 +62,36 @@ export function PresentationSurface({ presentation }: { presentation: Presentati
           ])
     )
   )
-  const close = () =>
-    presentation.kind === 'share'
-      ? presentation.finish({ completed: false, activityType: null })
-      : presentation.finish({ action: null, values })
+  // Native edits and the final activation can arrive in the same React batch.
+  const latestValues = useRef(values)
+  const close = () => {
+    if (presentation.kind === 'share') {
+      if (sharing.current) return
+      sharing.current = true
+      presentation.finish({ completed: false, activityType: null })
+    } else {
+      presentation.finish({ action: null, values: latestValues.current })
+    }
+  }
   const title =
     presentation.request.title ??
     (presentation.kind === 'share'
       ? (presentation.request.shareLabel ?? messages['presentation.share'])
       : '')
-  const requestClose = () => {
-    if (!busy) close()
-  }
+  // Android uses the title as chooser metadata. When it is also the first
+  // message, keep that item selectable in the heading and send it unchanged.
+  const titleIsItem =
+    isAndroid &&
+    presentation.kind === 'share' &&
+    !!presentation.request.title &&
+    presentation.request.items[0]?.type === 'text' &&
+    presentation.request.items[0].value === title
+  const selectionSize = isAndroid
+    ? { minHeight: minimumControlSize, verticalAlign: 'middle' as const }
+    : undefined
   return (
-    <Dialog open onOpenChange={(open) => !open && requestClose()}>
-      <PresentationPortal compact={phoneSheet} onRequestClose={requestClose}>
+    <Dialog open onOpenChange={(open) => !open && close()}>
+      <PresentationPortal compact={phoneSheet} onRequestClose={close}>
         <Dialog.Overlay
           backgroundColor={theme.scrim ? 'scrim' : presentationPalette.scrim}
         />
@@ -111,13 +130,19 @@ export function PresentationSurface({ presentation }: { presentation: Presentati
         >
           <ScrollView keyboardShouldPersistTaps="handled" flexShrink={1}>
             <YStack gap="2">
-              <Dialog.Title {...titleType.text} color="color">
+              <Dialog.Title
+                {...titleType.text}
+                {...(isAndroid && { userSelect: titleIsItem ? 'text' : 'none' })}
+                {...(titleIsItem && selectionSize)}
+                {...(titleIsItem && shareTextActions(title))}
+                color="color"
+              >
                 {title}
               </Dialog.Title>
               {presentation.kind === 'share' ? (
                 <>
                   {presentation.request.items.map((item, index) =>
-                    item.type === 'image' ? (
+                    titleIsItem && index === 0 ? null : item.type === 'image' ? (
                       <Image
                         key={index}
                         src={item.value}
@@ -131,6 +156,8 @@ export function PresentationSurface({ presentation }: { presentation: Presentati
                         {...bodyType.text}
                         color="color"
                         userSelect="text"
+                        {...selectionSize}
+                        {...shareTextActions(item.value)}
                         key={index}
                       >
                         {item.value}
@@ -143,10 +170,15 @@ export function PresentationSurface({ presentation }: { presentation: Presentati
                       disabled={busy}
                       testID={option.id}
                       onPress={async () => {
+                        if (sharing.current || !presentation.isActive()) return
+                        sharing.current = true
                         try {
+                          setError('')
                           setBusy(true)
                           presentation.finish(await option.run())
                         } catch (cause) {
+                          if (!presentation.isActive()) return
+                          sharing.current = false
                           setError(String(cause))
                           setBusy(false)
                         }
@@ -190,9 +222,11 @@ export function PresentationSurface({ presentation }: { presentation: Presentati
                       backgroundColor="background"
                       secureTextEntry={field.secure}
                       value={values[field.id]}
-                      onChangeText={(value) =>
-                        setValues({ ...values, [field.id]: value })
-                      }
+                      onChangeText={(value) => {
+                        const next = { ...latestValues.current, [field.id]: value }
+                        latestValues.current = next
+                        setValues(next)
+                      }}
                     />
                   ))}
                   {presentation.request.actions.map((action) => (
@@ -208,7 +242,12 @@ export function PresentationSurface({ presentation }: { presentation: Presentati
                       }
                       testID={action.id}
                       disabled={action.disabled}
-                      onPress={() => presentation.finish({ action: action.id, values })}
+                      onPress={() =>
+                        presentation.finish({
+                          action: action.id,
+                          values: latestValues.current,
+                        })
+                      }
                     >
                       <ButtonText
                         {...labelType.text}

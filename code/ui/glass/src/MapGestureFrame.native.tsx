@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
-import { View } from '@thestralui/core'
+import { isAndroid, View } from '@thestralui/core'
+import { minimumControlSize } from './presentationMetrics'
 import { Linking, PanResponder } from 'react-native'
 
 type GestureProps = {
@@ -14,6 +15,10 @@ function createMapResponder(pan: GestureProps['pan'], zoom: GestureProps['zoom']
     onPanResponderGrant: () => {
       state.x = 0
       state.y = 0
+      state.distance = 0
+    },
+    onPanResponderEnd: () => {
+      // A replacement contact can arrive before the remaining finger moves.
       state.distance = 0
     },
     onPanResponderMove: (event, gesture) => {
@@ -51,7 +56,14 @@ export function MapGestureFrame({ label, pan, zoom }: GestureProps) {
 
 export function MapCredit({ children, href }: { children: ReactNode; href: string }) {
   return (
-    <View role="link" maxWidth="100%" onPress={() => void Linking.openURL(href)}>
+    <View
+      role="link"
+      minWidth={isAndroid ? minimumControlSize : undefined}
+      minHeight={isAndroid ? minimumControlSize : undefined}
+      justifyContent="center"
+      maxWidth="100%"
+      onPress={() => void Linking.openURL(href)}
+    >
       {children}
     </View>
   )

@@ -1,13 +1,49 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { Text, View, isWeb } from '@thestralui/core'
-import { PresentationButton } from './PresentationButton'
-import type { GestureResponderEvent } from 'react-native'
+import { isValidElement, useId, useLayoutEffect, useRef, useState } from 'react'
+import { Text, View, isAndroid, isWeb, useConfiguration } from '@thestralui/core'
+import type { AccessibilityActionEvent, GestureResponderEvent } from 'react-native'
 import { copySelection } from './copySelection'
+import { InteractionHold } from './interactionHold'
 import { DrawnMenu } from './DrawnMenu'
 import type { ContextMenuProps, EditMenuProps } from './interactionTypes'
+import { minimumControlSize } from './presentationMetrics'
+import { useControlTypography } from './useControlTypography'
+
+const holdDelay = 500
+// A press on selectable text can bubble through several menus. Keep the
+// innermost trigger without stopping unrelated touch listeners.
+const claimedStarts = new WeakSet<object>()
+
+// Untitled groups inherit their rows' localized names. Never start a
+// deferred request just to describe the trigger.
+function appendTitles(items: ContextMenuProps['items'], names: string[]) {
+  for (const item of items) {
+    if ('title' in item && item.title) names.push(item.title)
+    else if ('items' in item) appendTitles(item.items, names)
+    if (names.length === 4) break
+  }
+}
+
+function AndroidSelection({ text }: { text: string }) {
+  const body = useControlTypography('body')
+  return (
+    <Text
+      {...body.text}
+      userSelect="text"
+      minHeight={minimumControlSize}
+      verticalAlign="middle"
+      color="color"
+      paddingHorizontal="3"
+      paddingVertical="2"
+    >
+      {text}
+    </Text>
+  )
+}
 
 function DrawnInteraction({
   children,
+  contextMenu,
+  accessibilityLabel,
   items,
   style,
   testID,
@@ -16,31 +52,103 @@ function DrawnInteraction({
   commitLabel,
   selectedText,
   copyLabel,
-}: ContextMenuProps & Omit<EditMenuProps, keyof ContextMenuProps>) {
+}: ContextMenuProps &
+  Omit<EditMenuProps, keyof ContextMenuProps> & { contextMenu?: boolean }) {
   const localID = useId()
-  const [open, setOpen] = useState(false)
+  // Removing the last action or changing the selection retires the hold,
+  // reader command and portal without taking focus away from the child.
+  const parentHold = useConfiguration().androidMenuHold
+  const available = !isAndroid || !!(items.length || selectedText || preview || onCommit)
+  const selection = isAndroid ? selectedText : undefined
+  const [menu, setMenu] = useState({ selection, available, open: false })
+  const { open } = menu
+  const setOpen = (open: boolean) => setMenu({ selection, available, open })
+  if (menu.selection !== selection || menu.available !== available) setOpen(false)
+  const active = useRef<typeof menu | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const start = useRef({ x: 0, y: 0 })
+  const start = useRef<Pick<
+    GestureResponderEvent['nativeEvent'],
+    'pageX' | 'pageY' | 'identifier' | 'timestamp'
+  > | null>(null)
   const held = useRef(false)
-  const clear = () => clearTimeout(timer.current)
-  useEffect(() => clear, [])
-  const begin = (event: GestureResponderEvent) => {
-    clear()
-    held.current = false
-    start.current = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY }
-    timer.current = setTimeout(() => {
-      held.current = true
-      setOpen(true)
-    }, 500)
+  const clear = () => {
+    clearTimeout(timer.current)
+    start.current = null
   }
-  const move = (event: GestureResponderEvent) => {
+  useLayoutEffect(() => {
+    active.current = menu
+    if (isAndroid && !menu.open) held.current = false
+    return () => {
+      active.current = null
+      clear()
+    }
+  }, [menu])
+  const present = () => {
+    if (!available || (isAndroid && active.current !== menu)) return
+    clear()
+    held.current = true
+    setOpen(true)
+  }
+  const begin = ({ nativeEvent }: GestureResponderEvent) => {
+    if (!available || (isAndroid && active.current !== menu)) return
+    clear()
+    if (isAndroid) {
+      if (open || nativeEvent.touches?.length > 1 || claimedStarts.has(nativeEvent))
+        return
+      claimedStarts.add(nativeEvent)
+    }
+    held.current = false
+    const { pageX, pageY, identifier, timestamp } = nativeEvent
+    start.current = { pageX, pageY, identifier, timestamp }
+    timer.current = setTimeout(present, holdDelay)
+  }
+  const move = ({ nativeEvent }: GestureResponderEvent) => {
+    const down = start.current
+    if (!down) return
     if (
-      Math.hypot(
-        event.nativeEvent.pageX - start.current.x,
-        event.nativeEvent.pageY - start.current.y
-      ) > 8
+      (isAndroid &&
+        (nativeEvent.touches?.length > 1 ||
+          nativeEvent.identifier !== down.identifier)) ||
+      Math.hypot(nativeEvent.pageX - down.pageX, nativeEvent.pageY - down.pageY) > 8
     )
       clear()
+  }
+  // A busy JS thread can receive both ends of a hold before its timer.
+  // Resolve it from either the child's responder or the parent's touch
+  // callback. Only the first one can consume a pending contact.
+  const resolve = (event?: GestureResponderEvent, childHoldDelay?: number) => {
+    if (!event?.nativeEvent || !start.current) return
+    move(event)
+    const down = start.current
+    if (!down) return
+    if (childHoldDelay !== undefined) {
+      if (childHoldDelay >= holdDelay) present()
+      else clear()
+    } else if (
+      event.nativeEvent.touches?.length === 0 &&
+      event.nativeEvent.timestamp - down.timestamp >= holdDelay
+    ) {
+      present()
+    }
+  }
+  const end = (event: GestureResponderEvent) => {
+    const down = start.current
+    if (
+      !isAndroid ||
+      !down ||
+      !event?.nativeEvent ||
+      event.nativeEvent.timestamp - down.timestamp < holdDelay
+    )
+      return clear()
+    // The responder may still have an earlier child deadline to settle
+    // during this dispatch. A plain trigger has no such callback.
+    event.persist?.()
+    clearTimeout(timer.current)
+    queueMicrotask(() => {
+      if (start.current !== down) return
+      resolve(event)
+      clear()
+    })
   }
   const show = (event: { preventDefault(): void; stopPropagation(): void }) => {
     event.preventDefault()
@@ -68,20 +176,9 @@ function DrawnInteraction({
         },
       }
     : undefined
-  let header: ReactNode = preview
-  if (onCommit && preview) {
-    header = (
-      <PresentationButton
-        accessibilityRole="button"
-        accessibilityLabel={commitLabel}
-        onPress={() => {
-          setOpen(false)
-          onCommit()
-        }}
-      >
-        {preview}
-      </PresentationButton>
-    )
+  const dismiss = () => {
+    if (isAndroid) held.current = false
+    setOpen(false)
   }
   const actions = [...items]
   if (
@@ -95,7 +192,6 @@ function DrawnInteraction({
       onPress: onCommit,
     })
   if (selectedText) {
-    header = <Text userSelect="text">{selectedText}</Text>
     actions.unshift({
       id: 'selection-copy',
       title: copyLabel ?? 'Copy',
@@ -104,28 +200,89 @@ function DrawnInteraction({
       },
     })
   }
+  let label = available && (accessibilityLabel || selectedText)
+  if (isAndroid && available && !label) {
+    const names: string[] = []
+    if (
+      isValidElement<{ accessibilityLabel?: string; 'aria-label'?: string }>(children)
+    ) {
+      const name = children.props.accessibilityLabel ?? children.props['aria-label']
+      if (name) names.push(name)
+    }
+    appendTitles(actions, names)
+    label = names.join(', ') || commitLabel || 'Menu'
+  }
   return (
     <View
       {...web}
+      {...(isAndroid && {
+        // Yoga includes the minimum when distributing flex space. Keep
+        // sibling triggers equal, even while their actions are refreshed.
+        minWidth: minimumControlSize,
+        minHeight: minimumControlSize,
+        ...(!contextMenu && available && { justifyContent: 'center' }),
+      })}
+      {...(isAndroid &&
+        label && {
+          // Keep the child's primary action reachable as its own reader stop.
+          importantForAccessibility: 'yes',
+          accessibilityLabel: label,
+          accessibilityActions: [{ name: 'longpress' }],
+          onAccessibilityAction: ({ nativeEvent }: AccessibilityActionEvent) => {
+            if (nativeEvent.actionName === 'longpress' && !open) present()
+          },
+        })}
       style={style}
       testID={testID}
       {...(!testID && (isWeb ? { id: localID } : { nativeID: localID }))}
       onTouchStart={begin}
       onTouchMove={move}
-      onTouchEnd={clear}
+      onTouchEnd={end}
       onTouchCancel={clear}
     >
-      {children}
+      {isAndroid ? (
+        <InteractionHold
+          value={
+            !available && parentHold
+              ? parentHold
+              : {
+                  get current() {
+                    return held.current
+                  },
+                  resolve,
+                  cancel: clear,
+                }
+          }
+        >
+          {children}
+        </InteractionHold>
+      ) : (
+        children
+      )}
       {open && (
         <DrawnMenu
           anchorID={testID ?? localID}
           items={actions}
-          header={header}
-          onDismiss={() => setOpen(false)}
+          header={
+            selectedText ? (
+              isAndroid ? (
+                <AndroidSelection text={selectedText} />
+              ) : (
+                <Text userSelect="text">{selectedText}</Text>
+              )
+            ) : (
+              preview
+            )
+          }
+          onCommit={selectedText ? undefined : onCommit}
+          commitLabel={commitLabel}
+          onDismiss={dismiss}
         />
       )}
     </View>
   )
 }
-export const ContextMenu = (props: ContextMenuProps) => <DrawnInteraction {...props} />
+export const ContextMenu = (props: ContextMenuProps) => (
+  <DrawnInteraction {...props} contextMenu />
+)
 export const EditMenu = (props: EditMenuProps) => <DrawnInteraction {...props} />

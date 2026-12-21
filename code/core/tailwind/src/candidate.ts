@@ -713,8 +713,8 @@ export function resolveTailwindCandidate(
   const plan = getTailwindClassPlan(candidate, config)
   if (plan === 'raw') return true
   if (plan === null) return null
-  const parent = Array.isArray(plan) ? null : plan
-  const entries = parent ? parent.entries : plan
+  const isParent = 'preserveRawClass' in plan
+  const entries = isParent ? plan.entries : plan
   for (let index = 0; index < entries.length; index++) {
     const entry = entries[index]
     const transformTokenCategory =
@@ -753,7 +753,7 @@ export function resolveTailwindCandidate(
     }
     sink(entry)
   }
-  return parent?.preserveRawClass || false
+  return isParent && plan.preserveRawClass
 }
 
 export function resolveTailwindClassName(

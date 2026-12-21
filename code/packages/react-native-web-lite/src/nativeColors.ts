@@ -35,3 +35,15 @@ export function getNativeColorFactories(platform: string) {
     },
   }
 }
+
+// Keep the evaluator independent of devices and process-wide Platform state.
+// The selected platform branch wins even when its value is undefined.
+export function getNativeEvaluationPlatform(os: string) {
+  return {
+    OS: os,
+    select<T>(values: Record<string, T>) {
+      if (os in values) return values[os]
+      return 'native' in values ? values.native : values.default
+    },
+  }
+}

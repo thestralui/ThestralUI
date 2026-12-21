@@ -22,6 +22,8 @@ export type SystemSegmentedControlProps = ControlProps<string> & {
 }
 export type SystemPickerProps = Omit<SystemSegmentedControlProps, 'iosSelectionStyle'> & {
   presentation?: 'menu' | 'wheel' | 'inline'
+  /** Maximum columns for Android inline choices. Long labels keep one column. */
+  androidInlineColumns?: 1 | 2
   /** Use a persistent radio indicator for each inline UITableView choice. */
   inlineIndicator?: 'checkmark' | 'radio'
 }
@@ -31,12 +33,19 @@ export type SystemDatePickerProps = ControlProps<Date> & {
   minimumDate?: Date
   maximumDate?: Date
 }
-export type SystemSliderProps = ControlProps<number> & {
+type NumericControlProps = ControlProps<number> & {
   min?: number
   max?: number
   step?: number
 }
-export type SystemStepperProps = SystemSliderProps & { showValue?: boolean }
+export type SystemSliderProps = NumericControlProps & {
+  /** Localized reading of the current value, including units, for the Material thumb. */
+  androidValueText?: string
+}
+export type SystemStepperProps = NumericControlProps & { showValue?: boolean }
 export type SystemToggleProps = ControlProps<boolean>
 /** An opaque sRGB color in #rrggbb format. */
-export type SystemColorWellProps = ControlProps<string>
+export type SystemColorWellProps = ControlProps<string> & {
+  /** Size the Material button to its swatch and value in a wrapping row. */
+  androidFitContent?: boolean
+}

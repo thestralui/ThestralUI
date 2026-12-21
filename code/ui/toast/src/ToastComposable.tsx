@@ -942,15 +942,6 @@ const ToastItemInner = createStyledHOC(
 
     // timer — no height-zeroing needed here because auto-dismiss only fires
     // when not expanded/interacting (timer is paused during hover)
-    const startTimer = React.useCallback(() => {
-      if (duration === Number.POSITIVE_INFINITY || toastType === 'loading') return
-      timer.deadline = Date.now() + timer.remaining
-      timer.id = setTimeout(() => {
-        toast.onAutoClose?.(toast)
-        setLocallyDismissed(toast)
-      }, timer.remaining)
-    }, [duration, toastType, toast, timer])
-
     const pauseTimer = useEvent(() => {
       clearTimeout(timer.id)
       if (timer.deadline !== undefined) {
@@ -959,11 +950,27 @@ const ToastItemInner = createStyledHOC(
       }
     })
 
+    // Pausing first keeps at most one timeout and continues from the time left.
+    const startTimer = React.useCallback(() => {
+      pauseTimer()
+      if (duration === Number.POSITIVE_INFINITY || toastType === 'loading') return
+      timer.deadline = Date.now() + timer.remaining
+      timer.id = setTimeout(() => {
+        toast.onAutoClose?.(toast)
+        setLocallyDismissed(toast)
+      }, timer.remaining)
+    }, [duration, toastType, toast, timer, pauseTimer])
+
     const resumeTimer = useEvent(() => {
       if (ctx.expanded || ctx.interacting) return
-      timer.remaining = duration
       startTimer()
     })
+
+    // A new duration restarts the countdown. Runs before the timer effect below.
+    React.useEffect(() => {
+      timer.remaining = duration
+      timer.deadline = undefined
+    }, [duration, timer])
 
     React.useEffect(() => {
       setMounted(true)
@@ -988,11 +995,6 @@ const ToastItemInner = createStyledHOC(
         clearTimeout(timer.id)
       }
     }, [ctx.expanded, ctx.interacting, startTimer, pauseTimer, timer])
-
-    // reset remaining time when duration changes
-    React.useEffect(() => {
-      timer.remaining = duration
-    }, [duration, timer])
 
     // animations
     const {

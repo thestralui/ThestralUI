@@ -52,6 +52,7 @@ export interface TabRouter {
         tabBarAccessibilityLabel: string
         tabBarButtonTestID?: string
         tabBarBadge?: string | number
+        tabBarItemStyle?: StyleProp<ViewStyle>
         tabBarButton?: (props: TabButtonProps) => ReactNode
         tabBarIcon?: NavigationIconRenderer
       }

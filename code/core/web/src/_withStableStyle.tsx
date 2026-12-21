@@ -25,8 +25,7 @@ export const _withStableStyle = (
   textMetrics?: Required<Pick<NativeTextMetrics, 'fontSize' | 'lineHeight'>>
 ) =>
   React.memo(function WithStableStyle(props: any) {
-    const { ref, ...propsWithoutRef } = props
-    const { _expressions = EMPTY_EXPRESSIONS, ...rest } = propsWithoutRef
+    const { ref, _expressions = EMPTY_EXPRESSIONS, style, ...rest } = props
 
     const parentId = useContext(ThemeStateContext)
 
@@ -85,11 +84,14 @@ export const _withStableStyle = (
       }
     }
 
+    // VirtualizedList clones its empty element with a possibly undefined style.
+    // Keep the compiled style underneath any overrides supplied by the parent.
+    const compiled = createStyle(resolvedTheme, resolvedExpressions)
     const content = (
       <Component
         ref={ref}
-        style={createStyle(resolvedTheme, resolvedExpressions)}
         {...rest}
+        style={style == null ? compiled : [compiled, style]}
       />
     )
     const children = rest.children
