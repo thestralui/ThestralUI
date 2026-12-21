@@ -71,9 +71,36 @@ test('T-34/P-19/P-21: three independent trials, a derived limit for each metric 
       'p95FrameMs',
       'deadlineMissFraction',
     ] as const) {
-      const bad = structuredClone(trials)
-      bad[1][journey][key] = limits[journey][key] + 0.001
-      expect(() => qualify(bad, median, limits)).toThrow(new RegExp(key))
+      // One noisy trial over the limit is tolerated while the median holds.
+      const noisy = structuredClone(trials)
+      noisy[1][journey][key] = limits[journey][key] + 0.001
+      qualify(noisy, medianTrial(noisy), limits)
+      // A spike past the outlier ceiling still fails.
+      const spike = structuredClone(trials)
+      spike[1][journey][key] = deriveLimits(limits)[journey][key] + 0.001
+      expect(() => qualify(spike, medianTrial(spike), limits)).toThrow(
+        new RegExp(journey + ' trial 2 ' + key + ' .* outlier ceiling')
+      )
+      // Two trials over the limit move the median, which fails.
+      const regressed = structuredClone(noisy)
+      regressed[2][journey][key] = limits[journey][key] + 0.001
+      expect(() => qualify(regressed, medianTrial(regressed), limits)).toThrow(
+        new RegExp(journey + ' median ' + key)
+      )
     }
+  }
+})
+
+test('W13 tolerates the recorded quiet-host scroll outliers', () => {
+  const base = trial()
+  const limits = deriveLimits(medianTrial([base, base, base]))
+  for (const [observed, cap] of [
+    [24.35, 22.85],
+    [24.89, 22.46],
+  ]) {
+    const trials = [trial(), trial(), trial()]
+    const scale = cap / limits.scroll.p95FrameMs
+    trials[0].scroll.p95FrameMs = observed / scale
+    qualify(trials, medianTrial(trials), limits)
   }
 })

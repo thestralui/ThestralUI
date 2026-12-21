@@ -48,4 +48,5 @@ test('the canary audit rejects a gate after its rejecting test is removed', asyn
   } finally {
     await rm(root, { recursive: true, force: true })
   }
-})
+  // Two audits, each running a nested bun test of a gate canary: seconds apiece on a loaded host.
+}, 60_000)

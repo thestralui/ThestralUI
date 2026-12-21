@@ -312,6 +312,39 @@ test('P-24 releases an uninitialized reservation when its process group lookup f
   }
 })
 
+test('P-24 keeps the measurement error when leftover workers also fail the reservation', async () => {
+  const temp = mkdtempSync(join(tmpdir(), 'w13-leftover-'))
+  const lock = join(temp, 'lock')
+  const dir = join(temp, 'evidence')
+  const originalPath = process.env.PATH
+  // Fake ps: this process leads its group and one worker is left in it.
+  writeFileSync(
+    join(temp, 'ps'),
+    `#!/bin/sh\ncase "$*" in *pgid=,comm=*) echo "424242 ${process.pid} node";; *) echo ${process.pid};; esac\n`,
+    { mode: 0o755 }
+  )
+  try {
+    process.env.PATH = temp + ':' + originalPath
+    await expect(
+      reserved(
+        dir,
+        async () => {
+          throw Error('scroll trial 1 p95FrameMs exceeds')
+        },
+        lock
+      )
+    ).rejects.toThrow(/scroll trial 1/)
+    const failure = json<{ error: string; leftoverError: string }>(
+      join(dir, 'final-budget-failure.json')
+    )
+    expect(failure.error).toContain('scroll trial 1')
+    expect(failure.leftoverError).toContain('still has workers')
+  } finally {
+    process.env.PATH = originalPath
+    rmSync(temp, { recursive: true, force: true })
+  }
+})
+
 test('P-25 only reuses revalidated parent bytes, permits re-signing and rejects a changed bundle', () =>
   evidence((dir, s, b) => {
     const parent = s.apps.candidate,

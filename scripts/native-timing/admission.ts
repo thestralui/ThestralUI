@@ -228,9 +228,14 @@ export async function reserved<T>(
     directory: dir,
     started: Date.now(),
   }
-  let acquired = false
-  const failed = (error: unknown) =>
-    save(join(dir, 'final-budget-failure.json'), { ...claim, error: String(error) })
+  let acquired = false,
+    first: { error: unknown } | undefined
+  const failed = (error: unknown, extra = {}) =>
+    save(join(dir, 'final-budget-failure.json'), {
+      ...claim,
+      error: String(error),
+      ...extra,
+    })
   function interrupted(signal: NodeJS.Signals) {
     failed('Interrupted by ' + signal)
     process.exit(1)
@@ -269,6 +274,7 @@ export async function reserved<T>(
     process.once('SIGTERM', onTerm)
     return await run()
   } catch (error) {
+    first = { error }
     failed(error)
     throw error
   } finally {
@@ -290,8 +296,12 @@ export async function reserved<T>(
         assert.deepEqual(leftovers, [], 'Timing process group still has workers')
         rmSync(lock)
       } catch (error) {
-        failed(error)
-        throw error
+        // Keep the first error; the leftover failure is recorded beside it.
+        if (first) failed(first.error, { leftoverError: String(error) })
+        else {
+          failed(error)
+          throw error
+        }
       }
     }
   }
