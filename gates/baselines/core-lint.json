@@ -2705,14 +2705,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "a63865f3f6d48a3a1779adad2eacb52ac9b39f5761e5b6abe215dbaed5d741a2",
-      "path": "code/core/monorepo-test/monorepo.test.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const [_, checkTime] = out.match(/Check time:\\s+([^\\s]+)/) ?? [] — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5befcb6c980e7d31f5a098212129fd27f649e47e90b0e8022cb0edf6ad439f3b",
       "path": "code/core/native-registry/src/index.native.ts",
       "rule": "eslint(no-unused-vars)",

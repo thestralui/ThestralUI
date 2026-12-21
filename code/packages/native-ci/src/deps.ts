@@ -5,7 +5,8 @@
  */
 
 import { execSync, spawnSync } from 'node:child_process'
-import { platform } from 'node:os'
+import { homedir, platform } from 'node:os'
+import { delimiter, join } from 'node:path'
 
 export interface DepsCheckResult {
   bun: boolean
@@ -83,15 +84,23 @@ export async function ensureAndroidDeps(): Promise<void> {
  * Install Maestro if not present (macOS only for now)
  */
 export async function ensureMaestro(): Promise<void> {
-  const deps = checkDeps()
-
-  if (deps.maestro) {
+  // The installer updates shell profiles, which the current runner never reloads.
+  if (!commandExists('maestro')) {
+    const directory = process.env.MAESTRO_DIR || join(homedir(), '.maestro')
+    process.env.PATH = [process.env.PATH, join(directory, 'bin')]
+      .filter(Boolean)
+      .join(delimiter)
+  }
+  if (commandExists('maestro')) {
     console.info('Maestro is already installed')
     return
   }
 
   console.info('Installing Maestro...')
   execSync('curl -Ls "https://get.maestro.mobile.dev" | bash', { stdio: 'inherit' })
+  if (!commandExists('maestro')) {
+    throw new Error('Maestro is unavailable on PATH after installation')
+  }
 }
 
 /**

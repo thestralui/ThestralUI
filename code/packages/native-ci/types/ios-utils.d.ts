@@ -7,7 +7,8 @@
  */
 export declare function hasBootedSimulator(): boolean;
 /**
- * Get the UDID of the first booted iOS simulator, or null if none.
+ * Use the same simulator as Detox, falling back to the first booted device
+ * only when no device was explicitly requested.
  */
 export declare function getBootedSimulatorUDID(): string | null;
 /**
