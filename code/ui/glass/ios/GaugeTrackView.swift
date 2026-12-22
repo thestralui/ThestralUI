@@ -17,22 +17,38 @@ final class GaugeTrackView: ExpoView {
   func update() {
     let fraction = min(1, max(0, configuration["fraction"] as? Double ?? 0))
     let variant = configuration["variant"] as? String
+    let label = configuration["label"] as? String
+    let value = configuration["currentValueLabel"] as? String
+    let readings = configuration["readings"] as? [[String: Any]]
+    let spacing = CGFloat(configuration["spacing"] as? Double ?? .zero)
     let direction: LayoutDirection = configuration["direction"] as? String == "rtl" ? .rightToLeft : .leftToRight
-    overrideUserInterfaceStyle = configuration["scheme"] as? String == "dark" ? .dark : .light
+    let scheme = configuration["scheme"] as? String
+    overrideUserInterfaceStyle = scheme == "dark" ? .dark : scheme == "light" ? .light : .unspecified
     let content = UIHostingConfiguration {
-      SystemGauge(value: fraction, variant: variant)
-        .tint(Color(uiColor: accent ?? .systemBlue))
-        .environment(\.layoutDirection, direction)
+      let gauge = Group {
+        if let readings {
+          SystemGaugeStack(readings: readings, spacing: spacing)
+        } else {
+          SystemGauge(value: fraction, variant: variant, label: label, currentValueLabel: value)
+        }
+      }.environment(\.layoutDirection, direction)
+      if let accent {
+        gauge.foregroundStyle(Color(uiColor: accent)).tint(Color(uiColor: accent))
+      } else {
+        gauge
+      }
     }.margins(.all, .zero)
     if let track {
       track.configuration = content
     } else {
       let view = content.makeContentView()
       view.isUserInteractionEnabled = false
-      view.accessibilityElementsHidden = true
       track = view
       addSubview(view)
     }
+    // Individual readings use the React accessibility wrapper. A group
+    // exposes one SwiftUI accessibility element for each displayed range.
+    track?.accessibilityElementsHidden = readings == nil
     setNeedsLayout()
   }
 
@@ -42,7 +58,9 @@ final class GaugeTrackView: ExpoView {
     track.frame = bounds
     guard window != nil, bounds.width > 0 else { return }
     track.layoutIfNeeded()
-    guard let height = gaugeLayout.measure(track, circular: configuration["variant"] as? String == "circular") else { return }
+    let circular = configuration["label"] == nil && configuration["variant"] as? String == "circular"
+    let minimum = CGFloat(configuration["minHeight"] as? Double ?? 0)
+    guard let height = gaugeLayout.measure(track, circular: circular, minimum: minimum) else { return }
     setStyleSize(nil, height: NSNumber(value: Double(height)))
   }
 }

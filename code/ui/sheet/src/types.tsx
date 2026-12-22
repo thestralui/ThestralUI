@@ -37,6 +37,8 @@ export type SheetProps = SheetScopedProps<{
   onPositionChange?: PositionChangeHandler
   children?: ReactNode
   dismissOnOverlayPress?: boolean
+  /** Let the platform present its own drag handle. */
+  showsGrabber?: boolean
   dismissOnSnapToBottom?: boolean
 
   /**

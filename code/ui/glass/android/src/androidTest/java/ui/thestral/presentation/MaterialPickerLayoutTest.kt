@@ -75,7 +75,94 @@ class MaterialPickerLayoutTest {
     layout(0, 0, width, measuredHeight)
   }
 
-  @Test fun checkedSegmentInkStaysReadableThroughPressAndRelease() {
+  @Test fun embeddedDatesUsePlatformCalendarAndSpinnersAndRetainLocalTime() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    runner.runOnMainSync {
+      val context = ContextThemeWrapper(runner.targetContext, Material.style.Theme_Material3_Light_NoActionBar)
+      val date = Calendar.getInstance().apply { clear(); set(2032, Calendar.MAY, 18, 14, 30) }
+      val changes = mutableListOf<Long>()
+      val config = InputConfiguration().apply {
+        kind = "date"
+        value = date.timeInMillis.toString()
+        mode = "datetime"
+        presentation = "wheels"
+      }
+      val wheels = MaterialDateInput(context, config) { _, value -> changes.add(value.toLong()) }
+      val day = wheels.getChildAt(0) as android.widget.DatePicker
+      val clock = wheels.getChildAt(1) as android.widget.TimePicker
+      assertTrue(day.allViews.any { it is android.widget.NumberPicker })
+      assertTrue(clock.allViews.any { it is android.widget.NumberPicker })
+      assertEquals(18, day.dayOfMonth)
+      assertEquals(14, clock.hour)
+      assertEquals(30, clock.minute)
+      assertTrue(changes.isEmpty())
+      clock.minute = 31
+      date.set(Calendar.MINUTE, 31)
+      assertEquals(date.timeInMillis, changes.single())
+      wheels.update(config)
+      assertEquals(30, clock.minute)
+      assertEquals(1, changes.size)
+      config.presentation = "inline"
+      config.mode = "date"
+      val inline = MaterialDateInput(context, config) { _, value -> changes.add(value.toLong()) }
+      assertEquals(1, inline.childCount)
+      val calendar = inline.getChildAt(0) as android.widget.DatePicker
+      assertFalse(calendar.allViews.any { it is android.widget.NumberPicker })
+      calendar.updateDate(2032, Calendar.MAY, 19)
+      date.set(2032, Calendar.MAY, 19, 14, 30)
+      assertEquals(date.timeInMillis, changes.last())
+    }
+  }
+
+  @Suppress("DEPRECATION")
+  @Test fun nativeChoicesAndTextFieldsOwnTheirIndicatorsAndInputViews() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    runner.runOnMainSync {
+      val context = ContextThemeWrapper(runner.targetContext, Material.style.Theme_Material3_Dark_NoActionBar)
+      val provider = object : ModulesProvider {
+        override fun getModulesMap() = emptyMap<Class<out Module>, String?>()
+      }
+      val react: ReactApplicationContext = BridgeReactContext(context)
+      val app = AppContext(provider, ModuleRegistry(emptyList(), emptyList()), WeakReference(react))
+      val host = MaterialInputView(context, app)
+      val items = listOf("A", "B", "C").map { name -> InputChoice().apply { value = name; label = name } }
+      host.applyConfig(InputConfiguration().apply {
+        kind = "picker"
+        presentation = "inline"
+        inlineIndicator = "checkmark"
+        options = items
+        value = "B"
+      })
+      val list = host.getChildAt(0) as android.widget.ListView
+      assertEquals(android.widget.ListView.CHOICE_MODE_SINGLE, list.choiceMode)
+      assertEquals(1, list.checkedItemPosition)
+      host.applyConfig(InputConfiguration().apply {
+        kind = "segments"
+        fullWidth = true
+        options = items
+        value = "C"
+      })
+      val strip = host.getChildAt(0) as MaterialButtonToggleGroup
+      val width = (400 * context.resources.displayMetrics.density).toInt()
+      strip.place(width)
+      assertEquals(width, strip.width)
+      assertEquals(0, strip.spacing)
+      assertTrue(strip.getChildAt(0).right > strip.getChildAt(1).left)
+      assertEquals(strip.getChildAt(2).id, strip.checkedButtonId)
+      val pages = MaterialPageTabs(context, app).apply { dark = true; count = 7; page = 2; update() }
+      val tabs = pages.getChildAt(0) as com.google.android.material.tabs.TabLayout
+      assertEquals(7, tabs.tabCount)
+      assertEquals(2, tabs.selectedTabPosition)
+      assertTrue((0 until tabs.tabCount).all { tabs.getTabAt(it)?.icon != null })
+      val text = MaterialTextFieldView(context, app)
+      text.applyConfig(TextFieldConfiguration().apply { value = "Morning"; dark = true })
+      val layout = text.getChildAt(0) as com.google.android.material.textfield.TextInputLayout
+      assertTrue(layout.editText is com.google.android.material.textfield.TextInputEditText)
+      assertEquals("Morning", layout.editText?.text.toString())
+    }
+  }
+
+  @Test fun checkedSegmentInkAndRippleMatchMaterialThroughPressAndRelease() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       for (dark in listOf(false, true)) {
@@ -97,16 +184,15 @@ class MaterialPickerLayoutTest {
         assertTrue(Color.alpha(incoming) > 0)
         option.performClick()
         assertEquals(option.id, group.checkedButtonId)
-        val ink = option.currentTextColor
-        val fill = requireNotNull(option.backgroundTintList).getColorForState(option.drawableState, Color.TRANSPARENT)
+        val native = MaterialButton(context, null, Material.attr.materialButtonOutlinedStyle)
+        val stock = requireNotNull(native.rippleColor)
         for (state in listOf(android.R.attr.state_pressed, android.R.attr.state_focused, android.R.attr.state_hovered, 0)) {
-          val wash = ripple.getColorForState(intArrayOf(state) + option.drawableState, ripple.defaultColor)
-          assertTrue("Keep native selection feedback", Color.alpha(wash) > 0)
-          for (first in listOf(incoming, wash)) {
-            val peak = ColorUtils.compositeColors(wash, ColorUtils.compositeColors(first, fill))
-            assertTrue("Insufficient contrast for dark=$dark and state=$state",
-              ColorUtils.calculateContrast(ink, peak) >= 4.5)
-          }
+          val states = intArrayOf(state) + option.drawableState
+          assertEquals(stock.getColorForState(states, stock.defaultColor), ripple.getColorForState(states, ripple.defaultColor))
+          assertEquals(native.textColors.getColorForState(states, Color.TRANSPARENT),
+            option.textColors.getColorForState(states, Color.TRANSPARENT))
+          assertEquals(requireNotNull(native.backgroundTintList).getColorForState(states, Color.TRANSPARENT),
+            requireNotNull(option.backgroundTintList).getColorForState(states, Color.TRANSPARENT))
         }
       }
     }
@@ -313,40 +399,37 @@ class MaterialPickerLayoutTest {
     }
   }
 
-  @Test fun adjacentWheelLabelsKeepReadableInkOnTheNativeSurface() {
+  @Test fun adjacentWheelLabelsMatchTheNativeNumberPickerPixelForPixel() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       for (dark in listOf(false, true)) {
         val context = ContextThemeWrapper(runner.targetContext,
           if (dark) Material.style.Theme_Material3_Dark_NoActionBar else Material.style.Theme_Material3_Light_NoActionBar)
-        val role = MaterialTypography().apply {
-          family = "sans-serif"
-          weight = "600"
-          size = 15.0
+        val labels = arrayOf("Dining", "Movies", "Events")
+        val wheel = MaterialWheel(context, null, labels)
+        val stock = android.widget.NumberPicker(context).apply {
+          maxValue = labels.lastIndex
+          displayedValues = labels
         }
-        val wheel = MaterialWheel(context, role, arrayOf("Dining", "Movies", "Events"))
-        wheel.value = 1
-        val density = context.resources.displayMetrics.density
-        wheel.place((300 * density).toInt())
+        val width = (300 * context.resources.displayMetrics.density).toInt()
         val surface = MaterialColors.getColor(wheel, Material.attr.colorSurface)
-        val bitmap = Bitmap.createBitmap(wheel.width, wheel.height, Bitmap.Config.ARGB_8888)
-        try {
-          bitmap.eraseColor(surface)
-          wheel.draw(Canvas(bitmap))
-          val row = wheel.height / 3
-          assertTrue("The fade must stop before the resting band",
-            wheel.verticalFadingEdgeLength * 2 + (48 * density).toInt() <= row + 1)
-          for (start in listOf(0, wheel.height - row)) {
-            var peak = 1.0
-            for (y in start until start + row) {
-              for (x in wheel.width / 4 until wheel.width * 3 / 4) {
-                peak = maxOf(peak, ColorUtils.calculateContrast(bitmap.getPixel(x, y), surface))
-              }
-            }
-            assertTrue("Adjacent row $start must have readable ink in dark=$dark, peak=$peak", peak >= 4.5)
+        fun render(picker: android.widget.NumberPicker): Bitmap {
+          picker.value = 1
+          picker.place(width)
+          return Bitmap.createBitmap(picker.width, picker.height, Bitmap.Config.ARGB_8888).apply {
+            eraseColor(surface)
+            picker.draw(Canvas(this))
           }
+        }
+        val actual = render(wheel)
+        val expected = render(stock)
+        try {
+          assertEquals(stock.verticalFadingEdgeLength, wheel.verticalFadingEdgeLength)
+          assertEquals(stock.wrapSelectorWheel, wheel.wrapSelectorWheel)
+          assertTrue("Stock wheel pixels, dark=$dark", expected.sameAs(actual))
         } finally {
-          bitmap.recycle()
+          expected.recycle()
+          actual.recycle()
         }
       }
     }
@@ -572,7 +655,7 @@ class MaterialPickerLayoutTest {
               }
             })
             return when (val field = host.getChildAt(0)) {
-              is MaterialSegmentScroll -> field.group.getChildAt(1)
+              is MaterialButtonToggleGroup -> field.getChildAt(1)
               is RadioGroup -> field.getChildAt(1)
               else -> field
             }
@@ -600,7 +683,7 @@ class MaterialPickerLayoutTest {
   }
 
   @Suppress("DEPRECATION")
-  @Test fun readerFocusRequestsTheFullButtonAfterAnInputRowMovesToTheEdge() {
+  @Test fun readerFocusDoesNotMoveTheViewportWithoutAShowOnScreenRequest() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       val context = ContextThemeWrapper(runner.targetContext, inputDialogTheme(false))
@@ -636,9 +719,11 @@ class MaterialPickerLayoutTest {
           action.layout(0, 0, 210, 126)
           requests.clear()
           action.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED)
-          assertEquals(type, listOf(Rect(0, 0, 210, 126)), requests)
+          assertEquals(type, emptyList<Rect>(), requests)
           action.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
-          assertEquals(1, requests.size)
+          assertEquals(0, requests.size)
+          assertTrue(action.requestRectangleOnScreen(Rect(0, 0, 210, 126), true))
+          assertEquals(type, listOf(Rect(0, 0, 210, 126)), requests)
         }
       }
     }
@@ -825,7 +910,7 @@ class MaterialPickerLayoutTest {
   }
 
   @Suppress("DEPRECATION")
-  @Test fun inlineRadioLeavesRoomForTheContrastStrokeWhenTypeChanges() {
+  @Test fun inlineRadioKeepsMaterialTextPaddingWhenTypeChanges() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       val context = ContextThemeWrapper(runner.targetContext, inputDialogTheme(true))
@@ -856,8 +941,15 @@ class MaterialPickerLayoutTest {
           for (index in choices.indices) {
             val radio = group.getChildAt(index) as TextView
             assertTrue(radio.height >= (48 * density).toInt())
-            assertTrue(radio.totalPaddingTop >= radio.textSize / 20f)
-            assertTrue(radio.totalPaddingBottom >= radio.textSize / 20f)
+            val peer = MaterialRadioButton(radio.context).apply {
+              text = radio.text
+              typeface = radio.typeface
+              setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, radio.textSize)
+              minHeight = radio.minHeight
+              place(radio.width)
+            }
+            assertEquals(peer.totalPaddingTop, radio.totalPaddingTop)
+            assertEquals(peer.totalPaddingBottom, radio.totalPaddingBottom)
             assertEquals(index == choices.lastIndex, radio.isSelected)
           }
           if (initialHeight == 0) initialHeight = group.height
@@ -868,39 +960,28 @@ class MaterialPickerLayoutTest {
     }
   }
 
-  @Test fun inlineRadioSharesLeadingAcrossTheLineWhenOneMarkNeedsMoreRoom() {
+  @Test fun inlineRadioRetainsNativeLeadingForDiacritics() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       val context = ContextThemeWrapper(runner.targetContext, inputDialogTheme(false))
-      val label = "الأقرب أولاً"
-      val option = MaterialInlineOption(context, label).apply {
-        setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 76f)
-        fitLabel()
-      }
-      val span = (option.text as Spanned).getSpans(0, label.length, LineHeightSpan::class.java).single()
-      val ink = Rect()
-      option.paint.getTextBounds(label, 0, label.length, ink)
-      // A 4 px outline allowance fits above and below these glyphs, but
-      // the ordinary symmetric inset would touch a mark on one edge.
-      for ((above, below) in listOf(8 to 14, 14 to 8, 5 to 5)) {
-        val metrics = Paint.FontMetricsInt().apply {
-          top = ink.top - above
-          ascent = top
-          bottom = ink.bottom + below
-          descent = bottom
+      for (label in listOf("الأقرب أولاً", "أكبر خصم", "مصر مصر")) {
+        val option = MaterialInlineOption(context, label)
+        val native = MaterialRadioButton(context).apply { text = label }
+        for (button in listOf(option, native)) {
+          button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 76f)
+          button.place(1200)
         }
-        val original = metrics.bottom - metrics.top
-        span.chooseHeight(label, 0, label.length, 0, 0, metrics)
-        assertTrue(ink.top - metrics.top > 4)
-        assertTrue(metrics.bottom - ink.bottom > 4)
-        assertEquals(original - (if (above == below) 0 else 8), metrics.bottom - metrics.top)
-        assertEquals(metrics.top, metrics.ascent)
-        assertEquals(metrics.bottom, metrics.descent)
+        val text = option.text
+        assertTrue(text !is Spanned || text.getSpans(0, label.length, LineHeightSpan::class.java).isEmpty())
+        assertEquals(native.baseline, option.baseline)
+        assertEquals(native.layout.getLineAscent(0), option.layout.getLineAscent(0))
+        assertEquals(native.layout.getLineDescent(0), option.layout.getLineDescent(0))
+        assertEquals(native.layout.height, option.layout.height)
       }
     }
   }
 
-  @Test fun inlineRadioReusesOnlySpareLeadingAndRestoresWrappedLinesOnResize() {
+  @Test fun inlineRadioMatchesNativeLeadingAndWrappedLinesOnResize() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       val context = ContextThemeWrapper(runner.targetContext, inputDialogTheme(false))
@@ -909,7 +990,6 @@ class MaterialPickerLayoutTest {
       val option = MaterialInlineOption(context, label).apply {
         minHeight = (48 * density).toInt()
         textSize = 64f
-        fitLabel()
       }
       val reference = MaterialRadioButton(context).apply {
         text = label
@@ -923,8 +1003,8 @@ class MaterialPickerLayoutTest {
         reference.place(width)
         assertEquals(reference.lineCount, option.lineCount)
         assertTrue(option.height >= (48 * density).toInt())
-        assertTrue(option.totalPaddingTop >= option.textSize / 20f)
-        assertTrue(option.totalPaddingBottom >= option.textSize / 20f)
+        assertEquals(reference.totalPaddingTop, option.totalPaddingTop)
+        assertEquals(reference.totalPaddingBottom, option.totalPaddingBottom)
         if (width == wide) {
           assertEquals(1, option.lineCount)
           assertEquals(reference.height, option.height)
@@ -960,7 +1040,7 @@ class MaterialPickerLayoutTest {
             value = choices.getOrNull(selected)?.value.orEmpty()
           })
           val field = host.getChildAt(0)
-          val group = if (field is MaterialSegmentScroll) field.group else field as RadioGroup
+          val group = if (field is MaterialButtonToggleGroup) field else field as RadioGroup
           val checked = if (group is MaterialButtonToggleGroup) group.checkedButtonId
             else (group as RadioGroup).checkedRadioButtonId
           assertEquals(if (selected < 0) View.NO_ID else group.getChildAt(selected).id, checked)
@@ -1047,6 +1127,13 @@ class MaterialPickerLayoutTest {
       check("Category", emptyList(), "Category")
       check("الفئة", emptyList(), "الفئة")
       check("الفئة", listOf("مطاعم", "أفلام"), "أفلام")
+      val options = listOf("Day", "Night").map { item -> InputChoice().apply { value = item; label = item } }
+      for (value in listOf("Night", "missing", "Night")) {
+        host.applyConfig(InputConfiguration().apply {
+          kind = "picker"; presentation = "wheel"; this.options = options; this.value = value
+        })
+        assertEquals(if (value == "Night") 1 else 0, (host.getChildAt(0) as MaterialWheel).value)
+      }
       check("Category", emptyList(), "Category")
     }
   }
@@ -1506,7 +1593,13 @@ class MaterialPickerLayoutTest {
             val target = bounds(root.findViewById(id))
             assertTrue("Missing or clipped control $id at $target in $window", !target.isEmpty && window.contains(target))
             assertTrue("Control $id at $target overlaps dial $dial", !Rect.intersects(target, dial))
-            assertTrue("Control $id at $target overlaps $controls", controls.none { Rect.intersects(it, target) })
+            for (existing in controls) {
+              val overlap = Rect(existing)
+              if (overlap.intersect(target)) {
+                assertEquals(Material.id.material_clock_period_pm_button, id)
+                assertEquals(root.findViewById<MaterialButton>(id).strokeWidth, overlap.height())
+              }
+            }
             controls.add(target)
           }
           assertEquals(Material.id.material_clock_period_pm_button, group.checkedButtonId)
@@ -1750,7 +1843,8 @@ class MaterialPickerLayoutTest {
         assertEquals(2, group.childCount)
         assertTrue(group.height > 0)
         val periods = listOf(group.getChildAt(0), group.getChildAt(1)).sortedBy { it.left }
-        assertTrue(periods.first().right <= periods.last().left)
+        assertEquals("Material shares one outline at the seam", periods.first().right -
+          (periods.first() as MaterialButton).strokeWidth, periods.last().left)
         assertEquals(listOf(pm), group.checkedButtonIds)
         assertTrue(group.findViewById<MaterialButton>(pm).isChecked)
         for (id in listOf(am, pm)) {
@@ -1795,7 +1889,7 @@ class MaterialPickerLayoutTest {
         root.place(available)
         val left = group.findViewById<MaterialButton>(pm)
         val right = group.findViewById<MaterialButton>(am)
-        assertTrue(left.right <= right.left)
+        assertEquals(left.right - minOf(left.strokeWidth, right.strokeWidth), right.left)
         assertTrue(left.isChecked)
         for (button in listOf(left, right)) {
           val rect = RectF(0f, 0f, button.width.toFloat(), button.height.toFloat())
@@ -1813,7 +1907,7 @@ class MaterialPickerLayoutTest {
     }
   }
 
-  @Test fun selectedClockPeriodsKeepReadableInkDuringTransitions() {
+  @Test fun selectedClockPeriodsRetainMaterialInkDuringTransitions() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       val base = runner.targetContext
@@ -1836,9 +1930,9 @@ class MaterialPickerLayoutTest {
           clock.place((600 * context.resources.displayMetrics.density).toInt())
           val am = Material.id.material_clock_period_am_button
           val pm = Material.id.material_clock_period_pm_button
-          val press = android.util.TypedValue()
-          context.resources.getValue(Material.dimen.m3_ripple_pressed_alpha, press, true)
-          val pressAlpha = kotlin.math.ceil(press.float * 255).toInt()
+          val peer = LayoutInflater.from(context).inflate(Material.layout.material_timepicker_dialog, FrameLayout(context), false)
+          val stockGroup = peer.findViewById<MaterialButtonToggleGroup>(Material.id.material_clock_period_toggle)
+          stockGroup.check(pm)
           group.check(pm)
           for (id in listOf(am, pm, am)) {
             val button = group.findViewById<MaterialButton>(id)
@@ -1851,11 +1945,13 @@ class MaterialPickerLayoutTest {
             assertEquals(listOf(id), group.checkedButtonIds)
             val checked = wash()
             assertTrue(Color.alpha(incoming) > 0 && Color.alpha(checked) > 0)
-            assertTrue(Color.alpha(incoming) + Color.alpha(checked) <= pressAlpha)
-            val fill = requireNotNull(button.backgroundTintList).getColorForState(button.drawableState, Color.TRANSPARENT)
-            val peak = ColorUtils.compositeColors(checked, ColorUtils.compositeColors(incoming, fill))
-            assertTrue("Period contrast under press for dark=$dark, orientation=$layoutOrientation, id=$id",
-              ColorUtils.calculateContrast(button.currentTextColor, peak) >= 4.5)
+            val native = stockGroup.findViewById<MaterialButton>(id) ?: MaterialButton(context, null, Material.attr.materialButtonOutlinedStyle)
+            val stock = requireNotNull(native.rippleColor)
+            val state = intArrayOf(android.R.attr.state_pressed) + button.drawableState
+            assertEquals(stock.getColorForState(state, stock.defaultColor), checked)
+            assertEquals(native.textColors.getColorForState(button.drawableState, Color.TRANSPARENT), button.currentTextColor)
+            assertEquals(requireNotNull(native.backgroundTintList).getColorForState(button.drawableState, Color.TRANSPARENT),
+              requireNotNull(button.backgroundTintList).getColorForState(button.drawableState, Color.TRANSPARENT))
           }
         }
       }
@@ -1885,9 +1981,9 @@ class MaterialPickerLayoutTest {
         fitMaterialPickerLayout(root, InputConfiguration())
         clock.place(736)
         assertTrue(am.height >= 126 && pm.height >= 126)
-        assertTrue(am.bottom < pm.top)
+        assertEquals(am.bottom - minOf(am.strokeWidth, pm.strokeWidth), pm.top)
         assertTrue(pm.bottom <= group.height)
-        assertEquals(253, group.height)
+        assertEquals(am.height + pm.height, group.height)
         assertEquals(group.height, clock.findViewById<View>(Material.id.material_clock_display_and_toggle).height)
       }
     }

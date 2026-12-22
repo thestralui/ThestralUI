@@ -1,4 +1,4 @@
-import { GlassButton } from './GlassButton'
+import { GlassButton, usesUIKitButton } from './GlassButton'
 import type { MenuItem } from './menuModel'
 import type { GlassButtonProps } from './types'
 
@@ -42,7 +42,9 @@ export function PopUpButton({
     <GlassButton
       {...props}
       title={choice?.title ?? props.title}
-      systemImage={choice?.systemImage ?? props.systemImage}
+      systemImage={
+        usesUIKitButton ? props.systemImage : (choice?.systemImage ?? props.systemImage)
+      }
       menu={items}
       menuSelection={choice ? 'single' : undefined}
     />

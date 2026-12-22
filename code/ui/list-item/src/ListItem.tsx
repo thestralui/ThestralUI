@@ -1,3 +1,4 @@
+import { ControlInput, guardDrawnControl } from '@thestralui/web'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { labelTruncation } from '@thestralui/helpers-thestralui/labelTruncation'
 import { getThemedIconSize, useGetThemedIcon } from '@thestralui/helpers-thestralui'
@@ -92,6 +93,7 @@ export type ListItemIconProps = {
  */
 type ListItemConsumedProps = {
   /** A controlled choice row with a platform selection accessory. */
+  native?: boolean
   checked?: boolean
   children?: ReactNode
   icon?: IconProp
@@ -151,6 +153,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   const {
     children,
     checked,
+    native,
     icon,
     iconAfter,
     iconSize,
@@ -263,29 +266,47 @@ export function useListItem<Props extends ListItemBehaviorProps>(
             wrappedChildren
           )}
           {iconAfter ? getThemedIcon(iconAfter) : null}
-          {checked !== undefined && (
-            <View
-              aria-hidden
-              accessible={false}
-              pointerEvents="none"
-              width={20}
-              height={20}
-              flexShrink={0}
-              alignItems="center"
-              justifyContent="center"
-              borderWidth={isAndroid ? 2 : 0}
-              borderRadius={isAndroid ? '1' : 0}
-              borderColor="color"
-              backgroundColor={isAndroid && checked ? 'color' : 'transparent'}
-            >
-              {checked && (
-                <ControlSymbol
-                  name="check"
-                  color={isAndroid ? 'background' : 'color'}
-                  size={isAndroid ? 14 : 20}
-                />
-              )}
+          {checked !== undefined &&
+          native &&
+          process.env.THESTRALUI_TARGET === 'native' ? (
+            <View aria-hidden accessible={false} pointerEvents="none">
+              <ControlInput
+                component="ListItem"
+                value={checked}
+                disabled={!!host.disabled}
+                pointerEvents="none"
+              />
             </View>
+          ) : (
+            checked !== undefined &&
+            guardDrawnControl(
+              'ListItem',
+              'same-style checked accessory',
+              native ? 'native' : 'same-style'
+            ) && (
+              <View
+                aria-hidden
+                accessible={false}
+                pointerEvents="none"
+                width={20}
+                height={20}
+                flexShrink={0}
+                alignItems="center"
+                justifyContent="center"
+                borderWidth={isAndroid ? 2 : 0}
+                borderRadius={isAndroid ? '1' : 0}
+                borderColor="color"
+                backgroundColor={isAndroid && checked ? 'color' : 'transparent'}
+              >
+                {checked && (
+                  <ControlSymbol
+                    name="check"
+                    color={isAndroid ? 'background' : 'color'}
+                    size={isAndroid ? 14 : 20}
+                  />
+                )}
+              </View>
+            )
           )}
         </>
       ),

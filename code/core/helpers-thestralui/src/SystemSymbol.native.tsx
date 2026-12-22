@@ -1,18 +1,9 @@
-import type { ComponentType } from 'react'
-import { Platform } from 'react-native'
+import { nativeControlView } from '@thestralui/native'
+import { getNativeCapabilities } from '@thestralui/web'
+import { processColor } from 'react-native'
 import type { SystemSymbolProps } from './systemSymbolTypes'
 
-let SymbolHost: ComponentType<any> | undefined
-if (Platform.OS === 'ios' && (globalThis as any).expo?.modules?.ThestralAppearance) {
-  try {
-    SymbolHost = require('expo-modules-core').requireNativeViewManager(
-      'ThestralAppearance',
-      'SystemSymbolView'
-    )
-  } catch {
-    // Existing app binaries can use the supplied icon.
-  }
-}
+const SymbolHost = nativeControlView('SystemSymbol')
 
 export function SystemSymbol({
   name,
@@ -21,21 +12,21 @@ export function SystemSymbol({
   weight,
   effect,
   trigger,
-  children,
   testID,
 }: SystemSymbolProps & { testID?: string }) {
-  if (!SymbolHost) return <>{children}</>
+  const android = getNativeCapabilities().platform === 'android'
   return (
     <SymbolHost
       testID={testID}
       symbolName={name}
       pointSize={size}
-      ink={color}
+      ink={android && typeof color === 'string' ? processColor(color) : color}
       weight={weight}
       effect={effect}
       trigger={trigger == null ? undefined : String(trigger)}
       accessible={false}
       accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
       style={{ width: size, height: size }}
     />

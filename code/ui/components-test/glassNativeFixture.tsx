@@ -3,7 +3,7 @@ import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
 import type { RefProp, ThestralUIElement } from '@thestralui/core'
 import type { GlassProps } from '@thestralui/glass'
 import { createElement, type FunctionComponent, type ReactNode } from 'react'
-import { afterEach, beforeEach, expect, onTestFinished, vi } from 'vitest'
+import { beforeEach, expect, onTestFinished, vi } from 'vitest'
 import TestRenderer, { act, type ReactTestInstance } from 'react-test-renderer'
 
 const a11y = vi.hoisted(() => {
@@ -57,10 +57,13 @@ export function mockGlassPlatform(os: 'android' | 'ios') {
   const { Platform } = require('react-native')
   const original = { OS: Platform.OS, Version: Platform.Version }
   vi.stubEnv('TEST_NATIVE_PLATFORM', os)
+  // A new simulated device also has a distinct Expo module registry.
+  vi.stubGlobal('expo', { modules: { ...(globalThis as any).expo?.modules } })
   Object.assign(Platform, { OS: os, Version: os === 'android' ? 36 : '18.0' })
   onTestFinished(() => {
     Object.assign(Platform, original)
     vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
   })
 }
 
@@ -77,6 +80,7 @@ vi.mock('react-native', async (load) => {
       const rgba = normalizeCSSColor(color)
       return rgba == null ? null : ((rgba << 24) | (rgba >>> 8)) >>> 0
     },
+    findNodeHandle: (view: { nativeTag: number }) => view.nativeTag,
     I18nManager: { isRTL: false },
     StyleSheet: {
       ...rn.StyleSheet,
@@ -108,7 +112,10 @@ type ConfiguredGlass = typeof import('@thestralui/glass').Glass &
   FunctionComponent<ConfiguredGlassProps>
 
 // The native entry captures optional host components when its module loads.
-export async function loadGlass(
+export const loadGlass = renderDesign.bind(null, 'native')
+export const loadSameStyle = renderDesign.bind(null, 'same-style')
+async function renderDesign(
+  design: 'native' | 'same-style',
   natives?: Natives,
   theme: 'light' | 'dark' = 'light',
   glassStyle?: 'clear' | 'regular',
@@ -126,12 +133,25 @@ export async function loadGlass(
   createNodeMock?: TestRenderer.TestRendererOptions['createNodeMock']
 ) {
   vi.resetModules()
-  if (natives) {
+  const sameStyle = design === 'same-style'
+  if (sameStyle) {
+    vi.doMock('../glass/dist/esm/sameStyleEffects.native.js', () => ({
+      loadStyleEffects: () => natives ?? {},
+    }))
+  }
+  if (
+    natives &&
+    !sameStyle &&
+    Object.keys(natives).some((name) => name !== 'BlurTargetView' && name !== 'BlurView')
+  ) {
     vi.doMock('../glass/dist/esm/nativeModules.native.js', () => ({
       // Expo exports components which forward their props and children to native views.
       loadGlassModules: () =>
         Object.fromEntries(
-          Object.entries(natives).map(([name, host]) => [
+          Object.entries({
+            ...(natives.GlassView && { GlassContainer: 'GlassContainer' }),
+            ...natives,
+          }).map(([name, host]) => [
             name,
             (props: Record<string, unknown>) => createElement(host, props),
           ])
@@ -143,9 +163,15 @@ export async function loadGlass(
   // Keep the provider and component in the same module instance after a reset.
   const { ThestralUIProvider, createThestralUI, View } =
     entry ?? (await import('@thestralui/core'))
-  const { Glass } = entry ?? (await import('@thestralui/glass'))
+  const { Glass } =
+    entry ??
+    (sameStyle
+      ? await import('@thestralui/glass/same-style')
+      : await import('@thestralui/glass'))
   const nativeControls = natives?.BlurTargetView
-    ? await import('@thestralui/glass/native')
+    ? sameStyle
+      ? await import('@thestralui/glass/same-style')
+      : await import('@thestralui/glass/native')
     : undefined
   const config = createThestralUI({
     ...base,
@@ -162,6 +188,7 @@ export async function loadGlass(
       ),
       darkness: base.themes.light,
       light_brand: { ...base.themes.light, accent: '#5b3fff' },
+      light_v6: { ...base.themes.light, 'accent-background': '#123456' },
       dark_brand: { ...base.themes.dark, accent: '#6b51ff' },
       dark_brand_local: { ...base.themes.dark, accent: '#f13e75' },
       light: {
@@ -218,7 +245,10 @@ export async function loadGlass(
       {
         createNodeMock:
           createNodeMock ??
-          ((node) => (node.type === 'BlurTargetView' ? { nativeTag: 42 } : null)),
+          ((node) =>
+            ['BlurTargetView', 'MaterialBackdropView'].includes(String(node.type))
+              ? { nativeTag: 42 }
+              : null),
       }
     )
   })
@@ -271,7 +301,9 @@ export const layoutFrame = (deliver: () => void) =>
 
 export async function expectCapsuleAfterResize(host: 'GlassView' | 'BlurView' | 'View') {
   const onLayout = vi.fn()
-  const { tree, find, style, tintLayers } = await loadGlass(
+  const { tree, find, style, tintLayers } = await (
+    host === 'GlassView' ? loadGlass : loadSameStyle
+  )(
     host === 'View' ? {} : host === 'BlurView' ? nativeBlur : { GlassView: host },
     'light',
     'regular',
@@ -293,14 +325,17 @@ export async function expectCapsuleAfterResize(host: 'GlassView' | 'BlurView' | 
       await layoutFrame(() => frame.props.onLayout(event))
       expect(onLayout).toHaveBeenLastCalledWith(event)
       expect(style(frame)).toMatchObject({
-        overflow: 'hidden',
+        overflow: host === 'GlassView' ? 'visible' : 'hidden',
         borderTopLeftRadius: radius,
         borderTopRightRadius: radius,
         borderBottomLeftRadius: radius,
         borderBottomRightRadius: radius,
       })
       if (host === 'GlassView') expect(tintLayers(frame)).toHaveLength(0)
-      if (host === 'BlurView') {
+      if (host === 'BlurView' && process.env.TEST_NATIVE_PLATFORM === 'android') {
+        expect(tintLayers(frame)).toHaveLength(0)
+        expect(style(frame).backgroundColor).toBeUndefined()
+      } else if (host === 'BlurView') {
         const tint = style(tintLayers(frame)[0])
         expect(tint.overflow).toBeUndefined()
         expect(tint.borderTopLeftRadius).toBeUndefined()
@@ -340,8 +375,4 @@ beforeEach(() => {
   a11y.initial = false
   a11y.contrastInitial = Promise.resolve(false)
   a11y.contrastEvents.clear()
-})
-
-afterEach(() => {
-  delete (globalThis as any).expo
 })

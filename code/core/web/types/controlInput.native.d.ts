@@ -1,0 +1,5 @@
+import { type ReactElement } from 'react';
+import type { InputProps } from './controlInput.js';
+/** Shared by the composable UI primitives, which must not import their skins. */
+export declare function ControlInput({ component, ref, onLayout, style, pointerEvents, onChange, ...props }: InputProps): ReactElement | null;
+//# sourceMappingURL=controlInput.native.d.ts.map

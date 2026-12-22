@@ -3,6 +3,7 @@ import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { TypographyProvider } from '@thestralui/web/typography'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
+import { SameStyle } from '../glass/src/drawnDesign'
 import { PortableMap } from '../glass/src/PortableMap'
 import { settleApplePayment } from '../glass/src/applePayment'
 
@@ -61,16 +62,12 @@ test('declines, transport failures and dismissed sheets never approve the bill',
 })
 
 test('the native bridge preserves service, map and photo identities across actions and source changes', async () => {
-  const path = require.resolve('expo-modules-core'),
-    previous = require.cache[path]
-  const { Module } = require('node:module')
-  const expo = new Module(path)
-  expo.exports = { requireNativeViewManager: (_module: string, name: string) => name }
-  require.cache[path] = expo
   const signIn = vi.fn(async () => ({ user: 'verified' })),
     addPass = vi.fn(async () => true),
     choosePhoto = vi.fn(async () => 'new')
-  vi.stubGlobal('expo', { modules: { ThestralPlaces: { signIn, addPass, choosePhoto } } })
+  const servicesModule = (globalThis as any).expo.modules.ThestralPlaces
+  const original = Object.getOwnPropertyDescriptors(servicesModule)
+  Object.assign(servicesModule, { signIn, addPass, choosePhoto })
   let tree: ReturnType<typeof create> | undefined
   try {
     const services = await import('../glass/src/SystemServices.native')
@@ -84,6 +81,7 @@ test('the native bridge preserves service, map and photo identities across actio
       <ThestralUIProvider config={config} defaultTheme="light">
         <services.SystemServiceButton
           kind="appleWallet"
+          style={{ height: 46 }}
           disabled={disabled}
           onPress={press}
         />
@@ -109,8 +107,10 @@ test('the native bridge preserves service, map and photo identities across actio
     const host = (name: string) => mounted.root.findByType(name as any)
     expect(host('ServiceButtonView').props).toMatchObject({
       kind: 'appleWallet',
+      preferredHeight: 46,
       enabled: true,
     })
+    expect(host('ServiceButtonView').props.appearance).toBeUndefined()
     host('ServiceButtonView').props.onActivate()
     expect(press).toHaveBeenCalledOnce()
     expect(host('PlaceMapView').props).toMatchObject({
@@ -140,6 +140,7 @@ test('the native bridge preserves service, map and photo identities across actio
     await act(async () => mounted.update(element('new', true)))
     expect(host('PairedPhotoView').props.style.opacity).toBe(0)
     expect(host('ServiceButtonView').props.enabled).toBe(false)
+    expect(host('ServiceButtonView').props.onActivate).toBeUndefined()
     await expect(services.signInWithApple()).resolves.toEqual({ user: 'verified' })
     await expect(services.chooseLivePhoto()).resolves.toBe('new')
     await services.addWalletPass('https://merchant.example/pass')
@@ -148,13 +149,12 @@ test('the native bridge preserves service, map and photo identities across actio
     expect(addPass).toHaveBeenLastCalledWith(null)
   } finally {
     await act(async () => tree?.unmount())
-    vi.unstubAllGlobals()
-    if (previous) require.cache[path] = previous
-    else delete require.cache[path]
+    for (const key of ['signIn', 'addPass', 'choosePhoto']) delete servicesModule[key]
+    Object.defineProperties(servicesModule, original)
   }
 })
 
-test('portable cluster counters contain enlarged text with the touch target centered on the place', async () => {
+test('same-style portable cluster counters contain enlarged text with the touch target centered on the place', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   const place = { latitude: 19, longitude: 72 }
   const markers = [
@@ -166,12 +166,14 @@ test('portable cluster counters contain enlarged text with the touch target cent
     tree = create(
       <ThestralUIProvider config={config} defaultTheme="light">
         <TypographyProvider scale={3} language="ar">
-          <PortableMap
-            label="Nearby"
-            testID="map-check"
-            center={place}
-            markers={markers}
-          />
+          <SameStyle>
+            <PortableMap
+              label="Nearby"
+              testID="map-check"
+              center={place}
+              markers={markers}
+            />
+          </SameStyle>
         </TypographyProvider>
       </ThestralUIProvider>
     )
@@ -207,4 +209,39 @@ test('portable cluster counters contain enlarged text with the touch target cent
   expect(creditContainer().props.position).toBe('relative')
   expect(marker.props.top + marker.props.minHeight / 2).toBe(85)
   await act(async () => tree.unmount())
+})
+
+test('PassKit can retry a declined charge with a fresh authorization on the same sheet', async () => {
+  const second = {
+    ...authorization,
+    authorizationID: 'retry',
+    transactionIdentifier: 'second',
+  }
+  const host = {
+    startPayment: vi.fn(async () => authorization),
+    finishPayment: vi.fn(async (id: string, accepted: boolean) =>
+      id === 'sheet' ? second : accepted
+    ),
+    cancelPayment: vi.fn(async () => {}),
+  }
+  const process = vi.fn(
+    async (payment: typeof token) => payment.transactionIdentifier === 'second'
+  )
+  await expect(settleApplePayment(host, request, process)).resolves.toBe(true)
+  expect(host.startPayment).toHaveBeenCalledTimes(1)
+  expect(host.finishPayment.mock.calls).toEqual([
+    ['sheet', false],
+    ['retry', true],
+  ])
+  expect(process.mock.calls).toEqual([
+    [token],
+    [{ ...token, transactionIdentifier: 'second' }],
+  ])
+  await expect(
+    settleApplePayment(host, request, async () => {
+      throw Error('transport')
+    })
+  ).rejects.toThrow('transport')
+  expect(host.cancelPayment).toHaveBeenCalledWith('sheet')
+  expect(host.finishPayment).toHaveBeenCalledTimes(2)
 })

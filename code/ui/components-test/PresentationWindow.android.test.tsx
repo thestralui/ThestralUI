@@ -1,3 +1,4 @@
+import { getNativeCapabilities } from '@thestralui/constants'
 import { isNativeHost } from './nativeRendererHost'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
@@ -5,7 +6,7 @@ import {
   ActionPresentationProvider,
   useActionPresentation,
   type PresentationActions,
-} from '@thestralui/glass/action'
+} from '@thestralui/glass/same-style'
 import { PortalProvider } from '@thestralui/portal'
 import { PresentationButton } from '../glass/src/PresentationButton'
 import { createRef, useImperativeHandle } from 'react'
@@ -21,11 +22,12 @@ vi.mock('react-native', async (load) => {
     findNodeHandle: (host: { tag: number }) => host.tag,
     useWindowDimensions: () => ({ width: 393, height: 852, scale: 3, fontScale: 1 }),
     BackHandler: { addEventListener: () => ({ remove() {} }) },
-    Share: { share: openChooser, sharedAction: 'shared' },
   }
 })
 
-test('keeps the share preview and its actions inside an Android dialog window until dismissal', async () => {
+getNativeCapabilities().modules.ThestralMaterial.shareText = openChooser
+
+test('same-style · keeps the share preview and its actions inside an Android dialog window until dismissal', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   const api = createRef<PresentationActions>()
   function Venue() {
@@ -35,6 +37,7 @@ test('keeps the share preview and its actions inside an Android dialog window un
   }
   let tree!: ReturnType<typeof create>
   const request = {
+    direct: false,
     title: 'Dinner',
     items: [{ type: 'text' as const, value: 'Amber Window' }],
   }
@@ -56,6 +59,10 @@ test('keeps the share preview and its actions inside an Android dialog window un
         prepareShareText,
       },
     },
+  })
+  Object.assign(getNativeCapabilities().modules.ThestralMaterial, {
+    selectShareText,
+    prepareShareText,
   })
   const windows = () =>
     tree.root.findAll((node) => isNativeHost(node, 'MaterialPresentationWindow'))
@@ -116,7 +123,10 @@ test('keeps the share preview and its actions inside an Android dialog window un
       tree.root.findAllByProps({ testID: 'venue-behind-preview' }).length
     ).toBeGreaterThan(0)
 
-    const chooser = Promise.withResolvers<{ action: string }>()
+    const chooser = Promise.withResolvers<{
+      completed: boolean
+      activityType: string | null
+    }>()
     openChooser.mockReturnValueOnce(chooser.promise)
     await act(async () => {
       result = start()
@@ -132,7 +142,7 @@ test('keeps the share preview and its actions inside an Android dialog window un
     await act(async () => windows()[0].props.onRequestClose())
     expect(windows()).toHaveLength(1)
     await act(async () => {
-      chooser.resolve({ action: 'shared' })
+      chooser.resolve({ completed: true, activityType: null })
       await selection
     })
     await expect(result).resolves.toEqual({ completed: true, activityType: null })
@@ -145,7 +155,7 @@ test('keeps the share preview and its actions inside an Android dialog window un
   }
 })
 
-test('Android shares the full payload while showing a matching first item as one selectable heading', async () => {
+test('same-style · Android shares the full payload while showing a matching first item as one selectable heading', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   const api = createRef<PresentationActions>()
   function Venue() {
@@ -156,7 +166,7 @@ test('Android shares the full payload while showing a matching first item as one
   let tree!: ReturnType<typeof create>
   const title = 'Amber Window'
   const url = 'outing://detail/1'
-  openChooser.mockReset().mockResolvedValue({ action: 'shared' })
+  openChooser.mockReset().mockResolvedValue({ completed: true, activityType: null })
   try {
     await act(async () => {
       tree = create(
@@ -171,6 +181,7 @@ test('Android shares the full payload while showing a matching first item as one
     })
     await act(async () => {
       void api.current!.share({
+        direct: false,
         title,
         items: [
           { type: 'text', value: title },
@@ -191,14 +202,14 @@ test('Android shares the full payload while showing a matching first item as one
       .findAllByProps({ testID: 'share-items' })
       .find((node) => typeof node.props.onPress === 'function')!
     await act(async () => send.props.onPress())
-    expect(openChooser.mock.calls[0][0]).toEqual({ title, message: title + '\n' + url })
+    expect(openChooser).toHaveBeenCalledExactlyOnceWith(title, title + '\n' + url, [])
   } finally {
     if (tree) await act(async () => tree.unmount())
   }
 })
 
 test.each(['light', 'dark'] as const)(
-  'paints a theme-foreground ring on Android input focus in %s appearance',
+  'same-style · paints a theme-foreground ring on Android input focus in %s appearance',
   async (appearance) => {
     const config = createThestralUI(getDefaultThestralUIConfig('native'))
     let tree!: ReturnType<typeof create>
@@ -235,7 +246,7 @@ test.each(['light', 'dark'] as const)(
   }
 )
 
-test('a repeated share and a queued Cancel cannot race the active Android chooser', async () => {
+test('same-style · a repeated share and a queued Cancel cannot race the active Android chooser', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   const api = createRef<PresentationActions>()
   function Venue() {
@@ -248,7 +259,10 @@ test('a repeated share and a queued Cancel cannot race the active Android choose
     tree.root
       .findAllByProps({ testID: id })
       .find((node) => typeof node.props.onPress === 'function')!.props.onPress
-  const chooser = Promise.withResolvers<{ action: string }>()
+  const chooser = Promise.withResolvers<{
+    completed: boolean
+    activityType: string | null
+  }>()
   openChooser.mockReset().mockReturnValue(chooser.promise)
   try {
     await act(async () => {
@@ -265,6 +279,7 @@ test('a repeated share and a queued Cancel cannot race the active Android choose
     let result!: ReturnType<PresentationActions['share']>
     await act(async () => {
       result = api.current!.share({
+        direct: false,
         title: 'Dinner',
         items: [{ type: 'text', value: 'Amber Window' }],
       })
@@ -284,7 +299,7 @@ test('a repeated share and a queued Cancel cannot race the active Android choose
     expect(openChooser).toHaveBeenCalledOnce()
     expect(action('share-items')).toBeDefined()
     await act(async () => {
-      chooser.resolve({ action: 'shared' })
+      chooser.resolve({ completed: true, activityType: null })
       await result
     })
     await expect(result).resolves.toEqual({ completed: true, activityType: null })
@@ -303,12 +318,12 @@ test('a repeated share and a queued Cancel cannot race the active Android choose
     await act(async () => action('next-place')())
     await expect(next).resolves.toEqual({ action: 'next-place', values: {} })
   } finally {
-    chooser.resolve({ action: 'shared' })
+    chooser.resolve({ completed: true, activityType: null })
     if (tree) await act(async () => tree.unmount())
   }
 })
 
-test('an old dialog action cannot finish its replacement or leak its edited fields', async () => {
+test('same-style · an old dialog action cannot finish its replacement or leak its edited fields', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   const api = createRef<PresentationActions>()
   function Venue() {
@@ -398,7 +413,7 @@ async function openPresentationHost() {
   }
 }
 
-test('a displayed Android sheet returns the action shown even if the caller reuses the object', async () => {
+test('same-style · a displayed Android sheet returns the action shown even if the caller reuses the object', async () => {
   const host = await openPresentationHost()
   const choice = { id: 'keep', title: 'Keep' }
   try {
@@ -415,11 +430,16 @@ test('a displayed Android sheet returns the action shown even if the caller reus
   }
 })
 
-test('the Android chooser sends only the content shown in the preview', async () => {
+test('same-style · the Android chooser sends only the content shown in the preview', async () => {
   const host = await openPresentationHost()
   const item = { type: 'text' as const, value: 'Public venue' }
-  const request = { title: 'Venue', items: [item], excludedActivityTypes: ['private'] }
-  openChooser.mockReset().mockResolvedValue({ action: 'shared' })
+  const request = {
+    direct: false,
+    title: 'Venue',
+    items: [item],
+    excludedActivityTypes: ['private'],
+  }
+  openChooser.mockReset().mockResolvedValue({ completed: true, activityType: null })
   try {
     await act(async () => {
       void host.api.share(request)
@@ -430,16 +450,15 @@ test('the Android chooser sends only the content shown in the preview', async ()
     request.title = 'Replaced'
     request.excludedActivityTypes.length = 0
     await act(async () => send())
-    expect(openChooser).toHaveBeenCalledExactlyOnceWith(
-      { title: 'Venue', message: 'Public venue' },
-      { excludedActivityTypes: ['private'] }
-    )
+    expect(openChooser).toHaveBeenCalledExactlyOnceWith('Venue', 'Public venue', [
+      'private',
+    ])
   } finally {
     await host.unmount()
   }
 })
 
-test('two Android editor events and Apply in one turn retain the latest value of each field', async () => {
+test('same-style · two Android editor events and Apply in one turn retain the latest value of each field', async () => {
   const host = await openPresentationHost()
   try {
     let result!: ReturnType<PresentationActions['alert']>
@@ -467,12 +486,12 @@ test('two Android editor events and Apply in one turn retain the latest value of
   }
 })
 
-test('a queued Android share action cannot open the chooser after its provider unmounts', async () => {
+test('same-style · a queued Android share action cannot open the chooser after its provider unmounts', async () => {
   const host = await openPresentationHost()
-  openChooser.mockReset().mockResolvedValue({ action: 'shared' })
+  openChooser.mockReset().mockResolvedValue({ completed: true, activityType: null })
   let result!: ReturnType<PresentationActions['share']>
   await act(async () => {
-    result = host.api.share({ items: [{ type: 'text', value: 'Venue' }] })
+    result = host.api.share({ direct: false, items: [{ type: 'text', value: 'Venue' }] })
   })
   const send = host.action('share-items')
   await host.unmount()
@@ -481,9 +500,9 @@ test('a queued Android share action cannot open the chooser after its provider u
   expect(openChooser).not.toHaveBeenCalled()
 })
 
-test('a retained Android presentation API dismisses requests after navigation', async () => {
+test('same-style · a retained Android presentation API dismisses requests after navigation', async () => {
   const host = await openPresentationHost()
-  openChooser.mockReset().mockResolvedValue({ action: 'shared' })
+  openChooser.mockReset().mockResolvedValue({ completed: true, activityType: null })
   await host.unmount()
   const items = [{ type: 'text' as const, value: 'Previous account' }]
   const actions = [{ id: 'delete', title: 'Delete' }]

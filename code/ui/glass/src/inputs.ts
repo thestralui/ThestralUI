@@ -19,3 +19,5 @@ export type {
   SystemToggleProps,
   SystemColorWellProps,
 } from './inputControlTypes'
+export { SystemTextField } from './SystemTextField'
+export type { SystemTextFieldProps } from './inputControlTypes'

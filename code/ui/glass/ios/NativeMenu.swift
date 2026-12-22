@@ -13,8 +13,10 @@ final class NativeMenu {
     requests.removeValue(forKey: request)?(items)
   }
 
-  func makeMenu(onAction: @escaping Action, onDeferred: @escaping Deferred) -> UIMenu {
-    UIMenu(children: Self.elements(items, onAction: onAction, onDeferred: onDeferred))
+  func makeMenu(singleSelection: Bool = false, onAction: @escaping Action,
+                onDeferred: @escaping Deferred) -> UIMenu {
+    UIMenu(options: singleSelection ? .singleSelection : [],
+           children: Self.elements(items, onAction: onAction, onDeferred: onDeferred))
   }
 
   private static func elements(
@@ -54,6 +56,7 @@ final class NativeMenu {
         let action = UIAction(title: title, image: image, identifier: .init(identifier),
                               attributes: attributes, state: state) { _ in onAction(id) }
         action.accessibilityIdentifier = identifier
+        if let label = node["accessibilityLabel"] as? String { action.accessibilityLabel = label }
         return action
       }
     }

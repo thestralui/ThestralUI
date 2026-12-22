@@ -7,7 +7,6 @@ public final class ThestralPresentationModule: Module {
 
   public func definition() -> ModuleDefinition {
     Name("ThestralPresentation")
-    Constant("contentAvailable") { true }
     View(PresentationContentView.self) {
       Events("onViewport", "onSelectedPosition", "onRemoved")
       Prop("kind") { (view, kind: String?) in view.isPopover = kind == "popover" }
@@ -20,11 +19,14 @@ public final class ThestralPresentationModule: Module {
         view.points = PresentationDetents(points ?? [])
       }
       Prop("position") { (view, value: Int) in view.position = value }
+      Prop("dismissOnOverlayPress") { (view, allowed: Bool?) in view.dismissOnOverlayPress = allowed ?? true }
       Prop("dismissible") { (view, value: Bool) in view.dismissible = value }
       Prop("disableDrag") { (view, value: Bool) in view.locked = value }
       Prop("anchorID") { (view, id: String?) in view.anchorID = id }
       Prop("anchorTag") { (view, tag: Int?) in view.anchorTag = tag }
       Prop("anchorRect") { (view, rect: CGRect?) in view.anchorRect = rect }
+      Prop("fitWidth") { (view, width: CGFloat?) in view.fitWidth = width ?? .zero }
+      Prop("showsGrabber") { (view, visible: Bool?) in view.showsGrabber = visible }
       Prop("fitHeight") { (view, height: CGFloat?) in view.fitHeight = height ?? .zero }
       OnViewDidUpdateProps { view in view.scheduleUpdate() }
     }
@@ -59,6 +61,16 @@ public final class ThestralPresentationModule: Module {
         session.fail(error)
       }
     }
+  }
+}
+
+// Parent-driven dismissal does not call UIAdaptivePresentationControllerDelegate.
+// Observe window removal without replacing UIKit's alert or activity delegates.
+private final class PresentationLifetime: UIView {
+  var detached: (() -> Void)?
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    if window == nil { DispatchQueue.main.async { [weak self] in self?.detached?() } }
   }
 }
 
@@ -108,7 +120,37 @@ private final class PresentationSession: NSObject, UIPopoverPresentationControll
       return
     }
     SystemPresentations.prepare(controller, anchorID: anchor, host: host.view, dismissal: self)
-    host.present(controller, animated: true)
+    let lifetime = PresentationLifetime()
+    lifetime.isUserInteractionEnabled = false
+    lifetime.detached = { [weak self, weak controller] in
+      guard let controller, controller.viewIfLoaded?.window == nil else { return }
+      if let transition = controller.transitionCoordinator,
+         transition.animate(alongsideTransition: nil, completion: { [weak self] context in
+           if !context.isCancelled { self?.cancelIfDetached() }
+         }) { return }
+      self?.cancelIfDetached()
+    }
+    if controller is UIActivityViewController {
+      // Forcing the remote activity view to load before presentation changes
+      // UIKit's sheet geometry. Observe its container after the transition.
+      host.present(controller, animated: true) { [weak self, weak controller] in
+        guard let container = controller?.presentationController?.containerView,
+              container.window != nil else {
+          self?.cancelIfDetached()
+          return
+        }
+        container.addSubview(lifetime)
+      }
+    } else {
+      controller.view.addSubview(lifetime)
+      host.present(controller, animated: true)
+    }
+    if controller.presentingViewController == nil { cancel() }
+  }
+
+  private func cancelIfDetached() {
+    guard controller?.presentingViewController == nil || controller?.isBeingDismissed == true else { return }
+    cancel()
   }
 
   func presentationControllerDidDismiss(_ presentationController: UIPresentationController) { cancel() }
@@ -152,8 +194,36 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
 
   private func dismissAfterEscape() {
     guard phase == .presented, dismissible else { return }
+    dismissStack(interactive: true)
+  }
+
+  private func dismissStack(interactive: Bool) {
+    guard phase == .presented, !waitingForTransition else { return }
+    var current: UIViewController? = content
+    while let controller = current {
+      if let transition = controller.transitionCoordinator {
+        waitingForTransition = true
+        if transition.animate(alongsideTransition: nil, completion: { [self] _ in
+          DispatchQueue.main.async { [self] in
+            waitingForTransition = false
+            if interactive { dismissAfterEscape() }
+            else { scheduleUpdate() }
+          }
+        }) { return }
+        waitingForTransition = false
+      }
+      current = controller.presentedViewController
+    }
+    guard let presenter = content.presentingViewController else {
+      finished(interactive: interactive)
+      return
+    }
     phase = .dismissing
-    content.dismiss(animated: true) { [self] in finished(interactive: true) }
+    // Dismissing through content itself would dismiss only its presented child.
+    presenter.dismiss(animated: window != nil) { [self] in
+      finished(interactive: interactive)
+      scheduleUpdate()
+    }
   }
   var isPopover = false
   var wantsOpen = false
@@ -161,8 +231,11 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
   var position = 0
   var points = PresentationDetents([])
   var fitHeight: CGFloat = .zero
+  var fitWidth: CGFloat = .zero
+  var showsGrabber: Bool?
   var locked = false
   var dismissible = true
+  var dismissOnOverlayPress = true
   var anchorID: String?
   var anchorTag: Int?
   var anchorRect: CGRect?
@@ -204,11 +277,7 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
   private func updatePresentation() {
     let show = wantsOpen && window != nil && superview != nil
     if phase == .presented && !show {
-      phase = .dismissing
-      content.dismiss(animated: window != nil) { [self] in
-        finished(interactive: false)
-        scheduleUpdate()
-      }
+      dismissStack(interactive: false)
       return
     }
     guard show, !awaitingResponse else { return }
@@ -255,44 +324,65 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
   }
 
   private func configure() {
-    let fitted = max(PlatformLayout.minimumSheetHeight, fitHeight)
-    if isPopover { content.preferredContentSize = CGSize(width: PlatformLayout.popoverWidth, height: min(PlatformLayout.maximumPopoverHeight, fitted)) }
-    if content.isModalInPresentation != !dismissible {
-      content.isModalInPresentation = !dismissible
+    if isPopover, let window {
+      let available = window.bounds.inset(by: window.safeAreaInsets).size
+      let fitting = content.body.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
+      let width = fitWidth > 0 ? fitWidth : fitting.width
+      let height = fitHeight > 0 ? fitHeight : fitting.height
+      if width > 0 && height > 0 {
+        content.preferredContentSize = CGSize(width: min(available.width, width), height: min(available.height, height))
+      }
+    }
+    let preventsAllDismissals = !dismissible && !dismissOnOverlayPress
+    if content.isModalInPresentation != preventsAllDismissals {
+      content.isModalInPresentation = preventsAllDismissals
       UIMenuSystem.main.setNeedsRebuild()
     }
     let popover = content.popoverPresentationController
     let sheet = isPopover ? popover?.adaptiveSheetPresentationController : content.sheetPresentationController
     SystemPresentations.styleContent(content, sheet: sheet, anchored: content.isAnchoredPopover)
     guard let sheet else { return }
-    let detents = isPopover ? PresentationDetents([["type": "percent", "value": 100], ["type": "fit"]]) : points
+    let detents = points
     guard !detents.points.isEmpty else { return }
     sheet.delegate = self
-    let target = isPopover ? 1 : min(position, detents.points.count - 1)
+    let target = max(0, min(position, detents.points.count - 1))
     if installedSheet !== sheet || detents != appliedPoints || appliedLock != locked ||
       (locked && sheet.selectedDetentIdentifier != detents.identifier(target)) {
       installedSheet = sheet
       appliedPoints = detents
       appliedLock = locked
       detents.configure(sheet, position: target, locked: locked) { [weak self] in
-        max(PlatformLayout.minimumSheetHeight, self?.fitHeight ?? .zero) + PlatformLayout.sheetHandleInset
+        self?.fitHeight ?? .zero
       }
     } else if !isPopover && sheet.selectedDetentIdentifier != detents.identifier(target) {
       sheet.animateChanges { sheet.selectedDetentIdentifier = detents.identifier(target) }
     }
+    sheet.prefersGrabberVisible = !locked && (showsGrabber ?? (detents.points.count > 1))
     if appliedHeight != fitHeight {
       appliedHeight = fitHeight
       sheet.invalidateDetents()
     }
   }
 
-  func presentationControllerShouldDismiss(_ presentationController: UIPresentationController) -> Bool { dismissible }
+  func presentationControllerShouldDismiss(_ presentationController: UIPresentationController) -> Bool {
+    // UIKit sends both outside taps and a downward drag through the same
+    // delegate. A drag has an active pan or an interactive transition.
+    let interactive = presentationController.presentedViewController.transitionCoordinator?.isInteractive == true
+    let views = [presentationController.presentedView, presentationController.containerView, content.viewIfLoaded]
+    let dragging = views.contains { view in
+      view?.gestureRecognizers?.contains { recognizer in
+        recognizer is UIPanGestureRecognizer && [.began, .changed, .ended].contains(recognizer.state)
+      } == true
+    }
+    return interactive || dragging ? dismissible && !locked : dismissOnOverlayPress
+  }
 
   func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
     finished(interactive: true)
   }
 
   private func finished(interactive: Bool) {
+    guard phase != .hidden else { return }
     phase = .hidden
     installedSheet = nil
     awaitingResponse = interactive
@@ -332,7 +422,6 @@ final class PresentationContentController: UIViewController {
   private let touches = RCTSurfaceTouchHandler()
   private var lastSize = CGSize.zero
   private weak var contentScroll: UIScrollView?
-  private var bodyTop: NSLayoutConstraint?
 
   private let onDismissRequest: () -> Void
 
@@ -347,7 +436,6 @@ final class PresentationContentController: UIViewController {
   var dismissCommand: UIKeyCommand? {
     guard !isModalInPresentation, presentedViewController == nil else { return nil }
     let escape = UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(thestralDismissPresentation(_:)))
-    escape.wantsPriorityOverSystemBehavior = true
     return escape
   }
 
@@ -365,7 +453,6 @@ final class PresentationContentController: UIViewController {
     super.viewDidAppear(animated)
     contentBody.movingIntoPlace = false
     if !view.hasFirstResponder, presentedViewController == nil { becomeFirstResponder() }
-    if #available(iOS 26, *) { CommandScopeView.configureMainMenu() }
     UIMenuSystem.main.setNeedsRebuild()
   }
 
@@ -386,9 +473,10 @@ final class PresentationContentController: UIViewController {
 
   override func loadView() {
     view = UIView()
+    if !liquidGlassActive { view.backgroundColor = .systemBackground }
     view.addSubview(body)
     body.clipsToBounds = true
-    bodyTop = SystemPresentations.constrainBody(body, in: view, keyboardTop: view.keyboardLayoutGuide.topAnchor)
+    _ = SystemPresentations.constrainBody(body, in: view, keyboardTop: view.keyboardLayoutGuide.topAnchor)
     touches.attach(to: view)
   }
 
@@ -398,29 +486,37 @@ final class PresentationContentController: UIViewController {
     return popover.sourceView?.window?.traitCollection.horizontalSizeClass == .regular
   }
 
-  override func viewWillLayoutSubviews() {
-    super.viewWillLayoutSubviews()
-    bodyTop?.constant = isAnchoredPopover ? .zero : PlatformLayout.sheetHandleInset
-  }
-
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
     if body.bounds.size != lastSize && !body.bounds.isEmpty {
       lastSize = body.bounds.size
       onSize(lastSize)
     }
-    let scroll = firstScroll(in: body)
+    if let contentScroll, contentScroll.isDescendant(of: body), verticalArea(contentScroll) > 0,
+       contentScroll.bounds.width >= body.bounds.width, contentScroll.bounds.height >= body.bounds.height { return }
+    let scroll = primaryScroll(in: body)
     if scroll !== contentScroll {
       contentScroll = scroll
       setContentScrollView(scroll, for: [.top, .bottom])
     }
   }
 
-  private func firstScroll(in view: UIView) -> UIScrollView? {
-    if let scroll = view as? UIScrollView { return scroll }
+  private func verticalArea(_ scroll: UIScrollView) -> CGFloat {
+    guard scroll.isScrollEnabled, !scroll.isHidden, scroll.alpha > 0,
+          scroll.alwaysBounceVertical || scroll.contentSize.height > scroll.bounds.height else { return 0 }
+    let shown = body.convert(scroll.bounds, from: scroll).intersection(body.bounds)
+    return shown.width * shown.height
+  }
+
+  private func primaryScroll(in view: UIView) -> UIScrollView? {
+    guard !view.isHidden, view.alpha > 0 else { return nil }
+    var winner = view as? UIScrollView
+    var area = winner.map(verticalArea) ?? 0
     for child in view.subviews {
-      if let scroll = firstScroll(in: child) { return scroll }
+      guard let candidate = primaryScroll(in: child) else { continue }
+      let visible = verticalArea(candidate)
+      if visible > area { winner = candidate; area = visible }
     }
-    return nil
+    return area > 0 ? winner : nil
   }
 }

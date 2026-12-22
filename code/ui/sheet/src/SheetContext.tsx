@@ -16,12 +16,9 @@ export const SheetOverlayLayerContext = React.createContext<React.EffectCallback
 // can explain how to opt back into the custom Sheet instead of claiming the
 // caller is outside Sheet entirely.
 export const SheetNativeSystemContext = React.createContext(false)
-
-// The Material dialog owns its stops, but only the scrolling body knows
-// how much space is left between the author's fixed header and actions.
-export const MaterialSheetViewportContext = React.createContext<
-  ((height: number) => void) | null
->(null)
+export const NativeGrabberContext = React.createContext<React.Dispatch<
+  React.SetStateAction<number>
+> | null>(null)
 
 export type SheetAnimatedPositionContextValue = {
   // the exact animated number driving the frame's translateY (px from screen

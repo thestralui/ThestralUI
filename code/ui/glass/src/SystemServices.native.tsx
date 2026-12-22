@@ -1,9 +1,10 @@
-import { optionalNativeView } from './optionalNativeView'
+import { nativeControlView } from '@thestralui/native'
+import { getNativeCapabilities } from '@thestralui/constants'
 import { settleApplePayment } from './applePayment'
 import { View, useThemeScheme } from '@thestralui/core'
 import type { ApplePaymentRequest, ApplePaymentAuthorization } from './systemServiceTypes'
 import { useState } from 'react'
-import type { NativeSyntheticEvent } from 'react-native'
+import { StyleSheet, type NativeSyntheticEvent } from 'react-native'
 import { mapZoom, validMarker } from './mapProjection'
 import type {
   LivePhotoProps,
@@ -11,49 +12,46 @@ import type {
   SystemServiceButtonProps,
 } from './systemServiceTypes'
 
-const services = (globalThis as any).expo?.modules?.ThestralPlaces
+const { modules, platform } = getNativeCapabilities()
+const services = modules.ThestralPlaces
 
-function nativeView(name: string) {
-  return optionalNativeView(services, 'ThestralPlaces', name)
-}
-
-const ButtonHost = nativeView('ServiceButtonView')
-const MapHost = nativeView('PlaceMapView')
-const PhotoHost = nativeView('PairedPhotoView')
+const ButtonHost = nativeControlView('SystemServiceButton')
+const MapHost = nativeControlView('Map')
+const PhotoHost = nativeControlView('LivePhoto')
 
 export function SystemServiceButton({
   kind,
   testID,
   onPress,
   disabled = false,
-  fallback,
+  style,
 }: SystemServiceButtonProps) {
   const appearance = useThemeScheme()
-  return ButtonHost ? (
+  const height = StyleSheet.flatten(style)?.height
+  return (
     <ButtonHost
       kind={kind}
+      preferredHeight={typeof height === 'number' ? height : undefined}
       enabled={!disabled}
       identifier={testID}
-      appearance={appearance}
-      style={{ alignSelf: 'stretch', height: 46, minWidth: 140 }}
-      onActivate={onPress}
+      {...(platform === 'android' && { appearance })}
+      style={[platform === 'android' && { alignSelf: 'stretch', minHeight: 48 }, style]}
+      onActivate={disabled ? undefined : onPress}
     />
-  ) : (
-    <>{fallback}</>
   )
 }
 
 export function Map(props: MapProps) {
+  const scheme = useThemeScheme()
   const [counts, setCounts] = useState<number[]>([])
-  if (!MapHost) {
-    const { PortableMap } = require('./PortableMap') as typeof import('./PortableMap')
-    return <PortableMap {...props} />
-  }
   const clusterLabel = props.labels?.cluster
   return (
     <MapHost
+      {...(platform === 'android' && { dark: scheme === 'dark' })}
       identifier={props.testID}
       mapLabel={props.label}
+      zoomOnCluster={props.zoomOnCluster}
+      showsPointsOfInterest={props.showsPointsOfInterest}
       clusterLabels={
         clusterLabel &&
         Object.fromEntries(counts.map((count) => [String(count), clusterLabel(count)]))
@@ -84,13 +82,16 @@ export function LivePhoto({
   onLoad,
 }: LivePhotoProps) {
   const [readySource, setReady] = useState<string>()
-  if (!PhotoHost) return <>{poster}</>
   const key = JSON.stringify(source)
   return (
     <View height={height} alignSelf="stretch">
-      {readySource !== key && poster}
+      {platform === 'ios' && readySource !== key && poster}
       <PhotoHost
-        style={{ position: 'absolute', inset: 0, opacity: readySource === key ? 1 : 0 }}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          opacity: platform === 'android' || readySource === key ? 1 : 0,
+        }}
         identifier={testID}
         photoLabel={label}
         source={source}
@@ -120,8 +121,8 @@ export async function chooseLivePhoto(): Promise<string | null> {
   return (await services?.choosePhoto()) ?? null
 }
 
-export function canMakeApplePayment(): boolean {
-  return services?.canPay() ?? false
+export function canMakeApplePayment(supportedNetworks?: readonly string[]): boolean {
+  return services?.canPay(supportedNetworks ?? null) ?? false
 }
 
 export function authorizeApplePayment(

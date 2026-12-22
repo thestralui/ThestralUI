@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["VisualFixturesModule"] },
+  "android": { "modules": ["ui.thestral.fixtures.VisualFixturesModule"] }
+}

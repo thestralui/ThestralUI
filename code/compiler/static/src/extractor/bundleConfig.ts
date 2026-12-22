@@ -156,6 +156,13 @@ const esbuildExtraOptions = {
   },
 }
 
+// Component descriptors are evaluated in Node and can outlive the synchronous
+// registerRequire scope (notably ESM). Only these compiler-private bundles
+// should see the static flag. Application bundles still link real native views.
+const evaluationOptions = {
+  define: { ...esbuildExtraOptions.define, 'process.env.IS_STATIC': '"is_static"' },
+}
+
 // plugin to handle ESM-only features when bundling to CJS
 const handleEsmFeaturesPlugin: esbuild.Plugin = {
   name: 'handle-esm-features',
@@ -508,7 +515,7 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
                 dangerouslyIgnoreStaticEvaluationModules:
                   props.dangerouslyIgnoreStaticEvaluationModules,
                 nativePlatform: props.nativePlatform,
-                ...esbuildExtraOptions,
+                ...evaluationOptions,
               },
               props.platform || 'web'
             )
@@ -532,7 +539,7 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
               dangerouslyIgnoreStaticEvaluationModules:
                 props.dangerouslyIgnoreStaticEvaluationModules,
               nativePlatform: props.nativePlatform,
-              ...esbuildExtraOptions,
+              ...evaluationOptions,
             },
             props.platform || 'web'
           )

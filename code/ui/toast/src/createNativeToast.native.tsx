@@ -1,3 +1,4 @@
+import { nativeControlFailure } from '@thestralui/constants'
 import { getBurnt } from '@thestralui/native'
 import type { CreateNativeToastsFn } from './types'
 
@@ -6,14 +7,15 @@ export const createNativeToast: CreateNativeToastsFn = (
   { message, duration, burntOptions }
 ) => {
   const burnt = getBurnt()
-  if (!burnt.isEnabled) {
-    console.warn(
-      `Warning: Must call import '@thestralui/native/setup-burnt' at your app entry point to use native toasts`
+  if (!burnt.isEnabled || !burnt.state.toast) {
+    nativeControlFailure(
+      'Toast',
+      "Missing native module Burnt. Import '@thestralui/native/setup-burnt' and rebuild the app."
     )
     return false
   }
 
-  burnt.state.toast!({
+  burnt.state.toast({
     title,
     message,
     duration: duration ? duration / 1000 : undefined,

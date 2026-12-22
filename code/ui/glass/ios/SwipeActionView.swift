@@ -63,7 +63,6 @@ final class SwipeActionView: ExpoView, UICollectionViewDataSource, UICollectionV
   func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { 1 }
   func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
     let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "row", for: indexPath) as! HostedSwipeCell
-    cell.backgroundConfiguration = .clear()
     cell.contentView.addSubview(content)
     configure(cell)
     return cell
@@ -79,12 +78,17 @@ final class SwipeActionView: ExpoView, UICollectionViewDataSource, UICollectionV
   }
 
   private func configure(_ cell: HostedSwipeCell) {
-    cell.isAccessibilityElement = selectable
+    cell.configurationUpdateHandler = { [weak self] cell, state in
+      cell.backgroundConfiguration = self?.selectable == true && (state.isHighlighted || state.isSelected)
+        ? UIBackgroundConfiguration.listPlainCell().updated(for: state) : .clear()
+    }
+    cell.setNeedsUpdateConfiguration()
+    cell.isAccessibilityElement = selectable || !actionTitle.isEmpty
     cell.accessibilityIdentifier = rowID
     cell.accessibilityLabel = rowLabel
     cell.accessibilityTraits = selectable ? .button : []
     cell.activate = selectable ? { [weak self] in self?.onOpen() } : nil
-    cell.accessibilityCustomActions = selectable && !actionTitle.isEmpty ? [
+    cell.accessibilityCustomActions = !actionTitle.isEmpty ? [
       UIAccessibilityCustomAction(name: actionTitle) { [weak self] _ in self?.onActivate(); return true }
     ] : nil
   }

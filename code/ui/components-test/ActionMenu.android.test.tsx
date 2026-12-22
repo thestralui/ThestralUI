@@ -1,20 +1,23 @@
 import { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import { selectOnDrawnMenu } from './actionMenuFallbackFixture'
-import { loadGlass, pressControl } from './glassNativeFixture'
+import { loadSameStyle, pressControl } from './glassNativeFixture'
 
-test('Android draws a selection menu that dispatches its chosen value', selectOnDrawnMenu)
+test(
+  'same-style · Android draws a selection menu that dispatches its chosen value',
+  selectOnDrawnMenu
+)
 
 test.each([
   ['light', '#96544e', '#a32d25'],
   ['dark', '#d48d88', '#ffaaa4'],
 ] as const)(
-  'Android uses opaque, distinct disabled destructive ink in %s',
+  'same-style · Android uses opaque, distinct disabled destructive ink in %s',
   async (theme, muted, active) => {
     const remove = vi.fn()
-    const { tree, find, style } = await loadGlass({}, theme, 'regular', async () => {
+    const { tree, find, style } = await loadSameStyle({}, theme, 'regular', async () => {
       const { PortalProvider } = await import('@thestralui/portal')
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('@thestralui/glass/same-style')
       return (
         <PortalProvider shouldAddRootHost>
           <GlassButton
@@ -52,13 +55,15 @@ test.each([
   }
 )
 
-test('Android hands a committed menu choice to the next sheet before invoking the row', async () => {
+test('same-style · Android hands a committed menu choice to the next sheet before invoking the row', async () => {
   const prepareMenuReturn = vi.fn(async (_id: string) => {})
-  vi.stubGlobal('expo', { modules: { ThestralMaterial: { prepareMenuReturn } } })
+  vi.stubGlobal('expo', {
+    modules: { ThestralMaterialControls: {}, ThestralMaterial: { prepareMenuReturn } },
+  })
   const open = vi.fn()
-  const { tree, find } = await loadGlass({}, 'light', 'regular', async () => {
+  const { tree, find } = await loadSameStyle({}, 'light', 'regular', async () => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { GlassButton } = await import('@thestralui/glass/action')
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     return (
       <PortalProvider shouldAddRootHost>
         <GlassButton

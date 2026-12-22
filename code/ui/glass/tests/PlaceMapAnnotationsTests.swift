@@ -57,8 +57,10 @@ struct PlaceMapAnnotationsTests {
     }
     print("Cluster bounds and preferred font", medium.bounds.size, largest.bounds.size,
           UIFont.preferredFont(forTextStyle: .headline, compatibleWith: display.traitCollection).pointSize)
-    check(largest.bounds.width >= 44 && largest.bounds.height > medium.bounds.height,
-          "The cluster target must grow with Dynamic Type")
+    for marker in [medium, largest] {
+      check(marker is MKMarkerAnnotationView && (marker as? MKMarkerAnnotationView)?.glyphText == "2",
+            "MapKit must draw both cluster balloons, including the localized count")
+    }
     check(largest.accessibilityTraits.contains(.button) && largest.accessibilityValue ==
           NumberFormatter.localizedString(from: 2, number: .decimal), "The cluster must speak its count")
     check(largest.accessibilityLabel == "Replacement, Second" && group.title == largest.accessibilityLabel,

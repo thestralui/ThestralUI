@@ -1,16 +1,16 @@
 import { act } from 'react-test-renderer'
 import { expect, vi } from 'vitest'
-import { loadGlass, pressControl } from './glassNativeFixture'
+import { loadSameStyle, pressControl } from './glassNativeFixture'
 
 export async function selectOnDrawnMenu() {
   const change = vi.fn()
-  const { tree, find, style } = await loadGlass(
+  const { tree, find, style } = await loadSameStyle(
     { BlurView: 'BlurView' },
     'light',
     'regular',
     async () => {
       const { PortalProvider } = await import('@thestralui/portal')
-      const { PopUpButton } = await import('@thestralui/glass/action')
+      const { PopUpButton } = await import('@thestralui/glass/same-style')
       return (
         <PortalProvider shouldAddRootHost>
           <PopUpButton

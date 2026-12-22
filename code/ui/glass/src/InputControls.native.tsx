@@ -12,10 +12,19 @@ import type {
   SystemStepperProps,
   SystemToggleProps,
 } from './inputControlTypes'
-import * as Portable from './PortableInputControls'
 
-import { MaterialInput } from './materialInputHost.native'
+import { nativeControlView } from '@thestralui/native'
 import { ReaderGroupInset } from './readerGroupInset'
+
+const materialInputs = {
+  picker: nativeControlView('SystemPicker'),
+  segments: nativeControlView('SystemSegmentedControl'),
+  date: nativeControlView('SystemDatePicker'),
+  toggle: nativeControlView('SystemToggle'),
+  color: nativeControlView('SystemColorWell'),
+  slider: nativeControlView('SystemSlider'),
+  stepper: nativeControlView('SystemStepper'),
+}
 
 let nextInputContext = 0
 
@@ -36,6 +45,8 @@ type Configuration = Common & {
   androidValueText?: string
   androidFitContent?: boolean
   androidInlineColumns?: SystemPickerProps['androidInlineColumns']
+  inlineIndicator?: SystemPickerProps['inlineIndicator']
+  fullWidth?: boolean
 }
 
 type InputChange = (value: string, previousValue?: string) => string | undefined
@@ -114,7 +125,11 @@ function InputHost({
   // restoring it must not make the first field's queued events current again.
   const numeric = config.kind === 'stepper' || config.kind === 'slider'
   const menu = config.kind === 'picker' && (config.presentation ?? 'menu') === 'menu'
-  const dialog = config.kind === 'date' || config.kind === 'color' || menu
+  const dialog =
+    (config.kind === 'date' &&
+      !['wheels', 'inline'].includes(config.presentation ?? 'compact')) ||
+    config.kind === 'color' ||
+    menu
   const ownerValue = config.kind === 'color' ? config.value.toLowerCase() : config.value
   const binding = JSON.stringify([
     config.kind,
@@ -166,14 +181,14 @@ function InputHost({
       live.onChange = undefined
     }
   })
-  if (!MaterialInput) return null
+  const MaterialInput = materialInputs[config.kind]
   return (
     <MaterialInput
       testID={config.testID}
       configuration={{
         ...config,
-        typography: typography.token,
-        titleTypography: title.token,
+        typography: typographyRole ? typography.token : undefined,
+        titleTypography: typographyRole ? title.token : undefined,
         dark,
         revision,
         stepContext: scope.token,
@@ -274,7 +289,8 @@ function ChoiceInput({
       {...rest}
       kind={kind}
       onChange={(v, previous = props.value) => {
-        if (v === previous || !props.options.some((o) => o.value === v)) return
+        if (v === previous || !props.options.some((o) => o.value === v && !o.disabled))
+          return
         onValueChange(v)
         return v
       }}
@@ -283,19 +299,11 @@ function ChoiceInput({
 }
 
 export function SystemPicker(props: SystemPickerProps) {
-  return MaterialInput ? (
-    <ChoiceInput kind="picker" props={props} />
-  ) : (
-    <Portable.SystemPicker {...props} />
-  )
+  return <ChoiceInput kind="picker" props={props} />
 }
 
 export function SystemSegmentedControl(props: SystemSegmentedControlProps) {
-  return MaterialInput ? (
-    <ChoiceInput kind="segments" props={props} />
-  ) : (
-    <Portable.SystemSegmentedControl {...props} />
-  )
+  return <ChoiceInput kind="segments" props={props} />
 }
 
 function NumericInput({
@@ -335,21 +343,13 @@ function NumericInput({
 }
 
 export function SystemSlider(props: SystemSliderProps) {
-  return MaterialInput ? (
-    <NumericInput kind="slider" props={props} />
-  ) : (
-    <Portable.SystemSlider {...props} />
-  )
+  return <NumericInput kind="slider" props={props} />
 }
 export function SystemStepper(props: SystemStepperProps) {
-  return MaterialInput ? (
-    <NumericInput kind="stepper" props={props} />
-  ) : (
-    <Portable.SystemStepper {...props} />
-  )
+  return <NumericInput kind="stepper" props={props} />
 }
 export function SystemToggle({ onValueChange, ...props }: SystemToggleProps) {
-  return MaterialInput ? (
+  return (
     <InputHost
       {...props}
       kind="toggle"
@@ -359,12 +359,10 @@ export function SystemToggle({ onValueChange, ...props }: SystemToggleProps) {
         return v
       }}
     />
-  ) : (
-    <Portable.SystemToggle {...props} onValueChange={onValueChange} />
   )
 }
 export function SystemColorWell({ onValueChange, ...props }: SystemColorWellProps) {
-  return MaterialInput ? (
+  return (
     <InputHost
       {...props}
       kind="color"
@@ -375,8 +373,6 @@ export function SystemColorWell({ onValueChange, ...props }: SystemColorWellProp
         return next
       }}
     />
-  ) : (
-    <Portable.SystemColorWell {...props} onValueChange={onValueChange} />
   )
 }
 
@@ -391,15 +387,6 @@ export function SystemDatePicker({
   maximumDate,
   ...props
 }: SystemDatePickerProps) {
-  if (!MaterialInput)
-    return (
-      <Portable.SystemDatePicker
-        {...props}
-        minimumDate={minimumDate}
-        maximumDate={maximumDate}
-        onValueChange={onValueChange}
-      />
-    )
   const min = dateMillis(minimumDate)
   const upper = dateMillis(maximumDate)
   const max = min != null && upper != null ? Math.max(min, upper) : upper

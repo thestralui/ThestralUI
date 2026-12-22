@@ -9,6 +9,13 @@ import {
 } from '../src/SectionScrollView'
 
 const reader = vi.hoisted(() => ({ enabled: false }))
+vi.mock('@thestralui/web', async (load) => {
+  const actual = await load<typeof import('@thestralui/web')>()
+  return {
+    ...actual,
+    getNativeCapabilities: () => ({ ...actual.getNativeCapabilities(), platform: 'ios' }),
+  }
+})
 vi.mock('../src/navigationPrimitives', () => ({
   Platform: { OS: 'ios' },
   ScrollView: 'main',

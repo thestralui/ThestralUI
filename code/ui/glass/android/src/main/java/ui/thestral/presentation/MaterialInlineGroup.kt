@@ -82,59 +82,10 @@ internal class MaterialInlineGroup(context: Context) : RadioGroup(context) {
 
 internal fun contrastStroke(size: Float) = ceil(size / 20f).toInt()
 
-// Android includes the fallback font's full line even when the actual marks
-// occupy much less. Reuse leading for the outline, keeping the native baseline
-// whenever the marks fit symmetrically.
-// Wrapped labels keep the system's line spacing, including on window resize.
-private class RadioLeading(private val paint: Paint, private val padded: Boolean) : LineHeightSpan {
-  override fun chooseHeight(text: CharSequence, start: Int, end: Int, spanStart: Int, lineTop: Int,
-    fm: Paint.FontMetricsInt) {
-    if (start != 0 || end != text.length || end == 0) return
-    val stroke = contrastStroke(paint.textSize)
-    val ink = Rect()
-    paint.getTextBounds(text.toString(), start, end, ink)
-    // Use the same edges as a single native line. At fractional densities
-    // fallback ascent or descent can extend past the padded font bounds.
-    val first = if (padded) fm.top else fm.ascent
-    val last = if (padded) fm.bottom else fm.descent
-    // A tall accent can use spare leading below the baseline and vice
-    // versa. Leave a clear pixel beyond the outline inside the line, in
-    // addition to the outer padding. Never shrink an already tight line.
-    val above = ink.top - first - stroke - 1
-    val below = last - ink.bottom - stroke - 1
-    val inset = 2 * stroke
-    if (ink.isEmpty || above < 0 || below < 0 || above + below < inset) return
-    val trimTop = stroke.coerceIn(inset - below, above)
-    fm.top = first + trimTop
-    fm.ascent = maxOf(fm.ascent, fm.top)
-    fm.bottom = last - (inset - trimTop)
-    fm.descent = minOf(fm.descent, fm.bottom)
-  }
-}
-
 // RadioButton writes a single-column index after its accessibility delegate
 // returns. Apply the measured row and column after that framework write.
 internal class MaterialInlineOption(context: Context, label: String) : MaterialRadioButton(context) {
-  private val themedTop = paddingTop
-  private val themedBottom = paddingBottom
-
-  init {
-    text = if (label.isEmpty()) label else SpannableString(label).apply {
-      setSpan(RadioLeading(paint, includeFontPadding), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-    }
-  }
-
-  fun fitLabel() {
-    // The system's high-contrast outline extends beyond the font metrics.
-    // Allow a twentieth of an em on each edge even for fallback glyphs.
-    // Normal text still fits inside the Material minimum touch height.
-    val stroke = contrastStroke(textSize)
-    val top = maxOf(themedTop, stroke)
-    val bottom = maxOf(themedBottom, stroke)
-    if (paddingTop != top || paddingBottom != bottom) {
-      setPaddingRelative(paddingStart, top, paddingEnd, bottom)
-    }
-  }
+  init { text = label }
 
   override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
     super.onInitializeAccessibilityNodeInfo(info)

@@ -1,3 +1,4 @@
+import { getNativeCapabilities } from '@thestralui/web'
 import { createElement, useEffect, useState } from 'react'
 import {
   AccessibilityInfo,
@@ -8,7 +9,7 @@ import {
 } from 'react-native'
 
 export function hideSearchKeyboard(row: View, restoring = false) {
-  const material = (globalThis as any).expo?.modules?.ThestralMaterial
+  const material = getNativeCapabilities().modules.ThestralMaterial
   const hide = restoring
     ? material?.hideRestoredSearchKeyboard
     : material?.hideSearchKeyboard
@@ -17,17 +18,6 @@ export function hideSearchKeyboard(row: View, restoring = false) {
   if (tag == null) return false
   void hide(tag).catch(() => {})
   return true
-}
-
-export function focusSelectedTab(view: View) {
-  const material = (globalThis as any).expo?.modules?.ThestralMaterial
-  if (!material?.focusSelectedTab) return
-  // Fabric must commit the new selected state before Android can validate it.
-  const frame = requestAnimationFrame(() => {
-    const tag = findNodeHandle(view)
-    if (tag != null) void material.focusSelectedTab(tag).catch(() => {})
-  })
-  return () => cancelAnimationFrame(frame)
 }
 
 // React Native maps the generic Enter hint to 'default', which requests

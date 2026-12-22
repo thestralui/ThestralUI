@@ -4,10 +4,6 @@ import { loadGlass, mockGlassPlatform } from './glassNativeFixture'
 import { createRef, useImperativeHandle, useState } from 'react'
 import { inputRange } from '../glass/src/inputControlModel'
 
-vi.mock('../glass/dist/esm/materialInputHost.native.js', () => ({
-  MaterialInput: 'MaterialInputView',
-}))
-
 const android = process.env.TEST_NATIVE_PLATFORM === 'android'
 const inputHost = android ? 'MaterialInputView' : 'SystemInputView'
 
@@ -85,6 +81,7 @@ test('the native input receives the authored weight when the typography provider
       const { SystemSegmentedControl } = await import('@thestralui/glass/native')
       const selector = (
         <SystemSegmentedControl
+          typographyRole="label"
           label="Category"
           options={[{ value: 'food', label: 'الطعام' }]}
           value="food"
@@ -156,7 +153,7 @@ test('Material controls track the nested colour scheme and restore the outer the
   }
 })
 
-test('UIKit bridges follow authored accents across nested themes and return to system defaults', async () => {
+test('only the explicit window tint follows authored accents and native inputs inherit UIKit colors', async () => {
   mockGlassPlatform('ios')
   const scene = await loadGlass(
     {
@@ -174,14 +171,20 @@ test('UIKit bridges follow authored accents across nested themes and return to s
       const { PageIndicator } = await import('@thestralui/glass/native')
       const toggle = <SystemToggle label="Updates" value onValueChange={() => {}} />
       function Content() {
-        const [theme, setTheme] = useState<'light' | 'dark' | 'bare'>('bare')
+        const [theme, setTheme] = useState<'light' | 'dark' | 'bare' | 'v6'>('bare')
         return (
           <Theme
             name={
-              theme === 'bare' ? 'light' : theme === 'dark' ? 'dark_brand' : 'light_brand'
+              theme === 'bare'
+                ? 'light'
+                : theme === 'v6'
+                  ? 'light_v6'
+                  : theme === 'dark'
+                    ? 'dark_brand'
+                    : 'light_brand'
             }
           >
-            {(['light', 'dark', 'bare'] as const).map((name) => (
+            {(['light', 'dark', 'bare', 'v6'] as const).map((name) => (
               <Pressable
                 key={name}
                 testID={`accent-${name}`}
@@ -210,13 +213,17 @@ test('UIKit bridges follow authored accents across nested themes and return to s
     expect(scene.find('SystemInputView')[0].props.controlAccent).toBeUndefined()
     await act(async () => select('light'))
     expect(scene.find('SystemWindowTintView')[0].props.controlAccent).toBe(0xff5b3fff)
-    expect(scene.find('SystemInputView')[0].props.controlAccent).toBe(0xff5b3fff)
+    expect(scene.find('SystemInputView')[0].props.controlAccent).toBeUndefined()
     await act(async () => select('dark'))
     expect(scene.find('SystemWindowTintView')[0].props.controlAccent).toBe(0xff6b51ff)
     expect(scene.find('SystemInputView').map((node) => node.props.controlAccent)).toEqual(
-      [0xff6b51ff, 0xfff13e75]
+      [undefined, undefined]
     )
-    expect(scene.find('UIPageControl')[0].props.controlAccent).toBe(0xff6b51ff)
+    expect(scene.find('UIPageControl')[0].props.controlAccent).toBeUndefined()
+    await act(async () => select('v6'))
+    expect(scene.find('SystemWindowTintView')[0].props.controlAccent).toBe(0xff123456)
+    expect(scene.find('UIPageControl')[0].props.controlAccent).toBeUndefined()
+    expect(scene.find('SystemInputView')[0].props.controlAccent).toBeUndefined()
     await act(async () => select('bare'))
     expect(scene.find('SystemWindowTintView')).toHaveLength(0)
     expect(scene.find('UIPageControl')[0].props.controlAccent).toBeUndefined()
@@ -294,13 +301,16 @@ test('UIKit input hosts carry controlled values, layout, appearance and native e
       'color',
     ])
     expect(hosts.every((host) => host.children.length === 0)).toBe(true)
+    for (const host of hosts.slice(0, 4)) {
+      expect(host.props.configuration.typography).toBeUndefined()
+    }
     expect(hosts[3].props.configuration).toMatchObject({
       options,
       direction: 'rtl',
       iosSelectionStyle: 'highContrast',
       value: 'pm',
-      scheme: 'dark',
     })
+    for (const host of hosts) expect(host.props.configuration.scheme).toBeUndefined()
     expect(hosts[4].props.configuration).toMatchObject({
       mode: 'datetime',
       presentation: 'inline',

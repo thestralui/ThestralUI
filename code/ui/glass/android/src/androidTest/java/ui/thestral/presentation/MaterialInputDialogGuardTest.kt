@@ -69,7 +69,7 @@ class MaterialInputDialogGuardTest {
         val field = FrameLayout(context)
         val owner = MaterialInputDialogHost(field) { error("Cancel must not change the category") }
         guests = materialInputButton(context).apply { text = "Increase guests" }
-        category = MaterialMenuButton(context).apply {
+        category = materialInputButton(context).apply {
           text = "Dining"
           accessibilityDelegate = object : View.AccessibilityDelegate() {
             override fun sendAccessibilityEvent(host: View, eventType: Int) {
@@ -222,7 +222,7 @@ class MaterialInputDialogGuardTest {
     }
   }
 
-  @Test fun repeatedOutsidePressesAcrossTheOpeningIntervalKeepOneCalendarUntilTheBurstEnds() {
+  @Test fun theFirstOutsidePressDismissesTheCalendarWithoutCommitting() {
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
       val finished = CountDownLatch(1)
       val interval = ViewConfiguration.getDoubleTapTimeout().toLong()
@@ -251,17 +251,14 @@ class MaterialInputDialogGuardTest {
       }
       assertTrue(finished.await(5, TimeUnit.SECONDS))
       scenario.onActivity { activity ->
-        assertEquals(listOf(picker), activity.supportFragmentManager.fragments)
-        val dialog = picker.requireDialog()
-        assertTrue(dialog.isShowing)
+        assertTrue(activity.supportFragmentManager.fragments.isEmpty())
+        assertFalse(picker.isAdded)
         assertTrue(changes.isEmpty())
-        tapOutside()
-        assertFalse(dialog.isShowing)
       }
     }
   }
 
-  @Test fun repeatedTimeTriggerPressesOutsideTheDialKeepOneClockUntilTheBurstEnds() {
+  @Test fun theFirstOutsidePressDismissesTheClockWithoutCommitting() {
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
       val interval = ViewConfiguration.getDoubleTapTimeout().toLong()
       val quiet = CountDownLatch(1)
@@ -291,17 +288,14 @@ class MaterialInputDialogGuardTest {
       }
       assertTrue(quiet.await(5, TimeUnit.SECONDS))
       scenario.onActivity { activity ->
-        val dialog = picker.requireDialog()
-        assertEquals(listOf(picker), activity.supportFragmentManager.fragments)
-        assertTrue(dialog.isShowing)
+        assertTrue(activity.supportFragmentManager.fragments.isEmpty())
+        assertFalse(picker.isAdded)
         assertTrue(picker.isCancelable)
-        outside()
-        assertFalse("A later independent press still dismisses the clock", dialog.isShowing)
       }
     }
   }
 
-  @Test fun aCalendarIgnoresTheOpeningOutsideBurstThenAllowsDismissal() {
+  @Test fun calendarReservesOneOpeningAndImmediatelyAllowsOutsideDismissal() {
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
       lateinit var picker: MaterialDatePicker<*>
       val elapsed = CountDownLatch(1)
@@ -318,16 +312,16 @@ class MaterialInputDialogGuardTest {
         repeat(5) { presentation.open(manager, context, config) { error("A tap outside cannot select a day") } }
         manager.executePendingTransactions()
         picker = manager.fragments.filterIsInstance<MaterialDatePicker<*>>().single()
-        repeat(4) { assertFalse(outside()) }
-        assertTrue(picker.requireDialog().isShowing)
-        assertTrue(picker.isCancelable)
-        picker.requireView().postDelayed({ elapsed.countDown() }, ViewConfiguration.getDoubleTapTimeout().toLong())
-      }
-      assertTrue(elapsed.await(5, TimeUnit.SECONDS))
-      scenario.onActivity {
         val dialog = picker.requireDialog()
+        assertTrue(dialog.isShowing)
+        assertTrue(picker.isCancelable)
         assertTrue(outside())
         assertFalse(dialog.isShowing)
+        activity.window.decorView.postDelayed({ elapsed.countDown() }, ViewConfiguration.getDoubleTapTimeout().toLong())
+      }
+      assertTrue(elapsed.await(5, TimeUnit.SECONDS))
+      scenario.onActivity { activity ->
+        assertTrue(activity.supportFragmentManager.fragments.isEmpty())
       }
     }
   }
@@ -385,7 +379,7 @@ class MaterialInputDialogGuardTest {
     }
   }
 
-  @Test fun returningFromClockActionsRevealsTheCompleteTimeRowOnReaderFocus() = withInputReader {
+  @Test fun returningFromClockActionsPreservesTheNativeTimeRowOnReaderFocus() = withInputReader {
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
       lateinit var picker: DialogFragment
       val ready = CountDownLatch(1)
@@ -408,23 +402,24 @@ class MaterialInputDialogGuardTest {
       assertTrue(resized.await(5, TimeUnit.SECONDS))
       scenario.onActivity {
         val root = picker.requireView()
-        val viewport = root.parent as ScrollView
+        val viewport = root.parent as FrameLayout
+        assertEquals(android.R.id.content, viewport.id)
         val confirm = root.findViewById<View>(Material.id.material_timepicker_ok_button)
         val hour = root.findViewById<View>(Material.id.material_hour_tv)
         val minute = root.findViewById<View>(Material.id.material_minute_tv)
+        val initialBounds = listOf(hour, minute).associateWith { chip ->
+          Rect().also { assertTrue(chip.getGlobalVisibleRect(it)) }
+        }
         for (chip in listOf(hour, minute)) {
           assertTrue(requestReaderFocus(confirm))
           val rect = Rect()
-          chip.getDrawingRect(rect)
-          viewport.offsetDescendantRectToMyCoords(chip, rect)
-          viewport.scrollTo(0, rect.centerY())
           assertTrue(chip.getGlobalVisibleRect(rect))
-          assertTrue(rect.height() in 1 until chip.height)
+          assertEquals(initialBounds[chip], rect)
           assertTrue(requestReaderFocus(chip))
           assertTrue(chip.isAccessibilityFocused)
           for (value in listOf(hour, minute)) {
             assertTrue(value.getGlobalVisibleRect(rect))
-            assertEquals(value.height, rect.height())
+            assertEquals("Focus leaves Material's row position unchanged", initialBounds[value], rect)
           }
           assertTrue(chip.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null))
         }
@@ -457,7 +452,7 @@ class MaterialInputDialogGuardTest {
       assertTrue(resized.await(10, TimeUnit.SECONDS))
       scenario.onActivity {
         val root = picker.requireView()
-        assertTrue("A constrained clock must keep a scroll viewport", root.parent is ScrollView)
+        assertEquals("Material owns the clock hierarchy", android.R.id.content, (root.parent as View).id)
         val clock = root.findViewById<View>(Material.id.material_timepicker_view)
         val confirm = root.findViewById<View>(Material.id.material_timepicker_ok_button)
         assertTrue("Confirmation must remain below the clock", clock.bottom <= confirm.top)
@@ -466,7 +461,7 @@ class MaterialInputDialogGuardTest {
     }
   }
 
-  @Test fun shorterWindowsKeepTheOriginalGridAndDialAndCanRevealConfirmation() {
+  @Test fun shorterWindowsMatchTheStockGridDialAndActionGeometry() {
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
       for (kind in listOf("date", "time")) {
         val calendar = kind == "date"
@@ -500,69 +495,64 @@ class MaterialInputDialogGuardTest {
           decor.postOnAnimation { decor.postOnAnimation { decor.postOnAnimation { resized.countDown() } } }
         }
         assertTrue(resized.await(10, TimeUnit.SECONDS))
+        lateinit var stock: DialogFragment
+        scenario.onActivity {
+          val root = picker.requireView()
+          stock = if (calendar) MaterialDatePicker.Builder.datePicker()
+            .setTitleText("Start").setTheme(inputDialogTheme(false))
+            .setSelection((picker as MaterialDatePicker<*>).selection as Long).build()
+          else MaterialTimePicker.Builder().setTitleText("Start").setTheme(R.style.ThestralTimeLight)
+            .setHour((picker as MaterialTimePicker).hour).setMinute((picker as MaterialTimePicker).minute)
+            .setTimeFormat(if (android.text.format.DateFormat.is24HourFormat(root.context))
+              com.google.android.material.timepicker.TimeFormat.CLOCK_24H else com.google.android.material.timepicker.TimeFormat.CLOCK_12H)
+            .build()
+          stock.showNow(picker.parentFragmentManager, "stock-resized")
+        }
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        scenario.onActivity {
+          val window = requireNotNull(stock.requireDialog().window)
+          val decor = window.decorView
+          window.setLayout(decor.width, decor.height * 2 / 3)
+        }
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
         scenario.onActivity {
           val root = picker.requireView()
           val confirm = root.findViewById<View>(action)
-          val viewport = root.parent as ScrollView
-          assertEquals(width, viewport.width)
-          if (calendar) {
-            val grids = root.allViews.filter { it.id == Material.id.month_grid }
-            assertTrue(grids.any { it is GridView && it.childCount >= 28 })
-            val dayWidth = root.resources.getDimensionPixelSize(Material.dimen.mtrl_calendar_day_width)
-            val dayHeight = root.resources.getDimensionPixelSize(Material.dimen.mtrl_calendar_day_height)
-            val months = root.findViewById<View>(Material.id.mtrl_calendar_months)
-            for (grid in grids.filterIsInstance<GridView>()) {
-              assertEquals(months.height, grid.height)
-              for (index in 0 until grid.childCount) {
-                val day = grid.getChildAt(index)
-                if (day.visibility != View.VISIBLE) continue
-                assertEquals(dayWidth, day.width)
-                assertEquals(dayHeight, day.height)
-                assertTrue("Day $index extends beyond page", day.bottom <= grid.height)
+          val viewport = root.parent as FrameLayout
+          assertEquals(android.R.id.content, viewport.id)
+          assertEquals(width, root.width)
+          try {
+            val reference = stock.requireView()
+            assertEquals(root.width, reference.width)
+            assertEquals(root.height, reference.height)
+            val ids = if (calendar) listOf(surface, action, Material.id.cancel_button, Material.id.mtrl_calendar_months)
+              else listOf(surface, action, Material.id.material_timepicker_cancel_button, Material.id.material_timepicker_mode_button)
+            for (id in ids) {
+              val current = root.findViewById<View>(id)
+              val expected = reference.findViewById<View>(id)
+              assertEquals("Stock width for $kind / $id", expected.width, current.width)
+              assertEquals("Stock height for $kind / $id", expected.height, current.height)
+              assertEquals("Stock top for $kind / $id", expected.top, current.top)
+              assertEquals("Stock left for $kind / $id", expected.left, current.left)
+              current.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED)
+              assertEquals(0, viewport.scrollY)
+            }
+            if (calendar) {
+              val actual = root.allViews.filterIsInstance<GridView>().first { it.id == Material.id.month_grid }
+              val expected = reference.allViews.filterIsInstance<GridView>().first { it.id == Material.id.month_grid }
+              assertTrue(actual.adapter.count >= 28)
+              assertEquals(expected.adapter.count, actual.adapter.count)
+              assertEquals(expected.childCount, actual.childCount)
+              for (index in 0 until actual.childCount) {
+                val day = actual.getChildAt(index)
+                val peer = expected.getChildAt(index)
+                assertEquals(peer.width, day.width)
+                assertEquals(peer.height, day.height)
+                assertEquals(peer.top, day.top)
               }
             }
-          } else {
-            val dial = root.findViewById<View>(surface)
-            val exposed = Rect()
-            assertTrue("The resized window must have room for the dial", viewport.height >= height)
-            assertTrue(dial.getGlobalVisibleRect(exposed))
-            assertEquals("Expose the entire dial before a reader or swipe moves the viewport", height, exposed.height())
-          }
-          val actual = root.findViewById<View>(surface).height
-          assertTrue("The $kind surface must retain its height, was $height, now $actual within ${root.height}", actual >= height)
-          assertTrue(viewport.canScrollVertically(1))
-          if (!calendar) {
-            val initial = viewport.scrollY
-            for (id in listOf(Material.id.material_timepicker_mode_button,
-              Material.id.material_timepicker_cancel_button, Material.id.material_timepicker_ok_button)) {
-              val control = root.findViewById<View>(id)
-              val frame = Rect()
-              control.getDrawingRect(frame)
-              viewport.offsetDescendantRectToMyCoords(control, frame)
-              for (strip in listOf(0, control.height / 2)) {
-                val offset = frame.top - viewport.height + strip
-                viewport.scrollTo(0, offset)
-                val exposed = Rect()
-                assertEquals(strip, if (control.getGlobalVisibleRect(exposed)) exposed.height() else 0)
-                control.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED)
-                assertTrue(control.getGlobalVisibleRect(exposed))
-                assertEquals("Reader focus alone must reveal $id", control.height, exposed.height())
-                viewport.scrollTo(0, offset)
-                control.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SCROLLED)
-                assertEquals("A swipe must remain in control", offset, viewport.scrollY)
-                control.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED)
-              }
-            }
-            viewport.scrollTo(0, initial)
-          }
-          confirm.requestRectangleOnScreen(Rect(0, 0, confirm.width, confirm.height), true)
-          val visible = Rect()
-          assertTrue(confirm.getGlobalVisibleRect(visible))
-          assertEquals(confirm.width, visible.width())
-          val actionRect = Rect(0, 0, confirm.width, confirm.height)
-          viewport.offsetDescendantRectToMyCoords(confirm, actionRect)
-          assertEquals("$kind $actionRect, visible $visible, viewport ${viewport.height}, scroll ${viewport.scrollY}, body ${root.height}",
-            confirm.height, visible.height())
+            assertTrue(confirm.isEnabled && confirm.isClickable)
+          } finally { stock.dismissNow() }
           picker.dismissNow()
         }
       }
@@ -877,7 +867,7 @@ class MaterialInputDialogGuardTest {
     }
   }
 
-  @Test fun staleLandscapeWidthCannotPushTheRestoredColorChannelsOutOfThePane() {
+  @Test fun colorChannelsFitRestoredWindowsWithoutOverridingTheHostWidth() {
     val runner = InstrumentationRegistry.getInstrumentation()
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
       lateinit var dialog: AlertDialog
@@ -892,12 +882,13 @@ class MaterialInputDialogGuardTest {
       runner.waitForIdleSync()
       scenario.onActivity { activity ->
         val window = requireNotNull(dialog.window)
-        original = window.attributes.width
+        original = window.decorView.width
         val screen = activity.resources.displayMetrics.widthPixels
         assertTrue("The editor needs a resolved window width", original in 1..screen)
         // A late window update can arrive after Resources already reports
         // portrait. No second configuration change will repair this width.
         window.setLayout(screen * 2, window.attributes.height)
+        window.setLayout(original, window.attributes.height)
       }
       runner.waitForIdleSync()
       scenario.onActivity {
@@ -1009,8 +1000,10 @@ class MaterialInputDialogGuardTest {
             val sliders = views.filterIsInstance<MaterialRangeSlider>()
             assertEquals(3, sliders.size)
             assertTrue(sliders.first().width > 0)
-            for (slider in sliders) {
-              val channel = slider.contentDescription.toString()
+            for ((index, slider) in sliders.withIndex()) {
+              val channel = listOf("R", "G", "B")[index]
+              val full = listOf(R.string.thestral_color_red, R.string.thestral_color_green, R.string.thestral_color_blue)[index]
+              assertEquals(slider.context.getString(full), slider.contentDescription)
               val label = views.filterIsInstance<TextView>().single { it.text.toString() == channel }
               val available = label.width - label.compoundPaddingLeft - label.compoundPaddingRight
               val required = label.paint.measureText(channel)

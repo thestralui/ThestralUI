@@ -1,9 +1,11 @@
+import { guardDrawnControl } from '@thestralui/core'
 import { Adapt, AdaptParent, useAdaptIsActive } from '@thestralui/adapt'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isIos, isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import type { GetProps } from '@thestralui/core'
 import {
   createChangeEventDetails,
+  shouldRenderNativePlatform,
   createStyledHOC,
   createStyledContext,
   styled,
@@ -30,6 +32,7 @@ import {
 } from './context'
 import { SelectContent } from './SelectContent'
 import { NativeSelectValue, SelectInlineImpl } from './SelectImpl'
+import { NativeSelectPicker } from './NativeSelectPicker'
 import { SelectItem, useSelectItemContext } from './SelectItem'
 import { SelectItemText } from './SelectItemText'
 import { SelectScrollDownButton, SelectScrollUpButton } from './SelectScrollButton'
@@ -661,6 +664,30 @@ function SelectInner(
     }
   })
 
+  if (!isWeb && shouldRenderNativePlatform(native)) {
+    return (
+      <NativeSelectPicker
+        id={id}
+        dir={dir}
+        selected={selectedValues}
+        multiple={multiple}
+        onChoose={(choice) =>
+          changeNativeValue(toggleSelectedValue(mode, selectedValues, choice), undefined)
+        }
+      >
+        {children}
+      </NativeSelectPicker>
+    )
+  }
+
+  if (
+    !guardDrawnControl(
+      'Select',
+      'same-style Select',
+      shouldRenderNativePlatform(native) ? 'native' : 'same-style'
+    )
+  )
+    return null
   const content = (
     <SelectItemParentProvider
       scopeName={scope}

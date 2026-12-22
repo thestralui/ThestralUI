@@ -186,6 +186,7 @@
   },
   "dependencies": {
     "@thestralui/compose-refs": "workspace:*",
+    "@thestralui/constants": "workspace:*",
     "@thestralui/react-native-types": "workspace:*"
   },
   "devDependencies": {
@@ -216,7 +217,8 @@
     "react-native-teleport": "*",
     "react-native-web": "*",
     "react-native-worklets-core": "*",
-    "zeego": "*"
+    "zeego": "*",
+    "expo-modules-core": "*"
   },
   "peerDependenciesMeta": {
     "@expo/ui": {
@@ -253,6 +255,9 @@
       "optional": true
     },
     "expo": {
+      "optional": true
+    },
+    "expo-modules-core": {
       "optional": true
     }
   }

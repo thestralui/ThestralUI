@@ -3,7 +3,7 @@ import {
   useAdaptContext,
   useAdaptTargetScope,
 } from '@thestralui/adapt'
-import { useIsomorphicLayoutEffect } from '@thestralui/constants'
+import { getNativeCapabilities, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import {
   useComposedRefs,
   composeEventHandlers,
@@ -36,6 +36,7 @@ import {
 import { getNativeSheet } from './nativeSheet'
 import {
   SheetOverlayLayerContext,
+  NativeGrabberContext,
   useAnimatedPosition,
   useSheetContext,
 } from './SheetContext'
@@ -116,6 +117,12 @@ export const SheetHandle = createStyledHOC(
     }
     const context = useSheetContext(scope)
     const messages = useMessages()
+    const registerGrabber = useContext(NativeGrabberContext)
+    useIsomorphicLayoutEffect(() => {
+      if (!registerGrabber || !context.onlyShowContainer) return
+      registerGrabber((count) => count + 1)
+      return () => registerGrabber((count) => count - 1)
+    }, [registerGrabber, context.onlyShowContainer])
     const composedRef = useComposedRefs<ThestralUIElement>(
       context.handleRef,
       forwardedRef
@@ -325,13 +332,15 @@ export const SheetRoot = createRefComponent<RNView, SheetProps>(
     const isShowingAdaptNonSheet =
       isAdaptTarget && !adaptContext.active && adaptContext.open
 
-    const targets =
-      !isWeb && (props.native === true ? (['ios', 'android'] as const) : props.native)
-    const nativeImplementation = targets
-      ? (targets.includes('ios') && getNativeSheet('ios', props)) ||
-        (targets.includes('android') && getNativeSheet('android', props))
-      : null
-    const SheetImplementation = nativeImplementation || SheetImplementationCustom
+    const { platform } = getNativeCapabilities()
+    const requested =
+      !isWeb &&
+      platform !== 'web' &&
+      (props.native === true || (!!props.native && props.native.includes(platform)))
+    const SheetImplementation = requested
+      ? getNativeSheet(platform, props)
+      : SheetImplementationCustom
+    if (!SheetImplementation) return null
 
     if (isShowingAdaptNonSheet || isShowingNonSheet || !hydrated) {
       return null

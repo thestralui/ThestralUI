@@ -2,7 +2,6 @@
 
 import { useTheme } from '@thestralui/web'
 import type { ControlSymbolProps } from './controlSymbolTypes'
-import { DrawnControlSymbol } from './DrawnControlSymbol'
 import { SystemSymbol } from './SystemSymbol.native'
 
 export { SystemSymbol }
@@ -24,8 +23,11 @@ export function ControlSymbol({ name, size = 16, color = 'color' }: ControlSymbo
   const theme = useTheme()
   const ink = typeof color === 'string' ? (theme[color]?.val ?? color) : color
   return (
-    <SystemSymbol name={symbols[name]} size={size} color={ink} testID={'symbol-' + name}>
-      <DrawnControlSymbol name={name} size={size} color={color} />
-    </SystemSymbol>
+    <SystemSymbol
+      name={symbols[name]}
+      size={size}
+      color={ink}
+      testID={'symbol-' + name}
+    />
   )
 }

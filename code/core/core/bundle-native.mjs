@@ -5,6 +5,7 @@ import { bundleNative } from '@thestralui/native-bundle'
 // Bundle for production (native.cjs)
 await bundleNative({
   entry: 'src/index.tsx',
+  external: ['expo-modules-core'],
   outDir: 'dist',
   fileName: 'native.cjs',
 })
@@ -13,6 +14,7 @@ await bundleNative({
 // Externalizes react-native so it can be mocked at runtime by vitest-react-native
 await bundleNative({
   entry: 'src/index.tsx',
+  external: ['expo-modules-core'],
   outDir: 'dist',
   fileName: 'test.native.cjs',
   isTest: true,

@@ -13,13 +13,16 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.WindowInsetsController
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.R
 import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.color.MaterialColors
 import com.google.android.material.shape.MaterialShapeDrawable
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.views.ExpoView
@@ -34,8 +37,15 @@ import kotlin.math.roundToInt
 // positioned host with no width. Read the same Material 3 style used by the
 // standalone dialog so that the first commit already fits the window.
 internal fun initialSheetLayout(context: Context): Map<String, Any> {
-  val style = context.obtainStyledAttributes(
-    R.style.Widget_Material3_BottomSheet_Modal,
+  fun Context.resource(attribute: Int, default: Int): Int {
+    val value = android.util.TypedValue()
+    return if (theme.resolveAttribute(attribute, value, true) && value.resourceId != 0) value.resourceId else default
+  }
+  val host = context.materialTheme()
+  val overlay = host.resource(R.attr.bottomSheetDialogTheme, R.style.ThemeOverlay_Material3_BottomSheetDialog)
+  val dialog = android.view.ContextThemeWrapper(host, overlay)
+  val style = dialog.obtainStyledAttributes(
+    dialog.resource(R.attr.bottomSheetStyle, R.style.Widget_Material3_BottomSheet_Modal),
     intArrayOf(android.R.attr.maxWidth, R.attr.paddingBottomSystemWindowInsets)
   )
   return try {
@@ -52,8 +62,8 @@ internal fun initialSheetLayout(context: Context): Map<String, Any> {
 
 // Screens computes the detent once the decor has a height. By then Material
 // can already be laid out at its default peek, starting a second settling
-// animation under the dialog's own slide. A single full-height stop has a
-// known position before measurement. Leave existing windows and drags alone.
+// animation under the dialog's own slide. The highest stop always opens
+// expanded. Leave existing windows and drags alone.
 internal fun prepareExpandedSheet(content: View) {
   var sheet = content
   while (sheet.id != R.id.design_bottom_sheet) {
@@ -66,6 +76,24 @@ internal fun prepareExpandedSheet(content: View) {
     behavior.state = BottomSheetBehavior.STATE_EXPANDED
   }
 }
+
+// Screens forces every sheet edge-to-edge for its full-window dimming view.
+// With an opaque navigation bar Material instead fits the panel to the
+// available window. Restore that policy before the first content measurement.
+@Suppress("DEPRECATION")
+internal fun fitMaterialSheetWindow(dialog: BottomSheetDialog) {
+  val window = dialog.window ?: return
+  if (dialog.edgeToEdgeEnabled && Color.alpha(window.navigationBarColor) < 255) return
+  val container = dialog.findViewById<View>(R.id.container) ?: return
+  val coordinator = dialog.findViewById<View>(R.id.coordinator) ?: return
+  container.fitsSystemWindows = true
+  coordinator.fitsSystemWindows = true
+  WindowCompat.setDecorFitsSystemWindows(window, true)
+}
+
+// The dialog decor includes the navigation bar even when its content ends
+// above it. Credit only the part actually fitted by the window.
+private fun View.fittedBar(bottom: Int): Int = (rootView.height - height).coerceIn(0, bottom)
 
 /** Wait once for Fabric to lay out the content at the dialog's actual width
  * and detent. The sheet can enter while translated, then drag or resize freely. */
@@ -88,71 +116,24 @@ internal class MaterialSheetOpening {
       sheet = sheet.parent as? View ?: return true
     }
     val host = sheet.parent as? View ?: return true
+    val panelInset = systemInset - host.fittedBar(systemInset)
     val tolerance = PlatformLayout.minimumFittingDimension
     if (content.height <= 0 || content.width <= 0 || sheet.height <= 0 ||
       abs(sheet.width - sheet.paddingLeft - sheet.paddingRight - content.width) > tolerance) return false
     if (!fitToContents) {
       // Fractional stops place the native grip above the React frame. Ignore
       // the slide translation and wait for the measured peek inset to reach Yoga.
-      val available = host.height - sheet.top - contentTop - systemInset
+      val available = host.height - sheet.top - contentTop - panelInset
       return abs(content.height - available) <= tolerance
     }
     // Fitted content includes its own handle reservation.
-    val expected = minOf(host.height, content.height + systemInset)
+    val expected = minOf(host.height, content.height + panelInset)
     return abs(sheet.height - expected) <= tolerance && sheet.bottom >= host.height - tolerance
   }
 
   private companion object {
     // Never block the dialog beyond the native entry animation on a different host.
     const val ENTRY_DURATION_MS = 250L
-  }
-}
-
-/** The screens dimming view invokes its listener for every pointer up, even
- * after a drag or a second finger. Leave taps and accessibility clicks native. */
-internal class BackdropTap(context: Context) : View.OnTouchListener {
-  private val slop = ViewConfiguration.get(context).scaledTouchSlop
-  private var downX = PlatformLayout.zero.toFloat()
-  private var downY = PlatformLayout.zero.toFloat()
-  private var pending = false
-
-  private fun moved(x: Float, y: Float): Boolean {
-    val dx = x - downX
-    val dy = y - downY
-    return dx * dx + dy * dy > slop * slop
-  }
-
-  override fun onTouch(view: View, event: MotionEvent): Boolean {
-    when (event.actionMasked) {
-      MotionEvent.ACTION_DOWN -> {
-        downX = event.x
-        downY = event.y
-        pending = true
-      }
-      MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_POINTER_UP -> pending = false
-      MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> {
-        // A busy frame can batch a drag and its return into a single move.
-        if (pending && (event.pointerCount != 1 || moved(event.x, event.y) ||
-            (0 until event.historySize).any { moved(event.getHistoricalX(it), event.getHistoricalY(it)) })) {
-          pending = false
-        }
-        if (event.actionMasked == MotionEvent.ACTION_UP) {
-          val cancel = !pending
-          pending = false
-          if (cancel) {
-            val cancelled = MotionEvent.obtain(event)
-            try {
-              cancelled.action = MotionEvent.ACTION_CANCEL
-              view.onTouchEvent(cancelled)
-            } finally {
-              cancelled.recycle()
-            }
-            return true
-          }
-        }
-      }
-    }
-    return false
   }
 }
 
@@ -218,12 +199,40 @@ internal class MaterialSheetBackdropBounds(
   private var checkedStartOffset = false
   private var slide = EntrySlide.WAITING
   private var windowHeight = parent.height
+  private var requestedHeight: Int? = null
+  private var checkExpanded = false
+
+  // Screens measures fractional detents against the decor. Material's layout
+  // counts only the area inside the window insets. Preserve the selected
+  // detent's top while removing the already-fitted bar from its maximum size.
+  fun fitPanel(systemInset: Int, fitToContents: Boolean): Boolean {
+    val params = sheet.layoutParams as? CoordinatorLayout.LayoutParams ?: return false
+    val behavior = params.behavior as? BottomSheetBehavior<*> ?: return false
+    if (params.height != ViewGroup.LayoutParams.MATCH_PARENT && params.height != requestedHeight) return false
+    val fitted = parent.fittedBar(systemInset)
+    val target = if (fitToContents || fitted == 0 || behavior.maxHeight <= 0) ViewGroup.LayoutParams.MATCH_PARENT
+      else (behavior.maxHeight - fitted).coerceAtLeast(PlatformLayout.minimumFittingDimension)
+    if (params.height == target) {
+      // A settle that started before measurement can finish at the old top.
+      // Ask Material to lay out its final detent once, after motion has ended.
+      if (checkExpanded && behavior.state == BottomSheetBehavior.STATE_EXPANDED) {
+        checkExpanded = false
+        if (sheet.top != behavior.expandedOffset) sheet.requestLayout()
+      }
+      return false
+    }
+    requestedHeight = target.takeUnless { it == ViewGroup.LayoutParams.MATCH_PARENT }
+    checkExpanded = requestedHeight != null
+    params.height = target
+    sheet.layoutParams = params
+    return true
+  }
 
   fun collapsedInset(systemInset: Int): Int? {
     val params = sheet.layoutParams as? CoordinatorLayout.LayoutParams ?: return null
     val behavior = params.behavior as? BottomSheetBehavior<*> ?: return null
     if (behavior.state != BottomSheetBehavior.STATE_COLLAPSED) return null
-    return measuredPeekInset(parent.height, sheet.top, behavior.peekHeight, systemInset)
+    return measuredPeekInset(parent.height + parent.fittedBar(systemInset), sheet.top, behavior.peekHeight, systemInset)
   }
 
 
@@ -231,15 +240,20 @@ internal class MaterialSheetBackdropBounds(
   // offset after the slide has already finished. A fitted menu can shrink
   // from the whole window to its measured height after that offset was
   // captured. Do not interfere with subsequent drags or dismissal.
-  fun checkEntry(didAppear: Boolean, animatorsEnabled: Boolean): Boolean {
+  fun checkEntry(didAppear: Boolean, animatorsEnabled: Boolean, fitToContents: Boolean = false): Boolean {
     // React clears didAppear when it starts dismissal. A later positive
     // translation on the same attachment belongs to exit.
     if (didAppear) slide = EntrySlide.LANDED
     if (parent.height == 0 || sheet.height == 0) return didAppear
     if (!checkedStartOffset) {
-      val stale = !animatorsEnabled && sheet.top in 0 until parent.height &&
-        sheet.y >= parent.height &&
+      // A fitted panel can remeasure after the entrance animator captured
+      // its start offset (e.g. when native text reports its intrinsic size).
+      // At didAppear with motion disabled the animator must be at zero.
+      // Interactive detents move the panel's top, not this translation.
+      val completedFit = fitToContents && didAppear && sheet.translationY > 0f
+      val hiddenAtStart = sheet.y >= parent.height &&
         (sheet.translationY == sheet.height.toFloat() || sheet.translationY == parent.height.toFloat())
+      val stale = !animatorsEnabled && sheet.top in 0 until parent.height && (completedFit || hiddenAtStart)
       if (stale) sheet.translationY = 0f
       checkedStartOffset = stale || didAppear || animatorsEnabled
     }
@@ -261,61 +275,43 @@ internal class MaterialSheetBackdropBounds(
   }
 
   private val outsideClickable = outside.isClickable
-  private val splitContacts = parent.isMotionEventSplittingEnabled
-  private val original = if (Build.VERSION.SDK_INT >= 29) scrim.accessibilityDelegate else null
-  private val delegate = object : View.AccessibilityDelegate() {
-    override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
-      super.onInitializeAccessibilityNodeInfo(host, info)
-      if (info.contentDescription.isNullOrBlank()) {
-        info.contentDescription = host.resources.getString(android.R.string.cancel)
-      }
-      val frame = Rect()
-      info.getBoundsInScreen(frame)
-      if (frame.isEmpty) return
-      val position = IntArray(2)
-      sheet.getLocationOnScreen(position)
-      val start = position[0].coerceIn(frame.left, frame.right)
-      val end = (position[0] + sheet.width).coerceIn(frame.left, frame.right)
-      // A service may read Cancel during the slide and the adjacent pane
-      // after it lands. Publish only the area that stays outside throughout
-      // entry. Touch dispatch and subsequent drags follow the live panel.
-      val offset = if (slide == EntrySlide.MOVING) sheet.translationY.coerceAtLeast(0f).roundToInt() else 0
-      val edge = (position[1] - offset).coerceIn(frame.top, frame.bottom)
-      val left = start - frame.left
-      val right = frame.right - end
-      if (maxOf(left, right) * frame.height() > (edge - frame.top) * frame.width()) {
-        if (left > right || (left == right && host.layoutDirection == View.LAYOUT_DIRECTION_LTR)) {
-          frame.right = start
-        } else {
-          frame.left = end
-        }
-      } else {
-        frame.bottom = edge
-      }
-      info.setBoundsInScreen(frame)
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-        // The platform also supplies separate, unmagnified window bounds.
-        // Use the same panel origin to preserve split-window offsets.
-        val x = position[0]
-        val y = position[1]
-        sheet.getLocationInWindow(position)
-        frame.offset(position[0] - x, position[1] - y)
-        info.setBoundsInWindow(frame)
-      }
-      // A fully expanded panel may still be rounding off its corners.
-      // Those slivers alone cannot host a usable dismissal action.
-      if (frame.isEmpty) info.isVisibleToUser = false
+  private val scrimImportance = scrim.importantForAccessibility
+  private val dialog = sheet.rootView.findViewTreeLifecycleOwner() as? BottomSheetDialog
+  private var dismissal: List<Boolean>? = null
+
+  // Screens clears FLAG_DIM_BEHIND and animates an ordinary black view
+  // between 0 and .30. Keep its gestures and interpolation, but let the
+  // window compositor apply Material's own themed dim amount.
+  private val dimFlag = WindowManager.LayoutParams.FLAG_DIM_BEHIND
+  private val dimWindow = dialog?.window?.takeIf { it.attributes.flags and dimFlag == 0 && singleFill() }
+  private val dimAmount = dimWindow?.attributes?.dimAmount
+  private val originalScrim = (scrim.background as? ColorDrawable)?.color
+  private fun updateDimming() {
+    val window = dimWindow ?: return
+    val fraction = (scrim.alpha / SCREENS_MAX_DIM).coerceIn(0f, 1f)
+    val amount = requireNotNull(dimAmount) * fraction
+    if (window.attributes.dimAmount != amount) window.setDimAmount(amount)
+    if (window.attributes.flags and dimFlag == 0) window.addFlags(dimFlag)
+    if ((scrim.background as? ColorDrawable)?.color != Color.TRANSPARENT) scrim.setBackgroundColor(Color.TRANSPARENT)
+  }
+
+  fun configure(cancelable: Boolean, outsideTap: Boolean, disableDrag: Boolean, hideable: Boolean) {
+    if (parent.getTag(thestral_sheet_backdrop) !== this) return
+    val next = listOf(cancelable, outsideTap, disableDrag, hideable)
+    val behavior = (sheet.layoutParams as? CoordinatorLayout.LayoutParams)?.behavior as? BottomSheetBehavior<*>
+    if (next != dismissal) {
+      dismissal = next
+      dialog?.setCancelable(cancelable)
+      // Screens draws its own dimming layer above Material's touch_outside.
+      // Let it handle native taps unless the owner has disabled that action.
+      scrim.setOnTouchListener(if (outsideTap) null else View.OnTouchListener { _, _ -> true })
+    }
+    if (behavior != null) {
+      if (behavior.isDraggable == disableDrag) behavior.isDraggable = !disableDrag
+      if (behavior.isHideable != hideable) behavior.isHideable = hideable
     }
   }
-  private val customize = !ViewCompat.hasAccessibilityDelegate(scrim)
-  // Screens inserts the dimming view before the sheet for painting. That
-  // also makes the outside Cancel action the first reader destination when
-  // TalkBack resolves a new window. Prefer the named Material pane. Let the
-  // service choose focus without moving it again after entry.
-  private val followsPane = customize && sheet.id == R.id.design_bottom_sheet &&
-    !ViewCompat.getAccessibilityPaneTitle(sheet).isNullOrBlank() &&
-    scrim.accessibilityTraversalAfter == View.NO_ID &&
-    scrim.accessibilityTraversalBefore == View.NO_ID
+
   private var directAlpha = false
 
   // Screens animates the opacity of one solid fill. On a centered sheet
@@ -337,19 +333,16 @@ internal class MaterialSheetBackdropBounds(
       scrim.forceHasOverlappingRendering(false)
       directAlpha = true
     }
-    if (customize) scrim.accessibilityDelegate = delegate
-    if (followsPane) scrim.accessibilityTraversalAfter = sheet.id
-    // Otherwise a contact on each side of the edge becomes two independent
-    // taps. Keep the stream with its original surface. Descendants of the
-    // panel still handle their own multi-touch gestures.
-    if (splitContacts) parent.isMotionEventSplittingEnabled = false
-    scrim.setOnTouchListener(BackdropTap(scrim.context))
+    // The Material panel owns ACTION_DISMISS. The painted scrim must not
+    // create a second Cancel stop ahead of the panel's title.
+    scrim.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     parent.setTag(thestral_sheet_backdrop, this)
   }
 
   fun update() {
     if (parent.getTag(thestral_sheet_backdrop) !== this) return
     if (directAlpha && !singleFill()) restoreRendering()
+    updateDimming()
     // Screens reads decor.height while dispatching insets, before layout has
     // adopted a rotated or resized window. Reapply once at the new height so
     // its fixed content container and maximum detent use the same viewport.
@@ -377,41 +370,28 @@ internal class MaterialSheetBackdropBounds(
     if (outside.bottom != top) outside.bottom = top
   }
 
-  // Material snapshots the panel colour when insets arrive and only checks
-  // its top. After a resize the clock and system icons can be over exposed
-  // side margins, or over the newly full-width sheet with its current fill.
-  fun updateStatusBarForeground(topInset: Int, activityDecor: View, dialogDecor: View) {
-    if (topInset <= 0) return
-    val exposedSides = sheet.x >= topInset && parent.width - sheet.x - sheet.width >= topInset
-    if (sheet.y >= topInset || exposedSides) {
-      matchStatusBarForeground(activityDecor, dialogDecor)
-      return
-    }
-    val background = sheet.background
-    val fill = (background as? MaterialShapeDrawable)?.fillColor ?: sheet.backgroundTintList
-    val color = fill?.getColorForState(sheet.drawableState, fill.defaultColor)
-      ?: (background as? ColorDrawable)?.color ?: return
-    if (Color.alpha(color) == 255) {
-      matchStatusBarForeground(activityDecor, dialogDecor, MaterialColors.isColorLight(color))
-    }
-  }
-
   fun restore() {
     if (parent.getTag(thestral_sheet_backdrop) !== this) return
     parent.setTag(thestral_sheet_backdrop, null)
     restoreRendering()
-    scrim.setOnTouchListener(null)
-    if (splitContacts) parent.isMotionEventSplittingEnabled = true
-    if (followsPane && scrim.accessibilityTraversalAfter == sheet.id) {
-      scrim.accessibilityTraversalAfter = View.NO_ID
+    if (requestedHeight != null && sheet.layoutParams?.height == requestedHeight) {
+      sheet.layoutParams = sheet.layoutParams.apply { height = ViewGroup.LayoutParams.MATCH_PARENT }
     }
-    if (customize) scrim.accessibilityDelegate = original
+    dimWindow?.let {
+      it.clearFlags(dimFlag)
+      it.setDimAmount(requireNotNull(dimAmount))
+      originalScrim?.let(scrim::setBackgroundColor)
+    }
+    scrim.setOnTouchListener(null)
+    scrim.importantForAccessibility = scrimImportance
     outside.isClickable = outsideClickable
     outside.bottom = parent.height
     scrim.bottom = parent.height
   }
 
   companion object {
+    private const val SCREENS_MAX_DIM = 0.3f
+
     fun find(root: View): MaterialSheetBackdropBounds? {
       val sheet = root.findViewById<View>(R.id.design_bottom_sheet) ?: return null
       val parent = sheet.parent as? ViewGroup ?: return null
@@ -425,20 +405,16 @@ internal class MaterialSheetBackdropBounds(
   }
 }
 
-/** The dialog follows the window beneath its scrim unless an opaque panel covers the icons. */
+/** Non-sheet dialogs follow the window beneath their scrim. */
 @Suppress("DEPRECATION")
-internal fun matchStatusBarForeground(activityDecor: View, dialogDecor: View, lightPanel: Boolean? = null) {
+internal fun matchStatusBarForeground(activityDecor: View, dialogDecor: View) {
   if (activityDecor === dialogDecor) return
   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
     val source = activityDecor.windowInsetsController
     val target = dialogDecor.windowInsetsController
     if (source != null && target != null) {
       val mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-      val appearance = when (lightPanel) {
-        true -> mask
-        false -> 0
-        null -> source.systemBarsAppearance and mask
-      }
+      val appearance = source.systemBarsAppearance and mask
       if ((target.systemBarsAppearance and mask) != appearance) {
         target.setSystemBarsAppearance(appearance, mask)
       }
@@ -447,7 +423,7 @@ internal fun matchStatusBarForeground(activityDecor: View, dialogDecor: View, li
   }
   val flag = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
   val current = dialogDecor.systemUiVisibility
-  val light = lightPanel ?: (activityDecor.systemUiVisibility and flag != 0)
+  val light = activityDecor.systemUiVisibility and flag != 0
   val updated = if (light) current or flag else current and flag.inv()
   if (current != updated) dialogDecor.systemUiVisibility = updated
 }
@@ -502,6 +478,10 @@ class MaterialSheetBackdropAnchor(context: Context, appContext: AppContext) : Ex
       field = value
       pane?.update(value)
     }
+  internal var cancelable = true
+  internal var dismissOnTouchOutside = true
+  internal var disableDrag = false
+  internal var hideable = true
   internal var fitToContents = false
   internal var startExpanded = false
   internal var avoidKeyboard = false
@@ -535,6 +515,7 @@ class MaterialSheetBackdropAnchor(context: Context, appContext: AppContext) : Ex
 
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
+    (rootView.findViewTreeLifecycleOwner() as? BottomSheetDialog)?.let(::fitMaterialSheetWindow)
     if (startExpanded && !fitToContents && !didAppear) prepareExpandedSheet(this)
     opening = MaterialSheetOpening()
     animatorsEnabled = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled()
@@ -551,13 +532,18 @@ class MaterialSheetBackdropAnchor(context: Context, appContext: AppContext) : Ex
   override fun onPreDraw(): Boolean {
     val insets = ViewCompat.getRootWindowInsets(this)
     val current = bounds ?: MaterialSheetBackdropBounds.find(rootView)?.also { bounds = it }
-    val entrySettled = current?.checkEntry(didAppear, animatorsEnabled) ?: didAppear
+    if (current != null && insets != null &&
+      current.fitPanel(insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom, fitToContents)) return false
+    val entrySettled = current?.checkEntry(didAppear, animatorsEnabled, fitToContents) ?: didAppear
+    current?.configure(cancelable, dismissOnTouchOutside, disableDrag, hideable)
     current?.update()
     val first = opening
     val waitingForLayout = if (first != null && insets != null) {
       val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
       !first.canDraw(parent as? View, bars.bottom, SystemClock.uptimeMillis(), fitToContents)
     } else false
+    // BottomSheetDialog owns the system bars as the panel crosses them.
+    // The dimmed Activity can have a different foreground from the dialog.
     if (current != null) {
       if (!fitToContents && insets != null) {
         val bar = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
@@ -576,17 +562,8 @@ class MaterialSheetBackdropAnchor(context: Context, appContext: AppContext) : Ex
           )?.let { onPeekInset(it) }
         }
       }
-      val topInset = insets?.getInsets(WindowInsetsCompat.Type.statusBars())?.top
-      val activityDecor = appContext.currentActivity?.window?.decorView
-      if (topInset != null && activityDecor != null) {
-        current.updateStatusBarForeground(topInset, activityDecor, rootView)
-      }
     }
-    if (waitingForLayout) {
-      rootView.postInvalidateOnAnimation()
-      return false
-    }
-    opening = null
+    if (waitingForLayout) rootView.postInvalidateOnAnimation() else opening = null
     if (entrySettled) (parent as? MaterialSheetFrame)?.commitEntry()
     return true
   }

@@ -14,20 +14,20 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class SheetStateTest {
-  @Test fun savedDialogOwnsFirstDrawOnlyUntilReadyOrTheLaunchDeadline() {
+  @Test fun savedDialogDefersAtMostOneTraversalBeforeTheDeadline() {
     ActivityScenario.launch(Activity::class.java).use { scenario ->
       scenario.onActivity { activity ->
         var clock = 9000L
         val decor = activity.window.decorView
         val restoring = RestoredSheetWindow(decor) { clock }
         assertFalse(restoring.onPreDraw())
-        clock += 300L
-        assertFalse(restoring.onPreDraw())
+        clock += 16L
+        assertTrue(restoring.onPreDraw())
         restoring.release()
         assertTrue(restoring.onPreDraw())
         val discarded = RestoredSheetWindow(decor) { clock }
         assertFalse(discarded.onPreDraw())
-        clock += 1500L
+        clock += 32L
         assertTrue(discarded.onPreDraw())
         discarded.release()
       }

@@ -1,10 +1,7 @@
+export { SystemSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
+import { getNativeCapabilities } from '@thestralui/constants'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
-import {
-  AccessibilityInfo,
-  findNodeHandle,
-  Platform,
-  type ViewInstance,
-} from 'react-native'
+import { AccessibilityInfo, findNodeHandle, type ViewInstance } from 'react-native'
 import { observeMaterialTransparency } from './materialTransparency.native'
 import {
   makePreferenceStore,
@@ -20,13 +17,15 @@ type AppearanceModule = {
     callback: (value: SystemPreferences) => void
   ): { remove(): void }
 }
-const modules = (globalThis as any).expo?.modules
-const appearance = modules?.ThestralAppearance as AppearanceModule | undefined
-export { SystemSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
+const { modules, platform } = getNativeCapabilities()
+const appearance =
+  platform === 'ios'
+    ? (modules.ThestralAppearance as AppearanceModule | undefined)
+    : undefined
 
 export function performHaptic(kind: HapticFeedback) {
-  const host = Platform.OS === 'ios' ? appearance : modules?.ThestralMaterial
-  void host?.feedback?.(kind)
+  const host = platform === 'ios' ? appearance : modules?.ThestralMaterial
+  void host?.feedback?.(kind)?.catch(() => {})
 }
 
 /**
@@ -45,7 +44,7 @@ export function useMaterialSelectionReveal(
     companions.current = related
     pendingHost.current?.()
   })
-  const material = Platform.OS === 'android' && modules?.ThestralMaterial
+  const material = platform === 'android' && modules?.ThestralMaterial
   useLayoutEffect(() => {
     const from = previous.current
     previous.current = value
@@ -114,7 +113,7 @@ export function useMaterialSelectionReveal(
 export function requestReaderFocus(
   node: Parameters<typeof AccessibilityInfo.sendAccessibilityEvent>[0]
 ) {
-  const material = Platform.OS === 'android' && modules?.ThestralMaterial
+  const material = platform === 'android' && modules?.ThestralMaterial
   if (!material?.requestReaderFocus) {
     AccessibilityInfo.sendAccessibilityEvent(node, 'focus')
     return
@@ -133,9 +132,12 @@ export const useSystemPreferences = makePreferenceStore((receive) => {
       observed = true
       if (alive) receive(settings)
     })
-    void appearance.getSettings().then((settings) => {
-      if (alive && !observed) receive(settings)
-    })
+    void appearance.getSettings().then(
+      (settings) => {
+        if (alive && !observed) receive(settings)
+      },
+      () => {}
+    )
     return () => {
       alive = false
       subscription.remove()
@@ -174,13 +176,21 @@ export const useSystemPreferences = makePreferenceStore((receive) => {
   const stopMaterial = observeMaterialTransparency((reduceTransparency) =>
     receive({ reduceTransparency })
   )
-  if (Platform.OS === 'android')
+  const material = modules.ThestralMaterial
+  const bold =
+    platform === 'android' && material?.isBoldTextEnabled
+      ? material.addListener('boldTextChanged', ({ enabled }: { enabled: boolean }) => {
+          if (alive) receive({ boldText: enabled })
+        })
+      : undefined
+  if (bold) receive({ boldText: material.isBoldTextEnabled() })
+  if (platform === 'android')
     subs.push(
       follow('increaseContrast', 'highTextContrastChanged', () =>
         AccessibilityInfo.isHighTextContrastEnabled()
       )
     )
-  if (Platform.OS === 'ios')
+  if (platform === 'ios')
     subs.push(
       follow('increaseContrast', 'darkerSystemColorsChanged', () =>
         AccessibilityInfo.isDarkerSystemColorsEnabled()
@@ -192,6 +202,7 @@ export const useSystemPreferences = makePreferenceStore((receive) => {
     )
   return () => {
     alive = false
+    bold?.remove()
     stopMaterial?.()
     subs.forEach((sub) => sub.remove())
   }

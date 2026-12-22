@@ -1,4 +1,3 @@
-import CoreText
 import UIKit
 
 @available(iOS 17, *)
@@ -11,21 +10,14 @@ private struct InputOption: Equatable {
   let value: String
   let label: String
   let id: String?
+  let disabled: Bool
 
   init?(_ row: [String: Any]) {
     guard let value = row["value"] as? String, let label = row["label"] as? String else { return nil }
     self.value = value
     self.label = label
     id = row["testID"] as? String
-  }
-}
-
-// UIKit caches its virtual increment and decrement buttons after the first
-// inspection. Once disabled, expose only the native stepper and its value.
-private final class ValueStepper: UIStepper {
-  override var accessibilityElements: [Any]? {
-    get { isEnabled ? super.accessibilityElements : [] }
-    set { super.accessibilityElements = newValue }
+    disabled = row["disabled"] as? Bool == true
   }
 }
 
@@ -35,6 +27,23 @@ private final class NamedColorWell: UIColorWell {
   override var accessibilityLabel: String? {
     get { title ?? super.accessibilityLabel }
     set { super.accessibilityLabel = newValue }
+  }
+}
+
+private final class SystemTextEditor: UITextField {
+  var readOnly = false {
+    didSet {
+      guard readOnly != oldValue else { return }
+      inputView = readOnly ? UIView(frame: .zero) : nil
+      if isFirstResponder { reloadInputViews() }
+    }
+  }
+
+  override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+    if readOnly, ![#selector(copy(_:)), #selector(select(_:)), #selector(selectAll(_:))].contains(action) {
+      return false
+    }
+    return super.canPerformAction(action, withSender: sender)
   }
 }
 
@@ -49,7 +58,19 @@ private final class AccessibleSwitch: UISwitch {
 
 // A single-column wheel has one adjustable value. UIKit's individual row labels
 // include offscreen rows, which become separate targets outside the wheel.
-private final class ChoiceWheel: UIPickerView {
+private final class ChoiceWheel: UIPickerView, UIPickerViewDelegate {
+  // Implement only the title delegate by default. Supplying a row view or
+  // rowHeightForComponent overrides both the system wheel font and spacing.
+  weak var owner: SystemInputContent?
+
+  func pickerView(_ pickerView: UIPickerView, titleForRow row: Int, forComponent component: Int) -> String? {
+    owner?.pickerView(pickerView, titleForRow: row, forComponent: component)
+  }
+
+  func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
+    owner?.pickerView(pickerView, didSelectRow: row, inComponent: component)
+  }
+
   override func accessibilityIncrement() { moveSelection(by: 1) }
   override func accessibilityDecrement() { moveSelection(by: -1) }
 
@@ -71,37 +92,24 @@ private final class ChoiceWheelValue: UIAccessibilityElement {
 
 /// Contains the system widget. UIKit owns tracking, accessibility, and any picker it presents.
 final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDelegate,
-  UITableViewDataSource, UITableViewDelegate {
+  UICollectionViewDataSource, UICollectionViewDelegate, UITextFieldDelegate {
   var changed: ((Any) -> Void)?
   var measured: ((CGSize) -> Void)?
   private(set) var widget: UIView?
   private var endCategoryObservation: (() -> Void)?
-  private var segmentScroller: UIScrollView?
-  private var equalSegments = false
-  private var segmentViewportWidth: CGFloat?
-  private var segmentEdges: [CGFloat] = []
-  private var segmentInkHeight: CGFloat = .zero
   private var stepperValue: UILabel?
+  private var stepperStack: UIStackView?
+  private var compactDateHeight: NSLayoutConstraint?
   private var normalizedSliderRange: ClosedRange<Double>?
   private var wheelValue: ChoiceWheelValue?
-  private var revealSelection = false
   private var typography: ControlTypography?
   private var kind = ""
   private var options: [InputOption] = []
   private var selected: String?
   private var radioIndicators = false
+  private var focusOnMount = false
   private var applying = false
   private var lastSize = CGSize.zero
-  private var calendarAccent: UIColor?
-  var controlAccent: UIColor? {
-    didSet {
-      tintColor = controlAccent
-      (widget as? UISwitch)?.onTintColor = controlAccent
-      (widget as? UISlider)?.minimumTrackTintColor = controlAccent
-      calendarAccent = controlAccent.map(Self.calendarTint)
-      if let picker = widget as? UIDatePicker { updateCalendarTint(picker) }
-    }
-  }
 
   func apply(_ config: [String: Any]) {
     guard let newKind = config["kind"] as? String else { return }
@@ -121,11 +129,12 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     options = nextOptions
     selected = config["value"] as? String
     if rebuilt {
+      stepperStack?.removeFromSuperview()
+      stepperStack = nil
       stepperValue?.removeFromSuperview()
       stepperValue = nil
       widget?.removeFromSuperview()
-      segmentScroller?.removeFromSuperview()
-      segmentScroller = nil
+      focusOnMount = false
       widget = makeWidget()
       if let wheel = widget as? ChoiceWheel {
         let value = ChoiceWheelValue(accessibilityContainer: self)
@@ -137,25 +146,30 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
         wheelValue = nil
         accessibilityElements = nil
       }
+      compactDateHeight = nil
       if let widget {
-        if widget is UISegmentedControl {
-          let scroller = UIScrollView()
-          scroller.showsHorizontalScrollIndicator = false
-          scroller.addSubview(widget)
-          addSubview(scroller)
-          segmentScroller = scroller
-        } else {
-          addSubview(widget)
+        addSubview(widget)
+        // UIKit measures controls by their alignment rectangles, which can
+        // differ from their drawing frames by several pixels on either design.
+        switch widget {
+        case is UISwitch:
+          centerControl(widget)
+        case is UISlider:
+          centerControl(widget, matchWidth: true)
+        case is UIDatePicker:
+          centerControl(widget, matchWidth: true)
+          compactDateHeight = widget.heightAnchor.constraint(equalTo: heightAnchor)
+        case is UISegmentedControl, is UIColorWell:
+          centerControl(widget, matchWidth: true, matchHeight: true)
+        default: break
         }
-        (widget as? UISwitch)?.onTintColor = controlAccent
-        (widget as? UISlider)?.minimumTrackTintColor = controlAccent
       }
     }
     guard let widget else { return }
     let hasChoices: Bool
     switch widget {
-    case is UIPickerView, is UITableView, is UIButton, is UISegmentedControl:
-      hasChoices = !options.isEmpty
+    case is UIPickerView, is UICollectionView, is UIButton, is UISegmentedControl:
+      hasChoices = kind == "checkbox" || options.contains(where: { !$0.disabled })
     case is UISlider, is UIStepper:
       hasChoices = (config["max"] as? Double ?? 100) > (config["min"] as? Double ?? 0)
     default: hasChoices = true
@@ -169,37 +183,84 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     widget.accessibilityIdentifier = config["testID"] as? String
     let direction = config["direction"] as? String
     let semantic: UISemanticContentAttribute = direction == "rtl" ? .forceRightToLeft : direction == "ltr" ? .forceLeftToRight : .unspecified
-    if semanticContentAttribute != semantic { revealSelection = true }
     semanticContentAttribute = semantic
     widget.semanticContentAttribute = semanticContentAttribute
     let scheme = config["scheme"] as? String
     overrideUserInterfaceStyle = scheme == "dark" ? .dark : scheme == "light" ? .light : .unspecified
     let index = options.firstIndex { $0.value == selected }
     switch widget {
-    case let wheel as UIPickerView:
+    case let field as UITextField:
+      if field.markedTextRange == nil, field.text != selected { field.text = selected }
+      field.placeholder = config["placeholder"] as? String
+      field.isSecureTextEntry = config["secureTextEntry"] as? Bool == true
+      (field as? SystemTextEditor)?.readOnly = config["readOnly"] as? Bool == true
+      switch config["keyboardType"] as? String {
+      case "decimal-pad": field.keyboardType = .decimalPad
+      case "number-pad", "numeric": field.keyboardType = .numberPad
+      case "email-address": field.keyboardType = .emailAddress
+      case "phone-pad": field.keyboardType = .phonePad
+      case "url": field.keyboardType = .URL
+      default: field.keyboardType = .default
+      }
+      switch config["textContentType"] as? String {
+      case "password": field.textContentType = .password
+      case "newPassword": field.textContentType = .newPassword
+      case "username": field.textContentType = .username
+      case "emailAddress": field.textContentType = .emailAddress
+      case "telephoneNumber": field.textContentType = .telephoneNumber
+      case "oneTimeCode": field.textContentType = .oneTimeCode
+      case "URL": field.textContentType = .URL
+      case let name?: field.textContentType = UITextContentType(rawValue: name)
+      case nil: field.textContentType = nil
+      }
+      field.tintColor = config["caretHidden"] as? Bool == true ? .clear : nil
+      field.autocorrectionType = config["autoCorrect"] as? Bool == false ? .no : .default
+      field.spellCheckingType = config["autoCorrect"] as? Bool == false ? .no : .default
+      switch config["returnKeyType"] as? String {
+      case "default": field.returnKeyType = .default
+      case "search": field.returnKeyType = .search
+      case "go": field.returnKeyType = .go
+      case "send": field.returnKeyType = .send
+      case "next": field.returnKeyType = .next
+      default: field.returnKeyType = .done
+      }
+      if rebuilt && enabled && config["autoFocus"] as? Bool == true {
+        focusOnMount = true
+        focusFieldIfNeeded()
+      }
+    case let wheel as ChoiceWheel:
+      if rebuilt || typeChanged { wheel.delegate = typography == nil ? wheel : self }
       if choicesChanged || typeChanged { wheel.reloadAllComponents() }
       if let index, wheel.selectedRow(inComponent: 0) != index { wheel.selectRow(index, inComponent: 0, animated: false) }
       wheel.accessibilityValue = index.map { options[$0].label }
-      wheel.alpha = enabled ? 1 : 0.5
       if enabled { wheel.accessibilityTraits.remove(.notEnabled) } else { wheel.accessibilityTraits.insert(.notEnabled) }
       wheelValue?.accessibilityIdentifier = wheel.accessibilityIdentifier
       wheelValue?.accessibilityLabel = label
-      wheelValue?.accessibilityValue = wheel.accessibilityValue
+      wheelValue?.accessibilityValue = index.map(spokenChoice)
       wheelValue?.accessibilityTraits = wheel.accessibilityTraits
-    case let table as UITableView:
-      if choicesChanged || typeChanged || indicatorChanged || wasEnabled != enabled {
-        table.reloadData()
-      } else if oldSelection != selected {
-        for row in table.indexPathsForVisibleRows ?? [] {
-          if let cell = table.cellForRow(at: row) { setSelection(cell, row: row.row) }
-        }
+    case let list as UICollectionView:
+      if choicesChanged || typeChanged || indicatorChanged || wasEnabled != enabled || oldSelection != selected {
+        list.reloadData()
       }
+      updateListSelection(list, index: index)
+    case let progress as UIProgressView:
+      progress.progress = Float(min(1, max(0, config["value"] as? Double ?? 0)))
+    case let button as UIButton where kind == "checkbox":
+      let mixed = selected == "mixed"
+      let checked = selected == "true"
+      button.isSelected = checked
+      button.configuration?.image = UIImage(systemName: mixed ? "minus.square" : checked ? "checkmark.square" : "square")
+      button.accessibilityValue = config["accessibilityValue"] as? String ?? selected
     case let button as UIButton:
-      if choicesChanged || oldSelection != selected {
-        button.menu = UIMenu(options: .singleSelection, children: options.map { option in
-          let action = UIAction(title: option.label, state: option.value == selected ? .on : .off) { [weak self, weak button] _ in
+      // Reconcile UIKit's optimistic selection even if JS declined the edit.
+      do {
+        // UIKit requires a default item when automatic selection is enabled.
+        // A controlled value can disappear while the choices are reloading.
+        button.changesSelectionAsPrimaryAction = index != nil
+        button.menu = options.isEmpty ? nil : UIMenu(options: .singleSelection, children: options.map { option in
+          let action = UIAction(title: option.label, attributes: option.disabled ? [.disabled] : [], state: option.value == selected ? .on : .off) { [weak self, weak button] _ in
             guard let self, let button, self.widget === button,
-                  self.options.contains(where: { $0.value == option.value }) else { return }
+                  self.options.contains(where: { $0.value == option.value && !$0.disabled }) else { return }
             self.emit(option.value)
           }
           action.accessibilityIdentifier = option.id
@@ -215,21 +276,17 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
         segments.selectedSegmentTintColor = selectionTint
         applyTypography()
       }
-      let wantsEqual = config["fullWidth"] as? Bool == true
-      if wantsEqual != equalSegments || choicesChanged || typeChanged {
-        equalSegments = wantsEqual
-        segments.apportionsSegmentWidthsByContent = !wantsEqual
-        segmentViewportWidth = nil
-      }
+      // The stock bar shares width equally unless the caller explicitly requests fitting.
+      segments.apportionsSegmentWidthsByContent = config["fullWidth"] as? Bool == false
       if choicesChanged {
         segments.removeAllSegments()
         for (i, option) in options.enumerated() {
           let action = UIAction(title: option.label) { _ in }
           action.accessibilityIdentifier = option.id
           segments.insertSegment(action: action, at: i, animated: false)
+          segments.setEnabled(!option.disabled, forSegmentAt: i)
         }
       }
-      if choicesChanged || typeChanged || oldSelection != selected { revealSelection = true }
       segments.selectedSegmentIndex = index ?? UISegmentedControl.noSegment
     case let picker as UIDatePicker:
       let mode: UIDatePicker.Mode
@@ -246,7 +303,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       }
       if picker.datePickerMode != mode { picker.datePickerMode = mode }
       if picker.preferredDatePickerStyle != style { picker.preferredDatePickerStyle = style }
-      updateCalendarTint(picker)
+      compactDateHeight?.isActive = style == .compact
       let start = date(config["minimumDate"]), end = date(config["maximumDate"])
       if picker.minimumDate != start { picker.minimumDate = start }
       if picker.maximumDate != end { picker.maximumDate = end }
@@ -270,25 +327,35 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
         if value > stepper.maximumValue { stepper.maximumValue = value }
       }
       if stepper.value != value { stepper.value = value }
-      // At a read-only endpoint UIKit otherwise brightens just one glyph.
-      // Both directions share the same disabled appearance and cannot fire.
-      stepper.wraps = !enabled
-      stepper.alpha = enabled ? 1 : UIColor.tertiaryLabel.resolvedColor(with: traitCollection).cgColor.alpha
       stepper.isEnabled = enabled
+      stepper.isAccessibilityElement = !enabled
+      if enabled { stepper.accessibilityTraits.remove(.notEnabled) }
+      else { stepper.accessibilityTraits.insert(.notEnabled) }
       stepper.accessibilityValue = Self.numberText(value)
-      if config["showValue"] as? Bool != false {
+      if config["showValue"] as? Bool == true {
         let label = stepperValue ?? UILabel()
         if stepperValue == nil {
           label.isAccessibilityElement = false
-          addSubview(label)
+          label.adjustsFontForContentSizeCategory = true
+          let stack = UIStackView(arrangedSubviews: [label, stepper])
+          stack.alignment = .center
+          stack.spacing = PlatformLayout.accessoryGap
+          addSubview(stack)
+          centerControl(stack)
+          stepperStack = stack
           stepperValue = label
         }
         label.text = stepper.accessibilityValue
         label.textColor = stepper.isEnabled ? .label : .secondaryLabel
-        label.font = typography?.font(for: controlTypographyTraits()) ?? .preferredFont(forTextStyle: .body)
-      } else {
-        stepperValue?.removeFromSuperview()
+        label.font = stepperValueFont
+      } else if let stack = stepperStack {
+        stack.removeArrangedSubview(stepper)
+        stepper.removeFromSuperview()
+        stack.removeFromSuperview()
+        stepperStack = nil
         stepperValue = nil
+        stepper.translatesAutoresizingMaskIntoConstraints = true
+        addSubview(stepper)
       }
     case let toggle as UISwitch:
       let value = config["value"] as? Bool == true
@@ -314,19 +381,45 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     endCategoryObservation?()
     endCategoryObservation = observeWindowTypography { [weak self] in self?.refreshTypography() }
     refreshTypography()
+    focusFieldIfNeeded()
+  }
+
+  private func focusFieldIfNeeded() {
+    guard focusOnMount, window != nil, let field = widget as? UITextField else { return }
+    focusOnMount = false
+    DispatchQueue.main.async { [weak field] in
+      if let field, field.window != nil, field.isEnabled { field.becomeFirstResponder() }
+    }
+  }
+
+  func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+    (textField as? SystemTextEditor)?.readOnly != true
+  }
+
+  func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+    textField.resignFirstResponder()
+    return true
   }
 
   private func refreshTypography() {
     applyTypography()
-    segmentViewportWidth = nil
-    revealSelection = true
-    (widget as? UITableView)?.reloadData()
+    if let list = widget as? UICollectionView {
+      list.reloadData()
+      updateListSelection(list, index: options.firstIndex { $0.value == selected })
+    }
     (widget as? UIPickerView)?.reloadAllComponents()
     setNeedsLayout()
   }
 
+  private var stepperValueFont: UIFont {
+    let traits = controlTypographyTraits()
+    if let typography { return typography.font(for: traits) }
+    let size = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits).pointSize
+    return .monospacedDigitSystemFont(ofSize: size, weight: .medium)
+  }
+
   private func applyTypography() {
-    stepperValue?.font = typography?.font(for: controlTypographyTraits()) ?? .preferredFont(forTextStyle: .body)
+    stepperValue?.font = stepperValueFont
     if let button = widget as? UIButton {
       button.configuration?.titleTextAttributesTransformer = typography.map { token in
         UIConfigurationTextAttributesTransformer { [weak button] original in
@@ -369,36 +462,38 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       wheel.isAccessibilityElement = true
       wheel.accessibilityTraits = .adjustable
       wheel.dataSource = self
-      wheel.delegate = self
+      wheel.owner = self
       return wheel
     case "inline":
-      let table = UITableView(frame: .zero, style: .plain)
-      table.rowHeight = UITableView.automaticDimension
-      table.estimatedRowHeight = PlatformLayout.listRowEstimate
-      table.contentInsetAdjustmentBehavior = .never
-      table.isScrollEnabled = false
-      table.dataSource = self
-      table.delegate = self
-      table.register(UITableViewCell.self, forCellReuseIdentifier: "choice")
-      return table
+      let layout = UICollectionViewCompositionalLayout.list(using: .init(appearance: .plain))
+      let list = UICollectionView(frame: .zero, collectionViewLayout: layout)
+      list.contentInsetAdjustmentBehavior = .never
+      list.isScrollEnabled = false
+      list.dataSource = self
+      list.delegate = self
+      list.register(UICollectionViewListCell.self, forCellWithReuseIdentifier: "choice")
+      return list
+    case "progress": return UIProgressView(progressViewStyle: .default)
+    case "checkbox":
+      let button = UIButton(configuration: .plain())
+      button.addTarget(self, action: #selector(didChange(_:)), for: .primaryActionTriggered)
+      return button
     case "menu":
-      let button = UIButton(type: .system)
-      var config: UIButton.Configuration = .gray()
-      #if compiler(>=6.2)
-      if #available(iOS 26.0, *) { config = .glass() }
-      #endif
-      config.image = UIImage(systemName: "chevron.up.chevron.down")
-      config.imagePlacement = .trailing
-      config.imagePadding = PlatformLayout.accessoryGap
-      config.titleLineBreakMode = .byWordWrapping
-      button.configuration = config
+      let button = UIButton(configuration: .gray())
+      button.configuration?.titleLineBreakMode = .byWordWrapping
       button.titleLabel?.numberOfLines = 0
       button.showsMenuAsPrimaryAction = true
       return button
+    case "text":
+      let field = SystemTextEditor()
+      field.borderStyle = .roundedRect
+      field.delegate = self
+      field.addTarget(self, action: #selector(didChange(_:)), for: .editingChanged)
+      return field
     case "segments": control = UISegmentedControl(items: [])
     case "date": control = UIDatePicker()
     case "slider": control = UISlider()
-    case "stepper": control = ValueStepper()
+    case "stepper": control = UIStepper()
     case "toggle": control = AccessibleSwitch()
     case "color":
       let well = NamedColorWell()
@@ -417,6 +512,8 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   @objc private func didChange(_ sender: UIControl) {
     guard sender === widget else { return }
     switch sender {
+    case is UIButton where kind == "checkbox": emit(selected != "true")
+    case let field as UITextField: emit(field.text ?? "")
     case let segments as UISegmentedControl where options.indices.contains(segments.selectedSegmentIndex):
       emit(options[segments.selectedSegmentIndex].value)
     case let date as UIDatePicker: emit(date.date.timeIntervalSince1970 * 1000)
@@ -465,6 +562,24 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       value = Float(distance.isFinite ? (current - lower) / distance
         : (current / 2 - lower / 2) / (upper / 2 - lower / 2))
     }
+    #if compiler(>=6.2)
+    if #available(iOS 26, *), liquidGlassActive {
+      var track: UISlider.TrackConfiguration?
+      if !unitTrack, let step, step.isFinite, step > 0 {
+        let intervals = (upper - lower) / step
+        // A partial final interval would make UIKit snap to values outside the JS domain.
+        if intervals >= 1, intervals <= 100, abs(intervals.rounded() - intervals) < 1e-9 {
+          track = .init(allowsTickValuesOnly: true, numberOfTicks: Int(intervals.rounded()) + 1)
+        }
+      }
+      // iOS 26.2 keeps snapping to the minimum after a non-nil track is
+      // cleared with nil. An empty, continuous system track resets it.
+      if track == nil, slider.trackConfiguration != nil {
+        track = .init(allowsTickValuesOnly: false, numberOfTicks: 0)
+      }
+      if slider.trackConfiguration != track { slider.trackConfiguration = track }
+    }
+    #endif
     if slider.value != value { slider.setValue(value, animated: false) }
     // A zero-length track has a value but no percentage.
     slider.accessibilityValue = lower == upper ? Self.numberText(lower) : nil
@@ -482,29 +597,6 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   private func date(_ milliseconds: Any?) -> Date? {
     guard let value = milliseconds as? Double, value.isFinite else { return nil }
     return Date(timeIntervalSince1970: value / 1000)
-  }
-
-  private func updateCalendarTint(_ picker: UIDatePicker) {
-    let displaysCalendar = picker.datePickerMode != .time && picker.preferredDatePickerStyle != .wheels
-    picker.tintColor = displaysCalendar ? calendarAccent : nil
-  }
-
-  private static func calendarTint(_ accent: UIColor) -> UIColor {
-    guard #available(iOS 26, *) else { return accent }
-    return UIColor { traits in
-      let color = accent.resolvedColor(with: traits)
-      guard traits.userInterfaceStyle == .dark else { return color }
-      var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
-      guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha), alpha == 1 else { return color }
-      // On a dark calendar the date uses tint for its numeral, while Today uses
-      // tint for its solid fill. UIKit supplies dark Today ink above 80% sRGB luma.
-      let luma = 0.2126 * red + 0.7152 * green + 0.0722 * blue
-      guard luma < 0.8 else { return color }
-      let towardWhite = (0.801 - luma) / (1 - luma)
-      return UIColor(red: red + (1 - red) * towardWhite,
-                     green: green + (1 - green) * towardWhite,
-                     blue: blue + (1 - blue) * towardWhite, alpha: alpha)
-    }
   }
 
   private static func color(_ text: String) -> UIColor? {
@@ -549,29 +641,27 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   }
   func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
     guard pickerView === widget, options.indices.contains(row), pickerView.isUserInteractionEnabled else { return }
+    if options[row].disabled {
+      if let index = options.firstIndex(where: { $0.value == selected }) {
+        pickerView.selectRow(index, inComponent: component, animated: !UIAccessibility.isReduceMotionEnabled)
+      }
+      return
+    }
     pickerView.accessibilityValue = options[row].label
-    wheelValue?.accessibilityValue = options[row].label
+    wheelValue?.accessibilityValue = spokenChoice(row)
     emit(options[row].value)
   }
 
-  func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { options.count }
-  func tableView(_ tableView: UITableView, heightForRowAt path: IndexPath) -> CGFloat {
-    guard radioIndicators, let typography, typography.style == .footnote,
-          options.indices.contains(path.row) else { return UITableView.automaticDimension }
-    let traits = controlTypographyTraits()
-    let font = typography.font(for: traits)
-    let textWidth = (options[path.row].label as NSString).size(withAttributes: typography.attributes(for: traits)).width
-    // The system accessory and its spacing occupy a trailing touch target.
-    let available = tableView.bounds.width - tableView.layoutMargins.left - tableView.layoutMargins.right - PlatformLayout.minimumHitTarget
-    guard !traits.preferredContentSizeCategory.isAccessibilityCategory,
-          font.lineHeight <= PlatformLayout.compactRowLineHeight, textWidth <= available,
-          !options[path.row].label.contains("\n") else { return UITableView.automaticDimension }
-    return PlatformLayout.minimumHitTarget
+  private func spokenChoice(_ row: Int) -> String {
+    let position = (row + 1).formatted()
+    return "\(options[row].label), \(position) / \(options.count.formatted())"
   }
 
-  func tableView(_ tableView: UITableView, cellForRowAt path: IndexPath) -> UITableViewCell {
-    let cell = tableView.dequeueReusableCell(withIdentifier: "choice", for: path)
-    let option = options[path.row]
+  func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { options.count }
+
+  func collectionView(_ collectionView: UICollectionView, cellForItemAt path: IndexPath) -> UICollectionViewCell {
+    let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "choice", for: path) as! UICollectionViewListCell
+    let option = options[path.item]
     var content = cell.defaultContentConfiguration()
     if let typography {
       content.attributedText = NSAttributedString(string: option.label, attributes: typography.attributes(for: controlTypographyTraits()))
@@ -580,84 +670,45 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       content.text = option.label
     }
     content.textProperties.numberOfLines = 0
-    content.textProperties.color = tableView.isUserInteractionEnabled ? .label : .tertiaryLabel
+    if !collectionView.isUserInteractionEnabled || option.disabled { content.textProperties.color = .tertiaryLabel }
     cell.contentConfiguration = content
     cell.accessibilityIdentifier = option.id
     cell.accessibilityLabel = option.label
-    setSelection(cell, row: path.row)
+    let chosen = option.value == selected
+    cell.accessories = radioIndicators ? [.multiselect(displayed: .always)] : chosen ? [.checkmark()] : []
+    cell.accessibilityTraits = chosen ? [.button, .selected] : [.button]
+    if !collectionView.isUserInteractionEnabled || option.disabled { cell.accessibilityTraits.insert(.notEnabled) }
     return cell
   }
 
-  private func setSelection(_ cell: UITableViewCell, row: Int) {
-    let isSelected = options[row].value == selected
-    if radioIndicators {
-      let image = UIImage(systemName: isSelected ? "largecircle.fill.circle" : "circle",
-                          withConfiguration: UIImage.SymbolConfiguration(pointSize: PlatformLayout.listAccessorySymbol, weight: .regular))
-      let indicator = cell.accessoryView as? UIImageView ?? UIImageView()
-      indicator.image = image
-      indicator.sizeToFit()
-      indicator.isAccessibilityElement = false
-      indicator.tintColor = isSelected ? nil : .secondaryLabel
-      cell.accessoryType = .none
-      cell.accessoryView = indicator
-    } else {
-      cell.accessoryView = nil
-      cell.accessoryType = isSelected ? .checkmark : .none
+  private func updateListSelection(_ list: UICollectionView, index: Int?) {
+    let choice = radioIndicators ? index.map { IndexPath(item: $0, section: 0) } : nil
+    for path in list.indexPathsForSelectedItems ?? [] where path != choice {
+      list.deselectItem(at: path, animated: false)
     }
-    cell.accessibilityTraits = isSelected ? [.button, .selected] : [.button]
-    if widget?.isUserInteractionEnabled == false { cell.accessibilityTraits.insert(.notEnabled) }
+    if let choice { list.selectItem(at: choice, animated: false, scrollPosition: []) }
   }
 
-  func tableView(_ tableView: UITableView, didSelectRowAt path: IndexPath) {
-    guard tableView === widget else { return }
-    tableView.deselectRow(at: path, animated: true)
-    if options.indices.contains(path.row) { emit(options[path.row].value) }
+  func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt path: IndexPath) -> Bool {
+    collectionView === widget && options.indices.contains(path.item) && !options[path.item].disabled
   }
 
-  private struct SegmentInk {
-    let width: CGFloat
-    let height: CGFloat
-    let offset: CGFloat
+  func collectionView(_ collectionView: UICollectionView, didSelectItemAt path: IndexPath) {
+    guard self.collectionView(collectionView, shouldSelectItemAt: path) else { return }
+    // Keep the controlled value selected until the owner accepts a change.
+    updateListSelection(collectionView, index: options.firstIndex { $0.value == selected })
+    emit(options[path.item].value)
   }
 
-  // A fallback font can paint below the nominal font's descent. Center its
-  // actual glyphs and leave enough room for the native selection's curved ends.
-  private func segmentInk(_ segments: UISegmentedControl) -> [SegmentInk?] {
-    guard controlTypographyTraits().preferredContentSizeCategory.isAccessibilityCategory,
-          let attributes = segments.titleTextAttributes(for: .normal),
-          let font = attributes[.font] as? UIFont else { return [] }
-    return options.map { option in
-      let line = CTLineCreateWithAttributedString(NSAttributedString(string: option.label, attributes: attributes))
-      let bounds = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
-      guard !bounds.isEmpty, bounds.minY < font.descender || bounds.maxY > font.ascender else { return nil }
-      let center = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) / 2
-      return SegmentInk(width: 2 * max(center - bounds.minX, bounds.maxX - center),
-        height: bounds.height, offset: bounds.midY - (font.ascender + font.descender) / 2)
-    }
-  }
-
-  private func sizeOverflowingSegments(_ segments: UISegmentedControl, to width: CGFloat, ink: [SegmentInk?]) {
-    let attributes = segments.titleTextAttributes(for: .normal)
-    let nativeMeasure = attributes?[.font] == nil ? UISegmentedControl(items: [""]) : nil
-    let minimums = options.map { option in
-      if let nativeMeasure {
-        nativeMeasure.setTitle(option.label, forSegmentAt: 0)
-        return max(PlatformLayout.minimumHitTarget, nativeMeasure.intrinsicContentSize.width)
-      }
-      let text = (option.label as NSString).size(withAttributes: attributes).width
-      return max(PlatformLayout.minimumHitTarget, ceil(text) + PlatformLayout.accessoryGap)
-    }
-    let spare = max(0, width - minimums.reduce(0, +))
-    let overhangs = ink.compactMap { $0 }.count
-    let extra = spare / CGFloat(overhangs > 0 ? overhangs : minimums.count)
-    var start: CGFloat = .zero
-    for (index, minimum) in minimums.enumerated() {
-      segmentEdges.append(start)
-      let segmentWidth = minimum + (overhangs == 0 || ink[index] != nil ? extra : 0)
-      segments.setWidth(segmentWidth, forSegmentAt: index)
-      start += segmentWidth
-    }
-    segmentEdges.append(start)
+  private func centerControl(_ control: UIView, matchWidth: Bool = false, matchHeight: Bool = false) {
+    control.translatesAutoresizingMaskIntoConstraints = false
+    var constraints = [
+      control.centerXAnchor.constraint(equalTo: centerXAnchor),
+      control.centerYAnchor.constraint(equalTo: centerYAnchor),
+    ]
+    if matchWidth { constraints.append(control.widthAnchor.constraint(equalTo: widthAnchor)) }
+    if matchHeight { constraints.append(control.heightAnchor.constraint(equalTo: heightAnchor)) }
+    NSLayoutConstraint.activate(constraints)
   }
 
   override func layoutSubviews() {
@@ -666,93 +717,34 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     let proposed = CGSize(width: bounds.width, height: CGFloat.greatestFiniteMagnitude)
     var size = widget.sizeThatFits(proposed)
     switch widget {
-    case let table as UITableView:
-      table.frame = bounds
-      table.layoutIfNeeded()
-      size = table.contentSize
-    case let picker as UIDatePicker where picker.datePickerStyle == .inline:
+    case let list as UICollectionView:
+      list.frame = bounds
+      list.layoutIfNeeded()
+      size = list.collectionViewLayout.collectionViewContentSize
+    case is UITextField:
       widget.frame = bounds
+    case let picker as UIDatePicker where picker.datePickerStyle == .inline:
       size = picker.systemLayoutSizeFitting(CGSize(width: bounds.width, height: .zero),
                                             withHorizontalFittingPriority: .required,
                                             verticalFittingPriority: .fittingSizeLevel)
+    case is UIDatePicker, is UISlider, is UIColorWell:
+      break
+    case let toggle as UISwitch:
+      size = toggle.intrinsicContentSize
     case let segments as UISegmentedControl:
-      guard let scroller = segmentScroller else { break }
-      scroller.frame = bounds
-      if segmentViewportWidth != bounds.width {
-        segmentEdges.removeAll(keepingCapacity: true)
-        if segments.numberOfSegments > 0 && segments.widthForSegment(at: 0) > 0 {
-          for index in 0..<segments.numberOfSegments { segments.setWidth(0, forSegmentAt: index) }
-        }
-        if equalSegments {
-          // Prefer equal segments. UIKit can often fit every title at its full
-          // size by giving the longer translations more of the available width.
-          segments.apportionsSegmentWidthsByContent = false
-          if segments.intrinsicContentSize.width > bounds.width {
-            segments.apportionsSegmentWidthsByContent = true
-          }
-        }
-        let ink = segmentInk(segments)
-        if !options.isEmpty && segments.intrinsicContentSize.width > bounds.width {
-          // Reserve each complete title and its hit area. Keep those widths when
-          // scrolling so selection and rotation reveal the actual segment.
-          sizeOverflowingSegments(segments, to: bounds.width, ink: ink)
-        }
-        segmentInkHeight = .zero
-        for index in options.indices {
-          let shape = ink.isEmpty ? nil : ink[index]
-          let offset = CGSize(width: .zero, height: shape?.offset ?? .zero)
-          if segments.contentOffsetForSegment(at: index) != offset { segments.setContentOffset(offset, forSegmentAt: index) }
-          guard let shape else { continue }
-          let explicitWidth = segments.widthForSegment(at: index)
-          let width = explicitWidth > 0 ? explicitWidth : bounds.width / CGFloat(options.count)
-          // The plate is inset from the segment. For an ink corner distance d
-          // from the circular end, the minimum diameter is d + halfHeight²/d.
-          let inset = PlatformLayout.segmentSelectionClearance
-          let halfHeight = shape.height / 2
-          let distance = max(inset, min(halfHeight, (width - shape.width) / 2 - inset))
-          let diameter = distance + halfHeight * halfHeight / distance
-          let clearance = min(shape.height * 2, diameter)
-          segmentInkHeight = max(segmentInkHeight, ceil(clearance + 2 * inset))
-        }
-        segmentViewportWidth = bounds.width
-        revealSelection = true
-      }
-      let width = max(bounds.width, segmentEdges.last ?? segments.intrinsicContentSize.width)
-      let height = typography.map { max(size.height, ceil($0.font(for: controlTypographyTraits()).lineHeight) + PlatformLayout.accessoryGap) } ?? size.height
-      segments.frame = CGRect(x: 0, y: 0, width: width, height: max(bounds.height, height, segmentInkHeight))
-      scroller.contentSize = segments.frame.size
-      if revealSelection {
-        let index = segments.selectedSegmentIndex
-        let center = segmentEdges.indices.contains(index)
-          ? segmentEdges[index] + min(bounds.width, segments.widthForSegment(at: index)) / 2
-          : bounds.midX
-        let rtl = segments.effectiveUserInterfaceLayoutDirection == .rightToLeft
-        let x = min(width - bounds.width, max(0, (rtl ? width - center : center) - bounds.midX))
-        scroller.setContentOffset(CGPoint(x: x, y: 0), animated: false)
-        revealSelection = false
-      }
-      size.height = max(height, segmentInkHeight)
-    case let stepper as UIStepper where stepperValue != nil:
-      guard let label = stepperValue else { break }
+      // UIKit owns truncation, selection geometry and the expanded accessibility menu.
+      size.height = segments.intrinsicContentSize.height
+    case is UIStepper where stepperStack != nil:
+      guard let stack = stepperStack, let label = stepperValue else { break }
       let number = label.intrinsicContentSize
-      let gap = PlatformLayout.accessoryGap
-      let total = size.width + gap + number.width
-      if total <= bounds.width {
-        let left = bounds.midX - total / 2
-        let rtl = effectiveUserInterfaceLayoutDirection == .rightToLeft
-        label.frame = CGRect(x: rtl ? left + size.width + gap : left, y: bounds.midY - number.height / 2, width: number.width, height: number.height)
-        stepper.frame = CGRect(x: rtl ? left : left + number.width + gap, y: bounds.midY - size.height / 2, width: size.width, height: size.height)
-        size = CGSize(width: total, height: max(size.height, number.height))
-      } else {
-        let height = number.height + gap + size.height
-        let top = max(0, bounds.midY - height / 2)
-        label.frame = CGRect(x: 0, y: top, width: bounds.width, height: number.height)
-        label.textAlignment = .center
-        stepper.frame = CGRect(x: max(0, bounds.midX - size.width / 2), y: top + number.height + gap, width: min(size.width, bounds.width), height: size.height)
-        size = CGSize(width: total, height: height)
-      }
-    case is UISlider:
-      widget.frame = bounds
+      let total = size.width + stack.spacing + number.width
+      let axis: NSLayoutConstraint.Axis = total <= bounds.width ? .horizontal : .vertical
+      if stack.axis != axis { stack.axis = axis }
+      let height = axis == .horizontal ? max(number.height, size.height)
+        : number.height + stack.spacing + size.height
+      size = CGSize(width: total, height: height)
+    case is UIProgressView:
+      widget.frame = CGRect(x: .zero, y: bounds.midY - size.height / 2, width: bounds.width, height: size.height)
     case is UIPickerView:
       let height = min(bounds.height, size.height)
       widget.frame = CGRect(x: 0, y: (bounds.height - height) / 2, width: bounds.width, height: height)
@@ -763,17 +755,16 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       size = button.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude))
       let width = min(bounds.width, size.width)
       size.height = button.sizeThatFits(CGSize(width: width, height: proposed.height)).height
-      let height = min(bounds.height, max(PlatformLayout.minimumHitTarget, size.height))
+      let height = bounds.height
       button.frame = CGRect(x: bounds.midX - width / 2, y: bounds.midY - height / 2, width: width, height: height)
-    case is UIColorWell:
-      let side = min(bounds.height, bounds.width, PlatformLayout.minimumHitTarget)
-      widget.frame = CGRect(x: bounds.midX - side / 2, y: bounds.midY - side / 2, width: side, height: side)
     default:
       let width = min(size.width, bounds.width)
       widget.frame = CGRect(x: bounds.midX - width / 2, y: bounds.midY - size.height / 2,
                             width: width, height: size.height)
     }
-    let reported = CGSize(width: max(PlatformLayout.minimumHitTarget, ceil(size.width)), height: max(PlatformLayout.minimumHitTarget, ceil(size.height)))
+    let intrinsicHeight = widget is UISegmentedControl || widget is UIButton || widget is UIPickerView || widget is UICollectionView || widget is UIColorWell || widget is UIProgressView
+    let minimum = intrinsicHeight ? PlatformLayout.minimumFittingDimension : PlatformLayout.minimumHitTarget
+    let reported = CGSize(width: max(minimum, ceil(size.width)), height: max(minimum, ceil(size.height)))
     if reported != lastSize, window != nil {
       lastSize = reported
       measured?(reported)

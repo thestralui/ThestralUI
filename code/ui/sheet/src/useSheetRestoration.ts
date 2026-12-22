@@ -1,3 +1,4 @@
+import { getNativeCapabilities } from '@thestralui/constants'
 import { useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from 'react'
 
 type MaterialState = {
@@ -8,7 +9,7 @@ type MaterialState = {
 }
 
 function materialHost(): MaterialState | undefined {
-  return (globalThis as any).expo?.modules?.ThestralMaterial
+  return getNativeCapabilities().modules.ThestralMaterial
 }
 
 function read<T>(host: MaterialState | undefined, key: string): T | null {

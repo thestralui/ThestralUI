@@ -4,7 +4,7 @@ import ts from 'typescript-ast'
 
 export type Platform = 'web' | 'native' | 'ios' | 'android'
 export interface Finding {
-  id: `S-${10 | 11 | 12 | 13 | 14 | 15 | 16 | 17}`
+  id: `S-${10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18}`
   path: string
   detail: string
   reason: string

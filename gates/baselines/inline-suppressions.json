@@ -2105,14 +2105,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "116f482537f8c2e60950d0674ad85f4a01208dbd06ed61f8befe8e27fc55a308",
-      "path": "code/ui/alert-dialog/src/useNativeAlertDialog.native.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `onPress,`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5f42c3ea8ee4b32cf767923f6f7a66e215f88d3aa6764ffcf020ffe135dd86f8",
       "path": "code/ui/animate-presence/src/PresenceChild.tsx",
       "rule": "@ts-expect-error",

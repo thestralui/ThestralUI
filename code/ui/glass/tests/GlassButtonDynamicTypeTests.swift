@@ -20,7 +20,7 @@ struct GlassButtonDynamicTypeTests {
                                     "textStyle": role, "maxFontSizeMultiplier": cap])!
       var configuration = button.glassConfiguration(prominent: false, tint: .black, foreground: .white, typography: token, category: nil)
       configuration.title = "View gallery"
-      button.setGlassConfiguration(configuration, highlightedTint: nil)
+      button.setGlassConfiguration(configuration)
       button.updateConfiguration()
       button.layoutIfNeeded()
       guard let label = button.titleLabel, label.adjustsFontForContentSizeCategory else {

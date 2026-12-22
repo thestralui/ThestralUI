@@ -1,3 +1,4 @@
+import { useDrawnControl } from './drawnDesign'
 import { Text, View, useMessages } from '@thestralui/core'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { PresentationButton } from './PresentationButton'
@@ -6,7 +7,12 @@ import type { WebViewProps, WebViewNavigationState } from './webViewTypes'
 
 export type DocumentAction = 'back' | 'forward' | 'retry'
 
-export function WebViewFrame({
+export function WebViewFrame(props: Parameters<typeof WebViewFrameContent>[0]) {
+  if (!useDrawnControl('WebView', 'WebViewFrame')) return null
+  return <WebViewFrameContent {...props} />
+}
+
+function WebViewFrameContent({
   children,
   height = 360,
   testID,

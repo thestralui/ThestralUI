@@ -57,8 +57,8 @@ test('the RTL UIKit host matches its viewport, mounts one native scroll view and
       host().findAll(
         (node) => typeof node.type === 'string' && /scrollview/i.test(node.type)
       )[0]
-    expect(host().props.appearance).toBe('dark')
-    expect(host().props.style.width).toBe(360)
+    expect(host().props.appearance).toBeUndefined()
+    expect(host().props.style.width).toBe(393)
     expect(host().props.style.height).toBe(852)
     expect(
       scroll().findAll(
@@ -77,6 +77,7 @@ test('the RTL UIKit host matches its viewport, mounts one native scroll view and
       scroll().props.onContentSizeChange(320, 280)
     })
     expect(host().props.fitHeight).toBe(280)
+    expect(host().props.fitWidth).toBe(320)
     expect(host().props.style).toMatchObject({ width: 320, height: 255 })
     await act(async () => {
       host().props.onSelectedPosition({ nativeEvent: { position: 1 } })

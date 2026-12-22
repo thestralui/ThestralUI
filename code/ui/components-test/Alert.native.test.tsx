@@ -144,19 +144,14 @@ test('keeps title and description contrast at least 4.5:1 in light, dark and nes
         const background = luminance(surface)
         surfaces.add(surface)
         const mark = host(tree.root, (node) => node.props.testID === 'symbol-close')
-        const strokes = mark.findAll(
-          (node) => typeof node.type === 'string' && Boolean(style(node).backgroundColor)
-        )
-        expect(strokes).toHaveLength(2)
+        expect(mark.props.symbolName).toBe('xmark')
+        expect(mark.props.ink).toBeDefined()
         const inks = [
           ...[props.title, props.description].map((label) => ({
             label,
             ink: style(host(tree.root, (node) => node.children.includes(label))).color,
           })),
-          ...strokes.map((stroke) => ({
-            label: 'Dismiss',
-            ink: style(stroke).backgroundColor,
-          })),
+          { label: 'Dismiss', ink: mark.props.ink },
         ]
         for (const { label, ink } of inks) {
           const foreground = luminance(paintedColor(ink, appearance))

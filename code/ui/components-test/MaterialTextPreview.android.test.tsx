@@ -5,6 +5,14 @@ import {
   getMaterialTextPreview,
 } from '../glass/src/materialTextPreview'
 
+// Each fixture supplies the startup registry of its own simulated activity.
+vi.mock('@thestralui/constants', async (load) => ({
+  ...(await load<typeof import('@thestralui/constants')>()),
+  getNativeCapabilities: () => ({
+    platform: 'android',
+    modules: (globalThis as any).expo.modules,
+  }),
+}))
 afterEach(() => vi.unstubAllGlobals())
 
 test('a reading preview resolves text and line independently and retains native scaling', () => {

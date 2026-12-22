@@ -68,9 +68,10 @@ export { Text, textStaticConfig } from './views/Text.js';
 export { Theme } from './views/Theme.js';
 export { ThemeProvider } from './views/ThemeProvider.js';
 export { View, viewStaticConfig, type ViewProps, type ViewStyle } from './views/View.js';
-export { currentPlatform, getPlatformDriver, isAndroid, isBrowser, isChrome, isClient, isIos, isNativeDesktop, isServer, isTV, isTouchable, isWeb, isWebTouchable, setupPlatformDriver, supportsDynamicColorIOS, useIsomorphicLayoutEffect, type PlatformDriver, type PlatformDriverPseudoState, } from '@thestralui/constants';
+export { currentPlatform, getNativeCapabilities, onNativeControlFailure, resolveControl, nativeControlFailure, guardDrawnControl, validateNativeControls, getPlatformDriver, isAndroid, isBrowser, isChrome, isClient, isIos, isNativeDesktop, isServer, isTV, isTouchable, isWeb, isWebTouchable, setupPlatformDriver, supportsDynamicColorIOS, useIsomorphicLayoutEffect, type PlatformDriver, type PlatformDriverPseudoState, } from '@thestralui/constants';
 export { clamp, composeEventHandlers, cssShorthandLonghands, getThemeClassNames, nonAnimatableStyleProps, nonAnimatableWebTextProps, nonAnimatableWebViewProps, reservedThemeProps, shouldRenderNativePlatform, simpleHash, StyleObjectIdentifier, StyleObjectProperty, StyleObjectPseudo, StyleObjectRules, StyleObjectValue, stylePropsAll, stylePropsInput, stylePropsText, stylePropsTextOnly, stylePropsTransform, stylePropsUnitless, stylePropsView, tokenCategories, validStyles, webOnlyStylePropsText, webOnlyStylePropsView, withStaticProperties, type Combined, type EventHandler, type ExplicitNativePlatform, type NativePlatform, type NativeValue, } from '@thestralui/helpers';
 export { ClientOnly, ClientOnlyContext, useClientValue, useDidFinishSSR, useIsClientOnly, } from '@thestralui/use-did-finish-ssr';
 export { useEvent, useGet } from '@thestralui/use-event';
 export { hooks, setupHooks } from './setupHooks.js';
+export { ControlInput } from './controlInput.js';
 //# sourceMappingURL=index.d.ts.map

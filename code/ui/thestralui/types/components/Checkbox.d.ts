@@ -4,7 +4,7 @@ export declare const CheckboxFrame: import("@thestralui/core").ThestralUICompone
     activeStyle?: import("@thestralui/core").StylePiece;
     activeTheme?: string | null;
 }> & import("@thestralui/checkbox-headless").CheckboxExtraProps & {
-    native?: import("@thestralui/core").NativeValue<'web'>;
+    native?: import("@thestralui/core").NativeValue;
 } & {
     activeStyle?: import("@thestralui/core").StylePiece;
     activeTheme?: string | null;
@@ -24,7 +24,7 @@ export declare const Checkbox: import("@thestralui/core").Combined<import("@thes
     activeStyle?: import("@thestralui/core").StylePiece;
     activeTheme?: string | null;
 }> & import("@thestralui/checkbox-headless").CheckboxExtraProps & {
-    native?: import("@thestralui/core").NativeValue<'web'>;
+    native?: import("@thestralui/core").NativeValue;
 } & {
     activeStyle?: import("@thestralui/core").StylePiece;
     activeTheme?: string | null;

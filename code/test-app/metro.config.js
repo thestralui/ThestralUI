@@ -24,6 +24,16 @@ config.resolver.blockList = [
 
 // 1. Watch all files within the monorepo
 config.watchFolders = [monorepoRoot]
+// Match the optional native peers linked into an offline visual shell.
+// Resolve React, Expo and all ThestralUI packages from this checkout.
+const visualPeers = process.env.NATIVE_VISUAL_PEERS
+const visualModules = [
+  'expo-blur',
+  'react-native-gesture-handler',
+  'react-native-screens',
+]
+if (visualPeers)
+  config.watchFolders.push(...visualModules.map((name) => path.join(visualPeers, name)))
 // 2. Let Metro know where to resolve packages and in what order
 config.resolver.nodeModulesPaths = [
   path.resolve(projectRoot, 'node_modules'),
@@ -35,6 +45,17 @@ config.resolver.nodeModulesPaths = [
 //    `node_modules/parse5/node_modules/entities/...` but Metro resolves it to
 //    `node_modules/entities/...` instead). This is a workaround to fix it.
 config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (visualPeers && visualModules.includes(moduleName.split('/')[0])) {
+    return context.resolveRequest(context, path.join(visualPeers, moduleName), platform)
+  }
+  if (
+    visualPeers &&
+    context.originModulePath.startsWith(visualPeers + path.sep) &&
+    !moduleName.startsWith('.') &&
+    !path.isAbsolute(moduleName)
+  ) {
+    context = { ...context, originModulePath: path.join(projectRoot, 'index.js') }
+  }
   // rn's top-level entry points rely on exports, unlike legacy deep imports.
   if (
     (platform === 'ios' || platform === 'android') &&

@@ -1,0 +1,294 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type PropsWithChildren,
+  type ReactNode,
+} from 'react'
+import { useWindowDimensions, View } from './navigationPrimitives'
+import { SafeAreaInsetsContext } from './navigationSafeArea'
+import { useNativeNavigationTheme } from './index'
+import type {
+  NavigationAction,
+  NavigationBarProps,
+  NavigationItem,
+  NavigationSearchFieldProps,
+  NavigationToolbarProps,
+} from './stackTypes'
+import type { NavigationTab } from './tabs'
+import type { TabBarProps } from './tabRouter'
+
+import { navigationHost } from './nativeNavigationHost'
+
+type NativeSize = { width: number; height: number }
+type SizeEvent = { nativeEvent: NativeSize }
+const bars = {
+  bar: navigationHost<any>('NavigationBar', 'android'),
+  large: navigationHost<any>('NavigationLargeTitle', 'android'),
+  toolbar: navigationHost<any>('NavigationToolbar', 'android'),
+}
+const icons = {
+  circle: navigationHost<any>('NavigationHeaderCircle', 'android'),
+  accessory: navigationHost<any>('NavigationAccessoryButton', 'android'),
+}
+const SearchHost = navigationHost<any>('NavigationSearchField', 'android')
+const TabsHost = navigationHost<any>('NavigationTabs', 'android')
+
+// Each retained screen owns its active search session. The system editor
+// replaces the top app bar while leaving the route's result list mounted.
+const Search = createContext<{
+  active: boolean
+  setActive: (active: boolean) => void
+} | null>(null)
+
+export function MaterialSearchScope({ children }: PropsWithChildren) {
+  const [active, setActive] = useState(false)
+  return <Search.Provider value={{ active, setActive }}>{children}</Search.Provider>
+}
+
+type Action = Exclude<NavigationItem, { control: ReactNode }>
+function isAction(item: NavigationItem): item is Action {
+  return !('control' in item)
+}
+function command(item: Action) {
+  return {
+    id: item.id,
+    systemImage: item.systemImage,
+    label: 'value' in item ? (item.value ?? item.label) : item.label,
+    ...('onPress' in item && { disabled: !!item.disabled, selected: !!item.selected }),
+    ...('actions' in item && { actions: item.actions.map(command) }),
+  }
+}
+
+function MaterialBar({
+  kind,
+  title,
+  subtitle,
+  back,
+  items,
+  minimumTopInset,
+}: {
+  kind: 'bar' | 'large' | 'toolbar'
+  title?: string
+  subtitle?: string
+  back?: Action
+  items: readonly NavigationItem[]
+  minimumTopInset?: number
+}) {
+  const { theme } = useNativeNavigationTheme()
+  const search = useContext(Search)
+  const insets = useContext(SafeAreaInsetsContext)
+  const Host = bars[kind]
+  const bottom = kind === 'toolbar'
+  const actions = items.filter(isAction)
+  if (!Host || (!bottom && search?.active)) return null
+  const commands = back ? [back, ...actions] : actions
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingTop: bottom ? 0 : Math.max(minimumTopInset ?? 0, insets?.top ?? 0),
+        paddingBottom: bottom ? insets?.bottom : 0,
+      }}
+    >
+      <Host
+        style={{ flex: 1, height: bottom ? 80 : kind === 'large' ? 152 : 64 }}
+        configuration={{
+          dark: theme.dark,
+          kind,
+          title: title ?? '',
+          subtitle,
+          back: back && command(back),
+          items: actions.map(command),
+        }}
+        onAction={({
+          nativeEvent: { id, parent },
+        }: {
+          nativeEvent: { id: string; parent?: string }
+        }) => {
+          const item = commands.find((candidate) => candidate.id === (parent ?? id))
+          if (!item) return
+          if ('actions' in item)
+            item.actions.find((action) => action.id === id)?.onPress()
+          else item.onPress()
+        }}
+      />
+      {items.map(
+        (item) => 'control' in item && <View key={item.id}>{item.control}</View>
+      )}
+    </View>
+  )
+}
+
+export function MaterialHeader(props: NavigationBarProps) {
+  const items = [...(props.leading ?? []), ...(props.trailing ?? [])]
+  if (props.titleMenu) items.unshift(props.titleMenu)
+  return (
+    <MaterialBar
+      kind={props.largeTitle || props.titlePlacement === 'content' ? 'large' : 'bar'}
+      title={props.title}
+      subtitle={props.subtitle}
+      back={props.hideBackButton ? undefined : props.back}
+      minimumTopInset={props.minimumTopInset}
+      items={items}
+    />
+  )
+}
+
+export function MaterialToolbar({ groups }: NavigationToolbarProps) {
+  const items = groups.flat()
+  const first = items[0]
+  const back = first && isAction(first) && first.systemImage ? first : undefined
+  return <MaterialBar kind="toolbar" back={back} items={back ? items.slice(1) : items} />
+}
+
+export function MaterialIconButton({
+  kind,
+  action,
+  diameter,
+}: {
+  kind: 'circle' | 'accessory'
+  action: NavigationAction
+  diameter: number
+}) {
+  const { theme } = useNativeNavigationTheme()
+  const Host = icons[kind]
+  const [size, setSize] = useState<NativeSize>()
+  if (!Host) return null
+  return (
+    <Host
+      style={kind === 'accessory' && size ? size : { width: diameter, height: diameter }}
+      onIntrinsicSize={({ nativeEvent: { width, height } }: SizeEvent) =>
+        setSize({ width, height })
+      }
+      testID={action.id}
+      configuration={{ kind, dark: theme.dark, items: [command(action)] }}
+      onAction={action.onPress}
+    />
+  )
+}
+
+export function MaterialSearchField(props: NavigationSearchFieldProps) {
+  const { theme } = useNativeNavigationTheme()
+  const search = useContext(Search)
+  const setActive = search?.setActive
+  const { height } = useWindowDimensions()
+  const top = useContext(SafeAreaInsetsContext)?.top ?? 0
+  useEffect(() => () => setActive?.(false), [setActive])
+  const Host = SearchHost
+  if (!Host) return null
+  return (
+    // The expanded Material SearchView owns the full-height surface. Reserve
+    // its 72dp toolbar and divider in the route flow so result rows stay live.
+    <View style={{ height: search?.active ? top + 73 : 64, overflow: 'visible' }}>
+      <Host
+        style={
+          search?.active
+            ? { position: 'absolute', top: 0, left: 0, right: 0, height }
+            : { height: 64 }
+        }
+        testID={props.testID}
+        configuration={{
+          kind: 'search',
+          dark: theme.dark,
+          title: props.placeholder ?? props.label,
+          autoFocus: !!props.autoFocus,
+          value: props.value,
+          submitKey: props.submitKey,
+          dismissLabel: props.dismissLabel,
+          dismissTestID: props.dismissTestID,
+          items: props.accessory
+            ? [
+                {
+                  id: props.accessory.id,
+                  label: props.accessory.label,
+                  systemImage: props.accessory.systemImage,
+                },
+              ]
+            : [],
+          scope:
+            props.dismissOnChange == null ? undefined : String(props.dismissOnChange),
+        }}
+        onAction={({ nativeEvent }: { nativeEvent: { id: string } }) => {
+          if (props.accessory?.id === nativeEvent.id) props.accessory.onPress()
+        }}
+        onQuery={({ nativeEvent }: { nativeEvent: { text: string } }) =>
+          props.onChangeText(nativeEvent.text)
+        }
+        onSubmit={({ nativeEvent }: { nativeEvent: { text: string } }) =>
+          props.onSubmit?.(nativeEvent.text)
+        }
+        onFocusChange={({ nativeEvent }: { nativeEvent: { focused: boolean } }) => {
+          setActive?.(nativeEvent.focused)
+          props.onFocusChange?.(nativeEvent.focused)
+        }}
+      />
+    </View>
+  )
+}
+
+export function MaterialTabs({
+  items,
+  accessory,
+  iconOnly,
+  state,
+  emitter,
+  navigateToTab,
+  insets,
+}: TabBarProps & {
+  items: readonly NavigationTab[]
+  accessory?: ReactNode
+  iconOnly?: boolean
+}) {
+  const { theme } = useNativeNavigationTheme()
+  const { scale } = useWindowDimensions()
+  const accessoryInset = Math.round(12 * scale) / scale
+  const Host = TabsHost
+  const [height, setHeight] = useState(80)
+  if (!Host) return null
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        overflow: 'hidden',
+        marginBottom: insets?.bottom,
+      }}
+    >
+      <Host
+        style={{ flex: 1, height }}
+        onIntrinsicSize={({ nativeEvent }: SizeEvent) => setHeight(nativeEvent.height)}
+        configuration={{
+          kind: 'tabs',
+          dark: theme.dark,
+          iconOnly: !!iconOnly,
+          items: items.map((item) => {
+            const selected = item.name === state.routes[state.index]?.name
+            return {
+              id: item.name,
+              label: item.label,
+              accessibilityLabel: item.accessibilityLabel,
+              systemImage: selected ? (item.selectedSymbol ?? item.symbol) : item.symbol,
+              badge: item.badge == null ? undefined : String(item.badge),
+              selected,
+            }
+          }),
+        }}
+        onAction={({ nativeEvent: { id } }: { nativeEvent: { id: string } }) => {
+          const route = state.routes.find((item) => item.name === id)
+          if (!route) return
+          const event = emitter.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          })
+          if (!event.defaultPrevented && route !== state.routes[state.index])
+            navigateToTab(route.key)
+        }}
+      />
+      {!!accessory && <View style={{ marginEnd: accessoryInset }}>{accessory}</View>}
+    </View>
+  )
+}

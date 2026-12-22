@@ -34,5 +34,8 @@ export type NativeMenuAdapter = {
 */
 export declare function registerNativeMenuAdapter(adapter: NativeMenuAdapter): void;
 export declare function getNativeMenuAdapter(): NativeMenuAdapter | null;
+export declare function usesNativeMenus(): boolean;
+export declare function nativeMenuSetupFailed(): void;
+export declare function requireNativeMenu(name: "Menu" | "ContextMenuRoot"): NativeMenuModule | null;
 
 //# sourceMappingURL=nativeMenuState.d.ts.map

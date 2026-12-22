@@ -6,6 +6,7 @@ import type { InputExtraProps } from './types'
 
 // Keep platform-specific settings off the DOM host.
 const nativeProps = new Set([
+  'native',
   'keyboardAppearance',
   'returnKeyType',
   'submitBehavior',

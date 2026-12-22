@@ -7,19 +7,30 @@ public final class ThestralBehavioursModule: Module {
   public func definition() -> ModuleDefinition {
     Name("ThestralBehaviours")
     Events("onUndoReplay")
-    AsyncFunction("registerUndo") { (owner: Int, id: Int, title: String) in
-      guard let manager = self.appContext?.utilities?.currentViewController()?.view.window?.undoManager else { return }
+    AsyncFunction("registerUndo") { (owner: Int, id: Int, title: String) -> Bool in
+      guard let manager = self.appContext?.utilities?.currentViewController()?.view.window?.undoManager,
+            manager.isUndoRegistrationEnabled else { return false }
+      if self.registrations[owner]?.manager !== manager {
+        self.registrations.removeValue(forKey: owner)?.clear()
+      }
       let registration = self.registrations[owner] ?? SystemUndoRegistration(manager: manager) { [weak self] id, redo in
         self?.sendEvent("onUndoReplay", ["owner": owner, "id": id, "redo": redo])
       }
       self.registrations[owner] = registration
       registration.register(id: id, title: title)
+      return true
     }.runOnQueue(.main)
-    AsyncFunction("performUndo") { (owner: Int, redo: Bool) in
-      guard let manager = self.registrations[owner]?.manager else { return }
-      if redo && manager.canRedo { manager.redo() }
-      if !redo && manager.canUndo { manager.undo() }
+    AsyncFunction("performUndo") { (owner: Int, redo: Bool, id: Int) -> Bool in
+      guard let registration = self.registrations[owner],
+            registration.manager === self.appContext?.utilities?.currentViewController()?.view.window?.undoManager else { return false }
+      return registration.perform(id: id, redo: redo)
     }.runOnQueue(.main)
+    OnDestroy {
+      DispatchQueue.main.async {
+        for registration in self.registrations.values { registration.clear() }
+        self.registrations.removeAll()
+      }
+    }
     AsyncFunction("clearUndo") { (owner: Int) in
       self.registrations.removeValue(forKey: owner)?.clear()
     }.runOnQueue(.main)

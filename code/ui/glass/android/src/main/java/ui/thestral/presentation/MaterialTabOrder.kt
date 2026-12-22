@@ -16,36 +16,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.ancestors
 import com.facebook.react.uimanager.ReactAccessibilityDelegate.AccessibilityRole
 
-private fun readerTabSibling(view: View): View? {
-  val row = view.parent as? ViewGroup ?: return null
-  for (index in 0 until row.childCount) {
-    val sibling = row.getChildAt(index)
-    if (sibling !== view && sibling.isAccessibilityFocused &&
-      AccessibilityRole.fromViewTag(sibling) == AccessibilityRole.TAB) return sibling
-  }
-  return null
-}
-
-// A route change can leave the reader on another tab in the persistent bar.
-// Fabric can deliver a command before the native selection has committed.
-// Wait for that draw only if the same tab still owns the reader cursor.
-internal fun scheduleTabFocus(view: View) {
-  val previous = readerTabSibling(view) ?: return
-  if (focusSelectedTab(view) || !view.isAttachedToWindow) return
-  OneShotPreDrawListener.add(view) {
-    if (readerTabSibling(view) === previous) focusSelectedTab(view)
-  }
-  view.postInvalidateOnAnimation()
-}
-
-internal fun focusSelectedTab(view: View): Boolean {
-  if (!view.isSelected || !view.isEnabled || view.isAccessibilityFocused ||
-    !view.isImportantForAccessibility || !view.isShown || !view.hasWindowFocus() ||
-    AccessibilityRole.fromViewTag(view) != AccessibilityRole.TAB || !view.getGlobalVisibleRect(Rect())) return false
-  val sibling = readerTabSibling(view) ?: return false
-  return !sibling.isSelected && requestReaderFocus(view)
-}
-
 internal fun setTabReadingOrder(view: View, rtl: Boolean) =
   setReadingOrder(view, rtl, AccessibilityRole.TAB)
 

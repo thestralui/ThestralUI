@@ -1,3 +1,4 @@
+import { getNativeCapabilities } from '@thestralui/constants'
 import { isNativeHost } from './nativeRendererHost'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
@@ -5,7 +6,7 @@ import {
   ActionPresentationProvider,
   useActionPresentation,
   type PresentationActions,
-} from '@thestralui/glass/action'
+} from '@thestralui/glass/same-style'
 import { PortalProvider } from '@thestralui/portal'
 import { createRef, useImperativeHandle } from 'react'
 import { act, create, type ReactTestInstance } from 'react-test-renderer'
@@ -16,15 +17,13 @@ vi.mock('react-native', async (load) => {
   return {
     ...native,
     Platform: { ...native.Platform, OS: 'android' },
-    Share: {
-      share: async () => {
-        throw new Error('Share unavailable')
-      },
-    },
     BackHandler: { addEventListener: () => ({ remove() {} }) },
   }
 })
 
+getNativeCapabilities().modules.ThestralMaterial.shareText = vi
+  .fn()
+  .mockRejectedValue(new Error('Share unavailable'))
 const nativeConfig = createThestralUI(getDefaultThestralUIConfig('native'))
 const config: typeof nativeConfig & {
   themes: Record<'dark' | 'light', Record<string, { val: string } | undefined>>
@@ -33,7 +32,7 @@ const style = (node: ReactTestInstance) =>
   Object.assign({}, ...[node.props.style].flat(Infinity))
 
 test.each(['dark', 'light'] as const)(
-  'Android presentations resolve %s labels, errors and editable values on the native host',
+  'same-style Android presentations resolve %s labels, errors and editable values',
   async (theme) => {
     const api = createRef<PresentationActions>()
     function Consumer() {
@@ -68,6 +67,7 @@ test.each(['dark', 'light'] as const)(
       })
       await act(async () => {
         void api.current!.share({
+          direct: false,
           title: 'Venue',
           items: [
             { type: 'text', value: 'Amber Window' },

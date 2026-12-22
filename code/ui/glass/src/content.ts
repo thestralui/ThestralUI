@@ -2,8 +2,8 @@
 
 export { Chart } from './Chart'
 export type { ChartProps, ChartDatum, ChartMark } from './chartModel'
-export { Gauge } from './Gauge'
-export type { GaugeProps } from './gaugeModel'
+export { Gauge, GaugeGroup } from './Gauge'
+export type { GaugeProps, GaugeGroupProps } from './gaugeModel'
 export { WebView } from './WebView'
 export type { WebViewProps, WebViewSource, WebViewNavigationState } from './webViewTypes'
 export { PageIndicator } from './PageIndicator'

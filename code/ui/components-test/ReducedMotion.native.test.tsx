@@ -1,9 +1,7 @@
-import { expect, test, vi } from 'vitest'
+import { expect, onTestFinished, test, vi } from 'vitest'
 import { useSyncExternalStore } from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI, setupMatchMedia } from '@thestralui/core'
-import { Spinner } from '../spinner/src/Spinner.native'
 import { NativeMediaQueryList } from '../../core/react-native-media-driver/src/mediaQueryList.native'
 
 const motion = vi.hoisted(() => {
@@ -79,15 +77,37 @@ test('a live preference change wins over the stale initial native response', asy
 })
 
 test.each(['ios', 'android'])(
-  'Spinner stays visible and stops moving on %s',
+  'Spinner leaves motion preferences to the native activity indicator on %s',
   async (platform) => {
     motion.platform = platform
+    vi.resetModules()
+    vi.stubEnv('TEST_NATIVE_PLATFORM', platform)
+    vi.stubGlobal('expo', { modules: {} })
+    onTestFinished(() => {
+      vi.unstubAllGlobals()
+      vi.unstubAllEnvs()
+      vi.resetModules()
+    })
+    const {
+      ThestralUIProvider,
+      createThestralUI,
+      getNativeCapabilities,
+      setupMatchMedia,
+      useReducedMotion,
+    } = await import('@thestralui/core')
+    const { Spinner } = await import('../spinner/src/Spinner.native')
+    expect(getNativeCapabilities().platform).toBe(platform)
     const config = createThestralUI(getDefaultThestralUIConfig())
     setupMatchMedia((query) => new NativeMediaQueryList(query))
     let tree!: TestRenderer.ReactTestRenderer
+    const observedMotion = vi.fn()
+    function Progress({ size }: { size: 'small' | 'large' }) {
+      observedMotion(useReducedMotion())
+      return <Spinner size={size} color="tomato" aria-label="Loading" />
+    }
     const contents = (size: 'small' | 'large') => (
       <ThestralUIProvider config={config} defaultTheme="light">
-        <Spinner size={size} color="tomato" aria-label="Loading" />
+        <Progress size={size} />
       </ThestralUIProvider>
     )
     await act(async () => {
@@ -98,54 +118,36 @@ test.each(['ios', 'android'])(
     const indicators = () =>
       tree.root.findAll((node) => String(node.type) === 'ActivityIndicator')
     try {
-      expect(indicators()).toHaveLength(1)
-      expect(indicators()[0].props.animating).not.toBe(false)
+      const indicator = indicators()[0]
+      function expectProgress(size: 'small' | 'large') {
+        expect(indicators()).toHaveLength(1)
+        expect(indicators()[0]).toBe(indicator)
+        expect(indicator.props).toMatchObject({
+          size,
+          animating: true,
+          hidesWhenStopped: false,
+          color: 'tomato',
+        })
+        const host = tree.root.find(
+          (node) => typeof node.type === 'string' && node.props.role === 'progressbar'
+        )
+        expect(host.props['aria-label']).toBe('Loading')
+        expect(host.findByType('ActivityIndicator' as never)).toBe(indicator)
+        expect(
+          tree.root.findAll((node) => node.props.style?.borderWidth > 0)
+        ).toHaveLength(0)
+      }
+      expect(observedMotion).toHaveBeenLastCalledWith(false)
+      expectProgress('small')
       await act(async () => motion.change(true))
-      for (const [size, diameter] of [
-        ['small', 20],
-        ['large', 36],
-      ] as const) {
+      expect(observedMotion).toHaveBeenLastCalledWith(true)
+      for (const size of ['small', 'large'] as const) {
         await updateSize(size)
-        if (platform === 'ios') {
-          expect(indicators()[0].props).toMatchObject({
-            size,
-            animating: false,
-            hidesWhenStopped: false,
-            color: 'tomato',
-          })
-        } else {
-          expect(indicators()).toHaveLength(0)
-          const ring = tree.root.find((node) => node.props.style?.borderWidth > 0)
-          expect(ring.props.style).toMatchObject({
-            width: diameter,
-            height: diameter,
-            borderRadius: diameter / 2,
-            borderColor: 'tomato',
-            alignSelf: 'center',
-          })
-          const hostStyle = (node: TestRenderer.ReactTestInstance) =>
-            Object.assign({}, ...[node.props.style].flat(Infinity).filter(Boolean))
-          const host = tree.root.find(
-            (node) => String(node.type) === 'View' && hostStyle(node).borderTopWidth > 0
-          )
-          expect(hostStyle(host)).toMatchObject({
-            width: diameter,
-            height: diameter,
-            borderTopLeftRadius: diameter / 2,
-            borderTopRightRadius: diameter / 2,
-            borderBottomLeftRadius: diameter / 2,
-            borderBottomRightRadius: diameter / 2,
-            borderTopColor: 'transparent',
-            borderRightColor: 'tomato',
-            borderBottomColor: 'tomato',
-            borderLeftColor: 'tomato',
-            alignSelf: 'center',
-          })
-        }
+        expectProgress(size)
       }
       await act(async () => motion.change(false))
-      expect(indicators()).toHaveLength(1)
-      expect(indicators()[0].props.animating).not.toBe(false)
+      expect(observedMotion).toHaveBeenLastCalledWith(false)
+      expectProgress('large')
     } finally {
       await act(async () => {
         motion.change(false)

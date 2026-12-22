@@ -3,7 +3,11 @@ import type { ViewInstance } from '@thestralui/react-native-types'
 import type { NativeSheetSnapPoint } from './types'
 
 export type SystemPresentationProps = {
-  kind: 'sheet' | 'popover'
+  kind: 'sheet' | 'popover' | 'dialog'
+  showsGrabber?: boolean
+  dismissOnOverlayPress?: boolean
+  label?: string
+  onAppear?: () => void
   open: boolean
   onOpenChange: (open: boolean) => void
   position?: number

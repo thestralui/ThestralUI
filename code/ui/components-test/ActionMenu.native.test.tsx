@@ -5,7 +5,7 @@ import { loadGlass } from './glassNativeFixture'
 import { selectOnDrawnMenu } from './actionMenuFallbackFixture'
 
 test(
-  'earlier iOS draws a selection menu that dispatches its chosen value',
+  'a same-style selection menu dispatches the selected value without a native bridge',
   selectOnDrawnMenu
 )
 
@@ -76,11 +76,12 @@ test('UIButton keeps its primary and long-press actions distinct and only loads 
 })
 
 test.each([
-  ['two', 'Weekend', 'single'],
-  ['', 'Choose a list', undefined],
+  ['two', 'Weekend', 'single', undefined],
+  ['two', 'Weekend', 'single', 'list.bullet'],
+  ['', 'Choose a list', undefined, undefined],
 ])(
-  'a popup with selection %s displays %s and reports each option by its value',
-  async (value, title, selection) => {
+  'a UIKit popup with selection %s displays %s, selection mode %s and trigger symbol %s',
+  async (value, title, selection, symbol) => {
     const change = vi.fn()
     const { tree, find } = await loadGlass(
       { NativeButton: 'GlassButtonView' },
@@ -91,6 +92,7 @@ test.each([
         return (
           <PopUpButton
             title="Choose a list"
+            systemImage={symbol}
             options={[
               { value: 'one', title: 'Favourites' },
               { value: 'two', title: 'Weekend', systemImage: 'bookmark' },
@@ -105,6 +107,8 @@ test.each([
       const [host] = find('GlassButtonView')
       expect(host.props.title).toBe(title)
       expect(host.props.menuSelection).toBe(selection)
+      expect(host.props.systemImage).toBe(symbol)
+      expect(host.props.menuItems[1].systemImage).toBe('bookmark')
       expect(
         host.props.menuItems.filter((row: { state: string }) => row.state === 'on')
       ).toHaveLength(value ? 1 : 0)

@@ -30,6 +30,8 @@ export type SheetProps = SheetScopedProps<{
     onPositionChange?: PositionChangeHandler;
     children?: ReactNode;
     dismissOnOverlayPress?: boolean;
+    /** Let the platform present its own drag handle. */
+    showsGrabber?: boolean;
     dismissOnSnapToBottom?: boolean;
     /**
      * Disables the RemoveScroll behavior that prevents body scrolling while sheet is open.

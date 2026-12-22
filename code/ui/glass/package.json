@@ -44,6 +44,15 @@
       "import": "./dist/esm/actions.mjs",
       "require": "./dist/cjs/actions.cjs",
       "default": "./dist/esm/actions.mjs"
+    },
+    "./same-style": {
+      "types": "./types/sameStyle.d.ts",
+      "react-native": "./dist/esm/sameStyle.native.js",
+      "browser": "./dist/esm/sameStyle.mjs",
+      "module": "./dist/esm/sameStyle.mjs",
+      "import": "./dist/esm/sameStyle.mjs",
+      "require": "./dist/cjs/sameStyle.cjs",
+      "default": "./dist/esm/sameStyle.mjs"
     }
   },
   "publishConfig": {},
@@ -71,7 +80,8 @@
     "@thestralui/use-direction": "workspace:*",
     "@thestralui/use-window-dimensions": "workspace:*",
     "@thestralui/web": "workspace:*",
-    "parse5": "8.0.1"
+    "parse5": "8.0.1",
+    "@thestralui/native": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

@@ -41,10 +41,17 @@ struct PresentationDetentsTests {
     popover.overrideUserInterfaceStyle = .light
     SystemPresentations.styleContent(popover, sheet: adapted, anchored: true)
     if #available(iOS 26.1, *) {
-      precondition(popover.popoverPresentationController!.backgroundEffect is UIGlassEffect)
+      precondition(popover.popoverPresentationController!.backgroundEffect == nil)
       SystemPresentations.styleContent(popover, sheet: adapted, anchored: false)
       precondition(popover.popoverPresentationController!.backgroundEffect == nil && adapted.backgroundEffect == nil)
     }
+    popover.overrideUserInterfaceStyle = .unspecified
+    SystemPresentations.styleContent(popover, sheet: adapted, anchored: true)
+    if #available(iOS 17, *) {
+      precondition(!adapted.traitOverrides.contains(UITraitUserInterfaceStyle.self))
+    }
+    PresentationDetents([["type": "fit"]]).configure(adapted, position: 0, locked: false) { 36 }
+    precondition(!adapted.prefersGrabberVisible && !adapted.prefersEdgeAttachedInCompactHeight)
     var content: CGFloat = 720
     mixed.configure(adapted, position: 2, locked: false) { content }
     precondition(adapted.detents.map(\.identifier) == [mixed.identifier(2), mixed.identifier(1), mixed.identifier(0)])

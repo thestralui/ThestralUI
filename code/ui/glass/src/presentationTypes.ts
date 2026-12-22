@@ -6,11 +6,14 @@ export type PresentationTypography = Record<
 >
 
 export interface ShareRequest {
-  /** On Android, open the system chooser directly above the current window. */
+  /** Android opens the system chooser by default. Set false to preview items first. */
   direct?: boolean
   /** testID of the originating view or navigation item, used for iPad popovers. */
   anchorID?: string
   title?: string
+  /** Mail subject for text and image shares on iOS. Defaults to the title.
+   * An empty subject leaves the item and its preview entirely to UIKit. */
+  iosSubject?: string
   items: readonly (
     | { type: 'text'; value: string }
     | {

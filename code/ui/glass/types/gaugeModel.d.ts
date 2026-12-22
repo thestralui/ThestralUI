@@ -13,6 +13,11 @@ export type GaugeProps = {
     testID?: string;
     direction?: 'ltr' | 'rtl';
 };
+export type GaugeGroupProps = Pick<GaugeProps, 'direction' | 'tint' | 'testID'> & {
+    readings: readonly Omit<GaugeProps, 'direction' | 'tint'>[];
+    spacing: number;
+    minHeight?: number;
+};
 export declare function gaugeReading({ value, min, max, valueLabel }: GaugeProps): {
     min: number;
     max: number;

@@ -3,10 +3,10 @@ import type { BurntToastOptions } from './types'
 import { createNativeToast } from './createNativeToast'
 
 /**
- * Attempts to dispatch a toast via native platform API (Burnt on mobile, Notification on web).
+ * Web notifications require browser permission.
  * Returns true if the toast was handled natively, false if it should fall through to in-app.
  */
-export function dispatchNativeToast(
+function dispatchNativeToast(
   toast: ToastT,
   opts: {
     duration: number
@@ -40,4 +40,14 @@ export function dispatchNativeToast(
   })
 
   return result !== false
+}
+
+export interface NativeToastQueue {
+  dispatch: typeof dispatchNativeToast
+  dismiss(id: ToastT['id']): void
+  dispose(): void
+}
+
+export function createNativeToastQueue(): NativeToastQueue {
+  return { dispatch: dispatchNativeToast, dismiss() {}, dispose() {} }
 }

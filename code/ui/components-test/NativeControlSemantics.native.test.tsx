@@ -144,7 +144,13 @@ test('password masking is independent of the chosen keyboard', () => {
   page.rerender(<Input testID="pin" type="number" secureTextEntry />)
   expect(page.getByTestId('pin').props).toMatchObject({
     secureTextEntry: true,
-    keyboardType: 'numeric',
+    keyboardType: 'decimal-pad',
+    inputMode: 'decimal',
+  })
+  page.rerender(<Input testID="pin" type="number" step={1} secureTextEntry />)
+  expect(page.getByTestId('pin').props).toMatchObject({
+    secureTextEntry: true,
+    keyboardType: 'number-pad',
     inputMode: 'numeric',
   })
 })

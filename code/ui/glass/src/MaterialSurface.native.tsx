@@ -1,0 +1,59 @@
+import { View, useThemeScheme } from '@thestralui/core'
+import type { RefProp, ThestralUIElement } from '@thestralui/core'
+import { StyleSheet } from 'react-native'
+import { hasGlassAction, isGlassEnabled, withPressFeedback } from './material'
+import { materialFrame } from './materialFrame.native'
+import { loadGlassModules } from './nativeModules'
+import type { GlassProps } from './types'
+
+const Surface = loadGlassModules().GlassView
+const MaterialFrame =
+  Surface &&
+  materialFrame(
+    function MaterialSurface({
+      glassEffectStyle,
+      materialAppearance,
+      children,
+      style,
+      ...props
+    }) {
+      const scheme = useThemeScheme()
+      // Yoga owns the foreground. The card underneath it needs room to cast
+      // its own elevation shadow outside the bounds of the content.
+      return (
+        <View {...props} style={[style, { overflow: 'visible' }]}>
+          <Surface
+            pointerEvents="none"
+            style={StyleSheet.absoluteFill}
+            elevated={glassEffectStyle !== 'clear'}
+            dark={(materialAppearance ?? scheme) === 'dark'}
+          />
+          {children}
+        </View>
+      )
+    },
+    ['glassEffectStyle', 'materialAppearance']
+  )
+
+export function MaterialSurface({
+  glassStyle = 'regular',
+  tint: _tint,
+  opaqueTint: _opaqueTint,
+  surface: _surface,
+  interactive,
+  children,
+  ref,
+  ...rest
+}: GlassProps & RefProp<ThestralUIElement>) {
+  const responds = interactive && hasGlassAction(rest, children) && isGlassEnabled(rest)
+  if (!MaterialFrame) return null
+  return (
+    <MaterialFrame
+      ref={ref}
+      {...withPressFeedback(rest, responds)}
+      glassEffectStyle={glassStyle}
+    >
+      {children}
+    </MaterialFrame>
+  )
+}

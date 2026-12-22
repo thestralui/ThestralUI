@@ -1218,7 +1218,7 @@ class MaterialFocusRegionTest {
       val offset = pane.scrollY
       load(1240)
       assertEquals("A new touch wins before the first scroll event", offset, pane.scrollY)
-      assertFalse("The old focus is outside the viewport", target.reading)
+      assertTrue("Only the reading service can clear this focus", target.reading)
       listener.detach()
     }
   }
@@ -1595,7 +1595,7 @@ class MaterialFocusRegionTest {
   }
 
   @Suppress("DEPRECATION")
-  @Test fun enteringAVisiblePosterRevealsItsCaptionWhenTheWholeCardFits() {
+  @Test fun enteringAPosterRevealsOnlyTheFocusedControl() {
     checkEachDirection { activity, region ->
       val provider = object : ModulesProvider {
         override fun getModulesMap() = emptyMap<Class<out Module>, String?>()
@@ -1622,7 +1622,7 @@ class MaterialFocusRegionTest {
       fun clear() = listener.onEvent(region, feed, AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED)
       assertTrue(card.top + poster.height < feed.height && card.bottom > feed.height)
       focus()
-      assertTrue(card.top >= feed.scrollY && card.bottom <= feed.scrollY + feed.height)
+      assertEquals("A visible poster retains its native scroll position", 0, feed.scrollY)
       feed.scrollTo(0, 0)
       focus()
       assertEquals("A repeated notification must respect the swipe", 0, feed.scrollY)
@@ -1644,7 +1644,7 @@ class MaterialFocusRegionTest {
   }
 
   @Suppress("DEPRECATION")
-  @Test fun activatingAVisibleCaptionRestoresItsClippedPosterWithoutRequiringNewFocus() = withInputReader {
+  @Test fun activatingAVisibleCaptionDoesNotRepositionItsCard() = withInputReader {
     checkEachDirection { activity, region ->
       val provider = object : ModulesProvider {
         override fun getModulesMap() = emptyMap<Class<out Module>, String?>()
@@ -1678,7 +1678,7 @@ class MaterialFocusRegionTest {
       activate()
       assertEquals(1, activations)
       assertFalse(action.isAccessibilityFocused)
-      assertTrue(card.top >= feed.scrollY && card.bottom <= feed.scrollY + feed.height)
+      assertEquals("Activating a visible caption does not scroll its poster", 320, feed.scrollY)
       feed.scrollTo(0, 160)
       activate()
       assertEquals("The complete card already fits", 160, feed.scrollY)
@@ -1806,7 +1806,7 @@ class MaterialFocusRegionTest {
       resize(316)
       assertEquals("Detached observers must leave the rail untouched", 72, strip.scrollX)
       focus()
-      assertEquals("A new focus visit repairs an already fitted rail", 0, strip.scrollX)
+      assertEquals("A visible choice preserves the existing offset", 72, strip.scrollX)
       listener.detach()
     }
   }
@@ -1842,7 +1842,7 @@ class MaterialFocusRegionTest {
     }
   }
 
-  @Test fun horizontalDragsReleaseAClippedLabelButKeepItsVisiblePadding() {
+  @Test fun horizontalDragsKeepReaderFocusOnClippedLabelsAndPadding() {
     checkEachDirection { activity, region ->
       val strip = HorizontalScrollView(activity)
       val items = FrameLayout(activity)
@@ -1876,13 +1876,13 @@ class MaterialFocusRegionTest {
         assertTrue("A fully readable label must retain focus", action.reading)
         strip.scrollTo(label, 0)
         listener.onEvent(region, strip, AccessibilityEvent.TYPE_VIEW_SCROLLED)
-        assertFalse("A label cut in half must release focus", action.reading)
+        assertTrue("The reader owns focus while a label is moving", action.reading)
         assertEquals("A swipe is never reversed", label, strip.scrollX)
       }
     }
   }
 
-  @Test fun leavingANestedRailReleasesReaderFocusWithoutUndoingTheScroll() {
+  @Test fun leavingANestedRailLeavesFocusOwnershipWithTheReader() {
     checkEachDirection { activity, region ->
       val feed = ScrollView(activity)
       val content = FrameLayout(activity)
@@ -1932,7 +1932,7 @@ class MaterialFocusRegionTest {
       assertEquals("Layout alone must not clear focus", 0, card.clears)
       send(AccessibilityEvent.TYPE_VIEW_SCROLLED)
       send(AccessibilityEvent.TYPE_VIEW_SCROLLED)
-      assertEquals("The old card is still mounted beyond the rail", 1, card.clears)
+      assertEquals("The old card is still mounted beyond the rail", 0, card.clears)
       assertEquals("Never scroll back to stale focus", 0, rail.scrollX)
       assertEquals(0, feed.scrollY)
 
@@ -1943,7 +1943,7 @@ class MaterialFocusRegionTest {
       feed.scrollTo(0, 240)
       assertEquals(240, feed.scrollY)
       send(AccessibilityEvent.TYPE_VIEW_SCROLLED)
-      assertEquals("The outer viewport can also hide a card", 2, card.clears)
+      assertEquals("The outer viewport can also hide a card", 0, card.clears)
       assertEquals(240, feed.scrollY)
       assertEquals(400, rail.scrollX)
 
@@ -1955,7 +1955,7 @@ class MaterialFocusRegionTest {
       rail.scrollTo(0, 0)
       assertEquals(0, rail.scrollX)
       send(AccessibilityEvent.TYPE_VIEW_SCROLLED)
-      assertEquals("A cleared target no longer belongs to this listener", 2, card.clears)
+      assertEquals("A cleared target no longer belongs to this listener", 0, card.clears)
     }
   }
 
@@ -2028,7 +2028,7 @@ class MaterialFocusRegionTest {
     }
   }
 
-  @Test fun leavingAStripRestoresOnlyASelectionDisplacedByReaderFocus() {
+  @Test fun leavingAStripNeverScrollsBackToSelection() {
     ActivityScenario.launch(Activity::class.java).use { scenario ->
       val runner = InstrumentationRegistry.getInstrumentation()
       lateinit var region: FrameLayout
@@ -2085,7 +2085,7 @@ class MaterialFocusRegionTest {
       runner.waitForIdleSync()
       var moved = 0
       scenario.onActivity {
-        assertEquals("Restore the previously visible selected choice", 0, strip.scrollX)
+        assertEquals("Leaving does not restore an automatic selection offset", next.right - strip.width, strip.scrollX)
         visit()
         moved = strip.scrollX + 30
         strip.scrollTo(moved, 0)
@@ -2112,7 +2112,7 @@ class MaterialFocusRegionTest {
       }
       runner.waitForIdleSync()
       scenario.onActivity {
-        assertEquals("Restore the selection at either edge", 118, strip.scrollX)
+        assertEquals("Keep the final position at either edge", selected.left, strip.scrollX)
       }
     }
   }
@@ -2210,7 +2210,7 @@ class MaterialFocusRegionTest {
   }
 
   @Suppress("DEPRECATION")
-  @Test fun reflowClearsAnInvisibleVirtualThumbWithoutUndoingTheScroll() {
+  @Test fun reflowPreservesTheReadersVirtualThumbAndScroll() {
     ActivityScenario.launch(Activity::class.java).use { scenario ->
       scenario.onActivity { activity ->
         val region = FrameLayout(activity)
@@ -2265,17 +2265,17 @@ class MaterialFocusRegionTest {
         assertTrue("Ignore intermediate geometry while the picker changes", reading)
         move(600)
         draw()
-        assertFalse("A new picker row pushed the focused thumb out of view", reading)
-        assertEquals(1, clears)
+        assertTrue("A picker insert must not clear the virtual thumb", reading)
+        assertEquals(0, clears)
         assertEquals(267, feed.scrollY)
         move(310)
         draw()
-        assertEquals(1, clears)
+        assertEquals(0, clears)
       }
     }
   }
 
-  @Test fun aVerticalSwipeReleasesTheUnreadableEdgeWithoutReversingTheGesture() {
+  @Test fun aVerticalSwipePreservesReaderFocusAndScroll() {
     ActivityScenario.launch(Activity::class.java).use { scenario ->
       scenario.onActivity { activity ->
         val region = FrameLayout(activity)
@@ -2307,13 +2307,13 @@ class MaterialFocusRegionTest {
         assertTrue(row.reading)
         feed.scrollTo(0, 155)
         listener.onEvent(region, feed, AccessibilityEvent.TYPE_VIEW_SCROLLED)
-        assertFalse(row.reading)
+        assertTrue("A swipe must not clear the active row", row.reading)
         assertEquals(155, feed.scrollY)
       }
     }
   }
 
-  @Test fun titleLeavingATwoLineRowReleasesFocusEvenWhenATouchTargetRemains() {
+  @Test fun titleLeavingATwoLineRowPreservesReaderFocus() {
     ActivityScenario.launch(Activity::class.java).use { scenario ->
       scenario.onActivity { activity ->
         val region = FrameLayout(activity)
@@ -2345,13 +2345,13 @@ class MaterialFocusRegionTest {
         listener.onEvent(region, feed, AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED)
         feed.scrollTo(0, lineHeight)
         listener.onEvent(region, feed, AccessibilityEvent.TYPE_VIEW_SCROLLED)
-        assertFalse("A missing title leaves the focused subtitle ambiguous", row.reading)
+        assertTrue("An obscured title does not authorize a focus change", row.reading)
         assertEquals("Release focus without pulling content back", lineHeight, feed.scrollY)
       }
     }
   }
 
-  @Test fun expandingAPrecedingControlReleasesHiddenFocusOnlyAfterLayoutSettles() {
+  @Test fun expandingAPrecedingControlPreservesFocusThroughLayout() {
     ActivityScenario.launch(Activity::class.java).use { scenario ->
       scenario.onActivity { activity ->
         val region = FrameLayout(activity)
@@ -2397,8 +2397,8 @@ class MaterialFocusRegionTest {
 
         move(301)
         draw()
-        assertFalse("An expansion hid the focused control without a swipe", control.reading)
-        assertEquals(1, control.clears)
+        assertTrue("A reflow must not clear the active control", control.reading)
+        assertEquals(0, control.clears)
         assertEquals("Do not scroll away from the newly expanded field", 0, feed.scrollY)
 
         move(160)
@@ -2406,13 +2406,13 @@ class MaterialFocusRegionTest {
         move(301)
         listener.onEvent(region, feed, AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED)
         draw()
-        assertEquals("A pending check cannot act on abandoned focus", 1, control.clears)
+        assertEquals("A pending check cannot act on abandoned focus", 0, control.clears)
 
         move(160)
         focus()
         feed.layout(0, 0, 400, 150)
         draw()
-        assertEquals("Window resizing can hide the same child", 2, control.clears)
+        assertEquals("Window resizing can hide the same child", 0, control.clears)
         assertEquals(0, feed.scrollY)
 
         feed.layout(0, 0, 400, 300)
@@ -2423,7 +2423,7 @@ class MaterialFocusRegionTest {
         control.reading = true
         move(320)
         draw()
-        assertEquals("A recycled row must lose the old layout observer", 2, control.clears)
+        assertEquals("A recycled row must lose the old layout observer", 0, control.clears)
       }
     }
   }

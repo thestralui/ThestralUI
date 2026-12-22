@@ -1,3 +1,4 @@
+import { checkNativeControls } from './architecture/nativeControls'
 import { checkBoundaries } from './architecture/boundaries'
 import { checkCycles } from './architecture/cycles'
 import { checkOwnership } from './architecture/ownership'
@@ -18,6 +19,7 @@ export default {
       checkBoundaries,
       checkCycles,
       checkRsc,
+      checkNativeControls,
     ].flatMap((check) => check(project))
     return {
       violations: findings.map(({ id: rule, path, detail: snippet, line }) => ({

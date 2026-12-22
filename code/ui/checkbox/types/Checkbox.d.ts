@@ -9,7 +9,7 @@ export declare const CheckboxFrame: import("@thestralui/core").ThestralUICompone
     disabled?: boolean | undefined;
 }, import("@thestralui/core").StaticConfigPublic>;
 type CheckboxExtraProps = HeadlessCheckboxExtraProps & {
-    native?: NativeValue<'web'>;
+    native?: NativeValue;
 };
 type CheckboxFrameActiveStyleProps = {
     activeStyle?: StylePiece;
@@ -32,7 +32,7 @@ export declare const CheckboxContext: React.Context<{
     disabled?: boolean;
 }>;
 export declare const Checkbox: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "native" | keyof HeadlessCheckboxExtraProps | keyof CheckboxFrameActiveStyleProps> & HeadlessCheckboxExtraProps & {
-    native?: NativeValue<'web'>;
+    native?: NativeValue;
 } & CheckboxFrameActiveStyleProps, import("@thestralui/core").StackStyleBase, Omit<{
     active?: boolean | undefined;
     disabled?: boolean | undefined;

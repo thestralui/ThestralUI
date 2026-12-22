@@ -3,7 +3,6 @@ import UIKit
 @main
 struct CommandScopeResponderTests {
   @MainActor static func main() {
-    guard #available(iOS 26, *) else { return }
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 850))
     let host = UIViewController()
     window.rootViewController = host
@@ -13,8 +12,16 @@ struct CommandScopeResponderTests {
     host.view.addSubview(scope)
     precondition(scope.window === window)
     precondition(scope.keyCommands?.first?.input == "k")
-    precondition(!scope.canBecomeFirstResponder && !scope.becomeFirstResponder())
-    precondition(!scope.isFirstResponder, "The main-menu command owner must preserve system input focus.")
-    print("Attaching an active hardware command on iOS 26 leaves the responder available for native menus and text fields.")
+    let editor = UITextField()
+    scope.addSubview(editor)
+    precondition(editor.becomeFirstResponder())
+    let shortcut = scope.keyCommands!.first!
+    precondition(scope.canPerformAction(shortcut.action!, withSender: shortcut))
+    precondition(editor.isFirstResponder && !scope.isFirstResponder)
+    precondition(!shortcut.wantsPriorityOverSystemBehavior)
+    precondition(class_getInstanceMethod(UIApplication.self, shortcut.action!) == nil)
+    scope.removeFromSuperview()
+    precondition(!scope.canPerformAction(shortcut.action!, withSender: shortcut))
+    print("Hardware shortcuts follow the focused scope without changing the global application menu.")
   }
 }

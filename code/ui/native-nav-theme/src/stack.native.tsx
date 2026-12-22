@@ -1,29 +1,20 @@
-import { useTypography } from '@thestralui/web/typography'
+import {
+  MaterialHeader,
+  MaterialToolbar,
+  MaterialSearchField,
+} from './materialNavigation'
+import { getNativeCapabilities, resolveControl } from '@thestralui/web'
 import {
   NavigationSearchFont,
   NavigationItemTitle,
-  NavigationItemButton,
   NavigationPortrait,
   systemActionToolbar,
-  useNavigationFont,
 } from './navigationTypography'
 import { createNavigationScrollHook } from './navigationScroll'
 import { useStackHosts, type NavigationStackHosts } from './stackHosts'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
-import { Platform } from 'react-native'
-import { Text, View } from './navigationPrimitives'
-import { secondaryNavigationInk } from './navigationColors'
-import {
-  featureFlags,
-  type SearchBarCommands,
-  type SearchBarProps,
-} from 'react-native-screens'
-import { useNativeNavigationTheme } from './index'
-import {
-  DrawnNavigationBar,
-  DrawnNavigationToolbar,
-  DrawnSearchField,
-} from './stackFallback'
+import { View } from './navigationPrimitives'
+import type { SearchBarCommands, SearchBarProps } from 'react-native-screens'
 import type {
   NavigationBarProps,
   NavigationItem,
@@ -31,56 +22,26 @@ import type {
   NavigationToolbarProps,
 } from './stackTypes'
 
-export { NavigationHeaderCircle } from './NavigationHeaderCircle'
+export { NavigationHeaderCircle } from './NavigationHeaderCircle.native'
 export { NavigationStack, type NavigationStackProps } from './NavigationStack'
 export { NavigationStackProvider, type NavigationStackHosts } from './stackHosts'
 export type * from './stackTypes'
 export { NavigationScrollGroup, NavigationScrollGroups } from './navigationScrollGroups'
 
-export const usesSystemNavigationBar =
-  Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) >= 26
-
-// Fabric can remount toolbar children while UIKit is enumerating them during layout.
-// Let the screens host apply their measurements after that enumeration completes.
-if (
-  usesSystemNavigationBar &&
-  featureFlags?.experiment &&
-  'synchronousHeaderSubviewUpdatesEnabled' in featureFlags.experiment
-) {
-  featureFlags.experiment.synchronousHeaderSubviewUpdatesEnabled = false
-}
-
+const capabilities = getNativeCapabilities()
+export const usesSystemNavigationBar = capabilities.platform !== 'web'
 export const useNavigationScrollToTop = createNavigationScrollHook(
-  usesSystemNavigationBar
+  capabilities.platform === 'ios'
 )
 
 // Header placement inspects the direct child types to create UIBarButtonItems.
-function nativeItem(
-  Stack: NavigationStackHosts['Stack'],
-  item: NavigationItem,
-  font: ReturnType<typeof useNavigationFont>,
-  valueFont: ReturnType<typeof useNavigationFont>,
-  dark: boolean,
-  foregroundColor?: string
-) {
-  if (
-    (('content' in item && item.content) ||
-      ('symbolGlass' in item && item.symbolGlass)) &&
-    Stack.Toolbar.View
-  ) {
-    return (
-      <Stack.Toolbar.View key={item.id} hidesSharedBackground>
-        <NavigationItemButton
-          action={item}
-          dark={dark}
-          foregroundColor={foregroundColor}
-        />
-      </Stack.Toolbar.View>
-    )
-  }
+function nativeItem(Stack: NavigationStackHosts['Stack'], item: NavigationItem) {
   if ('portrait' in item && item.portrait && Stack.Toolbar.View) {
     return (
-      <Stack.Toolbar.View key={item.id} hidesSharedBackground>
+      <Stack.Toolbar.View
+        key={item.id}
+        hidesSharedBackground={capabilities.liquidGlassActive}
+      >
         <NavigationPortrait action={item} />
       </Stack.Toolbar.View>
     )
@@ -89,7 +50,7 @@ function nativeItem(
     const Host = Stack.Toolbar.View
     if (!Host) throw new Error('A custom navigation control requires Stack.Toolbar.View.')
     return (
-      <Host key={item.id} hidesSharedBackground>
+      <Host key={item.id} hidesSharedBackground={capabilities.liquidGlassActive}>
         {item.control}
       </Host>
     )
@@ -98,7 +59,7 @@ function nativeItem(
     return (
       <Stack.Toolbar.Menu
         key={item.id}
-        style={font}
+        disabled={item.disabled}
         title={item.label}
         accessibilityLabel={item.label}
         icon={item.systemImage}
@@ -121,14 +82,17 @@ function nativeItem(
       key={item.id}
       accessibilityLabel={item.label}
       icon={item.value !== undefined ? undefined : item.systemImage}
-      separateBackground={item.value !== undefined || undefined}
-      hidesSharedBackground={item.hidesSharedBackground}
+      separateBackground={
+        (capabilities.liquidGlassActive && item.value !== undefined) || undefined
+      }
+      hidesSharedBackground={
+        capabilities.liquidGlassActive ? item.hidesSharedBackground : undefined
+      }
       disabled={item.disabled}
-      style={item.value !== undefined && item.compactValue ? valueFont : font}
       selected={item.selected}
       onPress={item.onPress}
     >
-      {item.value ?? item.label}
+      {item.value ?? item.content?.title ?? item.label}
     </Stack.Toolbar.Button>
   )
 }
@@ -136,38 +100,24 @@ function nativeItem(
 function SystemNavigationBar(props: NavigationBarProps) {
   const { Stack, useIsFirstRoute } = useStackHosts()
   const first = useIsFirstRoute()
-  const customBack = !!props.back?.systemImage
   const leading =
-    (first || customBack) && props.back
-      ? [
-          { systemImage: 'chevron.backward' as const, ...props.back },
-          ...(props.leading ?? []),
-        ]
+    first && props.back && !props.hideBackButton
+      ? [{ ...props.back, systemImage: 'xmark' as const }, ...(props.leading ?? [])]
       : props.leading
-  const { theme } = useNativeNavigationTheme()
-  const title = useNavigationFont(
-    useTypography(props.titleRole ?? 'title'),
-    props.foregroundColor ?? theme.colors.text
-  )
-  const largeTitle = useNavigationFont(useTypography('display'), theme.colors.text)
-  const action = useNavigationFont(useTypography('label'))
-  const valueFont = useNavigationFont(useTypography('footnote'))
   const headerStyle = useMemo(
     () => ({
-      color: props.foregroundColor ?? theme.colors.primary,
-      ...(props.backgroundColor && {
-        backgroundColor: props.backgroundColor,
-        shadowColor: 'transparent' as const,
-      }),
+      ...(props.foregroundColor && { color: props.foregroundColor }),
+      ...(props.backgroundColor && { backgroundColor: props.backgroundColor }),
     }),
-    [theme.colors.primary, props.foregroundColor, props.backgroundColor]
+    [props.foregroundColor, props.backgroundColor]
   )
+  const titleStyle = props.foregroundColor ? { color: props.foregroundColor } : undefined
   const last = props.trailing?.at(-1)
   const pinned = last && 'portrait' in last && last.portrait ? last : undefined
   const trailing = pinned ? props.trailing?.slice(0, -1) : props.trailing
   const routeTitle = props.historyTitle ?? props.title
-  const contentTitle = props.titlePlacement === 'content' && !props.titleMenu
-  const hideVisualTitle = contentTitle || (!props.title && !!routeTitle)
+  const largeTitle = props.titlePlacement === 'content' || !!props.largeTitle
+  const hideVisualTitle = !props.title && !!routeTitle
   const historyOptions = useMemo(
     () => (routeTitle ? { title: routeTitle } : undefined),
     [routeTitle]
@@ -180,127 +130,80 @@ function SystemNavigationBar(props: NavigationBarProps) {
       />
       {historyOptions && <Stack.Screen options={historyOptions} />}
       <Stack.Title
-        style={title}
-        largeStyle={largeTitle}
-        large={!contentTitle && (props.largeTitle ?? false)}
+        style={titleStyle}
+        largeStyle={titleStyle}
+        large={largeTitle}
         asChild={hideVisualTitle || undefined}
       >
         {hideVisualTitle ? <View accessible={false} /> : props.title}
       </Stack.Title>
-      {!contentTitle &&
-        ((props.title && !props.largeTitle) ||
-          props.subtitle ||
-          props.titleMenu ||
-          props.titleAlignment) && (
-          <NavigationItemTitle
-            inline={!props.largeTitle}
-            subtitle={props.subtitle}
-            menu={props.titleMenu}
-            title={props.title}
-            alignment={props.titleAlignment}
-            titleRole={props.titleRole}
-            foregroundColor={props.foregroundColor}
-          />
-        )}
+      {(props.subtitle || props.titleMenu || props.titleAlignment) && (
+        <NavigationItemTitle
+          subtitle={props.subtitle}
+          menu={props.titleMenu}
+          alignment={props.titleAlignment}
+        />
+      )}
       {!first && (props.back || props.hideBackButton || !!leading?.length) && (
         <Stack.Screen.BackButton
-          hidden={customBack || !!props.hideBackButton}
-          displayMode="minimal"
+          hidden={!!props.hideBackButton}
+          displayMode={props.backButtonDisplayMode}
         />
       )}
       {!!leading?.length && (
         <Stack.Toolbar placement="left">
-          {leading.map((item) =>
-            nativeItem(Stack, item, action, valueFont, theme.dark, props.foregroundColor)
-          )}
+          {leading.map((item) => nativeItem(Stack, item))}
         </Stack.Toolbar>
       )}
       {pinned && <NavigationPortrait action={pinned} pinned />}
       {!!trailing?.length && (
         <Stack.Toolbar placement="right">
-          {trailing.map((item) =>
-            nativeItem(Stack, item, action, valueFont, theme.dark, props.foregroundColor)
-          )}
+          {trailing.map((item) => nativeItem(Stack, item))}
         </Stack.Toolbar>
       )}
-      {contentTitle && <PageTitle {...props} />}
     </>
   )
 }
 
-function PageTitle({
-  title,
-  titleRole,
-  titleAlignment,
-  subtitle,
-  foregroundColor,
-}: NavigationBarProps) {
-  const { theme } = useNativeNavigationTheme()
-  const heading = useTypography(titleRole ?? 'title')
-  const caption = useTypography('caption')
-  const textAlign = titleAlignment === 'center' ? 'center' : undefined
-  return (
-    <View>
-      <Text
-        {...heading.textProps}
-        accessibilityRole="header"
-        style={[
-          heading.style,
-          { textAlign, color: foregroundColor ?? theme.colors.text },
-        ]}
-      >
-        {title}
-      </Text>
-      {!!subtitle && (
-        <Text
-          {...caption.textProps}
-          style={[
-            caption.style,
-            { textAlign, color: secondaryNavigationInk(theme.colors) },
-          ]}
-        >
-          {subtitle}
-        </Text>
-      )}
-    </View>
-  )
-}
-
 export function NavigationBar(props: NavigationBarProps) {
-  return usesSystemNavigationBar ? (
-    <SystemNavigationBar {...props} />
+  if (
+    resolveControl(
+      props.largeTitle || props.titlePlacement === 'content'
+        ? 'NavigationLargeTitle'
+        : 'NavigationBar'
+    ).kind !== 'native'
+  )
+    return null
+  return capabilities.platform === 'android' ? (
+    <MaterialHeader {...props} />
   ) : (
-    <DrawnNavigationBar {...props} />
+    <SystemNavigationBar {...props} />
   )
 }
 
 function SystemNavigationToolbar(props: NavigationToolbarProps) {
   const { Stack } = useStackHosts()
-  const { theme } = useNativeNavigationTheme()
-  const label = useTypography('label')
-  const action = useNavigationFont(label)
-  const valueFont = useNavigationFont(useTypography('footnote'))
   const groups = props.groups.filter((group) => group.length)
-  const toolbar = systemActionToolbar(props, label, theme.colors.primary)
+  const toolbar = systemActionToolbar({ ...props, groups })
   if (toolbar) return toolbar
   return (
-    <Stack.Toolbar placement="bottom" tintColor={theme.colors.primary}>
+    <Stack.Toolbar placement="bottom">
       {groups.flatMap((group, index) => [
         index > 0 && (
           <Stack.Toolbar.Spacer key={'space-' + group[0].id} sharesBackground={false} />
         ),
-        ...group.map((item) => nativeItem(Stack, item, action, valueFont, theme.dark)),
+        ...group.map((item) => nativeItem(Stack, item)),
       ])}
     </Stack.Toolbar>
   )
 }
 
 export function NavigationToolbar(props: NavigationToolbarProps) {
-  if (props.hidden) return null
-  return usesSystemNavigationBar ? (
-    <SystemNavigationToolbar {...props} />
+  if (props.hidden || resolveControl('NavigationToolbar').kind !== 'native') return null
+  return capabilities.platform === 'android' ? (
+    <MaterialToolbar {...props} />
   ) : (
-    <DrawnNavigationToolbar {...props} />
+    <SystemNavigationToolbar {...props} />
   )
 }
 
@@ -309,7 +212,11 @@ function SystemSearchField({
   label,
   placeholder,
   autoFocus,
-  placement = 'integrated',
+  autoCorrect,
+  spellCheck,
+  placement,
+  hideWhenScrolling,
+  obscureBackground,
   submitKey,
   accessory,
   dismissOnChange,
@@ -317,12 +224,6 @@ function SystemSearchField({
   onFocusChange,
   onSubmit,
 }: NavigationSearchFieldProps) {
-  const { theme } = useNativeNavigationTheme()
-  const body = useTypography('body')
-  const { fontSize } = useNavigationFont(body)
-  // UIKit's integrated editor stays 44 pt tall. Its stacked row grows with Dynamic Type.
-  const lineHeight = (fontSize / body.size) * body.lineHeight
-  const searchPlacement = lineHeight > 44 ? 'stacked' : placement
   const { Stack, useIsFocused } = useStackHosts()
   const routeFocused = useIsFocused()
   const activeRoute = useRef(routeFocused)
@@ -406,21 +307,21 @@ function SystemSearchField({
   const blur = useCallback(() => onFocusChange?.(false), [onFocusChange])
   return (
     <>
-      <NavigationSearchFont
-        typography={body}
-        accessory={accessory}
-        submitKey={submitKey}
-        prompt={{ full: placeholder ?? label, compact: label }}
-      />
+      {(accessory || submitKey || autoCorrect != null || spellCheck != null) && (
+        <NavigationSearchFont
+          accessory={accessory}
+          submitKey={submitKey}
+          autoCorrect={autoCorrect}
+          spellCheck={spellCheck}
+        />
+      )}
       <Stack.SearchBar
         ref={nativeRef}
-        placement={searchPlacement}
-        hideWhenScrolling={false}
-        allowToolbarIntegration={searchPlacement !== 'stacked'}
-        obscureBackground={false}
+        placement={placement}
+        hideWhenScrolling={hideWhenScrolling}
+        allowToolbarIntegration={placement === 'stacked' ? false : undefined}
+        obscureBackground={obscureBackground}
         placeholder={placeholder ?? label}
-        textColor={theme.colors.text}
-        tintColor={theme.colors.primary}
         onFocus={focus}
         onBlur={blur}
         onChangeText={change}
@@ -431,10 +332,11 @@ function SystemSearchField({
 }
 
 export function NavigationSearchField(props: NavigationSearchFieldProps) {
-  return usesSystemNavigationBar ? (
-    <SystemSearchField {...props} />
+  if (resolveControl('NavigationSearchField').kind !== 'native') return null
+  return capabilities.platform === 'android' ? (
+    <MaterialSearchField {...props} />
   ) : (
-    <DrawnSearchField {...props} />
+    <SystemSearchField {...props} />
   )
 }
 

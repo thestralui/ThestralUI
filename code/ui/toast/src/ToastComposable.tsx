@@ -1,3 +1,4 @@
+import { guardDrawnControl } from '@thestralui/constants'
 import { createStyledHOC, createRefComponent } from '@thestralui/core'
 import { AnimatePresence } from '@thestralui/animate-presence'
 import { isIos, isWeb as runtimeIsWeb } from '@thestralui/constants'
@@ -24,7 +25,7 @@ import type { ExternalToast, ToastT, ToastToDismiss } from './ToastState'
 import { ToastInsetObserver } from './ToastInsetObserver'
 import { ToastState } from './ToastState'
 import type { BurntToastOptions } from './types'
-import { dispatchNativeToast } from './dispatchNativeToast'
+import { createNativeToastQueue } from './dispatchNativeToast'
 import { useAnimatedDragGesture } from './useAnimatedDragGesture'
 import { useToastAnimations } from './useToastAnimations'
 import {
@@ -199,12 +200,12 @@ export interface ToastRootProps {
    */
   reducedMotion?: boolean
   /**
-   * When true, uses burnt native OS toasts on mobile instead of RN views.
+   * Uses Material Snackbar on Android and the optional Burnt host on iOS.
    * @default false
    */
   native?: boolean
   /**
-   * Options for burnt native toasts on mobile
+   * Options for Burnt toasts on iOS
    */
   burntOptions?: Omit<BurntToastOptions, 'title' | 'message' | 'duration'>
   /**
@@ -317,20 +318,33 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
       []
     )
 
+    const queue = React.useMemo(
+      () => (native ? createNativeToastQueue() : null),
+      [native]
+    )
+    React.useEffect(() => () => queue?.dispose(), [queue])
     const receiveToast = useEvent((toast: ToastT | ToastToDismiss) => {
       if ('dismiss' in toast) {
+        queue?.dismiss(toast.id)
         setToasts((toasts) =>
           toasts.map((t) => (t.id === toast.id && !t.delete ? { ...t, delete: true } : t))
         )
         return
       }
       if (toast.toasterId !== toasterId) return
+      if (queue) {
+        const handled = queue.dispatch(toast, {
+          duration,
+          burntOptions,
+          notificationOptions,
+        })
+        if (!isWeb || handled) return
+      }
+
       if (
-        native &&
-        dispatchNativeToast(toast, { duration, burntOptions, notificationOptions })
+        !guardDrawnControl('Toast', 'same-style Toast', native ? 'native' : 'same-style')
       )
         return
-
       setToasts((toasts) => {
         const index = toasts.findIndex((t) => t.id === toast.id)
         if (index === -1) return [toast, ...toasts]
@@ -395,7 +409,7 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
     const swipeDirection = resolveSwipeDirection(swipeDirectionProp, position)
 
     const contextValue: ToastContextValue = {
-      toasts,
+      toasts: native && !isWeb ? [] : toasts,
       heights,
       setToastHeight,
       removeToastHeight,

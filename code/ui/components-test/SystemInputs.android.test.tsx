@@ -17,8 +17,8 @@ import {
 } from '../glass/src/InputControls.native'
 
 const displayed = new Map<string, string>()
-vi.mock('../glass/src/materialInputHost.native', () => ({
-  MaterialInput: (props: { configuration: { kind: string; value: string } }) => {
+vi.mock('@thestralui/native', async (load) => {
+  const MaterialInput = (props: { configuration: { kind: string; value: string } }) => {
     const encoded = JSON.stringify(props.configuration)
     useLayoutEffect(() => {
       // Fabric updates a native object prop only when its serialized contents change.
@@ -26,8 +26,12 @@ vi.mock('../glass/src/materialInputHost.native', () => ({
       displayed.set(configuration.kind, configuration.value)
     }, [encoded])
     return createElement('MaterialInput', props)
-  },
-}))
+  }
+  return {
+    ...(await load<typeof import('@thestralui/native')>()),
+    nativeControlView: () => MaterialInput,
+  }
+})
 vi.mock('@thestralui/core', async (load) => ({
   ...(await load<typeof import('@thestralui/core')>()),
   useThemeScheme: () => 'dark',
@@ -51,6 +55,7 @@ test('Material widgets receive controlled state, local direction, and labeled ch
         />
         <SystemSegmentedControl
           label="Segments"
+          fullWidth
           value="one"
           options={options}
           disabled
@@ -93,10 +98,16 @@ test('Material widgets receive controlled state, local direction, and labeled ch
     ])
     expect(picker.props.configuration).toMatchObject({
       presentation: 'wheel',
-      titleTypography: expect.objectContaining({ textStyle: 'title2' }),
+      typography: undefined,
+      titleTypography: undefined,
       direction: 'rtl',
       options,
       dark: true,
+    })
+    expect(segments.props.configuration).toMatchObject({
+      fullWidth: true,
+      typography: undefined,
+      titleTypography: undefined,
     })
     expect(calendar.props.configuration).toMatchObject({
       value: String(date.getTime()),

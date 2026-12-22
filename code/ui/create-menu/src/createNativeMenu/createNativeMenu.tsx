@@ -6,7 +6,7 @@
  */
 
 import {
-  getNativeMenuAdapter,
+  requireNativeMenu,
   NativeMenuContext,
   unstable_claimExternalPressOwnership,
   unstable_releaseExternalPressOwnership,
@@ -240,21 +240,13 @@ export const createNativeMenu = (
 
   // cached after first successful resolve
   let resolved: { menu: NativeMenuModule; componentMap: ComponentMap } | null = null
-  let warned = false
 
   function resolve(): typeof resolved {
     if (resolved) return resolved
-    const adapter = getNativeMenuAdapter()
-    if (!adapter) {
-      if (!warned) {
-        warned = true
-        console.warn(
-          `Warning: Register a native menu adapter before rendering ThestralUI native menus`
-        )
-      }
-      return null
-    }
-    const menu = (isContextMenu ? adapter.ContextMenu : adapter.Menu) as NativeMenuModule
+    const menu = requireNativeMenu(
+      isContextMenu ? 'ContextMenuRoot' : 'Menu'
+    ) as NativeMenuModule | null
+    if (!menu) return null
     resolved = {
       menu,
       componentMap: {

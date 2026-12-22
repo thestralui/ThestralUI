@@ -3,11 +3,22 @@ package ui.thestral.presentation
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.graphics.Rect
+import android.content.Intent
+import android.content.ActivityNotFoundException
+import android.view.View
+import android.view.ViewGroup
+import android.view.Gravity
+import android.widget.LinearLayout
+import android.widget.FrameLayout
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.progressindicator.CircularProgressIndicator
+import com.google.android.material.textview.MaterialTextView
+import com.google.android.material.R as M
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebChromeClient
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityNodeInfo
@@ -19,7 +30,6 @@ import android.webkit.WebView
 import android.webkit.WebView.VisualStateCallback
 import android.webkit.WebViewClient
 import androidx.annotation.RequiresApi
-import androidx.core.view.ViewCompat
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -31,6 +41,9 @@ class ThestralWebViewModule : Module() {
     Name("ThestralWebView")
     View(DocumentWebView::class) {
       Events("onDocumentChange")
+      Prop("labels") { view: DocumentWebView, value: Map<String, String>? -> view.labels = value.orEmpty() }
+      Prop("identifier") { view: DocumentWebView, value: String? -> view.identifier = value }
+      Prop("allowRemoteJavaScript") { view: DocumentWebView, value: Boolean -> view.allowRemoteJavaScript = value }
       Prop("documentTitle") { view: DocumentWebView, title: String? -> view.setDocumentTitle(title) }
       Prop("source") { view: DocumentWebView, source: Map<String, String>? -> view.open(source) }
       AsyncFunction("navigate") { view: DocumentWebView, action: String -> view.navigate(action) }
@@ -44,14 +57,21 @@ private fun isRemote(uri: Uri) =
 
 internal class DocumentNavigationClient(
   private val inline: () -> Boolean,
+  private val rendererLost: (WebView) -> Unit = { lost ->
+    (lost.parent as? ViewGroup)?.removeView(lost)
+    lost.destroy()
+  },
   private val report: (String, String?) -> Unit
 ) : WebViewClient() {
   var failedUrl: String? = null
+    private set
+  var httpStatus: Int? = null
     private set
   private var status = "loading"
 
   fun begin(url: String?) {
     failedUrl = null
+    httpStatus = null
     status = "loading"
     report(status, url)
   }
@@ -59,6 +79,7 @@ internal class DocumentNavigationClient(
   fun prepareTraversal() {
     // A visit between fragments can deliver only the history callback.
     failedUrl = null
+    httpStatus = null
     status = "ready"
   }
 
@@ -70,7 +91,28 @@ internal class DocumentNavigationClient(
 
   override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
     val url = request.url
-    return !(isRemote(url) || (inline() && url.toString().substringBefore('#') == "about:blank"))
+    if (isRemote(url) || !request.isForMainFrame ||
+      (inline() && url.toString().substringBefore('#') == "about:blank")) return false
+    // Only a direct user action may leave the app. Never forward arbitrary
+    // intent:, file: or content: links from an untrusted document.
+    if (request.hasGesture() && url.scheme?.lowercase() in setOf("tel", "mailto", "geo", "sms")) {
+      try {
+        view.context.startActivity(Intent(Intent.ACTION_VIEW, url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      } catch (_: ActivityNotFoundException) {
+        // The device has no handler for this scheme.
+      } catch (_: SecurityException) {
+        // The chosen handler is private or disabled by device policy.
+      }
+    }
+    return true
+  }
+
+  @RequiresApi(26)
+  override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+    // A dead renderer cannot be queried, navigated, or reused. Every WebView
+    // sharing that process receives this callback and must retire its own host.
+    rendererLost(view)
+    return true
   }
 
   override fun onScaleChanged(view: WebView, oldScale: Float, newScale: Float) {
@@ -100,17 +142,21 @@ internal class DocumentNavigationClient(
   }
 
   override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
-    if (request.isForMainFrame && response.statusCode >= 400) fail(request.url.toString())
+    // A server-provided error document is still a valid navigation. Chromium
+    // does not expose its body to this callback, even for a non-empty response.
+    if (request.isForMainFrame && response.statusCode >= 400) httpStatus = response.statusCode
   }
 }
 
 /** Let Chromium resolve the page viewport against the mounted reader's first usable size. */
 internal class DocumentBrowser(context: Context) : WebView(context), ViewTreeObserver.OnPreDrawListener {
   private var pending: (() -> Unit)? = null
-  private val visibleBounds = Rect()
-  private val windowBounds = Rect()
-  private val screenOrigin = IntArray(2)
-
+  var blendsWithPage = false
+  var documentName: String? = null
+    set(value) {
+      field = value
+      contentDescription = value
+    }
   private var transparentCanvas = false
   private var reader: DocumentTextReader? = null
   private var namedProvider: NamedDocumentProvider? = null
@@ -133,7 +179,6 @@ internal class DocumentBrowser(context: Context) : WebView(context), ViewTreeObs
     }
     pendingReady = ready
     staticText = enabled
-    if (!enabled) namedProvider = null
     refreshTextLayout()
   }
 
@@ -143,9 +188,10 @@ internal class DocumentBrowser(context: Context) : WebView(context), ViewTreeObs
   fun refreshTextLayout() {
     val request = ++generation
     removeCallbacks(releaseReady)
-    val previous = reader
-    reader = null
-    previous?.invalidateRoot()
+    if (!staticText || (pendingReady == null && !fitsViewport())) {
+      reader?.invalidateRoot()
+      reader = null
+    }
     if (!staticText || Build.VERSION.SDK_INT < 26 || width <= 0 || height <= 0 ||
       (pendingReady == null && !fitsViewport())) {
       releaseReady.run()
@@ -174,8 +220,10 @@ internal class DocumentBrowser(context: Context) : WebView(context), ViewTreeObs
         if (fitsViewport()) {
           val fields = document.fields(width)
           if (fields.isNotEmpty()) {
-            reader = DocumentTextReader(this, fields)
-            reader?.invalidateRoot()
+            if (reader?.updateLayout(fields) != true) {
+              reader = DocumentTextReader(this, fields)
+              reader?.invalidateRoot()
+            }
           }
         }
         removeCallbacks(releaseReady)
@@ -188,19 +236,19 @@ internal class DocumentBrowser(context: Context) : WebView(context), ViewTreeObs
     val projected = reader?.getAccessibilityNodeProvider(this)?.provider
     if (projected is AccessibilityNodeProvider) return projected
     val original = super.getAccessibilityNodeProvider() ?: return null
-    if (!staticText) return original
+    if (documentName.isNullOrBlank()) return original
     return namedProvider?.takeIf { it.original === original }
       ?: NamedDocumentProvider(original).also { namedProvider = it }
   }
 
   private fun nameDocumentHost(info: AccessibilityNodeInfo) {
-    if (staticText) ViewCompat.getAccessibilityPaneTitle(this)?.takeIf { it.isNotBlank() }?.let {
+    documentName?.takeIf { it.isNotBlank() }?.let {
       info.contentDescription = it
     }
   }
 
   // Chromium copies only a few host attributes when constructing its virtual tree.
-  // Restore the pane name on that final host and leave its descendants and actions intact.
+  // Restore the document name on that final host and leave its descendants and actions intact.
   private inner class NamedDocumentProvider(val original: AccessibilityNodeProvider) : AccessibilityNodeProvider() {
     override fun createAccessibilityNodeInfo(id: Int) = original.createAccessibilityNodeInfo(id)?.also {
       if (id == HOST_VIEW_ID) nameDocumentHost(it)
@@ -226,19 +274,17 @@ internal class DocumentBrowser(context: Context) : WebView(context), ViewTreeObs
   override fun dispatchHoverEvent(event: MotionEvent) =
     reader?.dispatchHoverEvent(event) == true || super.dispatchHoverEvent(event)
 
-  override fun dispatchKeyEvent(event: KeyEvent) =
-    reader?.dispatchKeyEvent(event) == true || super.dispatchKeyEvent(event)
-
   override fun onSizeChanged(w: Int, h: Int, oldW: Int, oldH: Int) {
     super.onSizeChanged(w, h, oldW, oldH)
     if (staticText) refreshTextLayout()
   }
 
   fun usePageCanvas(inline: Boolean) {
-    if (inline == transparentCanvas) return
-    transparentCanvas = inline
+    val blend = inline && blendsWithPage
+    if (blend == transparentCanvas) return
+    transparentCanvas = blend
     // Opaque white is Chromium’s default base canvas; the page can select its own color scheme.
-    setBackgroundColor(if (inline) Color.TRANSPARENT else Color.WHITE)
+    setBackgroundColor(if (blend) Color.TRANSPARENT else Color.WHITE)
   }
 
   fun loadAtLayout(load: () -> Unit) {
@@ -264,13 +310,7 @@ internal class DocumentBrowser(context: Context) : WebView(context), ViewTreeObs
   }
 
   override fun onPreDraw(): Boolean {
-    if (width <= 0 || height <= 0 || isLayoutRequested || !getLocalVisibleRect(visibleBounds)) return true
-    // A presenting sheet can measure its reader below the window at a temporary narrow width.
-    // Chromium preserves the resulting zoom when the sheet expands, even on a device-width page.
-    getLocationOnScreen(screenOrigin)
-    visibleBounds.offset(screenOrigin[0], screenOrigin[1])
-    getWindowVisibleDisplayFrame(windowBounds)
-    if (!Rect.intersects(visibleBounds, windowBounds)) return true
+    if (width <= 0 || height <= 0 || isLayoutRequested) return true
     val load = pending
     pending = null
     viewTreeObserver.removeOnPreDrawListener(this)
@@ -293,13 +333,97 @@ internal class DocumentBrowser(context: Context) : WebView(context), ViewTreeObs
 class DocumentWebView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
   override val shouldUseAndroidLayout = true
   private val onDocumentChange by EventDispatcher()
-  private val browser = DocumentBrowser(context)
   private var source: Map<String, String>? = null
-  private val navigation = DocumentNavigationClient({ source?.get("html") != null }, ::publish)
+  private var title: String? = null
   private var disposed = false
+  private var current: DocumentBrowser? = null
+  private val browser get() = checkNotNull(current)
+  private val theme = context.materialTheme()
+  private val viewport = FrameLayout(theme)
+  private val toolbar = LinearLayout(theme)
+  private val errorPanel = LinearLayout(theme).apply {
+    orientation = VERTICAL
+    gravity = Gravity.CENTER
+    visibility = GONE
+  }
+  private val errorText = MaterialTextView(theme).apply { accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE }
+  private val progress = CircularProgressIndicator(theme).apply {
+    isIndeterminate = true
+    accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
+  }
+  private fun action(name: String) = MaterialButton(theme, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+    setOnClickListener { navigate(name) }
+  }
+  private val back = action("back")
+  private val forward = action("forward")
+  private val retry = action("retry")
+  var labels: Map<String, String> = emptyMap()
+    set(value) {
+      field = value
+      back.text = value["back"]
+      forward.text = value["forward"]
+      retry.text = value["retry"]
+      progress.contentDescription = value["loading"]
+      errorText.text = value["error"]
+    }
+  var identifier: String? = null
+    set(value) {
+      field = value
+      inputIdentifier(value)
+      back.inputIdentifier(value?.let { "$it-back" })
+      forward.inputIdentifier(value?.let { "$it-forward" })
+      retry.inputIdentifier(value?.let { "$it-retry" })
+    }
+  var allowRemoteJavaScript = false
+    set(value) {
+      field = value
+      if (!value) current?.settings?.javaScriptEnabled = false
+    }
+  private val navigation = DocumentNavigationClient({ source?.get("html") != null }, ::retireRenderer, ::publish)
+  private val chrome = object : WebChromeClient() {
+    private var fullscreen: View? = null
+    private var callback: CustomViewCallback? = null
+
+    override fun onShowCustomView(view: View, done: CustomViewCallback) {
+      val decor = appContext.currentActivity?.window?.decorView as? ViewGroup
+      if (disposed || fullscreen != null || decor == null) {
+        done.onCustomViewHidden()
+        return
+      }
+      fullscreen = view
+      callback = done
+      decor.addView(view, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    override fun onHideCustomView() {
+      val view = fullscreen ?: return
+      fullscreen = null
+      (view.parent as? ViewGroup)?.removeView(view)
+      val done = callback
+      callback = null
+      done?.onCustomViewHidden()
+    }
+  }
 
   init {
-    browser.settings.apply {
+    orientation = VERTICAL
+    toolbar.visibility = GONE
+    toolbar.addView(back)
+    toolbar.addView(forward)
+    addView(toolbar, LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+    addView(viewport, LayoutParams(LayoutParams.MATCH_PARENT, PlatformLayout.zero, 1f))
+    errorPanel.addView(errorText)
+    errorPanel.addView(retry)
+    viewport.addView(errorPanel, LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+    viewport.addView(progress, FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+    attachBrowser()
+  }
+
+  private fun attachBrowser() {
+    val next = DocumentBrowser(context)
+    current = next
+    next.documentName = title
+    next.settings.apply {
       allowFileAccess = false
       allowContentAccess = false
       useWideViewPort = true
@@ -307,21 +431,45 @@ class DocumentWebView(context: Context, appContext: AppContext) : ExpoView(conte
       builtInZoomControls = true
       displayZoomControls = false
     }
-    browser.webViewClient = navigation
-    addView(browser, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+    next.webViewClient = navigation
+    next.webChromeClient = chrome
+    viewport.addView(next, 0, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
   }
 
-  fun setDocumentTitle(title: String?) { ViewCompat.setAccessibilityPaneTitle(browser, title) }
+  private fun releaseBrowser() {
+    val retired = current ?: return
+    current = null
+    chrome.onHideCustomView()
+    retired.cancelLoad()
+    viewport.removeView(retired)
+    retired.destroy()
+  }
+
+  internal fun retireRenderer(view: WebView) {
+    if (view !== current) return
+    releaseBrowser()
+    if (!disposed) navigation.fail(source?.get("uri").orEmpty())
+  }
+
+  fun setDocumentTitle(title: String?) {
+    this.title = title
+    current?.documentName = title
+  }
 
   fun open(next: Map<String, String>?) {
     if (next == null || next == source || disposed) return
     source = next
+    if (current == null) attachBrowser()
     browser.loadAtLayout(::loadSource)
   }
 
   private fun loadSource() {
     val html = source?.get("html")
     val uri = source?.get("uri")
+    // A transparent embed must describe how its ink adapts to the host.
+    // Unstyled HTML keeps the WebView's opaque browser canvas.
+    browser.settings.javaScriptEnabled = allowRemoteJavaScript && html == null && uri != null && isRemote(Uri.parse(uri))
+    browser.blendsWithPage = html?.contains("color-scheme", ignoreCase = true) == true
     browser.usePageCanvas(html != null)
     navigation.begin(uri)
     when {
@@ -333,6 +481,13 @@ class DocumentWebView(context: Context, appContext: AppContext) : ExpoView(conte
 
   fun navigate(action: String) {
     if (disposed) return
+    if (current == null) {
+      if (action == "retry" && source != null) {
+        attachBrowser()
+        browser.loadAtLayout(::loadSource)
+      }
+      return
+    }
     when (action) {
       "back" -> if (browser.canGoBack()) {
         navigation.prepareTraversal()
@@ -356,21 +511,25 @@ class DocumentWebView(context: Context, appContext: AppContext) : ExpoView(conte
     if (disposed || source == null) return
     val text = status == "ready" && source?.get("html") != null &&
       source?.get("accessibility") == "staticText" && url == "about:blank"
-    browser.setTextDocument(text) {
-      onDocumentChange(mapOf(
-        "status" to status,
-        "url" to (url ?: "about:blank"),
-        "canGoBack" to browser.canGoBack(),
-        "canGoForward" to browser.canGoForward()
-      ))
-    }
+    val active = current
+    active?.setTextDocument(text) {}
+    back.isEnabled = active?.canGoBack() == true
+    forward.isEnabled = active?.canGoForward() == true
+    toolbar.visibility = if (back.isEnabled || forward.isEnabled) VISIBLE else GONE
+    progress.visibility = if (status == "loading") VISIBLE else GONE
+    errorPanel.visibility = if (status == "error") VISIBLE else GONE
+    active?.visibility = if (status == "error") INVISIBLE else VISIBLE
+    // Assist snapshots are asynchronous and must never delay the first paint.
+    onDocumentChange(mapOf(
+      "status" to status,
+      "url" to (url ?: "about:blank"),
+      "canGoBack" to back.isEnabled,
+      "canGoForward" to forward.isEnabled
+    ) + (navigation.httpStatus?.let { mapOf("httpStatus" to it) } ?: emptyMap()))
   }
 
   fun dispose() {
     disposed = true
-    browser.cancelLoad()
-    removeView(browser)
-    browser.stopLoading()
-    browser.destroy()
+    releaseBrowser()
   }
 }

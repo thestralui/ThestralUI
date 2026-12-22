@@ -1,60 +1,15 @@
 import ExpoModulesCore
-import React
 import UIKit
-
-struct NavigationFont: Record {
-  @Field var family: String
-  @Field var size: Double
-  @Field var weight: String
-  @Field var textStyle: String
-  @Field var maxFontSizeMultiplier: Double = 0
-
-  private var ramp: UIFont.TextStyle {
-    switch textStyle {
-    case "caption1": return .caption1
-    case "caption2": return .caption2
-    case "footnote": return .footnote
-    case "subheadline": return .subheadline
-    case "callout": return .callout
-    case "headline": return .headline
-    case "title3": return .title3
-    case "title2": return .title2
-    case "title1": return .title1
-    case "largeTitle": return .largeTitle
-    default: return .body
-    }
-  }
-
-  func pointSize(for traits: UITraitCollection) -> CGFloat {
-    let scaled = UIFontMetrics(forTextStyle: ramp).scaledValue(for: size, compatibleWith: traits)
-    return maxFontSizeMultiplier >= 1 ? min(size * maxFontSizeMultiplier, scaled) : scaled
-  }
-
-  func font(for traits: UITraitCollection) -> UIFont {
-    baseFont(at: pointSize(for: traits))
-  }
-
-  private func baseFont(at points: CGFloat) -> UIFont {
-    RCTFont.update(nil, withFamily: family, size: NSNumber(value: points),
-                   weight: weight, style: nil, variant: nil, scaleMultiplier: 1)
-  }
-
-  var inlineFont: NavigationInlineFont {
-    NavigationInlineFont(base: baseFont(at: size), style: ramp, maximum: maxFontSizeMultiplier >= 1 ? size * maxFontSizeMultiplier : nil)
-  }
-}
 
 public final class ThestralNavigationTypographyModule: Module {
   public func definition() -> ModuleDefinition {
     Name("ThestralNavigationTypography")
 
-    AsyncFunction("scaledSize") { (font: NavigationFont) -> Double in
-      let category = UIApplication.shared.preferredContentSizeCategory
-      return font.pointSize(for: UITraitCollection(preferredContentSizeCategory: category))
-    }.runOnQueue(.main)
+    View(NavigationSidebarView.self) {
+      Events("onAction")
+      Prop("configuration") { (view, data: [String: Any]) in view.configure(data) }
+    }
 
-    Constant("scrollRegistrationAvailable") { true }
-    Constant("scrollViewportAvailable") { true }
     View(NavigationScrollRegionView.self) {
       Events("onViewportInset")
       Prop("avoidTabAccessory") { (view, avoid: Bool) in view.avoidTabAccessory = avoid }
@@ -62,10 +17,7 @@ public final class ThestralNavigationTypographyModule: Module {
 
     View(NavigationItemTitleView.self) {
       Events("onSelect")
-      Prop("heading") { (view, font: NavigationFont) in view.heading = font }
-      Prop("ink") { (view, value: UIColor?) in view.ink = value ?? .label }
       Prop("details") { (view, details: [String: Any]) in view.details = details }
-      Prop("typography") { (view, font: NavigationFont) in view.typography = font }
       OnViewDidUpdateProps { (view: NavigationItemTitleView) in view.update() }
     }
 
@@ -76,18 +28,14 @@ public final class ThestralNavigationTypographyModule: Module {
         view.button.accessibilityLabel = value
         view.configuration.title = value
       }
-      Prop("typography") { (view, value: NavigationFont) in view.typography = value }
-      OnViewDidUpdateProps { (view: NavigationAccessoryView) in view.setNeedsLayout() }
+      OnViewDidUpdateProps { (view: NavigationAccessoryView) in view.update() }
     }
 
     View(NavigationItemButtonView.self) {
-      Events("onSelect", "onContentWidth")
-      Prop("dark") { (view, dark: Bool) in view.dark = dark }
+      Events("onSelect")
       Prop("materialTint") { (view, tint: UIColor?) in view.materialTint = tint }
       Prop("details") { (view, data: [String: Any]) in view.details = data }
-      Prop("typography") { (view, font: NavigationFont) in view.typography = font }
-      Prop("caption") { (view, font: NavigationFont) in view.caption = font }
-      Prop("ink") { (view, value: UIColor?) in view.ink = value ?? .label }
+      Prop("ink") { (view, value: UIColor?) in view.ink = value }
       Prop("name") { (view, value: String) in view.spokenName = value }
       Prop("identifier") { (view, value: String) in view.identifier = value }
       Prop("disabled") { (view, value: Bool) in view.disabled = value }
@@ -103,7 +51,7 @@ public final class ThestralNavigationTypographyModule: Module {
       Prop("initials") { (view, value: String) in view.initials = value }
       Prop("size") { (view, value: Double?) in view.imageSize = value.map { CGFloat($0) } ?? PlatformLayout.profileImageSize }
       Prop("cornerRadius") { (view, radius: Double?) in view.cornerRadius = radius.map { CGFloat($0) } }
-      Prop("ringColor") { (view, value: UIColor?) in view.ring = value ?? .label }
+      Prop("ringColor") { (view, value: UIColor?) in view.ring = value }
       Prop("name") { (view, value: String) in view.button.accessibilityLabel = value }
       Prop("identifier") { (view, value: String) in view.button.accessibilityIdentifier = value }
       Prop("disabled") { (view, value: Bool) in view.button.isEnabled = !value }
@@ -112,15 +60,12 @@ public final class ThestralNavigationTypographyModule: Module {
 
     View(NavigationSearchFontView.self) {
       Events("onNavigationAction", "onSearchAccessory")
+      Prop("autoCorrect") { (view, value: Bool?) in view.autoCorrect = value }
+      Prop("spellCheck") { (view, value: Bool?) in view.spellCheck = value }
       Prop("submitKey") { (view, value: String?) in view.submitKey = value }
       Prop("searchAccessory") { (view, data: [String: String]?) in view.searchAccessory = data }
-      Prop("searchPrompt") { (view, data: [String: String]?) in view.searchPrompt = data }
       Prop("groups") { (view, groups: [[[String: Any]]]?) in view.groups = groups }
-      Prop("actionTint") { (view, tint: UIColor?) in view.actionTint = tint }
       OnViewDidUpdateProps { (view: NavigationSearchFontView) in view.refresh() }
-      Prop("typography") { (view, font: NavigationFont) in
-        view.typography = font
-      }
     }
   }
 }
@@ -130,64 +75,67 @@ public final class ThestralNavigationTypographyModule: Module {
 final class NavigationSearchFontView: ExpoView {
   let onNavigationAction = EventDispatcher()
   let onSearchAccessory = EventDispatcher()
+  var autoCorrect: Bool?
+  var spellCheck: Bool?
   var submitKey: String?
   var searchAccessory: [String: String]?
-  var searchPrompt: [String: String]?
   var groups: [[[String: Any]]]?
-  var actionTint: UIColor?
-  var typography: NavigationFont?
   private weak var owner: UIViewController?
   private var installed: [UIBarButtonItem] = []
   private var needsUpdate = true
-  func refresh() {
-    needsUpdate = true
-    apply()
-  }
-  private weak var item: UINavigationItem?
-  private let searchFont = NavigationSearchFontBinding()
-  private var stopObservingWindow: (() -> Void)?
-  private var categoryObserver: NSObjectProtocol?
+  private let search = NavigationSearchFontBinding()
+  private let visibility = NavigationToolbarVisibility()
+  private let registration = NavigationToolbarRegistration()
   private var observation: NSKeyValueObservation?
 
-  required init(appContext: AppContext? = nil) {
-    super.init(appContext: appContext)
-    isAccessibilityElement = false
-    isUserInteractionEnabled = false
-    categoryObserver = NotificationCenter.default.addObserver(forName: UIContentSizeCategory.didChangeNotification,
-      object: nil, queue: .main) { [weak self] _ in
-      DispatchQueue.main.async { self?.refresh() }
+  func refresh() {
+    needsUpdate = true
+    bind()
+  }
+
+  override func didMoveToSuperview() {
+    super.didMoveToSuperview()
+    if superview == nil {
+      registration.cancel()
+      bind(to: nil)
+    } else if window == nil {
+      prepareToolbar()
     }
-    if #available(iOS 17.0, *) {
-      registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitVerticalSizeClass.self]) {
-        (view: NavigationSearchFontView, _: UITraitCollection) in view.refresh()
+  }
+
+  override func willMove(toWindow newWindow: UIWindow?) {
+    if newWindow != nil, window == nil { prepareToolbar() }
+    super.willMove(toWindow: newWindow)
+  }
+
+  // A toolbar installed after the navigation controller has appeared uses
+  // UIKit's live-update sizing. Supply the route's items before presentation,
+  // just as a view controller would in loadView.
+  private func prepareToolbar() {
+    guard groups != nil else { return }
+    registration.register(self) { [weak self] route in self?.bind(to: route) }
+    var responder = next
+    while let current = responder {
+      if let route = current as? UIViewController {
+        guard !(route is UINavigationController || route is UITabBarController),
+              route.parent == nil || route.navigationController?.viewControllers.contains(route) == true else { return }
+        bind(to: route)
+        return
       }
+      responder = current.next
     }
-  }
-
-  deinit {
-    stopObservingWindow?()
-    if let categoryObserver { NotificationCenter.default.removeObserver(categoryObserver) }
-  }
-
-  private var sceneTraits: UITraitCollection {
-    let sceneCategory = window?.traitCollection.preferredContentSizeCategory
-    let category = sceneCategory.flatMap { $0 == .unspecified ? nil : $0 } ?? UIApplication.shared.preferredContentSizeCategory
-    return UITraitCollection(preferredContentSizeCategory: category)
   }
 
   override func didMoveToWindow() {
     super.didMoveToWindow()
-    stopObservingWindow?()
-    stopObservingWindow = nil
-    if #available(iOS 17, *), let window {
-      let registration = window.registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitVerticalSizeClass.self]) {
-        [weak self] (_: UIWindow, _: UITraitCollection) in self?.refresh()
+    registration.cancel()
+    if window == nil {
+      bind(to: nil)
+    } else {
+      bind()
+      DispatchQueue.main.async { [weak self] in
+        if self?.window != nil { self?.bind() }
       }
-      stopObservingWindow = { [weak window] in window?.unregisterForTraitChanges(registration) }
-    }
-    bind()
-    if window != nil {
-      DispatchQueue.main.async { [weak self] in self?.bind() }
     }
   }
 
@@ -196,61 +144,53 @@ final class NavigationSearchFontView: ExpoView {
     bind()
   }
 
-  private func bind() {
-    var responder: UIResponder? = window == nil ? nil : self
-    var next: UIViewController?
-    while let current = responder {
-      if let controller = current as? UIViewController,
-         controller.navigationController?.viewControllers.contains(controller) == true {
-        next = controller
-        break
+  private func detachToolbar() {
+    visibility.detach()
+    if let owner, !installed.isEmpty, owner.toolbarItems?.elementsEqual(installed, by: { $0 === $1 }) == true {
+      owner.setToolbarItems(nil, animated: false)
+      if let stack = owner.navigationController, stack.topViewController === owner {
+        stack.setToolbarHidden(true, animated: false)
       }
-      responder = current.next
     }
+    installed = []
+  }
+
+  private func bind() {
+    if groups != nil, window == nil, superview != nil {
+      prepareToolbar()
+      return
+    }
+    registration.cancel()
+    bind(to: navigationOwner)
+  }
+
+  private func bind(to next: UIViewController?) {
     if owner !== next {
-      if let owner, !installed.isEmpty, owner.toolbarItems?.elementsEqual(installed, by: { $0 === $1 }) == true {
-        owner.setToolbarItems(nil, animated: false)
-        if owner.navigationController?.topViewController === owner {
-          owner.navigationController?.setToolbarHidden(true, animated: false)
-        }
-      }
-      installed = []
+      observation = nil
+      search.detach()
+      detachToolbar()
       owner = next
       needsUpdate = true
     }
-    if groups != nil {
-      apply()
-      return
-    }
-    let nextItem = next?.navigationItem
-    guard nextItem !== item else { apply(); return }
-    observation = nil
-    searchFont.detach()
-    item = nextItem
-    observation = nextItem?.observe(\.searchController, options: [.initial, .new]) { [weak self] _, _ in
-      self?.apply()
-    }
-  }
-
-  private func apply() {
+    guard let owner else { return }
     if let groups {
-      guard needsUpdate, let owner, let typography else { return }
-      needsUpdate = false
-      installed = NavigationToolbarItems.make(groups, font: typography.font(for: sceneTraits), tint: actionTint) { [weak self] id in
-        self?.onNavigationAction(["id": id])
+      observation = nil
+      search.detach()
+      if needsUpdate {
+        needsUpdate = false
+        installed = NavigationToolbarItems.make(groups) { [weak self] id in self?.onNavigationAction(["id": id]) }
+        owner.setToolbarItems(installed, animated: false)
       }
-      owner.setToolbarItems(installed, animated: false)
-      if owner.navigationController?.topViewController === owner {
-        owner.navigationController?.setToolbarHidden(installed.isEmpty, animated: false)
+      visibility.attach(to: owner)
+    } else {
+      detachToolbar()
+      if observation == nil {
+        observation = owner.navigationItem.observe(\.searchController, options: [.new]) { [weak self] _, _ in self?.bind() }
       }
-      return
+      search.update(owner.navigationItem, submitKey: submitKey, autoCorrect: autoCorrect, spellCheck: spellCheck, accessory: searchAccessory) { [weak self] in
+        self?.onSearchAccessory([:])
+      }
     }
-    guard let typography else { return }
-    let traits = sceneTraits
-    searchFont.update(item?.searchController?.searchBar, font: typography.font(for: traits),
-                      category: traits.preferredContentSizeCategory, submitKey: submitKey, accessory: searchAccessory,
-                      controller: item?.searchController, prompt: searchPrompt,
-                      onPress: { [weak self] in self?.onSearchAccessory([:]) })
   }
 }
 

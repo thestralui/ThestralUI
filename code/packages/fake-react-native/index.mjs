@@ -10,7 +10,14 @@ function proxyWorm() {
   return new Proxy(
     {
       StyleSheet: {
-        create() {},
+        create(styles) {
+          return styles
+        },
+        flatten(style) {
+          return Array.isArray(style)
+            ? Object.assign({}, ...style.flat(Infinity).filter(Boolean))
+            : style
+        },
       },
       unstable_TextAncestorContext: TextAncestorContext,
       Platform: {
@@ -71,6 +78,7 @@ export const Pressable = proxy.Pressable
 export const Animated = proxy.Animated
 export const Easing = proxy.Easing
 export const Appearance = proxy.Appearance
+export const useColorScheme = () => proxy.Appearance.getColorScheme()
 export const findNodeHandle = proxy.findNodeHandle
 export const unstable_batchedUpdates = proxy.unstable_batchedUpdates
 export const unstable_TextAncestorContext = proxy.unstable_TextAncestorContext

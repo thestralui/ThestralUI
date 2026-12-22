@@ -1,3 +1,4 @@
+import { guardDrawnControl } from '@thestralui/core'
 // fork of radix
 // https://github.com/radix-ui/primitives/tree/main/packages/react/checkbox/src/Checkbox.tsx
 
@@ -15,6 +16,7 @@ import {
   View,
   withStaticProperties,
 } from '@thestralui/core'
+import { ControlInput } from '@thestralui/core'
 import { registerFocusable } from '@thestralui/focusable'
 import { LabelFrame } from '@thestralui/label'
 import { useControllableState } from '@thestralui/use-controllable-state'
@@ -50,7 +52,7 @@ export const CheckboxFrame = styled(View, {
 })
 
 type CheckboxExtraProps = HeadlessCheckboxExtraProps & {
-  native?: NativeValue<'web'>
+  native?: NativeValue
 }
 
 type CheckboxFrameActiveStyleProps = {
@@ -137,7 +139,21 @@ const CheckboxComponent = createStyledHOC(
     )
 
     const generatedId = React.useId()
-    if (shouldRenderNativePlatform(native) === 'web') {
+    const platform = shouldRenderNativePlatform(native)
+    if (platform && platform !== 'web') {
+      return (
+        <ControlInput
+          component="Checkbox"
+          ref={checkboxRef}
+          testID={props.testID}
+          label={props['aria-label'] ?? props.accessibilityLabel}
+          disabled={checkboxProps.disabled}
+          value={isIndeterminate(checked) ? 'mixed' : checked === true}
+          onChange={(next) => setChecked(next === true || next === 'true')}
+        />
+      )
+    }
+    if (platform === 'web') {
       const { labelledBy, 'aria-labelledby': ariaLabelledBy, ...inputProps } = props
       return (
         <LabelFrame
@@ -172,6 +188,14 @@ const CheckboxComponent = createStyledHOC(
       )
     }
 
+    if (
+      !guardDrawnControl(
+        'Checkbox',
+        'same-style Checkbox',
+        platform ? 'native' : 'same-style'
+      )
+    )
+      return null
     const isActive = !!checked
     const disabled = checkboxProps.disabled
 

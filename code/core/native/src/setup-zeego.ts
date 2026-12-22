@@ -12,7 +12,7 @@
  * Menu and ContextMenu native mode.
  */
 
-import { registerNativeMenuAdapter } from './nativeMenuState'
+import { registerNativeMenuAdapter, nativeMenuSetupFailed } from './nativeMenuState'
 
 function setup(): void {
   let Menu
@@ -20,10 +20,8 @@ function setup(): void {
   try {
     Menu = require('zeego/dropdown-menu')
     ContextMenu = require('zeego/context-menu')
-  } catch (err) {
-    if (process.env.NODE_ENV === 'development') {
-      console.warn(`Error setting up Zeego`, err)
-    }
+  } catch {
+    nativeMenuSetupFailed()
     return
   }
 

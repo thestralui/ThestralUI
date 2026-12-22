@@ -21,6 +21,7 @@ export declare const ListItemSubtitle: import("@thestralui/core").ThestralUIComp
 }, import("@thestralui/core").StaticConfigPublic>;
 export declare const ListItemIcon: ({ children, size, scaleIcon, }: ListItemBehaviorIconProps) => any;
 declare const ListItemComponent: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").StackNonStyleProps, "maxFontSizeMultiplier" | "noTextWrap" | "size" | "textProps" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
+    native?: boolean;
     checked?: boolean;
     children?: import("react").ReactNode;
     icon?: import("react").JSX.Element | import("react").FunctionComponent<{
@@ -40,6 +41,7 @@ declare const ListItemComponent: import("@thestralui/core").ThestralUIComponent<
     textProps?: Partial<import("@thestralui/text").SizableTextProps>;
     noTextWrap?: boolean;
 } & {
+    native?: boolean;
     checked?: boolean;
     children?: import("react").ReactNode;
     icon?: import("react").JSX.Element | import("react").FunctionComponent<{
@@ -63,6 +65,7 @@ declare const ListItemComponent: import("@thestralui/core").ThestralUIComponent<
     size?: string | boolean | undefined;
     variant?: "outlined" | undefined;
 }, "maxFontSizeMultiplier" | "noTextWrap" | "size" | "textProps" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
+    native?: boolean;
     checked?: boolean;
     children?: import("react").ReactNode;
     icon?: import("react").JSX.Element | import("react").FunctionComponent<{
@@ -79,6 +82,7 @@ declare const ListItemComponent: import("@thestralui/core").ThestralUIComponent<
     title?: import("react").ReactNode;
 }>, import("@thestralui/core").StaticConfigPublic>;
 export declare const ListItem: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").StackNonStyleProps, "maxFontSizeMultiplier" | "noTextWrap" | "size" | "textProps" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
+    native?: boolean;
     checked?: boolean;
     children?: import("react").ReactNode;
     icon?: import("react").JSX.Element | import("react").FunctionComponent<{
@@ -98,6 +102,7 @@ export declare const ListItem: import("@thestralui/core").Combined<import("@thes
     textProps?: Partial<import("@thestralui/text").SizableTextProps>;
     noTextWrap?: boolean;
 } & {
+    native?: boolean;
     checked?: boolean;
     children?: import("react").ReactNode;
     icon?: import("react").JSX.Element | import("react").FunctionComponent<{
@@ -121,6 +126,7 @@ export declare const ListItem: import("@thestralui/core").Combined<import("@thes
     size?: string | boolean | undefined;
     variant?: "outlined" | undefined;
 }, "maxFontSizeMultiplier" | "noTextWrap" | "size" | "textProps" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
+    native?: boolean;
     checked?: boolean;
     children?: import("react").ReactNode;
     icon?: import("react").JSX.Element | import("react").FunctionComponent<{

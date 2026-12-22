@@ -1,3 +1,4 @@
+import { getNativeCapabilities, guardDrawnControl } from '@thestralui/constants'
 import { ProvideAdaptContext, useAdaptContext } from '@thestralui/adapt'
 import { AnimatePresence } from '@thestralui/animate-presence'
 // leaf subpath: the grammar itself belongs to the drivers, not to every sheet
@@ -83,6 +84,18 @@ const sheetEscapeLayers: object[] = []
 
 export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
   function SheetImplementationCustom(props, forwardedRef) {
+    const { platform } = getNativeCapabilities()
+    const native =
+      platform !== 'web' &&
+      (props.native === true || (!!props.native && props.native.includes(platform)))
+    if (!guardDrawnControl('Sheet', 'custom sheet', native ? 'native' : 'same-style'))
+      return null
+    return <SameStyleSheet {...props} ref={forwardedRef} />
+  }
+)
+
+const SameStyleSheet = createRefComponent<View, SheetProps>(
+  function SameStyleSheet(props, forwardedRef) {
     const parentSheet = React.useContext(ParentSheetContext)
 
     // live safe-area insets (notch / status bar). read here in the component
@@ -997,7 +1010,7 @@ export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
         pauseKeyboardHandler.current = false
         flushPendingHide()
       }
-    }, [open])
+    }, [open, isKeyboardVisible, pauseKeyboardHandler, flushPendingHide, dismissKeyboard])
 
     React.useEffect(() => {
       if (!isWeb || !modal || !open || shouldHideParentSheet) return

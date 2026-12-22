@@ -1,3 +1,4 @@
+import { useDrawnControl } from './drawnDesign'
 import { isAndroid, isWeb, View } from '@thestralui/core'
 import { useDirection } from '@thestralui/use-direction'
 import { useRef, type PointerEvent } from 'react'
@@ -10,12 +11,19 @@ import {
   pillMarkers,
   type PageIndicatorProps,
 } from './pageIndicatorModel'
-import { Glass } from './Glass'
+import { Glass } from './sameStyleGlass'
 import { minimumControlSize } from './presentationMetrics'
 
 const actions = [{ name: 'increment' }, { name: 'decrement' }] as const
 
-export function DrawnPageIndicator({
+export function DrawnPageIndicator(
+  props: Parameters<typeof DrawnPageIndicatorContent>[0]
+) {
+  if (!useDrawnControl('PageIndicator', 'DrawnPageIndicator')) return null
+  return <DrawnPageIndicatorContent {...props} />
+}
+
+function DrawnPageIndicatorContent({
   compact = false,
   androidActiveShape,
   count,

@@ -30,6 +30,15 @@ struct EmptyInputTests {
       if let control = widget as? UIControl {
         verify(!control.isEnabled, "empty \(kind) must be a disabled UIKit control")
       }
+      if let button = widget as? UIButton {
+        verify(button.menu == nil && !button.changesSelectionAsPrimaryAction,
+          "an empty picker must clear its menu and automatic selection")
+        configure([options[0]])
+        verify(button.isEnabled && button.menu?.children.count == 1 && !button.changesSelectionAsPrimaryAction,
+          "a picker with a missing value must allow choices without selecting the first one")
+        verify(button.configuration?.title == "Category" && button.accessibilityValue == nil,
+          "a missing value must leave the picker label in place")
+      }
       if let wheel = widget as? UIPickerView {
         let value = host.accessibilityElements!.first as! UIAccessibilityElement
         verify(value.accessibilityTraits.contains(.notEnabled), "empty VoiceOver wheel announced as enabled")
@@ -38,6 +47,11 @@ struct EmptyInputTests {
       }
       configure(options)
       verify(widget.isUserInteractionEnabled, "\(kind) did not recover after data loaded")
+      if let button = widget as? UIButton {
+        let actions = button.menu?.children.compactMap { $0 as? UIAction }
+        verify(button.changesSelectionAsPrimaryAction && actions?.map(\.state) == [.off, .on],
+          "a restored menu must resume automatic selection at the controlled value")
+      }
       if let control = widget as? UIControl { verify(control.isEnabled, "\(kind) stayed disabled after loading") }
       if let value = host.accessibilityElements?.first as? UIAccessibilityElement, kind == "wheel" {
         verify(!value.accessibilityTraits.contains(.notEnabled), "loaded wheel still announces disabled")
@@ -53,8 +67,8 @@ struct EmptyInputTests {
     change(stepper)
     verify(!stepper.isEnabled && stepper.value == 150 && events.isEmpty, "fixed-range stepper retained or sent its previous value")
     verify(stepper.accessibilityLabel == "Guests" && stepper.accessibilityValue == 150.formatted() &&
-      stepper.accessibilityIdentifier == "guests" && stepper.accessibilityElements?.isEmpty == true &&
-      stepper.wraps && stepper.alpha < 1,
+      stepper.accessibilityIdentifier == "guests" && stepper.isAccessibilityElement &&
+      stepper.accessibilityTraits.contains(.notEnabled) && !stepper.wraps && stepper.alpha == 1,
       "unavailable stepper must expose its named value once, without adjustable child actions")
     events.removeAll()
     host.apply(["kind": "stepper", "min": -8.0, "max": -8.0, "value": -8.0])
@@ -91,10 +105,10 @@ struct EmptyInputTests {
     host.apply(["kind": "wheel", "options": options, "value": "one"])
     let removedWheel = host.widget as! UIPickerView
     host.apply(["kind": "inline", "options": options, "value": "one"])
-    let removedTable = host.widget as! UITableView
+    let removedList = host.widget as! UICollectionView
     host.apply(["kind": "segments", "options": options, "value": "one"])
     removedWheel.delegate?.pickerView?(removedWheel, didSelectRow: 1, inComponent: 0)
-    removedTable.delegate?.tableView?(removedTable, didSelectRowAt: IndexPath(row: 1, section: 0))
+    removedList.delegate?.collectionView?(removedList, didSelectItemAt: IndexPath(item: 1, section: 0))
     verify(events.isEmpty, "a detached picker changed the replacement selection")
     print("Empty choices, recovery, fixed ranges and detached-control event failures", failures)
     if failures > 0 { exit(EXIT_FAILURE) }

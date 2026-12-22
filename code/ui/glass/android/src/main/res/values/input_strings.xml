@@ -3,4 +3,11 @@
   <string name="thestral_color_format_error">Use 6 hex digits, like #12AB34</string>
   <string name="thestral_stepper_decrease">Decrease %1$s</string>
   <string name="thestral_stepper_increase">Increase %1$s</string>
+  <string name="thestral_apple_pay">Pay with Apple Pay</string>
+  <string name="thestral_apple_wallet">Add to Apple Wallet</string>
+  <string name="thestral_apple_sign_in">Sign in with Apple</string>
+  <string name="thestral_color_red">Red</string>
+  <string name="thestral_color_green">Green</string>
+  <string name="thestral_color_blue">Blue</string>
+  <string name="thestral_color_hint">#RRGGBB</string>
 </resources>

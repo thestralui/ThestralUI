@@ -8,6 +8,10 @@ type ScopedProps<P> = P & {
     scope?: DialogScopes;
 };
 type DialogProps = ScopedProps<{
+    /** Host the content in the platform's own presentation window. */
+    native?: boolean;
+    /** Allow dismissal from system Back and outside taps. */
+    cancelable?: boolean;
     children?: React.ReactNode;
     open?: boolean;
     defaultOpen?: boolean;
@@ -31,6 +35,8 @@ type DialogProps = ScopedProps<{
     }) => void;
 }>;
 type DialogContextValue = {
+    native?: boolean;
+    cancelable?: boolean;
     forceMount?: boolean;
     keepChildrenMounted?: boolean;
     disableRemoveScroll?: boolean;

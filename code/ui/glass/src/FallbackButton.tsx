@@ -1,3 +1,4 @@
+import { useDrawnControl } from './drawnDesign'
 import { useState } from 'react'
 import { minimumControlSize, presentationCorners } from './presentationMetrics'
 import {
@@ -11,7 +12,7 @@ import {
 import { useButtonTypography } from './useControlTypography'
 import { isGlassEnabled } from './material'
 import { MenuFallback } from './MenuFallback'
-import { Glass } from './Glass'
+import { Glass } from './sameStyleGlass'
 import type { GlassButtonProps, GlassProps } from './types'
 
 function CompactContent({
@@ -75,8 +76,14 @@ function CompactContent({
   )
 }
 
-export function FallbackButton({
+export function FallbackButton(props: Parameters<typeof FallbackButtonContent>[0]) {
+  if (!useDrawnControl('GlassButton', 'FallbackButton')) return null
+  return <FallbackButtonContent {...props} />
+}
+
+function FallbackButtonContent({
   filledFrame,
+  filterChip: _filterChip,
   materialIconFrame: MaterialIconFrame,
   typographyRole,
   size: titleSize,

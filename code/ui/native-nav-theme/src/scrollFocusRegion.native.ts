@@ -1,3 +1,6 @@
+import { getNativeCapabilities } from '@thestralui/web'
+import { controlHost } from '@thestralui/native'
+import { createElement, type ComponentProps } from 'react'
 import type { ComponentType } from 'react'
 import { PixelRatio } from 'react-native'
 import { Platform, View } from './navigationPrimitives'
@@ -10,25 +13,17 @@ export function mediaLayoutHeight(height: number) {
   return Platform.OS === 'android' ? PixelRatio.roundToNearestPixel(height) : height
 }
 
-function getRegion<T>(capability: string, name: string): T | undefined {
-  if (
-    Platform.OS === 'android' &&
-    (globalThis as any).expo?.modules?.ThestralMaterial?.[capability]
-  ) {
-    try {
-      return require('expo-modules-core').requireNativeViewManager(
-        'ThestralMaterial',
-        name
-      )
-    } catch {
-      // Keep the regular viewport when the native module is unavailable.
-    }
-  }
-}
+const android = getNativeCapabilities().platform === 'android'
 
-export const ScrollFocusRegion: typeof View =
-  getRegion<typeof View>('focusRegionAvailable', 'MaterialFocusRegion') ?? View
-export const SectionReaderGroup = getRegion<ComponentType<SectionReaderProps>>(
-  'readerGroupAvailable',
-  'MaterialReaderGroup'
-)
+export const ScrollFocusRegion: typeof View = android
+  ? (function ScrollFocusRegion(props: ComponentProps<typeof View>) {
+      const Region = controlHost<ComponentProps<typeof View>>('ScrollFocusRegion')
+      return Region ? createElement(Region, props) : null
+    } as typeof View)
+  : View
+export const SectionReaderGroup: ComponentType<SectionReaderProps> | undefined = android
+  ? function SectionReaderGroup(props) {
+      const Region = controlHost<SectionReaderProps>('ReaderRevealGroup')
+      return Region ? createElement(Region, props) : null
+    }
+  : undefined

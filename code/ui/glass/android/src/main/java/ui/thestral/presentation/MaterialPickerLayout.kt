@@ -469,33 +469,53 @@ internal fun fitMaterialMonthPages(calendar: View, selectedDay: () -> Long? = { 
     }
     override fun onChildViewRemoved(parent: View, child: View) = Unit
   }
-  val restoreSelection = View.OnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
-    // GridView applies its keyboard cursor after Material binds the day.
-    // In touch mode this clears the opening selection, leaving only its
-    // painted background. Respect a keyboard cursor while the grid owns it.
-    val grid = view as GridView
-    if (grid.hasFocus() && !grid.isInTouchMode) return@OnLayoutChangeListener
-    val selected = selectedDay() ?: return@OnLayoutChangeListener
-    for (i in 0 until grid.childCount) {
-      val cell = grid.getChildAt(i)
-      val day = grid.getItemAtPosition(grid.firstVisiblePosition + i)
-      cell.isSelected = cell.isEnabled && day == selected
-    }
-  }
   months.addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
     override fun onChildViewAttachedToWindow(view: View) {
       val grid = view.findViewById<GridView>(R.id.month_grid) ?: return
-      // A WRAP_CONTENT page can keep its first, shorter measurement when
-      // the header and action row finish sizing at large text scales.
       view.layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
       grid.layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
       grid.setOnHierarchyChangeListener(cells)
+    }
+    override fun onChildViewDetachedFromWindow(view: View) = Unit
+  })
+  exposeCalendarSelection(calendar, selectedDay)
+}
+
+// Preserve the selected accessibility state when GridView reuses cells,
+// without changing Material's page, cell or header measurements.
+internal fun exposeCalendarSelection(calendar: View, selectedDay: () -> Long?) {
+  val months = calendar.findViewById<RecyclerView>(R.id.mtrl_calendar_months) ?: return
+  class DayAccessibility(original: View.AccessibilityDelegate, val grid: GridView) :
+    AccessibilityDelegateCompat(original) {
+    override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+      super.onInitializeAccessibilityNodeInfo(host, info)
+      val position = grid.getPositionForView(host)
+      val selected = selectedDay()
+      info.isSelected = selected != null && position >= 0 && host.isEnabled && grid.getItemAtPosition(position) == selected
+    }
+  }
+  fun bind(grid: GridView) {
+    for (i in 0 until grid.childCount) {
+      val cell = grid.getChildAt(i)
+      if (ViewCompat.getAccessibilityDelegate(cell) is DayAccessibility) continue
+      if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+        ViewCompat.setAccessibilityDelegate(cell, DayAccessibility(cell.accessibilityDelegate ?: View.AccessibilityDelegate(), grid))
+      }
+    }
+  }
+  val restoreSelection = View.OnLayoutChangeListener { view, _, _, _, _, _, _, _, _ -> bind(view as GridView) }
+  val observer = object : RecyclerView.OnChildAttachStateChangeListener {
+    override fun onChildViewAttachedToWindow(view: View) {
+      val grid = view.findViewById<GridView>(R.id.month_grid) ?: return
       grid.addOnLayoutChangeListener(restoreSelection)
+      bind(grid)
     }
     override fun onChildViewDetachedFromWindow(view: View) {
       view.findViewById<GridView>(R.id.month_grid)?.removeOnLayoutChangeListener(restoreSelection)
     }
-  })
+  }
+  months.addOnChildAttachStateChangeListener(observer)
+  for (index in 0 until months.childCount) observer.onChildViewAttachedToWindow(months.getChildAt(index))
 }
 
 internal fun fitMaterialWeekdays(calendar: View) {
@@ -545,30 +565,13 @@ private fun restoreClockPeriods(root: View) {
   val clock = root.findViewById<View>(R.id.material_timepicker_view) ?: return
   val group = clock.findViewById<MaterialButtonToggleGroup>(R.id.material_clock_period_toggle) ?: return
   group.addOnButtonCheckedListener(refreshMaterialSelection)
-  group.spacing = PlatformLayout.segmentDividerPixels
-  for (index in 0 until group.childCount) {
-    (group.getChildAt(index) as? MaterialButton)?.applyMaterialSelectionFeedback()
-  }
-  val touch = (PlatformLayout.minimumHitTarget * group.resources.displayMetrics.density).roundToInt()
-  if (group.orientation == LinearLayout.VERTICAL) {
-    // The portrait template budgets two full targets with no room for a divider.
-    // Its ConstraintLayout Flow and the group must reserve the same height.
-    if (group.visibility != View.GONE) {
-      val required = 2 * touch + group.spacing
-      val flow = clock.findViewById<View>(R.id.material_clock_display_and_toggle)
-      for (view in listOfNotNull(group, flow)) {
-        if (view.layoutParams.height in 1 until required) {
-          view.layoutParams = view.layoutParams.apply { height = required }
-        }
-      }
-    }
-    return
-  }
+  if (group.orientation == LinearLayout.VERTICAL) return
   // Material 1.13 uses plain Button tags in landscape. Without the Material
   // inflater its toggle group rejects those children. Keep the picker's group,
   // checked ID, 24-hour visibility and listener, supplying only missing buttons.
   if (group.childCount != 0) return
   val selected = group.checkedButtonId
+  val touch = (PlatformLayout.minimumHitTarget * group.resources.displayMetrics.density).roundToInt()
   fun addPeriod(id: Int, label: Int) {
     val button = materialSegmentButton(group.context).apply {
       this.id = id

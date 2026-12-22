@@ -45,6 +45,7 @@ export interface SliderVerticalProps extends SliderOrientationProps {
 }
 export interface SliderProps extends Omit<SliderHorizontalProps, keyof SliderOrientationPrivateProps | 'defaultValue'>, SliderEventProps {
     size?: string | number | boolean;
+    native?: import('@thestralui/core').NativeValue;
     name?: string;
     disabled?: boolean;
     orientation?: React.AriaAttributes['aria-orientation'];

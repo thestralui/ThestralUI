@@ -1,3 +1,4 @@
+import { useDrawnControl } from './drawnDesign'
 import { minimumControlSize, presentationCorners } from './presentationMetrics'
 import { presentationPalette } from './systemColorPalette'
 import { useControlTypography } from './useControlTypography'
@@ -22,7 +23,7 @@ import { YStack } from '@thestralui/stacks'
 import { useCompactPresentation } from './useCompactPresentation'
 import { useRef, useState, type ReactNode, type RefObject } from 'react'
 import { PresentationButton } from './PresentationButton'
-import { PresentationPortal } from './PresentationPortal'
+import { PresentationPortal } from './sameStylePresentationPortal'
 import { shareOptions, shareTextActions } from './presentationHost'
 import type { Presentation } from './presentationTypes'
 
@@ -38,7 +39,24 @@ function ActionButton(props: {
   return <PresentationButton ref={focusRef} {...button.props} paddingHorizontal="3" />
 }
 
-export function PresentationSurface({ presentation }: { presentation: Presentation }) {
+export function PresentationSurface(
+  props: Parameters<typeof PresentationSurfaceContent>[0]
+) {
+  if (
+    !useDrawnControl(
+      props.presentation.kind === 'share'
+        ? 'ShareSheet'
+        : props.presentation.kind === 'alert'
+          ? 'Alert'
+          : 'ActionSheet',
+      'PresentationSurface'
+    )
+  )
+    return null
+  return <PresentationSurfaceContent {...props} />
+}
+
+function PresentationSurfaceContent({ presentation }: { presentation: Presentation }) {
   const messages = useMessages()
   const titleType = useControlTypography('title')
   const bodyType = useControlTypography('body')

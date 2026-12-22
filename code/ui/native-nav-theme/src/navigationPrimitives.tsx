@@ -42,7 +42,6 @@ export function PortraitImage({ uri, onError }: { uri: string; onError: () => vo
 }
 export const I18nManager: Primitives['I18nManager'] = web.I18nManager
 export const Platform: Primitives['Platform'] = web.Platform
-export const focusSelectedTab = undefined
 export const hideSearchKeyboard:
   | ((row: ComponentRef<Primitives['View']>, restoring?: boolean) => boolean)
   | undefined = undefined

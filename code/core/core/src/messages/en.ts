@@ -1,4 +1,7 @@
 export default {
+  'menu.open': 'Open',
+  'menu.copy': 'Copy',
+  'menu.label': 'Menu',
   'dialog.close': 'Dialog Close',
   'select.valueSeparator': ', ',
   'sheet.handle': 'Adjust sheet position',

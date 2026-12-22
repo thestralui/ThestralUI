@@ -1,4 +1,5 @@
-import { View } from '@thestralui/core'
+import { Modal } from 'react-native'
+import { getNativeCapabilities, resolveControl, View } from '@thestralui/core'
 import { getPortal, NativePortal } from '@thestralui/native'
 import { useStackedZIndex } from '@thestralui/z-index-stack'
 import { GorhomPortalItem } from './GorhomPortalItem'
@@ -37,6 +38,23 @@ export const Portal = (propsIn: PortalProps) => {
     </View>
   )
 
+  if (
+    accessibilityViewIsModal &&
+    !passThrough &&
+    !hidden &&
+    getNativeCapabilities().platform === 'android' &&
+    resolveControl('Portal').kind === 'native'
+  ) {
+    return (
+      <Modal
+        transparent
+        visible={propsIn.open !== false}
+        onRequestClose={propsIn.onRequestClose}
+      >
+        {contents}
+      </Modal>
+    )
+  }
   const portalState = getPortal().state
 
   // use teleport if available (best option - preserves context)

@@ -2,15 +2,13 @@ import type { ColorTokens, ThemeTokens } from '@thestralui/core'
 import {
   createStyledHOC,
   getTokens,
-  useReducedMotion,
+  resolveControl,
   useTheme,
   variableToString,
-  View,
 } from '@thestralui/core'
 import type { YStackProps } from '@thestralui/stacks'
 import { YStack } from '@thestralui/stacks'
-import { ActivityIndicator, Platform } from 'react-native'
-import { spinnerSize } from './spinnerSize'
+import { ActivityIndicator } from 'react-native'
 
 type SpinnerExtraProps = {
   size?: 'small' | 'large'
@@ -23,8 +21,7 @@ export type SpinnerProps = Omit<YStackProps, 'children' | keyof SpinnerExtraProp
 export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   const { size, color: colorProp, ...stackProps } = props
   const theme = useTheme()
-  const reducedMotion = useReducedMotion()
-  const { diameter, radius } = spinnerSize(size)
+  if (resolveControl('Spinner').kind !== 'native') return null
   let color = colorProp as string
   const token = color ? (theme[color] ?? getTokens().color[color]) : undefined
   if (token) {
@@ -32,27 +29,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   }
   return (
     <YStack ref={ref} role="progressbar" {...stackProps}>
-      {reducedMotion && Platform.OS === 'android' ? (
-        // Android makes its native ProgressBar invisible when animating is false.
-        <View
-          style={{
-            alignSelf: 'center',
-            width: diameter,
-            height: diameter,
-            borderRadius: radius,
-            borderWidth: 2,
-            borderColor: color || variableToString(theme.color),
-            borderTopColor: 'transparent',
-          }}
-        />
-      ) : (
-        <ActivityIndicator
-          size={size}
-          color={color}
-          animating={!reducedMotion}
-          hidesWhenStopped={!reducedMotion}
-        />
-      )}
+      <ActivityIndicator size={size} color={color} animating hidesWhenStopped={false} />
     </YStack>
   )
 })

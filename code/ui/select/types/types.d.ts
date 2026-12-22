@@ -46,9 +46,9 @@ export interface SelectProps<Value extends string = string, Multiple extends boo
     /** a skin-owned size name, threaded opaquely to the skin parts */
     size?: string | boolean;
     /**
-     * If passed, will render a native component instead of the custom one. Currently only `web` is supported.
+     * If passed, will render a native component instead of the custom one. Mobile uses the system picker and web uses a select element.
      */
-    native?: NativeValue<'web'>;
+    native?: NativeValue;
     /**
      * When true, avoids removing the scrollbar from the body when open
      */

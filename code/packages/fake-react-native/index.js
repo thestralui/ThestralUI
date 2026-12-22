@@ -104,7 +104,14 @@ function proxyWorm() {
   return new Proxy(
     {
       StyleSheet: {
-        create() {},
+        create(styles) {
+          return styles
+        },
+        flatten(style) {
+          return Array.isArray(style)
+            ? Object.assign({}, ...style.flat(Infinity).filter(Boolean))
+            : style
+        },
       },
       unstable_TextAncestorContext: TextAncestorContext,
       Platform: {
@@ -181,6 +188,7 @@ module.exports.Dimensions = proxy.Dimensions
 module.exports.useWindowDimensions = useWindowDimensions
 module.exports.Keyboard = Keyboard
 module.exports.Appearance = proxy.Appearance
+module.exports.useColorScheme = () => proxy.Appearance.getColorScheme()
 module.exports.codegenNativeCommands = codegenNativeCommands
 module.exports.codegenNativeComponent = codegenNativeComponent
 // load the RN hook only when native code calls it; RN is an optional peer.

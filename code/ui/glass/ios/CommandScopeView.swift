@@ -7,13 +7,18 @@ final class CommandScopeView: ExpoView {
   private var searchCommands: Set<String> = []
   private let searchFocus = SearchCommandFocus()
   private var shortcuts: [UIKeyCommand] = []
-  private static let scopes = NSHashTable<CommandScopeView>.weakObjects()
-  private static var installed = false
-  override var canBecomeFirstResponder: Bool {
-    // UIKit may restore an eligible enclosing view when a search controller resigns.
-    if #available(iOS 26, *) { return false }
-    return true
+  // UIKit routes commands through the editor's own responder chain. Only a
+  // visible scope without a focused descendant can become the initial responder.
+  override var canBecomeFirstResponder: Bool { visibleHost != nil && !shortcuts.isEmpty }
+
+  private var visibleHost: UIViewController? {
+    guard let window, window.isKeyWindow, var host = window.rootViewController else { return nil }
+    while let next = host.presentedViewController { host = next }
+    guard !host.isBeingDismissed, let root = host.viewIfLoaded,
+          isDescendant(of: root), !isHidden, alpha > 0 else { return nil }
+    return host
   }
+
   override var editingInteractionConfiguration: UIEditingInteractionConfiguration { .default }
   override var keyCommands: [UIKeyCommand]? { shortcuts }
 
@@ -25,56 +30,36 @@ final class CommandScopeView: ExpoView {
             let key = command["key"] as? String, command["enabled"] as? Bool != false else { return nil }
       let modifiers: UIKeyModifierFlags = command["shift"] as? Bool == true ? [.command, .shift] : .command
       let shortcut = UIKeyCommand(title: title, action: #selector(thestralInvokeNavigation(_:)), input: key, modifierFlags: modifiers, propertyList: id)
-      shortcut.wantsPriorityOverSystemBehavior = true
       return shortcut
     }
     updateSearchFocus()
-    UIMenuSystem.main.setNeedsRebuild()
+    UIMenuSystem.main.setNeedsRevalidate()
   }
 
   override func didMoveToWindow() {
     super.didMoveToWindow()
-    NotificationCenter.default.removeObserver(self, name: UIWindow.didBecomeKeyNotification, object: nil)
-    guard let window else {
-      searchFocus.cancel()
-      Self.scopes.remove(self)
-      UIMenuSystem.main.setNeedsRebuild()
-      return
-    }
-    Self.scopes.add(self)
-    NotificationCenter.default.addObserver(self, selector: #selector(windowBecameKey), name: UIWindow.didBecomeKeyNotification, object: window)
-    if #available(iOS 26, *) {
-      Self.configureMainMenu()
-    } else if !window.hasFirstResponder {
-      // Earlier systems deliver these shortcuts through the view responder chain.
-      becomeFirstResponder()
-    }
-    UIMenuSystem.main.setNeedsRebuild()
-  }
-
-  @available(iOS 26, *)
-  static func configureMainMenu() {
-    guard !installed else { return }
-    installed = true
-    UIMainMenuSystem.shared.setBuildConfiguration(.init()) { builder in
-      (UIApplication.shared.delegate as? UIResponder)?.buildMenu(with: builder)
-      var commands = active?.shortcuts ?? []
-      if let escape = UIApplication.shared.visiblePresentation?.dismissCommand { commands.append(escape) }
-      guard !commands.isEmpty else { return }
-      builder.insertChild(UIMenu(title: "", options: .displayInline, children: commands), atEndOfMenu: .view)
+    guard window != nil else { searchFocus.cancel(); return }
+    DispatchQueue.main.async { [weak self] in
+      guard let self, let host = self.visibleHost, !host.view.hasFirstResponder,
+            host.view.frontmostCommandScope === self else { return }
+      self.becomeFirstResponder()
     }
   }
 
-  @objc private func windowBecameKey() { UIMenuSystem.main.setNeedsRebuild() }
-  // Responder key commands must resolve their selector on the responder that owns them.
-  // The application handles that same selector when a main-menu command has no focused scope.
+  override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+    if action == #selector(thestralInvokeNavigation(_:)) {
+      guard visibleHost != nil, let command = sender as? UIKeyCommand,
+            let id = command.propertyList as? String else { return false }
+      return shortcuts.contains { $0.propertyList as? String == id }
+    }
+    return super.canPerformAction(action, withSender: sender)
+  }
+
   @objc func thestralInvokeNavigation(_ command: UIKeyCommand) { invoke(command) }
-
-  static var active: CommandScopeView? { scopes.allObjects.first { $0.window?.isKeyWindow == true } }
 
   func invoke(_ command: UIKeyCommand) {
     guard let id = command.propertyList as? String, shortcuts.contains(where: { $0.propertyList as? String == id }),
-          window?.rootViewController?.presentedViewController == nil else { return }
+          visibleHost != nil else { return }
     searchFocus.cancel()
     if fieldCommands.contains(id) {
       searchFocus.request(id)
@@ -88,7 +73,7 @@ final class CommandScopeView: ExpoView {
 
   private func updateSearchFocus() {
     searchFocus.update(available: searchCommands) { [weak self] in
-      guard let root = self?.window?.rootViewController, root.presentedViewController == nil,
+      guard let root = self?.visibleHost,
             let navigation = root.activeNavigation, navigation.transitionCoordinator == nil,
             let top = navigation.topViewController, top.viewIfLoaded?.window != nil,
             let controller = top.navigationItem.searchController else { return false }
@@ -102,20 +87,15 @@ final class CommandScopeView: ExpoView {
 extension UIView {
   var hasFirstResponder: Bool { isFirstResponder || subviews.contains(where: { $0.hasFirstResponder }) }
 }
-private extension UIApplication {
-  var visiblePresentation: PresentationContentController? {
-    let keyWindow = connectedScenes.compactMap { $0 as? UIWindowScene }.first {
-      $0.activationState == .foregroundActive && $0.keyWindow != nil
-    }?.keyWindow
-    var controller = keyWindow?.rootViewController
-    while let next = controller?.presentedViewController { controller = next }
-    return controller as? PresentationContentController
+private extension UIView {
+  var frontmostCommandScope: CommandScopeView? {
+    guard !isHidden, alpha > 0 else { return nil }
+    for child in subviews.reversed() {
+      if let scope = child.frontmostCommandScope { return scope }
+    }
+    guard let scope = self as? CommandScopeView, scope.canBecomeFirstResponder else { return nil }
+    return scope
   }
-
-  @objc func thestralDismissPresentation(_ command: UIKeyCommand) {
-    visiblePresentation?.thestralDismissPresentation(command)
-  }
-  @objc func thestralInvokeNavigation(_ command: UIKeyCommand) { CommandScopeView.active?.invoke(command) }
 }
 
 private extension UIViewController {

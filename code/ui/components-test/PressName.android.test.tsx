@@ -1,6 +1,6 @@
 import { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import { loadGlass, pressControl } from './glassNativeFixture'
+import { loadGlass } from './glassNativeFixture'
 
 test('an Android loop copy opts out of keyboard focus and a named button can explicitly opt in', async () => {
   const save = vi.fn()
@@ -41,11 +41,13 @@ test('an Android loop copy opts out of keyboard focus and a named button can exp
   })
   const find = (id: string) =>
     scene.find('View').find((node) => node.props.testID === id)!
+  const material = (id: string) =>
+    scene.find('MaterialActionView').find((node) => node.props.testID === id)!
   try {
-    expect(find('copy').props).toMatchObject({
+    expect(material('copy').props.configuration).toMatchObject({
       accessible: false,
-      tabIndex: -1,
-      accessibilityLabel: 'Save copy',
+      focusable: false,
+      label: 'Save copy',
     })
     expect(find('open').props).toMatchObject({
       accessible: false,
@@ -56,12 +58,15 @@ test('an Android loop copy opts out of keyboard focus and a named button can exp
       accessible: true,
       accessibilityLabel: 'Open selected',
     })
-    expect(find('named').props).toMatchObject({
+    expect(material('named').props.configuration).toMatchObject({
       accessible: true,
-      accessibilityLabel: 'Save selected',
+      label: 'Save selected',
+      focusable: false,
     })
-    await pressControl(find('copy'))
-    await pressControl(find('named'))
+    await act(async () => {
+      material('copy').props.onActivate()
+      material('named').props.onActivate()
+    })
     expect(save).toHaveBeenCalledTimes(2)
   } finally {
     await act(async () => scene.tree.unmount())

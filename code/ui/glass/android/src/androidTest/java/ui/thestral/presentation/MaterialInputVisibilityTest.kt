@@ -29,7 +29,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MaterialInputVisibilityTest {
-  @Test fun disabledValuesRetainContrastAndRegainTheirAccentWhenEnabled() {
+  @Test fun disabledValuesMatchMaterialThroughEnableAndDisable() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       for (theme in listOf(Material.style.Theme_Material3_Light_NoActionBar, Material.style.Theme_Material3_Dark_NoActionBar)) {
@@ -39,27 +39,26 @@ class MaterialInputVisibilityTest {
           setIconResource(R.drawable.input_add)
         }
         val slider = MaterialRangeSlider(context) { error("Changing appearance must leave the slider untouched") }
-        val surface = MaterialColors.getColor(button, Material.attr.colorSurface)
-        val accent = MaterialColors.getColor(button, androidx.appcompat.R.attr.colorPrimary)
+        val stockButton = com.google.android.material.button.MaterialButton(context).apply {
+          setIconResource(R.drawable.input_add)
+        }
+        val stockSlider = com.google.android.material.slider.Slider(context)
         for (enabled in listOf(true, false, true)) {
           button.isEnabled = enabled
           slider.applyRange(MaterialInputRange(1.0, 20.0, 1.0), 5.0, enabled)
           val icon = requireNotNull(button.iconTint).getColorForState(button.drawableState, Color.TRANSPARENT)
           val thumb = slider.thumbTintList.getColorForState(slider.drawableState, Color.TRANSPARENT)
-          for (ink in listOf(button.currentTextColor, icon, thumb)) {
-            if (enabled) assertEquals(accent, ink)
-            else {
-              assertTrue(ink != accent)
-              assertEquals(255, Color.alpha(ink))
-              assertTrue(ColorUtils.calculateContrast(ink, surface) >= 4.5)
-            }
-          }
+          stockButton.isEnabled = enabled
+          stockSlider.isEnabled = enabled
+          assertEquals(stockButton.currentTextColor, button.currentTextColor)
+          assertEquals(requireNotNull(stockButton.iconTint).getColorForState(stockButton.drawableState, Color.TRANSPARENT), icon)
+          assertEquals(stockSlider.thumbTintList.getColorForState(stockSlider.drawableState, Color.TRANSPARENT), thumb)
         }
       }
     }
   }
 
-  @Test fun sliderUsesOutlineWithoutTicksAndRestoresTheNativeTickedAndDisabledStyles() {
+  @Test fun sliderRetainsMaterialTrackColorsAcrossTickVisibilitySizeAndEnabledStates() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       for (theme in listOf(Material.style.Theme_Material3_Light_NoActionBar, Material.style.Theme_Material3_Dark_NoActionBar)) {
@@ -69,7 +68,6 @@ class MaterialInputVisibilityTest {
         val standard = slider.trackInactiveTintList
         val dots = slider.tickInactiveTintList
         val active = slider.trackActiveTintList
-        val outline = MaterialColors.getColor(slider, Material.attr.colorOutline)
         val surface = MaterialColors.getColor(slider, Material.attr.colorSurface)
         val steps = MaterialInputRange(1.0, 20.0, 1.0)
         val continuous = MaterialInputRange(0.0, 1.0, null)
@@ -83,38 +81,34 @@ class MaterialInputVisibilityTest {
           assertSame(dots, slider.tickInactiveTintList)
           assertSame(active, slider.trackActiveTintList)
         }
-        fun checkOutline() {
-          assertEquals(outline, slider.trackInactiveTintList.defaultColor)
-          assertTrue(ColorUtils.calculateContrast(outline, surface) >= 3.0)
-          assertSame(dots, slider.tickInactiveTintList)
-          assertSame(active, slider.trackActiveTintList)
-        }
         slider.applyRange(steps, 5.0, true)
         resize(1200)
         checkNative()
         slider.applyRange(continuous, .25, true)
-        checkOutline()
+        checkNative()
         val bitmap = Bitmap.createBitmap(slider.width, slider.height, Bitmap.Config.ARGB_8888)
         try {
           bitmap.eraseColor(surface)
           slider.draw(Canvas(bitmap))
           val rail = slider.trackSidePadding + 3 * slider.trackWidth / 4
-          assertEquals(outline, bitmap.getPixel(rail, slider.height / 2))
+          val native = com.google.android.material.slider.Slider(context)
+          val inactive = native.trackInactiveTintList.getColorForState(slider.drawableState, Color.TRANSPARENT)
+          assertEquals(ColorUtils.compositeColors(inactive, surface), bitmap.getPixel(rail, slider.height / 2))
         } finally {
           bitmap.recycle()
         }
         slider.applyRange(continuous, .25, false)
         checkNative()
         slider.isEnabled = true
-        checkOutline()
+        checkNative()
         slider.applyRange(steps, 5.0, true)
         checkNative()
         slider.setTickVisibilityMode(TickVisibilityMode.TICK_VISIBILITY_HIDDEN)
-        checkOutline()
+        checkNative()
         slider.setTickVisibilityMode(TickVisibilityMode.TICK_VISIBILITY_AUTO_HIDE)
         checkNative()
         resize(180)
-        checkOutline()
+        checkNative()
         resize(1200)
         checkNative()
         slider.applyRange(MaterialInputRange(2.0, 2.0, null), 2.0, true)
@@ -147,7 +141,7 @@ class MaterialInputVisibilityTest {
     }
   }
 
-  @Test fun colorEditorEntryPreservesTheFullSizeOfReaderAndTouchTargets() {
+  @Test fun colorEditorEntryMatchesTheMaterialWindowAnimationAtEveryFrame() {
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
       scenario.onActivity { activity ->
         for (dark in listOf(false, true)) {
@@ -161,6 +155,14 @@ class MaterialInputVisibilityTest {
             val style = requireNotNull(dialog.window).attributes.windowAnimations
             val attrs = context.obtainStyledAttributes(style, intArrayOf(android.R.attr.windowEnterAnimation))
             val id = try { attrs.getResourceId(0, 0) } finally { attrs.recycle() }
+            val peer = com.google.android.material.dialog.MaterialAlertDialogBuilder(context).setTitle("Color").create()
+            peer.show()
+            val stockStyle = try { requireNotNull(peer.window).attributes.windowAnimations } finally { peer.dismiss() }
+            assertEquals(stockStyle, style)
+            val stock = AnimationUtils.loadAnimation(context, id).apply {
+              initialize(1200, 900, 2560, 1600)
+              startTime = 0L
+            }
             val entry = AnimationUtils.loadAnimation(context, id)
             entry.initialize(1200, 900, 2560, 1600)
             entry.startTime = 0L
@@ -170,8 +172,10 @@ class MaterialInputVisibilityTest {
             for (sample in 0..10) {
               frame.clear()
               entry.getTransformation(duration * sample / 10, frame)
-              assertTrue("Window changed target geometry at $sample/10", frame.matrix.isIdentity)
-              if (sample == 5) assertTrue(frame.alpha > 0f && frame.alpha < 1f)
+              val expected = Transformation()
+              stock.getTransformation(duration * sample / 10, expected)
+              assertEquals("Window geometry $sample/10", expected.matrix, frame.matrix)
+              assertEquals(expected.alpha, frame.alpha, 0f)
             }
             assertEquals(1f, frame.alpha, 0.001f)
           } finally {
@@ -213,7 +217,7 @@ class MaterialInputVisibilityTest {
     }
   }
 
-  @Test fun colorEditorUsesAReadableRailAndCapsTheSurfaceInWideWindows() {
+  @Test fun colorEditorUsesMaterialRailAndWindowMetricsInWideWindows() {
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
       scenario.onActivity { activity ->
         for (dark in listOf(false, true)) {
@@ -231,13 +235,20 @@ class MaterialInputVisibilityTest {
             val decor = window.decorView
             val insets = Rect()
             decor.background?.getPadding(insets)
-            val width = window.attributes.width - insets.left - insets.right
-            assertEquals(560f, width / context.resources.displayMetrics.density, .5f)
+            val peer = com.google.android.material.dialog.MaterialAlertDialogBuilder(context).setTitle("Color").show()
+            try {
+              val peerWindow = requireNotNull(peer.window)
+              assertEquals(peerWindow.attributes.width, window.attributes.width)
+              val stockInsets = Rect()
+              peerWindow.decorView.background?.getPadding(stockInsets)
+              assertEquals(stockInsets, insets)
+            } finally { peer.dismiss() }
             val sliders = decor.allViews.filterIsInstance<MaterialRangeSlider>().toList()
             assertEquals(3, sliders.size)
+            val stockSlider = com.google.android.material.slider.Slider(context)
             for (slider in sliders) {
-              val surface = MaterialColors.getColor(slider, Material.attr.colorSurfaceContainerHigh)
-              assertTrue(ColorUtils.calculateContrast(slider.trackInactiveTintList.defaultColor, surface) >= 3.0)
+              assertEquals(stockSlider.trackInactiveTintList.defaultColor, slider.trackInactiveTintList.defaultColor)
+              assertEquals(stockSlider.trackActiveTintList.defaultColor, slider.trackActiveTintList.defaultColor)
             }
           } finally {
             dialog.dismiss()

@@ -1,15 +1,9 @@
-import type { ComponentType } from 'react';
-type NativeView = ComponentType<any>;
-export type GlassNativeModules = {
-    GlassView?: NativeView;
-    NativeInput?: NativeView;
-    NativeWindowTint?: NativeView;
-    NativePageControl?: NativeView;
-    BlurTargetView?: NativeView;
-    NativeButton?: NativeView;
-    GlassContainer?: NativeView;
-    BlurView?: NativeView;
+export declare function loadGlassModules(): {
+    readonly GlassView: import("react").ComponentType<any> | null;
+    readonly GlassContainer: import("react").ComponentType<any> | null;
+    readonly NativeButton: import("react").ComponentType<any> | null;
+    readonly NativeInput: import("react").ComponentType<any> | null;
+    readonly NativeWindowTint: import("react").ComponentType<any> | null;
+    readonly NativePageControl: import("react").ComponentType<any> | null;
 };
-export declare function loadGlassModules(): GlassNativeModules;
-export {};
 //# sourceMappingURL=nativeModules.d.ts.map

@@ -1,5 +1,8 @@
-import { getNativeMenuAdapter } from '@thestralui/native'
-import { isWeb } from '@thestralui/web'
+import { usesNativeMenus } from '@thestralui/native'
+import { guardDrawnControl, isWeb, nativeControlFailure } from '@thestralui/web'
+import { createContext, useContext } from 'react'
+
+const NativeDesign = createContext(false)
 
 type GetProps<T> = T extends React.ComponentType<infer P> ? P : never
 
@@ -11,6 +14,8 @@ export function withNativeMenu<
 >({
   Component,
   NativeComponent,
+  isRoot,
+  scope,
 }: {
   Component: C
   NativeComponent: N
@@ -23,23 +28,34 @@ export function withNativeMenu<
     return Component as React.FC<Props>
   }
 
-  // use the native component when an adapter is registered
-  if (!NativeComponent) {
-    return Component as React.FC<Props>
-  }
-
+  const name = scope === 'ContextMenuContext' ? 'ContextMenuRoot' : 'Menu'
   const Menu: React.FC<Props> = (props) => {
-    // adapters register during app setup, so read at render time. with none
-    // installed every native component renders null, which silently erases the
-    // whole menu: fall back to the cross-platform implementation instead
-    if (!getNativeMenuAdapter()) {
-      return <Component {...(props as any)} />
+    const inherited = useContext(NativeDesign)
+    const requested = (props as { native?: boolean }).native
+    const native = isRoot ? (requested ?? usesNativeMenus()) : inherited
+    if (native && !NativeComponent) {
+      nativeControlFailure(
+        name,
+        'The native implementation of ' + Component.displayName + ' is missing.'
+      )
+      return null
     }
-    return <NativeComponent {...(props as any)} />
+    if (
+      !native &&
+      !guardDrawnControl(name, 'same-style menu', requested ? 'native' : 'same-style')
+    )
+      return null
+    const Entry = native ? NativeComponent : Component
+    const content = <Entry {...(props as any)} />
+    return isRoot ? (
+      <NativeDesign.Provider value={native}>{content}</NativeDesign.Provider>
+    ) : (
+      content
+    )
   }
 
   // displayName is required for Portal flattening (checks displayName.includes('Portal'))
-  Menu.displayName = NativeComponent.displayName || Component?.displayName
+  Menu.displayName = NativeComponent?.displayName || Component?.displayName
 
   return Menu
 }

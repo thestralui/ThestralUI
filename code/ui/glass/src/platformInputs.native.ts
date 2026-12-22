@@ -1,8 +1,8 @@
-import { Platform } from 'react-native'
+import { getNativeCapabilities } from '@thestralui/constants'
 import * as apple from './InputControls.ios'
 import * as material from './InputControls.native'
 
-const controls = Platform.OS === 'ios' ? apple : material
+const controls = getNativeCapabilities().platform === 'ios' ? apple : material
 
 export const {
   SystemPicker,

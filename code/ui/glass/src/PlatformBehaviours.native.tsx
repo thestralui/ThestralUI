@@ -1,12 +1,8 @@
-import { optionalNativeView } from './optionalNativeView'
+import { nativeControlView } from '@thestralui/native'
+import { getNativeCapabilities } from '@thestralui/constants'
 import type { PropsWithChildren } from 'react'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import {
-  PixelRatio,
-  Platform,
-  RefreshControl,
-  type GestureResponderEvent,
-} from 'react-native'
+import { PixelRatio, RefreshControl, type GestureResponderEvent } from 'react-native'
 import { ReaderGroupInset } from './readerGroupInset'
 import { nestedControlInset } from './presentationMetrics'
 import type {
@@ -17,20 +13,12 @@ import type {
 } from './behaviourTypes'
 import { useHistory, type NativeHistory } from './undoHistory'
 
-const moduleName = 'ThestralBehaviours'
-const bridge = (globalThis as any).expo?.modules?.[moduleName]
-function host(name: string) {
-  return optionalNativeView(bridge, moduleName, name)
-}
-const Card = host('CardInteractionView')
-const Swipe = host('SwipeActionView')
-const Commands = Platform.OS === 'ios' && host('CommandScopeView')
-const ReaderGroup = optionalNativeView(
-  Platform.OS === 'android' &&
-    (globalThis as any).expo?.modules?.ThestralMaterial?.readerGroupAvailable,
-  'ThestralMaterial',
-  'MaterialReaderGroup'
-)
+const { platform, modules } = getNativeCapabilities()
+const Card = nativeControlView('CardInteraction')
+const Swipe = nativeControlView('SwipeActionRow')
+const Commands = nativeControlView('CommandScope')
+const ReaderGroup = platform === 'android' ? nativeControlView('ReaderRevealGroup') : null
+const bridge = modules.ThestralBehaviours
 type ValueEvent = { nativeEvent: { value: string } }
 
 /** Reveal a fitting rail and caption together on fresh Android reader focus. */
@@ -61,7 +49,6 @@ export function CardInteraction({
   onDragChange,
   testID,
 }: CardInteractionProps) {
-  if (!Card) return <>{children}</>
   return (
     <Card
       testID={testID}
@@ -78,11 +65,14 @@ export function CardInteraction({
   )
 }
 
-function RowFallback({
-  fallback,
+function SwipeRowContent({
+  render,
   onOpen,
-}: Pick<SwipeActionProps, 'fallback' | 'onOpen'>) {
-  return <>{fallback(onOpen)}</>
+}: {
+  render: SwipeActionProps['fallback']
+  onOpen?: () => void
+}) {
+  return render(onOpen)
 }
 
 function AndroidSwipeActionRow({
@@ -92,7 +82,7 @@ function AndroidSwipeActionRow({
   onOpen,
   label,
 }: Pick<SwipeActionProps, 'action' | 'fallback' | 'onOpen' | 'label'> & {
-  NativeRow: NonNullable<typeof Swipe>
+  NativeRow: React.ComponentType<any>
 }) {
   // A press can remain inside a wide row throughout a long swipe. Keep
   // fallback suppression tied to this touch only. Reader and keyboard
@@ -111,6 +101,8 @@ function AndroidSwipeActionRow({
   return (
     <NativeRow
       title={action.title}
+      systemImage={action.systemImage}
+      destructive={!!action.destructive}
       rowLabel={label}
       onActivate={() => current.current?.action.onPress()}
       onRowSwipe={() => {
@@ -131,7 +123,7 @@ function AndroidSwipeActionRow({
         })
       }}
     >
-      <RowFallback fallback={fallback} onOpen={onOpen && openAfterTap} />
+      <SwipeRowContent render={fallback} onOpen={onOpen && openAfterTap} />
     </NativeRow>
   )
 }
@@ -144,8 +136,7 @@ export function SwipeActionRow({
   label,
   testID,
 }: SwipeActionProps) {
-  if (!Swipe) return <RowFallback fallback={fallback} onOpen={onOpen} />
-  if (Platform.OS === 'android') {
+  if (platform === 'android') {
     // Material can finish settling after a cell has been rebound. Give a
     // replacement its own native tag and retire queued callbacks from the
     // old row, even if the same item subsequently returns.
@@ -181,12 +172,11 @@ export function CommandScope({
   children,
   commands,
 }: PropsWithChildren<{ commands: readonly AppCommand[] }>) {
-  if (!Commands) return <>{children}</>
   // Editing commands already live in UIKit's Edit menu and target the current editor.
-  const navigation = commands.filter((item) => item.key !== 'z')
+  const navigation =
+    platform === 'android' ? commands : commands.filter((item) => item.key !== 'z')
   return (
     <Commands
-      style={{ flex: 1 }}
       accessible={false}
       commands={navigation.map(({ id, key, title, shift, enabled, focusSearch }) => ({
         id,
@@ -209,11 +199,11 @@ export function CommandScope({
 
 let historyID = 0
 function nativeHistory(): NativeHistory | undefined {
-  if (Platform.OS !== 'ios' || !bridge?.registerUndo) return
+  if (platform !== 'ios' || !bridge?.registerUndo) return
   const owner = ++historyID
   return {
     register: (id, title) => bridge.registerUndo(owner, id, title),
-    perform: (direction) => bridge.performUndo(owner, direction === 'redo'),
+    perform: (direction, id) => bridge.performUndo(owner, direction === 'redo', id),
     clear: () => bridge.clearUndo(owner),
     subscribe(fn) {
       const sub = bridge.addListener(
@@ -243,6 +233,8 @@ export function usePullToRefresh(reload?: () => Promise<void>) {
         update(true)
         try {
           await reload()
+        } catch (error) {
+          console.error('[ThestralUI] PullToRefresh failed', error)
         } finally {
           running.current = false
           update(false)

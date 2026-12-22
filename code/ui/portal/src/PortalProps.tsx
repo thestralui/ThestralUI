@@ -15,6 +15,7 @@ export type PortalProps = {
    * Optional property just to indicate open and enable pointer-events
    */
   open?: boolean
+  onRequestClose?: () => void
 
   /**
    * Web only: sets visibility:hidden on the portal host. Pass while the

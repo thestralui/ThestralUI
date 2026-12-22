@@ -1,4 +1,5 @@
-import { shouldRenderNativePlatform, View } from '@thestralui/core'
+import { ControlInput } from '@thestralui/core'
+import { shouldRenderNativePlatform, View, resolveControl } from '@thestralui/core'
 import { registerFocusable } from '@thestralui/focusable'
 import * as React from 'react'
 import { findNodeHandle, Switch as NativeSwitch } from 'react-native'
@@ -35,6 +36,28 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
       ...nativeProps,
     }
     const inactive = switchProps.disabled ?? switchProps.accessibilityState?.disabled
+    if (resolveControl('Switch').kind !== 'native') return null
+    if (renderNative === 'android') {
+      return (
+        <ControlInput
+          component="Switch"
+          ref={switchRef}
+          disabled={inactive}
+          value={!!switchProps.value}
+          onLayout={onLayout}
+          label={switchProps['aria-label'] ?? switchProps.accessibilityLabel}
+          testID={switchProps.testID}
+          style={switchProps.style}
+          onChange={(value) => {
+            const next = value === true || value === 'true'
+            const target = findNodeHandle(switchRef.current)
+            if (target != null)
+              switchProps.onChange?.({ nativeEvent: { target, value: next } } as any)
+            switchProps.onValueChange?.(next)
+          }}
+        />
+      )
+    }
     return (
       <>
         {frame && !inactive && (

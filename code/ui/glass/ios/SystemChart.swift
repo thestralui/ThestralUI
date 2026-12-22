@@ -18,6 +18,9 @@ struct ChartSeries: AXChartDescriptorRepresentable {
   let yLabel: String
   let rtl: Bool
   let range: ClosedRange<Double>
+  let explicitDomain: Bool
+  let yAxisPosition: String?
+  let uniqueLabels: Bool
   let points: [ChartSample]
   let ticks: [Double]
   let tickLabels: [Double: String]
@@ -36,6 +39,9 @@ struct ChartSeries: AXChartDescriptorRepresentable {
       guard let label = row["label"] as? String, let n = row["value"] as? Double, n.isFinite else { return nil }
       return ChartSample(id: id, label: label, value: n, valueLabel: row["valueLabel"] as? String ?? n.formatted())
     }
+    uniqueLabels = Set(points.map(\.label)).count == points.count
+    explicitDomain = config["explicitDomain"] as? Bool == true
+    yAxisPosition = config["yAxisPosition"] as? String
     let entries = config["ticks"] as? [[String: Any]] ?? []
     ticks = entries.compactMap { $0["value"] as? Double }
     tickLabels = Dictionary(entries.compactMap { entry -> (Double, String)? in
@@ -47,7 +53,7 @@ struct ChartSeries: AXChartDescriptorRepresentable {
   func makeChartDescriptor() -> AXChartDescriptor {
     let xAxis = AXCategoricalDataAxisDescriptor(title: xLabel, categoryOrder: points.map(\.label))
     let yAxis = AXNumericDataAxisDescriptor(title: yLabel, range: range, gridlinePositions: ticks) { value in
-      points.first(where: { $0.value == value })?.valueLabel ?? tickLabels[value] ?? value.formatted()
+      tickLabels[value] ?? value.formatted()
     }
     let series = AXDataSeriesDescriptor(name: yLabel, isContinuous: mark == "line" || mark == "area",
       dataPoints: points.map { AXDataPoint(x: $0.label, y: $0.value, label: $0.valueLabel) })
@@ -70,17 +76,16 @@ struct ChartSeries: AXChartDescriptorRepresentable {
 struct SystemChart: View {
   let series: ChartSeries
   let color: Color
-  let font: Font
+  let font: Font?
 
-  private func axisLabel(_ value: String) -> some View {
-    Text(verbatim: value)
-      .font(font)
-      .foregroundStyle(Color(uiColor: .label).opacity(0.78))
+  @ViewBuilder private func axisLabel(_ value: String) -> some View {
+    if let font { Text(verbatim: value).font(font).foregroundStyle(Color(uiColor: .label)) }
+    else { Text(verbatim: value) }
   }
 
   @ChartContentBuilder
   private func symbol(_ p: ChartSample) -> some ChartContent {
-    let x = PlottableValue.value(series.xLabel, p.category)
+    let x = PlottableValue.value(series.xLabel, series.uniqueLabels ? p.label : p.category)
     let y = PlottableValue.value(series.yLabel, p.value)
     let base = min(series.range.upperBound, max(series.range.lowerBound, 0))
     switch series.mark {
@@ -97,51 +102,77 @@ struct SystemChart: View {
         if series.range.contains(0) {
           // An unstacked series crosses zero at the same position as its line.
           AreaMark(x: x, y: y, stacking: .unstacked)
-            .opacity(0.28)
-            .accessibilityHidden(true)
         } else {
           AreaMark(x: x, yStart: .value(series.yLabel, base), yEnd: y)
-            .opacity(0.28)
-            .accessibilityHidden(true)
         }
-        LineMark(x: x, y: y)
       }
     case "point":
       PointMark(x: x, y: y)
     default:
-      BarMark(x: x, yStart: .value(series.yLabel, base), yEnd: y, width: .ratio(0.64))
-        .cornerRadius(PlatformLayout.chartBarRadius)
+      if series.range.contains(0) {
+        BarMark(x: x, y: y)
+      } else {
+        BarMark(x: x, yStart: .value(series.yLabel, base), yEnd: y)
+      }
     }
   }
 
-  var body: some View {
+  private var chart: some View {
     Chart(series.points) { p in
       symbol(p)
         .foregroundStyle(color)
         .accessibilityLabel(Text(verbatim: p.label))
         .accessibilityValue(Text(verbatim: p.valueLabel))
     }
-    .chartXScale(domain: series.points.map(\.category))
-    .chartYScale(domain: series.range)
-    .chartXAxis {
-      AxisMarks(values: series.points.map(\.category)) { tick in
-        if let key = tick.as(String.self), let index = Int(key), series.points.indices.contains(index) {
-          AxisValueLabel(collisionResolution: .greedy(minimumSpacing: PlatformLayout.chartAxisSpacing)) {
-            axisLabel(series.points[index].label).fixedSize(horizontal: true, vertical: false)
+    .accessibilityLabel(Text(verbatim: series.label))
+    .environment(\.layoutDirection, series.rtl ? .rightToLeft : .leftToRight)
+  }
+
+  @ViewBuilder private var categories: some View {
+    if series.uniqueLabels && font == nil {
+      chart
+    } else {
+      // Where labels repeat, keep a distinct plotting key for every datum.
+      chart.chartXAxis {
+        AxisMarks { tick in
+          AxisGridLine()
+          AxisTick()
+          if let key = tick.as(String.self) {
+            if series.uniqueLabels {
+              AxisValueLabel { axisLabel(key) }
+            } else if let index = Int(key), series.points.indices.contains(index) {
+              AxisValueLabel { axisLabel(series.points[index].label) }
+            }
           }
         }
       }
     }
-    .chartYAxis {
-      AxisMarks(position: .leading, values: series.ticks) { tick in
-        AxisGridLine()
-        if let value = tick.as(Double.self), let label = series.tickLabels[value] {
-          AxisValueLabel { axisLabel(label) }
+  }
+
+  @ViewBuilder var body: some View {
+    if series.explicitDomain {
+      let scaled = categories.chartYScale(domain: series.range)
+        .accessibilityChartDescriptor(series)
+      if let font {
+        scaled.chartYAxis {
+          AxisMarks(position: series.yAxisPosition == "leading" ? .leading : .automatic, values: series.ticks) { tick in
+            AxisGridLine()
+            AxisTick()
+            if let value = tick.as(Double.self) {
+              AxisValueLabel { Text(verbatim: series.tickLabels[value] ?? value.formatted()).font(font).foregroundStyle(Color(uiColor: .label)) }
+            }
+          }
         }
+      } else if let position = series.yAxisPosition {
+        scaled.chartYAxis {
+          AxisMarks(position: position == "leading" ? .leading : .trailing, values: series.ticks)
+        }
+      } else {
+        scaled
       }
+    } else {
+      // Charts' automatic descriptor follows its actual plot domain and grid lines.
+      categories
     }
-    .accessibilityLabel(Text(verbatim: series.label))
-    .accessibilityChartDescriptor(series)
-    .environment(\.layoutDirection, series.rtl ? .rightToLeft : .leftToRight)
   }
 }

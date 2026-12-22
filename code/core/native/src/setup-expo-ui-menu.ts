@@ -7,23 +7,21 @@
 
 import { createExpoUIMenuAdapter } from './expoUIMenuAdapter'
 import { createExpoUIMenuView } from './expoUIMenuView'
-import { registerNativeMenuAdapter } from './nativeMenuState'
-import { Platform } from 'react-native'
+import { registerNativeMenuAdapter, nativeMenuSetupFailed } from './nativeMenuState'
+import { getNativeCapabilities } from '@thestralui/constants'
 
 function setup(): void {
   let MenuView
   try {
     MenuView =
-      Platform.OS === 'ios'
+      getNativeCapabilities().platform === 'ios'
         ? createExpoUIMenuView({
             swiftUI: require('@expo/ui/swift-ui'),
             modifiers: require('@expo/ui/swift-ui/modifiers'),
           })
         : require('@expo/ui/community/menu').MenuView
-  } catch (error) {
-    if (process.env.NODE_ENV === 'development') {
-      console.warn('Error setting up Expo UI native menus', error)
-    }
+  } catch {
+    nativeMenuSetupFailed()
     return
   }
 

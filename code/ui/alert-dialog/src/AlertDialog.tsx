@@ -1,3 +1,4 @@
+import { guardDrawnControl } from '@thestralui/constants'
 import { createStyledHOC } from '@thestralui/core'
 // forked from radix-ui
 // https://github.com/radix-ui/primitives/blob/main/packages/react/alert-dialog/src/AlertDialog.tsx
@@ -377,8 +378,16 @@ const AlertDialogInner: React.FC<AlertDialogProps> = (props) => {
   const dialogScope = getAlertDialogScope(scope)
 
   const nativeAlert = useNativeAlertDialog(props)
-  if (nativeAlert) return nativeAlert
+  if (native && !isWeb) return nativeAlert
 
+  if (
+    !guardDrawnControl(
+      'AlertDialog',
+      'same-style AlertDialog',
+      native ? 'native' : 'same-style'
+    )
+  )
+    return null
   return <Dialog scope={dialogScope} {...alertDialogProps} modal />
 }
 

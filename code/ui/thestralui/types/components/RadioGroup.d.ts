@@ -8,7 +8,7 @@ export declare const RadioGroupFrame: import("@thestralui/core").ThestralUICompo
     required?: boolean;
     disabled?: boolean;
     name?: string;
-    native?: boolean;
+    native?: import('@thestralui/core').NativeValue;
     accentColor?: string;
 }> & {
     dir?: import("@thestralui/roving-focus").RovingFocusGroupProps['dir'];
@@ -18,7 +18,7 @@ export declare const RadioGroupFrame: import("@thestralui/core").ThestralUICompo
     required?: boolean;
     disabled?: boolean;
     name?: string;
-    native?: boolean;
+    native?: import('@thestralui/core').NativeValue;
     accentColor?: string;
 }, import("@thestralui/core").StackStyleBase, Omit<{
     orientation?: "horizontal" | "vertical" | undefined;
@@ -30,7 +30,7 @@ export declare const RadioGroupFrame: import("@thestralui/core").ThestralUICompo
     required?: boolean;
     disabled?: boolean;
     name?: string;
-    native?: boolean;
+    native?: import('@thestralui/core').NativeValue;
     accentColor?: string;
 }>, import("@thestralui/core").StaticConfigPublic>;
 export declare const RadioGroupItem: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof {
@@ -62,7 +62,7 @@ export declare const RadioGroup: import("@thestralui/core").Combined<import("@th
     required?: boolean;
     disabled?: boolean;
     name?: string;
-    native?: boolean;
+    native?: import('@thestralui/core').NativeValue;
     accentColor?: string;
 }> & {
     dir?: import("@thestralui/roving-focus").RovingFocusGroupProps['dir'];
@@ -72,7 +72,7 @@ export declare const RadioGroup: import("@thestralui/core").Combined<import("@th
     required?: boolean;
     disabled?: boolean;
     name?: string;
-    native?: boolean;
+    native?: import('@thestralui/core').NativeValue;
     accentColor?: string;
 }, import("@thestralui/core").StackStyleBase, Omit<{
     orientation?: "horizontal" | "vertical" | undefined;
@@ -84,7 +84,7 @@ export declare const RadioGroup: import("@thestralui/core").Combined<import("@th
     required?: boolean;
     disabled?: boolean;
     name?: string;
-    native?: boolean;
+    native?: import('@thestralui/core').NativeValue;
     accentColor?: string;
 }>, import("@thestralui/core").StaticConfigPublic>, {
     Item: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof {

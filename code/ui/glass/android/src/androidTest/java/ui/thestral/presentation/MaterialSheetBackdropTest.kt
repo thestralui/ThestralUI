@@ -35,7 +35,84 @@ import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 class MaterialSheetBackdropTest {
-  @Test fun outsideCancelFollowsTheNamedPaneAndRespectsAuthoredOrder() {
+  @Test @Suppress("DEPRECATION")
+  fun screensUsesTheSameWindowInsetsAsTheStockMaterialDialog() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      for (bar in listOf(Color.BLACK, Color.TRANSPARENT)) {
+        lateinit var dialog: BottomSheetDialog
+        scenario.onActivity { activity ->
+          val context = ContextThemeWrapper(activity, R.style.Theme_Material3_DayNight_NoActionBar)
+          dialog = BottomSheetDialog(context)
+          dialog.setContentView(TextView(context))
+          requireNotNull(dialog.window).navigationBarColor = bar
+          dialog.show()
+        }
+        try {
+          // Material applies the window policy at attachment, after show() returns.
+          InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+          scenario.onActivity {
+            val window = requireNotNull(dialog.window)
+            assertTrue(window.decorView.isAttachedToWindow)
+            val container = requireNotNull(dialog.findViewById<View>(R.id.container))
+            val coordinator = requireNotNull(dialog.findViewById<View>(R.id.coordinator))
+            val stockContainer = container.fitsSystemWindows
+            val stockCoordinator = coordinator.fitsSystemWindows
+            // Standalone Screens dialogs unconditionally force edge to edge.
+            container.fitsSystemWindows = false
+            coordinator.fitsSystemWindows = false
+            androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+            fitMaterialSheetWindow(dialog)
+            assertEquals("Container, navigation bar $bar", stockContainer, container.fitsSystemWindows)
+            assertEquals("Coordinator, navigation bar $bar", stockCoordinator, coordinator.fitsSystemWindows)
+          }
+        } finally {
+          scenario.onActivity { dialog.dismiss() }
+        }
+      }
+    }
+  }
+
+  @Test fun fittedNavigationBarIsChargedOnceForContentAndFractionalStops() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    runner.runOnMainSync {
+      val context = ContextThemeWrapper(runner.targetContext, R.style.Theme_Material3_DayNight_NoActionBar)
+      val decor = FrameLayout(context)
+      val parent = CoordinatorLayout(context)
+      decor.addView(parent)
+      val panel = FrameLayout(context).apply { id = R.id.design_bottom_sheet }
+      val content = View(context)
+      panel.addView(content)
+      val sheetBehavior = BottomSheetBehavior<FrameLayout>().apply { maxHeight = 1450; peekHeight = 840 }
+      parent.addView(panel, CoordinatorLayout.LayoutParams(1080, FrameLayout.LayoutParams.MATCH_PARENT).apply {
+        behavior = sheetBehavior
+      })
+      fun bind() = MaterialSheetBackdropBounds(parent, panel, View(context), View(context))
+      decor.layout(0, 0, 1080, 1600)
+      parent.layout(0, 0, 1080, 1500)
+      panel.layout(0, 660, 1080, 2010)
+      content.layout(0, 0, 1080, 840)
+      val bounds = bind()
+      assertTrue(bounds.fitPanel(100, false))
+      assertEquals(1350, panel.layoutParams.height)
+      assertFalse("No repeated layout while parked", bounds.fitPanel(100, false))
+      assertEquals(100, bounds.collapsedInset(100))
+      assertTrue(MaterialSheetOpening().canDraw(content, 100, 0L, fitToContents = false))
+      val replacement = bind()
+      assertTrue(replacement.fitPanel(100, false))
+      assertEquals("A replacement must not subtract a second inset", 1350, panel.layoutParams.height)
+      parent.layout(0, 0, 1080, 1600)
+      assertTrue(replacement.fitPanel(100, false))
+      assertEquals(FrameLayout.LayoutParams.MATCH_PARENT, panel.layoutParams.height)
+      parent.layout(0, 0, 1080, 1500)
+      assertFalse("Content fitting already excludes the bar", replacement.fitPanel(100, true))
+      panel.layout(0, 660, 1080, 1500)
+      content.layout(0, 0, 1080, 840)
+      assertTrue(MaterialSheetOpening().canDraw(content, 100, 0L))
+      replacement.restore()
+    }
+  }
+
+  @Test fun outsideScrimRemainsHiddenFromReadersAndRespectsAuthoredOrder() {
     assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
@@ -52,9 +129,10 @@ class MaterialSheetBackdropTest {
 
       panel.accessibilityPaneTitle = "Pay bill"
       val named = attach()
-      assertEquals(panel.id, scrim.accessibilityTraversalAfter)
+      assertEquals(View.NO_ID, scrim.accessibilityTraversalAfter)
       assertTrue(scrim.isClickable)
-      assertEquals(context.getString(android.R.string.cancel), scrim.createAccessibilityNodeInfo().contentDescription)
+      assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, scrim.importantForAccessibility)
+      assertEquals(null, scrim.createAccessibilityNodeInfo().contentDescription)
       named.restore()
       assertEquals(View.NO_ID, scrim.accessibilityTraversalAfter)
 
@@ -471,6 +549,29 @@ class MaterialSheetBackdropTest {
     }
   }
 
+  @Test fun fittedContentCanGrowOrShrinkAfterScreensCapturedTheEntryHeight() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    runner.runOnMainSync {
+      for (start in listOf(818f, 858f)) {
+        val container = FrameLayout(runner.targetContext)
+        val sheet = FrameLayout(container.context)
+        container.addView(sheet)
+        container.layout(0, 0, 1080, 2400)
+        sheet.layout(0, 1570, 1080, 2400)
+        val bounds = MaterialSheetBackdropBounds(container, sheet, View(container.context), View(container.context))
+        sheet.translationY = start
+        bounds.checkEntry(didAppear = false, animatorsEnabled = false, fitToContents = true)
+        assertEquals(start, sheet.translationY, 0f)
+        bounds.checkEntry(didAppear = true, animatorsEnabled = false, fitToContents = true)
+        assertEquals("Visible after native measurement", 0f, sheet.translationY, 0f)
+        sheet.translationY = start
+        bounds.checkEntry(didAppear = true, animatorsEnabled = false, fitToContents = true)
+        assertEquals("Preserve exit", start, sheet.translationY, 0f)
+        bounds.restore()
+      }
+    }
+  }
+
   @Test fun fitWaitsForMeasuredContentAndItsNativePositionOnlyDuringEntry() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
@@ -565,15 +666,16 @@ class MaterialSheetBackdropTest {
         val alert = MaterialAlertDialogBuilder(context).setTitle("Payment").setPositiveButton("OK", null).create()
         try {
           assertTrue(sheet.window!!.decorView.hasWindowFocus())
+          val stockDim = alert.window!!.attributes.dimAmount
           showMaterialAlert(alert, activity.window.decorView)
           assertEquals(mask, alert.window!!.insetsController!!.systemBarsAppearance and mask)
-          assertTrue("Light status ink must remain legible over a white sheet", alert.window!!.attributes.dimAmount >= 0.56f)
+          assertEquals(stockDim, alert.window!!.attributes.dimAmount, 0f)
           assertEquals(0, activity.window.insetsController!!.systemBarsAppearance and mask)
           alert.window!!.setDimAmount(0.75f)
-          protectFloatingStatusContrast(alert.window, true)
+          matchStatusBarForeground(sheet.window!!.decorView, alert.window!!.decorView)
           assertEquals(0.75f, alert.window!!.attributes.dimAmount, 0f)
           alert.window!!.setDimAmount(0.32f)
-          protectFloatingStatusContrast(alert.window, false)
+          matchStatusBarForeground(activity.window.decorView, alert.window!!.decorView)
           assertEquals(0.32f, alert.window!!.attributes.dimAmount, 0f)
         } finally {
           alert.dismiss()
@@ -583,7 +685,7 @@ class MaterialSheetBackdropTest {
     }
   }
 
-  @Test fun systemIconsFollowTheExposedMarginsAndTheLiveSheetFillAfterResize() {
+  @Test fun sheetKeepsTheNativeDialogsSystemIconsAcrossResizeAndDragging() {
     assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
     ActivityScenario.launch(Activity::class.java).use { scenario ->
       scenario.onActivity { activity ->
@@ -604,30 +706,34 @@ class MaterialSheetBackdropTest {
           val panel = FrameLayout(context).apply { background = surface }
           host.addView(panel)
           val bounds = MaterialSheetBackdropBounds(host, panel, View(context), View(context))
-          fun checkInk(label: String, inset: Int, expected: Int) {
-            bounds.updateStatusBarForeground(inset, activity.window.decorView, dialog.window!!.decorView)
-            assertEquals(label, expected or nav, target.systemBarsAppearance and (status or nav))
+          fun checkInk(label: String) {
+            val stock = target.systemBarsAppearance
+            bounds.update()
+            assertEquals(label, stock, target.systemBarsAppearance)
           }
           host.layout(0, 0, 2560, 1600)
           panel.layout(640, 0, 1920, 1600)
-          checkInk("White tablet panel leaves the dark margins visible", 48, 0)
+          checkInk("White tablet panel leaves the dark margins visible")
           host.layout(0, 0, 1080, 2400)
           panel.layout(0, 0, 1080, 2400)
-          checkInk("Restored full-width white panel", 63, status)
+          checkInk("Restored full-width white panel")
           panel.translationY = 200f
-          checkInk("Drag reveals the upper edge", 63, 0)
+          checkInk("Drag reveals the upper edge")
           panel.translationY = 0f
-          checkInk("Drag back without a new layout", 63, status)
+          checkInk("Drag back without a new layout")
           surface.fillColor = ColorStateList.valueOf(Color.BLACK)
-          checkInk("Theme changed while expanded", 63, 0)
+          checkInk("Theme changed while expanded")
           source.setSystemBarsAppearance(status, status)
+          target.setSystemBarsAppearance(0, status)
           panel.layout(0, 100, 1080, 2400)
-          checkInk("Exposed light activity", 63, status)
+          checkInk("Exposed light activity")
           panel.layout(0, 0, 1080, 2400)
-          checkInk("Hidden status bar leaves appearance untouched", 0, status)
-          checkInk("Dark sheet covers the light activity", 63, 0)
+          checkInk("Hidden status bar leaves appearance untouched")
+          checkInk("Dark sheet covers the light activity")
           assertEquals("Activity remains unchanged", status, source.systemBarsAppearance and status)
           bounds.restore()
+          assertEquals("Restoring the backdrop preserves native navigation and status icons", nav,
+            target.systemBarsAppearance and (status or nav))
         } finally {
           dialog.dismiss()
         }
@@ -635,7 +741,7 @@ class MaterialSheetBackdropTest {
     }
   }
 
-  @Test fun draggingThroughTheBackdropOrAddingAFingerDoesNotDiscardTheSheet() {
+  @Test fun disabledOutsideDismissalBlocksOnlyBackdropTaps() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       val ctx = runner.targetContext
@@ -650,6 +756,7 @@ class MaterialSheetBackdropTest {
       }
       scrim.setOnClickListener { clicks++ }
       val bounds = MaterialSheetBackdropBounds(host, sheet, scrim, View(ctx))
+      bounds.configure(true, false, false, true)
       fun send(action: Int, x: Float = 50f) {
         val event = MotionEvent.obtain(0L, 0L, action, x, 120f, 0)
         try { scrim.dispatchTouchEvent(event) } finally { event.recycle() }
@@ -664,6 +771,7 @@ class MaterialSheetBackdropTest {
       send(MotionEvent.ACTION_DOWN)
       send(MotionEvent.ACTION_CANCEL)
       assertEquals(0, clicks)
+      bounds.configure(true, true, false, true)
       send(MotionEvent.ACTION_DOWN)
       send(MotionEvent.ACTION_UP)
       assertEquals(1, clicks)
@@ -676,7 +784,7 @@ class MaterialSheetBackdropTest {
     }
   }
 
-  @Test fun aCoalescedDragCannotDismissTheSheet() {
+  @Test fun aCoalescedDragUsesTheNativeScrimClickPolicy() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       val context = runner.targetContext
@@ -702,14 +810,14 @@ class MaterialSheetBackdropTest {
         send(MotionEvent.obtain(0L, 24L, MotionEvent.ACTION_UP, 50f, 120f, 0))
       }
       drag(800f)
-      assertEquals("The historical move left the tap area", 0, clicks)
+      assertEquals("Android dispatches the release to the scrim", 1, clicks)
       drag(51f)
-      assertEquals("Minor motion still lets the next tap dismiss", 1, clicks)
+      assertEquals("Minor motion still lets the next tap dismiss", 2, clicks)
       bounds.restore()
     }
   }
 
-  @Test fun twoContactsAcrossThePanelAndScrimCannotDismissTheSheet() {
+  @Test fun independentPanelAndScrimContactsRetainTheHostSplittingPolicy() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       val context = runner.targetContext
@@ -760,18 +868,20 @@ class MaterialSheetBackdropTest {
         }
         send(MotionEvent.ACTION_UP, 1)
       }
+      assertTrue(host.isMotionEventSplittingEnabled)
       gesture(120f, 460f)
-      assertEquals("The panel received the extra pointer", 0, clicks)
-      assertEquals("The extra pointer must not edit", 0, edits)
+      assertEquals(1, clicks)
+      assertEquals(1, edits)
       gesture(460f, 120f)
-      assertEquals("The extra pointer started over Cancel", 0, clicks)
-      assertEquals("Releasing over the panel must not edit", 0, edits)
+      assertEquals(2, clicks)
+      assertEquals(2, edits)
       gesture(460f, null)
-      assertEquals("A subsequent single tap still edits", 1, edits)
+      assertEquals(3, edits)
       gesture(120f, null)
-      assertEquals("A subsequent single tap still dismisses", 1, clicks)
+      assertEquals(3, clicks)
+      assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, scrim.importantForAccessibility)
       assertTrue(scrim.performClick())
-      assertEquals("A reader can still dismiss", 2, clicks)
+      assertEquals(4, clicks)
       bounds.restore()
       assertTrue(host.isMotionEventSplittingEnabled)
       host.isMotionEventSplittingEnabled = false
@@ -795,21 +905,22 @@ class MaterialSheetBackdropTest {
       val inner = MaterialSheetBackdropBounds(nested, View(context), View(context), View(context))
       val replacement = bind()
       first.restore()
-      assertFalse("Replacement still owns the outer gesture", parent.isMotionEventSplittingEnabled)
-      assertFalse("Nested sheet has its own gesture", nested.isMotionEventSplittingEnabled)
+      assertTrue("Outer gesture splitting remains native", parent.isMotionEventSplittingEnabled)
+      assertTrue("Nested sheet has its own gesture", nested.isMotionEventSplittingEnabled)
       assertFalse(outside.isClickable)
-      assertEquals(context.getString(android.R.string.cancel), scrim.createAccessibilityNodeInfo().contentDescription)
+      assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, scrim.importantForAccessibility)
+      assertEquals(null, scrim.createAccessibilityNodeInfo().contentDescription)
       replacement.restore()
       first.update()
       assertTrue("The original dialog settings return", parent.isMotionEventSplittingEnabled)
       assertTrue(outside.isClickable)
-      assertFalse(nested.isMotionEventSplittingEnabled)
+      assertTrue(nested.isMotionEventSplittingEnabled)
       inner.restore()
       assertTrue(nested.isMotionEventSplittingEnabled)
     }
   }
 
-  @Test fun centeredSheetKeepsSideTapsAndOneNamedDismissActionOutsideContent() {
+  @Test fun centeredSheetKeepsSideTapsWithoutAnExtraReaderTarget() {
     ActivityScenario.launch(Activity::class.java).use { scenario ->
       scenario.onActivity { activity ->
         val host = FrameLayout(activity)
@@ -829,20 +940,21 @@ class MaterialSheetBackdropTest {
           bounds.update()
           val info = scrim.createAccessibilityNodeInfo()
           assertTrue(info.isClickable)
-          assertEquals(activity.getString(android.R.string.cancel), info.contentDescription)
+          assertEquals(null, info.contentDescription)
+          assertFalse(info.isImportantForAccessibility)
           return Rect().apply {
             info.getBoundsInScreen(this)
             offset(-origin[0], -origin[1])
           }
         }
         scrim.layoutDirection = View.LAYOUT_DIRECTION_LTR
-        assertEquals(Rect(0, 0, 180, 680), read())
+        assertEquals(Rect(0, 0, 600, 680), read())
         assertEquals(680, scrim.height)
         assertEquals(0, outside.height)
         scrim.layoutDirection = View.LAYOUT_DIRECTION_RTL
-        assertEquals(Rect(420, 0, 600, 680), read())
+        assertEquals(Rect(0, 0, 600, 680), read())
         sheet.translationY = 360f
-        assertEquals(Rect(0, 0, 600, 360), read())
+        assertEquals(Rect(0, 0, 600, 680), read())
         assertEquals(680, scrim.height)
         bounds.restore()
         assertTrue(outside.isClickable)
@@ -851,7 +963,7 @@ class MaterialSheetBackdropTest {
     }
   }
 
-  @Test fun entryKeepsCachedCancelClearOfTheLandingPaneWithoutChangingLiveTouchDispatch() {
+  @Test fun entryKeepsScrimHiddenFromReadersWithoutChangingLiveTouchDispatch() {
     ActivityScenario.launch(Activity::class.java).use { scenario ->
       scenario.onActivity { activity ->
         val host = FrameLayout(activity)
@@ -906,14 +1018,12 @@ class MaterialSheetBackdropTest {
             if (side > 0) touch(side - 1, 500, scrim)
             return area
           }
-          val cached = draw(153, false)
-          assertEquals(Rect(0, 0, 600, 260), cached)
-          assertEquals(cached, draw(68, false))
-          assertEquals(cached, draw(0, false))
-          assertFalse(Rect.intersects(cached, Rect().also { panel.getHitRect(it) }))
-          assertEquals("The compositor can land before React", Rect(0, 0, 600, 295), draw(35, false))
-          assertEquals("Post-entry movement stays live", Rect(0, 0, 600, 340), draw(80, true))
-          assertEquals("Exit clears appearance without restarting entry", Rect(0, 0, 600, 365), draw(105, false))
+          for ((shift, appeared) in listOf(153 to false, 68 to false, 0 to false, 35 to false, 80 to true, 105 to false)) {
+            val frame = draw(shift, appeared)
+            assertEquals(Rect(0, 0, 600, if (side > 0) 720 else 260 + shift), frame)
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, scrim.importantForAccessibility)
+            assertFalse(scrim.createAccessibilityNodeInfo().isImportantForAccessibility)
+          }
           bounds.restore()
         }
       }
@@ -946,7 +1056,8 @@ class MaterialSheetBackdropTest {
           assertEquals(actionEnd, outside.height)
           val frame = Rect()
           scrim.createAccessibilityNodeInfo().getBoundsInScreen(frame)
-          assertEquals(actionEnd, frame.bottom - origin[1])
+          assertEquals(paintEnd, frame.bottom - origin[1])
+          assertFalse(scrim.createAccessibilityNodeInfo().isImportantForAccessibility)
         }
         checkEdge(288, 240)
         sheet.translationY = 42f
@@ -957,7 +1068,7 @@ class MaterialSheetBackdropTest {
         surface.interpolation = 1f
         sheet.translationY = -240f
         checkEdge(48, 0)
-        assertFalse("Exposed corners alone cannot receive focus", scrim.createAccessibilityNodeInfo().isVisibleToUser)
+        assertFalse("Exposed corners alone cannot receive focus", scrim.createAccessibilityNodeInfo().isImportantForAccessibility)
         sheet.translationY = 649f
         checkEdge(900, 889)
         bounds.restore()

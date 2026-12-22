@@ -1,4 +1,4 @@
-import { currentPlatform } from '@thestralui/constants'
+import { getNativeCapabilities } from '@thestralui/constants'
 
 // these types and helpers are to be used on the components that support the `native` prop
 // some usage examples are:
@@ -38,6 +38,7 @@ export function shouldRenderNativePlatform(nativeProp?: NativeValue) {
   if (!nativeProp) {
     return null
   }
+  const currentPlatform = getNativeCapabilities().platform
   const userRequestedPlatforms = resolvePlatformNames(nativeProp)
 
   for (const platform of ALL_PLATFORMS) {

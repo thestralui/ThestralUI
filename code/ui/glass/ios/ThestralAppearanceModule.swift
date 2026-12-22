@@ -4,9 +4,12 @@ import UIKit
 public final class ThestralAppearanceModule: Module {
   private var observers: [NSObjectProtocol] = []
 
+  deinit { stopObservingSettings() }
+
   public func definition() -> ModuleDefinition {
     Name("ThestralAppearance")
     Events("settingsChanged")
+    AsyncFunction("copy") { (text: String) in UIPasteboard.general.string = text }.runOnQueue(.main)
     AsyncFunction("getSettings") { settings() }.runOnQueue(.main)
     AsyncFunction("feedback") { (kind: String) in
       let style: UIImpactFeedbackGenerator.FeedbackStyle
@@ -33,7 +36,7 @@ public final class ThestralAppearanceModule: Module {
     }
     View(SystemSymbolView.self) {
       Prop("symbolName") { (view, name: String?) in view.symbol.name = name }
-      Prop("pointSize") { (view, size: CGFloat?) in view.size = size ?? UIFont.preferredFont(forTextStyle: .body).pointSize }
+      Prop("pointSize") { (view, size: CGFloat?) in view.size = size }
       Prop("ink") { (view, ink: UIColor?) in view.imageView.tintColor = ink ?? .label }
       Prop("weight") { (view, value: String?) in
         switch value {
@@ -83,7 +86,7 @@ public final class ThestralAppearanceModule: Module {
 final class SystemSymbolView: ExpoView {
   let imageView = UIImageView()
   var symbol = SymbolState()
-  var size: CGFloat = UIFont.preferredFont(forTextStyle: .body).pointSize
+  var size: CGFloat?
   var weight: UIImage.SymbolWeight = .regular
   var effect: String?
   private var previous: SymbolState?
@@ -92,14 +95,23 @@ final class SystemSymbolView: ExpoView {
     super.init(appContext: appContext)
     isUserInteractionEnabled = false
     accessibilityElementsHidden = true
-    imageView.contentMode = .scaleAspectFit
+    imageView.contentMode = .center
     imageView.tintColor = .label
-    addSubview(imageView)
+    imageView.constrainSymbol(to: self)
   }
 
   func update() {
-    let config = UIImage.SymbolConfiguration(pointSize: size, weight: weight)
+    let font = UIFont.preferredFont(forTextStyle: .body, compatibleWith: traitCollection)
+    let points = size.map { UIFontMetrics(forTextStyle: .body).scaledValue(for: $0, compatibleWith: traitCollection) }
+    let config = UIImage.SymbolConfiguration(pointSize: points ?? font.pointSize, weight: weight)
     let image = symbol.name.flatMap { UIImage(systemName: $0, withConfiguration: config) }
+    if let image {
+      // An explicit square is an authored image frame. With no supplied size,
+      // preserve the symbol's natural aspect and let it follow Dynamic Type.
+      imageView.contentMode = points == nil ? .center : .scaleAspectFit
+      let side = points ?? max(image.size.width, image.size.height)
+      setViewSize(CGSize(width: side, height: side))
+    }
     let transition = symbol.change(from: previous, effect: effect, reduceMotion: UIAccessibility.isReduceMotionEnabled,
                                    crossFade: UIAccessibility.prefersCrossFadeTransitions)
     previous = symbol
@@ -111,8 +123,9 @@ final class SystemSymbolView: ExpoView {
     }
   }
 
-  override func layoutSubviews() {
-    super.layoutSubviews()
-    imageView.frame = bounds
+  override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+    super.traitCollectionDidChange(previous)
+    if previous?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory { update() }
   }
+
 }

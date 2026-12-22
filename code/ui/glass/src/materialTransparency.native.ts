@@ -1,4 +1,6 @@
-import { Platform } from 'react-native'
+import { useSyncExternalStore } from 'react'
+import { AccessibilityInfo } from 'react-native'
+import { getNativeCapabilities } from '@thestralui/constants'
 
 type MaterialSettings = {
   isTransparencyReduced?: () => boolean
@@ -10,8 +12,8 @@ type MaterialSettings = {
 
 // React Native only implements its transparency setting on Apple platforms.
 const material: MaterialSettings | undefined =
-  Platform.OS === 'android'
-    ? (globalThis as any).expo?.modules?.ThestralMaterial
+  getNativeCapabilities().platform === 'android'
+    ? getNativeCapabilities().modules.ThestralMaterial
     : undefined
 
 export function observeMaterialTransparency(receive: (value: boolean) => void) {
@@ -28,3 +30,55 @@ export function observeMaterialTransparency(receive: (value: boolean) => void) {
     subscription.remove()
   }
 }
+
+// one Reduce Transparency subscription shared by every Glass
+let reduced = false
+let stopTransparency: (() => void) | undefined
+const listeners = new Set<() => void>()
+
+function setReduced(value: boolean) {
+  if (value === reduced) return
+  reduced = value
+  listeners.forEach((listener) => listener())
+}
+
+function observeTransparency() {
+  let active = true
+  let changed = false
+  const subscription = AccessibilityInfo.addEventListener?.(
+    'reduceTransparencyChanged',
+    (value) => {
+      changed = true
+      if (active) setReduced(value)
+    }
+  )
+  AccessibilityInfo.isReduceTransparencyEnabled?.().then(
+    (value) => active && !changed && setReduced(value),
+    () => {}
+  )
+  return () => {
+    active = false
+    subscription?.remove()
+  }
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  if (listeners.size === 1) {
+    stopTransparency = observeMaterialTransparency(setReduced) ?? observeTransparency()
+  }
+  return () => {
+    listeners.delete(listener)
+    if (!listeners.size) {
+      stopTransparency?.()
+      stopTransparency = undefined
+    }
+  }
+}
+
+export const useReduceTransparency = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => reduced,
+    () => reduced
+  )

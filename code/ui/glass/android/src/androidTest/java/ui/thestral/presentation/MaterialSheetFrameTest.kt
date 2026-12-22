@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 class MaterialSheetFrameTest {
-  @Test fun theInitialReaderHintFollowsOnlyAnAlreadyFocusedSheetInput() = withInputReader {
+  @Test fun sheetControlsDoNotClaimInitialReaderFocus() = withInputReader {
     ReactNativeFeatureFlagsForTests.setUp()
     ActivityScenario.launch(Activity::class.java).use { scenario ->
       lateinit var frame: MaterialSheetFrame
@@ -59,11 +59,13 @@ class MaterialSheetFrameTest {
         assertFalse(hint(decrease))
         assertFalse(hint(increase))
         assertTrue(requestReaderFocus(decrease))
-        assertTrue(hint(decrease))
+        assertTrue(decrease.isAccessibilityFocused)
+        assertFalse(hint(decrease))
         assertFalse(hint(increase))
         assertTrue(requestReaderFocus(increase))
         assertFalse(hint(decrease))
-        assertTrue(hint(increase))
+        assertTrue(increase.isAccessibilityFocused)
+        assertFalse(hint(increase))
         frame.beginEntry {}
         assertFalse("A pending frame must withhold the prior hint", hint(increase))
         frame.cancelEntry()

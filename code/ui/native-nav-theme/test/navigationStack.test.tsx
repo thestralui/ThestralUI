@@ -26,10 +26,11 @@ import {
   type ScrollGroups,
 } from '../src/navigationScrollGroups'
 import { NavigationDirection } from '../src/navigationLayout'
-import { NavigationSplitView } from '../src/tabs'
+import { NavigationSplitView as NativeSplitView } from '../src/tabs.native'
+import { NavigationSplitView as WebSplitView } from '../src/tabs.tsx'
 import { SafeAreaInsetsContext } from '../src/navigationSafeArea'
 import { NavigationItemButton, NavigationPortrait } from '../src/navigationTypography'
-import { NavigationHeaderCircle } from '../src/NavigationHeaderCircle'
+import { NavigationHeaderCircle } from '../src/NavigationHeaderCircle.native'
 import { WebSearchField } from '../src/WebSearchField'
 
 const platform = vi.hoisted(() => ({
@@ -52,15 +53,45 @@ vi.mock('../src/tabHosts', () => ({ getTabHosts: () => undefined }))
 vi.mock('react-native', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-native')>()),
   Platform: platform,
+  PlatformColor: (name: string) => name,
   Image: 'img',
 }))
-vi.mock('@thestralui/glass', () => ({ Glass: 'material' }))
+vi.mock('@thestralui/glass', () => ({
+  Glass: 'material',
+  isSystemGlassPlatform: () => true,
+}))
 vi.mock('@thestralui/react-native-svg', () => ({ Svg: 'svg', Path: 'path' }))
 vi.mock('../src/navigationSafeArea', async () => ({
   SafeAreaInsetsContext: (await import('react')).createContext(null),
   SafeAreaView: 'safe-view',
   SafeAreaProvider: 'safe-provider',
 }))
+vi.mock('@thestralui/web', async (load) => {
+  const api = await load<typeof import('@thestralui/web')>()
+  const getNativeCapabilities = () => ({
+    ...api.getNativeCapabilities(),
+    platform: platform.OS,
+    liquidGlassActive: platform.OS === 'ios' && platform.Version.startsWith('26'),
+  })
+  return {
+    ...api,
+    getNativeCapabilities,
+    resolveControl: (name) => api.resolveControl(name, getNativeCapabilities()),
+  }
+})
+vi.mock('@thestralui/native', async (load) => {
+  const actual = await load<typeof import('@thestralui/native')>()
+  const { resolveControl, controlCapabilities } = await vi.importActual<
+    typeof import('@thestralui/constants')
+  >('@thestralui/constants')
+  return {
+    ...actual,
+    controlHost: (name, view) => {
+      const entry = resolveControl(name, controlCapabilities(platform.OS, 26))
+      return view ?? (entry.view === 'MaterialNavigationView' ? 'section' : entry.view)
+    },
+  }
+})
 vi.mock('../src/navigationPrimitives', async () => ({
   Platform: platform,
   hideSearchKeyboard,
@@ -190,9 +221,7 @@ test('a section can continue its surface behind the system bar and select a comp
     transparent: true,
     style: { backgroundColor: '#281845', color: '#ffffff' },
   })
-  expect(tree.root.findByType('h1').props.style.fontSize).toBe(
-    getTypography('eyebrow', { platform: 'ios' }).size
-  )
+  expect(tree.root.findByType('h1').props.style).toEqual({ color: '#ffffff' })
 })
 
 test('a dedicated search row stays below its title', async () => {
@@ -210,7 +239,7 @@ test('a dedicated search row stays below its title', async () => {
   })
 })
 
-test('system search moves an enlarged body line into its own row and restores its placement', async () => {
+test('system search lets UIKit choose placement at every content size', async () => {
   const field = () => (
     <TypographyProvider platform="ios" roles={{ body: { size: 14, leading: 20 / 14 } }}>
       <NavigationStackProvider value={hosts}>
@@ -222,19 +251,13 @@ test('system search moves an enlarged body line into its own row and restores it
     tree = TestRenderer.create(field())
   })
   const input = tree.root.findByType('input')
-  expect(input.props.placement).toBe('integrated')
-  platform.fontScale = 3.12
-  await act(async () => tree.update(field()))
-  expect(input.props).toMatchObject({
-    placement: 'stacked',
-    allowToolbarIntegration: false,
-  })
-  platform.fontScale = 1
-  await act(async () => tree.update(field()))
-  expect(input.props).toMatchObject({
-    placement: 'integrated',
-    allowToolbarIntegration: true,
-  })
+  const updateField = () => tree.update(field())
+  for (const scale of [1, 3.12, 1]) {
+    platform.fontScale = scale
+    await act(updateField)
+    expect(input.props.placement).toBeUndefined()
+    expect(input.props.allowToolbarIntegration).toBeUndefined()
+  }
 })
 
 test('a two-line leading control is a single accessible native item', async () => {
@@ -252,11 +275,14 @@ test('a two-line leading control is a single accessible native item', async () =
     },
   }
   await render(<NavigationBar title="" leading={[location]} foregroundColor="#fff" />)
-  expect(tree.root.findByType(NavigationItemButton).props).toMatchObject({
-    action: location,
-    foregroundColor: '#fff',
+  const item = tree.root.findByType('button')
+  expect(item.props).toMatchObject({
+    accessibilityLabel: location.label,
+    children: location.content.title,
+    onPress: location.onPress,
   })
-  expect(tree.root.findByType('aside').props.hidesSharedBackground).toBe(true)
+  expect(tree.root.findAllByType(NavigationItemButton)).toHaveLength(0)
+  expect(tree.root.findAllByType('aside')).toHaveLength(0)
 })
 
 test('the declared header appearance travels with glass content into the system toolbar', async () => {
@@ -275,50 +301,38 @@ test('the declared header appearance travels with glass content into the system 
   appearance.dark = true
   try {
     await render(<NavigationBar title="" trailing={[balance]} foregroundColor="white" />)
-    expect(tree.root.findByType(NavigationItemButton).props).toMatchObject({
-      action: balance,
-      dark: true,
-      foregroundColor: 'white',
+    expect(tree.root.findByType('button').props).toMatchObject({
+      accessibilityLabel: balance.label,
+      children: '405',
+      onPress: balance.onPress,
     })
-    expect(tree.root.findByType('aside').props.hidesSharedBackground).toBe(true)
+    expect(tree.root.findByType('button').props.style).toBeUndefined()
+    expect(tree.root.findAllByType('aside')).toHaveLength(0)
   } finally {
     appearance.dark = false
   }
 })
 
-test('a compound item can grow beyond its minimum as UIKit measures a larger value', async () => {
-  vi.resetModules()
-  const path = require.resolve('expo-modules-core')
-  const previous = require.cache[path]
-  const { Module } = require('node:module')
-  const expo = new Module(path)
-  expo.exports = { requireNativeViewManager: () => 'span' }
-  require.cache[path] = expo
-  vi.stubGlobal('expo', { modules: { ThestralNavigationTypography: {} } })
-  try {
-    const { NavigationItemButton: Item } = await import('../src/navigationTypography')
-    const content = { title: '405', imageURI: 'file:///coin.png', imageSize: 23 }
-    const item = (size: { width?: number; minWidth?: number }) => (
-      <Item dark action={{ ...action, content: { ...content, ...size } }} />
-    )
-    await render(item({ minWidth: 63 }))
-    const host = () => tree.root.findByType('span').props
-    const measure = async (width: number) =>
-      act(async () => host().onContentWidth({ nativeEvent: { width } }))
-    expect(host().style.width).toBe(63)
-    await measure(66)
-    expect(host().style.width).toBe(66)
-    await measure(59)
-    expect(host().style.width).toBe(63)
-    await act(async () => tree.update(item({ width: 63 })))
-    await measure(80)
-    expect(host().style.width).toBe(63)
-  } finally {
-    vi.unstubAllGlobals()
-    if (previous) require.cache[path] = previous
-    else delete require.cache[path]
+test('UIKit sizes a changing value without a measured custom bar view', async () => {
+  const item = (title: string) => (
+    <NavigationStackProvider value={hosts}>
+      <NavigationBar
+        title="Wallet"
+        trailing={[{ ...action, content: { title, minWidth: 63 } }]}
+      />
+    </NavigationStackProvider>
+  )
+  await render(item('405'))
+  const updateTitle = (title: string) => act(async () => tree.update(item(title)))
+  for (const title of ['405', '500000', '1']) {
+    await updateTitle(title)
+    const button = tree.root.findByType('button')
+    expect(button.props.children).toBe(title)
+    expect(button.props.style).toBeUndefined()
+    expect(tree.root.findAllByType('aside')).toHaveLength(0)
   }
 })
+
 test('a symbol on a tinted header has one native material and keeps its named action', async () => {
   const onPress = vi.fn()
   const action = {
@@ -334,9 +348,13 @@ test('a symbol on a tinted header has one native material and keeps its named ac
     },
   }
   await render(<NavigationBar title="Dining" leading={[action]} />)
-  expect(tree.root.findByType(NavigationItemButton).props.action).toEqual(action)
-  expect(tree.root.findByType('aside').props.hidesSharedBackground).toBe(true)
-  tree.root.findByType(NavigationItemButton).props.action.onPress()
+  const item = tree.root.findByType('button')
+  expect(item.props).toMatchObject({
+    icon: 'house',
+    accessibilityLabel: 'Browse sections',
+  })
+  expect(tree.root.findAllByType('aside')).toHaveLength(0)
+  item.props.onPress()
   expect(onPress).toHaveBeenCalledOnce()
 })
 
@@ -446,25 +464,18 @@ test('a circular header action preserves its selected and expanded state and the
       foregroundColor="#fff"
     />
   )
-  const button: TestRenderer.ReactTestInstance & {
-    findByType(
-      host: string | TestRenderer.ReactTestInstance['type']
-    ): TestRenderer.ReactTestInstance
-  } = tree.root.findByType('button')
-  expect(button.props.accessibilityState).toMatchObject({
+  const button = tree.root.findByType('NavigationItemButtonView' as never)
+  expect(button.props).toMatchObject({
     selected: true,
     expanded: true,
+    name: 'Save',
+    identifier: 'save',
+    disabled: false,
+    details: { symbol: 'bookmark.fill' },
+    style: { width: 44, height: 44 },
   })
-  expect(
-    Object.assign({}, ...button.props.style({ pressed: false }).flat(2))
-  ).toMatchObject({ width: 44, height: 44 })
-  expect(button.findByType('material').props).toMatchObject({
-    width: 40,
-    height: 40,
-    tint: '#362a3a',
-    surface: 'white',
-  })
-  await act(async () => button.props.onPress({}))
+  expect(tree.root.findAllByType('button')).toHaveLength(0)
+  await act(async () => button.props.onSelect())
   expect(onPress).toHaveBeenCalledOnce()
 })
 
@@ -612,6 +623,7 @@ test('an individual value pill can use the smaller role without changing the hea
   await render(
     <NavigationBar
       title="Lantern Quarter"
+      titleRole="title"
       trailing={[
         {
           id: 'balance',
@@ -625,10 +637,9 @@ test('an individual value pill can use the smaller role without changing the hea
   )
   const header = tree.root.findByType('h1')
   const pill = tree.root.findByType('button')
-  expect(header.props.style.fontSize).toBeGreaterThan(pill.props.style.fontSize)
-  expect(pill.props.style.fontSize).toBe(
-    getTypography('footnote', { platform: 'ios' }).size
-  )
+  expect(header.props.style).toBeUndefined()
+  expect(pill.props.style).toBeUndefined()
+  expect(pill.props.children).toBe('405')
 })
 
 test('a plain location action keeps its UIKit icon and activation', async () => {
@@ -1582,6 +1593,8 @@ test('scrolling to the expanded title preserves its adjusted origin after collap
 
 test('only an expanded Android split fades the detail stack beside its fixed sidebar', async () => {
   const { OS, width } = platform
+  const NavigationSplitView = (props: React.ComponentProps<typeof NativeSplitView>) =>
+    platform.OS === 'web' ? <WebSplitView {...props} /> : <NativeSplitView {...props} />
   const split = (reducedMotion = false, preferCrossFade = false) => (
     <TypographyProvider platform={platform.OS as 'ios' | 'android' | 'web'}>
       <NavigationStackProvider value={hosts}>
@@ -1625,7 +1638,6 @@ test('the host stack preserves the system back gesture and honors reduced motion
   expect(tree.root.findByType('main').props.screenOptions).toEqual({
     animation: 'none',
     gestureEnabled: true,
-    headerBackButtonDisplayMode: 'minimal',
     headerShown: false,
   })
   expect(tree.root.findAllByType('article').map((item) => item.props.name)).toEqual([
@@ -1639,16 +1651,17 @@ test('native large titles and trailing actions preserve the system scroll edge a
     <NavigationBar title="Collection" largeTitle back={back} trailing={[action, menu]} />
   )
   expect(tree.root.findByType('nav').props).toMatchObject({
-    displayMode: 'minimal',
+    displayMode: undefined,
     hidden: false,
   })
   // UIKit derives each history entry from the previous route's navigation title.
   expect(tree.root.findByType('nav').props.children).toBeUndefined()
-  expect(tree.root.findByType('header').props.style).toEqual({ color: 'navy' })
+  expect(tree.root.findByType('header').props.style).toEqual({})
   expect(tree.root.findByType('h1').props).toMatchObject({
     children: 'Collection',
     large: true,
-    style: { color: 'black' },
+    style: undefined,
+    largeStyle: undefined,
   })
   expect(tree.root.findAllByType('section').map((node) => node.props.placement)).toEqual([
     'right',
@@ -1663,7 +1676,7 @@ test('native large titles and trailing actions preserve the system scroll edge a
   expect(action.onPress).toHaveBeenCalledOnce()
 })
 
-test('the configured type roles reach stack titles, native toolbar items and the drawn search field', async () => {
+test('configured type roles apply to same-style search and leave UIKit fonts unchanged', async () => {
   const options = {
     platform: 'ios' as const,
     bodyFamily: 'Georgia',
@@ -1683,19 +1696,14 @@ test('the configured type roles reach stack titles, native toolbar items and the
     </TypographyProvider>
   )
   expect(tree.root.findByType('h1').props).toMatchObject({
-    style: { fontFamily: 'Menlo', fontSize: 23, fontWeight: '600' },
-    largeStyle: { fontFamily: 'Menlo', fontSize: 37, fontWeight: '800' },
+    style: undefined,
+    largeStyle: undefined,
   })
-  for (const control of [
-    ...tree.root.findAllByType('button'),
-    tree.root.findByType('menu'),
-  ]) {
-    expect(control.props.style).toMatchObject({
-      fontFamily: 'Georgia',
-      fontSize: 14,
-      fontWeight: '500',
-    })
-  }
+  expect(tree.root.findByType('button').props.style).toBeUndefined()
+  expect(tree.root.findByType('menu').props.style).toBeUndefined()
+  expect(
+    tree.root.findByType('NavigationSearchFontView' as never).props.groups[0][0]
+  ).toMatchObject({ id: 'save', label: 'Save' })
   const search = tree.root.findByType('input').props
   expect(Object.assign({}, ...search.style)).toMatchObject(
     getTypography('body', options).style
@@ -1708,7 +1716,7 @@ test('a deep-linked first route retains its title and supplied return destinatio
   expect(tree.root.findByType('h1').children).toEqual(['Collection'])
   expect(tree.root.findByType('section').props.placement).toBe('left')
   const button = tree.root.findByType('button')
-  expect(button.props.icon).toBe('chevron.backward')
+  expect(button.props.icon).toBe('xmark')
   button.props.onPress()
   expect(back.onPress).toHaveBeenCalledOnce()
 })
@@ -1755,18 +1763,33 @@ test('a covered toolbar removes its hit surface and restores its actions after d
       </NavigationStackProvider>
     )
   })
-  expect(tree.root.findAllByType('button')).toHaveLength(2)
+  expect(tree.root.findAllByType('button')).toHaveLength(1)
+  expect(
+    tree.root.findByType('NavigationSearchFontView' as never).props.groups[0][0].id
+  ).toBe('save')
 })
 
 test('native toolbar groups map onto system items and flexible separating space', async () => {
-  await render(<NavigationToolbar groups={[[action], [], [menu]]} />)
-  expect(tree.root.findByType('section').props).toMatchObject({
-    placement: 'bottom',
-    tintColor: 'navy',
-  })
-  expect(tree.root.findAllByType('hr')).toHaveLength(1)
-  expect(tree.root.findByType('hr').props.sharesBackground).toBe(false)
-  expect(tree.root.findByType('menu').props.accessibilityLabel).toBe('Actions')
+  const press = vi.fn()
+  await render(
+    <NavigationToolbar
+      groups={[[action], [], [{ ...menu, actions: [{ ...action, onPress: press }] }]]}
+    />
+  )
+  const host = tree.root.findByType('NavigationSearchFontView' as never)
+  expect(host.props.groups).toMatchObject([
+    [{ id: 'save', label: 'Save', selected: true }],
+    [
+      {
+        id: 'options',
+        label: 'Actions',
+        actions: [{ id: 'options/save', selected: true }],
+      },
+    ],
+  ])
+  expect(host.props.tintColor).toBeUndefined()
+  host.props.onNavigationAction({ nativeEvent: { id: 'options/save' } })
+  expect(press).toHaveBeenCalledOnce()
 })
 
 test.each(['Home', 'الرئيسية', 'Høømëë'])(
@@ -1782,19 +1805,18 @@ test.each(['Home', 'الرئيسية', 'Høømëë'])(
         <DrawnNavigationToolbar groups={groups} />
       </>
     )
-    const [system, drawn] = tree.root.findAllByType('button')
-    expect(system.props).toMatchObject({
-      accessibilityLabel: label,
-      children: label,
-      icon: 'house',
-    })
+    const system = tree.root.findByType('NavigationSearchFontView' as never)
+    const drawn = tree.root.findByType('button')
+    expect(system.props.groups).toMatchObject([
+      [{ label, systemImage: 'house', id: 'return-home' }],
+    ])
     expect(drawn.props).toMatchObject({
       accessibilityLabel: label,
       accessibilityRole: 'button',
       testID: 'return-home',
     })
     await act(async () => {
-      system.props.onPress()
+      system.props.onNavigationAction({ nativeEvent: { id: 'return-home' } })
       drawn.props.onPress()
     })
     expect(onPress).toHaveBeenCalledTimes(2)
@@ -1825,10 +1847,10 @@ test('the search controller receives an initial query, edits, external changes a
   input().ref.current = commands
   expect(commands.setText.mock.calls).toEqual([['early']])
   expect(input()).toMatchObject({
-    placement: 'integrated',
-    allowToolbarIntegration: true,
-    obscureBackground: false,
-    hideWhenScrolling: false,
+    placement: undefined,
+    allowToolbarIntegration: undefined,
+    obscureBackground: undefined,
+    hideWhenScrolling: undefined,
   })
   input().onFocus()
   input().onChangeText({ nativeEvent: { text: 'typed' } })
@@ -1902,15 +1924,12 @@ test('drawn header, group and search retain accessible controls and menu activat
   })
 })
 
-test.each([
-  ['ios', '18.6'],
-  ['android', '35'],
-])('%s %s draws navigation controls without a native controller', async (OS, Version) => {
+test('pre-glass iOS uses UIKit navigation, toolbar and search hosts', async () => {
   vi.resetModules()
-  Object.assign(platform, { OS, Version })
+  Object.assign(platform, { OS: 'ios', Version: '18.6' })
   try {
     const stack = await import('../src/stack.native')
-    expect(stack.usesSystemNavigationBar).toBe(false)
+    expect(stack.usesSystemNavigationBar).toBe(true)
     const ref = { current: { scrollTo: vi.fn() } }
     function Scroll() {
       const { scrollViewProps, scrollToTop } = stack.useNavigationScrollToTop(ref, 120)
@@ -1918,28 +1937,72 @@ test.each([
     }
     await act(async () => {
       tree = TestRenderer.create(
-        <>
+        <stack.NavigationStackProvider value={hosts}>
           <Scroll />
           <stack.NavigationBar title="Archive" back={back} />
           <stack.NavigationToolbar groups={[[action]]} />
           <stack.NavigationSearchField label="Search" value="" onChangeText={vi.fn()} />
-        </>
+        </stack.NavigationStackProvider>
       )
     })
     const scroll = tree.root.findByType('main').props
-    expect(scroll.scrollToOverflowEnabled).toBe(false)
+    expect(scroll.scrollToOverflowEnabled).toBe(true)
     scroll.onScroll(scrollEvent(-148))
     scroll.onClick()
-    expect(ref.current.scrollTo).toHaveBeenCalledWith({ y: 0, animated: true })
-    expect(tree.root.findByType('input').props.accessibilityRole).toBe('search')
-    expect(tree.root.findAllByType('button').map((item) => item.props.testID)).toEqual([
-      'back',
-      'save',
-    ])
+    expect(ref.current.scrollTo).toHaveBeenCalledWith({ y: -148, animated: true })
+    expect(tree.root.findByType('nav').props.displayMode).toBeUndefined()
+    expect(tree.root.findByType('h1').children).toEqual(['Archive'])
+    expect(tree.root.findByType('input').props.placement).toBeUndefined()
+    expect(
+      tree.root.findByType('NavigationSearchFontView' as never).props.groups[0][0]
+    ).toMatchObject({ label: 'Save', id: 'save' })
   } finally {
-    Object.assign(platform, { OS: 'ios', Version: '26.2', width: 393 })
+    platform.Version = '26.2'
   }
 })
+
+test.each([['android', '35']])(
+  '%s %s uses Material navigation, toolbar and search controllers',
+  async (OS, Version) => {
+    vi.resetModules()
+    Object.assign(platform, { OS, Version })
+    try {
+      const stack = await import('../src/stack.native')
+      expect(stack.usesSystemNavigationBar).toBe(true)
+      const ref = { current: { scrollTo: vi.fn() } }
+      function Scroll() {
+        const { scrollViewProps, scrollToTop } = stack.useNavigationScrollToTop(ref, 120)
+        return createElement('main', { ...scrollViewProps, onClick: () => scrollToTop() })
+      }
+      await act(async () => {
+        tree = TestRenderer.create(
+          <>
+            <Scroll />
+            <stack.NavigationBar title="Archive" back={back} />
+            <stack.NavigationToolbar groups={[[action]]} />
+            <stack.NavigationSearchField label="Search" value="" onChangeText={vi.fn()} />
+          </>
+        )
+      })
+      const scroll = tree.root.findByType('main').props
+      expect(scroll.scrollToOverflowEnabled).toBe(false)
+      scroll.onScroll(scrollEvent(-148))
+      scroll.onClick()
+      expect(ref.current.scrollTo).toHaveBeenCalledWith({ y: 0, animated: true })
+      const views = tree.root
+        .findAllByType('section')
+        .map((node) => node.props.configuration)
+      expect(views).toMatchObject([
+        { kind: 'bar', title: 'Archive', back: { id: 'back' } },
+        { kind: 'toolbar', back: { id: 'save' }, items: [] },
+        { kind: 'search' },
+      ])
+      expect(tree.root.findAllByType('button')).toHaveLength(0)
+    } finally {
+      Object.assign(platform, { OS: 'ios', Version: '26.2', width: 393 })
+    }
+  }
+)
 
 test('Android refreshes a plain header after side navigation moves and preserves mounted editors', async () => {
   platform.OS = 'android'
@@ -2337,11 +2400,11 @@ test('a media header preserves its destination name while its visual title is ab
   expect(tree.root.findByType('nav').props.children).toBeUndefined()
 })
 
-test('a mounted system stack defers header child updates until UIKit finishes its layout pass', async () => {
+test('a mounted system stack leaves the global screen synchronization policy untouched', async () => {
   await render(<NavigationStack screens={['detail']} />)
   expect(tree.root.findByType('main').props.activityEnabled).toBe(1)
   expect(screenFlags.experiment).toEqual({
-    synchronousHeaderSubviewUpdatesEnabled: false,
+    synchronousHeaderSubviewUpdatesEnabled: true,
     synchronousHeaderConfigUpdatesEnabled: true,
     synchronousScreenUpdatesEnabled: true,
   })
@@ -2368,19 +2431,15 @@ test('a page title wraps both native text roles and retains the system history a
     />
   )
   expect(tree.root.findByType('article').props.options).toEqual({ title })
-  expect(tree.root.findByType('h1').props.asChild).toBe(true)
-  const [heading, caption] = tree.root.findAllByType('span')
-  expect(heading.children).toEqual([title])
-  expect(caption.children).toEqual([subtitle])
-  expect(heading.props.accessibilityRole).toBe('header')
-  for (const label of [heading, caption]) {
-    expect(label.props.allowFontScaling).toBe(true)
-    expect(label.props.numberOfLines).toBeUndefined()
-  }
+  expect(tree.root.findByType('h1').props).toMatchObject({ large: true, children: title })
+  expect(
+    tree.root.findByType('NavigationItemTitleView' as never).props.details.subtitle
+  ).toBe(subtitle)
+  expect(tree.root.findAllByType('span')).toHaveLength(0)
   expect(tree.root.findByType('button').props.accessibilityLabel).toBe(action.label)
 })
 
-test('a media dismissal replaces the standard stack back item with its own native action', async () => {
+test('a pushed media route preserves the UIKit back item and its gesture', async () => {
   const dismiss = vi.fn()
   await render(
     <NavigationBar
@@ -2388,11 +2447,9 @@ test('a media dismissal replaces the standard stack back item with its own nativ
       back={{ ...back, systemImage: 'chevron.down', onPress: dismiss }}
     />
   )
-  expect(tree.root.findByType('nav').props.hidden).toBe(true)
-  const control = tree.root.findByType('button')
-  expect(control.props.icon).toBe('chevron.down')
-  control.props.onPress()
-  expect(dismiss).toHaveBeenCalledOnce()
+  expect(tree.root.findByType('nav').props.hidden).toBe(false)
+  expect(tree.root.findAllByType('button')).toHaveLength(0)
+  expect(dismiss).not.toHaveBeenCalled()
 })
 
 test('the cross-fade preference replaces spatial navigation without disabling interactive back', async () => {
@@ -3468,4 +3525,85 @@ test.each([
   for (const { view } of groups) expect(view.getBoundingClientRect).toHaveBeenCalledOnce()
   expect(map - expected).toBeGreaterThanOrEqual(327)
   expect(map + 186 - expected).toBeLessThanOrEqual(2051)
+})
+
+test('Android native navigation routes toolbar commands and search changes through Material controls', async () => {
+  vi.resetModules()
+  Object.assign(platform, { OS: 'android', Version: '31' })
+  const path = require.resolve('expo-modules-core')
+  const previous = require.cache[path]
+  const { Module } = require('node:module')
+  const expo = new Module(path)
+  expo.exports = {
+    requireNativeViewManager: (module: string, name: string) =>
+      module === 'ThestralMaterialControls' && name === 'MaterialNavigationView'
+        ? 'section'
+        : undefined,
+  }
+  require.cache[path] = expo
+  vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
+  const save = vi.fn()
+  const query = vi.fn()
+  const scan = vi.fn()
+  try {
+    const stack = await import('../src/stack.native')
+    expect(stack.usesSystemNavigationBar).toBe(true)
+    await act(async () => {
+      tree = TestRenderer.create(
+        <>
+          <stack.NavigationBar title="Library" largeTitle back={back} trailing={[menu]} />
+          <stack.NavigationToolbar groups={[[{ ...action, onPress: save }]]} />
+          <stack.NavigationSearchField
+            autoFocus
+            label="Search"
+            value=""
+            onChangeText={query}
+            dismissLabel="Dismiss search"
+            dismissTestID="close-search"
+            accessory={{ id: 'scan', label: 'Scan', systemImage: 'plus', onPress: scan }}
+          />
+          <stack.NavigationHeaderCircle
+            diameter={54}
+            action={action}
+            pointSize={24}
+            tint="#000"
+            foregroundColor="#fff"
+          />
+        </>
+      )
+    })
+    const views = tree.root.findAllByType('section').map((node) => node.props)
+    expect(views.map((node) => node.configuration.kind)).toEqual([
+      'large',
+      'toolbar',
+      'search',
+      'circle',
+    ])
+    expect(views[0].configuration).toMatchObject({
+      title: 'Library',
+      back: { id: 'back' },
+      items: [{ id: 'options', actions: [{ id: 'save', systemImage: 'bookmark.fill' }] }],
+    })
+    expect(views[2].configuration).toMatchObject({
+      autoFocus: true,
+      dismissLabel: 'Dismiss search',
+      dismissTestID: 'close-search',
+      items: [{ id: 'scan', label: 'Scan', systemImage: 'plus' }],
+    })
+    views[2].onAction({ nativeEvent: { id: 'expired' } })
+    expect(scan).not.toHaveBeenCalled()
+    views[2].onAction({ nativeEvent: { id: 'scan' } })
+    expect(scan).toHaveBeenCalledOnce()
+    expect(views[3].style).toEqual({ width: 54, height: 54 })
+    views[1].onAction({ nativeEvent: { id: 'save' } })
+    views[2].onQuery({ nativeEvent: { text: 'maps' } })
+    expect(save).toHaveBeenCalledOnce()
+    expect(query).toHaveBeenCalledWith('maps')
+    expect(tree.root.findAllByType('button')).toHaveLength(0)
+  } finally {
+    vi.unstubAllGlobals()
+    Object.assign(platform, { OS: 'ios', Version: '26.2' })
+    if (previous) require.cache[path] = previous
+    else delete require.cache[path]
+  }
 })

@@ -44,6 +44,8 @@ class ChartConfig : Record {
   @Field var mark = "bar"
   @Field var label = ""
   @Field var summary: String? = null
+  @Field var xAxisLabel: String? = null
+  @Field var yAxisLabel: String? = null
   @Field var low = 0.0
   @Field var high = 1.0
   @Field var direction = "ltr"
@@ -80,6 +82,7 @@ class ChartPlot(context: Context) : View(context) {
   private val dp = resources.displayMetrics.density
   private val labels = TextView(context)
   private val pen = Paint(Paint.ANTI_ALIAS_FLAG)
+  private var palette = context.materialTheme()
   private val path = Path()
   private var categoryDescent = labels.paint.descent()
   private var firstLabelWidth = PlatformLayout.zero.toFloat()
@@ -133,7 +136,11 @@ class ChartPlot(context: Context) : View(context) {
     override fun getVisibleVirtualViews(ids: MutableList<Int>) { ids.addAll(config.points.indices) }
     override fun onPopulateNodeForVirtualView(id: Int, node: AccessibilityNodeInfoCompat) {
       val point = config.points.getOrNull(id)
-      node.contentDescription = point?.let { "${it.label}, ${it.valueLabel}" } ?: ""
+      node.contentDescription = point?.let {
+        val x = listOfNotNull(config.xAxisLabel, it.label).filter(String::isNotBlank).joinToString(" ")
+        val y = listOfNotNull(config.yAxisLabel, it.valueLabel).filter(String::isNotBlank).joinToString(" ")
+        "$x, $y"
+      } ?: ""
       val center = x(id)
       val local = if (point == null) Rect() else Rect(floor(center - slot / 2).toInt(), 0, ceil(center + slot / 2).toInt(), height)
       node.setBoundsInParent(local)
@@ -151,6 +158,8 @@ class ChartPlot(context: Context) : View(context) {
 
   fun configure(next: ChartConfig) {
     config = next
+    palette = context.materialTheme(next.scheme == "dark")
+    labels.setTextAppearance(R.style.TextAppearance_Material3_BodyMedium)
     config.typography?.applyTo(labels)
     // Fallback-script glyphs can extend beyond the primary typeface's descent.
     val paint = labels.paint
@@ -174,7 +183,8 @@ class ChartPlot(context: Context) : View(context) {
       tickDescent = maxOf(tickDescent, ink.bottom)
     }
     axisClearance = firstAscent + tickDescent - (paint.ascent() + paint.descent()) / 2
-    contentDescription = listOfNotNull(config.label, config.summary).joinToString(". ")
+    contentDescription = listOfNotNull(config.label, config.summary, config.xAxisLabel, config.yAxisLabel)
+      .filter(String::isNotBlank).joinToString(". ")
     accessibility.invalidateRoot()
     invalidate()
   }
@@ -189,9 +199,9 @@ class ChartPlot(context: Context) : View(context) {
   override fun onDraw(canvas: Canvas) {
     super.onDraw(canvas)
     if (width == 0 || height == 0 || config.low >= config.high) return
-    val dark = config.scheme == "dark"
-    val primary = chartColor ?: context.getColor(if (dark) R.color.m3_sys_color_dark_primary else R.color.m3_sys_color_light_primary)
-    val onSurface = context.getColor(if (dark) R.color.m3_sys_color_dark_on_surface_variant else R.color.m3_sys_color_light_on_surface_variant)
+    fun token(attr: Int) = com.google.android.material.color.MaterialColors.getColor(palette, attr, "Chart")
+    val primary = chartColor ?: token(androidx.appcompat.R.attr.colorPrimary)
+    val onSurface = token(R.attr.colorOnSurfaceVariant)
     val text = labels.paint.apply { color = onSurface }
     val graph = plotWidth
     val start = leftEdge
@@ -200,8 +210,7 @@ class ChartPlot(context: Context) : View(context) {
     val axisX = if (rtl) start + graph + PlatformLayout.chartAxisLabelOffset * dp else start - PlatformLayout.chartAxisLabelOffset * dp
     pen.style = Paint.Style.STROKE
     pen.strokeWidth = dp
-    pen.color = onSurface
-    pen.alpha = 55
+    pen.color = token(R.attr.colorOutlineVariant)
     for (tick in config.ticks) {
       val y = y(tick.value)
       canvas.drawLine(start, y, start + graph, y, pen)
@@ -212,7 +221,6 @@ class ChartPlot(context: Context) : View(context) {
     val baseline = y(0.0.coerceIn(config.low, config.high))
     val bar = minOf(PlatformLayout.chartBarMaximum * dp, step * .64f)
     pen.color = primary
-    pen.alpha = 255
     pen.strokeWidth = PlatformLayout.chartLineWidth * dp
     pen.strokeCap = Paint.Cap.ROUND
     pen.strokeJoin = Paint.Join.ROUND
@@ -240,7 +248,7 @@ class ChartPlot(context: Context) : View(context) {
           path.lineTo(x(0), baseline)
           path.close()
           pen.style = Paint.Style.FILL
-          pen.alpha = 56
+          pen.alpha = android.graphics.Color.alpha(primary) * 56 / 255
           canvas.drawPath(path, pen)
         }
       }

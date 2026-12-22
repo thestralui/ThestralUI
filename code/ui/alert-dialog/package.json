@@ -42,6 +42,7 @@
     "@thestralui/dismissable": "workspace:*",
     "@thestralui/focus-scope": "workspace:*",
     "@thestralui/helpers": "workspace:*",
+    "@thestralui/native": "workspace:*",
     "@thestralui/polyfill-dev": "workspace:*",
     "@thestralui/portal": "workspace:*",
     "@thestralui/remove-scroll": "workspace:*",

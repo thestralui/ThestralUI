@@ -1,5 +1,7 @@
 package ui.thestral.presentation
 
+import androidx.appcompat.app.AlertDialog
+
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -171,7 +173,7 @@ class InputDialogThemeTest {
     }
   }
 
-  @Test fun adjoiningSegmentsHaveDisjointBoundsAndKeepOneSelection() {
+  @Test fun adjoiningSegmentsShareOnlyTheMaterialStrokeAndKeepOneSelection() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       val context = ContextThemeWrapper(runner.targetContext, inputDialogTheme(false))
@@ -188,7 +190,9 @@ class InputDialogThemeTest {
         group.measure(free, free)
         group.layout(0, 0, group.measuredWidth, group.measuredHeight)
         cells.sortedBy { it.left }.zipWithNext().forEach { (first, second) ->
-          assertTrue(first.right <= second.left)
+          val seam = minOf(first.strokeWidth, second.strokeWidth)
+          assertTrue(seam > 0)
+          assertEquals(seam, first.right - second.left)
         }
         group.check(cells[0].id)
         group.check(cells[1].id)
@@ -256,7 +260,7 @@ class InputDialogThemeTest {
     }
   }
 
-  @Test fun enlargedArabicWheelClearsTheSystemDividersAtEverySelection() {
+  @Test fun enlargedArabicWheelRetainsTheRequestedTypeSizeAtEverySelection() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       val context = ContextThemeWrapper(runner.targetContext, inputDialogTheme(true))
@@ -283,10 +287,10 @@ class InputDialogThemeTest {
         val ink = Rect()
         editor.paint.getTextBounds(label, 0, label.length, ink)
         ink.offset(0, editor.top + editor.baseline)
-        val half = (24 * density).toInt()
-        val center = wheel.height / 2
-        assertTrue("The selected $label must clear the upper divider: $ink", ink.top > center - half)
-        assertTrue("The selected $label must clear the lower divider: $ink", ink.bottom < center + half)
+        val requested = kotlin.math.ceil(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, role.size.toFloat(), context.resources.displayMetrics))
+        assertEquals(requested, editor.textSize, 0f)
+        assertEquals(label, editor.text.toString())
+        assertTrue(ink.height() > 0)
       }
     }
   }
@@ -322,38 +326,33 @@ class InputDialogThemeTest {
   }
 
 
-  @Test fun compactMenuEnlargesOnlyWhenAWordExceedsTheMaterialWidthCap() {
+  @Test fun compactMenuKeepsTheMaterialWidthCapAndPaddingForLongAndShortWords() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       val context = ContextThemeWrapper(runner.targetContext, inputDialogTheme(false))
       val density = context.resources.displayMetrics.density
       val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
       for (direction in listOf(View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL)) {
-        val menu = MaterialMenuButton(context).apply {
-          layoutDirection = direction
-          setIconResource(Material.drawable.mtrl_dropdown_arrow)
-          iconGravity = MaterialButton.ICON_GRAVITY_TEXT_END
+        val menu = materialInputButton(context)
+        val peer = MaterialButton(context)
+        FrameLayout(context).apply { addView(menu); addView(peer) }
+        for (label in listOf("Recommended", "Near me")) {
+          for (button in listOf(menu, peer)) {
+            button.layoutDirection = direction
+            button.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 47f)
+            button.text = label
+            button.measure(View.MeasureSpec.makeMeasureSpec((380 * density).toInt(), View.MeasureSpec.AT_MOST), free)
+            button.layout(0, 0, button.measuredWidth, button.measuredHeight)
+          }
+          assertEquals(peer.maxWidth, menu.maxWidth)
+          assertEquals(peer.paddingStart, menu.paddingStart)
+          assertEquals(peer.paddingEnd, menu.paddingEnd)
+          assertEquals(peer.height, menu.height)
+          assertEquals(peer.width, menu.width)
+          assertEquals(peer.layout.lineCount, menu.layout.lineCount)
+          assertEquals(peer.layout.getEllipsisCount(0), menu.layout.getEllipsisCount(0))
+          assertEquals(peer.icon, menu.icon)
         }
-        FrameLayout(context).addView(menu)
-        val cap = menu.maxWidth
-        val themedStart = menu.paddingStart
-        val themedEnd = menu.paddingEnd
-        menu.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 47f)
-        menu.text = "Recommended"
-        menu.fitLabel()
-        menu.measure(View.MeasureSpec.makeMeasureSpec((380 * density).toInt(), View.MeasureSpec.AT_MOST), free)
-        menu.layout(0, 0, menu.measuredWidth, menu.measuredHeight)
-        assertEquals(1, menu.layout.lineCount)
-        assertEquals(0, menu.layout.getEllipsisCount(0))
-        assertTrue(menu.measuredHeight >= 48 * density)
-        assertTrue(menu.measuredWidth > cap)
-        assertEquals(MaterialButton.ICON_GRAVITY_TEXT_END, menu.iconGravity)
-
-        menu.text = "Near me"
-        menu.fitLabel()
-        assertEquals(cap, menu.maxWidth)
-        assertEquals(themedStart, menu.paddingStart)
-        assertEquals(themedEnd, menu.paddingEnd)
       }
     }
   }
@@ -376,18 +375,11 @@ class InputDialogThemeTest {
       val expected = kotlin.math.ceil(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 22f, context.resources.displayMetrics))
       assertEquals(expected, title.textSize, 0.001f)
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) assertEquals(700, title.typeface.weight)
-      val pickerTitle = config.titleTypography!!.attributed(context, config.label) as Spanned
-      val paint = TextPaint()
-      pickerTitle.getSpans(0, pickerTitle.length, MetricAffectingSpan::class.java).forEach { it.updateMeasureState(paint) }
-      assertEquals(expected, paint.textSize, 0.001f)
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) assertEquals(700, paint.typeface.weight)
-      val action = MaterialTypography().apply { family = "sans-serif"; weight = "600"; size = 15.0 }
-      val localized = context.getString(android.R.string.ok)
-      val actionLabel = action.attributed(context, localized) as Spanned
-      assertEquals(localized, actionLabel.toString())
-      actionLabel.getSpans(0, actionLabel.length, MetricAffectingSpan::class.java).forEach { it.updateMeasureState(paint) }
-      assertEquals(kotlin.math.ceil(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 15f, context.resources.displayMetrics)), paint.textSize, 0.001f)
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) assertEquals(600, paint.typeface.weight)
+      val cancel = dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+      assertEquals(context.getString(android.R.string.cancel), cancel.text.toString())
+      for (label in listOf(title.text, cancel.text)) {
+        assertTrue(label !is Spanned || label.getSpans(0, label.length, MetricAffectingSpan::class.java).isEmpty())
+      }
     }
   }
 
@@ -431,7 +423,7 @@ class InputDialogThemeTest {
     }
   }
 
-  @Test fun enlargedCalendarAndClockKeepTheirTitlesAndActionsInsideTheDialog() {
+  @Test fun calendarAndClockIgnoreAuthoredTypographyAndRetainMaterialTextAppearances() {
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
       for (mode in listOf("date", "time")) {
         lateinit var picker: DialogFragment
@@ -454,15 +446,28 @@ class InputDialogThemeTest {
           val root = picker.requireView()
           val date = mode == "date"
           val title = root.findViewById<TextView>(if (date) Material.id.mtrl_picker_title_text else Material.id.header_title)
-          val next = root.findViewById<View>(if (date) Material.id.mtrl_picker_header_selection_text else Material.id.material_timepicker_view)
           fun bounds(view: View): Rect = Rect().also { assertTrue(view.getGlobalVisibleRect(it)) }
-          val heading = bounds(title)
-          assertTrue("The $mode heading must end before its content: $heading / ${bounds(next)}", heading.bottom <= bounds(next).top)
+          assertEquals("موعد البدء", title.text.toString())
+          assertTrue(title.text !is android.text.Spanned || (title.text as android.text.Spanned)
+            .getSpans(0, title.length(), android.text.style.MetricAffectingSpan::class.java).isEmpty())
+          assertEquals(title.height, bounds(title).height())
+          val reference = LayoutInflater.from(root.context).inflate(
+            if (date) Material.layout.mtrl_picker_dialog else Material.layout.material_timepicker_dialog,
+            FrameLayout(root.context), false)
+          val stock = reference.findViewById<TextView>(title.id)
+          assertEquals(stock.textSize, title.textSize, 0f)
+          assertEquals(stock.typeface, title.typeface)
           val buttons = if (date) listOf(Material.id.cancel_button, Material.id.confirm_button) else listOf(Material.id.material_timepicker_cancel_button, Material.id.material_timepicker_ok_button)
           for (id in buttons) {
             val button = root.findViewById<TextView>(id)
-            assertEquals("The entire $mode action must remain visible", button.height, bounds(button).height())
-            assertTrue("The $mode action must contain the complete label", button.layout.height <= button.height - button.compoundPaddingTop - button.compoundPaddingBottom + 1)
+            val peer = reference.findViewById<TextView>(id)
+            assertEquals(peer.textSize, button.textSize, 0f)
+            assertEquals(peer.typeface, button.typeface)
+            for (state in listOf(intArrayOf(), intArrayOf(android.R.attr.state_enabled))) {
+              assertEquals(peer.textColors.getColorForState(state, 0), button.textColors.getColorForState(state, 0))
+            }
+            assertTrue("The $mode label must remain visible", bounds(button).height() >= button.layout.height)
+            assertEquals(0, button.layout.getEllipsisCount(0))
           }
           if (!date) {
             val switch = root.findViewById<View>(Material.id.material_timepicker_mode_button)

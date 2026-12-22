@@ -4,7 +4,38 @@ import { getToken, html, useTheme, type Token } from '@thestralui/core'
 import { Svg, Circle } from '@thestralui/react-native-svg'
 import { useDirection } from '@thestralui/use-direction'
 import { GaugeLabels } from './GaugeLabels'
-import { gaugeReading, gaugeTrack, type GaugeProps } from './gaugeModel'
+import {
+  gaugeReading,
+  gaugeTrack,
+  type GaugeGroupProps,
+  type GaugeProps,
+} from './gaugeModel'
+
+export function GaugeGroup({
+  readings,
+  direction,
+  tint,
+  testID,
+  spacing,
+  minHeight,
+}: GaugeGroupProps) {
+  if (!readings.length) return null
+  return (
+    <html.div
+      data-testid={testID}
+      style={{ display: 'grid', gap: spacing, minHeight, alignContent: 'center' }}
+    >
+      {readings.map((reading, index) => (
+        <Gauge
+          key={reading.testID ?? index}
+          {...reading}
+          direction={direction}
+          tint={tint}
+        />
+      ))}
+    </html.div>
+  )
+}
 
 export function Gauge(props: GaugeProps) {
   const { label, tint, variant = 'linear', testID } = props

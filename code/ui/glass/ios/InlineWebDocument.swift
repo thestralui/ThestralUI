@@ -7,8 +7,19 @@ final class InlineWebDocument: NSObject, WKURLSchemeHandler {
   private var data = Data()
 
   func load(_ html: String, in browser: WKWebView) {
-    data = Data(html.utf8)
+    data = Data(Self.adaptiveHTML(html).utf8)
     browser.load(URLRequest(url: Self.address))
+  }
+
+  static func adaptiveHTML(_ html: String) -> String {
+    // Keep authored color-scheme metadata and the document's doctype intact.
+    if html.range(of: "color-scheme", options: .caseInsensitive) != nil { return html }
+    let directive = #"<meta name="color-scheme" content="light dark">"#
+    var document = html
+    let head = html.range(of: #"<head(?:\s[^>]*)?>"#, options: [.regularExpression, .caseInsensitive])
+    let doctype = html.range(of: #"<!doctype[^>]*>"#, options: [.regularExpression, .caseInsensitive])
+    document.insert(contentsOf: directive, at: head?.upperBound ?? doctype?.upperBound ?? html.startIndex)
+    return document
   }
 
   static func contains(_ url: URL) -> Bool {

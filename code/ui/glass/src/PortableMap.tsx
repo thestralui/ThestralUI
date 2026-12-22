@@ -1,4 +1,12 @@
-import { isAndroid, Text, View, useMessages, useTheme } from '@thestralui/core'
+import { useDrawnControl } from './drawnDesign'
+import {
+  isAndroid,
+  Text,
+  View,
+  useMessages,
+  useTheme,
+  useThemeScheme,
+} from '@thestralui/core'
 import { Image } from '@thestralui/image'
 import { Svg, Path } from '@thestralui/react-native-svg'
 import {
@@ -22,20 +30,12 @@ import {
   zoomControls,
 } from './mapProjection'
 import { formatControlMessage } from './formatControlMessage'
-import { minimumControlSize, presentationCorners } from './presentationMetrics'
-import { optionalNativeView } from './optionalNativeView'
+import { minimumControlSize } from './presentationMetrics'
 import { PresentationButton } from './PresentationButton'
 import { PresentationSurface } from './PresentationSurface'
 import { useControlTypography } from './useControlTypography'
 import { systemColorPalettes } from './systemColorPalette'
 import type { MapProps } from './systemServiceTypes'
-
-const DisabledButton = optionalNativeView(
-  isAndroid &&
-    (globalThis as any).expo?.modules?.ThestralMaterial?.disabledButtonAvailable,
-  'ThestralMaterial',
-  'MaterialDisabledButton'
-)
 
 // Keep the tip on the marker even when Android moved its hit target inward.
 // Only shift the glyph itself where it would be clipped by the map edge.
@@ -58,6 +58,7 @@ function glyphProps(x: number, y: number, size: number, tipUp: boolean) {
 }
 
 export function PortableMap(props: MapProps) {
+  if (!useDrawnControl('Map', 'PortableMap')) return null
   const { center, zoom } = props
   return (
     <MapViewport
@@ -95,6 +96,7 @@ function MapTarget({
 
 function MapViewport({
   basemap,
+  tileSource,
   center,
   height: requestedHeight = 260,
   label,
@@ -106,6 +108,7 @@ function MapViewport({
 }: MapProps) {
   const messages = useMessages()
   const theme = useTheme()
+  const palette = systemColorPalettes[useThemeScheme() ?? 'light']
   const typography = useControlTypography('caption')
   const clusterHeight = Math.max(32, typography.token.lineHeight + 4)
   // Android scales text separately from layout dimensions. Measure the painted
@@ -215,21 +218,24 @@ function MapViewport({
           />
         )}
         {!basemap &&
+          tileSource &&
           width > 0 &&
-          tileWindow(left, top, width, height, camera.zoom).map((tile) => (
-            <Image
-              key={tile.key}
-              src={tile.uri}
-              alt=""
-              aria-hidden
-              pointerEvents="none"
-              position="absolute"
-              left={tile.left}
-              top={tile.top}
-              width={tileSize}
-              height={tileSize}
-            />
-          ))}
+          tileWindow(left, top, width, height, camera.zoom, tileSource.url).map(
+            (tile) => (
+              <Image
+                key={tile.key}
+                src={tile.uri}
+                alt=""
+                aria-hidden
+                pointerEvents="none"
+                position="absolute"
+                left={tile.left}
+                top={tile.top}
+                width={tileSize}
+                height={tileSize}
+              />
+            )
+          )}
         <MapGestureFrame label={label} pan={pan} zoom={scale} />
         {width > 0 &&
           visibleMapPins(
@@ -338,9 +344,9 @@ function MapViewport({
                     fill={
                       theme.accent?.val ??
                       theme['accent-background']?.val ??
-                      systemColorPalettes.light.systemLink
+                      palette.systemLink
                     }
-                    stroke={theme.white?.val ?? systemColorPalettes.light.systemSurface}
+                    stroke={theme.white?.val ?? palette.systemSurface}
                     strokeWidth={1.5}
                     d="M12 1a9 9 0 0 0-9 9c0 6 9 16 9 16s9-10 9-16a9 9 0 0 0-9-9Zm0 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"
                   />
@@ -363,34 +369,13 @@ function MapViewport({
             const icon = (
               <Svg width={20} height={20} viewBox="0 0 20 20" aria-hidden>
                 <Path
-                  stroke={theme.color?.val ?? systemColorPalettes.light.systemLabel}
+                  stroke={theme.color?.val ?? palette.systemLabel}
                   strokeWidth={2}
                   strokeOpacity={isAndroid && disabled ? 0.38 : 1}
                   d={step === 1 ? 'M3 10h14M10 3v14' : 'M3 10h14'}
                 />
               </Svg>
             )
-            if (disabled && DisabledButton)
-              return (
-                <DisabledButton
-                  key={step}
-                  accessibilityLabel={name}
-                  accessibilityState={{ disabled: true }}
-                  importantForAccessibility="yes"
-                  style={{ width: minimumControlSize, height: minimumControlSize }}
-                >
-                  <View
-                    flex={1}
-                    backgroundColor="background"
-                    borderRadius={presentationCorners.button}
-                    alignItems="center"
-                    justifyContent="center"
-                    importantForAccessibility="no-hide-descendants"
-                  >
-                    {icon}
-                  </View>
-                </DisabledButton>
-              )
             return (
               <PresentationButton
                 key={step}
@@ -423,14 +408,7 @@ function MapViewport({
         paddingHorizontal="1"
         backgroundColor="background"
       >
-        {(
-          basemap?.attribution ?? [
-            {
-              title: '© OpenStreetMap contributors',
-              url: 'https://www.openstreetmap.org/copyright',
-            },
-          ]
-        ).map((credit) => (
+        {(basemap?.attribution ?? tileSource?.attribution ?? []).map((credit) => (
           <MapCredit key={credit.url} href={credit.url}>
             <Text {...typography.text} color="color">
               {credit.title}

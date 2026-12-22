@@ -1,4 +1,5 @@
 import Accessibility
+import Charts
 import SwiftUI
 
 @main
@@ -7,7 +8,7 @@ struct SystemChartTests {
   static func main() throws {
     let output = CommandLine.arguments.dropFirst().first.map { URL(fileURLWithPath: $0, isDirectory: true) }
     var config: [String: Any] = [
-      "label": "Busy hours", "summary": "Busiest at noon", "direction": "rtl",
+      "explicitDomain": true, "yAxisPosition": "leading", "label": "Busy hours", "summary": "Busiest at noon", "direction": "rtl",
       "xAxisLabel": "Time", "yAxisLabel": "Visits", "low": -2.0, "high": 12.0,
       "points": [["label": "Morning", "value": -2.0, "valueLabel": "−2 visits"],
                  ["label": "Noon", "value": 12.0, "valueLabel": "12 visits"]],
@@ -24,7 +25,7 @@ struct SystemChartTests {
       precondition(axis.title == "Time" && axis.categoryOrder == ["Morning", "Noon"])
       let y = descriptor.yAxis!
       precondition(y.title == "Visits" && y.range == -2...12 && y.gridlinePositions == [-2, 12])
-      precondition(y.valueDescriptionProvider(12) == "12 visits")
+      precondition(y.valueDescriptionProvider(12) == "12")
       let audio = descriptor.series[0]
       precondition(audio.isContinuous == (mark == "line" || mark == "area"))
       precondition(audio.dataPoints.map(\.label) == ["−2 visits", "12 visits"])
@@ -40,16 +41,16 @@ struct SystemChartTests {
         let context = CGContext(data: &pixels, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
           space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         context.draw(graph, in: CGRect(x: 0, y: 0, width: w, height: h))
-        var lineRows: [Int] = [], areaRows: [Int] = []
-        for row in 0..<h {
-          let pixel = 4 * (row * w + w / 2)
-          let red = Int(pixels[pixel]), blue = Int(pixels[pixel + 2])
-          if blue - red > 180 { lineRows.append(row) }
-          if (30...140).contains(blue - red) { areaRows.append(row) }
+        let solid = stride(from: 0, to: pixels.count, by: 4).filter { Int(pixels[$0 + 2]) - Int(pixels[$0]) > 180 }
+        precondition(solid.count > w * h / 20, "A stock AreaMark fills the plot down to the baseline")
+        for column in [w / 3, w / 2, 2 * w / 3] {
+          let rows = (0..<h).filter { row in
+            let offset = 4 * (row * w + column)
+            return Int(pixels[offset + 2]) - Int(pixels[offset]) > 180
+          }
+          precondition(!rows.isEmpty && rows.last! - rows.first! + 1 == rows.count,
+            "A single series must have one contiguous fill without a separate line")
         }
-        precondition(!lineRows.isEmpty && !areaRows.isEmpty)
-        precondition(min(abs(lineRows.last! - areaRows.first!), abs(lineRows.first! - areaRows.last!)) < 6,
-          "The area must end at the plotted line when the adjacent values have opposite signs")
       }
       if let output {
         try image.pngData()!.write(to: output.appendingPathComponent("\(mark).png"))
@@ -97,7 +98,7 @@ struct SystemChartTests {
       }
       let a = luminance(bg), b = luminance(rgb)
       let contrast = (max(a, b) + 0.05) / (min(a, b) + 0.05)
-      precondition(contrast >= 4.5, "Caption-sized chart axis labels must meet 4.5:1")
+      precondition(contrast >= 4.5, "Caption-sized chart axis labels must meet 4.5:1, got \(contrast) with \(rgb), background \(bg)")
       let appearance = dark ? "dark" : "light"
       if let output {
         try image.pngData()!.write(to: output.appendingPathComponent("axis-\(appearance).png"))

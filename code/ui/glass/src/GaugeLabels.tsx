@@ -1,7 +1,13 @@
+import { useDrawnControl } from './drawnDesign'
 import { Text, View } from '@thestralui/core'
 import { useControlTypography } from './useControlTypography'
 
-export function GaugeLabels({ label, text }: { label: string; text: string }) {
+export function GaugeLabels(props: Parameters<typeof GaugeLabelsContent>[0]) {
+  if (!useDrawnControl('Gauge', 'GaugeLabels')) return null
+  return <GaugeLabelsContent {...props} />
+}
+
+function GaugeLabelsContent({ label, text }: { label: string; text: string }) {
   const labelType = useControlTypography('label')
   const valueType = useControlTypography('footnote')
   return (

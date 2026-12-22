@@ -192,6 +192,13 @@
   },
   {
     "file": "code/ui/input/src/Input.native.tsx",
+    "symbol": "Input",
+    "hosts": [
+      "TextInput"
+    ]
+  },
+  {
+    "file": "code/ui/input/src/Input.native.tsx",
     "symbol": "StyledInput",
     "hosts": [
       "TextInput"
@@ -230,6 +237,13 @@
     "symbol": "PortalHostWeb",
     "hosts": [
       "div"
+    ]
+  },
+  {
+    "file": "code/ui/portal/src/Portal.native.tsx",
+    "symbol": "Portal",
+    "hosts": [
+      "Modal"
     ]
   },
   {

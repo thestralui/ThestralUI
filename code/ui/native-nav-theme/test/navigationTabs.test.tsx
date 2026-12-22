@@ -13,19 +13,45 @@ import {
   NavigationTabs,
   useNavigationStatusBarBackground,
   type NavigationTab,
-} from '../src/tabs'
+} from '../src/tabs.tsx'
+import * as Native from '../src/tabs.native'
 
 const state = vi.hoisted(() => ({
   system: true,
+  bottomAccessory: false,
   width: 390,
   fontScale: 1,
   pad: false,
   os: 'ios',
   dark: false,
-  focusSelectedTab: vi.fn(),
 }))
+vi.mock('@thestralui/web', async (load) => {
+  const api = await load<typeof import('@thestralui/web')>()
+  const getNativeCapabilities = () => ({
+    ...api.getNativeCapabilities(),
+    platform: state.os,
+    liquidGlassActive: state.bottomAccessory,
+  })
+  return {
+    ...api,
+    getNativeCapabilities,
+    resolveControl: (name) => api.resolveControl(name, getNativeCapabilities()),
+  }
+})
+vi.mock('@thestralui/native', async (load) => {
+  const actual = await load<typeof import('@thestralui/native')>()
+  const { resolveControl, controlCapabilities } = await vi.importActual<
+    typeof import('@thestralui/constants')
+  >('@thestralui/constants')
+  return {
+    ...actual,
+    controlHost: (name, view) => {
+      const entry = resolveControl(name, controlCapabilities(state.os, 26))
+      return view ?? (entry.view === 'MaterialNavigationView' ? 'section' : entry.view)
+    },
+  }
+})
 vi.mock('../src/navigationPrimitives', () => ({
-  focusSelectedTab: state.focusSelectedTab,
   Platform: {
     get OS() {
       return state.os
@@ -86,6 +112,7 @@ const router = {
     Screen: (props: { name: string }) => createElement('address', props),
   }),
   NativeTabs: Object.assign((props: PropsWithChildren) => <section {...props} />, {
+    BottomAccessory: (props: PropsWithChildren) => <footer {...props} />,
     Trigger: Object.assign((props: PropsWithChildren) => <article {...props} />, {
       Label: (props: PropsWithChildren) => <label {...props} />,
       Icon: (props: { sf: unknown }) => createElement('i', props),
@@ -102,7 +129,12 @@ vi.mock('../src/tabHosts', () => ({
   SystemSplitContent: (props: PropsWithChildren) => <summary {...props} />,
   SystemScrollContent: (props: PropsWithChildren) => <figure {...props} />,
   getTabHosts: () =>
-    state.system ? { split: { Host: 'main', Column: 'aside' } } : undefined,
+    state.system
+      ? {
+          bottomAccessory: state.bottomAccessory,
+          split: { Host: 'main', Column: 'aside' },
+        }
+      : undefined,
 }))
 
 const items: readonly NavigationTab[] = [
@@ -179,6 +211,7 @@ test('native scroll clearance preserves author insets and counts the automatic t
 beforeEach(() => {
   Object.assign(state, {
     system: true,
+    bottomAccessory: false,
     width: 390,
     fontScale: 1,
     pad: false,
@@ -188,16 +221,28 @@ beforeEach(() => {
 })
 
 test('system tabs preserve native gestures and pass local direction, icons, badges and search role', async () => {
+  state.bottomAccessory = true
   const tree = await render(
-    <NavigationTabs router={router} items={items} direction="rtl" />
+    <Native.NavigationTabs
+      router={router}
+      items={items}
+      direction="rtl"
+      minimizeBehavior="onScrollDown"
+    />
   )
   expect(tree.root.findByType('section').props).toMatchObject({
     hidden: false,
     minimizeBehavior: 'onScrollDown',
     unstable_nativeProps: { direction: 'rtl' },
   })
+  expect(tree.root.findByType(router.NativeTabs).props.labelStyle).toBeUndefined()
+  expect(tree.root.findByType(router.NativeTabs).props.tintColor).toBeUndefined()
   const [home, search] = tree.root.findAllByType('article')
   expect(home.props).toMatchObject({ testID: 'tab-home', accessibilityLabel: 'Home' })
+  expect(home.props.unstable_nativeProps.ios).toStrictEqual({
+    standardAppearance: undefined,
+    scrollEdgeAppearance: undefined,
+  })
   expect(home.props.disableScrollToTop).not.toBe(true)
   expect(home.props.disablePopToTop).not.toBe(true)
   expect(home.findByType('i').props.sf).toEqual({
@@ -215,17 +260,38 @@ test('system tabs preserve native gestures and pass local direction, icons, badg
   await act(async () => tree.unmount())
 })
 
+test('the iOS tab accessory stays inside the native host and is hidden in compatibility mode', async () => {
+  const screen = () => (
+    <Native.NavigationTabs router={router} items={items} accessory={<aside />} />
+  )
+  const tree = await render(screen())
+  expect(tree.root.findAllByType('aside')).toHaveLength(0)
+  expect(tree.root.findAllByType('footer')).toHaveLength(0)
+  state.bottomAccessory = true
+  await act(async () => tree.update(screen()))
+  expect(tree.root.findByType('footer').findByType('aside')).toBeDefined()
+  await act(async () => tree.unmount())
+})
+
 test('a caller can supply the accent of the system tab capsule', async () => {
   const tree = await render(
-    <NavigationTabs router={router} items={items} selectedTintColor="#ffffff" />
+    <Native.NavigationTabs router={router} items={items} selectedTintColor="#ffffff" />
   )
   expect(tree.root.findByType('section').props.tintColor).toBe('#ffffff')
+  const [home] = tree.root.findAllByType('article')
+  expect(home.props.unstable_nativeProps.ios).not.toHaveProperty('standardAppearance')
+  expect(home.props.unstable_nativeProps.ios).not.toHaveProperty('scrollEdgeAppearance')
   await act(async () => tree.unmount())
 })
 
 test('the icon-only header retains each native destination and its spoken label', async () => {
   const tree = await render(
-    <NavigationTabs router={router} items={items} iconOnly minimizeBehavior="never" />
+    <Native.NavigationTabs
+      router={router}
+      items={items}
+      iconOnly
+      minimizeBehavior="never"
+    />
   )
   const triggers = tree.root.findAllByType('article')
   expect(triggers.map((node) => node.props.accessibilityLabel)).toEqual(
@@ -240,9 +306,9 @@ test('the icon-only header retains each native destination and its spoken label'
 test('iPad delegates its columns to the system and restores tabs at compact widths', async () => {
   Object.assign(state, { pad: true, width: 1024 })
   const screen = () => (
-    <NavigationSplitView nativeSplitEnabled sidebar="Sidebar" direction="rtl">
-      <NavigationTabs router={router} items={items} />
-    </NavigationSplitView>
+    <Native.NavigationSplitView sidebar="Sidebar" direction="rtl">
+      <Native.NavigationTabs router={router} items={items} />
+    </Native.NavigationSplitView>
   )
   const tree = await render(screen())
   expect(tree.root.findByType('main').props).toMatchObject({
@@ -284,29 +350,25 @@ test('the companion occupies reserved space in the compact drawn tab row', async
   await act(async () => tree.unmount())
 })
 
-test('a retained Android tab hands off reader focus only when it becomes selected', async () => {
+test('switching a retained Android tab preserves reader focus and publishes only selection', async () => {
   Object.assign(state, { system: false, os: 'android' })
-  state.focusSelectedTab.mockClear()
-  const cancel = vi.fn()
-  state.focusSelectedTab.mockReturnValueOnce(cancel)
   const tree = await render(<NavigationTabs router={router} items={items} />)
-  const button = tree.root.findAllByType('address')[0].props.options.tabBarButton
-  const host = {}
+  const makeTab = tree.root.findAllByType('address')[0].props.options.tabBarButton
+  const host = { focus: vi.fn(), requestAccessibilityFocus: vi.fn() }
   const screen = (active: boolean) =>
-    button({ role: 'tab', children: 'Home', 'aria-selected': active })
+    makeTab({ role: 'tab', children: 'Home', 'aria-selected': active })
   let tab!: TestRenderer.ReactTestRenderer
   await act(async () => {
     tab = TestRenderer.create(screen(true), { createNodeMock: () => host })
   })
-  await act(async () => tab.update(screen(false)))
-  expect(state.focusSelectedTab).not.toHaveBeenCalled()
-  await act(async () => tab.update(screen(true)))
-  await act(async () => tab.update(screen(true)))
-  expect(state.focusSelectedTab).toHaveBeenCalledTimes(1)
-  expect(state.focusSelectedTab).toHaveBeenCalledWith(host)
-  expect(cancel).not.toHaveBeenCalled()
-  await act(async () => tab.update(screen(false)))
-  expect(cancel).toHaveBeenCalledTimes(1)
+  const updateTab = (selected: boolean) => act(async () => tab.update(screen(selected)))
+  for (const selected of [false, true, true, false]) {
+    await updateTab(selected)
+    const button = tab.root.findByType('pressable' as never)
+    expect(button.props.accessibilityState.selected).toBe(selected)
+    expect(host.focus).not.toHaveBeenCalled()
+    expect(host.requestAccessibilityFocus).not.toHaveBeenCalled()
+  }
   await act(async () => {
     tab.unmount()
     tree.unmount()
@@ -422,11 +484,11 @@ test('Android clips the keyboard highlight and ripple to each sidebar row', asyn
 test('requires an enabled native build before mounting optional split and scroll hosts', async () => {
   Object.assign(state, { pad: true, width: 1024 })
   const screen = (enabled: boolean) => (
-    <NavigationSplitView sidebar="Sidebar" nativeSplitEnabled={enabled}>
-      <NavigationScrollContent>
+    <Native.NavigationSplitView sidebar="Sidebar" nativeSplitEnabled={enabled}>
+      <Native.NavigationScrollContent>
         <div />
-      </NavigationScrollContent>
-    </NavigationSplitView>
+      </Native.NavigationScrollContent>
+    </Native.NavigationSplitView>
   )
   const tree = await render(screen(false))
   expect(tree.root.findAllByType('main')).toHaveLength(0)
@@ -439,19 +501,33 @@ test('requires an enabled native build before mounting optional split and scroll
 })
 
 const device = vi.hoisted(() => ({ OS: 'ios', Version: '18.6' as string | number }))
+vi.mock('@thestralui/glass', () => ({
+  isSystemGlassPlatform: () =>
+    (globalThis as any).expo?.modules?.ThestralGlass?.liquidGlassActive === true,
+}))
 vi.mock('react-native', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-native')>()),
   Platform: device,
 }))
 
-test('earlier iOS and Android do not load the system tab and split hosts', async () => {
+test('UIKit tabs keep the classic bar and offer a bottom accessory only when Liquid Glass is active', async () => {
   const { getTabHosts } = await vi.importActual<typeof import('../src/tabHosts.native')>(
     '../src/tabHosts.native'
   )
   device.OS = 'ios'
   device.Version = '18.6'
-  expect(getTabHosts()).toBeUndefined()
+  expect(getTabHosts()).toMatchObject({ bottomAccessory: false })
+  device.Version = '26.2'
+  try {
+    for (const active of [false, true]) {
+      state.bottomAccessory = active
+      expect(getTabHosts()).toMatchObject({ bottomAccessory: active })
+    }
+  } finally {
+    vi.unstubAllGlobals()
+  }
   device.OS = 'android'
+  state.os = 'android'
   device.Version = 36
   expect(getTabHosts()).toBeUndefined()
 })
@@ -625,8 +701,9 @@ test('native sidebar commands leave hardware key handling to the navigation cont
   expect(open).not.toHaveBeenCalled()
 })
 
-test('a custom caption role styles the system tab and the drawn destination label', async () => {
+test('a custom caption role styles only same-style labels and leaves UIKit alone', async () => {
   const renderTabs = (system: boolean) => {
+    const Tabs = system ? Native.NavigationTabs : NavigationTabs
     state.system = system
     return render(
       <TypographyProvider
@@ -634,16 +711,12 @@ test('a custom caption role styles the system tab and the drawn destination labe
         bodyFamily="Georgia"
         roles={{ caption: { size: 14, weight: '600', maxFontSizeMultiplier: 1.8 } }}
       >
-        <NavigationTabs router={router} items={items} />
+        <Tabs router={router} items={items} />
       </TypographyProvider>
     )
   }
   const system = await renderTabs(true)
-  expect(system.root.findByType(router.NativeTabs).props.labelStyle).toMatchObject({
-    fontFamily: 'Georgia',
-    fontSize: 14,
-    fontWeight: '600',
-  })
+  expect(system.root.findByType(router.NativeTabs).props.labelStyle).toBeUndefined()
   await act(async () => system.unmount())
   const drawn = await renderTabs(false)
   const { tabBarLabel } = drawn.root.findByType(router.Tabs).props.screenOptions
@@ -651,7 +724,7 @@ test('a custom caption role styles the system tab and the drawn destination labe
   expect(label.props).toMatchObject({
     allowFontScaling: true,
     dynamicTypeRamp: 'caption1',
-    maxFontSizeMultiplier: 1.8,
+    maxFontSizeMultiplier: 1,
   })
   expect(Object.assign({}, ...label.props.style)).toMatchObject({
     fontFamily: 'Georgia',
@@ -665,12 +738,10 @@ test('the system tab label stays inside the iPhone bar at an accessibility size'
   state.fontScale = 3.2
   const tree = await render(
     <TypographyProvider platform="ios">
-      <NavigationTabs router={router} items={items} />
+      <Native.NavigationTabs router={router} items={items} />
     </TypographyProvider>
   )
-  expect(tree.root.findByType(router.NativeTabs).props.labelStyle.fontSize).toBeCloseTo(
-    14
-  )
+  expect(tree.root.findByType(router.NativeTabs).props.labelStyle).toBeUndefined()
   await act(async () => tree.unmount())
 })
 
@@ -1041,3 +1112,202 @@ test('a covered Android pane leaves the schedule mounted and restores traversal 
     await act(async () => tree.unmount())
   }
 })
+
+test('native Material tabs honor route keys, badges and cancelled tab presses', async () => {
+  vi.resetModules()
+  state.os = 'android'
+  state.system = false
+  const path = require.resolve('expo-modules-core')
+  const previous = require.cache[path]
+  const { Module } = require('node:module')
+  const module = new Module(path)
+  module.exports = {
+    requireNativeViewManager: (moduleName: string, view: string) =>
+      moduleName === 'ThestralMaterialControls' && view === 'MaterialNavigationView'
+        ? 'section'
+        : undefined,
+  }
+  require.cache[path] = module
+  vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
+  const navigateToTab = vi.fn()
+  const emit = vi
+    .fn()
+    .mockReturnValueOnce({ defaultPrevented: true })
+    .mockReturnValue({ defaultPrevented: false })
+  let tree: TestRenderer.ReactTestRenderer | undefined
+  try {
+    const { MaterialTabs } = await import('../src/materialNavigation')
+    tree = await render(
+      <MaterialTabs
+        items={items}
+        state={{
+          index: 0,
+          routes: [
+            { name: 'home', key: 'route-1' },
+            { name: 'search', key: 'route-2' },
+          ],
+        }}
+        insets={{ bottom: 24 }}
+        navigateToTab={navigateToTab}
+        emitter={{ emit }}
+      />
+    )
+    const view = tree.root.findByType('section').props
+    expect(view.configuration).toMatchObject({
+      kind: 'tabs',
+      items: [
+        { id: 'home', systemImage: 'house.fill', selected: true, badge: '0' },
+        { id: 'search', selected: false, accessibilityLabel: 'Search' },
+      ],
+    })
+    await act(async () =>
+      view.onIntrinsicSize({ nativeEvent: { width: 411, height: 81 } })
+    )
+    expect(tree.root.findByType('section').props.style.height).toBe(81)
+    view.onAction({ nativeEvent: { id: 'search' } })
+    expect(emit).toHaveBeenCalledWith({
+      type: 'tabPress',
+      target: 'route-2',
+      canPreventDefault: true,
+    })
+    expect(navigateToTab).not.toHaveBeenCalled()
+    view.onAction({ nativeEvent: { id: 'search' } })
+    expect(navigateToTab).toHaveBeenCalledWith('route-2')
+  } finally {
+    await act(async () => tree?.unmount())
+    vi.unstubAllGlobals()
+    state.os = 'ios'
+    state.system = true
+    if (previous) require.cache[path] = previous
+    else delete require.cache[path]
+  }
+})
+
+test('native Android destinations use Material tabs, a navigation rail and a floating action', async () => {
+  state.os = 'android'
+  state.width = 1080
+  vi.resetModules()
+  const navigation = await import('../src/tabs.native')
+  const select = vi.fn(),
+    press = vi.fn()
+  const tree = await render(
+    <>
+      <navigation.NavigationTabs router={router} items={items} />
+      <navigation.NavigationSidebar
+        title="Destinations"
+        items={items}
+        selected="home"
+        onSelect={select}
+      />
+      <navigation.NavigationAccessoryButton
+        icon={<i />}
+        label="Add"
+        onPress={press}
+        symbol="plus"
+      />
+    </>
+  )
+  try {
+    const [rail, fab] = tree.root.findAllByType('section')
+    expect(rail.props.configuration).toMatchObject({
+      kind: 'rail',
+      items: [
+        { id: 'home', selected: true, badge: '0' },
+        { id: 'search', selected: false },
+      ],
+    })
+    expect(fab.props.configuration).toMatchObject({
+      kind: 'accessory',
+      items: [{ id: 'accessory', label: 'Add' }],
+    })
+    await act(async () =>
+      fab.props.onIntrinsicSize({ nativeEvent: { width: 58, height: 57 } })
+    )
+    expect(fab.props.style).toEqual({ width: 58, height: 57 })
+    rail.props.onAction({ nativeEvent: { id: 'search' } })
+    fab.props.onAction()
+    expect(select).toHaveBeenCalledExactlyOnceWith('search')
+    expect(press).toHaveBeenCalledOnce()
+    const tabs = tree.root.findByType(router.Tabs)
+    expect(tabs.props.tabBar({}).type.name).toBe('MaterialTabs')
+    expect(tree.root.findAllByType('pressable' as never)).toHaveLength(0)
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
+
+test.each(['ltr', 'rtl'] as const)(
+  'Android keeps the Material host through a %s route change, resize and hide',
+  async (direction) => {
+    state.os = 'android'
+    vi.resetModules()
+    const native = await import('../src/tabs.native')
+    const destinations = (hidden: boolean) => (
+      <native.NavigationTabs
+        router={router}
+        direction={direction}
+        items={items}
+        hidden={hidden}
+        iconOnly
+      />
+    )
+    const app = await render(destinations(false))
+    const routes = items.map((item) => ({ name: item.name, key: item.name + '-route' }))
+    const emit = vi.fn(() => ({ defaultPrevented: false }))
+    const navigateToTab = vi.fn()
+    const renderBar = (index: number, bottom: number) =>
+      app.root.findByType(router.Tabs).props.tabBar({
+        state: { index, routes },
+        insets: { bottom },
+        navigateToTab,
+        emitter: { emit },
+      })
+    const mounted = await render(renderBar(0, 24))
+    try {
+      const bar = mounted.root.findByType('section')
+      expect(bar.props.configuration).toMatchObject({
+        kind: 'tabs',
+        iconOnly: true,
+        items: [
+          { id: 'home', selected: true, systemImage: 'house.fill', badge: '0' },
+          { id: 'search', selected: false, accessibilityLabel: 'Search' },
+        ],
+      })
+      bar.props.onAction({ nativeEvent: { id: 'removed-destination' } })
+      expect(emit).not.toHaveBeenCalled()
+      bar.props.onAction({ nativeEvent: { id: 'home' } })
+      expect(emit).toHaveBeenCalledExactlyOnceWith({
+        type: 'tabPress',
+        target: 'home-route',
+        canPreventDefault: true,
+      })
+      expect(navigateToTab).not.toHaveBeenCalled()
+      bar.props.onAction({ nativeEvent: { id: 'search' } })
+      expect(navigateToTab).toHaveBeenCalledExactlyOnceWith('search-route')
+      state.dark = true
+      state.width = 732
+      await act(async () => mounted.update(renderBar(1, 36)))
+      expect(mounted.root.findByType('section')).toBe(bar)
+      expect(bar.props.configuration).toMatchObject({
+        dark: true,
+        items: [
+          { id: 'home', selected: false, systemImage: 'house' },
+          { id: 'search', selected: true, accessibilityLabel: 'Search' },
+        ],
+      })
+      expect(mounted.root.findByType('view' as never).props.style.marginBottom).toBe(36)
+      expect(mounted.root.findAllByType('pressable' as never)).toHaveLength(0)
+      await act(async () => app.update(destinations(true)))
+      // Even when hidden, an explicit renderer prevents the router's JS tab bar.
+      expect(renderBar(1, 36)).toBeNull()
+      await act(async () => app.update(destinations(false)))
+      await act(async () => mounted.update(renderBar(1, 36)))
+      expect(mounted.root.findByType('section').props.configuration.kind).toBe('tabs')
+    } finally {
+      await act(async () => {
+        mounted.unmount()
+        app.unmount()
+      })
+    }
+  }
+)

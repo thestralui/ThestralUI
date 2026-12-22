@@ -10,6 +10,6 @@ export declare function signInWithApple(): Promise<{
 } | null>;
 export declare function addWalletPass(_signedPassURL?: string): Promise<boolean>;
 export declare function chooseLivePhoto(): Promise<string | null>;
-export declare function canMakeApplePayment(): boolean;
+export declare function canMakeApplePayment(_supportedNetworks?: readonly string[]): boolean;
 export declare function authorizeApplePayment(_request: ApplePaymentRequest, _process: (payment: ApplePaymentAuthorization) => Promise<boolean>): Promise<boolean>;
 //# sourceMappingURL=SystemServices.d.ts.map

@@ -1,28 +1,34 @@
 import type { ApplePaymentRequest, ApplePaymentAuthorization } from './systemServiceTypes'
 
+type Authorization = ApplePaymentAuthorization & { authorizationID: string }
+
 export async function settleApplePayment(
   host:
     | {
-        startPayment: (
-          request: ApplePaymentRequest
-        ) => Promise<(ApplePaymentAuthorization & { authorizationID: string }) | null>
-        finishPayment: (id: string, accepted: boolean) => Promise<boolean>
+        startPayment: (request: ApplePaymentRequest) => Promise<Authorization | null>
+        cancelPayment?: (id: string) => Promise<void>
+        finishPayment: (id: string, accepted: boolean) => Promise<boolean | Authorization>
       }
     | undefined,
   request: ApplePaymentRequest,
   process: (payment: ApplePaymentAuthorization) => Promise<boolean>
 ) {
-  const authorization = await host?.startPayment(request)
-  if (!host || !authorization) return false
-  let accepted = false
-  try {
-    accepted =
-      (await process({
-        transactionIdentifier: authorization.transactionIdentifier,
-        paymentData: authorization.paymentData,
-      })) === true
-  } finally {
-    await host.finishPayment(authorization.authorizationID, accepted)
+  if (!host) return false
+  let authorization = await host.startPayment(request)
+  // PassKit can issue a new authorization after a decline without closing the sheet.
+  while (authorization) {
+    const { authorizationID, transactionIdentifier, paymentData } = authorization
+    let accepted: boolean
+    try {
+      accepted = (await process({ transactionIdentifier, paymentData })) === true
+    } catch (error) {
+      if (host.cancelPayment) await host.cancelPayment(authorizationID)
+      else await host.finishPayment(authorizationID, false)
+      throw error
+    }
+    const result = await host.finishPayment(authorizationID, accepted)
+    if (typeof result === 'boolean') return accepted && result
+    authorization = result
   }
-  return accepted
+  return false
 }

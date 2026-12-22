@@ -16,6 +16,23 @@ struct SystemSymbolTests {
     let repeated = SymbolState(name: "bookmark", trigger: "1")
     precondition(repeated.change(from: outline, effect: "replace", reduceMotion: false, crossFade: false) == nil)
     precondition(repeated.change(from: outline, effect: "pulse", reduceMotion: false, crossFade: false) == "pulse")
+    for name in ["star.fill", "heart.fill", "plus.circle.fill"] {
+      let image = UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 42))
+      let reference = UIImageView(image: image)
+      let stack = UIStackView(arrangedSubviews: [reference])
+      stack.frame = CGRect(x: 0, y: 0, width: 42, height: 42)
+      NSLayoutConstraint.activate([
+        reference.widthAnchor.constraint(equalToConstant: 42),
+        reference.heightAnchor.constraint(equalToConstant: 42)
+      ])
+      let host = UIView(frame: stack.frame)
+      let symbol = UIImageView()
+      symbol.constrainSymbol(to: host)
+      symbol.image = image
+      stack.layoutIfNeeded()
+      host.layoutIfNeeded()
+      precondition(symbol.frame == reference.frame)
+    }
     let names = ["play.fill", "speaker.slash.fill", "speaker.wave.2.fill", "person.crop.circle", "arrow.left", "arrow.right",
       "arrow.up", "arrow.up.right", "arrow.up.left", "bookmark", "bookmark.fill", "checkmark", "chevron.down", "chevron.left",
       "chevron.right", "questionmark.circle", "clock", "safari", "flame", "flame.fill", "heart", "heart.fill", "house",

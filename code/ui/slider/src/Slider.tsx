@@ -1,3 +1,4 @@
+import { guardDrawnControl } from '@thestralui/core'
 // forked from radix-ui
 
 import { composeRefs, useComposedRefs } from '@thestralui/compose-refs'
@@ -10,12 +11,13 @@ import {
   getVariableValue,
   resolveTextMetrics,
   styled,
-  useConfiguration,
+  shouldRenderNativePlatform,
   useCreateShallowSetState,
   useEvent,
   useMessages,
 } from '@thestralui/core'
 import { clamp, composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
+import { ControlInput } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import { useDirection } from '@thestralui/use-direction'
@@ -252,14 +254,12 @@ const SliderVertical = createRefComponent<View, SliderVerticalProps>(
     const [state, setState_] = React.useState(() => ({ size: 0, offset: 0 }))
     const setState = useCreateShallowSetState(setState_)
     const sliderRef = React.useRef<View>(null)
-    const { insets } = useConfiguration()
-    const insetTop = isIos ? (insets?.top ?? 0) : 0
 
     const measure = () => {
       sliderRef.current?.measure((_x, _y, _width, height, _pageX, pageY) => {
         setState({
           size: height,
-          offset: pageY + insetTop,
+          offset: pageY,
         })
       })
     }
@@ -694,6 +694,7 @@ const SliderComponent = createRefComponent(
   (props: ScopedProps<SliderProps>, forwardedRef) => {
     const {
       name,
+      native,
       min = 0,
       max = 100,
       step = 1,
@@ -862,6 +863,44 @@ const SliderComponent = createRefComponent(
       }, index)
     })
 
+    if (!isWeb && shouldRenderNativePlatform(native)) {
+      return (
+        <>
+          {values.map((current, index) => (
+            <ControlInput
+              key={index}
+              component="Slider"
+              ref={index === 0 ? composedRefs : undefined}
+              label={sliderProps['aria-label'] ?? sliderProps.accessibilityLabel ?? name}
+              testID={index === 0 ? sliderProps.testID : undefined}
+              style={sliderProps.style}
+              disabled={disabled}
+              value={current}
+              min={index > 0 ? values[index - 1] + minStepsBetweenThumbs * step : min}
+              max={
+                index < values.length - 1
+                  ? values[index + 1] - minStepsBetweenThumbs * step
+                  : max
+              }
+              step={step}
+              direction={direction}
+              onChange={(next) => {
+                valueIndexToChangeRef.current = index
+                updateValues(Number(next), index)
+              }}
+            />
+          ))}
+        </>
+      )
+    }
+    if (
+      !guardDrawnControl(
+        'Slider',
+        'same-style Slider',
+        shouldRenderNativePlatform(native) ? 'native' : 'same-style'
+      )
+    )
+      return null
     const SliderOriented = isHorizontal ? SliderHorizontal : SliderVertical
 
     return (

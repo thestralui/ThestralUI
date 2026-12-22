@@ -1,3 +1,4 @@
+import * as systemPresentation from '../sheet/src/system-presentation'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
 import { useEffect } from 'react'
@@ -24,29 +25,44 @@ afterEach(async () => {
   })
 })
 
-test('unregistered native sheets render with the custom implementation', async () => {
+test('an unregistered native sheet reports its missing module before presenting anything', () => {
+  const available = vi
+    .spyOn(systemPresentation, 'hasSystemPresentation')
+    .mockReturnValue(false)
+  try {
+    expect(() => getNativeSheet('ios')).toThrow(/Sheet on ios.*ThestralPresentation/)
+  } finally {
+    available.mockRestore()
+  }
+})
+
+test('the default iOS renderer mounts UIKit with only its content and native handle', async () => {
   let context: ReturnType<typeof useSheetContext>
   function Content() {
     context = useSheetContext()
-    return <View testID="unregistered-sheet-content" />
+    return <View testID="native-sheet-content" />
   }
   await act(async () => {
-    const tree = TestRenderer.create(
-      <ThestralUIProvider config={config} defaultTheme="light">
-        <Sheet native defaultOpen>
-          <Sheet.Container>
-            <Content />
-          </Sheet.Container>
-        </Sheet>
-      </ThestralUIProvider>
+    rendered.push(
+      TestRenderer.create(
+        <ThestralUIProvider config={config} defaultTheme="light">
+          <Sheet native defaultOpen>
+            <Sheet.Handle />
+            <Sheet.Container>
+              <Content />
+            </Sheet.Container>
+          </Sheet>
+        </ThestralUIProvider>
+      )
     )
-    rendered.push(tree)
   })
   expect(context!.open).toBe(true)
-  expect(context!.onlyShowContainer).toBe(false)
+  expect(context!.onlyShowContainer).toBe(true)
+  const host = rendered[0].root.findByType('PresentationContentView' as never)
+  expect(host.props).toMatchObject({ kind: 'sheet', open: true, showsGrabber: true })
   expect(
-    rendered[0].root
-      .findAllByProps({ testID: 'unregistered-sheet-content' })
+    host
+      .findAllByProps({ testID: 'native-sheet-content' })
       .filter((node) => typeof node.type === 'string')
   ).toHaveLength(1)
 })
@@ -177,6 +193,42 @@ test.each([
     ).toHaveLength(1)
   }
 )
+
+test('an authored handle requests a native grabber unless explicitly hidden', async () => {
+  const fixture = await mountSheet({
+    open: true,
+    snapPointsMode: 'fit',
+    snapPoints: ['fit'],
+  })
+  expect(fixture.renderer().showsGrabber).toBe(true)
+  await fixture.update({
+    open: true,
+    showsGrabber: false,
+    snapPointsMode: 'fit',
+    snapPoints: ['fit'],
+  })
+  expect(fixture.renderer().showsGrabber).toBe(false)
+})
+
+test('invalid detents warn and normalize before reaching the platform sheet', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  try {
+    const fixture = await mountSheet({
+      open: true,
+      snapPointsMode: 'percent',
+      snapPoints: [120, -2, 0, 40],
+      position: 9,
+    })
+    expect(fixture.renderer().snapPoints).toEqual([
+      { type: 'percent', value: 100 },
+      { type: 'percent', value: 40 },
+    ])
+    expect(fixture.renderer().position).toBe(1)
+    expect(warn).toHaveBeenCalledWith('Sheet ignored invalid native snap points.')
+  } finally {
+    warn.mockRestore()
+  }
+})
 
 test('native requests retain controlled values and hidden content waits for physical dismissal', async () => {
   const onOpenChange = vi.fn()

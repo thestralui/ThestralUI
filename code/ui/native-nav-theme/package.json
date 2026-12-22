@@ -60,11 +60,12 @@
   },
   "dependencies": {
     "@thestralui/glass": "workspace:*",
+    "@thestralui/native": "workspace:*",
     "@thestralui/react-native-svg": "workspace:*",
+    "@thestralui/react-native-web-lite": "workspace:*",
     "@thestralui/stacks": "workspace:*",
     "@thestralui/web": "workspace:*",
-    "sf-symbols-typescript": "^2.2.0",
-    "@thestralui/react-native-web-lite": "workspace:*"
+    "sf-symbols-typescript": "^2.2.0"
   },
   "devDependencies": {
     "@react-navigation/bottom-tabs": "8.0.0-alpha.57",

@@ -184,11 +184,17 @@ test('departing, retaining and pre-rendering a detail screen release its theme s
     expect(visible.mappers).toBeGreaterThan(before.mappers)
     expect(visible.preferences).toEqual(
       expect.arrayContaining([
-        'reduceTransparencyChanged',
+        'reduceMotionChanged',
         'darkerSystemColorsChanged',
         'screenReaderChanged',
       ])
     )
+    // UIKit observes transparency internally. A JS listener here would mean
+    // this header entered the emulated material implementation.
+    expect(visible.preferences).not.toContain('reduceTransparencyChanged')
+    expect(
+      page.root.findAll((node) => String(node.type) === 'SystemMaterialView')
+    ).toHaveLength(1)
     for (let i = 0; i < 50; i++) {
       await display('hidden')
       expect(resources()).toEqual(before)

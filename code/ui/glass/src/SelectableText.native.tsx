@@ -1,11 +1,82 @@
+import { getNativeCapabilities } from '@thestralui/constants'
 import { Text } from '@thestralui/core'
 import { Input, type InputProps } from '@thestralui/input'
+import { nativeControlView } from '@thestralui/native'
+import { useState } from 'react'
+import {
+  processColor,
+  StyleSheet,
+  type NativeSyntheticEvent,
+  type TextProps,
+} from 'react-native'
 import type { SelectableTextProps } from './interactionTypes'
-import { isSystemGlassPlatform } from './nativeAppearance'
+
+const Label = nativeControlView('SelectableText')
+
+type Size = { width: number; height: number }
+
+// Let Text resolve tokens, typography and interaction props before handing the
+// actual text to MaterialTextView. Android owns the selection and action mode.
+function AndroidSelectableText({
+  style,
+  children,
+  allowFontScaling,
+  numberOfLines,
+  accessible,
+  accessibilityLabel,
+  testID,
+  ...props
+}: TextProps) {
+  const [natural, setNatural] = useState<Size>()
+  const {
+    color,
+    fontFamily,
+    fontSize,
+    fontWeight,
+    fontStyle,
+    textAlign,
+    includeFontPadding,
+    letterSpacing,
+    lineHeight,
+    ...layout
+  } = StyleSheet.flatten(style) ?? {}
+  return (
+    <Label
+      {...props}
+      accessible={false}
+      testID={testID}
+      identifier={testID}
+      label={accessibilityLabel}
+      selectable
+      text={children}
+      ink={processColor(color)}
+      size={fontSize}
+      align={textAlign}
+      fontFamily={fontFamily}
+      typography={{
+        weight: fontWeight?.toString(),
+        italic: fontStyle === 'italic',
+        includeFontPadding,
+        spacing: letterSpacing,
+        lineHeight,
+        lines: numberOfLines,
+        scaling: allowFontScaling !== false,
+        accessible: accessible !== false,
+      }}
+      onIntrinsicSize={({ nativeEvent }: NativeSyntheticEvent<Size>) =>
+        setNatural({ width: nativeEvent.width, height: nativeEvent.height })
+      }
+      style={[
+        { maxWidth: '100%' },
+        natural ?? { width: '100%', height: fontSize ?? 14 },
+        layout,
+      ]}
+    />
+  )
+}
 
 export function SelectableText({ children, ...props }: SelectableTextProps) {
-  // Pass typography directly to the input so native line metrics resolve only once.
-  return isSystemGlassPlatform() ? (
+  return getNativeCapabilities().platform === 'ios' ? (
     <Input
       {...(props as InputProps)}
       multiline
@@ -16,7 +87,7 @@ export function SelectableText({ children, ...props }: SelectableTextProps) {
       value={children}
     />
   ) : (
-    <Text {...props} userSelect="text">
+    <Text {...props} render={<AndroidSelectableText />}>
       {children}
     </Text>
   )

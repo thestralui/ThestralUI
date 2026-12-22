@@ -53,8 +53,9 @@ struct GlassTypographyTests {
         menu.layoutIfNeeded()
         let menuFont = renderedFont(menu.titleLabel!)
         set("inline")
-        let table = input.widget as! UITableView
-        let cell = input.tableView(table, cellForRowAt: IndexPath(row: 0, section: 0))
+        let list = input.widget as! UICollectionView
+        list.layoutIfNeeded()
+        let cell = list.cellForItem(at: IndexPath(item: 0, section: 0)) as! UICollectionViewListCell
         let content = cell.contentConfiguration as! UIListContentConfiguration
         let row = content.attributedText!.attribute(.font, at: 0, effectiveRange: nil) as! UIFont
         print("\(name),\(category.rawValue),\(expected),\(glass.pointSize),\(segmentFont.pointSize),\(menuFont.pointSize),\(row.pointSize),\(wheelFont.pointSize)")

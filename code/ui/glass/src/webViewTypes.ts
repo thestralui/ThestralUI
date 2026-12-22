@@ -22,6 +22,8 @@ export type WebViewProps = {
   title: string
   /** Static HTML or an absolute HTTP(S) address. Document scripts are disabled. */
   source: WebViewSource
+  /** Enable scripts only for remote native documents. */
+  allowRemoteJavaScript?: boolean
   /**
    * Browser transport for same-origin pages when the browser withholds iframe HTTP status.
    * Return the original GET response and honor its cancellation signal. Omitting this

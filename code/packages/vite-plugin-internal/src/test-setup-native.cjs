@@ -76,3 +76,31 @@ try {
 } catch (e) {
   // @testing-library/react-native may not be installed in all test packages
 }
+
+// Component renderers use host names in place of Fabric. A test can replace
+// the entire registry before importing an entry to model an unlinked binary.
+if (process.cwd().endsWith('/code/ui/components-test')) {
+  const modules = {
+    ThestralMaterial: {},
+    ThestralMaterialControls: {},
+    ThestralGlass: { liquidGlassActive: false },
+    ExpoGlassEffect: {},
+    ThestralAppearance: {},
+    ThestralPresentation: {},
+    ThestralInteraction: {},
+    ThestralPlaces: {},
+    ThestralNavigationTypography: {},
+  }
+  globalThis.expo = {
+    modules: {
+      ...modules,
+      ThestralWebView: {},
+      ThestralBehaviours: {},
+      ThestralChart: {},
+    },
+  }
+  const path = require.resolve('expo-modules-core')
+  const bridge = new Module(path)
+  bridge.exports = { requireNativeViewManager: (module, view) => view ?? module }
+  require.cache[path] = bridge
+}

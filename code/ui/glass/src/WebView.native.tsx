@@ -1,61 +1,41 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useMessages } from '@thestralui/core'
+import { nativeControlView } from '@thestralui/native'
 import type { NativeSyntheticEvent } from 'react-native'
-import { optionalNativeView } from './optionalNativeView'
-import { WebViewFrame, type DocumentAction } from './WebViewFrame'
-import {
-  isWebAddress,
-  type WebViewProps,
-  type WebViewNavigationState,
-} from './webViewTypes'
+import type { WebViewProps, WebViewNavigationState } from './webViewTypes'
 
-const Host = optionalNativeView(
-  (globalThis as any).expo?.modules?.ThestralWebView,
-  'ThestralWebView'
-)
+const Host = nativeControlView('WebView')
 
-function Document({ source, ...props }: WebViewProps) {
-  const view = useRef<{ navigate: (action: DocumentAction) => Promise<void> }>(null)
-  const [state, setState] = useState<WebViewNavigationState>(() => ({
-    status:
-      Host && (source.html != null || isWebAddress(source.uri ?? ''))
-        ? 'loading'
-        : 'error',
-    url: source.uri ?? 'about:blank',
-    canGoBack: false,
-    canGoForward: false,
-  }))
+export function WebView({
+  source,
+  height = 360,
+  testID,
+  title,
+  labels,
+  onNavigationStateChange,
+  allowRemoteJavaScript,
+}: WebViewProps) {
+  const messages = useMessages()
   return (
-    <WebViewFrame
-      {...props}
-      state={state}
-      navigate={(action) => void view.current?.navigate(action)}
-    >
-      {Host && (
-        <Host
-          ref={view}
-          style={{ flex: 1 }}
-          source={source}
-          documentTitle={props.title}
-          onDocumentChange={({
-            nativeEvent,
-          }: NativeSyntheticEvent<WebViewNavigationState>) => setState(nativeEvent)}
-        />
-      )}
-    </WebViewFrame>
-  )
-}
-
-export function WebView(props: WebViewProps) {
-  return (
-    <Document
-      key={
-        props.source.html == null
-          ? `uri:${props.source.uri}`
-          : `html:${props.source.html}`
+    <Host
+      key={source.html == null ? 'uri:' + source.uri : 'html:' + source.html}
+      testID={testID}
+      identifier={testID}
+      style={{ height, minWidth: 0, alignSelf: 'stretch' }}
+      documentTitle={title}
+      labels={{
+        back: labels?.back ?? messages['reader.back'],
+        forward: labels?.forward ?? messages['reader.forward'],
+        retry: labels?.retry ?? messages['reader.retry'],
+        error: labels?.error ?? messages['reader.error'],
+        loading: labels?.loading ?? messages['reader.loading'],
+      }}
+      allowRemoteJavaScript={source.html == null && allowRemoteJavaScript === true}
+      source={source}
+      onDocumentChange={({ nativeEvent }: NativeSyntheticEvent<WebViewNavigationState>) =>
+        onNavigationStateChange?.(nativeEvent)
       }
-      {...props}
     />
   )
 }

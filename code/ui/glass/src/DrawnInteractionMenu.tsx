@@ -1,5 +1,13 @@
+import { useDrawnControl } from './drawnDesign'
 import { isValidElement, useId, useLayoutEffect, useRef, useState } from 'react'
-import { Text, View, isAndroid, isWeb, useConfiguration } from '@thestralui/core'
+import {
+  Text,
+  View,
+  useMessages,
+  isAndroid,
+  isWeb,
+  useConfiguration,
+} from '@thestralui/core'
 import type { AccessibilityActionEvent, GestureResponderEvent } from 'react-native'
 import { copySelection } from './copySelection'
 import { InteractionHold } from './interactionHold'
@@ -40,7 +48,15 @@ function AndroidSelection({ text }: { text: string }) {
   )
 }
 
-function DrawnInteraction({
+function DrawnInteraction(props: Parameters<typeof DrawnInteractionContent>[0]) {
+  if (
+    !useDrawnControl(props.contextMenu ? 'ContextMenu' : 'EditMenu', 'DrawnInteraction')
+  )
+    return null
+  return <DrawnInteractionContent {...props} />
+}
+
+function DrawnInteractionContent({
   children,
   contextMenu,
   accessibilityLabel,
@@ -57,6 +73,7 @@ function DrawnInteraction({
   const localID = useId()
   // Removing the last action or changing the selection retires the hold,
   // reader command and portal without taking focus away from the child.
+  const messages = useMessages()
   const parentHold = useConfiguration().androidMenuHold
   const available = !isAndroid || !!(items.length || selectedText || preview || onCommit)
   const selection = isAndroid ? selectedText : undefined
@@ -188,13 +205,13 @@ function DrawnInteraction({
   )
     actions.unshift({
       id: 'preview-commit',
-      title: commitLabel ?? 'Open',
+      title: commitLabel ?? messages['menu.open'],
       onPress: onCommit,
     })
   if (selectedText) {
     actions.unshift({
       id: 'selection-copy',
-      title: copyLabel ?? 'Copy',
+      title: copyLabel ?? messages['menu.copy'],
       onPress: () => {
         void copySelection(selectedText)
       },
@@ -210,7 +227,7 @@ function DrawnInteraction({
       if (name) names.push(name)
     }
     appendTitles(actions, names)
-    label = names.join(', ') || commitLabel || 'Menu'
+    label = names.join(', ') || commitLabel || messages['menu.label']
   }
   return (
     <View

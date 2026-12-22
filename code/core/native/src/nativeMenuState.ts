@@ -1,3 +1,4 @@
+import { nativeControlFailure, resolveControl } from '@thestralui/constants'
 import type { ComponentType } from 'react'
 
 import { createGlobalState } from './globalState'
@@ -60,4 +61,34 @@ export function registerNativeMenuAdapter(adapter: NativeMenuAdapter): void {
 
 export function getNativeMenuAdapter(): NativeMenuAdapter | null {
   return state.get().adapter
+}
+
+// Registration is an app-level design choice, independent of whether the native peer linked.
+export function usesNativeMenus(): boolean {
+  return state.get().enabled
+}
+
+export function nativeMenuSetupFailed(): void {
+  state.set({ enabled: true, adapter: null })
+  nativeControlFailure(
+    'Menu',
+    'Missing native module NativeMenuAdapter. Register Expo UI or Zeego before mounting native menus.'
+  )
+}
+
+export function requireNativeMenu(
+  name: 'Menu' | 'ContextMenuRoot'
+): NativeMenuModule | null {
+  const entry = resolveControl(name)
+  if (entry.kind !== 'native' || entry.module !== 'NativeMenuAdapter') return null
+  const adapter = getNativeMenuAdapter()
+  const module = entry.view === 'Menu' ? adapter?.Menu : adapter?.ContextMenu
+  if (!module?.Root || !module.Trigger || !module.Content || !module.Item) {
+    nativeControlFailure(
+      name,
+      'Missing native module NativeMenuAdapter. Register Expo UI or Zeego before mounting native menus.'
+    )
+    return null
+  }
+  return module
 }

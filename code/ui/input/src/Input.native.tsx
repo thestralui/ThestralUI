@@ -1,11 +1,25 @@
+import { guardDrawnControl } from '@thestralui/core'
 import React from 'react'
-import { TextInput, type TextInputProps as RNTextInputProps } from 'react-native'
+import { nativeControlView } from '@thestralui/native'
+import {
+  TextInput,
+  useColorScheme,
+  type TextInputProps as RNTextInputProps,
+} from 'react-native'
 import type { TextInputInstance } from '@thestralui/react-native-types'
-import { createStyledHOC, type GetProps, styled } from '@thestralui/core'
+import {
+  getNativeCapabilities,
+  resolveControl,
+  createStyledHOC,
+  type GetProps,
+  styled,
+} from '@thestralui/core'
 import { registerFocusable } from '@thestralui/focusable'
 import { useNativeInputRef } from '@thestralui/element'
 import { resolveMultilineInputSize, styledBody } from './shared'
 import type { InputExtraProps } from './types'
+
+const Field = nativeControlView('Input')
 
 const NativeTextInput: React.ComponentType<
   RNTextInputProps & React.RefAttributes<TextInputInstance>
@@ -30,6 +44,7 @@ export const Input = createStyledHOC(
     const {
       // Web props we need to convert
       type,
+      native,
       disabled,
       readOnly,
       id,
@@ -140,10 +155,12 @@ export const Input = createStyledHOC(
           keyboardType = 'phone-pad'
           inputMode = 'tel'
           break
-        case 'number':
-          keyboardType = 'numeric'
-          inputMode = 'numeric'
+        case 'number': {
+          const integer = Number.isInteger(Number(step)) && Number(step) > 0
+          keyboardType = integer ? 'number-pad' : 'decimal-pad'
+          inputMode = integer ? 'numeric' : 'decimal'
           break
+        }
         case 'url':
           keyboardType = 'url'
           inputMode = 'url'
@@ -246,6 +263,7 @@ export const Input = createStyledHOC(
       id,
       disabled,
       editable: !disabled && !readOnly,
+      readOnly: !!readOnly || !!disabled,
       secureTextEntry,
       keyboardType,
       keyboardAppearance,
@@ -254,7 +272,8 @@ export const Input = createStyledHOC(
       multiline,
       numberOfLines,
       selection,
-      autoComplete: autoComplete as any,
+      autoComplete:
+        autoComplete ?? (type === 'password' ? 'current-password' : undefined),
       autoFocus: autoFocusNative ?? autoFocus,
 
       // callbacks
@@ -311,6 +330,59 @@ export const Input = createStyledHOC(
       selectionColor: selectionColorProp ?? caretColor,
     }
 
+    if (type === 'password') finalProps.textContentType ??= 'password'
+    if (readOnly) finalProps.selectTextOnFocus ??= true
+    if (native) {
+      if (multiline)
+        return resolveControl('TextArea').kind === 'native' ? (
+          <NativeTextInput ref={composedRef} {...finalProps} />
+        ) : null
+      return <SystemEditor {...finalProps} ref={composedRef} />
+    }
+    if (!guardDrawnControl('Input', 'same-style Input', native ? 'native' : 'same-style'))
+      return null
     return <StyledInput ref={composedRef} {...finalProps} />
   }
 )
+
+function SystemEditor({
+  ref,
+  ...props
+}: RNTextInputProps & { ref?: React.Ref<TextInputInstance>; disabled?: boolean }) {
+  const scheme = useColorScheme()
+  const [value, setValue] = React.useState(props.defaultValue ?? '')
+  const [revision, reconcile] = React.useReducer((n: number) => n + 1, 0)
+  const android = getNativeCapabilities().platform === 'android'
+  return (
+    <Field
+      ref={ref}
+      testID={props.testID}
+      accessible={false}
+      style={[{ width: '100%', height: android ? 56 : 44 }, props.style]}
+      configuration={{
+        kind: 'text',
+        revision,
+        value: props.value ?? value,
+        testID: props.testID,
+        label: props['aria-label'] ?? props.accessibilityLabel,
+        disabled: !!props.disabled,
+        placeholder: props.placeholder,
+        autoFocus: !!props.autoFocus,
+        autoCorrect: props.autoCorrect,
+        readOnly: props.readOnly,
+        secureTextEntry: props.secureTextEntry,
+        caretHidden: props.caretHidden,
+        keyboardType: props.keyboardType,
+        textContentType: props.textContentType,
+        autoComplete: props.autoComplete,
+        ...(android && { dark: scheme === 'dark' }),
+      }}
+      onInputChange={({ nativeEvent }: { nativeEvent: { value: string } }) => {
+        if (props.disabled || props.readOnly) return
+        setValue(nativeEvent.value)
+        props.onChangeText?.(nativeEvent.value)
+        reconcile()
+      }}
+    />
+  )
+}

@@ -3,4 +3,10 @@
   <string name="thestral_color_format_error">أدخل رمز لون من ٦ خانات مثل \u2066#12AB34\u2069</string>
   <string name="thestral_stepper_decrease">تقليل %1$s</string>
   <string name="thestral_stepper_increase">زيادة %1$s</string>
+  <string name="thestral_color_red">أحمر</string>
+  <string name="thestral_color_green">أخضر</string>
+  <string name="thestral_color_blue">أزرق</string>
+  <string name="thestral_apple_pay">الدفع باستخدام Apple Pay</string>
+  <string name="thestral_apple_wallet">إضافة إلى Apple Wallet</string>
+  <string name="thestral_apple_sign_in">تسجيل الدخول باستخدام Apple</string>
 </resources>

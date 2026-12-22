@@ -1,3 +1,4 @@
+import { getNativeCapabilities } from '@thestralui/constants'
 /** Resolve a minimum reading preview for a TypographyProvider at scale 1.
  * Android converts the size and line height separately. Preserve any
  * larger native text preference and leave scaling enabled on the text.
@@ -6,7 +7,7 @@ export function getMaterialTextPreview(
   role: { size: number; leading: number },
   minimumScale: number
 ) {
-  const host = (globalThis as any).expo?.modules?.ThestralMaterial
+  const host = getNativeCapabilities().modules.ThestralMaterial
   if (!host?.previewTextSp || !Number.isFinite(minimumScale) || minimumScale <= 0) return
   const requested = role.size * minimumScale
   const font: number = host.previewTextSp(requested)
@@ -39,7 +40,7 @@ export function getMaterialChoiceInsets(
     }
   | undefined {
   const inset = role.style.padding
-  const host = (globalThis as any).expo?.modules?.ThestralMaterial
+  const host = getNativeCapabilities().modules.ThestralMaterial
   if (!inset || !text || !host?.choiceInkOffset) return
   const { size, family, weight, lineHeight, maxFontSizeMultiplier } = role
   const offset: number = host.choiceInkOffset(text, {

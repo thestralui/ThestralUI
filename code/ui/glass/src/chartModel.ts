@@ -14,6 +14,7 @@ export type ChartProps = {
   yAxisLabel: string
   mark: ChartMark
   data: readonly ChartDatum[]
+  yAxisPosition?: 'leading' | 'trailing'
   domain?: readonly [number, number]
   color?: string
   height?: number

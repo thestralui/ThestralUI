@@ -1,18 +1,12 @@
 'use client'
 
-import { View, useTheme, useThemeScheme } from '@thestralui/core'
+import { View, useThemeScheme } from '@thestralui/core'
 import { useDirection } from '@thestralui/use-direction'
-import { I18nManager, Platform, processColor } from 'react-native'
-import { optionalNativeView } from './optionalNativeView'
-import { GaugeLabels } from './GaugeLabels'
-import { gaugeReading, gaugeTrack, type GaugeProps } from './gaugeModel'
-
-const gaugeModule = Platform.OS === 'ios' ? 'ThestralGlass' : 'ThestralMaterial'
-const Track = optionalNativeView(
-  (globalThis as any).expo?.modules?.[gaugeModule]?.gaugeAvailable,
-  gaugeModule,
-  'GaugeTrackView'
-)
+import { useState } from 'react'
+import { I18nManager, processColor, type NativeSyntheticEvent } from 'react-native'
+import { nativeControlView } from '@thestralui/native'
+import { getNativeCapabilities, resolveControl } from '@thestralui/constants'
+import { gaugeReading, type GaugeGroupProps, type GaugeProps } from './gaugeModel'
 
 // React Native converts Android ranges to signed integers, then floats.
 // Keep exact public units where possible and otherwise use the Material
@@ -26,15 +20,63 @@ function fitsReaderRange(value: number) {
   )
 }
 
+const Track = nativeControlView('Gauge')
+const GroupTrack = nativeControlView('GaugeGroup')
+
+// A single SwiftUI stack preserves fractional text baselines between readings.
+// Material exposes each range as its own native accessibility node.
+export function GaugeGroup(props: GaugeGroupProps) {
+  const { readings, spacing, minHeight, testID, tint } = props
+  const direction = useDirection(props.direction, I18nManager.isRTL ? 'rtl' : 'ltr')
+  const entry = resolveControl('GaugeGroup')
+  if (entry.kind !== 'native' || !readings.length) return null
+  if (entry.module === 'react-native') {
+    return (
+      <View testID={testID} style={{ gap: spacing, minHeight, justifyContent: 'center' }}>
+        {readings.map((reading, index) => (
+          <Gauge
+            key={reading.testID ?? index}
+            {...reading}
+            direction={direction}
+            tint={tint}
+          />
+        ))}
+      </View>
+    )
+  }
+  return (
+    <GroupTrack
+      testID={testID}
+      accessible={false}
+      configuration={{
+        direction,
+        spacing,
+        minHeight,
+        readings: readings.map((item) => {
+          const { fraction, text } = gaugeReading(item)
+          return {
+            fraction,
+            label: item.label,
+            currentValueLabel: text,
+            variant: item.variant,
+            testID: item.testID,
+          }
+        }),
+      }}
+      controlAccent={processColor(tint)}
+      style={{ alignSelf: 'stretch', minHeight }}
+    />
+  )
+}
+
 export function Gauge(props: GaugeProps) {
   const { label, variant = 'linear', testID } = props
   const { min, max, value, fraction, text } = gaugeReading(props)
-  const theme = useTheme()
   const scheme = useThemeScheme()
   const direction = useDirection(props.direction, I18nManager.isRTL ? 'rtl' : 'ltr')
-  const tint = props.tint ?? theme.accent?.val ?? theme.color?.val
-  const trackHeight = gaugeTrack[variant === 'capacity' ? 'capacity' : 'linear']
-  const android = Platform.OS === 'android'
+  const [measuredHeight, setMeasuredHeight] = useState<number>()
+  const initialHeight = variant === 'circular' ? 78 : variant === 'capacity' ? 38 : 34
+  const android = getNativeCapabilities().platform === 'android'
   const reading =
     android && !(fitsReaderRange(min) && fitsReaderRange(max) && fitsReaderRange(value))
       ? { min: 0, max: 10000, now: Math.round(fraction * 10000), text }
@@ -50,36 +92,25 @@ export function Gauge(props: GaugeProps) {
       gap="1.5"
       style={{ direction, alignSelf: 'stretch' }}
     >
-      <GaugeLabels label={label} text={text} />
-      {Track ? (
-        <Track
-          accessible={false}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          configuration={{ variant, fraction, scheme, direction }}
-          controlAccent={processColor(tint)}
-          style={
-            variant === 'circular'
-              ? Platform.OS === 'ios'
-                ? { alignSelf: 'flex-start', aspectRatio: 1, height: 52 }
-                : { width: 52, height: 52 }
-              : { alignSelf: 'stretch', height: 18 }
-          }
-        />
-      ) : (
-        <View
-          height={trackHeight}
-          borderRadius={trackHeight}
-          style={{
-            backgroundColor: theme.borderColor?.val,
-            overflow: 'hidden',
-          }}
-        >
-          <View
-            style={{ height: '100%', width: `${fraction * 100}%`, backgroundColor: tint }}
-          />
-        </View>
-      )}
+      <Track
+        accessible={false}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        configuration={{
+          variant,
+          fraction,
+          ...(android && { scheme }),
+          direction,
+          label,
+          currentValueLabel: text,
+        }}
+        controlAccent={processColor(props.tint)}
+        {...(android && {
+          onGaugeSize: ({ nativeEvent }: NativeSyntheticEvent<{ height: number }>) =>
+            setMeasuredHeight(nativeEvent.height),
+        })}
+        style={{ alignSelf: 'stretch', height: measuredHeight ?? initialHeight }}
+      />
     </View>
   )
 }

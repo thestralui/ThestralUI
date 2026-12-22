@@ -1,8 +1,16 @@
+import { guardDrawnControl } from '@thestralui/core'
 // forked from Radix UI
 // https://github.com/radix-ui/primitives/blob/main/packages/react/progress/src/Progress.tsx
 
 import type { ComponentSize, GetProps, SizeTokens } from '@thestralui/core'
-import { createStyledHOC, getVariableValue, isWeb, styled } from '@thestralui/core'
+import { ControlInput } from '@thestralui/core'
+import {
+  createStyledHOC,
+  getVariableValue,
+  isWeb,
+  styled,
+  shouldRenderNativePlatform,
+} from '@thestralui/core'
 import type { Scope } from '@thestralui/create-context'
 import { createContextScope } from '@thestralui/create-context'
 import { getSize } from '@thestralui/get-token'
@@ -166,6 +174,7 @@ export const ProgressFrame = styled(YStack, {
 })
 
 export interface ProgressExtraProps {
+  native?: import('@thestralui/core').NativeValue
   value?: number | null | undefined
   max?: number
   getValueLabel?(value: number, max: number): string
@@ -180,6 +189,7 @@ const Progress = withStaticProperties(
       const props: ScopedProps<ProgressProps> = propsIn
       const {
         __scopeProgress,
+        native,
         value: valueProp,
         max: maxProp,
         getValueLabel = defaultGetValueLabel,
@@ -194,6 +204,26 @@ const Progress = withStaticProperties(
       // only needed for native where we can't use percentage-based transforms
       const [width, setWidth] = useState(0)
 
+      if (!isWeb && shouldRenderNativePlatform(native)) {
+        return (
+          <ControlInput
+            component="Progress"
+            ref={forwardedRef}
+            testID={progressProps.testID}
+            label={progressProps['aria-label'] ?? progressProps.accessibilityLabel}
+            value={isValidValueNumber(valueProp, max) ? valueProp / max : 0}
+            style={progressProps.style}
+          />
+        )
+      }
+      if (
+        !guardDrawnControl(
+          'Progress',
+          'same-style Progress',
+          shouldRenderNativePlatform(native) ? 'native' : 'same-style'
+        )
+      )
+        return null
       return (
         <ProgressProvider scope={__scopeProgress} value={value} max={max} width={width}>
           <ProgressFrame

@@ -316,6 +316,12 @@ export { View, viewStaticConfig, type ViewProps, type ViewStyle } from './views/
 
 export {
   currentPlatform,
+  getNativeCapabilities,
+  onNativeControlFailure,
+  resolveControl,
+  nativeControlFailure,
+  guardDrawnControl,
+  validateNativeControls,
   getPlatformDriver,
   isAndroid,
   isBrowser,
@@ -378,3 +384,5 @@ export {
 export { useEvent, useGet } from '@thestralui/use-event'
 
 export { hooks, setupHooks } from './setupHooks'
+
+export { ControlInput } from './controlInput'
