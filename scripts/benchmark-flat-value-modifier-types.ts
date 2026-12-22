@@ -1,10 +1,9 @@
 #!/usr/bin/env bun
 
 // measures isolated JSX contextual typing for the finite one-modifier
-// value-prop type proposed in plans/v3-static-types-feasibility.md. it does not
-// measure ThestralUI's styled() variant inference or createStyledHOC graph. the
-// real-graph control in that plan shows why this result cannot establish that
-// the public prop type is viable. both arms here still run from the same
+// value-prop type. it does not measure ThestralUI's styled() variant inference
+// or createStyledHOC graph, so this result cannot establish that the public
+// prop type is viable. both arms here still run from the same
 // generated fixture and TypeScript installation so their ratio stays meaningful.
 //
 // run with `bun scripts/benchmark-flat-value-modifier-types.ts`. optional

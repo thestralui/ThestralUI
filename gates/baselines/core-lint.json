@@ -9775,22 +9775,6 @@
       "owner": "thestral-ui",
       "reason": "delay={React.useMemo(() => delay, [JSON.stringify(delay)])} — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9c23bb452dda97857a1070f5fdbdcffe9504b6ec71340c7d968b8aa66b549f75",
-      "path": "plans/v3-beta/opus-web-first-review-evidence/cssom-probe.mjs",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const ownKeys = new Set(all) — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fdd2c113dab2d40437fcfafa1e1f4038fed843da2e7791099130ccaa4d79a1f1",
-      "path": "plans/v3-beta/opus-web-first-review-evidence/html-ssr-render.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "import { createThestralUI, createTokens, ThestralUIProvider, html, View } from '@thestralui/web' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
     }
   ]
 }

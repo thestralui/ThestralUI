@@ -1,7 +1,6 @@
 // Web lowering: one program becomes one contiguous block of CSS rules.
 //
-// See plans/dom-tailwind-flat-values.md — "The program block encoding". The
-// invariants this file exists to hold:
+// The invariants this file exists to hold:
 //
 // - every condition anchors on the subject class, Tailwind-group style, so a
 //   clause is exactly ONE selector: conditions chain as `:where()` on the

@@ -1,6 +1,5 @@
 // The two serializers over a ResolvedPayload: one representation, two targets.
 //
-// See plans/dom-tailwind-flat-values.md — "the resolver's mechanical contract".
 // Web joins references as `var(--name)` so theme switches stay zero-re-render,
 // and a color opacity suffix becomes `color-mix(in srgb, var(--name) NN%,
 // transparent)`, which keeps opacity variants theme-reactive without generating

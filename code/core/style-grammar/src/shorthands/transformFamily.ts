@@ -6,10 +6,6 @@ import {
 
 // The transform family.
 //
-// See plans/dom-tailwind-flat-values.md — "The transform family" — and the
-// Transforms section of plans/react-native-style-capabilities.md for the RN
-// facts every choice here cites.
-//
 // `x`, `y`, `scale`, and `rotate` stay first-class props, each its own program
 // with independent clause replacement, which is what makes `scale="1 enter:0.9"`
 // an independently replaceable lifecycle program.

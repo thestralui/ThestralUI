@@ -1,8 +1,7 @@
 // the decision-24 standing metric: how much of test-app compiles to the
 // static fast path. run on demand:
 //   bun run test:bailout-metric
-// found/lowered/flattened/bailed come from the compiler's own LoweredModuleStats;
-// record the aggregate in plans/dom-tailwind-flat-values.md when it moves.
+// found/lowered/flattened/bailed come from the compiler's own LoweredModuleStats.
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import * as React from 'react'

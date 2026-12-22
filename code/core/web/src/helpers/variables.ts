@@ -192,8 +192,8 @@ const warnOnUnknownThemeBucket = (name: string, conf: ThestralUIInternalConfig) 
 }
 
 // sibling references that form a cycle compute to invalid CSS in the browser
-// and are unresolvable in the native fixed-point resolver. contract
-// (plans/variables.md): a key whose reference chain reaches a cycle in ANY
+// and are unresolvable in the native fixed-point resolver. contract:
+// a key whose reference chain reaches a cycle in ANY
 // effective map that can occur at runtime ({...values, ...matched theme
 // buckets, ...scheme bucket}) is dropped from all emission, in every mode, so
 // web and native stay identical regardless of the active theme. buckets can

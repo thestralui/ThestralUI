@@ -114,7 +114,7 @@ export type SkinManifest = {
   extraRegistryDependencies?: string[]
   /**
    * enforce the generics-only rule on this skin: buildItem throws if the skin
-   * source references the color scale (colorN) directly (plans/surface-levels.md).
+   * source references the color scale (colorN) directly.
    * defaults to true — the copied chrome layer (Surface, facets) and new skins
    * must style against generics so they restyle under any re-bound level. the
    * skins that intentionally reference specific palette steps for their look opt

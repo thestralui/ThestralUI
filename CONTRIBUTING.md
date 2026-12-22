@@ -68,9 +68,6 @@ the built `@thestralui/core/native-test` entry. After changing a package, run
 `bun run watch` running at the repository root while you work. Otherwise the
 test can exercise stale `dist` output instead of the source you just changed.
 
-The [V3 final conformance matrix](./plans/v3-final-conformance-matrix.md)
-records the source, dist, mixed, or artifact topology for each release gate.
-
 #### Component styles: one forward pass and one parse
 
 The component runtime traverses each authored prop, style object, variant

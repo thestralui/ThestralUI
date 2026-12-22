@@ -2,9 +2,8 @@
 //
 // This file is the contract between the value parser, the per-longhand program
 // merge engine, the compiler, and every frontend (props, Tailwind classes,
-// styled skins). See plans/dom-tailwind-flat-values.md on main — "The universal
-// value grammar" and "Programs and merging" — for the full design. The rules
-// that matter are restated here so this file can be read standalone.
+// styled skins). The rules that matter are restated here so this file can be
+// read standalone.
 //
 // Grammar:
 //

@@ -5,9 +5,8 @@
 // Why this exists: style prop types end in `| (string & {})`, so every
 // assignability test passes whether or not the token arm is present. When the
 // token literals silently drop out of a prop's union the prop still typechecks
-// and only autocomplete dies, which is how `bg` shipped with zero theme tokens
-// (see plans/v3-static-types-feasibility.md). Constituent inspection is the
-// only thing that sees it.
+// and only autocomplete dies, which is how `bg` shipped with zero theme tokens.
+// Constituent inspection is the only thing that sees it.
 //
 // Usage:
 //   node scripts/inspect-style-prop-types.mjs <file.tsx> [attr,attr,...]

@@ -107,7 +107,7 @@ module.exports = withThestralUI(config, {
   components: ['thestralui'],
   config: './src/thestralui.config.ts',
   experimental: {
-    // native fast path compiler emit (plans/native-fast-path.md). opt in per
+    // native fast path compiler emit. opt in per
     // metro session with THESTRALUI_NATIVE_FAST_PATH=1; with no engine set the
     // emitted wrapper falls back to the normal theme-hook path, so this only
     // changes behavior for cases that install @thestralui/native-registry

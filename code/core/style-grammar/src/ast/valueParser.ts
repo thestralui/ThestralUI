@@ -3,8 +3,7 @@
 //   value  := base? clause*
 //   clause := modifier (":" modifier)* ":" payload
 //
-// See plans/dom-tailwind-flat-values.md — "The universal value grammar". The
-// parser only splits: `base` and every `payload` come back as trimmed raw CSS
+// The parser only splits: `base` and every `payload` come back as trimmed raw CSS
 // component-value sequences with no interpretation and no token resolution.
 //
 // `reduceFlatValueIdentity` drives the one `scanFlatValue` lexer and owns clause

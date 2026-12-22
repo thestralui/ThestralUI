@@ -4,9 +4,8 @@
  *
  * `baseline-styled-view` in code/comparisons/thestralui-bench is the smallest
  * honest picture of what a styled component drags into an app bundle: one
- * styled View, React externalized, nothing else. plans/v3-beta/bundle-size-ledger.md
- * records how the v3 engine rewrite got it back to size. this is what keeps it
- * there.
+ * styled View, React externalized, nothing else. the v3 engine rewrite got it
+ * back to size; this is what keeps it there.
  *
  * the gate is a CEILING, not an equality. improvements pass silently, so a perf
  * or engine change that makes the bundle smaller never has to touch this file.

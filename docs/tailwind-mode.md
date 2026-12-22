@@ -202,8 +202,6 @@ Web-only remainder (passthrough, not a ThestralUI miss that we can express cross
 - gradient stops (`from-` / `via-` / `to-`), ring as extra box-shadow layers
 - selector variants the grammar does not own (`data-*`, `[&>*]`, `peer-*`, `has-*`)
 
-See `plans/v3-beta/tailwind-coverage.md` for the reason each of those stays passthrough.
-
 ## How It Works
 
 1. className string is split into individual classes

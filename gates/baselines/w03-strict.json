@@ -22977,62 +22977,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "b7cfb5897abbdf66858c859d7ff91c7ccc396caa28f9efcd451e9e135d544561",
-      "path": "plans/v3-beta/opus-web-first-review-evidence/extract-keys.ts",
-      "rule": "TS2307",
-      "owner": "thestral-ui",
-      "reason": "The benchmark imports events.ts from a former local docs checkout. Resolve it within the workspace so strict compilation can load its declarations.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e23f9853cfc108dd0fbe8985dbb35808e357c235fe416f529a3028d47a498e3e",
-      "path": "plans/v3-beta/opus-web-first-review-evidence/extract-keys.ts",
-      "rule": "TS2307",
-      "owner": "thestral-ui",
-      "reason": "The benchmark imports attributes.ts from a former local docs checkout. Resolve it within the workspace so strict compilation can load its declarations.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4c99fb0be0953c4e0d8cb7bcfd4c4062f4adc2ebef72d1d3f7fed6c777cea3c0",
-      "path": "plans/v3-beta/opus-web-first-review-evidence/extract-keys.ts",
-      "rule": "TS2868",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot find name 'Bun'. Do you need to install type definitions for Bun? Try `npm i --save-dev @types/bun` and then add 'bun' to the types field in your tsconfig.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ead13affecf96bbf8aa3618bc8e925c1680b82b75716142349cf43f53f076011",
-      "path": "plans/v3-beta/opus-web-first-review-evidence/extract-keys.ts",
-      "rule": "TS2868",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot find name 'Bun'. Do you need to install type definitions for Bun? Try `npm i --save-dev @types/bun` and then add 'bun' to the types field in your tsconfig.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d5615aace231956770e196d017be01a5c8c0844667577f4519efbbb02f1150c5",
-      "path": "plans/v3-beta/opus-web-first-review-evidence/html-ssr-render.tsx",
-      "rule": "TS18046",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. 'config' is of type 'unknown'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "29088652daa28ab0c65a2fbd4ae974127036dee18cf6082cfd692db930602b2f",
-      "path": "plans/v3-beta/opus-web-first-review-evidence/html-ssr-render.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Type 'unknown' is not assignable to type 'ThestralUIInternalConfig<GenericTokens, GenericThemes, GenericShorthands, GenericMedia, GenericAnimations, GenericFonts, GenericThestralUISettings,…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "97b393c2c3cc788d9a750c25800d5c83e720aad3714d34a45db21b629e258545",
-      "path": "plans/v3-beta/opus-web-first-review-evidence/html-ssr-render.tsx",
-      "rule": "TS2868",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot find name 'Bun'. Do you need to install type definitions for Bun? Try `npm i --save-dev @types/bun` and then add 'bun' to the types field in your tsconfig.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5b2036cfcac6aeb0f8f873502f7d5098421ed61c7a540cd7aa7506b2d805a85b",
       "path": "scripts/check-advisories.ts",
       "rule": "TS1375",

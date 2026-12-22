@@ -1,5 +1,5 @@
 /**
- * frozen size harness for plans/v3-engine-consolidation.md.
+ * frozen size harness.
  *
  * the v2 and v3 size entries import this exact workload. keep runtime-only
  * scenarios in bench.ts so performance experiments cannot move the size ruler.

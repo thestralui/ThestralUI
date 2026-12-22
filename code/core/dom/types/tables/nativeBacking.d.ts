@@ -13,7 +13,7 @@ import type { DefaultStyle, NativeBacking, NativeBackingRow } from "./types.js";
 * statically (same-module parent) or by the defined block-flow boundary rule
 * (component root). Static primitives stay hook-free; compiler-marked refs,
 * inherited text and dynamic style() clauses enter narrow runtime paths. See
-* `contract.ts` and plans/v3-dom-native-lowering-design.md.
+* `contract.ts`.
 */
 /** the module the compiler injects primitive imports from */
 export declare const NATIVE_PRIMITIVE_MODULE = "@thestralui/core/dom";

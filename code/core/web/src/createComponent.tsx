@@ -916,7 +916,7 @@ export function createComponent<
 
     // splitStyles === null === passThrough
 
-    // native fast path (experimental, plans/native-fast-path.md): eligible
+    // native fast path (experimental): eligible
     // leaves commit theme-driven style updates straight to the native tree
     // and skip the re-render. eligibility is re-evaluated every render; the
     // pushed-state cache resets every render so no native state entry can

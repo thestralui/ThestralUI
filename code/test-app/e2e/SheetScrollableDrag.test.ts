@@ -512,7 +512,7 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     // NOTE: This test verifies the OUTCOME of rubber band behavior
     // (sheet stays at position 0, no scroll happens)
     // The actual visual rubber band effect (sheet moves past top then springs back)
-    // requires video/screenshot analysis during the gesture - documented in plans/native-gestures.md
+    // requires video/screenshot analysis during the gesture
 
     // open sheet
     await element(by.id('sheet-scrollable-drag-trigger')).tap()

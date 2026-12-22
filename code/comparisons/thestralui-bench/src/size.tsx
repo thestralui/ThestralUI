@@ -1,4 +1,4 @@
-// frozen size fixture for plans/v3-engine-consolidation.md; runtime scenarios belong in index.tsx
+// frozen size fixture; runtime scenarios belong in index.tsx
 import { createRoot } from 'react-dom/client'
 import { ThestralUIProvider, View } from 'thestralui'
 import config from './thestralui.config'
