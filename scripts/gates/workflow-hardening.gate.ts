@@ -8,6 +8,7 @@ type Job = Step & { permissions?: unknown; steps?: Step[] }
 
 // Only these jobs operate on GitHub resources beyond reading the checkout.
 const grants: Record<string, readonly string[]> = {
+  'cie-block.yml/sign': ['id-token:write'],
   'release-changelog.yml/tagged-release': ['contents:write'],
   'release-lsp-binaries.yml/publish': ['packages:write'],
   'ci-registry-integrity.yml/generate': ['packages:read'],
