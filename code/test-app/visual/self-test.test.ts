@@ -4,14 +4,14 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { PNG } from 'pngjs'
 import { proveGateRejection, runFixtureGate } from '../../../scripts/gates/self-test'
-import { compareScreenshots } from '../../../scripts/gates/w09-visual.gate'
+import { compareScreenshots } from '../../../scripts/gates/visual-regression.gate'
 import { engines, families, schemes, viewports } from './matrix'
 
 test('a missing engine baseline and a seeded pixel change fail the visual checks', async () => {
   const root = await mkdtemp(join(tmpdir(), 'thestralui-visual-self-test-'))
   const visual = join(root, 'code/test-app/visual')
   const baselines = join(visual, 'baselines/darwin')
-  const gate = 'w09-visual'
+  const gate = 'visual-regression'
   try {
     await mkdir(join(root, 'scripts/gates'), { recursive: true })
     await symlink(
@@ -66,11 +66,14 @@ test('a missing engine baseline and a seeded pixel change fail the visual checks
       }
     }
     // This temporary spec compares byte buffers and requests no browser fixture.
-    const clean = runFixtureGate(root, [gate], { ...process.env, W09_CHROMIUM_ONLY: '0' })
+    const clean = runFixtureGate(root, [gate], {
+      ...process.env,
+      VISUAL_REGRESSION_CHROMIUM_ONLY: '0',
+    })
     expect(clean.status, clean.output).toBe(0)
     const limited = runFixtureGate(root, [gate], {
       ...process.env,
-      W09_CHROMIUM_ONLY: '1',
+      VISUAL_REGRESSION_CHROMIUM_ONLY: '1',
     })
     expect(limited.status, limited.output).toBe(1)
     expect(limited.output).toContain('PENDING-HOST-RUN')

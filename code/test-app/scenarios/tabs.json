@@ -1,6 +1,6 @@
 {
   "id": "tabs.select-details",
-  "fixture": "W12Tabs",
+  "fixture": "NativeCrossPlatformTabs",
   "steps": [
     {
       "act": "activate",

@@ -202,7 +202,7 @@ export function verifyBudget(b: Budget, root: string) {
     assert.deepEqual(
       json<{ id: string }[]>(profiles).filter((p) => p.id === 'low-end'),
       [json(join(root, 'code/test-app/perf/low-end-profile.json'))],
-      'W13 low-end profile differs from W12'
+      'native-timing-budgets low-end profile differs from native-cross-platform'
     )
   }
   assert.deepEqual(b.probes, probeBlobs(root), 'Probe blob mismatch: remeasure')

@@ -76,8 +76,8 @@ test('S-44, S-45 and P-31 fail the gate on a retained native module and over-ban
       "exports.platform = require('react-native').Platform.OS"
     )
     await writeFile(join(pkg, 'styles.css'), '.example { color: red }')
-    const env: NodeJS.ProcessEnv = { ...process.env, W08_BASE_DIR: base }
-    delete env.W08_BASE_REF
+    const env: NodeJS.ProcessEnv = { ...process.env, PERFORMANCE_BUDGETS_BASE_DIR: base }
+    delete env.PERFORMANCE_BUDGETS_BASE_REF
     delete env.GITHUB_ACTIONS
     const run = () => runFixtureGate(root, ['web-entries'], env)
     const record = async () => {

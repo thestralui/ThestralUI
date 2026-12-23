@@ -30,7 +30,7 @@ function collectIds(dirs: string[]) {
 export default {
   name: 'native-lanes',
   description:
-    'Validate portable scenarios, device contracts, profile ownership and Maestro flows. Run selected W12 acceptance lanes.',
+    'Validate portable scenarios, device contracts, profile ownership and Maestro flows. Run selected native cross-platform acceptance lanes.',
   async run() {
     const violations: Violation[] = []
     const notes: string[] = []
@@ -74,7 +74,7 @@ export default {
       './scripts/gates/native-lanes.test.ts',
       './scripts/gates/ios-native.test.ts',
       './scripts/native-lanes/android.test.ts',
-      './scripts/tests/w12-scenarios.test.ts',
+      './scripts/tests/native-cross-platform-scenarios.test.ts',
     ]
     for (const file of selfTests) accessSync(file)
     run(['test', ...selfTests])
@@ -85,7 +85,7 @@ export default {
         'run',
         '-c',
         '../../packages/vite-plugin-internal/src/vite.config.ts',
-        'W12Scenarios.native.test.tsx',
+        'NativeCrossPlatformScenarios.native.test.tsx',
       ],
       'code/ui/components-test',
       { ...process.env, THESTRALUI_TARGET: 'native' }
@@ -97,7 +97,7 @@ export default {
         'run',
         '-c',
         '../../packages/vite-plugin-internal/src/vite.config.ts',
-        'W12Scenarios.web.test.tsx',
+        'NativeCrossPlatformScenarios.web.test.tsx',
       ],
       'code/ui/components-test',
       {
@@ -107,26 +107,34 @@ export default {
         TEST_ENVIRONMENT: 'jsdom',
       }
     )
-    const lane = process.env.W12_LANE
+    const lane = process.env.NATIVE_CROSS_PLATFORM_LANE
     if (lane === 'maestro') {
-      const { W12_MAESTRO_ZIP, W12_MAESTRO_DIR } = process.env
+      const { NATIVE_CROSS_PLATFORM_MAESTRO_ZIP, NATIVE_CROSS_PLATFORM_MAESTRO_DIR } =
+        process.env
       assert(
-        W12_MAESTRO_ZIP && W12_MAESTRO_DIR,
+        NATIVE_CROSS_PLATFORM_MAESTRO_ZIP && NATIVE_CROSS_PLATFORM_MAESTRO_DIR,
         'Supply the Maestro archive and a fresh tool directory'
       )
-      run(['scripts/native-lanes/maestro.ts', W12_MAESTRO_ZIP, W12_MAESTRO_DIR])
+      run([
+        'scripts/native-lanes/maestro.ts',
+        NATIVE_CROSS_PLATFORM_MAESTRO_ZIP,
+        NATIVE_CROSS_PLATFORM_MAESTRO_DIR,
+      ])
     } else if (lane === 'web') {
-      run(['x', 'playwright', 'test', '-c', 'playwright.w12.config.ts'], testApp)
+      run(
+        ['x', 'playwright', 'test', '-c', 'playwright.native-cross-platform.config.ts'],
+        testApp
+      )
     } else if (lane === 'parity' || devices.some((profile) => profile === lane)) {
-      const evidence = process.env.W12_EVIDENCE_DIR
-      assert(evidence, 'W12_EVIDENCE_DIR is required for ' + lane)
+      const evidence = process.env.NATIVE_CROSS_PLATFORM_EVIDENCE_DIR
+      assert(evidence, 'NATIVE_CROSS_PLATFORM_EVIDENCE_DIR is required for ' + lane)
       if (lane === 'parity') verifyParity(process.cwd(), evidence)
       else if (lane === 'ios') run(['scripts/native-lanes/ios.ts', evidence])
       else run(['scripts/native-lanes/android.ts', lane!, evidence])
     } else {
-      assert(!lane, 'Unknown W12_LANE ' + lane)
+      assert(!lane, 'Unknown NATIVE_CROSS_PLATFORM_LANE ' + lane)
       notes.push(
-        'Ran offline checks, the RN renderer and the web DOM suite. W12_LANE selects maestro, web, ios, standard, low-end or parity. CI requires every lane.'
+        'Ran offline checks, the RN renderer and the web DOM suite. NATIVE_CROSS_PLATFORM_LANE selects maestro, web, ios, standard, low-end or parity. CI requires every lane.'
       )
     }
     return { violations, notes }

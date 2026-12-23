@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path'
 import { proveGateRejection, runFixtureGate } from './self-test'
 
 function fixture() {
-  const root = mkdtempSync(join(tmpdir(), 'w14-pack-test-'))
+  const root = mkdtempSync(join(tmpdir(), 'pkg-integrity-pack-test-'))
   const write = (path: string, contents: string) => {
     mkdirSync(dirname(join(root, path)), { recursive: true })
     writeFileSync(join(root, path), contents)

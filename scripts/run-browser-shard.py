@@ -19,7 +19,7 @@ if (
         os.sched_setaffinity(0, cores)
         print("Browser shard CPUs", *cores, flush=True)
 
-if os.environ.pop("W07_SHARE_TEST_APP", None) == "1":
+if os.environ.pop("TEST_INTEGRITY_SHARE_TEST_APP", None) == "1":
     server = Path(__file__).resolve().parents[1] / "code/test-app/with-web-server.cjs"
     os.execvp("node", ["node", str(server), *sys.argv[1:]])
 

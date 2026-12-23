@@ -208,7 +208,10 @@ function withEmbeddedCompilerFixturesSync(
   root = projectRoot,
   generate = buildCompilerFixtures
 ) {
-  const backup = join(root, 'src/usecases/.thestralui-w12-fixture-backup')
+  const backup = join(
+    root,
+    'src/usecases/.thestralui-native-cross-platform-fixture-backup'
+  )
   const paths = compilerFixtures.map(({ nativeFile }) => [
     join(root, nativeFile),
     join(backup, basename(nativeFile)),

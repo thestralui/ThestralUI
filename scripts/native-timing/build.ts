@@ -132,7 +132,7 @@ export function buildRevision(ref: string, apk: string) {
     encoding: 'utf8',
   }).trim()
   assert.match(commit, /^[a-f0-9]{40}$/)
-  const temp = mkdtempSync(join(tmpdir(), 'w13-build-')),
+  const temp = mkdtempSync(join(tmpdir(), 'native-timing-budgets-build-')),
     root = join(temp, 'tree')
   try {
     mkdirSync(root)

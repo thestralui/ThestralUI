@@ -69,7 +69,7 @@ test('Shift+Tab takes the roving group out of the tab order before focus moves',
 
 // arrow keys move focus from a timer. under load that timer can run after the
 // user has already tabbed out of the group, and focus must not jump back into it
-// (W10 T-23 flaked this way in Chromium).
+// (accessibility test T-23 flaked this way in Chromium).
 test('a late arrow-key move does not pull focus back after it left the group', async () => {
   const { getByRole } = render(
     <ThestralUIProvider config={config} defaultTheme="light">

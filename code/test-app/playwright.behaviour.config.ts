@@ -7,7 +7,7 @@ export default defineConfig({
   testMatch: [
     '**/code/test-app/tests/ComponentFixtures.test.tsx',
     '**/code/test-app/tests/CombinedFormScreen.test.tsx',
-    '**/code/test-app/tests/w10/CombinedFormReflow.w10.tsx',
+    '**/code/test-app/tests/a11y/CombinedFormReflow.a11y.tsx',
     '**/scripts/gates/i18n/CombinedFormReflow.spec.ts',
   ],
   retries: 0,

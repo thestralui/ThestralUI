@@ -164,7 +164,7 @@ test('T-14 measures fixed native frames plus hitSlop at every control size', asy
         )
       )
     )
-    const output = process.env.W10_NATIVE_FINDINGS
+    const output = process.env.A11Y_DEVICE_TARGETS_NATIVE_FINDINGS
     if (output) await writeFile(output, JSON.stringify(findings), { flag: 'wx' })
     else {
       const baseline = await loadBaseline(

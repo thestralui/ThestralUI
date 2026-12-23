@@ -37,18 +37,18 @@ if [[ -n ${STUDIO_ANDROID_CONSOLE_PORT:-} ]]; then
     kill -9 "$stale" 2>/dev/null || true
   done
 fi
-if [[ ${W12_LANE:-} == standard || ${W12_LANE:-} == low-end ]]; then
-  adb_home=$(mktemp -d "$RUNNER_TEMP/w12-adb-XXXXXX")
+if [[ ${NATIVE_CROSS_PLATFORM_LANE:-} == standard || ${NATIVE_CROSS_PLATFORM_LANE:-} == low-end ]]; then
+  adb_home=$(mktemp -d "$RUNNER_TEMP/native-cross-platform-adb-XXXXXX")
   mkdir -m 700 "$adb_home/.android"
-  export STUDIO_W12_ADB_KEY="$adb_home/.android/adbkey"
-  (umask 077; adb keygen "$STUDIO_W12_ADB_KEY")
-  printf 'W12 ADB public key SHA-256 '
-  awk '{printf "%s", $1}' "$STUDIO_W12_ADB_KEY.pub" | shasum -a 256
+  export STUDIO_NATIVE_CROSS_PLATFORM_ADB_KEY="$adb_home/.android/adbkey"
+  (umask 077; adb keygen "$STUDIO_NATIVE_CROSS_PLATFORM_ADB_KEY")
+  printf 'native-cross-platform ADB public key SHA-256 '
+  awk '{printf "%s", $1}' "$STUDIO_NATIVE_CROSS_PLATFORM_ADB_KEY.pub" | shasum -a 256
 fi
 (
   if [[ -n $adb_home ]]; then
     export HOME="$adb_home" CFFIXED_USER_HOME="$adb_home" ANDROID_SDK_HOME="$adb_home"
-    export ANDROID_USER_HOME="$adb_home/.android" ADB_VENDOR_KEYS="$STUDIO_W12_ADB_KEY"
+    export ANDROID_USER_HOME="$adb_home/.android" ADB_VENDOR_KEYS="$STUDIO_NATIVE_CROSS_PLATFORM_ADB_KEY"
   fi
   exec adb -L "tcp:localhost:$ANDROID_ADB_SERVER_PORT" --one-device "$usb_selector" server nodaemon
 ) >"$ANDROID_ADB_LOG_PATH" 2>&1 &
@@ -62,5 +62,5 @@ for ((attempt=0; attempt<30; attempt++)); do
 done
 lsof -nP -a -p "$adb_pid" -iTCP:"$ANDROID_ADB_SERVER_PORT" -sTCP:LISTEN >/dev/null
 adb devices | awk 'NR > 1 && NF { exit 1 }'
-if [[ -n $adb_home ]]; then export STUDIO_W12_ADB_PID=$adb_pid; fi
+if [[ -n $adb_home ]]; then export STUDIO_NATIVE_CROSS_PLATFORM_ADB_PID=$adb_pid; fi
 "$@"

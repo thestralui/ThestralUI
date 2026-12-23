@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# The W07 collector already supplies a disposable copy for this suite.
-if [[ -n "${W07_NEXT_FIXTURE_SOURCE:-}" ]]; then
+# The test-integrity collector already supplies a disposable copy for this suite.
+if [[ -n "${TEST_INTEGRITY_NEXT_FIXTURE_SOURCE:-}" ]]; then
   export NODE_ENV=development NEXT_TELEMETRY_DISABLED=1
   exec bun run dev:next --port "${PORT:-5005}"
 fi

@@ -1,4 +1,4 @@
-appId: com.thestralui.w12consumer
+appId: com.thestralui.nativecrossplatformconsumer
 ---
 - launchApp:
     clearState: true

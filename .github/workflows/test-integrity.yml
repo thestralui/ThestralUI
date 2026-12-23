@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: gates-w07-${{ github.event.pull_request.number || github.ref }}
+  group: gates-test-integrity-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -72,7 +72,7 @@ jobs:
         shell: bash
         run: |
           if [[ -e /sys/devices/system/cpu/cpu0/regs/identification/midr_el1 ]]; then
-            startup=$(mktemp "$RUNNER_TEMP/w07-shell-XXXXXXXX")
+            startup=$(mktemp "$RUNNER_TEMP/test-integrity-shell-XXXXXXXX")
             if [[ -r ${BASH_ENV:-} ]]; then
               printf 'source %q\n' "$BASH_ENV" > "$startup"
             fi
@@ -91,21 +91,21 @@ jobs:
         if: "!cancelled() && contains(fromJSON(steps.plan.outputs.suites), 'docs/site')"
         working-directory: docs/site
         run: |
-          PORT=19650 bun run dev > "$RUNNER_TEMP/w07-site.log" 2>&1 &
+          PORT=19650 bun run dev > "$RUNNER_TEMP/test-integrity-site.log" 2>&1 &
           curl --fail --retry 60 --retry-delay 2 --retry-connrefused http://127.0.0.1:19650/ --output /dev/null
-          echo "W07_DOCS_PORT=19650" >> "$GITHUB_ENV"
+          echo "TEST_INTEGRITY_DOCS_PORT=19650" >> "$GITHUB_ENV"
       - name: Run registered browser cases
         run: python3 scripts/run-browser-shard.py bun scripts/gates/test-reports.gate.ts shard-playwright "$SHARD"
         if: "!cancelled()"
         env:
           CI: 'true'
-          W07_SHARE_TEST_APP: '1'
+          TEST_INTEGRITY_SHARE_TEST_APP: '1'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: "!cancelled()"
         with:
-          name: w07-browser-${{ matrix.shard }}
+          name: test-integrity-browser-${{ matrix.shard }}
           overwrite: true
-          path: test-results/integrity/w07-shard
+          path: test-results/integrity/test-integrity-shard
           if-no-files-found: error
       - name: Upload browser comparison images
         if: >-
@@ -134,10 +134,10 @@ jobs:
       - uses: ./.github/actions/install
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
-          pattern: w07-browser-*
-          path: ${{ runner.temp }}/w07-browser
+          pattern: test-integrity-browser-*
+          path: ${{ runner.temp }}/test-integrity-browser
       - name: Merge all shards and verify the full browser roster
-        run: bun scripts/gates/test-reports.gate.ts merge-playwright 12 "$RUNNER_TEMP/w07-browser"
+        run: bun scripts/gates/test-reports.gate.ts merge-playwright 12 "$RUNNER_TEMP/test-integrity-browser"
       - name: Require successful shard jobs
         if: needs.browser-shards.result != 'success'
         run: exit 1

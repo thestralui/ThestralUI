@@ -9,7 +9,7 @@ import { compare } from '../lib/exceptions'
 import { proveGateRejection, runCanaryProbe } from './self-test'
 
 async function fixture(check: (root: string) => Promise<void>) {
-  const root = await mkdtemp(join(tmpdir(), 'w06-gate-'))
+  const root = await mkdtemp(join(tmpdir(), 'security-supply-chain-gate-'))
   try {
     await check(root)
   } finally {

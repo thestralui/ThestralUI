@@ -6,7 +6,10 @@
 // invoked by Object.keys); useCases[name] evaluates just that one. This avoids the
 // per-launch eval of every usecase that made Detox app relaunches slow.
 import type { ComponentType } from 'react'
-import { createWebRegistry, w12Loaders } from './w12Registry.web'
+import {
+  createWebRegistry,
+  nativeCrossPlatformLoaders,
+} from './nativeCrossPlatformRegistry.web'
 
 const loaders: Record<string, () => ComponentType<any>> = {
   AccordionFixture: () => require('../families/AccordionFixture').AccordionFixture,
@@ -73,7 +76,7 @@ const loaders: Record<string, () => ComponentType<any>> = {
   BrowserInteractionsCase: () =>
     require('./BrowserInteractionsCase').BrowserInteractionsCase,
   CombinedFormScreen: () => require('./CombinedFormScreen').CombinedFormScreen,
-  ...w12Loaders,
+  ...nativeCrossPlatformLoaders,
   MenuTriggerGroupCase: () => require('./MenuTriggerGroupCase').MenuTriggerGroupCase,
   SurfaceCase: () => require('./SurfaceCase').SurfaceCase,
   RovingFocusCase: () => require('./RovingFocusCase').RovingFocusCase,

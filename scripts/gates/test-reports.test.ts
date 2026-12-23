@@ -18,7 +18,7 @@ const root = resolve(import.meta.dir, '../..')
 const file = 'code/core/style-grammar/src/__tests__/spring.test.ts'
 
 test('the shared test-app server owns its port and preserves a failing shard', async () => {
-  const fixture = await mkdtemp(join(tmpdir(), 'w07-shared-app-'))
+  const fixture = await mkdtemp(join(tmpdir(), 'test-integrity-shared-app-'))
   try {
     await copyFile(
       join(root, 'code/test-app/with-web-server.cjs'),
@@ -39,7 +39,7 @@ test('the shared test-app server owns its port and preserves a failing shard', a
           join(fixture, 'server.cjs'),
           'node',
           '-e',
-          "require('node:fs').writeFileSync(process.argv[1], process.env.W07_TEST_APP_ORIGIN); process.exit(23)",
+          "require('node:fs').writeFileSync(process.argv[1], process.env.TEST_INTEGRITY_TEST_APP_ORIGIN); process.exit(23)",
           originFile,
         ],
         { cwd: fixture, encoding: 'utf8', timeout: 20_000 }
@@ -256,7 +256,7 @@ test('Jest produces matching first-attempt JSON and native JUnit identities', as
       ['--config', config, '--runInBand', '--json', '--outputFile', report, file],
       {
         cwd: fixture,
-        env: { ...process.env, W07_DETOX_REPORT: report },
+        env: { ...process.env, TEST_INTEGRITY_DETOX_REPORT: report },
         encoding: 'utf8',
       }
     )

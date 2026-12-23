@@ -34,18 +34,30 @@ const loaders: Record<string, () => ComponentType<any>> = {
   NativeTouchTargetsCase: () => require('./ControlSizesCase').NativeTouchTargetsCase,
   PressTargetCase: () => require('./PressTargetCase').PressTargetCase,
   CombinedFormScreen: () => require('./CombinedFormScreen').CombinedFormScreen,
-  W12Button: () => require('./W12Scenarios').W12Button,
-  W12Checkbox: () => require('./W12Scenarios').W12Checkbox,
-  W12Dialog: () => require('./W12Scenarios').W12Dialog,
-  W12ListItem: () => require('./W12Scenarios').W12ListItem,
-  W12RadioGroup: () => require('./W12Scenarios').W12RadioGroup,
-  W12Select: () => require('./W12Scenarios').W12Select,
-  W12Slider: () => require('./W12Scenarios').W12Slider,
-  W12Switch: () => require('./W12Scenarios').W12Switch,
-  W12Tabs: () => require('./W12Scenarios').W12Tabs,
-  W12Toast: () => require('./W12Scenarios').W12Toast,
-  W12Appearance: () => require('./W12Appearance.native').W12Appearance,
-  W12Field: () => require('./W12Appearance.native').W12Field,
+  NativeCrossPlatformButton: () =>
+    require('./NativeCrossPlatformScenarios').NativeCrossPlatformButton,
+  NativeCrossPlatformCheckbox: () =>
+    require('./NativeCrossPlatformScenarios').NativeCrossPlatformCheckbox,
+  NativeCrossPlatformDialog: () =>
+    require('./NativeCrossPlatformScenarios').NativeCrossPlatformDialog,
+  NativeCrossPlatformListItem: () =>
+    require('./NativeCrossPlatformScenarios').NativeCrossPlatformListItem,
+  NativeCrossPlatformRadioGroup: () =>
+    require('./NativeCrossPlatformScenarios').NativeCrossPlatformRadioGroup,
+  NativeCrossPlatformSelect: () =>
+    require('./NativeCrossPlatformScenarios').NativeCrossPlatformSelect,
+  NativeCrossPlatformSlider: () =>
+    require('./NativeCrossPlatformScenarios').NativeCrossPlatformSlider,
+  NativeCrossPlatformSwitch: () =>
+    require('./NativeCrossPlatformScenarios').NativeCrossPlatformSwitch,
+  NativeCrossPlatformTabs: () =>
+    require('./NativeCrossPlatformScenarios').NativeCrossPlatformTabs,
+  NativeCrossPlatformToast: () =>
+    require('./NativeCrossPlatformScenarios').NativeCrossPlatformToast,
+  NativeCrossPlatformAppearance: () =>
+    require('./NativeCrossPlatformAppearance.native').NativeCrossPlatformAppearance,
+  NativeCrossPlatformField: () =>
+    require('./NativeCrossPlatformAppearance.native').NativeCrossPlatformField,
   StyleCompatCase: () => require('./StyleCompatCase').StyleCompatCase,
   FirstThemeChangeCase: () => require('./FirstThemeChangeCase').FirstThemeChangeCase,
   ThemeUpdateNativeCase: () => require('./ThemeUpdateNativeCase').ThemeUpdateNativeCase,
@@ -99,7 +111,8 @@ const loaders: Record<string, () => ComponentType<any>> = {
   ThemeLevels: () => require('./ThemeLevels').ThemeLevels,
   ToastMultipleCase: () => require('./ToastMultipleCase').ToastMultipleCase,
   NestedPressExclusive: () => require('./NestedPressExclusive').NestedPressExclusive,
-  W12Interaction: () => require('./W12Interaction.native').W12Interaction,
+  NativeCrossPlatformInteraction: () =>
+    require('./NativeCrossPlatformInteraction.native').NativeCrossPlatformInteraction,
 }
 
 export const useCases: Record<string, ComponentType<any>> = {}

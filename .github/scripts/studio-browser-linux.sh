@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-case ${1:-} in w09|w10|w12) ;; *) echo "Expected w09, w10 or w12" >&2; exit 2 ;; esac
+case ${1:-} in visual-regression|a11y-device-targets|native-cross-platform) ;; *) echo "Expected visual-regression, a11y-device-targets or native-cross-platform" >&2; exit 2 ;; esac
 
 # The guest filesystem lives on the Studio's private Linux VM disk.
 socket="$HOME/.config/colima/a107/docker.sock"
@@ -27,8 +27,8 @@ image=mcr.microsoft.com/playwright@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9c
 platform=${DOCKER_DEFAULT_PLATFORM:-linux/amd64}
 workdir=/workspace
 container_args=(--shm-size=1g)
-if [[ $1 == w10 ]]; then
-  # Use the same unprivileged Ubuntu worker as the W10 Actions job.
+if [[ $1 == a11y-device-targets ]]; then
+  # Use the same unprivileged Ubuntu worker as the a11y-device-targets Actions job.
   image=a107/gh-runner@sha256:0902fc7903c617ecdd92f08223785f5ed7f5239fbb4a14a6980d3ef60976612d
   platform=linux/amd64
   workdir=/home/runner
@@ -44,8 +44,8 @@ COPYFILE_DISABLE=1 tar -cf "$metadata/history.tar" -C "$metadata" .git
 git ls-files -z | COPYFILE_DISABLE=1 tar --null -T - -cf - "@$metadata/history.tar" |
   docker --host "$DOCKER_HOST" run --rm --init -i --platform "$platform" "${container_args[@]}" \
     --env CI=true --workdir "$workdir" "$image" bash -euo pipefail -c '
-      if [[ $1 == w10 ]]; then
-        workspace=$(mktemp -d "$HOME/w10.XXXXXX")
+      if [[ $1 == a11y-device-targets ]]; then
+        workspace=$(mktemp -d "$HOME/a11y-device-targets.XXXXXX")
         cd "$workspace"
       fi
       tar --no-same-owner -xf -
@@ -53,7 +53,7 @@ git ls-files -z | COPYFILE_DISABLE=1 tar --null -T - -cf - "@$metadata/history.t
       test "$(git rev-list --count HEAD)" = 1
       test -z "$(git remote)"
       git read-tree HEAD
-      if [[ $1 != w10 ]]; then
+      if [[ $1 != a11y-device-targets ]]; then
         sed -i \
           -e "s|http://azure.ports.ubuntu.com/|https://ports.ubuntu.com/|" \
           -e "s|http://azure.archive.ubuntu.com/|https://azure.archive.ubuntu.com/|" \
@@ -74,11 +74,11 @@ git ls-files -z | COPYFILE_DISABLE=1 tar --null -T - -cf - "@$metadata/history.t
       bun install --frozen-lockfile
       bunx --no-install playwright install chromium firefox webkit
       case "$1" in
-        w09) bun run gates:visual-regression ;;
-        w10)
+        visual-regression) bun run gates:visual-regression ;;
+        a11y-device-targets)
           ulimit -c 0
           VITEST_MAX_WORKERS=1 bun run gates:a11y-device-targets:web
           ;;
-        w12) W12_LANE=web W12_HOST_BROWSERS=1 bun run gates:native-cross-platform ;;
+        native-cross-platform) NATIVE_CROSS_PLATFORM_LANE=web NATIVE_CROSS_PLATFORM_HOST_BROWSERS=1 bun run gates:native-cross-platform ;;
       esac
     ' studio-browser "$1" "$revision"

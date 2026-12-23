@@ -120,8 +120,8 @@ export async function captureTrial(
     device('logcat', '-d', '-v', 'threadtime,usec', '-s', 'UldFrameProbe:I')
   const frames = () => shell('dumpsys', 'gfxinfo', appId, 'framestats')
   const dump = () => {
-    shell('uiautomator', 'dump', '/data/local/tmp/w13-frame.xml')
-    return shell('cat', '/data/local/tmp/w13-frame.xml')
+    shell('uiautomator', 'dump', '/data/local/tmp/native-timing-budgets-frame.xml')
+    return shell('cat', '/data/local/tmp/native-timing-budgets-frame.xml')
   }
   const meta = () => save(join(dir, 'trial.json'), record)
   record.start = Date.now()

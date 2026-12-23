@@ -1,6 +1,6 @@
 {
   "id": "select.named-trigger",
-  "fixture": "W12Select",
+  "fixture": "NativeCrossPlatformSelect",
   "steps": [
     {
       "act": "activate",

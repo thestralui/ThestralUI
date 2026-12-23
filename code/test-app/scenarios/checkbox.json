@@ -1,6 +1,6 @@
 {
   "id": "checkbox.toggle",
-  "fixture": "W12Checkbox",
+  "fixture": "NativeCrossPlatformCheckbox",
   "steps": [
     {
       "expect": "checked",

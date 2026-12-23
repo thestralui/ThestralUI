@@ -11,5 +11,5 @@ plugin's declared 8.0.3 floor. The maximum pins capture stable releases as of
 2026-12-01 and should move together with their external npm lockfiles.
 
 The default browser is headless Chromium. On a host with the corresponding
-Playwright browsers installed, run `W14_BROWSER=webkit bun run gates:pkg-integrity` or
-`W14_BROWSER=firefox bun run gates:pkg-integrity` to exercise the same screens.
+Playwright browsers installed, run `PKG_INTEGRITY_BROWSER=webkit bun run gates:pkg-integrity` or
+`PKG_INTEGRITY_BROWSER=firefox bun run gates:pkg-integrity` to exercise the same screens.

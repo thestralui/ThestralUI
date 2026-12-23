@@ -16,7 +16,10 @@ import { verifyMaestroArchive } from '../native-lanes/maestro'
 import { proveGateRejection, runCanaryProbe, runFixtureGate } from './self-test'
 import { assertBundleArchives } from '../native-lanes/packed'
 import { sha256File } from '../v3-release-dry-run-lib'
-import { checkRipple, keyboardShown } from '../../code/test-app/e2e/w12/interaction'
+import {
+  checkRipple,
+  keyboardShown,
+} from '../../code/test-app/e2e/native-cross-platform/interaction'
 
 test('Maestro rejects a changed selector, malformed flow and wrong app', async () => {
   const fixture = (id: string) =>
@@ -63,7 +66,9 @@ test('cross-platform parity requires exactly one passed result for every selecte
 })
 
 test('rejects changed package bytes and missing packed roots', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'thestralui-w12-provenance-'))
+  const root = await mkdtemp(
+    join(tmpdir(), 'thestralui-native-cross-platform-provenance-')
+  )
   try {
     await mkdir(join(root, 'artifacts'))
     const tarball = join(root, 'artifacts/button.tgz')
@@ -88,18 +93,22 @@ test('rejects changed package bytes and missing packed roots', async () => {
 })
 
 test('full device qualification rejects an omitted packed consumer before boot', async () => {
-  const evidence = await mkdtemp(join(tmpdir(), 'thestralui-w12-missing-consumer-'))
+  const evidence = await mkdtemp(
+    join(tmpdir(), 'thestralui-native-cross-platform-missing-consumer-')
+  )
   try {
     for (const args of [
       ['scripts/native-lanes/ios.ts', evidence],
       ['scripts/native-lanes/android.ts', 'standard', evidence],
     ]) {
       const result = spawnSync(process.execPath, args, {
-        env: { ...process.env, W12_PACKED_CONSUMER: '', PATH: '' },
+        env: { ...process.env, NATIVE_CROSS_PLATFORM_PACKED_CONSUMER: '', PATH: '' },
         encoding: 'utf8',
       })
       expect(result.status).toBe(1)
-      expect(result.stderr).toContain('Supply the prepared W12_PACKED_CONSUMER')
+      expect(result.stderr).toContain(
+        'Supply the prepared NATIVE_CROSS_PLATFORM_PACKED_CONSUMER'
+      )
     }
   } finally {
     await rm(evidence, { recursive: true, force: true })
@@ -108,7 +117,9 @@ test('full device qualification rejects an omitted packed consumer before boot',
 
 test('missing device, journey, or substituted profile evidence fails the matrix', async () => {
   const root = process.cwd()
-  const evidence = await mkdtemp(join(tmpdir(), 'thestralui-w12-matrix-'))
+  const evidence = await mkdtemp(
+    join(tmpdir(), 'thestralui-native-cross-platform-matrix-')
+  )
   const report = (name: string, ids: string[]) =>
     JSON.stringify({
       success: true,
@@ -135,12 +146,12 @@ test('missing device, journey, or substituted profile evidence fails the matrix'
       await writeFile(join(dir, 'device.json'), JSON.stringify(data))
       await writeFile(
         join(dir, 'detox.json'),
-        report('W12Scenarios.w12.ts', readRoster(root))
+        report('NativeCrossPlatformScenarios.native-cross-platform.ts', readRoster(root))
       )
       for (const journey of journeys)
         await writeFile(
           join(dir, journey + '.json'),
-          report('W12Appearance.w12.ts', [journey])
+          report('NativeCrossPlatformAppearance.native-cross-platform.ts', [journey])
         )
     }
     verifyParity(root, evidence)
@@ -157,8 +168,8 @@ test('missing device, journey, or substituted profile evidence fails the matrix'
   }
 })
 
-test('the W00 runner rejects a stale Maestro selector in a temporary source tree', async () => {
-  const fixture = await mkdtemp(join(tmpdir(), 'thestralui-w12-flow-'))
+test('the gate runner rejects a stale Maestro selector in a temporary source tree', async () => {
+  const fixture = await mkdtemp(join(tmpdir(), 'thestralui-native-cross-platform-flow-'))
   try {
     for (const dir of ['.github', 'code', 'scripts/gates', 'scripts/native-lanes'])
       await mkdir(join(fixture, dir), { recursive: true })
@@ -179,7 +190,7 @@ test('the W00 runner rejects a stale Maestro selector in a temporary source tree
     await cp(consumer, join(fixture, consumer), { recursive: true })
     await writeFile(
       join(fixture, consumer, 'flows/Button.yaml'),
-      'appId: com.thestralui.w12consumer\n---\n- tapOn:\n    id: removed-button\n'
+      'appId: com.thestralui.nativecrossplatformconsumer\n---\n- tapOn:\n    id: removed-button\n'
     )
     const result = runFixtureGate(fixture, ['native-lanes'])
     expect(result.status).toBe(1)

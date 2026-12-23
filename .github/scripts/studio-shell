@@ -12,22 +12,22 @@ for path in "$HOME" "$TMPDIR" "$BUN_INSTALL_CACHE_DIR" "$SIM_SET" "$DERIVED_DATA
 done
 repo_root="$(cd "$(dirname "$0")/../.." && pwd -P)"
 managed=false
-if [[ ${1:-} == --managed-w10 ]]; then
+if [[ ${1:-} == --managed-a11y-device-targets ]]; then
   shift
   if [[ -n ${STUDIO_IOS_ONLY:-} || -n ${STUDIO_ANDROID_CONSOLE_PORT:-} || -n ${STUDIO_ANDROID_MAESTRO:-} ]]; then
-    echo 'W10 requires its private Detox device transport.' >&2
+    echo 'a11y-device-targets requires its private Detox device transport.' >&2
     exit 1
   fi
-  /Library/Developer/CommandLineTools/usr/bin/python3 -IB "$repo_root/.github/scripts/studio-w10-listener.py" "$@"
+  /Library/Developer/CommandLineTools/usr/bin/python3 -IB "$repo_root/.github/scripts/studio-a11y-device-targets-listener.py" "$@"
   node_bin=$(dirname "$(command -v node)")
   managed=true
-elif [[ ${STUDIO_W13_LISTENER:-} == 1 ]]; then
+elif [[ ${STUDIO_NATIVE_TIMING_BUDGETS_LISTENER:-} == 1 ]]; then
   [[ -z ${STUDIO_IOS_ONLY:-} && -z ${STUDIO_ANDROID_CONSOLE_PORT:-} && -z ${STUDIO_ANDROID_MAESTRO:-} ]]
-  /Library/Developer/CommandLineTools/usr/bin/python3 -IB "$root/ops/studio-tools/w13/listener.py" "$repo_root" "$@"
+  /Library/Developer/CommandLineTools/usr/bin/python3 -IB "$root/ops/studio-tools/native-timing-budgets/listener.py" "$repo_root" "$@"
   node_bin=$(dirname "$(command -v node)")
   managed=true
 elif [[ ${RUNNER_ENVIRONMENT:-} == self-hosted && ${RUNNER_OS:-} == macOS ]]; then
-  /Library/Developer/CommandLineTools/usr/bin/python3 -IB "$repo_root/.github/scripts/studio-w10-listener.py" "$@"
+  /Library/Developer/CommandLineTools/usr/bin/python3 -IB "$repo_root/.github/scripts/studio-a11y-device-targets-listener.py" "$@"
   node_bin=$(dirname "$(command -v node)")
   # Device discovery also needs the narrower network policy below.
   if [[ -z ${STUDIO_IOS_ONLY:-} && -z ${STUDIO_ANDROID_CONSOLE_PORT:-} ]]; then
@@ -60,7 +60,7 @@ profile='
                     (literal "/Users/AI-Test/bs-test/a107/ops/actions-runner.sh")
                     (literal "/Users/AI-Test/bs-test/a107/ops/studio-tools")
                     (literal "/Users/AI-Test/bs-test/a107/ops/studio-tools/runner.sb")
-                    (subpath "/Users/AI-Test/bs-test/a107/ops/studio-tools/w13"))
+                    (subpath "/Users/AI-Test/bs-test/a107/ops/studio-tools/native-timing-budgets"))
   ; Foundation stages atomic saves beside their destination when it cannot
   ; discover the system replacement directory, which is outside the work area.
   (deny file-read-metadata (regex #"^/private/var/folders/[^/]+/[^/]+/T/TemporaryItems$") (with no-log))

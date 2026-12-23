@@ -76,7 +76,7 @@ function zip(path: string, content: string, signature: string) {
   return apkIdentity(path)
 }
 
-const archives = mkdtempSync(join(tmpdir(), 'w13-apks-'))
+const archives = mkdtempSync(join(tmpdir(), 'native-timing-budgets-apks-'))
 afterAll(() => rmSync(archives, { recursive: true, force: true }))
 const signed = zip(join(archives, 'candidate.apk'), 'fixture', 'signed')
 const resigned = zip(join(archives, 'resigned.apk'), 'fixture', 'new signature')
@@ -86,7 +86,7 @@ const modified = zip(join(archives, 'different.apk'), 'different app', 'signed')
 function evidence<T>(
   check: (dir: string, session: Session, budget: ReturnType<typeof calibration>) => T
 ) {
-  const dir = mkdtempSync(join(tmpdir(), 'w13-test-'))
+  const dir = mkdtempSync(join(tmpdir(), 'native-timing-budgets-test-'))
   try {
     const probes = probeBlobs(root)
     const identity = signed
@@ -120,7 +120,7 @@ function evidence<T>(
     })
     const h: Hardware = {
       serial: 'emulator-5554',
-      avd: 'thestralui-w13-low-end-test',
+      avd: 'thestralui-native-timing-budgets-low-end-test',
       bootId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
       cores: '0-1',
       ramKiB: 1950000,
@@ -261,7 +261,7 @@ test('P-24 excludes competing VMs, simulators, builds and a leftover reservation
   const o = observation(100000)
   o.samples[0].contenders = ['pid 9']
   expect(() => validateObservation(o, 100001, 100900)).toThrow(/Another VM/)
-  const temp = mkdtempSync(join(tmpdir(), 'w13-lock-'))
+  const temp = mkdtempSync(join(tmpdir(), 'native-timing-budgets-lock-'))
   try {
     const lock = join(temp, 'lock'),
       dir = join(temp, 'evidence')
@@ -285,7 +285,7 @@ test('P-24 excludes competing VMs, simulators, builds and a leftover reservation
 })
 
 test('P-24 releases an uninitialized reservation when its process group lookup fails', async () => {
-  const temp = mkdtempSync(join(tmpdir(), 'w13-claim-'))
+  const temp = mkdtempSync(join(tmpdir(), 'native-timing-budgets-claim-'))
   const lock = join(temp, 'lock')
   const dir = join(temp, 'evidence')
   const originalPath = process.env.PATH
@@ -313,7 +313,7 @@ test('P-24 releases an uninitialized reservation when its process group lookup f
 })
 
 test('P-24 keeps the measurement error when leftover workers also fail the reservation', async () => {
-  const temp = mkdtempSync(join(tmpdir(), 'w13-leftover-'))
+  const temp = mkdtempSync(join(tmpdir(), 'native-timing-budgets-leftover-'))
   const lock = join(temp, 'lock')
   const dir = join(temp, 'evidence')
   const originalPath = process.env.PATH
@@ -415,8 +415,8 @@ test('P-27/T-34 rejects missing, interrupted, duplicated or substituted trial ev
     expect(() => verifySession(dir, b)).toThrow(/press-frames/)
   }))
 
-test('W00 CLI fails after a pinned fixture edit in a temporary plain source tree', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'w13-gate-'))
+test('gate runner CLI fails after a pinned fixture edit in a temporary plain source tree', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'native-timing-budgets-gate-'))
   try {
     for (const path of Object.keys(probeBlobs(root)).concat([
       budgetPath,
@@ -432,7 +432,11 @@ test('W00 CLI fails after a pinned fixture edit in a temporary plain source tree
     const run = () =>
       spawnSync(process.execPath, [join(root, 'scripts/gates/run.ts'), 'native-timing'], {
         cwd: dir,
-        env: { ...process.env, W13_EVIDENCE_DIR: '', W13_BASE_REF: '' },
+        env: {
+          ...process.env,
+          NATIVE_TIMING_BUDGETS_EVIDENCE_DIR: '',
+          NATIVE_TIMING_BUDGETS_BASE_REF: '',
+        },
         encoding: 'utf8',
       })
     expect(run().status).toBe(0)
@@ -445,8 +449,8 @@ test('W00 CLI fails after a pinned fixture edit in a temporary plain source tree
   }
 })
 
-test('W08 evidence rejects missing, overlapping and contaminated browser trials without launching Chromium', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'w13-web-test-'))
+test('performance-budgets evidence rejects missing, overlapping and contaminated browser trials without launching Chromium', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'native-timing-budgets-web-test-'))
   try {
     save(join(dir, 'reservation.json'), { host: 'unit-test', started: 100000 })
     for (let i = 1; i <= 3; i++) {

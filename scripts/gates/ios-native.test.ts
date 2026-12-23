@@ -22,7 +22,9 @@ test('embedded builds restore edited and absent fixture sources on success and f
   const {
     withEmbeddedCompilerFixturesSync,
   } = require('../../code/test-app/e2e/compiler-fixtures')
-  const root = mkdtempSync(join(tmpdir(), 'thestralui-w12-fixture-test-'))
+  const root = mkdtempSync(
+    join(tmpdir(), 'thestralui-native-cross-platform-fixture-test-')
+  )
   const dir = join(root, 'src/usecases')
   mkdirSync(dir, { recursive: true })
   const originals = ['CompilerExtraction.native.tsx', 'CompilerTernaryActive.native.tsx']
@@ -55,7 +57,7 @@ test('embedded builds restore edited and absent fixture sources on success and f
 test('iPhone qualification rejects a different runtime, model, device or boot state', () => {
   const phone = {
     udid: 'owned',
-    name: 'thestralui-w12-seed',
+    name: 'thestralui-native-cross-platform-seed',
     state: 'Booted',
     deviceTypeIdentifier: 'com.apple.CoreSimulator.SimDeviceType.iPhone-17',
     isAvailable: true,
@@ -64,7 +66,7 @@ test('iPhone qualification rejects a different runtime, model, device or boot st
     devices: { ['com.apple.CoreSimulator.SimRuntime.iOS-' + version]: [device] },
   })
   const inspect = (list: ReturnType<typeof inventory>) =>
-    assertDevice(list, 'owned', 'thestralui-w12-seed', 'Booted')
+    assertDevice(list, 'owned', 'thestralui-native-cross-platform-seed', 'Booted')
   inspect(inventory())
   for (const change of [
     { name: 'personal iPhone' },
@@ -109,7 +111,9 @@ test('toolchain qualification rejects Xcode drift and local or lockfile CocoaPod
 })
 
 test('changed installed bundle and retained application documents fail qualification', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'thestralui-w12-ios-fixture-'))
+  const root = mkdtempSync(
+    join(tmpdir(), 'thestralui-native-cross-platform-ios-fixture-')
+  )
   try {
     for (const dir of ['candidate', 'installed', 'Documents']) mkdirSync(join(root, dir))
     const candidate = join(root, 'candidate/main.jsbundle')

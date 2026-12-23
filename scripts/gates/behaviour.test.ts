@@ -42,10 +42,14 @@ test('the behaviour CLI rejects a confirmation that no longer publishes its rece
     const fixture = join(root, screen)
     await mkdir(join(root, 'code/test-app/src/usecases'), { recursive: true })
     await cp(join(repo, screen), fixture)
-    for (const path of ['scenarios', 'src/usecases/W12Scenarios.tsx', 'tsconfig.json']) {
+    for (const path of [
+      'scenarios',
+      'src/usecases/NativeCrossPlatformScenarios.tsx',
+      'tsconfig.json',
+    ]) {
       await symlink(join(repo, 'code/test-app', path), join(root, 'code/test-app', path))
     }
-    const rendererEnv = { ...process.env, W15_BROWSER_PROJECT: '' }
+    const rendererEnv = { ...process.env, BROWSER_BEHAVIOUR_PROJECT: '' }
     const clean = runFixtureGate(root, ['behaviour'], rendererEnv)
     expect(clean.status, clean.output).toBe(0)
 

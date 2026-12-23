@@ -24,7 +24,7 @@ import {
 } from '../lib/exceptions'
 import { sourceRevision } from '../lib/source-revision.mjs'
 import { rosterSuites, type Runner } from './roster-suites'
-import { buildNextFixture } from './w09-next.gate'
+import { buildNextFixture } from './visual-regression-next.gate'
 import {
   browserCases,
   stampReport,
@@ -204,7 +204,7 @@ function executeSuites(
 ) {
   const revision = sourceRevision(root)
   const reports = reportDirectory(root, runner)
-  const archive = join(root, 'test-results/integrity/w07-shard')
+  const archive = join(root, 'test-results/integrity/test-integrity-shard')
   if (shard) mkdirSync(archive)
   const evidence: Evidence[] = []
   const manifest: { suite: string; testDir: string; digest: string }[] = []
@@ -227,7 +227,7 @@ function executeSuites(
       !shard ||
       (packagePath !== 'code/test-app' && packagePath !== 'code/test-app/visual')
     )
-      delete env.W07_TEST_APP_ORIGIN
+      delete env.TEST_INTEGRITY_TEST_APP_ORIGIN
     const args = [
       ...options,
       ...(configuredBrowser && !files.length
@@ -277,7 +277,7 @@ function executeSuites(
       Object.assign(env, {
         PLAYWRIGHT_JSON_OUTPUT_FILE: raw,
         ...(shard && { PLAYWRIGHT_BLOB_OUTPUT_FILE: join(archive, count + '.zip') }),
-        W07_SCREENSHOTS_DIR: join(reports, 'screenshots'),
+        TEST_INTEGRITY_SCREENSHOTS_DIR: join(reports, 'screenshots'),
       })
     }
     const nativeVitest =
@@ -324,11 +324,11 @@ function executeSuites(
           'node_modules'
         )
         if (existsSync(modules)) symlinkSync(modules, join(cwd, 'node_modules'), 'dir')
-        Object.assign(env, { W07_NEXT_FIXTURE_SOURCE: suite.cwd })
+        Object.assign(env, { TEST_INTEGRITY_NEXT_FIXTURE_SOURCE: suite.cwd })
       }
       const production = { ...env, NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1' }
       if (packagePath === 'scripts/gates/fixtures/next') {
-        // The fixture starts `node_modules/next` from a production build, as w09-next does.
+        // The fixture starts `node_modules/next` from a production build, as visual-regression-next does.
         buildNextFixture(root, { cwd, env: production, stdio: 'inherit' })
       }
       if (packagePath === 'code/starters/monorepos/expo-next/apps/next') {
@@ -454,7 +454,7 @@ async function mergeBrowsers(root: string, total: number, input: string) {
   assert.equal(readdirSync(input).length, total, 'Incorrect number of shard artifacts')
   for (let current = 1; current <= total; current++) {
     const shard = { current, total }
-    const directory = join(input, 'w07-browser-' + current)
+    const directory = join(input, 'test-integrity-browser-' + current)
     const manifest = json(join(directory, 'shard.json'))
     assert.deepEqual(manifest.revision, revision, 'Shard source revision changed')
     assert.deepEqual(manifest.shard, shard, 'Incorrect shard identity')

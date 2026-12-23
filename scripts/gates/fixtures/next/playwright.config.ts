@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test'
 
-const port = Number(process.env.W09_NEXT_PORT ?? 17849)
+const port = Number(process.env.VISUAL_REGRESSION_NEXT_PORT ?? 17849)
 const baseURL = `http://127.0.0.1:${port}`
 
 export default defineConfig({
@@ -19,7 +19,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    cwd: process.env.W07_NEXT_BUILD_DIR,
+    cwd: process.env.TEST_INTEGRITY_NEXT_BUILD_DIR,
     command: `node node_modules/next/dist/bin/next start -H 127.0.0.1 -p ${port}`,
     url: baseURL + '/framework',
     reuseExistingServer: false,

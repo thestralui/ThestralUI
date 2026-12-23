@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Gate } from './run'
 import { buildArtifacts } from './packaging-artifacts'
-import { installConsumer } from './w14/install'
-import { nativeCases, prepareNative, runNative } from './w14/native'
-import { buildWeb, prepareWeb, verifyWebScreens, webCases } from './w14/web'
+import { installConsumer } from './pkg-integrity/install'
+import { nativeCases, prepareNative, runNative } from './pkg-integrity/native'
+import { buildWeb, prepareWeb, verifyWebScreens, webCases } from './pkg-integrity/web'
 
 async function appendEvidence(title: string, json: string) {
   if (process.env.GITHUB_STEP_SUMMARY)

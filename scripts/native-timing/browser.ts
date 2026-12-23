@@ -19,8 +19,8 @@ type Policy = {
   system: Trial['system'] | string
   budgets: Record<string, { allowance: number; baseline: number | string }>
 }
-export async function withW08<T>(
-  work: (w08: {
+export async function withPerformanceBudgets<T>(
+  work: (budgets: {
     build: <R>(callback: (output: string) => Promise<R>) => Promise<R>
     measure: (output: string, count: number) => Promise<Trial[]>
     reference: (trials: Trial[], policy: Policy) => Policy
@@ -31,11 +31,11 @@ export async function withW08<T>(
   }) => Promise<T>
 ) {
   const prev = process.cwd(),
-    root = resolve(process.env.W13_WEB_ROOT || prev)
+    root = resolve(process.env.NATIVE_TIMING_BUDGETS_WEB_ROOT || prev)
   const path = 'code/comparisons/web-runtime-baseline.json'
   assert.ok(
     existsSync(join(root, path)),
-    'W08 is required: run from the integrated tree or set W13_WEB_ROOT'
+    'The web performance baseline is required. Run from the integrated tree or set NATIVE_TIMING_BUDGETS_WEB_ROOT'
   )
   const module = (file: string) =>
     import(pathToFileURL(join(root, 'scripts/gates', file)).href)
@@ -78,7 +78,7 @@ export async function withW08<T>(
   }
 }
 
-type W08 = Parameters<Parameters<typeof withW08>[0]>[0]
+type PerformanceBudgets = Parameters<Parameters<typeof withPerformanceBudgets>[0]>[0]
 export function readBrowserTrials(dir: string) {
   assert.deepEqual(
     readdirSync(dir)
@@ -110,26 +110,26 @@ export function readBrowserTrials(dir: string) {
   }
   return trials
 }
-function browserReference(dir: string, w08: W08) {
+function browserReference(dir: string, budgets: PerformanceBudgets) {
   assert.deepEqual(
     json(join(dir, 'browser-source.json')),
-    w08.source,
-    'Evidence belongs to another W08 source'
+    budgets.source,
+    'Evidence belongs to another performance-budgets source'
   )
   const trials = readBrowserTrials(dir)
-  for (const trial of trials) w08.assert(trial, w08.policy, w08.base)
-  const reference = w08.reference(trials, w08.policy)
-  for (const policy of [w08.policy, w08.base]) {
+  for (const trial of trials) budgets.assert(trial, budgets.policy, budgets.base)
+  const reference = budgets.reference(trials, budgets.policy)
+  for (const policy of [budgets.policy, budgets.base]) {
     if (!policy) continue
     for (const [key, row] of Object.entries(policy.budgets)) {
       if (typeof row.baseline === 'number')
         assert.ok(
           Number(reference.budgets[key].baseline) <= row.baseline,
-          'Raised W08 reference ' + key
+          'Raised performance-budgets reference ' + key
         )
     }
   }
-  for (const trial of trials) w08.assert(trial, reference)
+  for (const trial of trials) budgets.assert(trial, reference)
   return reference
 }
 export async function validateBrowser(dir: string) {
@@ -137,19 +137,19 @@ export async function validateBrowser(dir: string) {
     !existsSync(join(dir, 'final-budget-failure.json')),
     'Failed browser evidence'
   )
-  await withW08(async (w08) => {
+  await withPerformanceBudgets(async (budgets) => {
     assert.deepEqual(
       json(join(dir, 'web-runtime-baseline.json')),
-      browserReference(dir, w08),
-      'Reported browser median differs from W08 trials'
+      browserReference(dir, budgets),
+      'Reported browser median differs from performance-budgets trials'
     )
   })
 }
 export async function measureBrowser(dir: string) {
-  await withW08(async (w08) =>
-    w08.build(async (output) => {
+  await withPerformanceBudgets(async (budgets) =>
+    budgets.build(async (output) => {
       const wait = waitBudget()
-      save(join(dir, 'browser-source.json'), w08.source)
+      save(join(dir, 'browser-source.json'), budgets.source)
       for (let index = 1; index <= 3; index++) {
         const folder = join(dir, 'browser-' + index)
         mkdirSync(folder)
@@ -157,13 +157,13 @@ export async function measureBrowser(dir: string) {
           folder,
           async () => {
             const start = Date.now(),
-              [trial] = await w08.measure(output, 1)
+              [trial] = await budgets.measure(output, 1)
             save(join(folder, 'trial.json'), { index, start, end: Date.now(), trial })
           },
           wait
         )
       }
-      save(join(dir, 'web-runtime-baseline.json'), browserReference(dir, w08))
+      save(join(dir, 'web-runtime-baseline.json'), browserReference(dir, budgets))
     })
   )
   await validateBrowser(dir)

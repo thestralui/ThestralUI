@@ -1,6 +1,6 @@
 {
   "id": "dialog.reading-order",
-  "fixture": "W12Dialog",
+  "fixture": "NativeCrossPlatformDialog",
   "steps": [
     {
       "act": "activate",

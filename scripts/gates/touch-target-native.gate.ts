@@ -9,7 +9,7 @@ export default {
   description:
     'Render compact ThestralUI controls and enforce a 44-point native hit area.',
   async run() {
-    const dir = await mkdtemp(join(tmpdir(), 'w10-native-targets-'))
+    const dir = await mkdtemp(join(tmpdir(), 'a11y-device-targets-native-targets-'))
     const report = join(dir, 'findings.json')
     try {
       const suite = spawnSync(
@@ -28,7 +28,7 @@ export default {
           env: {
             ...process.env,
             THESTRALUI_TARGET: 'native',
-            W10_NATIVE_FINDINGS: report,
+            A11Y_DEVICE_TARGETS_NATIVE_FINDINGS: report,
           },
           encoding: 'utf8',
         }

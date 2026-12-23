@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test'
 
-const preparedPort = process.env.W07_DOCS_PORT
+const preparedPort = process.env.TEST_INTEGRITY_DOCS_PORT
 const isDocsPort = (value: number) =>
   Number.isInteger(value) && value >= 19650 && value <= 19699
 let port = Number(preparedPort || process.env.PORT || 19651)

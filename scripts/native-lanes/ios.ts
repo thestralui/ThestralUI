@@ -85,16 +85,21 @@ export async function assertInstalledBundle(candidate: string, installed: string
 }
 
 async function qualify(evidence: string) {
-  const packed = process.env.W12_PACKED_CONSUMER
-  assert(packed, 'Supply the prepared W12_PACKED_CONSUMER for the native smoke')
+  const packed = process.env.NATIVE_CROSS_PLATFORM_PACKED_CONSUMER
+  assert(
+    packed,
+    'Supply the prepared NATIVE_CROSS_PLATFORM_PACKED_CONSUMER for the native smoke'
+  )
   const java = checkJava('arm64')
-  const maestro = process.env.W12_MAESTRO_BIN
-  assert(maestro, 'Supply the verified W12_MAESTRO_BIN')
+  const maestro = process.env.NATIVE_CROSS_PLATFORM_MAESTRO_BIN
+  assert(maestro, 'Supply the verified NATIVE_CROSS_PLATFORM_MAESTRO_BIN')
   const reports = join(resolve(evidence), 'ios')
   mkdirSync(reports, { recursive: true })
   for (const file of ['detox', 'device', ...journeys])
     rmSync(join(reports, file + '.json'), { force: true })
-  const scratch = mkdtempSync(join(tmpdir(), 'thestralui-w12-ios-build-'))
+  const scratch = mkdtempSync(
+    join(tmpdir(), 'thestralui-native-cross-platform-ios-build-')
+  )
   const derived = process.env.DERIVED_DATA || scratch
   const env = {
     ...process.env,
@@ -111,7 +116,7 @@ async function qualify(evidence: string) {
     execFileSync(cmd, args, { cwd: testApp, env, encoding: 'utf8' }).trim()
   const simSet = process.env.SIM_SET ? ['--set', process.env.SIM_SET] : []
   const sim: Sim = (...args) => output('xcrun', ['simctl', ...simSet, ...args])
-  const name = 'thestralui-w12-' + randomUUID()
+  const name = 'thestralui-native-cross-platform-' + randomUUID()
   let udid: string | undefined
   const ios = join(testApp, 'ios')
   const generated = !existsSync(ios)
@@ -126,7 +131,7 @@ async function qualify(evidence: string) {
       .join(' '),
     MAESTRO_CLI_NO_ANALYTICS: '1',
   }
-  const flow = '.maestro/flows/w12-appearance.yaml'
+  const flow = '.maestro/flows/native-cross-platform-appearance.yaml'
   const app = join(
     derived,
     'Build/Products/Release-iphonesimulator/thestraluitestapp.app'
@@ -197,20 +202,22 @@ async function qualify(evidence: string) {
         const testEnv = {
           DETOX_DEVICE_UDID: phone,
           DETOX_IOS_APP_PATH: app,
-          W12_JOURNEY: journey,
-          W12_EMBEDDED_FIXTURES: '1',
+          NATIVE_CROSS_PLATFORM_JOURNEY: journey,
+          NATIVE_CROSS_PLATFORM_EMBEDDED_FIXTURES: '1',
         }
         // Start XCTest before the broad suite focuses controls and inspects their accessibility tree.
         const [program, ...prefix] =
-          report === 'detox' && process.env.A107 && process.env.W12_MAESTRO_CLI
+          report === 'detox' &&
+          process.env.A107 &&
+          process.env.NATIVE_CROSS_PLATFORM_MAESTRO_CLI
             ? [
                 'bash',
                 resolve(import.meta.dir, '../../.github/scripts/studio-ios-maestro.sh'),
-                'w12-detox',
+                'native-cross-platform-detox',
                 phone,
               ]
             : ['bunx']
-        // The existing compiler benchmark belongs to W13. Its functional tests still run.
+        // The existing compiler benchmark belongs to native-timing-budgets. Its functional tests still run.
         run(
           program,
           [
@@ -246,7 +253,7 @@ async function qualify(evidence: string) {
             : 'accessibility-extra-extra-extra-large'
         const documents = join(data(), 'Documents')
         mkdirSync(documents, { recursive: true })
-        const marker = join(documents, 'w12-' + randomUUID())
+        const marker = join(documents, 'native-cross-platform-' + randomUUID())
         writeFileSync(marker, journey, { flag: 'wx' })
         sim('uninstall', phone, bundleId)
         setProfile(sim, phone, appearance, size)
@@ -263,7 +270,10 @@ async function qualify(evidence: string) {
         sim('install', phone, app)
         assertCleanData(data())
         await assertInstalledBundle(candidate, installed())
-        detox(journey, journey, ['--runTestsByPath', 'e2e/W12Appearance.w12.ts'])
+        detox(journey, journey, [
+          '--runTestsByPath',
+          'e2e/NativeCrossPlatformAppearance.native-cross-platform.ts',
+        ])
         run(
           maestro,
           [

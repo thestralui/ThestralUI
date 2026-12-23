@@ -52,14 +52,14 @@ if (import.meta.main) {
   try {
     writeFileSync(
       invalid,
-      'appId: com.thestralui.w12consumer\n---\n- w12UnknownCommand\n'
+      'appId: com.thestralui.nativecrossplatformconsumer\n---\n- nativeCrossPlatformUnknownCommand\n'
     )
     const rejected = spawnSync(bin, ['check-syntax', invalid], { env, encoding: 'utf8' })
     if (rejected.error) throw rejected.error
     assert(
       rejected.status !== null &&
         rejected.status !== 0 &&
-        (rejected.stdout + rejected.stderr).includes('w12UnknownCommand'),
+        (rejected.stdout + rejected.stderr).includes('nativeCrossPlatformUnknownCommand'),
       'Maestro accepted an invalid command or failed before parsing'
     )
   } finally {

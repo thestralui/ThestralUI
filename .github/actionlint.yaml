@@ -2,4 +2,4 @@ self-hosted-runner:
   labels:
     - a107-linux
     - a107-studio
-    - w13-timing
+    - native-timing-budgets

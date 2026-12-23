@@ -6,7 +6,7 @@ import { productionSbom } from '../lib/production-sbom'
 import { discoverPublicWorkspacePackages } from '../v3-release-dry-run-lib'
 import type { Gate } from './run'
 import { packWorkspace } from '../lib/workspace-archive'
-import { preparedArchives, verifiedManifest } from '../lib/w06-archives'
+import { preparedArchives, verifiedManifest } from '../lib/security-supply-chain-archives'
 
 export default {
   name: 'production-sbom',

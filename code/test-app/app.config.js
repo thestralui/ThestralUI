@@ -1,6 +1,6 @@
 module.exports = ({ config }) => {
-  // W12 exercises React Native's experimental accessibility ordering on device.
-  if (process.env.W12_LANE !== 'ios') return config
+  // The native-cross-platform workflow exercises React Native's experimental accessibility ordering on device.
+  if (process.env.NATIVE_CROSS_PLATFORM_LANE !== 'ios') return config
   return {
     ...config,
     plugins: config.plugins.map((plugin) =>

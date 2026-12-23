@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: gates-w03-${{ github.event.pull_request.number || github.ref }}
+  group: gates-api-public-contracts-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:

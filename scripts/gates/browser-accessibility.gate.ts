@@ -9,16 +9,16 @@ export default {
   name: 'browser-accessibility',
   description: 'Exercise test-app accessibility and interaction in headless Playwright.',
   async run() {
-    const temp = await mkdtemp(join(tmpdir(), 'thestralui-w10-'))
+    const temp = await mkdtemp(join(tmpdir(), 'thestralui-a11y-device-targets-'))
     try {
       const dir = join(temp, 'findings')
       await mkdir(dir)
       const args = ['run', 'test:a11y', '--output', join(temp, 'results')]
-      const project = process.env.W10_PROJECT
+      const project = process.env.A11Y_PROJECT
       if (project) args.push('--project', project)
       const run = spawnSync('bun', args, {
         cwd: 'code/test-app',
-        env: { ...process.env, W10_FINDINGS_DIR: dir },
+        env: { ...process.env, A11Y_FINDINGS_DIR: dir },
         stdio: 'inherit',
       })
       if (run.error) throw run.error

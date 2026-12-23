@@ -91,7 +91,7 @@ test('T-34/P-19/P-21: three independent trials, a derived limit for each metric 
   }
 })
 
-test('W13 tolerates the recorded quiet-host scroll outliers', () => {
+test('native-timing-budgets tolerates the recorded quiet-host scroll outliers', () => {
   const base = trial()
   const limits = deriveLimits(medianTrial([base, base, base]))
   for (const [observed, cap] of [

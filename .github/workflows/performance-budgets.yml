@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: gates-w08-${{ github.event.pull_request.number || github.ref }}
+  group: gates-performance-budgets-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:

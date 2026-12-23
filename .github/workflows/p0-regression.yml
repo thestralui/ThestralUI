@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: gates-w16-${{ github.event.pull_request.number || github.ref }}
+  group: gates-p0-regression-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:

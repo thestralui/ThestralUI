@@ -1,5 +1,5 @@
-# Copy the following caller to gates-<slug>.yml and replace w00 with your workstream.
-# Keep each workstream's tests and gates in its root package script.
+# Copy this caller to <workflow-name>.yml and replace gate-runner with the workflow name.
+# Keep each workflow's tests and gates in its root package script.
 #
 # name: gate-runner
 # on: [pull_request, merge_group, workflow_dispatch, workflow_call]
@@ -16,7 +16,7 @@ on:
   workflow_call:
     inputs:
       script:
-        description: Root package script for this workstream
+        description: Root package script for this workflow
         required: true
         type: string
       retain-sbom:
@@ -32,7 +32,7 @@ concurrency:
 jobs:
   gates:
     name: ${{ inputs.script }}
-    # These workstreams exercise process startup deadlines and use a native Studio listener.
+    # These workflows exercise process startup deadlines and use a native Studio listener.
     runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNS_ON || '"ubuntu-24.04"') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -47,7 +47,7 @@ jobs:
       - if: inputs.script == 'gates' || (inputs.script == 'gates:a11y-device-targets:web' && runner.environment == 'self-hosted')
         run: bunx --no-install playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium firefox webkit
       - run: |
-          # W14 also builds packages in fresh directories after the install step.
+          # pkg-integrity also builds packages in fresh directories after the install step.
           if [[ "$GATE_SCRIPT" == gates:pkg-integrity:verify && "$RUNNER_ENVIRONMENT" == self-hosted &&
                 "$RUNNER_OS" == Linux && "$RUNNER_ARCH" == X64 &&
                 -e /sys/devices/system/cpu/cpu0/regs/identification/midr_el1 ]]; then
@@ -57,14 +57,14 @@ jobs:
         env:
           GATE_SCRIPT: ${{ inputs.script }}
           THESTRALUI_SBOM_PATH: ${{ inputs.retain-sbom && format('{0}/production.cdx.json', runner.temp) || '' }}
-          W08_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || format('origin/{0}', github.event.repository.default_branch) }}
-          W08_SIZE_REPORT: ${{ inputs.script == 'gates:performance-budgets' && github.event_name == 'pull_request' && format('{0}/w08-sizes-{1}-{2}.json', runner.temp, github.run_id, github.run_attempt) || '' }}
-      - name: Upload complete W08 size measurements
+          PERFORMANCE_BUDGETS_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || format('origin/{0}', github.event.repository.default_branch) }}
+          PERFORMANCE_BUDGETS_SIZE_REPORT: ${{ inputs.script == 'gates:performance-budgets' && github.event_name == 'pull_request' && format('{0}/performance-budgets-sizes-{1}-{2}.json', runner.temp, github.run_id, github.run_attempt) || '' }}
+      - name: Upload complete performance-budgets size measurements
         if: "!cancelled() && inputs.script == 'gates:performance-budgets' && github.event_name == 'pull_request'"
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: w08-sizes-${{ github.event.pull_request.head.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/w08-sizes-${{ github.run_id }}-${{ github.run_attempt }}.json
+          name: performance-budgets-sizes-${{ github.event.pull_request.head.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/performance-budgets-sizes-${{ github.run_id }}-${{ github.run_attempt }}.json
           if-no-files-found: error
       - if: inputs.retain-sbom
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

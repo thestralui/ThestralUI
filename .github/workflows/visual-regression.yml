@@ -6,7 +6,7 @@ on:
     - cron: '0 20 * * *'
   workflow_dispatch:
 concurrency:
-  group: gates-w09-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: gates-visual-regression-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -47,8 +47,8 @@ jobs:
         if: failure() && runner.os == 'macOS'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: w09-visual-diffs
-          path: code/test-app/test-results/w09-visual
+          name: visual-regression-diffs
+          path: code/test-app/test-results/visual-regression
           retention-days: 7
 
   v3-ssr-hydration:

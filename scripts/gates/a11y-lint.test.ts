@@ -5,8 +5,8 @@ import { dirname, join } from 'node:path'
 import { fingerprint } from '../lib/exceptions'
 import { proveGateRejection, runFixtureGate } from './self-test'
 
-test('W02 rejects seeded JSX, form labels and inline waivers in a source export', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'w02-fixture-'))
+test('a11y-lint rejects seeded JSX, form labels and inline waivers in a source export', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'a11y-lint-fixture-'))
   async function put(path: string, source: string) {
     await mkdir(dirname(join(root, path)), { recursive: true })
     await writeFile(join(root, path), source)

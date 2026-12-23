@@ -8,7 +8,7 @@ const titles = {
   de: 'Möchten Sie die Einstellungen für den wöchentlichen Versand Ihrer persönlichen Benachrichtigungen speichern?',
 }
 
-// The W11 reflow runner mounts browser bundles directly, without a test-app server.
+// The i18n-quality reflow runner mounts browser bundles directly, without a test-app server.
 const { outputFiles } = buildSync({
   stdin: {
     contents: `

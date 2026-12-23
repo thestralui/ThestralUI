@@ -20,7 +20,7 @@
     "../../packages/react-native-web-lite/src/createElement/index.tsx",
     "../../test-app/scenarios/contract.ts",
     "../../test-app/src/usecases/CombinedFormScreen.tsx",
-    "../../test-app/src/usecases/W12Scenarios.tsx",
+    "../../test-app/src/usecases/NativeCrossPlatformScenarios.tsx",
     "../animate-presence/src",
     "../dialog/src",
     "../fast-list/src",

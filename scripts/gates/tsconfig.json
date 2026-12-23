@@ -13,7 +13,7 @@
     "../lib/exceptions*.ts",
     "i18n/**/*.ts",
     "i18n/**/*.tsx",
-    "fixtures/w09-ssr/*.tsx",
-    "w14/*.ts"
+    "fixtures/visual-regression-ssr/*.tsx",
+    "pkg-integrity/*.ts"
   ]
 }
