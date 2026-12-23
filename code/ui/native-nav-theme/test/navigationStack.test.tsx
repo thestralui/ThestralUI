@@ -1,5 +1,13 @@
 import { getTypography, TypographyProvider } from '@thestralui/web/typography'
-import { act, createElement, type ReactElement } from 'react'
+import {
+  act,
+  createElement,
+  Profiler,
+  startTransition,
+  useReducer,
+  useState,
+  type ReactElement,
+} from 'react'
 import { normalizeColor } from '@thestralui/web'
 import TestRenderer from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -3581,6 +3589,100 @@ test('Android navigation mounts no layout, custom items or accessories without i
   }
 })
 
+test.each(['transition', 'debounce'])(
+  'Android search waits for the owner to commit a %s before acknowledging an edit',
+  async (mode) => {
+    vi.resetModules()
+    Object.assign(platform, { OS: 'android', Version: '31' })
+    if (mode === 'debounce') vi.useFakeTimers()
+    try {
+      const { NavigationSearchField } = await import('../src/stack.native')
+      const commits: { value: string; eventCount: number }[] = []
+      let timer: ReturnType<typeof setTimeout>
+      function recordConfiguration() {
+        const { value, eventCount } = tree.root.findByType('section').props.configuration
+        commits.push({ value, eventCount })
+      }
+      async function typeQuery(text: string, eventCount: number) {
+        await act(async () => {
+          tree.root
+            .findByType('section')
+            .props.onQuery({ nativeEvent: { text, eventCount } })
+        })
+      }
+      function Owner() {
+        const [value, setValue] = useState('maps')
+        return (
+          <NavigationSearchField
+            label="Search"
+            value={value}
+            onChangeText={(text) => {
+              if (mode === 'transition') {
+                startTransition(() => setValue(text))
+              } else {
+                clearTimeout(timer)
+                timer = setTimeout(() => setValue(text), 100)
+              }
+            }}
+          />
+        )
+      }
+      await render(
+        <Profiler id="search" onRender={recordConfiguration}>
+          <Owner />
+        </Profiler>
+      )
+      const initial = { value: 'maps', eventCount: 0 }
+      expect(commits).toEqual([initial])
+      await typeQuery('maples', 1)
+      if (mode === 'debounce') {
+        expect(commits).toEqual([initial])
+        await act(async () => {
+          vi.advanceTimersByTime(100)
+        })
+      }
+      expect(commits).toEqual([initial, { value: 'maples', eventCount: 1 }])
+      if (mode === 'debounce') {
+        await typeQuery('maples a', 2)
+        vi.advanceTimersByTime(50)
+        await typeQuery('maples ab', 3)
+        await act(async () => {
+          vi.advanceTimersByTime(100)
+        })
+        expect(commits.slice(2)).toEqual([{ value: 'maples ab', eventCount: 3 }])
+      }
+    } finally {
+      if (mode === 'debounce') vi.useRealTimers()
+      Object.assign(platform, { OS: 'ios', Version: '26.2' })
+    }
+  }
+)
+
+test('Android search focus changes cannot acknowledge an edit for the owner', async () => {
+  vi.resetModules()
+  Object.assign(platform, { OS: 'android', Version: '31' })
+  try {
+    const { MaterialSearchScope, MaterialSearchField } =
+      await import('../src/materialNavigation')
+    const onChangeText = vi.fn()
+    await render(
+      <MaterialSearchScope>
+        <MaterialSearchField label="Search" value="maps" onChangeText={onChangeText} />
+      </MaterialSearchScope>
+    )
+    const field = tree.root.findByType('section')
+    await act(async () => {
+      field.props.onQuery({ nativeEvent: { text: 'maples', eventCount: 1 } })
+      field.props.onFocusChange({ nativeEvent: { focused: true } })
+    })
+    expect(onChangeText).toHaveBeenCalledWith('maples')
+    expect(field.props.style.position).toBe('absolute')
+    expect(field.props.configuration).toMatchObject({ value: 'maps', eventCount: 0 })
+  } finally {
+    Object.assign(platform, { OS: 'ios', Version: '26.2' })
+  }
+})
+
 test('Android native navigation routes toolbar commands and search changes through Material controls', async () => {
   vi.resetModules()
   Object.assign(platform, { OS: 'android', Version: '31' })
@@ -3601,21 +3703,30 @@ test('Android native navigation routes toolbar commands and search changes throu
   const scan = vi.fn()
   try {
     const stack = await import('../src/stack.native')
+    function RejectingSearchOwner() {
+      const [, rejectEdit] = useReducer((revision: number) => revision + 1, 0)
+      return (
+        <stack.NavigationSearchField
+          autoFocus
+          label="Search"
+          value=""
+          onChangeText={(text) => {
+            query(text)
+            rejectEdit()
+          }}
+          dismissLabel="Dismiss search"
+          dismissTestID="close-search"
+          accessory={{ id: 'scan', label: 'Scan', systemImage: 'plus', onPress: scan }}
+        />
+      )
+    }
     expect(stack.usesSystemNavigationBar).toBe(true)
     await act(async () => {
       tree = TestRenderer.create(
         <>
           <stack.NavigationBar title="Library" largeTitle back={back} trailing={[menu]} />
           <stack.NavigationToolbar groups={[[{ ...action, onPress: save }]]} />
-          <stack.NavigationSearchField
-            autoFocus
-            label="Search"
-            value=""
-            onChangeText={query}
-            dismissLabel="Dismiss search"
-            dismissTestID="close-search"
-            accessory={{ id: 'scan', label: 'Scan', systemImage: 'plus', onPress: scan }}
-          />
+          <RejectingSearchOwner />
           <stack.NavigationHeaderCircle
             diameter={54}
             action={action}

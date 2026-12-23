@@ -175,16 +175,57 @@ export function MaterialIconButton({
   )
 }
 
+// Keep the native counter per field without scheduling a render for each edit.
+function createSearchEvents() {
+  let count = 0
+  return {
+    get count() {
+      return count
+    },
+    record(eventCount: number) {
+      count = eventCount
+    },
+  }
+}
+
+type QueryEvent = { nativeEvent: { text: string; eventCount: number } }
+
 export function MaterialSearchField(props: NavigationSearchFieldProps) {
+  const [events] = useState(createSearchEvents)
+  const { Host, name } = searchField
+  if (!Host || !controlHost(name)) return null
+  // Snapshot the count with the owner's value. Focus and layout updates in the
+  // view must keep that pair until the owner renders again.
+  return (
+    <MaterialSearchView
+      Host={Host}
+      field={props}
+      eventCount={events.count}
+      onQuery={({ nativeEvent }) => {
+        events.record(nativeEvent.eventCount)
+        props.onChangeText(nativeEvent.text)
+      }}
+    />
+  )
+}
+
+function MaterialSearchView({
+  Host,
+  field: props,
+  eventCount,
+  onQuery,
+}: {
+  Host: NonNullable<typeof searchField.Host>
+  field: NavigationSearchFieldProps
+  eventCount: number
+  onQuery: (event: QueryEvent) => void
+}) {
   const { theme } = useNativeNavigationTheme()
   const search = useContext(Search)
   const setActive = search?.setActive
-  const [eventCount, setEventCount] = useState(0)
   const { height } = useWindowDimensions()
   const top = useContext(SafeAreaInsetsContext)?.top ?? 0
   useEffect(() => () => setActive?.(false), [setActive])
-  const { Host, name } = searchField
-  if (!Host || !controlHost(name)) return null
   return (
     // The expanded Material SearchView owns the full-height surface. Reserve
     // its 72dp toolbar and divider in the route flow so result rows stay live.
@@ -221,14 +262,7 @@ export function MaterialSearchField(props: NavigationSearchFieldProps) {
         onAction={({ nativeEvent }: { nativeEvent: { id: string } }) => {
           if (props.accessory?.id === nativeEvent.id) props.accessory.onPress()
         }}
-        onQuery={({
-          nativeEvent,
-        }: {
-          nativeEvent: { text: string; eventCount: number }
-        }) => {
-          props.onChangeText(nativeEvent.text)
-          setEventCount(nativeEvent.eventCount)
-        }}
+        onQuery={onQuery}
         onSubmit={({ nativeEvent }: { nativeEvent: { text: string } }) =>
           props.onSubmit?.(nativeEvent.text)
         }
