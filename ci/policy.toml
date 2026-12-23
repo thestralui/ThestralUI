@@ -1,0 +1,17 @@
+schema = 1
+# Observation only. No trusted steps, hosted grants or registered workers
+# are authorized by this policy. The legacy workflow suite stays active.
+mandatory_checks = ["behaviour-and-visual/packed-smoke", "ci/retirement-inventory"]
+pipeline_script_globs = [
+  ".github/**", ".githooks/**", "ci/**", "profiles/**", "scripts/**", "gates/**",
+  "package.json", "**/package.json", "bun.lock", "bunfig.toml", "patches/**",
+  "mise.toml", ".node-version", "turbo.json", "**/*.config.*", "**/*.sh",
+  "**/Makefile", "**/tsconfig*.json", "code/test-app/flows/**", "**/.maestro/**",
+]
+
+# The App and trusted ref are pins for future block verdicts. The soak
+# classifier has no verdict job and no permission to publish.
+[verdict_publisher]
+app_id = 6362807
+workflow = ".github/workflows/cie-block.yml"
+ref = "refs/heads/main"
