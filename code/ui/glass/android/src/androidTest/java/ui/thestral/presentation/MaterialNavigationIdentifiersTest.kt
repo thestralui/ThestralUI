@@ -2,6 +2,8 @@ package ui.thestral.presentation
 
 import android.graphics.Rect
 import android.view.View
+import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import androidx.appcompat.widget.Toolbar
@@ -232,5 +234,54 @@ class MaterialNavigationIdentifiersTest {
     render("Orbit", 5)
     assertEquals("Orbit", editor.text.toString())
     assertEquals(editor.length(), editor.selectionStart)
+  }
+
+  private fun MaterialNavigationView.renderQuery(query: String, count: Int) {
+    configure(MaterialNavigationConfig().apply {
+      kind = "search"
+      value = query
+      eventCount = count
+      testID = "query"
+    })
+  }
+
+  @Test fun deferredSearchPreservesTheEditorCaretAndComposingText() = withNavigation { host ->
+    host.renderQuery("maps", 0)
+    val editor = host.allViews.filterIsInstance<SearchView>().single().editText
+    editor.setSelection(3)
+    val input = requireNotNull(editor.onCreateInputConnection(EditorInfo()))
+    assertTrue(input.setComposingText("le", 1))
+    val composing = editor.text
+
+    fun assertComposing() {
+      assertSame(editor, host.allViews.filterIsInstance<SearchView>().single().editText)
+      assertSame(composing, editor.text)
+      assertEquals("maples", editor.text.toString())
+      assertEquals(5, editor.selectionStart)
+      assertEquals(5, editor.selectionEnd)
+      assertEquals(3, BaseInputConnection.getComposingSpanStart(editor.text))
+      assertEquals(5, BaseInputConnection.getComposingSpanEnd(editor.text))
+      assertEquals("query", editor.createAccessibilityNodeInfo().viewIdResourceName)
+    }
+    assertComposing()
+    host.renderQuery("maps", 0)
+    assertComposing()
+    host.renderQuery("maples", 1)
+    assertComposing()
+  }
+
+  @Test fun currentSearchAcknowledgementCanRejectOrTransformAnEdit() = withNavigation { host ->
+    host.renderQuery("", 0)
+    val editor = host.allViews.filterIsInstance<SearchView>().single().editText
+    editor.text.append("a")
+    host.renderQuery("", 1)
+    assertEquals("", editor.text.toString())
+    assertEquals(0, editor.selectionStart)
+    assertEquals(0, editor.selectionEnd)
+    editor.text.append("map")
+    host.renderQuery("MAP", 2)
+    assertEquals("MAP", editor.text.toString())
+    assertEquals(3, editor.selectionStart)
+    assertEquals(3, editor.selectionEnd)
   }
 }
