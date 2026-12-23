@@ -16,6 +16,11 @@ async function bundledInputs(
     write: false,
     metafile: true,
     platform,
+    // Test the published exports. Workspace paths resolve package directories
+    // directly and would select the CommonJS main instead of the native export.
+    tsconfigRaw: {},
+    // Neutral builds need an explicit main field for Expo's legacy invariant dependency.
+    mainFields: native ? ['main'] : undefined,
     format: 'esm',
     conditions: native
       ? ['react-native', 'import', 'module', 'default']

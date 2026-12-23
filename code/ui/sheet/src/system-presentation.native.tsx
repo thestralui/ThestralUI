@@ -5,14 +5,17 @@ import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { findNodeHandle, useWindowDimensions, useColorScheme } from 'react-native'
 import type { SystemPresentationProps } from './system-presentation'
 
-export function hasSystemPresentation() {
-  return getNativeCapabilities().platform === 'ios' && !!controlHost('Sheet')
+export function hasSystemPresentation(control: 'Sheet' | 'Popover' = 'Sheet') {
+  return getNativeCapabilities().platform === 'ios' && !!controlHost(control)
 }
 
+function presentation(name: 'Sheet' | 'Popover' | 'Dialog') {
+  return { Host: nativeControlView(name), name }
+}
 const presentations = {
-  sheet: nativeControlView('Sheet'),
-  popover: nativeControlView('Popover'),
-  dialog: nativeControlView('Dialog'),
+  sheet: presentation('Sheet'),
+  popover: presentation('Popover'),
+  dialog: presentation('Dialog'),
 }
 
 export function SystemPresentation({
@@ -36,7 +39,6 @@ export function SystemPresentation({
   children,
   ref,
 }: SystemPresentationProps) {
-  const Host = presentations[kind]
   const android = getNativeCapabilities().platform === 'android'
   const window = useWindowDimensions()
   const dark = useColorScheme() === 'dark'
@@ -61,6 +63,7 @@ export function SystemPresentation({
       if (!open) onDismiss?.()
     }
   }, [revision, open, onDismiss])
+  const { Host, name } = presentations[kind]
   const width = viewport?.width ?? window.width
   const height = viewport?.height ?? window.height
   if (android) {
@@ -97,6 +100,7 @@ export function SystemPresentation({
       </Host>
     )
   }
+  if (!controlHost(name)) return null
   return (
     <View
       position="absolute"

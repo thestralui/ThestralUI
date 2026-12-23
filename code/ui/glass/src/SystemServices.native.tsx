@@ -1,5 +1,5 @@
-import { nativeControlView } from '@thestralui/native'
-import { getNativeCapabilities } from '@thestralui/constants'
+import { controlHost, nativeControlView } from '@thestralui/native'
+import { getNativeCapabilities, isAndroid } from '@thestralui/constants'
 import { settleApplePayment } from './applePayment'
 import { View, useThemeScheme } from '@thestralui/core'
 import type { ApplePaymentRequest, ApplePaymentAuthorization } from './systemServiceTypes'
@@ -12,8 +12,9 @@ import type {
   SystemServiceButtonProps,
 } from './systemServiceTypes'
 
-const { modules, platform } = getNativeCapabilities()
-const services = modules.ThestralPlaces
+function services() {
+  return getNativeCapabilities().modules.ThestralPlaces
+}
 
 const ButtonHost = nativeControlView('SystemServiceButton')
 const MapHost = nativeControlView('Map')
@@ -34,8 +35,8 @@ export function SystemServiceButton({
       preferredHeight={typeof height === 'number' ? height : undefined}
       enabled={!disabled}
       identifier={testID}
-      {...(platform === 'android' && { appearance })}
-      style={[platform === 'android' && { alignSelf: 'stretch', minHeight: 48 }, style]}
+      {...(isAndroid && { appearance })}
+      style={[isAndroid && { alignSelf: 'stretch', minHeight: 48 }, style]}
       onActivate={disabled ? undefined : onPress}
     />
   )
@@ -47,7 +48,7 @@ export function Map(props: MapProps) {
   const clusterLabel = props.labels?.cluster
   return (
     <MapHost
-      {...(platform === 'android' && { dark: scheme === 'dark' })}
+      {...(isAndroid && { dark: scheme === 'dark' })}
       identifier={props.testID}
       mapLabel={props.label}
       zoomOnCluster={props.zoomOnCluster}
@@ -82,15 +83,16 @@ export function LivePhoto({
   onLoad,
 }: LivePhotoProps) {
   const [readySource, setReady] = useState<string>()
+  if (!controlHost('LivePhoto')) return null
   const key = JSON.stringify(source)
   return (
     <View height={height} alignSelf="stretch">
-      {platform === 'ios' && readySource !== key && poster}
+      {!isAndroid && readySource !== key && poster}
       <PhotoHost
         style={{
           position: 'absolute',
           inset: 0,
-          opacity: platform === 'android' || readySource === key ? 1 : 0,
+          opacity: isAndroid || readySource === key ? 1 : 0,
         }}
         identifier={testID}
         photoLabel={label}
@@ -110,24 +112,24 @@ export async function signInWithApple(): Promise<{
   authorizationCode?: string
   identityToken?: string
 } | null> {
-  return (await services?.signIn()) ?? null
+  return (await services()?.signIn()) ?? null
 }
 
 export async function addWalletPass(signedPassURL?: string): Promise<boolean> {
-  return (await services?.addPass(signedPassURL ?? null)) ?? false
+  return (await services()?.addPass(signedPassURL ?? null)) ?? false
 }
 
 export async function chooseLivePhoto(): Promise<string | null> {
-  return (await services?.choosePhoto()) ?? null
+  return (await services()?.choosePhoto()) ?? null
 }
 
 export function canMakeApplePayment(supportedNetworks?: readonly string[]): boolean {
-  return services?.canPay(supportedNetworks ?? null) ?? false
+  return services()?.canPay(supportedNetworks ?? null) ?? false
 }
 
 export function authorizeApplePayment(
   request: ApplePaymentRequest,
   process: (payment: ApplePaymentAuthorization) => Promise<boolean>
 ) {
-  return settleApplePayment(services, request, process)
+  return settleApplePayment(services(), request, process)
 }

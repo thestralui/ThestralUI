@@ -5,12 +5,12 @@ import type { GlassBackdropProps } from './GlassBackdrop'
 import { getNativeCapabilities } from '@thestralui/constants'
 import { loadStyleEffects } from './sameStyleEffects.native'
 
-const { BlurTargetView } = loadStyleEffects()
 export const BlurTargetContext = createContext<{ current: NativeView } | undefined>(
   undefined
 )
 
 export function GlassBackdrop({ content, children }: GlassBackdropProps) {
+  const { BlurTargetView } = loadStyleEffects()
   const [host, setHost] = useState<NativeView | null>(null)
   const target = useMemo(() => (host ? { current: host } : undefined), [host])
   if (

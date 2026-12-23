@@ -3,9 +3,8 @@ import { nativeControlView } from '@thestralui/native'
 import { type NativeSyntheticEvent } from 'react-native'
 import { useReducer } from 'react'
 import type { SystemTextFieldProps } from './inputControlTypes'
-import { getNativeCapabilities } from '@thestralui/constants'
+import { isAndroid } from '@thestralui/constants'
 
-const apple = getNativeCapabilities().platform === 'ios'
 const Field = nativeControlView('SystemTextField')
 
 export function SystemTextField({
@@ -22,10 +21,10 @@ export function SystemTextField({
       configuration={{
         ...props,
         kind: 'text',
-        ...(!apple && { dark: scheme === 'dark' }),
+        ...(isAndroid && { dark: scheme === 'dark' }),
         revision,
       }}
-      style={[{ width: '100%', height: apple ? 44 : 56 }, style]}
+      style={[{ width: '100%', height: isAndroid ? 56 : 44 }, style]}
       onInputChange={({ nativeEvent }: NativeSyntheticEvent<{ value: string }>) => {
         if (!props.disabled) onValueChange(nativeEvent.value)
         reconcile()

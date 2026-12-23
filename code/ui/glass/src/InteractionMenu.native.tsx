@@ -1,12 +1,11 @@
 import { View, useMessages } from '@thestralui/core'
-import { getNativeCapabilities } from '@thestralui/constants'
+import { isAndroid } from '@thestralui/constants'
 import { nativeControlView } from '@thestralui/native'
 import type { ContextMenuProps, EditMenuProps } from './interactionTypes'
 import { useNativeMenu } from './useNativeMenu'
 
 const ContextHost = nativeControlView('ContextMenu')
 const EditHost = nativeControlView('EditMenu')
-const isAndroid = getNativeCapabilities().platform === 'android'
 
 function SystemInteraction({
   children,

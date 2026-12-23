@@ -2,6 +2,7 @@ import {
   getNativeCapabilities,
   nativeControlFailure,
   resolveControl,
+  validateNativeControls,
 } from '@thestralui/constants'
 import {
   findNodeHandle,
@@ -19,6 +20,7 @@ import type {
 export function getSystemPresentation(
   control: 'Alert' | 'AlertTextField' | 'ActionSheet' | 'ShareSheet' = 'Alert'
 ): PresentationActions | undefined {
+  if (!validateNativeControls([control])) return
   const entry = resolveControl(control)
   if (entry.kind === 'native' && getNativeCapabilities().platform === 'ios')
     return getNativeCapabilities().modules[entry.module]

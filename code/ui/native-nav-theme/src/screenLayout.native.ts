@@ -1,9 +1,9 @@
 import { createElement, type ReactElement } from 'react'
-import { getNativeCapabilities } from '@thestralui/web'
+import { Platform } from './navigationPrimitives'
 import { MaterialSearchScope } from './materialNavigation'
 
 export const screenLayout =
-  getNativeCapabilities().platform === 'android'
+  Platform.OS === 'android'
     ? ({ children }: { children: ReactElement }) =>
         createElement(MaterialSearchScope, null, children)
     : undefined

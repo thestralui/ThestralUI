@@ -248,6 +248,44 @@ for (const setup of ['ios-glass', 'ios-compat', 'android'] as const) {
       expect(key).toBe(expected)
     }
   )
+  test(setup + ' validates each native view only when it renders', async () => {
+    vi.resetModules()
+    const { Platform } = await import('react-native')
+    const before = { OS: Platform.OS, Version: Platform.Version }
+    const { platform, version } = capabilities
+    vi.stubEnv('TEST_NATIVE_PLATFORM', platform)
+    Object.assign(Platform, { OS: platform, Version: version })
+    // The accessory exists only on a device that reports active Liquid Glass.
+    const modules =
+      setup === 'ios-glass' ? { ThestralGlass: { liquidGlassActive: true } } : {}
+    const getViewConfig = vi.fn(() => null)
+    vi.stubGlobal('expo', { modules, getViewConfig })
+    try {
+      const { nativeControlView } = await import('@thestralui/native')
+      for (const { name, ios, android } of contracts) {
+        if (setup === 'ios-compat' && name === 'NavigationAccessoryButton') continue
+        const key = (platform === 'android' ? android : ios).replace(/^drawn:/, '')
+        if (!/^(?:Expo|Thestral)\w+\.[A-Z]/.test(key)) continue
+        const missing =
+          key.startsWith('ThestralGlass.') && setup === 'ios-glass'
+            ? key
+            : key.split('.')[0]
+        const Host = nativeControlView(name)
+        await expect(
+          act(async () => {
+            create(<Host />)
+          })
+        ).rejects.toThrow(
+          `[ThestralUI] ${name} on ${platform}: Missing native module ${missing}. Link it and rebuild the app.`
+        )
+      }
+    } finally {
+      Object.assign(Platform, before)
+      vi.unstubAllGlobals()
+      vi.unstubAllEnvs()
+      vi.resetModules()
+    }
+  })
   test(
     setup +
       ' mounts the registered Expo hosts once per class and preserves control props',

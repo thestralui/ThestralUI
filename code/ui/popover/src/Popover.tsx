@@ -544,7 +544,7 @@ export const PopoverContent = createStyledHOC(
       }
     }, [open, isFullyHidden])
 
-    if (context.native && hasSystemPresentation()) {
+    if (context.native && hasSystemPresentation('Popover')) {
       return (
         <SystemPresentation
           kind="popover"

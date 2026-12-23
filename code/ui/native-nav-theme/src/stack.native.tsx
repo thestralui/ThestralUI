@@ -13,7 +13,7 @@ import {
 import { createNavigationScrollHook } from './navigationScroll'
 import { useStackHosts, type NavigationStackHosts } from './stackHosts'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
-import { View } from './navigationPrimitives'
+import { Platform, View } from './navigationPrimitives'
 import type { SearchBarCommands, SearchBarProps } from 'react-native-screens'
 import type {
   NavigationBarProps,
@@ -28,20 +28,15 @@ export { NavigationStackProvider, type NavigationStackHosts } from './stackHosts
 export type * from './stackTypes'
 export { NavigationScrollGroup, NavigationScrollGroups } from './navigationScrollGroups'
 
-const capabilities = getNativeCapabilities()
-export const usesSystemNavigationBar = capabilities.platform !== 'web'
-export const useNavigationScrollToTop = createNavigationScrollHook(
-  capabilities.platform === 'ios'
-)
+export const usesSystemNavigationBar = Platform.OS !== 'web'
+export const useNavigationScrollToTop = createNavigationScrollHook(Platform.OS === 'ios')
 
 // Header placement inspects the direct child types to create UIBarButtonItems.
 function nativeItem(Stack: NavigationStackHosts['Stack'], item: NavigationItem) {
+  const { liquidGlassActive } = getNativeCapabilities()
   if ('portrait' in item && item.portrait && Stack.Toolbar.View) {
     return (
-      <Stack.Toolbar.View
-        key={item.id}
-        hidesSharedBackground={capabilities.liquidGlassActive}
-      >
+      <Stack.Toolbar.View key={item.id} hidesSharedBackground={liquidGlassActive}>
         <NavigationPortrait action={item} />
       </Stack.Toolbar.View>
     )
@@ -50,7 +45,7 @@ function nativeItem(Stack: NavigationStackHosts['Stack'], item: NavigationItem) 
     const Host = Stack.Toolbar.View
     if (!Host) throw new Error('A custom navigation control requires Stack.Toolbar.View.')
     return (
-      <Host key={item.id} hidesSharedBackground={capabilities.liquidGlassActive}>
+      <Host key={item.id} hidesSharedBackground={liquidGlassActive}>
         {item.control}
       </Host>
     )
@@ -82,12 +77,8 @@ function nativeItem(Stack: NavigationStackHosts['Stack'], item: NavigationItem) 
       key={item.id}
       accessibilityLabel={item.label}
       icon={item.value !== undefined ? undefined : item.systemImage}
-      separateBackground={
-        (capabilities.liquidGlassActive && item.value !== undefined) || undefined
-      }
-      hidesSharedBackground={
-        capabilities.liquidGlassActive ? item.hidesSharedBackground : undefined
-      }
+      separateBackground={(liquidGlassActive && item.value !== undefined) || undefined}
+      hidesSharedBackground={liquidGlassActive ? item.hidesSharedBackground : undefined}
       disabled={item.disabled}
       selected={item.selected}
       onPress={item.onPress}
@@ -174,7 +165,7 @@ export function NavigationBar(props: NavigationBarProps) {
     ).kind !== 'native'
   )
     return null
-  return capabilities.platform === 'android' ? (
+  return getNativeCapabilities().platform === 'android' ? (
     <MaterialHeader {...props} />
   ) : (
     <SystemNavigationBar {...props} />
@@ -200,7 +191,7 @@ function SystemNavigationToolbar(props: NavigationToolbarProps) {
 
 export function NavigationToolbar(props: NavigationToolbarProps) {
   if (props.hidden || resolveControl('NavigationToolbar').kind !== 'native') return null
-  return capabilities.platform === 'android' ? (
+  return getNativeCapabilities().platform === 'android' ? (
     <MaterialToolbar {...props} />
   ) : (
     <SystemNavigationToolbar {...props} />
@@ -333,7 +324,7 @@ function SystemSearchField({
 
 export function NavigationSearchField(props: NavigationSearchFieldProps) {
   if (resolveControl('NavigationSearchField').kind !== 'native') return null
-  return capabilities.platform === 'android' ? (
+  return getNativeCapabilities().platform === 'android' ? (
     <MaterialSearchField {...props} />
   ) : (
     <SystemSearchField {...props} />

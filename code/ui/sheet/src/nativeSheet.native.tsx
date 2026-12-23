@@ -1,6 +1,6 @@
 import { createRefComponent } from '@thestralui/core'
 import type { ViewInstance as View } from '@thestralui/react-native-types'
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { getMaterialSheet } from './materialSheet.native'
 import {
   getNativeCapabilities,
@@ -79,7 +79,7 @@ export function setupNativeSheet(
       // a native request cannot replace a controlled parent's accepted value.
       const state = useSheetOpenState(props, 'prop-wins')
       const { maxContentSize, ...sheetState } = useSheetState(props, state)
-      const { open, setOpen } = state
+      const { open, setOpen, onNativeDismiss } = state
       const openRef = useRef(open)
       openRef.current = open
       const [handles, registerGrabber] = useState(0)
@@ -135,6 +135,35 @@ export function setupNativeSheet(
             (props.dismissOnSnapToBottom && index === points.length)
           ? 0
           : Math.min(points.length - 1, Math.trunc(index))
+      // Keep Fabric and the content mounted for measurement. Presenting a fit
+      // detent with the initial zero makes UIKit start at its one-point minimum
+      // and resize during presentation. A measured zero is still a valid size.
+      const { contentRef, setFrameSize } = sheetState
+      const [measured, setMeasured] = useState(false)
+      const measureFrame = useCallback<typeof setFrameSize>(
+        (height) => {
+          setFrameSize(height)
+          setMeasured(true)
+        },
+        [setFrameSize]
+      )
+      const waitingForFit =
+        Renderer === IOSSheet && open && points[position]?.type === 'fit' && !measured
+      const wasWaitingForFit = useRef(false)
+      const finishDismissal = useCallback(() => {
+        if (openRef.current) return
+        setDismissed(true)
+        if (props.unmountChildrenWhenHidden) setMeasured(false)
+        onNativeDismiss?.()
+      }, [onNativeDismiss, props.unmountChildrenWhenHidden])
+      useLayoutEffect(() => {
+        // UIKit cannot report a dismissal if presentation was canceled before layout.
+        const canceled = wasWaitingForFit.current && !open
+        wasWaitingForFit.current = waitingForFit
+        if (canceled) finishDismissal()
+        // A sheet without a Container has no layout event to wait for.
+        if (waitingForFit && !contentRef.current) setMeasured(true)
+      }, [waitingForFit, open, finishDismissal, contentRef])
       const {
         defaultOpen,
         defaultPosition,
@@ -145,22 +174,22 @@ export function setupNativeSheet(
       return (
         <SheetNativeSystemContext.Provider value>
           <NativeGrabberContext.Provider value={registerGrabber}>
-            <SheetProvider {...sheetState} onlyShowContainer>
+            <SheetProvider
+              {...sheetState}
+              setFrameSize={Renderer === IOSSheet ? measureFrame : setFrameSize}
+              onlyShowContainer
+            >
               <Renderer
                 {...rendererProps}
                 showsGrabber={props.showsGrabber ?? (handles > 0 ? true : undefined)}
                 ref={ref}
                 unmountChildrenWhenHidden={unmountChildrenWhenHidden}
-                open={open}
+                open={open && !waitingForFit}
                 onOpenChange={setOpen}
                 position={position}
                 onPositionChange={sheetState.setPosition}
                 snapPoints={points}
-                onDismiss={() => {
-                  if (openRef.current) return
-                  setDismissed(true)
-                  state.onNativeDismiss?.()
-                }}
+                onDismiss={finishDismissal}
               >
                 {unmountChildrenWhenHidden && dismissed ? null : children}
               </Renderer>

@@ -1,6 +1,8 @@
 import type { ComponentType } from 'react';
-export declare function loadStyleEffects(): {
+type Effects = {
     BlurView?: ComponentType<any>;
     BlurTargetView?: ComponentType<any>;
 };
+export declare function loadStyleEffects(): Effects;
+export {};
 //# sourceMappingURL=sameStyleEffects.native.d.ts.map

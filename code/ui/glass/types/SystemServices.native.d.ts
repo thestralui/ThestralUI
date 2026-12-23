@@ -2,7 +2,7 @@ import type { ApplePaymentRequest, ApplePaymentAuthorization } from './systemSer
 import type { LivePhotoProps, MapProps, SystemServiceButtonProps } from './systemServiceTypes.js';
 export declare function SystemServiceButton({ kind, testID, onPress, disabled, style, }: SystemServiceButtonProps): import("react").JSX.Element;
 export declare function Map(props: MapProps): import("react").JSX.Element;
-export declare function LivePhoto({ source, label, height, testID, poster, onLoad, }: LivePhotoProps): import("react").JSX.Element;
+export declare function LivePhoto({ source, label, height, testID, poster, onLoad, }: LivePhotoProps): import("react").JSX.Element | null;
 export declare function signInWithApple(): Promise<{
     user: string;
     authorizationCode?: string;

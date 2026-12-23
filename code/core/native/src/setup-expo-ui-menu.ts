@@ -7,10 +7,10 @@
 
 import { createExpoUIMenuAdapter } from './expoUIMenuAdapter'
 import { createExpoUIMenuView } from './expoUIMenuView'
-import { registerNativeMenuAdapter, nativeMenuSetupFailed } from './nativeMenuState'
+import { setupNativeMenu } from './nativeMenuState'
 import { getNativeCapabilities } from '@thestralui/constants'
 
-function setup(): void {
+setupNativeMenu('@expo/ui', () => {
   let MenuView
   try {
     MenuView =
@@ -21,11 +21,8 @@ function setup(): void {
           })
         : require('@expo/ui/community/menu').MenuView
   } catch {
-    nativeMenuSetupFailed()
-    return
+    return null
   }
 
-  registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView }))
-}
-
-setup()
+  return MenuView ? createExpoUIMenuAdapter({ MenuView }) : null
+})

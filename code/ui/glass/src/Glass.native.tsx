@@ -8,11 +8,7 @@ import type { Token } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 import { StyleSheet } from 'react-native'
 import { warnIfOpaqueGlassTint } from './warnIfOpaqueGlassTint'
-import {
-  getNativeCapabilities,
-  resolveControl,
-  guardDrawnControl,
-} from '@thestralui/constants'
+import { isAndroid, resolveControl, guardDrawnControl } from '@thestralui/constants'
 import { MaterialSurface } from './MaterialSurface.native'
 import { materialFrame } from './materialFrame.native'
 import { hasGlassAction, isGlassEnabled } from './material'
@@ -20,47 +16,40 @@ import { loadGlassModules } from './nativeModules'
 import { nativeGlassLayout, useMaterialColor } from './nativeAppearance'
 import type { GlassComponent, GlassGroupProps, GlassProps } from './types'
 
-const android = getNativeCapabilities().platform === 'android'
 const { GlassView, GlassContainer } = loadGlassModules()
 const Frame = styled(YStack, { displayName: 'Glass' })
 const Group = styled(YStack, { displayName: 'GlassGroup' })
 
-const LiquidFrame =
-  GlassView &&
-  materialFrame(
-    function Liquid({ materialColor, opaqueTint, materialAppearance, ...props }) {
-      const tintColor = useMaterialColor(materialColor)
-      if (process.env.NODE_ENV !== 'production')
-        warnIfOpaqueGlassTint(materialColor, tintColor, opaqueTint)
-      return (
-        <GlassView {...props} tintColor={tintColor} colorScheme={materialAppearance} />
-      )
-    },
-    [
-      'materialColor',
-      'materialAppearance',
-      'opaqueTint',
-      'glassEffectStyle',
-      'isInteractive',
-    ],
-    false,
-    true
-  )
+const LiquidFrame = materialFrame(
+  function Liquid({ materialColor, opaqueTint, materialAppearance, ...props }) {
+    const tintColor = useMaterialColor(materialColor)
+    if (process.env.NODE_ENV !== 'production')
+      warnIfOpaqueGlassTint(materialColor, tintColor, opaqueTint)
+    return <GlassView {...props} tintColor={tintColor} colorScheme={materialAppearance} />
+  },
+  [
+    'materialColor',
+    'materialAppearance',
+    'opaqueTint',
+    'glassEffectStyle',
+    'isInteractive',
+  ],
+  false,
+  true
+)
 
-const LiquidGroup =
-  GlassContainer &&
-  styled(
-    function NativeGlassGroup({ style, ...props }: any) {
-      return (
-        <GlassContainer
-          {...props}
-          style={nativeGlassLayout(StyleSheet.flatten(style) ?? {})}
-        />
-      )
-    },
-    { displayName: 'GlassGroup' },
-    { inlineProps: new Set(['spacing']) }
-  )
+const LiquidGroup = styled(
+  function NativeGlassGroup({ style, ...props }: any) {
+    return (
+      <GlassContainer
+        {...props}
+        style={nativeGlassLayout(StyleSheet.flatten(style) ?? {})}
+      />
+    )
+  },
+  { displayName: 'GlassGroup' },
+  { inlineProps: new Set(['spacing']) }
+)
 
 function MaterialGroup(props: React.ComponentProps<typeof Group>) {
   const entry = resolveControl('GlassGroup')
@@ -70,9 +59,9 @@ function MaterialGroup(props: React.ComponentProps<typeof Group>) {
 }
 
 const GlassGroup = createStyledHOC(Group, ({ spacing, ...rest }: GlassGroupProps, ref) =>
-  android ? (
+  isAndroid ? (
     <MaterialGroup {...rest} ref={ref as any} />
-  ) : LiquidGroup ? (
+  ) : (
     <LiquidGroup
       {...rest}
       ref={ref}
@@ -82,13 +71,12 @@ const GlassGroup = createStyledHOC(Group, ({ spacing, ...rest }: GlassGroupProps
           : (spacing ?? 0)
       }
     />
-  ) : null
+  )
 )
 
 export const Glass: GlassComponent = withStaticProperties(
   createStyledHOC(Frame, (props: GlassProps, ref) => {
-    if (android) return <MaterialSurface {...props} ref={ref} />
-    if (!LiquidFrame) return null
+    if (isAndroid) return <MaterialSurface {...props} ref={ref} />
     const {
       glassStyle = 'regular',
       tint,

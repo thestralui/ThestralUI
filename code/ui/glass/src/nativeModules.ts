@@ -1,32 +1,15 @@
-import { getNativeCapabilities } from '@thestralui/constants'
-import { controlHost } from '@thestralui/native'
+import { nativeControlView } from '@thestralui/native'
 
-// The public entries share one cached host per module/view. Accessors avoid
-// initializing unrelated system controls when importing only the Glass surface.
+// These are component declarations. Only mounting one consults the native
+// registry, so styled() can inspect the entire entry without a linked runtime.
 const hosts = {
-  get GlassView() {
-    return controlHost('Glass')
-  },
-  get GlassContainer() {
-    return getNativeCapabilities().platform === 'ios' ? controlHost('GlassGroup') : null
-  },
-  get NativeButton() {
-    return controlHost('GlassButton')
-  },
-  get NativeInput() {
-    return controlHost('SystemPicker')
-  },
-  get NativeWindowTint() {
-    return getNativeCapabilities().platform === 'ios'
-      ? controlHost('SystemWindowTint')
-      : null
-  },
-  get NativePageControl() {
-    return getNativeCapabilities().platform === 'ios'
-      ? controlHost('PageIndicator')
-      : null
-  },
+  GlassView: nativeControlView('Glass'),
+  GlassContainer: nativeControlView('GlassGroup'),
+  NativeButton: nativeControlView('GlassButton'),
+  NativeWindowTint: nativeControlView('SystemWindowTint'),
+  NativePageControl: nativeControlView('PageIndicator'),
 }
+
 export function loadGlassModules() {
   return hosts
 }

@@ -1,11 +1,6 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import {
-  getNativeCapabilities,
-  ThestralUIProvider,
-  View,
-  Text,
-  createThestralUI,
-} from '@thestralui/core'
+import { getNativeCapabilities } from '@thestralui/constants'
+import { ThestralUIProvider, View, Text, createThestralUI } from '@thestralui/core'
 import { AlertDialog } from '@thestralui/alert-dialog'
 import { Checkbox } from '@thestralui/checkbox'
 import { Dialog } from '@thestralui/dialog'

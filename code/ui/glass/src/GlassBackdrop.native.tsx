@@ -1,17 +1,16 @@
 import { View, useThemeScheme } from '@thestralui/core'
 import type { GlassBackdropProps } from './GlassBackdrop'
-import { getNativeCapabilities } from '@thestralui/constants'
-import { controlHost } from '@thestralui/native'
+import { isAndroid } from '@thestralui/constants'
+import { controlHost, nativeControlView } from '@thestralui/native'
 
-const android = getNativeCapabilities().platform === 'android'
-const MaterialBackdrop = android ? controlHost('GlassBackdrop') : null
+const MaterialBackdrop = nativeControlView('GlassBackdrop')
 
 export function GlassBackdrop({ content, children }: GlassBackdropProps) {
   const scheme = useThemeScheme()
-  if (android && !MaterialBackdrop) return null
+  if (isAndroid && !controlHost('GlassBackdrop')) return null
   return (
     <>
-      {MaterialBackdrop ? (
+      {isAndroid ? (
         <MaterialBackdrop dark={scheme === 'dark'} style={{ flex: 1 }}>
           {content}
         </MaterialBackdrop>

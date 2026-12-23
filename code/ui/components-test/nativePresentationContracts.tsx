@@ -179,35 +179,46 @@ test('a retained native presentation API cannot open a window after the owning r
   expect(share).not.toHaveBeenCalled()
 })
 
-test('mounting a native provider without its registered presentation module fails before its children render', async () => {
+test('each native presentation fails on first request without drawing a substitute', async () => {
   const name = android ? 'ThestralMaterial' : 'ThestralPresentation'
   const registry = { ...modules }
   delete registry[name]
   vi.stubGlobal('expo', { modules: registry })
-  const mounted = vi.fn(() => null)
-  const Child = mounted
+  let tree: ReactTestRenderer | undefined
   try {
     vi.resetModules()
-    const { ActionPresentationProvider: Provider } =
+    const { ActionPresentationProvider: Provider, useActionPresentation: useActions } =
       await import('@thestralui/glass/action')
     const { ThestralUIProvider: Root, createThestralUI: makeConfig } =
       await import('@thestralui/core')
     const fresh = makeConfig(getDefaultThestralUIConfig('native'))
-    await expect(
-      act(async () => {
-        create(
-          <Root config={fresh}>
-            <Provider>
-              <Child />
-            </Provider>
-          </Root>
-        )
-      })
-    ).rejects.toThrow(
-      new RegExp('Alert on ' + platform + '.*Missing native module ' + name)
+    const handle = createRef<PresentationActions>()
+    function Consumer() {
+      const actions = useActions()
+      useImperativeHandle(handle, () => actions)
+      return null
+    }
+    await act(async () => {
+      tree = create(
+        <Root config={fresh} defaultTheme="light">
+          <Provider>
+            <Consumer />
+          </Provider>
+        </Root>
+      )
+    })
+    const api = handle.current!
+    const missing = (control: string) =>
+      `[ThestralUI] ${control} on ${platform}: Missing native module ${name}. Link it and rebuild the app.`
+    await expect(api.alert(save)).rejects.toThrow(missing('Alert'))
+    await expect(api.alert({ ...save, fields: [{ id: 'name' }] })).rejects.toThrow(
+      missing('AlertTextField')
     )
-    expect(mounted).not.toHaveBeenCalled()
+    await expect(api.actionSheet(save)).rejects.toThrow(missing('ActionSheet'))
+    await expect(api.share(trip)).rejects.toThrow(missing('ShareSheet'))
+    expect(tree!.toJSON()).toBeNull()
   } finally {
+    await act(async () => tree?.unmount())
     vi.unstubAllGlobals()
     vi.resetModules()
   }

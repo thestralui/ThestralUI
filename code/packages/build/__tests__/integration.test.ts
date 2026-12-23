@@ -1,5 +1,5 @@
 import { execSync, spawn } from 'node:child_process'
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { createRequire } from 'node:module'
 import {
   cpSync,
@@ -23,7 +23,8 @@ const watchPackagePath = join(__dirname, 'fixtures', 'watch-package')
 const watchDistPath = join(watchPackagePath, 'dist')
 const watchSrcFilePath = join(watchPackagePath, 'src', 'watch.ts')
 
-const simplePackagePath = join(__dirname, 'fixtures', 'simple-package')
+const simplePackageTemplate = join(__dirname, 'fixtures', 'simple-package')
+const simplePackagePath = join(__dirname, 'fixtures', `.simple-package-${randomUUID()}`)
 const simplePackageJsonPath = join(simplePackagePath, 'package.json')
 const distPath = join(simplePackagePath, 'dist')
 const srcFilePath = join(simplePackagePath, 'src', 'index.ts')
@@ -70,8 +71,14 @@ function outputManifest(root: string, prefix = ''): Record<string, string> {
 
 describe('thestralui-build integration test', () => {
   beforeAll(() => {
-    // Clean up dist directory before starting
-    execSync('rm -rf dist && rm -rf types', { cwd: simplePackagePath })
+    // Workspace builds also use simple-package. Keep their outputs and any
+    // temporary projects left by an interrupted build out of this suite.
+    mkdirSync(simplePackagePath)
+    for (const input of ['package.json', 'tsconfig.json', 'src']) {
+      cpSync(join(simplePackageTemplate, input), join(simplePackagePath, input), {
+        recursive: true,
+      })
+    }
     execSync('rm -rf dist', { cwd: jsMainPackagePath })
     execSync('rm -rf dist && rm -rf types', { cwd: subpathOnlyPackagePath })
     execSync('rm -rf dist', { cwd: platformPackagePath })
@@ -750,7 +757,7 @@ describe('thestralui-build integration test', () => {
 
   afterAll(() => {
     // Clean up dist directory after tests
-    execSync('rm -rf dist && rm -rf types', { cwd: simplePackagePath })
+    rmSync(simplePackagePath, { recursive: true, force: true })
     execSync('rm -rf dist', { cwd: jsMainPackagePath })
     execSync('rm -rf dist && rm -rf types', { cwd: subpathOnlyPackagePath })
     execSync('rm -rf dist', { cwd: platformPackagePath })

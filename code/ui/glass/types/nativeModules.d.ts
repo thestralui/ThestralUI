@@ -1,9 +1,8 @@
 export declare function loadGlassModules(): {
-    readonly GlassView: import("react").ComponentType<any> | null;
-    readonly GlassContainer: import("react").ComponentType<any> | null;
-    readonly NativeButton: import("react").ComponentType<any> | null;
-    readonly NativeInput: import("react").ComponentType<any> | null;
-    readonly NativeWindowTint: import("react").ComponentType<any> | null;
-    readonly NativePageControl: import("react").ComponentType<any> | null;
+    GlassView: import("react").ComponentType<any>;
+    GlassContainer: import("react").ComponentType<any>;
+    NativeButton: import("react").ComponentType<any>;
+    NativeWindowTint: import("react").ComponentType<any>;
+    NativePageControl: import("react").ComponentType<any>;
 };
 //# sourceMappingURL=nativeModules.d.ts.map

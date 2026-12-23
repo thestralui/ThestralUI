@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef, type PropsWithChildren } from 'react'
 import { useMessages, useThemeScheme } from '@thestralui/core'
-import { getNativeCapabilities, validateNativeControls } from '@thestralui/constants'
+import { getNativeCapabilities } from '@thestralui/constants'
 import {
   getDirectShare,
   getSystemPresentation,
@@ -29,7 +29,6 @@ export function ActionPresentationProvider({ children }: PropsWithChildren) {
     }
   }, [])
   const actions = useMemo<PresentationActions>(() => {
-    validateNativeControls(['Alert', 'AlertTextField', 'ActionSheet', 'ShareSheet'])
     async function present<T>(run: () => Promise<T>) {
       if (active.current) throw new Error('Another presentation is active.')
       active.current = true

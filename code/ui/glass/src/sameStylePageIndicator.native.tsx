@@ -13,21 +13,31 @@ import {
 } from './pageIndicatorModel'
 import { minimumNestedControlSize } from './presentationMetrics'
 
-const MaterialPageControl = optionalNativeView(
-  isAndroid && getNativeCapabilities().modules.ThestralMaterial,
-  'ThestralMaterial',
-  'MaterialPageControl'
-)
-const pageSelectionRevisions =
-  getNativeCapabilities().modules?.ThestralMaterial?.pageSelectionRevisions
+function loadPageControl() {
+  const material = isAndroid && getNativeCapabilities().modules.ThestralMaterial
+  const MaterialPageControl = optionalNativeView(
+    material,
+    'ThestralMaterial',
+    'MaterialPageControl'
+  )
+  const density = MaterialPageControl ? PixelRatio.get() : 1
+  return {
+    MaterialPageControl,
+    pageSelectionRevisions: material?.pageSelectionRevisions,
+    // Two half-pixel insets leave the Android host with an odd width around an even-width row of dots.
+    compactInset: Math.ceil(4 * density) / density,
+    target: minimumNestedControlSize(density),
+  }
+}
 
-const density = MaterialPageControl ? PixelRatio.get() : 1
-// Match the guard on opposite edges. Two half-pixel insets leave the
-// Android host with an odd width around an even-width row of dots.
-const compactInset = Math.ceil(4 * density) / density
-const target = minimumNestedControlSize(density)
+let pageControl: ReturnType<typeof loadPageControl> | undefined
+function getPageControl() {
+  return (pageControl ??= loadPageControl())
+}
 
 export function TouchPageIndicator(props: PageIndicatorProps) {
+  const { MaterialPageControl, pageSelectionRevisions, compactInset, target } =
+    getPageControl()
   const { start, visible, index, total } = pageRange(props.count, props.page)
   const frame = useRef<LayoutRectangle | null>(null)
   const pill = isAndroid && props.compact && props.androidActiveShape === 'pill'

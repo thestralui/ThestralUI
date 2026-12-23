@@ -10,13 +10,11 @@ type MaterialSettings = {
   ) => { remove: () => void }
 }
 
-// React Native only implements its transparency setting on Apple platforms.
-const material: MaterialSettings | undefined =
-  getNativeCapabilities().platform === 'android'
-    ? getNativeCapabilities().modules.ThestralMaterial
-    : undefined
-
 export function observeMaterialTransparency(receive: (value: boolean) => void) {
+  // React Native only implements its transparency setting on Apple platforms.
+  const { platform, modules } = getNativeCapabilities()
+  const material: MaterialSettings | undefined =
+    platform === 'android' ? modules.ThestralMaterial : undefined
   if (!material?.isTransparencyReduced) return
   // Events already queued on the JS thread can outlive their Android window.
   // Never let an old listener change the policy of a newly mounted surface.

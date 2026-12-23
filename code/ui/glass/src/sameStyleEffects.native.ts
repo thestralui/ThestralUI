@@ -1,14 +1,19 @@
 import { getNativeCapabilities } from '@thestralui/constants'
 import type { ComponentType } from 'react'
 
-export function loadStyleEffects(): {
+type Effects = {
   BlurView?: ComponentType<any>
   BlurTargetView?: ComponentType<any>
-} {
-  if (!getNativeCapabilities().modules.ExpoBlur) return {}
+}
+
+let effects: Effects | undefined
+
+export function loadStyleEffects(): Effects {
+  if (effects) return effects
+  if (!getNativeCapabilities().modules.ExpoBlur) return (effects = {})
   try {
-    return require('expo-blur')
+    return (effects = require('expo-blur'))
   } catch {
-    return {}
+    return (effects = {})
   }
 }

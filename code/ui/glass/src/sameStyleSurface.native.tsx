@@ -30,21 +30,20 @@ import { loadStyleEffects } from './sameStyleEffects.native'
 import { getNativeCapabilities } from '@thestralui/constants'
 import type { GlassProps } from './types'
 
-const { BlurView } = loadStyleEffects()
-const BlurFrame =
-  BlurView &&
-  materialFrame(
-    function Blur({ materialColor, children, ...props }) {
-      return (
-        <BlurView {...props}>
-          {materialColor != null && <FallbackTint backgroundColor={materialColor} />}
-          {children}
-        </BlurView>
-      )
-    },
-    ['tint', 'intensity', 'materialColor', 'blurTarget', 'blurMethod'],
-    true
-  )
+const BlurFrame = materialFrame(
+  function Blur({ materialColor, children, ...props }) {
+    const { BlurView } = loadStyleEffects()
+    if (!BlurView) return null
+    return (
+      <BlurView {...props}>
+        {materialColor != null && <FallbackTint backgroundColor={materialColor} />}
+        {children}
+      </BlurView>
+    )
+  },
+  ['tint', 'intensity', 'materialColor', 'blurTarget', 'blurMethod'],
+  true
+)
 export const SolidFrame = materialFrame(NativeView, [])
 function materialTint(
   tint: ColorValue | { dynamic: Record<string, ColorValue> } | undefined,
@@ -120,7 +119,7 @@ function FallbackGlassContent({
       } as const)
     : undefined
   const responds = interactive && hasGlassAction(rest, children) && isGlassEnabled(rest)
-  if (BlurFrame && !reduce && (!isAndroid || target)) {
+  if (!reduce && (!isAndroid || target) && loadStyleEffects().BlurView) {
     const overlay = isAndroid ? undefined : (tint ?? defaultTint[glassStyle])
     return (
       <BlurFrame

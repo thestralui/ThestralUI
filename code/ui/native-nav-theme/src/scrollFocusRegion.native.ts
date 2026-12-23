@@ -1,4 +1,3 @@
-import { getNativeCapabilities } from '@thestralui/web'
 import { controlHost } from '@thestralui/native'
 import { createElement, type ComponentProps } from 'react'
 import type { ComponentType } from 'react'
@@ -13,7 +12,7 @@ export function mediaLayoutHeight(height: number) {
   return Platform.OS === 'android' ? PixelRatio.roundToNearestPixel(height) : height
 }
 
-const android = getNativeCapabilities().platform === 'android'
+const android = Platform.OS === 'android'
 
 export const ScrollFocusRegion: typeof View = android
   ? (function ScrollFocusRegion(props: ComponentProps<typeof View>) {

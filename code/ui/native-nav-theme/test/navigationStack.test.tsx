@@ -3527,6 +3527,54 @@ test.each([
   expect(map + 186 - expected).toBeLessThanOrEqual(2051)
 })
 
+test('Android navigation mounts no layout, custom items or accessories without its native views', async () => {
+  vi.resetModules()
+  Object.assign(platform, { OS: 'android', Version: '31' })
+  const native = await import('@thestralui/native')
+  const host = vi.spyOn(native, 'controlHost').mockReturnValue(null)
+  const Child = vi.fn(() => <div />)
+  const item = { id: 'save', control: <Child /> }
+  try {
+    const { MaterialHeader, MaterialToolbar, MaterialSearchField, MaterialTabs } =
+      await import('../src/materialNavigation')
+    const { NavigationScrollContent } = await import('../src/tabs.native')
+    await act(async () => {
+      tree = TestRenderer.create(
+        <>
+          <MaterialHeader title="Trips" trailing={[item]} />
+          <MaterialHeader title="Trips" largeTitle />
+          <MaterialToolbar groups={[[item]]} />
+          <MaterialSearchField label="Search" value="" onChangeText={vi.fn()} />
+          <MaterialTabs
+            items={[]}
+            state={{ index: 0, routes: [] }}
+            insets={{ bottom: 4 }}
+            emitter={{ emit: vi.fn() }}
+            navigateToTab={vi.fn()}
+            accessory={<Child />}
+          />
+          <NavigationScrollContent>
+            <Child />
+          </NavigationScrollContent>
+        </>
+      )
+    })
+    expect(host.mock.calls.map(([name]) => name)).toEqual([
+      'NavigationBar',
+      'NavigationLargeTitle',
+      'NavigationToolbar',
+      'NavigationSearchField',
+      'NavigationTabs',
+      'ScrollFocusRegion',
+    ])
+    expect(tree.toJSON()).toBeNull()
+    expect(Child).not.toHaveBeenCalled()
+  } finally {
+    host.mockRestore()
+    Object.assign(platform, { OS: 'ios', Version: '26.2' })
+  }
+})
+
 test('Android native navigation routes toolbar commands and search changes through Material controls', async () => {
   vi.resetModules()
   Object.assign(platform, { OS: 'android', Version: '31' })

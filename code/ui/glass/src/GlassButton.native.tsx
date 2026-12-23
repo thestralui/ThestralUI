@@ -4,172 +4,168 @@ import { useState } from 'react'
 import { StyleSheet, type NativeSyntheticEvent } from 'react-native'
 import { useNativeMenu } from './useNativeMenu'
 import { useButtonTypography } from './useControlTypography'
-import { getNativeCapabilities } from '@thestralui/constants'
+import { isAndroid } from '@thestralui/constants'
 import { nativeControlView } from '@thestralui/native'
 import { isGlassEnabled } from './material'
 import { nativeGlassLayout, useMaterialColor } from './nativeAppearance'
 import { loadGlassModules } from './nativeModules'
 import type { GlassButtonProps } from './types'
 
-const isAndroid = getNativeCapabilities().platform === 'android'
 const { NativeButton } = loadGlassModules()
 const Chip = nativeControlView('SystemFilterChip')
 const PullDown = nativeControlView('PullDownButton')
 const PopUp = nativeControlView('PopUpButton')
-export const usesUIKitButton = !!NativeButton && !isAndroid
+export const usesUIKitButton = !isAndroid
 const Frame = styled(YStack, { displayName: 'GlassButton' })
 type Size = { width: number; height: number }
 const minimumSize = { width: 44, height: 44 }
 const minimumBounds = { minWidth: 44, minHeight: 44 }
-const SystemButton =
-  NativeButton &&
-  styled(
-    function SystemControl({
-      style,
-      materialAppearance,
-      materialColor,
-      labelColor,
-      symbolColor,
-      menu,
-      accessibilityValue,
-      accessibilityActions,
-      onAccessibilityAction,
-      'aria-valuemin': min,
-      'aria-valuemax': max,
-      'aria-valuenow': now,
-      'aria-valuetext': text,
-      ...props
-    }: any) {
-      const Host = props.filterChip
-        ? Chip
-        : menu
-          ? props.menuSelection === 'single'
-            ? PopUp
-            : PullDown
-          : NativeButton!
-      const nativeMenu = useNativeMenu(menu)
-      const controlTint = useMaterialColor(materialColor)
-      const foregroundColor = useMaterialColor(labelColor)
-      const systemImageColor = useMaterialColor(symbolColor)
-      const scheme = useThemeScheme()
-      const [size, setSize] = useState<Size>()
-      const resolved = StyleSheet.flatten(style) ?? {}
-      const frame = nativeGlassLayout(resolved, true)
-      const measureInitialSize =
-        !!props.title && !size && frame.width == null && frame.height == null
-      if (isAndroid) {
-        return (
-          <Host
-            ref={props.ref}
-            testID={props.controlID}
-            nativeID={props.nativeID}
-            accessible={false}
-            configuration={{
-              title: props.title,
-              systemImage: props.systemImage,
-              leadingSystemImage: props.leadingSystemImage,
-              imagePlacement: props.imagePlacement,
-              dark: (materialAppearance ?? scheme) === 'dark',
-              label: props.controlLabel,
-              accessible: props.controlAccessible,
-              focusable: props.controlFocusable,
-              hint: props.controlHint,
-              role: props.role ?? props.accessibilityRole,
-              expanded: props.controlExpanded,
-              selected: props.controlSelected,
-              disabled: props.controlDisabled,
-              testID: props.controlID,
-              filterChip: !!props.filterChip,
-              single: props.menuSelection === 'single',
-              longPress: props.menuTrigger === 'longPress',
-            }}
-            {...(menu?.length ? nativeMenu : {})}
-            accessibilityActions={accessibilityActions}
-            onAccessibilityAction={onAccessibilityAction}
-            onActivate={props.onActivate}
-            onLayout={props.onLayout}
-            style={[size ?? { width: 48, height: 48 }, frame]}
-            onIntrinsicSize={({ nativeEvent }: NativeSyntheticEvent<Size>) =>
-              setSize({ width: nativeEvent.width, height: nativeEvent.height })
-            }
-          />
-        )
-      }
-      // UIKit supplies the intrinsic content size. Authored Yoga dimensions retain precedence.
+const SystemButton = styled(
+  function SystemControl({
+    style,
+    materialAppearance,
+    materialColor,
+    labelColor,
+    symbolColor,
+    menu,
+    accessibilityValue,
+    accessibilityActions,
+    onAccessibilityAction,
+    'aria-valuemin': min,
+    'aria-valuemax': max,
+    'aria-valuenow': now,
+    'aria-valuetext': text,
+    ...props
+  }: any) {
+    const Host = props.filterChip
+      ? Chip
+      : menu
+        ? props.menuSelection === 'single'
+          ? PopUp
+          : PullDown
+        : NativeButton
+    const nativeMenu = useNativeMenu(menu)
+    const controlTint = useMaterialColor(materialColor)
+    const foregroundColor = useMaterialColor(labelColor)
+    const systemImageColor = useMaterialColor(symbolColor)
+    const scheme = useThemeScheme()
+    const [size, setSize] = useState<Size>()
+    const resolved = StyleSheet.flatten(style) ?? {}
+    const frame = nativeGlassLayout(resolved, true)
+    const measureInitialSize =
+      !!props.title && !size && frame.width == null && frame.height == null
+    if (isAndroid) {
       return (
         <Host
-          {...props}
-          {...(menu?.length ? nativeMenu : {})}
+          ref={props.ref}
+          testID={props.controlID}
+          nativeID={props.nativeID}
           accessible={false}
-          measureInitialSize={measureInitialSize}
-          preferredWidthInLayout={(size ?? minimumSize).width}
-          controlRole={props.role ?? props.accessibilityRole}
-          controlActions={accessibilityActions}
-          onControlAction={onAccessibilityAction}
-          controlValue={
-            min != null || max != null || now != null || text != null
-              ? {
-                  min: min ?? accessibilityValue?.min,
-                  max: max ?? accessibilityValue?.max,
-                  now: now ?? accessibilityValue?.now,
-                  text: text ?? accessibilityValue?.text,
-                }
-              : accessibilityValue
-          }
-          controlTint={controlTint}
-          foregroundColor={foregroundColor}
-          systemImageColor={systemImageColor}
-          colorScheme={materialAppearance}
-          style={[size ?? (measureInitialSize ? minimumBounds : minimumSize), frame]}
-          onIntrinsicSize={(event: NativeSyntheticEvent<Size>) =>
-            setSize({ width: event.nativeEvent.width, height: event.nativeEvent.height })
+          configuration={{
+            title: props.title,
+            systemImage: props.systemImage,
+            leadingSystemImage: props.leadingSystemImage,
+            imagePlacement: props.imagePlacement,
+            dark: (materialAppearance ?? scheme) === 'dark',
+            label: props.controlLabel,
+            accessible: props.controlAccessible,
+            focusable: props.controlFocusable,
+            hint: props.controlHint,
+            role: props.role ?? props.accessibilityRole,
+            expanded: props.controlExpanded,
+            selected: props.controlSelected,
+            disabled: props.controlDisabled,
+            testID: props.controlID,
+            filterChip: !!props.filterChip,
+            single: props.menuSelection === 'single',
+            longPress: props.menuTrigger === 'longPress',
+          }}
+          {...(menu?.length ? nativeMenu : {})}
+          accessibilityActions={accessibilityActions}
+          onAccessibilityAction={onAccessibilityAction}
+          onActivate={props.onActivate}
+          onLayout={props.onLayout}
+          style={[size ?? { width: 48, height: 48 }, frame]}
+          onIntrinsicSize={({ nativeEvent }: NativeSyntheticEvent<Size>) =>
+            setSize({ width: nativeEvent.width, height: nativeEvent.height })
           }
         />
       )
-    },
-    { displayName: 'GlassButton' },
-    {
-      ownsNativePress: 'controlShape',
-      inlineProps: new Set([
-        'title',
-        'typography',
-        'contentSizeCategory',
-        'systemImage',
-        'leadingSystemImage',
-        'titleUnderline',
-        'systemImageSize',
-        'symbolEffect',
-        'compactHeight',
-        'compactWidth',
-        'imagePlacement',
-        'controlSize',
-        'prominent',
-        'filled',
-        'filterChip',
-        'controlShape',
-        'materialAppearance',
-        'materialColor',
-        'labelColor',
-        'symbolColor',
-        'controlLabel',
-        'controlAccessible',
-        'controlFocusable',
-        'controlID',
-        'controlHint',
-        'controlSelected',
-        'controlExpanded',
-        'controlDisabled',
-        'onActivate',
-        'menu',
-        'menuTrigger',
-        'menuSelection',
-      ]),
     }
-  )
+    // UIKit supplies the intrinsic content size. Authored Yoga dimensions retain precedence.
+    return (
+      <Host
+        {...props}
+        {...(menu?.length ? nativeMenu : {})}
+        accessible={false}
+        measureInitialSize={measureInitialSize}
+        preferredWidthInLayout={(size ?? minimumSize).width}
+        controlRole={props.role ?? props.accessibilityRole}
+        controlActions={accessibilityActions}
+        onControlAction={onAccessibilityAction}
+        controlValue={
+          min != null || max != null || now != null || text != null
+            ? {
+                min: min ?? accessibilityValue?.min,
+                max: max ?? accessibilityValue?.max,
+                now: now ?? accessibilityValue?.now,
+                text: text ?? accessibilityValue?.text,
+              }
+            : accessibilityValue
+        }
+        controlTint={controlTint}
+        foregroundColor={foregroundColor}
+        systemImageColor={systemImageColor}
+        colorScheme={materialAppearance}
+        style={[size ?? (measureInitialSize ? minimumBounds : minimumSize), frame]}
+        onIntrinsicSize={(event: NativeSyntheticEvent<Size>) =>
+          setSize({ width: event.nativeEvent.width, height: event.nativeEvent.height })
+        }
+      />
+    )
+  },
+  { displayName: 'GlassButton' },
+  {
+    ownsNativePress: 'controlShape',
+    inlineProps: new Set([
+      'title',
+      'typography',
+      'contentSizeCategory',
+      'systemImage',
+      'leadingSystemImage',
+      'titleUnderline',
+      'systemImageSize',
+      'symbolEffect',
+      'compactHeight',
+      'compactWidth',
+      'imagePlacement',
+      'controlSize',
+      'prominent',
+      'filled',
+      'filterChip',
+      'controlShape',
+      'materialAppearance',
+      'materialColor',
+      'labelColor',
+      'symbolColor',
+      'controlLabel',
+      'controlAccessible',
+      'controlFocusable',
+      'controlID',
+      'controlHint',
+      'controlSelected',
+      'controlExpanded',
+      'controlDisabled',
+      'onActivate',
+      'menu',
+      'menuTrigger',
+      'menuSelection',
+    ]),
+  }
+)
 
 export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref) => {
   const typography = useButtonTypography(props)
-  if (!SystemButton) return null
   const {
     title,
     systemImage,

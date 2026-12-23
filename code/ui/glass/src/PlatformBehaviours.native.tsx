@@ -1,5 +1,5 @@
 import { nativeControlView } from '@thestralui/native'
-import { getNativeCapabilities } from '@thestralui/constants'
+import { getNativeCapabilities, isAndroid } from '@thestralui/constants'
 import type { PropsWithChildren } from 'react'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { PixelRatio, RefreshControl, type GestureResponderEvent } from 'react-native'
@@ -13,12 +13,10 @@ import type {
 } from './behaviourTypes'
 import { useHistory, type NativeHistory } from './undoHistory'
 
-const { platform, modules } = getNativeCapabilities()
 const Card = nativeControlView('CardInteraction')
 const Swipe = nativeControlView('SwipeActionRow')
 const Commands = nativeControlView('CommandScope')
-const ReaderGroup = platform === 'android' ? nativeControlView('ReaderRevealGroup') : null
-const bridge = modules.ThestralBehaviours
+const ReaderGroup = isAndroid ? nativeControlView('ReaderRevealGroup') : null
 type ValueEvent = { nativeEvent: { value: string } }
 
 /** Reveal a fitting rail and caption together on fresh Android reader focus. */
@@ -136,7 +134,7 @@ export function SwipeActionRow({
   label,
   testID,
 }: SwipeActionProps) {
-  if (platform === 'android') {
+  if (isAndroid) {
     // Material can finish settling after a cell has been rebound. Give a
     // replacement its own native tag and retire queued callbacks from the
     // old row, even if the same item subsequently returns.
@@ -173,8 +171,7 @@ export function CommandScope({
   commands,
 }: PropsWithChildren<{ commands: readonly AppCommand[] }>) {
   // Editing commands already live in UIKit's Edit menu and target the current editor.
-  const navigation =
-    platform === 'android' ? commands : commands.filter((item) => item.key !== 'z')
+  const navigation = isAndroid ? commands : commands.filter((item) => item.key !== 'z')
   return (
     <Commands
       accessible={false}
@@ -199,7 +196,9 @@ export function CommandScope({
 
 let historyID = 0
 function nativeHistory(): NativeHistory | undefined {
-  if (platform !== 'ios' || !bridge?.registerUndo) return
+  if (isAndroid) return
+  const bridge = getNativeCapabilities().modules.ThestralBehaviours
+  if (!bridge?.registerUndo) return
   const owner = ++historyID
   return {
     register: (id, title) => bridge.registerUndo(owner, id, title),

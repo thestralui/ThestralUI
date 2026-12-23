@@ -19,21 +19,27 @@ import type {
 import type { NavigationTab } from './tabs'
 import type { TabBarProps } from './tabRouter'
 
+import { controlHost } from '@thestralui/native'
 import { navigationHost } from './nativeNavigationHost'
 
 type NativeSize = { width: number; height: number }
 type SizeEvent = { nativeEvent: NativeSize }
+// A missing bar must also suppress its JS layout and any custom controls.
+function materialHost(name: Parameters<typeof navigationHost>[0]) {
+  return { Host: navigationHost<any>(name, 'android'), name }
+}
+
 const bars = {
-  bar: navigationHost<any>('NavigationBar', 'android'),
-  large: navigationHost<any>('NavigationLargeTitle', 'android'),
-  toolbar: navigationHost<any>('NavigationToolbar', 'android'),
+  bar: materialHost('NavigationBar'),
+  large: materialHost('NavigationLargeTitle'),
+  toolbar: materialHost('NavigationToolbar'),
 }
 const icons = {
   circle: navigationHost<any>('NavigationHeaderCircle', 'android'),
   accessory: navigationHost<any>('NavigationAccessoryButton', 'android'),
 }
-const SearchHost = navigationHost<any>('NavigationSearchField', 'android')
-const TabsHost = navigationHost<any>('NavigationTabs', 'android')
+const searchField = materialHost('NavigationSearchField')
+const tabs = materialHost('NavigationTabs')
 
 // Each retained screen owns its active search session. The system editor
 // replaces the top app bar while leaving the route's result list mounted.
@@ -79,10 +85,10 @@ function MaterialBar({
   const { theme } = useNativeNavigationTheme()
   const search = useContext(Search)
   const insets = useContext(SafeAreaInsetsContext)
-  const Host = bars[kind]
+  const { Host, name } = bars[kind]
   const bottom = kind === 'toolbar'
   const actions = items.filter(isAction)
-  if (!Host || (!bottom && search?.active)) return null
+  if (!Host || (!bottom && search?.active) || !controlHost(name)) return null
   const commands = back ? [back, ...actions] : actions
   return (
     <View
@@ -177,8 +183,8 @@ export function MaterialSearchField(props: NavigationSearchFieldProps) {
   const { height } = useWindowDimensions()
   const top = useContext(SafeAreaInsetsContext)?.top ?? 0
   useEffect(() => () => setActive?.(false), [setActive])
-  const Host = SearchHost
-  if (!Host) return null
+  const { Host, name } = searchField
+  if (!Host || !controlHost(name)) return null
   return (
     // The expanded Material SearchView owns the full-height surface. Reserve
     // its 72dp toolbar and divider in the route flow so result rows stay live.
@@ -245,9 +251,9 @@ export function MaterialTabs({
   const { theme } = useNativeNavigationTheme()
   const { scale } = useWindowDimensions()
   const accessoryInset = Math.round(12 * scale) / scale
-  const Host = TabsHost
+  const { Host, name } = tabs
   const [height, setHeight] = useState(80)
-  if (!Host) return null
+  if (!Host || !controlHost(name)) return null
   return (
     <View
       style={{

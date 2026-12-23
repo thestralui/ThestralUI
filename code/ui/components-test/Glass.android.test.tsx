@@ -140,6 +140,69 @@ test.each(['MaterialSurfaceView', 'MaterialBackdropView', 'MaterialActionView'])
   }
 )
 
+test.each([
+  ['Glass', 'ThestralMaterialControls', 'MaterialSurfaceView'],
+  ['GlassBackdrop', 'ThestralMaterialControls', 'MaterialBackdropView'],
+  ['LivePhoto', 'ThestralMaterialControls', 'MaterialPhotoView'],
+  ['PageIndicator', 'ThestralMaterial', 'MaterialPageTabs'],
+  ['PageAdjustment', 'ThestralMaterial', 'MaterialPageControl'],
+])(
+  'production %s leaves no frame or press target when its view is missing',
+  async (control, module, missing) => {
+    mockGlassPlatform('android')
+    vi.stubGlobal('expo', {
+      modules: { ThestralMaterialControls: {}, ThestralMaterial: {} },
+      getViewConfig: (_module: string, view: string) => (view === missing ? null : {}),
+    })
+    const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const Child = vi.fn(() => null)
+    let screen: Awaited<ReturnType<typeof loadGlass>> | undefined
+    try {
+      screen = await loadGlass(undefined, 'light', undefined, async (Glass) => {
+        const { GlassBackdrop, LivePhoto, PageIndicator } =
+          await import('@thestralui/glass/native')
+        vi.stubEnv('NODE_ENV', 'production')
+        if (control === 'Glass')
+          return (
+            <Glass interactive backgroundColor="red" padding={20} onPress={vi.fn()}>
+              <Child />
+            </Glass>
+          )
+        if (control === 'GlassBackdrop')
+          return (
+            <GlassBackdrop content={<Child />}>
+              <Child />
+            </GlassBackdrop>
+          )
+        if (control === 'LivePhoto')
+          return (
+            <LivePhoto
+              label="Photo"
+              source={{ identifier: 'photo' }}
+              poster={<Child />}
+            />
+          )
+        return (
+          <PageIndicator
+            count={3}
+            page={0}
+            onPageChange={vi.fn()}
+            accessibilityLabel="Photos"
+          />
+        )
+      })
+      expect(report).toHaveBeenCalledWith(
+        `[ThestralUI] ${control} on android: Missing native module ${module}.${missing}. Link it and rebuild the app.`
+      )
+      expect(screen.tree.toJSON()).toBeNull()
+      expect(Child).not.toHaveBeenCalled()
+    } finally {
+      await act(async () => screen?.tree.unmount())
+      report.mockRestore()
+    }
+  }
+)
+
 test.each(['BlurView', 'View'] as const)(
   '%s keeps a full radius circular across wide, narrow and near-square layouts',
   expectCapsuleAfterResize

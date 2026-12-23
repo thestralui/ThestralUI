@@ -12,25 +12,16 @@
  * Menu and ContextMenu native mode.
  */
 
-import { registerNativeMenuAdapter, nativeMenuSetupFailed } from './nativeMenuState'
+import { setupNativeMenu } from './nativeMenuState'
 
-function setup(): void {
-  let Menu
-  let ContextMenu
+setupNativeMenu('zeego', () => {
   try {
-    Menu = require('zeego/dropdown-menu')
-    ContextMenu = require('zeego/context-menu')
+    return {
+      name: 'zeego',
+      Menu: require('zeego/dropdown-menu'),
+      ContextMenu: require('zeego/context-menu'),
+    }
   } catch {
-    nativeMenuSetupFailed()
-    return
+    return null
   }
-
-  registerNativeMenuAdapter({
-    name: 'zeego',
-    Menu,
-    ContextMenu,
-  })
-}
-
-// run setup immediately on import
-setup()
+})

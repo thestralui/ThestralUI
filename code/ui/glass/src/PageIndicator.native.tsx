@@ -21,7 +21,6 @@ function VisiblePageIndicator(props: PageIndicatorProps) {
   // A recycled carousel must start with its own native selection revision.
   if (getNativeCapabilities().platform === 'android')
     return <TouchPageIndicator key={props.testID} {...props} direction={direction} />
-  if (!NativePageControl) return null
   return (
     <NativePageControl
       accessible={false}

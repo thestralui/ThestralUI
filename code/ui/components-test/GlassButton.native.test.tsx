@@ -389,17 +389,18 @@ test('a pre-glass iOS runtime keeps the title and press on its native UIButton',
   }
 })
 
-test('a missing UIKit bridge fails at startup before any button or substitute can render', async () => {
+test('a missing UIKit bridge fails on first button render and never draws a substitute', async () => {
   mockGlassPlatform('ios')
   const modules = { ...(globalThis as any).expo.modules }
   delete modules.ThestralGlass
   vi.stubGlobal('expo', { modules })
   try {
-    vi.resetModules()
-    vi.doUnmock('../glass/dist/esm/nativeModules.native.js')
-    await expect(import('@thestralui/glass/action')).rejects.toThrow(
-      /GlassButton on ios: Missing native module ThestralGlass.*rebuild/
-    )
+    await expect(
+      loadGlass(undefined, 'light', undefined, async () => {
+        const { GlassButton } = await import('@thestralui/glass/action')
+        return <GlassButton title="Save" />
+      })
+    ).rejects.toThrow(/GlassButton on ios: Missing native module ThestralGlass.*rebuild/)
   } finally {
     vi.unstubAllGlobals()
   }

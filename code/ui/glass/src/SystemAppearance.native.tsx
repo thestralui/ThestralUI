@@ -17,14 +17,10 @@ type AppearanceModule = {
     callback: (value: SystemPreferences) => void
   ): { remove(): void }
 }
-const { modules, platform } = getNativeCapabilities()
-const appearance =
-  platform === 'ios'
-    ? (modules.ThestralAppearance as AppearanceModule | undefined)
-    : undefined
 
 export function performHaptic(kind: HapticFeedback) {
-  const host = platform === 'ios' ? appearance : modules?.ThestralMaterial
+  const { modules, platform } = getNativeCapabilities()
+  const host = platform === 'ios' ? modules.ThestralAppearance : modules.ThestralMaterial
   void host?.feedback?.(kind)?.catch(() => {})
 }
 
@@ -44,7 +40,8 @@ export function useMaterialSelectionReveal(
     companions.current = related
     pendingHost.current?.()
   })
-  const material = platform === 'android' && modules?.ThestralMaterial
+  const { modules, platform } = getNativeCapabilities()
+  const material = platform === 'android' && modules.ThestralMaterial
   useLayoutEffect(() => {
     const from = previous.current
     previous.current = value
@@ -113,7 +110,8 @@ export function useMaterialSelectionReveal(
 export function requestReaderFocus(
   node: Parameters<typeof AccessibilityInfo.sendAccessibilityEvent>[0]
 ) {
-  const material = platform === 'android' && modules?.ThestralMaterial
+  const { modules, platform } = getNativeCapabilities()
+  const material = platform === 'android' && modules.ThestralMaterial
   if (!material?.requestReaderFocus) {
     AccessibilityInfo.sendAccessibilityEvent(node, 'focus')
     return
@@ -125,6 +123,12 @@ export function requestReaderFocus(
 }
 
 export const useSystemPreferences = makePreferenceStore((receive) => {
+  const { modules, platform } = getNativeCapabilities()
+  const appearance =
+    platform === 'ios'
+      ? (modules.ThestralAppearance as AppearanceModule | undefined)
+      : undefined
+
   let alive = true
   if (appearance) {
     let observed = false

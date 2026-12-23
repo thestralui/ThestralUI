@@ -6,13 +6,14 @@ import {
   View,
   type GestureReponderEvent,
 } from '@thestralui/core'
-import { nativeControlView } from '@thestralui/native'
+import { controlHost, nativeControlView } from '@thestralui/native'
 import { getNativeCapabilities } from '@thestralui/constants'
 import { pageRange, type PageIndicatorProps } from './pageIndicatorModel'
 import { minimumNestedControlSize } from './presentationMetrics'
 
 const MaterialPageTabs = nativeControlView('PageIndicator')
 const MaterialPageControl = nativeControlView('PageAdjustment')
+
 export function TouchPageIndicator(props: PageIndicatorProps) {
   const target = minimumNestedControlSize(PixelRatio.get())
   const pageSelectionRevisions =
@@ -114,6 +115,7 @@ export function TouchPageIndicator(props: PageIndicatorProps) {
       else props.onPageChange(page)
     }
   }
+  if (!controlHost('PageIndicator') || !controlHost('PageAdjustment')) return null
   const dots = (
     <View pointerEvents="none" importantForAccessibility="no-hide-descendants">
       <MaterialPageTabs

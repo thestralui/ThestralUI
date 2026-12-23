@@ -19,20 +19,28 @@ function setup(): void {
   if (g.__thestralui_native_burnt_setup) return
   g.__thestralui_native_burnt_setup = true
 
-  try {
-    const Burnt = require('burnt') as typeof import('burnt')
-
-    if (Burnt) {
-      getBurnt().set({
-        enabled: true,
-        toast: Burnt.toast,
-        dismissAllAlerts: Burnt.dismissAllAlerts,
-      })
+  let peer: typeof import('burnt') | null | undefined
+  function load() {
+    if (peer !== undefined) return peer
+    try {
+      peer = require('burnt')
+    } catch {
+      peer = null
     }
-  } catch {
-    // burnt not installed
+    return peer
   }
+
+  getBurnt().set({
+    get enabled() {
+      return !!load()
+    },
+    get toast() {
+      return load()?.toast ?? null
+    },
+    get dismissAllAlerts() {
+      return load()?.dismissAllAlerts ?? null
+    },
+  })
 }
 
-// run setup immediately on import
 setup()

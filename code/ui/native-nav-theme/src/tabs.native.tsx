@@ -1,4 +1,5 @@
 import { getNativeCapabilities, resolveControl } from '@thestralui/web'
+import { controlHost } from '@thestralui/native'
 import {
   createContext,
   isValidElement,
@@ -243,6 +244,7 @@ export function NavigationScrollContent({
     )
   }
   if (getNativeCapabilities().platform === 'android') {
+    if (!controlHost('ScrollFocusRegion')) return null
     // Android reveals a descendant against the scroll viewport, ignoring any
     // content padding after the last row. Measure the exposed pane itself,
     // after the tab bar or a floating accessory has claimed its space.
@@ -340,10 +342,7 @@ const Sidebar = navigationHost<{
   style: { width: number } | { flex: number }
   configuration: object
   onAction: (event: { nativeEvent: { id: string } }) => void
-}>(
-  'NavigationSidebar',
-  getNativeCapabilities().platform === 'android' ? 'android' : 'ios'
-)
+}>('NavigationSidebar', Platform.OS === 'android' ? 'android' : 'ios')
 
 export function NavigationSidebar({
   items,

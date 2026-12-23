@@ -111,7 +111,7 @@ type ConfiguredGlassProps = GlassProps &
 type ConfiguredGlass = typeof import('@thestralui/glass').Glass &
   FunctionComponent<ConfiguredGlassProps>
 
-// The native entry captures optional host components when its module loads.
+// Use a fresh component graph for each simulated native registry.
 export const loadGlass = renderDesign.bind(null, 'native')
 export const loadSameStyle = renderDesign.bind(null, 'same-style')
 async function renderDesign(

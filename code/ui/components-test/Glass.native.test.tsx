@@ -25,6 +25,31 @@ const full = {
   BlurView: 'BlurView',
 }
 
+test('production LivePhoto does not mount its poster without the native photo host', async () => {
+  mockGlassPlatform('ios')
+  vi.stubGlobal('expo', { modules: {} })
+  const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+  const Poster = vi.fn(() => null)
+  let screen: Awaited<ReturnType<typeof loadGlass>> | undefined
+  try {
+    screen = await loadGlass(undefined, 'light', undefined, async () => {
+      const { LivePhoto } = await import('@thestralui/glass/native')
+      vi.stubEnv('NODE_ENV', 'production')
+      return (
+        <LivePhoto label="Photo" source={{ identifier: 'photo' }} poster={<Poster />} />
+      )
+    })
+    expect(report).toHaveBeenCalledWith(
+      '[ThestralUI] LivePhoto on ios: Missing native module ThestralPlaces. Link it and rebuild the app.'
+    )
+    expect(screen.tree.toJSON()).toBeNull()
+    expect(Poster).not.toHaveBeenCalled()
+  } finally {
+    await act(async () => screen?.tree.unmount())
+    report.mockRestore()
+  }
+})
+
 test('the interactive effect receives the press and renders only its authored content', async () => {
   const down = vi.fn()
   const up = vi.fn()

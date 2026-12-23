@@ -24,7 +24,7 @@ export type SystemPresentationProps = {
   ref?: Ref<ViewInstance>
 }
 
-export function hasSystemPresentation() {
+export function hasSystemPresentation(_control?: 'Sheet' | 'Popover') {
   return false
 }
 

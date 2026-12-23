@@ -21,7 +21,7 @@ export declare function NavigationScrollContent({ children, avoidTabAccessory, e
     embedded?: 'intrinsic' | 'fill';
     /** Exclude a covered Android pane from reader, keyboard and pointer input. */
     obscured?: boolean;
-}): import("react").JSX.Element;
+}): import("react").JSX.Element | null;
 export declare function NavigationSplitView({ sidebar, children, minimumWidth, nativeSplitEnabled, direction, }: NavigationSplitViewProps): import("react").JSX.Element | null;
 export declare function NavigationSidebar({ items, selected, onSelect, title, testID, }: NavigationSidebarProps): import("react").JSX.Element | null;
 //# sourceMappingURL=tabs.native.d.ts.map

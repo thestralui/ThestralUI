@@ -67,6 +67,122 @@ test('the default iOS renderer mounts UIKit with only its content and native han
   ).toHaveLength(1)
 })
 
+test.each([213, 0])(
+  'a fitted UIKit sheet measures its mounted container before presenting at height %i',
+  async (height) => {
+    await act(async () => {
+      rendered.push(
+        TestRenderer.create(
+          <ThestralUIProvider config={config} defaultTheme="light">
+            <Sheet native defaultOpen snapPointsMode="fit">
+              <Sheet.Container testID="fit-frame">
+                <View testID="fit-content" />
+              </Sheet.Container>
+            </Sheet>
+          </ThestralUIProvider>,
+          { createNodeMock: () => ({}) }
+        )
+      )
+    })
+    const host = rendered[0].root.findByType('PresentationContentView' as never)
+    const frame = host
+      .findAllByProps({ testID: 'fit-frame' })
+      .find((node) => typeof node.type === 'string')!
+    expect(host.props.open).toBe(false)
+    await act(async () => {
+      frame.props.onLayout({
+        nativeEvent: { layout: { x: 0, y: 0, width: 320, height } },
+      })
+    })
+    expect(host.props).toMatchObject({ open: true, fitHeight: height })
+    await act(async () => {
+      frame.props.onLayout({
+        nativeEvent: { layout: { x: 0, y: 0, width: 320, height: 240 } },
+      })
+    })
+    expect(host.props).toMatchObject({ open: true, fitHeight: 240 })
+  }
+)
+
+test('closing before fit layout cannot present a sheet from a late measurement', async () => {
+  const element = (open: boolean) => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <Sheet native open={open} snapPointsMode="fit">
+        <Sheet.Container testID="pending-fit" />
+      </Sheet>
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    rendered.push(TestRenderer.create(element(true), { createNodeMock: () => ({}) }))
+  })
+  const host = rendered[0].root.findByType('PresentationContentView' as never)
+  const frame = host
+    .findAllByProps({ testID: 'pending-fit' })
+    .find((node) => typeof node.type === 'string')!
+  expect(host.props.open).toBe(false)
+  await act(async () => rendered[0].update(element(false)))
+  await act(async () => {
+    frame.props.onLayout({
+      nativeEvent: { layout: { x: 0, y: 0, width: 320, height: 180 } },
+    })
+  })
+  expect(host.props).toMatchObject({ open: false, fitHeight: 180 })
+  await act(async () => rendered[0].update(element(true)))
+  expect(host.props).toMatchObject({ open: true, fitHeight: 180 })
+})
+
+test('a fitted sheet without a container does not wait for a layout callback', async () => {
+  await act(async () => {
+    rendered.push(
+      TestRenderer.create(
+        <ThestralUIProvider config={config} defaultTheme="light">
+          <Sheet native defaultOpen snapPointsMode="fit">
+            {null}
+          </Sheet>
+        </ThestralUIProvider>
+      )
+    )
+  })
+  const host = rendered[0].root.findByType('PresentationContentView' as never)
+  expect(host.props.open).toBe(true)
+})
+
+test('a canceled fit presentation unmounts hidden content and measures the next mount', async () => {
+  const element = (open: boolean) => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <Sheet native open={open} snapPointsMode="fit" unmountChildrenWhenHidden>
+        <Sheet.Container testID="remounted-fit" />
+      </Sheet>
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    rendered.push(TestRenderer.create(element(true), { createNodeMock: () => ({}) }))
+  })
+  const host = rendered[0].root.findByType('PresentationContentView' as never)
+  const frame = () =>
+    host
+      .findAllByProps({ testID: 'remounted-fit' })
+      .find((node) => typeof node.type === 'string')
+  expect(frame()).toBeDefined()
+  expect(host.props.open).toBe(false)
+  await act(async () => rendered[0].update(element(false)))
+  expect(frame()).toBeUndefined()
+  await act(async () => rendered[0].update(element(true)))
+  expect(host.props.open).toBe(false)
+  await act(async () => {
+    frame()!.props.onLayout({
+      nativeEvent: { layout: { x: 0, y: 0, width: 320, height: 200 } },
+    })
+  })
+  expect(host.props).toMatchObject({ open: true, fitHeight: 200 })
+  await act(async () => rendered[0].update(element(false)))
+  await act(async () => host.props.onRemoved({ nativeEvent: { interactive: false } }))
+  expect(frame()).toBeUndefined()
+  await act(async () => rendered[0].update(element(true)))
+  expect(frame()).toBeDefined()
+  expect(host.props.open).toBe(false)
+})
+
 async function mountSheet(props: SheetProps) {
   let current: NativeSheetRendererProps
   const mounted = vi.fn()

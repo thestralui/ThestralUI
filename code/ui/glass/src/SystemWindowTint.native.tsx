@@ -6,7 +6,7 @@ const { NativeWindowTint } = loadGlassModules()
 
 function WindowAccent() {
   const accent = useSystemAccent()
-  if (accent == null || !NativeWindowTint) return null
+  if (accent == null) return null
   return (
     <NativeWindowTint
       controlAccent={accent}
@@ -19,7 +19,5 @@ function WindowAccent() {
 }
 
 export function SystemWindowTint() {
-  return getNativeCapabilities().platform === 'ios' && NativeWindowTint ? (
-    <WindowAccent />
-  ) : null
+  return getNativeCapabilities().platform === 'ios' ? <WindowAccent /> : null
 }
