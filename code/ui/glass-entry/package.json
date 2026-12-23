@@ -63,7 +63,23 @@
       "require": "./a.cjs",
       "default": "./a.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./same-style": {
+      "types": {
+        "react-native": "./same-style.js",
+        "browser": "./same-style.js",
+        "module": "./same-style.js",
+        "import": "./same-style.js",
+        "require": "./same-style.cjs",
+        "default": "./same-style.js"
+      },
+      "react-native": "./same-style.js",
+      "browser": "./same-style.js",
+      "module": "./same-style.js",
+      "import": "./same-style.js",
+      "require": "./same-style.cjs",
+      "default": "./same-style.js"
+    }
   },
   "publishConfig": {},
   "scripts": {},

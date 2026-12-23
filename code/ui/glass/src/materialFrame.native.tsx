@@ -13,7 +13,7 @@ import { type ComponentType, useState, useLayoutEffect, useRef } from 'react'
 import {
   I18nManager,
   StyleSheet,
-  View as NativeView,
+  type View as NativeView,
   type ViewProps,
   type ViewStyle,
 } from 'react-native'
@@ -152,7 +152,9 @@ export function materialFrame(
             ? Object.fromEntries(Object.keys(titlePadding).map((side) => [side, 0]))
             : titlePadding,
           corners,
-          { overflow: liquid && props.isInteractive ? 'visible' : 'hidden' },
+          // UIKit clips the content to its glass corner configuration. Clipping
+          // the host as well cuts away the effect's exterior shadow.
+          { overflow: liquid ? 'visible' : 'hidden' },
         ]}
       >
         {renderInsetTitle
@@ -196,5 +198,3 @@ function buttonPadding(style: ViewStyle, minimum: number) {
     }),
   }
 }
-
-export const PlainFrame = materialFrame(NativeView, [], false, true)

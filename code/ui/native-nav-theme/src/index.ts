@@ -31,7 +31,7 @@ export function createNativeNavigationTheme(
   const primary =
     colorValue(tokens.accent) ??
     colorValue(tokens['accent-background'] ?? tokens.accentBackground) ??
-    text
+    (dark ? '#0a84ff' : '#007aff')
   const border =
     colorValue(tokens['border-color'] ?? tokens.borderColor) ??
     (dark ? '#383838' : '#d8d8d8')

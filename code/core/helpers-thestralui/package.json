@@ -73,7 +73,8 @@
     "@thestralui/helpers": "workspace:*",
     "@thestralui/react-native-types": "workspace:*",
     "@thestralui/web": "workspace:*",
-    "@thestralui/font-size": "workspace:*"
+    "@thestralui/font-size": "workspace:*",
+    "@thestralui/native": "workspace:*"
   },
   "devDependencies": {
     "@testing-library/react": "^16.1.0",

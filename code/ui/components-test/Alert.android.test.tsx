@@ -2,7 +2,12 @@ import { Alert, type AlertProps } from '@thestralui/alert'
 import { defaultConfig } from '@thestralui/config/v6'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import TestRenderer, { act } from 'react-test-renderer'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
+const announce = vi.hoisted(() => vi.fn())
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  AccessibilityInfo: { announceForAccessibility: announce },
+}))
 
 const config = createThestralUI(defaultConfig)
 
@@ -22,6 +27,7 @@ test('updates the Android live region when a status becomes urgent', async () =>
         (node) => typeof node.type === 'string' && node.props.accessible === true
       )
     const region = message()
+    expect(announce).toHaveBeenCalledExactlyOnceWith('Uploading')
     expect(region.props).toMatchObject({
       accessibilityLabel: 'Uploading',
       accessibilityRole: 'text',
@@ -32,6 +38,7 @@ test('updates the Android live region when a status becomes urgent', async () =>
       tree.update(screen({ variant: 'warning', title: 'Upload paused' }))
     )
     expect(message()).toBe(region)
+    expect(announce).toHaveBeenCalledTimes(1)
     expect(region.props).toMatchObject({
       accessibilityLabel: 'Upload paused',
       accessibilityRole: 'alert',

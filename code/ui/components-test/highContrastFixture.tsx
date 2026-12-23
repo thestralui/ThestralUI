@@ -1,5 +1,5 @@
 import { expect } from 'vitest'
-import { a11y, loadGlass } from './glassNativeFixture'
+import { a11y, loadSameStyle } from './glassNativeFixture'
 import { defaultConfig } from '@thestralui/config/v6'
 import { ThestralUIProvider, createThestralUI, Theme, View, Text } from '@thestralui/core'
 import Renderer, { act } from 'react-test-renderer'
@@ -8,7 +8,7 @@ import { Button } from 'thestralui'
 export async function checkContrast(host: 'GlassView' | 'BlurView', event: string) {
   const initial = Promise.withResolvers<boolean>()
   a11y.contrastInitial = initial.promise
-  const { tree, find, style, tintLayers } = await loadGlass(
+  const { tree, find, style, tintLayers } = await loadSameStyle(
     {
       [host]: host,
       ...(event === 'highTextContrastChanged'
@@ -18,22 +18,32 @@ export async function checkContrast(host: 'GlassView' | 'BlurView', event: strin
     'dark'
   )
   const [outer, inner] = find(host)
-  const overlay = () => style(tintLayers(outer)[0]).backgroundColor
-  const original = overlay()
+  const android = event === 'highTextContrastChanged'
+  function expectMaterial(high: boolean) {
+    if (android) {
+      for (const view of [outer, inner]) {
+        expect(tintLayers(view)).toHaveLength(0)
+        expect(style(view).backgroundColor).toBeUndefined()
+        expect(view.props.blurTarget).toBeDefined()
+        expect(style(view).borderTopWidth).toBe(high ? 1 : undefined)
+      }
+    } else {
+      expect(style(tintLayers(outer)[0]).backgroundColor).toBe(
+        high ? 'rgba(246,246,246,0.9)' : 'rgba(246,246,246,0.8)'
+      )
+      if (high)
+        expect(style(tintLayers(inner)[0]).backgroundColor).toBe('rgba(255,255,255,0.8)')
+    }
+  }
   try {
-    expect(original).toBe('rgba(246,246,246,0.8)')
+    expectMaterial(false)
     await act(async () => a11y.contrastEvents.get(event)?.(true))
-    expect(overlay()).toBe('rgba(246,246,246,0.9)')
+    expectMaterial(true)
     expect(style(outer)).toMatchObject({ borderTopWidth: 1, borderTopColor: '#fff' })
-    expect(style(tintLayers(inner)[0]).backgroundColor).toBe(
-      event === 'highTextContrastChanged'
-        ? 'rgba(0,0,0,0.8392156862745098)'
-        : 'rgba(255,255,255,0.8)'
-    )
     await act(async () => initial.resolve(false))
-    expect(overlay()).toBe('rgba(246,246,246,0.9)')
+    expectMaterial(true)
     await act(async () => a11y.contrastEvents.get(event)?.(false))
-    expect(overlay()).toBe(original)
+    expectMaterial(false)
     expect(style(outer).borderTopWidth).toBeUndefined()
   } finally {
     await act(async () => tree.unmount())

@@ -1,5 +1,5 @@
-import { Platform, PlatformColor } from 'react-native'
-import { systemColorPalettes } from './systemColorPalette'
+import { PlatformColor } from 'react-native'
+import { getNativeCapabilities, nativeControlFailure } from '@thestralui/constants'
 
 const iosColors = () => ({
   systemLabel: PlatformColor('labelColor'),
@@ -11,5 +11,13 @@ const iosColors = () => ({
 })
 
 export function systemColorTokens(scheme: 'light' | 'dark') {
-  return Platform.OS === 'ios' ? iosColors() : systemColorPalettes[scheme]
+  const { platform, modules } = getNativeCapabilities()
+  if (platform === 'ios') return iosColors()
+  const colors = modules.ThestralMaterialControls?.systemColors?.(scheme === 'dark')
+  if (colors) return colors as Record<keyof ReturnType<typeof iosColors>, string>
+  nativeControlFailure(
+    'SystemColors',
+    'Missing native module ThestralMaterialControls.systemColors. Link it and rebuild the app.'
+  )
+  return {} as Partial<ReturnType<typeof iosColors>>
 }

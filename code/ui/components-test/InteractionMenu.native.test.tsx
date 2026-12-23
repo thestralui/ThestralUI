@@ -1,6 +1,7 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, Text, View, createThestralUI } from '@thestralui/core'
-import { ContextMenu, EditMenu, SelectableText } from '@thestralui/glass/action'
+import { SelectableText } from '@thestralui/glass/action'
+import { ContextMenu, EditMenu } from '@thestralui/glass/same-style'
 import { Input } from '@thestralui/input'
 import { PortalProvider } from '@thestralui/portal'
 import { Platform } from 'react-native'
@@ -49,7 +50,7 @@ test('the amount field preserves native editing and selectable copy uses a read-
   }
 })
 
-test('a drawn row cancels a pending hold on scroll and handles its current item after reuse', async () => {
+test('same-style · a drawn row cancels a pending hold on scroll and handles its current item after reuse', async () => {
   vi.useFakeTimers()
   const action = vi.fn()
   const scene = (id: string) => (
@@ -116,7 +117,7 @@ test('a drawn row cancels a pending hold on scroll and handles its current item 
   }
 })
 
-test('custom selected content exposes the original text and its localized copy command on drawn hosts', async () => {
+test('same-style · custom selected content exposes the original text and its localized copy command on drawn hosts', async () => {
   vi.useFakeTimers()
   let renderer: TestRenderer.ReactTestRenderer | undefined
   try {

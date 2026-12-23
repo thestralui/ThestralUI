@@ -7,8 +7,8 @@ interface Change {
   redo: () => void
 }
 export interface NativeHistory {
-  register: (id: number, title: string) => void
-  perform: (direction: Direction) => void
+  register: (id: number, title: string) => void | Promise<boolean>
+  perform: (direction: Direction, id: number) => void | Promise<boolean>
   subscribe: (fn: (id: number, direction: Direction) => void) => () => void
   clear: () => void
 }
@@ -34,7 +34,7 @@ export class UndoHistory {
     const id = ++nextID
     this.past.push({ id, undo, redo })
     this.future.length = 0
-    this.native?.register(id, title)
+    void this.native?.register(id, title)?.catch(() => false)
     this.listeners.forEach((fn) => fn())
   }
 
@@ -52,8 +52,11 @@ export class UndoHistory {
   perform = (direction: Direction) => {
     const change = (direction === 'undo' ? this.past : this.future).at(-1)
     if (!change) return
-    if (this.native) this.native.perform(direction)
-    else this.replay(change.id, direction)
+    if (!this.native) return this.replay(change.id, direction)
+    const local = () => this.replay(change.id, direction)
+    void this.native.perform(direction, change.id)?.then((handled) => {
+      if (!handled) local()
+    }, local)
   }
 }
 

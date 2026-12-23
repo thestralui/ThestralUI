@@ -9,30 +9,222 @@ import {
   expectSolidSurfaces,
   hostChildren,
   loadGlass,
+  loadSameStyle,
   materialCases,
+  mockGlassPlatform,
   pressControl,
   themes,
 } from './glassNativeFixture'
 
 const blur = { BlurView: 'BlurView', BlurTargetView: 'BlurTargetView' }
 
+test.each([
+  { sdk: 30, backdrop: false },
+  { sdk: 30, backdrop: true },
+  { sdk: 31, backdrop: true },
+])(
+  'public Android Glass on API $sdk retains its Material hosts and native actions with backdrop = $backdrop',
+  async ({ sdk, backdrop }) => {
+    mockGlassPlatform('android')
+    const { Platform } = await import('react-native')
+    Object.assign(Platform, { Version: sdk })
+    vi.stubGlobal('expo', {
+      modules: { ThestralMaterialControls: {}, ThestralMaterial: {} },
+    })
+    const save = vi.fn()
+    const { tree, find, style } = await loadGlass(
+      backdrop ? blur : undefined,
+      'dark',
+      undefined,
+      async (Glass) => {
+        const { GlassButton } = await import('@thestralui/glass/action')
+        function Actions() {
+          const [editing, setEditing] = useState(false)
+          return (
+            <Glass.Group>
+              <Glass testID="panel" glassStyle="clear">
+                <GlassButton
+                  title="Edit"
+                  systemImage="pencil"
+                  onPress={() => setEditing((value) => !value)}
+                />
+                <GlassButton
+                  title="Save"
+                  systemImage="checkmark"
+                  accessibilityLabel="Save changes"
+                  testID="save"
+                  prominent
+                  disabled={!editing}
+                  onPress={save}
+                />
+              </Glass>
+            </Glass.Group>
+          )
+        }
+        return <Actions />
+      }
+    )
+    try {
+      const { getNativeCapabilities } = await import('@thestralui/constants')
+      expect(getNativeCapabilities()).toMatchObject({ platform: 'android', version: sdk })
+      const [effect] = find('MaterialSurfaceView')
+      const [edit, submit] = find('MaterialActionView')
+      expect(find('MaterialBackdropView')).toHaveLength(backdrop ? 1 : 0)
+      expect(find('MaterialSurfaceView')).toHaveLength(1)
+      expect(effect.props).toMatchObject({
+        elevated: false,
+        dark: true,
+        pointerEvents: 'none',
+      })
+      expect(effect.props.blurTag).toBeUndefined()
+      expect(effect.props.intensity).toBeUndefined()
+      expect(effect.props.elevated).toBe(false)
+      expect(find('MaterialActionView')).toHaveLength(2)
+      expect(find('BlurView')).toHaveLength(0)
+      expect(find('GlassView')).toHaveLength(0)
+      expect(find('Text')).toHaveLength(0)
+      expect(edit.props.configuration).toMatchObject({
+        title: 'Edit',
+        systemImage: 'pencil',
+      })
+      expect(submit.props.configuration).toMatchObject({
+        title: 'Save',
+        label: 'Save changes',
+        systemImage: 'checkmark',
+        disabled: true,
+      })
+      expect(submit.props.onActivate).toBeUndefined()
+      await act(async () => edit.props.onActivate())
+      expect(submit.props.configuration.disabled).toBe(false)
+      await act(async () =>
+        submit.props.onIntrinsicSize({ nativeEvent: { width: 121, height: 58 } })
+      )
+      expect(style(submit)).toMatchObject({ width: 121, height: 58 })
+      await act(async () => a11y.change(true))
+      expect(find('MaterialSurfaceView')[0]).toBe(effect)
+      expect(effect.props.blurTag).toBeUndefined()
+      expect(find('MaterialActionView')[1]).toBe(submit)
+      await act(async () => submit.props.onActivate())
+      expect(save).toHaveBeenCalledOnce()
+      await act(async () => edit.props.onActivate())
+      expect(submit.props.configuration.disabled).toBe(true)
+      expect(submit.props.onActivate).toBeUndefined()
+      await act(async () => a11y.change(false))
+      expect(effect.props.blurTag).toBeUndefined()
+      expect(effect.props.intensity).toBeUndefined()
+      expect(effect.props.elevated).toBe(false)
+    } finally {
+      await act(async () => tree.unmount())
+    }
+  }
+)
+
+test.each(['MaterialSurfaceView', 'MaterialBackdropView', 'MaterialActionView'])(
+  'public Android Glass fails when %s is missing even with Expo Blur linked',
+  async (missing) => {
+    mockGlassPlatform('android')
+    vi.stubGlobal('expo', {
+      modules: { ThestralMaterialControls: {}, ThestralMaterial: {}, ExpoBlur: {} },
+      getViewConfig: (_module: string, view: string) => (view === missing ? null : {}),
+    })
+    await expect(
+      loadGlass(blur, 'light', undefined, async (Glass) => {
+        const { GlassButton } = await import('@thestralui/glass/action')
+        return (
+          <Glass>
+            <GlassButton title="Continue" onPress={vi.fn()} />
+          </Glass>
+        )
+      })
+    ).rejects.toThrow(`Missing native module ThestralMaterialControls.${missing}`)
+  }
+)
+
+test.each([
+  ['Glass', 'ThestralMaterialControls', 'MaterialSurfaceView'],
+  ['GlassBackdrop', 'ThestralMaterialControls', 'MaterialBackdropView'],
+  ['LivePhoto', 'ThestralMaterialControls', 'MaterialPhotoView'],
+  ['PageIndicator', 'ThestralMaterial', 'MaterialPageTabs'],
+  ['PageAdjustment', 'ThestralMaterial', 'MaterialPageControl'],
+])(
+  'production %s leaves no frame or press target when its view is missing',
+  async (control, module, missing) => {
+    mockGlassPlatform('android')
+    vi.stubGlobal('expo', {
+      modules: { ThestralMaterialControls: {}, ThestralMaterial: {} },
+      getViewConfig: (_module: string, view: string) => (view === missing ? null : {}),
+    })
+    const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const Child = vi.fn(() => null)
+    let screen: Awaited<ReturnType<typeof loadGlass>> | undefined
+    try {
+      screen = await loadGlass(undefined, 'light', undefined, async (Glass) => {
+        const { GlassBackdrop, LivePhoto, PageIndicator } =
+          await import('@thestralui/glass/native')
+        vi.stubEnv('NODE_ENV', 'production')
+        if (control === 'Glass')
+          return (
+            <Glass interactive backgroundColor="red" padding={20} onPress={vi.fn()}>
+              <Child />
+            </Glass>
+          )
+        if (control === 'GlassBackdrop')
+          return (
+            <GlassBackdrop content={<Child />}>
+              <Child />
+            </GlassBackdrop>
+          )
+        if (control === 'LivePhoto')
+          return (
+            <LivePhoto
+              label="Photo"
+              source={{ identifier: 'photo' }}
+              poster={<Child />}
+            />
+          )
+        return (
+          <PageIndicator
+            count={3}
+            page={0}
+            onPageChange={vi.fn()}
+            accessibilityLabel="Photos"
+          />
+        )
+      })
+      expect(report).toHaveBeenCalledWith(
+        `[ThestralUI] ${control} on android: Missing native module ${module}.${missing}. Link it and rebuild the app.`
+      )
+      expect(screen.tree.toJSON()).toBeNull()
+      expect(Child).not.toHaveBeenCalled()
+    } finally {
+      await act(async () => screen?.tree.unmount())
+      report.mockRestore()
+    }
+  }
+)
+
 test.each(['BlurView', 'View'] as const)(
   '%s keeps a full radius circular across wide, narrow and near-square layouts',
   expectCapsuleAfterResize
 )
 
-test('Android blur clips the overlay with its physical RTL radii', async () => {
-  const { tree, find, style, tintLayers } = await loadGlass(blur, 'light', 'regular', {
-    borderRadius: undefined,
-    direction: 'rtl',
-    borderTopStartRadius: 24,
-    borderBottomEndRadius: 8,
-    tint: 'color/50',
-  })
+test('Android clips the native blur itself with physical RTL radii and adds no tint layer', async () => {
+  const { tree, find, style, tintLayers } = await loadSameStyle(
+    blur,
+    'light',
+    'regular',
+    {
+      borderRadius: undefined,
+      direction: 'rtl',
+      borderTopStartRadius: 24,
+      borderBottomEndRadius: 8,
+      tint: 'color/50',
+    }
+  )
   const [effect] = find('BlurView')
   const layout = { x: 0, y: 0, width: 120, height: 64 }
   await act(async () => effect.props.onLayout({ nativeEvent: { layout } }))
-  const [overlay] = tintLayers(effect)
+  expect(tintLayers(effect)).toHaveLength(0)
   expect(style(effect)).toMatchObject({
     borderTopLeftRadius: 0,
     borderTopRightRadius: 24,
@@ -40,14 +232,13 @@ test('Android blur clips the overlay with its physical RTL radii', async () => {
     borderBottomRightRadius: 0,
     overflow: 'hidden',
   })
-  expect(style(overlay).overflow).toBeUndefined()
-  expect(style(overlay).borderBottomLeftRadius).toBeUndefined()
+  expect(style(effect).backgroundColor).toBeUndefined()
   await act(async () => tree.unmount())
 })
 
-test('Android keeps the child press target above its tint and on the solid fallback', async () => {
+test('same-style Android keeps the child press target directly on native blur and the solid fallback', async () => {
   const pressed = vi.fn()
-  const { tree, find, style } = await loadGlass(blur, 'light', 'clear', (Glass, View) => (
+  const { tree, find } = await loadSameStyle(blur, 'light', 'clear', (Glass, View) => (
     <Glass.Group>
       <Glass testID="surface" tint="color/50" interactive>
         <View accessibilityRole="button" accessibilityLabel="Save" onPress={pressed} />
@@ -56,9 +247,9 @@ test('Android keeps the child press target above its tint and on the solid fallb
   ))
   try {
     const [effect] = find('BlurView')
-    const [tint, action] = hostChildren(effect)
+    const [action] = hostChildren(effect)
     expect(effect.props.isInteractive).toBeUndefined()
-    expect(tint.props.pointerEvents ?? style(tint).pointerEvents).toBe('none')
+    expect(hostChildren(effect)).toHaveLength(1)
     expect(action.props.accessibilityLabel).toBe('Save')
     await pressControl(action)
     await act(async () => a11y.change(true))
@@ -75,8 +266,8 @@ test('Android keeps the child press target above its tint and on the solid fallb
 
 test.each(materialCases)(
   'Android samples a sibling target with a themed $glassStyle material in $theme',
-  async ({ theme, glassStyle, ink, intensity }) => {
-    const { tree, find, style, tintLayers } = await loadGlass(blur, theme, glassStyle)
+  async ({ theme, glassStyle, intensity }) => {
+    const { tree, find, style, tintLayers } = await loadSameStyle(blur, theme, glassStyle)
     const [outer, inner] = find('BlurView')
     const target = find('BlurTargetView')[0]
     expect(target.findByProps({ testID: 'background-media' })).toBeTruthy()
@@ -94,30 +285,23 @@ test.each(materialCases)(
     }
     expect(find('GlassView')).toHaveLength(0)
     expect(find('GlassContainer')).toHaveLength(0)
-    // The outer query includes its nested glass. Each host owns just one tint.
-    expect(tintLayers(outer)).toHaveLength(2)
-    expect(tintLayers(inner)).toHaveLength(1)
-    expect(style(tintLayers(outer)[0])).toMatchObject({
-      backgroundColor: ink,
-      pointerEvents: 'none',
-    })
-    expect(style(tintLayers(inner)[0]).backgroundColor).toBe(
-      theme === 'dark' ? 'rgba(0,0,0,0.68)' : 'rgba(255,255,255,0.68)'
-    )
-    expect(style(tintLayers(inner)[0]).pointerEvents).toBe('none')
+    for (const view of [outer, inner]) {
+      expect(tintLayers(view)).toHaveLength(0)
+      expect(style(view).backgroundColor).toBeUndefined()
+    }
     await act(async () => tree.unmount())
   }
 )
 
 test.each(themes)(
-  'Android draws the solid $theme surfaces when blur is unavailable or transparency is reduced',
+  'same-style Android draws the solid $theme surfaces when blur is unavailable or transparency is reduced',
   async ({ theme, surface, background }) => {
-    const unavailable = await loadGlass({}, theme)
+    const unavailable = await loadSameStyle({}, theme)
     expectSolidSurfaces(unavailable, surface, background)
     await act(async () => unavailable.tree.unmount())
 
     a11y.initial = true
-    const reduced = await loadGlass(blur, theme)
+    const reduced = await loadSameStyle(blur, theme)
     expectSolidSurfaces(reduced, surface, background)
     await act(async () => a11y.change(false))
     expect(reduced.find('BlurView')).toHaveLength(2)
@@ -127,19 +311,24 @@ test.each(themes)(
 
 test('GlassButton preserves the icon and label content in Android blur', async () => {
   const activate = vi.fn()
-  const { tree, find } = await loadGlass(blur, 'dark', 'clear', async (_Glass, View) => {
-    const { GlassButton } = await import('@thestralui/glass/action')
-    return (
-      <GlassButton
-        title="Find"
-        systemImage="magnifyingglass"
-        aria-label="Find places"
-        onPress={activate}
-      >
-        <View testID="search-icon" />
-      </GlassButton>
-    )
-  })
+  const { tree, find } = await loadSameStyle(
+    blur,
+    'dark',
+    'clear',
+    async (_Glass, View) => {
+      const { GlassButton } = await import('@thestralui/glass/same-style')
+      return (
+        <GlassButton
+          title="Find"
+          systemImage="magnifyingglass"
+          aria-label="Find places"
+          onPress={activate}
+        >
+          <View testID="search-icon" />
+        </GlassButton>
+      )
+    }
+  )
   const [surface] = find('BlurView')
   expect(hostChildren(surface).at(-1)?.props.testID).toBe('search-icon')
   expect(surface.props.accessibilityLabel).toBe('Find places')
@@ -151,7 +340,7 @@ test('GlassButton preserves the icon and label content in Android blur', async (
 test.each(themes)(
   'Android provides a solid tonal surface without a sampling target in $theme',
   async ({ theme, surface, background }) => {
-    const screen = await loadGlass({ BlurView: 'BlurView' }, theme)
+    const screen = await loadSameStyle({ BlurView: 'BlurView' }, theme)
     try {
       expectSolidSurfaces(screen, surface, background)
     } finally {
@@ -161,8 +350,8 @@ test.each(themes)(
 )
 
 test('Android titled controls keep a minimum inset after token shorthands and logical overrides resolve', async () => {
-  const screen = await loadGlass(blur, 'dark', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+  const screen = await loadSameStyle(blur, 'dark', 'regular', async () => {
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     return (
       <>
         <GlassButton testID="plain" title="Pay" />
@@ -215,12 +404,12 @@ test('Android titled controls keep a minimum inset after token shorthands and lo
 })
 
 test('Android regular Save keeps light text on a dark tonal surface while enabled', async () => {
-  const screen = await loadGlass(
+  const screen = await loadSameStyle(
     { BlurView: 'BlurView' },
     'dark',
     'regular',
     async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('@thestralui/glass/same-style')
       return (
         <GlassButton
           testID="save"
@@ -241,12 +430,13 @@ test('Android regular Save keeps light text on a dark tonal surface while enable
   }
 })
 
-test('Android below API 31 keeps a tonal surface when the Expo peer and media are present', async () => {
+test('same-style Android below API 31 keeps a tonal surface when the Expo peer and media are present', async () => {
   const { Platform } = await import('react-native')
   const version = Platform.Version
+  vi.stubGlobal('expo', { modules: { ...(globalThis as any).expo.modules } })
   Object.assign(Platform, { Version: 30 })
   try {
-    const scene = await loadGlass(blur, 'dark')
+    const scene = await loadSameStyle(blur, 'dark')
     try {
       expect(scene.find('BlurTargetView')).toHaveLength(0)
       expectSolidSurfaces(scene, '#f6f6f6', '#000')
@@ -255,13 +445,14 @@ test('Android below API 31 keeps a tonal surface when the Expo peer and media ar
     }
   } finally {
     Object.assign(Platform, { Version: version })
+    vi.unstubAllGlobals()
   }
 })
 
 test('Android prominent actions use one filled target with a sampling target present', async () => {
   const activate = vi.fn()
-  const screen = await loadGlass(blur, 'light', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+  const screen = await loadSameStyle(blur, 'light', 'regular', async () => {
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     return (
       <GlassButton
         testID="pay"
@@ -288,8 +479,8 @@ test('Android prominent actions use one filled target with a sampling target pre
 test.each(themes)(
   'Android preserves the disabled ink and surface of a filled action in $theme',
   async ({ theme, surface, background }) => {
-    const screen = await loadGlass(blur, theme, 'regular', async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+    const screen = await loadSameStyle(blur, theme, 'regular', async () => {
+      const { GlassButton } = await import('@thestralui/glass/same-style')
       return (
         <>
           <GlassButton
@@ -334,8 +525,8 @@ test.each(themes)(
 test.each(themes)(
   'Android composites disabled custom labels once over the whole $theme action',
   async ({ theme }) => {
-    const screen = await loadGlass({}, theme, 'regular', async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+    const screen = await loadSameStyle({}, theme, 'regular', async () => {
+      const { GlassButton } = await import('@thestralui/glass/same-style')
       const { Text } = await import('@thestralui/core')
       return (
         <>
@@ -363,8 +554,8 @@ test.each(themes)(
 )
 
 test('a Material action exposes its new enabled state to accessibility after editing', async () => {
-  const screen = await loadGlass(blur, 'light', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+  const screen = await loadSameStyle(blur, 'light', 'regular', async () => {
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     const { useState } = await import('react')
     function FormAction() {
       const [disabled, setDisabled] = useState(true)
@@ -406,8 +597,8 @@ test('a Material action exposes its new enabled state to accessibility after edi
 
 test('Android gives a compact filled action one full target and expands its fill for large text', async () => {
   const activate = vi.fn()
-  const screen = await loadGlass(blur, 'light', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+  const screen = await loadSameStyle(blur, 'light', 'regular', async () => {
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     return (
       <GlassButton
         testID="sort"
@@ -446,8 +637,8 @@ test('Android gives a compact filled action one full target and expands its fill
 })
 
 test('Android keeps enlarged labels inside the outline of a compact filled action', async () => {
-  const screen = await loadGlass({}, 'light', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+  const screen = await loadSameStyle({}, 'light', 'regular', async () => {
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     return (
       <GlassButton
         testID="family"
@@ -485,8 +676,8 @@ test.each([undefined, 32])(
   'Android restores a filled highlight on interrupted contact at compact height %s',
   async (compactHeight) => {
     const activate = vi.fn()
-    const screen = await loadGlass({}, 'light', 'regular', async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+    const screen = await loadSameStyle({}, 'light', 'regular', async () => {
+      const { GlassButton } = await import('@thestralui/glass/same-style')
       return (
         <GlassButton
           title="Pay"
@@ -527,8 +718,8 @@ test.each(themes)(
   'Android shows a pressed state around compact icons on $theme materials',
   async ({ theme, surface }) => {
     const activate = vi.fn()
-    const screen = await loadGlass(blur, theme, 'regular', async (_Glass, View) => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+    const screen = await loadSameStyle(blur, theme, 'regular', async (_Glass, View) => {
+      const { GlassButton } = await import('@thestralui/glass/same-style')
       return (
         <GlassButton
           testID="settings"
@@ -548,7 +739,7 @@ test.each(themes)(
       for (const reduced of [false, true]) {
         if (reduced) await act(async () => a11y.change(true))
         const idle = screen.tintLayers(face()).length
-        expect(idle).toBe(reduced ? 0 : 1)
+        expect(idle).toBe(0)
         await act(async () => action.props.onResponderGrant(pressEvent()))
         expect(screen.tintLayers(face())).toHaveLength(idle + 1)
         const state = screen.tintLayers(face())[idle]
@@ -581,8 +772,8 @@ test.each(themes)(
 
 test('a compact icon respects an authored highlight and clears contact on disable', async () => {
   const activate = vi.fn()
-  const screen = await loadGlass({}, 'light', 'regular', async (_Glass, View) => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+  const screen = await loadSameStyle({}, 'light', 'regular', async (_Glass, View) => {
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     const { useState } = await import('react')
     function Actions() {
       const [disabled, setDisabled] = useState(false)
@@ -633,8 +824,8 @@ test('a compact icon respects an authored highlight and clears contact on disabl
 
 test('Android keeps a compact circular material inside one full-size selection target', async () => {
   const activate = vi.fn()
-  const screen = await loadGlass(blur, 'dark', 'regular', async (_Glass, View) => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+  const screen = await loadSameStyle(blur, 'dark', 'regular', async (_Glass, View) => {
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     return (
       <GlassButton
         testID="follow"
@@ -682,7 +873,7 @@ test('Android honors the window blur switch even when React Native reports no tr
     modules: { ThestralMaterial: { isTransparencyReduced: () => true, addListener } },
   })
   try {
-    const { tree, find } = await loadGlass(blur, 'light')
+    const { tree, find } = await loadSameStyle(blur, 'light')
     try {
       expect(find('BlurView')).toHaveLength(0)
       expect(addListener).toHaveBeenCalledOnce()
@@ -703,8 +894,8 @@ test('Android uses an explicit material highlight without fading the title over 
   const activate = vi.fn()
   const down = vi.fn()
   const up = vi.fn()
-  const screen = await loadGlass({}, 'light', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+  const screen = await loadSameStyle({}, 'light', 'regular', async () => {
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     return (
       <GlassButton
         title="Photos"
@@ -739,8 +930,8 @@ test('Android uses an explicit material highlight without fading the title over 
 
 test('a compact rectangular bookmark keeps a single 48 dp Android press target', async () => {
   const activate = vi.fn()
-  const screen = await loadGlass(blur, 'dark', 'regular', async (_Glass, View) => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+  const screen = await loadSameStyle(blur, 'dark', 'regular', async (_Glass, View) => {
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     return (
       <GlassButton
         testID="bookmark"
@@ -769,8 +960,8 @@ test('a compact rectangular bookmark keeps a single 48 dp Android press target',
 
 test('a compact Android title keeps its material and contrast through press and release', async () => {
   const activate = vi.fn()
-  const screen = await loadGlass({}, 'light', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+  const screen = await loadSameStyle({}, 'light', 'regular', async () => {
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     return (
       <GlassButton
         testID="gallery"
@@ -807,12 +998,12 @@ test.each(['solid', 'blur'])(
   'Android secondary actions keep a Material touch target on %s surfaces',
   async (surface) => {
     const activate = vi.fn()
-    const screen = await loadGlass(
+    const screen = await loadSameStyle(
       surface === 'blur' ? blur : {},
       'light',
       'regular',
       async (Glass, View) => {
-        const { GlassButton } = await import('@thestralui/glass/action')
+        const { GlassButton } = await import('@thestralui/glass/same-style')
         return (
           <Glass.Group>
             <GlassButton testID="details" title="Details" onPress={activate} />
@@ -848,8 +1039,8 @@ test.each(['bookmark', 'row'])(
   async (target) => {
     const toggle = vi.fn(),
       share = vi.fn()
-    const { tree } = await loadGlass({}, 'light', 'regular', async (_Glass, View) => {
-      const { ContextMenu, GlassButton } = await import('@thestralui/glass/action')
+    const { tree } = await loadSameStyle({}, 'light', 'regular', async (_Glass, View) => {
+      const { ContextMenu, GlassButton } = await import('@thestralui/glass/same-style')
       const { PortalProvider } = await import('@thestralui/portal')
       return (
         <PortalProvider shouldAddRootHost>
@@ -935,8 +1126,8 @@ test.each(['timer', 'release'])(
     const hold = vi.fn()
     const tap = vi.fn()
     const share = vi.fn()
-    const { tree } = await loadGlass({}, 'light', 'regular', async (_Glass, View) => {
-      const { ContextMenu } = await import('@thestralui/glass/action')
+    const { tree } = await loadSameStyle({}, 'light', 'regular', async (_Glass, View) => {
+      const { ContextMenu } = await import('@thestralui/glass/same-style')
       const { PortalProvider } = await import('@thestralui/portal')
       return (
         <PortalProvider shouldAddRootHost>
@@ -1014,12 +1205,12 @@ test.each(['solid', 'blur'])(
   'a %s rectangular icon keeps its authored face inside the Android action',
   async (surface) => {
     const activate = vi.fn()
-    const scene = await loadGlass(
+    const scene = await loadSameStyle(
       surface === 'blur' ? blur : {},
       'light',
       'regular',
       async (_Glass, View) => {
-        const { GlassButton } = await import('@thestralui/glass/action')
+        const { GlassButton } = await import('@thestralui/glass/same-style')
         return (
           <GlassButton
             testID="directions"
@@ -1051,8 +1242,8 @@ test.each(['solid', 'blur'])(
 )
 
 test('a rectangular Android title reserves its authored width and can grow to fit translations', async () => {
-  const scene = await loadGlass({}, 'light', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+  const scene = await loadSameStyle({}, 'light', 'regular', async () => {
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     return (
       <GlassButton
         title="Visited?"
@@ -1080,8 +1271,8 @@ test('a rectangular Android title reserves its authored width and can grow to fi
 
 test('an Android circular action can share its row height without stretching its face', async () => {
   const activate = vi.fn()
-  const screen = await loadGlass(blur, 'dark', 'regular', async (_Glass, View) => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+  const screen = await loadSameStyle(blur, 'dark', 'regular', async (_Glass, View) => {
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     return (
       <View flexDirection="row" alignItems="center" flexWrap="wrap">
         <View minHeight={56} />
@@ -1121,8 +1312,8 @@ test('an Android circular action can share its row height without stretching its
 })
 
 test('Android reserves the compact rectangular icon width beside a wrapping RTL title', async () => {
-  const screen = await loadGlass(blur, 'light', 'regular', async (_Glass, View) => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+  const screen = await loadSameStyle(blur, 'light', 'regular', async (_Glass, View) => {
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     return (
       <View direction="rtl" flexDirection="row" alignItems="flex-start">
         <View flex={1} minWidth={0} height={112} />
@@ -1177,8 +1368,8 @@ test.each([
   async (delivery) => {
     const tap = vi.fn()
     const hold = vi.fn()
-    const { tree } = await loadGlass({}, 'light', 'regular', async (_, View) => {
-      const { ContextMenu } = await import('@thestralui/glass/action')
+    const { tree } = await loadSameStyle({}, 'light', 'regular', async (_, View) => {
+      const { ContextMenu } = await import('@thestralui/glass/same-style')
       const { PortalProvider } = await import('@thestralui/portal')
       return (
         <PortalProvider shouldAddRootHost>
@@ -1266,8 +1457,8 @@ test.each([
 test('the Android menu respects the child delay captured on grant', async () => {
   const hold = vi.fn()
   let change!: (ms: number) => void
-  const { tree } = await loadGlass({}, 'light', 'regular', async (_, View) => {
-    const { ContextMenu } = await import('@thestralui/glass/action')
+  const { tree } = await loadSameStyle({}, 'light', 'regular', async (_, View) => {
+    const { ContextMenu } = await import('@thestralui/glass/same-style')
     const { PortalProvider } = await import('@thestralui/portal')
     function Child() {
       const [ms, setMs] = useState(250)
@@ -1318,8 +1509,8 @@ test('the Android menu respects the child delay captured on grant', async () => 
 test.each(['timer', 'queued'])(
   'nested Android menus have a single owner for the %s hold',
   async (delivery) => {
-    const { tree } = await loadGlass({}, 'light', 'regular', async (_, View) => {
-      const { ContextMenu, EditMenu } = await import('@thestralui/glass/action')
+    const { tree } = await loadSameStyle({}, 'light', 'regular', async (_, View) => {
+      const { ContextMenu, EditMenu } = await import('@thestralui/glass/same-style')
       const { PortalProvider } = await import('@thestralui/portal')
       return (
         <PortalProvider shouldAddRootHost>
@@ -1362,3 +1553,167 @@ test.each(['timer', 'queued'])(
     }
   }
 )
+
+test('Material buttons and filter chips keep platform layout, symbols and native menu actions', async () => {
+  const change = vi.fn()
+  const press = vi.fn()
+  vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
+  const screen = await loadGlass(
+    { NativeButton: 'MaterialActionView' },
+    'dark',
+    'regular',
+    async () => {
+      const { GlassButton, PopUpButton, SystemFilterChip } =
+        await import('@thestralui/glass/action')
+      return (
+        <>
+          <GlassButton
+            testID="add"
+            title="Add"
+            systemImage="plus"
+            onPress={press}
+            width={120}
+          />
+          <SystemFilterChip title="All" disclosure onPress={press} />
+          <PopUpButton
+            value="train"
+            options={[
+              { value: 'walk', title: 'Walk', systemImage: 'figure.walk' },
+              { value: 'train', title: 'Train', systemImage: 'tram' },
+            ]}
+            onValueChange={change}
+          />
+        </>
+      )
+    }
+  )
+  try {
+    const [button, chip, menu] = screen.find('MaterialActionView')
+    expect(button.props.configuration).toMatchObject({
+      title: 'Add',
+      dark: true,
+      systemImage: 'plus',
+    })
+    expect(button.children).toHaveLength(0)
+    expect(screen.style(button).width).toBe(120)
+    await act(async () => button.props.onActivate())
+    expect(press).toHaveBeenCalledOnce()
+    expect(chip.props.configuration).toMatchObject({
+      filterChip: true,
+      systemImage: 'chevron.down',
+      imagePlacement: 'trailing',
+    })
+    expect(menu.props.configuration).toMatchObject({ single: true, title: 'Train' })
+    const [walk, train] = JSON.parse(menu.props.menuItems)
+    expect(walk).toMatchObject({
+      title: 'Walk',
+      systemImage: 'figure.walk',
+      state: 'off',
+    })
+    expect(train).toMatchObject({ title: 'Train', systemImage: 'tram', state: 'on' })
+    await act(async () => menu.props.onMenuAction({ nativeEvent: { id: walk.id } }))
+    expect(change).toHaveBeenCalledWith('walk')
+  } finally {
+    vi.unstubAllGlobals()
+    await act(async () => screen.tree.unmount())
+  }
+})
+
+test('native context and edit menus keep their localized hold labels and primary commands', async () => {
+  vi.doMock('../glass/dist/esm/materialControls.native.js', () => ({
+    materialControl: (name: string) =>
+      name === 'MaterialInteractionView' ? name : undefined,
+  }))
+  vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
+  const open = vi.fn()
+  const screen = await loadGlass({}, 'light', 'regular', async (_Glass, View) => {
+    const { ContextMenu, EditMenu } = await import('@thestralui/glass/action')
+    return (
+      <>
+        <ContextMenu
+          items={[]}
+          accessibilityLabel="Station actions"
+          onCommit={open}
+          commitLabel="Open station"
+        >
+          <View testID="station" />
+        </ContextMenu>
+        <EditMenu items={[]} selectedText="Central Station">
+          <View testID="text" />
+        </EditMenu>
+      </>
+    )
+  })
+  try {
+    const [context, edit] = screen.find('MaterialInteractionView')
+    expect(context.props).toMatchObject({
+      accessibilityLabel: 'Station actions',
+      accessible: true,
+      importantForAccessibility: 'yes',
+    })
+    expect(edit.props.accessibilityLabel).toBe('Central Station')
+    const [command] = JSON.parse(context.props.menuItems)
+    expect(command.title).toBe('Open station')
+    await act(async () => context.props.onMenuAction({ nativeEvent: { id: command.id } }))
+    expect(open).toHaveBeenCalledOnce()
+  } finally {
+    await act(async () => screen.tree.unmount())
+
+    vi.unstubAllGlobals()
+  }
+})
+
+test('an elevated Material card keeps the backdrop and foreground labels separate', async () => {
+  const screen = await loadGlass(blur, 'dark', 'regular', (Glass, View) => (
+    <Glass testID="outer" glassStyle="regular" borderRadius={16} alignItems="center">
+      <View testID="label" />
+    </Glass>
+  ))
+  try {
+    const layer = () => screen.find('MaterialSurfaceView')[0]
+    expect(layer().props).toMatchObject({
+      pointerEvents: 'none',
+      dark: true,
+      elevated: true,
+    })
+    const [backdrop] = screen.find('MaterialBackdropView')
+    expect(backdrop.props.dark).toBe(true)
+    expect(backdrop.findByProps({ testID: 'background-media' })).toBeTruthy()
+    expect(layer().props.blurTag).toBeUndefined()
+    expect(layer().props.intensity).toBeUndefined()
+    expect(layer().children).toHaveLength(0)
+    expect(hostChildren(screen.frame()).map((node) => node.props.testID)).toEqual([
+      undefined,
+      'label',
+    ])
+    expect(screen.find('BlurView')).toHaveLength(0)
+    expect(screen.tintLayers(screen.frame())).toHaveLength(0)
+    await act(async () => a11y.change(true))
+    expect(layer().props.blurTag).toBeUndefined()
+    expect(layer().props.dark).toBe(true)
+    expect(layer().props.elevated).toBe(true)
+  } finally {
+    await act(async () => screen.tree.unmount())
+  }
+})
+
+test('Material card tone follows the local appearance independently of its backdrop', async () => {
+  const screen = await loadGlass(blur, 'light', 'regular', (Glass) => (
+    <Glass.Group>
+      <Glass />
+      <Glass glassStyle="clear" materialAppearance="dark" />
+    </Glass.Group>
+  ))
+  try {
+    const [elevated, filled] = screen.find('MaterialSurfaceView')
+    expect(screen.find('MaterialBackdropView')[0].props.dark).toBe(false)
+    expect(elevated.props).toMatchObject({ dark: false, elevated: true })
+    expect(filled.props).toMatchObject({ dark: true, elevated: false })
+    for (const card of [elevated, filled]) {
+      expect(card.props.blurTag).toBeUndefined()
+      expect(card.props.intensity).toBeUndefined()
+    }
+  } finally {
+    await act(async () => screen.tree.unmount())
+  }
+})

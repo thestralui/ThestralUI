@@ -307,7 +307,7 @@ class MaterialTabOrderTest {
     }
   }
 
-  @Test fun selectionTransfersOnlyAnExistingReaderCursorInTheSameTabRow() = withInputReader {
+  @Test fun selectionAnnouncesTheRouteWithoutTakingTheReaderCursor() = withInputReader {
     ActivityScenario.launch(Activity::class.java).use { scenario ->
       lateinit var selected: Button
       lateinit var other: Button
@@ -333,37 +333,38 @@ class MaterialTabOrderTest {
       }
       InstrumentationRegistry.getInstrumentation().waitForIdleSync()
       scenario.onActivity {
+        fun announce() {
+          selected.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SELECTED)
+          assertFalse(selected.isAccessibilityFocused)
+        }
         selected.isSelected = true
-        assertFalse(focusSelectedTab(selected))
+        announce()
         assertTrue(requestReaderFocus(unrelatedTab))
-        assertFalse(focusSelectedTab(selected))
+        announce()
         assertTrue(unrelatedTab.isAccessibilityFocused)
         assertTrue(requestReaderFocus(accessory))
-        assertFalse(focusSelectedTab(selected))
+        announce()
         assertTrue(accessory.isAccessibilityFocused)
         assertTrue(requestReaderFocus(other))
         selected.isSelected = false
-        assertFalse("Ignore a superseded selection", focusSelectedTab(selected))
+        announce()
         selected.isSelected = true
         selected.isEnabled = false
-        assertFalse(focusSelectedTab(selected))
+        announce()
         selected.isEnabled = true
         selected.visibility = View.INVISIBLE
-        assertFalse(focusSelectedTab(selected))
+        announce()
         selected.visibility = View.VISIBLE
+        announce()
         assertTrue(other.isAccessibilityFocused)
-        assertTrue(focusSelectedTab(selected))
-        assertTrue(selected.isAccessibilityFocused)
-        assertFalse(other.isAccessibilityFocused)
-        assertFalse(focusSelectedTab(selected))
-        scheduleTabFocus(other)
         selected.isSelected = false
         other.isSelected = true
+        other.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SELECTED)
         other.viewTreeObserver.dispatchOnPreDraw()
-        assertTrue("React can commit selection after the command arrives", other.isAccessibilityFocused)
-        scheduleTabFocus(selected)
+        assertTrue("The reader can stay on its original tab", other.isAccessibilityFocused)
         selected.isSelected = true
         other.isSelected = false
+        announce()
         assertTrue(requestReaderFocus(accessory))
         selected.viewTreeObserver.dispatchOnPreDraw()
         assertTrue("A later move into content takes priority", accessory.isAccessibilityFocused)

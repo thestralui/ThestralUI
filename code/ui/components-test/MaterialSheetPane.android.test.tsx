@@ -13,10 +13,7 @@ test('Material sheet names its pane without repeating the heading as a focusable
   require.cache[path] = expo
   vi.stubGlobal('expo', {
     modules: {
-      ThestralMaterial: {
-        sheetBackdropBoundsAvailable: true,
-        sheetPaneTitleAvailable: true,
-      },
+      ThestralMaterial: {},
     },
   })
   const config = createThestralUI(getDefaultThestralUIConfig('native'))

@@ -19,13 +19,37 @@ function hasTestID(json: any, testID: string): boolean {
 }
 
 describe('native menu without a registered adapter', () => {
-  test('pressing a mounted trigger opens the fallback menu without a DOM host', async () => {
+  test.each([
+    ['Menu', Menu],
+    ['ContextMenu', ContextMenu],
+  ] as const)(
+    '%s with native requested fails before any same-style trigger or panel mounts',
+    async (_, Root) => {
+      const paint = vi.fn(() => null)
+      const Child = paint
+      await expect(
+        act(async () => {
+          TestRenderer.create(
+            <ThestralUIProvider config={config}>
+              <Root native>
+                <Root.Trigger>
+                  <Child />
+                </Root.Trigger>
+              </Root>
+            </ThestralUIProvider>
+          )
+        })
+      ).rejects.toThrow(/Missing native module NativeMenuAdapter/)
+      expect(paint).not.toHaveBeenCalled()
+    }
+  )
+  test('pressing a mounted trigger opens the same-style menu without a DOM host', async () => {
     const onOpenChange = vi.fn()
     let renderer: TestRenderer.ReactTestRenderer
     await act(async () => {
       renderer = TestRenderer.create(
         <ThestralUIProvider config={config} defaultTheme="light">
-          <Menu onOpenChange={onOpenChange}>
+          <Menu native={false} onOpenChange={onOpenChange}>
             <Menu.Trigger testID="closed-trigger" />
           </Menu>
         </ThestralUIProvider>,
@@ -49,14 +73,14 @@ describe('native menu without a registered adapter', () => {
     ['Menu', Menu],
     ['ContextMenu', ContextMenu],
   ] as const)(
-    '%s renders scoped content through the iOS fallback portal',
+    '%s renders scoped content through the explicit same-style portal',
     async (_, Root) => {
       let renderer: TestRenderer.ReactTestRenderer
       await act(async () => {
         renderer = TestRenderer.create(
           <ThestralUIProvider config={config} defaultTheme="light">
             <PortalProvider shouldAddRootHost>
-              <Root open scope="actions">
+              <Root native={false} open scope="actions">
                 <Root.Portal scope="actions">
                   <Root.Content scope="actions">
                     <View testID="portaled-child" />
@@ -75,13 +99,13 @@ describe('native menu without a registered adapter', () => {
     }
   )
 
-  test('renders the cross-platform menu instead of nothing', async () => {
+  test('renders authored content when same-style is explicitly selected', async () => {
     let renderer: TestRenderer.ReactTestRenderer
 
     await act(async () => {
       renderer = TestRenderer.create(
         <ThestralUIProvider config={config} defaultTheme="light">
-          <Menu open>
+          <Menu native={false} open>
             <Menu.Trigger>
               <View testID="menu-trigger" />
             </Menu.Trigger>

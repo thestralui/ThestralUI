@@ -10,7 +10,8 @@ import android.view.autofill.AutofillValue
 import androidx.annotation.RequiresApi
 import kotlin.math.roundToInt
 
-internal data class DocumentText(val text: String, val bounds: Rect, val heading: Boolean)
+internal data class DocumentText(val text: String, val bounds: Rect, val heading: Boolean,
+  val locales: LocaleList? = null, val listRow: Int? = null, val listSize: Int? = null)
 
 /**
  * A single, committed WebView layout. Android's assist API returns the rendered text and
@@ -26,6 +27,7 @@ internal class DocumentTextSnapshot(
   private var tag = ""
   private var interactive = false
   private var value = ""
+  private var locales: LocaleList? = null
   private val bounds = Rect()
   private val metadata = Bundle()
 
@@ -35,12 +37,19 @@ internal class DocumentTextSnapshot(
     // The root viewport spans the full reader, so normalize every box by the same ratio.
     val scale = viewportWidth.toFloat() / bounds.width()
     val result = mutableListOf<DocumentText>()
+    fun inline(node: DocumentTextSnapshot): String? {
+      if (node.interactive) return null
+      if (node.children.any { it.tag !in inlineTags }) return null
+      if (node.tag == "br") return "\n"
+      if (node.children.isEmpty()) return node.value
+      return buildString { for (child in node.children) append(inline(child) ?: return null) }
+    }
     fun collect(node: DocumentTextSnapshot, left: Int, top: Int, heading: Boolean): Boolean {
       if (node.interactive || node.tag !in plainTags) return false
       val isHeading = heading || node.tag in headings
       // Use the entire block as the reading target for a single heading or paragraph.
-      val text = if (node.tag == "p" || node.tag in headings) {
-        node.children.singleOrNull()?.takeIf { !it.interactive && it.tag.isEmpty() && it.children.isEmpty() }?.value
+      val text = if (node.children.isNotEmpty() && (node.tag in blocks || node.tag in headings)) {
+        inline(node)
       } else null
       val label = text ?: node.value.takeIf { node.children.isEmpty() }
       if (!label.isNullOrBlank()) {
@@ -51,7 +60,11 @@ internal class DocumentTextSnapshot(
           ((top + node.bounds.height()) * scale).roundToInt()
         )
         if (rect.isEmpty) return false
-        result.add(DocumentText(label, rect, isHeading))
+        val ancestors = generateSequence(node) { it.parent }
+        val row = ancestors.firstOrNull { it.tag == "li" }
+        val list = row?.parent?.children?.filter { it.tag == "li" }
+        val language = ancestors.mapNotNull { it.locales }.firstOrNull { !it.isEmpty }
+        result.add(DocumentText(label, rect, isHeading, language, list?.indexOf(row), list?.size))
         return true
       }
       return node.children.all { collect(it, left + it.bounds.left, top + it.bounds.top, isHeading) }
@@ -118,7 +131,7 @@ internal class DocumentTextSnapshot(
   override fun setHtmlInfo(value: HtmlInfo) {}
   override fun setId(id: Int, pkg: String?, type: String?, entry: String?) {}
   override fun setInputType(type: Int) {}
-  override fun setLocaleList(value: LocaleList?) {}
+  override fun setLocaleList(value: LocaleList?) { locales = value }
   override fun setLongClickable(value: Boolean) {}
   override fun setOpaque(value: Boolean) {}
   override fun setSelected(value: Boolean) {}
@@ -133,6 +146,8 @@ internal class DocumentTextSnapshot(
       "android.widget.Button", "android.widget.EditText", "android.widget.CheckBox",
       "android.widget.RadioButton", "android.widget.Spinner", "android.widget.SeekBar"
     )
+    private val blocks = setOf("p", "div", "li")
+    private val inlineTags = setOf("", "#text", "span", "em", "strong", "b", "i", "small", "br")
     private val headings = setOf("h1", "h2", "h3", "h4", "h5", "h6")
     private val plainTags = headings + setOf(
       "", "#document", "#text", "html", "body", "main", "section", "article", "div",

@@ -12,7 +12,12 @@ type ControlProps<Value> = {
   style?: StyleProp<ViewStyle>
 }
 
-export type SystemPickerOption = { label: string; value: string; testID?: string }
+export type SystemPickerOption = {
+  disabled?: boolean
+  label: string
+  value: string
+  testID?: string
+}
 export type SystemSegmentedControlProps = ControlProps<string> & {
   /** Extend the segmented bar to its container on web, as on iOS. */
   fullWidth?: boolean
@@ -24,7 +29,7 @@ export type SystemPickerProps = Omit<SystemSegmentedControlProps, 'iosSelectionS
   presentation?: 'menu' | 'wheel' | 'inline'
   /** Maximum columns for Android inline choices. Long labels keep one column. */
   androidInlineColumns?: 1 | 2
-  /** Use a persistent radio indicator for each inline UITableView choice. */
+  /** Use a persistent radio indicator for each inline list choice. */
   inlineIndicator?: 'checkmark' | 'radio'
 }
 export type SystemDatePickerProps = ControlProps<Date> & {
@@ -48,4 +53,15 @@ export type SystemToggleProps = ControlProps<boolean>
 export type SystemColorWellProps = ControlProps<string> & {
   /** Size the Material button to its swatch and value in a wrapping row. */
   androidFitContent?: boolean
+}
+
+export type SystemTextFieldProps = Omit<
+  ControlProps<string>,
+  'typographyRole' | 'direction'
+> & {
+  placeholder?: string
+  secureTextEntry?: boolean
+  autoFocus?: boolean
+  caretHidden?: boolean
+  autoCorrect?: boolean
 }

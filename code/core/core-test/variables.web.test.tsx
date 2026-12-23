@@ -200,7 +200,7 @@ describe('getVariablesCSSRules', () => {
     ).toBe(null)
 
     // cycle in one scheme-effective map drops the keys everywhere
-    // (deterministic scheme-independent contract, see plans/variables.md)
+    // (deterministic scheme-independent contract)
     expect(
       getVariablesCSSRules(
         {

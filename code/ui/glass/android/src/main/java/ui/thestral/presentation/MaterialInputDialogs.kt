@@ -157,7 +157,7 @@ internal class MaterialDatePresentation(private val field: View? = null) {
       })
     }, canAccept = {
       session == generation && (field == null || (field.isAttachedToWindow && field.windowToken === token))
-    }, limits = { latest ?: config }, emit = emit)
+    }, limits = { latest ?: config }, underlay = trigger?.rootView, emit = emit)
   }
 
   fun onDetach() {
@@ -173,180 +173,11 @@ internal class MaterialDatePresentation(private val field: View? = null) {
   }
 }
 
-// Material replaces the calendar fragment when the user switches from typing
-// back to the grid. Fit each new grid, including the first one.
-private object CalendarLayout : FragmentManager.FragmentLifecycleCallbacks() {
-  override fun onFragmentViewCreated(fm: FragmentManager, f: Fragment, v: View, savedInstanceState: Bundle?) {
-    fitMaterialWeekdays(v)
-    val picker = f.parentFragment as? MaterialDatePicker<*> ?: return
-    fitMaterialMonthPages(v) { picker.selection as? Long }
-  }
-}
-
-// The trigger can sit outside the opening calendar or clock. A burst can last longer
-// than one double-tap interval, so wait for a quiet interval after the last
-// outside press. Leave Material's own inset listener and all actions intact.
-private fun protectPickerEntry(picker: DialogFragment, root: View) {
-  val dialog = picker.requireDialog()
-  val window = dialog.window ?: return
-  val original = window.callback ?: return
-  val interval = ViewConfiguration.getDoubleTapTimeout().toLong()
-  val guard = object : Window.Callback by original, Runnable {
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-      val decor = window.decorView
-      if (event.actionMasked == MotionEvent.ACTION_OUTSIDE ||
-        (event.actionMasked == MotionEvent.ACTION_DOWN &&
-          (event.x < 0 || event.y < 0 || event.x >= decor.width || event.y >= decor.height))) {
-        root.removeCallbacks(this)
-        root.postDelayed(this, interval)
-      }
-      return original.dispatchTouchEvent(event)
-    }
-
-    override fun run() {
-      if (window.callback === this) window.callback = original
-      if (picker.dialog === dialog && picker.isCancelable) dialog.setCanceledOnTouchOutside(true)
-    }
-  }
-  dialog.setCanceledOnTouchOutside(false)
-  window.callback = guard
-  root.postDelayed(guard, interval)
-}
-
 // A keyboard-to-dial transition changes visibility before the previous
 // window bounds are replaced. Only a frame that could fit the whole dial
 // can serve as the retained size for a later rotation.
 internal fun canRetainDialBounds(oldWidth: Int, oldHeight: Int, diameter: Int): Boolean =
   diameter > 0 && oldWidth >= diameter && oldHeight >= diameter
-
-// The activity handles rotation without recreating the active picker. Keep
-// Material's original grid or dial and let a shorter window scroll over it.
-private fun watchPickerViewport(picker: DialogFragment, root: View) {
-  // Install before the short-lived outside-press guard so its restoration
-  // keeps the same single-touch policy for the lifetime of the dialog.
-  picker.dialog?.window?.guardSingleTouch()
-  if (picker.isCancelable) protectPickerEntry(picker, root)
-  if (picker is MaterialTimePicker) {
-    val pane = root.resources.configuration
-    val density = root.resources.displayMetrics.density
-    fitMaterialClockTargets(root, (pane.screenWidthDp * density).toInt(), (pane.screenHeightDp * density).toInt())
-    if (root is ConstraintLayout) MaterialTimeKeyboard(root).watch(picker.requireActivity().window.decorView, picker.dialog?.window)
-    guardMaterialClock(picker, root)
-    localizeMaterialClock(root)
-    picker.dialog?.window?.let { window ->
-      // Panning to the focused digits can leave all three actions covered.
-      // Let Android place the entire window above the keyboard, including
-      // on immediate reopen while the previous keyboard is disappearing.
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        window.attributes = window.attributes.apply {
-          fitInsetsTypes = fitInsetsTypes or WindowInsets.Type.ime()
-          // A floating window defaults to cursor-only pan on some tablets.
-          @Suppress("DEPRECATION")
-          softInputMode = (softInputMode and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST.inv()) or
-            WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-        }
-      }
-      watchInputRotation(window.decorView, listOfNotNull(
-        root.findViewById<View>(com.google.android.material.R.id.material_timepicker_mode_button),
-        root.findViewById<View>(com.google.android.material.R.id.material_timepicker_cancel_button),
-        root.findViewById<View>(com.google.android.material.R.id.material_timepicker_ok_button)
-      ))
-    }
-  }
-  val content = root.parent as? FrameLayout ?: return
-  if (content.id != android.R.id.content) return
-  val dial = root.findViewById<ViewGroup>(com.google.android.material.R.id.material_clock_face)
-  var diameter = PlatformLayout.zero
-  dial?.doOnLayout { diameter = it.width }
-  var screenHeight = root.resources.configuration.screenHeightDp
-  content.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
-    override fun onLayoutChange(view: View, l: Int, t: Int, r: Int, b: Int,
-      oldL: Int, oldT: Int, oldR: Int, oldB: Int) {
-      val available = root.resources.configuration.screenHeightDp
-      val fixed = (picker.dialog?.window?.attributes?.height ?: PlatformLayout.zero) > 0
-      val smaller = available < screenHeight || fixed
-      screenHeight = available
-      // Window bounds and Resources can arrive in either order on rotation.
-      // A shrinking, still visible dial needs its original frame even when
-      // the configuration has not changed yet. Switching to text hides it.
-      // A keyboard layout can shrink deliberately to clear the IME. Its
-      // width and height must stay flexible for the switch back to a dial.
-      if (dial != null && (!dial.isShown ||
-          !canRetainDialBounds(oldR - oldL, oldB - oldT, maxOf(diameter, dial.width, dial.height)))) return
-      if (b - t >= oldB - oldT || (!smaller && dial == null)) return
-      content.removeOnLayoutChangeListener(this)
-      content.post {
-        if (!content.isAttachedToWindow || root.parent !== content) return@post
-        val params = root.layoutParams
-        content.removeView(root)
-        if (dial != null) retainMaterialDial(dial, diameter)
-        val columns = dial?.let { retainedClockColumns(root, it, oldR - oldL, oldB - oldT) }
-        // The clock's action margin runs into the template's own padding.
-        // Use the viewport as the clipping boundary for those last pixels.
-        if (picker is MaterialTimePicker && root is ViewGroup) root.clipToPadding = false
-        val viewport = object : ScrollView(root.context) {
-          // Material replaces its chip delegates as the clock mode changes.
-          // Observe the native event here so its localized actions survive.
-          override fun onRequestSendAccessibilityEvent(child: View, event: AccessibilityEvent): Boolean {
-            val accepted = super.onRequestSendAccessibilityEvent(child, event)
-            if (accepted && dial != null && event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
-              revealClockValue(root, height)
-            }
-            return accepted
-          }
-
-          override fun measureChildWithMargins(child: View, widthSpec: Int, widthUsed: Int,
-            heightSpec: Int, heightUsed: Int) {
-            if (columns != null) {
-              // Android first probes a floating window at its preferred dialog
-              // width. Report the full content width on that pass so the
-              // parent can retry at the available pane width.
-              val wrap = picker.dialog?.window?.attributes?.width == ViewGroup.LayoutParams.WRAP_CONTENT
-              val width = if (wrap && MeasureSpec.getMode(widthSpec) == MeasureSpec.AT_MOST)
-                (resources.configuration.screenWidthDp * resources.displayMetrics.density).roundToInt()
-              else MeasureSpec.getSize(widthSpec)
-              if (columns(width - widthUsed, MeasureSpec.getSize(heightSpec) - heightUsed)) return
-            }
-            // An unbounded first pass collapses the recycled month to a
-            // single week. Use the last complete grid and dial measurements.
-            child.measure(MeasureSpec.makeMeasureSpec(oldR - oldL, MeasureSpec.EXACTLY),
-              MeasureSpec.makeMeasureSpec(oldB - oldT, MeasureSpec.EXACTLY))
-          }
-        }
-        viewport.isFillViewport = true
-        viewport.minimumWidth = oldR - oldL
-        viewport.addView(root, FrameLayout.LayoutParams(params.width, ViewGroup.LayoutParams.WRAP_CONTENT))
-        if (dial != null) {
-          // Reader focus can reach the footer while the dial fills the window.
-          // Preserve Material's delegates and reveal only on a new focus event.
-          for (id in listOf(com.google.android.material.R.id.material_timepicker_mode_button,
-            com.google.android.material.R.id.material_timepicker_cancel_button,
-            com.google.android.material.R.id.material_timepicker_ok_button)) {
-            root.findViewById<View>(id)?.inputIdentifier(null, revealOnFocus = true)
-          }
-          val clock = root.findViewById<View>(com.google.android.material.R.id.material_timepicker_view)
-          viewport.addOnLayoutChangeListener { _, _, top, _, end, _, oldTop, _, oldEnd ->
-            val height = end - top
-            if (height == oldEnd - oldTop || height < dial.height || !dial.isShown) return@addOnLayoutChangeListener
-            // The retained portrait title can push the last three hours past
-            // the window edge. Start at the time controls when they fit with
-            // the dial. Leave subsequent scrolling and keyboard mode alone.
-            val face = Rect()
-            dial.getDrawingRect(face)
-            viewport.offsetDescendantRectToMyCoords(dial, face)
-            val reveal = face.top + face.height() - height
-            if (reveal > viewport.scrollY) viewport.scrollTo(viewport.scrollX, maxOf(clock.top, reveal))
-          }
-        }
-        content.addView(viewport, params)
-        val months = root.findViewById<ViewGroup>(com.google.android.material.R.id.mtrl_calendar_months)
-        if (months != null) {
-          for (i in 0 until months.childCount) months.getChildAt(i).forceLayout()
-        }
-      }
-    }
-  })
-}
 
 internal fun showInputDate(
   manager: FragmentManager,
@@ -355,6 +186,7 @@ internal fun showInputDate(
   present: (DialogFragment) -> Unit,
   canAccept: () -> Boolean = { true },
   limits: () -> InputConfiguration = { config },
+  underlay: View? = null,
   emit: (String) -> Unit
 ) {
   val min = config.min?.toLong() ?: Long.MIN_VALUE
@@ -364,10 +196,14 @@ internal fun showInputDate(
   val day = Calendar.getInstance().apply {
     timeInMillis = (config.value.toLongOrNull() ?: timeInMillis).coerceIn(min, max)
   }
-  val theme = inputDialogTheme(config.dark)
-  val title = config.titleTypography?.attributed(context, config.label) ?: config.label
-  val positive = config.typography?.attributed(context, context.getString(android.R.string.ok))
-  val negative = config.typography?.attributed(context, context.getString(android.R.string.cancel))
+  // A plain AppCompat activity lacks Material's required picker attributes.
+  // A Material 3 activity already owns the complete calendar and time overlays.
+  val activity = generateSequence(context) { (it as? android.content.ContextWrapper)?.baseContext }
+    .filterIsInstance<android.app.Activity>().firstOrNull() ?: context
+  val flag = TypedValue()
+  val material = activity.theme.resolveAttribute(com.google.android.material.R.attr.isMaterial3Theme, flag, true) &&
+    flag.data != 0 && activity.materialTheme(config.dark) === activity
+  val title = config.label
   val tag = "thestral-input-${System.identityHashCode(config)}"
   // A queued activation can outlive the window even while the fragment is
   // still attached. Consume each stage once, before advancing or emitting.
@@ -380,22 +216,33 @@ internal fun showInputDate(
   fun show(picker: DialogFragment, suffix: String) {
     pending = picker
     picker.lifecycle.addObserver(object : DefaultLifecycleObserver {
-      private var watched: View? = null
-
-      override fun onCreate(owner: LifecycleOwner) {
-        if (picker is MaterialDatePicker<*>) {
-          picker.childFragmentManager.registerFragmentLifecycleCallbacks(CalendarLayout, false)
-        }
-      }
-
       override fun onStart(owner: LifecycleOwner) {
-        protectFloatingStatusContrast(picker.dialog?.window, !config.dark)
-        picker.view?.let { root ->
-          fitMaterialPickerLayout(root, config)
-          if (watched !== root) {
-            watchPickerViewport(picker, root)
-            watched = root
+        val activity = picker.requireActivity().window.decorView
+        picker.dialog?.window?.let { window ->
+          matchStatusBarForeground(underlay ?: activity, window.decorView)
+          if (picker is MaterialTimePicker && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.attributes = window.attributes.apply {
+              fitInsetsTypes = fitInsetsTypes or WindowInsets.Type.ime()
+              softInputMode = (softInputMode and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST.inv()) or
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+            }
           }
+        }
+        if (picker is MaterialDatePicker<*>) {
+          val children = picker.childFragmentManager
+          val observer = object : FragmentManager.FragmentLifecycleCallbacks() {
+            override fun onFragmentViewCreated(manager: FragmentManager, fragment: Fragment, view: View, state: Bundle?) {
+              exposeCalendarSelection(view) { picker.selection as? Long }
+            }
+          }
+          children.registerFragmentLifecycleCallbacks(observer, false)
+          picker.view?.let { exposeCalendarSelection(it) { picker.selection as? Long } }
+          picker.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) {
+              children.unregisterFragmentLifecycleCallbacks(observer)
+              owner.lifecycle.removeObserver(this)
+            }
+          })
         }
       }
     })
@@ -408,16 +255,16 @@ internal fun showInputDate(
     val live = limits()
     val lower = live.min?.toLong() ?: Long.MIN_VALUE
     val upper = (live.max?.toLong() ?: Long.MAX_VALUE).coerceAtLeast(lower)
-    emit(day.timeInMillis.coerceIn(lower, upper).toString())
+    // A date-only selection has no time of its own. Preserve the previous
+    // wall clock where possible. Never change a time the user chose explicitly.
+    val instant = if (config.mode == "date") day.timeInMillis.coerceIn(lower, upper) else day.timeInMillis
+    emit(instant.toString())
   }
   fun time() {
     if (manager.isStateSaved || manager.isDestroyed) return
-    val timeTheme = if (config.dark) R.style.ThestralTimeDark else R.style.ThestralTimeLight
-    val picker = MaterialTimePicker.Builder().setTheme(timeTheme).setTitleText(title)
-      .apply {
-        positive?.let { setPositiveButtonText(it) }
-        negative?.let { setNegativeButtonText(it) }
-      }
+    val picker = MaterialTimePicker.Builder().apply {
+      if (!material) setTheme(if (config.dark) R.style.ThestralTimeDark else R.style.ThestralTimeLight)
+    }.setTitleText(title)
       .setTimeFormat(if (android.text.format.DateFormat.is24HourFormat(context)) TimeFormat.CLOCK_24H else TimeFormat.CLOCK_12H)
       .setHour(day[Calendar.HOUR_OF_DAY]).setMinute(day[Calendar.MINUTE]).build()
     picker.addOnPositiveButtonClickListener {
@@ -447,11 +294,9 @@ internal fun showInputDate(
   if (config.min == null && day[Calendar.YEAR] < 1900) constraints.setStart(selection)
   if (config.max == null && day[Calendar.YEAR] > 2100) constraints.setEnd(selection)
   if (checks.isNotEmpty()) constraints.setValidator(CompositeDateValidator.allOf(checks))
-  val picker = MaterialDatePicker.Builder.datePicker().setTheme(theme).setTitleText(title)
-    .apply {
-      positive?.let { setPositiveButtonText(it) }
-      negative?.let { setNegativeButtonText(it) }
-    }
+  val picker = MaterialDatePicker.Builder.datePicker().apply {
+    if (!material) setTheme(inputDialogTheme(config.dark))
+  }.setTitleText(title)
     .setSelection(selection).setCalendarConstraints(constraints.build()).build()
   picker.addOnPositiveButtonClickListener { value ->
     if (!accept(picker)) return@addOnPositiveButtonClickListener
@@ -461,9 +306,6 @@ internal fun showInputDate(
   }
   show(picker, "day")
 }
-
-internal fun inputActionColors(context: Context, dark: Boolean) =
-  context.getColorStateList(if (dark) R.color.thestral_input_action_dark else R.color.thestral_input_action_light)
 
 internal fun AlertDialog.applyInputTitle(role: MaterialTypography?) {
   if (role == null || role.size <= 0) return
@@ -477,18 +319,10 @@ internal fun AlertDialog.applyInputTitle(role: MaterialTypography?) {
   }
 }
 
-private fun inputAlert(context: Context): MaterialAlertDialogBuilder {
-  // Material resolves its tall-window insets just once. A dialog opened in
-  // portrait otherwise reserves 80 dp at each edge even after rotation.
-  val resources = context.resources
-  val natural = resources.getDimensionPixelSize(com.google.android.material.R.dimen.mtrl_alert_dialog_background_inset_top)
-  val compact = (PlatformLayout.dialogInset * resources.displayMetrics.density).roundToInt() / 2
-  val inset = minOf(natural, compact)
-  return MaterialAlertDialogBuilder(context).setBackgroundInsetTop(inset).setBackgroundInsetBottom(inset)
-}
+private fun inputAlert(context: Context) = MaterialAlertDialogBuilder(context)
 
 private fun AlertDialog.prepareInputActions() {
-  window?.guardSingleTouch()
+  guardActionButtons()
   // AppCompat posts dismissal to the UI queue. Close immediately so a
   // pending row or confirmation click cannot commit a cancelled edit.
   getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener { dismiss() }
@@ -551,8 +385,12 @@ internal class MaterialInputDialogHost(private val field: View, private val emit
 
 internal fun createInputChoiceDialog(themed: Context, config: InputConfiguration, emit: (String) -> Unit): AlertDialog {
   val choices = config.options
-  val adapter = object : ArrayAdapter<String>(themed, com.google.android.material.R.layout.mtrl_alert_select_dialog_singlechoice,
+  // The dialog overlay supplies its list typography and checked text colors.
+  val builder = inputAlert(themed)
+  val adapter = object : ArrayAdapter<String>(builder.context, com.google.android.material.R.layout.mtrl_alert_select_dialog_singlechoice,
     android.R.id.text1, choices.map { it.label }) {
+    override fun areAllItemsEnabled() = choices.none { it.disabled }
+    override fun isEnabled(position: Int) = choices.getOrNull(position)?.disabled == false
     private var binding: OneShotPreDrawListener? = null
 
     private fun bindIdentifiers(list: ListView) {
@@ -564,7 +402,7 @@ internal fun createInputChoiceDialog(themed: Context, config: InputConfiguration
         binding = null
         val first = list.firstVisiblePosition
         for (index in 0 until list.childCount) {
-          list.getChildAt(index).inputIdentifier(choices.getOrNull(first + index)?.testID, revealOnFocus = true)
+          list.getChildAt(index).inputIdentifier(choices.getOrNull(first + index)?.testID)
         }
       }
     }
@@ -572,12 +410,13 @@ internal fun createInputChoiceDialog(themed: Context, config: InputConfiguration
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
       super.getView(position, convertView, parent).also { row ->
         if (parent is ListView) bindIdentifiers(parent)
+        row.isEnabled = isEnabled(position)
         row.findViewById<TextView>(android.R.id.text1)?.let { config.typography?.applyTo(it) }
       }
   }
-  return inputAlert(themed).setTitle(config.label)
+  return builder.setTitle(config.label)
     .setSingleChoiceItems(adapter, config.options.indexOfFirst { it.value == config.value }) { window, i ->
-      if (window is AlertDialog && window.isShowing) {
+      if (window is AlertDialog && window.isShowing && choices.getOrNull(i)?.disabled == false) {
         window.dismiss()
         emit(choices[i].value)
       }
@@ -586,7 +425,6 @@ internal fun createInputChoiceDialog(themed: Context, config: InputConfiguration
       prepareInputActions()
       applyInputTitle(config.titleTypography)
       config.typography?.applyTo(getButton(AlertDialog.BUTTON_NEGATIVE))
-      getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(inputActionColors(themed, config.dark))
     }
 }
 
@@ -610,10 +448,7 @@ internal fun showInputColor(context: Context, config: InputConfiguration, emit: 
   // field places its floating hint across that same edge. The Material filled
   // style reserves a separate line inside the field for the format.
   val field = TextInputLayout(context, null, com.google.android.material.R.attr.textInputFilledStyle).apply {
-    hint = "#RRGGBB"
-    // Keep every pasted digit visible at large type. The native error
-    // caption and indicator explain the problem without narrowing the input.
-    errorIconDrawable = null
+    hint = context.getString(R.string.thestral_color_hint)
   }
   val input = TextInputEditText(field.context).apply {
     config.typography?.applyTo(this)
@@ -633,7 +468,10 @@ internal fun showInputColor(context: Context, config: InputConfiguration, emit: 
       info.isContentInvalid = !field.error.isNullOrEmpty()
     }
   })
-  layout.addView(field)
+  layout.addView(field, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+    topMargin = (PlatformLayout.dialogContentGap * density).roundToInt()
+    bottomMargin = topMargin
+  })
   var syncing = false
   val channels = mutableListOf<MaterialRangeSlider>()
   val channelRange = MaterialInputRange(0.0, 255.0, 1.0)
@@ -650,7 +488,8 @@ internal fun showInputColor(context: Context, config: InputConfiguration, emit: 
     }
   }
   val labelWidth = labels.maxOf { it.measuredWidth }.coerceAtLeast(pad)
-  for (label in labels) {
+  val descriptions = listOf(R.string.thestral_color_red, R.string.thestral_color_green, R.string.thestral_color_blue)
+  for ((index, label) in labels.withIndex()) {
     val row = LinearLayout(context).apply {
       gravity = Gravity.CENTER_VERTICAL
       layout.addView(this)
@@ -662,7 +501,7 @@ internal fun showInputColor(context: Context, config: InputConfiguration, emit: 
         input.setText(String.format(Locale.ROOT, "#%06X", rgb and 0xffffff))
       }
     }.apply {
-      contentDescription = label.text
+      contentDescription = context.getString(descriptions[index])
       setTickVisibilityMode(TickVisibilityMode.TICK_VISIBILITY_HIDDEN)
       applyRange(channelRange, 0.0, true)
       row.addView(this, LinearLayout.LayoutParams(PlatformLayout.zero, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -712,69 +551,9 @@ internal fun showInputColor(context: Context, config: InputConfiguration, emit: 
   }
   input.doAfterTextChanged { refresh() }
   input.setText(config.value)
-  // Android scales the entire dialog during entry, including the virtual
-  // slider thumbs and action bounds published to accessibility services.
-  // Fade in at full size so each 48 dp target is usable on the first frame.
-  dialog.window?.setWindowAnimations(R.style.ThestralColorDialogMotion)
   dialog.show()
   dialog.prepareInputActions()
   dialog.window?.let { watchInputRotation(it.decorView, channels) }
-  // A custom MATCH_PARENT editor otherwise stretches across the tablet.
-  // Cap the surface, leaving the dialog drawable's own insets outside it.
-  dialog.window?.let { window ->
-    val insets = android.graphics.Rect()
-    window.decorView.background?.getPadding(insets)
-    val limit = (PlatformLayout.dialogMaxWidth * density).roundToInt() + insets.left + insets.right
-    var screenWidth = PlatformLayout.zero
-    fun fitWidth() {
-      val pane = context.resources.configuration
-      val next = (pane.screenWidthDp * density).toInt()
-      if (next <= 0 || screenWidth == next && window.attributes.width in 1..minOf(next, limit)) return
-      screenWidth = next
-      // Restoring WRAP_CONTENT can resolve the dialog's minimum fraction
-      // against the previous landscape display. Resolve it against this pane
-      // instead, and keep Material's outer insets inside its real width.
-      val width = if (next >= limit) limit else {
-        val attr = if (pane.screenWidthDp > pane.screenHeightDp) android.R.attr.windowMinWidthMajor
-          else android.R.attr.windowMinWidthMinor
-        val minimum = TypedValue()
-        dialog.context.theme.resolveAttribute(attr, minimum, true)
-        when (minimum.type) {
-          TypedValue.TYPE_FRACTION -> minimum.getFraction(next.toFloat(), next.toFloat()).toInt()
-          TypedValue.TYPE_DIMENSION -> minimum.getDimension(context.resources.displayMetrics).roundToInt()
-          else -> next
-        }.takeIf { it in 1..next } ?: next
-      }
-      if (window.attributes.width != width) window.setLayout(width, window.attributes.height)
-    }
-    fitWidth()
-    editor.addOnLayoutChangeListener { _, l, t, r, b, oldL, oldT, oldR, oldB ->
-      fitWidth()
-      if (r - l != oldR - oldL || b - t != oldB - oldT) {
-        // ScrollView follows keyboard focus during resize, but Material's
-        // adjustable thumb is a virtual reader target. Wait for the final
-        // row heights and reveal only the channel that still owns focus.
-        OneShotPreDrawListener.add(editor) {
-          val focused = channels.firstOrNull { channel ->
-            channel.accessibilityNodeProvider?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY) != null
-          }
-          if (focused != null) {
-            val bounds = Rect()
-            focused.getDrawingRect(bounds)
-            focused.requestRectangleOnScreen(bounds, true)
-          }
-        }
-      }
-    }
-  }
-  dialog.applyInputTitle(config.titleTypography)
-  val colors = inputActionColors(context, config.dark)
-  for (which in listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE)) {
-    dialog.getButton(which).let { button ->
-      config.typography?.applyTo(button)
-      button.setTextColor(colors)
-    }
-  }
   refresh()
   // The default positive listener posts the action and dismissal separately.
   // Consume the visible editor synchronously before another activation arrives.
@@ -784,6 +563,5 @@ internal fun showInputColor(context: Context, config: InputConfiguration, emit: 
       emit(String.format(Locale.ROOT, "#%06x", color and 0xffffff))
     }
   }
-  protectFloatingStatusContrast(dialog.window, !config.dark)
   return dialog
 }

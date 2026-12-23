@@ -13,7 +13,8 @@ type TriggerProps = {
         preventDefault: () => void;
     }) => void;
 };
-export declare function MenuFallback({ button, children, }: {
+export declare function MenuFallback(props: Parameters<typeof MenuFallbackContent>[0]): import("react").JSX.Element | null;
+declare function MenuFallbackContent({ button, children, }: {
     button: GlassButtonProps;
     children: (trigger: TriggerProps) => ReactNode;
 }): import("react").JSX.Element;

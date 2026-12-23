@@ -46,6 +46,8 @@ export interface NavigationAction {
 }
 
 export interface NavigationMenu {
+  disabled?: boolean
+  selected?: boolean
   id: string
   label: string
   systemImage?: SFSymbol
@@ -77,14 +79,16 @@ export interface NavigationBarProps {
   backgroundColor?: string
   foregroundColor?: string
   titleRole?: 'title' | 'label' | 'eyebrow'
-  /** Render a static iOS title at its place in the page, with room to wrap below the native bar. */
+  /** Content placement requests the platform's large title style in native mode. */
   titlePlacement?: 'bar' | 'content'
   largeTitle?: boolean
   leading?: readonly NavigationItem[]
   trailing?: readonly NavigationItem[]
   /** Hide the system back item when the section supplies its own leading navigation. */
   hideBackButton?: boolean
-  /** Drawn platforms use this action. A custom system image replaces UIKit’s default back item. */
+  /** Opt in to the compact back affordance for a pushed iOS route. */
+  backButtonDisplayMode?: 'minimal'
+  /** On iOS this supplies a close action only for a route with no navigation history. */
   back?: NavigationAction
 }
 
@@ -101,10 +105,14 @@ export interface NavigationSearchFieldProps {
   label: string
   placeholder?: string
   autoFocus?: boolean
+  autoCorrect?: boolean
+  spellCheck?: boolean
   /** Set the system submit key without changing the search delegate action. */
   submitKey?: 'return' | 'search'
   /** Keep a dedicated search row beneath the title on iOS and Android. */
   placement?: 'integrated' | 'stacked'
+  hideWhenScrolling?: boolean
+  obscureBackground?: boolean
   /** Android stacked row surface around the editor, for continuity with a branded header. */
   backgroundColor?: string
   /** Android dismiss action ink on the stacked row surface. */

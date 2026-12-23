@@ -83,7 +83,7 @@ test('one UIKit page control owns the page, value, direction and change event', 
     const [host] = scene.find('UIPageControl')
     expect(host.props).toMatchObject({
       compact: true,
-      style: { width: 80, height: 44 },
+
       count: 1000,
       page: 999,
       controlID: 'pages',
@@ -91,6 +91,12 @@ test('one UIKit page control owns the page, value, direction and change event', 
       controlValue: '1000 / 1000',
       controlLabel: 'Photos',
     })
+    expect(host.props.controlAccent).toBeUndefined()
+    expect(scene.style(host)).toMatchObject({ width: 44, height: 44 })
+    await act(async () =>
+      host.props.onPageSize({ nativeEvent: { width: 88, height: 44 } })
+    )
+    expect(scene.style(host)).toMatchObject({ width: 88, height: 44 })
     expect(host.children).toHaveLength(0)
     expect(scene.find('GlassView')).toHaveLength(0)
     await act(async () => host.props.onPageChange({ nativeEvent: { page: 997 } }))

@@ -1,6 +1,7 @@
 import { useContext } from 'react'
 import { ExpandedSplit } from './navigationLayout'
-import { Platform } from './navigationPrimitives'
+import { getNativeCapabilities } from '@thestralui/web'
+import { systemStackTheme } from './systemStackTheme'
 import { screenLayout } from './screenLayout'
 import { useStackHosts } from './stackHosts'
 import { useNativeNavigationTheme } from './index'
@@ -21,15 +22,15 @@ export function NavigationStack({
   const { theme } = useNativeNavigationTheme()
   const expanded = useContext(ExpandedSplit)
   // Sliding the detail pane exposes the previous route beside the fixed rail.
-  const transition = expanded && Platform.OS === 'android' ? 'fade' : 'default'
+  const transition =
+    expanded && getNativeCapabilities().platform === 'android' ? 'fade' : 'default'
   return (
-    <ThemeProvider value={theme}>
+    <ThemeProvider value={systemStackTheme(theme)}>
       <Stack
         activityEnabled={1}
         screenLayout={screenLayout}
         screenOptions={{
           headerShown: false,
-          headerBackButtonDisplayMode: 'minimal',
           gestureEnabled: true,
           animation: preferCrossFade ? 'fade' : reducedMotion ? 'none' : transition,
         }}

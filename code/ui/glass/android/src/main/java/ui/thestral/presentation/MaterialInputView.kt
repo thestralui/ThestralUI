@@ -33,9 +33,11 @@ import android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
 import android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SHOW_ON_SCREEN
 import android.view.accessibility.AccessibilityNodeProvider
+import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.NumberPicker
 import android.widget.RadioGroup
 import android.widget.TextView
@@ -46,6 +48,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.fragment.app.FragmentActivity
 import com.google.android.material.R
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -66,41 +69,12 @@ internal fun materialSegmentGroup(context: Context) = MaterialButtonToggleGroup(
   isSingleSelection = true
   isSelectionRequired = true
   addOnButtonCheckedListener(refreshMaterialSelection)
-  // A physical seam keeps adjacent selection targets disjoint at every display density.
-  spacing = PlatformLayout.segmentDividerPixels
 }
 
 internal fun materialSegmentButton(context: Context) =
-  MaterialButton(context, null, R.attr.materialButtonOutlinedStyle).apply {
-    applyMaterialSelectionFeedback()
-  }
+  MaterialButton(context, null, R.attr.materialButtonOutlinedStyle)
 
-internal fun MaterialButton.applyMaterialSelectionFeedback() {
-  // The incoming ripple and checked layer share one Material press opacity.
-  // Use the platform-qualified press token. The hover token rises to 40%
-  // on API 28+, which washes out the selected label during a touch.
-  val opacity = TypedValue()
-  resources.getValue(R.dimen.m3_ripple_pressed_alpha, opacity, true)
-  rippleColor = rippleColor?.withAlpha((opacity.float * 255 / 2).roundToInt())
-}
-
-// The default disabled tint makes the saved value hard to read. Blend the
-// neutral Material ink once, keeping the original enabled accent and ripple.
-private fun View.readableInputTint(original: ColorStateList): ColorStateList {
-  val surface = MaterialColors.getColor(this, R.attr.colorSurface)
-  val ink = MaterialColors.getColor(this, R.attr.colorOnSurface)
-  val enabled = original.getColorForState(intArrayOf(android.R.attr.state_enabled), original.defaultColor)
-  return ColorStateList(
-    arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
-    intArrayOf(MaterialColors.layer(surface, ink, 0.64f), enabled)
-  )
-}
-
-internal fun materialInputButton(context: Context) =
-  MaterialButton(context, null, R.attr.materialButtonOutlinedStyle).apply {
-    setTextColor(readableInputTint(textColors))
-    iconTint = iconTint?.let { readableInputTint(it) }
-  }
+internal fun materialInputButton(context: Context) = MaterialButton(context)
 
 internal class MaterialSegmentScroll(context: Context, val group: MaterialButtonToggleGroup) :
   HorizontalScrollView(context) {
@@ -172,7 +146,8 @@ internal class MaterialSegmentScroll(context: Context, val group: MaterialButton
     val density = resources.displayMetrics.density
     val inset = (PlatformLayout.pickerGap * density).roundToInt()
     val touch = (PlatformLayout.minimumHitTarget * density).roundToInt()
-    val space = MeasureSpec.getSize(widthSpec) - paddingLeft - paddingRight - group.spacing
+    val sharedStroke = minOf(pair[0].button.strokeWidth, pair[1].button.strokeWidth)
+    val space = MeasureSpec.getSize(widthSpec) - paddingLeft - paddingRight - group.spacing + sharedStroke
     val wrap = capped && MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED &&
       space >= 2 * touch && labels.sumOf { maxOf(it + 2 * inset, touch) } > space
     val next = when {
@@ -288,10 +263,8 @@ internal class MaterialSegmentScroll(context: Context, val group: MaterialButton
 }
 
 internal class MaterialRangeSlider(context: Context, emit: MaterialRangeSlider.(String) -> Unit) :
-  Slider(ContextThemeWrapper(context, ui.thestral.presentation.R.style.ThestralSliderTouch)) {
+  Slider(context) {
   private lateinit var range: MaterialInputRange
-  private val materialTrack = trackInactiveTintList
-  private val outlineTrack = ColorStateList.valueOf(MaterialColors.getColor(this, R.attr.colorOutline))
   private var reader: MaterialSliderAccessibility? = null
   private var reading: String? = null
   private var boundPosition = 0f
@@ -299,31 +272,6 @@ internal class MaterialRangeSlider(context: Context, emit: MaterialRangeSlider.(
   // formatted value to the next position while the owner processes the edit.
   val readerValueText get() = reading?.takeIf { value == boundPosition }
   private var cancelling = false
-
-  @Suppress("DEPRECATION")
-  private fun updateTrackContrast() {
-    // Material suppresses ticks on continuous tracks and can also hide
-    // them when a discrete track shrinks. Without those contrasting dots
-    // the inactive rail itself needs a visible boundary.
-    if (!::range.isInitialized) return
-    val hasTicks = stepSize > 0f && isTickVisible
-    trackInactiveTintList = if (isEnabled && !hasTicks) outlineTrack else materialTrack
-  }
-
-  override fun setEnabled(enabled: Boolean) {
-    super.setEnabled(enabled)
-    updateTrackContrast()
-  }
-
-  override fun setTickVisibilityMode(mode: Int) {
-    super.setTickVisibilityMode(mode)
-    updateTrackContrast()
-  }
-
-  override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-    super.onSizeChanged(w, h, oldw, oldh)
-    updateTrackContrast()
-  }
 
   override fun onDetachedFromWindow() {
     // A recycled slider must not accept edits through its previous thumb.
@@ -339,7 +287,6 @@ internal class MaterialRangeSlider(context: Context, emit: MaterialRangeSlider.(
   }
 
   init {
-    thumbTintList = readableInputTint(thumbTintList)
     // Material rounds a virtual thumb's normalized position to two decimals
     // before formatting it. Read the single live thumb for labels and speech.
     setLabelFormatter { materialNumberText(range.amount(value)) }
@@ -373,7 +320,6 @@ internal class MaterialRangeSlider(context: Context, emit: MaterialRangeSlider.(
     if (valueTo != range.trackEnd) valueTo = range.trackEnd
     if (range.discrete) stepSize = 1f
     value = boundPosition
-    updateTrackContrast()
   }
 }
 
@@ -382,6 +328,7 @@ internal class MaterialRangeSlider(context: Context, emit: MaterialRangeSlider.(
 // needs to discover these fields through Kotlin reflection.
 @OptimizedRecord
 class InputChoice : Record {
+  @Field var disabled = false
   @Field var label = ""
   @Field var value = ""
   @Field var testID: String? = null
@@ -436,25 +383,6 @@ class MaterialTypography : Record {
     return offset.toDouble() / metrics.density
   }
 
-  // Material's date and time picker builders accept attributed titles and actions.
-  fun attributed(context: Context, title: String): CharSequence {
-    if (size <= 0 || title.isEmpty()) return title
-    val px = ceil(pixels(context, size))
-    val requestedFace = face(context)
-    return SpannableString(title).apply {
-      setSpan(AbsoluteSizeSpan(px.toInt()), 0, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        setSpan(TypefaceSpan(requestedFace), 0, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-      } else {
-        setSpan(TypefaceSpan(family), 0, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        setSpan(StyleSpan(requestedFace.style), 0, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-      }
-      if (lineHeight > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        setSpan(LineHeightSpan.Standard(pixels(context, lineHeight).roundToInt()), 0, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-      }
-    }
-  }
-
   fun applyTo(view: TextView) {
     if (size <= 0) return
     val px = ceil(pixels(view.context, size))
@@ -507,8 +435,6 @@ internal class MaterialWheel(base: Context, role: MaterialTypography?, labels: A
   private val fontScale = resources.configuration.fontScale
 
   init {
-    descendantFocusability = FOCUS_BLOCK_DESCENDANTS
-    wrapSelectorWheel = false
     if (labels.isNotEmpty()) {
       maxValue = labels.lastIndex
       displayedValues = labels
@@ -520,36 +446,8 @@ internal class MaterialWheel(base: Context, role: MaterialTypography?, labels: A
     val wheel = context as? WheelContext ?: return
     if (child !is EditText) return
     ViewCompat.setAccessibilityDelegate(child, WheelEditorDelegate(this))
-    wheel.role?.applyTo(child) ?: return
+    wheel.role?.applyTo(child)
 
-    // Android centers the editor inside a fixed 48 dp selection band. Fit
-    // the entire alphabet of this wheel once so a change of selection never
-    // changes its type size. Arabic marks can extend past the nominal ascent.
-    val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-    child.measure(free, free)
-    val baseline = child.baseline - child.measuredHeight / 2f
-    val ink = Rect()
-    var extent = 0f
-    for (label in wheel.labels) {
-      child.paint.getTextBounds(label, 0, label.length, ink)
-      extent = maxOf(extent, baseline + ink.bottom, -baseline - ink.top)
-    }
-    val density = resources.displayMetrics.density
-    val clearance = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) selectionDividerHeight else density.roundToInt()
-    val available = PlatformLayout.minimumHitTarget * density / 2 - clearance
-    if (available > 0 && extent > available) {
-      child.setTextSize(TypedValue.COMPLEX_UNIT_PX, floor(child.textSize * available / extent))
-    }
-  }
-
-  override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-    super.onLayout(changed, l, t, r, b)
-    // NumberPicker resets its fade on layout. Preserve it for moving values
-    // outside the three resting text bands, where it cannot erase a label.
-    val row = height / 3f
-    val band = PlatformLayout.minimumHitTarget * resources.displayMetrics.density
-    val edge = ((row - band) / 2).roundToInt().coerceAtLeast(PlatformLayout.zero)
-    if (verticalFadingEdgeLength > edge) setFadingEdgeLength(edge)
   }
 
   fun usesRole(next: MaterialTypography?): Boolean {
@@ -570,6 +468,8 @@ class InputConfiguration : Record {
   @Field var value = ""
   @Field var options: List<InputChoice> = emptyList()
   @Field var presentation = ""
+  @Field var fullWidth = false
+  @Field var inlineIndicator: String? = null
   @Field var androidInlineColumns = 1
   @Field var androidFitContent = false
   @Field var mode = "date"
@@ -581,7 +481,8 @@ class InputConfiguration : Record {
   @Field var androidValueText: String? = null
   @Field var revision = 0
   @Field var disabled = false
-  @Field var dark = false
+  @Field var dark = android.content.res.Resources.getSystem().configuration.uiMode and
+    android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
   @Field var direction: String? = null
   @Field var testID: String? = null
 }
@@ -622,16 +523,6 @@ private class InputIdentifierDelegate(
     // controlled render. Keep the reader's selection on that same child.
     if (host is MaterialButton && host.parent is MaterialButtonToggleGroup) info.isSelected = host.isChecked
     if (host is MaterialRadioButton && host.parent is RadioGroup) info.isSelected = host.isChecked
-    // A reader can choose its first window target after an input already
-    // has accessibility focus. Offer that same target for the initial pass
-    // without redirecting a later swipe or moving keyboard focus.
-    if (info.isAccessibilityFocused && info.isVisibleToUser && info.isEnabled) {
-      var parent = host.parent
-      while (parent is View && parent !is MaterialSheetFrame) parent = parent.parent
-      if (parent is MaterialSheetFrame && parent.readerContentVisible) {
-        info.setRequestInitialAccessibilityFocus(true)
-      }
-    }
     identifier?.let { info.viewIdResourceName = it }
   }
 }
@@ -645,42 +536,10 @@ internal fun View.inputIdentifier(identifier: String?, revealOnFocus: Boolean = 
     existing.revealOnFocus = revealOnFocus
     return
   }
-  if (identifier == null && !revealOnFocus) return
+  if (identifier == null && !revealOnFocus && this !is MaterialButton && this !is MaterialRadioButton) return
   val original = if (android.os.Build.VERSION.SDK_INT >= 29) accessibilityDelegate
     else if (existing != null) return else null
   ViewCompat.setAccessibilityDelegate(this, InputIdentifierDelegate(original ?: View.AccessibilityDelegate(), identifier, revealOnFocus))
-}
-
-/** Keep an enlarged word on one line when the parent has more room than the theme's width cap. */
-internal class MaterialMenuButton(context: Context) : MaterialButton(context, null, R.attr.materialButtonOutlinedStyle) {
-  private val themedMaxWidth = maxWidth
-  private val themedStart = paddingStart
-  private val themedEnd = paddingEnd
-
-  fun fitLabel() {
-    if (themedMaxWidth <= 0 || themedMaxWidth == Int.MAX_VALUE) return
-    val label = text.toString()
-    val iconSpace = compoundPaddingStart - paddingStart + compoundPaddingEnd - paddingEnd
-    val available = themedMaxWidth - themedStart - themedEnd - iconSpace
-    val breaks = BreakIterator.getLineInstance(resources.configuration.locales[0])
-    breaks.setText(label)
-    var start = breaks.first()
-    var end = breaks.next()
-    var needsRoom = false
-    while (end != BreakIterator.DONE && !needsRoom) {
-      val word = label.substring(start, end).trimEnd()
-      needsRoom = paint.measureText(word) > available
-      start = end
-      end = breaks.next()
-    }
-    val width = if (needsRoom) Int.MAX_VALUE else themedMaxWidth
-    val edge = (16 * resources.displayMetrics.density).roundToInt()
-    val insetStart = if (needsRoom) minOf(themedStart, edge) else themedStart
-    val insetEnd = if (needsRoom) minOf(themedEnd, edge) else themedEnd
-    if (maxWidth != width) maxWidth = width
-    if (paddingStart != insetStart || paddingEnd != insetEnd)
-      setPaddingRelative(insetStart, paddingTop, insetEnd, paddingBottom)
-  }
 }
 
 class MaterialInputView(context: Context, appContext: AppContext) :
@@ -722,13 +581,15 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     val previous = if (::config.isInitialized) config else null
     val rebuild = previous == null || previous.kind != next.kind || previous.dark != next.dark ||
       previous.presentation != next.presentation || previous.testID != next.testID ||
+      previous.fullWidth != next.fullWidth || previous.inlineIndicator != next.inlineIndicator ||
       (next.presentation == "inline" && previous.androidInlineColumns != next.androidInlineColumns) ||
+      (control is MaterialDateInput && (previous.mode != next.mode || previous.min != next.min || previous.max != next.max)) ||
       (control as? MaterialWheel)?.usesRole(next.typography) == false ||
       (control is MaterialWheel && next.options.isEmpty() && previous.label != next.label) ||
       previous.options.size != next.options.size || next.options.indices.any { index ->
         val a = previous.options[index]
         val b = next.options[index]
-        a.value != b.value || a.label != b.label || a.testID != b.testID
+        a.value != b.value || a.label != b.label || a.testID != b.testID || a.disabled != b.disabled
       }
     if (rebuild || next.disabled || previous?.min != next.min || previous?.max != next.max ||
       previous?.step != next.step || (previous?.value != next.value && previous?.revision == next.revision)) {
@@ -747,16 +608,13 @@ class MaterialInputView(context: Context, appContext: AppContext) :
       if (rebuild) {
         closeDialogs()
         removeAllViews()
-        themed = ContextThemeWrapper(appContext.currentActivity ?: context, if (config.dark) R.style.Theme_Material3_Dark_NoActionBar else R.style.Theme_Material3_Light_NoActionBar)
+        themed = (appContext.currentActivity ?: context).materialTheme(config.dark)
         control = makeControl().also {
           if (next.kind !in listOf("segments", "stepper")) {
-            it.inputIdentifier(next.testID, revealOnFocus = it is MaterialButton)
+            it.inputIdentifier(next.testID)
           }
-          if (next.kind == "picker" && it is MaterialButton) {
-            it.setIconResource(R.drawable.mtrl_dropdown_arrow)
-            it.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_END
-          }
-          addView(it, LayoutParams(fill, wrap))
+          if (it is MaterialSwitch || it is MaterialCheckBox) addView(it, LayoutParams(wrap, wrap).apply { gravity = Gravity.CENTER_HORIZONTAL })
+          else addView(it, LayoutParams(fill, wrap))
         }
       }
       updateControl()
@@ -811,24 +669,41 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     "segments" -> {
       val group = materialSegmentGroup(themed)
       config.options.forEach { option ->
-        group.addView(materialSegmentButton(themed).apply {
+        val button = materialSegmentButton(themed).apply {
           id = View.generateViewId()
           text = option.label
           setOnClickListener { if (ownsAction(it)) emit(option.value) }
-        })
-        group.getChildAt(group.childCount - 1).inputIdentifier(option.testID, revealOnFocus = true)
+        }
+        if (config.fullWidth) group.addView(button, LinearLayout.LayoutParams(PlatformLayout.zero, wrap, 1f))
+        else group.addView(button)
+        group.getChildAt(group.childCount - 1).inputIdentifier(option.testID)
       }
-      MaterialSegmentScroll(themed, group)
+      group
     }
     "picker" -> when (config.presentation) {
-      "inline" -> (if (config.androidInlineColumns == 2) MaterialInlineGroup(themed) else RadioGroup(themed)).apply {
+      "inline" -> if (config.inlineIndicator == "checkmark" && config.androidInlineColumns != 2) ListView(themed).apply {
+        choiceMode = ListView.CHOICE_MODE_SINGLE
+        adapter = object : ArrayAdapter<String>(themed, android.R.layout.simple_list_item_checked, config.options.map { it.label }) {
+          override fun areAllItemsEnabled() = config.options.none { it.disabled }
+          override fun isEnabled(position: Int) = config.options.getOrNull(position)?.disabled == false
+          override fun getView(position: Int, recycled: View?, parent: ViewGroup): View =
+            super.getView(position, recycled, parent).also { row ->
+              row.inputIdentifier(config.options.getOrNull(position)?.testID)
+              row.isEnabled = isEnabled(position)
+              if (row is TextView) config.typography?.applyTo(row)
+            }
+        }
+        setOnItemClickListener { list, _, index, _ ->
+          if (ownsAction(list)) config.options.getOrNull(index)?.takeUnless { it.disabled }?.let { emit(it.value) }
+        }
+      } else (if (config.androidInlineColumns == 2) MaterialInlineGroup(themed) else RadioGroup(themed)).apply {
         config.options.forEach { option ->
           // The final Arabic mark can extend past the measured advance.
           // Use the available row for that ink and the native touch target.
           addView(MaterialInlineOption(themed, option.label).apply {
             id = View.generateViewId()
             minHeight = (PlatformLayout.minimumHitTarget * density).roundToInt()
-            inputIdentifier(option.testID, revealOnFocus = true)
+            inputIdentifier(option.testID)
             setOnClickListener { if (ownsAction(it)) emit(option.value) }
           }, RadioGroup.LayoutParams(fill, wrap))
         }
@@ -838,10 +713,21 @@ class MaterialInputView(context: Context, appContext: AppContext) :
       "wheel" -> MaterialWheel(themed, config.typography,
         config.options.map { it.label }.ifEmpty { listOf(config.label) }.toTypedArray()).apply {
         setOnValueChangedListener { wheel, _, index ->
-          if (ownsAction(wheel)) config.options.getOrNull(index)?.let { emit(it.value) }
+          if (ownsAction(wheel)) config.options.getOrNull(index)?.let {
+            if (it.disabled) wheel.value = config.options.indexOfFirst { option -> option.value == config.value }.coerceAtLeast(0)
+            else emit(it.value)
+          }
         }
       }
-      else -> MaterialMenuButton(themed).apply { setOnClickListener { if (ownsAction(it)) showChoices() } }
+      else -> button().apply { setOnClickListener { if (ownsAction(it)) showChoices() } }
+    }
+    "checkbox" -> MaterialCheckBox(themed).apply {
+      addOnCheckedStateChangedListener { box, state ->
+        if (ownsAction(box)) emit((state == MaterialCheckBox.STATE_CHECKED).toString())
+      }
+    }
+    "radio" -> MaterialRadioButton(themed).apply {
+      setOnClickListener { if (ownsAction(it)) emit("true") }
     }
     "toggle" -> MaterialSwitch(themed).apply {
       gravity = Gravity.CENTER_VERTICAL or Gravity.START
@@ -858,18 +744,17 @@ class MaterialInputView(context: Context, appContext: AppContext) :
         if (offset == 0) addView(TextView(themed).apply {
           gravity = Gravity.CENTER
           minWidth = target
-        }) else addView(button().apply {
+        }) else addView(MaterialButton(themed, null, R.attr.materialIconButtonOutlinedStyle).apply {
           setIconResource(if (offset < 0) ui.thestral.presentation.R.drawable.input_remove else ui.thestral.presentation.R.drawable.input_add)
-          iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
-          iconPadding = PlatformLayout.zero
-          setPaddingRelative(PlatformLayout.zero, paddingTop, PlatformLayout.zero, paddingBottom)
-          inputIdentifier(config.testID?.let { if (offset < 0) "$it-decrement" else "$it-increment" },
-            revealOnFocus = true)
+          inputIdentifier(config.testID?.let { if (offset < 0) "$it-decrement" else "$it-increment" })
         }, LinearLayout.LayoutParams(target, target))
       }
     }
-    "date" -> button().apply { setOnClickListener { openDate(it) } }
-    else -> button().apply { setOnClickListener { if (ownsAction(it)) openColor() } }
+    "date" -> if (config.presentation == "inline" || config.presentation == "wheels") {
+      MaterialDateInput(themed, config) { source, value -> if (ownsAction(source)) emit(value) }
+    } else button().apply { setOnClickListener { openDate(it) } }
+    "color" -> button().apply { setOnClickListener { if (ownsAction(it)) openColor() } }
+    else -> error("Unknown Material input kind: ${config.kind}")
   }
 
   private fun minimum() = config.min ?: 0.0
@@ -884,24 +769,27 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     view.contentDescription = config.label
     val index = config.options.indexOfFirst { it.value == config.value }
     when (view) {
-      is MaterialSegmentScroll -> {
-        view.contentDescription = null
-        val group = view.group
+      is MaterialButtonToggleGroup -> {
+        val group = view
         // A required Material group rechecks the last button when cleared
         // through a child. The owner may reset the field while loading.
         if (index < 0 && group.checkedButtonId != View.NO_ID) group.clearChecked()
         for (i in config.options.indices) {
           val item = group.getChildAt(i) as MaterialButton
           config.typography?.applyTo(item)
-          item.isEnabled = enabled
+          item.isEnabled = enabled && !config.options[i].disabled
           item.isChecked = i == index
           item.isSelected = i == index
         }
-        view.showSelection(index)
       }
       is NumberPicker -> {
         view.isEnabled = enabled && config.options.isNotEmpty()
-        if (index >= 0 && view.value != index) view.value = index
+        val selected = index.coerceAtLeast(view.minValue)
+        if (view.value != selected) view.value = selected
+      }
+      is MaterialDateInput -> view.update(config)
+      is ListView -> {
+        if (index < 0) view.clearChoices() else view.setItemChecked(index, true)
       }
       is RadioGroup -> {
         view.contentDescription = null
@@ -909,11 +797,19 @@ class MaterialInputView(context: Context, appContext: AppContext) :
         for (i in config.options.indices) {
           val item = view.getChildAt(i) as MaterialInlineOption
           config.typography?.applyTo(item)
-          item.fitLabel()
-          item.isEnabled = enabled
+          item.isEnabled = enabled && !config.options[i].disabled
           item.isChecked = i == index
           item.isSelected = i == index
         }
+      }
+      is MaterialCheckBox -> view.checkedState = when (config.value) {
+        "mixed" -> MaterialCheckBox.STATE_INDETERMINATE
+        "true" -> MaterialCheckBox.STATE_CHECKED
+        else -> MaterialCheckBox.STATE_UNCHECKED
+      }
+      is MaterialRadioButton -> {
+        view.text = config.label
+        view.isChecked = config.value == "true"
       }
       is MaterialSwitch -> view.isChecked = config.value == "true"
       is MaterialRangeSlider -> view.applyRange(numericRange(), numericValue(), enabled, config.androidValueText)
@@ -925,15 +821,15 @@ class MaterialInputView(context: Context, appContext: AppContext) :
           else -> config.options.getOrNull(index)?.label ?: config.label
         }
         view.text = title
-        if (view is MaterialMenuButton) view.fitLabel()
         view.contentDescription = "${config.label}, $title"
         view.isEnabled = enabled && (config.kind != "picker" || config.options.isNotEmpty())
         if (config.kind == "color") {
-          val color = runCatching { Color.parseColor(config.value) }.getOrDefault(Color.BLACK)
+          val color = runCatching { Color.parseColor(config.value) }.getOrDefault(Color.TRANSPARENT)
+          view.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
           view.icon = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL
             setColor(color)
-            setStroke(density.roundToInt().coerceAtLeast(1), view.currentTextColor)
+            setStroke(density.roundToInt().coerceAtLeast(1), MaterialColors.getColor(view, R.attr.colorOutline))
             setSize((PlatformLayout.colorSwatchSize * density).roundToInt(), (PlatformLayout.colorSwatchSize * density).roundToInt())
           }
           view.iconTint = null
@@ -972,7 +868,6 @@ class MaterialInputView(context: Context, appContext: AppContext) :
   }
 
   override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-    (control as? MaterialSegmentScroll)?.group?.layoutDirection = layoutDirection
     super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     val child = control ?: return
     val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
@@ -982,7 +877,10 @@ class MaterialInputView(context: Context, appContext: AppContext) :
       child.measuredWidth
     } else 0
     // Radio lists and wheels can be taller than their initial Yoga frame.
-    child.measure(MeasureSpec.makeMeasureSpec(measuredWidth, MeasureSpec.EXACTLY), free)
+    // ListView measures one row under UNSPECIFIED. Give it the screen as an
+    // upper bound so a short inline list wraps and a longer one can scroll.
+    val height = if (child is ListView) MeasureSpec.makeMeasureSpec(resources.displayMetrics.heightPixels, MeasureSpec.AT_MOST) else free
+    child.measure(if (child is MaterialSwitch || child is MaterialCheckBox) free else MeasureSpec.makeMeasureSpec(measuredWidth, MeasureSpec.EXACTLY), height)
   }
 
   override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
@@ -1001,8 +899,8 @@ class MaterialInputView(context: Context, appContext: AppContext) :
   private fun showChoices() {
     dialogs.open(control) { commit ->
       createInputChoiceDialog(themed, config, commit).also {
-        it.show()
-        protectFloatingStatusContrast(it.window, !config.dark)
+        val decor = appContext.currentActivity?.window?.decorView
+        if (decor == null) it.show() else showMaterialAlert(it, decor)
       }
     }
   }

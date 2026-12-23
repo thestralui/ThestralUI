@@ -10,6 +10,9 @@ export function useControlTypography(role: TypographyRole = 'label') {
   const options = useTypographyOptions()
   return useMemo(() => {
     const { style, textProps, ...token } = getTypography(role, options)
+    if (options.boldText && options.platform === 'ios') {
+      style.fontWeight = options.roles?.[role]?.weight ?? getTypography(role).weight
+    }
     return {
       // UIKit system fonts already apply the device's Bold Text preference.
       token: options.boldText

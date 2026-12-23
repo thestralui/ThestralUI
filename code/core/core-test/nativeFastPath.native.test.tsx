@@ -1,6 +1,6 @@
 process.env.THESTRALUI_TARGET = 'native'
 
-// runtime fast path integration (plans/native-fast-path.md): a mock engine
+// runtime fast path integration: a mock engine
 // stands in for @thestralui/native-registry, the rest is the real pipeline —
 // createComponent eligibility + linking, useThemeState interception, warm
 // cache, dropped-key null semantics, disableNativeStyle opt-out. the theme

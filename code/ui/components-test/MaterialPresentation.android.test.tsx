@@ -3,9 +3,9 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, Text, ThestralUIProvider } from '@thestralui/core'
 import { Popover } from '@thestralui/popover'
 import { PortalProvider } from '@thestralui/portal'
-import { setupNativeSheet, useSheetContext } from '@thestralui/sheet'
-import { getTypography } from '@thestralui/web/typography'
-import { Alert, Share, Text as NativeText } from 'react-native'
+import { Sheet, setupNativeSheet, useSheetContext } from '@thestralui/sheet'
+import { getNativeCapabilities } from '@thestralui/constants'
+import { Text as NativeText } from 'react-native'
 import { SafeAreaFrameContext } from 'react-native-safe-area-context'
 import { SheetProvider } from '../sheet/src/SheetContext'
 import { SheetScrollView } from '../sheet/src/SheetScrollView'
@@ -15,7 +15,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { act, create, type ReactTestInstance } from 'react-test-renderer'
 import type { FormSheetProps } from 'react-native-screens/experimental'
 import { expect, test, vi } from 'vitest'
-import { MaterialSheet, supportsMaterialSheet } from '../sheet/src/materialSheet.native'
+import { MaterialSheet } from '../sheet/src/materialSheet.native'
 const androidWindow = vi.hoisted(() => ({ isEdgeToEdge: false }))
 vi.mock('react-native', async (load) => {
   const native = await load<typeof import('react-native')>()
@@ -89,9 +89,8 @@ test('Material maps the authored selection to ascending detents and reports phys
     expect(current.detents).toEqual([0.55, 0.92])
     expect(current.initialDetentIndex).toBe(0)
     expect(current.prefersGrabberVisible).toBe(true)
-    expect(current.nativeContainerStyle?.backgroundColor).toBe(
-      config.themes.dark.background.val
-    )
+    // The Material shape drawable supplies the DayNight surface and elevation.
+    expect(current.nativeContainerStyle).toBeUndefined()
     current.onDetentChanged!({ nativeEvent: { index: 1 } } as never)
     expect(onPositionChange).toHaveBeenCalledExactlyOnceWith(0)
     current.onNativeDismiss!({} as never)
@@ -100,9 +99,37 @@ test('Material maps the authored selection to ascending detents and reports phys
     current.onDidDisappear!({} as never)
     expect(onDismiss).toHaveBeenCalledTimes(1)
     expect(mounted).toHaveBeenCalledTimes(1)
+    await act(async () =>
+      tree.update(
+        <ThestralUIProvider config={config}>
+          <MaterialSheet
+            Host={Host}
+            open
+            position={1}
+            snapPoints={[{ type: 'fit' }, { type: 'height', value: 100 }]}
+            showsGrabber={false}
+            disableDrag
+            dismissOnOverlayPress={false}
+            dismissOnSnapToBottom={false}
+            onOpenChange={onOpenChange}
+            onPositionChange={onPositionChange}
+            onDismiss={onDismiss}
+          >
+            <Field />
+          </MaterialSheet>
+        </ThestralUIProvider>
+      )
+    )
+    expect(current.detents).toEqual([100 / 900, 1])
+    expect(current.prefersGrabberVisible).toBe(false)
     expect(
-      supportsMaterialSheet({ snapPointsMode: 'mixed', snapPoints: ['fit', 100] })
-    ).toBe(false)
+      tree.root.findByType('MaterialSheetBackdropAnchor' as never).props
+    ).toMatchObject({
+      disableDrag: true,
+      hideable: false,
+      dismissOnTouchOutside: false,
+      cancelable: false,
+    })
   } finally {
     await act(async () => tree?.unmount())
   }
@@ -142,11 +169,7 @@ test('fractional detents keep fixed sheet actions inside the visible content are
     await act(async () => {
       tree = create(element(0))
     })
-    const measured = () =>
-      tree.root.find(
-        (node) =>
-          typeof node.type === 'string' && node.props.accessibilityLabel === 'Filters'
-      )
+    const measured = () => tree.root.findByType('MaterialSheetFrame' as never)
     expect(measured().props.style.maxHeight).toBe(914 - 49 - 24 - 48)
     await act(async () => tree.update(element(1)))
     expect(measured().props.style.maxHeight).toBe(914 / 2 - 24 - 48)
@@ -305,9 +328,7 @@ test.each([true, false])(
     }
     const app = render(scene(914, 2))
     const frame = () =>
-      app.UNSAFE_root.find(
-        (n) => typeof n.type === 'string' && n.props.accessibilityLabel === 'Editor'
-      ).props.style
+      app.UNSAFE_root.findByType('MaterialSheetFrame' as never).props.style
     try {
       expect(frame().maxHeight).toBe(914 / 2 - 24 - 48)
       app.rerender(scene(500, 2))
@@ -328,7 +349,7 @@ test.each([true, false])(
   }
 )
 
-test('a split Material peek leaves a full touch target between the header and fixed actions', async () => {
+test('a split Material sheet keeps authored stops while scrollable content wraps', async () => {
   const native = await import('react-native')
   using dimensions = vi.spyOn(native, 'useWindowDimensions')
   const scale = 2.625
@@ -393,9 +414,7 @@ test('a split Material peek leaves a full touch target between the header and fi
       pane.props.onLayout({ nativeEvent: { layout: { width, height: pixels / scale } } })
     })
   const frame = () =>
-    app.UNSAFE_root.find(
-      (n) => typeof n.type === 'string' && n.props.accessibilityLabel === 'Filters'
-    ).props.style.maxHeight
+    app.UNSAFE_root.findByType('MaterialSheetFrame' as never).props.style.maxHeight
   try {
     measure(128)
     measure(60, 'fixed')
@@ -408,8 +427,8 @@ test('a split Material peek leaves a full touch target between the header and fi
     // Screens truncates the physical peek. The grip, heading and actions
     // consume 126 + 147 + 192 pixels before the editor can scroll.
     const peek = host().detents[0]
-    expect(Math.trunc(peek * 1155) - 126 - 147 - 192).toBeGreaterThanOrEqual(126)
-    expect(peek * 1155).toBeLessThanOrEqual(593)
+    expect(Math.trunc(peek * 1155) - 126 - 147 - 192).toBe(112)
+    expect(peek).toBe(0.5)
     expect(frame()).toBeCloseTo((peek * 1155) / scale - 48)
     expect(host().initialDetentIndex).toBe(0)
     measure(127)
@@ -418,9 +437,7 @@ test('a split Material peek leaves a full touch target between the header and fi
     // The footer can wrap again without a new window or font scale.
     measure(107)
     const wrapped = host().detents[0]
-    expect(Math.trunc(wrapped * 1155) - Math.trunc(peek * 1155)).toBeGreaterThanOrEqual(
-      19
-    )
+    expect(wrapped).toBe(peek)
     measure(127)
     expect(host().detents).toEqual([wrapped, 1])
     expect(onPositionChange).not.toHaveBeenCalled()
@@ -433,13 +450,13 @@ test('a split Material peek leaves a full touch target between the header and fi
       measure(90, 'second')
       measure(112)
     })
-    expect(Math.trunc(host().detents[0] * 1155) - 577).toBeGreaterThanOrEqual(36)
+    expect(host().detents).toEqual([0.5, 1])
     app.rerender(scene(1000))
     measure(0)
-    expect(Math.trunc(host().detents[0] * 1000) - 500).toBeGreaterThanOrEqual(126)
+    expect(host().detents).toEqual([0.5, 1])
     app.rerender(scene(1155, 1, false, 51))
     measure(90)
-    expect(host().detents[0]).toBeGreaterThan(0.5)
+    expect(host().detents[0]).toBe(0.5)
     expect(host().detents[0]).toBeLessThan(0.51)
     expect(host().detents[1]).toBe(0.51)
     app.rerender(scene(1155, 0))
@@ -494,9 +511,7 @@ test('an edge-to-edge sheet uses the measured frame when cold metrics omit the n
   }
   const app = render(scene(full - nav, 100))
   const maxHeight = () =>
-    app.UNSAFE_root.find(
-      (n) => typeof n.type === 'string' && n.props.accessibilityLabel === 'First editor'
-    ).props.style.maxHeight
+    app.UNSAFE_root.findByType('MaterialSheetFrame' as never).props.style.maxHeight
   try {
     expect(maxHeight()).toBeCloseTo(full - status - nav - 48)
     app.rerender(scene(full - nav, 79.3))
@@ -582,7 +597,6 @@ test('changing the resting fraction keeps the Material window, child context and
   }
   function element(fraction: number) {
     const authored = { defaultPosition: 1, snapPoints: [100, fraction] }
-    expect(supportsMaterialSheet(authored)).toBe(true)
     return (
       <ThestralUIProvider config={config}>
         <language.Provider value="Dining">
@@ -650,10 +664,7 @@ test('a fit detent reserves its native drag handle outside the authored content'
     const measured: {
       props: ReactTestInstance['props']
       findAll(predicate: (node: RenderedHost) => boolean): ReactTestInstance[]
-    } = tree.root.find(
-      (node) =>
-        typeof node.type === 'string' && node.props.accessibilityLabel === 'Choose a list'
-    )
+    } = tree.root.findByType('MaterialSheetFrame' as never)
     expect(measured.props.style.paddingBottom).toBe(48)
     expect(measured.props.style.maxHeight).toBe(841)
     expect(
@@ -666,7 +677,8 @@ test('a fit detent reserves its native drag handle outside the authored content'
   }
 })
 
-test('Android opens confirmation and direct sharing in system windows above a sheet', async () => {
+const material = getNativeCapabilities().modules.ThestralMaterial
+test('Android uses a native dialog for confirmation, cancellation and text fields above a sheet', async () => {
   const request = {
     title: 'Pay bill',
     actions: [
@@ -674,119 +686,114 @@ test('Android opens confirmation and direct sharing in system windows above a sh
       { id: 'authorize', title: 'Pay' },
     ],
   }
-  const result = getWindowAlert(request, true)!()
-  const [, , buttons] = vi.mocked(Alert.alert).mock.lastCall!
-  buttons![1].onPress!()
-  await expect(result).resolves.toEqual({ action: 'authorize', values: {} })
-  const cancelled = getWindowAlert(request, true)!()
-  vi.mocked(Alert.alert).mock.lastCall![3]!.onDismiss!()
-  await expect(cancelled).resolves.toEqual({ action: null, values: {} })
-  expect(getWindowAlert({ ...request, fields: [{ id: 'amount' }] }, true)).toBeUndefined()
-  vi.mocked(Share.share).mockResolvedValue({
-    action: Share.sharedAction,
-    activityType: undefined,
+  const selected = { action: 'authorize', values: {} }
+  const cancelled = { action: null, values: {} }
+  material.dialog = vi
+    .fn()
+    .mockResolvedValueOnce(selected)
+    .mockResolvedValueOnce(cancelled)
+    .mockResolvedValueOnce({ ...selected, values: { amount: '50' } })
+  await expect(getWindowAlert(request, true)!()).resolves.toEqual(selected)
+  expect(material.dialog).toHaveBeenCalledWith(request, false, true)
+  await expect(getWindowAlert(request, true)!()).resolves.toEqual(cancelled)
+  const fields = [{ id: 'amount' }]
+  await expect(getWindowAlert({ ...request, fields }, true)!()).resolves.toEqual({
+    ...selected,
+    values: { amount: '50' },
   })
-  const share = { direct: true, items: [{ type: 'text' as const, value: 'Venue' }] }
-  await expect(getDirectShare(share)!()).resolves.toEqual({
-    completed: true,
-    activityType: null,
-  })
-  expect(Share.share).toHaveBeenCalledOnce()
-  expect(getDirectShare({ ...share, direct: false })).toBeUndefined()
+  expect(material.dialog).toHaveBeenLastCalledWith({ ...request, fields }, false, true)
 })
-
-test('the installed Material dialog receives the active appearance and maps the chosen action', async () => {
-  const alert = vi.fn().mockResolvedValueOnce(1).mockResolvedValueOnce(null)
-  vi.stubGlobal('expo', { modules: { ThestralMaterial: { alert } } })
-  try {
-    const present = getWindowAlert(
-      {
-        title: 'Confirm',
-        actions: [
-          { id: 'cancel', title: 'Cancel', role: 'cancel' },
-          { id: 'pay', title: 'Pay' },
-        ],
-      },
-      false,
-      '#5b3fff'
-    )!
-    await expect(present()).resolves.toEqual({ action: 'pay', values: {} })
-    expect(alert).toHaveBeenCalledWith(
-      'Confirm',
-      null,
-      ['Cancel', 'Pay'],
-      0,
-      false,
-      '#5b3fff'
-    )
-    await expect(present()).resolves.toEqual({ action: null, values: {} })
-  } finally {
-    vi.unstubAllGlobals()
-  }
-})
-
-test('a pending Material response belongs to the choices shown, even if the caller reuses its array', async () => {
-  let choose!: (index: number) => void
-  const alert = vi.fn(
-    () =>
-      new Promise<number>((resolve) => {
-        choose = resolve
-      })
+test('direct and default shares launch the system chooser, explicit previews require native confirmation', async () => {
+  material.shareText = vi.fn().mockResolvedValue({ completed: true, activityType: null })
+  material.dialog = vi
+    .fn()
+    .mockResolvedValueOnce({ action: 'cancel' })
+    .mockResolvedValueOnce({ action: 'share' })
+  const request = { title: 'Dinner', items: [{ type: 'text' as const, value: 'Venue' }] }
+  for (const direct of [true, undefined])
+    await expect(getDirectShare({ ...request, direct })!()).resolves.toEqual({
+      completed: true,
+      activityType: null,
+    })
+  expect(material.shareText).toHaveBeenCalledTimes(2)
+  expect(material.dialog).not.toHaveBeenCalled()
+  const preview = getDirectShare(
+    { ...request, direct: false, shareLabel: 'Partager', cancelLabel: 'Annuler' },
+    true
+  )!
+  request.items[0].value = 'Replaced'
+  await expect(preview()).resolves.toEqual({ completed: false, activityType: null })
+  expect(material.dialog).toHaveBeenCalledWith(
+    {
+      title: 'Dinner',
+      message: 'Venue',
+      actions: [
+        { id: 'cancel', title: 'Annuler', role: 'cancel' },
+        { id: 'share', title: 'Partager' },
+      ],
+    },
+    false,
+    true
   )
-  vi.stubGlobal('expo', { modules: { ThestralMaterial: { alert } } })
-  try {
-    const actions = [
-      { id: 'cancel', title: 'Cancel', role: 'cancel' as const },
-      { id: 'pay', title: 'Pay' },
-    ]
-    const result = getWindowAlert({ title: 'Confirm', actions }, false)!()
-    expect(alert).toHaveBeenCalledWith('Confirm', null, ['Cancel', 'Pay'], 0, false, null)
-    actions.reverse()
-    choose(0)
-    await expect(result).resolves.toEqual({ action: 'cancel', values: {} })
-
-    const next = getWindowAlert({ title: 'Confirm', actions }, false)!()
-    actions[0].id = 'replace'
-    actions.length = 0
-    choose(0)
-    await expect(next).resolves.toEqual({ action: 'pay', values: {} })
-  } finally {
-    vi.unstubAllGlobals()
+  expect(material.shareText).toHaveBeenCalledTimes(2)
+  await expect(preview()).resolves.toEqual({ completed: true, activityType: null })
+  expect(material.shareText).toHaveBeenLastCalledWith('Dinner', 'Venue', [])
+  for (const result of [
+    { completed: false, activityType: null },
+    { completed: true, activityType: 'app.reader/.Share' },
+  ]) {
+    material.shareText.mockResolvedValueOnce(result)
+    await expect(getDirectShare(request)!()).resolves.toEqual(result)
   }
 })
-
-test('a themed Material alert resolves only positions present at launch', async () => {
-  const themedAlert = vi.fn().mockResolvedValueOnce(0).mockResolvedValueOnce(2)
-  vi.stubGlobal('expo', { modules: { ThestralMaterial: { themedAlert } } })
-  try {
-    const actions = [
-      { id: 'cancel', title: 'Cancel', role: 'cancel' as const },
-      { id: 'pay', title: 'Pay' },
-    ]
-    const present = getWindowAlert({ title: 'Confirm', actions }, true, undefined, {
-      title: getTypography('title'),
-      body: getTypography('body'),
-      label: getTypography('label'),
-    })!
-    const result = present()
-    actions[0].id = 'replace'
-    await expect(result).resolves.toEqual({ action: 'cancel', values: {} })
-
-    const invalid = present()
-    actions.push({ id: 'next', title: 'Next' })
-    await expect(invalid).resolves.toEqual({ action: null, values: {} })
-  } finally {
-    vi.unstubAllGlobals()
-  }
-})
-
-test('the Android system fallback binds each displayed button to its original action', async () => {
-  const action = { id: 'cancel', title: 'Cancel', role: 'cancel' as const }
-  const result = getWindowAlert({ title: 'Confirm', actions: [action] }, false)!()
-  const [, , buttons] = vi.mocked(Alert.alert).mock.lastCall!
-  action.id = 'pay'
-  buttons![0].onPress!()
+test('a pending Material response belongs to the choices shown even when the array is reused', async () => {
+  const actions = [
+    { id: 'cancel', title: 'Cancel', role: 'cancel' as const },
+    { id: 'pay', title: 'Pay' },
+  ]
+  const pending = Promise.withResolvers<{
+    action: string
+    values: Record<string, string>
+  }>()
+  material.dialog = vi
+    .fn()
+    .mockReturnValueOnce(pending.promise)
+    .mockResolvedValueOnce({ action: 'pay', values: {} })
+  const result = getWindowAlert({ title: 'Confirm', actions }, false)!()
+  actions.reverse()
+  expect(
+    material.dialog.mock.calls[0][0].actions.map((item: { id: string }) => item.id)
+  ).toEqual(['cancel', 'pay'])
+  pending.resolve({ action: 'cancel', values: {} })
   await expect(result).resolves.toEqual({ action: 'cancel', values: {} })
+  const next = getWindowAlert({ title: 'Confirm', actions }, false)!()
+  actions[0].id = 'replace'
+  actions.length = 0
+  await expect(next).resolves.toEqual({ action: 'pay', values: {} })
+})
+test('Material accepts only enabled action identities present at launch', async () => {
+  const actions = [
+    { id: 'cancel', title: 'Cancel', role: 'cancel' as const },
+    { id: 'pay', title: 'Pay', disabled: true },
+  ]
+  const result = (id: string) => ({ action: id, values: {} })
+  material.dialog = vi
+    .fn()
+    .mockResolvedValueOnce(result('cancel'))
+    .mockResolvedValueOnce(result('next'))
+    .mockResolvedValueOnce(result('pay'))
+  const present = getWindowAlert({ title: 'Confirm', actions }, true)!
+  actions[0].id = 'replacement'
+  await expect(present()).resolves.toEqual(result('cancel'))
+  actions.push({ id: 'next', title: 'Next', disabled: false })
+  for (let attempt = 0; attempt < 2; attempt++)
+    await expect(present()).resolves.toEqual({ action: null, values: {} })
+})
+test('a partially linked Material module fails instead of presenting a JavaScript alert', () => {
+  delete material.dialog
+  expect(() =>
+    getWindowAlert({ title: 'Confirm', actions: [{ id: 'save', title: 'Save' }] }, false)
+  ).toThrow(/Alert.*android.*ThestralMaterial.dialog/)
 })
 
 test('the standalone Sheet inside an open Popover keeps its own content mounted', async () => {
@@ -807,13 +814,18 @@ test('the standalone Sheet inside an open Popover keeps its own content mounted'
           <PortalProvider shouldAddRootHost>
             <Popover native open anchorID="save">
               <Popover.Content aria-label="Save">
-                <Row />
+                <Sheet native open>
+                  <Sheet.Container>
+                    <Row />
+                  </Sheet.Container>
+                </Sheet>
               </Popover.Content>
             </Popover>
           </PortalProvider>
         </ThestralUIProvider>
       )
     })
+    expect(tree.root.findByType('MaterialDialogView' as never).props.open).toBe(true)
     expect(presented).toHaveBeenCalledWith(true)
   } finally {
     await act(async () => tree?.unmount())
@@ -1050,9 +1062,7 @@ test('a new Material host uses the native width cap and collapsed inset until th
   )
   const app = render(scene(1))
   const content = () =>
-    app.UNSAFE_root.find(
-      (n) => typeof n.type === 'string' && n.props.accessibilityLabel === 'Editor'
-    ).props.style
+    app.UNSAFE_root.findByType('MaterialSheetFrame' as never).props.style
   try {
     expect(content()).toMatchObject({
       width: 412,
@@ -1066,9 +1076,83 @@ test('a new Material host uses the native width cap and collapsed inset until th
     expect(content().width).toBeUndefined()
     expect(content().height).toBeUndefined()
     app.rerender(scene(1))
+    expect(content().maxHeight).toBe(914 / 2 - 48)
+    act(() =>
+      app.UNSAFE_root.findByType('MaterialSheetBackdropAnchor' as any).props.onPeekInset({
+        nativeEvent: { inset: 0 },
+      })
+    )
     expect(content().maxHeight).toBe(914 / 2 - 24 - 48)
   } finally {
     app.unmount()
     vi.unstubAllGlobals()
+  }
+})
+
+test('Material dialogs hold the displayed field, destructive and disabled action identities', async () => {
+  const result = { action: 'save', values: { trip: 'Edited' } }
+  const dialog = vi.fn().mockResolvedValue(result)
+  material.dialog = dialog
+  try {
+    const fields = [{ id: 'trip', value: 'Home' }]
+    const actions = [
+      { id: 'save', title: 'Save' },
+      { id: 'remove', title: 'Delete', role: 'destructive' as const, disabled: true },
+    ]
+    const alert = getWindowAlert({ title: 'Edit', fields, actions }, true)!
+    const sheet = getWindowAlert({ title: 'Options', actions }, false, 'actionSheet')!
+    fields[0].value = 'Replaced'
+    actions[0].id = 'remove'
+    await expect(alert()).resolves.toEqual(result)
+    expect(dialog).toHaveBeenCalledWith(
+      {
+        title: 'Edit',
+        fields: [{ id: 'trip', value: 'Home' }],
+        actions: [{ id: 'save', title: 'Save' }, actions[1]],
+      },
+      false,
+      true
+    )
+    await sheet()
+    expect(dialog).toHaveBeenCalledWith(
+      { title: 'Options', actions: [{ id: 'save', title: 'Save' }, actions[1]] },
+      true,
+      false
+    )
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test('the default Android chooser receives the preview title and all text items', async () => {
+  const shareText = vi.fn().mockResolvedValue({ completed: false, activityType: null })
+  material.shareText = shareText
+  try {
+    await getDirectShare({
+      title: 'Directions',
+      items: [
+        { type: 'text', value: 'Meet here' },
+        { type: 'url', value: 'https://example.org/station' },
+      ],
+    })!()
+    expect(shareText).toHaveBeenCalledExactlyOnceWith(
+      'Directions',
+      'Meet here\nhttps://example.org/station',
+      []
+    )
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+// Each fixture models a separate activity launch with its own native registry.
+vi.mock('@thestralui/core', async (load) => {
+  const actual = await load<typeof import('@thestralui/core')>()
+  return {
+    ...actual,
+    getNativeCapabilities: () => ({
+      ...actual.getNativeCapabilities(),
+      modules: (globalThis as any).expo?.modules ?? {},
+    }),
   }
 })

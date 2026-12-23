@@ -1,4 +1,9 @@
-import { useIsomorphicLayoutEffect } from '@thestralui/constants'
+import { controlText } from '@thestralui/native'
+import {
+  getNativeCapabilities,
+  resolveControl,
+  useIsomorphicLayoutEffect,
+} from '@thestralui/constants'
 import { isThestralUIElement } from '@thestralui/core'
 import type { DialogProps } from '@thestralui/dialog'
 import { useControllableState } from '@thestralui/use-controllable-state'
@@ -34,6 +39,18 @@ export const useNativeAlertDialog = (
     style?: 'default' | 'cancel' | 'destructive'
   }[] = []
 
+  function textFor(child: React.ReactElement, part: string) {
+    const attrs = child.props as { accessibilityLabel?: string; 'aria-label'?: string }
+    const text =
+      controlText(child) || attrs['aria-label'] || attrs.accessibilityLabel || ''
+    if (native && !text && process.env.NODE_ENV !== 'production')
+      console.warn(
+        'AlertDialog.' +
+          part +
+          ' needs text or an accessibility label to appear in a native alert.'
+      )
+    return text
+  }
   forEachChildDeep(React.Children.toArray(props.children), (child) => {
     if (!React.isValidElement(child)) return false
     const part = isThestralUIElement(child)
@@ -47,11 +64,11 @@ export const useNativeAlertDialog = (
         return false
       }
       case 'title': {
-        title = getStringChildren(child)
+        title = textFor(child, part)
         return false
       }
       case 'description': {
-        description = getStringChildren(child)
+        description = textFor(child, part)
         return false
       }
       case 'action':
@@ -63,7 +80,8 @@ export const useNativeAlertDialog = (
             : part === 'destructive'
               ? 'destructive'
               : 'cancel'
-        const text = getStringChildren(child)
+        const text = textFor(child, part)
+        if (!text) return false
         const onPress = () => {
           const childProps = child.props as any
           childProps?.onPress?.({ native: true })
@@ -72,7 +90,6 @@ export const useNativeAlertDialog = (
         buttons.push({
           style,
           text,
-          // @ts-ignore
           onPress,
         })
         return false
@@ -83,21 +100,54 @@ export const useNativeAlertDialog = (
     }
   })
 
+  const valid = !!(title || description)
   useIsomorphicLayoutEffect(() => {
     if (!open || !native) return
-    if (title || description) {
-      Alert.alert(title, description, buttons)
+    if (!valid) {
+      setOpen(false)
+      return
     }
-  }, [native, open])
+    if (resolveControl('AlertDialog').kind !== 'native') return
+    let completed = false
+    const finish = () => {
+      if (completed) return
+      completed = true
+      setOpen(false)
+    }
+    const actions = buttons.map((button) => ({
+      ...button,
+      onPress: () => {
+        if (completed) return
+        completed = true
+        button.onPress()
+      },
+    }))
+    if (!actions.length) actions.push({ text: 'OK', onPress: finish })
+    if (getNativeCapabilities().platform === 'android' && actions.length > 1) {
+      // RN maps the last button to positive and the penultimate to negative.
+      const cancel = actions.findIndex((action) => action.style === 'cancel')
+      if (cancel >= 0) {
+        const [action] = actions.splice(cancel, 1)
+        actions.splice(actions.length - 1, 0, action)
+      }
+    }
+    Alert.alert(title, description, actions, {
+      cancelable: props.cancelable !== false,
+      onDismiss: finish,
+    })
+  }, [native, open, valid])
 
   if (native) {
-    return React.cloneElement(triggerElement, {
-      __onPress: () => {
-        setOpen(true)
-      },
-    })
+    return triggerElement ? (
+      React.cloneElement(triggerElement, {
+        __onPress: () => {
+          if (valid) setOpen(true)
+        },
+      })
+    ) : (
+      <></>
+    )
   }
-
   return null
 }
 
@@ -114,16 +164,4 @@ function forEachChildDeep(
       forEachChildDeep(React.Children.toArray(childProps.children), onChild)
     }
   }
-}
-
-function getStringChildren(child: React.ReactElement) {
-  let string = ''
-  forEachChildDeep(React.Children.toArray(child), (child) => {
-    if (typeof (child.props as Record<string, any>).children === 'string') {
-      string = (child.props as Record<string, any>).children
-      return false
-    }
-    return true
-  })
-  return string
 }

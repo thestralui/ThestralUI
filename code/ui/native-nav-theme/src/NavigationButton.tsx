@@ -3,7 +3,6 @@ import { normalizeColor } from '@thestralui/web'
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type ComponentRef,
@@ -43,7 +42,6 @@ type Props = Pick<
   onPress: (event: PressEvent) => void
   onLongPress?: PressableProps['onLongPress']
   onFocusChange?: (focused: boolean) => void
-  onTabSelected?: (node: ComponentRef<typeof Pressable>) => void | (() => void)
   /** A smaller Android surface inside the hit target draws its own state layer. */
   onInsetPressChange?: (pressed: boolean) => void
   style?: StyleProp<ViewStyle>
@@ -67,7 +65,6 @@ export function NavigationButton({
   children,
   onPress,
   onFocusChange,
-  onTabSelected,
   onInsetPressChange,
   style,
   prominent,
@@ -87,14 +84,6 @@ export function NavigationButton({
     surfaces,
   } = useNativeNavigationTheme()
   const anchor = useRef<ComponentRef<typeof Pressable>>(null)
-  const active = props.accessibilityState?.selected
-  const previous = useRef(active)
-  useLayoutEffect(() => {
-    const wasActive = previous.current
-    previous.current = active
-    if (wasActive === false && active && anchor.current)
-      return onTabSelected?.(anchor.current)
-  }, [active, onTabSelected])
   const reveal = useCallback(() => {
     if (
       revealInTabStrip &&

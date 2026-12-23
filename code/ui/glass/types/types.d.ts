@@ -5,6 +5,8 @@ import type { MenuItem } from './menuModel.js';
 import type { YStack } from '@thestralui/stacks';
 import type { ReactNode } from 'react';
 export type GlassExtraProps = {
+    /** Override the system appearance of this effect only. */
+    materialAppearance?: 'light' | 'dark';
     /** `regular` frosts the backdrop; `clear` lets more of it through. Default `regular`. */
     glassStyle?: 'regular' | 'clear';
     /** Theme or color token that tints the material. */
@@ -35,7 +37,9 @@ export type GlassGroupProps = SurfaceProps & GlassGroupExtraProps;
 export type GlassButtonProps = Omit<GlassProps, 'interactive' | 'size' | 'glassStyle' | 'onPress' | 'onPressIn' | 'onPressOut' | 'onLongPress' | 'onClick'> & {
     /** Select the title's semantic size while preserving the native minimum touch target. */
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-    /** Override the size's role on every platform. The default size md uses label. */
+    /** Use the compact system filter style for a native chip. */
+    filterChip?: boolean;
+    /** Override the title role. Native buttons use the platform font by default. */
     typographyRole?: TypographyRole;
     /** Localized title drawn by the system button. */
     title?: string;

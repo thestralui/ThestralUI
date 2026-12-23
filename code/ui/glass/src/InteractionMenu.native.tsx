@@ -1,15 +1,11 @@
-import { isAndroid, View } from '@thestralui/core'
-import { optionalNativeView } from './optionalNativeView'
-import * as Drawn from './DrawnInteractionMenu'
+import { View, useMessages } from '@thestralui/core'
+import { isAndroid } from '@thestralui/constants'
+import { nativeControlView } from '@thestralui/native'
 import type { ContextMenuProps, EditMenuProps } from './interactionTypes'
-import { isSystemGlassPlatform } from './nativeAppearance'
 import { useNativeMenu } from './useNativeMenu'
 
-const Host = optionalNativeView(
-  isSystemGlassPlatform() && (globalThis as any).expo?.modules?.ThestralInteraction,
-  'ThestralInteraction',
-  'InteractionMenuView'
-)
+const ContextHost = nativeControlView('ContextMenu')
+const EditHost = nativeControlView('EditMenu')
 
 function SystemInteraction({
   children,
@@ -17,13 +13,30 @@ function SystemInteraction({
   style,
   testID,
   mode,
+  accessibilityLabel,
   preview,
   onCommit,
+  commitLabel,
   selectedText,
 }: ContextMenuProps &
   Pick<EditMenuProps, 'selectedText'> & { mode: 'context' | 'edit' }) {
-  const menu = useNativeMenu(items)
-  if (!Host) return null
+  const messages = useMessages()
+  const Host = mode === 'context' ? ContextHost : EditHost
+  const actions =
+    isAndroid &&
+    onCommit &&
+    !items.some((item) => 'onPress' in item && item.onPress === onCommit)
+      ? [
+          {
+            id: 'preview-commit',
+            title: commitLabel ?? messages['menu.open'],
+            onPress: onCommit,
+          },
+          ...items,
+        ]
+      : items
+  const menu = useNativeMenu(actions, onCommit)
+  const label = isAndroid ? accessibilityLabel || selectedText : undefined
   return (
     <Host
       style={style}
@@ -33,11 +46,12 @@ function SystemInteraction({
       selectedText={selectedText}
       hasPreview={preview != null}
       canCommit={!!onCommit}
-      onCommit={onCommit}
-      accessible={false}
+      accessible={!!label}
+      accessibilityLabel={label}
+      importantForAccessibility={label ? 'yes' : undefined}
     >
       {children}
-      {preview != null && (
+      {!isAndroid && preview != null && (
         <View
           collapsable={false}
           pointerEvents="none"
@@ -55,17 +69,9 @@ function SystemInteraction({
 // A pending hold and its open menu belong to the original Android trigger.
 // Retire the presentation when a list rebinds that trigger to another item.
 export function ContextMenu(props: ContextMenuProps) {
-  return Host ? (
-    <SystemInteraction key={props.testID} {...props} mode="context" />
-  ) : (
-    <Drawn.ContextMenu key={isAndroid ? props.testID : undefined} {...props} />
-  )
+  return <SystemInteraction key={props.testID} {...props} mode="context" />
 }
 
 export function EditMenu(props: EditMenuProps) {
-  return Host ? (
-    <SystemInteraction key={props.testID} {...props} mode="edit" />
-  ) : (
-    <Drawn.EditMenu key={isAndroid ? props.testID : undefined} {...props} />
-  )
+  return <SystemInteraction key={props.testID} {...props} mode="edit" />
 }

@@ -5,7 +5,7 @@ enum PlatformLayout {
   static let minimumHitTarget: CGFloat = 44
   static let minimumFittingDimension: CGFloat = 1
   static let segmentSelectionClearance: CGFloat = 3
-  static let buttonImageGap: CGFloat = 4
+  static let buttonImageGap: CGFloat = 5
   static let directionalDisclosureXHeight: CGFloat = 0.8
   static let roundedButtonRadius: CGFloat = 12
   static let listRowEstimate: CGFloat = 48
@@ -18,6 +18,7 @@ enum PlatformLayout {
   static let sheetHandleInset: CGFloat = 20
   static let circularGaugeSize: CGFloat = 52
   static let linearGaugeHeight: CGFloat = 18
+  static let gaugeLabelGap: CGFloat = 6
   static let chartBarRadius: CGFloat = 2
   static let chartAxisSpacing: CGFloat = 6
 }

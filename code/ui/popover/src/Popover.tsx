@@ -1,3 +1,4 @@
+import { guardDrawnControl } from '@thestralui/constants'
 import '@thestralui/polyfill-dev'
 
 import type { OpenChangeReason, UseHoverProps } from '@thestralui/floating'
@@ -543,7 +544,7 @@ export const PopoverContent = createStyledHOC(
       }
     }, [open, isFullyHidden])
 
-    if (context.native && hasSystemPresentation()) {
+    if (context.native && hasSystemPresentation('Popover')) {
       return (
         <SystemPresentation
           kind="popover"
@@ -564,7 +565,7 @@ export const PopoverContent = createStyledHOC(
       )
     }
 
-    if (context.native && !context.breakpointActive) {
+    if (context.native && (!isWeb || !context.breakpointActive)) {
       return (
         <ResponsivePopover
           open={open}
@@ -583,6 +584,14 @@ export const PopoverContent = createStyledHOC(
       )
     }
 
+    if (
+      !guardDrawnControl(
+        'Popover',
+        'same-style Popover',
+        context.native ? 'native' : 'same-style'
+      )
+    )
+      return null
     // when adapted to a Sheet, the content is portaled into the sheet via
     // Adapt.Contents. its mount lifecycle must follow the sheet's slide-out
     // (adaptContext.targetFullyHidden, driven by the Adapt handoff), NOT the
@@ -997,7 +1006,7 @@ export const PopoverArrow = createStyledHOC(
     const context = usePopoverContext(scope)
     const isAdapted = useAdaptIsActive(context.adaptScope)
 
-    if (isAdapted || (context.native && hasSystemPresentation())) {
+    if (isAdapted || (context.native && !isWeb)) {
       return null
     }
 

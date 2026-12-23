@@ -3,7 +3,12 @@ import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
 import { PortalProvider } from '@thestralui/portal'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import { PortableMap } from '../glass/src/PortableMap'
+import { Map as PortableMap } from '../glass/src/sameStyle.native'
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  BackHandler: { addEventListener: () => ({ remove() {} }) },
+}))
+
 import { clusterCenter, visibleMapPins, mapPoint } from '../glass/src/mapProjection'
 
 vi.mock('@thestralui/react-native-svg', () => ({ Svg: 'svg', Path: 'path' }))
@@ -118,6 +123,10 @@ test('Android map targets reserve a full Material target without moving the pin 
       <PortableMap
         label="Map"
         testID="viewport"
+        tileSource={{
+          url: (z, x, y) => `https://tiles.example.org/${z}/${x}/${y}.png`,
+          attribution: [{ title: 'Map credits', url: 'https://tiles.example.org/' }],
+        }}
         center={place}
         markers={cluster ? [marker, second] : [marker]}
       />

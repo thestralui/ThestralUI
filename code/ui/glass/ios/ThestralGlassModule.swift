@@ -5,21 +5,28 @@ public final class ThestralGlassModule: Module {
   public func definition() -> ModuleDefinition {
     Name("ThestralGlass")
 
-    Constant("glassButtonsAvailable") {
-      #if compiler(>=6.2)
-      if #available(iOS 26.0, *) {
-        return Bundle.main.object(forInfoDictionaryKey: "UIDesignRequiresCompatibility") as? Bool != true
-      }
-      #endif
-      return false
-    }
+    Constant("liquidGlassActive") { liquidGlassActive }
 
     AsyncFunction("resolveMenuItems") { (request: String, items: [[String: Any]]) in
       MainActor.assumeIsolated { NativeMenu.resolve(request, items: items) }
     }.runOnQueue(.main)
 
+    View(SystemMaterialGroupView.self) {}
+    View(TooltipView.self) {
+      Prop("text") { (view, text: String?) in view.tip.defaultToolTip = text ?? "" }
+    }
+    View(SystemMaterialView.self) {
+      Prop("glassEffectStyle") { (view, style: String?) in
+        view.material.effect = UIBlurEffect(style: style == "clear" ? .systemUltraThinMaterial : .systemMaterial)
+      }
+      Prop("tintColor") { (view, color: UIColor?) in view.material.contentView.backgroundColor = color }
+      Prop("colorScheme") { (view, scheme: String?) in
+        view.overrideUserInterfaceStyle = scheme == "dark" ? .dark : scheme == "light" ? .light : .unspecified
+      }
+    }
+
     View(GlassButtonView.self) {
-      Events("onActivate", "onIntrinsicSize", "onMenuAction", "onMenuDeferred", "onMenuDisplay")
+      Events("onActivate", "onControlAction", "onIntrinsicSize", "onMenuAction", "onMenuDeferred", "onMenuDisplay")
       Prop("measureInitialSize") { (view: GlassButtonView, pending: Bool) in
         view.measureInitialSize = pending
       }
@@ -35,7 +42,6 @@ public final class ThestralGlassModule: Module {
       Prop("menuSelection") { (view, selection: String?) in view.menuSelection = selection }
       Prop("contentSizeCategory") { (view, category: String?) in
         view.typographyCategory = category == "accessibilityExtraExtraExtraLarge" ? .accessibilityExtraExtraExtraLarge : nil
-        view.button.contentSizeCategory = view.typographyCategory
         if #available(iOS 17.0, *) {
           if category == "accessibilityExtraExtraExtraLarge" {
             view.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
@@ -50,24 +56,22 @@ public final class ThestralGlassModule: Module {
       Prop("leadingSystemImage") { (view, name: String?) in view.leadingSymbol = name }
       Prop("titleUnderline") { (view, style: String?) in view.dottedTitle = style == "dotted" }
       Prop("symbolEffect") { (view, effect: String?) in view.symbolEffect = effect }
-      Prop("compactHeight") { (view, height: CGFloat?) in view.button.compactHeight = height }
-      Prop("compactWidth") { (view, width: CGFloat?) in view.button.compactWidth = width }
-      Prop("minimumTitleInset") { (view, value: CGFloat?) in view.button.minimumTitleInset = value }
-      Prop("compactLeadingInset") { (view, value: CGFloat?) in view.button.compactLeadingInset = value }
-      Prop("compactTrailingInset") { (view, value: CGFloat?) in view.button.compactTrailingInset = value }
-      Prop("fillStrokeWidth") { (view, value: CGFloat?) in view.fillStrokeWidth = value }
-      Prop("fillStrokeColor") { (view, value: UIColor?) in view.fillStrokeColor = value }
+      Prop("controlActions") { (view, actions: [[String: String]]?) in
+        view.button.setControlActions(actions) { [weak view] name in
+          view?.onControlAction(["actionName": name])
+        }
+      }
+      Prop("controlRole") { (view, role: String?) in view.button.setControlRole(role) }
+      Prop("controlSize") { (view, size: String?) in view.controlSize = size }
+      Prop("compactHeight") { (view, height: CGFloat?) in view.compact = (height ?? .zero) > .zero }
       Prop("systemImageSize") { (view, size: CGFloat?) in view.symbolSize = size }
       Prop("imagePlacement") { (view, placement: String?) in view.placement = placement }
+      Prop("filterChip") { (view, chip: Bool) in view.filterChip = chip }
       Prop("filled") { (view, filled: Bool) in view.filled = filled }
       Prop("prominent") { (view, prominent: Bool) in view.prominent = prominent }
       Prop("controlShape") { (view, shape: String?) in view.shape = shape }
-      Prop("cornerRadius") { (view, radius: CGFloat?) in view.radius = radius }
       Prop("controlTint") { (view, color: UIColor?) in view.controlTint = color }
-      Prop("materialBackgroundColor") { (view, color: UIColor?) in view.materialBackgroundColor = color }
-      Prop("controlHighlightedTint") { (view, color: UIColor?) in view.highlightedTint = color }
       Prop("foregroundColor") { (view, color: UIColor?) in view.foreground = color }
-      Prop("preserveDisabledTitleColor") { (view, preserve: Bool) in view.preserveDisabledTitleColor = preserve }
       Prop("systemImageColor") { (view, color: UIColor?) in view.systemImageColor = color }
       Prop("colorScheme") { (view, scheme: String?) in
         view.overrideUserInterfaceStyle = scheme == "dark" ? .dark : scheme == "light" ? .light : .unspecified
@@ -86,34 +90,26 @@ public final class ThestralGlassModule: Module {
       OnViewDidUpdateProps { (view: GlassButtonView) in view.applyConfiguration() }
     }
 
-    Constant("inputControlsAvailable") { true }
     View(SystemInputView.self) {
       Events("onInputChange", "onInputSize")
       Prop("configuration") { (view, config: [String: Any]) in view.input.apply(config) }
-      Prop("controlAccent") { (view, color: UIColor?) in view.input.controlAccent = color }
     }
 
-    Constant("gaugeAvailable") { true }
     View(GaugeTrackView.self) {
       Prop("configuration") { (view, config: [String: Any]) in view.configuration = config }
       Prop("controlAccent") { (view, color: UIColor?) in view.accent = color }
       OnViewDidUpdateProps { (view: GaugeTrackView) in view.update() }
     }
 
-    Constant("windowTintAvailable") { true }
     View(SystemWindowTintView.self) {
       Prop("controlAccent") { (view, color: UIColor?) in view.controlAccent = color }
     }
 
-    Constant("pageControlAvailable") { true }
     View(PageIndicatorView.self) {
-      Events("onPageChange")
-      Prop("compact") { (view, compact: Bool) in
+      Events("onPageChange", "onPageSize")
+      Prop("compact") { (view, compact: Bool?) in
+        view.compact = compact
         configureCarouselPageControl(view.control, compact: compact)
-      }
-      Prop("controlAccent") { (view, color: UIColor?) in
-        view.tintColor = color
-        view.control.currentPageIndicatorTintColor = color
       }
       Prop("count") { (view, count: Int) in view.pageCount = count }
       Prop("page") { (view, page: Int) in view.page = page }
@@ -126,8 +122,37 @@ public final class ThestralGlassModule: Module {
       Prop("controlID") { (view, id: String?) in view.control.accessibilityIdentifier = id }
       OnViewDidUpdateProps { (view: PageIndicatorView) in
         view.selection.apply(to: view.control, count: view.pageCount, page: view.page, acknowledged: view.acknowledged)
+        view.sizeToPages()
       }
     }
+  }
+}
+
+final class TooltipView: ExpoView {
+  let tip = UIToolTipInteraction(defaultToolTip: "")
+  required init(appContext: AppContext? = nil) {
+    super.init(appContext: appContext)
+    addInteraction(tip)
+  }
+}
+
+// Before iOS 26, UIKit can group material views but cannot merge their effects.
+final class SystemMaterialGroupView: ExpoView {}
+
+// Keep the blur behind React content regardless of the order Fabric mounts children.
+final class SystemMaterialView: ExpoView {
+  let material = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
+
+  required init(appContext: AppContext? = nil) {
+    super.init(appContext: appContext)
+    material.isUserInteractionEnabled = false
+    addSubview(material)
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    material.frame = bounds
+    sendSubviewToBack(material)
   }
 }
 
@@ -146,6 +171,7 @@ final class SystemWindowTintView: ExpoView {
 final class GlassButtonView: ExpoView {
   let button = GlassControlButton(type: .system)
   let onActivate = EventDispatcher()
+  let onControlAction = EventDispatcher()
   let onIntrinsicSize = EventDispatcher()
   let onMenuDisplay = EventDispatcher()
   let onMenuAction = EventDispatcher()
@@ -153,7 +179,9 @@ final class GlassButtonView: ExpoView {
   let menu = NativeMenu()
   var menuChanged = false
   var menuTrigger: String?
-  var menuSelection: String?
+  var menuSelection: String? {
+    didSet { if menuSelection != oldValue { menuChanged = true } }
+  }
   private var endCategoryObservation: (() -> Void)?
   var typographyCategory: UIContentSizeCategory?
   var typography: ControlTypography?
@@ -164,24 +192,16 @@ final class GlassButtonView: ExpoView {
   var symbolSize: CGFloat?
   var symbolEffect: String?
   private var previousSymbol: SymbolState?
-  private var measuredSymbolBounds = CGSize.zero
+  var controlSize: String?
+  var compact = false
   var placement: String?
   var prominent = false
   var filled = false
-  var fillStrokeWidth: CGFloat?
-  var fillStrokeColor: UIColor?
+  var filterChip = false
   var shape: String?
-  var radius: CGFloat?
   var controlTint: UIColor?
-  var materialBackgroundColor: UIColor?
-  var highlightedTint: UIColor?
   var foreground: UIColor?
-  var preserveDisabledTitleColor = false
   var systemImageColor: UIColor?
-  private var symbolInk: UIColor? {
-    guard (!prominent || filled), symbol != nil else { return nil }
-    return systemImageColor ?? (!filled && title?.isEmpty != false ? foreground : nil)
-  }
   var preferredWidthInLayout: CGFloat?
   var measureInitialSize = false {
     didSet {
@@ -215,79 +235,67 @@ final class GlassButtonView: ExpoView {
   }
 
   func applyConfiguration() {
+    var config = button.glassConfiguration(prominent: prominent, filled: filled, filterChip: filterChip,
+      tint: controlTint, foreground: foreground ?? systemImageColor, typography: typography, category: typographyCategory)
+    switch controlSize {
+    case "xs": config.buttonSize = .mini
+    case "sm": config.buttonSize = .small
+    case "md": config.buttonSize = .medium
+    case "lg", "xl": config.buttonSize = .large
+    default: if compact { config.buttonSize = .small }
+    }
+    let titleFont = typography?.buttonFont(for: controlTypographyTraits(category: typographyCategory)) ?? .preferredFont(forTextStyle: .body, compatibleWith: traitCollection)
+    config.setGlassTitle(title, leadingSymbol: symbol == nil ? nil : leadingSymbol, dotted: dottedTitle, font: titleFont)
+    config.image = (symbol ?? leadingSymbol).flatMap { UIImage(systemName: $0) }
+    config.imagePlacement = placement == "trailing" ? .trailing : placement == "top" ? .top : .leading
+    if config.image != nil && config.hasGlassTitle { config.imagePadding = PlatformLayout.buttonImageGap }
+    if let size = symbolSize, size.isFinite, size > 0 {
+      config.preferredSymbolConfigurationForImage = .init(pointSize: size)
+    }
+    config.titleLineBreakMode = .byWordWrapping
+    if shape == "roundedRectangle" { config.cornerStyle = .medium }
+    else if shape == "capsule" || shape == "circle" { config.cornerStyle = .capsule }
+    let symbolState = SymbolState(name: symbol ?? leadingSymbol, trigger: button.isSelected ? "selected" : "normal")
+    let effect = symbolState.change(from: previousSymbol, effect: symbolEffect, reduceMotion: UIAccessibility.isReduceMotionEnabled,
+                                    crossFade: UIAccessibility.prefersCrossFadeTransitions)
+    previousSymbol = symbolState
     #if compiler(>=6.2)
-    if #available(iOS 26.0, *) {
-      var config = button.glassConfiguration(prominent: prominent, filled: filled, tint: controlTint, foreground: foreground, materialBackground: materialBackgroundColor, typography: typography, category: typographyCategory, preserveDisabledTitleColor: preserveDisabledTitleColor)
-      let titleFont = typography?.buttonFont(for: controlTypographyTraits(category: typographyCategory)) ?? .preferredFont(forTextStyle: .body, compatibleWith: traitCollection)
-      config.setGlassTitle(title, leadingSymbol: leadingSymbol, dotted: dottedTitle, font: titleFont, ink: foreground ?? .label)
-      config.image = symbol.flatMap { UIImage(systemName: $0) }
-      config.imagePlacement = placement == "trailing" ? .trailing : placement == "top" ? .top : .leading
-      config.imagePadding = PlatformLayout.buttonImageGap
-      button.applyCompactInsets(to: &config)
-      if filled, let width = fillStrokeWidth, let color = fillStrokeColor {
-        config.background.strokeWidth = max(0, width)
-        config.background.strokeColor = color
-      }
-      config.titleLineBreakMode = .byWordWrapping
-      fitSymbol(in: &config)
-      if shape == "roundedRectangle" {
-        config.cornerStyle = .fixed
-        config.background.cornerRadius = radius ?? PlatformLayout.roundedButtonRadius
-      } else {
-        config.cornerStyle = .capsule
-      }
-      let symbolState = SymbolState(name: symbol, trigger: button.isSelected ? "selected" : "normal")
-      let effect = symbolState.change(from: previousSymbol, effect: symbolEffect, reduceMotion: UIAccessibility.isReduceMotionEnabled,
-                                      crossFade: UIAccessibility.prefersCrossFadeTransitions)
-      previousSymbol = symbolState
-      if effect == "replace" { button.imageView?.playSymbolChange(effect, image: config.image) }
-      button.setGlassConfiguration(config, highlightedTint: prominent || filled ? nil : highlightedTint, symbolInk: symbolInk)
-      if effect != "replace" { button.imageView?.playSymbolChange(effect, image: config.image) }
-      button.showsMenuAsPrimaryAction = !menu.items.isEmpty && menuTrigger != "longPress"
-      button.changesSelectionAsPrimaryAction = !menu.items.isEmpty && menuSelection == "single"
-      if menuChanged {
-        menuChanged = false
-        button.menu = menu.items.isEmpty ? nil : menu.makeMenu(
-          onAction: { [weak self] id in self?.onMenuAction(["id": id]) },
-          onDeferred: { [weak self] id, request in self?.onMenuDeferred(["id": id, "request": request]) }
-        )
-      }
-      button.titleLabel?.numberOfLines = 0
-      if measureInitialSize, title?.isEmpty == false, window != nil {
-        // Submit the system control's natural size directly in this mount transaction.
-        // The JS size event still acknowledges it and handles constrained layouts.
-      setViewSize(button.glassContentSize(availableWidth: .zero, circle: shape == "circle"))
-      }
-      setNeedsLayout()
+    if #available(iOS 26, *), effect == "replace" {
+      config.symbolContentTransition = UISymbolContentTransition(.replace)
     }
     #endif
-  }
-
-  private func fitSymbol(in config: inout UIButton.Configuration) {
-    measuredSymbolBounds = button.bounds.size
-    if let image = config.image {
-      config.preferredSymbolConfigurationForImage = button.glassSymbolConfiguration(
-        for: image, preferredPointSize: symbolSize, iconOnly: title?.isEmpty != false,
-        traits: traitCollection, titleFont: typography?.buttonFont(for: controlTypographyTraits(category: typographyCategory)),
-        disclosure: placement == "trailing" && (symbol == "chevron.down" || symbol == "chevron.left" || symbol == "chevron.right")
+    button.setGlassConfiguration(config)
+    if #available(iOS 17, *), let effect, effect != "replace" {
+      button.layoutIfNeeded()
+      button.imageView?.playSymbolChange(effect, image: config.image)
+    }
+    button.showsMenuAsPrimaryAction = !menu.items.isEmpty && menuTrigger != "longPress"
+    button.changesSelectionAsPrimaryAction = !menu.items.isEmpty && menuSelection == "single"
+    if menuChanged {
+      menuChanged = false
+      button.menu = menu.items.isEmpty ? nil : menu.makeMenu(
+        singleSelection: menuSelection == "single",
+        onAction: { [weak self] id in self?.onMenuAction(["id": id]) },
+        onDeferred: { [weak self] id, request in self?.onMenuDeferred(["id": id, "request": request]) }
       )
     }
+    button.titleLabel?.numberOfLines = 0
+    if measureInitialSize, title?.isEmpty == false, window != nil {
+      // Submit the system control's natural size directly in this mount transaction.
+      // The JS size event still acknowledges it and handles constrained layouts.
+      setViewSize(button.glassContentSize(availableWidth: .zero, circle: shape == "circle"))
+    }
+    setNeedsLayout()
   }
 
   override func layoutSubviews() {
     super.layoutSubviews()
-    if shape == "circle" {
-      let side = min(bounds.width, bounds.height)
-      let host = CGRect(x: bounds.midX - side / 2, y: bounds.midY - side / 2, width: side, height: side)
-      button.frame = button.compactFrame(in: host, circle: true)
-    } else {
-      button.frame = button.compactFrame(in: bounds)
-    }
-    if button.bounds.size != measuredSymbolBounds, title?.isEmpty != false,
-       var config = button.authoredConfiguration {
-      fitSymbol(in: &config)
-      button.setGlassConfiguration(config, highlightedTint: prominent || filled ? nil : highlightedTint, symbolInk: symbolInk)
-    }
+    let natural = button.sizeThatFits(CGSize(width: bounds.width, height: .greatestFiniteMagnitude))
+    let height = compact || filterChip ? min(bounds.height, natural.height) : bounds.height
+    let width = shape == "circle" ? min(bounds.width, height) : bounds.width
+    button.expandsHitTarget = height < bounds.height || width < bounds.width
+    button.frame = CGRect(x: bounds.midX - width / 2, y: bounds.midY - height / 2, width: width,
+                          height: shape == "circle" ? width : height)
     let size = button.glassContentSize(availableWidth: bounds.width, circle: shape == "circle",
                                       preferredWidthInLayout: preferredWidthInLayout)
     if size != lastSize && window != nil {
@@ -313,8 +321,20 @@ final class GlassButtonView: ExpoView {
 final class PageIndicatorView: ExpoView {
   let control = makeCarouselPageControl()
   let onPageChange = EventDispatcher()
+  let onPageSize = EventDispatcher()
   var selection = CarouselPageSelection()
   var acknowledged: Int?
+  var compact: Bool?
+  private var intrinsicSize = CGSize.zero
+
+  func sizeToPages() {
+    let size = control.size(forNumberOfPages: control.numberOfPages)
+    if size != intrinsicSize {
+      intrinsicSize = size
+      onPageSize(["width": size.width, "height": size.height])
+    }
+  }
+
   var pageCount = 0
   var page = 0
 

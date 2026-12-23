@@ -8,11 +8,11 @@ import { AccessibilityInfo } from 'react-native'
 import Renderer, { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import { Glass } from '@thestralui/glass'
-import { GlassBackdrop } from '@thestralui/glass/native'
+import { GlassBackdrop, Glass as FallbackGlass } from '@thestralui/glass/same-style'
 
-const { FallbackGlass } = await vi.importActual<
-  typeof import('../glass/src/FallbackGlass.native')
->('../glass/dist/esm/FallbackGlass.native.js')
+vi.mock('../glass/dist/esm/sameStyleEffects.native.js', () => ({
+  loadStyleEffects: () => ({ BlurView: 'BlurView', BlurTargetView: 'BlurTargetView' }),
+}))
 
 vi.mock('../glass/dist/esm/nativeModules.native.js', () => ({
   loadGlassModules: () => ({

@@ -3,8 +3,7 @@
 // A (longhand property, program, config revision) triple hashes to one class
 // name, which is the whole dedup mechanism for the program block encoding: a
 // class name fully determines its block, so duplicate arrival is idempotent and
-// dedup is a name check. See plans/dom-tailwind-flat-values.md — "The program
-// block encoding".
+// dedup is a name check.
 //
 // Server and client must agree, so nothing here may depend on iteration order,
 // config object identity, or insertion history. The config revision is the

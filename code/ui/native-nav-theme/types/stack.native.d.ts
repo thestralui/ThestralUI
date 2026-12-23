@@ -1,5 +1,5 @@
 import type { NavigationBarProps, NavigationSearchFieldProps, NavigationToolbarProps } from './stackTypes.js';
-export { NavigationHeaderCircle } from './NavigationHeaderCircle.js';
+export { NavigationHeaderCircle } from './NavigationHeaderCircle.native.js';
 export { NavigationStack, type NavigationStackProps } from './NavigationStack.js';
 export { NavigationStackProvider, type NavigationStackHosts } from './stackHosts.js';
 export type * from './stackTypes.js';
@@ -54,8 +54,8 @@ export declare const useNavigationScrollToTop: (scrollRef: import("react").RefOb
     };
     scrollToTop(animated?: boolean): void;
 };
-export declare function NavigationBar(props: NavigationBarProps): import("react").JSX.Element;
+export declare function NavigationBar(props: NavigationBarProps): import("react").JSX.Element | null;
 export declare function NavigationToolbar(props: NavigationToolbarProps): import("react").JSX.Element | null;
-export declare function NavigationSearchField(props: NavigationSearchFieldProps): import("react").JSX.Element;
+export declare function NavigationSearchField(props: NavigationSearchFieldProps): import("react").JSX.Element | null;
 export { SectionScrollView, CollapsingMediaScrollView, type CollapsingMediaScrollViewProps, MediaMosaic, DisclosureRows, type SectionScrollViewProps, } from './SectionScrollView.js';
 //# sourceMappingURL=stack.native.d.ts.map

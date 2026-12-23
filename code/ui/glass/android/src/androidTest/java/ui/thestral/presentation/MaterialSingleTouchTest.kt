@@ -113,7 +113,7 @@ class MaterialSingleTouchTest {
       runner.waitForIdleSync()
       for (other in listOf(minus, plus, sibling, null)) {
         scene.onActivity { activity ->
-          assertTrue(edits.isEmpty())
+          if (other == null) assertEquals(listOf(2, 2, 1), edits) else assertTrue(edits.isEmpty())
           assertTrue(plus.isShown && plus.width > 0)
           gesture(plus, other, activity::dispatchTouchEvent)
         }
@@ -121,11 +121,11 @@ class MaterialSingleTouchTest {
         runner.waitForIdleSync()
       }
       scene.onActivity { minus.performClick() }
-      assertEquals(listOf(1, -1), edits)
+      assertEquals(listOf(2, 2, 1, 1, -1), edits)
     }
   }
 
-  @Test fun aPointerSplitFromAnotherPaneCannotEditTheStepper() {
+  @Test fun aSecondPaneRetainsItsIndependentStepperGesture() {
     val runner = InstrumentationRegistry.getInstrumentation()
     ReactNativeFeatureFlagsForTests.setUp()
     val edits = mutableListOf<Int>()
@@ -155,12 +155,12 @@ class MaterialSingleTouchTest {
         gesture(sidebar, minus, requireNotNull(activity.window.callback)::dispatchTouchEvent)
       }
       runner.waitForIdleSync()
-      assertEquals(emptyList<Int>(), edits)
+      assertEquals(listOf(-1, -1), edits)
       scene.onActivity { activity ->
         gesture(plus, null, requireNotNull(activity.window.callback)::dispatchTouchEvent)
       }
       runner.waitForIdleSync()
-      assertEquals(listOf(1), edits)
+      assertEquals(listOf(-1, -1, 1), edits)
       scene.onActivity { activity ->
         root.removeAllViews()
         assertTrue(activity.window.callback === activity)

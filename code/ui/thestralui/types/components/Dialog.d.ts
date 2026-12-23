@@ -23,6 +23,8 @@ export declare const DialogContent: import("@thestralui/core").ThestralUICompone
     onOpenAutoFocus?: import("@thestralui/focus-scope").FocusScopeProps['onMountAutoFocus'];
     onCloseAutoFocus?: import("@thestralui/focus-scope").FocusScopeProps['onUnmountAutoFocus'];
     context: {
+        native?: boolean;
+        cancelable?: boolean;
         forceMount?: boolean;
         keepChildrenMounted?: boolean;
         disableRemoveScroll?: boolean;
@@ -53,6 +55,8 @@ export declare const DialogContent: import("@thestralui/core").ThestralUICompone
     elevate?: boolean | undefined;
 }, "branches" | "children" | "disableOutsidePointerEvents" | "forceUnmount" | "onBlurCapture" | "onCloseAutoFocus" | "onEscapeKeyDown" | "onFocusCapture" | "onFocusOutside" | "onInteractOutside" | "onOpenAutoFocus" | "onPointerDownOutside" | "onTransition" | "scope" | "trapFocus">, import("@thestralui/core").StaticConfigPublic>;
 export declare const Dialog: import("@thestralui/core").Combined<import("@thestralui/core").RefComponent<ThestralUIElement, {
+    native?: boolean;
+    cancelable?: boolean;
     children?: React.ReactNode;
     open?: boolean;
     defaultOpen?: boolean;
@@ -102,6 +106,8 @@ export declare const Dialog: import("@thestralui/core").Combined<import("@thestr
         onOpenAutoFocus?: import("@thestralui/focus-scope").FocusScopeProps['onMountAutoFocus'];
         onCloseAutoFocus?: import("@thestralui/focus-scope").FocusScopeProps['onUnmountAutoFocus'];
         context: {
+            native?: boolean;
+            cancelable?: boolean;
             forceMount?: boolean;
             keepChildrenMounted?: boolean;
             disableRemoveScroll?: boolean;

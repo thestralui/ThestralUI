@@ -54,6 +54,9 @@ class DocumentNavigationTest {
         assertEquals(canvas, paintedCanvas())
         val client = DocumentNavigationClient({ true }) { _, _ -> }
         client.onPageStarted(browser, "about:blank", null)
+        assertEquals(canvas, paintedCanvas())
+        browser.blendsWithPage = true
+        client.onPageStarted(browser, "about:blank", null)
         assertEquals(Color.MAGENTA, paintedCanvas())
         client.onPageStarted(browser, "https://menu.example/dinner", null)
         assertEquals(canvas, paintedCanvas())
@@ -84,7 +87,7 @@ class DocumentNavigationTest {
       assertTrue(offscreenFrame.await(5, TimeUnit.SECONDS))
       scenario.onActivity {
         assertEquals(137, browser.width)
-        assertTrue("A measured reader below its sheet must defer navigation", loads.isEmpty())
+        assertEquals("A measured reader loads before scrolling into view", listOf(137 to 2401), loads)
         browser.layoutParams = FrameLayout.LayoutParams(996, 830)
         browser.translationY = 0f
         browser.doOnPreDraw { visibleFrame.countDown() }
@@ -92,7 +95,7 @@ class DocumentNavigationTest {
       assertTrue(visibleFrame.await(5, TimeUnit.SECONDS))
       scenario.onActivity {
         browser.onPreDraw()
-        assertEquals(listOf(996 to 830), loads)
+        assertEquals(listOf(137 to 2401), loads)
         browser.loadAtLayout { throw AssertionError("Disposed source opened") }
         browser.cancelLoad()
         browser.onPreDraw()
@@ -102,7 +105,7 @@ class DocumentNavigationTest {
     }
   }
 
-  @Test fun httpFailureSurvivesErrorDocumentCommitAndRetryCanFinish() {
+  @Test fun httpErrorDocumentsCommitNormallyAndTheNextRequestClearsStatus() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {
       val browser = WebView(runner.targetContext)
@@ -116,8 +119,9 @@ class DocumentNavigationTest {
         client.onPageStarted(browser, address, null)
         client.doUpdateVisitedHistory(browser, address, false)
         client.onPageFinished(browser, address)
-        assertEquals(listOf("loading", "error", "error"), events.map { it.first })
-        assertEquals(address, client.failedUrl)
+        assertEquals(listOf("loading", "loading", "loading", "ready"), events.map { it.first })
+        assertEquals(503, client.httpStatus)
+        assertEquals(null, client.failedUrl)
 
         client.begin(address)
         client.onPageStarted(browser, address, null)
@@ -126,6 +130,7 @@ class DocumentNavigationTest {
         assertEquals("ready" to address, events.last())
         assertEquals(null, client.failedUrl)
 
+        assertEquals(null, client.httpStatus)
         client.prepareTraversal()
         client.doUpdateVisitedHistory(browser, "$address#dessert", false)
         assertEquals("ready" to "$address#dessert", events.last())

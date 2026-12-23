@@ -1,3 +1,4 @@
+import { getNativeCapabilities } from '@thestralui/constants'
 import { Platform } from 'react-native'
 import type { NativeTransitionTarget } from '@thestralui/style-grammar/runtime'
 
@@ -15,7 +16,7 @@ export function detectNativeTransitionTarget(): NativeTransitionTarget | null {
     reactNativeMinor: minor,
   }
   if (Platform.OS === 'android') {
-    const api = Number(Platform.Version)
+    const api = getNativeCapabilities().version
     if (Number.isInteger(api)) target.androidApi = api
   }
   return target

@@ -7785,14 +7785,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3b56d557f7a37642c811ba18de164b1edb241b1a4bb0920b8896c3b81e4df7e1",
-      "path": "code/ui/alert-dialog/src/AlertDialog.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { scope, native, ...alertDialogProps } = props — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "768fe15a6f7e5b2b00beb29d7d0d8d314b13de707fbffc241e2aee0b22190b4a",
       "path": "code/ui/alert-dialog/src/AlertDialog.tsx",
       "rule": "eslint(no-unused-vars)",
@@ -8553,14 +8545,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e0a8c0b56dc97e2539e99500d49bcee94a1f9d5af3defed00d0a1caae3fd34eb",
-      "path": "code/ui/input/src/Input.native.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "step, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "e6d63f2fb810597036879c98be24e68b1b93b65e8b9879141c43d41e39af0b1e",
       "path": "code/ui/input/src/Input.native.tsx",
       "rule": "eslint(no-unused-vars)",
@@ -9305,14 +9289,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "066f6af0d9abc757fadd61c7051710b1eec8d8fef47c6b557bb24376903331ad",
-      "path": "code/ui/sheet/src/SheetImplementationCustom.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "if (!open && isKeyboardVisible) { — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ef7139474ec708713ef1b94fb0b35089f37fa8f9aa424794599b7a7ac02c3be1",
       "path": "code/ui/sheet/src/SheetImplementationCustom.tsx",
       "rule": "react-hooks(rules-of-hooks)",
@@ -9761,14 +9737,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "37370061c8ab356a6fc72d9a964556f1fc4841392c622b455e489b0b7ebe1322",
-      "path": "code/ui/tooltip/src/Tooltip.native.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const RenderNull = (props: any) => { — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "b3c0a578edffb424e4c7202365910fe369d06a9e3c43acec9ff82cfcc68fa912",
       "path": "code/ui/tooltip/src/Tooltip.tsx",
       "rule": "eslint(no-unused-vars)",
@@ -9806,22 +9774,6 @@
       "rule": "react(use-memo)",
       "owner": "thestral-ui",
       "reason": "delay={React.useMemo(() => delay, [JSON.stringify(delay)])} — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9c23bb452dda97857a1070f5fdbdcffe9504b6ec71340c7d968b8aa66b549f75",
-      "path": "plans/v3-beta/opus-web-first-review-evidence/cssom-probe.mjs",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const ownKeys = new Set(all) — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fdd2c113dab2d40437fcfafa1e1f4038fed843da2e7791099130ccaa4d79a1f1",
-      "path": "plans/v3-beta/opus-web-first-review-evidence/html-ssr-render.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "import { createThestralUI, createTokens, ThestralUIProvider, html, View } from '@thestralui/web' — Review removal against module initialization, destructured prop filtering and exported signatures.",
       "expires": "2027-03-01"
     }
   ]

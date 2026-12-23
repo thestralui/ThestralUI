@@ -35,18 +35,12 @@ test('reader text keeps its origin when Android floors padding and rounds the fr
 })
 
 test.each([true, false])(
-  'reader reveal groups preserve independent actions with native support set to %s',
+  'reader reveal groups preserve independent actions with obsolete availability flag set to %s',
   async (available) => {
     vi.stubGlobal('expo', {
       modules: { ThestralMaterial: { readerGroupAvailable: available } },
     })
     vi.resetModules()
-    vi.doMock('../glass/src/optionalNativeView', () => ({
-      optionalNativeView: (ready: boolean, module: string, name: string) =>
-        ready && module === 'ThestralMaterial' && name === 'MaterialReaderGroup'
-          ? 'ReaderGroup'
-          : undefined,
-    }))
     const { act, create } = await import('react-test-renderer')
     const { View } = await import('react-native')
     const { ReaderRevealGroup } = await import('../glass/src/PlatformBehaviours.native')
@@ -60,15 +54,16 @@ test.each([true, false])(
           </ReaderRevealGroup>
         )
       })
-      const groups = tree.root.findAll((node) => String(node.type) === 'ReaderGroup')
-      expect(groups).toHaveLength(available ? 1 : 0)
-      if (available)
-        expect(groups[0].props).toMatchObject({ accessible: false, collapsable: false })
+      const groups = tree.root.findAll(
+        (node) => String(node.type) === 'MaterialReaderGroup'
+      )
+      expect(groups).toHaveLength(1)
+      expect(groups[0].props).toMatchObject({ accessible: false, collapsable: false })
       expect(tree.root.findAllByType(View).map((view) => view.props.testID)).toEqual([
         'open',
         'pages',
       ])
-      if (available) {
+      {
         expect(groups[0].props.revealFromStart).toBeUndefined()
         expect(groups[0].props.keepRowsVisible).toBeUndefined()
       }
@@ -89,7 +84,7 @@ test.each([true, false])(
           </ReaderRevealGroup>
         )
       })
-      if (available) {
+      {
         expect(groups[0].props.keepRowsVisible).toBe(true)
         expect(groups[0].props.revealFromStart).toBeUndefined()
       }
@@ -98,7 +93,7 @@ test.each([true, false])(
         'last',
       ])
     } finally {
-      vi.doUnmock('../glass/src/optionalNativeView')
+      vi.unstubAllGlobals()
       if (tree) await act(async () => tree.unmount())
     }
   }
@@ -260,7 +255,12 @@ test('a reused swipe row names the current item and its localized action on Andr
   const scene = (label: string, title: string) => (
     <SwipeActionRow
       label={label}
-      action={{ title, destructive: true, onPress: () => remove(label) }}
+      action={{
+        title,
+        destructive: true,
+        systemImage: 'trash',
+        onPress: () => remove(label),
+      }}
       fallback={() => <View accessible accessibilityLabel={title} />}
     >
       <View />
@@ -272,7 +272,12 @@ test('a reused swipe row names the current item and its localized action on Andr
       tree = create(scene('Saved place', 'Remove'))
     })
     const row = () => tree.root.find((node) => String(node.type) === 'SwipeActionView')
-    expect(row().props).toMatchObject({ title: 'Remove', rowLabel: 'Saved place' })
+    expect(row().props).toMatchObject({
+      title: 'Remove',
+      rowLabel: 'Saved place',
+      destructive: true,
+      systemImage: 'trash',
+    })
     await act(async () => tree.update(scene('مقهى', 'إزالة')))
     expect(row().props).toMatchObject({ title: 'إزالة', rowLabel: 'مقهى' })
     expect(row().findByType(View).props.accessibilityLabel).toBe('إزالة')

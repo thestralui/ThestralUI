@@ -30,12 +30,15 @@ export { getSafeArea, hasSafeAreaSetup } from "./safeAreaState.js";
 export type { SafeAreaAccessor } from "./safeAreaState.js";
 export { isKeyboardControllerEnabled, getKeyboardControllerState, setKeyboardControllerState } from "./keyboardControllerState.js";
 export type { KeyboardControllerState } from "./keyboardControllerState.js";
-export { getNativeMenuAdapter, registerNativeMenuAdapter } from "./nativeMenuState.js";
+export { getNativeMenuAdapter, registerNativeMenuAdapter, usesNativeMenus, requireNativeMenu } from "./nativeMenuState.js";
 export { createExpoUIMenuAdapter } from "./expoUIMenuAdapter.js";
 export type { ExpoUIMenuAdapterOptions } from "./expoUIMenuAdapter.js";
 export { NativeMenuContext } from "./nativeMenuContext.js";
 export { getBurnt } from "./burntState.js";
 export type { BurntAccessor } from "./burntState.js";
 export { NativePortal, NativePortalHost, NativePortalProvider } from "./components.js";
+export { controlHost } from "./controlHost.js";
+export { nativeControlView } from "./nativeControlView.js";
+export { controlText } from "./controlText.js";
 
 //# sourceMappingURL=index.d.ts.map

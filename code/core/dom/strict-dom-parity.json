@@ -673,7 +673,7 @@
       "thestraluiSources": [
         "code/core/style-grammar/src/runtime/scanFlatValue.ts:1-191",
         "code/core/style-grammar/src/ast/valueParser.ts:1-169",
-        "code/core/style-grammar/src/shorthands/transformFamily.ts:1-579",
+        "code/core/style-grammar/src/shorthands/transformFamily.ts:1-575",
         "code/core/style-grammar/src/shorthands/transition.ts:1-553",
         "code/core/web/src/helpers/getSplitStyles.tsx:2425-2576",
         "code/core/web/src/helpers/getSplitStyles.tsx:2710-2721",

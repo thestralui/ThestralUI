@@ -20,10 +20,8 @@ final class SystemChartView: ExpoView {
 
   func updateChart() {
     let series = ChartSeries(config)
-    let typography = ControlTypography(config["typography"] as? [String: Any])
-    let font = typography.map { Font($0.font(for: controlTypographyTraits(category: nil))) } ?? .caption
     let ui = UIHostingConfiguration {
-      SystemChart(series: series, color: chartColor.map { Color(uiColor: $0) } ?? .accentColor, font: font)
+      SystemChart(series: series, color: chartColor.map { Color(uiColor: $0) } ?? .accentColor, font: nil)
         .accessibilityIdentifier(config["testID"] as? String ?? "")
     }.margins(.all, .zero)
     if let content {
@@ -33,7 +31,8 @@ final class SystemChartView: ExpoView {
       content = view
       addSubview(view)
     }
-    overrideUserInterfaceStyle = config["scheme"] as? String == "dark" ? .dark : .light
+    let scheme = config["scheme"] as? String
+    overrideUserInterfaceStyle = scheme == "dark" ? .dark : scheme == "light" ? .light : .unspecified
     setNeedsLayout()
   }
 

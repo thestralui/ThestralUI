@@ -52,6 +52,8 @@ final class InlineWebDocumentTests: UIResponder, UIApplicationDelegate {
         <a href="#dessert">Dessert</a><div style="height:160vh"></div><h2 id="dessert">Dessert menu</h2>
         """, in: browser)
       try await wait { self.browser.backForwardList.currentItem != nil && !self.browser.isLoading }
+      let scheme = try await browser.evaluateJavaScript("document.querySelector('meta[name=color-scheme]').content")
+      guard (scheme as? String) == "light dark" else { throw NSError(domain: "InlineColorScheme", code: 1) }
       guard !browser.canGoBack else { throw NSError(domain: "InitialHistory", code: 1) }
       milestone = "fragment and back-list entry"
       _ = try await browser.evaluateJavaScript("document.querySelector('a').click()")

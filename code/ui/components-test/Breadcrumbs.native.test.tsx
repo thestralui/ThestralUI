@@ -3,13 +3,17 @@ import { Breadcrumbs, type BreadcrumbsProps } from '@thestralui/breadcrumbs'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, Theme, ThestralUIProvider } from '@thestralui/core'
 import type { ReactTestInstance } from 'react-test-renderer'
-import { expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 
 const openURL = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
 vi.mock('react-native', async (original) => ({
   ...(await original<typeof import('react-native')>()),
   Linking: { openURL },
 }))
+
+beforeEach(() => {
+  openURL.mockClear()
+})
 
 const base = getDefaultThestralUIConfig('native')
 const config = createThestralUI({
@@ -71,32 +75,45 @@ test('opens the native overflow and activates a hidden destination once', () => 
   const onPress = vi.fn()
   const items = [
     { label: 'Home', href: '/home' },
-    { label: 'Library', onPress },
+    { label: 'Library', accessibilityLabel: 'Shared library', onPress },
+    { label: 'Archive' },
     { label: 'Themes', href: '/themes' },
     { label: 'Examples' },
   ]
   const app = render(trail({ items, maxItems: 3, overflowLabel: 'More ancestors' }))
   const root = app.UNSAFE_root
-  const trigger = () =>
-    root.find(
-      (node) =>
-        typeof node.type === 'string' &&
-        node.props.accessibilityRole === 'button' &&
-        node.props.accessibilityLabel === 'More ancestors'
-    )
-  expect(trigger().props.accessibilityRole).toBe('button')
-  expect(trigger().props.accessibilityState).toMatchObject({ expanded: false })
-  fireEvent.press(trigger())
-  expect(trigger().props.accessibilityState).toMatchObject({ expanded: true })
-  const choice = textHost(root, 'Library')
-  for (const action of [trigger(), choice]) {
-    expect(style(action).minHeight).toBeGreaterThanOrEqual(44)
-    expect(style(action).minWidth).toBeGreaterThanOrEqual(44)
-  }
-  expect(choice.props.accessibilityRole).toBe('menuitem')
-  fireEvent.press(choice)
+  const trigger = root.findByType('GlassButtonView' as never)
+  expect(trigger.props).toMatchObject({
+    accessible: false,
+    controlLabel: 'More ancestors',
+    systemImage: 'ellipsis',
+    style: { width: 44, height: 44 },
+    menuItems: [
+      {
+        type: 'action',
+        title: 'Library',
+        accessibilityLabel: 'Shared library',
+        disabled: false,
+      },
+      { type: 'action', title: 'Archive', disabled: true },
+      { type: 'action', title: 'Themes', disabled: false },
+    ],
+  })
+  const [library, archive, themes] = trigger.props.menuItems
+  const select = (id: string) => fireEvent(trigger, 'menuAction', { nativeEvent: { id } })
+  select('stale')
+  select(archive.id)
+  expect(onPress).not.toHaveBeenCalled()
+  expect(openURL).not.toHaveBeenCalled()
+  select(library.id)
   expect(onPress).toHaveBeenCalledOnce()
-  expect(trigger().props.accessibilityState).toMatchObject({ expanded: false })
+  expect(openURL).not.toHaveBeenCalled()
+  select(themes.id)
+  expect(openURL).toHaveBeenCalledExactlyOnceWith('/themes')
+  expect(onPress).toHaveBeenCalledOnce()
+  expect(textHost(root, 'Examples').props.accessibilityState).toMatchObject({
+    selected: true,
+  })
   expect(
     root.findAll(
       (node) =>

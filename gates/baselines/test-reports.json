@@ -13,7 +13,7 @@
       "path": "code/compiler/static-tests/tests/domCompiledRuntime.native.test.tsx",
       "rule": "expected-failure-vitest-unit",
       "owner": "thestral-ui",
-      "reason": "The native html.img runtime drops objectFit before expandStyle maps it to resizeMode (plans/v3-handoff-log.md).",
+      "reason": "The native html.img runtime drops objectFit before expandStyle maps it to resizeMode.",
       "expires": "2027-03-01"
     },
     {
@@ -781,7 +781,7 @@
       "path": "code/tests/integration/tests/simple.integration.test.js",
       "rule": "skip-playwright-chromium",
       "owner": "thestral-ui",
-      "reason": "Declared test.fixme for every project: runtime CSS layer interop is the named unblocker (plans/dom-tailwind-flat-values.md); until it lands, unlayered ThestralUI rules win over layered Tailwind CSS.",
+      "reason": "Declared test.fixme for every project: runtime CSS layer interop is the named unblocker; until it lands, unlayered ThestralUI rules win over layered Tailwind CSS.",
       "expires": "2027-03-01"
     }
   ]

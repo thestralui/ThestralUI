@@ -54,6 +54,7 @@ export type InputExtraProps = Omit<
      * <Input autoCorrect="off" />
      * ```
      */
+    native?: boolean
     autoCorrect?: boolean | 'on' | 'off'
 
     /**

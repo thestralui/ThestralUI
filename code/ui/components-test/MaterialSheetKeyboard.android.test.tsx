@@ -25,10 +25,7 @@ test('a Material editor respects the dialog keyboard edge without subtracting ba
   require.cache[path] = expo
   vi.stubGlobal('expo', {
     modules: {
-      ThestralMaterial: {
-        sheetBackdropBoundsAvailable: true,
-        sheetKeyboardBoundsAvailable: true,
-      },
+      ThestralMaterial: {},
     },
   })
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
@@ -65,20 +62,18 @@ test('a Material editor respects the dialog keyboard edge without subtracting ba
     })
     const anchor = () => tree.root.findByType('MaterialSheetBackdropAnchor' as any)
     const frame = () =>
-      tree.root.find(
-        (node) =>
-          typeof node.type === 'string' && node.props.accessibilityLabel === 'Editor'
-      ).props.style.maxHeight
+      tree.root.findByType('MaterialSheetFrame' as never).props.style.maxHeight
     const viewport = (height: number) =>
       act(() => anchor().props.onKeyboardViewport({ nativeEvent: { height } }))
     expect(frame()).toBe(672)
     expect(anchor().props.avoidKeyboard).toBe(true)
-    expect(anchor().props.startExpanded).toBeUndefined()
+    expect(anchor().props.startExpanded).toBe(true)
     // A docked IME at y730px and content starting at y144px leave 293dp.
     viewport(293)
     expect(frame()).toBe(293)
     await act(async () => tree.update(scene(1)))
     expect(frame()).toBe(216)
+    expect(anchor().props.startExpanded).toBe(false)
     await act(async () => tree.update(scene(0, false)))
     expect(anchor().props.avoidKeyboard).toBe(false)
     expect(frame()).toBe(672)
@@ -108,12 +103,9 @@ test('a collapsed sheet keeps its navigation allowance until Android reports the
   vi.stubGlobal('expo', {
     modules: {
       ThestralMaterial: {
-        sheetBackdropBoundsAvailable: true,
         sheetLayout: {
           maxWidth: 640,
           addsNavigationInset: true,
-          reportsZeroPeekInset: true,
-          supportsInitialExpansion: true,
         },
       },
     },
@@ -148,11 +140,7 @@ test('a collapsed sheet keeps its navigation allowance until Android reports the
         </ThestralUIProvider>
       )
     })
-    const frame = () =>
-      tree.root.find(
-        (node) =>
-          typeof node.type === 'string' && node.props.accessibilityLabel === 'Filters'
-      ).props.style
+    const frame = () => tree.root.findByType('MaterialSheetFrame' as never).props.style
     const peek = (inset: number) =>
       act(() =>
         tree.root
@@ -191,7 +179,7 @@ test('the live dialog restores its full peek even when the activity misses the s
   expo.exports = { requireNativeViewManager: (_module: string, name: string) => name }
   require.cache[path] = expo
   vi.stubGlobal('expo', {
-    modules: { ThestralMaterial: { sheetBackdropBoundsAvailable: true } },
+    modules: { ThestralMaterial: {} },
   })
   const scale = 2.625
   const Host = ({ children }: FormSheetProps) => <>{children}</>
@@ -199,8 +187,6 @@ test('the live dialog restores its full peek even when the activity misses the s
   let tree!: ReturnType<typeof create>
   try {
     const { MaterialSheet } = await import('../sheet/src/materialSheet.native')
-    const { MaterialSheetViewportContext } = await import('../sheet/src/SheetContext')
-    let measure: ((room: number) => void) | null = null
     const native = await import('react-native')
     using dimensions = vi.spyOn(native, 'useWindowDimensions')
     dimensions.mockReturnValue({
@@ -225,12 +211,7 @@ test('the live dialog restores its full peek even when the activity misses the s
             onDismiss={vi.fn()}
             aria-label="Filters"
           >
-            <MaterialSheetViewportContext.Consumer>
-              {(onMeasure) => {
-                measure = onMeasure
-                return <Text>Options</Text>
-              }}
-            </MaterialSheetViewportContext.Consumer>
+            <Text>Options</Text>
           </MaterialSheet>
         </SafeAreaInsetsContext.Provider>
       </ThestralUIProvider>
@@ -239,10 +220,7 @@ test('the live dialog restores its full peek even when the activity misses the s
       tree = create(scene(1))
     })
     const frame = () =>
-      tree.root.find(
-        (node) =>
-          typeof node.type === 'string' && node.props.accessibilityLabel === 'Filters'
-      ).props.style.maxHeight * scale
+      tree.root.findByType('MaterialSheetFrame' as never).props.style.maxHeight * scale
     const host = () => tree.root.findByType(Host).props
     const windowChanged = (pixels: number) =>
       act(() =>
@@ -251,9 +229,8 @@ test('the live dialog restores its full peek even when the activity misses the s
         })
       )
     windowChanged(1155)
-    act(() => measure!(112 / scale))
-    expect(host().detents[0]).toBeGreaterThan(0.5)
-    expect(frame()).toBeCloseTo(466.5)
+    expect(host().detents[0]).toBe(0.5)
+    expect(frame()).toBeCloseTo(451.5)
     // The inset is unchanged and useWindowDimensions still says 1155 px.
     windowChanged(2400)
     expect(host().detents).toEqual([0.5, 1])
@@ -269,5 +246,17 @@ test('the live dialog restores its full peek even when the activity misses the s
     vi.unstubAllGlobals()
     if (previous) require.cache[path] = previous
     else delete require.cache[path]
+  }
+})
+
+// Each fixture models a separate activity launch with its own native registry.
+vi.mock('@thestralui/core', async (load) => {
+  const actual = await load<typeof import('@thestralui/core')>()
+  return {
+    ...actual,
+    getNativeCapabilities: () => ({
+      ...actual.getNativeCapabilities(),
+      modules: (globalThis as any).expo?.modules ?? {},
+    }),
   }
 })

@@ -61,7 +61,7 @@ class MaterialAlertResponseTest {
     }
   }
 
-  @Test fun enlargedArabicActionsKeepCancelBeforeApprovalAcrossWidthChanges() {
+  @Test fun enlargedArabicActionsFollowMaterialButtonBarOrderAcrossWidthChanges() {
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
       scenario.onActivity { activity ->
         val context = ContextThemeWrapper(activity, inputDialogTheme(false))
@@ -91,8 +91,8 @@ class MaterialAlertResponseTest {
           layout(narrow)
           assertEquals(View.LAYOUT_DIRECTION_RTL, bar.layoutDirection)
           assertEquals(LinearLayout.VERTICAL, bar.orientation)
-          assertTrue(bar.indexOfChild(cancel) < bar.indexOfChild(pay))
-          assertTrue(cancel.height > 0 && pay.top >= cancel.top + cancel.height)
+          assertTrue(bar.indexOfChild(pay) < bar.indexOfChild(cancel))
+          assertTrue(pay.height > 0 && cancel.top >= pay.top + pay.height)
           layout(wide)
           assertEquals(View.LAYOUT_DIRECTION_RTL, bar.layoutDirection)
           assertEquals(LinearLayout.HORIZONTAL, bar.orientation)

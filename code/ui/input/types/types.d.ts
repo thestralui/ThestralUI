@@ -25,6 +25,7 @@ export type InputExtraProps = Omit<HTMLInputProps, 'size' | 'color' | 'style' | 
      * <Input autoCorrect="off" />
      * ```
      */
+    native?: boolean;
     autoCorrect?: boolean | 'on' | 'off';
     /**
      * Controls automatic text capitalization.

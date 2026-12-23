@@ -32,7 +32,7 @@ type RadioGroupExtraProps = {
     required?: boolean;
     disabled?: boolean;
     name?: string;
-    native?: boolean;
+    native?: import('@thestralui/core').NativeValue;
     accentColor?: string;
 };
 export type RadioGroupProps = GetProps<typeof RadioGroupFrame> & RadioGroupExtraProps;

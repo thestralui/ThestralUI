@@ -49,7 +49,7 @@ export function makePreferenceStore(observe: (receive: PreferenceUpdate) => () =
       listeners.delete(listener)
       if (!listeners.size) {
         stop?.()
-        value = defaultPreferences
+        stop = undefined
       }
     }
   }

@@ -16,7 +16,8 @@ export function getWindowAlert(
   _request: AlertRequest,
   _dark: boolean,
   _actionColor?: string,
-  _typography?: PresentationTypography
+  _typography?: PresentationTypography,
+  _kind?: 'alert' | 'actionSheet'
 ): (() => Promise<DialogResult>) | undefined {
   return undefined
 }

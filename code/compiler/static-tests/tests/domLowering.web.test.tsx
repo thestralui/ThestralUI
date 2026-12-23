@@ -23,6 +23,10 @@ async function bundledInputs(source: string, target: 'web' | 'native') {
     write: false,
     metafile: true,
     platform: target === 'web' ? 'browser' : 'neutral',
+    // Follow package exports instead of workspace paths. Neutral builds also
+    // need the legacy main field to resolve Expo's invariant dependency.
+    tsconfigRaw: {},
+    mainFields: target === 'native' ? ['main'] : undefined,
     format: 'esm',
     conditions:
       target === 'web'

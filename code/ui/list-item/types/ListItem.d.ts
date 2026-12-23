@@ -44,6 +44,7 @@ export type ListItemIconProps = {
  */
 type ListItemConsumedProps = {
     /** A controlled choice row with a platform selection accessory. */
+    native?: boolean;
     checked?: boolean;
     children?: ReactNode;
     icon?: IconProp;

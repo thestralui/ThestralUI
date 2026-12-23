@@ -281,14 +281,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "675fd35729a1b3be21db814e8625b75a8c28cc5f340177366d25a8dc966a1b90",
-      "path": "code/core/native/src/setup-expo-ui-menu.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The optional setup subpath registers the Expo native menu adapter; preserve ignored web setups when isolating the native dependency. Site: web imports react-native",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "29af36ac2682de11e0e79d5863fe0be9368bf8b82bec6c6f7bf3e9931c0af31c",
       "path": "code/core/react-native-use-pressable/src/PressResponder.ts",
       "rule": "S-11",

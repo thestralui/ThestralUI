@@ -3,16 +3,16 @@ import { useEffect, useState } from 'react'
 import type { Token } from '@thestralui/core'
 import { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import { loadGlass, pressControl } from './glassNativeFixture'
+import { loadSameStyle, pressControl } from './glassNativeFixture'
 
 test.each(['testID', 'nativeID'] as const)(
-  'an Android pull-down menu closes when its %s changes',
+  'same-style · an Android pull-down menu closes when its %s changes',
   async (identity) => {
     const remove = vi.fn()
     let replace!: (id: string, revision?: number) => void
-    const { tree, find } = await loadGlass({}, 'light', 'regular', async () => {
+    const { tree, find } = await loadSameStyle({}, 'light', 'regular', async () => {
       const { PortalProvider } = await import('@thestralui/portal')
-      const { PullDownButton } = await import('@thestralui/glass/action')
+      const { PullDownButton } = await import('@thestralui/glass/same-style')
       function Menu() {
         const [{ id, revision }, update] = useState({ id: 'a', revision: 0 })
         useEffect(() => {
@@ -64,10 +64,10 @@ test.each(['testID', 'nativeID'] as const)(
 )
 
 test.each(['light', 'dark'] as const)(
-  'Android compact menus clear the reader outline around enlarged Arabic titles in %s',
+  'same-style · Android compact menus clear the reader outline around enlarged Arabic titles in %s',
   async (theme) => {
-    const { tree, find, style } = await loadGlass({}, theme, 'regular', async () => {
-      const { PullDownButton } = await import('@thestralui/glass/action')
+    const { tree, find, style } = await loadSameStyle({}, theme, 'regular', async () => {
+      const { PullDownButton } = await import('@thestralui/glass/same-style')
       const { TypographyProvider } = await import('@thestralui/web/typography')
       const items = [{ id: 'day', title: 'الثلاثاء', onPress: vi.fn() }]
       const common = { compactHeight: 30, items, direction: 'rtl' as const }
@@ -112,12 +112,12 @@ test.each(['light', 'dark'] as const)(
   }
 )
 
-test('Android rejects a queued selection after a menu loses permission and reopens', async () => {
+test('same-style · Android rejects a queued selection after a menu loses permission and reopens', async () => {
   const select = vi.fn()
   let disable!: (value: boolean) => void
-  const { tree, find } = await loadGlass({}, 'light', 'regular', async () => {
+  const { tree, find } = await loadSameStyle({}, 'light', 'regular', async () => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { PullDownButton } = await import('@thestralui/glass/action')
+    const { PullDownButton } = await import('@thestralui/glass/same-style')
     function Menu() {
       const [disabled, setDisabled] = useState(false)
       useEffect(() => {
@@ -157,10 +157,10 @@ test('Android rejects a queued selection after a menu loses permission and reope
   }
 })
 
-test('Android applies every rapid submenu toggle before the next render', async () => {
-  const { tree, find } = await loadGlass({}, 'light', 'regular', async () => {
+test('same-style · Android applies every rapid submenu toggle before the next render', async () => {
+  const { tree, find } = await loadSameStyle({}, 'light', 'regular', async () => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { PullDownButton } = await import('@thestralui/glass/action')
+    const { PullDownButton } = await import('@thestralui/glass/same-style')
     return (
       <PortalProvider shouldAddRootHost>
         <PullDownButton
@@ -201,11 +201,11 @@ test('Android applies every rapid submenu toggle before the next render', async 
   }
 })
 
-test('queued presses can commit only one drawn menu action per opening', async () => {
+test('same-style · queued presses can commit only one drawn menu action per opening', async () => {
   const choose = vi.fn()
-  const { tree, find } = await loadGlass({}, 'light', 'regular', async () => {
+  const { tree, find } = await loadSameStyle({}, 'light', 'regular', async () => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { PullDownButton } = await import('@thestralui/glass/action')
+    const { PullDownButton } = await import('@thestralui/glass/same-style')
     return (
       <PortalProvider shouldAddRootHost>
         <PullDownButton
@@ -241,11 +241,11 @@ test('queued presses can commit only one drawn menu action per opening', async (
   }
 })
 
-test('disabling a menu trigger dismisses it through reactivation', async () => {
+test('same-style · disabling a menu trigger dismisses it through reactivation', async () => {
   let disable!: (value: boolean) => void
-  const { tree, find } = await loadGlass({}, 'light', 'regular', async () => {
+  const { tree, find } = await loadSameStyle({}, 'light', 'regular', async () => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { PullDownButton } = await import('@thestralui/glass/action')
+    const { PullDownButton } = await import('@thestralui/glass/same-style')
     function Menu() {
       const [disabled, setDisabled] = useState(false)
       useEffect(() => {
@@ -281,7 +281,7 @@ test('disabling a menu trigger dismisses it through reactivation', async () => {
   }
 })
 
-test('deferred actions from a replaced list cannot run during loading or after failure', async () => {
+test('same-style · deferred actions from a replaced list cannot run during loading or after failure', async () => {
   let replace!: (value: number) => void
   let fail!: (error: Error) => void
   const pending = new Promise<never>((_, reject) => {
@@ -293,9 +293,9 @@ test('deferred actions from a replaced list cannot run during loading or after f
     () => pending,
     async () => [{ id: 'current', title: 'Current list', onPress: vi.fn() }],
   ]
-  const { tree, find } = await loadGlass({}, 'light', 'regular', async () => {
+  const { tree, find } = await loadSameStyle({}, 'light', 'regular', async () => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { PullDownButton } = await import('@thestralui/glass/action')
+    const { PullDownButton } = await import('@thestralui/glass/same-style')
     function Menu() {
       const [source, setSource] = useState(0)
       useEffect(() => {
@@ -338,10 +338,10 @@ test('deferred actions from a replaced list cannot run during loading or after f
   }
 })
 
-test('the Android submenu icon follows expansion without mirroring vertical arrows', async () => {
-  const { tree, find } = await loadGlass({}, 'light', 'regular', async () => {
+test('same-style · the Android submenu icon follows expansion without mirroring vertical arrows', async () => {
+  const { tree, find } = await loadSameStyle({}, 'light', 'regular', async () => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { PullDownButton } = await import('@thestralui/glass/action')
+    const { PullDownButton } = await import('@thestralui/glass/same-style')
     return (
       <PortalProvider shouldAddRootHost>
         <PullDownButton
@@ -375,44 +375,49 @@ test('the Android submenu icon follows expansion without mirroring vertical arro
 })
 
 test.each([1, 2.4])(
-  'Android menu rows keep room for a deferred group and a trailing action at %sx',
+  'same-style · Android menu rows keep room for a deferred group and a trailing action at %sx',
   async (scale) => {
-    const { tree, find, style } = await loadGlass({}, 'light', 'regular', async () => {
-      const { PortalProvider } = await import('@thestralui/portal')
-      const { PullDownButton } = await import('@thestralui/glass/action')
-      const { TypographyProvider } = await import('@thestralui/web/typography')
-      return (
-        <TypographyProvider
-          platform="android"
-          roles={{ body: { size: 14, leading: 20 / 14 } }}
-          scale={scale}
-        >
-          <PortalProvider shouldAddRootHost>
-            <PullDownButton
-              testID="options"
-              title="Options"
-              items={[
-                {
-                  type: 'submenu',
-                  id: 'nearby',
-                  title: 'Nearby',
-                  items: [
-                    {
-                      type: 'deferred',
-                      id: 'places',
-                      load: async () => [
-                        { id: 'venue', title: 'Venue', onPress: vi.fn() },
-                      ],
-                    },
-                  ],
-                },
-                { id: 'remove', title: 'إزالة', disabled: true, onPress: vi.fn() },
-              ]}
-            />
-          </PortalProvider>
-        </TypographyProvider>
-      )
-    })
+    const { tree, find, style } = await loadSameStyle(
+      {},
+      'light',
+      'regular',
+      async () => {
+        const { PortalProvider } = await import('@thestralui/portal')
+        const { PullDownButton } = await import('@thestralui/glass/same-style')
+        const { TypographyProvider } = await import('@thestralui/web/typography')
+        return (
+          <TypographyProvider
+            platform="android"
+            roles={{ body: { size: 14, leading: 20 / 14 } }}
+            scale={scale}
+          >
+            <PortalProvider shouldAddRootHost>
+              <PullDownButton
+                testID="options"
+                title="Options"
+                items={[
+                  {
+                    type: 'submenu',
+                    id: 'nearby',
+                    title: 'Nearby',
+                    items: [
+                      {
+                        type: 'deferred',
+                        id: 'places',
+                        load: async () => [
+                          { id: 'venue', title: 'Venue', onPress: vi.fn() },
+                        ],
+                      },
+                    ],
+                  },
+                  { id: 'remove', title: 'إزالة', disabled: true, onPress: vi.fn() },
+                ]}
+              />
+            </PortalProvider>
+          </TypographyProvider>
+        )
+      }
+    )
     try {
       const { getTokenValue } = await import('@thestralui/core')
       const horizontal = getTokenValue('3' as Token, 'space')
@@ -446,15 +451,15 @@ test.each([
   ['light', 1, 'Get credit after a reservation'],
   ['dark', 2.4, 'استردّ جزءًا من قيمة الحجز بعد إتمام الدفع'],
 ] as const)(
-  'the Android edit selection uses the %s menu text and insets',
+  'same-style · the Android edit selection uses the %s menu text and insets',
   async (theme, scale, offer) => {
-    const { tree, find, style } = await loadGlass(
+    const { tree, find, style } = await loadSameStyle(
       {},
       theme,
       'regular',
       async (_, View) => {
         const { PortalProvider } = await import('@thestralui/portal')
-        const { EditMenu } = await import('@thestralui/glass/action')
+        const { EditMenu } = await import('@thestralui/glass/same-style')
         const { TypographyProvider } = await import('@thestralui/web/typography')
         return (
           <TypographyProvider
@@ -505,12 +510,12 @@ test.each([
   }
 )
 
-test('Android reader commands change the actual submenu and load its children once', async () => {
+test('same-style · Android reader commands change the actual submenu and load its children once', async () => {
   const choose = vi.fn()
   const load = vi.fn(async () => [{ id: 'place', title: 'Place', onPress: choose }])
-  const { tree, find } = await loadGlass({}, 'dark', 'regular', async () => {
+  const { tree, find } = await loadSameStyle({}, 'dark', 'regular', async () => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { PullDownButton } = await import('@thestralui/glass/action')
+    const { PullDownButton } = await import('@thestralui/glass/same-style')
     return (
       <PortalProvider shouldAddRootHost>
         <PullDownButton
@@ -584,13 +589,13 @@ test('Android reader commands change the actual submenu and load its children on
   }
 })
 
-test('Android reader expansion and long press open a menu without invoking its primary action', async () => {
+test('same-style · Android reader expansion and long press open a menu without invoking its primary action', async () => {
   const save = vi.fn()
   const custom = vi.fn()
   let disable!: (value: boolean) => void
-  const { tree, find } = await loadGlass({}, 'light', 'regular', async () => {
+  const { tree, find } = await loadSameStyle({}, 'light', 'regular', async () => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { GlassButton } = await import('@thestralui/glass/action')
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     function Menu() {
       const [disabled, setDisabled] = useState(false)
       useEffect(() => {
@@ -652,10 +657,10 @@ test('Android reader expansion and long press open a menu without invoking its p
   }
 })
 
-test('Android labelled menu commands work without a custom accessibility handler', async () => {
-  const { tree, find } = await loadGlass({}, 'light', 'regular', async () => {
+test('same-style · Android labelled menu commands work without a custom accessibility handler', async () => {
+  const { tree, find } = await loadSameStyle({}, 'light', 'regular', async () => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { GlassButton } = await import('@thestralui/glass/action')
+    const { GlassButton } = await import('@thestralui/glass/same-style')
     return (
       <PortalProvider shouldAddRootHost>
         <GlassButton
@@ -695,11 +700,11 @@ test('Android labelled menu commands work without a custom accessibility handler
   }
 })
 
-test('an Android reader can open the Edit menu without a touch or an implicit copy', async () => {
+test('same-style · an Android reader can open the Edit menu without a touch or an implicit copy', async () => {
   const share = vi.fn()
-  const { tree, find } = await loadGlass({}, 'dark', 'regular', async (_, View) => {
+  const { tree, find } = await loadSameStyle({}, 'dark', 'regular', async (_, View) => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { EditMenu } = await import('@thestralui/glass/action')
+    const { EditMenu } = await import('@thestralui/glass/same-style')
     return (
       <PortalProvider shouldAddRootHost>
         <EditMenu
@@ -731,7 +736,7 @@ test('an Android reader can open the Edit menu without a touch or an implicit co
   }
 })
 
-test('returning to a deferred source cannot revive retired actions while it reloads', async () => {
+test('same-style · returning to a deferred source cannot revive retired actions while it reloads', async () => {
   const remove = vi.fn()
   const save = vi.fn()
   let swap!: (value: number) => void
@@ -750,9 +755,9 @@ test('returning to a deferred source cannot revive retired actions while it relo
     fail = reject
   })
   const loaders = [source, () => other]
-  const { tree, find } = await loadGlass({}, 'dark', 'regular', async () => {
+  const { tree, find } = await loadSameStyle({}, 'dark', 'regular', async () => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { PullDownButton } = await import('@thestralui/glass/action')
+    const { PullDownButton } = await import('@thestralui/glass/same-style')
     function Menu() {
       const [index, setIndex] = useState(0)
       useEffect(() => {
@@ -794,34 +799,39 @@ test('returning to a deferred source cannot revive retired actions while it relo
 })
 
 test.each(['hold', 'reader', 'reader after return', 'visible'] as const)(
-  'a replaced Android selection retires the previous Edit %s',
+  'same-style · a replaced Android selection retires the previous Edit %s',
   async (phase) => {
     const share = vi.fn()
     let replace!: (value: string) => void
-    const { tree, find } = await loadGlass({}, 'light', 'regular', async (_, View) => {
-      const { PortalProvider } = await import('@thestralui/portal')
-      const { EditMenu } = await import('@thestralui/glass/action')
-      function Menu() {
-        const [selection, update] = useState('First')
-        useEffect(() => {
-          replace = update
-        }, [])
+    const { tree, find } = await loadSameStyle(
+      {},
+      'light',
+      'regular',
+      async (_, View) => {
+        const { PortalProvider } = await import('@thestralui/portal')
+        const { EditMenu } = await import('@thestralui/glass/same-style')
+        function Menu() {
+          const [selection, update] = useState('First')
+          useEffect(() => {
+            replace = update
+          }, [])
+          return (
+            <EditMenu
+              testID="offer"
+              selectedText={selection}
+              items={[{ id: 'share', title: 'Share', onPress: () => share(selection) }]}
+            >
+              <View testID="field" />
+            </EditMenu>
+          )
+        }
         return (
-          <EditMenu
-            testID="offer"
-            selectedText={selection}
-            items={[{ id: 'share', title: 'Share', onPress: () => share(selection) }]}
-          >
-            <View testID="field" />
-          </EditMenu>
+          <PortalProvider shouldAddRootHost>
+            <Menu />
+          </PortalProvider>
         )
       }
-      return (
-        <PortalProvider shouldAddRootHost>
-          <Menu />
-        </PortalProvider>
-      )
-    })
+    )
     vi.useFakeTimers()
     try {
       const host = (id: string) => find('View').find((item) => item.props.testID === id)
@@ -862,12 +872,12 @@ test.each(['hold', 'reader', 'reader after return', 'visible'] as const)(
   }
 )
 
-test('removing an Android Edit trigger cancels pending holds and retires old commands', async () => {
+test('same-style · removing an Android Edit trigger cancels pending holds and retires old commands', async () => {
   let show!: (visible: boolean) => void
   const choose = vi.fn()
-  const { tree, find } = await loadGlass({}, 'light', 'regular', async (_, View) => {
+  const { tree, find } = await loadSameStyle({}, 'light', 'regular', async (_, View) => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { EditMenu } = await import('@thestralui/glass/action')
+    const { EditMenu } = await import('@thestralui/glass/same-style')
     function Menu() {
       const [visible, update] = useState(true)
       useEffect(() => {
@@ -921,14 +931,14 @@ test('removing an Android Edit trigger cancels pending holds and retires old com
   }
 })
 
-test('a restored Android menu row rejects a command queued before it was disabled', async () => {
+test('same-style · a restored Android menu row rejects a command queued before it was disabled', async () => {
   const remove = vi.fn()
   const enabled = { id: 'remove', title: 'Remove', onPress: remove }
   const denied = { ...enabled, disabled: true }
   let disable!: (value: boolean) => void
-  const { tree, find } = await loadGlass({}, 'dark', 'regular', async () => {
+  const { tree, find } = await loadSameStyle({}, 'dark', 'regular', async () => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { PullDownButton } = await import('@thestralui/glass/action')
+    const { PullDownButton } = await import('@thestralui/glass/same-style')
     function Menu() {
       const [disabled, update] = useState(false)
       useEffect(() => {
@@ -969,12 +979,12 @@ test('a restored Android menu row rejects a command queued before it was disable
   }
 })
 
-test('Android context Long click preserves the child and commits a single menu choice', async () => {
+test('same-style · Android context Long click preserves the child and commits a single menu choice', async () => {
   const open = vi.fn()
   const save = vi.fn()
-  const { tree, find } = await loadGlass({}, 'dark', 'regular', async (_, View) => {
+  const { tree, find } = await loadSameStyle({}, 'dark', 'regular', async (_, View) => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { ContextMenu } = await import('@thestralui/glass/action')
+    const { ContextMenu } = await import('@thestralui/glass/same-style')
     return (
       <PortalProvider shouldAddRootHost>
         <ContextMenu
@@ -1027,11 +1037,11 @@ test('Android context Long click preserves the child and commits a single menu c
   }
 })
 
-test('Android context actions keep a deferred menu named and lazy', async () => {
+test('same-style · Android context actions keep a deferred menu named and lazy', async () => {
   const load = vi.fn(() => [{ id: 'save', title: 'حفظ', onPress: vi.fn() }])
-  const { tree, find } = await loadGlass({}, 'dark', 'regular', async (_, View) => {
+  const { tree, find } = await loadSameStyle({}, 'dark', 'regular', async (_, View) => {
     const { PortalProvider } = await import('@thestralui/portal')
-    const { ContextMenu } = await import('@thestralui/glass/action')
+    const { ContextMenu } = await import('@thestralui/glass/same-style')
     return (
       <PortalProvider shouldAddRootHost>
         <ContextMenu

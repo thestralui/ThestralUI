@@ -46,9 +46,9 @@ struct SystemInputTests {
     choice["disabled"] = false
     host.apply(choice)
     value.accessibilityDecrement()
-    precondition(event() as? String == "one" && value.accessibilityValue == "First")
+    precondition(event() as? String == "one" && value.accessibilityValue == "First, 1 / 2")
     value.accessibilityIncrement()
-    precondition(event() as? String == "two" && value.accessibilityValue == "Second")
+    precondition(event() as? String == "two" && value.accessibilityValue == "Second, 2 / 2")
     host.bounds = CGRect(x: 0, y: 0, width: 132, height: 172)
     host.layoutSubviews()
     precondition(value.accessibilityFrameInContainerSpace == host.bounds)
@@ -59,43 +59,41 @@ struct SystemInputTests {
     precondition(host.hitTest(CGPoint(x: 65, y: 140), with: nil) == nil)
     precondition(wheel.selectedRow(inComponent: 0) == 1)
     value.accessibilityDecrement()
-    precondition(event() as? String == "one" && value.accessibilityValue == "First")
+    precondition(event() as? String == "one" && value.accessibilityValue == "First, 1 / 2")
     choice["kind"] = "inline"
     host.apply(choice)
     precondition(host.accessibilityElements == nil)
-    let inline = host.widget as! UITableView
-    let second = inline.dataSource!.tableView(inline, cellForRowAt: IndexPath(row: 1, section: 0))
-    precondition(second.accessoryType == .checkmark && second.accessibilityTraits.contains(.selected))
+    let inline = host.widget as! UICollectionView
+    func cell(_ index: Int) -> UICollectionViewListCell {
+      inline.layoutIfNeeded()
+      return inline.cellForItem(at: IndexPath(item: index, section: 0)) as! UICollectionViewListCell
+    }
+    host.frame = CGRect(x: 0, y: 0, width: 224, height: 400)
+    host.layoutIfNeeded()
+    let second = cell(1)
+    precondition(second.accessories.first?.accessoryType == .checkmark && second.accessibilityTraits.contains(.selected))
     precondition(second.accessibilityIdentifier == "item-two")
-    inline.delegate?.tableView?(inline, didSelectRowAt: IndexPath(row: 0, section: 0))
+    inline.delegate?.collectionView?(inline, didSelectItemAt: IndexPath(item: 0, section: 0))
     precondition(event() as? String == "one")
 
     choice["inlineIndicator"] = "radio"
     host.apply(choice)
-    func radio(_ row: Int) -> UITableViewCell {
-      inline.dataSource!.tableView(inline, cellForRowAt: IndexPath(row: row, section: 0))
-    }
-    let unselected = radio(0), selected = radio(1)
-    let outline = unselected.accessoryView as! UIImageView
-    let marked = selected.accessoryView as! UIImageView
-    precondition(outline.image != nil && marked.image != nil && outline.image != marked.image)
-    precondition(!outline.isAccessibilityElement && !marked.isAccessibilityElement)
+    let unselected = cell(0), selected = cell(1)
+    precondition(unselected.accessories.first?.accessoryType == .multiselect)
+    precondition(selected.accessories.first?.accessoryType == .multiselect)
+    precondition(!unselected.isSelected && selected.isSelected)
     precondition(!unselected.accessibilityTraits.contains(.selected) && selected.accessibilityTraits.contains(.selected))
     choice["value"] = "one"
     host.apply(choice)
-    precondition(radio(0).accessibilityTraits.contains(.selected) && !radio(1).accessibilityTraits.contains(.selected))
+    precondition(cell(0).isSelected && !cell(1).isSelected)
+    precondition(cell(0).accessibilityTraits.contains(.selected) && !cell(1).accessibilityTraits.contains(.selected))
     choice["typography"] = ["family":"system","size":13,"textStyle":"footnote"]
     host.apply(choice)
-    inline.frame = CGRect(x: 0, y: 0, width: 224, height: 400)
-    inline.reloadData()
-    inline.layoutIfNeeded()
-    precondition(inline.rectForRow(at: IndexPath(row: 0, section: 0)).height == 44,
-                 "A compact one-line radio choice should keep the 44 pt system touch target")
+    let singleLine = cell(0).bounds.height
+    precondition(singleLine >= 44, "A compact radio choice must retain a system touch target")
     choice["options"] = [["value":"one","label":String(repeating: "Restaurant reservation ", count: 6)]]
     host.apply(choice)
-    inline.layoutIfNeeded()
-    precondition(inline.rectForRow(at: IndexPath(row: 0, section: 0)).height > 44,
-                 "A wrapping radio choice must grow to show its text")
+    precondition(cell(0).bounds.height > singleLine, "A wrapping radio choice must grow to show its text")
     choice["options"] = options
     choice.removeValue(forKey: "typography")
     choice["value"] = "two"
@@ -110,6 +108,10 @@ struct SystemInputTests {
     button.sendAction(actions[0])
     precondition(event() as? String == "one")
 
+    actions[0].state = .on
+    actions[1].state = .off
+    host.apply(choice)
+    precondition((button.menu!.children as! [UIAction]).map(\.state) == [.off, .on])
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
     window.addSubview(host)
     host.frame = CGRect(x: 0, y: 0, width: 78, height: 44)
@@ -122,19 +124,25 @@ struct SystemInputTests {
     host.frame.size = reported
     host.setNeedsLayout()
     host.layoutIfNeeded()
-    precondition(button.bounds.width > 78 && reported.height == 44)
+    let fitted = button.sizeThatFits(CGSize(width: button.bounds.width, height: .greatestFiniteMagnitude))
+    precondition(button.bounds.width > 78 && reported.height == ceil(fitted.height))
+    precondition(button.changesSelectionAsPrimaryAction)
     choice["options"] = options
 
     choice["kind"] = "segments"
     host.apply(choice)
     let segments = host.widget as! UISegmentedControl
-    precondition(segments.selectedSegmentIndex == 1 && segments.apportionsSegmentWidthsByContent)
+    precondition(segments.selectedSegmentIndex == 1 && !segments.apportionsSegmentWidthsByContent)
     choice["fullWidth"] = true
     host.apply(choice)
     precondition(host.widget === segments && !segments.apportionsSegmentWidthsByContent)
     choice.removeValue(forKey: "fullWidth")
     host.apply(choice)
+    precondition(!segments.apportionsSegmentWidthsByContent)
+    choice["fullWidth"] = false
+    host.apply(choice)
     precondition(segments.apportionsSegmentWidthsByContent)
+    choice.removeValue(forKey: "fullWidth")
     precondition(segments.actionForSegment(at: 0)?.accessibilityIdentifier == "item-one")
     segments.selectedSegmentIndex = 0
     segments.dispatchValueChanged()
@@ -173,6 +181,12 @@ struct SystemInputTests {
     let slider = host.widget as! UISlider
     precondition(slider.value == 3 && slider.minimumValue == 1 && slider.maximumValue == 10 && slider.isContinuous)
     if #available(iOS 26, *) { precondition(slider.sliderStyle == .default) }
+    if #available(iOS 26, *), liquidGlassActive {
+      host.apply(["kind":"slider","min":1.0,"max":10.0,"value":3.0,"step":1.0])
+      precondition(slider.trackConfiguration?.ticks.count == 10 && slider.trackConfiguration?.allowsTickValuesOnly == true)
+      host.apply(["kind":"slider","min":1.0,"max":10.0,"value":3.0])
+      precondition(slider.trackConfiguration?.ticks.isEmpty == true && slider.trackConfiguration?.allowsTickValuesOnly == false)
+    }
     slider.value = 4.5
     slider.dispatchValueChanged()
     precondition(event() as? Double == 4.5)
@@ -180,10 +194,14 @@ struct SystemInputTests {
     host.apply(["kind":"stepper","min":200.0,"max":220.0,"step":2.0,"value":208.0])
     let stepper = host.widget as! UIStepper
     precondition(stepper.minimumValue == 200 && stepper.maximumValue == 220 && stepper.value == 208 && stepper.stepValue == 2)
-    let count = host.subviews.compactMap { $0 as? UILabel }.first
+    precondition(host.subviews.allSatisfy { !($0 is UILabel || $0 is UIStackView) } && stepper.superview === host)
+    host.apply(["kind":"stepper","min":200.0,"max":220.0,"step":2.0,"value":208.0,"showValue":true])
+    let stack = host.subviews.compactMap { $0 as? UIStackView }.first!
+    precondition(stack.arrangedSubviews.count == 2 && stack.arrangedSubviews.last === stepper)
+    let count = stack.arrangedSubviews.first as? UILabel
     precondition(count?.text == "208" && count?.isAccessibilityElement == false)
     host.apply(["kind":"stepper","min":200.0,"max":220.0,"value":208.0,"showValue":false])
-    precondition(host.subviews.allSatisfy { !($0 is UILabel) })
+    precondition(host.subviews.allSatisfy { !($0 is UILabel || $0 is UIStackView) } && stepper.superview === host)
     stepper.value = 210
     if events.isEmpty { stepper.dispatchValueChanged() }
     precondition(event() as? Double == 210)
@@ -223,10 +241,50 @@ struct SystemInputTests {
     precondition(event() as? String == "#ffffff")
     precondition(host.subviews.count == 1 && events.isEmpty)
 
+    host.apply(["kind":"text", "value":"Hello", "placeholder":"Title", "label":"Reminder", "autoCorrect":false])
+    let field = host.widget as! UITextField
+    precondition(field.borderStyle == .roundedRect && field.text == "Hello" && field.placeholder == "Title")
+    precondition(field.autocorrectionType == .no && field.accessibilityLabel == "Reminder")
+    field.text = "Edited"
+    for target in field.allTargets {
+      for action in field.actions(forTarget: target, forControlEvent: .editingChanged) ?? [] {
+        _ = (target.base as? NSObject)?.perform(NSSelectorFromString(action), with: field)
+      }
+    }
+    precondition(event() as? String == "Edited")
+
+    host.apply(["kind":"text", "value":"Read only", "readOnly":true, "keyboardType":"decimal-pad", "textContentType":"password"])
+    precondition(field.keyboardType == .decimalPad && field.textContentType == .password && field.isEnabled)
+    precondition(field.delegate?.textField?(field, shouldChangeCharactersIn: NSRange(location: 0, length: 0), replacementString: "9") == false)
+    host.apply(["kind":"progress", "value":0.75])
+    precondition((host.widget as? UIProgressView)?.progress == 0.75)
+    for value in ["mixed", "false", "true"] {
+      host.apply(["kind":"checkbox", "value":value, "label":"Mark"])
+      let checkbox = host.widget as! UIButton
+      precondition(checkbox.isSelected == (value == "true") && checkbox.configuration?.image?.isSymbolImage == true)
+      for target in checkbox.allTargets {
+        for action in checkbox.actions(forTarget: target, forControlEvent: .primaryActionTriggered) ?? [] {
+          _ = (target.base as? NSObject)?.perform(NSSelectorFromString(action), with: checkbox)
+        }
+      }
+      precondition(event() as? Bool == (value != "true"))
+    }
+    let limited: [[String: Any]] = [["label":"One","value":"one"], ["label":"Two","value":"two","disabled":true]]
+    for kind in ["menu", "inline", "segments"] {
+      host.apply(["kind":kind, "value":"one", "options":limited])
+      switch host.widget {
+      case let button as UIButton:
+        precondition((button.menu!.children.last as! UIAction).attributes.contains(.disabled))
+      case let list as UICollectionView:
+        precondition(list.delegate?.collectionView?(list, shouldSelectItemAt: IndexPath(item: 1, section: 0)) == false)
+      case let segments as UISegmentedControl: precondition(!segments.isEnabledForSegment(at: 1))
+      default: preconditionFailure("Missing native choice")
+      }
+    }
     let pager = makeCarouselPageControl()
-    precondition(pager.allowsContinuousInteraction && pager.hidesForSinglePage && pager.backgroundStyle == .prominent)
+    precondition(pager.allowsContinuousInteraction && pager.hidesForSinglePage && pager.backgroundStyle == .automatic && pager.currentPageIndicatorTintColor == nil)
     configureCarouselPageControl(pager, compact: true)
-    precondition(pager.backgroundStyle == .minimal && pager.allowsContinuousInteraction)
+    precondition(pager.backgroundStyle == .minimal && pager.allowsContinuousInteraction && pager.pageIndicatorTintColor == nil)
     configureCarouselPageControl(pager, compact: false)
     precondition(pager.backgroundStyle == .prominent && pager.pageIndicatorTintColor == nil)
     checkAccent()
@@ -255,12 +313,12 @@ struct SystemInputTests {
     precondition(toggle.onTintColor == nil && host.tintColor == .orange)
     scope.apply(.purple, in: first)
     precondition(action.tintColor == .purple && second.tintColor == .systemTeal)
-    host.controlAccent = .magenta
-    precondition(toggle.onTintColor == .magenta && action.tintColor == .purple)
+    host.tintColor = .magenta
+    precondition(toggle.onTintColor == nil && host.tintColor == .magenta && action.tintColor == .purple)
     host.apply(["kind":"slider","value":0.5])
     let slider = host.widget as! UISlider
-    precondition(slider.minimumTrackTintColor == .magenta && slider.thumbTintColor == nil)
-    host.controlAccent = nil
+    precondition(slider.tintColor == .magenta && slider.minimumTrackTintColor == nil && slider.thumbTintColor == nil)
+    host.tintColor = nil
     precondition(host.tintColor == .purple && slider.minimumTrackTintColor == nil)
     for scheme in ["light", "dark"] {
       host.apply(["kind":"date","presentation":"inline","scheme":scheme,"value":0])
@@ -268,11 +326,11 @@ struct SystemInputTests {
       precondition(date.tintColor == .purple)
       precondition(host.overrideUserInterfaceStyle == (scheme == "dark" ? .dark : .light))
     }
-    host.controlAccent = .red
+    host.tintColor = .red
     host.apply(["kind":"color","value":"#84a2c0"])
     let well = host.widget as! UIColorWell
     let selection = well.selectedColor
-    host.controlAccent = .blue
+    host.tintColor = .blue
     precondition(selection != nil && well.selectedColor == selection)
     nested.apply(.green, in: first)
     scope.apply(.blue, in: first)
@@ -302,29 +360,29 @@ struct SystemInputTests {
     host.apply(["kind":"date","presentation":"compact","scheme":"dark"])
     let picker = host.widget as! UIDatePicker
     precondition(picker.tintColor == .orange)
-    host.controlAccent = ink
+    host.tintColor = ink
     for style in ["inline", "compact"] {
       host.apply(["kind":"date","mode":"datetime","presentation":style,"scheme":"dark","direction":"rtl"])
       precondition(host.widget === picker && picker.semanticContentAttribute == .forceRightToLeft)
-      precondition(rgb(picker.tintColor, dark) == [207,198,255] && rgb(picker.tintColor, high) == [207,198,255])
+      precondition(rgb(picker.tintColor, dark) == [107,81,255] && rgb(picker.tintColor, high) == [107,81,255])
       precondition(rgb(host.tintColor, dark) == [107,81,255] && window.tintColor == .orange)
       host.apply(["kind":"date","mode":"date","presentation":style,"scheme":"light","direction":"ltr"])
       precondition(picker.semanticContentAttribute == .forceLeftToRight && rgb(picker.tintColor, light) == [107,81,255])
     }
-    host.controlAccent = mint
+    host.tintColor = mint
     precondition(rgb(picker.tintColor, dark) == [170,250,225])
-    host.controlAccent = .red
-    precondition(rgb(picker.tintColor, dark) != [255,0,0] && rgb(picker.tintColor, light) == [255,0,0])
+    host.tintColor = .red
+    precondition(rgb(picker.tintColor, dark) == [255,0,0] && rgb(picker.tintColor, light) == [255,0,0])
     host.apply(["kind":"date","mode":"time","presentation":"inline","scheme":"dark"])
     precondition(rgb(picker.tintColor, dark) == [255,0,0])
     host.apply(["kind":"date","mode":"date","presentation":"wheels","scheme":"dark"])
     precondition(rgb(picker.tintColor, dark) == [255,0,0])
     host.apply(["kind":"date","mode":"date","presentation":"compact","scheme":"dark"])
-    host.controlAccent = nil
+    host.tintColor = nil
     precondition(picker.tintColor == .orange)
     window.tintColor = mint
     precondition(picker.tintColor == mint)
-    print("Passed dynamic calendar tint for inline and compact, both appearances and contrast traits, RTL, time, wheels and restored inheritance.")
+    print("Passed unmodified calendar tint for inline and compact, both appearances and contrast traits, RTL, time, wheels and restored inheritance.")
   }
 
   private static func rgb(_ color: UIColor, _ traits: UITraitCollection) -> [Int] {

@@ -1,9 +1,12 @@
+import { getNativeCapabilities } from '@thestralui/constants'
 import { getVariableValue, normalizeColor, useTheme } from '@thestralui/core'
-import { Platform, processColor, type ViewStyle } from 'react-native'
+import { processColor, type ViewStyle } from 'react-native'
 import type { GlassProps } from './types'
 
-export function useSystemAccent() {
-  const accent = useTheme().accent?.val
+export function useSystemAccent(fallback = true) {
+  const theme = useTheme()
+  const accent =
+    theme.accent?.val ?? (fallback ? theme['accent-background']?.val : undefined)
   return accent == null ? undefined : (processColor(accent) ?? undefined)
 }
 
@@ -39,5 +42,4 @@ export function nativeGlassLayout(style: ViewStyle, button = false): ViewStyle {
   return frame
 }
 
-export const isSystemGlassPlatform = () =>
-  Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) >= 26
+export const isSystemGlassPlatform = () => getNativeCapabilities().liquidGlassActive

@@ -20,7 +20,7 @@ type MenuViewProps = {
 }
 
 describe('native menu adapters', () => {
-  test('a mounted menu picks up an adapter registered after its first render', async () => {
+  test('an unregistered native menu fails fast and a linked menu mounts its native trigger', async () => {
     const { Menu } = createNativeMenu('Menu')
     const menu = () => (
       <Menu>
@@ -35,15 +35,18 @@ describe('native menu adapters', () => {
       </Menu>
     )
     let renderer: TestRenderer.ReactTestRenderer
-    await act(async () => {
-      renderer = TestRenderer.create(menu())
-    })
-    expect(renderer!.toJSON()).toBeNull()
+    await expect(
+      act(async () => {
+        renderer = TestRenderer.create(menu())
+      })
+    ).rejects.toThrow(/Missing native module NativeMenuAdapter/)
     function MenuView({ children }: { children?: ReactNode }) {
       return <>{children}</>
     }
     registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView }))
-    await act(async () => renderer!.update(menu()))
+    await act(async () => {
+      renderer = TestRenderer.create(menu())
+    })
     expect(renderer!.root.findByType(View).props.testID).toBe('late-menu-trigger')
     await act(async () => renderer!.unmount())
   })
@@ -125,3 +128,47 @@ describe('native menu adapters', () => {
     expect(onCheckedChange).toHaveBeenCalledWith(false)
   })
 })
+
+test.each(['press', 'longPress'] as const)(
+  'native %s menus mount the configured host without a second drawn panel',
+  async (mode) => {
+    const { Menu } = await import('@thestralui/menu')
+    const { ContextMenu } = await import('@thestralui/context-menu')
+    const Root = mode === 'press' ? Menu : ContextMenu
+    const select = vi.fn()
+    const MenuView = vi.fn(({ children }: MenuViewProps) => <>{children}</>)
+    registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView }))
+    let tree!: TestRenderer.ReactTestRenderer
+    await act(async () => {
+      tree = TestRenderer.create(
+        <Root native>
+          <Root.Trigger>
+            <View testID="open-menu" />
+          </Root.Trigger>
+          <Root.Portal>
+            <Root.Content>
+              <Root.Item key="archive" onSelect={select}>
+                <Root.ItemTitle>Archive</Root.ItemTitle>
+              </Root.Item>
+            </Root.Content>
+          </Root.Portal>
+        </Root>
+      )
+    })
+    try {
+      expect(tree.root.findAllByType(MenuView)).toHaveLength(1)
+      const props = MenuView.mock.lastCall![0]
+      expect(!!props.shouldOpenOnLongPress).toBe(mode === 'longPress')
+      expect(props.actions).toEqual([
+        expect.objectContaining({ id: 'archive', title: 'Archive' }),
+      ])
+      expect(tree.root.findAllByType(View).map((node) => node.props.testID)).toEqual([
+        'open-menu',
+      ])
+      props.onPressAction?.({ nativeEvent: { event: 'archive' } })
+      expect(select).toHaveBeenCalledOnce()
+    } finally {
+      await act(async () => tree.unmount())
+    }
+  }
+)

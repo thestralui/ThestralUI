@@ -498,16 +498,31 @@ class MaterialSliderAccessibilityTest {
             val reader = requireNotNull(slider.accessibilityNodeProvider)
             val thumb = requireNotNull(reader.createAccessibilityNodeInfo(0))
             assertTrue(thumb.isImportantForAccessibility)
-            assertTrue(thumb.contentDescription.toString().contains(channel))
+            val name = slider.context.getString(listOf(R.string.thestral_color_red, R.string.thestral_color_green, R.string.thestral_color_blue)[index])
+            assertTrue(thumb.contentDescription.toString().contains(name))
             assertTrue(thumb.actionList.contains(ACTION_SET_PROGRESS))
             assertEquals(0f, thumb.rangeInfo!!.min, 0f)
             assertEquals(255f, thumb.rangeInfo!!.max, 0f)
             fun checkTarget() {
               val bounds = Rect()
               reader.createAccessibilityNodeInfo(0)!!.getBoundsInScreen(bounds)
-              val minimum = (48 * slider.resources.displayMetrics.density).roundToInt()
-              assertTrue("$channel at ${slider.value} has clipped thumb $bounds",
-                bounds.width() >= minimum && bounds.height() >= minimum)
+              val stock = com.google.android.material.slider.Slider(slider.context).apply {
+                this.layoutDirection = slider.layoutDirection
+                valueTo = slider.valueTo
+                stepSize = slider.stepSize
+                value = slider.value
+              }
+              val parent = slider.parent as android.view.ViewGroup
+              parent.addView(stock, slider.width, slider.height)
+              try {
+                val exact = View.MeasureSpec.EXACTLY
+                stock.measure(View.MeasureSpec.makeMeasureSpec(slider.width, exact),
+                  View.MeasureSpec.makeMeasureSpec(slider.height, exact))
+                stock.layout(slider.left, slider.top, slider.right, slider.bottom)
+                val expected = Rect()
+                requireNotNull(stock.accessibilityNodeProvider).createAccessibilityNodeInfo(0)!!.getBoundsInScreen(expected)
+                assertEquals("Stock $channel thumb geometry at ${slider.value}", expected, bounds)
+              } finally { parent.removeView(stock) }
             }
             checkTarget()
             assertTrue(reader.setAmount(0f))

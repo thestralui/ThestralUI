@@ -1,12 +1,13 @@
 import { type ComponentType, type PropsWithChildren, type ReactElement, type ReactNode } from 'react';
-import type { useNavigationFont } from './navigationTypography.js';
 import type { SearchBarProps } from 'react-native-screens';
 import type { SFSymbol } from 'sf-symbols-typescript';
 import type { createNativeNavigationTheme } from './index.js';
 type Host<Props = object> = ComponentType<PropsWithChildren<Props>>;
-type FontStyle = ReturnType<typeof useNavigationFont>;
+type FontStyle = {
+    color?: string;
+};
 type TintStyle = {
-    color: string;
+    color?: string;
     backgroundColor?: string;
     shadowColor?: 'transparent';
 };
@@ -20,14 +21,15 @@ type ToolbarHost = Host<{
     tintColor?: string;
 }> & {
     Button: Host<Action & {
-        style: FontStyle;
+        style?: FontStyle;
         accessibilityLabel: string;
         selected?: boolean;
         separateBackground?: boolean;
         hidesSharedBackground?: boolean;
     }>;
     Menu: Host<{
-        style: FontStyle;
+        disabled?: boolean;
+        style?: FontStyle;
         title: string;
         accessibilityLabel: string;
         icon?: SFSymbol;
@@ -51,7 +53,7 @@ type ScreenHost = Host<{
 }> & {
     BackButton: ComponentType<{
         hidden: boolean;
-        displayMode: 'minimal';
+        displayMode?: 'minimal';
         children?: string;
     }>;
 };
@@ -64,7 +66,6 @@ export interface NavigationStackHosts {
         screenOptions: {
             headerShown: boolean;
             gestureEnabled: boolean;
-            headerBackButtonDisplayMode: 'minimal';
             animation: 'none' | 'fade' | 'default';
         };
     }> & {
@@ -74,8 +75,8 @@ export interface NavigationStackHosts {
             transparent?: boolean;
         }>;
         Title: Host<{
-            style: FontStyle;
-            largeStyle: FontStyle;
+            style?: FontStyle;
+            largeStyle?: FontStyle;
             large: boolean;
             asChild?: boolean;
         }>;

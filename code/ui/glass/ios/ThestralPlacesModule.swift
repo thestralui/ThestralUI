@@ -14,6 +14,7 @@ public final class ThestralPlacesModule: Module {
     View(ServiceButtonView.self) {
       Events("onActivate")
       Prop("kind") { (view, kind: String) in view.kind = kind }
+      Prop("preferredHeight") { (view, height: CGFloat?) in view.preferredHeight = height }
       Prop("enabled") { (view, enabled: Bool) in view.enabled = enabled }
       Prop("appearance") { (view, value: String?) in
         view.overrideUserInterfaceStyle = value == "dark" ? .dark : value == "light" ? .light : .unspecified
@@ -24,7 +25,11 @@ public final class ThestralPlacesModule: Module {
     View(PlaceMapView.self) {
       Events("onSelectPlace", "onClusterCounts")
       Prop("places") { (view, places: [[String: Any]]) in view.places.updatePlaces(places) }
+      Prop("zoomOnCluster") { (view, value: Bool?) in view.places.zoomOnCluster = value == true }
       Prop("clusterLabels") { (view, labels: [String: String]?) in view.places.updateClusterLabels(labels ?? [:]) }
+      Prop("showsPointsOfInterest") { (view, show: Bool?) in
+        view.map.pointOfInterestFilter = show == false ? .excludingAll : nil
+      }
       Prop("camera") { (view, camera: [String: Double]) in view.updateCamera(camera) }
       Prop("identifier") { (view, value: String?) in view.map.accessibilityIdentifier = value }
       Prop("mapLabel") { (view, value: String?) in view.map.accessibilityLabel = value }
@@ -38,12 +43,16 @@ public final class ThestralPlacesModule: Module {
     AsyncFunction("signIn") { (promise: Promise) in self.start(.signIn, promise) }.runOnQueue(.main)
     AsyncFunction("addPass") { (url: String?, promise: Promise) in self.start(.wallet(url), promise) }.runOnQueue(.main)
     AsyncFunction("choosePhoto") { (promise: Promise) in self.start(.photo, promise) }.runOnQueue(.main)
-    Function("canPay") { PKPaymentAuthorizationController.canMakePayments(usingNetworks: ApplePayment.networks) }
-    AsyncFunction("startPayment") { (input: [String: String], promise: Promise) in
+    Function("canPay") { (supported: [String]?) -> Bool in
+      let networks = ApplePayment.networks(supported)
+      return !networks.isEmpty && PKPaymentAuthorizationController.canMakePayments(usingNetworks: networks)
+    }
+    AsyncFunction("startPayment") { (input: [String: Any], promise: Promise) in
       MainActor.assumeIsolated {
         guard self.session == nil, self.payment == nil, let window = Utilities.keyWindow(),
-              PKPaymentAuthorizationController.canMakePayments(usingNetworks: ApplePayment.networks),
-              let request = ApplePayment.request(input) else {
+              let request = ApplePayment.request(input.compactMapValues { $0 as? String },
+                                                 supportedNetworks: input["supportedNetworks"] as? [String]),
+              PKPaymentAuthorizationController.canMakePayments(usingNetworks: request.supportedNetworks) else {
           promise.reject("ERR_PAYMENT_UNAVAILABLE", "Apple Pay is unavailable for this request."); return
         }
         let session = ApplePaymentSession(request: request, window: window,
@@ -52,10 +61,20 @@ public final class ThestralPlacesModule: Module {
         session.present()
       }
     }.runOnQueue(.main)
-    AsyncFunction("finishPayment") { (id: String, accepted: Bool) -> Bool in
+    AsyncFunction("finishPayment") { (id: String, accepted: Bool, promise: Promise) in
       MainActor.assumeIsolated {
-        guard let current = self.payment, id == current.id else { return false }
-        return current.complete(accepted)
+        guard let current = self.payment else { promise.resolve(false); return }
+        let outcome = current.attempts.finish(id, accepted: accepted) { next in
+          if let next { promise.resolve(next) }
+          else { promise.resolve(false) }
+        }
+        if outcome != .waiting { promise.resolve(outcome == .accepted) }
+      }
+    }.runOnQueue(.main)
+    AsyncFunction("cancelPayment") { (id: String) in
+      MainActor.assumeIsolated {
+        guard let current = self.payment, id == current.attempts.merchantID else { return }
+        current.close()
       }
     }.runOnQueue(.main)
     OnDestroy { DispatchQueue.main.async { self.session?.cancel(); self.payment?.close() } }
@@ -78,6 +97,7 @@ public final class ThestralPlacesModule: Module {
 final class ServiceButtonView: ExpoView {
   let onActivate = EventDispatcher()
   var kind = "", enabled = true
+  var preferredHeight: CGFloat?
   var identifier: String?
   private var signature = ""
   private var control: UIControl?
@@ -90,7 +110,7 @@ final class ServiceButtonView: ExpoView {
       control?.removeFromSuperview()
       switch kind {
       case "applePay":
-        control = PKPaymentButton(paymentButtonType: .plain, paymentButtonStyle: lightInk ? .white : .black)
+        control = PKPaymentButton(paymentButtonType: .plain, paymentButtonStyle: .automatic)
       case "appleSignIn":
         control = ASAuthorizationAppleIDButton(type: .signIn, style: lightInk ? .white : .black)
       case "appleWallet":
@@ -104,7 +124,11 @@ final class ServiceButtonView: ExpoView {
       }
     }
     control?.accessibilityIdentifier = identifier
-    if let control { setServiceButtonEnabled(control, enabled) }
+    if let control {
+      setServiceButtonEnabled(control, enabled)
+      let height = preferredHeight ?? control.intrinsicContentSize.height
+      if height > 0 { setStyleSize(nil, height: NSNumber(value: Double(height))) }
+    }
   }
 
   @objc private func activate() { if enabled { onActivate() } }
@@ -159,8 +183,13 @@ final class PlaceMapView: ExpoView {
           let zoom = camera["zoom"], zoom.isFinite else { return }
     let coordinate = CLLocationCoordinate2D(latitude: lat, longitude: lon)
     guard CLLocationCoordinate2DIsValid(coordinate) else { return }
-    let span = min(179, Double(map.bounds.width) * 360 / (256 * pow(2, max(1, min(19, zoom)))))
-    map.setRegion(MKCoordinateRegion(center: coordinate, span: MKCoordinateSpan(latitudeDelta: max(0.00001, min(170, span * cos(lat * .pi / 180) * Double(map.bounds.height / map.bounds.width))), longitudeDelta: span)), animated: false)
+    let center = MKMapPoint(coordinate)
+    let scale = MKMapSize.world.width / (256 * pow(2, max(1, min(19, zoom))))
+    let width = Double(map.bounds.width) * scale
+    let height = Double(map.bounds.height) * scale
+    guard width > 0, height > 0 else { return }
+    map.setVisibleMapRect(MKMapRect(x: center.x - width / 2, y: center.y - height / 2,
+                                    width: width, height: height), animated: false)
   }
 }
 
@@ -226,7 +255,7 @@ final class PairedPhotoView: ExpoView {
 @MainActor
 private final class PlaceServiceSession: NSObject, ASAuthorizationControllerDelegate,
     ASAuthorizationControllerPresentationContextProviding, PHPickerViewControllerDelegate,
-    UIDocumentPickerDelegate, @preconcurrency PKAddPassesViewControllerDelegate, UIAdaptivePresentationControllerDelegate {
+    UIDocumentPickerDelegate, @preconcurrency PKAddPassesViewControllerDelegate {
   enum Kind { case signIn, wallet(String?), photo }
   private var promise: Promise?
   private weak var host: UIViewController?
@@ -285,7 +314,6 @@ private final class PlaceServiceSession: NSObject, ASAuthorizationControllerDele
     }
     presented = controller
     host.present(controller, animated: true)
-    controller.presentationController?.delegate = self
   }
   func cancel() {
     authorization?.cancel()
@@ -348,7 +376,6 @@ private final class PlaceServiceSession: NSObject, ASAuthorizationControllerDele
     controller.dismiss(animated: true)
     finish(importedPass.map { PKPassLibrary().containsPass($0) } ?? false)
   }
-  func presentationControllerDidDismiss(_ presentationController: UIPresentationController) { finish(nil) }
 
   private func finish(_ value: Any?) {
     guard let pending = promise else { return }

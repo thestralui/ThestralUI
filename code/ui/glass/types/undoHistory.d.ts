@@ -1,7 +1,7 @@
 type Direction = 'undo' | 'redo';
 export interface NativeHistory {
-    register: (id: number, title: string) => void;
-    perform: (direction: Direction) => void;
+    register: (id: number, title: string) => void | Promise<boolean>;
+    perform: (direction: Direction, id: number) => void | Promise<boolean>;
     subscribe: (fn: (id: number, direction: Direction) => void) => () => void;
     clear: () => void;
 }

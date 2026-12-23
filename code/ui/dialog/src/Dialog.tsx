@@ -1,3 +1,4 @@
+import { guardDrawnControl } from '@thestralui/constants'
 import {
   Adapt,
   AdaptParent,
@@ -41,6 +42,7 @@ import {
   PortalItem,
   resolveViewZIndex,
 } from '@thestralui/portal'
+import { SystemPresentation } from '@thestralui/sheet/system-presentation'
 import { RemoveScroll } from '@thestralui/remove-scroll'
 import type { YStackProps } from '@thestralui/stacks'
 import { ButtonNestingContext, YStack } from '@thestralui/stacks'
@@ -61,6 +63,10 @@ export type DialogScopes = string
 type ScopedProps<P> = P & { scope?: DialogScopes }
 
 type DialogProps = ScopedProps<{
+  /** Host the content in the platform's own presentation window. */
+  native?: boolean
+  /** Allow dismissal from system Back and outside taps. */
+  cancelable?: boolean
   children?: React.ReactNode
   open?: boolean
   defaultOpen?: boolean
@@ -86,6 +92,8 @@ type DialogProps = ScopedProps<{
 }>
 
 type DialogContextValue = {
+  native?: boolean
+  cancelable?: boolean
   forceMount?: boolean
   keepChildrenMounted?: boolean
   disableRemoveScroll?: boolean
@@ -260,6 +268,7 @@ const DialogPortal = createRefComponent<ThestralUIElement, DialogPortalProps>(
       </StackZIndexContext>
     )
 
+    if (context.native) return contents
     const framedContents =
       !isVisible && !keepMounted && !isAdapted ? null : (
         <LayoutMeasurementController disable={!context.open}>
@@ -428,9 +437,13 @@ const DialogOverlay = createStyledHOC(
     const context = useDialogContext(scope)
     const { forceMount = context.forceMount, ...overlayProps } = props
     const isAdapted = useAdaptIsActive(context.adaptScope)
-    const presence = useDialogPartPresence(context, isAdapted, forceMount)
+    const presence = useDialogPartPresence(
+      context,
+      isAdapted || !!context.native,
+      forceMount
+    )
 
-    if ((!forceMount && isAdapted) || !presence.shouldRender) {
+    if (context.native || (!forceMount && isAdapted) || !presence.shouldRender) {
       return null
     }
 
@@ -526,6 +539,33 @@ const DialogContent = createStyledHOC(
       reporter.onExitComplete
     )
 
+    if (context.native) {
+      if (!presence.shouldRender) return null
+      return (
+        <SystemPresentation
+          kind="dialog"
+          open={!!context.open}
+          onOpenChange={context.onOpenChange}
+          dismissible={context.cancelable}
+          dismissOnOverlayPress={context.cancelable}
+          onDismiss={presence.onExitComplete}
+          onAppear={reporter.onEnterComplete}
+          label={props['aria-label'] ?? props.accessibilityLabel}
+        >
+          <YStack ref={forwardedRef} testID={props.testID} accessibilityViewIsModal>
+            {props.children}
+          </YStack>
+        </SystemPresentation>
+      )
+    }
+    if (
+      !guardDrawnControl(
+        'Dialog',
+        'same-style Dialog',
+        context.native ? 'native' : 'same-style'
+      )
+    )
+      return null
     const Content = context.modal ? DialogContentModal : DialogContentNonModal
     const contents = (
       <Content
@@ -1030,6 +1070,8 @@ const Dialog = withStaticProperties(
       defaultOpen = false,
       onOpenChange,
       modal = true,
+      native = false,
+      cancelable = true,
       keepChildrenMounted,
       disableRemoveScroll = false,
       onAnimationComplete,
@@ -1058,8 +1100,8 @@ const Dialog = withStaticProperties(
       onChange: onOpenChange,
     })
 
-    useDialogBack(!!open && modal, setOpen)
-    useNativeFocusReturn(open, triggerRef)
+    useDialogBack(!!open && modal && !native, setOpen, cancelable)
+    useNativeFocusReturn(!!open || presentPartCount > 0, triggerRef)
 
     const onOpenToggle = React.useCallback(() => {
       setOpen((prevOpen) => !prevOpen)
@@ -1076,6 +1118,8 @@ const Dialog = withStaticProperties(
 
     const context = {
       dialogScope: scope,
+      native: !isWeb && native,
+      cancelable,
       adaptScope,
       triggerRef,
       contentRef,

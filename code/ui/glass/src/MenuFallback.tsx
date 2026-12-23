@@ -1,3 +1,5 @@
+import { getNativeCapabilities } from '@thestralui/constants'
+import { useDrawnControl } from './drawnDesign'
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { AccessibilityActionEvent } from 'react-native'
 import { isAndroid, isWeb } from '@thestralui/core'
@@ -17,7 +19,12 @@ type TriggerProps = {
   onContextMenu?: (event: { preventDefault: () => void }) => void
 }
 
-export function MenuFallback({
+export function MenuFallback(props: Parameters<typeof MenuFallbackContent>[0]) {
+  if (!useDrawnControl('PullDownButton', 'MenuFallback')) return null
+  return <MenuFallbackContent {...props} />
+}
+
+function MenuFallbackContent({
   button,
   children,
 }: {
@@ -101,7 +108,7 @@ export function MenuFallback({
             // The chosen action can immediately open another Material sheet.
             // Register before dispatch so its first attachment owns the return.
             if (isAndroid && selected) {
-              const host = (globalThis as any).expo?.modules?.ThestralMaterial
+              const host = getNativeCapabilities().modules.ThestralMaterial
               void host?.prepareMenuReturn?.(anchorID).catch(() => {})
             }
             setOpen(false)

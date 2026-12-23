@@ -57,9 +57,18 @@ test('map tiles wrap the date line, clamp to the poles and reject invalid places
   expect(mapPoint(90, 180, 1)).toEqual(mapPoint(90, -180, 1))
   expect(mapPoint(0, 0, 1)).toEqual({ x: 256, y: 256 })
   expect(mapZoom(30)).toBe(19)
-  expect(tileWindow(-256, -256, 512, 512, 1).map((t) => t.uri)).toEqual([
-    'https://tile.openstreetmap.org/1/1/0.png',
-    'https://tile.openstreetmap.org/1/0/0.png',
+  expect(
+    tileWindow(
+      -256,
+      -256,
+      512,
+      512,
+      1,
+      (z, x, y) => `https://tiles.example.org/${z}/${x}/${y}.png`
+    ).map((t) => t.uri)
+  ).toEqual([
+    'https://tiles.example.org/1/1/0.png',
+    'https://tiles.example.org/1/0/0.png',
   ])
   expect(validMarker({ id: 'bad', title: 'Bad', latitude: 91, longitude: 0 })).toBe(false)
 })

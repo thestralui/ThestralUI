@@ -27,14 +27,26 @@ type TabButtonProps = {
 }
 type Host<Props = object> = ComponentType<PropsWithChildren<Props>>
 
+export type TabBarProps = {
+  state: { index: number; routes: readonly { key: string; name: string }[] }
+  emitter: {
+    emit(event: { type: 'tabPress'; target: string; canPreventDefault: true }): {
+      defaultPrevented: boolean
+    }
+  }
+  navigateToTab(key: string): void
+  insets: { bottom: number }
+}
+
 /** Structural contracts for the two navigators and their direct route declarations. */
 export interface TabRouter {
   Tabs: Host<{
     activityEnabled: boolean
-    tabBar?: () => null
+    tabBar?: (props: TabBarProps) => ReactNode
     screenOptions: {
       headerShown: false
       animation: 'none'
+    } & Partial<{
       tabBarAllowFontScaling: boolean
       tabBarStyle: StyleProp<ViewStyle>
       tabBarLabelPosition: 'below-icon'
@@ -43,7 +55,7 @@ export interface TabRouter {
       tabBarLabel: (state: { color: ColorValue | null; children: string }) => ReactNode
       tabBarActiveTintColor: string
       tabBarInactiveTintColor: string
-    }
+    }>
   }> & {
     Screen: ComponentType<{
       name: string
@@ -61,20 +73,22 @@ export interface TabRouter {
   NativeTabs: Host<{
     hidden: boolean
     activityEnabled: boolean
-    sidebarAdaptable: boolean
-    labelStyle: Pick<TextStyle, 'fontFamily' | 'fontSize' | 'fontWeight'>
-    minimizeBehavior: 'automatic' | 'onScrollDown' | 'onScrollUp' | 'never'
-    tintColor: string
-    unstable_nativeProps: { direction?: 'rtl' | 'ltr'; colorScheme: 'light' | 'dark' }
+    sidebarAdaptable?: boolean
+    labelStyle?: Pick<TextStyle, 'fontFamily' | 'fontSize' | 'fontWeight'>
+    minimizeBehavior?: 'automatic' | 'onScrollDown' | 'onScrollUp' | 'never'
+    tintColor?: string
+    unstable_nativeProps: { direction?: 'rtl' | 'ltr' }
   }> & {
     BottomAccessory?: Host
     Trigger: Host<{
       name: string
       unstable_nativeProps?: {
         ios: {
-          role: 'search'
-          systemItem: 'search'
-          automaticallyActivatesSearch: boolean
+          standardAppearance?: undefined
+          scrollEdgeAppearance?: undefined
+          role?: 'search'
+          systemItem?: 'search'
+          automaticallyActivatesSearch?: boolean
         }
       }
       testID?: string

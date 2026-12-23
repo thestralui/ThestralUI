@@ -7,6 +7,9 @@
 import type { ComponentType } from 'react'
 
 const loaders: Record<string, () => ComponentType<any>> = {
+  NativeControlsCases: () =>
+    require('../../visual/native/NativeControlsCases').NativeControlsCases,
+  NativeVisualCases: () => require('../../visual/native/VisualCases').NativeVisualCases,
   AlertDialogFixture: () => require('../families/AlertDialogFixture').AlertDialogFixture,
   KeyboardAvoidingViewFixture: () =>
     require('../families/KeyboardAvoidingViewFixture').KeyboardAvoidingViewFixture,

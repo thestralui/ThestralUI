@@ -167,3 +167,15 @@ test('navigation observes a restored editor through dismissal without taking own
     vi.unstubAllGlobals()
   }
 })
+
+// Each fixture models a separate activity launch with its own native registry.
+vi.mock('@thestralui/constants', async (load) => {
+  const actual = await load<typeof import('@thestralui/constants')>()
+  return {
+    ...actual,
+    getNativeCapabilities: () => ({
+      ...actual.getNativeCapabilities(),
+      modules: (globalThis as any).expo?.modules ?? {},
+    }),
+  }
+})

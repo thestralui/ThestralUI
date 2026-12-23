@@ -44,7 +44,7 @@ struct SystemSliderDomainTests {
         }
       }
       host.apply(config)
-      precondition(slider.value == start + (end - start) * 0.25, "A refused edit must restore the controlled position")
+      precondition(slider.value == start + (end - start) * 0.25, "A refused edit must restore the controlled position for \(low)...\(high) got \(slider.value) expected \(start + (end-start)*0.25)")
       print("checked", low, high, "native", start, end)
     }
     print("Finite slider domain failures", failures)

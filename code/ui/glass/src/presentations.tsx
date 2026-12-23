@@ -1,16 +1,7 @@
 'use client'
 
 import { getVariableValue, useTheme, useThemeScheme } from '@thestralui/core'
-import {
-  createContext,
-  useContext,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type Context,
-  type PropsWithChildren,
-} from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react'
 import { getDirectShare, getSystemPresentation, getWindowAlert } from './presentationHost'
 import { useControlTypography } from './useControlTypography'
 import { PresentationSurface } from './PresentationSurface'
@@ -22,26 +13,8 @@ import type {
   ShareResult,
 } from './presentationTypes'
 
-// Providers and hooks can enter through different module formats in the same app.
-const contextKey = Symbol.for('@thestralui/glass/presentation-context/4')
-const shared = globalThis as typeof globalThis & {
-  [contextKey]?: Context<PresentationActions | null>
-}
-const PresentationContext = (shared[contextKey] ??=
-  createContext<PresentationActions | null>(null))
-
-function checkDialog(request: AlertRequest) {
-  if (!request.actions.length) throw new Error('A dialog needs at least one action.')
-  if (new Set(request.actions.map((action) => action.id)).size !== request.actions.length)
-    throw new Error('Dialog action IDs must be unique.')
-  if (request.actions.filter((action) => action.role === 'cancel').length > 1)
-    throw new Error('A dialog can have one cancel action.')
-  if (
-    new Set(request.fields?.map((field) => field.id)).size !==
-    (request.fields?.length ?? 0)
-  )
-    throw new Error('Alert field IDs must be unique.')
-}
+import { checkDialog, PresentationContext } from './presentationContext'
+export { useActionPresentation } from './presentationContext'
 
 export function ActionPresentationProvider({ children }: PropsWithChildren) {
   const { token: title } = useControlTypography('title')
@@ -85,15 +58,14 @@ export function ActionPresentationProvider({ children }: PropsWithChildren) {
       if (!mounted.current) return { action: null, values: {} }
       checkDialog(request)
       const system = getSystemPresentation()
-      if (system) {
-        const nativeRequest = request.fields?.length
-          ? { ...request, fieldTypography: body }
-          : request
-        return showSystem(() => system[kind](nativeRequest))
-      }
-      const alert =
-        kind === 'alert' &&
-        getWindowAlert(request, scheme === 'dark', actionColor, { title, body, label })
+      if (system) return showSystem(() => system[kind](request))
+      const alert = getWindowAlert(
+        request,
+        scheme === 'dark',
+        actionColor,
+        { title, body, label },
+        kind
+      )
       if (alert) return showSystem(alert)
       return new Promise<DialogResult>((resolve) => {
         const surface: Presentation = {
@@ -161,10 +133,4 @@ export function ActionPresentationProvider({ children }: PropsWithChildren) {
       {visible && <PresentationSurface key={visible.id} presentation={visible.surface} />}
     </PresentationContext.Provider>
   )
-}
-
-export function useActionPresentation(): PresentationActions {
-  const actions = useContext(PresentationContext)
-  if (!actions) throw new Error('Wrap your application in ActionPresentationProvider.')
-  return actions
 }

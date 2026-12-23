@@ -14,12 +14,9 @@ test('the drag-aware Material frame preserves the sheet ref and the original lay
   vi.stubGlobal('expo', {
     modules: {
       ThestralMaterial: {
-        sheetFrameAvailable: true,
-        sheetBackdropBoundsAvailable: true,
         sheetLayout: {
           maxWidth: 640,
           addsNavigationInset: true,
-          supportsInitialExpansion: true,
         },
       },
     },
@@ -59,12 +56,23 @@ test('the drag-aware Material frame preserves the sheet ref and the original lay
     expect(
       frame.findByType('MaterialSheetBackdropAnchor' as any).props.startExpanded
     ).toBe(true)
-    expect(frame.props.accessibilityLabel).toBe('Filters')
+    expect(frame.props.accessibilityLabel).toBeUndefined()
+    expect(
+      tree.root.findByType('MaterialSheetBackdropAnchor' as any).props.paneTitle
+    ).toBe('Filters')
     expect(frame.props.accessibilityViewIsModal).toBe(true)
-    expect(frame.props.importantForAccessibility).toBe('no-hide-descendants')
+    expect(frame.props.importantForAccessibility).toBeUndefined()
+    expect(frame.findByType('MaterialSheetBackdropAnchor' as any).props).toMatchObject({
+      disableDrag: false,
+      cancelable: true,
+      hideable: true,
+      dismissOnTouchOutside: true,
+    })
     await act(async () => tree.root.findByType(Host).props.onDidAppear())
     expect(frame.props.importantForAccessibility).toBeUndefined()
-    expect(frame.findByType('MaterialSheetBackdropAnchor' as any).parent).toBe(frame)
+    let parent = frame.findByType('MaterialSheetBackdropAnchor' as any).parent
+    while (parent && typeof parent.type !== 'string') parent = parent.parent
+    expect(parent).toBe(frame)
     expect(ref).toHaveBeenLastCalledWith(native)
   } finally {
     await act(async () => tree?.unmount())

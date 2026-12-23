@@ -1150,3 +1150,15 @@ test.each(['drag', 'caller', 'selection', 'reader'] as const)(
     }
   }
 )
+
+// Each fixture models a separate activity launch with its own native registry.
+vi.mock('@thestralui/core', async (load) => {
+  const actual = await load<typeof import('@thestralui/core')>()
+  return {
+    ...actual,
+    getNativeCapabilities: () => ({
+      ...actual.getNativeCapabilities(),
+      modules: (globalThis as any).expo?.modules ?? {},
+    }),
+  }
+})

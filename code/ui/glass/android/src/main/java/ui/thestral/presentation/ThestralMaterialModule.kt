@@ -1,6 +1,9 @@
 package ui.thestral.presentation
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.DialogInterface
+import android.content.Intent
 import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
@@ -47,16 +50,6 @@ class MaterialAlertRequest : Record {
   @Field var typography: DialogTypography? = null
 }
 
-/** Android uses light system ink above a floating dimming window that stops below the status bar. */
-internal fun protectFloatingStatusContrast(window: Window?, lightUnderlay: Boolean) {
-  if (!lightUnderlay || window == null) return
-  val layout = window.attributes
-  if (layout.height != WindowManager.LayoutParams.MATCH_PARENT &&
-    layout.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND != 0 && layout.dimAmount < 0.56f) {
-    window.setDimAmount(0.56f)
-  }
-}
-
 @Suppress("DEPRECATION")
 internal fun showMaterialAlert(dialog: AlertDialog, activityDecor: View) {
   val token = (activityDecor.layoutParams as? WindowManager.LayoutParams)?.token
@@ -65,12 +58,9 @@ internal fun showMaterialAlert(dialog: AlertDialog, activityDecor: View) {
       it.hasWindowFocus() && (it.layoutParams as? WindowManager.LayoutParams)?.token == token
     } ?: activityDecor
   } else activityDecor
-  val lightUnderlay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-    (underlay.windowInsetsController?.systemBarsAppearance ?: 0) and WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS != 0
-  } else underlay.systemUiVisibility and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR != 0
   dialog.show()
   dialog.window?.decorView?.let { matchStatusBarForeground(underlay, it) }
-  protectFloatingStatusContrast(dialog.window, lightUnderlay)
+
 }
 
 private fun AlertDialog.prepareAlertActions(cancel: View?) {
@@ -79,18 +69,7 @@ private fun AlertDialog.prepareAlertActions(cancel: View?) {
   (findViewById<View>(androidx.appcompat.R.id.buttonPanel) as? ScrollView)?.isFocusable = false
   if (cancel == null) return
   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) cancel.isFocusedByDefault = true
-  val confirm = getButton(DialogInterface.BUTTON_POSITIVE) ?: return
-  val bar = confirm.parent as? LinearLayout ?: return
-  if (confirm === cancel || cancel.parent !== bar) return
 
-  // AppCompat reverses the children whenever the bar stacks or unstacks.
-  // Keep the real confirmation button last, including after a width change.
-  bar.viewTreeObserver.addOnPreDrawListener {
-    if (bar.indexOfChild(confirm) < bar.indexOfChild(cancel)) {
-      confirm.bringToFront()
-      false
-    } else true
-  }
 }
 
 internal fun createMaterialAlert(
@@ -99,13 +78,7 @@ internal fun createMaterialAlert(
   cancelIndex: Int,
   finish: (AlertDialog, Int?) -> Unit
 ): AlertDialog {
-  val positiveIndex = labels.indices.lastOrNull { it != cancelIndex } ?: cancelIndex
-  val negativeIndex = if (cancelIndex >= 0) cancelIndex else labels.indices.lastOrNull { it != positiveIndex }
-  fun buttonFor(index: Int) = when (index) {
-    positiveIndex -> DialogInterface.BUTTON_POSITIVE
-    negativeIndex -> DialogInterface.BUTTON_NEGATIVE
-    else -> DialogInterface.BUTTON_NEUTRAL
-  }
+  fun buttonFor(index: Int) = alertButton(labels.size, cancelIndex, index)
   labels.forEachIndexed { index, label ->
     when (buttonFor(index)) {
       DialogInterface.BUTTON_POSITIVE -> builder.setPositiveButton(label, null)
@@ -116,13 +89,13 @@ internal fun createMaterialAlert(
   var selected: Int? = null
   val dialog = builder.create()
   dialog.create()
+  dialog.guardActionButtons()
   dialog.prepareAlertActions(if (cancelIndex in labels.indices) dialog.getButton(buttonFor(cancelIndex)) else null)
-  dialog.window?.guardSingleTouch()
   // AppCompat normally posts the click and dismissal as separate messages.
   // A second queued button must never turn a cancellation into an approval.
   for (index in labels.indices) {
     dialog.getButton(buttonFor(index)).setOnClickListener {
-      if (dialog.isShowing && selected == null) {
+      if (it.isEnabled && dialog.isShowing && selected == null) {
         selected = index
         dialog.dismiss()
       }
@@ -149,13 +122,24 @@ internal fun canHideRestoredSearchKeyboard(row: View): Boolean =
   row.isShown && row.hasWindowFocus() && row.hasFocus() && !row.isInTouchMode
 
 class ThestralMaterialModule : Module() {
-  private var current: AlertDialog? = null
+  private var current: android.app.Dialog? = null
+  private val chooser = MaterialShareChooser()
   private val main = Handler(Looper.getMainLooper())
   private var observingBlur = false
+  private fun isBold(configuration: android.content.res.Configuration?) =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && configuration != null &&
+      configuration.fontWeightAdjustment != android.content.res.Configuration.FONT_WEIGHT_ADJUSTMENT_UNDEFINED &&
+      configuration.fontWeightAdjustment > 0
+  private val textSettings = object : android.content.ComponentCallbacks {
+    override fun onConfigurationChanged(next: android.content.res.Configuration) {
+      sendEvent("boldTextChanged", mapOf("enabled" to isBold(next)))
+    }
+    override fun onLowMemory() = Unit
+  }
   private var blurWindow: WindowManager? = null
   private val onBlurChanged = Consumer<Boolean> { enabled ->
     if (observingBlur && blurWindow != null) {
-      sendEvent("transparencyChanged", mapOf("reduced" to !enabled))
+      sendEvent("blurChanged", mapOf("available" to enabled))
     }
   }
 
@@ -170,7 +154,13 @@ class ThestralMaterialModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("ThestralMaterial")
-    Events("transparencyChanged")
+    Events("transparencyChanged", "blurChanged", "boldTextChanged")
+    OnStartObserving("boldTextChanged") {
+      appContext.reactContext?.registerComponentCallbacks(textSettings)
+    }
+    OnStopObserving("boldTextChanged") {
+      appContext.reactContext?.unregisterComponentCallbacks(textSettings)
+    }
     Function("previewTextSp") { dp: Double ->
       appContext.reactContext?.resources?.displayMetrics?.let { previewTextSp(dp, it) }
     }
@@ -180,17 +170,21 @@ class ThestralMaterialModule : Module() {
     Function("choiceInkOffset") { label: String, role: MaterialTypography ->
       appContext.reactContext?.let { role.choiceInkOffset(it, label) }
     }
-    Function("isTransparencyReduced") {
-      Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-        appContext.currentActivity?.windowManager?.isCrossWindowBlurEnabled == false
+    // Cross-window blur is a graphics and power policy, not a user
+    // accessibility preference. Android has no general reduce-transparency toggle.
+    Function("isTransparencyReduced") { false }
+    Function("isBlurAvailable") {
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        appContext.currentActivity?.windowManager?.isCrossWindowBlurEnabled == true
     }
-    OnStartObserving("transparencyChanged") {
+    Function("isBoldTextEnabled") { isBold(appContext.reactContext?.resources?.configuration) }
+    OnStartObserving("blurChanged") {
       main.post {
         observingBlur = true
         bindBlurWindow(appContext.currentActivity?.windowManager)
       }
     }
-    OnStopObserving("transparencyChanged") {
+    OnStopObserving("blurChanged") {
       main.post {
         observingBlur = false
         bindBlurWindow(null)
@@ -206,10 +200,6 @@ class ThestralMaterialModule : Module() {
 
     AsyncFunction("setTabReadingOrder") { view: View, rtl: Boolean ->
       setTabReadingOrder(view, rtl)
-    }.runOnQueue(Queues.MAIN)
-
-    AsyncFunction("focusSelectedTab") { view: View ->
-      scheduleTabFocus(view)
     }.runOnQueue(Queues.MAIN)
 
     AsyncFunction("revealSelection") { view: View ->
@@ -263,7 +253,6 @@ class ThestralMaterialModule : Module() {
       Unit
     }.runOnQueue(Queues.MAIN)
 
-    Constant("presentationWindowAvailable") { true }
     View(MaterialPresentationWindow::class) {
       Name("MaterialPresentationWindow")
       Events("onRequestClose", "onViewport")
@@ -276,7 +265,15 @@ class ThestralMaterialModule : Module() {
       }
     }
 
-    Constant("pageControlAvailable") { true }
+    View(MaterialPageTabs::class) {
+      Name("MaterialPageTabs")
+      Prop("page") { view: MaterialPageTabs, page: Int -> view.page = page }
+      Prop("count") { view: MaterialPageTabs, count: Int -> view.count = count }
+      Prop("dark") { view: MaterialPageTabs, dark: Boolean -> view.dark = dark }
+      Prop("rtl") { view: MaterialPageTabs, rtl: Boolean -> view.rtl = rtl }
+      OnViewDidUpdateProps { view: MaterialPageTabs -> view.update() }
+    }
+
     Constant("pageSelectionRevisions") { true }
     View(MaterialPageControl::class) {
       Name("MaterialPageControl")
@@ -288,18 +285,15 @@ class ThestralMaterialModule : Module() {
       GroupView<MaterialPageControl> {}
     }
 
-    Constant("disabledButtonAvailable") { true }
     View(MaterialDisabledButton::class) {
       Name("MaterialDisabledButton")
       GroupView<MaterialDisabledButton> {}
     }
 
-    Constant("focusRegionAvailable") { true }
     View(MaterialFocusRegion::class) {
       Name("MaterialFocusRegion")
       GroupView<MaterialFocusRegion> {}
     }
-    Constant("readerGroupAvailable") { true }
     View(MaterialReaderGroup::class) {
       Name("MaterialReaderGroup")
       Prop("revealFromStart") { view: MaterialReaderGroup, enabled: Boolean? ->
@@ -323,15 +317,10 @@ class ThestralMaterialModule : Module() {
     Function("writeSheetState") { key: String, value: String? ->
       SheetState.write(appContext.currentActivity, key, value)
     }
-    Constant("sheetBackdropBoundsAvailable") { true }
-    Constant("sheetPaneTitleAvailable") { Build.VERSION.SDK_INT >= Build.VERSION_CODES.P }
-    Constant("sheetKeyboardBoundsAvailable") { true }
-    Constant("sectionViewportAvailable") { true }
     View(MaterialSectionViewport::class) {
       Name("MaterialSectionViewport")
       GroupView<MaterialSectionViewport> {}
     }
-    Constant("sheetFrameAvailable") { true }
     View(MaterialSheetFrame::class) {
       Name("MaterialSheetFrame")
       GroupView<MaterialSheetFrame> {}
@@ -341,17 +330,25 @@ class ThestralMaterialModule : Module() {
       Name("MaterialSheetBackdropAnchor")
       Events("onPeekInset", "onKeyboardViewport")
       Prop("paneTitle") { view: MaterialSheetBackdropAnchor, title: String? -> view.paneTitle = title }
+      Prop("cancelable") { view: MaterialSheetBackdropAnchor, value: Boolean -> view.cancelable = value }
+      Prop("dismissOnTouchOutside") { view: MaterialSheetBackdropAnchor, value: Boolean -> view.dismissOnTouchOutside = value }
+      Prop("disableDrag") { view: MaterialSheetBackdropAnchor, value: Boolean -> view.disableDrag = value }
+      Prop("hideable") { view: MaterialSheetBackdropAnchor, value: Boolean -> view.hideable = value }
       Prop("avoidKeyboard") { view: MaterialSheetBackdropAnchor, avoid: Boolean -> view.avoidKeyboard = avoid }
       Prop("fitToContents") { view: MaterialSheetBackdropAnchor, fit: Boolean -> view.fitToContents = fit }
       Prop("startExpanded") { view: MaterialSheetBackdropAnchor, expanded: Boolean -> view.startExpanded = expanded }
       Prop("didAppear") { view: MaterialSheetBackdropAnchor, appeared: Boolean -> view.didAppear = appeared }
     }
 
-    Constant("inputsAvailable") { true }
+    View(MaterialTextFieldView::class) {
+      Name("MaterialTextFieldView")
+      Events("onInputChange")
+      Prop("configuration") { view: MaterialTextFieldView, config: TextFieldConfiguration -> view.applyConfig(config) }
+    }
 
-    Constant("gaugeAvailable") { true }
     View(GaugeTrackView::class) {
       Name("GaugeTrackView")
+      Events("onGaugeSize")
       Prop("configuration") { view: GaugeTrackView, config: GaugeConfiguration -> view.configuration = config }
       Prop("controlAccent") { view: GaugeTrackView, color: Int? -> view.accent = color }
       OnViewDidUpdateProps { view: GaugeTrackView -> view.update() }
@@ -365,20 +362,59 @@ class ThestralMaterialModule : Module() {
       }
     }
 
+    AsyncFunction("copy") { text: String ->
+      val context = requireNotNull(appContext.reactContext) { "Copy requires an active Android application." }
+      val clipboard = requireNotNull(context.getSystemService(ClipboardManager::class.java)) {
+        "Android clipboard service is unavailable."
+      }
+      clipboard.setPrimaryClip(ClipData.newPlainText(null, text))
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("shareText") { title: String?, message: String, excludedActivityTypes: List<String>, promise: Promise ->
+      val activity = appContext.currentActivity
+      if (activity == null || activity.isFinishing || activity.isDestroyed) {
+        promise.reject("E_ACTIVITY", "A visible activity is required.", null)
+      } else {
+        val send = Intent(Intent.ACTION_SEND).apply {
+          type = "text/plain"
+          putExtra(Intent.EXTRA_TEXT, message)
+          title?.let { putExtra(Intent.EXTRA_TITLE, it) }
+        }
+        if (activity is androidx.activity.ComponentActivity) chooser.present(activity, send, title, excludedActivityTypes, promise)
+        else promise.reject("E_ACTIVITY", "The share chooser requires a ComponentActivity.", null)
+      }
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("dialog") { request: MaterialDialogRequest, sheet: Boolean, dark: Boolean, promise: Promise ->
+      val activity = appContext.currentActivity
+      if (activity == null || activity.isFinishing || activity.isDestroyed) {
+        promise.reject("E_ACTIVITY", "A visible activity is required.", null)
+      } else if (current != null || request.actions.isEmpty()) {
+        promise.reject("E_ALERT", "A dialog requires actions and a free window.", null)
+      } else {
+        current = presentMaterialDialog(activity, request, sheet, dark) { window, action, values ->
+          if (current === window) current = null
+          promise.resolve(mapOf("action" to action, "values" to values))
+        }
+      }
+    }.runOnQueue(Queues.MAIN)
+
     AsyncFunction("alert") { title: String, message: String?, labels: List<String>, cancelIndex: Int, dark: Boolean, actionColor: String?, promise: Promise ->
-      showAlert(title, message, labels, cancelIndex, dark, actionColor, null, promise)
+      showAlert(title, message, labels, cancelIndex, dark, promise)
     }.runOnQueue(Queues.MAIN)
     AsyncFunction("themedAlert") { request: MaterialAlertRequest, promise: Promise ->
-      showAlert(request.title, request.message, request.labels, request.cancelIndex, request.dark,
-        request.actionColor, request.typography, promise)
+      showAlert(request.title, request.message, request.labels, request.cancelIndex, request.dark, promise)
     }.runOnQueue(Queues.MAIN)
 
     OnActivityDestroys {
+      chooser.close()
       bindBlurWindow(null)
       dismiss()
     }
     OnDestroy {
+      appContext.reactContext?.unregisterComponentCallbacks(textSettings)
       main.post {
+        chooser.close()
         observingBlur = false
         bindBlurWindow(null)
       }
@@ -387,7 +423,7 @@ class ThestralMaterialModule : Module() {
   }
 
   private fun showAlert(title: String, message: String?, labels: List<String>, cancelIndex: Int,
-    dark: Boolean, actionColor: String?, typography: DialogTypography?, promise: Promise) {
+    dark: Boolean, promise: Promise) {
     val activity = appContext.currentActivity
     if (activity == null || activity.isFinishing || activity.isDestroyed) {
       promise.reject("E_ACTIVITY", "A visible activity is required.", null)
@@ -397,29 +433,13 @@ class ThestralMaterialModule : Module() {
       promise.reject("E_ALERT", "A Material alert requires one to three actions and a free window.", null)
       return
     }
-    val theme = if (dark) com.google.android.material.R.style.Theme_Material3_Dark_NoActionBar
-      else com.google.android.material.R.style.Theme_Material3_Light_NoActionBar
-    val builder = MaterialAlertDialogBuilder(ContextThemeWrapper(activity, theme))
+    val builder = MaterialAlertDialogBuilder(activity.materialTheme(dark))
       .setTitle(title).setMessage(message)
     val dialog = createMaterialAlert(builder, labels, cancelIndex) { finished, selected ->
       if (current === finished) current = null
       promise.resolve(selected)
     }
     showMaterialAlert(dialog, activity.window.decorView)
-    dialog.applyInputTitle(typography?.title)
-    dialog.findViewById<TextView>(android.R.id.message)?.let { typography?.body?.applyTo(it) }
-    val primary = activity.getColor(if (dark) com.google.android.material.R.color.m3_sys_color_dark_primary
-      else com.google.android.material.R.color.m3_sys_color_light_primary)
-    val surface = activity.getColor(if (dark) com.google.android.material.R.color.m3_sys_color_dark_surface_container_high
-      else com.google.android.material.R.color.m3_sys_color_light_surface_container_high)
-    val requested = actionColor?.let { runCatching { Color.parseColor(it) }.getOrNull() }
-    val ink = requested?.takeIf { ColorUtils.calculateContrast(it, surface) >= 4.5 } ?: primary
-    for (which in listOf(DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEGATIVE, DialogInterface.BUTTON_NEUTRAL)) {
-      dialog.getButton(which)?.let { button ->
-        typography?.label?.applyTo(button)
-        button.setTextColor(ink)
-      }
-    }
     current = dialog
   }
 

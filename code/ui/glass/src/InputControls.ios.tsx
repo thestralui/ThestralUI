@@ -1,5 +1,5 @@
 import { useControlTypography } from './useControlTypography'
-import { useThemeScheme } from '@thestralui/core'
+import { nativeControlView } from '@thestralui/native'
 import { useDirection } from '@thestralui/use-direction'
 import { useReducer, useState } from 'react'
 import {
@@ -8,7 +8,6 @@ import {
   type NativeSyntheticEvent,
   type ViewStyle,
 } from 'react-native'
-import * as Portable from './PortableInputControls'
 import { inputRange } from './inputControlModel'
 import type {
   SystemColorWellProps,
@@ -19,10 +18,20 @@ import type {
   SystemStepperProps,
   SystemToggleProps,
 } from './inputControlTypes'
-import { nativeGlassLayout, useSystemAccent } from './nativeAppearance'
-import { loadGlassModules } from './nativeModules'
+import { nativeGlassLayout } from './nativeAppearance'
 
-const { NativeInput } = loadGlassModules()
+const Picker = nativeControlView('SystemPicker')
+const inputControls = {
+  menu: Picker,
+  wheel: Picker,
+  inline: Picker,
+  segments: nativeControlView('SystemSegmentedControl'),
+  date: nativeControlView('SystemDatePicker'),
+  slider: nativeControlView('SystemSlider'),
+  stepper: nativeControlView('SystemStepper'),
+  toggle: nativeControlView('SystemToggle'),
+  color: nativeControlView('SystemColorWell'),
+} as const
 type Size = { width: number; height: number }
 type Value = string | number | boolean
 type Common = Pick<
@@ -38,7 +47,7 @@ function InputHost<T extends Value>({
   initial,
   stretch = false,
 }: {
-  kind: string
+  kind: keyof typeof inputControls
   common: Common
   config: {
     value: T
@@ -50,14 +59,12 @@ function InputHost<T extends Value>({
   initial: Size
   stretch?: boolean
 }) {
-  const scheme = useThemeScheme()
+  const NativeInput = inputControls[kind]
   const typography = useControlTypography(common.typographyRole)
-  const accent = useSystemAccent()
   const direction = useDirection(common.direction, I18nManager.isRTL ? 'rtl' : 'ltr')
   const [size, setSize] = useState(initial)
   // Reconcile the native edit even when the owner rejects it or snaps it to the previous value.
   const [revision, reconcile] = useReducer((n: number) => n + 1, 0)
-  if (!NativeInput) return null
   const disabled =
     !!common.disabled ||
     config.options?.length === 0 ||
@@ -68,16 +75,14 @@ function InputHost<T extends Value>({
   return (
     <NativeInput
       accessible={false}
-      controlAccent={accent}
       configuration={{
         ...config,
-        typography: typography.token,
+        typography: common.typographyRole ? typography.token : undefined,
         kind,
         label: common.label,
         disabled,
         testID: common.testID,
         direction,
-        scheme,
         revision,
       }}
       style={[frame, nativeGlassLayout(StyleSheet.flatten(common.style) ?? {}, true)]}
@@ -92,7 +97,9 @@ function InputHost<T extends Value>({
         if (
           !disabled &&
           (!config.options ||
-            config.options.some((item) => item.value === nativeEvent.value))
+            config.options.some(
+              (item) => item.value === nativeEvent.value && !item.disabled
+            ))
         ) {
           change(nativeEvent.value)
         }
@@ -103,7 +110,6 @@ function InputHost<T extends Value>({
 }
 
 export function SystemPicker(props: SystemPickerProps) {
-  if (!NativeInput) return <Portable.SystemPicker {...props} />
   const kind = props.presentation ?? 'menu'
   const height =
     kind === 'wheel' ? 216 : kind === 'inline' ? 48 * props.options.length : 44
@@ -125,7 +131,6 @@ export function SystemPicker(props: SystemPickerProps) {
 }
 
 export function SystemSegmentedControl(props: SystemSegmentedControlProps) {
-  if (!NativeInput) return <Portable.SystemSegmentedControl {...props} />
   return (
     <InputHost
       kind="segments"
@@ -144,13 +149,16 @@ export function SystemSegmentedControl(props: SystemSegmentedControlProps) {
 }
 
 export function SystemDatePicker(props: SystemDatePickerProps) {
-  if (!NativeInput) return <Portable.SystemDatePicker {...props} />
   const { presentation = 'compact', mode = 'date' } = props
-  const min = props.minimumDate?.getTime(),
-    max = props.maximumDate?.getTime()
+  const [initialDate] = useState(Date.now)
+  const finite = (date?: Date) =>
+    date && Number.isFinite(date.getTime()) ? date.getTime() : undefined
+  const min = finite(props.minimumDate)
+  const upper = finite(props.maximumDate)
+  const max = min != null && upper != null ? Math.max(min, upper) : upper
   const bounded = Math.min(
-    Number.isFinite(max) ? max! : Infinity,
-    Math.max(Number.isFinite(min) ? min! : -Infinity, props.value.getTime())
+    max ?? Infinity,
+    Math.max(min ?? -Infinity, finite(props.value) ?? min ?? max ?? initialDate)
   )
   return (
     <InputHost
@@ -158,7 +166,9 @@ export function SystemDatePicker(props: SystemDatePickerProps) {
       kind="date"
       common={props}
       config={{ value: bounded, minimumDate: min, maximumDate: max, presentation, mode }}
-      change={(ms: number) => props.onValueChange(new Date(ms))}
+      change={(ms: number) => {
+        if (finite(new Date(ms)) != null) props.onValueChange(new Date(ms))
+      }}
       initial={{
         width: 180,
         height: presentation === 'wheels' ? 216 : presentation === 'inline' ? 350 : 44,
@@ -169,7 +179,6 @@ export function SystemDatePicker(props: SystemDatePickerProps) {
 }
 
 export function SystemSlider(props: SystemSliderProps) {
-  if (!NativeInput) return <Portable.SystemSlider {...props} />
   const range = inputRange(props.value, props.min, props.max, props.step)
   return (
     <InputHost
@@ -186,14 +195,13 @@ export function SystemSlider(props: SystemSliderProps) {
 }
 
 export function SystemStepper(props: SystemStepperProps) {
-  if (!NativeInput) return <Portable.SystemStepper {...props} />
   const range = inputRange(props.value, props.min, props.max, props.step ?? 1)
   return (
     <InputHost
       kind="stepper"
       common={props}
-      config={{ ...range, showValue: props.showValue !== false }}
-      initial={{ width: props.showValue === false ? 100 : 132, height: 44 }}
+      config={{ ...range, showValue: props.showValue === true }}
+      initial={{ width: props.showValue ? 132 : 100, height: 44 }}
       change={(value) =>
         props.onValueChange(inputRange(value, range.min, range.max, range.step).value)
       }
@@ -202,7 +210,6 @@ export function SystemStepper(props: SystemStepperProps) {
 }
 
 export function SystemToggle(props: SystemToggleProps) {
-  if (!NativeInput) return <Portable.SystemToggle {...props} />
   return (
     <InputHost
       kind="toggle"
@@ -215,7 +222,6 @@ export function SystemToggle(props: SystemToggleProps) {
 }
 
 export function SystemColorWell(props: SystemColorWellProps) {
-  if (!NativeInput) return <Portable.SystemColorWell {...props} />
   return (
     <InputHost
       kind="color"

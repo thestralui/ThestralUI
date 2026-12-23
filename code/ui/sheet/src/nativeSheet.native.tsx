@@ -1,13 +1,18 @@
 import { createRefComponent } from '@thestralui/core'
 import type { ViewInstance as View } from '@thestralui/react-native-types'
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { getMaterialSheet } from './materialSheet.native'
 import {
-  getMaterialSheet,
-  hasMaterialSheetPaneTitle,
-  supportsMaterialSheet,
-} from './materialSheet.native'
-import { Platform } from 'react-native'
-import { SheetNativeSystemContext, SheetProvider, useSheetContext } from './SheetContext'
+  getNativeCapabilities,
+  nativeControlFailure,
+  resolveControl,
+} from '@thestralui/constants'
+import {
+  NativeGrabberContext,
+  SheetNativeSystemContext,
+  SheetProvider,
+  useSheetContext,
+} from './SheetContext'
 import type {
   NativeSheetRenderer,
   NativeSheetRendererProps,
@@ -24,35 +29,45 @@ type NativeSheetImplementation = ReturnType<typeof createRefComponent<View, Shee
 
 let installedMaterialSheet: NativeSheetImplementation | undefined
 
-export function getNativeSheet(platform: SheetNativePlatforms, props?: SheetProps) {
-  if (Platform.OS !== platform) return null
-  if (platform === 'ios' && !nativeSheets.ios && hasSystemPresentation()) {
-    setupNativeSheet('ios', IOSSheet)
-  }
-  if (platform === 'android') {
-    if (!nativeSheets.android) {
-      const renderer = getMaterialSheet()
+export function getNativeSheet(platform: SheetNativePlatforms, _props?: SheetProps) {
+  if (getNativeCapabilities().platform !== platform) return null
+  const entry = resolveControl('Sheet')
+  if (entry.kind !== 'native') return null
+  if (!nativeSheets[platform]) {
+    if (platform === 'ios') {
+      if (!hasSystemPresentation()) {
+        nativeControlFailure(
+          'Sheet',
+          'Missing native module ' + entry.module + '. Link it and rebuild the app.'
+        )
+        return null
+      }
+      setupNativeSheet('ios', IOSSheet)
+    } else {
+      const renderer = getMaterialSheet(true)
       if (renderer) {
         setupNativeSheet('android', renderer)
         installedMaterialSheet = nativeSheets.android
       }
     }
-    if (
-      nativeSheets.android === installedMaterialSheet &&
-      props &&
-      !supportsMaterialSheet(props)
-    ) {
-      return null
-    }
   }
+  // The loader that knows which registration failed owns the diagnostic.
   return nativeSheets[platform] ?? null
 }
 
 /** Whether the native sheet publishes its label as an Android pane title.
  * Callers can omit their own title announcement when Android owns it. */
-export function hasNativeSheetPaneTitle(props?: SheetProps): boolean {
-  const renderer = getNativeSheet('android', props)
-  return !!renderer && renderer === installedMaterialSheet && hasMaterialSheetPaneTitle()
+export function hasNativeSheetPaneTitle(_props?: SheetProps): boolean {
+  if (getNativeCapabilities().platform !== 'android') return false
+  if (!nativeSheets.android) {
+    const renderer = getMaterialSheet()
+    if (renderer) {
+      setupNativeSheet('android', renderer)
+      installedMaterialSheet = nativeSheets.android
+    }
+  }
+  const renderer = nativeSheets.android
+  return !!renderer && renderer === installedMaterialSheet
 }
 
 export function setupNativeSheet(
@@ -64,9 +79,10 @@ export function setupNativeSheet(
       // a native request cannot replace a controlled parent's accepted value.
       const state = useSheetOpenState(props, 'prop-wins')
       const { maxContentSize, ...sheetState } = useSheetState(props, state)
-      const { open, setOpen } = state
+      const { open, setOpen, onNativeDismiss } = state
       const openRef = useRef(open)
       openRef.current = open
+      const [handles, registerGrabber] = useState(0)
       const [dismissed, setDismissed] = useState(!open)
       const [previousOpen, setPreviousOpen] = useState(open)
       if (previousOpen !== open) {
@@ -78,38 +94,76 @@ export function setupNativeSheet(
         const authored = props.dismissOnSnapToBottom
           ? snapPoints.slice(0, -1)
           : snapPoints
-        return authored.map((point): NativeSheetSnapPoint => {
-          if (point === 'fit' && (snapPointsMode === 'fit' || snapPointsMode === 'mixed'))
-            return { type: 'fit' }
+        const valid: NativeSheetSnapPoint[] = []
+        for (const point of authored) {
+          if (
+            point === 'fit' &&
+            (snapPointsMode === 'fit' || snapPointsMode === 'mixed')
+          ) {
+            valid.push({ type: 'fit' })
+            continue
+          }
+          if (snapPointsMode === 'fit') continue
           const percent =
             snapPointsMode === 'percent' ||
             (snapPointsMode === 'mixed' &&
               typeof point === 'string' &&
               point.endsWith('%'))
           const value =
-            percent && typeof point === 'string' ? Number(point.slice(0, -1)) : point
-          if (
-            typeof value !== 'number' ||
-            !Number.isFinite(value) ||
-            value < 0 ||
-            (percent && value > 100)
-          ) {
-            throw new Error(`Invalid native Sheet snap point: ${String(point)}`)
-          }
-          if (snapPointsMode === 'fit')
-            throw new Error('Native Sheet fit mode requires a fit snap point')
-          return { type: percent ? 'percent' : 'height', value }
-        })
+            typeof point === 'string'
+              ? Number(percent ? point.replace(/%$/, '') : point)
+              : point
+          if (Number.isFinite(value) && value > 0)
+            valid.push({
+              type: percent ? 'percent' : 'height',
+              value: percent ? Math.min(100, value) : value,
+            })
+        }
+        if (valid.length !== authored.length && process.env.NODE_ENV !== 'production')
+          console.warn('Sheet ignored invalid native snap points.')
+        if (!valid.length)
+          valid.push(
+            snapPointsMode === 'fit' ? { type: 'fit' } : { type: 'percent', value: 80 }
+          )
+        return valid
       }, [snapPoints, snapPointsMode, props.dismissOnSnapToBottom])
-      if (!points.length) throw new Error('Native Sheet requires a snap point')
-      const position =
-        open &&
-        (sheetState.position < 0 ||
-          (props.dismissOnSnapToBottom && sheetState.position === points.length))
+      const index = sheetState.position
+      const position = !open
+        ? -1
+        : index < 0 ||
+            !Number.isFinite(index) ||
+            (props.dismissOnSnapToBottom && index === points.length)
           ? 0
-          : sheetState.position
-      if (open && (!Number.isInteger(position) || position >= points.length))
-        throw new Error('Native Sheet position must select an authored snap point')
+          : Math.min(points.length - 1, Math.trunc(index))
+      // Keep Fabric and the content mounted for measurement. Presenting a fit
+      // detent with the initial zero makes UIKit start at its one-point minimum
+      // and resize during presentation. A measured zero is still a valid size.
+      const { contentRef, setFrameSize } = sheetState
+      const [measured, setMeasured] = useState(false)
+      const measureFrame = useCallback<typeof setFrameSize>(
+        (height) => {
+          setFrameSize(height)
+          setMeasured(true)
+        },
+        [setFrameSize]
+      )
+      const waitingForFit =
+        Renderer === IOSSheet && open && points[position]?.type === 'fit' && !measured
+      const wasWaitingForFit = useRef(false)
+      const finishDismissal = useCallback(() => {
+        if (openRef.current) return
+        setDismissed(true)
+        if (props.unmountChildrenWhenHidden) setMeasured(false)
+        onNativeDismiss?.()
+      }, [onNativeDismiss, props.unmountChildrenWhenHidden])
+      useLayoutEffect(() => {
+        // UIKit cannot report a dismissal if presentation was canceled before layout.
+        const canceled = wasWaitingForFit.current && !open
+        wasWaitingForFit.current = waitingForFit
+        if (canceled) finishDismissal()
+        // A sheet without a Container has no layout event to wait for.
+        if (waitingForFit && !contentRef.current) setMeasured(true)
+      }, [waitingForFit, open, finishDismissal, contentRef])
       const {
         defaultOpen,
         defaultPosition,
@@ -119,25 +173,28 @@ export function setupNativeSheet(
       } = props
       return (
         <SheetNativeSystemContext.Provider value>
-          <SheetProvider {...sheetState} onlyShowContainer>
-            <Renderer
-              {...rendererProps}
-              ref={ref}
-              unmountChildrenWhenHidden={unmountChildrenWhenHidden}
-              open={open}
-              onOpenChange={setOpen}
-              position={position}
-              onPositionChange={sheetState.setPosition}
-              snapPoints={points}
-              onDismiss={() => {
-                if (openRef.current) return
-                setDismissed(true)
-                state.onNativeDismiss?.()
-              }}
+          <NativeGrabberContext.Provider value={registerGrabber}>
+            <SheetProvider
+              {...sheetState}
+              setFrameSize={Renderer === IOSSheet ? measureFrame : setFrameSize}
+              onlyShowContainer
             >
-              {unmountChildrenWhenHidden && dismissed ? null : children}
-            </Renderer>
-          </SheetProvider>
+              <Renderer
+                {...rendererProps}
+                showsGrabber={props.showsGrabber ?? (handles > 0 ? true : undefined)}
+                ref={ref}
+                unmountChildrenWhenHidden={unmountChildrenWhenHidden}
+                open={open && !waitingForFit}
+                onOpenChange={setOpen}
+                position={position}
+                onPositionChange={sheetState.setPosition}
+                snapPoints={points}
+                onDismiss={finishDismissal}
+              >
+                {unmountChildrenWhenHidden && dismissed ? null : children}
+              </Renderer>
+            </SheetProvider>
+          </NativeGrabberContext.Provider>
         </SheetNativeSystemContext.Provider>
       )
     }
@@ -148,6 +205,7 @@ function IOSSheet({
   scope,
   dismissOnSnapToBottom,
   disableDrag,
+  dismissOnOverlayPress,
   ...props
 }: NativeSheetRendererProps) {
   const { frameSize } = useSheetContext(scope)
@@ -157,6 +215,7 @@ function IOSSheet({
       kind="sheet"
       dismissible={dismissOnSnapToBottom ?? !disableDrag}
       disableDrag={disableDrag}
+      dismissOnOverlayPress={dismissOnOverlayPress}
       fitHeight={frameSize}
     />
   )

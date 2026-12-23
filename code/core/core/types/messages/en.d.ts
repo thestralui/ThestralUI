@@ -1,4 +1,7 @@
 declare const _default: {
+    'menu.open': string;
+    'menu.copy': string;
+    'menu.label': string;
     'dialog.close': string;
     'select.valueSeparator': string;
     'sheet.handle': string;

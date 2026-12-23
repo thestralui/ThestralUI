@@ -15,6 +15,12 @@ export type GaugeProps = {
   direction?: 'ltr' | 'rtl'
 }
 
+export type GaugeGroupProps = Pick<GaugeProps, 'direction' | 'tint' | 'testID'> & {
+  readings: readonly Omit<GaugeProps, 'direction' | 'tint'>[]
+  spacing: number
+  minHeight?: number
+}
+
 export function gaugeReading({ value, min, max, valueLabel }: GaugeProps) {
   const bounded = inputRange(value, min, max)
   const range = bounded.max > bounded.min ? bounded : { min: 0, max: 1, value: 0 }

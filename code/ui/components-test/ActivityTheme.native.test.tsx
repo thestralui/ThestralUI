@@ -9,6 +9,8 @@ import { SizableText } from 'thestralui'
 
 vi.mock('../glass/dist/esm/nativeModules.native.js', () => ({
   loadGlassModules: () => ({
+    GlassContainer: (props: Record<string, unknown>) =>
+      createElement('GlassContainer', props),
     GlassView: (props: Record<string, unknown>) => createElement('GlassView', props),
   }),
 }))
@@ -25,17 +27,17 @@ test('a mounted header restores its text, tint and material scheme when its rout
       light: { ...defaultConfig.themes.light, ...palettes.light },
     },
   })
-  const header = (
-    <Glass tint="header">
+  type Scheme = keyof typeof palettes
+  const header = (scheme: Scheme) => (
+    <Glass tint="header" materialAppearance={scheme}>
       <SizableText color="ink">Location</SizableText>
       <SizableText color="soft">City</SizableText>
     </Glass>
   )
-  type Scheme = keyof typeof palettes
   const root = (scheme: Scheme, hidden = false) => (
     <ThestralUIProvider config={config} defaultTheme={scheme}>
       <Theme name={scheme}>
-        <Activity mode={hidden ? 'hidden' : 'visible'}>{header}</Activity>
+        <Activity mode={hidden ? 'hidden' : 'visible'}>{header(scheme)}</Activity>
       </Theme>
     </ThestralUIProvider>
   )

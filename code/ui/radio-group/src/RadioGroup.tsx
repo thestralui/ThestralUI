@@ -1,11 +1,14 @@
+import { guardDrawnControl } from '@thestralui/core'
 import type { GetProps, StylePiece } from '@thestralui/core'
 import {
   createStyledHOC,
   isWeb,
+  shouldRenderNativePlatform,
   styled,
   View,
   withStaticProperties,
 } from '@thestralui/core'
+import { ControlInput } from '@thestralui/core'
 import { LabelFrame } from '@thestralui/label'
 import type {
   RadioGroupContextValue,
@@ -93,7 +96,7 @@ type RadioGroupExtraProps = {
   required?: boolean
   disabled?: boolean
   name?: string
-  native?: boolean
+  native?: import('@thestralui/core').NativeValue
   accentColor?: string
 }
 
@@ -125,7 +128,7 @@ const RadioGroupComponent = createStyledHOC(
       onValueChange,
       required,
       disabled,
-      native,
+      native: !!shouldRenderNativePlatform(native),
       accentColor,
     })
 
@@ -179,6 +182,19 @@ const RadioGroupItem = createStyledHOC(
       onFocus,
     })
 
+    if (!isWeb && native) {
+      return (
+        <ControlInput
+          component="RadioGroup"
+          ref={frameAttrs.ref}
+          testID={rest.testID}
+          label={rest['aria-label'] ?? rest.accessibilityLabel ?? value}
+          value={checked}
+          disabled={frameAttrs.disabled}
+          onChange={() => frameAttrs.onPress?.({ nativeEvent: { value } } as any)}
+        />
+      )
+    }
     if (isWeb && native) {
       return (
         <LabelFrame display="inline-flex" className="t_press_target">
@@ -187,6 +203,14 @@ const RadioGroupItem = createStyledHOC(
       )
     }
 
+    if (
+      !guardDrawnControl(
+        'RadioGroup',
+        'same-style RadioGroup',
+        native ? 'native' : 'same-style'
+      )
+    )
+      return null
     return (
       <RadioGroupItemContext.Provider value={providerValue}>
         <RovingFocusGroup.Item {...rovingFocusGroupAttrs}>

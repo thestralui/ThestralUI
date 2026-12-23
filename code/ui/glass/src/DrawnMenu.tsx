@@ -1,3 +1,4 @@
+import { useDrawnControl } from './drawnDesign'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { presentationPalette, systemColorPalettes } from './systemColorPalette'
 import { minimumControlSize } from './presentationMetrics'
@@ -197,7 +198,12 @@ function MenuRows({ items, onDismiss }: MenuProps) {
   })
 }
 
-export function DrawnMenu({
+export function DrawnMenu(props: Parameters<typeof DrawnMenuContent>[0]) {
+  if (!useDrawnControl('PullDownButton', 'DrawnMenu')) return null
+  return <DrawnMenuContent {...props} />
+}
+
+function DrawnMenuContent({
   items,
   onDismiss,
   header,

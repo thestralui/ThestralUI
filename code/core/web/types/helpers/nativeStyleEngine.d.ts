@@ -1,5 +1,5 @@
 /**
- * Injectable native style engine (plans/native-fast-path.md).
+ * Injectable native style engine.
  *
  * When set (native only), eligible leaf components link their
  * host view to the engine and theme changes commit styles straight to the

@@ -1,44 +1,36 @@
-import { isAndroid } from '@thestralui/core'
+import { getNativeCapabilities } from '@thestralui/constants'
 import { useDirection } from '@thestralui/use-direction'
 import { useRef, useState } from 'react'
 import { I18nManager, type NativeSyntheticEvent } from 'react-native'
 import { TouchPageIndicator } from './TouchPageIndicator.native'
 import { loadGlassModules } from './nativeModules'
-import { useSystemAccent } from './nativeAppearance'
 import { pageRange, type PageIndicatorProps } from './pageIndicatorModel'
 
 const { NativePageControl } = loadGlassModules()
 
 export function PageIndicator(props: PageIndicatorProps) {
-  const { total, index, visible } = pageRange(props.count, props.page)
-  return total < 2 ? null : (
-    <VisiblePageIndicator {...props} count={total} page={index} visible={visible} />
-  )
+  const { total, index } = pageRange(props.count, props.page)
+  return total < 2 ? null : <VisiblePageIndicator {...props} count={total} page={index} />
 }
 
-function VisiblePageIndicator({
-  visible,
-  ...props
-}: PageIndicatorProps & { visible: number }) {
-  const accent = useSystemAccent()
+function VisiblePageIndicator(props: PageIndicatorProps) {
+  const [size, setSize] = useState<{ width: number; height: number }>()
   const direction = useDirection(props.direction, I18nManager.isRTL ? 'rtl' : 'ltr')
   const latest = useRef(0)
   const [acknowledged, setAcknowledged] = useState(0)
   // A recycled carousel must start with its own native selection revision.
-  if (!NativePageControl)
-    return (
-      <TouchPageIndicator
-        key={isAndroid ? props.testID : undefined}
-        {...props}
-        direction={direction}
-      />
-    )
+  if (getNativeCapabilities().platform === 'android')
+    return <TouchPageIndicator key={props.testID} {...props} direction={direction} />
   return (
     <NativePageControl
       accessible={false}
-      compact={props.compact ?? false}
+      compact={props.compact}
       controlLabel={props.accessibilityLabel}
-      controlAccent={accent}
+      onPageSize={({
+        nativeEvent: { width, height },
+      }: NativeSyntheticEvent<{ width: number; height: number }>) =>
+        setSize({ width, height })
+      }
       controlValue={props.valueText}
       controlID={props.testID}
       count={props.count}
@@ -55,7 +47,7 @@ function VisiblePageIndicator({
           props.onPageChange(page)
         }
       }}
-      style={{ width: Math.max(44, visible * 16 + (props.compact ? 0 : 32)), height: 44 }}
+      style={[size ?? { width: 44, height: 44 }, props.style]}
     />
   )
 }

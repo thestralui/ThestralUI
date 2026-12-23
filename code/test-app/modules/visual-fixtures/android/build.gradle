@@ -1,0 +1,16 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'ui.thestral'
+version = '1.0.0'
+
+android {
+  namespace 'ui.thestral.fixtures'
+}
+
+dependencies {
+  compileOnly 'com.facebook.react:react-android'
+  implementation 'com.google.android.material:material:1.13.0'
+}

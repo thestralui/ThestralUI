@@ -12,3 +12,75 @@ index 0000000..405f098
 +++ b/lib/module/components/gamma/stack/header/StackHeaderConfig.js
 @@ -0,0 +1 @@
 +export { default } from './StackHeaderConfig.web.js';
+diff --git a/ios/tabs/screen/RNSTabsScreenComponentView.mm b/ios/tabs/screen/RNSTabsScreenComponentView.mm
+--- a/ios/tabs/screen/RNSTabsScreenComponentView.mm
++++ b/ios/tabs/screen/RNSTabsScreenComponentView.mm
+@@ -78,7 +78,9 @@
+   _isTitleUndefined = YES;
+   _orientation = RNSOrientationInherit;
+-
++
+-  _standardAppearance = [UITabBarAppearance new];
++  // UIKit draws its uncustomized tab bar differently from a newly
++  // allocated UITabBarAppearance. Leave unstyled routes untouched.
++  _standardAppearance = nil;
+   _scrollEdgeAppearance = nil;
+-
++
+   _shouldUseRepeatedTabSelectionPopToRootSpecialEffect = YES;
+@@ -242,9 +244,13 @@
+   }
+-
++
+   if (newComponentProps.standardAppearance != oldComponentProps.standardAppearance) {
+-    _standardAppearance = [UITabBarAppearance new];
+-    [RNSTabBarAppearanceCoordinator configureTabBarAppearance:_standardAppearance
+-                                          fromAppearanceProps:rnscreens::conversion::RNSConvertFollyDynamicToId(
+-                                                                  newComponentProps.standardAppearance)];
++    if (newComponentProps.standardAppearance.type() == folly::dynamic::OBJECT) {
++      _standardAppearance = [UITabBarAppearance new];
++      [RNSTabBarAppearanceCoordinator configureTabBarAppearance:_standardAppearance
++                                            fromAppearanceProps:rnscreens::conversion::RNSConvertFollyDynamicToId(
++                                                                    newComponentProps.standardAppearance)];
++    } else {
++      _standardAppearance = nil;
++    }
+     tabItemNeedsAppearanceUpdate = YES;
+   }
+diff --git a/ios/tabs/RNSTabBarAppearanceCoordinator.mm b/ios/tabs/RNSTabBarAppearanceCoordinator.mm
+--- a/ios/tabs/RNSTabBarAppearanceCoordinator.mm
++++ b/ios/tabs/RNSTabBarAppearanceCoordinator.mm
+@@ -63,8 +63,14 @@
+ {
+   UITabBarItem *tabBarItem = tabScreenCtrl.tabBarItem;
+-
++
+-  tabBarItem.standardAppearance = tabScreenCtrl.tabScreenComponentView.standardAppearance;
+-  tabBarItem.scrollEdgeAppearance = tabScreenCtrl.tabScreenComponentView.scrollEdgeAppearance;
++  UITabBarAppearance *standard = tabScreenCtrl.tabScreenComponentView.standardAppearance;
++  UITabBarAppearance *scrollEdge = tabScreenCtrl.tabScreenComponentView.scrollEdgeAppearance;
++  if (standard != nil || tabBarItem.standardAppearance != nil) {
++    tabBarItem.standardAppearance = standard;
++  }
++  if (scrollEdge != nil || tabBarItem.scrollEdgeAppearance != nil) {
++    tabBarItem.scrollEdgeAppearance = scrollEdge;
++  }
+-
++
+   [self setIconsForTabBarItem:tabBarItem
+                fromScreenView:tabScreenCtrl.tabScreenComponentView
+diff --git a/ios/RNSScreenStack.mm b/ios/RNSScreenStack.mm
+--- a/ios/RNSScreenStack.mm
++++ b/ios/RNSScreenStack.mm
+@@ -404,6 +404,11 @@
+     while (parentView) {
+       if (parentView.reactViewController) {
+         [parentView.reactViewController addChildViewController:controller];
++        // Let the initial screen supply its native toolbar before UIKit lays out the stack.
++        if ([_controller.topViewController isKindOfClass:[RNSScreen class]]) {
++          [NSNotificationCenter.defaultCenter postNotificationName:@"RNSScreenStackWillAttachNavigationController"
++                                                             object:controller];
++        }
+         [self addSubview:controller.view];
+ #if !TARGET_OS_TV
+         _controller.interactivePopGestureRecognizer.delegate = self;

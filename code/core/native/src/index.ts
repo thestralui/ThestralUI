@@ -70,7 +70,12 @@ export {
 export type { KeyboardControllerState } from './keyboardControllerState'
 
 // native menus
-export { getNativeMenuAdapter, registerNativeMenuAdapter } from './nativeMenuState'
+export {
+  getNativeMenuAdapter,
+  registerNativeMenuAdapter,
+  usesNativeMenus,
+  requireNativeMenu,
+} from './nativeMenuState'
 export { createExpoUIMenuAdapter } from './expoUIMenuAdapter'
 export type { ExpoUIMenuAdapterOptions } from './expoUIMenuAdapter'
 export { NativeMenuContext } from './nativeMenuContext'
@@ -81,3 +86,7 @@ export type { BurntAccessor } from './burntState'
 
 // components
 export { NativePortal, NativePortalHost, NativePortalProvider } from './components'
+
+export { controlHost } from './controlHost'
+export { nativeControlView } from './nativeControlView'
+export { controlText } from './controlText'

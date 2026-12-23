@@ -24,22 +24,23 @@ class SheetStatePackage : Package {
     })
 }
 
-// A restored dialog has a separate window. Keep Android’s task snapshot
-// until that window can replace it, so the covered activity does not flash
-// on its own. A discarded draft or unsupported host must never block launch.
+// Give a synchronously restored dialog one traversal to attach. A delayed
+// React mount must never hold the activity's launch window beyond that frame.
 internal class RestoredSheetWindow(
   private val decor: View,
   private val now: () -> Long = SystemClock::uptimeMillis,
 ) : ViewTreeObserver.OnPreDrawListener {
   private val deadline = now() + MAX_WAIT_MS
   private var waiting = true
+  private var deferred = false
 
   init {
     decor.viewTreeObserver.addOnPreDrawListener(this)
   }
 
   override fun onPreDraw(): Boolean {
-    if (now() >= deadline) release()
+    if (deferred || now() >= deadline) release()
+    deferred = true
     return !waiting
   }
 
@@ -52,7 +53,7 @@ internal class RestoredSheetWindow(
   }
 
   private companion object {
-    const val MAX_WAIT_MS = 1500L
+    const val MAX_WAIT_MS = 32L
   }
 }
 

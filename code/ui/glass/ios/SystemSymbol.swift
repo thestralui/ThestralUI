@@ -15,6 +15,21 @@ struct SymbolState: Equatable {
   }
 }
 
+extension UIImageView {
+  // The symbol’s alignment rectangle can differ from its drawing frame. Use
+  // the same anchors as a native stack so glyphs share UIKit’s optical center.
+  func constrainSymbol(to host: UIView) {
+    host.addSubview(self)
+    translatesAutoresizingMaskIntoConstraints = false
+    NSLayoutConstraint.activate([
+      centerXAnchor.constraint(equalTo: host.centerXAnchor),
+      centerYAnchor.constraint(equalTo: host.centerYAnchor),
+      widthAnchor.constraint(equalTo: host.widthAnchor),
+      heightAnchor.constraint(equalTo: host.heightAnchor)
+    ])
+  }
+}
+
 @available(iOS 17.0, *)
 extension UIImageView {
   func playSymbolChange(_ effect: String?, image: UIImage?) {

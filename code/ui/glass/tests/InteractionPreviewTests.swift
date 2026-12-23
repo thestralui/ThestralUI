@@ -1,5 +1,9 @@
 import UIKit
 
+private final class GradientTrigger: UIView {
+  override class var layerClass: AnyClass { CAGradientLayer.self }
+}
+
 @MainActor
 private final class CompositedView: UIView {
   var completes = true
@@ -27,6 +31,37 @@ struct InteractionPreviewTests {
 
   @MainActor
   static func main() {
+    let trigger = UIView(frame: CGRect(x: 0, y: 0, width: 240, height: 80))
+    let layout = UIView(frame: trigger.bounds)
+    let station = UILabel(frame: layout.bounds)
+    station.backgroundColor = .systemBackground
+    station.layer.cornerRadius = 12
+    station.clipsToBounds = true
+    trigger.addSubview(layout)
+    layout.addSubview(station)
+    let accessory = UIView(frame: layout.bounds)
+    accessory.isHidden = true
+    layout.addSubview(accessory)
+    precondition(InteractionPreview.liftTarget(in: trigger) === station)
+    accessory.isHidden = false
+    precondition(InteractionPreview.liftTarget(in: trigger) === layout)
+    layout.frame = layout.frame.insetBy(dx: 4, dy: 4)
+    precondition(InteractionPreview.liftTarget(in: trigger) == nil)
+    layout.frame = trigger.bounds
+    trigger.layer.cornerRadius = 8
+    precondition(InteractionPreview.liftTarget(in: trigger) == nil)
+    trigger.layer.cornerRadius = 0
+    let artwork = CAGradientLayer()
+    trigger.layer.insertSublayer(artwork, at: 0)
+    precondition(InteractionPreview.liftTarget(in: trigger) == nil)
+    artwork.removeFromSuperlayer()
+    let gradient = GradientTrigger(frame: trigger.bounds)
+    gradient.addSubview(UIView(frame: gradient.bounds))
+    precondition(InteractionPreview.liftTarget(in: gradient) == nil)
+    trigger.backgroundColor = .systemBlue
+    precondition(InteractionPreview.liftTarget(in: trigger) == nil)
+    print("Menu highlights preserve the source shape and keep composite content together.")
+
     let holder = UIView()
     holder.alpha = 0
     let custom = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 44))

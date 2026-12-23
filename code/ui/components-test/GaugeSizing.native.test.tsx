@@ -13,14 +13,7 @@ vi.mock('react-native', async (original) => {
   }
 })
 
-test('the mounted iOS gauge derives circular width from measured height and releases horizontal bars to their parent', async () => {
-  const path = require.resolve('expo-modules-core')
-  const previous = require.cache[path]
-  const { Module } = require('node:module')
-  const expo = new Module(path)
-  expo.exports = { requireNativeViewManager: () => 'GaugeTrackView' }
-  require.cache[path] = expo
-  vi.stubGlobal('expo', { modules: { ThestralGlass: { gaugeAvailable: true } } })
+test('the native gauge owns its labels and receives full width for every track variant', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   let tree: ReturnType<typeof create> | undefined
   try {
@@ -36,20 +29,93 @@ test('the mounted iOS gauge derives circular width from measured height and rele
     const mounted = tree!
     const track = () => mounted.root.findByType('GaugeTrackView' as any)
     const initial = track()
-    const circular = { alignSelf: 'flex-start', aspectRatio: 1, height: 52 }
-    const bar = { alignSelf: 'stretch', height: 18 }
-    expect(initial.props.style).toEqual(circular)
+    expect(initial.props.configuration.scheme).toBeUndefined()
+    expect(initial.props.controlAccent).toBeUndefined()
+    const heights = { circular: 78, linear: 34, capacity: 38 }
+    expect(initial.props.style).toEqual({
+      alignSelf: 'stretch',
+      height: heights.circular,
+    })
+    expect(initial.props.configuration).toMatchObject({
+      fraction: 1,
+      label: 'Cashback',
+      currentValueLabel: '100%',
+    })
+    expect(mounted.root.findAllByType('Text' as any)).toHaveLength(0)
     for (const variant of ['linear', 'circular', 'capacity'] as const) {
       await act(async () => {
         mounted.update(element(variant))
       })
       expect(track()).toBe(initial)
-      expect(track().props.style).toEqual(variant === 'circular' ? circular : bar)
+      expect(track().props.style).toEqual({
+        alignSelf: 'stretch',
+        height: heights[variant],
+      })
+      expect(track().props.configuration.variant).toBe(variant)
     }
   } finally {
     await act(async () => tree?.unmount())
-    vi.unstubAllGlobals()
-    if (previous) require.cache[path] = previous
-    else delete require.cache[path]
+  }
+})
+
+test('a gauge group lays out all readings in one SwiftUI host with independent labels', async () => {
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  const { GaugeGroup } = await import('../glass/src/Gauge.native')
+  let tree: ReturnType<typeof create> | undefined
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config} defaultTheme="light">
+          <GaugeGroup
+            spacing={16}
+            minHeight={210}
+            direction="rtl"
+            readings={[
+              {
+                value: 10,
+                max: 20,
+                label: 'Capacity',
+                variant: 'capacity',
+                testID: 'space',
+              },
+              {
+                value: 12,
+                max: 10,
+                label: 'Progress',
+                variant: 'circular',
+                valueLabel: 'Complete',
+              },
+            ]}
+          />
+        </ThestralUIProvider>
+      )
+    })
+    const tracks = tree!.root.findAllByType('GaugeTrackView' as any)
+    expect(tracks).toHaveLength(1)
+    expect(tracks[0].props.configuration).toMatchObject({
+      direction: 'rtl',
+      spacing: 16,
+      minHeight: 210,
+      readings: [
+        {
+          label: 'Capacity',
+          fraction: 0.5,
+          variant: 'capacity',
+          currentValueLabel: '50%',
+          testID: 'space',
+        },
+        {
+          label: 'Progress',
+          fraction: 1,
+          variant: 'circular',
+          currentValueLabel: 'Complete',
+        },
+      ],
+    })
+    expect(tracks[0].props.accessible).toBe(false)
+    expect(tracks[0].props.accessibilityElementsHidden).toBeUndefined()
+    expect(tree!.root.findAllByType('Text' as any)).toHaveLength(0)
+  } finally {
+    await act(async () => tree?.unmount())
   }
 })

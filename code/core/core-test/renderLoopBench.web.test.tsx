@@ -1,5 +1,4 @@
-// render-loop cost of the style split, refereeing hot-path changes
-// (plans/dom-tailwind-flat-values.md, "Hot-path code rules"). run with:
+// render-loop cost of the style split, refereeing hot-path changes. run with:
 //   RENDER_BENCH=1 THESTRALUI_TARGET=web npx vitest --run \
 //     --config ../../packages/vite-plugin-internal/src/vite.config.ts \
 //     renderLoopBench.web.test.tsx

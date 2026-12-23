@@ -1,27 +1,23 @@
-import { createContext, useMemo, useState } from 'react'
-import { Platform, type View } from 'react-native'
+import { View, useThemeScheme } from '@thestralui/core'
 import type { GlassBackdropProps } from './GlassBackdrop'
-import { loadGlassModules } from './nativeModules'
+import { isAndroid } from '@thestralui/constants'
+import { controlHost, nativeControlView } from '@thestralui/native'
 
-const { BlurTargetView } = loadGlassModules()
-export const BlurTargetContext = createContext<{ current: View } | undefined>(undefined)
+const MaterialBackdrop = nativeControlView('GlassBackdrop')
 
 export function GlassBackdrop({ content, children }: GlassBackdropProps) {
-  const [host, setHost] = useState<View | null>(null)
-  const target = useMemo(() => (host ? { current: host } : undefined), [host])
-  if (!BlurTargetView || Platform.OS !== 'android' || Number(Platform.Version) < 31)
-    return (
-      <>
-        {content}
-        {children}
-      </>
-    )
+  const scheme = useThemeScheme()
+  if (isAndroid && !controlHost('GlassBackdrop')) return null
   return (
     <>
-      <BlurTargetView ref={setHost} style={{ flex: 1 }}>
-        {content}
-      </BlurTargetView>
-      <BlurTargetContext.Provider value={target}>{children}</BlurTargetContext.Provider>
+      {isAndroid ? (
+        <MaterialBackdrop dark={scheme === 'dark'} style={{ flex: 1 }}>
+          {content}
+        </MaterialBackdrop>
+      ) : (
+        <View flex={1}>{content}</View>
+      )}
+      {children}
     </>
   )
 }

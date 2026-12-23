@@ -1,41 +1,33 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { PixelRatio, type LayoutRectangle } from 'react-native'
-import { isAndroid, View, type GestureReponderEvent } from '@thestralui/core'
-import { optionalNativeView } from './optionalNativeView'
-import { DrawnPageIndicator } from './DrawnPageIndicator'
 import {
-  pageCellWidth,
-  pageRange,
-  pillMarkers,
-  pillSlot,
-  type PageIndicatorProps,
-} from './pageIndicatorModel'
+  isAndroid,
+  useThemeScheme,
+  View,
+  type GestureReponderEvent,
+} from '@thestralui/core'
+import { controlHost, nativeControlView } from '@thestralui/native'
+import { getNativeCapabilities } from '@thestralui/constants'
+import { pageRange, type PageIndicatorProps } from './pageIndicatorModel'
 import { minimumNestedControlSize } from './presentationMetrics'
 
-const MaterialPageControl = optionalNativeView(
-  (globalThis as any).expo?.modules?.ThestralMaterial?.pageControlAvailable,
-  'ThestralMaterial',
-  'MaterialPageControl'
-)
-const pageSelectionRevisions = (globalThis as any).expo?.modules?.ThestralMaterial
-  ?.pageSelectionRevisions
-
-const density = MaterialPageControl ? PixelRatio.get() : 1
-// Match the guard on opposite edges. Two half-pixel insets leave the
-// Android host with an odd width around an even-width row of dots.
-const compactInset = Math.ceil(4 * density) / density
-const target = minimumNestedControlSize(density)
+const MaterialPageTabs = nativeControlView('PageIndicator')
+const MaterialPageControl = nativeControlView('PageAdjustment')
 
 export function TouchPageIndicator(props: PageIndicatorProps) {
-  const { start, visible, index, total } = pageRange(props.count, props.page)
+  const target = minimumNestedControlSize(PixelRatio.get())
+  const pageSelectionRevisions =
+    getNativeCapabilities().modules.ThestralMaterial?.pageSelectionRevisions
+  const { start, visible, index, total } = pageRange(props.count, props.page, 7)
+  const dark = useThemeScheme() === 'dark'
+  const cellWidth = props.compact ? 32 : 40
   const frame = useRef<LayoutRectangle | null>(null)
-  const pill = isAndroid && props.compact && props.androidActiveShape === 'pill'
   // Mirroring a track invalidates physical coordinates, but keeps a
   // pending logical reader step valid as long as the range is unchanged.
   const range = useMemo(() => ({ total }), [total])
   const track = useMemo(
-    () => ({ range, direction: props.direction, pill }),
-    [range, props.direction, pill]
+    () => ({ range, direction: props.direction, cellWidth }),
+    [range, props.direction, cellWidth]
   )
   const drag = useRef<{
     identifier: GestureReponderEvent['nativeEvent']['identifier']
@@ -43,7 +35,6 @@ export function TouchPageIndicator(props: PageIndicatorProps) {
     last: number
     origin?: number
     track: typeof track
-    marks?: number[]
   } | null>(null)
   const latest = useRef(0)
   const [acknowledged, acknowledge] = useState(0)
@@ -112,14 +103,11 @@ export function TouchPageIndicator(props: PageIndicatorProps) {
       width <= 0
     )
       return cancel()
-    const offset = x - (width - visible * pageCellWidth) / 2
-    const cell = Math.max(0, Math.min(visible - 1, Math.floor(offset / pageCellWidth)))
+    const step = Math.min(cellWidth, width / visible)
+    const offset = x - (width - visible * step) / 2
+    const cell = Math.max(0, Math.min(visible - 1, Math.floor(offset / step)))
     const rtl = props.direction === 'rtl'
-    const slot = scrub.marks
-      ? pillSlot(scrub.marks, rtl ? width - x : x, width)
-      : rtl
-        ? visible - 1 - cell
-        : cell
+    const slot = rtl ? visible - 1 - cell : cell
     const page = scrub.start + slot
     if (page !== scrub.last) {
       scrub.last = page
@@ -127,17 +115,15 @@ export function TouchPageIndicator(props: PageIndicatorProps) {
       else props.onPageChange(page)
     }
   }
+  if (!controlHost('PageIndicator') || !controlHost('PageAdjustment')) return null
   const dots = (
-    <View
-      pointerEvents="none"
-      importantForAccessibility={MaterialPageControl ? 'no-hide-descendants' : undefined}
-    >
-      <DrawnPageIndicator
-        key={isAndroid && !MaterialPageControl ? total : undefined}
-        {...props}
-        onPageChange={isAndroid ? adjust : props.onPageChange}
-        decorative={!!MaterialPageControl}
-        testID={MaterialPageControl ? undefined : props.testID}
+    <View pointerEvents="none" importantForAccessibility="no-hide-descendants">
+      <MaterialPageTabs
+        count={visible}
+        page={index - start}
+        dark={dark}
+        rtl={props.direction === 'rtl'}
+        style={{ width: visible * cellWidth, maxWidth: '100%', height: target }}
       />
     </View>
   )
@@ -182,7 +168,6 @@ export function TouchPageIndicator(props: PageIndicatorProps) {
           // Android recomputes locationX against the view under the finger
           // during a move, even when the original track keeps the responder.
           origin: isAndroid && Number.isFinite(pageX) ? pageX - locationX : undefined,
-          marks: pill ? pillMarkers(visible, index - start) : undefined,
         }
         select(event)
       }}
@@ -190,43 +175,36 @@ export function TouchPageIndicator(props: PageIndicatorProps) {
       onResponderRelease={cancel}
       onResponderTerminate={cancel}
     >
-      {MaterialPageControl ? (
-        <MaterialPageControl
-          key={total}
-          testID={props.testID}
-          style={{
-            minHeight: target,
-            minWidth: target,
-            // Leave the compact track's outer marks clear of the inward
-            // reader outline. Scrubbing still uses centered 16 dp cells.
-            paddingHorizontal: props.compact ? compactInset : 0,
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-          accessible
-          importantForAccessibility="yes"
-          accessibilityRole="adjustable"
-          accessibilityLabel={props.accessibilityLabel}
-          accessibilityValue={{
-            min: 1,
-            max: total,
-            now: index + 1,
-            text: props.valueText,
-          }}
-          page={index}
-          count={total}
-          selectionRevision={pageSelectionRevisions ? acknowledged : undefined}
-          onPageChange={({
-            nativeEvent: { page, revision },
-          }: {
-            nativeEvent: { page: number; revision?: number }
-          }) => adjust(page, revision)}
-        >
-          {dots}
-        </MaterialPageControl>
-      ) : (
-        dots
-      )}
+      <MaterialPageControl
+        key={total}
+        testID={props.testID}
+        style={{
+          minHeight: target,
+          minWidth: target,
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+        accessible
+        importantForAccessibility="yes"
+        accessibilityRole="adjustable"
+        accessibilityLabel={props.accessibilityLabel}
+        accessibilityValue={{
+          min: 1,
+          max: total,
+          now: index + 1,
+          text: props.valueText,
+        }}
+        page={index}
+        count={total}
+        selectionRevision={pageSelectionRevisions ? acknowledged : undefined}
+        onPageChange={({
+          nativeEvent: { page, revision },
+        }: {
+          nativeEvent: { page: number; revision?: number }
+        }) => adjust(page, revision)}
+      >
+        {dots}
+      </MaterialPageControl>
     </View>
   )
 }

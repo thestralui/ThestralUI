@@ -1,38 +1,29 @@
-import { useThemeScheme, View } from '@thestralui/core'
+import { controlHost, nativeControlView } from '@thestralui/native'
+import { getNativeCapabilities, View } from '@thestralui/core'
 import { ScrollView } from '@thestralui/scroll-view'
-import {
-  useEffect,
-  useLayoutEffect,
-  useReducer,
-  useRef,
-  useState,
-  type ComponentType,
-} from 'react'
-import { findNodeHandle, Platform, useWindowDimensions } from 'react-native'
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
+import { findNodeHandle, useWindowDimensions, useColorScheme } from 'react-native'
 import type { SystemPresentationProps } from './system-presentation'
 
-let host: ComponentType<any> | null = null
+export function hasSystemPresentation(control: 'Sheet' | 'Popover' = 'Sheet') {
+  return getNativeCapabilities().platform === 'ios' && !!controlHost(control)
+}
 
-export function hasSystemPresentation() {
-  if (host) return true
-  if (
-    Platform.OS !== 'ios' ||
-    !(globalThis as any).expo?.modules?.ThestralPresentation?.contentAvailable
-  )
-    return false
-  try {
-    host = require('expo-modules-core').requireNativeViewManager(
-      'ThestralPresentation',
-      'PresentationContentView'
-    )
-  } catch {
-    return false
-  }
-  return !!host
+function presentation(name: 'Sheet' | 'Popover' | 'Dialog') {
+  return { Host: nativeControlView(name), name }
+}
+const presentations = {
+  sheet: presentation('Sheet'),
+  popover: presentation('Popover'),
+  dialog: presentation('Dialog'),
 }
 
 export function SystemPresentation({
   kind,
+  showsGrabber,
+  dismissOnOverlayPress,
+  label,
+  onAppear,
   open,
   onOpenChange,
   onDismiss,
@@ -48,9 +39,10 @@ export function SystemPresentation({
   children,
   ref,
 }: SystemPresentationProps) {
-  const Host = host
+  const android = getNativeCapabilities().platform === 'android'
   const window = useWindowDimensions()
-  const scheme = useThemeScheme()
+  const dark = useColorScheme() === 'dark'
+  const [measuredWidth, setMeasuredWidth] = useState(0)
   const [viewport, setViewport] = useState<{ width: number; height: number }>()
   const [measuredHeight, setMeasuredHeight] = useState(0)
   const [revision, acknowledge] = useReducer((value: number) => value + 1, 0)
@@ -71,10 +63,44 @@ export function SystemPresentation({
       if (!open) onDismiss?.()
     }
   }, [revision, open, onDismiss])
-  if (!Host) return null
-  const width =
-    viewport?.width ?? (kind === 'popover' ? Math.min(360, window.width) : window.width)
+  const { Host, name } = presentations[kind]
+  const width = viewport?.width ?? window.width
   const height = viewport?.height ?? window.height
+  if (android) {
+    return (
+      <Host
+        ref={ref}
+        dark={dark}
+        style={{ position: 'absolute', width: 1, height: 1 }}
+        open={open}
+        cancelable={dismissible}
+        dismissOnTouchOutside={dismissOnOverlayPress ?? dismissible}
+        onRequestClose={() => {
+          if (dismissible) onOpenChange(false)
+        }}
+        onDismiss={onDismiss}
+        onViewport={({
+          nativeEvent,
+        }: {
+          nativeEvent: { width: number; height: number }
+        }) => {
+          setViewport({ width: nativeEvent.width, height: nativeEvent.height })
+          if (open) onAppear?.()
+        }}
+      >
+        <View
+          collapsable={false}
+          accessibilityLabel={label}
+          style={{ width, maxHeight: height }}
+        >
+          <ScrollView keyboardShouldPersistTaps="handled" flexGrow={0}>
+            {children}
+          </ScrollView>
+        </View>
+      </Host>
+    )
+  }
+  if (!controlHost(name)) return null
   return (
     <View
       position="absolute"
@@ -87,11 +113,13 @@ export function SystemPresentation({
         ref={ref}
         style={{ position: 'absolute', width, height }}
         pointerEvents="box-none"
-        kind={kind}
-        appearance={scheme}
+        kind={kind === 'dialog' ? 'sheet' : kind}
+        fitWidth={measuredWidth}
+        showsGrabber={showsGrabber}
+        dismissOnOverlayPress={dismissOnOverlayPress}
         open={open && (!needsAnchor || anchorTag !== undefined)}
         revision={revision}
-        snapPoints={snapPoints}
+        snapPoints={kind === 'dialog' ? [{ type: 'fit' }] : snapPoints}
         position={Math.max(0, position)}
         fitHeight={fitHeight ?? measuredHeight}
         dismissible={dismissible}
@@ -103,7 +131,10 @@ export function SystemPresentation({
           nativeEvent,
         }: {
           nativeEvent: { width: number; height: number }
-        }) => setViewport({ width: nativeEvent.width, height: nativeEvent.height })}
+        }) => {
+          setViewport({ width: nativeEvent.width, height: nativeEvent.height })
+          if (open) onAppear?.()
+        }}
         onSelectedPosition={({ nativeEvent }: { nativeEvent: { position: number } }) => {
           onPositionChange?.(nativeEvent.position)
           acknowledge()
@@ -117,10 +148,13 @@ export function SystemPresentation({
         {/* Fabric positions this child within the host before UIKit reparents it.
           Matching the viewport keeps its physical origin at zero in either direction. */}
         <View collapsable={false} style={{ width, height }}>
-          {kind === 'popover' ? (
+          {kind !== 'sheet' ? (
             <ScrollView
               keyboardShouldPersistTaps="handled"
-              onContentSizeChange={(_, nextHeight) => setMeasuredHeight(nextHeight)}
+              onContentSizeChange={(nextWidth, nextHeight) => {
+                setMeasuredWidth(nextWidth)
+                setMeasuredHeight(nextHeight)
+              }}
             >
               {children}
             </ScrollView>

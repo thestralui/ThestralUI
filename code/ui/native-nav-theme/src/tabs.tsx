@@ -1,7 +1,6 @@
 import { navRadius, navSpace } from './navigationMetrics'
 import { normalizeColor } from '@thestralui/web'
 import { useTypography } from '@thestralui/web/typography'
-import { SystemAccessoryButton, useNavigationFont } from './navigationTypography'
 import {
   createContext,
   useCallback,
@@ -22,8 +21,6 @@ import {
 } from './navigationLayout'
 import { secondaryNavigationInk } from './navigationColors'
 import {
-  focusSelectedTab,
-  I18nManager,
   Platform,
   ScrollView,
   StyleSheet,
@@ -38,15 +35,23 @@ import {
 } from './navigationSafeArea'
 import type { SFSymbol } from 'sf-symbols-typescript'
 import type { TextLayoutEvent } from 'react-native'
-import type { NavigationIconRenderer, TabRouter } from './tabRouter'
+import type {
+  NavigationTabsProps,
+  NavigationSplitViewProps,
+  NavigationSidebarProps,
+} from './navigationTabTypes'
+export type {
+  NavigationTab,
+  NavigationTabsProps,
+  NavigationSplitViewProps,
+} from './navigationTabTypes'
 export type { TabRouter } from './tabRouter'
 
 import { useNativeNavigationTheme } from './index'
 import { listenForSearchShortcut } from './searchShortcut'
 import { NavigationButton, isTabPress } from './NavigationButton'
-import { getTabHosts, SystemScrollContent, SystemSplitContent } from './tabHosts'
+import { SystemScrollContent } from './tabHosts'
 
-type Direction = 'rtl' | 'ltr'
 const TopNavigation = createContext(false)
 const railDividerWidth = 1
 const railIconSize = 22
@@ -74,38 +79,7 @@ export function useNavigationWideLayout() {
   return useContext(ExpandedSplit)
 }
 
-export interface NavigationTab {
-  /** Name of the child route in the Expo Router layout. */
-  name: string
-  label: string
-  accessibilityLabel?: string
-  testID?: string
-  symbol?: SFSymbol
-  selectedSymbol?: SFSymbol
-  role?: 'search'
-  badge?: number | string
-  /** Browser URL for the corresponding route in the expanded sidebar. */
-  href?: string
-  renderIcon?: NavigationIconRenderer
-}
-
-export interface NavigationTabsProps {
-  router: TabRouter
-  items: readonly NavigationTab[]
-  direction?: Direction
-  /** A companion action in the system tab accessory; drawn navigators reserve its own cell in the bar. */
-  accessory?: ReactNode
-  hidden?: boolean
-  /** Hide visible titles while preserving the name and position of every system tab. */
-  iconOnly?: boolean
-  selectedTintColor?: string
-  /** Center compact browser tabs in a capsule, preserving expanded navigation. */
-  compactWebCapsule?: boolean
-  minimizeBehavior?: 'automatic' | 'onScrollDown' | 'onScrollUp' | 'never'
-}
-
 export function NavigationAccessoryButton({
-  symbol,
   label,
   icon,
   onPress,
@@ -115,8 +89,6 @@ export function NavigationAccessoryButton({
   icon: ReactNode
   onPress: () => void
 }) {
-  if (getTabHosts())
-    return <SystemAccessoryButton symbol={symbol} label={label} onPress={onPress} />
   return (
     <NavigationButton
       prominent
@@ -131,21 +103,16 @@ export function NavigationAccessoryButton({
 
 /** Mount in a route layout, with one child route (or stack) per item. */
 export function NavigationTabs({
-  router: { Tabs, NativeTabs },
+  router: { Tabs },
   items,
   direction,
   accessory,
   hidden = false,
   selectedTintColor,
   compactWebCapsule,
-  iconOnly,
-  minimizeBehavior = 'onScrollDown',
 }: NavigationTabsProps) {
   const { theme, tabScreenOptions, surfaces } = useNativeNavigationTheme()
-  const systemTabs = getTabHosts()
-  const compactBar = systemTabs || Platform.OS === 'android' || Platform.OS === 'web'
-  const caption = useTypography('caption', compactBar ? 'compactTab' : undefined)
-  const tabLabel = useNavigationFont(caption)
+  const caption = useTypography('caption', 'compactTab')
   const insets = useContext(SafeAreaInsetsContext)
   const { width, fontScale } = useWindowDimensions()
   const android = Platform.OS === 'android'
@@ -171,58 +138,6 @@ export function NavigationTabs({
       next.set(label, { extra, width })
       return next
     })
-  }
-  if (systemTabs) {
-    return (
-      <NativeTabs
-        hidden={hidden || expanded}
-        activityEnabled
-        sidebarAdaptable={false}
-        minimizeBehavior={minimizeBehavior}
-        labelStyle={tabLabel}
-        tintColor={selectedTintColor ?? theme.colors.primary}
-        unstable_nativeProps={{ direction, colorScheme: theme.dark ? 'dark' : 'light' }}
-      >
-        {!!accessory && !hidden && !expanded && NativeTabs.BottomAccessory && (
-          <NativeTabs.BottomAccessory>{accessory}</NativeTabs.BottomAccessory>
-        )}
-        {items.map((item) => (
-          <NativeTabs.Trigger
-            key={item.name}
-            name={item.name}
-            accessibilityLabel={item.accessibilityLabel ?? item.label}
-            unstable_nativeProps={
-              item.role
-                ? {
-                    ios: {
-                      role: item.role,
-                      systemItem: item.role,
-                      automaticallyActivatesSearch: true,
-                    },
-                  }
-                : undefined
-            }
-            testID={item.testID}
-          >
-            <NativeTabs.Trigger.Label hidden={iconOnly}>
-              {item.label}
-            </NativeTabs.Trigger.Label>
-            {!!item.symbol && (
-              <NativeTabs.Trigger.Icon
-                sf={
-                  item.selectedSymbol
-                    ? { default: item.symbol, selected: item.selectedSymbol }
-                    : item.symbol
-                }
-              />
-            )}
-            {item.badge != null && (
-              <NativeTabs.Trigger.Badge>{String(item.badge)}</NativeTabs.Trigger.Badge>
-            )}
-          </NativeTabs.Trigger>
-        ))}
-      </NativeTabs>
-    )
   }
   const capsule =
     compactWebCapsule && Platform.OS === 'web' && width < wideNavigationWidth && !expanded
@@ -339,7 +254,6 @@ export function NavigationTabs({
                 accessibilityRole={button.role === 'button' ? 'button' : 'tab'}
                 accessibilityLabel={button['aria-label']}
                 accessibilityState={{ selected: button['aria-selected'] }}
-                onTabSelected={android ? focusSelectedTab : undefined}
                 // A route without a URL still dispatches its keyboard click from an anchor.
                 href={button.href ?? (Platform.OS === 'web' ? '' : undefined)}
                 selected={capsule && !!button['aria-selected']}
@@ -486,28 +400,17 @@ export function NavigationScrollContent({
   )
 }
 
-export interface NavigationSplitViewProps extends PropsWithChildren {
-  sidebar: ReactNode
-  minimumWidth?: number
-  /** Enable after applying the Expo Router config plugin and rebuilding the iOS app. */
-  nativeSplitEnabled?: boolean
-  direction?: Direction
-}
-
 export function NavigationSplitView({
   sidebar,
   children,
   minimumWidth = wideNavigationWidth,
-  nativeSplitEnabled = false,
   direction,
 }: NavigationSplitViewProps) {
   const { width, fontScale = 1 } = useWindowDimensions()
   const title = useTypography('title')
   const label = useTypography('label')
   const { theme } = useNativeNavigationTheme()
-  const native = getTabHosts()
-  const nativePad = native && Platform.OS === 'ios' && Platform.isPad
-  const expanded = width >= minimumWidth && (!native || !!nativePad)
+  const expanded = width >= minimumWidth
   // The system draws a single foreground across the whole window. A dark
   // campaign over light navigation must carry its backdrop across the rail.
   const insets = useContext(SafeAreaInsetsContext)
@@ -530,44 +433,13 @@ export function NavigationSplitView({
   const statusColor = backgrounds.at(-1)?.color
   const detail = (
     <ExpandedSplit.Provider value={expanded}>
-      <NativeScrollRegistration.Provider value={nativeSplitEnabled && !!native}>
+      <NativeScrollRegistration.Provider value={false}>
         <NavigationDirection.Provider value={direction}>
           {children}
         </NavigationDirection.Provider>
       </NativeScrollRegistration.Provider>
     </ExpandedSplit.Provider>
   )
-  if (nativePad && nativeSplitEnabled) {
-    const Split = native.split
-    return (
-      <Split.Host
-        preferredDisplayMode={expanded ? 'oneBesideSecondary' : 'secondaryOnly'}
-        preferredSplitBehavior="tile"
-        primaryBackgroundStyle="sidebar"
-        primaryEdge={
-          direction && (direction === 'rtl') !== I18nManager.isRTL
-            ? 'trailing'
-            : 'leading'
-        }
-        topColumnForCollapsing="secondary"
-        colorScheme={theme.dark ? 'dark' : 'light'}
-      >
-        <Split.Column>
-          <SafeAreaProvider>{sidebar}</SafeAreaProvider>
-        </Split.Column>
-        <Split.Column>
-          <SystemSplitContent>
-            <SafeAreaProvider
-              style={{ direction: direction ?? (I18nManager.isRTL ? 'rtl' : 'ltr') }}
-            >
-              {detail}
-            </SafeAreaProvider>
-          </SystemSplitContent>
-        </Split.Column>
-      </Split.Host>
-    )
-  }
-  if (native && !nativePad) return detail
   const top = Platform.OS === 'web' && expanded && width < 1024
   return (
     <View style={[styles.columns, top && { flexDirection: 'column' }, { direction }]}>
@@ -629,14 +501,6 @@ export function NavigationSplitView({
       </View>
     </View>
   )
-}
-
-interface NavigationSidebarProps {
-  items: readonly NavigationTab[]
-  selected?: string
-  onSelect: (name: string) => void
-  title?: string
-  testID?: string
 }
 
 /** Sidebar content for NavigationSplitView. Row labels can wrap at accessibility sizes. */

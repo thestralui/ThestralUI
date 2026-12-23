@@ -2,6 +2,7 @@ import MapKit
 
 final class PlaceMapAnnotations: NSObject, MKMapViewDelegate {
   let map = MKMapView(frame: .zero)
+  var zoomOnCluster = false
   var onSelect: ((String) -> Void)?
   var onClusterCounts: (([Int]) -> Void)?
   private var pins: [String: PlacePin] = [:]
@@ -42,7 +43,7 @@ final class PlaceMapAnnotations: NSObject, MKMapViewDelegate {
       let view = mapView.dequeueReusableAnnotationView(withIdentifier: "accessible-cluster") as? PlaceClusterView
         ?? PlaceClusterView(annotation: cluster, reuseIdentifier: "accessible-cluster")
       let count = cluster.memberAnnotations.count
-      view.configure(cluster, traits: mapView.traitCollection, label: clusterLabels[String(count)])
+      view.configure(cluster, label: clusterLabels[String(count)])
       clusters.add(view)
       if requestedCounts.insert(count).inserted && !countsScheduled {
         countsScheduled = true
@@ -68,7 +69,7 @@ final class PlaceMapAnnotations: NSObject, MKMapViewDelegate {
 
   func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
     if let group = view.annotation as? MKClusterAnnotation {
-      _ = expand(group)
+      if zoomOnCluster { _ = expand(group) }
       return
     }
     guard let pin = view.annotation as? PlacePin else { return }
@@ -100,43 +101,19 @@ final class PlaceMapAnnotations: NSObject, MKMapViewDelegate {
   private func select(_ pin: PlacePin) -> Bool {
     guard pins[pin.id] === pin, let onSelect else { return false }
     onSelect(pin.id)
-    map.deselectAnnotation(pin, animated: false)
     return true
   }
 }
 
-private final class PlaceClusterView: MKAnnotationView {
-  private let count = UILabel()
+private final class PlaceClusterView: MKMarkerAnnotationView {
   var expand: ((MKClusterAnnotation) -> Bool)?
 
-  override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
-    super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
-    isAccessibilityElement = true
-    accessibilityTraits = .button
-    collisionMode = .circle
-    displayPriority = .defaultHigh
-    backgroundColor = .systemRed
-    count.isAccessibilityElement = false
-    count.textAlignment = .center
-    count.textColor = .black
-    count.adjustsFontForContentSizeCategory = true
-    addSubview(count)
-  }
-
-  required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
-
-  func configure(_ group: MKClusterAnnotation, traits: UITraitCollection, label: String?) {
+  func configure(_ group: MKClusterAnnotation, label: String?) {
     annotation = group
     let value = NumberFormatter.localizedString(from: NSNumber(value: group.memberAnnotations.count), number: .decimal)
-    count.text = value
-    let font = UIFont.preferredFont(forTextStyle: .headline, compatibleWith: traits)
-    count.font = font
-    let width = (value as NSString).size(withAttributes: [.font: font]).width
-    let margin = PlatformLayout.accessoryGap
-    let height = max(PlatformLayout.minimumHitTarget, ceil(font.lineHeight) + margin)
-    bounds.size = CGSize(width: max(height, ceil(width) + margin + margin), height: height)
-    count.frame = bounds
-    layer.cornerRadius = height / 2
+    glyphText = value
+    isAccessibilityElement = true
+    accessibilityTraits.insert(.button)
     name(group, label: label)
     accessibilityValue = value
     accessibilityIdentifier = "map-cluster-" + (group.memberAnnotations.compactMap { ($0 as? PlacePin)?.id }.min() ?? value)

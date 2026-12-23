@@ -2,7 +2,11 @@ import type { ReactNode, Ref } from 'react';
 import type { ViewInstance } from '@thestralui/react-native-types';
 import type { NativeSheetSnapPoint } from './types.js';
 export type SystemPresentationProps = {
-    kind: 'sheet' | 'popover';
+    kind: 'sheet' | 'popover' | 'dialog';
+    showsGrabber?: boolean;
+    dismissOnOverlayPress?: boolean;
+    label?: string;
+    onAppear?: () => void;
     open: boolean;
     onOpenChange: (open: boolean) => void;
     position?: number;
@@ -25,6 +29,6 @@ export type SystemPresentationProps = {
     children: ReactNode;
     ref?: Ref<ViewInstance>;
 };
-export declare function hasSystemPresentation(): boolean;
+export declare function hasSystemPresentation(_control?: 'Sheet' | 'Popover'): boolean;
 export declare function SystemPresentation(_props: SystemPresentationProps): null;
 //# sourceMappingURL=system-presentation.d.ts.map

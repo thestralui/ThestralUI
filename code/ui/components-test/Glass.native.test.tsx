@@ -8,6 +8,7 @@ import {
   hostChildren,
   layoutFrame,
   loadGlass,
+  loadSameStyle,
   materialCases as materials,
   mockGlassPlatform,
   nativeBlur,
@@ -23,6 +24,31 @@ const full = {
   GlassContainer: 'GlassContainer',
   BlurView: 'BlurView',
 }
+
+test('production LivePhoto does not mount its poster without the native photo host', async () => {
+  mockGlassPlatform('ios')
+  vi.stubGlobal('expo', { modules: {} })
+  const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+  const Poster = vi.fn(() => null)
+  let screen: Awaited<ReturnType<typeof loadGlass>> | undefined
+  try {
+    screen = await loadGlass(undefined, 'light', undefined, async () => {
+      const { LivePhoto } = await import('@thestralui/glass/native')
+      vi.stubEnv('NODE_ENV', 'production')
+      return (
+        <LivePhoto label="Photo" source={{ identifier: 'photo' }} poster={<Poster />} />
+      )
+    })
+    expect(report).toHaveBeenCalledWith(
+      '[ThestralUI] LivePhoto on ios: Missing native module ThestralPlaces. Link it and rebuild the app.'
+    )
+    expect(screen.tree.toJSON()).toBeNull()
+    expect(Poster).not.toHaveBeenCalled()
+  } finally {
+    await act(async () => screen?.tree.unmount())
+    report.mockRestore()
+  }
+})
 
 test('the interactive effect receives the press and renders only its authored content', async () => {
   const down = vi.fn()
@@ -212,7 +238,7 @@ test('disabling Glass removes touch feedback and preserves its content instance'
 test.each(['BlurView', 'View'] as const)(
   '%s supplies whole-control press feedback in the fallback',
   async (name) => {
-    const { tree, find, style } = await loadGlass(
+    const { tree, find, style } = await loadSameStyle(
       name === 'View' ? {} : nativeBlur,
       'light',
       'regular',
@@ -249,7 +275,7 @@ test('Liquid Glass renders the native GlassView with token-resolved props', asyn
   expect(outer.props).toMatchObject({
     glassEffectStyle: 'clear',
     isInteractive: false,
-    colorScheme: 'light',
+    colorScheme: undefined,
   })
   expect(outer.props.tintColor).toBe('rgba(0,0,0,0.5)')
   expect(tintLayers(outer)).toHaveLength(0)
@@ -261,13 +287,13 @@ test('Liquid Glass renders the native GlassView with token-resolved props', asyn
   await act(async () => tree.unmount())
 })
 
-test('Liquid Glass follows the resolved scheme of a named palette', async () => {
+test('Liquid Glass follows UIKit unless the caller explicitly requests a different appearance', async () => {
   const { tree, find } = await loadGlass(full, 'light', 'regular', (Glass, View) => (
     <View>
       <View theme="ocean">
         <Glass testID="inherited" />
       </View>
-      <Glass testID="direct" theme="ocean" />
+      <Glass testID="direct" theme="ocean" materialAppearance="dark" />
       <View theme="darkness">
         <Glass testID="lookalike" />
       </View>
@@ -277,9 +303,9 @@ test('Liquid Glass follows the resolved scheme of a named palette', async () => 
     expect(
       find('GlassView').map((node) => [node.props.testID, node.props.colorScheme])
     ).toEqual([
-      ['inherited', 'dark'],
+      ['inherited', undefined],
       ['direct', 'dark'],
-      ['lookalike', 'light'],
+      ['lookalike', undefined],
     ])
   } finally {
     await act(async () => tree.unmount())
@@ -454,7 +480,7 @@ test('fixed bounds fit before measurement and a position change preserves the sh
 })
 
 test('blur retains measured corners when maxHeight keeps its frame unchanged', async () => {
-  const { tree, find, style } = await loadGlass(
+  const { tree, find, style } = await loadSameStyle(
     nativeBlur,
     'light',
     'regular',
@@ -490,7 +516,9 @@ test.each(['GlassView', 'BlurView'] as const)(
   async (host) => {
     let width = 160
     let height = 80
-    const { tree, find, style } = await loadGlass(
+    const { tree, find, style } = await (
+      host === 'GlassView' ? loadGlass : loadSameStyle
+    )(
       host === 'BlurView' ? nativeBlur : { GlassView: host },
       'light',
       'regular',
@@ -593,17 +621,17 @@ test('one overlap factor scales even the corners away from the limiting edge', a
 })
 
 test.each(shapeCases)(
-  'material host owns the clipped $name shape',
+  'UIKit keeps the $name shadow and same-style blur clips its tint to the shape',
   async ({ props, corners }) => {
     vi.stubGlobal('nativeFabricUIManager', {})
     try {
       for (const host of ['GlassView', 'BlurView'] as const) {
-        const { tree, find, style, tintLayers } = await loadGlass(
-          host === 'BlurView' ? nativeBlur : { GlassView: host },
-          'light',
-          'regular',
-          { borderRadius: undefined, ...props }
-        )
+        const { tree, find, style, tintLayers } = await (
+          host === 'GlassView' ? loadGlass : loadSameStyle
+        )(host === 'BlurView' ? nativeBlur : { GlassView: host }, 'light', 'regular', {
+          borderRadius: undefined,
+          ...props,
+        })
         const [effect] = find(host)
         const layout = { x: 0, y: 0, width: 20000, height: 20000 }
         await act(async () => effect.props.onLayout?.({ nativeEvent: { layout } }))
@@ -611,7 +639,7 @@ test.each(shapeCases)(
         const tints = tintLayers(effect)
         expect(tints).toHaveLength(host === 'GlassView' ? 0 : 2)
         expect(style(effect)).toMatchObject({
-          overflow: 'hidden',
+          overflow: host === 'GlassView' ? 'visible' : 'hidden',
           ...('style' in props ? { borderCurve: 'continuous' } : {}),
           borderTopLeftRadius: corners[0],
           borderTopRightRadius: corners[1],
@@ -629,8 +657,8 @@ test.each(shapeCases)(
   }
 )
 
-test('without Liquid Glass it falls back to expo-blur with a token tint layer', async () => {
-  const { tree, find, style, tintLayers } = await loadGlass(
+test('same-style draws expo-blur with a token tint layer', async () => {
+  const { tree, find, style, tintLayers } = await loadSameStyle(
     nativeBlur,
     'light',
     'clear',
@@ -654,21 +682,149 @@ test('without Liquid Glass it falls back to expo-blur with a token tint layer', 
   await act(async () => tree.unmount())
 })
 
-test('with neither module it renders the solid theme surface', async () => {
-  const { tree, find, style, frame } = await loadGlass(
+test('an older iOS host uses UIVisualEffectView without Expo Glass or Blur', async () => {
+  const entry = await loadGlass(
     undefined,
     'light',
     'clear',
     { tint: 'color/50' },
     { Glass, ThestralUIProvider, View, createThestralUI }
   )
-  expect(tree.root.findAllByType(Glass)).toHaveLength(2)
-  expect(find('GlassView')).toHaveLength(0)
-  expect(find('BlurView')).toHaveLength(0)
-  expect(style(frame()).backgroundColor).toBeTruthy()
-  expect(style(frame()).backgroundColor).toBe('#fff')
-  await act(async () => tree.unmount())
+  try {
+    expect(entry.tree.root.findAllByType(Glass)).toHaveLength(2)
+    expect(entry.find('SystemMaterialView')).toHaveLength(2)
+    expect(entry.find('SystemMaterialGroupView')).toHaveLength(1)
+    expect(entry.find('BlurView')).toHaveLength(0)
+  } finally {
+    await act(async () => entry.tree.unmount())
+  }
 })
+
+test.each([
+  {
+    version: '18.0',
+    active: false,
+    surface: 'SystemMaterialView',
+    group: 'SystemMaterialGroupView',
+  },
+  { version: '26.2', active: false, surface: 'GlassView', group: 'GlassContainer' },
+  { version: '26.2', active: true, surface: 'GlassView', group: 'GlassContainer' },
+])(
+  'public Glass on iOS $version (Liquid Glass active = $active) keeps its $surface when a press changes the material',
+  async ({ version, active, surface, group }) => {
+    mockGlassPlatform('ios')
+    const { Platform } = await import('react-native')
+    Object.assign(Platform, { Version: version })
+    // This registry deliberately has no Expo Blur peer. The pre-26 binary
+    // also has no Expo Glass module from which to obtain a view.
+    vi.stubGlobal('expo', {
+      modules: {
+        ThestralGlass: { liquidGlassActive: active },
+        ...(surface === 'GlassView' && { ExpoGlassEffect: {} }),
+      },
+    })
+    const activate = vi.fn()
+    a11y.initial = true
+    const { tree, find, style, tintLayers } = await loadGlass(
+      undefined,
+      'light',
+      undefined,
+      async (Glass, View) => {
+        const { GlassBackdrop } = await import('@thestralui/glass/native')
+        function Preview() {
+          const [clear, setClear] = useState(true)
+          return (
+            <Glass
+              interactive
+              role="button"
+              accessibilityLabel="Change material"
+              glassStyle={clear ? 'clear' : 'regular'}
+              borderRadius={16}
+              onPress={() => {
+                activate()
+                setClear((value) => !value)
+              }}
+            >
+              <View testID="content" />
+            </Glass>
+          )
+        }
+        return (
+          <GlassBackdrop content={<View testID="photo" />}>
+            <Glass.Group spacing={12}>
+              <Preview />
+              <Glass glassStyle="regular" />
+            </Glass.Group>
+          </GlassBackdrop>
+        )
+      }
+    )
+    try {
+      const { getNativeCapabilities } = await import('@thestralui/constants')
+      expect(getNativeCapabilities()).toMatchObject({
+        platform: 'ios',
+        version: Number(version),
+        liquidGlassActive: active,
+      })
+      const [container] = find(group)
+      const [action, ornament] = find(surface)
+      expect(find(group)).toHaveLength(1)
+      expect(container.props.spacing).toBe(12)
+      expect(hostChildren(container)).toEqual([action, ornament])
+      expect(action.props).toMatchObject({
+        glassEffectStyle: 'clear',
+        accessibilityLabel: 'Change material',
+        isInteractive: true,
+      })
+      expect(ornament.props).toMatchObject({
+        glassEffectStyle: 'regular',
+        isInteractive: false,
+      })
+      expect(hostChildren(action).map((node) => node.props.testID)).toEqual(['content'])
+      expect(find('View').filter((node) => node.props.testID === 'photo')).toHaveLength(1)
+      expect(find('BlurView')).toHaveLength(0)
+      expect(
+        find(surface === 'GlassView' ? 'SystemMaterialView' : 'GlassView')
+      ).toHaveLength(0)
+      for (const next of ['regular', 'clear']) {
+        await pressControl(action)
+        expect(action.props.glassEffectStyle).toBe(next)
+        expect(find(group)[0]).toBe(container)
+        expect(find(surface)[0]).toBe(action)
+        expect(style(action).backgroundColor).toBeUndefined()
+        expect(tintLayers(action)).toHaveLength(0)
+      }
+      expect(activate).toHaveBeenCalledTimes(2)
+    } finally {
+      await act(async () => tree.unmount())
+    }
+  }
+)
+
+test.each([
+  ['18.0', 'ThestralGlass', 'SystemMaterialView'],
+  ['18.0', 'ThestralGlass', 'SystemMaterialGroupView'],
+  ['26.2', 'ExpoGlassEffect', 'GlassView'],
+  ['26.2', 'ExpoGlassEffect', 'GlassContainer'],
+] as const)(
+  'iOS %s fails if %s.%s is missing even when the other material and Expo Blur are linked',
+  async (version, module, missing) => {
+    mockGlassPlatform('ios')
+    const { Platform } = await import('react-native')
+    Object.assign(Platform, { Version: version })
+    vi.stubGlobal('expo', {
+      modules: {
+        ThestralGlass: { liquidGlassActive: false },
+        ExpoGlassEffect: {},
+        ExpoBlur: {},
+      },
+      getViewConfig: (_module: string, view: string) => (view === missing ? null : {}),
+    })
+    await expect(loadGlass()).rejects.toThrow(
+      `Missing native module ${module}.${missing}`
+    )
+  }
+)
 
 test.each(materials)(
   'Liquid Glass passes $glassStyle tints to UIKit in $theme',
@@ -678,14 +834,14 @@ test.each(materials)(
     expect(outer.props).toMatchObject({
       glassEffectStyle: glassStyle,
       isInteractive: false,
-      colorScheme: theme,
+      colorScheme: undefined,
     })
     expect(outer.props.tintColor).toBe(ink)
     expect(inner.props.tintColor).toBeUndefined()
     expect(tintLayers(outer)).toHaveLength(0)
     expect(style(outer)).toMatchObject({
       borderTopLeftRadius: expect.any(Number),
-      overflow: 'hidden',
+      overflow: 'visible',
     })
     expect(style(outer).paddingTop).toEqual(expect.any(Number))
     expect(find('GlassView')).toHaveLength(2)
@@ -697,10 +853,10 @@ test.each(materials)(
 )
 
 test.each(materials)(
-  'expo-blur samples the Android backdrop for $glassStyle with the $theme tint',
-  async ({ theme, glassStyle, ink, intensity }) => {
+  'expo-blur samples the Android backdrop for $glassStyle in $theme without React tint layers',
+  async ({ theme, glassStyle, intensity }) => {
     mockGlassPlatform('android')
-    const { tree, find, style, tintLayers } = await loadGlass(
+    const { tree, find, tintLayers } = await loadSameStyle(
       { BlurView: 'BlurView', BlurTargetView: 'BlurTargetView' },
       theme,
       glassStyle
@@ -719,16 +875,8 @@ test.each(materials)(
     }
     expect(find('GlassView')).toHaveLength(0)
     expect(find('GlassContainer')).toHaveLength(0)
-    expect(tintLayers(outer)).toHaveLength(2)
-    expect(style(tintLayers(outer)[0])).toMatchObject({
-      backgroundColor: ink,
-      pointerEvents: 'none',
-    })
-    expect(tintLayers(inner)).toHaveLength(1)
-    expect(style(tintLayers(inner)[0]).backgroundColor).toBe(
-      theme === 'dark' ? 'rgba(0,0,0,0.68)' : 'rgba(255,255,255,0.68)'
-    )
-    expect(style(tintLayers(inner)[0]).pointerEvents).toBe('none')
+    expect(tintLayers(outer)).toHaveLength(0)
+    expect(tintLayers(inner)).toHaveLength(0)
     await act(async () => tree.unmount())
   }
 )
@@ -737,18 +885,20 @@ test.each(materials)(
   'iOS blur draws $glassStyle with the $theme tint',
   async ({ theme, glassStyle, ink, intensity: iosIntensity, white }) => {
     mockGlassPlatform('ios')
-    const { tree, find, style, tintLayers } = await loadGlass(
+    const { tree, find, style, tintLayers } = await loadSameStyle(
       { BlurView: 'BlurView' },
       theme,
       glassStyle
     )
     const [outer, inner] = find('BlurView')
     expect(outer.props).toMatchObject({
-      tint: 'systemUltraThinMaterialLight',
+      tint:
+        theme === 'dark' ? 'systemUltraThinMaterialDark' : 'systemUltraThinMaterialLight',
       intensity: iosIntensity,
     })
     expect(inner.props).toMatchObject({
-      tint: 'systemUltraThinMaterialLight',
+      tint:
+        theme === 'dark' ? 'systemUltraThinMaterialDark' : 'systemUltraThinMaterialLight',
       intensity: iosIntensity,
     })
     expect(find('GlassView')).toHaveLength(0)
@@ -771,9 +921,9 @@ test.each([
   ['light', '#141315', '#fff'],
   ['dark', '#f6f6f6', '#000'],
 ] as const)(
-  'with neither module it renders the solid %s surfaces',
+  'same-style without blur renders the solid %s surfaces',
   async (theme, ink, background) => {
-    const { tree, find, style, frame } = await loadGlass({}, theme)
+    const { tree, find, style, frame } = await loadSameStyle({}, theme)
     expect(find('GlassView')).toHaveLength(0)
     expect(find('BlurView')).toHaveLength(0)
     expect(style(frame()).backgroundColor).toBe(ink)
@@ -784,20 +934,15 @@ test.each([
   }
 )
 
-test('a missing optional peer is detected safely by the real loader', async () => {
-  const { tree, find } = await loadGlass()
-  ;(globalThis as any).expo = { modules: { ExpoGlassEffect: {}, ExpoBlur: {} } }
-  const { loadGlassModules } = await import('../glass/src/nativeModules')
-  expect(loadGlassModules()).toEqual({})
-  delete (globalThis as any).expo
-  expect(loadGlassModules()).toEqual({})
-  expect(find('GlassView')).toHaveLength(0)
-  expect(find('BlurView')).toHaveLength(0)
-  await act(async () => tree.unmount())
-
-  const entry = await loadGlass(undefined, 'light', 'clear', {})
-  expect(entry.style(entry.frame()).backgroundColor).toBeTruthy()
-  await act(async () => entry.tree.unmount())
+test('a missing required glass module fails before rendering a substitute', async () => {
+  vi.stubGlobal('expo', { modules: { ExpoBlur: {} } })
+  try {
+    await expect(loadGlass()).rejects.toThrow(
+      /Glass.*ios.*Missing native module ThestralGlass/
+    )
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })
 
 test('UIKit owns transparency changes without replacing the glass or its children', async () => {
@@ -822,7 +967,7 @@ test.each([
   'portable glass preserves the %s solid palette through a transparency cycle',
   async (theme, ink, background) => {
     a11y.initial = true
-    const glass = await loadGlass(nativeBlur, theme)
+    const glass = await loadSameStyle(nativeBlur, theme)
     try {
       expectSolidSurfaces(glass, ink, background)
       await act(async () => a11y.change(false))
@@ -835,8 +980,8 @@ test.each([
   }
 )
 
-test('Reduce Transparency restores the dark solid surfaces after blur', async () => {
-  const glass = await loadGlass(nativeBlur, 'dark')
+test('same-style Reduce Transparency restores the dark solid surfaces after blur', async () => {
+  const glass = await loadSameStyle(nativeBlur, 'dark')
   expect(glass.find('BlurView')).toHaveLength(2)
   await act(async () => a11y.change(true))
   expectSolidSurfaces(glass, '#f6f6f6', '#000')
@@ -881,9 +1026,9 @@ test('Glass warns for a resolved opaque tint and accepts an explicit reason or a
   }
 })
 
-test('system contrast and transparency adapt a fallback without an opaque caller tint', async () => {
+test('same-style contrast and transparency adapt a fallback without an opaque caller tint', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-  const glass = await loadGlass(nativeBlur, 'dark', 'regular', {
+  const glass = await loadSameStyle(nativeBlur, 'dark', 'regular', {
     tint: 'ink/40',
     surface: 'ink',
   })

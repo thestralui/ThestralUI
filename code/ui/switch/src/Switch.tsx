@@ -1,9 +1,11 @@
+import { guardDrawnControl } from '@thestralui/core'
 import type { GetProps } from '@thestralui/core'
 import {
   composeEventHandlers,
   createStyledHOC,
   getVariableValue,
   isWeb,
+  shouldRenderNativePlatform,
   styled,
   type ThemeProps,
   View,
@@ -135,10 +137,18 @@ export function createSwitch(createProps: {
         setChecked,
       })
 
-      if (nativeSwitch) {
+      if (!isWeb && shouldRenderNativePlatform(native)) {
         return nativeSwitch
       }
 
+      if (
+        !guardDrawnControl(
+          'Switch',
+          'same-style Switch',
+          shouldRenderNativePlatform(native) ? 'native' : 'same-style'
+        )
+      )
+        return null
       const disabled = props.disabled
       const size = styledContext.size ?? props.size ?? true
 

@@ -6,8 +6,6 @@
 // may mean exactly one thing, so a config whose media key collides with a state
 // or theme name gets a diagnostic instead of a silent choice. Registration order
 // is state, media, platform, theme, and first registration wins.
-//
-// See plans/dom-tailwind-flat-values.md — "Conditions".
 
 import type { GrammarConfigView } from '../tooling/candidate'
 import {

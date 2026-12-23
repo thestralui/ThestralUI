@@ -1,8 +1,7 @@
 //! The ThestralUI language server.
 //!
-//! One binary, every editor. See `plans/v3-lsp-rust.md` for why this is an LSP
-//! server rather than the tsserver plugin it replaces, and for the measurements
-//! that decided the data structures.
+//! One binary, every editor. This is an LSP server rather than the tsserver
+//! plugin it replaces.
 //!
 //! The two properties the owner asked for, and where they live:
 //!

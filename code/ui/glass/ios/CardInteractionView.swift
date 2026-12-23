@@ -3,10 +3,11 @@ import UIKit
 
 private final class LocalCard {
   let value: String
-  init(_ value: String) { self.value = value }
+  weak var source: UIView?
+  init(_ value: String, source: UIView) { self.value = value; self.source = source }
 }
 
-final class CardInteractionView: ExpoView, UIDragInteractionDelegate, UIDropInteractionDelegate, UIPointerInteractionDelegate {
+final class CardInteractionView: ExpoView, UIDragInteractionDelegate, UIDropInteractionDelegate {
   let onTransfer = EventDispatcher()
   let onDragState = EventDispatcher()
   var value: String? { didSet { drag.isEnabled = value?.isEmpty == false } }
@@ -18,7 +19,6 @@ final class CardInteractionView: ExpoView, UIDragInteractionDelegate, UIDropInte
     drag.isEnabled = false
     addInteraction(drag)
     addInteraction(UIDropInteraction(delegate: self))
-    addInteraction(UIPointerInteraction(delegate: self))
   }
 
   func dragInteraction(_ interaction: UIDragInteraction, itemsForBeginning session: UIDragSession) -> [UIDragItem] {
@@ -31,7 +31,7 @@ final class CardInteractionView: ExpoView, UIDragInteractionDelegate, UIDropInte
       return nil
     }
     let item = UIDragItem(itemProvider: provider)
-    item.localObject = LocalCard(value)
+    item.localObject = LocalCard(value, source: self)
     return [item]
   }
 
@@ -48,7 +48,10 @@ final class CardInteractionView: ExpoView, UIDragInteractionDelegate, UIDropInte
   func dragInteraction(_ interaction: UIDragInteraction, session: UIDragSession, didEndWith operation: UIDropOperation) { onDragState(["dragging": false]) }
 
   func dropInteraction(_ interaction: UIDropInteraction, canHandle session: UIDropSession) -> Bool {
-    acceptsDrop && session.localDragSession != nil && session.items.contains { $0.localObject is LocalCard }
+    acceptsDrop && session.localDragSession != nil && !session.items.isEmpty && session.items.allSatisfy {
+      guard let source = ($0.localObject as? LocalCard)?.source else { return false }
+      return source !== self
+    }
   }
 
   func dropInteraction(_ interaction: UIDropInteraction, sessionDidUpdate session: UIDropSession) -> UIDropProposal {
@@ -60,10 +63,5 @@ final class CardInteractionView: ExpoView, UIDragInteractionDelegate, UIDropInte
     for item in session.items {
       if let card = item.localObject as? LocalCard { onTransfer(["value": card.value]) }
     }
-  }
-
-  func pointerInteraction(_ interaction: UIPointerInteraction, styleFor region: UIPointerRegion) -> UIPointerStyle? {
-    guard value != nil || acceptsDrop else { return nil }
-    return UIPointerStyle(effect: .highlight(UITargetedPreview(view: self)))
   }
 }

@@ -1,4 +1,4 @@
-import { Platform } from 'react-native'
+import { getNativeCapabilities } from '@thestralui/constants'
 import { useSystemAccent } from './nativeAppearance'
 import { loadGlassModules } from './nativeModules'
 
@@ -6,7 +6,7 @@ const { NativeWindowTint } = loadGlassModules()
 
 function WindowAccent() {
   const accent = useSystemAccent()
-  if (accent == null || !NativeWindowTint) return null
+  if (accent == null) return null
   return (
     <NativeWindowTint
       controlAccent={accent}
@@ -19,5 +19,5 @@ function WindowAccent() {
 }
 
 export function SystemWindowTint() {
-  return Platform.OS === 'ios' && NativeWindowTint ? <WindowAccent /> : null
+  return getNativeCapabilities().platform === 'ios' ? <WindowAccent /> : null
 }

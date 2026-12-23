@@ -23,7 +23,6 @@ export declare function PortraitImage({ uri, onError }: {
 }, HTMLElement>;
 export declare const I18nManager: Primitives['I18nManager'];
 export declare const Platform: Primitives['Platform'];
-export declare const focusSelectedTab: undefined;
 export declare const hideSearchKeyboard: ((row: ComponentRef<Primitives['View']>, restoring?: boolean) => boolean) | undefined;
 type LinkProps = ComponentPropsWithoutRef<Primitives['Pressable']> & {
     href?: string;

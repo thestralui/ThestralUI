@@ -1,4 +1,4 @@
-import type { MapMarker } from './systemServiceTypes.js';
+import type { MapMarker, MapProps } from './systemServiceTypes.js';
 export declare const tileSize = 256;
 export declare const pinGlyph: {
     readonly width: 30;
@@ -31,7 +31,7 @@ export declare function mapPoint(latitude: number, longitude: number, zoom: numb
     y: number;
 };
 export declare function validMarker(marker: MapMarker): boolean;
-export declare function tileWindow(x: number, y: number, width: number, height: number, zoom: number): {
+export declare function tileWindow(x: number, y: number, width: number, height: number, zoom: number, url: NonNullable<MapProps['tileSource']>['url']): {
     key: string;
     uri: string;
     left: number;

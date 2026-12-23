@@ -1,3 +1,4 @@
+import { getNativeCapabilities } from '@thestralui/constants'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { createMenuModel, type MenuItem, type MenuWireItem } from './menuModel'
 
@@ -7,7 +8,7 @@ type DeferredEvent = { nativeEvent: { id: string; request: string } }
 const empty: readonly MenuItem[] = []
 let nextSnapshot = 0
 
-export function useNativeMenu(items: readonly MenuItem[] = empty) {
+export function useNativeMenu(items: readonly MenuItem[] = empty, onCommit?: () => void) {
   const model = useMemo(() => createMenuModel(items, String(++nextSnapshot)), [items])
   const mounted = useRef(false)
   const current = useRef<Model>(model)
@@ -31,7 +32,16 @@ export function useNativeMenu(items: readonly MenuItem[] = empty) {
     if (presented.current?.snapshot === snapshot) return presented.current
   }
   return {
-    menuItems: model.items,
+    // A preview transition can finish after a recycled row has retired its menu.
+    ...(onCommit && {
+      onCommit: () => {
+        if (mounted.current) onCommit()
+      },
+    }),
+    menuItems:
+      getNativeCapabilities().platform === 'android'
+        ? JSON.stringify(model.items)
+        : model.items,
     onMenuDisplay: ({ nativeEvent: { id } }: MenuEvent) => {
       presented.current = owner(id)
     },
@@ -48,8 +58,13 @@ export function useNativeMenu(items: readonly MenuItem[] = empty) {
           // UIKit still needs its completion when the loader fails.
         }
       }
-      const module = (globalThis as any).expo?.modules?.ThestralGlass
-      await module?.resolveMenuItems(request, children)
+      const modules = getNativeCapabilities().modules
+      if (getNativeCapabilities().platform === 'android')
+        await modules.ThestralMaterialControls.resolveMenuItems(
+          request,
+          JSON.stringify(children)
+        )
+      else await modules?.ThestralGlass?.resolveMenuItems(request, children)
     },
   }
 }

@@ -38,6 +38,7 @@
     "@thestralui/create-context": "workspace:*",
     "@thestralui/floating": "workspace:*",
     "@thestralui/helpers": "workspace:*",
+    "@thestralui/native": "workspace:*",
     "@thestralui/polyfill-dev": "workspace:*",
     "@thestralui/popover": "workspace:*",
     "@thestralui/popper": "workspace:*",

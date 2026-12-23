@@ -13,7 +13,7 @@ vi.hoisted(() => {
 vi.mock('react-native', async (load) => ({
   ...(await load<typeof import('react-native')>()),
   Platform: require('react-native').Platform,
-  Linking: { openURL: vi.fn() },
+  Linking: { openURL: vi.fn().mockResolvedValue(undefined) },
 }))
 
 const sheet = require('react-native').StyleSheet
@@ -25,7 +25,7 @@ afterAll(() => {
 
 const config = createThestralUI(defaultConfig)
 
-test('Android checkmarks and physical chevrons keep their stroke edge in an Arabic row', () => {
+test('Android preserves physical Material symbol directions in an Arabic row', () => {
   const page = render(
     <ThestralUIProvider config={config}>
       <YStack direction="rtl">
@@ -37,10 +37,14 @@ test('Android checkmarks and physical chevrons keep their stroke edge in an Arab
   )
   for (const name of ['check', 'left', 'down']) {
     const symbol = page.getByTestId('symbol-' + name, { includeHiddenElements: true })
-    const stroke = symbol.find(
-      (node) => typeof node.type === 'string' && node.props.style?.borderRightWidth > 0
+    expect(symbol.type).toBe('MaterialSymbolView')
+    expect(symbol.props.symbolName).toBe(
+      name === 'check' ? 'checkmark' : 'chevron.' + name
     )
-    expect(stroke.props.style.direction).toBe('ltr')
+    expect(symbol.props.style).toMatchObject({ width: 16, height: 16 })
+    expect(symbol.findAll((node) => node.props.style?.borderRightWidth > 0)).toHaveLength(
+      0
+    )
   }
 })
 
@@ -76,7 +80,7 @@ test('the Android reader opens a telephone link once and leaves other actions in
 })
 
 test.each([14, 32])(
-  'Android centers each vertical chevron inside a %d dp slot',
+  'Android uses a Material vertical chevron in a %d dp slot',
   (size) => {
     const page = render(
       <ThestralUIProvider config={config}>
@@ -89,13 +93,12 @@ test.each([14, 32])(
     for (const name of ['up', 'down']) {
       const symbol = page.getByTestId('symbol-' + name, { includeHiddenElements: true })
       expect(symbol.props.style).toMatchObject({ width: size, height: size })
-      const edge = symbol.find(
-        (node) => typeof node.type === 'string' && node.props.style?.borderRightWidth > 0
-      ).props.style
-      const direction = name === 'down' ? 1 : -1
-      const tip = (edge.top ?? 0) + (direction * edge.width) / Math.SQRT2
-      const end = (edge.top ?? 0) - (direction * edge.borderRightWidth) / Math.SQRT2
-      expect((tip + end) / 2).toBeCloseTo(0, 4)
+      expect(symbol.type).toBe('MaterialSymbolView')
+      expect(symbol.props.symbolName).toBe('chevron.' + name)
+      expect(symbol.props.pointSize).toBe(size)
+      expect(
+        symbol.findAll((node) => node.props.style?.borderRightWidth > 0)
+      ).toHaveLength(0)
     }
   }
 )

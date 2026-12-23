@@ -42,7 +42,7 @@ class DocumentTextReaderTest {
         val frame = FrameLayout(activity)
         frame.addView(browser, FrameLayout.LayoutParams(640, 640))
         activity.setContentView(frame)
-        ViewCompat.setAccessibilityPaneTitle(browser, "Menu")
+        browser.documentName = "Menu"
         browser.settings.useWideViewPort = true
         browser.webViewClient = DocumentNavigationClient({ true }) { status, _ ->
           if (status == "ready") browser.setTextDocument(true) { ready.countDown() }
@@ -66,6 +66,10 @@ class DocumentTextReaderTest {
             val field = requireNotNull(provider.createAccessibilityNodeInfo(index))
             assertEquals(label, field.text.toString())
             assertTrue(field.isImportantForAccessibility)
+            assertFalse(field.isFocusable)
+            assertEquals(index / 2, requireNotNull(field.collectionItemInfo).rowIndex)
+            assertEquals(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_CHARACTER or
+              AccessibilityNodeInfo.MOVEMENT_GRANULARITY_WORD or AccessibilityNodeInfo.MOVEMENT_GRANULARITY_LINE, field.movementGranularities)
             assertEquals(index % 2 == 0, AccessibilityNodeInfoCompat.wrap(field).isHeading)
             assertTrue(field.actionList.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_ACCESSIBILITY_FOCUS))
             val box = Rect()
@@ -244,7 +248,7 @@ class DocumentTextReaderTest {
         val frame = FrameLayout(activity)
         frame.addView(browser, FrameLayout.LayoutParams(640, 320))
         activity.setContentView(frame)
-        ViewCompat.setAccessibilityPaneTitle(browser, "Large menu")
+        browser.documentName = "Large menu"
         browser.settings.useWideViewPort = true
         browser.webViewClient = DocumentNavigationClient({ true }) { status, _ ->
           if (status == "ready") browser.setTextDocument(true) { ready.countDown() }
@@ -283,15 +287,16 @@ class DocumentTextReaderTest {
             fun host() = requireNotNull(provider.createAccessibilityNodeInfo(AccessibilityNodeProvider.HOST_VIEW_ID))
             val named = host()
             assertEquals("Large menu", named.contentDescription)
-            ViewCompat.setAccessibilityPaneTitle(browser, "Updated menu")
+            browser.documentName = "Updated menu"
             assertSame(provider, browser.accessibilityNodeProvider)
             assertEquals("Updated menu", host().contentDescription)
-            ViewCompat.setAccessibilityPaneTitle(browser, null)
+            browser.documentName = null
             assertTrue(host().contentDescription.isNullOrEmpty())
-            ViewCompat.setAccessibilityPaneTitle(browser, "Static title")
+            browser.documentName = "Static title"
             browser.setTextDocument(false) {}
             val native = browser.createAccessibilityNodeInfo()
-            assertFalse(native.contentDescription == "Static title")
+            assertEquals("Static title", native.contentDescription)
+            assertEquals(null, ViewCompat.getAccessibilityPaneTitle(browser))
             assertEquals(native.childCount, named.childCount)
             assertEquals(native.actionList.map { it.id }, named.actionList.map { it.id })
             assertTrue(browser.canScrollVertically(1))
@@ -303,6 +308,25 @@ class DocumentTextReaderTest {
         }
       }
     }
+  }
+
+  @Test fun inlineFormattingRetainsOneReadingTargetAndBlockLocale() {
+    val page = DocumentTextSnapshot()
+    page.newHtmlInfoBuilder("p")
+    page.setDimens(0, 0, 0, 0, 500, 100)
+    page.setLocaleList(android.os.LocaleList.forLanguageTags("fr"))
+    page.setChildCount(3)
+    for ((index, tag) in listOf("#text", "strong", "span").withIndex()) {
+      page.newChild(index).apply {
+        newHtmlInfoBuilder(tag)
+        setText(listOf("Gare ", "du ", "Nord")[index])
+        setDimens(index * 100, 0, 0, 0, 100, 100)
+      }
+    }
+    val field = page.fields(250).single()
+    assertEquals("Gare du Nord", field.text)
+    assertEquals(Rect(0, 0, 250, 50), field.bounds)
+    assertEquals("fr", field.locales?.toLanguageTags())
   }
 
   @Test fun anInteractiveDescendantRejectsTheEntireStaticProjection() {

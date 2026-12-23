@@ -17,6 +17,35 @@ vi.mock('react-native', async (original) => {
   }
 })
 
+test('production does not mount a positioning frame without the native presentation host', async () => {
+  vi.resetModules()
+  vi.stubGlobal('expo', { modules: {} })
+  const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+  let tree: ReturnType<typeof create> | undefined
+  try {
+    const { SystemPresentation: Presentation } =
+      await import('../sheet/src/system-presentation.native')
+    vi.stubEnv('NODE_ENV', 'production')
+    await act(async () => {
+      tree = create(
+        <Presentation kind="dialog" open onOpenChange={vi.fn()}>
+          <View testID="content" />
+        </Presentation>
+      )
+    })
+    expect(report).toHaveBeenCalledWith(
+      '[ThestralUI] Dialog on ios: Missing native module ThestralPresentation. Link it and rebuild the app.'
+    )
+    expect(tree!.toJSON()).toBeNull()
+  } finally {
+    await act(async () => tree?.unmount())
+    report.mockRestore()
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+    vi.resetModules()
+  }
+})
+
 test('the RTL UIKit host matches its viewport, mounts one native scroll view and reconciles controlled requests', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   const path = require.resolve('expo-modules-core')
@@ -57,8 +86,8 @@ test('the RTL UIKit host matches its viewport, mounts one native scroll view and
       host().findAll(
         (node) => typeof node.type === 'string' && /scrollview/i.test(node.type)
       )[0]
-    expect(host().props.appearance).toBe('dark')
-    expect(host().props.style.width).toBe(360)
+    expect(host().props.appearance).toBeUndefined()
+    expect(host().props.style.width).toBe(393)
     expect(host().props.style.height).toBe(852)
     expect(
       scroll().findAll(
@@ -77,6 +106,7 @@ test('the RTL UIKit host matches its viewport, mounts one native scroll view and
       scroll().props.onContentSizeChange(320, 280)
     })
     expect(host().props.fitHeight).toBe(280)
+    expect(host().props.fitWidth).toBe(320)
     expect(host().props.style).toMatchObject({ width: 320, height: 255 })
     await act(async () => {
       host().props.onSelectedPosition({ nativeEvent: { position: 1 } })

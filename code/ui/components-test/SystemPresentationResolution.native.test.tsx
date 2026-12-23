@@ -28,7 +28,7 @@ function resolveRelative(importer: string, prefix: string, platform: string) {
 }
 
 test.each(['ios', 'android', 'web'])(
-  'Expo Metro resolves the shipped presentation provider and drawn actions on %s',
+  'Expo Metro resolves the shipped presentation provider and platform-specific actions on %s',
   (platform) => {
     const extension = platform === 'web' ? '.mjs' : '.native.js'
     const provider = resolveRelative(
@@ -36,7 +36,16 @@ test.each(['ios', 'android', 'web'])(
       './presentations',
       platform
     )
-    const surface = resolveRelative(provider, './PresentationSurface', platform)
+    if (platform !== 'web') {
+      expect(readFileSync(provider, 'utf8')).not.toMatch(
+        /PresentationSurface|PresentationPortal|sameStyle/
+      )
+    }
+    const surface = resolveRelative(
+      platform === 'web' ? provider : join(dist, 'sameStylePresentations.native.js'),
+      './PresentationSurface',
+      platform
+    )
     const host = resolveRelative(provider, './presentationHost', platform)
     expect(basename(host)).toBe('presentationHost' + extension)
     expect(resolveRelative(surface, './presentationHost', platform)).toBe(host)

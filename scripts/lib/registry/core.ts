@@ -94,7 +94,7 @@ function siblingSkinBase(spec: string, skinBases: Set<string>): string | null {
 // so every item carries a uniform `meta.states` — the canonical A1 state names
 // the skin styles. left undefined until the style-grammar branch merges at
 // reassembly; when absent no states are emitted (registry unchanged).
-// the generics-only rule (plans/surface-levels.md): a skin styles against theme
+// the generics-only rule: a skin styles against theme
 // GENERICS (background, border-color, background-hover, …), never the color
 // SCALE (color-1..color-12) directly. that is what makes levels/facets compose —
 // anything that re-binds generics restyles every skin beneath it. enforced by

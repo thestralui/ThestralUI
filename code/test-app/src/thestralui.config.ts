@@ -356,7 +356,7 @@ const config: InferThestralUIConfig<TestConfigInput> = createThestralUI<TestConf
   media,
   animations,
 
-  // custom variables for ThemeUpdateCase (plans/variables.md)
+  // custom variables for ThemeUpdateCase
   variables,
 })
 

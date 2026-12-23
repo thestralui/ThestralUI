@@ -27,7 +27,7 @@ export async function chooseLivePhoto(): Promise<string | null> {
   return null
 }
 
-export function canMakeApplePayment(): boolean {
+export function canMakeApplePayment(_supportedNetworks?: readonly string[]): boolean {
   return false
 }
 

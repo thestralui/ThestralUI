@@ -1,4 +1,10 @@
-import { getVariableValue, useComposedRefs, useTheme, View } from '@thestralui/core'
+import { controlHost, nativeControlView } from '@thestralui/native'
+import {
+  getNativeCapabilities,
+  resolveControl,
+  nativeControlFailure,
+  useComposedRefs,
+} from '@thestralui/core'
 import {
   useCallback,
   useContext,
@@ -10,90 +16,47 @@ import {
 import { DeviceInfo, Dimensions, UIManager, useWindowDimensions } from 'react-native'
 import { SafeAreaFrameContext } from 'react-native-safe-area-context'
 import type { FormSheetProps } from 'react-native-screens/experimental'
-import { MaterialSheetViewportContext } from './SheetContext'
-import type { NativeSheetRenderer, NativeSheetRendererProps, SheetProps } from './types'
+import type { NativeSheetRenderer, NativeSheetRendererProps } from './types'
 import { useSafeAreaInsets } from './useSafeAreaInsets'
 
 // A standalone Material FormSheet measures its React content for a fit detent,
 // then places its native drag handle inside that same height. Reserve the
 // standard Material minimum touch target once so the last row is visible.
-const materialSheetMetrics = { dragHandleHeight: 48, minimumTouchTarget: 48 } as const
-
-const hasKeyboardViewport = Boolean(
-  (globalThis as any).expo?.modules?.ThestralMaterial?.sheetKeyboardBoundsAvailable
-)
-let SheetFrame = View
-if ((globalThis as any).expo?.modules?.ThestralMaterial?.sheetFrameAvailable) {
-  try {
-    SheetFrame = require('expo-modules-core').requireNativeViewManager(
-      'ThestralMaterial',
-      'MaterialSheetFrame'
-    )
-  } catch {
-    // Standalone hosts can still present with the regular React frame.
+export function getMaterialSheet(required = false): NativeSheetRenderer | undefined {
+  const entry = resolveControl('Sheet')
+  if (entry.kind !== 'native' || getNativeCapabilities().platform !== 'android') return
+  function missing() {
+    if (required)
+      nativeControlFailure(
+        'Sheet',
+        'Missing native host ' +
+          registration +
+          '. Link the native module and rebuild the app.'
+      )
   }
-}
-let BackdropAnchor:
-  | React.ComponentType<{
-      fitToContents: boolean
-      startExpanded?: boolean
-      didAppear: boolean
-      paneTitle?: string
-      avoidKeyboard?: boolean
-      onKeyboardViewport?: (event: { nativeEvent: { height: number } }) => void
-      onPeekInset: (event: {
-        nativeEvent: { inset: number; dialogHeight?: number }
-      }) => void
-      style: { position: 'absolute'; width: number; height: number }
-    }>
-  | undefined
-if ((globalThis as any).expo?.modules?.ThestralMaterial?.sheetBackdropBoundsAvailable) {
-  try {
-    BackdropAnchor = require('expo-modules-core').requireNativeViewManager(
-      'ThestralMaterial',
-      'MaterialSheetBackdropAnchor'
-    )
-  } catch {
-    // A standalone form sheet can measure its bounds without the optional anchor.
+  const registration = entry.module + '.' + entry.view
+  if (!entry.view || !UIManager?.hasViewManagerConfig?.(entry.view)) {
+    missing()
+    return
   }
-}
-
-// Only an installed native anchor can name the pane. Older binaries and
-// standalone hosts still expose the author's label on the content view.
-const hasPaneTitle = Boolean(
-  BackdropAnchor &&
-  (globalThis as any).expo?.modules?.ThestralMaterial?.sheetPaneTitleAvailable
-)
-
-export function hasMaterialSheetPaneTitle() {
-  return hasPaneTitle
-}
-
-export function supportsMaterialSheet(props: SheetProps) {
-  // Material supports fit or up to three discrete fractions. Preserve the custom
-  // sheet's exact behavior for combinations the native window doesn't implement.
-  const points = props.snapPoints ?? [80]
-  return (
-    !props.disableDrag &&
-    props.dismissOnOverlayPress !== false &&
-    props.position === undefined &&
-    points.length <= 3 &&
-    (points.length === 1 || !points.includes('fit'))
-  )
-}
-
-export function getMaterialSheet(): NativeSheetRenderer | undefined {
+  if (!controlHost('SheetFrame') || !controlHost('SheetBackdrop')) return
   try {
-    if (!UIManager?.hasViewManagerConfig?.('RNSFormSheetHost')) return
     const { FormSheet } = require('react-native-screens/experimental') as {
       FormSheet?: React.ComponentType<FormSheetProps>
     }
     if (FormSheet) return (props) => <MaterialSheet {...props} Host={FormSheet} />
-  } catch {
-    // The standalone Material host is an optional peer.
+  } catch (error) {
+    nativeControlFailure(
+      'Sheet',
+      'Unable to load react-native-screens FormSheet: ' + String(error)
+    )
+    return
   }
+  missing()
 }
 
+const BackdropAnchor = nativeControlView('SheetBackdrop')
+const SheetFrame = nativeControlView('SheetFrame')
 export function MaterialSheet({
   Host,
   open,
@@ -103,12 +66,17 @@ export function MaterialSheet({
   onPositionChange,
   onDismiss,
   moveOnKeyboardChange,
+  disableDrag,
+  dismissOnOverlayPress,
+  dismissOnSnapToBottom,
+  showsGrabber = true,
   unmountChildrenWhenHidden,
   children,
   ref,
   'aria-label': label,
 }: NativeSheetRendererProps & { Host: React.ComponentType<FormSheetProps> }) {
-  const { height, width, scale, fontScale } = useWindowDimensions()
+  const { height, width, scale } = useWindowDimensions()
+  const dragHandleHeight = showsGrabber ? 48 : 0
   const frame = useContext(SafeAreaFrameContext)
   const insets = useSafeAreaInsets()
   // Screens measures every stop against the dialog decor, which can occupy
@@ -143,8 +111,6 @@ export function MaterialSheet({
   const measuredHeight = peekWindow?.visit === visit ? peekWindow.height : undefined
   if (measuredHeight) dialogHeight = measuredHeight
   const maxFitHeight = Math.max(0, dialogHeight - bars)
-  const theme = useTheme()
-  const backgroundColor = getVariableValue(theme.surface ?? theme.background)
   const [generation, setGeneration] = useState(0)
   // Screens opens the dialog while applying host props, before Fabric inserts
   // the host's children. Commit the editor and its measurement anchor first
@@ -167,18 +133,14 @@ export function MaterialSheet({
   const [didAppear, setDidAppear] = useState(false)
   const [peekInset, setPeekInset] = useState<number>()
   const [keyboardViewport, setKeyboardViewport] = useState(0)
-  const layout = (globalThis as any).expo?.modules?.ThestralMaterial?.sheetLayout as
+  const layout = getNativeCapabilities().modules.ThestralMaterial?.sheetLayout as
     | {
         maxWidth: number
         addsNavigationInset: boolean
-        reportsZeroPeekInset?: boolean
-        supportsInitialExpansion?: boolean
       }
     | undefined
   // Appearance releases the initial width, but can precede the first peek
   // measurement. Keep the navigation allowance until the anchor confirms it.
-  // Older hosts do not send an initial zero when a detent excludes the bar.
-  const estimatePeek = !didAppear || (BackdropAnchor && layout?.reportsZeroPeekInset)
   // The host has no width until Screens reports its native frame. A narrow
   // intrinsic layout here would paint a partial editor during navigation.
   const initialWidth =
@@ -209,7 +171,8 @@ export function MaterialSheet({
     }
   }, [open, generation, onDismiss])
   const detents = useMemo(() => {
-    if (snapPoints[0].type === 'fit') return 'fitToContents' as const
+    if (snapPoints.length === 1 && snapPoints[0].type === 'fit')
+      return 'fitToContents' as const
     // Rotation can put several fixed heights above the new window. Screens
     // rejects the entire list if any fractions coincide. Keep the selected
     // authored index for a shared stop until the heights separate again.
@@ -227,6 +190,16 @@ export function MaterialSheet({
     const sorted = Array.from(stops, ([value, index]) => ({ value, index })).sort(
       (a, b) => a.value - b.value
     )
+    // Android supports at most three independent stops. Keep both endpoints
+    // and the selected middle stop, or the median when an endpoint is selected.
+    if (sorted.length > 3) {
+      const selected = sorted.findIndex((item) => item.index === position)
+      const middle =
+        selected > 0 && selected < sorted.length - 1
+          ? selected
+          : Math.floor(sorted.length / 2)
+      sorted.splice(1, sorted.length - 2, sorted[middle])
+    }
     // Screens converts the ratio of the upper two stops to a float.
     // Material throws if it rounds to 1, even for distinct JS numbers.
     if (sorted.length === 3 && Math.fround(sorted[1].value / sorted[2].value) === 1) {
@@ -241,66 +214,20 @@ export function MaterialSheet({
   // so a fixed action after a flexing scroller stays inside the visible window.
   const selected = fit ? 1 : (detents.find((p) => p.index === position)?.value ?? 1)
   const collapsed = !fit && detents.length > 1 && detents[0].index === position
-  const next = collapsed ? detents[1].value : 0
   // A collapsed Material 3 peek includes the navigation padding. Prefer
   // the physical reading as soon as the backdrop anchor reports it.
   const systemInset = insets?.bottom ?? 0
   const includedInset = collapsed
-    ? Math.min(
-        systemInset,
-        peekInset ?? (estimatePeek && layout?.addsNavigationInset ? systemInset : 0)
-      )
+    ? Math.min(systemInset, peekInset ?? (layout?.addsNavigationInset ? systemInset : 0))
     : 0
   const excludedInset = systemInset - includedInset
-  // A narrow split window can leave less than one target in the scroll
-  // viewport. Scrolling alone can never reveal it. Lift only the native
-  // peek, preserving the selected stop and the mounted editor on resize.
-  // Each set of window metrics owns its measurements. A late layout from
-  // a previous window or presentation cannot raise the new one.
-  const peek = useMemo(
-    () => ({
-      selected,
-      next,
-      pixels: dialogHeight * scale,
-      width,
-      fontScale,
-      open,
-      excludedInset,
-    }),
-    [selected, next, dialogHeight, scale, width, fontScale, open, excludedInset]
-  )
-  const [adjustment, setAdjustment] = useState<{ peek: typeof peek; fraction: number }>()
-  const fraction = adjustment?.peek === peek ? adjustment.fraction : selected
-  const measureViewport = useCallback(
-    (room: number) => {
-      if (!(room >= 0 && peek.pixels > 0)) return
-      const missing =
-        Math.round(materialSheetMetrics.minimumTouchTarget * scale) -
-        Math.round(room * scale)
-      if (missing <= 0) return
-      // Screens truncates the peek to pixels. Reserve one for rounding
-      // and keep all authored stops strictly ordered even when very close.
-      const raised = Math.min(
-        peek.next - 1 / peek.pixels,
-        fraction + (missing + 1) / peek.pixels
-      )
-      if (raised <= fraction) return
-      // Several panes can report in the same commit. Keep enough room for
-      // the shortest one, even if a fixed action wraps after first layout.
-      setAdjustment((current) =>
-        current?.peek === peek && current.fraction >= raised
-          ? current
-          : { peek, fraction: raised }
-      )
-    },
-    [peek, fraction, scale]
-  )
+  // The content scrolls inside the authored detent, including in split view.
+  const fraction = selected
   const detentHeight = Math.max(
     0,
-    Math.min(maxFitHeight, dialogHeight * fraction - excludedInset) -
-      materialSheetMetrics.dragHandleHeight
+    Math.min(maxFitHeight, dialogHeight * fraction - excludedInset) - dragHandleHeight
   )
-  // Screens hosts the editor in its own edge-to-edge dialog. Its keyboard
+  // Screens hosts the editor in its own dialog. Its keyboard
   // can cover the content even when the activity did not resize. The native
   // measurement starts below the grabber and ends at the keyboard edge.
   const avoidKeyboard = !fit && !!moveOnKeyboardChange
@@ -327,8 +254,7 @@ export function MaterialSheet({
               detents.findIndex((p) => p.index === position)
             )
       }
-      prefersGrabberVisible
-      nativeContainerStyle={{ backgroundColor }}
+      prefersGrabberVisible={showsGrabber}
       onDidAppear={() => setDidAppear(true)}
       onNativeDismiss={() => {
         if (!openRef.current || nativeDismissal.current) return
@@ -360,17 +286,13 @@ export function MaterialSheet({
     >
       <SheetFrame
         ref={frameRef}
-        collapsable={BackdropAnchor ? false : undefined}
+        collapsable={false}
         accessibilityViewIsModal
-        // Screens mounts the real controls before the dialog has painted.
-        // Wait for native entry to finish before offering moving targets.
-        importantForAccessibility={open && !didAppear ? 'no-hide-descendants' : undefined}
-        accessibilityLabel={hasPaneTitle ? undefined : label}
         style={
           fit
             ? {
                 width: initialWidth,
-                paddingBottom: materialSheetMetrics.dragHandleHeight,
+                paddingBottom: dragHandleHeight,
                 maxHeight: maxFitHeight,
               }
             : // With no measured parent, a flex child gets zero height. Start at
@@ -384,44 +306,35 @@ export function MaterialSheet({
               : { flex: 1, maxHeight: visibleContentHeight }
         }
       >
-        {BackdropAnchor && (
-          <BackdropAnchor
-            fitToContents={fit}
-            {...(layout?.supportsInitialExpansion && {
-              startExpanded: !fit && detents.length === 1 && detents[0].value === 1,
-            })}
-            {...(hasPaneTitle && { paneTitle: label })}
-            didAppear={didAppear && open}
-            onPeekInset={({ nativeEvent }) => {
-              setPeekInset(nativeEvent.inset)
-              const height = nativeEvent.dialogHeight
-              if (
-                open &&
-                collapsed &&
-                height &&
-                height > 0 &&
-                height !== measuredHeight
-              ) {
-                setPeekWindow({ visit, height })
-              }
-            }}
-            {...(hasKeyboardViewport && {
-              avoidKeyboard,
-              onKeyboardViewport: ({ nativeEvent }) =>
-                setKeyboardViewport(nativeEvent.height),
-            })}
-            style={{ position: 'absolute', width: 0, height: 0 }}
-          />
-        )}
-        <MaterialSheetViewportContext.Provider
-          value={
-            open && collapsed && !(avoidKeyboard && keyboardViewport > 0)
-              ? measureViewport
-              : null
+        <BackdropAnchor
+          fitToContents={fit}
+          disableDrag={!!disableDrag}
+          cancelable={dismissOnOverlayPress !== false || dismissOnSnapToBottom !== false}
+          dismissOnTouchOutside={dismissOnOverlayPress !== false}
+          hideable={dismissOnSnapToBottom !== false}
+          // Give Material the intended initial state before it measures its
+          // first frame. Starting at peek can settle toward an obsolete top.
+          startExpanded={!fit && detents[detents.length - 1]?.index === position}
+          paneTitle={label}
+          didAppear={didAppear && open}
+          onPeekInset={({
+            nativeEvent,
+          }: {
+            nativeEvent: { inset: number; dialogHeight?: number }
+          }) => {
+            setPeekInset(nativeEvent.inset)
+            const height = nativeEvent.dialogHeight
+            if (open && collapsed && height && height > 0 && height !== measuredHeight) {
+              setPeekWindow({ visit, height })
+            }
+          }}
+          avoidKeyboard={avoidKeyboard}
+          onKeyboardViewport={({ nativeEvent }: { nativeEvent: { height: number } }) =>
+            setKeyboardViewport(nativeEvent.height)
           }
-        >
-          {children}
-        </MaterialSheetViewportContext.Provider>
+          style={{ position: 'absolute', width: 0, height: 0 }}
+        />
+        {children}
       </SheetFrame>
     </Host>
   )

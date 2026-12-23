@@ -51,7 +51,7 @@ class MaterialSheetFocusTest {
     layout(0, 0, 400, height)
   }
 
-  @Test fun swipingAChoiceOutOfTheEditorClearsFocusAndKeepsTheNewPosition() {
+  @Test fun swipingAChoiceOutOfTheEditorPreservesFocusAndTheNewPosition() {
     ActivityScenario.launch(Activity::class.java).use { scenario ->
       scenario.onActivity { activity ->
         val sheet = FrameLayout(activity)
@@ -71,8 +71,9 @@ class MaterialSheetFocusTest {
         sheet.send(editor, AccessibilityEvent.TYPE_VIEW_SCROLLED)
         sheet.send(editor, AccessibilityEvent.TYPE_VIEW_SCROLLED)
         assertEquals(500, editor.scrollY)
-        assertEquals(1, choice.clears)
-        assertFalse(choice.reading)
+        assertEquals(0, choice.clears)
+        assertTrue(choice.reading)
+        sheet.send(editor, AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED)
         choice.reading = true
         sheet.send(editor, AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED)
         assertEquals(0, editor.scrollY)
@@ -99,14 +100,14 @@ class MaterialSheetFocusTest {
         assertTrue("A correction in the same frame must keep focus", apply.reading)
         sheet.resize(300)
         sheet.viewTreeObserver.dispatchOnPreDraw()
-        assertEquals(1, apply.clears)
+        assertEquals(0, apply.clears)
         sheet.resize(500)
         apply.reading = true
         sheet.send(apply, AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED)
         sheet.resize(300)
         listener.detach()
         sheet.viewTreeObserver.dispatchOnPreDraw()
-        assertEquals(1, apply.clears)
+        assertEquals(0, apply.clears)
         assertTrue(apply.reading)
       }
     }

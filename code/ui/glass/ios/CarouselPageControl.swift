@@ -25,12 +25,11 @@ func makeCarouselPageControl() -> UIPageControl {
   let control = UIPageControl()
   control.allowsContinuousInteraction = true
   control.hidesForSinglePage = true
-  configureCarouselPageControl(control, compact: false)
+  configureCarouselPageControl(control, compact: nil)
   return control
 }
 
 @MainActor
-func configureCarouselPageControl(_ control: UIPageControl, compact: Bool) {
-  control.backgroundStyle = compact ? .minimal : .prominent
-  control.pageIndicatorTintColor = compact ? .tertiaryLabel : nil
+func configureCarouselPageControl(_ control: UIPageControl, compact: Bool?) {
+  control.backgroundStyle = compact.map { $0 ? .minimal : .prominent } ?? .automatic
 }

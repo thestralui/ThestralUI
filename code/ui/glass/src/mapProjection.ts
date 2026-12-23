@@ -1,6 +1,6 @@
 import { isAndroid } from '@thestralui/constants'
 import { minimumControlSize } from './presentationMetrics'
-import type { MapMarker } from './systemServiceTypes'
+import type { MapMarker, MapProps } from './systemServiceTypes'
 
 const latitudeLimit = 85.05112878
 export const tileSize = 256
@@ -68,7 +68,8 @@ export function tileWindow(
   y: number,
   width: number,
   height: number,
-  zoom: number
+  zoom: number,
+  url: NonNullable<MapProps['tileSource']>['url']
 ) {
   const count = 2 ** zoom
   const tiles: { key: string; uri: string; left: number; top: number }[] = []
@@ -85,7 +86,7 @@ export function tileWindow(
       const wrapped = ((col % count) + count) % count
       tiles.push({
         key: `${zoom}/${col}/${row}`,
-        uri: `https://tile.openstreetmap.org/${zoom}/${wrapped}/${row}.png`,
+        uri: url(zoom, wrapped, row),
         left: col * tileSize - x,
         top: row * tileSize - y,
       })

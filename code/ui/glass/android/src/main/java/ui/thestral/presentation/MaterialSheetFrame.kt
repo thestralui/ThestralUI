@@ -100,12 +100,14 @@ class MaterialSheetFrame(context: Context) : ReactViewGroup(context) {
   override fun onRequestSendAccessibilityEvent(child: View, event: AccessibilityEvent): Boolean =
     readerContentVisible && super.onRequestSendAccessibilityEvent(child, event)
 
-  internal val inputTouches = MaterialSingleTouch(fieldsOnly = true)
+  private var scrolling: View? = null
+  private var reserved: android.view.ViewParent? = null
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-    val handled = inputTouches.dispatch(event) { super.dispatchTouchEvent(it) }
-    if (handled && event.actionMasked == MotionEvent.ACTION_DOWN &&
-      scrolledPaneAt(this, event.x, event.y)) {
+    val handled = super.dispatchTouchEvent(event)
+    if (handled && event.actionMasked == MotionEvent.ACTION_DOWN) {
+      scrolling = scrolledPaneAt(this, event.x, event.y)
+      if (scrolling == null) return handled
       // Screens' React root swallows requestDisallowInterceptTouchEvent so
       // it can keep dispatching JS events. Ask the native sheet directly.
       // Android resets the request on UP, CANCEL or the next DOWN.
@@ -113,12 +115,18 @@ class MaterialSheetFrame(context: Context) : ReactViewGroup(context) {
       while (ancestor != null && ancestor.id != R.id.design_bottom_sheet) {
         ancestor = ancestor.parent as? View
       }
-      ancestor?.parent?.requestDisallowInterceptTouchEvent(true)
+      reserved = ancestor?.parent
+      reserved?.requestDisallowInterceptTouchEvent(true)
+    } else if (scrolling != null && (event.actionMasked == MotionEvent.ACTION_UP ||
+        event.actionMasked == MotionEvent.ACTION_CANCEL || scrolling?.canScrollVertically(-1) != true)) {
+      reserved?.requestDisallowInterceptTouchEvent(false)
+      reserved = null
+      scrolling = null
     }
     return handled
   }
 
-  private fun scrolledPaneAt(group: ViewGroup, x: Float, y: Float): Boolean {
+  private fun scrolledPaneAt(group: ViewGroup, x: Float, y: Float): View? {
     for (index in group.childCount - 1 downTo 0) {
       val child = group.getChildAt(index) as? ViewGroup ?: continue
       if (child.visibility != VISIBLE || child.alpha == 0f) continue
@@ -126,10 +134,10 @@ class MaterialSheetFrame(context: Context) : ReactViewGroup(context) {
       val localY = y + group.scrollY - child.y
       if (localX < 0 || localX >= child.width || localY < 0 || localY >= child.height) continue
       if ((child is ScrollView || child is NestedScrollView) && child.canScrollVertically(-1)) {
-        return true
+        return child
       }
-      if (scrolledPaneAt(child, localX, localY)) return true
+      scrolledPaneAt(child, localX, localY)?.let { return it }
     }
-    return false
+    return null
   }
 }

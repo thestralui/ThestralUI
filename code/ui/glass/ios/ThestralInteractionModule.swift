@@ -45,14 +45,31 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
 
   private func previewController() -> UIViewController? {
     // Snapshot without reparenting the React view. Its layout and row ownership stay intact.
-    let source = hasPreview ? subviews.last?.subviews.first : self
-    return source.flatMap { InteractionPreview.controller(source: $0, capturesVisibleHierarchy: !hasPreview) }
+    guard hasPreview, let source = subviews.last?.subviews.first else { return nil }
+    return InteractionPreview.controller(source: source)
   }
 
   func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
     guard !menu.items.isEmpty else { return nil }
-    let preview: UIContextMenuContentPreviewProvider? = hasPreview || canCommit ? { [weak self] in self?.previewController() } : nil
+    let preview: UIContextMenuContentPreviewProvider? = hasPreview ? { [weak self] in self?.previewController() } : nil
     return UIContextMenuConfiguration(identifier: nil, previewProvider: preview) { [weak self] _ in self?.actions() }
+  }
+
+  private func sourcePreview() -> UITargetedPreview? {
+    // Dismissal can follow removal of the trigger from its window.
+    guard !hasPreview, window != nil, let source = InteractionPreview.liftTarget(in: self),
+          source.window != nil else { return nil }
+    return UITargetedPreview(view: source)
+  }
+
+  @available(iOS 16.0, *)
+  func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configuration: UIContextMenuConfiguration, highlightPreviewForItemWithIdentifier identifier: NSCopying) -> UITargetedPreview? {
+    sourcePreview()
+  }
+
+  @available(iOS 16.0, *)
+  func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configuration: UIContextMenuConfiguration, dismissalPreviewForItemWithIdentifier identifier: NSCopying) -> UITargetedPreview? {
+    sourcePreview()
   }
 
   func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willPerformPreviewActionForMenuWith configuration: UIContextMenuConfiguration, animator: UIContextMenuInteractionCommitAnimating) {

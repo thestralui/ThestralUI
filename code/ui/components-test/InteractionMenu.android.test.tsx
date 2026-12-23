@@ -1,13 +1,14 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { Text, ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
 import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
-import { ContextMenu, EditMenu, SelectableText } from '@thestralui/glass/action'
+import { SelectableText } from '@thestralui/glass/action'
+import { ContextMenu, EditMenu } from '@thestralui/glass/same-style'
 import { PortalProvider } from '@thestralui/portal'
 import TestRenderer, { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
 test.each(['context', 'edit'] as const)(
-  'a recycled Android %s menu retires pending holds and open actions',
+  'same-style · a recycled Android %s menu retires pending holds and open actions',
   async (kind) => {
     const config = createThestralUI(getDefaultThestralUIConfig('native'))
     const Menu = kind === 'context' ? ContextMenu : EditMenu
@@ -71,7 +72,7 @@ test.each(['context', 'edit'] as const)(
   }
 )
 
-test('Android accepts exactly one preview or row activation per context menu', async () => {
+test('same-style · Android accepts exactly one preview or row activation per context menu', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   const choose = vi.fn()
   let tree!: TestRenderer.ReactTestRenderer
@@ -133,7 +134,7 @@ test('Android accepts exactly one preview or row activation per context menu', a
   }
 })
 
-test('an Android hold opens the drawn actions while the text stays selectable', async () => {
+test('same-style · an Android hold opens the drawn actions while the text stays selectable', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   const save = vi.fn()
   let tree: TestRenderer.ReactTestRenderer | undefined
@@ -157,7 +158,10 @@ test('an Android hold opens the drawn actions while the text stays selectable', 
     expect(
       tree!.root.findAll(
         (n) =>
-          typeof n.type === 'string' && n.props.testID === 'address' && n.props.selectable
+          String(n.type) === 'MaterialSelectableTextView' &&
+          n.props.testID === 'address' &&
+          n.props.selectable &&
+          n.props.text === 'Lantern Quarter'
       )
     ).toHaveLength(1)
     const node = tree!.root.findAll(
@@ -178,7 +182,7 @@ test('an Android hold opens the drawn actions while the text stays selectable', 
   }
 })
 
-test('Android discards a queued preview press when the selected record changes', async () => {
+test('same-style · Android discards a queued preview press when the selected record changes', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   const open = vi.fn()
   const scene = (name: string) => (
@@ -226,7 +230,7 @@ test('Android discards a queued preview press when the selected record changes',
 })
 
 test.each(['permission', 'preview'] as const)(
-  'restoring a context %s does not revive a queued Android preview press',
+  'same-style · restoring a context %s does not revive a queued Android preview press',
   async (change) => {
     const config = createThestralUI(getDefaultThestralUIConfig('native'))
     const open = vi.fn()
@@ -274,7 +278,7 @@ test.each(['permission', 'preview'] as const)(
   }
 )
 
-test('Android exposes custom Edit actions without a selection and never invents Copy', async () => {
+test('same-style · Android exposes custom Edit actions without a selection and never invents Copy', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   const paste = vi.fn()
   const cut = vi.fn()
@@ -323,7 +327,7 @@ test('Android exposes custom Edit actions without a selection and never invents 
 })
 
 test.each(['hold', 'reader', 'visible', 'empty hold'] as const)(
-  'an empty Android context menu retires the previous %s without replacing its child',
+  'same-style · an empty Android context menu retires the previous %s without replacing its child',
   async (phase) => {
     const config = createThestralUI(getDefaultThestralUIConfig('native'))
     const remove = vi.fn()
@@ -383,7 +387,7 @@ test.each(['hold', 'reader', 'visible', 'empty hold'] as const)(
   }
 )
 
-test('an empty Android Edit wrapper passes the hold to the outer menu without a tap', async () => {
+test('same-style · an empty Android Edit wrapper passes the hold to the outer menu without a tap', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   const tap = vi.fn()
   let tree!: TestRenderer.ReactTestRenderer
@@ -429,7 +433,7 @@ test('an empty Android Edit wrapper passes the hold to the outer menu without a 
 })
 
 test.each(['deferred', 'group'] as const)(
-  'Android names a %s Edit action without starting a loader',
+  'same-style · Android names a %s Edit action without starting a loader',
   async (kind) => {
     const config = createThestralUI(getDefaultThestralUIConfig('native'))
     const paste = { id: 'paste', title: 'لصق', onPress: vi.fn() }
@@ -475,7 +479,7 @@ test.each(['deferred', 'group'] as const)(
   }
 )
 
-test('Android gives equally weighted Edit and Context triggers the same Material minimum', async () => {
+test('same-style · Android gives equally weighted Edit and Context triggers the same Material minimum', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   const items = [{ id: 'save', title: 'Save', onPress: vi.fn() }]
   const card = { flex: 1, paddingHorizontal: 10 }

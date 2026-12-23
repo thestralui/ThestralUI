@@ -92,9 +92,9 @@ test('resolves the legacy palette and supplies colors for sparse themes', () => 
   })
   const sparse = createNativeNavigationTheme(light, 'light')
   expect(sparse.colors).toMatchObject({
-    primary: light.color,
+    primary: '#007aff',
     inactive: light.color,
-    notification: light.color,
+    notification: '#007aff',
   })
   const fallbackLight = createNativeNavigationTheme({}, 'light')
   const fallbackDark = createNativeNavigationTheme({}, 'dark')
@@ -178,7 +178,9 @@ test('a mounted navigator follows scheme changes and nested palettes', async () 
     expect(current.nativeStackScreenOptions.contentStyle).toMatchObject({
       backgroundColor: expected.background,
     })
-    expect(current.tabScreenOptions.tabBarActiveTintColor).toBe(expected.color)
+    expect(current.tabScreenOptions.tabBarActiveTintColor).toBe(
+      isDark ? '#0a84ff' : '#007aff'
+    )
   }
 
   let tree!: TestRenderer.ReactTestRenderer

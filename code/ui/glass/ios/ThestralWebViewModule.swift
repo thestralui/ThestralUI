@@ -7,7 +7,11 @@ public final class ThestralWebViewModule: Module {
     View(DocumentWebView.self) {
       Events("onDocumentChange")
       Prop("documentTitle") { (view, title: String?) in view.documentTitle = title }
-      Prop("source") { (view, source: [String: String]?) in view.open(source) }
+      Prop("labels") { (view, labels: [String: String]?) in view.labels = labels ?? [:] }
+      Prop("identifier") { (view, value: String?) in view.identifier = value }
+      Prop("allowRemoteJavaScript") { (view, allowed: Bool?) in view.allowRemoteJavaScript = allowed == true }
+      Prop("source") { (view, source: [String: String]?) in view.pendingSource = source }
+      OnViewDidUpdateProps { (view: DocumentWebView) in view.open(view.pendingSource); view.refreshControls() }
       AsyncFunction("navigate") { (view: DocumentWebView, action: String) in view.navigate(action) }
     }
   }
@@ -21,7 +25,42 @@ final class DocumentWebView: ExpoView, WKNavigationDelegate {
   private var observations: [NSKeyValueObservation] = []
   private var source: [String: String]?
   var documentTitle: String? { didSet { browser.accessibilityLabel = documentTitle } }
+  var labels: [String: String] = [:]
+  var identifier: String?
+  var allowRemoteJavaScript = false
+  var pendingSource: [String: String]?
+  private let toolbar = UIToolbar()
+  private let spinner = UIActivityIndicatorView(style: .medium)
+  private let errorLabel = UILabel()
+  private var hasDocument = false
   private var status = "loading"
+  private lazy var back = item("back", symbol: "chevron.backward")
+  private lazy var forward = item("forward", symbol: "chevron.forward")
+  private lazy var retry = item("retry", symbol: "arrow.clockwise")
+
+  private func item(_ action: String, symbol: String) -> UIBarButtonItem {
+    UIBarButtonItem(image: UIImage(systemName: symbol), primaryAction: UIAction { [weak self] _ in self?.navigate(action) })
+  }
+
+  func refreshControls() {
+    for (action, item) in [("back", back), ("forward", forward), ("retry", retry)] {
+      item.accessibilityLabel = labels[action]
+      item.accessibilityIdentifier = identifier.map { $0 + "-" + action }
+    }
+    back.isEnabled = browser.canGoBack
+    forward.isEnabled = browser.canGoForward
+    var items: [UIBarButtonItem] = []
+    if back.isEnabled || forward.isEnabled { items += [back, forward] }
+    if status == "error" { items += [.flexibleSpace(), retry] }
+    toolbar.items = items
+    toolbar.isHidden = items.isEmpty
+    errorLabel.text = labels["error"]
+    errorLabel.isHidden = status != "error" || hasDocument
+    spinner.accessibilityLabel = labels["loading"]
+    if status == "loading" && !hasDocument { spinner.startAnimating() }
+    else { spinner.stopAnimating() }
+    setNeedsLayout()
+  }
   private var requestedURL: URL?
   private var failedURL: URL?
 
@@ -33,9 +72,17 @@ final class DocumentWebView: ExpoView, WKNavigationDelegate {
     canvas = DocumentWebCanvas(browser)
     super.init(appContext: appContext)
     browser.scrollView.contentInsetAdjustmentBehavior = .never
-    browser.allowsBackForwardNavigationGestures = true
     browser.navigationDelegate = self
     addSubview(browser)
+    addSubview(toolbar)
+    spinner.hidesWhenStopped = true
+    spinner.isAccessibilityElement = true
+    addSubview(spinner)
+    errorLabel.numberOfLines = 0
+    errorLabel.adjustsFontForContentSizeCategory = true
+    errorLabel.font = .preferredFont(forTextStyle: .body)
+    errorLabel.textAlignment = .center
+    addSubview(errorLabel)
     observations = [
       browser.observe(\.canGoBack) { [weak self] _, _ in self?.publish() },
       browser.observe(\.canGoForward) { [weak self] _, _ in self?.publish() },
@@ -45,7 +92,11 @@ final class DocumentWebView: ExpoView, WKNavigationDelegate {
 
   override func layoutSubviews() {
     super.layoutSubviews()
-    browser.frame = bounds
+    let height = toolbar.isHidden ? CGFloat.zero : min(bounds.height, toolbar.sizeThatFits(bounds.size).height)
+    toolbar.frame = CGRect(x: .zero, y: .zero, width: bounds.width, height: height)
+    browser.frame = CGRect(x: .zero, y: height, width: bounds.width, height: bounds.height - height)
+    spinner.center = browser.center
+    errorLabel.frame = browser.frame
   }
 
   func open(_ next: [String: String]?) {
@@ -88,6 +139,7 @@ final class DocumentWebView: ExpoView, WKNavigationDelegate {
 
   private func publish() {
     guard source != nil else { return }
+    refreshControls()
     onDocumentChange([
       "status": status,
       "url": InlineWebDocument.displayURL(failedURL ?? browser.url ?? requestedURL),
@@ -102,30 +154,31 @@ final class DocumentWebView: ExpoView, WKNavigationDelegate {
   }
 
   func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
-               decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+               preferences: WKWebpagePreferences,
+               decisionHandler: @escaping (WKNavigationActionPolicy, WKWebpagePreferences) -> Void) {
     let request = navigationAction.request
-    guard let url = request.url,
-          isRemote(url) || (source?["html"] != nil && InlineWebDocument.contains(url))
-    else { decisionHandler(.cancel); return }
+    guard let url = request.url else { decisionHandler(.cancel, preferences); return }
+    let scheme = url.scheme?.lowercased() ?? ""
+    let isMain = navigationAction.targetFrame?.isMainFrame == true
+    let embedded = navigationAction.targetFrame?.isMainFrame == false && ["about", "data", "blob"].contains(scheme)
+    guard isRemote(url) || embedded || (source?["html"] != nil && InlineWebDocument.contains(url)) else {
+      decisionHandler(.cancel, preferences)
+      if navigationAction.navigationType == .linkActivated,
+         !["javascript", "data", "about", "file", "blob", InlineWebDocument.scheme].contains(scheme) {
+        UIApplication.shared.open(url)
+      }
+      return
+    }
     if navigationAction.targetFrame == nil {
-      decisionHandler(.cancel)
+      decisionHandler(.cancel, preferences)
       webView.load(request)
       return
     }
-    if navigationAction.targetFrame?.isMainFrame == true { requestedURL = url }
-    decisionHandler(.allow)
-  }
-
-  func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
-               decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
-    if navigationResponse.isForMainFrame, let response = navigationResponse.response as? HTTPURLResponse,
-       response.statusCode >= 400 {
-      failedURL = response.url
-      setStatus("error")
-      decisionHandler(.cancel)
-    } else {
-      decisionHandler(.allow)
+    if isMain {
+      requestedURL = url
+      preferences.allowsContentJavaScript = allowRemoteJavaScript && source?["html"] == nil && isRemote(url)
     }
+    decisionHandler(.allow, preferences)
   }
 
   func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
@@ -134,7 +187,9 @@ final class DocumentWebView: ExpoView, WKNavigationDelegate {
   }
 
   func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+    hasDocument = true
     canvas.display(webView.url)
+    setStatus("ready")
   }
 
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -153,6 +208,7 @@ final class DocumentWebView: ExpoView, WKNavigationDelegate {
   func webView(_ webView: WKWebView, didFail navigation: WKNavigation!,
                withError error: Error) { failed(error) }
   func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+    hasDocument = false
     failedURL = webView.url
     setStatus("error")
   }

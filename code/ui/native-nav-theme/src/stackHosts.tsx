@@ -6,14 +6,13 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
-import type { useNavigationFont } from './navigationTypography'
 import type { SearchBarProps } from 'react-native-screens'
 import type { SFSymbol } from 'sf-symbols-typescript'
 import type { createNativeNavigationTheme } from './index'
 
 type Host<Props = object> = ComponentType<PropsWithChildren<Props>>
-type FontStyle = ReturnType<typeof useNavigationFont>
-type TintStyle = { color: string; backgroundColor?: string; shadowColor?: 'transparent' }
+type FontStyle = { color?: string }
+type TintStyle = { color?: string; backgroundColor?: string; shadowColor?: 'transparent' }
 type Action = { icon?: SFSymbol; disabled?: boolean; onPress?: () => void }
 type ToolbarHost = Host<{
   placement: 'left' | 'right' | 'bottom'
@@ -21,7 +20,7 @@ type ToolbarHost = Host<{
 }> & {
   Button: Host<
     Action & {
-      style: FontStyle
+      style?: FontStyle
       accessibilityLabel: string
       selected?: boolean
       separateBackground?: boolean
@@ -29,7 +28,8 @@ type ToolbarHost = Host<{
     }
   >
   Menu: Host<{
-    style: FontStyle
+    disabled?: boolean
+    style?: FontStyle
     title: string
     accessibilityLabel: string
     icon?: SFSymbol
@@ -41,7 +41,7 @@ type ToolbarHost = Host<{
 type ScreenHost = Host<{ name?: string; options?: { title: string } }> & {
   BackButton: ComponentType<{
     hidden: boolean
-    displayMode: 'minimal'
+    displayMode?: 'minimal'
     children?: string
   }>
 }
@@ -53,15 +53,14 @@ export interface NavigationStackHosts {
     screenOptions: {
       headerShown: boolean
       gestureEnabled: boolean
-      headerBackButtonDisplayMode: 'minimal'
       animation: 'none' | 'fade' | 'default'
     }
   }> & {
     Screen: ScreenHost
     Header: Host<{ style: TintStyle; transparent?: boolean }>
     Title: Host<{
-      style: FontStyle
-      largeStyle: FontStyle
+      style?: FontStyle
+      largeStyle?: FontStyle
       large: boolean
       asChild?: boolean
     }>

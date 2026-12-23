@@ -1,8 +1,0 @@
-{
-  "name": "bun-lockfile-v2-probe",
-  "version": "0.0.0",
-  "private": true,
-  "dependencies": {
-    "is-number": "7.0.0"
-  }
-}

@@ -11,6 +11,7 @@ export declare const ProgressFrame: import("@thestralui/core").ThestralUICompone
     size?: ProgressSize | undefined;
 }, import("@thestralui/core").StaticConfigPublic>;
 export interface ProgressExtraProps {
+    native?: import('@thestralui/core').NativeValue;
     value?: number | null | undefined;
     max?: number;
     getValueLabel?(value: number, max: number): string;

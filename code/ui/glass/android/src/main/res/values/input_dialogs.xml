@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <style name="ThestralColorDialogMotion" parent="@android:style/Animation.Dialog">
-    <item name="android:windowEnterAnimation">@anim/thestral_color_dialog_enter</item>
-  </style>
-  <!-- Material 3 centres its endpoint thumb about 22 dp from the edge.
-       Allow 27 dp on each side so the native hover and reader bounds still
-       cover 48 dp after clipping and fractional-density rounding. -->
-  <style name="ThestralSliderTouch" parent="">
-    <item name="minTouchTargetSize">54dp</item>
-  </style>
   <style name="ThestralInputLight" parent="Theme.Material3.Light.Dialog">
+    <!-- Framework Button inflation has no MaterialThemeOverlay wrapper.
+         Inherit the Material text button role from the active palette. -->
+    <item name="colorOnContainer">?attr/colorPrimary</item>
+    <item name="android:windowElevation">@dimen/m3_datepicker_elevation</item>
     <item name="materialCalendarStyle">@style/Widget.Material3.MaterialCalendar</item>
     <item name="materialCalendarHeaderLayout">@style/Widget.Material3.MaterialCalendar.HeaderLayout</item>
     <item name="materialCalendarHeaderDivider">@style/Widget.Material3.MaterialCalendar.HeaderDivider</item>
@@ -23,18 +18,22 @@
     <item name="materialCalendarDayOfWeekLabel">@style/Widget.Material3.MaterialCalendar.DayOfWeekLabel</item>
     <item name="materialCalendarDay">@style/Widget.Material3.MaterialCalendar.DayTextView</item>
     <item name="materialCalendarMonth">@style/Widget.Material3.MaterialCalendar.MonthTextView</item>
-    <item name="buttonBarPositiveButtonStyle">@style/ThestralDialogActionLight</item>
-    <item name="buttonBarNegativeButtonStyle">@style/ThestralDialogActionLight</item>
+    <item name="buttonBarPositiveButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
+    <item name="buttonBarNegativeButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
     <item name="chipStyle">@style/Widget.Material3.MaterialTimePicker.Display</item>
     <item name="materialDisplayDividerStyle">@style/Widget.Material3.MaterialTimePicker.Display.Divider</item>
     <item name="materialButtonOutlinedStyle">@style/Widget.Material3.MaterialTimePicker.Button</item>
     <item name="materialClockStyle">@style/Widget.Material3.MaterialTimePicker.Clock</item>
     <item name="materialTimePickerStyle">@style/Widget.Material3.MaterialTimePicker</item>
-    <item name="imageButtonStyle">@style/ThestralTimeModeLight</item>
+    <item name="imageButtonStyle">@style/Widget.Material3.MaterialTimePicker.ImageButton</item>
     <item name="materialTimePickerTitleStyle">@style/TextAppearance.Material3.MaterialTimePicker.Title</item>
-    <item name="borderlessButtonStyle">@style/ThestralDialogActionLight</item>
+    <item name="borderlessButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
   </style>
   <style name="ThestralInputDark" parent="Theme.Material3.Dark.Dialog">
+    <!-- Framework Button inflation has no MaterialThemeOverlay wrapper.
+         Inherit the Material text button role from the active palette. -->
+    <item name="colorOnContainer">?attr/colorPrimary</item>
+    <item name="android:windowElevation">@dimen/m3_datepicker_elevation</item>
     <item name="materialCalendarStyle">@style/Widget.Material3.MaterialCalendar</item>
     <item name="materialCalendarHeaderLayout">@style/Widget.Material3.MaterialCalendar.HeaderLayout</item>
     <item name="materialCalendarHeaderDivider">@style/Widget.Material3.MaterialCalendar.HeaderDivider</item>
@@ -48,37 +47,23 @@
     <item name="materialCalendarDayOfWeekLabel">@style/Widget.Material3.MaterialCalendar.DayOfWeekLabel</item>
     <item name="materialCalendarDay">@style/Widget.Material3.MaterialCalendar.DayTextView</item>
     <item name="materialCalendarMonth">@style/Widget.Material3.MaterialCalendar.MonthTextView</item>
-    <item name="buttonBarPositiveButtonStyle">@style/ThestralDialogActionDark</item>
-    <item name="buttonBarNegativeButtonStyle">@style/ThestralDialogActionDark</item>
+    <item name="buttonBarPositiveButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
+    <item name="buttonBarNegativeButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
     <item name="chipStyle">@style/Widget.Material3.MaterialTimePicker.Display</item>
     <item name="materialDisplayDividerStyle">@style/Widget.Material3.MaterialTimePicker.Display.Divider</item>
     <item name="materialButtonOutlinedStyle">@style/Widget.Material3.MaterialTimePicker.Button</item>
     <item name="materialClockStyle">@style/Widget.Material3.MaterialTimePicker.Clock</item>
     <item name="materialTimePickerStyle">@style/Widget.Material3.MaterialTimePicker</item>
-    <item name="imageButtonStyle">@style/ThestralTimeModeDark</item>
+    <item name="imageButtonStyle">@style/Widget.Material3.MaterialTimePicker.ImageButton</item>
     <item name="materialTimePickerTitleStyle">@style/TextAppearance.Material3.MaterialTimePicker.Title</item>
-    <item name="borderlessButtonStyle">@style/ThestralDialogActionDark</item>
+    <item name="borderlessButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
   </style>
   <style name="ThestralTimeLight" parent="ThestralInputLight">
+    <item name="android:windowElevation">@dimen/m3_timepicker_window_elevation</item>
     <item name="textInputStyle">@style/Widget.Material3.MaterialTimePicker.Display.TextInputLayout</item>
   </style>
   <style name="ThestralTimeDark" parent="ThestralInputDark">
+    <item name="android:windowElevation">@dimen/m3_timepicker_window_elevation</item>
     <item name="textInputStyle">@style/Widget.Material3.MaterialTimePicker.Display.TextInputLayout</item>
-  </style>
-  <style name="ThestralDialogActionLight" parent="Widget.Material3.Button.TextButton.Dialog">
-    <item name="android:textColor">@color/thestral_input_action_light</item>
-  </style>
-  <style name="ThestralTimeModeLight" parent="Widget.Material3.MaterialTimePicker.ImageButton">
-    <item name="backgroundTint">@android:color/transparent</item>
-    <item name="android:backgroundTint">@android:color/transparent</item>
-    <item name="iconTint">@color/m3_sys_color_light_on_surface_variant</item>
-  </style>
-  <style name="ThestralDialogActionDark" parent="Widget.Material3.Button.TextButton.Dialog">
-    <item name="android:textColor">@color/thestral_input_action_dark</item>
-  </style>
-  <style name="ThestralTimeModeDark" parent="Widget.Material3.MaterialTimePicker.ImageButton">
-    <item name="backgroundTint">@android:color/transparent</item>
-    <item name="android:backgroundTint">@android:color/transparent</item>
-    <item name="iconTint">@color/m3_sys_color_dark_on_surface_variant</item>
   </style>
 </resources>

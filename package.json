@@ -157,6 +157,7 @@
     "gates:performance-budgets:cold-transfer": "bun run gates w08-cold-transfer",
     "gates:performance-budgets": "bun run --sequential --no-exit-on-error gates:performance-budgets:self-test gates:web-budget-policy gates:web-entries gates:performance-budgets:default-app gates:web-runtime gates:performance-budgets:cold-transfer",
     "gates:performance-budgets:self-test": "tsc -p scripts/gates && bun test ./scripts/gates/web-budget-policy.test.ts ./scripts/gates/web-entries.test.ts ./scripts/gates/w08-default-app.test.ts ./scripts/gates/web-runtime.test.ts",
+    "gates:native-visual": "bun run gates native-visual",
     "gates:visual-regression": "bun run --sequential --no-exit-on-error gates:visual-regression:self-test gates:visual-regression:ci gates:visual-regression:ssr gates:visual-regression:next gates:visual-regression:visual gates:visual-regression:browser",
     "gates:visual-regression:self-test": "tsc -p scripts/gates && bun test ./scripts/gates/w09-ci.test.ts ./scripts/gates/w09-browser.test.ts ./scripts/gates/w09-ssr.test.ts ./code/test-app/visual/self-test.test.ts",
     "gates:visual-regression:browser": "bun run gates w09-browser",

@@ -3,4 +3,10 @@
   <string name="thestral_color_format_error">יש להזין קוד צבע בן 6 ספרות, למשל \u2066#12AB34\u2069</string>
   <string name="thestral_stepper_decrease">הפחתת %1$s</string>
   <string name="thestral_stepper_increase">הגדלת %1$s</string>
+  <string name="thestral_color_red">אדום</string>
+  <string name="thestral_color_green">ירוק</string>
+  <string name="thestral_color_blue">כחול</string>
+  <string name="thestral_apple_pay">תשלום באמצעות Apple Pay</string>
+  <string name="thestral_apple_wallet">הוספה ל-Apple Wallet</string>
+  <string name="thestral_apple_sign_in">כניסה באמצעות Apple</string>
 </resources>

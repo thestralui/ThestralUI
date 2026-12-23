@@ -7,13 +7,34 @@ struct PresentationFailure: LocalizedError {
   var errorDescription: String? { reason }
 }
 
-private final class ShareLinkSource: NSObject, UIActivityItemSource {
-  let url: URL
-  let metadata: LPLinkMetadata
+private class ShareSource: NSObject, UIActivityItemSource {
+  let item: Any
+  let subject: String
 
-  init(url: URL, title: String, image: UIImage?) {
-    self.url = url
-    metadata = LPLinkMetadata()
+  init(item: Any, title: String) {
+    self.item = item
+    subject = title
+  }
+
+  func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any { item }
+
+  func activityViewController(_ activityViewController: UIActivityViewController,
+                              itemForActivityType activityType: UIActivity.ActivityType?) -> Any? { item }
+
+  func activityViewController(_ activityViewController: UIActivityViewController,
+                              subjectForActivityType activityType: UIActivity.ActivityType?) -> String {
+    subject
+  }
+}
+
+// UIKit checks for this optional selector before generating its own preview.
+// Advertising it for plain text or images suppresses the system preview even
+// when the implementation returns nil.
+private final class ShareLinkSource: ShareSource {
+  private let metadata = LPLinkMetadata()
+
+  init(url: URL, title: String, image: UIImage? = nil) {
+    super.init(item: url, title: title)
     metadata.url = url
     metadata.originalURL = url
     metadata.title = title
@@ -24,12 +45,9 @@ private final class ShareLinkSource: NSObject, UIActivityItemSource {
     }
   }
 
-  func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any { url }
-
-  func activityViewController(_ activityViewController: UIActivityViewController,
-                              itemForActivityType activityType: UIActivity.ActivityType?) -> Any? { url }
-
-  func activityViewControllerLinkMetadata(_ activityViewController: UIActivityViewController) -> LPLinkMetadata? { metadata }
+  @objc func activityViewControllerLinkMetadata(_ activityViewController: UIActivityViewController) -> LPLinkMetadata? {
+    metadata
+  }
 }
 
 @MainActor
@@ -54,22 +72,16 @@ enum SystemPresentations {
     let appearance = content.overrideUserInterfaceStyle
     for presentation in [content.presentationController, sheet].compactMap({ $0 }) {
       if #available(iOS 17, *) {
-        presentation.traitOverrides.userInterfaceStyle = appearance
-      } else if presentation.overrideTraitCollection?.userInterfaceStyle != appearance {
-        presentation.overrideTraitCollection = UITraitCollection(userInterfaceStyle: appearance)
-      }
-    }
-    if #available(iOS 26.1, *), let popover = content.popoverPresentationController {
-      if anchored {
-        if !(popover.backgroundEffect is UIGlassEffect) {
-          popover.backgroundEffect = UIGlassEffect(style: .regular)
+        if appearance == .unspecified {
+          presentation.traitOverrides.remove(UITraitUserInterfaceStyle.self)
+        } else {
+          presentation.traitOverrides.userInterfaceStyle = appearance
         }
-      } else if popover.backgroundEffect != nil {
-        popover.backgroundEffect = nil
+      } else if presentation.overrideTraitCollection?.userInterfaceStyle != appearance {
+        presentation.overrideTraitCollection = appearance == .unspecified ? nil : UITraitCollection(userInterfaceStyle: appearance)
       }
     }
-    // The sheet's default background tracks the selected detent. Supplying a separate
-    // glass override on 26.2 removes that system surface from the rendered sheet.
+    // Popovers and adaptive sheets resolve their own material in the current design.
   }
 
   private static func localImage(_ value: String?) -> UIImage? {
@@ -83,21 +95,32 @@ enum SystemPresentations {
     guard let items = request["items"] as? [[String: Any]], !items.isEmpty else {
       throw PresentationFailure("Sharing requires a nonempty item.")
     }
+    func titled(_ item: Any) -> Any {
+      let title = request["title"] as? String
+      if let url = item as? URL {
+        guard let title, !title.isEmpty else { return url }
+        return ShareLinkSource(url: url, title: title)
+      }
+      // UIActivityItemSource changes UIKit's preview even if it implements no
+      // link metadata selector. Only wrap items that supply a Mail subject.
+      guard let subject = request["iosSubject"] as? String ?? title, !subject.isEmpty else { return item }
+      return ShareSource(item: item, title: subject)
+    }
     return try items.map { item in
       guard let value = item["value"] as? String, !value.isEmpty else {
         throw PresentationFailure("A share item needs a value.")
       }
       switch item["type"] as? String {
-      case "text": return value
+      case "text": return titled(value)
       case "url":
         if let url = URL(string: value), url.scheme != nil {
           if let preview = item["preview"] as? [String: Any], let title = preview["title"] as? String, !title.isEmpty {
             return ShareLinkSource(url: url, title: title, image: localImage(preview["imageURL"] as? String))
           }
-          return url
+          return titled(url)
         }
       case "image":
-        if let image = localImage(value) { return image }
+        if let image = localImage(value) { return titled(image) }
       default: break
       }
       throw PresentationFailure("Invalid share item. Use an absolute URL or a local image.")
@@ -106,6 +129,7 @@ enum SystemPresentations {
 
   static func share(_ request: [String: Any]) throws -> UIActivityViewController {
     let controller = UIActivityViewController(activityItems: try activityItems(request), applicationActivities: nil)
+    controller.title = request["title"] as? String
     controller.excludedActivityTypes = (request["excludedActivityTypes"] as? [String])?.map(UIActivity.ActivityType.init(rawValue:))
     return controller
   }
@@ -127,15 +151,9 @@ enum SystemPresentations {
           $0.accessibilityLabel = field["label"] as? String ?? field["placeholder"] as? String ?? field["id"] as? String
           $0.placeholder = field["placeholder"] as? String
           $0.text = field["value"] as? String
+          $0.autocorrectionType = .no
+          $0.spellCheckingType = .no
           $0.isSecureTextEntry = field["secure"] as? Bool ?? false
-          if let token = ControlTypography(request["fieldTypography"] as? [String: Any]) {
-            $0.font = token.font(for: $0.traitCollection)
-            if #available(iOS 17.0, *) {
-              $0.registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (field: UITextField, _) in
-                field.font = token.font(for: field.traitCollection)
-              }
-            }
-          }
         }
       }
     }
@@ -245,8 +263,7 @@ struct PresentationDetents: Equatable {
       }
     }
     sheet.selectedDetentIdentifier = identifier(position)
-    sheet.prefersGrabberVisible = !locked
+    sheet.prefersGrabberVisible = !locked && indices.count > 1
     sheet.prefersScrollingExpandsWhenScrolledToEdge = !locked
-    sheet.prefersEdgeAttachedInCompactHeight = true
   }
 }

@@ -1,7 +1,0 @@
-import type { PropsWithChildren } from 'react';
-export type PresentationPortalProps = PropsWithChildren<{
-    compact: boolean;
-    onRequestClose: () => void;
-}>;
-export declare function PresentationPortal({ children, compact }: PresentationPortalProps): import("react").JSX.Element;
-//# sourceMappingURL=PresentationPortal.d.ts.map

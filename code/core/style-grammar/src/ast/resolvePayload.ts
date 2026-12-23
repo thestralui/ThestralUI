@@ -1,6 +1,5 @@
 // Config-first identifier resolution inside one clause payload.
 //
-// See plans/dom-tailwind-flat-values.md — "the resolver's mechanical contract".
 // Step 3 of the shared pipeline: the parser has already split the program, and
 // this turns one payload into static text runs plus reference nodes, which the
 // two serializers in ./serializePayload render for web and native. One

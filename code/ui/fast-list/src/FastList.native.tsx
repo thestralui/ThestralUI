@@ -1,3 +1,4 @@
+import { getNativeCapabilities } from '@thestralui/core'
 import {
   LegendList,
   type LegendListRef,
@@ -487,7 +488,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
   // The list still lays out and scrolls using physical, left-based offsets.
   const orderChildren = useCallback(() => {
     if (!androidTabs && !androidCards) return
-    const material = (globalThis as any).expo?.modules?.ThestralMaterial as
+    const material = getNativeCapabilities().modules.ThestralMaterial as
       | MaterialOrder
       | undefined
     const order = androidTabs

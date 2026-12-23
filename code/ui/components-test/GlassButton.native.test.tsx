@@ -1,13 +1,6 @@
-import type { Token } from '@thestralui/core'
 import { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import {
-  hostChildren,
-  loadGlass,
-  mockGlassPlatform,
-  nativeBlur,
-  pressControl,
-} from './glassNativeFixture'
+import { hostChildren, loadGlass, mockGlassPlatform } from './glassNativeFixture'
 
 test('a regular titled button passes its symbol ink to its single native control', async () => {
   const { tree, find } = await loadGlass(
@@ -130,7 +123,6 @@ test.each(['capsule', 'roundedRectangle', 'circle'] as const)(
         controlExpanded: shape === 'capsule',
         controlTint: 'rgba(20,19,21,0.8)',
         foregroundColor: '#000',
-        cornerRadius: 12,
       })
       expect(hostChildren(host)).toHaveLength(0)
       expect(find('View')).toHaveLength(0)
@@ -139,6 +131,7 @@ test.each(['capsule', 'roundedRectangle', 'circle'] as const)(
       expect(style(host).overflow).toBeUndefined()
       expect(style(host).paddingTop).toBeUndefined()
       expect(style(host).borderRadius).toBeUndefined()
+      expect(host.props.cornerRadius).toBeUndefined()
       expect(host.props.preferredWidthInLayout).toBe(44)
       expect(style(host).shadowRadius).toBeUndefined()
       expect(style(host).borderWidth).toBeUndefined()
@@ -180,12 +173,13 @@ test('a photo action can keep a dark native material within a light page', async
   try {
     const [photo, page, floating] = find('GlassButtonView')
     expect(photo.props.colorScheme).toBe('dark')
-    expect(photo.props.materialBackgroundColor).toBe('#000')
+    expect(photo.props.controlTint).toBe('#000')
+    expect(photo.props.materialBackgroundColor).toBeUndefined()
     expect(page.props.materialBackgroundColor).toBeUndefined()
-    expect(photo.props.controlHighlightedTint).toBe('#000')
+    expect(photo.props.controlHighlightedTint).toBeUndefined()
     expect(page.props.controlHighlightedTint).toBeUndefined()
     expect(page.props.colorScheme).toBe('light')
-    expect(floating.props.materialBackgroundColor).toBe('#000')
+    expect(floating.props.materialBackgroundColor).toBeUndefined()
     expect(floating.props.colorScheme).toBe('light')
     expect(hostChildren(photo)).toHaveLength(0)
   } finally {
@@ -193,7 +187,7 @@ test('a photo action can keep a dark native material within a light page', async
   }
 })
 
-test('a filter chip presents its leading symbol, title, trailing disclosure and outline in one control', async () => {
+test('a filter chip keeps both symbols on one compact native control without a forced fill', async () => {
   const { tree, find } = await loadGlass(
     { NativeButton: 'GlassButtonView' },
     'light',
@@ -217,10 +211,14 @@ test('a filter chip presents its leading symbol, title, trailing disclosure and 
       leadingSystemImage: 'slider.horizontal.3',
       systemImage: 'chevron.down',
       imagePlacement: 'trailing',
-      filled: true,
+      filled: false,
+      filterChip: true,
       controlShape: 'capsule',
-      fillStrokeWidth: 1,
+      compactHeight: 30,
     })
+    expect(control.props.fillStrokeWidth).toBeUndefined()
+    expect(control.props.controlTint).toBeUndefined()
+    expect(control.props.typography).toBeUndefined()
     expect(hostChildren(control)).toHaveLength(0)
   } finally {
     await act(async () => tree.unmount())
@@ -301,7 +299,7 @@ test('a compact capsule keeps the full host bounds for touches', async () => {
   await act(async () => tree.unmount())
 })
 
-test('compact titled controls resolve token padding and enforce the minimum on each edge', async () => {
+test('UIKit alone supplies compact insets and strokes for every button shape', async () => {
   const scene = await loadGlass(
     { NativeButton: 'GlassButtonView' },
     'light',
@@ -332,24 +330,18 @@ test('compact titled controls resolve token padding and enforce the minimum on e
       )
     }
   )
-  const { getTokenValue } = await import('@thestralui/core')
-  const minimum = getTokenValue('2' as Token, 'space')
-  const authored = getTokenValue('3' as Token, 'space')
-  expect(minimum).toBeGreaterThan(0)
-  expect(authored).toBeGreaterThan(minimum)
-  const [chip, defaultChip, smallChip, titled, icon] = scene.find('GlassButtonView')
-  expect(chip.props).toMatchObject({
-    compactLeadingInset: authored,
-    compactTrailingInset: authored,
-    fillStrokeWidth: 1,
-    fillStrokeColor: '#444444',
-  })
-  for (const control of [defaultChip, smallChip, titled]) {
-    expect(control.props.minimumTitleInset).toBe(minimum)
+  const controls = scene.find('GlassButtonView')
+  expect(controls).toHaveLength(5)
+  for (const control of controls) {
+    expect(control.props.minimumTitleInset).toBeUndefined()
+    expect(control.props.compactLeadingInset).toBeUndefined()
+    expect(control.props.compactTrailingInset).toBeUndefined()
+    expect(control.props.fillStrokeWidth).toBeUndefined()
+    expect(control.props.fillStrokeColor).toBeUndefined()
+    expect(scene.style(control).paddingHorizontal).toBeUndefined()
+    expect(scene.style(control).paddingEnd).toBeUndefined()
+    expect(scene.style(control).borderWidth).toBeUndefined()
   }
-  expect(smallChip.props.compactTrailingInset).toBe(authored)
-  expect(smallChip.props.compactLeadingInset).toBe(minimum)
-  expect(icon.props.minimumTitleInset).toBeUndefined()
   await act(async () => scene.tree.unmount())
 })
 
@@ -369,10 +361,11 @@ test('a disabled native button has no activation callback', async () => {
   await act(async () => tree.unmount())
 })
 
-test('older runtimes use the drawn control and preserve its press action', async () => {
+test('a pre-glass iOS runtime keeps the title and press on its native UIButton', async () => {
+  mockGlassPlatform('ios')
   const action = vi.fn()
-  const { tree, find, style } = await loadGlass(
-    nativeBlur,
+  const { tree, find } = await loadGlass(
+    undefined,
     'light',
     'regular',
     async (_Glass, View) => {
@@ -384,69 +377,103 @@ test('older runtimes use the drawn control and preserve its press action', async
       )
     }
   )
-  const [surface] = find('BlurView')
-  expect(surface.props.testID).toBe('action')
-  expect(hostChildren(surface).map((child) => child.props.testID)).toContain(
-    'fallback-label'
-  )
-  expect(style(surface).minHeight).toBe(
-    process.env.TEST_NATIVE_PLATFORM === 'android' ? 48 : 44
-  )
-  await pressControl(surface)
-  expect(action).toHaveBeenCalledOnce()
-  await act(async () => tree.unmount())
-})
-
-test('iOS 26 binaries missing native modules retain plain content and a working action', async () => {
-  const activate = vi.fn()
-  let restore = () => {}
   try {
-    const { tree, find, style } = await loadGlass(
-      { BlurView: 'BlurView' },
-      'light',
-      'regular',
-      async (Glass) => {
-        const { Platform } = await import('react-native')
-        const previous = { OS: Platform.OS, Version: Platform.Version }
-        Object.assign(Platform, { OS: 'ios', Version: '26.0' })
-        restore = () => {
-          Object.assign(Platform, previous)
-        }
-        const { GlassButton } = await import('@thestralui/glass/action')
-        return (
-          <Glass.Group backgroundColor="ink">
-            <Glass tint="color" backgroundColor="ink" borderWidth={4}>
-              <GlassButton
-                title="Open"
-                prominent
-                borderWidth={2}
-                backgroundColor="ink"
-                testID="open"
-                onPress={activate}
-              />
-            </Glass>
-          </Glass.Group>
-        )
-      }
-    )
-    try {
-      expect(find('BlurView')).toHaveLength(0)
-      expect(find('GlassView')).toHaveLength(0)
-      const frames = find('View')
-      expect(frames).toHaveLength(3)
-      for (const frame of frames) {
-        expect(style(frame).backgroundColor).toBeUndefined()
-        expect(style(frame).borderTopWidth).toBeUndefined()
-      }
-      await pressControl(frames.find((node) => node.props.testID === 'open')!)
-      expect(activate).toHaveBeenCalledOnce()
-    } finally {
-      await act(async () => tree.unmount())
-    }
+    const [button] = find('GlassButtonView')
+    expect(button.props).toMatchObject({ title: 'Save', controlID: 'action' })
+    expect(hostChildren(button)).toHaveLength(0)
+    expect(find('BlurView')).toHaveLength(0)
+    await act(async () => button.props.onActivate())
+    expect(action).toHaveBeenCalledOnce()
   } finally {
-    restore()
+    await act(async () => tree.unmount())
   }
 })
+
+test('a missing UIKit bridge fails on first button render and never draws a substitute', async () => {
+  mockGlassPlatform('ios')
+  const modules = { ...(globalThis as any).expo.modules }
+  delete modules.ThestralGlass
+  vi.stubGlobal('expo', { modules })
+  try {
+    await expect(
+      loadGlass(undefined, 'light', undefined, async () => {
+        const { GlassButton } = await import('@thestralui/glass/action')
+        return <GlassButton title="Save" />
+      })
+    ).rejects.toThrow(/GlassButton on ios: Missing native module ThestralGlass.*rebuild/)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test.each([true, false])(
+  'iOS 26 keeps the UIKit button and selects the system material with Liquid Glass active = %s',
+  async (active) => {
+    mockGlassPlatform('ios')
+    const { Platform } = await import('react-native')
+    Object.assign(Platform, { Version: '26.2' })
+    const activate = vi.fn()
+    vi.stubGlobal('expo', {
+      modules: {
+        ...(globalThis as any).expo.modules,
+        ThestralGlass: { liquidGlassActive: active },
+      },
+    })
+    try {
+      const { tree, find, style } = await loadGlass(
+        undefined,
+        'dark',
+        'regular',
+        async (Glass) => {
+          const { GlassButton } = await import('@thestralui/glass/action')
+          return (
+            <Glass.Group>
+              <Glass backgroundColor="ink" borderWidth={4}>
+                <GlassButton
+                  title="Open"
+                  systemImage="folder"
+                  prominent
+                  borderWidth={2}
+                  backgroundColor="ink"
+                  testID="open"
+                  onPress={activate}
+                />
+              </Glass>
+            </Glass.Group>
+          )
+        }
+      )
+      try {
+        expect(find('GlassContainer')).toHaveLength(1)
+        expect(find('SystemMaterialView')).toHaveLength(0)
+        expect(find('SystemMaterialGroupView')).toHaveLength(0)
+        const [material] = find('GlassView')
+        const [button] = find('GlassButtonView')
+        expect(material.props).toMatchObject({
+          glassEffectStyle: 'regular',
+        })
+        expect(material.props.colorScheme).toBeUndefined()
+        expect(button.props.colorScheme).toBeUndefined()
+        expect(button.props).toMatchObject({
+          title: 'Open',
+          systemImage: 'folder',
+          prominent: true,
+        })
+        expect(hostChildren(button)).toHaveLength(0)
+        for (const frame of [button, material]) {
+          expect(style(frame).backgroundColor).toBeUndefined()
+          expect(style(frame).borderTopWidth).toBeUndefined()
+        }
+        await act(async () => button.props.onActivate())
+        expect(activate).toHaveBeenCalledOnce()
+      } finally {
+        await act(async () => tree.unmount())
+      }
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  }
+)
 
 test('button and picker send the same themed role to their UIKit controls', async () => {
   mockGlassPlatform('ios')
@@ -484,40 +511,60 @@ test('button and picker send the same themed role to their UIKit controls', asyn
     })
     expect(scene.find('SystemInputView')[0].props.configuration.typography).toEqual(token)
     const [, small, large] = scene.find('GlassButtonView')
-    expect(small.props.typography).toMatchObject({ size: 18, textStyle: 'caption1' })
-    expect(large.props.typography).toMatchObject({ size: 25.5, textStyle: 'body' })
+    expect(small.props.controlSize).toBe('xs')
+    expect(large.props.controlSize).toBe('lg')
+    expect(small.props.typography).toBeUndefined()
+    expect(large.props.typography).toBeUndefined()
   } finally {
     await act(async () => scene.tree.unmount())
   }
 })
 
-test('the drawn title applies the role and resolves its leading exactly once', async () => {
-  const scene = await loadGlass(
-    { BlurView: 'BlurView' },
-    'light',
-    'regular',
-    async () => {
-      const { TypographyProvider } = await import('@thestralui/web/typography')
-      const { GlassButton } = await import('@thestralui/glass/action')
-      return (
-        <TypographyProvider platform="ios" bodyFamily="Avenir Next" scale={1.5}>
-          <GlassButton title="Open menu" size="sm" />
-        </TypographyProvider>
-      )
-    }
-  )
-  try {
-    const label = scene.tree.root.find(
-      (node) => typeof node.type === 'string' && node.props.children === 'Open menu'
+test('a title stays inside the native button when a custom typography provider is present', async () => {
+  const scene = await loadGlass(undefined, 'light', 'regular', async () => {
+    const { TypographyProvider } = await import('@thestralui/web/typography')
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <TypographyProvider platform="ios" bodyFamily="Avenir Next" scale={1.5}>
+        <GlassButton title="Open menu" size="sm" />
+      </TypographyProvider>
     )
-    expect(scene.style(label)).toMatchObject({
-      fontFamily: 'Avenir Next',
-      fontSize: 19.5,
-      lineHeight: 24.38,
-      fontWeight: 400,
-    })
-    expect(label.props.dynamicTypeRamp).toBe('footnote')
-    expect(label.props.allowFontScaling).toBe(true)
+  })
+  try {
+    const buttons = scene.find('GlassButtonView')
+    expect(buttons).toHaveLength(1)
+    expect(buttons[0].props).toMatchObject({ title: 'Open menu', controlSize: 'sm' })
+    expect(buttons[0].props.typography).toBeUndefined()
+    expect(hostChildren(buttons[0])).toHaveLength(0)
+    expect(scene.find('Text')).toHaveLength(0)
+    expect(scene.find('BlurView')).toHaveLength(0)
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})
+
+test('the inner UIKit control handles link traits and named accessibility actions', async () => {
+  const action = vi.fn()
+  const actions = [{ name: 'bookmark', label: 'Save for later' }]
+  const scene = await loadGlass(undefined, 'light', undefined, async () => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <GlassButton
+        title="Trip"
+        role="link"
+        accessibilityActions={actions}
+        onAccessibilityAction={action}
+      />
+    )
+  })
+  try {
+    const [button] = scene.find('GlassButtonView')
+    expect(button.props.controlRole).toBe('link')
+    expect(button.props.controlActions).toEqual(actions)
+    expect(button.props.accessibilityActions).toBeUndefined()
+    const event = { nativeEvent: { actionName: 'bookmark' } }
+    await act(async () => button.props.onControlAction(event))
+    expect(action).toHaveBeenCalledWith(event)
   } finally {
     await act(async () => scene.tree.unmount())
   }

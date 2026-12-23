@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class MaterialSheetKeyboardTest {
-  @Test fun reducedViewportKeepsEditorAndSubmitTogetherOncePerKeyboardSession() {
+  @Test fun reducedViewportRevealsOnlyTheEditorOncePerKeyboardSession() {
     ActivityScenario.launch(Activity::class.java).use { scenario ->
       scenario.onActivity { activity ->
         val sheet = FrameLayout(activity)
@@ -46,30 +46,25 @@ class MaterialSheetKeyboardTest {
         layout(586)
         assertEquals(474, scroll.height)
         keyboard.applyViewport(sheet, 586)
-        assertTrue("The disabled action must be fully exposed", submit.bottom - scroll.scrollY <= scroll.height)
-        assertTrue("The focused field must also be visible", editor.top >= scroll.scrollY)
+        assertEquals("A visible editor keeps its original scroll position", 0, scroll.scrollY)
+        assertTrue(editor.top >= scroll.scrollY)
+        assertTrue(submit.bottom - scroll.scrollY > scroll.height)
         editor.setText("Garden")
         submit.isEnabled = true
-        // Android can request the caret rectangle after the first edited frame.
         keyboard.applyViewport(sheet, 586)
-        scroll.scrollBy(0, -20)
-        assertTrue(submit.bottom - scroll.scrollY > scroll.height)
+        assertEquals(0, scroll.scrollY)
+        scroll.scrollBy(0, 20)
         keyboard.applyViewport(sheet, 586)
-        assertTrue("Typing exposes the entire active action", submit.bottom - scroll.scrollY <= scroll.height)
-        assertTrue("The edited field must also be visible", editor.top >= scroll.scrollY)
-        scroll.scrollBy(0, -20)
-        keyboard.applyViewport(sheet, 586)
-        assertEquals("The next small swipe is manual", editor.top - 20, scroll.scrollY)
+        assertEquals("The next small swipe is manual", 20, scroll.scrollY)
         editor.setText("Park")
         keyboard.applyViewport(sheet, 586)
-        assertEquals("Editing after a manual swipe preserves it", editor.top - 20, scroll.scrollY)
+        assertEquals("Editing after a manual swipe preserves it", 20, scroll.scrollY)
         scroll.scrollTo(0, 0)
         keyboard.applyViewport(sheet, 586)
         assertEquals("Preserve a manual swipe", 0, scroll.scrollY)
         keyboard.applyViewport(sheet, 0)
-        submit.isEnabled = true
         keyboard.applyViewport(sheet, 586)
-        assertTrue("The next keyboard session reveals Search again", submit.bottom - scroll.scrollY <= scroll.height)
+        assertEquals("Opening the keyboard leaves a visible field in place", 0, scroll.scrollY)
         assertEquals(listOf(586, 0, 586), events)
         scroll.scrollTo(0, 0)
         layout(490)

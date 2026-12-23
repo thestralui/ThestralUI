@@ -39,6 +39,33 @@ struct SystemPresentationTests {
     precondition((try? SystemPresentations.activityItems(["items": [["type": "image", "value": "missing"]]])) == nil)
     let share = try SystemPresentations.share(shareRequest)
     precondition(share.excludedActivityTypes == [.print])
+    let titled = try SystemPresentations.activityItems(["title": "A trip", "items": [
+      ["type": "text", "value": "Meet at the station"],
+      ["type": "image", "value": imageURI],
+      ["type": "url", "value": "outing://detail/venues-0"]
+    ]])
+    let item = titled[0] as! UIActivityItemSource
+    let photo = titled[1] as! UIActivityItemSource
+    let url = titled[2] as! UIActivityItemSource
+    let preview = #selector(UIActivityItemSource.activityViewControllerLinkMetadata(_:))
+    precondition(!item.responds(to: preview) && !photo.responds(to: preview))
+    precondition(item.activityViewControllerPlaceholderItem(share) as? String == "Meet at the station")
+    precondition(photo.activityViewControllerPlaceholderItem(share) is UIImage)
+    precondition(url.responds(to: preview) && url.activityViewControllerLinkMetadata?(share)?.title == "A trip")
+    precondition(item.activityViewController?(share, subjectForActivityType: .mail) == "A trip")
+    let textRequest: [String: Any] = [
+      "title": "Share itinerary", "iosSubject": "",
+      "items": [["type": "text", "value": "Meet at the station"]]
+    ]
+    let plain = try SystemPresentations.activityItems(textRequest)
+    let shareSheet = try SystemPresentations.share(textRequest)
+    precondition(plain.first as? String == "Meet at the station" && shareSheet.title == "Share itinerary")
+    var mailRequest = textRequest
+    mailRequest["iosSubject"] = "Travel plans"
+    let mail = try SystemPresentations.activityItems(mailRequest)[0] as! UIActivityItemSource
+    precondition(mail.activityViewController?(shareSheet, subjectForActivityType: .mail) == "Travel plans")
+    precondition(item.activityViewControllerLinkMetadata?(share) == nil)
+    precondition(item.activityViewController(share, itemForActivityType: .copyToPasteboard) as? String == "Meet at the station")
     let previewImage = UIGraphicsImageRenderer(size: CGSize(width: 16, height: 12)).pngData { context in
       UIColor.systemPurple.setFill()
       context.fill(CGRect(x: 0, y: 0, width: 16, height: 12))

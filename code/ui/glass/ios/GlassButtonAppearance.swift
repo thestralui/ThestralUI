@@ -1,5 +1,18 @@
 import UIKit
 
+// A process chooses the UIKit design at launch. An iOS 26 runtime can use
+// the legacy design even though its glass APIs pass availability checks.
+let liquidGlassActive: Bool = {
+  #if compiler(>=6.2)
+  if #available(iOS 26.0, *) {
+    let value = Bundle.main.object(forInfoDictionaryKey: "UIDesignRequiresCompatibility")
+    let compatibility = (value as? NSNumber)?.boolValue ?? (value as? NSString)?.boolValue ?? false
+    return !compatibility
+  }
+  #endif
+  return false
+}()
+
 extension UIView {
   // A navigation bar can clamp its own trait to Large. A text role follows the window
   // supplying the app's RN text, including a scene-specific Dynamic Type preference.
@@ -64,10 +77,11 @@ struct ControlTypography: Equatable {
   private func baseFont(at points: CGFloat) -> UIFont {
     let systemWeight = UIAccessibility.isBoldTextEnabled ? baseWeight ?? weight : weight
     let system = UIFont.systemFont(ofSize: points, weight: systemWeight)
-    switch family.lowercased() {
+    let normalized = family.lowercased()
+    switch normalized {
     case "", "system", "system-ui", "ui-sans-serif", "sans-serif": return system
     case "ui-rounded", "ui-serif", "ui-monospace":
-      let design: UIFontDescriptor.SystemDesign = family == "ui-rounded" ? .rounded : family == "ui-serif" ? .serif : .monospaced
+      let design: UIFontDescriptor.SystemDesign = normalized == "ui-rounded" ? .rounded : normalized == "ui-serif" ? .serif : .monospaced
       return system.fontDescriptor.withDesign(design).map { UIFont(descriptor: $0, size: points) } ?? system
     default:
       let name = UIFont(name: family, size: points)?.familyName ?? family
@@ -117,127 +131,38 @@ struct ControlTypography: Equatable {
 }
 
 
-#if compiler(>=6.2)
-@available(iOS 26.0, *)
 extension UIButton {
-  func glassTitleAttributes(foreground: UIColor?, typography: ControlTypography?, category: UIContentSizeCategory?, preserveDisabledTitleColor: Bool = false) -> UIConfigurationTextAttributesTransformer {
-    UIConfigurationTextAttributesTransformer { [weak self] original in
-      var attributes = original
-      if let self, let typography {
-        typography.apply(to: &attributes, using: typography.buttonFont(for: self.controlTypographyTraits(category: category)))
+  /// Only expressly requested typography changes the system text attributes.
+  func glassConfiguration(prominent: Bool, filled: Bool = false, filterChip: Bool = false,
+                          tint: UIColor?, foreground: UIColor?, typography: ControlTypography? = nil,
+                          category: UIContentSizeCategory? = nil) -> Configuration {
+    var configuration: Configuration
+    if filterChip {
+      configuration = .tinted()
+      configuration.buttonSize = .small
+    } else if filled {
+      configuration = .filled()
+    } else {
+      #if compiler(>=6.2)
+      if #available(iOS 26, *), liquidGlassActive {
+        configuration = prominent ? .prominentGlass() : .glass()
+      } else {
+        configuration = prominent ? .filled() : tint == nil ? .gray() : .tinted()
       }
-      // The system material already highlights during a press. Preserve the chosen ink
-      // across that lift. A disabled status title may also carry its own ink.
-      if self?.isEnabled == true || preserveDisabledTitleColor, let ink = foreground ?? attributes.foregroundColor {
-        attributes.foregroundColor = foreground ?? ink.withAlphaComponent(1)
-      }
-      return attributes
+      #else
+      configuration = prominent ? .filled() : tint == nil ? .gray() : .tinted()
+      #endif
     }
-  }
-
-  func glassConfiguration(prominent: Bool, filled: Bool = false, tint: UIColor?, foreground: UIColor?, materialBackground: UIColor? = nil, typography: ControlTypography? = nil, category: UIContentSizeCategory? = nil, preserveDisabledTitleColor: Bool = false) -> Configuration {
-    guard prominent && !filled else {
-      traitOverrides.remove(UITraitAccessibilityContrast.self)
-      var configuration = filled ? Configuration.filled() : Configuration.glass()
-      configuration.baseBackgroundColor = tint
-      configuration.baseForegroundColor = foreground
-      if !filled, let foreground {
-        if tint != nil {
-          // Preserve authored tint styling while UIKit tracks selection and highlighting.
-          configuration.automaticallyUpdateForSelection = false
-        }
-        if isSelected {
-          let system = configuration.background.backgroundColorTransformer
-          let plate = tint ?? .systemBackground
-          configuration.background.backgroundColorTransformer = UIConfigurationColorTransformer { [weak self] original in
-            // The selected glass plate follows the window accent even with automatic
-            // selection styling disabled. Keep the authored or neutral plate when
-            // that accent would obscure the symbol through the system highlight.
-            if let self, self.isEnabled, self.isSelected, let accent = self.tintColor,
-               let ink = foreground.relativeLuminance(in: self.traitCollection),
-               let inherited = accent.relativeLuminance(in: self.traitCollection),
-               let preferred = plate.relativeLuminance(in: self.traitCollection) {
-              func contrast(_ base: CGFloat) -> CGFloat { (max(ink, base) + 0.05) / (min(ink, base) + 0.05) }
-              if contrast(inherited) < 4.5 && contrast(preferred) >= 4.5 {
-                return plate.resolvedColor(with: self.traitCollection).withAlphaComponent(1)
-              }
-            }
-            return system?(original) ?? original
-          }
-        }
+    if let tint { configuration.baseBackgroundColor = tint }
+    if let foreground { configuration.baseForegroundColor = foreground }
+    if let typography {
+      configuration.titleTextAttributesTransformer = .init { [weak self] attributes in
+        guard let self else { return attributes }
+        var result = attributes
+        typography.apply(to: &result, using: typography.buttonFont(for: controlTypographyTraits(category: category)))
+        return result
       }
-      if !filled, let materialBackground {
-        // UIKit can re-resolve the glass from the presenting screen after navigation.
-        // Preserve the requested overlay tint on the system material itself.
-        configuration.background.backgroundColor = materialBackground
-      } else if !filled && tint == nil && traitCollection.userInterfaceStyle == .dark {
-        // The neutral glass lift can reach mid-gray even over a dark canvas. Give the
-        // system configuration a dark backing so light titles retain contrast there.
-        configuration.background.backgroundColor = UIColor.black.withAlphaComponent(0.55)
-      }
-      configuration.titleTextAttributesTransformer = glassTitleAttributes(foreground: foreground, typography: typography, category: category, preserveDisabledTitleColor: preserveDisabledTitleColor)
-      if let foreground {
-        configuration.imageColorTransformer = UIConfigurationColorTransformer { [weak self] original in
-          self?.isEnabled == true ? foreground : original
-        }
-      }
-      return configuration
-    }
-
-    // UIKit chooses the foreground from the prominent fill and button state.
-    // Its increased-contrast treatment also applies to symbols and highlighted titles.
-    traitOverrides.accessibilityContrast = .high
-    var configuration = Configuration.prominentGlass()
-    configuration.titleTextAttributesTransformer = glassTitleAttributes(foreground: nil, typography: typography, category: category)
-    let color = tint ?? tintColor ?? .systemBlue
-    configuration.baseBackgroundColor = UIColor { traits in
-      color.prominentGlassTint(for: traits)
     }
     return configuration
   }
 }
-
-private extension UIColor {
-  func relativeLuminance(in traits: UITraitCollection) -> CGFloat? {
-    var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, alpha: CGFloat = 0
-    guard resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &alpha) else { return nil }
-    func linear(_ c: CGFloat) -> CGFloat {
-      c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
-    }
-    return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
-  }
-
-  func prominentGlassTint(for traits: UITraitCollection) -> UIColor {
-    let resolved = resolvedColor(with: traits)
-    var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, alpha: CGFloat = 0
-    guard resolved.getRed(&r, green: &g, blue: &b, alpha: &alpha) else { return resolved }
-
-    // Prominent actions need a stable base even over photographs. Composite translucent
-    // tints onto the system background for this appearance before evaluating the fill.
-    let backdrop: CGFloat = traits.userInterfaceStyle == .dark ? 0 : 1
-    func opaque(_ component: CGFloat) -> CGFloat {
-      min(1, max(0, component)) * alpha + backdrop * (1 - alpha)
-    }
-    let sr = opaque(r), sg = opaque(g), sb = opaque(b)
-    func linear(_ c: CGFloat) -> CGFloat {
-      c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
-    }
-    let red = linear(sr), green = linear(sg), blue = linear(sb)
-    let luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
-
-    // Midtones can composite below 4.5:1 even with UIKit's increased-contrast
-    // foreground. Give the system ink headroom while retaining the tint's hue.
-    let darkLimit: CGFloat = 0.08, lightLimit: CGFloat = 0.55
-    if luminance <= darkLimit || luminance >= lightLimit {
-      return UIColor(red: sr, green: sg, blue: sb, alpha: 1)
-    }
-    let darken = luminance < 0.18
-    let mix = darken ? darkLimit / luminance : (lightLimit - luminance) / (1 - luminance)
-    func channel(_ component: CGFloat) -> CGFloat {
-      let value = darken ? component * mix : component + (1 - component) * mix
-      return value <= 0.0031308 ? 12.92 * value : 1.055 * pow(value, 1 / 2.4) - 0.055
-    }
-    return UIColor(red: channel(red), green: channel(green), blue: channel(blue), alpha: 1)
-  }
-}
-#endif

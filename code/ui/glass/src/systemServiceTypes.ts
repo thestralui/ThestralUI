@@ -11,8 +11,11 @@ export type MapProps = {
   label: string
   markers: readonly MapMarker[]
   center: { latitude: number; longitude: number }
+  /** Include the system map’s own points of interest alongside markers. */
+  showsPointsOfInterest?: boolean
   /** Initial slippy-map zoom. */
   zoom?: number
+  zoomOnCluster?: boolean
   height?: number
   testID?: string
   onSelect?: (id: string) => void
@@ -26,6 +29,11 @@ export type MapProps = {
     count?: (count: number) => string
     /** Dismiss the place list when zoom cannot separate its markers. */
     cancel?: string
+  }
+  /** XYZ tile provider and attribution for web and same-style maps. No requests are sent by default. */
+  tileSource?: {
+    url: (zoom: number, column: number, row: number) => string
+    attribution: readonly { title: string; url: string }[]
   }
   /** Optional georeferenced image of a service area, in XYZ tile coordinates. */
   basemap?: {
@@ -50,6 +58,7 @@ export type LivePhotoProps = {
 }
 
 export type SystemServiceButtonProps = {
+  style?: import('react-native').StyleProp<import('react-native').ViewStyle>
   kind: 'applePay' | 'appleSignIn' | 'appleWallet'
   disabled?: boolean
   onPress: () => void
@@ -60,6 +69,7 @@ export type SystemServiceButtonProps = {
 
 export type ApplePaymentRequest = {
   merchantIdentifier: string
+  supportedNetworks?: readonly string[]
   countryCode: string
   currencyCode: string
   label: string

@@ -36,11 +36,10 @@ class MaterialFocusRegion(context: Context) : MaterialSectionViewport(context) {
   private var tabPress: MotionEvent? = null
   private var draggingPane: ScrollView? = null
   private var paneOffset = 0f
-  internal val inputTouches = MaterialSingleTouch(fieldsOnly = true)
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
     if (event.actionMasked == MotionEvent.ACTION_DOWN) focus.interruptReveal()
-    return inputTouches.dispatch(event) { super.dispatchTouchEvent(it) }
+    return super.dispatchTouchEvent(event)
   }
 
   // The section strip floats over its sibling scroll view. Start native
@@ -442,7 +441,7 @@ private fun fittingCard(path: Iterable<View>, clippedOnly: Boolean = false): Car
 internal fun CardInteractionView.revealActivatedCard(child: View) {
   if (context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled != true) return
   val path = generateSequence(child) { it.parent as? View }
-  if (fittingCard(path.asIterable(), clippedOnly = true) !== this) return
+  if (path.none { it is MaterialReaderGroup } || fittingCard(path.asIterable(), clippedOnly = true) !== this) return
   val frame = Rect()
   getDrawingRect(frame)
   requestRectangleOnScreen(frame, true)
@@ -615,6 +614,11 @@ internal class ScrollReaderFocus : View.OnAttachStateChangeListener {
   }
 
   private fun reveal(region: ViewGroup, target: View) {
+    // Only a ReaderRevealGroup explicitly requests group-level alignment.
+    if (path.none { it is MaterialReaderGroup }) {
+      if (target !is MaterialRangeSlider) revealTarget(region, target)
+      return
+    }
     val strip = path.firstOrNull { it is HorizontalScrollView } as? HorizontalScrollView
     val prior = displaced
     if (prior != null && prior.strip !== strip) {
@@ -739,20 +743,9 @@ internal class ScrollReaderFocus : View.OnAttachStateChangeListener {
       strip?.resetFittingRail()
       if (path.firstOrNull() !== target) return
     }
-    if (target.width <= 0 || target.height <= 0 || !target.isShown ||
-      // Fixed actions can move outside the window without a scroll ancestor.
-      !target.getGlobalVisibleRect(Rect()) ||
-      outsideViewport(region, target, wholeRow = false, afterScroll = afterScroll && target !is MaterialRangeSlider)) {
-      // Android can reject a clear or synchronously deliver a different
-      // focus event. Keep tracking a rejected clear so a repeated focus
-      // notification cannot undo the user's swipe.
-      if (target is MaterialRangeSlider && target.hasThumbFocus()) {
-        target.accessibilityNodeProvider?.performAction(0, AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS, null)
-      } else {
-        target.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS, null)
-      }
-      if (path.firstOrNull() === target && !target.hasReaderFocus()) forget()
-    }
+    // Off-screen views are still valid TalkBack targets. Forget only a
+    // detached or recycled branch; the service owns its accessibility cursor.
+    if (!target.isAttachedToWindow || !generateSequence(target) { it.parent as? View }.contains(region)) forget()
   }
 
   fun onEvent(region: ViewGroup, branch: View, type: Int) {

@@ -1,7 +1,14 @@
 import { useLayoutEffect, useState } from 'react'
 import { act } from 'react-test-renderer'
-import { expect, test, vi } from 'vitest'
-import { loadGlass } from './glassNativeFixture'
+import { beforeEach, afterEach, expect, test, vi } from 'vitest'
+import { loadGlass, loadSameStyle } from './glassNativeFixture'
+
+// Exercise the explicit same-style entry without the optional reader bridge.
+// Tests of the linked view supply the real registration for that binary.
+beforeEach(() => {
+  vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
+})
+afterEach(() => vi.unstubAllGlobals())
 
 test('nested Material controls keep 48 dp when a fractional-density edge loses a pixel', async () => {
   const { minimumNestedControlSize } = await import('@thestralui/glass/native')
@@ -25,8 +32,8 @@ test('mirrored list cells retain the full target after independent cell and sepa
 
 test('TalkBack increments and decrements a bounded carousel with one adjustable control', async () => {
   const select = vi.fn()
-  const scene = await loadGlass({}, 'dark', undefined, async () => {
-    const { PageIndicator } = await import('@thestralui/glass/native')
+  const scene = await loadSameStyle({}, 'dark', undefined, async () => {
+    const { PageIndicator } = await import('@thestralui/glass/same-style')
     return (
       <PageIndicator
         count={4}
@@ -68,8 +75,8 @@ test('TalkBack increments and decrements a bounded carousel with one adjustable 
 
 test('RTL touch scrubbing selects each crossed dot once in the original visible window', async () => {
   const select = vi.fn()
-  const scene = await loadGlass({}, 'dark', undefined, async () => {
-    const { PageIndicator } = await import('@thestralui/glass/native')
+  const scene = await loadSameStyle({}, 'dark', undefined, async () => {
+    const { PageIndicator } = await import('@thestralui/glass/same-style')
     return (
       <PageIndicator
         count={10}
@@ -103,8 +110,8 @@ test('RTL touch scrubbing selects each crossed dot once in the original visible 
 
 test('a second pointer, termination or rotation ends a scrub until a fresh grant', async () => {
   const select = vi.fn()
-  const scene = await loadGlass({}, 'dark', undefined, async () => {
-    const { PageIndicator } = await import('@thestralui/glass/native')
+  const scene = await loadSameStyle({}, 'dark', undefined, async () => {
+    const { PageIndicator } = await import('@thestralui/glass/same-style')
     return (
       <PageIndicator
         count={5}
@@ -144,8 +151,8 @@ test('a second pointer, termination or rotation ends a scrub until a fresh grant
 })
 
 test('a compact two-page control keeps one Material target around the centered dots', async () => {
-  const scene = await loadGlass({}, 'light', undefined, async () => {
-    const { PageIndicator } = await import('@thestralui/glass/native')
+  const scene = await loadSameStyle({}, 'light', undefined, async () => {
+    const { PageIndicator } = await import('@thestralui/glass/same-style')
     return (
       <PageIndicator
         compact
@@ -185,8 +192,8 @@ test('the Material page control owns the reader action and keeps touch scrubbing
   require.cache[path] = expo
   vi.stubGlobal('expo', { modules: { ThestralMaterial: { pageControlAvailable: true } } })
   try {
-    const scene = await loadGlass({}, 'dark', undefined, async () => {
-      const { PageIndicator } = await import('@thestralui/glass/native')
+    const scene = await loadSameStyle({}, 'dark', undefined, async () => {
+      const { PageIndicator } = await import('@thestralui/glass/same-style')
       return (
         <PageIndicator
           count={1000}
@@ -269,8 +276,8 @@ test('the Material page control owns the reader action and keeps touch scrubbing
 })
 
 test('compact Material marks keep sufficient contrast against a light surface', async () => {
-  const scene = await loadGlass({}, 'light', undefined, async () => {
-    const { PageIndicator } = await import('@thestralui/glass/native')
+  const scene = await loadSameStyle({}, 'light', undefined, async () => {
+    const { PageIndicator } = await import('@thestralui/glass/same-style')
     return (
       <PageIndicator
         compact
@@ -299,8 +306,8 @@ test.each(['ltr', 'rtl'] as const)(
   'compact pill track maps the visible marks to a single adjustable %s control',
   async (direction) => {
     const select = vi.fn()
-    const scene = await loadGlass({}, 'dark', undefined, async () => {
-      const { PageIndicator } = await import('@thestralui/glass/native')
+    const scene = await loadSameStyle({}, 'dark', undefined, async () => {
+      const { PageIndicator } = await import('@thestralui/glass/same-style')
       return (
         <PageIndicator
           compact
@@ -354,8 +361,8 @@ test.each(['pointer', 'responder', 'record', 'direction', 'count', 'shape'] as c
   async (change) => {
     const select = vi.fn()
     let replace!: (value: boolean) => void
-    const { find, tree } = await loadGlass({}, 'light', undefined, async () => {
-      const { PageIndicator } = await import('@thestralui/glass/native')
+    const { find, tree } = await loadSameStyle({}, 'light', undefined, async () => {
+      const { PageIndicator } = await import('@thestralui/glass/same-style')
       function Carousel() {
         const [changed, setChanged] = useState(false)
         useLayoutEffect(() => {
@@ -429,8 +436,8 @@ test('a queued Material adjustment cannot change a recycled carousel or consume 
     },
   })
   try {
-    const { find, tree } = await loadGlass({}, 'light', undefined, async () => {
-      const { PageIndicator } = await import('@thestralui/glass/native')
+    const { find, tree } = await loadSameStyle({}, 'light', undefined, async () => {
+      const { PageIndicator } = await import('@thestralui/glass/same-style')
       function Carousel() {
         const [record, update] = useState('a')
         useLayoutEffect(() => {
@@ -473,10 +480,26 @@ test('a queued Material adjustment cannot change a recycled carousel or consume 
   }
 })
 
-async function adjustableCarousel(material: boolean) {
+const carouselModes = [
+  'native',
+  'same-style with reader',
+  'same-style without reader',
+] as const
+type CarouselMode = (typeof carouselModes)[number]
+
+async function adjustableCarousel(mode: CarouselMode) {
+  const material = mode !== 'same-style without reader'
   const path = require.resolve('expo-modules-core')
   const previous = require.cache[path]
-  if (material) {
+  if (mode === 'native') {
+    // The real public entry resolves the reader and the visible tabs separately.
+    vi.stubGlobal('expo', {
+      modules: {
+        ThestralMaterialControls: {},
+        ThestralMaterial: { pageSelectionRevisions: true },
+      },
+    })
+  } else if (material) {
     const { Module } = require('node:module')
     const expo = new Module(path)
     expo.exports = { requireNativeViewManager: () => 'MaterialPageControl' }
@@ -491,8 +514,12 @@ async function adjustableCarousel(material: boolean) {
     const select = vi.fn()
     let update!: (count: number) => void
     let mirror!: (value: boolean) => void
-    const { tree, find } = await loadGlass({}, 'light', undefined, async () => {
-      const { PageIndicator } = await import('@thestralui/glass/native')
+    const mount = mode === 'native' ? loadGlass : loadSameStyle
+    const { tree, find } = await mount({}, 'light', undefined, async () => {
+      const { PageIndicator } =
+        mode === 'native'
+          ? await import('@thestralui/glass/native')
+          : await import('@thestralui/glass/same-style')
       function Carousel() {
         const [count, setCount] = useState(5)
         const [page, setPage] = useState(2)
@@ -536,9 +563,21 @@ async function adjustableCarousel(material: boolean) {
     const at = (locationX: number) => ({
       nativeEvent: { locationX, identifier: 0, touches: [{ identifier: 0 }] },
     })
-    return { tree, select, update, mirror, surface, target, host, adjust, layout, at }
+    return {
+      tree,
+      find,
+      select,
+      update,
+      mirror,
+      surface,
+      target,
+      host,
+      adjust,
+      layout,
+      at,
+    }
   } finally {
-    if (material) {
+    if (mode === 'same-style with reader') {
       vi.unstubAllGlobals()
       if (previous) require.cache[path] = previous
       else delete require.cache[path]
@@ -546,11 +585,12 @@ async function adjustableCarousel(material: boolean) {
   }
 }
 
-for (const material of [true, false]) {
-  const implementation = material ? 'Material' : 'fallback'
+for (const implementation of carouselModes) {
+  const material = implementation !== 'same-style without reader'
 
   test(`${implementation} reader adjustments cannot act on a replaced page range`, async () => {
-    const { tree, select, update, host, adjust } = await adjustableCarousel(material)
+    const { tree, select, update, host, adjust } =
+      await adjustableCarousel(implementation)
     try {
       const queued = adjust()
       await act(async () => update(3))
@@ -570,7 +610,7 @@ for (const material of [true, false]) {
 
   test(`${implementation} retires the native event target only on a range change`, async () => {
     const { tree, select, update, mirror, target, adjust } =
-      await adjustableCarousel(material)
+      await adjustableCarousel(implementation)
     try {
       const sender = target()
       await act(async () => mirror(true))
@@ -596,7 +636,7 @@ for (const material of [true, false]) {
 
   test(`${implementation} reader adjustment ends an in-progress touch scrub`, async () => {
     const { tree, select, surface, adjust, layout, at } =
-      await adjustableCarousel(material)
+      await adjustableCarousel(implementation)
     try {
       await act(async () => {
         layout(8)
@@ -616,33 +656,36 @@ for (const material of [true, false]) {
   })
 }
 
-test('moving a fixed-width track during a window resize interrupts the scrub', async () => {
-  const { tree, select, surface, layout, at } = await adjustableCarousel(false)
-  try {
-    await act(async () => {
-      layout(160)
-      surface().onResponderGrant(at(40))
-      layout(125)
-      surface().onResponderMove(at(75))
-    })
-    expect(select).not.toHaveBeenCalled()
-    await act(async () => {
-      surface().onResponderGrant(at(40))
-      layout(125)
-      surface().onResponderMove(at(75))
-    })
-    expect(select.mock.calls).toEqual([[5, 4]])
-  } finally {
-    await act(async () => tree.unmount())
+test.each(['native', 'same-style without reader'] as const)(
+  '%s interrupts a scrub when a window resize moves a fixed-width track',
+  async (mode) => {
+    const { tree, select, surface, layout, at } = await adjustableCarousel(mode)
+    try {
+      await act(async () => {
+        layout(160)
+        surface().onResponderGrant(at(40))
+        layout(125)
+        surface().onResponderMove(at(75))
+      })
+      expect(select).not.toHaveBeenCalled()
+      await act(async () => {
+        surface().onResponderGrant(at(40))
+        layout(125)
+        surface().onResponderMove(at(75))
+      })
+      expect(select.mock.calls).toEqual([[5, 4]])
+    } finally {
+      await act(async () => tree.unmount())
+    }
   }
-})
+)
 
 test.each(['ltr', 'rtl'] as const)(
   'a %s scrub stays relative to the track after crossing a neighboring view',
   async (direction) => {
     const select = vi.fn()
-    const { tree, find } = await loadGlass({}, 'light', undefined, async () => {
-      const { PageIndicator } = await import('@thestralui/glass/native')
+    const { tree, find } = await loadSameStyle({}, 'light', undefined, async () => {
+      const { PageIndicator } = await import('@thestralui/glass/same-style')
       return (
         <PageIndicator
           compact
@@ -678,7 +721,7 @@ test.each(['ltr', 'rtl'] as const)(
 
 test('a controlled scrub keeps its original visible window through accepted updates', async () => {
   const { tree, select, update, host, surface, layout, at, adjust } =
-    await adjustableCarousel(true)
+    await adjustableCarousel('same-style with reader')
   try {
     const retired = adjust()
     await act(async () => update(9))
@@ -703,15 +746,167 @@ test('a controlled scrub keeps its original visible window through accepted upda
   }
 })
 
-test('mirroring the same pages preserves a pending logical Material increment', async () => {
-  const { tree, select, host, mirror, adjust } = await adjustableCarousel(true)
+test.each(['native', 'same-style with reader'] as const)(
+  '%s preserves a pending logical Material increment when mirroring the same pages',
+  async (mode) => {
+    const { tree, select, host, mirror, adjust } = await adjustableCarousel(mode)
+    try {
+      const increment = adjust()
+      await act(async () => mirror(true))
+      await act(async () => increment(1))
+      expect(select.mock.calls).toEqual([[5, 3]])
+      expect(host()).toMatchObject({ page: 3, selectionRevision: 1 })
+    } finally {
+      await act(async () => tree.unmount())
+    }
+  }
+)
+
+test('native TalkBack and RTL scrubbing share one Material page range as the visible tabs move', async () => {
+  const { tree, find, update, mirror, select, surface, at } =
+    await adjustableCarousel('native')
   try {
-    const increment = adjust()
-    await act(async () => mirror(true))
-    await act(async () => increment(1))
-    expect(select.mock.calls).toEqual([[5, 3]])
-    expect(host()).toMatchObject({ page: 3, selectionRevision: 1 })
+    await act(async () => {
+      update(11)
+      mirror(true)
+    })
+    const [reader] = find('MaterialPageControl')
+    const [tabs] = find('MaterialPageTabs')
+    expect(find('MaterialPageControl')).toHaveLength(1)
+    expect(find('MaterialPageTabs')).toHaveLength(1)
+    expect(tabs.children).toHaveLength(0)
+    expect(tabs.props).toMatchObject({ count: 7, page: 2, rtl: true, dark: false })
+    expect(reader.props).toMatchObject({
+      accessible: true,
+      accessibilityRole: 'adjustable',
+      accessibilityLabel: 'Photos',
+      accessibilityValue: { min: 1, max: 11, now: 3 },
+      page: 2,
+      count: 11,
+      selectionRevision: 0,
+    })
+    const hidden = reader.findAll(
+      (node) =>
+        typeof node.type === 'string' &&
+        node.props.importantForAccessibility === 'no-hide-descendants'
+    )
+    expect(hidden).toHaveLength(1)
+    expect(hidden[0].findByType(tabs.type)).toBe(tabs)
+    expect(find('View').some((node) => node.props.role === 'slider')).toBe(false)
+    const adjust = (page: number, revision: number) =>
+      reader.props.onPageChange({ nativeEvent: { page, revision } })
+    await act(async () => {
+      adjust(6, 1)
+      adjust(7, 2)
+      adjust(5, 1)
+      adjust(6, 3)
+    })
+    expect(select.mock.calls).toEqual([
+      [11, 6],
+      [11, 7],
+      [11, 6],
+    ])
+    expect(reader.props).toMatchObject({
+      page: 6,
+      selectionRevision: 3,
+      accessibilityValue: { now: 7, max: 11 },
+    })
+    expect(tabs.props.page).toBe(3)
+    // The first visible page is 3 when the touch begins. Moving the
+    // controlled window during a drag must not advance the next touch too.
+    await act(async () => {
+      surface().onLayout({
+        nativeEvent: { layout: { x: 0, y: 0, width: 224, height: 48 } },
+      })
+      surface().onResponderGrant(at(16))
+    })
+    expect(reader.props.page).toBe(9)
+    await act(async () => {
+      surface().onResponderMove(at(48))
+      surface().onResponderRelease()
+      surface().onResponderMove(at(208))
+    })
+    expect(select.mock.calls.slice(3)).toEqual([
+      [11, 9],
+      [11, 8],
+    ])
+    expect(reader.props.page).toBe(8)
+    const queued = reader.props.onPageChange
+    await act(async () => update(1))
+    expect(find('MaterialPageControl')).toHaveLength(0)
+    expect(find('MaterialPageTabs')).toHaveLength(0)
+    await act(async () => queued({ nativeEvent: { page: 0, revision: 4 } }))
+    expect(select).toHaveBeenCalledTimes(5)
   } finally {
     await act(async () => tree.unmount())
+  }
+})
+
+test.each(['MaterialPageTabs', 'MaterialPageControl'])(
+  'a missing Android %s fails without rendering a drawn page indicator',
+  async (missing) => {
+    vi.stubGlobal('expo', {
+      modules: { ThestralMaterialControls: {}, ThestralMaterial: {} },
+      getViewConfig: (_module: string, view: string) => (view === missing ? null : {}),
+    })
+    await expect(
+      loadGlass({}, 'light', undefined, async () => {
+        const { PageIndicator } = await import('@thestralui/glass/native')
+        return (
+          <PageIndicator
+            page={1}
+            count={4}
+            accessibilityLabel="Photos"
+            onPageChange={vi.fn()}
+          />
+        )
+      })
+    ).rejects.toThrow(`Missing native module ThestralMaterial.${missing}`)
+  }
+)
+
+test('the Material tab strip receives all seven dots and the selected zero-based page', async () => {
+  const path = require.resolve('expo-modules-core')
+  const previous = require.cache[path]
+  const { Module } = require('node:module')
+  const expo = new Module(path)
+  expo.exports = { requireNativeViewManager: (_module: string, view: string) => view }
+  require.cache[path] = expo
+  vi.stubGlobal('expo', {
+    modules: {
+      ThestralMaterialControls: {},
+      ThestralMaterial: {},
+    },
+  })
+  const change = vi.fn()
+  try {
+    const scene = await loadGlass({}, 'dark', undefined, async () => {
+      const { PageIndicator } = await import('@thestralui/glass/native')
+      return (
+        <PageIndicator
+          count={7}
+          page={2}
+          compact
+          onPageChange={change}
+          accessibilityLabel="Trip pages"
+        />
+      )
+    })
+    try {
+      const [tabs] = scene.find('MaterialPageTabs')
+      expect(tabs.props).toMatchObject({ count: 7, page: 2, dark: true, rtl: false })
+      expect(tabs.props.style.width).toBe(224)
+      const surface = scene.find('View').find((node) => node.props.onResponderGrant)!
+      await act(async () => {
+        surface.props.onLayout({ nativeEvent: { layout: { width: 224 } } })
+        surface.props.onResponderGrant({ nativeEvent: { locationX: 210 } })
+      })
+      expect(change).toHaveBeenCalledExactlyOnceWith(6)
+    } finally {
+      await act(async () => scene.tree.unmount())
+    }
+  } finally {
+    require.cache[path] = previous
+    vi.unstubAllGlobals()
   }
 })

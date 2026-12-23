@@ -49,8 +49,8 @@ struct SheetEscapeTests {
     precondition(sheet.canBecomeFirstResponder, "A presented sheet must be reachable from the hardware responder chain")
     let escape = sheet.keyCommands!.first { $0.input == UIKeyCommand.inputEscape && $0.modifierFlags.isEmpty }!
     _ = sheet.perform(escape.action, with: escape)
-    precondition(requests == 1 && escape.wantsPriorityOverSystemBehavior)
-    precondition(class_getInstanceMethod(UIApplication.self, escape.action!) != nil)
+    precondition(requests == 1 && !escape.wantsPriorityOverSystemBehavior)
+    precondition(class_getInstanceMethod(UIApplication.self, escape.action!) == nil)
     sheet.isModalInPresentation = true
     precondition(sheet.keyCommands?.contains { $0.action == escape.action } != true)
     _ = sheet.perform(escape.action, with: escape)
