@@ -1,0 +1,15 @@
+schema = 1
+approvals_required = 1
+
+[owners]
+ci = "ci"
+roles = "ci"
+hosts = "ci"
+shared = "ci"
+release = "ci"
+revert = "ci"
+
+[roles.ci]
+# Zero cannot approve. Hardware and provider enrollment are deferred to hardened mode.
+members = [{ id = 0, login = "not-enrolled" }]
+max_removals = 0

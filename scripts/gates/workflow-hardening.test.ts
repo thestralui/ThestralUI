@@ -1,9 +1,46 @@
 import { expect, test } from 'bun:test'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import gate from './workflow-hardening.gate'
-import { proveGateRejection, runFixtureGate } from './self-test'
+import { proveGateRejection, runFixtureGate, withSourceFixture } from './self-test'
+
+test('only the sign job in cie-block.yml may request an OIDC token', () => {
+  withSourceFixture(gate.name, (root) => {
+    const dir = join(root, '.github/workflows')
+    mkdirSync(dir, { recursive: true })
+    const block = join(dir, 'cie-block.yml')
+    const workflow = `on: push
+permissions: {}
+jobs:
+  sign:
+    permissions: {id-token: write}
+    runs-on: ubuntu-latest
+    steps: [{run: echo signed}]
+`
+    writeFileSync(block, workflow)
+    const accepted = runFixtureGate(root, [gate.name])
+    expect(accepted.status, accepted.output).toBe(0)
+    for (const [original, replacement, expected] of [
+      ['sign:', 'shard:', 'shard id-token:write'],
+      ['{}', '{id-token: write}', 'workflow id-token:write'],
+      ['id-token: write', 'id-token: write, contents: write', 'sign contents:write'],
+    ]) {
+      writeFileSync(block, workflow.replace(original, replacement))
+      const result = runFixtureGate(root, [gate.name])
+      expect(result.status, result.output).toBe(1)
+      expect(result.output).toContain(`cie-block.yml [token-permissions] ${expected}`)
+    }
+    writeFileSync(block, workflow)
+    writeFileSync(join(dir, 'cie-block.yaml'), workflow)
+    const other = runFixtureGate(root, [gate.name])
+    expect(other.status, other.output).toBe(1)
+    expect(other.output).toContain(
+      'cie-block.yaml [token-permissions] sign id-token:write'
+    )
+  })
+})
 
 test('mutable action tags, persisted credentials and excess grants fail the workflow gate', async () => {
   const root = await mkdtemp(join(tmpdir(), 'workflow-hardening-'))
