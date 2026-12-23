@@ -5,7 +5,8 @@
     "paths": {}
   },
   "exclude": [
-    "e2e"
+    "e2e",
+    "src/usecases/CompilerExtraction.native.tsx"
   ],
   "references": [
     {

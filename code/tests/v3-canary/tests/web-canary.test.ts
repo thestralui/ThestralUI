@@ -1,14 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
 import { fork, spawn, type ChildProcess } from 'node:child_process'
 import { once } from 'node:events'
-import { readFile, writeFile } from 'node:fs/promises'
+import { cp, readFile, writeFile } from 'node:fs/promises'
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
 import { join } from 'node:path'
 
-const root = process.cwd()
+let project: ReturnType<typeof createTestWorkspace>
 const devPort = Number(process.env.THESTRALUI_CANARY_PORT ?? 5188)
 const devUrl = `http://127.0.0.1:${devPort}`
 const previewUrl = `http://127.0.0.1:${devPort + 1}`
-const hmrValuePath = join(root, 'src/imported/hmrValue.ts')
 const diagnosticLimit = 8_000
 const childLogs = new WeakMap<ChildProcess, { stderr: string; stdout: string }>()
 
@@ -39,6 +39,7 @@ async function waitForURL(url: string, child?: ChildProcess) {
 }
 
 function start(mode: 'development' | 'production') {
+  const { root } = project
   const options = {
     cwd: root,
     detached: true,
@@ -156,9 +157,28 @@ async function assertCanary(page: Page, url: string, child: ChildProcess) {
 }
 
 test.describe.serial('v3 integrated canary', () => {
+  test.beforeAll(async () => {
+    project = createTestWorkspace('v3-canary-', {
+      nodeModules: join(process.cwd(), '../../../node_modules'),
+    })
+    for (const file of [
+      'src',
+      'index.html',
+      'package.json',
+      'build-app.mjs',
+      'tsconfig.json',
+      'thestralui.config.ts',
+      'vite.config.mts',
+    ]) {
+      await cp(file, join(project.root, file), { recursive: true })
+    }
+  })
+  test.afterAll(() => project?.dispose())
+
   test('shares the tree with Vite dev and invalidates a cross-file styled value', async ({
     page,
   }) => {
+    const hmrValuePath = join(project.root, 'src/imported/hmrValue.ts')
     const original = await readFile(hmrValuePath, 'utf8')
     let server: ChildProcess | undefined
 

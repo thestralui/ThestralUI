@@ -183,8 +183,12 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
     RCT_METRO_PORT: '8099',
     EXPO_NO_TELEMETRY: '1',
   }
-  const run = (tool: string, args: string[], cwd = testApp) =>
-    execFileSync(tool, args, { cwd, env, stdio: 'inherit' })
+  const run = (
+    tool: string,
+    args: string[],
+    cwd = testApp,
+    extra?: Record<string, string>
+  ) => execFileSync(tool, args, { cwd, env: { ...env, ...extra }, stdio: 'inherit' })
   const read = (tool: string, args: string[], timeout = 30_000) =>
     execFileSync(tool, args, { env, encoding: 'utf8', timeout }).trim()
   const java = checkJava(process.arch)
@@ -213,7 +217,7 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
       '--skip-dependency-update',
       'react,react-native',
     ])
-    withEmbeddedCompilerFixturesSync(() => {
+    withEmbeddedCompilerFixturesSync((fixtures: Record<string, string>) => {
       run(
         './gradlew',
         [
@@ -232,7 +236,8 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
           '--no-daemon',
           '--max-workers=2',
         ],
-        join(testApp, 'android')
+        join(testApp, 'android'),
+        fixtures
       )
     })
   }

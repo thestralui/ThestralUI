@@ -11,6 +11,7 @@ import { createRequire } from 'node:module'
 import { dirname, isAbsolute, resolve } from 'node:path'
 
 interface ExtractOptions {
+  root?: string
   sourcePath?: string
   options?: ThestralUIOptions
   disablePartialExtraction?: boolean
@@ -136,7 +137,7 @@ async function compile(
   return frontend.compile({
     id: sourcePath,
     source,
-    root,
+    root: opts.root ?? root,
     target,
     project,
     resolve: async (specifier, importer) => {

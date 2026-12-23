@@ -1,16 +1,40 @@
-import { cpSync, rmSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { cpSync } from 'node:fs'
+import { basename, join, relative, resolve } from 'node:path'
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
 
-// Qualification restores a private copy of packages/app between compiler rewrites.
-export function resetCopy(cwd: string) {
+// The compiler rewrites its inputs. Even the gate's private template is
+// shared between workers, so each case needs its own writable app.
+export function createFixture() {
+  const template = join(__dirname, '..')
   const source = process.env.TEST_INTEGRITY_NEXT_FIXTURE_SOURCE
-  if (!source) return false
-  const reports = resolve(source, '../../../test-results/integrity')
-  const fixture = relative(reports, cwd)
-  if (!fixture || fixture.startsWith('..') || resolve(cwd) === resolve(source))
-    throw Error('Expected an isolated Next fixture')
-  const app = join(cwd, 'packages/app')
-  rmSync(app, { recursive: true, force: true })
-  cpSync(join(source, 'packages/app'), app, { recursive: true })
-  return true
+  if (source) {
+    const reports = resolve(source, '../../../test-results/integrity')
+    const fixture = relative(reports, template)
+    if (!fixture || fixture.startsWith('..') || resolve(template) === resolve(source))
+      throw Error('Expected an isolated Next fixture')
+  }
+
+  const workspace = createTestWorkspace('next-webpack-', {
+    nodeModules: join(source ?? template, '../../../node_modules'),
+  })
+  try {
+    for (const input of [
+      'packages',
+      'package.json',
+      'thestralui.build.ts',
+      'thestralui.config.ts',
+      'tsconfig.base.json',
+      'tsconfig.json',
+    ]) {
+      cpSync(join(template, input), join(workspace.root, input), {
+        recursive: true,
+        filter: (file) =>
+          !['node_modules', '.turbo', '.thestralui'].includes(basename(file)),
+      })
+    }
+    return workspace
+  } catch (error) {
+    workspace.dispose()
+    throw error
+  }
 }

@@ -1,4 +1,5 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { loadThestralUI } from '@thestralui/static'
@@ -9,18 +10,16 @@ import { loadThestralUI } from '@thestralui/static'
 
 const probe = globalThis as { __esmComponentsCore?: typeof import('@thestralui/core') }
 
-let root: string
+let workspace: ReturnType<typeof createTestWorkspace>
 let componentsPath: string
 
 beforeEach(() => {
-  // under .thestralui like the dynamic-eval outputs, so the runner can load the
-  // generated .mjs bundles
-  const thestraluiDir = resolve(import.meta.dirname, '../.thestralui')
-  mkdirSync(thestraluiDir, { recursive: true })
-  root = mkdtempSync(join(thestraluiDir, 'cjs-config-esm-components-'))
+  workspace = createTestWorkspace('cjs-config-esm-components-', {
+    nodeModules: join(import.meta.dirname, '../../../../node_modules'),
+  })
 
   // component bundle format comes from the package "type", like thestralui itself
-  const componentsDir = join(root, 'esm-components')
+  const componentsDir = join(workspace.root, 'esm-components')
   mkdirSync(componentsDir)
   writeFileSync(
     join(componentsDir, 'package.json'),
@@ -37,7 +36,7 @@ export const PlainValue = {}
 })
 
 afterEach(() => {
-  rmSync(root, { recursive: true, force: true })
+  workspace.dispose()
   delete probe.__esmComponentsCore
 })
 
@@ -45,7 +44,7 @@ describe('cjs config with esm components', () => {
   test('installs the config into the core instance esm components use', async () => {
     const project = await loadThestralUI(
       {
-        root,
+        root: workspace.root,
         config: resolve(import.meta.dirname, 'lib/thestralui.config.cjs'),
         components: [componentsPath],
         platform: 'web',

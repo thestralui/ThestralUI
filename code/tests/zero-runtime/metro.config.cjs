@@ -2,7 +2,8 @@ const path = require('node:path')
 const { getDefaultConfig } = require('metro-config')
 const { withThestralUI } = require('@thestralui/metro-plugin')
 
-const repoRoot = path.resolve(__dirname, '../../..')
+const repoRoot =
+  process.env.THESTRALUI_ZERO_SOURCE_ROOT || path.resolve(__dirname, '../../..')
 
 /**
  * The zero-runtime Metro web bundle. `THESTRALUI_ZERO_ISLAND` switches the same

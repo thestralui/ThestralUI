@@ -1,13 +1,13 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { symlinkSync, writeFileSync } from 'node:fs'
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 // emit without an app config, then consume the declarations with each setting.
 // a source-only test cannot catch conditionals evaluated during library emit.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
-const fixture = mkdtempSync(join(tmpdir(), 'thestralui-shorthand-declarations-'))
+const { root: fixture } = createTestWorkspace('thestralui-shorthand-declarations-')
 symlinkSync(join(root, 'node_modules'), join(fixture, 'node_modules'), 'dir')
 const compiler = join(dirname(require.resolve('typescript/package.json')), 'bin/tsc')
 const options = {

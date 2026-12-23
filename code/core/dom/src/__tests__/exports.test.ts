@@ -7,8 +7,9 @@
 // pointing new code at regular `html.*`. A hint is a suggestion, never an
 // error, so a project that ignores it keeps building.
 
+import { createTestWorkspace } from '../../../../../scripts/lib/test-workspace'
 import { execFile } from 'node:child_process'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
@@ -16,18 +17,11 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
 import { API, DiagnosticCategory } from 'typescript/unstable/async'
-import { afterEach, describe, expect, test } from 'vitest'
+import { describe, expect, onTestFinished, test } from 'vitest'
 
 const execFileAsync = promisify(execFile)
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const requireFromTest = createRequire(import.meta.url)
-const temporaryRoots: string[] = []
-
-afterEach(async () => {
-  await Promise.all(
-    temporaryRoots.splice(0).map((path) => rm(path, { recursive: true, force: true }))
-  )
-})
 
 /** every import path the demotion promises to keep working */
 const domSpecifiers = [
@@ -113,8 +107,10 @@ describe('demoted DOM surfaces stay published and compatible', () => {
 
 describe('the deprecation is a hint, not an error', () => {
   test('standalone imports are flagged deprecated while regular html.* is not', async () => {
-    const root = await mkdtemp(join(packageRoot, 'src/__tests__/.dom-deprecation-'))
-    temporaryRoots.push(root)
+    const { root, dispose } = createTestWorkspace('dom-deprecation-', {
+      nodeModules: join(import.meta.dirname, '../../../../../node_modules'),
+    })
+    onTestFinished(dispose)
     const fixture = join(root, 'usage.tsx')
     await writeFile(
       fixture,

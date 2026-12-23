@@ -2,17 +2,16 @@
 //
 // The control pages live outside `pages/` so they are not part of the normal
 // build; each control copies exactly one of them in, builds, and removes it.
-import { sourceRevision } from '../../../../scripts/lib/source-revision.mjs'
+import { createReceiptProject } from './receipt-project.mjs'
 import { runReceiptCommand } from '../../../../scripts/lib/run-receipt-command.mjs'
 import { randomBytes } from 'node:crypto'
 import { copyFileSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { hashZeroIdentity } from '@thestralui/static'
 import { assertMultiFileRules } from './multiFileRules.mjs'
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
+const { root, revision, publish } = createReceiptProject()
 const zeroDir = path.join(root, '.thestralui/zero')
 // Next includes this key in webpack's cache version and regenerates it in containers.
 const serverActionsKey =
@@ -45,7 +44,7 @@ async function buildWithControlPage(fixture, pageName, env) {
 }
 
 const read = (file) => JSON.parse(readFileSync(path.join(zeroDir, file), 'utf8'))
-const receipts = { ...sourceRevision(path.resolve(root, '../../..')) }
+const receipts = { ...revision }
 
 // 1. the zero build
 const zero = await build()
@@ -398,4 +397,5 @@ writeFileSync(
   path.join(zeroDir, 'next-receipts.json'),
   `${JSON.stringify(receipts, null, 2)}\n`
 )
+publish('.next', 'public')
 console.info(JSON.stringify(receipts, null, 2))

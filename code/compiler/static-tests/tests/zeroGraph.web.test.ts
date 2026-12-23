@@ -1,9 +1,9 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 import { checkZeroGraph, formatZeroGraphFailure } from '@thestralui/static'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, onTestFinished, test } from 'vitest'
 
 /**
  * The gate matches on the package that owns a module, so a project that names
@@ -13,7 +13,8 @@ import { describe, expect, test } from 'vitest'
  * the one being built.
  */
 function project(name: string) {
-  const root = mkdtempSync(path.join(tmpdir(), 'zero-graph-'))
+  const { root, dispose } = createTestWorkspace('zero-graph-')
+  onTestFinished(dispose)
   writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name }))
   const entry = path.join(root, 'src', 'main.js')
   mkdirSync(path.dirname(entry), { recursive: true })

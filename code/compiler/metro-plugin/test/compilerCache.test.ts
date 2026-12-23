@@ -1,4 +1,5 @@
-import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, test } from 'vitest'
@@ -19,7 +20,7 @@ import { metroDiagnostic } from '../src/diagnostics'
 
 describe('Metro compiler cache', () => {
   test('publishes optional diagnostic fields as valid stable JSON without blob churn', async () => {
-    const root = await mkdtemp(join(import.meta.dirname, '.cache-fixture-'))
+    const { root, dispose } = createTestWorkspace('cache-fixture-')
     const cache = new MetroCompilerCache(root)
     const source = 'export const value = 1\n'
     const id = resolvedModuleId('/fixture.ts')
@@ -79,7 +80,7 @@ describe('Metro compiler cache', () => {
         await readdir(join(root, `v${METRO_COMPILER_CACHE_VERSION}`, 'blobs'))
       ).toHaveLength(1)
     } finally {
-      await rm(root, { recursive: true, force: true })
+      dispose()
     }
   })
 })

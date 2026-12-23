@@ -19,10 +19,12 @@ describe('Detox Metro port', () => {
   test('starts Metro on the port compiled into the native test app', () => {
     delete process.env.CI
     let command: string[] = []
-    Bun.spawn = ((args: string[]) => {
+    let serverPort: string | undefined
+    Bun.spawn = ((args: string[], options?: { env?: NodeJS.ProcessEnv }) => {
       command = args
+      serverPort = options?.env?.DETOX_METRO_PORT
       return {
-        pid: undefined,
+        pid: 0,
         kill() {},
       }
     }) as typeof Bun.spawn
@@ -30,6 +32,7 @@ describe('Detox Metro port', () => {
     startMetro()
 
     expect(METRO_PORT).toBe(9034)
+    expect(serverPort).toBe(String(METRO_PORT))
     expect(METRO_URL).toBe('http://127.0.0.1:9034')
     expect(command).toEqual(['bun', 'expo', 'start', '--offline', '--port', '9034'])
   })

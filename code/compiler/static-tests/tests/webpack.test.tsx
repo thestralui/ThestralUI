@@ -4,7 +4,20 @@
 
 import { render } from '@testing-library/react'
 import React from 'react'
-import { describe, expect, test } from 'vitest'
+import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+
+const project = createTestWorkspace('webpack-bundle-', {
+  nodeModules: join(import.meta.dirname, '../../../../node_modules'),
+})
+beforeAll(() => {
+  execFileSync('bun', ['run', 'pretest', project.root], {
+    stdio: 'inherit',
+  })
+}, 60_000)
+afterAll(project.dispose)
 
 // Make React available globally for the webpack output
 ;(global as any).React = React
@@ -34,7 +47,7 @@ function snapshotOf(container: HTMLElement): HTMLElement {
 }
 
 function getTest(name: string) {
-  const app = require('./spec/out/out-webpack')
+  const app = require(join(project.root, 'out-webpack.js'))
   const App = app[name]
   if (!App) {
     throw new Error(`No app found: ${name} in ${Object.keys(app || {})}`)

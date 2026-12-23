@@ -1,10 +1,10 @@
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
 import { execSync, spawn } from 'node:child_process'
-import { createHash, randomUUID } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import {
   cpSync,
   existsSync,
-  mkdtempSync,
   mkdirSync,
   readFileSync,
   writeFileSync,
@@ -14,17 +14,20 @@ import {
   symlinkSync,
   unlinkSync,
 } from 'node:fs'
-import { describe, it, expect, beforeAll, afterAll } from 'vitest'
-import { join } from 'node:path'
+import { aroundAll, describe, it, expect } from 'vitest'
+import { join, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { readFile } from 'node:fs/promises'
 
-const watchPackagePath = join(__dirname, 'fixtures', 'watch-package')
+const repositoryRoot = join(__dirname, '../../../..')
+const { root: workspace, dispose } = createTestWorkspace('thestralui-build-')
+const buildDir = join(workspace, 'code/packages/build')
+const fixtures = join(buildDir, '__tests__/fixtures')
+const watchPackagePath = join(fixtures, 'watch-package')
 const watchDistPath = join(watchPackagePath, 'dist')
 const watchSrcFilePath = join(watchPackagePath, 'src', 'watch.ts')
 
-const simplePackageTemplate = join(__dirname, 'fixtures', 'simple-package')
-const simplePackagePath = join(__dirname, 'fixtures', `.simple-package-${randomUUID()}`)
+const simplePackagePath = join(fixtures, 'simple-package')
 const simplePackageJsonPath = join(simplePackagePath, 'package.json')
 const distPath = join(simplePackagePath, 'dist')
 const srcFilePath = join(simplePackagePath, 'src', 'index.ts')
@@ -35,22 +38,50 @@ const distTypesFilePath = join(simplePackagePath, 'types', 'index.d.ts')
 const downstreamBundlePath = join(simplePackagePath, 'downstream-bundle.cjs')
 const temporaryFailureSourcePath = join(simplePackagePath, 'src', 'build-failure.ts')
 const temporaryStaleSourcePath = join(simplePackagePath, 'src', 'stale-output.ts')
-const jsMainPackagePath = join(__dirname, 'fixtures', 'js-main-package')
+const jsMainPackagePath = join(fixtures, 'js-main-package')
 const jsMainDistPath = join(jsMainPackagePath, 'dist')
-const subpathOnlyPackagePath = join(__dirname, 'fixtures', 'subpath-only-package')
+const subpathOnlyPackagePath = join(fixtures, 'subpath-only-package')
 const subpathOnlyDistPath = join(subpathOnlyPackagePath, 'dist')
-const repositoryRoot = join(__dirname, '../../../..')
-const platformPackagePath = join(__dirname, 'fixtures', 'platform-package')
+const platformPackagePath = join(fixtures, 'platform-package')
 const platformDistPath = join(platformPackagePath, 'dist')
-const inferredNativePropsPath = join(__dirname, 'fixtures', 'inferred-native-props')
-// console.log({
-//   distCjsFilePath,
-//   distEsmFilePath,
-//   distTypesFilePath,
-//   srcFilePath,
-//   simplePackagePath,
-//   distPath,
-// })
+const inferredNativePropsPath = join(fixtures, 'inferred-native-props')
+
+// Keep the fixtures' relative build scripts and tsconfig paths intact without
+// creating duplicate packages in the checkout's recursive workspace globs.
+function prepareWorkspace() {
+  mkdirSync(fixtures, { recursive: true })
+  writeFileSync(
+    join(workspace, 'package.json'),
+    JSON.stringify({
+      private: true,
+      workspaces: ['code/packages/build/__tests__/fixtures/*'],
+    })
+  )
+  symlinkSync(
+    join(repositoryRoot, 'node_modules'),
+    join(workspace, 'node_modules'),
+    'junction'
+  )
+  symlinkSync(join(repositoryRoot, 'tsconfig.json'), join(workspace, 'tsconfig.json'))
+  for (const script of ['thestralui-build.js', 'thestralui-tsgo.js']) {
+    symlinkSync(join(__dirname, '..', script), join(buildDir, script))
+  }
+  for (const name of [
+    'simple-package',
+    'watch-package',
+    'js-main-package',
+    'subpath-only-package',
+    'platform-package',
+    'inferred-native-props',
+  ]) {
+    const source = join(__dirname, 'fixtures', name)
+    const inputs = ['package.json', 'tsconfig.json', 'src']
+    if (name === 'inferred-native-props') inputs.push('consumer.ts')
+    for (const input of inputs) {
+      cpSync(join(source, input), join(fixtures, name, input), { recursive: true })
+    }
+  }
+}
 
 function outputManifest(root: string, prefix = ''): Record<string, string> {
   const manifest: Record<string, string> = {}
@@ -70,18 +101,15 @@ function outputManifest(root: string, prefix = ''): Record<string, string> {
 }
 
 describe('thestralui-build integration test', () => {
-  beforeAll(() => {
-    // Workspace builds also use simple-package. Keep their outputs and any
-    // temporary projects left by an interrupted build out of this suite.
-    mkdirSync(simplePackagePath)
-    for (const input of ['package.json', 'tsconfig.json', 'src']) {
-      cpSync(join(simplePackageTemplate, input), join(simplePackagePath, input), {
-        recursive: true,
-      })
+  aroundAll(async (run) => {
+    expect(workspace.startsWith(repositoryRoot + sep)).toBe(false)
+    try {
+      prepareWorkspace()
+      await run()
+    } finally {
+      dispose()
+      expect(existsSync(workspace)).toBe(false)
     }
-    execSync('rm -rf dist', { cwd: jsMainPackagePath })
-    execSync('rm -rf dist && rm -rf types', { cwd: subpathOnlyPackagePath })
-    execSync('rm -rf dist', { cwd: platformPackagePath })
   })
 
   it('should build the package correctly', async () => {
@@ -191,21 +219,14 @@ describe('thestralui-build integration test', () => {
   })
 
   it('keeps inferred native props strict in emitted consumers', () => {
-    const fixture = mkdtempSync(join(__dirname, 'fixtures', '.inferred-native-props-'))
-    try {
-      for (const input of ['package.json', 'tsconfig.json', 'src', 'consumer.ts']) {
-        cpSync(join(inferredNativePropsPath, input), join(fixture, input), {
-          recursive: true,
-        })
-      }
-      execSync('bun run build', { cwd: fixture, env: { ...process.env, SKIP_JS: '1' } })
-      execSync(
-        'node ../../../thestralui-tsgo.js --ignoreConfig --noEmit --strict --skipLibCheck --module Preserve --moduleResolution Bundler --target es2020 --types node,react consumer.ts',
-        { cwd: fixture }
-      )
-    } finally {
-      rmSync(fixture, { recursive: true, force: true })
-    }
+    execSync('bun run build', {
+      cwd: inferredNativePropsPath,
+      env: { ...process.env, SKIP_JS: '1' },
+    })
+    execSync(
+      'node ../../../thestralui-tsgo.js --ignoreConfig --noEmit --strict --skipLibCheck --module Preserve --moduleResolution Bundler --target es2020 --types node,react consumer.ts',
+      { cwd: inferredNativePropsPath }
+    )
   })
 
   it('should bundle the package correctly', () => {
@@ -285,19 +306,17 @@ describe('thestralui-build integration test', () => {
     const watchProcess = spawn(
       'node',
       [
-        'code/packages/build/thestralui-build-workspace.js',
+        join(__dirname, '..', 'thestralui-build-workspace.js'),
         '--watch',
         '--skip-types',
         '--filter',
         'thestralui-build-test-watch-package',
       ],
-      { cwd: repositoryRoot }
+      { cwd: workspace }
     )
 
-    // Cache existing content
-    const originalContent = readFileSync(watchSrcFilePath, 'utf-8')
-
     try {
+      const originalContent = readFileSync(watchSrcFilePath, 'utf-8')
       await new Promise<void>((resolve, reject) => {
         const timeout = setTimeout(() => {
           reject(new Error('Timeout waiting for build to complete'))
@@ -332,13 +351,7 @@ describe('thestralui-build integration test', () => {
                 expect(native).toContain(`${replacementGreeting},`)
               }
 
-              // the restore below triggers one more rebuild whose output must
-              // not reach this assertion
               watchProcess.stdout.off('data', onData)
-
-              // Change content back to original
-              writeFileSync(watchSrcFilePath, originalContent)
-
               clearTimeout(timeout)
               resolve()
             }
@@ -347,7 +360,6 @@ describe('thestralui-build integration test', () => {
         watchProcess.stdout.on('data', onData)
       })
     } finally {
-      writeFileSync(watchSrcFilePath, originalContent)
       watchProcess.kill()
     }
   }, 15000)
@@ -753,13 +765,5 @@ describe('thestralui-build integration test', () => {
     for (const file of shipped) {
       expect(file).toMatch(/\.(ios|android)\.c?js(\.map)?$/)
     }
-  })
-
-  afterAll(() => {
-    // Clean up dist directory after tests
-    rmSync(simplePackagePath, { recursive: true, force: true })
-    execSync('rm -rf dist', { cwd: jsMainPackagePath })
-    execSync('rm -rf dist && rm -rf types', { cwd: subpathOnlyPackagePath })
-    execSync('rm -rf dist', { cwd: platformPackagePath })
   })
 })

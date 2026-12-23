@@ -143,7 +143,7 @@ export function NativeCrossPlatformListItem() {
     </Text>
   )
   const item = (
-    <ListItem accessible={false}>
+    <ListItem render="div" accessible={false}>
       <Text aria-hidden importantForAccessibility="no-hide-descendants">
         Engineering
       </Text>
@@ -160,7 +160,7 @@ export function NativeCrossPlatformListItem() {
     </ListItem>
   )
   return isWeb ? (
-    <YStack render="ul" margin={0} padding={0}>
+    <YStack role="list" aria-label="Workspaces">
       {item}
     </YStack>
   ) : (

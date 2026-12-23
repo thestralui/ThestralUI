@@ -1,7 +1,8 @@
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
 import Static from '@thestralui/static'
-import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { afterEach, expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 
 // esbuild's build service is a child process, and it does not survive a Vite
 // dev server restart: the next thestraluiPlugin() call lands on `write EPIPE` and
@@ -23,10 +24,13 @@ vi.mock('esbuild', () => {
 const { createViteThestralUILoader, viteBuildConfigLoader } =
   await import('../src/loadThestralUI')
 
-const outputRoot = path.resolve(import.meta.dirname, 'fixtures/.build-config')
-
-afterEach(async () => {
-  await rm(outputRoot, { force: true, recursive: true })
+let outputRoot: string
+beforeEach(() => {
+  const workspace = createTestWorkspace('build-config-', {
+    nodeModules: path.join(import.meta.dirname, '../../../../node_modules'),
+  })
+  outputRoot = workspace.root
+  return workspace.dispose
 })
 
 test('evaluates thestralui.build.ts and reports every file it read', async () => {

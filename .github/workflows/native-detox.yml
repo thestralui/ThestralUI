@@ -93,6 +93,8 @@ jobs:
         run: |
           xcrun simctl --set "$SIM_SET" install "$SIM_DEVICE_ID" "$DETOX_IOS_APP_PATH"
           xcrun simctl --set "$SIM_SET" get_app_container "$SIM_DEVICE_ID" com.thestralui.thestraluitestapp app
+          # The test job receives the app binary only. Inventory the generated iOS project before running Detox.
+          bun -e 'import { ensureIOSFolder } from "../packages/native-ci/src/ios-utils"; await ensureIOSFolder()'
           bun ../../scripts/gates/test-reports.gate.ts capture "$TEST_INTEGRITY_DETOX_REPORT"
           read -ra files <<< "$SHARD_FILES"
           detox=(bun run ../packages/native-ci/src/run-detox-ios.ts --project-root "$PWD" --record-logs failing --retries 0 "${files[@]}")

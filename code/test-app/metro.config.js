@@ -1,5 +1,6 @@
 const { getDefaultConfig } = require('expo/metro-config')
 const path = require('path')
+const { metroCompilerFixtures } = require('./e2e/compiler-fixtures')
 const { withThestralUI } = require('@thestralui/metro-plugin')
 // Find the project and workspace directories
 const projectRoot = __dirname
@@ -23,7 +24,14 @@ config.resolver.blockList = [
 ]
 
 // 1. Watch all files within the monorepo
+// The dedicated Detox server must see the compiled module before its first
+// crawl. Ordinary development and visual exports use the authored examples.
+const compilerFixtures =
+  process.env.DETOX_METRO_PORT || process.env.THESTRALUI_EMBEDDED_FIXTURES
+    ? metroCompilerFixtures(projectRoot)
+    : undefined
 config.watchFolders = [monorepoRoot]
+if (compilerFixtures) config.watchFolders.push(compilerFixtures.directory)
 // Match the optional native peers linked into an offline visual shell.
 // Resolve React, Expo and all ThestralUI packages from this checkout.
 const visualPeers = process.env.NATIVE_VISUAL_PEERS
@@ -45,6 +53,8 @@ config.resolver.nodeModulesPaths = [
 //    `node_modules/parse5/node_modules/entities/...` but Metro resolves it to
 //    `node_modules/entities/...` instead). This is a workaround to fix it.
 config.resolver.resolveRequest = (context, moduleName, platform) => {
+  const fixture = compilerFixtures?.resolveRequest(context, moduleName, platform)
+  if (fixture) return fixture
   if (visualPeers && visualModules.includes(moduleName.split('/')[0])) {
     return context.resolveRequest(context, path.join(visualPeers, moduleName), platform)
   }

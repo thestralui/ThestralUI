@@ -1,18 +1,30 @@
 import { afterAll, beforeAll, describe, it } from '@jest/globals'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { setTimeout as settle } from 'node:timers/promises'
 import { by, device, element, waitFor } from 'detox'
+import { PNG } from 'pngjs'
 import { safeLaunchApp } from '../../e2e/utils/detox'
 import { schemes } from '../matrix'
 import { captureIOSFrame } from './iosFrame'
-import { nativeCases, type NativeCase } from './roster'
+import { nativeCases, popupWithStatusBar, type NativeCase } from './roster'
 
 const config = process.env.NATIVE_VISUAL_CONFIG!
 const requested = process.env.NATIVE_VISUAL_ROWS?.split(',')
 const controls = nativeCases.filter((name) => !requested || requested.includes(name))
 const output = join('test-results/native-visual/actual/native', config)
+const statusBarOutput = join('test-results/native-visual', 'explicit-status-bar')
+
+// Full decoded RGBA frames from 30 launches of a plain UIButton in a bare
+// React Native app with a light-content status bar on iPhone 17, iOS 26.2.
+// Only these two exact images qualify, and only for the explicit-style case.
+const statusBarFrames = new Set([
+  'ff6340f63521d374bc66e36bf11d12f666ebc109dfd502a9b2f6e5a9116560e0',
+  'd276d797085efd7fabe1baaae936bbb4a8de4cdbfab3c60c98660204ab6f4cae',
+])
+
 const id = (value: string) => element(by.id(value)).atIndex(0)
 const text = (value: string) => element(by.text(value)).atIndex(0)
 // The reference opens each centered menu with a physical tap. A synthesized
@@ -133,18 +145,23 @@ for (const scheme of schemes) {
     afterAll(async () => {
       await device.terminateApp()
     })
-    for (const name of controls) {
-      it(name, async () => {
+    const cases: (NativeCase | typeof popupWithStatusBar)[] = [...controls]
+    if (config === 'ios-glass' && scheme === 'dark' && controls.includes('PopUpButton'))
+      cases.push(popupWithStatusBar)
+    for (const visualCase of cases) {
+      const explicitStatusBar = visualCase === popupWithStatusBar
+      const name = explicitStatusBar ? 'PopUpButton' : visualCase
+      it(visualCase, async () => {
         // Each reference is a first presentation. A previous controller can
         // change how UIKit samples content under glass even at the same offset.
         await safeLaunchApp({
           newInstance: true,
-          launchArgs: { directUseCase: 'NativeControlsCases', visualCase: name },
+          launchArgs: { directUseCase: 'NativeControlsCases', visualCase },
         })
         await waitFor(id(`native-visual-${config}-${scheme}-reduced-1`))
           .toExist()
           .withTimeout(15000)
-        await waitFor(id(`native-visual-${name}`))
+        await waitFor(id(`native-visual-${visualCase}`))
           .toExist()
           .withTimeout(5000)
         if (name.startsWith('Glass'))
@@ -164,14 +181,16 @@ for (const scheme of schemes) {
             : undefined
         if (resume) await resume()
         else await settle(settleDuration(name))
-        const label = `${name}-${scheme}`
-        await captureIOSFrame(
-          device.id,
-          config,
-          name,
-          join(output, label + '.png'),
-          resume
-        )
+        const folder = explicitStatusBar ? statusBarOutput : output
+        if (explicitStatusBar) mkdirSync(folder, { recursive: true })
+        const frame = join(folder, `${visualCase}-${scheme}.png`)
+        await captureIOSFrame(device.id, config, name, frame, resume)
+        if (explicitStatusBar) {
+          const pixels = PNG.sync.read(readFileSync(frame)).data
+          const digest = createHash('sha256').update(pixels).digest('hex')
+          if (!statusBarFrames.has(digest))
+            throw Error(`Unexpected explicit status bar frame ${frame} (${digest})`)
+        }
         if (resume)
           await waitFor(id(`native-visual-${name}`))
             .toExist()
