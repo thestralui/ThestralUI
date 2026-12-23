@@ -491,15 +491,21 @@ export function resolveControl(
 }
 
 export function nativeControlFailure(component: string, reason: string): void {
+  reportFailure(component, reason)
+}
+
+function reportFailure(component: string, reason: string, view?: string) {
   const { platform } = getNativeCapabilities()
   const message = '[ThestralUI] ' + component + ' on ' + platform + ': ' + reason
   if (process.env.NODE_ENV !== 'production') throw new Error(message)
-  // Several controls may discover the same missing bridge through different
-  // methods or views. The first diagnostic carries the actionable context.
-  const key = reason.match(/^Missing native module [^. ]+/)?.[0] ?? message
+  // A shared view can leave several different controls blank. Name each one,
+  // but keep one diagnostic for app-wide adapters and imperative bridges.
+  const bridge = reason.match(/^Missing native module [^. ]+/)?.[0]
+  const key = view ? message : (bridge ?? message)
   const state = runtime()
   if (!state.reported.has(key)) {
     state.reported.add(key)
+    if (view && bridge) state.reported.add(bridge)
     const failure = new Error(message)
     state.failure ??= failure
     console.error(message)
@@ -543,9 +549,10 @@ export function validateNativeControls(
       missing = entry.module + '.' + entry.method
     if (missing) {
       valid = false
-      nativeControlFailure(
+      reportFailure(
         name,
-        'Missing native module ' + missing + '. Link it and rebuild the app.'
+        'Missing native module ' + missing + '. Link it and rebuild the app.',
+        entry.view
       )
     }
   }

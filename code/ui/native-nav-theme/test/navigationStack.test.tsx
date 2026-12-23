@@ -1980,7 +1980,12 @@ test.each([['android', '35']])(
             <Scroll />
             <stack.NavigationBar title="Archive" back={back} />
             <stack.NavigationToolbar groups={[[action]]} />
-            <stack.NavigationSearchField label="Search" value="" onChangeText={vi.fn()} />
+            <stack.NavigationSearchField
+              label="Search"
+              testID="query"
+              value=""
+              onChangeText={vi.fn()}
+            />
           </>
         )
       })
@@ -1995,8 +2000,9 @@ test.each([['android', '35']])(
       expect(views).toMatchObject([
         { kind: 'bar', title: 'Archive', back: { id: 'back' } },
         { kind: 'toolbar', back: { id: 'save' }, items: [] },
-        { kind: 'search' },
+        { kind: 'search', testID: 'query' },
       ])
+      expect(tree.root.findAllByType('section')[2].props.testID).toBeUndefined()
       expect(tree.root.findAllByType('button')).toHaveLength(0)
     } finally {
       Object.assign(platform, { OS: 'ios', Version: '26.2', width: 393 })
@@ -3634,6 +3640,7 @@ test('Android native navigation routes toolbar commands and search changes throu
     })
     expect(views[2].configuration).toMatchObject({
       autoFocus: true,
+      eventCount: 0,
       dismissLabel: 'Dismiss search',
       dismissTestID: 'close-search',
       items: [{ id: 'scan', label: 'Scan', systemImage: 'plus' }],
@@ -3644,9 +3651,17 @@ test('Android native navigation routes toolbar commands and search changes throu
     expect(scan).toHaveBeenCalledOnce()
     expect(views[3].style).toEqual({ width: 54, height: 54 })
     views[1].onAction({ nativeEvent: { id: 'save' } })
-    views[2].onQuery({ nativeEvent: { text: 'maps' } })
+    await act(async () => {
+      views[2].onQuery({ nativeEvent: { text: 'ma', eventCount: 2 } })
+      views[2].onQuery({ nativeEvent: { text: 'maps', eventCount: 4 } })
+    })
     expect(save).toHaveBeenCalledOnce()
     expect(query).toHaveBeenCalledWith('maps')
+    // Even a controlled owner that rejects the edits must acknowledge the latest one.
+    expect(tree.root.findAllByType('section')[2].props.configuration).toMatchObject({
+      value: '',
+      eventCount: 4,
+    })
     expect(tree.root.findAllByType('button')).toHaveLength(0)
   } finally {
     vi.unstubAllGlobals()

@@ -7,7 +7,8 @@ import {
 } from '@thestralui/constants'
 import type { ComponentType } from 'react'
 
-const hosts = new Map<string, ComponentType<unknown> | null>()
+type HostResolution = { Host: ComponentType<unknown> } | { Host: null; failure: string }
+const hosts = new Map<string, HostResolution>()
 
 /** Resolve a linked view once, at initialization of the requested native control. */
 export function controlHost<Props = any>(
@@ -24,18 +25,26 @@ export function controlHost<Props = any>(
   }
   const view = entry.view
   const key = entry.module + '.' + view
-  if (hosts.has(key)) return hosts.get(key) as ComponentType<Props> | null
-  if (!validateNativeControls([name])) return null
-  let Host: ComponentType<unknown> | null = null
-  try {
-    Host = require('expo-modules-core').requireNativeViewManager(entry.module, view)
-    if (!Host) throw new Error('View manager is missing')
-  } catch (error) {
-    nativeControlFailure(
-      name,
-      'Could not load ' + key + '. Link and rebuild the app. ' + String(error)
-    )
+  const cached = hosts.get(key)
+  let result = cached
+  if (!result) {
+    if (!validateNativeControls([name])) return null
+    try {
+      const Host = require('expo-modules-core').requireNativeViewManager(
+        entry.module,
+        view
+      )
+      if (!Host) throw new Error('View manager is missing')
+      result = { Host }
+    } catch (error) {
+      result = {
+        Host: null,
+        failure: 'Could not load ' + key + '. Link and rebuild the app. ' + String(error),
+      }
+    }
   }
-  hosts.set(key, Host)
-  return Host as ComponentType<Props> | null
+  // Report under each caller's name. Development throws before caching a failure.
+  if (!result.Host) nativeControlFailure(name, result.failure)
+  if (!cached) hosts.set(key, result)
+  return result.Host as ComponentType<Props> | null
 }

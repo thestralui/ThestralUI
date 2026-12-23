@@ -174,6 +174,85 @@ test('native controls report their own missing host on render', async () => {
   )
 })
 
+test('a linked CommandScope gives a flex-only navigator the full screen', async () => {
+  vi.resetModules()
+  vi.stubGlobal('expo', { modules: { ThestralBehaviours: {} } })
+  let tree: ReturnType<typeof create> | undefined
+  try {
+    const { CommandScope } = await import('../glass/src/PlatformBehaviours.native')
+    const { View } = await import('react-native')
+    const navigator = <View testID="navigator" style={{ flex: 1 }} />
+    await act(async () => {
+      tree = create(<CommandScope commands={[]}>{navigator}</CommandScope>)
+    })
+    const scope = tree!.root.find((node) => String(node.type) === 'CommandScopeView')
+    expect(scope.props.children).toBe(navigator)
+    expect(scope.props.style).toMatchObject({ flex: 1 })
+  } finally {
+    await act(async () => tree?.unmount())
+    vi.unstubAllGlobals()
+    vi.resetModules()
+  }
+})
+
+test.each(['module', 'view', 'loader'])(
+  'production names each affected control once when a shared native %s is missing',
+  async (missing) => {
+    vi.resetModules()
+    const bridge = platform === 'android' ? 'ThestralMaterial' : 'ThestralGlass'
+    const view = platform === 'android' ? 'MaterialInputView' : 'SystemInputView'
+    const lookup = vi.fn(() => (missing === 'view' ? null : {}))
+    vi.stubGlobal('expo', {
+      modules: missing === 'module' ? {} : { [bridge]: {} },
+      getViewConfig: lookup,
+    })
+    const { controlHost } = await import('@thestralui/native')
+    const load = vi.fn(() => {
+      throw new Error('View manager unavailable')
+    })
+    const original = Module.prototype.require
+    const hook = vi.spyOn(Module.prototype, 'require').mockImplementation(function (
+      this: Module,
+      id: string
+    ) {
+      return id === 'expo-modules-core'
+        ? { requireNativeViewManager: load }
+        : original.call(this, id)
+    })
+    const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      if (missing === 'loader') {
+        for (const name of ['Select', 'Slider'] as const)
+          expect(() => controlHost(name)).toThrow(
+            `[ThestralUI] ${name} on ${platform}: Could not load ${bridge}.${view}`
+          )
+        expect(load).toHaveBeenCalledTimes(2)
+        load.mockClear()
+      }
+      vi.stubEnv('NODE_ENV', 'production')
+      for (const name of ['Select', 'Slider', 'Select', 'Slider'] as const)
+        expect(controlHost(name)).toBeNull()
+      expect(lookup).toHaveBeenCalledTimes(missing === 'module' ? 0 : 1)
+      expect(load).toHaveBeenCalledTimes(missing === 'loader' ? 1 : 0)
+      const key = missing === 'module' ? bridge : bridge + '.' + view
+      const reason =
+        missing === 'loader'
+          ? `Could not load ${key}. Link and rebuild the app. Error: View manager unavailable`
+          : `Missing native module ${key}. Link it and rebuild the app.`
+      expect(report.mock.calls).toEqual([
+        [`[ThestralUI] Select on ${platform}: ${reason}`],
+        [`[ThestralUI] Slider on ${platform}: ${reason}`],
+      ])
+    } finally {
+      report.mockRestore()
+      hook.mockRestore()
+      vi.unstubAllEnvs()
+      vi.unstubAllGlobals()
+      vi.resetModules()
+    }
+  }
+)
+
 // The setup entries use synchronous require for optional peers. Vitest module
 // factories only intercept imports, so count those requires at the Node boundary.
 function mockSetupPeers(missing?: 'expo-ui' | 'zeego') {

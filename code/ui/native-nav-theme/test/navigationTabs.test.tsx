@@ -1156,7 +1156,13 @@ test('native Material tabs honor route keys, badges and cancelled tab presses', 
     expect(view.configuration).toMatchObject({
       kind: 'tabs',
       items: [
-        { id: 'home', systemImage: 'house.fill', selected: true, badge: '0' },
+        {
+          id: 'home',
+          testID: 'tab-home',
+          systemImage: 'house.fill',
+          selected: true,
+          badge: '0',
+        },
         { id: 'search', selected: false, accessibilityLabel: 'Search' },
       ],
     })
@@ -1212,7 +1218,7 @@ test('native Android destinations use Material tabs, a navigation rail and a flo
     expect(rail.props.configuration).toMatchObject({
       kind: 'rail',
       items: [
-        { id: 'home', selected: true, badge: '0' },
+        { id: 'home', testID: 'tab-home', selected: true, badge: '0' },
         { id: 'search', selected: false },
       ],
     })
@@ -1220,6 +1226,7 @@ test('native Android destinations use Material tabs, a navigation rail and a flo
       kind: 'accessory',
       items: [{ id: 'accessory', label: 'Add' }],
     })
+    expect(fab.props.testID).toBeUndefined()
     await act(async () =>
       fab.props.onIntrinsicSize({ nativeEvent: { width: 58, height: 57 } })
     )

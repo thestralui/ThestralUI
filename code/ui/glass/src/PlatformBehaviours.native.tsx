@@ -172,8 +172,10 @@ export function CommandScope({
 }: PropsWithChildren<{ commands: readonly AppCommand[] }>) {
   // Editing commands already live in UIKit's Edit menu and target the current editor.
   const navigation = isAndroid ? commands : commands.filter((item) => item.key !== 'z')
+  // A screen navigator has no intrinsic height. Its command host must fill the parent.
   return (
     <Commands
+      style={{ flex: 1 }}
       accessible={false}
       commands={navigation.map(({ id, key, title, shift, enabled, focusSearch }) => ({
         id,

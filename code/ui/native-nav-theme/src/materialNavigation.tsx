@@ -169,7 +169,6 @@ export function MaterialIconButton({
       onIntrinsicSize={({ nativeEvent: { width, height } }: SizeEvent) =>
         setSize({ width, height })
       }
-      testID={action.id}
       configuration={{ kind, dark: theme.dark, items: [command(action)] }}
       onAction={action.onPress}
     />
@@ -180,6 +179,7 @@ export function MaterialSearchField(props: NavigationSearchFieldProps) {
   const { theme } = useNativeNavigationTheme()
   const search = useContext(Search)
   const setActive = search?.setActive
+  const [eventCount, setEventCount] = useState(0)
   const { height } = useWindowDimensions()
   const top = useContext(SafeAreaInsetsContext)?.top ?? 0
   useEffect(() => () => setActive?.(false), [setActive])
@@ -195,13 +195,14 @@ export function MaterialSearchField(props: NavigationSearchFieldProps) {
             ? { position: 'absolute', top: 0, left: 0, right: 0, height }
             : { height: 64 }
         }
-        testID={props.testID}
         configuration={{
           kind: 'search',
+          testID: props.testID,
           dark: theme.dark,
           title: props.placeholder ?? props.label,
           autoFocus: !!props.autoFocus,
           value: props.value,
+          eventCount,
           submitKey: props.submitKey,
           dismissLabel: props.dismissLabel,
           dismissTestID: props.dismissTestID,
@@ -220,9 +221,14 @@ export function MaterialSearchField(props: NavigationSearchFieldProps) {
         onAction={({ nativeEvent }: { nativeEvent: { id: string } }) => {
           if (props.accessory?.id === nativeEvent.id) props.accessory.onPress()
         }}
-        onQuery={({ nativeEvent }: { nativeEvent: { text: string } }) =>
+        onQuery={({
+          nativeEvent,
+        }: {
+          nativeEvent: { text: string; eventCount: number }
+        }) => {
           props.onChangeText(nativeEvent.text)
-        }
+          setEventCount(nativeEvent.eventCount)
+        }}
         onSubmit={({ nativeEvent }: { nativeEvent: { text: string } }) =>
           props.onSubmit?.(nativeEvent.text)
         }
@@ -274,6 +280,7 @@ export function MaterialTabs({
             const selected = item.name === state.routes[state.index]?.name
             return {
               id: item.name,
+              testID: item.testID,
               label: item.label,
               accessibilityLabel: item.accessibilityLabel,
               systemImage: selected ? (item.selectedSymbol ?? item.symbol) : item.symbol,

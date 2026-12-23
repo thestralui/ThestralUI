@@ -1,6 +1,7 @@
 package ui.thestral.presentation
 
 import android.content.Context
+import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
@@ -9,9 +10,11 @@ import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import androidx.appcompat.widget.PopupMenu
+import androidx.appcompat.widget.Toolbar
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.children
 import androidx.core.widget.doAfterTextChanged
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.R as M
 import com.google.android.material.appbar.CollapsingToolbarLayout
 import com.google.android.material.appbar.MaterialToolbar
@@ -42,6 +45,7 @@ class MaterialNavigationAction : Record {
 @OptimizedRecord
 class MaterialNavigationItem : Record {
   @Field var id = ""
+  @Field var testID: String? = null
   @Field var label = ""
   @Field var accessibilityLabel: String? = null
   @Field var systemImage: String? = null
@@ -61,9 +65,11 @@ class MaterialNavigationConfig : Record {
   @Field var items: List<MaterialNavigationItem> = emptyList()
   @Field var iconOnly = false
   @Field var value = ""
+  @Field var eventCount: Int? = null
   @Field var autoFocus = false
   @Field var submitKey: String? = null
   @Field var dismissLabel: String? = null
+  @Field var testID: String? = null
   @Field var dismissTestID: String? = null
   @Field var scope: String? = null
 }
@@ -81,14 +87,16 @@ internal fun measureNavigationControl(control: View, widthSpec: Int, windowHeigh
 
 class MaterialNavigationView(context: Context, appContext: AppContext) : MaterialControlHost(context, appContext) {
   private val onAction by EventDispatcher<Map<String, String>>()
-  private val onQuery by EventDispatcher<Map<String, String>>()
+  private val onQuery by EventDispatcher<Map<String, Any>>()
   private val onSubmit by EventDispatcher<Map<String, String>>()
   private val onFocusChange by EventDispatcher<Map<String, Boolean>>()
   private var config: MaterialNavigationConfig? = null
   private var editor: SearchView? = null
   private var searchBar: SearchBar? = null
   private var defaultDismissLabel: CharSequence? = null
+  private var defaultDismissIcon: Drawable? = null
   private var updating = false
+  private var nativeEventCount = 0
   private var popup: PopupMenu? = null
   private val onIntrinsicSize by EventDispatcher<Map<String, Double>>()
   private var naturalSize: Pair<Int, Int>? = null
@@ -115,26 +123,32 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
     clipToPadding = next.kind != "accessory"
     val theme = themed(next.dark)
     if (next.kind == "search") {
-      if (old?.kind != next.kind || old.dark != next.dark) replace(search(theme, next))
+      // The IME can deliver several edits before React commits the first one.
+      // Never replace newer text or its composing span with an older render.
+      val acknowledged = next.eventCount ?: nativeEventCount
+      val value = if (acknowledged < nativeEventCount) editor?.text?.toString() ?: next.value else next.value
+      nativeEventCount = maxOf(nativeEventCount, acknowledged)
+      val created = old?.kind != next.kind || old.dark != next.dark
+      if (created) replace(search(theme, next))
       else if (next.scope != old.scope) editor?.hide()
+      searchBar?.inputIdentifier(if (editor?.isShowing == true) null else next.testID)
       searchBar?.hint = next.title
-      searchBar?.setText(next.value)
+      searchBar?.setText(value)
       editor?.let {
+        it.editText.inputIdentifier(next.testID)
         it.hint = next.title
-        it.toolbar.navigationContentDescription = next.dismissLabel ?: defaultDismissLabel
-        it.toolbar.children.filterIsInstance<ImageButton>().firstOrNull()?.inputIdentifier(next.dismissTestID)
-        if (next.items.isNotEmpty() || !old?.items.isNullOrEmpty()) {
-          it.toolbar.menu.clear()
-          it.toolbar.bindActions(next.items)
+        if (created || old.items != next.items || old.dismissLabel != next.dismissLabel ||
+          old.dismissTestID != next.dismissTestID) {
+          it.bindSearchActions(next)
           searchBar?.apply {
             menu.clear()
             bindActions(next.items)
           }
         }
         it.editText.imeOptions = if (next.submitKey == "return") EditorInfo.IME_ACTION_NONE else EditorInfo.IME_ACTION_SEARCH
-        if (it.text.toString() != next.value) {
+        if (it.text.toString() != value) {
           updating = true
-          it.setText(next.value)
+          it.setText(value)
           it.editText.setSelection(it.editText.length())
           updating = false
         }
@@ -184,7 +198,7 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
     }
   }
 
-  private fun androidx.appcompat.widget.Toolbar.bind(next: MaterialNavigationConfig) {
+  private fun Toolbar.bind(next: MaterialNavigationConfig) {
     if (next.kind != "toolbar") {
       title = next.title
       subtitle = next.subtitle
@@ -194,11 +208,49 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
       setNavigationIcon(if (icon != 0) icon else R.drawable.thestral_arrow_back)
       navigationContentDescription = back.label
       setNavigationOnClickListener { invoke(back, it) }
+      children.filterIsInstance<ImageButton>().firstOrNull()?.inputIdentifier(back.id)
     }
+    trackActionIdentifiers()
     bindActions(next.items)
   }
 
-  private fun androidx.appcompat.widget.Toolbar.bindActions(items: List<MaterialNavigationItem>) {
+  // AppCompat moves actions between the toolbar and overflow as the width
+  // changes. Bind the visible buttons after layout, by their native menu IDs.
+  private fun Toolbar.trackActionIdentifiers() {
+    addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> bindActionIdentifiers() }
+  }
+
+  private fun Toolbar.bindActionIdentifiers() {
+    val next = config ?: return
+    for (index in 0 until menu.size()) {
+      val id = next.items.getOrNull(index)?.id ?: next.dismissTestID
+      findViewById<View>(menu.getItem(index).itemId)?.inputIdentifier(id)
+    }
+  }
+
+  private fun SearchView.bindSearchActions(next: MaterialNavigationConfig) {
+    val label = next.dismissLabel
+    toolbar.navigationContentDescription = label ?: defaultDismissLabel
+    toolbar.navigationIcon = if (label == null) defaultDismissIcon else null
+    toolbar.children.filterIsInstance<ImageButton>().firstOrNull()?.inputIdentifier(next.dismissTestID)
+    toolbar.menu.clear()
+    toolbar.bindActions(next.items)
+    // A custom dismiss action follows the query and any search accessories.
+    // Without one, Material keeps its standard leading navigation button.
+    if (label != null) {
+      toolbar.menu.add(Menu.NONE, View.generateViewId(), Menu.NONE, label).apply {
+        setIcon(R.drawable.thestral_close)
+        setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        setOnMenuItemClickListener {
+          hide()
+          true
+        }
+      }
+      toolbar.bindActionIdentifiers()
+    }
+  }
+
+  private fun Toolbar.bindActions(items: List<MaterialNavigationItem>) {
     for (item in items) {
       val id = View.generateViewId()
       menu.add(Menu.NONE, id, Menu.NONE, item.label).apply {
@@ -212,6 +264,7 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
         }
       }
     }
+    bindActionIdentifiers()
   }
 
   private fun button(theme: Context, next: MaterialNavigationConfig): View {
@@ -227,6 +280,7 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
     button.isEnabled = !item.disabled
     button.isSelected = item.selected
     button.contentDescription = item.label
+    button.inputIdentifier(item.id)
     button.setOnClickListener { invoke(item, it) }
     return button
   }
@@ -245,6 +299,15 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
           }
           if (item.selected) setCheckedItem(index + 1)
         }
+        // The long sidebar recycles its rows as they scroll into view.
+        children.filterIsInstance<RecyclerView>().firstOrNull()?.addOnChildAttachStateChangeListener(
+          object : RecyclerView.OnChildAttachStateChangeListener {
+            override fun onChildViewAttachedToWindow(view: View) {
+              view.inputIdentifier(next.items.getOrNull(view.id - 1)?.testID)
+            }
+            override fun onChildViewDetachedFromWindow(view: View) = Unit
+          }
+        )
         setNavigationItemSelectedListener {
           val item = next.items[it.itemId - 1]
           invoke(item, this)
@@ -262,6 +325,7 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
           if (icon != 0) tab.setIcon(icon)
           if (icon == 0 || !next.iconOnly) tab.text = item.label
           addTab(tab, item.selected)
+          tab.view.inputIdentifier(item.testID)
           item.badge?.let { tab.orCreateBadge.text = it }
         }
         val current = selectedTabPosition
@@ -301,6 +365,11 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
         }
         if (tab.selected) selectedItemId = itemId
       }
+      // Adding an item can rebuild every Material destination. Set test IDs
+      // only after the last insertion, keeping its numeric selection ID intact.
+      next.items.forEachIndexed { index, tab ->
+        findViewById<View>(index + 1)?.inputIdentifier(tab.testID)
+      }
       setOnItemSelectedListener {
         val tab = next.items[it.itemId - 1]
         invoke(tab, this)
@@ -317,8 +386,17 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
     val field = SearchView(theme)
     editor = field
     field.setupWithSearchBar(bar)
+    bar.trackActionIdentifiers()
+    field.toolbar.trackActionIdentifiers()
     defaultDismissLabel = field.toolbar.navigationContentDescription
-    field.editText.doAfterTextChanged { if (!updating) onQuery(mapOf("text" to it.toString())) }
+    defaultDismissIcon = field.toolbar.navigationIcon
+    var barAccessibility: Int? = null
+    field.editText.doAfterTextChanged {
+      if (!updating) {
+        nativeEventCount++
+        onQuery(mapOf("text" to it.toString(), "eventCount" to nativeEventCount))
+      }
+    }
     field.editText.setOnEditorActionListener { input, _, _ ->
       onSubmit(mapOf("text" to input.text.toString()))
       field.clearFocusAndHideKeyboard()
@@ -327,8 +405,21 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
     field.addTransitionListener { _, _, state ->
       when (state) {
         SearchView.TransitionState.SHOWING -> onFocusChange(mapOf("focused" to true))
-        SearchView.TransitionState.SHOWN -> field.requestFocusAndShowKeyboard()
-        SearchView.TransitionState.HIDDEN -> onFocusChange(mapOf("focused" to false))
+        SearchView.TransitionState.SHOWN -> {
+          // Inline results live alongside the field, outside Material's overlay.
+          // Keep them accessible and hide only the covered, collapsed bar.
+          field.setModalForAccessibility(false)
+          if (barAccessibility == null) barAccessibility = bar.importantForAccessibility
+          bar.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+          bar.inputIdentifier(null)
+          field.requestFocusAndShowKeyboard()
+        }
+        SearchView.TransitionState.HIDDEN -> {
+          barAccessibility?.let { bar.importantForAccessibility = it }
+          barAccessibility = null
+          bar.inputIdentifier(config?.testID)
+          onFocusChange(mapOf("focused" to false))
+        }
         else -> Unit
       }
     }

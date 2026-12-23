@@ -364,6 +364,7 @@ export function NavigationSidebar({
         title: title ?? '',
         items: items.map((item) => ({
           id: item.name,
+          testID: item.testID,
           label: item.label,
           accessibilityLabel: item.accessibilityLabel,
           selected: item.name === selected,
