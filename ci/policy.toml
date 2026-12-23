@@ -1,6 +1,6 @@
 schema = 1
-# Observation only. No trusted steps, hosted grants or registered workers
-# are authorized by this policy. The legacy workflow suite stays active.
+# The existing PR and merge-group workflow supplies notifications only.
+soak_trigger = "gate-suite"
 mandatory_checks = ["behaviour-and-visual/packed-smoke", "ci/retirement-inventory"]
 pipeline_script_globs = [
   ".github/**", ".githooks/**", "ci/**", "profiles/**", "scripts/**", "gates/**",
@@ -9,9 +9,48 @@ pipeline_script_globs = [
   "**/Makefile", "**/tsconfig*.json", "code/test-app/flows/**", "**/.maestro/**",
 ]
 
-# The App and trusted ref are pins for future block verdicts. The soak
-# classifier has no verdict job and no permission to publish.
+# Change only this value on the trusted base to require hardened admission.
+[soak]
+signing = "hosted"
+
+# Only the pinned App can publish a block verdict. The preflight classifier
+# never receives its credentials or permission to publish.
 [verdict_publisher]
 app_id = 6362807
 workflow = ".github/workflows/cie-block.yml"
 ref = "refs/heads/main"
+
+# Scope the future graph to this repository ID, base ref, workflow digest
+# and jobs. No other workflow, including the classifier, matches these pins.
+[[hosted_grants]]
+issuer = "https://token.actions.githubusercontent.com"
+repository = "1482011773"
+workflow = ".github/workflows/cie-block.yml"
+refs = ["refs/heads/main"]
+tiers = ["block"]
+runner_types = ["github-hosted"]
+machines = ["linux", "macos"]
+execution_job = "shard"
+items = ["*"]
+signing_job = "sign"
+operations = ["evidence", "verdict"]
+
+[[trusted_steps]]
+issuer = "https://token.actions.githubusercontent.com"
+workflow = ".github/workflows/cie-block.yml"
+workflow_digest = "7a2f50a52a0ad0dca3a0db78eab6f63db91c87a43b51d468cf28d3e76eb629a1"
+job = "sign"
+refs = ["refs/heads/main"]
+tiers = ["block"]
+operations = ["evidence", "verdict"]
+permissions = ["id-token:write"]
+
+[[trusted_steps]]
+issuer = "https://token.actions.githubusercontent.com"
+workflow = ".github/workflows/cie-block.yml"
+workflow_digest = "7a2f50a52a0ad0dca3a0db78eab6f63db91c87a43b51d468cf28d3e76eb629a1"
+job = "verdict"
+refs = ["refs/heads/main"]
+tiers = ["block"]
+operations = ["status"]
+permissions = ["statuses:write"]

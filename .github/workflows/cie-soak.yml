@@ -4,6 +4,7 @@ name: cie-soak
 run-name: >-
   cie-soak ${{ github.event.pull_request.number || github.event_name }}
   ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
+  ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
 on:
   pull_request_target:
     types: [opened, synchronize, reopened, ready_for_review, edited]

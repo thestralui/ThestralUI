@@ -10,6 +10,6 @@ release = "ci"
 revert = "ci"
 
 [roles.ci]
-# Zero cannot approve. Enroll the CI owner before trusted dispatch.
+# Zero cannot approve. Hardware and provider enrollment are deferred to hardened mode.
 members = [{ id = 0, login = "not-enrolled" }]
 max_removals = 0
