@@ -49,6 +49,13 @@ hosts, reconfigure the reference pipeline or make checks required.
   An exit file alone cannot establish that match. A missing or ambiguous
   pair stays pending and resets the streak at expiry.
 
+The draft has no reviewed launcher pin. Signing stays disabled until the
+trusted base pins the SHA-256 of the approved launcher source in the
+top-level `soak_launcher_sha256` field and regenerates the workflow and
+both trusted step digests. The launcher source alone cannot enable signing.
+The sole hosted verifier runs Linux. Native macOS work stays incomplete
+until a matching executor is available.
+
 Keep the setup in draft until the trusted launcher, Studio evidence,
 historical comparisons and capacity have been qualified. The setup PR,
 historical runs and synthetic tests never count. Landing is not enforced

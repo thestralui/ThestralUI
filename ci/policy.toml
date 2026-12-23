@@ -28,7 +28,7 @@ workflow = ".github/workflows/cie-block.yml"
 refs = ["refs/heads/main"]
 tiers = ["block"]
 runner_types = ["github-hosted"]
-machines = ["linux", "macos"]
+machines = ["linux"]
 execution_job = "shard"
 items = ["*"]
 signing_job = "sign"
@@ -37,7 +37,7 @@ operations = ["evidence", "verdict"]
 [[trusted_steps]]
 issuer = "https://token.actions.githubusercontent.com"
 workflow = ".github/workflows/cie-block.yml"
-workflow_digest = "bf18939189ddb9cf934dca38d21a7aefd8c7e65c96e83ad40c7cd6402f54c7ea"
+workflow_digest = "7bc89529e8aef0009a8778aa13c4f2d6de9eaa8cf863d3691471770f01b92b7d"
 job = "sign"
 refs = ["refs/heads/main"]
 tiers = ["block"]
@@ -47,7 +47,7 @@ permissions = ["id-token:write"]
 [[trusted_steps]]
 issuer = "https://token.actions.githubusercontent.com"
 workflow = ".github/workflows/cie-block.yml"
-workflow_digest = "bf18939189ddb9cf934dca38d21a7aefd8c7e65c96e83ad40c7cd6402f54c7ea"
+workflow_digest = "7bc89529e8aef0009a8778aa13c4f2d6de9eaa8cf863d3691471770f01b92b7d"
 job = "verdict"
 refs = ["refs/heads/main"]
 tiers = ["block"]

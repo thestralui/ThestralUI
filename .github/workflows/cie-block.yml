@@ -7,7 +7,7 @@ run-name: >-
   ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+    types: [opened, synchronize, reopened, edited]
   merge_group:
     types: [checks_requested]
   workflow_dispatch:
@@ -20,7 +20,7 @@ permissions: {}
 
 jobs:
   classify:
-    if: github.event_name != 'workflow_dispatch'
+    if: github.event_name != 'workflow_dispatch' && (github.event.action != 'edited' || github.event.changes.base != null)
     name: cie-soak-classifier
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -125,7 +125,7 @@ jobs:
           CIE_ENGINE: '0.1.0'
           CIE_HANDOFF: ${{ inputs.handoff }}
           CIE_LAUNCHER: ${{ vars.CIE_LAUNCHER }}
-          CIE_LAUNCHER_SHA256: ${{ vars.CIE_LAUNCHER_SHA256 }}
+          CIE_LAUNCHER_SHA256: ''
         run: python3 -I -c 'import hashlib,os; s=os.environ["CIE_LAUNCHER"].encode(); hashlib.sha256(s).hexdigest()==os.environ["CIE_LAUNCHER_SHA256"] or exit(1); exec(s)' shard
 
   sign:
@@ -142,5 +142,5 @@ jobs:
           CIE_ENGINE: '0.1.0'
           CIE_HANDOFF: ${{ inputs.handoff }}
           CIE_LAUNCHER: ${{ vars.CIE_LAUNCHER }}
-          CIE_LAUNCHER_SHA256: ${{ vars.CIE_LAUNCHER_SHA256 }}
+          CIE_LAUNCHER_SHA256: ''
         run: python3 -I -c 'import hashlib,os; s=os.environ["CIE_LAUNCHER"].encode(); hashlib.sha256(s).hexdigest()==os.environ["CIE_LAUNCHER_SHA256"] or exit(1); exec(s)' sign
