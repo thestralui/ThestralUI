@@ -10,8 +10,7 @@
     "test": "bun run test:unit && bun run test:integration",
     "test:web": "bun run test:unit && bun run test:integration",
     "test:unit": "vitest run",
-    "test:integration": "playwright test",
-    "test:clean": "git checkout src/ public/ && git clean -fd src/"
+    "test:integration": "playwright test"
   },
   "dependencies": {
     "@thestralui/config": "workspace:*",

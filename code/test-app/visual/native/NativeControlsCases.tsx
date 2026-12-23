@@ -759,7 +759,11 @@ export function NativeControlsCases() {
       }}
       testID={`native-visual-${config}-${scheme}-${motion ? 'reduced' : 'motion'}-${PixelRatio.getFontScale()}`}
     >
-      <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
+      {/* The UIKit reference inherits its status bar style. Forcing the same
+          icon color explicitly can still change how iOS composites glass. */}
+      {Platform.OS === 'android' && (
+        <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
+      )}
       {name && (
         <View
           key={name}

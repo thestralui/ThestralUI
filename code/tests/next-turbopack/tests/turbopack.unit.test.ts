@@ -1,75 +1,34 @@
 import { execSync, spawn } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
-import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createFixture } from './fixture'
 
-const ROOT = join(__dirname, '..')
-const SRC = join(ROOT, 'src/TestComponent.tsx')
-const CSS = join(ROOT, 'src/_TestComponent.css')
-const OUTPUT_CSS = join(ROOT, 'public/thestralui.generated.css')
 const THESTRALUI = 'node ../../core/cli/dist/index.cjs'
-
-const ORIGINAL_CONTENT = `import { View, Text, styled } from '@thestralui/core'
-import { useState } from 'react'
-
-const YStack = styled(View, { flexDirection: 'column' })
-const Button = styled(View, {
-  render: 'button',
-  padding: '3',
-  backgroundColor: 'blue-10',
-  borderRadius: '4',
-  cursor: 'pointer',
-  opacity: '1 press:0.8',
-})
-
-export function TestComponent() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <YStack
-      flex={1}
-      justifyContent="center"
-      alignItems="center"
-      gap="4"
-      padding="4"
-      backgroundColor="background"
-    >
-      <Text color="color-11" fontSize="8" fontWeight="bold">
-        ThestralUI + Turbopack
-      </Text>
-      <Text color="color-10">Count: {count}</Text>
-      <Button onPress={() => setCount((c) => c + 1)}>
-        <Text color="white">Increment</Text>
-      </Button>
-      <YStack
-        padding="4"
-        backgroundColor="blue-5 max-sm:red-5"
-        borderRadius="4"
-      >
-        <Text>Media query test (blue above sm, red below sm)</Text>
-      </YStack>
-    </YStack>
-  )
-}
-`
+const ORIGINAL_CONTENT = readFileSync(
+  join(__dirname, '../src/TestComponent.tsx'),
+  'utf-8'
+)
+let fixture: ReturnType<typeof createFixture>
 
 function reset() {
-  writeFileSync(SRC, ORIGINAL_CONTENT)
-  if (existsSync(CSS)) unlinkSync(CSS)
+  writeFileSync(fixture.src, ORIGINAL_CONTENT)
+  if (existsSync(fixture.css)) unlinkSync(fixture.css)
 }
 
 describe('Turbopack + ThestralUI CLI optimization', () => {
-  beforeEach(() => reset())
-  afterEach(() => reset())
-  afterAll(() => reset())
+  beforeEach(() => {
+    fixture = createFixture()
+    return fixture.dispose
+  })
 
   it('CLI optimization flattens Text to span with className', () => {
     execSync(`${THESTRALUI} build --target web ./src/TestComponent.tsx`, {
-      cwd: ROOT,
+      cwd: fixture.root,
       stdio: 'pipe',
     })
 
-    const optimized = readFileSync(SRC, 'utf-8')
+    const optimized = readFileSync(fixture.src, 'utf-8')
 
     // CSS import at top
     expect(optimized.split('\n')[0]).toBe('import "./_TestComponent.css"')
@@ -88,12 +47,12 @@ describe('Turbopack + ThestralUI CLI optimization', () => {
 
   it('CLI generates atomic CSS file', () => {
     execSync(`${THESTRALUI} build --target web ./src/TestComponent.tsx`, {
-      cwd: ROOT,
+      cwd: fixture.root,
       stdio: 'pipe',
     })
 
-    expect(existsSync(CSS)).toBe(true)
-    const css = readFileSync(CSS, 'utf-8')
+    expect(existsSync(fixture.css)).toBe(true)
+    const css = readFileSync(fixture.css, 'utf-8')
 
     // Atomic class rules
     expect(css).toMatch(/\._[\w-]+\s*\{/)
@@ -105,49 +64,49 @@ describe('Turbopack + ThestralUI CLI optimization', () => {
   }, 30000)
 
   it('prod build optimizes for Turbopack and restores source', () => {
-    const outputCSSBefore = readFileSync(OUTPUT_CSS, 'utf-8')
+    const outputCSSBefore = readFileSync(fixture.outputCSS, 'utf-8')
     const result = execSync(`bun run build:turbopack`, {
-      cwd: ROOT,
+      cwd: fixture.root,
       encoding: 'utf-8',
       stdio: 'pipe',
     })
     expect(result).toContain('Generating static pages')
-    expect(readFileSync(SRC, 'utf-8')).toBe(ORIGINAL_CONTENT)
-    expect(readFileSync(OUTPUT_CSS, 'utf-8')).toBe(outputCSSBefore)
-    expect(existsSync(CSS)).toBe(false)
+    expect(readFileSync(fixture.src, 'utf-8')).toBe(ORIGINAL_CONTENT)
+    expect(readFileSync(fixture.outputCSS, 'utf-8')).toBe(outputCSSBefore)
+    expect(existsSync(fixture.css)).toBe(false)
   }, 120000)
 
   it('restores source when the wrapped command fails', () => {
-    const outputCSSBefore = readFileSync(OUTPUT_CSS, 'utf-8')
+    const outputCSSBefore = readFileSync(fixture.outputCSS, 'utf-8')
     expect(() =>
       execSync(
         `${THESTRALUI} build --target web ./src/TestComponent.tsx -- sh -c false`,
         {
-          cwd: ROOT,
+          cwd: fixture.root,
           stdio: 'pipe',
         }
       )
     ).toThrow()
-    expect(readFileSync(SRC, 'utf-8')).toBe(ORIGINAL_CONTENT)
-    expect(readFileSync(OUTPUT_CSS, 'utf-8')).toBe(outputCSSBefore)
-    expect(existsSync(CSS)).toBe(false)
+    expect(readFileSync(fixture.src, 'utf-8')).toBe(ORIGINAL_CONTENT)
+    expect(readFileSync(fixture.outputCSS, 'utf-8')).toBe(outputCSSBefore)
+    expect(existsSync(fixture.css)).toBe(false)
   }, 30000)
 
   it('restores source when compiler acceptance fails before the command', () => {
-    const outputCSSBefore = readFileSync(OUTPUT_CSS, 'utf-8')
+    const outputCSSBefore = readFileSync(fixture.outputCSS, 'utf-8')
     expect(() =>
       execSync(
         `${THESTRALUI} build --target web --expect-optimizations 999 ./src/TestComponent.tsx -- sh -c true`,
-        { cwd: ROOT, stdio: 'pipe' }
+        { cwd: fixture.root, stdio: 'pipe' }
       )
     ).toThrow()
-    expect(readFileSync(SRC, 'utf-8')).toBe(ORIGINAL_CONTENT)
-    expect(readFileSync(OUTPUT_CSS, 'utf-8')).toBe(outputCSSBefore)
-    expect(existsSync(CSS)).toBe(false)
+    expect(readFileSync(fixture.src, 'utf-8')).toBe(ORIGINAL_CONTENT)
+    expect(readFileSync(fixture.outputCSS, 'utf-8')).toBe(outputCSSBefore)
+    expect(existsSync(fixture.css)).toBe(false)
   }, 30000)
 
   it('restores source before exiting on a termination signal', async () => {
-    const outputCSSBefore = readFileSync(OUTPUT_CSS, 'utf-8')
+    const outputCSSBefore = readFileSync(fixture.outputCSS, 'utf-8')
     const child = spawn(
       'node',
       [
@@ -160,7 +119,7 @@ describe('Turbopack + ThestralUI CLI optimization', () => {
         'sleep',
         '30',
       ],
-      { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }
+      { cwd: fixture.root, stdio: ['ignore', 'pipe', 'pipe'] }
     )
     await new Promise<void>((resolveRunning, rejectRunning) => {
       let output = ''
@@ -187,25 +146,25 @@ describe('Turbopack + ThestralUI CLI optimization', () => {
     const status = await exit
 
     expect(status.signal === 'SIGTERM' || status.code === 143).toBe(true)
-    expect(readFileSync(SRC, 'utf-8')).toBe(ORIGINAL_CONTENT)
-    expect(readFileSync(OUTPUT_CSS, 'utf-8')).toBe(outputCSSBefore)
-    expect(existsSync(CSS)).toBe(false)
+    expect(readFileSync(fixture.src, 'utf-8')).toBe(ORIGINAL_CONTENT)
+    expect(readFileSync(fixture.outputCSS, 'utf-8')).toBe(outputCSSBefore)
+    expect(existsSync(fixture.css)).toBe(false)
   }, 30000)
 
   it('reset properly restores original file', () => {
     // Optimize
     execSync(`${THESTRALUI} build --target web ./src/TestComponent.tsx`, {
-      cwd: ROOT,
+      cwd: fixture.root,
       stdio: 'pipe',
     })
-    expect(existsSync(CSS)).toBe(true)
-    expect(readFileSync(SRC, 'utf-8')).toContain('.css')
+    expect(existsSync(fixture.css)).toBe(true)
+    expect(readFileSync(fixture.src, 'utf-8')).toContain('.css')
 
     // Reset
     reset()
 
     // Verify clean state
-    expect(existsSync(CSS)).toBe(false)
-    expect(readFileSync(SRC, 'utf-8')).toBe(ORIGINAL_CONTENT)
+    expect(existsSync(fixture.css)).toBe(false)
+    expect(readFileSync(fixture.src, 'utf-8')).toBe(ORIGINAL_CONTENT)
   }, 30000)
 })
