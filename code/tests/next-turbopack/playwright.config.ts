@@ -12,7 +12,8 @@ export default defineConfig({
   webServer: process.env.BASE_URL
     ? undefined
     : {
-        command: 'bun run dev',
+        command: 'bun tests/fixture.ts',
+        gracefulShutdown: { signal: 'SIGTERM', timeout: 10000 },
         port: 3456,
         reuseExistingServer: true,
         timeout: 120000,

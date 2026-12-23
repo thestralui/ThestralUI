@@ -142,7 +142,7 @@ export function NativeCrossPlatformListItem() {
       Workspace members
     </Text>
   )
-  return (
+  const item = (
     <ListItem accessible={false}>
       <Text aria-hidden importantForAccessibility="no-hide-descendants">
         Engineering
@@ -158,6 +158,13 @@ export function NativeCrossPlatformListItem() {
         {isWeb ? [title, subtitle] : [subtitle, title]}
       </View>
     </ListItem>
+  )
+  return isWeb ? (
+    <YStack render="ul" margin={0} padding={0}>
+      {item}
+    </YStack>
+  ) : (
+    item
   )
 }
 

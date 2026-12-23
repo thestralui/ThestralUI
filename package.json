@@ -170,7 +170,7 @@
     "gates:touch-target-native": "bun run gates touch-target-native",
     "gates:touch-target-device-ios": "bun run gates touch-target-device-ios",
     "gates:touch-target-device-android": "bun run gates touch-target-device-android",
-    "gates:a11y-device-targets:web": "tsc -p scripts/gates && tsc -p code/test-app/e2e --noEmit && bun test ./scripts/gates/browser-accessibility.test.ts ./scripts/gates/touch-target-device.test.ts && bun run gates:component-accessibility && bun run gates:touch-target-native && bun run gates:browser-accessibility",
+    "gates:a11y-device-targets:web": "tsc -p scripts/gates && tsc -p code/test-app/e2e --noEmit && bun test ./scripts/gates/browser-accessibility.test.ts ./scripts/gates/device-targets-component-canaries.test.ts ./scripts/gates/touch-target-device.test.ts && bun run gates:component-accessibility && bun run gates:touch-target-native && bun run gates:browser-accessibility",
     "gates:a11y-device-targets": "bun run gates:a11y-device-targets:web && bun run gates:touch-target-device-ios && bun run gates:touch-target-device-android",
     "gates:behaviour": "bun run gates behaviour",
     "gates:browser-behaviour": "tsc -p scripts/gates && bun test ./scripts/gates/behaviour.test.ts && bun run gates:behaviour",
