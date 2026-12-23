@@ -147,13 +147,13 @@ async function main() {
     await waitForServer(PORT)
     console.log(`${COLORS.green}Server ready on port ${PORT}${COLORS.reset}\n`)
 
-    const restricted = process.env.W09_CHROMIUM_ONLY === '1'
+    const restricted = process.env.VISUAL_REGRESSION_CHROMIUM_ONLY === '1'
     const projects = Object.keys(browserMatrixProjects())
     if (!restricted) projects.push('webkit')
     console.log(`Running behavior projects ${projects.join(', ')}`)
     const defaultCode = await runPlaywright(
       projects.map((name) => '--project=' + name),
-      restricted ? { W09_BROWSER_GATE: '1' } : undefined
+      restricted ? { VISUAL_REGRESSION_BROWSER_GATE: '1' } : undefined
     )
     if (defaultCode !== 0) throw Error('Browser behavior tests failed')
 

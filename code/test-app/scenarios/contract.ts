@@ -76,7 +76,7 @@ export function readScenarios(directory: string): Scenario[] {
     )
     assert.equal(
       s.fixture,
-      'W12' +
+      'NativeCrossPlatform' +
         family
           .split('-')
           .map((part) => part[0].toUpperCase() + part.slice(1))

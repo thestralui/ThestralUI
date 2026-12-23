@@ -107,8 +107,8 @@ diff --git a/local-cli/testCommand/TestRunnerCommand.js b/local-cli/testCommand/
 @@ -167,3 +167,7 @@
    async _spawnTestRunner() {
 -    const fullCommand = this._buildSpawnArguments().map(escapeSpaces);
-+    // Keep each W12 Jest filter intact when the Studio shell starts the runner.
-+    const quote = process.platform !== 'win32' && process.env.DETOX_SOCKET_ROOT && process.env.W12_EVIDENCE_DIR
++    // Keep each native-cross-platform Jest filter intact when the Studio shell starts the runner.
++    const quote = process.platform !== 'win32' && process.env.DETOX_SOCKET_ROOT && process.env.NATIVE_CROSS_PLATFORM_EVIDENCE_DIR
 +      ? escapeWithSingleQuotedString
 +      : escapeSpaces;
 +    const fullCommand = this._buildSpawnArguments().map(quote);

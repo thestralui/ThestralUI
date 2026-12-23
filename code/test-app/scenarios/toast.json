@@ -1,6 +1,6 @@
 {
   "id": "toast.reading-order",
-  "fixture": "W12Toast",
+  "fixture": "NativeCrossPlatformToast",
   "steps": [
     {
       "act": "activate",

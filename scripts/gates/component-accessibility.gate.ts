@@ -5,7 +5,7 @@ export default {
   name: 'component-accessibility',
   description: 'Verify shipped field, dialog, toast and reduced-motion behavior.',
   async run() {
-    const result = spawnSync('bun', ['run', 'test:w10'], {
+    const result = spawnSync('bun', ['run', 'test:a11y'], {
       cwd: 'code/ui/components-test',
       stdio: 'inherit',
     })

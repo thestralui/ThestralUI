@@ -15,7 +15,7 @@ export function targetIds(platform: DevicePlatform) {
 export function runIdentity() {
   if (process.env.GITHUB_ACTIONS !== 'true')
     return { sha: 'local', runId: 'local', runAttempt: 'local' }
-  const sha = process.env.W10_CHECKOUT_SHA ?? process.env.GITHUB_SHA ?? ''
+  const sha = process.env.A11Y_DEVICE_TARGETS_CHECKOUT_SHA ?? process.env.GITHUB_SHA ?? ''
   const runId = process.env.GITHUB_RUN_ID ?? ''
   const runAttempt = process.env.GITHUB_RUN_ATTEMPT ?? ''
   if (

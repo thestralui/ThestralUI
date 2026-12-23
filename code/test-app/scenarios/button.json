@@ -1,6 +1,6 @@
 {
   "id": "button.save-once",
-  "fixture": "W12Button",
+  "fixture": "NativeCrossPlatformButton",
   "steps": [
     {
       "act": "activate",

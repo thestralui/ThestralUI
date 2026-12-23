@@ -28,8 +28,11 @@ async function main() {
     },
   })
   const [selected] = positionals
-  if (values.prefix !== undefined && (selected || !/^[a-z0-9]+-$/.test(values.prefix)))
-    throw Error('Use --prefix <workstream-> without a gate name')
+  if (
+    values.prefix !== undefined &&
+    (selected || !/^(?:[a-z0-9]+-)+$/.test(values.prefix))
+  )
+    throw Error('Use --prefix <workflow-name-> without a gate name')
   if (positionals.length > 1)
     throw Error('Select one gate by name, or omit the name to run all')
   if (values['write-baseline']) {

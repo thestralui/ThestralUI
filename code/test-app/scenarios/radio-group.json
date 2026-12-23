@@ -1,6 +1,6 @@
 {
   "id": "radio-group.select-email",
-  "fixture": "W12RadioGroup",
+  "fixture": "NativeCrossPlatformRadioGroup",
   "steps": [
     {
       "expect": "checked",

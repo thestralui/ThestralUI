@@ -12,19 +12,19 @@ shift
 mode=${1:?}
 port=7001
 case "$mode" in
-  w12-detox)
+  native-cross-platform-detox)
     SIM_DEVICE_ID=${2:?}
     shift 2
     [[ ${1:-} == --no-install && ${2:-} == detox && ${3:-} == test ]]
-    cli=${W12_MAESTRO_CLI:?}
+    cli=${NATIVE_CROSS_PLATFORM_MAESTRO_CLI:?}
     # The pinned hierarchy command uses its own default XCTest endpoint.
     port=22087
     ;;
-  w12)
+  native-cross-platform)
     shift
     [[ ${1:-} == --device && ${3:-} == test ]]
     SIM_DEVICE_ID=${2:?}
-    cli=${W12_MAESTRO_CLI:?}
+    cli=${NATIVE_CROSS_PLATFORM_MAESTRO_CLI:?}
     ;;
   native)
     cd "$repo/code/test-app"
@@ -99,12 +99,12 @@ for ((i=0; i<60; i++)); do
 done
 (( i < 60 )) || { echo 'The signed Maestro driver did not become ready on its simulator.' >&2; exit 1; }
 export MAESTRO_PLATFORM=ios USE_XCODE_TEST_RUNNER=1
-if [[ $mode == w12-detox ]]; then
+if [[ $mode == native-cross-platform-detox ]]; then
   # Keep XCTest running while Detox owns the foreground and reads the focused accessibility tree.
-  STUDIO_W12_HIERARCHY_DEVICE="$SIM_DEVICE_ID" STUDIO_W12_HIERARCHY_PID="$pid" bunx "$@"
+  STUDIO_NATIVE_CROSS_PLATFORM_HIERARCHY_DEVICE="$SIM_DEVICE_ID" STUDIO_NATIVE_CROSS_PLATFORM_HIERARCHY_PID="$pid" bunx "$@"
   exit
 fi
-if [[ $mode == w12 ]]; then
+if [[ $mode == native-cross-platform ]]; then
   "$cli" "$@"
   exit
 fi

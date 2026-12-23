@@ -89,7 +89,7 @@ export default {
             `${path} ${key}: new starter metric requires exact first measurement`
           )
       }
-      // W08 measures newly declared entries and basket ceilings at their own gates.
+      // performance-budgets measures newly declared entries and basket ceilings at their own gates.
       // The older starter only has measurements for its fixed integration matrix.
       if (path === starter) {
         for (const key of candidate.keys())

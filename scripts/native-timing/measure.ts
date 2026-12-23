@@ -32,7 +32,7 @@ async function android(dir: string, recalibrate: boolean) {
     'Use --recalibrate for the initial pending reference'
   )
   const apk = (role: string) => join(dir, role + '.apk')
-  const parent = process.env.W13_PARENT_REF || 'HEAD^1'
+  const parent = process.env.NATIVE_TIMING_BUDGETS_PARENT_REF || 'HEAD^1'
   const apps = {
     parent: buildRevision(parent, apk('parent')),
     candidate: buildRevision('HEAD', apk('candidate')),
@@ -44,9 +44,9 @@ async function android(dir: string, recalibrate: boolean) {
   )
   const session: Session = { profile: 'low-end', apps, probes: blobs }
   save(join(dir, 'session.json'), session)
-  if (process.env.W13_REUSE_FROM) {
+  if (process.env.NATIVE_TIMING_BUDGETS_REUSE_FROM) {
     assert.ok(!recalibrate, 'Calibration requires fresh trials')
-    const source = resolve(process.env.W13_REUSE_FROM)
+    const source = resolve(process.env.NATIVE_TIMING_BUDGETS_REUSE_FROM)
     const summary = reuse(source, b, apps.parent, apps.candidate)
     cpSync(source, join(dir, 'source'), {
       recursive: true,
@@ -140,11 +140,11 @@ if (import.meta.main) {
       (!mode || (profile === 'low-end' && mode === '--recalibrate')),
     'Usage: bun scripts/native-timing/measure.ts <low-end|browser> <new-evidence-dir> [--recalibrate]'
   )
-  if (process.env.W13_TIMING_LEADER !== '1') {
+  if (process.env.NATIVE_TIMING_BUDGETS_LEADER !== '1') {
     const worker = spawn(process.execPath, process.argv.slice(1), {
       detached: true,
       stdio: 'inherit',
-      env: { ...process.env, W13_TIMING_LEADER: '1' },
+      env: { ...process.env, NATIVE_TIMING_BUDGETS_LEADER: '1' },
     })
     const forward = (signal: NodeJS.Signals) => {
       if (worker.pid) process.kill(-worker.pid, signal)

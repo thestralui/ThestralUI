@@ -21,7 +21,7 @@ import { validateReuse } from '../native-timing/measure'
 import type { Gate } from './run'
 
 function baseBudget() {
-  const base = process.env.W13_BASE_REF || 'HEAD'
+  const base = process.env.NATIVE_TIMING_BUDGETS_BASE_REF || 'HEAD'
   if (
     base === 'HEAD^1' &&
     execFileSync('git', ['log', '-1', '--format=%P', 'HEAD'], {
@@ -32,7 +32,11 @@ function baseBudget() {
   const tree = spawnSync('git', ['ls-tree', '-r', '--name-only', base, '--', 'code'], {
     encoding: 'utf8',
   })
-  if (!process.env.W13_BASE_REF && /not a git repository/.test(tree.stderr)) return
+  if (
+    !process.env.NATIVE_TIMING_BUDGETS_BASE_REF &&
+    /not a git repository/.test(tree.stderr)
+  )
+    return
   if (tree.status !== 0) throw Error(tree.stderr)
   const paths = tree.stdout
     .split('\n')
@@ -47,7 +51,7 @@ function baseBudget() {
 export default {
   name: 'native-timing',
   description:
-    'Validate W13 native reference integrity, retained trials and quiet-host admission.',
+    'Validate native timing reference integrity, retained trials and quiet-host admission.',
   async run() {
     const root = process.cwd(),
       budget = json<Budget>(budgetPath)
@@ -64,7 +68,7 @@ export default {
           )
         : []
     const notes: string[] = []
-    const evidence = process.env.W13_EVIDENCE_DIR
+    const evidence = process.env.NATIVE_TIMING_BUDGETS_EVIDENCE_DIR
     if (evidence) {
       const dir = resolve(evidence)
       verifyReleased(dir)
@@ -75,7 +79,9 @@ export default {
           'Current Android qualification requires a native evidence directory'
         )
         await validateBrowser(dir)
-        notes.push('Recomputed nine W08 references from three admitted Chromium trials.')
+        notes.push(
+          'Recomputed nine performance-budgets references from three admitted Chromium trials.'
+        )
       } else {
         const reference =
           budget.reference === pending
@@ -99,7 +105,13 @@ export default {
         )
         const parent = execFileSync(
           'git',
-          ['log', '-1', '--format=%H', process.env.W13_PARENT_REF || 'HEAD^1', '--'],
+          [
+            'log',
+            '-1',
+            '--format=%H',
+            process.env.NATIVE_TIMING_BUDGETS_PARENT_REF || 'HEAD^1',
+            '--',
+          ],
           { encoding: 'utf8' }
         ).trim()
         assert.equal(
@@ -112,7 +124,9 @@ export default {
         notes.push('Verified Android qualification for ' + expected)
       }
     } else if (!violations.length) {
-      throw Error('Supply current parent/candidate evidence in W13_EVIDENCE_DIR')
+      throw Error(
+        'Supply current parent/candidate evidence in NATIVE_TIMING_BUDGETS_EVIDENCE_DIR'
+      )
     }
     if (violations.length)
       notes.push(

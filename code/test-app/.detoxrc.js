@@ -60,9 +60,9 @@ module.exports = {
       $0: 'jest',
       config: 'e2e/jest.config.js',
       maxWorkers,
-      ...(process.env.W07_DETOX_REPORT && {
+      ...(process.env.TEST_INTEGRITY_DETOX_REPORT && {
         json: true,
-        outputFile: process.env.W07_DETOX_REPORT,
+        outputFile: process.env.TEST_INTEGRITY_DETOX_REPORT,
       }),
     },
     jest: {
@@ -79,7 +79,7 @@ module.exports = {
   behavior: {
     init: {
       // The standalone frame suite imports its device APIs directly.
-      exposeGlobals: !process.env.W10_DEVICE_REPORT,
+      exposeGlobals: !process.env.A11Y_DEVICE_TARGETS_REPORT,
     },
     // NOTE: do NOT set launchApp: 'manual' here. In detox 'manual' does not mean
     // "the test calls device.launchApp itself" (that's always allowed) - it makes
@@ -132,19 +132,22 @@ module.exports = {
     simulator: {
       type: 'ios.simulator',
       device: simulatorDevice,
-      ...(process.env.W10_DEVICE_REPORT && { headless: true }),
+      ...(process.env.A11Y_DEVICE_TARGETS_REPORT && { headless: true }),
     },
     attached: {
       type: 'android.attached',
       device: {
-        adbName: process.env.W12_ANDROID_SERIAL
-          ? `^${process.env.W12_ANDROID_SERIAL}$`
+        adbName: process.env.NATIVE_CROSS_PLATFORM_ANDROID_SERIAL
+          ? `^${process.env.NATIVE_CROSS_PLATFORM_ANDROID_SERIAL}$`
           : '.*',
       },
     },
     emulator: {
       type: 'android.emulator',
-      ...(process.env.W10_DEVICE_REPORT && { headless: true, bootArgs: '-no-audio' }),
+      ...(process.env.A11Y_DEVICE_TARGETS_REPORT && {
+        headless: true,
+        bootArgs: '-no-audio',
+      }),
       device: {
         // Local development - use your own AVD name (default matches what native-ci expects)
         avdName: localAndroidAvdName,

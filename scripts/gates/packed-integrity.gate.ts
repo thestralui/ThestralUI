@@ -9,7 +9,11 @@ import type { Violation } from '../lib/exceptions'
 import { inspectSecrets } from './integrity'
 import type { Gate } from './run'
 import { packWorkspace } from '../lib/workspace-archive'
-import { cachedArchivePaths, preparedArchives, tarInventory } from '../lib/w06-archives'
+import {
+  cachedArchivePaths,
+  preparedArchives,
+  tarInventory,
+} from '../lib/security-supply-chain-archives'
 
 const absolutePath = /^(?:\/|\\|[a-z]:[\\/]|file:)/i
 function sourceMapFindings(path: string, text: string): Violation[] {

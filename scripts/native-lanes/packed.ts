@@ -56,7 +56,7 @@ async function prepare(pack: string) {
   await cp(consumer, dir, { recursive: true })
   const manifest = createIsolatedCanaryManifest(
     {
-      name: 'thestralui-w12-consumer',
+      name: 'thestralui-native-cross-platform-consumer',
       version: '1.0.0',
       main: 'index.js',
       dependencies: { expo: '58.0.14', react: '19.3.0', 'react-native': '0.88.0' },
@@ -65,7 +65,7 @@ async function prepare(pack: string) {
     new Set(artifacts.map((item) => item.name))
   )
   const nativeVersions: Record<string, string> = {}
-  if (process.env.A107 && process.env.W12_LANE === 'ios') {
+  if (process.env.A107 && process.env.NATIVE_CROSS_PLATFORM_LANE === 'ios') {
     // Precompiled Expo frameworks must share the native ABI of the frozen SDK graph.
     const workspace = resolve(import.meta.dir, '../..')
     const modules = join(workspace, 'node_modules')
@@ -126,8 +126,8 @@ async function smoke(platform: string, device: string, dir: string) {
     artifacts.map((item) => item.name)
   )
   assertInstalledPackagesAreIsolated(dir, installed, process.cwd())
-  const maestro = process.env.W12_MAESTRO_BIN
-  assert(maestro, 'Missing verified W12_MAESTRO_BIN')
+  const maestro = process.env.NATIVE_CROSS_PLATFORM_MAESTRO_BIN
+  assert(maestro, 'Missing verified NATIVE_CROSS_PLATFORM_MAESTRO_BIN')
   const simctl = [
     'simctl',
     ...(process.env.SIM_SET ? ['--set', process.env.SIM_SET] : []),
@@ -164,15 +164,15 @@ async function smoke(platform: string, device: string, dir: string) {
         resolve(import.meta.dir, '../../.github/scripts/studio-ios-build.sh'),
         'Release',
         '--prepared',
-        'W12Consumer',
+        'NativeCrossPlatformConsumer',
         'id=' + device,
       ])
     } else {
       command('xcodebuild', [
         '-workspace',
-        'ios/W12Consumer.xcworkspace',
+        'ios/NativeCrossPlatformConsumer.xcworkspace',
         '-scheme',
-        'W12Consumer',
+        'NativeCrossPlatformConsumer',
         '-configuration',
         'Release',
         '-destination',
@@ -185,7 +185,10 @@ async function smoke(platform: string, device: string, dir: string) {
       ...simctl,
       'install',
       device,
-      join(derived, 'Build/Products/Release-iphonesimulator/W12Consumer.app'),
+      join(
+        derived,
+        'Build/Products/Release-iphonesimulator/NativeCrossPlatformConsumer.app'
+      ),
     ])
   } else {
     command(

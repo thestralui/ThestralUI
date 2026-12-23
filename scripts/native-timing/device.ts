@@ -33,7 +33,7 @@ export type Hardware = {
 }
 export function verifyHardware(h: Hardware) {
   assert.match(h.serial, /^emulator-\d+$/)
-  assert.match(h.avd, /^thestralui-w13-low-end-/)
+  assert.match(h.avd, /^thestralui-native-timing-budgets-low-end-/)
   assert.equal(h.size, 'Physical size: ' + profile.width + 'x' + profile.height)
   assert.equal(h.density, 'Physical density: ' + profile.density)
   assert.equal(h.cores, '0-' + (profile.cores - 1))
@@ -76,9 +76,9 @@ export async function withDevice<T>(
     process.env.ANDROID_HOME ||
     process.env.ANDROID_SDK_ROOT ||
     join(homedir(), 'Library/Android/sdk')
-  const home = mkdtempSync(join(tmpdir(), 'thestralui-w13-low-end-')),
+  const home = mkdtempSync(join(tmpdir(), 'thestralui-native-timing-budgets-low-end-')),
     name = home.split('/').pop()!
-  const consolePort = process.env.W13_EMULATOR_PORT
+  const consolePort = process.env.NATIVE_TIMING_BUDGETS_EMULATOR_PORT
   if (consolePort) {
     const port = Number(consolePort)
     // Above the 5554-5683 range that Maestro's ADB client scans and the Studio runner sandbox blocks.

@@ -1,0 +1,133 @@
+import { expect, test } from 'bun:test'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { proveGateRejection, runCanaryProbe } from './self-test'
+import { launchChromium } from './styling-and-scope-chromium'
+import { parityFindings } from './styling-and-scope-css-parity.gate'
+import { drift } from './styling-and-scope-generated.gate'
+import { layerFindings } from './styling-and-scope-layers.gate'
+import { emit } from './styling-and-scope-output'
+
+async function withSheet(css: string, inspect: (file: string) => Promise<void>) {
+  const dir = await mkdtemp(join(tmpdir(), 'thestralui-css-contract-'))
+  try {
+    const file = join(dir, 'theme.css')
+    await writeFile(file, css)
+    await inspect(file)
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+}
+
+test('S-26 detects an edited artifact after regenerating the fixture config', async () => {
+  const config = resolve('code/tests/next-turbopack/thestralui.config.ts')
+  const css = emit('artifact', config)
+  await withSheet(css, async (file) => {
+    const regenerated = emit('artifact', config)
+    const inspect = async () => drift(file, await readFile(file, 'utf8'), regenerated)
+    expect(drift(file, await readFile(file, 'utf8'), regenerated)).toBeEmpty()
+    const clean = await runCanaryProbe(inspect)
+    await writeFile(file, css + '\n.stale { color: red }')
+    const seeded = await inspect()
+    expect(drift(file, await readFile(file, 'utf8'), regenerated)[0].rule).toBe(
+      'generated-output-drift'
+    )
+    proveGateRejection(
+      'styling-and-scope-generated',
+      clean,
+      await runCanaryProbe(() => seeded),
+      /generated-output-drift/
+    )
+  })
+})
+
+test('S-27 catches a rule escaping the layer through a media block', async () => {
+  const css =
+    '@import "controls.css" layer(thestralui); @media screen { @layer thestralui { .button { color: white } } }'
+  await withSheet(css, async (file) => {
+    const inspect = async () => layerFindings(file, await readFile(file, 'utf8'))
+    expect(layerFindings(file, await readFile(file, 'utf8'))).toBeEmpty()
+    const clean = await runCanaryProbe(inspect)
+    await writeFile(file, css + '@media screen { .leaked { color: red } }')
+    const seeded = await inspect()
+    expect(layerFindings(file, await readFile(file, 'utf8'))[0].rule).toBe(
+      'css-outside-thestralui-layer'
+    )
+    proveGateRejection(
+      'styling-and-scope-layers',
+      clean,
+      await runCanaryProbe(() => seeded),
+      /css-outside-thestralui-layer/
+    )
+    await writeFile(file, '@import "layer(thestralui).css";')
+    expect(layerFindings(file, await readFile(file, 'utf8'))[0].rule).toBe(
+      'css-outside-thestralui-layer'
+    )
+  })
+})
+
+test('the generated CSS registry leaves SVG paint registered on the common style path', async () => {
+  const { cssStyleProps } = await import('../../code/core/helpers/src/cssStyleProps')
+  const { stylePropsAll } = await import('../../code/core/helpers/src/validStyleProps')
+  for (const key of ['fill', 'stroke', 'strokeWidth'] as const) {
+    expect(key in cssStyleProps).toBe(false)
+    expect(stylePropsAll[key]).toBe(true)
+  }
+})
+
+test('T-46 catches a wrong scheme value and a native face in web CSS', async () => {
+  const css = `:root { --token: #fff; --color: var(--token) }
+    :root.t_light { --color: var(--token) }
+    :root.t_dark { --color: #000 }
+    @media (prefers-color-scheme: dark) { :root { --color: #000 } }`
+  const browser = await launchChromium()
+  try {
+    const page = await browser.newPage()
+    const runtime = {
+      tokens: { '--token': '#fff' },
+      themes: { light: { '--color': '#fff' }, dark: { '--color': '#000' } },
+      classes: {},
+      nativeFace: 'NativeFaceProbe',
+    }
+    await withSheet(css, async (file) => {
+      const inspect = async () =>
+        parityFindings(page, file, { ...runtime, css: await readFile(file, 'utf8') })
+      expect(await inspect()).toBeEmpty()
+      const clean = await runCanaryProbe(inspect)
+      await writeFile(
+        file,
+        css + ':root.t_dark { --color: #888; --f-face: NativeFaceProbe }'
+      )
+      const findings = await inspect()
+      proveGateRejection(
+        'styling-and-scope-css-parity',
+        clean,
+        await runCanaryProbe(() => findings),
+        /css-runtime-value/
+      )
+      expect(findings.map((v) => v.rule).sort()).toEqual([
+        'css-runtime-value',
+        'css-runtime-value',
+        'native-face-in-web-css',
+      ])
+      expect(findings.find((v) => v.rule === 'css-runtime-value')?.snippet).toContain(
+        'explicit light OS dark --color'
+      )
+      await writeFile(
+        file,
+        css.replace(':root.t_light { --color: var(--token) }', '') +
+          '@media (prefers-color-scheme: dark) { :root { --token: #f00 } }'
+      )
+      const opposite = await inspect()
+      expect(
+        opposite.some((v) => v.snippet.startsWith('explicit dark OS light --color'))
+      ).toBe(true)
+      expect(
+        opposite.some((v) => v.snippet.startsWith('system dark tokens --token'))
+      ).toBe(true)
+    })
+  } finally {
+    await browser.close()
+  }
+})

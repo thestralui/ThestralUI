@@ -146,9 +146,12 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
   const p = profiles.find((p) => p.id === id)
   assert.ok(p, 'Expected standard or low-end')
   assert.ok(evidence, 'Provide an evidence directory')
-  const packed = process.env.W12_PACKED_CONSUMER
+  const packed = process.env.NATIVE_CROSS_PLATFORM_PACKED_CONSUMER
   if (!hardwareOnly)
-    assert.ok(packed, 'Supply the prepared W12_PACKED_CONSUMER for the native smoke')
+    assert.ok(
+      packed,
+      'Supply the prepared NATIVE_CROSS_PLATFORM_PACKED_CONSUMER for the native smoke'
+    )
   const dir = resolve(evidence, id)
   mkdirSync(dir, { recursive: true })
   for (const result of [
@@ -250,7 +253,7 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
   const bootEnv = { ...env, ANDROID_AVD_HOME: home, DETOX_AVD_NAME: name }
   const avd = join(home, name + '.avd')
   try {
-    const adbKey = process.env.STUDIO_W12_ADB_KEY
+    const adbKey = process.env.STUDIO_NATIVE_CROSS_PLATFORM_ADB_KEY
     if (consolePort && adbKey) {
       symlinkSync(adbKey, join(home, 'adbkey'))
       symlinkSync(adbKey + '.pub', join(home, 'adbkey.pub'))
@@ -440,18 +443,18 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
             env: {
               ...bootEnv,
               ANDROID_SERIAL: serial,
-              W12_ANDROID_SERIAL: serial,
-              W12_ANDROID_AVD: name,
-              W12_PROFILE: id,
-              W12_EVIDENCE_DIR: dir,
-              W12_JOURNEY: journey,
-              W12_EMBEDDED_FIXTURES: '1',
+              NATIVE_CROSS_PLATFORM_ANDROID_SERIAL: serial,
+              NATIVE_CROSS_PLATFORM_ANDROID_AVD: name,
+              NATIVE_CROSS_PLATFORM_PROFILE: id,
+              NATIVE_CROSS_PLATFORM_EVIDENCE_DIR: dir,
+              NATIVE_CROSS_PLATFORM_JOURNEY: journey,
+              NATIVE_CROSS_PLATFORM_EMBEDDED_FIXTURES: '1',
             },
             stdio: 'inherit',
           }
         )
       }
-      // Full functional suite excludes the W13 timing benchmark requested separately.
+      // Full functional suite excludes the native timing benchmark requested separately.
       const failures: Error[] = []
       const attempt = (task: () => void) => {
         try {
@@ -485,7 +488,7 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
           '--testMatch',
           '**/AndroidInteraction.android.ts',
           '--runTestsByPath',
-          'e2e/w12/AndroidInteraction.android.ts',
+          'e2e/native-cross-platform/AndroidInteraction.android.ts',
         ])
       )
       for (const journey of ['workspace-light', 'appearance-light', 'appearance-dark']) {
@@ -495,8 +498,15 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
             journey === 'workspace-light' ? '1.0' : '2.0'
           )
           assert.equal(shell('pm', 'clear', appId), 'Success')
-          tests(journey, ['--runTestsByPath', 'e2e/W12Appearance.w12.ts'], journey)
-          const maestro = process.env.W12_MAESTRO_BIN
+          tests(
+            journey,
+            [
+              '--runTestsByPath',
+              'e2e/NativeCrossPlatformAppearance.native-cross-platform.ts',
+            ],
+            journey
+          )
+          const maestro = process.env.NATIVE_CROSS_PLATFORM_MAESTRO_BIN
           assert.ok(maestro, 'Missing verified Maestro executable')
           run(maestro, [
             '--device',
@@ -508,7 +518,7 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
             'JUNIT',
             '--output',
             join(dir, journey + '.xml'),
-            '.maestro/flows/w12-appearance.yaml',
+            '.maestro/flows/native-cross-platform-appearance.yaml',
           ])
         })
       }

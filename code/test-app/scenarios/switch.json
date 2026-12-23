@@ -1,6 +1,6 @@
 {
   "id": "switch.toggle",
-  "fixture": "W12Switch",
+  "fixture": "NativeCrossPlatformSwitch",
   "steps": [
     {
       "expect": "checked",

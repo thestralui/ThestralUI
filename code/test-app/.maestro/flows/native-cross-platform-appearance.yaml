@@ -1,0 +1,19 @@
+appId: com.thestralui.thestraluitestapp
+name: OS appearance and scaled workspace text
+---
+- launchApp:
+    arguments:
+      directUseCase: NativeCrossPlatformAppearance
+- assertVisible:
+    id: native-cross-platform-appearance
+    text: ${APPEARANCE}
+- assertVisible:
+    id: native-cross-platform-layout
+    text: Complete description
+- scrollUntilVisible:
+    element:
+      id: native-cross-platform-confirm
+- tapOn:
+    id: native-cross-platform-confirm
+- assertVisible:
+    id: native-cross-platform-confirmed

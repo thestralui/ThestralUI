@@ -190,7 +190,8 @@ export function assertNamedField(platform: 'android' | 'ios', nodes: Attributes[
     platform === 'android'
       ? node.class === 'android.widget.EditText' &&
         node['content-desc'] === 'Workspace name'
-      : node['resource-id'] === 'w12-field' && node.accessibilityText === 'Workspace name'
+      : node['resource-id'] === 'native-cross-platform-field' &&
+        node.accessibilityText === 'Workspace name'
   )
   assert.equal(inputs.length, 1, 'expected one control named by its sibling label')
   assert.equal(String(inputs[0].enabled), 'true', 'field must be enabled')

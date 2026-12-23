@@ -75,7 +75,7 @@ test('P-34 preserves an already tight ceiling when recording an improvement', as
 })
 
 test('P-34 rejects raised or removed budgets, even when the candidate fits its new limit', async () => {
-  const temp = await mkdtemp(join(tmpdir(), 'w08-budget-policy-'))
+  const temp = await mkdtemp(join(tmpdir(), 'performance-budgets-budget-policy-'))
   try {
     const base = join(temp, 'base')
     const candidate = join(temp, 'candidate')
@@ -90,8 +90,8 @@ test('P-34 rejects raised or removed budgets, even when the candidate fits its n
       join(import.meta.dir, gate + '.gate.ts'),
       join(candidate, 'scripts/gates', gate + '.gate.ts')
     )
-    const env: NodeJS.ProcessEnv = { ...process.env, W08_BASE_DIR: base }
-    delete env.W08_BASE_REF
+    const env: NodeJS.ProcessEnv = { ...process.env, PERFORMANCE_BUDGETS_BASE_DIR: base }
+    delete env.PERFORMANCE_BUDGETS_BASE_REF
     delete env.GITHUB_ACTIONS
     const run = () => runFixtureGate(candidate, [gate], env)
     await writeFile(

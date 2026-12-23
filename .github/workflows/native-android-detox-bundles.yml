@@ -220,7 +220,7 @@ jobs:
       - name: Start Android Emulator and Run Tests
         id: android-tests
         env:
-          W07_DETOX_REPORT: ${{ runner.temp }}/detox-android.json
+          TEST_INTEGRITY_DETOX_REPORT: ${{ runner.temp }}/detox-android.json
         uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a # v2.37.0
         with:
           api-level: 31
@@ -262,7 +262,7 @@ jobs:
             adb shell dumpsys window | grep -E "mAwake|mScreenOn" || true
 
             # Let Detox handle APK installation and ADB reverse setup via reversePorts config
-            bun ../../scripts/gates/test-reports.gate.ts capture "$W07_DETOX_REPORT"
+            bun ../../scripts/gates/test-reports.gate.ts capture "$TEST_INTEGRITY_DETOX_REPORT"
             ./run-detox-android-ci.sh
 
       - name: Validate Android first-attempt reports

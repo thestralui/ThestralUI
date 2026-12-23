@@ -3,7 +3,7 @@ import { chromium, firefox, webkit, type FullConfig } from '@playwright/test'
 const engines = { chromium, firefox, webkit }
 
 export function browserMatrixProjects(): Record<string, keyof typeof engines> {
-  return process.env.W09_CHROMIUM_ONLY === '1'
+  return process.env.VISUAL_REGRESSION_CHROMIUM_ONLY === '1'
     ? { default: 'chromium' }
     : { default: 'chromium', firefox: 'firefox', 'behavior-webkit': 'webkit' }
 }

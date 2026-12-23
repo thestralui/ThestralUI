@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { by, device, element, expect, waitFor } from 'detox'
 import { safeLaunchApp, withSync } from './utils/detox'
-import { readDeviceHierarchy } from './utils/w12Hierarchy'
+import { readDeviceHierarchy } from './utils/nativeCrossPlatformHierarchy'
 
 const target = (id: string) => element(by.id(id))
 

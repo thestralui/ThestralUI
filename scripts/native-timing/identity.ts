@@ -37,8 +37,8 @@ export function probeBlobs(root: string) {
   ])
     paths.push('scripts/native-timing/' + f)
   paths.push(
-    '.github/scripts/studio-w13-inventory/serve.py',
-    '.github/scripts/studio-w13-inventory/timing-state.c'
+    '.github/scripts/studio-native-timing-budgets-inventory/serve.py',
+    '.github/scripts/studio-native-timing-budgets-inventory/timing-state.c'
   )
   return Object.fromEntries(
     paths.map((path) => {

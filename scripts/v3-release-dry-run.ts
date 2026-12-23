@@ -693,7 +693,8 @@ async function main(): Promise<void> {
   )
 
   if (options.releasePreview) {
-    const { verifyReleaseSurfaces } = await import('./gates/w03-api.gate')
+    const { verifyReleaseSurfaces } =
+      await import('./gates/api-public-contracts-api.gate')
     verifyReleaseSurfaces(
       ordered.map((pkg) => ({
         name: pkg.name,

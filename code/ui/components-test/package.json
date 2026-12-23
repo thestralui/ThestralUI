@@ -14,10 +14,10 @@
     "test:native": "THESTRALUI_TARGET=native vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts *.native.test.tsx",
     "test:android": "TEST_NATIVE_PLATFORM=android THESTRALUI_TARGET=native vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts *.android.test.tsx",
     "test": "bun run check:types && bun run test:native && bun run test:android",
-    "test:w10": "bun run test:w10:web && bun run test:w10:native && bun run test:w10:android",
-    "test:w10:web": "DISABLE_REACT_NATIVE=1 TEST_ENVIRONMENT=jsdom THESTRALUI_TARGET=web vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts W10FieldSemantics.web.test.tsx W10DialogReturn.web.test.tsx ReducedMotion.web.test.tsx ToastLiveRegion.web.test.tsx",
-    "test:w10:native": "THESTRALUI_TARGET=native vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts W10DialogReturn.native.test.tsx ReducedMotion.native.test.tsx",
-    "test:w10:android": "TEST_NATIVE_PLATFORM=android THESTRALUI_TARGET=native vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts ToastLiveRegion.android.test.tsx"
+    "test:a11y": "bun run test:a11y:web && bun run test:a11y:native && bun run test:a11y:android",
+    "test:a11y:web": "DISABLE_REACT_NATIVE=1 TEST_ENVIRONMENT=jsdom THESTRALUI_TARGET=web vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts A11yFieldSemantics.web.test.tsx A11yDialogReturn.web.test.tsx ReducedMotion.web.test.tsx ToastLiveRegion.web.test.tsx",
+    "test:a11y:native": "THESTRALUI_TARGET=native vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts A11yDialogReturn.native.test.tsx ReducedMotion.native.test.tsx",
+    "test:a11y:android": "TEST_NATIVE_PLATFORM=android THESTRALUI_TARGET=native vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts ToastLiveRegion.android.test.tsx"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.6.3",

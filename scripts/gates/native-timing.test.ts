@@ -11,7 +11,7 @@ test('the native timing gate rejects a probe that changed without remeasuring', 
       'code/test-app/perf',
       'code/test-app/e2e/android-profiles.json',
       'scripts/native-timing',
-      '.github/scripts/studio-w13-inventory',
+      '.github/scripts/studio-native-timing-budgets-inventory',
       'gates/baselines/native-timing.json',
     ]) {
       await mkdir(join(root, entry, '..'), { recursive: true })
@@ -19,7 +19,11 @@ test('the native timing gate rejects a probe that changed without remeasuring', 
     }
     await symlink(resolve('node_modules'), join(root, 'node_modules'))
     // offline mode: no evidence directory and no base ref, as in a plain checkout
-    const { W13_BASE_REF: _base, W13_EVIDENCE_DIR: _evidence, ...env } = process.env
+    const {
+      NATIVE_TIMING_BUDGETS_BASE_REF: _base,
+      NATIVE_TIMING_BUDGETS_EVIDENCE_DIR: _evidence,
+      ...env
+    } = process.env
     const before = runFixtureGate(root, [name], env)
     await appendFile(join(root, 'code/test-app/perf/FrameFixture.tsx'), '\n// edited\n')
     const after = runFixtureGate(root, [name], env)

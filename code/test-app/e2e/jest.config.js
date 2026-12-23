@@ -11,7 +11,9 @@ module.exports = {
   roots: ['<rootDir>/e2e'],
   testMatch: [
     '<rootDir>/e2e/**/*.test.ts',
-    ...(process.env.W12_JOURNEY ? ['<rootDir>/e2e/*.w12.ts'] : []),
+    ...(process.env.NATIVE_CROSS_PLATFORM_JOURNEY
+      ? ['<rootDir>/e2e/*.native-cross-platform.ts']
+      : []),
   ],
   testTimeout: 180000, // 3 minutes for CI environments with slow emulators
   maxWorkers,
@@ -19,12 +21,12 @@ module.exports = {
   globalTeardown: 'detox/runners/jest/globalTeardown',
   reporters: [
     'detox/runners/jest/reporter',
-    ...(process.env.W07_DETOX_REPORT
+    ...(process.env.TEST_INTEGRITY_DETOX_REPORT
       ? [
           [
             'jest-junit',
             {
-              outputFile: process.env.W07_DETOX_REPORT + '.xml',
+              outputFile: process.env.TEST_INTEGRITY_DETOX_REPORT + '.xml',
               ancestorSeparator: ' > ',
               titleTemplate: ({ classname, title }) =>
                 [classname, title].filter(Boolean).join(' > '),

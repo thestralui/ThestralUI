@@ -13,13 +13,15 @@ export const bandLimits = {
 
 // A history-free handover can supply its reviewed predecessor as a directory.
 export function readBaseBudget(path: string): unknown | undefined {
-  const directory = process.env.W08_BASE_DIR
-  const revision = process.env.W08_BASE_REF
+  const directory = process.env.PERFORMANCE_BUDGETS_BASE_DIR
+  const revision = process.env.PERFORMANCE_BUDGETS_BASE_REF
   if (directory) {
     if (revision || process.env.GITHUB_ACTIONS)
-      throw Error('Use W08_BASE_DIR only for a local comparison without W08_BASE_REF')
+      throw Error(
+        'Use PERFORMANCE_BUDGETS_BASE_DIR only for a local comparison without PERFORMANCE_BUDGETS_BASE_REF'
+      )
     if (!statSync(directory).isDirectory())
-      throw Error(`Invalid W08_BASE_DIR: ${directory}`)
+      throw Error(`Invalid PERFORMANCE_BUDGETS_BASE_DIR: ${directory}`)
     try {
       return JSON.parse(readFileSync(join(directory, path), 'utf8'))
     } catch (error) {
@@ -28,7 +30,7 @@ export function readBaseBudget(path: string): unknown | undefined {
     }
   }
   if (process.env.GITHUB_ACTIONS && !revision)
-    throw Error('Missing CI comparison revision W08_BASE_REF')
+    throw Error('Missing CI comparison revision PERFORMANCE_BUDGETS_BASE_REF')
   const ref = revision ?? 'HEAD'
   const git = spawnSync(
     'git',
@@ -51,6 +53,6 @@ export function readBaseBudget(path: string): unknown | undefined {
   )
     return undefined
   throw Error(
-    `Cannot read budget from ${ref}: ${message}. For a history-free checkout, supply W08_BASE_DIR.`
+    `Cannot read budget from ${ref}: ${message}. For a history-free checkout, supply PERFORMANCE_BUDGETS_BASE_DIR.`
   )
 }

@@ -108,11 +108,20 @@ export function verifyParity(root: string, evidence: string) {
       assert.equal(hardware.id, profile, 'Evidence came from another Android profile')
       assert.match(hardware.name, new RegExp('^thestralui-' + profile + '-'))
     }
-    requireExecuted(expected, suiteReport(join(dir, 'detox.json'), 'W12Scenarios.w12.ts'))
+    requireExecuted(
+      expected,
+      suiteReport(
+        join(dir, 'detox.json'),
+        'NativeCrossPlatformScenarios.native-cross-platform.ts'
+      )
+    )
     for (const journey of journeys) {
       requireExecuted(
         [journey],
-        suiteReport(join(dir, journey + '.json'), 'W12Appearance.w12.ts')
+        suiteReport(
+          join(dir, journey + '.json'),
+          'NativeCrossPlatformAppearance.native-cross-platform.ts'
+        )
       )
     }
   }

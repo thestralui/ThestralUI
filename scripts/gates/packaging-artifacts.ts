@@ -17,7 +17,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { globSync } from 'glob'
 import type { Violation } from '../lib/exceptions'
-import { packNpmWorkspaces } from './w14/npm-pack'
+import { packNpmWorkspaces } from './pkg-integrity/npm-pack'
 
 interface Artifact {
   name: string

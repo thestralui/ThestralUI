@@ -5,7 +5,7 @@
       "entry": [
         "scripts/*.{ts,js}",
         "scripts/gates/*.gate.ts",
-        "scripts/gates/w05-*.gate.ts",
+        "scripts/gates/styling-and-scope-*.gate.ts",
         "scripts/gates/native-lanes.gate.ts"
       ],
       "project": [

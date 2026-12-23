@@ -43,7 +43,7 @@ allprojects { project ->
                     throw new GradleException('Expected one React Native architecture entry point')
                 }
                 entry.write(source.replace(startup,
-                    'com.thestralui.thestraluitestapp.W12NativeFeatures.load();'), 'UTF-8')
+                    'com.thestralui.thestraluitestapp.NativeCrossPlatformFeatures.load();'), 'UTF-8')
             }
         }
     }

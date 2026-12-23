@@ -38,12 +38,12 @@ async function main() {
       signal: AbortSignal.timeout(120_000),
     })
     if (!page.ok || !(await page.text()).includes('id="root"'))
-      throw Error('The W07 test-app fixture did not serve its root page')
+      throw Error('The test-integrity test app did not serve its root page')
     if (!interrupted) {
       const [command, ...args] = process.argv.slice(2)
       child = spawn(command, args, {
         cwd,
-        env: { ...env, W07_TEST_APP_ORIGIN: origin },
+        env: { ...env, TEST_INTEGRITY_TEST_APP_ORIGIN: origin },
         detached: true,
         stdio: 'inherit',
       })

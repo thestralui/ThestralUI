@@ -14,7 +14,7 @@ import { proveGateRejection, runCanaryProbe } from './self-test'
 import { compare } from '../lib/exceptions'
 
 test('installs Detox instrumentation once in the pinned Expo Android template', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'w10-expo-'))
+  const dir = await mkdtemp(join(tmpdir(), 'a11y-device-targets-expo-'))
   const template = join(import.meta.dir, '../../node_modules/expo/template.tgz')
   const setup = join(
     import.meta.dir,
@@ -52,7 +52,7 @@ test('installs Detox instrumentation once in the pinned Expo Android template', 
 })
 
 test('Actions importer requires the current nine measured frames and rechecks the platform threshold', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'w10-device-self-test-'))
+  const dir = await mkdtemp(join(tmpdir(), 'a11y-device-targets-device-self-test-'))
   const receipt: DeviceFrames = {
     platform: 'ios',
     pixelsPerUnit: 1,
@@ -110,10 +110,10 @@ test('Actions importer requires the current nine measured frames and rechecks th
           stderr: 'pipe',
           env: {
             ...process.env,
-            W10_DEVICE_IMPORT_DIR: receiptDir,
+            A11Y_DEVICE_TARGETS_IMPORT_DIR: receiptDir,
             GITHUB_ACTIONS: 'true',
             GITHUB_SHA: receipt.sha,
-            W10_CHECKOUT_SHA: receipt.sha,
+            A11Y_DEVICE_TARGETS_CHECKOUT_SHA: receipt.sha,
             GITHUB_RUN_ID: receipt.runId,
             GITHUB_RUN_ATTEMPT: receipt.runAttempt,
           },

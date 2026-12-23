@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 import { ANIMATION_DRIVERS } from './tests/test-utils'
 
 const port = process.env.PORT || '9000'
-const sharedApp = process.env.W07_TEST_APP_ORIGIN
+const sharedApp = process.env.TEST_INTEGRITY_TEST_APP_ORIGIN
 const browserChannel = process.env.PLAYWRIGHT_CHANNEL
 const chromiumUse = {
   channel: browserChannel || 'chromium',
@@ -26,7 +26,7 @@ export default defineConfig({
   // Look for test files in the "tests" directory, relative to this configuration file.
   testDir: 'tests',
   reporter: [['list']],
-  globalSetup: process.env.W09_BROWSER_GATE
+  globalSetup: process.env.VISUAL_REGRESSION_BROWSER_GATE
     ? require.resolve('./browser-matrix-setup')
     : undefined,
 

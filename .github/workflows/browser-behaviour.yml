@@ -7,12 +7,12 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: gates-w15-${{ github.event.pull_request.number || github.ref }}
+  group: gates-browser-behaviour-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   changes:
-    name: W15 changes
+    name: Browser behaviour changes
     uses: ./.github/workflows/ci-code-changes.yml
 
   gates:

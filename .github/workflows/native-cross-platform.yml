@@ -14,7 +14,7 @@ defaults:
   run:
     shell: native-shell {0}
 concurrency:
-  group: gates-w12-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: gates-native-cross-platform-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -42,8 +42,8 @@ jobs:
       - run: bunx --no-install playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium firefox webkit
       - run: bun run gates:native-cross-platform
         env:
-          W12_LANE: web
-          W12_HOST_BROWSERS: "1"
+          NATIVE_CROSS_PLATFORM_LANE: web
+          NATIVE_CROSS_PLATFORM_HOST_BROWSERS: "1"
   native:
     needs: gates
     strategy:
@@ -84,8 +84,8 @@ jobs:
       - name: Set up Java and the selected Android image
         if: runner.environment == 'self-hosted'
         env:
-          W12_IMAGE: ${{ matrix.image }}
-        run: source .github/scripts/studio-android-tools.sh "$W12_IMAGE"
+          NATIVE_CROSS_PLATFORM_IMAGE: ${{ matrix.image }}
+        run: source .github/scripts/studio-android-tools.sh "$NATIVE_CROSS_PLATFORM_IMAGE"
       - name: Select Xcode for the iPhone
         if: matrix.profile == 'ios'
         run: bash .github/scripts/studio-xcode.sh 26.3
@@ -94,7 +94,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          export GEM_HOME="$RUNNER_TEMP/w12-gems" GEM_PATH="$RUNNER_TEMP/w12-gems"
+          export GEM_HOME="$RUNNER_TEMP/native-cross-platform-gems" GEM_PATH="$RUNNER_TEMP/native-cross-platform-gems"
           gem install cocoapods --version 1.16.2 --no-document
           echo "GEM_HOME=$GEM_HOME" >> "$GITHUB_ENV"
           echo "GEM_PATH=$GEM_PATH" >> "$GITHUB_ENV"
@@ -103,42 +103,42 @@ jobs:
       - name: Verify the offline Maestro canaries before boot
         run: |
           curl -fsSL https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.4.0/maestro.zip -o "$RUNNER_TEMP/maestro.zip"
-          W12_LANE=maestro W12_MAESTRO_ZIP="$RUNNER_TEMP/maestro.zip" W12_MAESTRO_DIR="$RUNNER_TEMP/w12-maestro" bun run gates:native-cross-platform
-          cli="$RUNNER_TEMP/w12-maestro/maestro/bin/maestro"
+          NATIVE_CROSS_PLATFORM_LANE=maestro NATIVE_CROSS_PLATFORM_MAESTRO_ZIP="$RUNNER_TEMP/maestro.zip" NATIVE_CROSS_PLATFORM_MAESTRO_DIR="$RUNNER_TEMP/native-cross-platform-maestro" bun run gates:native-cross-platform
+          cli="$RUNNER_TEMP/native-cross-platform-maestro/maestro/bin/maestro"
           if [[ "$RUNNER_OS" == macOS && "$RUNNER_ENVIRONMENT" == self-hosted ]]; then
-            echo "W12_MAESTRO_CLI=$cli" >> "$GITHUB_ENV"
-            echo "W12_MAESTRO_BIN=$GITHUB_WORKSPACE/.github/scripts/studio-w12-maestro.sh" >> "$GITHUB_ENV"
+            echo "NATIVE_CROSS_PLATFORM_MAESTRO_CLI=$cli" >> "$GITHUB_ENV"
+            echo "NATIVE_CROSS_PLATFORM_MAESTRO_BIN=$GITHUB_WORKSPACE/.github/scripts/studio-native-cross-platform-maestro.sh" >> "$GITHUB_ENV"
           else
-            echo "W12_MAESTRO_BIN=$cli" >> "$GITHUB_ENV"
+            echo "NATIVE_CROSS_PLATFORM_MAESTRO_BIN=$cli" >> "$GITHUB_ENV"
           fi
       - name: Prepare the isolated packed consumer
         run: |
           # The G1 dry run only writes under Node's temporary directory (TMPDIR on the Studio).
-          stage=$(mktemp -d "$(node -p 'require("node:os").tmpdir()')/thestralui-w12-XXXXXX")
+          stage=$(mktemp -d "$(node -p 'require("node:os").tmpdir()')/thestralui-native-cross-platform-XXXXXX")
           bun scripts/v3-release-dry-run.ts --packages @thestralui/button,@thestralui/checkbox,@thestralui/switch,@thestralui/config --pack-only --out-dir "$stage/pack"
           bun scripts/native-lanes/packed.ts prepare "$stage/pack"
-          echo "W12_PACKED_CONSUMER=$stage/pack/device-consumer" >> "$GITHUB_ENV"
+          echo "NATIVE_CROSS_PLATFORM_PACKED_CONSUMER=$stage/pack/device-consumer" >> "$GITHUB_ENV"
         env:
-          W12_LANE: ${{ matrix.profile }}
+          NATIVE_CROSS_PLATFORM_LANE: ${{ matrix.profile }}
       - name: Run the device suite and packed smoke
         run: |
-          if [[ "$W12_LANE" == ios || "$RUNNER_ENVIRONMENT" == github-hosted ]]; then
+          if [[ "$NATIVE_CROSS_PLATFORM_LANE" == ios || "$RUNNER_ENVIRONMENT" == github-hosted ]]; then
             bun run gates:native-cross-platform
           else
-            bash .github/scripts/studio-adb.sh "$ADB_PORT" "w12-$W12_LANE" bun run gates:native-cross-platform
+            bash .github/scripts/studio-adb.sh "$ADB_PORT" "native-cross-platform-$NATIVE_CROSS_PLATFORM_LANE" bun run gates:native-cross-platform
           fi
         env:
           ADB_PORT: ${{ matrix.adb_port }}
           STUDIO_ANDROID_CONSOLE_PORT: ${{ runner.environment == 'self-hosted' && matrix.console_port || '' }}
           STUDIO_IOS_ONLY: ${{ matrix.profile == 'ios' && '1' || '' }}
-          W12_LANE: ${{ matrix.profile }}
-          W12_EVIDENCE_DIR: ${{ runner.temp }}/w12
+          NATIVE_CROSS_PLATFORM_LANE: ${{ matrix.profile }}
+          NATIVE_CROSS_PLATFORM_EVIDENCE_DIR: ${{ runner.temp }}/native-cross-platform
           DETOX_METRO_PORT: "8099"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: w12-${{ matrix.profile }}
-          path: ${{ runner.temp }}/w12/${{ matrix.profile }}/
+          name: native-cross-platform-${{ matrix.profile }}
+          path: ${{ runner.temp }}/native-cross-platform/${{ matrix.profile }}/
           if-no-files-found: error
   parity:
     needs:
@@ -153,12 +153,12 @@ jobs:
       - uses: ./.github/actions/studio-install
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          pattern: w12-*
-          path: ${{ runner.temp }}/w12
+          pattern: native-cross-platform-*
+          path: ${{ runner.temp }}/native-cross-platform
       - name: Compare executed scenarios and journeys on all three profiles
         run: |
-          for profile in ios standard low-end; do mv "$W12_EVIDENCE_DIR/w12-$profile" "$W12_EVIDENCE_DIR/$profile"; done
+          for profile in ios standard low-end; do mv "$NATIVE_CROSS_PLATFORM_EVIDENCE_DIR/native-cross-platform-$profile" "$NATIVE_CROSS_PLATFORM_EVIDENCE_DIR/$profile"; done
           bun run gates:native-cross-platform
         env:
-          W12_LANE: parity
-          W12_EVIDENCE_DIR: ${{ runner.temp }}/w12
+          NATIVE_CROSS_PLATFORM_LANE: parity
+          NATIVE_CROSS_PLATFORM_EVIDENCE_DIR: ${{ runner.temp }}/native-cross-platform

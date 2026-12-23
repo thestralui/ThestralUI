@@ -1,6 +1,6 @@
 {
   "id": "list-item.reading-order",
-  "fixture": "W12ListItem",
+  "fixture": "NativeCrossPlatformListItem",
   "steps": [
     {
       "expect": "before",

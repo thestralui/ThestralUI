@@ -1,6 +1,6 @@
 {
   "id": "slider.named-control",
-  "fixture": "W12Slider",
+  "fixture": "NativeCrossPlatformSlider",
   "steps": [
     {
       "expect": "visible",

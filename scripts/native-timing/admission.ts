@@ -17,8 +17,9 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { contenders, groupLeftovers } from './process-state'
 export { contenders, groupLeftovers } from './process-state'
 
-const studioReader = '/Users/AI-Test/bs-test/a107/ops/studio-tools/w13/timing-state'
-const useStudioReader = () => process.env.STUDIO_W13_INVENTORY === '1'
+const studioReader =
+  '/Users/AI-Test/bs-test/a107/ops/studio-tools/native-timing-budgets/timing-state'
+const useStudioReader = () => process.env.STUDIO_NATIVE_TIMING_BUDGETS_INVENTORY === '1'
 
 export function save(path: string, record: unknown) {
   writeFileSync(path + '.partial', JSON.stringify(record, null, 2) + '\n')
@@ -217,8 +218,8 @@ export async function reserved<T>(
   run: () => Promise<T>,
   // Every checkout on the Studio shares one fixed reservation path.
   lock = existsSync('/Users/AI-Test/bs-test/a107/tmp')
-    ? '/Users/AI-Test/bs-test/a107/tmp/thestralui-w13-timing.lock'
-    : '/tmp/thestralui-w13-timing.lock'
+    ? '/Users/AI-Test/bs-test/a107/tmp/thestralui-native-timing-budgets.lock'
+    : '/tmp/thestralui-native-timing-budgets.lock'
 ) {
   mkdirSync(dir, { recursive: false })
   const claim = {

@@ -324,8 +324,11 @@ async function measure() {
 try {
   const result = JSON.stringify(await measure()) + '\n'
   // Gate self-tests run this worker against temporary package trees.
-  if (process.env.W08_SIZE_REPORT && root === resolve(import.meta.dirname, '../..'))
-    writeFileSync(process.env.W08_SIZE_REPORT, result)
+  if (
+    process.env.PERFORMANCE_BUDGETS_SIZE_REPORT &&
+    root === resolve(import.meta.dirname, '../..')
+  )
+    writeFileSync(process.env.PERFORMANCE_BUDGETS_SIZE_REPORT, result)
   process.stdout.write(result)
 } finally {
   rmSync(stage, { recursive: true, force: true })

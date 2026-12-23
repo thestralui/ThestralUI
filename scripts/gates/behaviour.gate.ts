@@ -43,7 +43,7 @@ export default {
       )
     }
     const notes = ['Web and native contract suites passed, including seeded regressions.']
-    const project = process.env.W15_BROWSER_PROJECT
+    const project = process.env.BROWSER_BEHAVIOUR_PROJECT
     if (project) {
       execFileSync(
         'bun',
@@ -57,7 +57,7 @@ export default {
       notes.push(`Headless Playwright contracts passed (${project}).`)
     } else {
       notes.push(
-        'Browser contracts run in the provisioned CI job. Set W15_BROWSER_PROJECT to chromium, webkit, firefox or all on a browser host.'
+        'Browser contracts run in the provisioned CI job. Set BROWSER_BEHAVIOUR_PROJECT to chromium, webkit, firefox or all on a browser host.'
       )
     }
     return {

@@ -88,15 +88,15 @@ jobs:
         working-directory: code/test-app
         env:
           SHARD_FILES: ${{ matrix.shard.test_files }}
-          W07_DETOX_REPORT: ${{ runner.temp }}/detox-ios.json
+          TEST_INTEGRITY_DETOX_REPORT: ${{ runner.temp }}/detox-ios.json
           DETOX_IOS_APP_PATH: ${{ runner.temp }}/thestraluitestapp.app
         run: |
           xcrun simctl --set "$SIM_SET" install "$SIM_DEVICE_ID" "$DETOX_IOS_APP_PATH"
           xcrun simctl --set "$SIM_SET" get_app_container "$SIM_DEVICE_ID" com.thestralui.thestraluitestapp app
-          bun ../../scripts/gates/test-reports.gate.ts capture "$W07_DETOX_REPORT"
+          bun ../../scripts/gates/test-reports.gate.ts capture "$TEST_INTEGRITY_DETOX_REPORT"
           read -ra files <<< "$SHARD_FILES"
           detox=(bun run ../packages/native-ci/src/run-detox-ios.ts --project-root "$PWD" --record-logs failing --retries 0 "${files[@]}")
-          # Detox serves Metro on 9034, the port the Maestro, Expo Go and W10 lanes use on the other
+          # Detox serves Metro on 9034, the port the Maestro, Expo Go and a11y-device-targets lanes use on the other
           # Mac runner, so the Studio runs every 9034 user under the same lock.
           if [[ -n ${A107:-} ]]; then
             bash ../../.github/scripts/studio-maestro-reap.sh

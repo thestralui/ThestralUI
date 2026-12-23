@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: gates-w04-${{ github.event.pull_request.number || github.ref }}
+  group: gates-arch-boundaries-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:

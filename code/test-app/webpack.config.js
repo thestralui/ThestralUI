@@ -9,8 +9,8 @@ const NODE_ENV = process.env.NODE_ENV || 'development'
 const isProduction = NODE_ENV === 'production'
 // Browser CI opens a fresh page for each case and never edits the running application.
 const liveReload = !process.env.CI && process.env.TEST_APP_LIVE_EDITING !== '0'
-const w12Web = process.env.W12_LANE === 'web'
-const compactW12 = w12Web && isProduction
+const nativeCrossPlatformWeb = process.env.NATIVE_CROSS_PLATFORM_LANE === 'web'
+const compactNativeCrossPlatform = nativeCrossPlatformWeb && isProduction
 
 const boolVals = {
   true: true,
@@ -25,11 +25,11 @@ module.exports = {
   stats: 'normal', // 'detailed'
   mode: NODE_ENV,
   entry: ['./src/index.tsx'],
-  devtool: compactW12 ? false : 'cheap-module-source-map',
+  devtool: compactNativeCrossPlatform ? false : 'cheap-module-source-map',
   optimization: {
     concatenateModules: false,
-    minimize: compactW12,
-    ...(compactW12 && {
+    minimize: compactNativeCrossPlatform,
+    ...(compactNativeCrossPlatform && {
       minimizer: [new EsbuildPlugin({ target: 'es2020', keepNames: true })],
     }),
   },
@@ -41,10 +41,10 @@ module.exports = {
     mainFields: ['module:jsx', 'browser', 'module', 'main'],
     extensions: require('./web-extensions.cjs'),
     alias: {
-      ...(w12Web && {
+      ...(nativeCrossPlatformWeb && {
         './usecases/index.web$': path.resolve(
           __dirname,
-          'src/usecases/w12Registry.web.ts'
+          'src/usecases/nativeCrossPlatformRegistry.web.ts'
         ),
       }),
       'react/jsx-runtime': require.resolve('react/jsx-runtime'),

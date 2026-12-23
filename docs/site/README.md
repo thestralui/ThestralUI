@@ -15,7 +15,7 @@ Guide and API pages come from `docs/reference`. Each component contract in
 default example function and the strings `summary`, `variants`, and
 `accessibility`. The site displays the same source it runs under the v6
 provider. The prop tables in `docs/components/api` come from the repository's
-packed declaration generator and are checked by `bun run gates w03-families`.
+packed declaration generator and are checked by `bun run gates api-public-contracts-families`.
 
 The catalog also reads contracts and packed prop tables from
 `docs/components/private`. An example for a private family can import its

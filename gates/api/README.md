@@ -1,15 +1,15 @@
-# W03 public API
+# Public API contracts
 
-Run `bun run gates w03-api` after building declarations. Each file in
+Run `bun run gates api-public-contracts-api` after building declarations. Each file in
 `reports/` lists the public bindings and signatures of a packed workspace,
 grouped by export subpath and condition. Entries pointing to the same
 declaration file share its first signature listing. Regenerate these review
-files with `bun scripts/gates/w03-api.gate.ts --write-reports`.
+files with `bun scripts/gates/api-public-contracts-api.gate.ts --write-reports`.
 
 `release-declarations.tar.gz` contains the historical declaration graph,
 package manifests, licences and public style/token inputs. `releases.json`
 pins the declaration archive and the SHA-256 of every original npm tarball.
-Run `python3 scripts/gates/w03-release-snapshot.py` to reproduce the archive
+Run `python3 scripts/gates/api-public-contracts-release-snapshot.py` to reproduce the archive
 from npm and verify its digest. Use `--latest` after a stable release to
 advance the reference. An optional JSON array of package names updates the
 package set when re-pinning. The importer checks the registry's SHA-512

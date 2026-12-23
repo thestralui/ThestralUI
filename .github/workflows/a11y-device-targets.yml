@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
 concurrency:
-  group: gates-w10-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: gates-a11y-device-targets-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -53,17 +53,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - run: bash .github/scripts/studio-ios-build.sh Debug
       - run: bash .github/scripts/studio-ios-device.sh create 'iPhone 17'
-      - run: bash .github/scripts/studio-w10-device.sh ios
+      - run: bash .github/scripts/studio-a11y-device-targets.sh ios
         env:
           SKIP_BUILD: "1"
-          W10_DEVICE_EXPORT_DIR: ${{ runner.temp }}/w10
+          A11Y_DEVICE_TARGETS_EXPORT_DIR: ${{ runner.temp }}/a11y-device-targets
       - if: always() && env.SIM_DEVICE_ID != ''
         run: xcrun simctl --set "$SIM_SET" delete "$SIM_DEVICE_ID"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !cancelled() }}
         with:
-          name: w10-targets-${{ github.run_attempt }}-ios
-          path: ${{ runner.temp }}/w10/touch-target-ios.json
+          name: a11y-device-targets-${{ github.run_attempt }}-ios
+          path: ${{ runner.temp }}/a11y-device-targets/touch-target-ios.json
           if-no-files-found: error
   android:
     runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MACOS_RUNS_ON || '"ubuntu-24.04"') }}
@@ -89,18 +89,18 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           export ANDROID_AVD_HOME
-          ANDROID_AVD_HOME=$(mktemp -d "$RUNNER_TEMP/w10-avd.XXXXXX")
+          ANDROID_AVD_HOME=$(mktemp -d "$RUNNER_TEMP/a11y-device-targets-avd.XXXXXX")
           export DETOX_AVD_NAME="${ANDROID_AVD_HOME##*/}"
           trap 'rm -rf "$ANDROID_AVD_HOME"' EXIT
           avdmanager create avd --name "$DETOX_AVD_NAME" --device pixel_4 \
             --package 'system-images;android-31;google_apis;arm64-v8a' <<<no
-          bash .github/scripts/studio-w10-device.sh android
+          bash .github/scripts/studio-a11y-device-targets.sh android
         env:
           SKIP_BUILD: "1"
           DETOX_CLEANUP: "1"
           DETOX_GPU: swiftshader_indirect
           DETOX_DEVICE_BOOT_ARGS: -no-audio -no-boot-anim -no-snapshot -memory 4096
-          W10_DEVICE_EXPORT_DIR: ${{ runner.temp }}/w10
+          A11Y_DEVICE_TARGETS_EXPORT_DIR: ${{ runner.temp }}/a11y-device-targets
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         if: runner.os == 'Linux'
         with:
@@ -128,19 +128,19 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_4
-          avd-name: w10
+          avd-name: a11y-device-targets
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect
           script: bun run gates:touch-target-device-android
         env:
-          DETOX_AVD_NAME: w10
-          W10_DEVICE_EXPORT_DIR: ${{ runner.temp }}/w10
+          DETOX_AVD_NAME: a11y-device-targets
+          A11Y_DEVICE_TARGETS_EXPORT_DIR: ${{ runner.temp }}/a11y-device-targets
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !cancelled() }}
         with:
-          name: w10-targets-${{ github.run_attempt }}-android
-          path: ${{ runner.temp }}/w10/touch-target-android.json
+          name: a11y-device-targets-${{ github.run_attempt }}-android
+          path: ${{ runner.temp }}/a11y-device-targets/touch-target-android.json
           if-no-files-found: error
 env:
-  STUDIO_W10_MANAGED: "1"
+  STUDIO_A11Y_DEVICE_TARGETS_MANAGED: "1"

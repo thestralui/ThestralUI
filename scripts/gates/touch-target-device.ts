@@ -13,7 +13,7 @@ export function deviceTargetGate(platform: 'ios' | 'android'): Gate {
     description: `Measure real ${platform} test-app pressable frames in headless Detox.`,
     async run() {
       const file = `touch-target-${platform}.json`
-      const imported = process.env.W10_DEVICE_IMPORT_DIR
+      const imported = process.env.A11Y_DEVICE_TARGETS_IMPORT_DIR
       if (imported) {
         if (process.env.GITHUB_ACTIONS !== 'true')
           throw Error('Device artifact import is restricted to GitHub Actions')
@@ -30,15 +30,15 @@ export function deviceTargetGate(platform: 'ios' | 'android'): Gate {
           `Missing ${cwd}/${platform} native project. Prepare the Expo Detox app on the device host.`
         )
       }
-      const dir = await mkdtemp(join(tmpdir(), `w10-${platform}-`))
+      const dir = await mkdtemp(join(tmpdir(), `a11y-device-targets-${platform}-`))
       const report = join(dir, file)
       try {
         const suite = spawnSync(
           'bun',
-          ['run', `detox:run:${platform}`, 'e2e/W10TouchTarget.test.ts'],
+          ['run', `detox:run:${platform}`, 'e2e/A11yTouchTarget.test.ts'],
           {
             cwd,
-            env: { ...process.env, HEADLESS: '1', W10_DEVICE_REPORT: report },
+            env: { ...process.env, HEADLESS: '1', A11Y_DEVICE_TARGETS_REPORT: report },
             stdio: 'inherit',
           }
         )
@@ -47,7 +47,7 @@ export function deviceTargetGate(platform: 'ios' | 'android'): Gate {
           throw Error(`${platform} Detox failed (${suite.signal ?? suite.status})`)
         const raw = await readFile(report, 'utf8')
         const violations = checkDeviceFrames(JSON.parse(raw), platform)
-        const exportDir = process.env.W10_DEVICE_EXPORT_DIR
+        const exportDir = process.env.A11Y_DEVICE_TARGETS_EXPORT_DIR
         if (exportDir) {
           await mkdir(exportDir, { recursive: true })
           await writeFile(join(exportDir, file), raw, { flag: 'wx' })

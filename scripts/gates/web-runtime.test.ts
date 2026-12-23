@@ -102,8 +102,11 @@ async function runBudgetFixture(candidate: object, base?: object) {
     const previous = join(root, 'previous')
     await mkdir(join(previous, 'code/comparisons'), { recursive: true })
     if (base) await writeFile(join(previous, path), JSON.stringify(base))
-    const env: NodeJS.ProcessEnv = { ...process.env, W08_BASE_DIR: previous }
-    delete env.W08_BASE_REF
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      PERFORMANCE_BUDGETS_BASE_DIR: previous,
+    }
+    delete env.PERFORMANCE_BUDGETS_BASE_REF
     delete env.GITHUB_ACTIONS
     return runFixtureGate(root, ['web-runtime'], env)
   } finally {
@@ -111,7 +114,7 @@ async function runBudgetFixture(candidate: object, base?: object) {
   }
 }
 
-test('W00 runner rejects a missing runtime metric before browser launch', async () => {
+test('gate runner rejects a missing runtime metric before browser launch', async () => {
   const broken = structuredClone(reference)
   Reflect.deleteProperty(broken.budgets, 'typingP95Ms')
   const result = await runBudgetFixture(broken)
@@ -119,7 +122,7 @@ test('W00 runner rejects a missing runtime metric before browser launch', async 
   expect(result.output).toContain('Missing or invalid runtime budget: typingP95Ms')
 })
 
-test('W00 runner rejects a P-36 measured-to-pending downgrade before browser launch', async () => {
+test('gate runner rejects a P-36 measured-to-pending downgrade before browser launch', async () => {
   const measured = runtimeReference([trial(10), trial(10), trial(10)], initial)
   const downgraded = structuredClone(measured)
   downgraded.budgets.typingP95Ms.baseline = 'PENDING-MEASUREMENT'

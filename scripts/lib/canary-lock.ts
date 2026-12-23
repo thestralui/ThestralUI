@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { packWorkspace, runtimeLockFields } from './workspace-archive'
-import { preparedArchives, verifiedManifest } from './w06-archives'
+import { preparedArchives, verifiedManifest } from './security-supply-chain-archives'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import {
