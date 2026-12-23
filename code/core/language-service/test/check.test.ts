@@ -1,8 +1,10 @@
+import { execFileSync } from 'node:child_process'
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { rmSync, writeFileSync } from 'node:fs'
+import { cpSync, writeFileSync } from 'node:fs'
 
-import { describe, expect, test } from 'vitest'
+import { describe, expect, onTestFinished, test } from 'vitest'
 
 import {
   checkStyleFiles,
@@ -57,14 +59,14 @@ describe('checkStyleFiles', () => {
   })
 
   test('honors gitignore while walking a repository', () => {
-    const ignored = join(projectRoot, 'ignored.tsx')
+    const { root, dispose } = createTestWorkspace('ignored-project-')
+    onTestFinished(dispose)
+    cpSync(projectRoot, root, { recursive: true })
+    execFileSync('git', ['init', '--quiet'], { cwd: root })
+    const ignored = join(root, 'ignored.tsx')
     writeFileSync(ignored, `export const ignored = { bg: 'hver:red' }\n`)
-    try {
-      const result = checkStyleFiles({ root: projectRoot, configPath })
-      expect(result.checkedFileCount).toBe(1)
-      expect(result.files.map((file) => file.file)).not.toContain('ignored.tsx')
-    } finally {
-      rmSync(ignored)
-    }
+    const result = checkStyleFiles({ root, configPath })
+    expect(result.checkedFileCount).toBe(1)
+    expect(result.files.map((file) => file.file)).not.toContain('ignored.tsx')
   })
 })

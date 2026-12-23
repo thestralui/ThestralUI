@@ -1,3 +1,7 @@
+// This additional presentation has its own bare iOS references. It isn't
+// part of the cross-platform control matrix.
+export const popupWithStatusBar = 'PopUpButtonWithStatusBar'
+
 export const inputCases = [
   'SystemToggleOn',
   'SystemToggleOff',

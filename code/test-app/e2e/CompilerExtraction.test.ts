@@ -63,6 +63,8 @@ describe('CompilerExtraction', () => {
 
   beforeEach(async () => {
     await remountDirectUseCase('compiler-extraction-root')
+    // The authored example renders the same UI. Only the optimized output has this label.
+    await expect(element(by.id('compiler-theme-name'))).toHaveLabel('compiler-extracted')
   })
 
   it('should render and respond to theme changes', async () => {

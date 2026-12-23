@@ -48,7 +48,13 @@ import { LinearGradient } from 'thestralui/linear-gradient'
 import { NavigationCases } from './NavigationCases'
 import { InputCases } from './InputCases'
 import { FixtureArtwork, MaterialLabel } from './FixtureArtwork'
-import { inputCases, nativeCases, navigationCases, type NativeCase } from './roster'
+import {
+  inputCases,
+  nativeCases,
+  navigationCases,
+  popupWithStatusBar,
+  type NativeCase,
+} from './roster'
 
 const noop = () => {}
 const menu: MenuItem[] = [
@@ -723,8 +729,10 @@ const styles = StyleSheet.create({
 })
 
 export function NativeControlsCases() {
+  const initial = Platform.OS === 'ios' && Settings.get('visualCase')
+  const explicitStatusBar = initial === popupWithStatusBar
   const [name, setName] = useState<NativeCase | undefined>(() => {
-    const initial = Platform.OS === 'ios' && Settings.get('visualCase')
+    if (explicitStatusBar) return 'PopUpButton'
     return nativeCases.find((row) => row === initial)
   })
   const [motion, setMotion] = useState(false)
@@ -764,6 +772,7 @@ export function NativeControlsCases() {
       {Platform.OS === 'android' && (
         <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
       )}
+      {explicitStatusBar && <StatusBar barStyle="light-content" />}
       {name && (
         <View
           key={name}
@@ -772,7 +781,7 @@ export function NativeControlsCases() {
               ? () => console.info('native-visual-mounted-' + name)
               : undefined
           }
-          testID={`native-visual-${name}`}
+          testID={`native-visual-${explicitStatusBar ? popupWithStatusBar : name}`}
           style={{ flex: 1 }}
         >
           {navigation ? (

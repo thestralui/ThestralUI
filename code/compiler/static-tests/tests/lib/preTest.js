@@ -4,7 +4,7 @@ import path from 'node:path'
 import webpack from 'webpack'
 
 import { externalizeModules } from './externalizeModules.js'
-import { outDir, specDir } from './test-constants.js'
+import { specDir } from './test-constants.js'
 
 const outFileWebpack = 'out-webpack.js'
 
@@ -42,7 +42,7 @@ const defines = {
   'process.env.THESTRALUI_TARGET': JSON.stringify('web'),
 }
 
-async function extractStaticWebpackApp() {
+async function extractStaticWebpackApp(outDir) {
   const compiler = webpack({
     context: specDir,
     mode: 'development',
@@ -112,7 +112,7 @@ async function extractStaticWebpackApp() {
   })
 }
 
-export async function preTest() {
+export async function preTest(outDir) {
   // https://gist.github.com/mizchi/5f67109d0719ef6dd57695e1f528ce8d
   // console.info(
   //   'disabling intergration webpack for now... https://gist.github.com/mizchi/5f67109d0719ef6dd57695e1f528ce8d'
@@ -126,12 +126,13 @@ export async function preTest() {
   }
   // clear cached config so webpack builds with its own components list
   rmSync(path.join(process.cwd(), '.thestralui'), { recursive: true, force: true })
-  await extractStaticWebpackApp()
+  // The test passes its private output path once its worker owns cleanup.
+  if (outDir) await extractStaticWebpackApp(outDir)
   process.env.IS_STATIC = undefined
 }
 
 if (process.env.RUN_PRETEST) {
-  preTest().then(() => {
+  preTest(process.argv[2]).then(() => {
     process.exit(0)
   })
 }

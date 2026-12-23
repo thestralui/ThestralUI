@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
 import {
   copyFile,
+  cp,
   mkdir,
   mkdtemp,
   realpath,
@@ -12,6 +13,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { proveGateRejection, runFixtureGate, withGateFixture } from './self-test'
+import { assertNoTestOutputs, testInputs } from './test-outputs'
 import { browserCases, matchCases, stampReport, unitCases } from './test-report-cases'
 
 const root = resolve(import.meta.dir, '../..')
@@ -61,7 +63,42 @@ test('the shared test-app server owns its port and preserves a failing shard', a
   }
 }, 60_000)
 
-test('a real Vitest case that passes only on retry fails the report gate', async () => {
+test('the report guard detects ignored and untracked files left by tests', async () => {
+  const fixture = await mkdtemp(join(tmpdir(), 'test-outputs-'))
+  try {
+    const write = async (path: string) => {
+      const file = join(fixture, 'code', path)
+      await mkdir(dirname(file), { recursive: true })
+      await writeFile(file, '')
+    }
+    await writeFile(
+      join(fixture, '.ignore'),
+      '*.native.tsx\n.thestralui/\n.simple-package-*/\n'
+    )
+    await write('already-present.native.tsx')
+    const before = testInputs(fixture)
+    await write('tests/next-turbopack/node_modules/.vite/results.json')
+    expect(() => assertNoTestOutputs(before, fixture)).not.toThrow()
+    for (const path of [
+      'test-app/src/usecases/CompilerExtraction.native.tsx',
+      'packages/build/__tests__/fixtures/.simple-package-leftover/package.json',
+      '.thestralui/next-turbopack-leftover/package.json',
+      'tests/next-turbopack/untracked.txt',
+      'test-app/android/app/src/Stray.kt',
+      'test-app/ios/Stray.swift',
+      'tests/zero-runtime/public/package.json',
+      'tests/integration/dist/package.json',
+    ]) {
+      await write(path)
+      expect(() => assertNoTestOutputs(before, fixture)).toThrow('code/' + path)
+      await rm(join(fixture, 'code', path))
+    }
+  } finally {
+    await rm(fixture, { recursive: true, force: true })
+  }
+})
+
+async function rejectSuite(source: string, expected: RegExp) {
   await withGateFixture(
     join(import.meta.dir, 'fixtures/source'),
     'test-reports',
@@ -74,7 +111,10 @@ test('a real Vitest case that passes only on retry fails the report gate', async
         join(fixture, 'code/core/style-grammar/package.json'),
         '{"type":"module"}'
       )
-      await writeFile(join(fixture, '.ignore'), 'test-results/\nnode_modules/\n')
+      await writeFile(
+        join(fixture, '.ignore'),
+        'test-results/\nnode_modules/\nleaked.native.tsx\n'
+      )
       await writeFile(
         join(fixture, 'gates/test-roster.json'),
         JSON.stringify({ vitest: { unit: { [file]: ['registered'] } } })
@@ -82,18 +122,28 @@ test('a real Vitest case that passes only on retry fails the report gate', async
       const header = "import { test, expect } from 'vitest'\n"
       await writeFile(testFile, header + "test('registered', () => expect(1).toBe(1))\n")
       const clean = runFixtureGate(fixture, ['test-reports'])
-      await writeFile(
-        testFile,
-        header +
-          "let attempt = 0\ntest('registered', { retry: 1 }, () => expect(++attempt).toBe(2))\n"
-      )
+      await writeFile(testFile, header + source)
       proveGateRejection(
         'test-reports',
         clean,
         runFixtureGate(fixture, ['test-reports']),
-        /Retried or repeated case/
+        expected
       )
     }
+  )
+}
+
+test('a real Vitest case that passes only on retry fails the report gate', async () => {
+  await rejectSuite(
+    "let attempt = 0\ntest('registered', { retry: 1 }, () => expect(++attempt).toBe(2))\n",
+    /Retried or repeated case/
+  )
+}, 120_000)
+
+test('a passing suite that leaves an ignored source file fails the report gate', async () => {
+  await rejectSuite(
+    "import { writeFileSync } from 'node:fs'\ntest('registered', () => writeFileSync('leaked.native.tsx', ''))\n",
+    /Tests left files under code\/:\s+code\/core\/style-grammar\/leaked\.native\.tsx/
   )
 }, 120_000)
 
@@ -139,7 +189,7 @@ test('browser reports require every registered project, title and first attempt'
   expect(() => browserCases(report, root, true)).toThrow('no longer declared skipped')
 })
 
-test('Detox JSON requires the original successful invocation and consistent totals', () => {
+function detoxReport(path: string) {
   const entry = {
     ancestorTitles: ['native'],
     title: 'mounted',
@@ -148,7 +198,7 @@ test('Detox JSON requires the original successful invocation and consistent tota
     invocations: 1,
     retryReasons: [] as string[],
   }
-  const report = {
+  return {
     success: true,
     numFailedTests: 0,
     numFailedTestSuites: 0,
@@ -159,10 +209,13 @@ test('Detox JSON requires the original successful invocation and consistent tota
     numPendingTests: 0,
     numTodoTests: 0,
     numTotalTests: 1,
-    testResults: [
-      { name: resolve(root, file), status: 'passed', assertionResults: [entry] },
-    ],
+    testResults: [{ name: path, status: 'passed', assertionResults: [entry] }],
   }
+}
+
+test('Detox JSON requires the original successful invocation and consistent totals', () => {
+  const report = detoxReport(resolve(root, file))
+  const entry = report.testResults[0]!.assertionResults[0]!
   const check = () => unitCases(report, root, 'detox', 'ios')
   expect(check()[0]?.name).toBe('native > mounted')
   entry.invocations++
@@ -174,6 +227,135 @@ test('Detox JSON requires the original successful invocation and consistent tota
   report.numPassedTests = 0
   expect(check).toThrow('Incorrect passed')
 })
+
+test('iOS Detox inventories the prebuilt project but rejects new Swift files', async () => {
+  const workflow = Bun.YAML.parse(
+    await Bun.file(join(root, '.github/workflows/native-detox.yml')).text()
+  ) as { jobs: { test: { steps: { name?: string; run?: string }[] } } }
+  const shard = workflow.jobs.test.steps.find(
+    (step) => step.name === 'Run the Detox shard'
+  )
+  // Studio uses the same prefix, then starts Metro on its assigned port.
+  const [prefix, suffix] = (shard?.run ?? '').split('# Detox serves Metro')
+  expect(suffix).toBeDefined()
+  expect(prefix).toContain('detox=(')
+  const fixture = await mkdtemp(join(tmpdir(), 'detox-prebuild-'))
+  const app = join(fixture, 'code/test-app')
+  const report = join(fixture, 'test-results/detox-ios.json')
+  try {
+    await cp(join(root, 'scripts'), join(fixture, 'scripts'), { recursive: true })
+    await mkdir(app, { recursive: true })
+    await mkdir(join(fixture, 'code/packages'))
+    await symlink(
+      join(root, 'code/packages/native-ci'),
+      join(fixture, 'code/packages/native-ci')
+    )
+    await writeFile(join(fixture, '.gitignore'), 'test-results/\nios/\n')
+    await writeFile(
+      join(fixture, 'npx'),
+      `#!/bin/sh
+set -eu
+test "$*" = "expo prebuild --platform ios --no-install"
+mkdir ios
+touch ios/Podfile ios/AppDelegate.swift
+`,
+      { mode: 0o755 }
+    )
+    // Start with no ios/. Exercise both the workflow capture and the runner's
+    // subsequent ensureIOSFolder call, substituting only Expo and simctl.
+    const start = spawnSync(
+      'bash',
+      [
+        '-ec',
+        `xcrun() { :; }
+${prefix}
+bun -e 'import { ensureIOSFolder } from "../packages/native-ci/src/ios-utils"; await ensureIOSFolder()'`,
+      ],
+      {
+        cwd: app,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          PATH: fixture + ':' + process.env.PATH,
+          SHARD_FILES: 'e2e/native.test.ts',
+          TEST_INTEGRITY_DETOX_REPORT: report,
+        },
+      }
+    )
+    expect(start.status, start.stderr).toBe(0)
+    const { inputs } = await Bun.file(report + '.source.json').json()
+    assertNoTestOutputs(inputs, fixture)
+    expect(inputs).toContain('code/test-app/ios/Podfile')
+    expect(inputs).toContain('code/test-app/ios/AppDelegate.swift')
+    await writeFile(join(app, 'ios/Leak.swift'), '')
+    expect(() => assertNoTestOutputs(inputs, fixture)).toThrow(
+      'Tests left files under code/:\ncode/test-app/ios/Leak.swift'
+    )
+  } finally {
+    await rm(fixture, { recursive: true, force: true })
+  }
+}, 30_000)
+
+test.each(['detox', 'maestro'])(
+  '%s rejects native files left behind between capture and validation',
+  async (runner) => {
+    const fixture = await mkdtemp(join(tmpdir(), 'native-output-'))
+    const app = join(fixture, 'code/test-app')
+    const gate = join(fixture, 'scripts/gates/test-reports.gate.ts')
+    const report = join(fixture, 'test-results', runner)
+    const testFile = 'code/test-app/e2e/native.test.ts'
+    const run = (...args: string[]) =>
+      spawnSync(process.execPath, [gate, ...args], { cwd: app, encoding: 'utf8' })
+    try {
+      await cp(join(root, 'scripts'), join(fixture, 'scripts'), { recursive: true })
+      await mkdir(app, { recursive: true })
+      await mkdir(join(fixture, 'gates'))
+      await writeFile(
+        join(fixture, '.gitignore'),
+        'test-results/\n*.native.tsx\nandroid/\nios/\n'
+      )
+      await writeFile(join(app, 'existing.native.tsx'), '')
+      await writeFile(join(app, 'flow.yaml'), 'name: mounted\n---\n')
+      await writeFile(
+        join(fixture, 'gates/test-roster.json'),
+        JSON.stringify({ detox: { ios: { [testFile]: ['native > mounted'] } } })
+      )
+      const before = run('capture', report)
+      expect(before.status, before.stderr).toBe(0)
+      const args =
+        runner === 'detox' ? ['detox', 'ios', report] : ['maestro', 'flow.yaml', report]
+      if (runner === 'detox') {
+        await writeFile(report, JSON.stringify(detoxReport(testFile)))
+        await writeFile(
+          report + '.xml',
+          '<testsuite><testcase name="native &gt; mounted" file="e2e/native.test.ts"/></testsuite>'
+        )
+      } else {
+        await writeFile(report, '<testsuite><testcase name="mounted"/></testsuite>')
+      }
+      const clean = run(...args)
+      expect(clean.status, clean.stderr).toBe(0)
+      for (const path of [
+        'src/usecases/CompilerExtraction.native.tsx',
+        'android/app/src/Leak.kt',
+        'ios/Leak.swift',
+      ]) {
+        const leaked = join(app, path)
+        await mkdir(dirname(leaked), { recursive: true })
+        await writeFile(leaked, '')
+        const after = run(...args)
+        expect(after.status, after.stderr).toBe(1)
+        expect(after.stderr).toContain(
+          'Tests left files under code/:\ncode/test-app/' + path
+        )
+        await rm(leaked)
+      }
+    } finally {
+      await rm(fixture, { recursive: true, force: true })
+    }
+  },
+  30_000
+)
 
 test('JUnit rejects skipped, malformed, missing, repeated and failed device cases', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'thestralui-junit-'))

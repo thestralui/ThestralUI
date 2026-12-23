@@ -1,7 +1,8 @@
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
 import dedent from 'dedent'
 import * as React from 'react'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 import { extractForWeb } from './lib/extract'
@@ -262,11 +263,12 @@ describe('styled() tests', () => {
   })
 
   describe('cross-file styled() optimization', () => {
-    const tmpDir = join(__dirname, '.tmp-cross-file-test')
+    const { root: tmpDir, dispose } = createTestWorkspace('cross-file-test-', {
+      nodeModules: join(import.meta.dirname, '../../../../node_modules'),
+    })
     const componentFile = join(tmpDir, 'MyBox.tsx')
 
     beforeAll(() => {
-      mkdirSync(tmpDir, { recursive: true })
       writeFileSync(
         componentFile,
         dedent`
@@ -280,11 +282,7 @@ describe('styled() tests', () => {
       )
     })
 
-    afterAll(() => {
-      if (existsSync(tmpDir)) {
-        rmSync(tmpDir, { recursive: true })
-      }
-    })
+    afterAll(dispose)
 
     test('extracts CSS for styled component imported from another file', async () => {
       const componentSource = dedent`
@@ -298,6 +296,7 @@ describe('styled() tests', () => {
 
       // first process the component file (like vite plugin would)
       const componentOutput = await extractForWeb(componentSource, {
+        root: tmpDir,
         sourcePath: componentFile,
       })
       expect(componentOutput).toBeTruthy()
@@ -316,6 +315,7 @@ describe('styled() tests', () => {
 
       const consumerPath = join(tmpDir, 'Consumer.tsx')
       const output = await extractForWeb(consumerSource, {
+        root: tmpDir,
         sourcePath: consumerPath,
       })
 

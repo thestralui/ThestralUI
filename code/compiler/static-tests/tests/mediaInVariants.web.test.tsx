@@ -1,5 +1,6 @@
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
 import dedent from 'dedent'
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as React from 'react'
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -103,7 +104,9 @@ test('a flat media clause merges into the frame media rather than replacing it',
 // a styled() defined in the file being compiled is only known to the extractor
 // through its parent, and the parent knows nothing about the variants this call
 // declares — so passing one used to read as an unknown prop and de-opt.
-const tmpDir = join(__dirname, '.tmp-local-variants')
+const { root: tmpDir, dispose } = createTestWorkspace('local-variants-', {
+  nodeModules: join(import.meta.dirname, '../../../../node_modules'),
+})
 const localFile = join(tmpDir, 'LocalVariants.tsx')
 const localSource = dedent`
   import { styled, Paragraph } from 'thestralui'
@@ -123,16 +126,13 @@ const localSource = dedent`
 `
 
 beforeAll(() => {
-  mkdirSync(tmpDir, { recursive: true })
   writeFileSync(localFile, localSource)
 })
 
-afterAll(() => {
-  if (existsSync(tmpDir)) rmSync(tmpDir, { recursive: true })
-})
+afterAll(dispose)
 
 test('a locally defined styled() flattens when given one of its own variants', async () => {
-  const output = await extractForWeb(localSource, { sourcePath: localFile })
+  const output = await extractForWeb(localSource, { root: tmpDir, sourcePath: localFile })
   const styles = output?.styles ?? ''
 
   expect(output?.js).toContain('className')

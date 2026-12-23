@@ -1,11 +1,14 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
 
 import { getBundledConfig } from '../../static/src/extractor/bundleConfig'
 
 test('the same native config resolves the Glass control target for each device platform', async () => {
-  const root = mkdtempSync(join(import.meta.dirname, 'native-config-'))
+  const { root, dispose } = createTestWorkspace('native-config-', {
+    nodeModules: join(import.meta.dirname, '../../../../node_modules'),
+  })
   try {
     const config = join(root, 'thestralui.config.cjs')
     writeFileSync(
@@ -45,6 +48,6 @@ module.exports = {
       [48, 48],
     ])
   } finally {
-    rmSync(root, { recursive: true, force: true })
+    dispose()
   }
 })

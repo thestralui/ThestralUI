@@ -769,22 +769,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d237913287dbfa7b6bd85e957d090d1b48d630ae35e0bb978abed4501285a493",
-      "path": "code/compiler/static-tests/tests/tsconfigPaths.web.test.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "import { pathToFileURL } from 'node:url' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fa6236657b152fb9ab5e7d8c658bcbf8188c7fb3e6399a21bfd7bd097ddd41a9",
-      "path": "code/compiler/static-tests/tests/tsconfigPaths.web.test.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "import { tmpdir } from 'node:os' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "197dd9d83b6455abca8f5f6b559083b150a4a24f2d9a247a953d4d81d987646d",
       "path": "code/compiler/static/src/checkDeps.ts",
       "rule": "eslint(no-empty)",

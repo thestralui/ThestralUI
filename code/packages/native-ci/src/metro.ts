@@ -137,7 +137,11 @@ export function startMetro(): MetroProcess {
   }
 
   const proc = Bun.spawn(args, {
-    env: { ...process.env, EXPO_NO_TELEMETRY: 'true' },
+    env: {
+      ...process.env,
+      DETOX_METRO_PORT: String(METRO_PORT),
+      EXPO_NO_TELEMETRY: 'true',
+    },
     stdout: 'inherit',
     stderr: 'inherit',
   })

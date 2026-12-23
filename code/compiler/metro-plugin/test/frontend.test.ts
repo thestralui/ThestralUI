@@ -1,12 +1,13 @@
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
 import { execFile } from 'node:child_process'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { promisify } from 'node:util'
 import { runInNewContext } from 'node:vm'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { afterEach, describe, expect, test } from 'vitest'
+import { describe, expect, onTestFinished, test } from 'vitest'
 
 import { compilerBuildHash, loadThestralUISync } from '@thestralui/static'
 
@@ -25,17 +26,18 @@ const thestraluiConfigPath = resolve(
   packageRoot,
   '../static-tests/tests/lib/thestralui.config.cjs'
 )
-const temporaryRoots: string[] = []
 const execFileAsync = promisify(execFile)
 const requireFromTest = createRequire(import.meta.url)
 const generateModule = requireFromTest('@babel/generator')
 const generate = generateModule.default ?? generateModule
 
-afterEach(async () => {
-  await Promise.all(
-    temporaryRoots.splice(0).map((path) => rm(path, { recursive: true, force: true }))
-  )
-})
+function projectDirectory(prefix: string) {
+  const { root, dispose } = createTestWorkspace(prefix, {
+    nodeModules: join(import.meta.dirname, '../../../../node_modules'),
+  })
+  onTestFinished(dispose)
+  return root
+}
 
 async function write(path: string, source: string): Promise<void> {
   await mkdir(dirname(path), { recursive: true })
@@ -136,8 +138,7 @@ describe('E4 Metro compiler frontend', () => {
   ])(
     'publishes and applies native dynamic opacity plans with %s shorthands',
     async (_name, edges) => {
-      const fixtureRoot = await mkdtemp(join(packageRoot, 'test/.e4-native-partial-'))
-      temporaryRoots.push(fixtureRoot)
+      const fixtureRoot = projectDirectory('e4-native-partial-')
       const projectRoot = join(fixtureRoot, 'app')
       const appPath = join(projectRoot, 'src/App.tsx')
       const uiPath = join(fixtureRoot, 'packages/ui/index.ts')
@@ -286,8 +287,7 @@ export const App = ({ dynamic }) => (
   )
 
   test('publishes raw-source lowering plans for isolated workers and invalidates exact edges', async () => {
-    const fixtureRoot = await mkdtemp(join(packageRoot, 'test/.e4-fixture-'))
-    temporaryRoots.push(fixtureRoot)
+    const fixtureRoot = projectDirectory('e4-fixture-')
     const projectRoot = join(fixtureRoot, 'app')
     const appPath = join(projectRoot, 'src/App.tsx')
     const tokensPath = join(projectRoot, 'src/tokens.ts')
@@ -707,8 +707,7 @@ export const buildEnvironment = {
   })
 
   test('includes the local compiler build in Metro’s transformed-module cache', async () => {
-    const cacheRoot = await mkdtemp(join(packageRoot, 'test/.compiler-key-'))
-    temporaryRoots.push(cacheRoot)
+    const cacheRoot = projectDirectory('compiler-key-')
     const config = withThestralUI(
       {
         projectRoot: packageRoot,
@@ -722,8 +721,7 @@ export const buildEnvironment = {
   })
 
   test('reuses per-file plans across processes and recompiles only what an edit reached', async () => {
-    const fixtureRoot = await mkdtemp(join(packageRoot, 'test/.e4-fscache-'))
-    temporaryRoots.push(fixtureRoot)
+    const fixtureRoot = projectDirectory('e4-fscache-')
     const projectRoot = join(fixtureRoot, 'app')
     const appPath = join(projectRoot, 'src/App.tsx')
     const tokensPath = join(projectRoot, 'src/tokens.ts')
@@ -895,8 +893,7 @@ export const buildEnvironment = {
   })
 
   test('warns loudly when CommonJS interop hides every component from the analyzer', async () => {
-    const fixtureRoot = await mkdtemp(join(packageRoot, 'test/.e4-cjs-fixture-'))
-    temporaryRoots.push(fixtureRoot)
+    const fixtureRoot = projectDirectory('e4-cjs-fixture-')
     const projectRoot = join(fixtureRoot, 'app')
     const appPath = join(projectRoot, 'src/App.tsx')
     const uiPath = join(fixtureRoot, 'packages/ui/index.ts')
@@ -998,8 +995,7 @@ export const App = () => <View padding={12} />
   })
 
   test('plans project source when the Metro entry lives in node_modules', async () => {
-    const fixtureRoot = await mkdtemp(join(packageRoot, 'test/.e4-router-entry-'))
-    temporaryRoots.push(fixtureRoot)
+    const fixtureRoot = projectDirectory('e4-router-entry-')
     const projectRoot = join(fixtureRoot, 'app')
     const appPath = join(projectRoot, 'src/App.tsx')
     const distPath = join(projectRoot, 'dist/Generated.tsx')
@@ -1099,8 +1095,7 @@ export const App = () => <View width={20} height={10} />
   })
 
   test('reports an unresolvable import in a file the entry reaches', async () => {
-    const projectRoot = await mkdtemp(join(packageRoot, 'test/.e4-reached-resolve-'))
-    temporaryRoots.push(projectRoot)
+    const projectRoot = projectDirectory('e4-reached-resolve-')
     const entryPath = join(projectRoot, 'src/index.tsx')
     const uiPath = join(projectRoot, 'ui/index.ts')
     await write(join(projectRoot, 'package.json'), '{"name":"e4-reached-resolve"}\n')
@@ -1156,8 +1151,7 @@ export const App = () => <View width={20} height={10} />
   })
 
   test('keeps the plan-cache options hash stable when a sibling bundler re-emits content-hashed output', async () => {
-    const projectRoot = await mkdtemp(join(packageRoot, 'test/.e4-emitted-output-'))
-    temporaryRoots.push(projectRoot)
+    const projectRoot = projectDirectory('e4-emitted-output-')
     const appPath = join(projectRoot, 'src/App.tsx')
     const entryPath = join(projectRoot, 'src/index.tsx')
     const uiPath = join(projectRoot, 'ui/index.ts')

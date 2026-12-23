@@ -3,15 +3,14 @@
 // Metro has no sub-compilation concept, so an island is a second bundle
 // REQUEST: it is built first, leaves its CSS fragment on disk, and the zero
 // build finalizes the one artifact from those fragments plus its own rules.
-import { sourceRevision } from '../../../../scripts/lib/source-revision.mjs'
+import { createReceiptProject } from './receipt-project.mjs'
 import { runReceiptCommand } from '../../../../scripts/lib/run-receipt-command.mjs'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { hashZeroIdentity } from '@thestralui/static'
 import { assertMultiFileRules } from './multiFileRules.mjs'
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
+const { root, revision, publish, repository } = createReceiptProject()
 const zeroDir = path.join(root, '.thestralui/zero')
 const compilerCache = path.join(root, 'node_modules/.cache/thestralui/metro-compiler')
 
@@ -34,7 +33,12 @@ function bundle(entry, out, env = {}) {
     ],
     {
       cwd: root,
-      env: { ...process.env, NODE_ENV: 'production', ...env },
+      env: {
+        ...process.env,
+        NODE_ENV: 'production',
+        THESTRALUI_ZERO_SOURCE_ROOT: repository,
+        ...env,
+      },
       // Metro does not exit on its own when transformer construction fails:
       // it logs, dies inside Bundler.end, and then sits forever. A bounded
       // build turns that into a reported failure instead of a hang.
@@ -60,7 +64,7 @@ async function buildIsland(label = 'island') {
 const buildZero = (entry = 'src/metro-main.tsx') => bundle(entry, 'dist-metro/main.js')
 
 const read = (file) => JSON.parse(readFileSync(path.join(zeroDir, file), 'utf8'))
-const receipts = { ...sourceRevision(path.resolve(root, '../../..')) }
+const receipts = { ...revision }
 
 // 1. the island bundle, then the zero bundle
 await buildIsland()
@@ -325,4 +329,5 @@ writeFileSync(
   path.join(zeroDir, 'metro-receipts.json'),
   `${JSON.stringify(receipts, null, 2)}\n`
 )
+publish('dist-metro', 'public-metro')
 console.info(JSON.stringify(receipts, null, 2))

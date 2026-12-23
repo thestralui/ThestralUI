@@ -24,6 +24,7 @@ import {
 } from '../lib/exceptions'
 import { sourceRevision } from '../lib/source-revision.mjs'
 import { rosterSuites, type Runner } from './roster-suites'
+import { assertNoTestOutputs, testInputs } from './test-outputs'
 import { buildNextFixture } from './visual-regression-next.gate'
 import {
   browserCases,
@@ -82,7 +83,9 @@ async function enforceSkips(
 }
 
 function readNativeRevision(root: string, report: string) {
-  const revision = json(report + '.source.json')
+  const { inputs, ...revision } = json(report + '.source.json')
+  assert(Array.isArray(inputs), 'Missing native test input snapshot')
+  assertNoTestOutputs(inputs, root)
   assert.deepEqual(revision, sourceRevision(root), 'Report source revision changed')
   return revision
 }
@@ -203,6 +206,7 @@ function executeSuites(
   shard?: Shard
 ) {
   const revision = sourceRevision(root)
+  const inputs = testInputs(root)
   const reports = reportDirectory(root, runner)
   const archive = join(root, 'test-results/integrity/test-integrity-shard')
   if (shard) mkdirSync(archive)
@@ -288,10 +292,10 @@ function executeSuites(
     const command = nativeVitest
       ? join(root, 'node_modules/vitest-native/vitest.mjs')
       : join(root, 'node_modules/.bin', runner)
-    // Next writes into the app it serves, so these run from disposable copies.
+    // Next writes into the app it serves. The Turbopack suite already creates
+    // a disposable app for both the browser server and its unit tests.
     const scratch = [
       'code/tests/next-webpack',
-      'code/tests/next-turbopack',
       'code/tests/next-site',
       'scripts/gates/fixtures/next',
     ].includes(packagePath)
@@ -319,6 +323,11 @@ function executeSuites(
         })
         mkdirSync(join(scratch, 'code'), { recursive: true })
         symlinkSync(join(root, 'code/core'), join(scratch, 'code/core'), 'dir')
+        if (packagePath === 'code/tests/next-webpack') {
+          mkdirSync(join(scratch, 'scripts/lib'), { recursive: true })
+          const helper = 'scripts/lib/test-workspace.ts'
+          symlinkSync(join(root, helper), join(scratch, helper), 'file')
+        }
         const modules = join(
           packagePath === 'scripts/gates/fixtures/next' ? root : suite.cwd,
           'node_modules'
@@ -348,8 +357,6 @@ function executeSuites(
           stdio: 'inherit',
         })
       }
-      if (selected.includes('code/compiler/static-tests/tests/webpack.test.tsx'))
-        execFileSync('bun', ['run', 'pretest'], { cwd: suite.cwd, env, stdio: 'inherit' })
       if (relative(root, suite.cwd) === 'code/comparisons/tailwind-coverage')
         execFileSync('bun', ['run', 'rivals'], { cwd: suite.cwd, env, stdio: 'inherit' })
       const result = spawnSync(command, args, { cwd, env, stdio: 'inherit' })
@@ -393,6 +400,7 @@ function executeSuites(
       if (scratch) rmSync(scratch, { recursive: true, force: true })
     }
   }
+  assertNoTestOutputs(inputs, root)
   assert.deepEqual(sourceRevision(root), revision, 'Source changed during test execution')
   if (shard)
     writeFileSync(
@@ -571,7 +579,9 @@ if (import.meta.main) {
         'Pre-existing native report ' + arg
       )
       mkdirSync(dirname(arg), { recursive: true })
-      writeFileSync(arg + '.source.json', JSON.stringify(sourceRevision(root)) + '\n', {
+      // Native runners execute between separate capture and validation commands.
+      const snapshot = { ...sourceRevision(root), inputs: testInputs(root) }
+      writeFileSync(arg + '.source.json', JSON.stringify(snapshot) + '\n', {
         flag: 'wx',
       })
     } else if (command === 'detox' && (arg === 'ios' || arg === 'android') && report) {

@@ -1,3 +1,4 @@
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
 import Static from '@thestralui/static'
 import { regenerateConfigSync } from '../../static/src/extractor/regenerateConfig'
 import { execFile } from 'node:child_process'
@@ -20,7 +21,7 @@ import { promisify } from 'node:util'
 import { API, DiagnosticCategory } from 'typescript/unstable/async'
 import { build, createServer, isRunnableDevEnvironment } from 'vite'
 import type { Plugin } from 'vite'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 
 import {
   createViteThestralUILoader,
@@ -29,7 +30,25 @@ import {
 import { thestraluiNativePlugin, thestraluiPlugin } from '../src/plugin'
 
 const execFileAsync = promisify(execFile)
-const fixtureRoot = path.resolve(__dirname, 'fixtures/module-runner')
+const { root: fixtureRoot, dispose } = createTestWorkspace('module-runner-', {
+  nodeModules: path.join(import.meta.dirname, '../../../../node_modules'),
+})
+beforeAll(async () => {
+  const template = path.resolve(__dirname, 'fixtures/module-runner')
+  for (const input of [
+    'package.json',
+    'packages',
+    'src',
+    'thestralui.build.config.ts',
+    'thestralui.config.ts',
+  ]) {
+    await cp(path.join(template, input), path.join(fixtureRoot, input), {
+      recursive: true,
+      filter: (file) => path.basename(file) !== 'node_modules',
+    })
+  }
+})
+afterAll(dispose)
 const fixtureRequire = createRequire(path.join(fixtureRoot, 'package.json'))
 const appPath = path.join(fixtureRoot, 'src/App.tsx')
 const resolutionPath = path.join(fixtureRoot, 'packages/workspace/src/resolution.ts')
@@ -410,6 +429,11 @@ beforeEach(async () => {
   const fixtureConditionalScope = path.join(fixtureRoot, 'node_modules/@fixture')
   await mkdir(fixturePackageScope, { recursive: true })
   await mkdir(fixtureConditionalScope, { recursive: true })
+  await symlink(
+    path.join(fixtureRoot, 'packages/components'),
+    path.join(fixtureConditionalScope, 'components'),
+    'dir'
+  )
   evaluationFixturePhysicalRuntimePath = path.join(
     evaluationFixtureRuntimeBasePath,
     String(++fixtureRuntimeGeneration)

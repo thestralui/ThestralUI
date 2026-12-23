@@ -12,9 +12,9 @@ import { fileURLToPath } from 'node:url'
 import { hashZeroIdentity, isThestralUIModuleId } from '@thestralui/static'
 import { assertMultiFileRules } from './multiFileRules.mjs'
 import { runViteBuild } from '../../../../scripts/lib/run-receipt-command.mjs'
-import { sourceRevision } from '../../../../scripts/lib/source-revision.mjs'
+import { createReceiptProject } from './receipt-project.mjs'
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
+const { root, revision, publish } = createReceiptProject()
 const zeroDir = path.join(root, '.thestralui/zero')
 
 async function build(fixture, outDir, extraArgs = [], extraEnv = {}) {
@@ -43,7 +43,7 @@ async function build(fixture, outDir, extraArgs = [], extraEnv = {}) {
 
 const read = (file) => JSON.parse(readFileSync(path.join(zeroDir, file), 'utf8'))
 
-const receipts = { ...sourceRevision(path.resolve(root, '../../..')) }
+const receipts = { ...revision }
 
 // 1. the zero build
 const zero = await build('zero', 'dist')
@@ -880,5 +880,16 @@ if (!hydration.ok) {
 writeFileSync(
   path.join(zeroDir, 'vite-receipts.json'),
   `${JSON.stringify(receipts, null, 2)}\n`
+)
+publish(
+  'dist',
+  'dist-global',
+  'dist-global-mutates',
+  'dist-global-hydration',
+  'dist-animated-number',
+  'dist-transition',
+  'dist-differential-runtime',
+  'dist-differential-compiled',
+  'dist-hydration'
 )
 console.info(JSON.stringify(receipts, null, 2))

@@ -1,15 +1,18 @@
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test'
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
 import { sanitize, type SiteReport } from '../src/convert'
 import type { FunctionalVariantReport } from '../src/functionalVariants'
 import type { SheetFrameReport } from '../src/sheetAnatomy'
@@ -26,13 +29,32 @@ import {
 
 const packageDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repoRoot = resolve(packageDir, '../../..')
-const entry = 'code/core/codemod-flat-values/src/index.ts'
+const entry = join(packageDir, 'src/index.ts')
 // the corpus the migrated repo is held to: every v1 site here is a real regression
 const defaultCorpus = [
   'code/test-app/src/usecases',
   'code/ui/thestralui/src/components/Button.tsx',
 ]
 const temporaryDirectories: string[] = []
+let workspace: ReturnType<typeof createTestWorkspace>
+
+beforeAll(() => {
+  // The codemod resolves wrappers and ignore markers relative to its cwd.
+  // Use an isolated project with the same path mappings and package graph.
+  workspace = createTestWorkspace('flat-values-')
+  copyFileSync(join(repoRoot, 'tsconfig.json'), join(workspace.root, 'tsconfig.json'))
+  for (const name of ['code', 'node_modules']) {
+    symlinkSync(join(repoRoot, name), join(workspace.root, name), 'junction')
+  }
+})
+
+afterAll(() => workspace?.dispose())
+
+function temporaryDirectory(prefix: string) {
+  const directory = mkdtempSync(join(workspace.root, prefix))
+  temporaryDirectories.push(directory)
+  return directory
+}
 
 interface Result {
   files: Array<{
@@ -65,10 +87,10 @@ interface Result {
 
 function runOn(
   inputs: readonly string[],
-  sourceSemantics?: 'v2-pixels' | 'v3-ratios'
+  sourceSemantics?: 'v2-pixels' | 'v3-ratios',
+  cwd = workspace.root
 ): Result {
-  const directory = mkdtempSync(join(tmpdir(), 'flat-values-codemod-'))
-  temporaryDirectories.push(directory)
+  const directory = temporaryDirectory('flat-values-codemod-')
   const jsonPath = join(directory, 'report.json')
 
   const result = Bun.spawnSync({
@@ -82,7 +104,7 @@ function runOn(
       ...(sourceSemantics ? ['--source-semantics', sourceSemantics] : []),
       ...inputs,
     ],
-    cwd: repoRoot,
+    cwd,
     stderr: 'pipe',
     stdout: 'pipe',
   })
@@ -100,8 +122,7 @@ function runWrite(
   runs = 1
 ): string {
   const sourcePath = fixture(source)
-  const directory = mkdtempSync(join(tmpdir(), 'flat-values-write-'))
-  temporaryDirectories.push(directory)
+  const directory = temporaryDirectory('flat-values-write-')
   for (let run = 0; run < runs; run++) {
     const result = Bun.spawnSync({
       cmd: [
@@ -113,7 +134,7 @@ function runWrite(
         ...(sourceSemantics ? ['--source-semantics', sourceSemantics] : []),
         sourcePath,
       ],
-      cwd: repoRoot,
+      cwd: workspace.root,
       stderr: 'pipe',
       stdout: 'pipe',
     })
@@ -124,8 +145,7 @@ function runWrite(
 
 function runLineHeightWrite(source: string): string {
   const sourcePath = fixture(source)
-  const directory = mkdtempSync(join(tmpdir(), 'line-height-write-'))
-  temporaryDirectories.push(directory)
+  const directory = temporaryDirectory('line-height-write-')
   const result = Bun.spawnSync({
     cmd: [
       process.execPath,
@@ -138,7 +158,7 @@ function runLineHeightWrite(source: string): string {
       join(directory, 'report.md'),
       sourcePath,
     ],
-    cwd: repoRoot,
+    cwd: workspace.root,
     stderr: 'pipe',
     stdout: 'pipe',
   })
@@ -147,10 +167,7 @@ function runLineHeightWrite(source: string): string {
 }
 
 function fixture(source: string, fileName = 'fixture.tsx'): string {
-  // Keep source fixtures inside the repository so TypeScript resolves the same
-  // ThestralUI package graph the codemod sees in its real corpus.
-  const directory = mkdtempSync(join(packageDir, 'test/.flat-values-fixture-'))
-  temporaryDirectories.push(directory)
+  const directory = temporaryDirectory('fixture-')
   const sourcePath = join(directory, fileName)
   writeFileSync(sourcePath, source)
   return sourcePath
@@ -162,12 +179,11 @@ function runRaw(inputs: readonly string[]): {
   stderr: string
   reportPath: string
 } {
-  const directory = mkdtempSync(join(tmpdir(), 'flat-values-codemod-'))
-  temporaryDirectories.push(directory)
+  const directory = temporaryDirectory('flat-values-codemod-')
   const reportPath = join(directory, 'report.md')
   const result = Bun.spawnSync({
     cmd: [process.execPath, entry, '--report', reportPath, ...inputs],
-    cwd: repoRoot,
+    cwd: workspace.root,
     stderr: 'pipe',
     stdout: 'pipe',
   })
@@ -399,8 +415,7 @@ export const Fixture = () => (
   })
 
   test('local ThestralUI wrappers flag numeric lineHeight and are never rewritten', () => {
-    const directory = mkdtempSync(join(packageDir, 'test/.flat-values-fixture-'))
-    temporaryDirectories.push(directory)
+    const directory = temporaryDirectory('fixture-')
     writeFileSync(
       join(directory, 'MonoText.tsx'),
       `import { memo } from 'react'
@@ -468,8 +483,7 @@ export const Fixture = () => (
       )
     ).toEqual([])
 
-    const writeDir = mkdtempSync(join(tmpdir(), 'line-height-write-'))
-    temporaryDirectories.push(writeDir)
+    const writeDir = temporaryDirectory('line-height-write-')
     const writeResult = Bun.spawnSync({
       cmd: [
         process.execPath,
@@ -482,7 +496,7 @@ export const Fixture = () => (
         join(writeDir, 'report.md'),
         directory,
       ],
-      cwd: repoRoot,
+      cwd: workspace.root,
       stderr: 'pipe',
       stdout: 'pipe',
     })
@@ -2153,8 +2167,7 @@ export const Box = styled(View, {
   })
 
   test('an ignore marker protects a pinned compatibility fixture from write mode', () => {
-    const directory = mkdtempSync(join(packageDir, 'test/.flat-values-fixture-'))
-    temporaryDirectories.push(directory)
+    const directory = temporaryDirectory('fixture-')
     writeFileSync(
       join(directory, '.thestralui-flat-values-ignore'),
       'Pinned V2 fixture.\n'
@@ -2165,8 +2178,7 @@ export const Fixture = () => <View bg="$blue10" hoverStyle={{ bg: '$blue11' }} /
 `
     writeFileSync(sourcePath, source)
 
-    const reportDirectory = mkdtempSync(join(tmpdir(), 'flat-values-ignore-'))
-    temporaryDirectories.push(reportDirectory)
+    const reportDirectory = temporaryDirectory('flat-values-ignore-')
     const result = Bun.spawnSync({
       cmd: [
         process.execPath,
@@ -2176,7 +2188,7 @@ export const Fixture = () => <View bg="$blue10" hoverStyle={{ bg: '$blue11' }} /
         join(reportDirectory, 'report.md'),
         directory,
       ],
-      cwd: repoRoot,
+      cwd: workspace.root,
       stderr: 'pipe',
       stdout: 'pipe',
     })
@@ -2190,8 +2202,7 @@ export const Fixture = () => <View bg="$blue10" hoverStyle={{ bg: '$blue11' }} /
   })
 
   test('ignored files are counted when the corpus also has migration input', () => {
-    const directory = mkdtempSync(join(packageDir, 'test/.flat-values-fixture-'))
-    temporaryDirectories.push(directory)
+    const directory = temporaryDirectory('fixture-')
     const ignoredDirectory = join(directory, 'pinned-v2')
     const includedDirectory = join(directory, 'app')
     mkdirSync(ignoredDirectory, { recursive: true })
@@ -2312,7 +2323,7 @@ export const Fixture = () => (
 
 describe('the test-app corpus', () => {
   test('the migrated default corpus has no v1 conversion sites', () => {
-    const result = runOn(defaultCorpus)
+    const result = runOn(defaultCorpus, undefined, repoRoot)
     expect(result.summary.sites).toBe(0)
 
     const legacyNames = [

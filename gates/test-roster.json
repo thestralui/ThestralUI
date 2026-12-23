@@ -11256,6 +11256,9 @@
       "code/packages/vite-plugin-internal/src/getConfig.test.ts": [
         "native tests resolve native modules before web modules"
       ],
+      "code/tests/next-turbopack/tests/fixture.unit.test.ts": [
+        "removes dead and exited server copies while preserving concurrent apps"
+      ],
       "code/tests/next-turbopack/tests/turbopack.test.ts": [
         "Turbopack + ThestralUI CLI optimization > CLI generates atomic CSS file",
         "Turbopack + ThestralUI CLI optimization > CLI optimization flattens Text to span with className",

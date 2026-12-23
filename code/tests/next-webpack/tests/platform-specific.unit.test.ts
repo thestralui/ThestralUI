@@ -1,36 +1,19 @@
 import { execSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
-import { resetCopy } from './resetCopy'
+import { createFixture } from './resetCopy'
 
-const ROOT_DIR = join(__dirname, '..')
-const FIXTURES_DIR = join(ROOT_DIR, 'packages/app/test-fixtures')
-
-process.on('beforeExit', () => {
-  resetFixtures()
-})
-
-function resetFixtures() {
-  if (resetCopy(ROOT_DIR)) return
-  try {
-    execSync(`bun run test:clean`, {
-      cwd: ROOT_DIR,
-      stdio: 'inherit',
-    })
-  } catch (e) {
-    console.error('Cleanup failed:', e)
-  }
-}
+let ROOT_DIR: string
+let FIXTURES_DIR: string
 
 describe('Platform-specific file optimization', () => {
   beforeEach(() => {
-    resetFixtures()
-  })
-
-  afterEach(() => {
-    resetFixtures()
+    const fixture = createFixture()
+    ROOT_DIR = fixture.root
+    FIXTURES_DIR = join(ROOT_DIR, 'packages/app/test-fixtures')
+    return fixture.dispose
   })
 
   describe('BaseOnly.tsx - file without platform-specific versions', () => {

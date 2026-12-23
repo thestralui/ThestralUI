@@ -1,7 +1,6 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 import { afterAll, describe, expect, test } from 'vitest'
 import {
@@ -9,11 +8,8 @@ import {
   TsconfigPathsPlugin,
 } from '../../static/src/extractor/esbuildTsconfigPaths'
 
-const fixtureRoot = mkdtempSync(join(import.meta.dirname, '..', '.tmp-tsconfig-paths-'))
-
-afterAll(() => {
-  rmSync(fixtureRoot, { force: true, recursive: true })
-})
+const { root: fixtureRoot, dispose } = createTestWorkspace('tsconfig-paths-')
+afterAll(dispose)
 
 describe('tsconfig path resolution', () => {
   test('parses JSONC and resolves the most specific alias from the config directory', async () => {

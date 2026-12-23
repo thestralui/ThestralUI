@@ -1,6 +1,7 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { gzipSync } from 'node:zlib'
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { cpSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { expect, test as base } from '@playwright/test'
@@ -184,7 +185,36 @@ async function stopDevServer() {
   }
 }
 
-test.afterAll(stopDevServer)
+// HMR writes real edits. Run both dev and production against the same private app.
+const source = process.cwd()
+let project
+test.beforeAll(() => {
+  project = createTestWorkspace('integration-', {
+    nodeModules: path.join(process.cwd(), '../../../node_modules'),
+  })
+  for (const file of [
+    'src',
+    'package.json',
+    'index.html',
+    'streaming.html',
+    'vite.config.mts',
+    'vite.config.thestralui.mts',
+  ]) {
+    cpSync(path.join(source, file), path.join(project.root, file), { recursive: true })
+  }
+  const tsconfig = JSON.parse(readFileSync('tsconfig.json', 'utf8'))
+  for (const ref of tsconfig.references) ref.path = path.resolve(source, ref.path)
+  writeFileSync(path.join(project.root, 'tsconfig.json'), JSON.stringify(tsconfig))
+  process.chdir(project.root)
+})
+test.afterAll(async () => {
+  try {
+    await stopDevServer()
+  } finally {
+    process.chdir(source)
+    project?.dispose()
+  }
+})
 
 test(`loads dev mode no error or warning logs`, async ({ developmentPort, page }) => {
   const receipts = []

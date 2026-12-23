@@ -152,33 +152,41 @@ async function qualify(evidence: string) {
       'Install the iOS 26.3 simulator runtime'
     )
     // Release uses the embedded bundle. Generate compiler fixtures before Xcode invokes Metro.
-    withEmbeddedCompilerFixturesSync(() => {
+    withEmbeddedCompilerFixturesSync((fixtures: Record<string, string>) => {
       if (process.env.A107 && process.env.DERIVED_DATA) {
-        run('bash', [
-          resolve(import.meta.dir, '../../.github/scripts/studio-ios-build.sh'),
-          'Release',
-          '--prepared',
-          'thestraluitestapp',
-          'generic/platform=iOS Simulator',
-        ])
+        run(
+          'bash',
+          [
+            resolve(import.meta.dir, '../../.github/scripts/studio-ios-build.sh'),
+            'Release',
+            '--prepared',
+            'thestraluitestapp',
+            'generic/platform=iOS Simulator',
+          ],
+          fixtures
+        )
         return
       }
-      run('xcodebuild', [
-        '-workspace',
-        'ios/thestraluitestapp.xcworkspace',
-        '-scheme',
-        'thestraluitestapp',
-        '-configuration',
-        'Release',
-        '-sdk',
-        'iphonesimulator',
-        '-destination',
-        'generic/platform=iOS Simulator',
-        '-derivedDataPath',
-        derived,
-        'ARCHS=arm64',
-        'ONLY_ACTIVE_ARCH=YES',
-      ])
+      run(
+        'xcodebuild',
+        [
+          '-workspace',
+          'ios/thestraluitestapp.xcworkspace',
+          '-scheme',
+          'thestraluitestapp',
+          '-configuration',
+          'Release',
+          '-sdk',
+          'iphonesimulator',
+          '-destination',
+          'generic/platform=iOS Simulator',
+          '-derivedDataPath',
+          derived,
+          'ARCHS=arm64',
+          'ONLY_ACTIVE_ARCH=YES',
+        ],
+        fixtures
+      )
     })
     udid = sim('create', name, model, runtime)
     const phone = udid
