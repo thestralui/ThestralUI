@@ -1,6 +1,5 @@
 schema = 1
-# The existing PR and merge-group workflow supplies notifications only.
-soak_trigger = "gate-suite"
+# Studio rounds provide the reference. No legacy workflow triggers the soak.
 mandatory_checks = ["behaviour-and-visual/packed-smoke", "ci/retirement-inventory"]
 pipeline_script_globs = [
   ".github/**", ".githooks/**", "ci/**", "profiles/**", "scripts/**", "gates/**",
@@ -13,14 +12,14 @@ pipeline_script_globs = [
 [soak]
 signing = "hosted"
 
-# Only the pinned App can publish a block verdict. The preflight classifier
+# Only the pinned App can publish a block verdict. The PR classifier
 # never receives its credentials or permission to publish.
 [verdict_publisher]
 app_id = 6362807
 workflow = ".github/workflows/cie-block.yml"
 ref = "refs/heads/main"
 
-# Scope the future graph to this repository ID, base ref, workflow digest
+# Scope the graph to this repository ID, base ref, workflow digest
 # and jobs. No other workflow, including the classifier, matches these pins.
 [[hosted_grants]]
 issuer = "https://token.actions.githubusercontent.com"
@@ -38,7 +37,7 @@ operations = ["evidence", "verdict"]
 [[trusted_steps]]
 issuer = "https://token.actions.githubusercontent.com"
 workflow = ".github/workflows/cie-block.yml"
-workflow_digest = "7a2f50a52a0ad0dca3a0db78eab6f63db91c87a43b51d468cf28d3e76eb629a1"
+workflow_digest = "bf18939189ddb9cf934dca38d21a7aefd8c7e65c96e83ad40c7cd6402f54c7ea"
 job = "sign"
 refs = ["refs/heads/main"]
 tiers = ["block"]
@@ -48,7 +47,7 @@ permissions = ["id-token:write"]
 [[trusted_steps]]
 issuer = "https://token.actions.githubusercontent.com"
 workflow = ".github/workflows/cie-block.yml"
-workflow_digest = "7a2f50a52a0ad0dca3a0db78eab6f63db91c87a43b51d468cf28d3e76eb629a1"
+workflow_digest = "bf18939189ddb9cf934dca38d21a7aefd8c7e65c96e83ad40c7cd6402f54c7ea"
 job = "verdict"
 refs = ["refs/heads/main"]
 tiers = ["block"]

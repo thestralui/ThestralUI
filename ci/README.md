@@ -1,8 +1,9 @@
 # CI engine soak
 
-The existing CI remains authoritative. Keep every generated check optional.
-The policy in this directory selects the bundled `core`, `typescript` and
-`ui-library` profiles by ID. Only the reviewed base revision controls a run.
+The Studio gate rounds remain authoritative. Keep all 34 legacy GitHub
+workflows disabled and all CI engine checks optional. The soak never gates
+a merge. The trusted base selects the bundled `core`, `typescript` and
+`ui-library` profiles by ID.
 
 ## Signing
 
@@ -13,35 +14,42 @@ The single switch in `ci/policy.toml` is
 signing = "hosted"
 ```
 
-The owner selected hosted signing on 2026-12-23. GitHub-hosted runners
-execute isolated work. A separate signing job uses GitHub OIDC for the
-exact evidence and verdict digests. No registered host is needed. Only
-the pinned App may publish a verified result. The signing mode is part of
-each comparison and a mode change restarts the 200-change window.
+Hosted mode requires GitHub OIDC proof from the isolated `sign` job in
+`.github/workflows/cie-block.yml`. This is the only job with the OIDC
+exception. Only the pinned App may publish a verified verdict. Record the
+mode for every event, result and comparison. Changing mode restarts the
+200-change window.
 
 Change just `signing` to `"hardened"` on the trusted base to require a
-registered signing service and both pipelines' pre-dispatch admission.
-Hosted-only proofs are rejected, including older evidence. Without verified
-host enrollment, provider identities, hardware-backed approval and dispatch
-receipts the comparison stays incomplete. These controls are deferred in
-hosted mode under Tasks 5.2, 5.3 and 6.8 for legacy dispatch. The switch
-cannot grant privileges, reconfigure legacy workflows or make checks
-required. Public contributions must stay on hosted execution. Until a
-separate approved handoff to a registered signer exists, hardened mode
-leaves those contributions incomplete.
+registered signing service and pre-dispatch admission for both pipelines.
+Hosted proofs are then ineligible. Without verified host enrollment,
+provider identities, hardware-backed approval and dispatch receipts the
+comparison stays incomplete. Tasks 5.2, 5.3 and legacy dispatch admission
+under Task 6.8 are deferred in hosted mode. This switch cannot provision
+hosts, reconfigure the reference pipeline or make checks required.
 
-## Activation
+## Execution and comparison
 
-The staged `cie-soak.yml` is a read-only classifier. It reads metadata,
-never checks out the proposed change and cannot sign. Its job result and
-manual runs earn no credit. The block workflow needs separate review of
-the isolated signer's OIDC permission under the existing hardening gate.
-Keep this setup in draft until that review and the comparison prerequisites
-are complete.
+- PR and merge-group events start one short hosted classifier. It reads
+  paths without checking out the proposed change. Its result is a hint.
+  Sensitive changes require approval bound to the exact head.
+- Heavy engine work belongs in isolated, capacity-limited Studio jobs.
+  Never run public contributions directly on a shared machine or share
+  the reference pipeline's files, caches or credentials. Work requiring
+  an unavailable authorized executor stays incomplete.
+- A separate dispatch on protected `main` identifies a reviewed handoff
+  by SHA-256. The short hosted `shard` must verify the exact plan and
+  reproduce the claimed result from authenticated observations. Only
+  then may the separate `sign` job request digest-bound OIDC proof.
+  Neither job builds the project. The launcher must independently verify
+  the request and trusted signing mode. An input digest cannot authorize
+  signing. No scheduled runs or legacy workflow triggers are needed.
+- Match each signed kernel verdict and App readback against the Studio
+  gate roster, first attempts, commit and tree for that provider event.
+  An exit file alone cannot establish that match. A missing or ambiguous
+  pair stays pending and resets the streak at expiry.
 
-The generated block workflow replaces the preflight classifier. A request
-for `gate-suite` wakes it on the default branch. Its trusted launcher must
-independently verify the event, base, head, execution handoff and signing
-mode. The legacy result never grants signing authority. Count only real,
-distinct PRs with complete comparisons, confirmed signed publications and
-a reconciled provider history. Landing is not enforced by the soak.
+Keep the setup in draft until the trusted launcher, Studio evidence,
+historical comparisons and capacity have been qualified. The setup PR,
+historical runs and synthetic tests never count. Landing is not enforced
+by this soak.
