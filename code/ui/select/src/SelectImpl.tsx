@@ -59,6 +59,7 @@ export const SelectInlineImpl = (
   const upArrowRef = React.useRef<HTMLDivElement | null>(null)
   const downArrowRef = React.useRef<HTMLDivElement | null>(null)
   const allowSelectRef = React.useRef(false)
+  const openingPoint = React.useRef<{ x: number; y: number } | null>(null)
   const allowMouseUpRef = React.useRef(true)
   const selectTimeoutRef = React.useRef<any>(null)
   const latestKeyboardEventRef = React.useRef<Event | undefined>(undefined)
@@ -70,7 +71,15 @@ export const SelectInlineImpl = (
   // close when mouseup outside select
   useIsomorphicLayoutEffect(() => {
     if (process.env.THESTRALUI_TARGET !== 'web' || !open) return
+    const clearOpening = () => {
+      openingPoint.current = null
+    }
+    const moved = (e: MouseEvent) => {
+      const p = openingPoint.current
+      if (p && (p.x !== e.clientX || p.y !== e.clientY)) clearOpening()
+    }
     const mouseUp = (e: MouseEvent) => {
+      clearOpening()
       if (isMouseOutside.current) {
         requestOpenChange(
           false,
@@ -78,8 +87,13 @@ export const SelectInlineImpl = (
         )
       }
     }
+    document.addEventListener('mousedown', clearOpening, true)
+    document.addEventListener('mousemove', moved, true)
     document.addEventListener('mouseup', mouseUp)
     return () => {
+      clearOpening()
+      document.removeEventListener('mousedown', clearOpening, true)
+      document.removeEventListener('mousemove', moved, true)
       document.removeEventListener('mouseup', mouseUp)
     }
   }, [open, requestOpenChange])
@@ -232,6 +246,15 @@ export const SelectInlineImpl = (
     (props: React.HTMLProps<HTMLElement> = {}) => ({
       ...props,
       onFocus: composeEventHandlers(props.onFocus, onItemFocus, allHandlers),
+      onMouseUp(event: React.MouseEvent<HTMLElement>) {
+        // The selected option can open directly beneath the stationary pointer.
+        // Consume only the opening release, even after the 300 ms drag timer.
+        const p = openingPoint.current
+        if (event.button === 0 && p && p.x === event.clientX && p.y === event.clientY) {
+          allowMouseUpRef.current = false
+        }
+        props.onMouseUp?.(event)
+      },
       onClick: composeEventHandlers(
         props.onClick,
         (event) => {
@@ -267,7 +290,10 @@ export const SelectInlineImpl = (
                 lastPointerRef.current.y = event.clientY
               }
               if (event.button !== 0) return
-              if (!open) event.preventDefault()
+              if (!open) {
+                openingPoint.current = { x: event.clientX, y: event.clientY }
+                event.preventDefault()
+              }
               toggle(event)
             },
             allHandlers
