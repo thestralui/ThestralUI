@@ -3,6 +3,8 @@
 // every probe before consumers update their pins.
 // Usage: bun scripts/ops/watch-beta.ts --sha <sha> [--since <version>] [--timeout-min 60]
 
+import { sleep } from 'bun'
+
 // spread across the dependency graph so a partial publish cannot look complete.
 const PROBE = [
   'thestralui',
@@ -67,7 +69,7 @@ while (Date.now() < deadline) {
   console.log(
     `Waiting for beta packages from ${fullSha} (${versions.filter(Boolean).length}/${PROBE.length})`
   )
-  await Bun.sleep(60_000)
+  await sleep(60_000)
 }
 console.error(`Timed out waiting for all beta packages from ${fullSha}`)
 process.exit(1)

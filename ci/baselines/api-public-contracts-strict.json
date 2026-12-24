@@ -23001,70 +23001,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "a45da7d3397aacef20f9db53e9e7660c1d25f102f6d6db20edfc5bf44c693854",
-      "path": "scripts/ops/watch-beta.ts",
-      "rule": "TS1375",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. 'await' expressions are only allowed at the top level of a file when that file is a module, but this file has no imports or exports. Consider adding an empty 'export {}' to make this…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f71b8943eb6513d5a0aac9672a4e20a45601a855851d9610f012b69e37dff82f",
-      "path": "scripts/ops/watch-beta.ts",
-      "rule": "TS2339",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Property 'FORCE_COLOR' does not exist on type '{ NO_COLOR: string; NODE_ENV?: string | undefined; TZ?: string | undefined; }'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fa5b7a71a596b78520dd2c4c6343d78ac1e0706770f03a96537cfe9197deaacc",
-      "path": "scripts/ops/watch-beta.ts",
-      "rule": "TS2339",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Property 'CLICOLOR_FORCE' does not exist on type '{ NO_COLOR: string; NODE_ENV?: string | undefined; TZ?: string | undefined; }'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7f3dace10dec6d4ddb027c2aa4ee52b0eb37b0b21956cd4901c5d6bf6762236a",
-      "path": "scripts/ops/watch-beta.ts",
-      "rule": "TS2451",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot redeclare block-scoped variable 'bad'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "91c0612acd62399d09e2567c85800ba5fc26a57373d6a03aacf98ce99b7a7458",
-      "path": "scripts/ops/watch-beta.ts",
-      "rule": "TS2451",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot redeclare block-scoped variable 'args'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "978a8535f58bcd6844083791982350fcd062061d9e102173878d7a19994ae9ea",
-      "path": "scripts/ops/watch-beta.ts",
-      "rule": "TS2451",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot redeclare block-scoped variable 'readFlag'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c15c97abeaedec6a2f56772b411bc8d8ddaa10b7081f7b1c84a492cef2b33e93",
-      "path": "scripts/ops/watch-beta.ts",
-      "rule": "TS2451",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot redeclare block-scoped variable 'sha'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dbc9a6de36a89f7dc721862aee8fcb09123fbdaf190acfe07e719bcf5946da63",
-      "path": "scripts/ops/watch-beta.ts",
-      "rule": "TS2451",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot redeclare block-scoped variable 'repo'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "172fe84e5bc323c9fbf22efc5ca5937dab100e2f9cf636dc2e1ed7f49fdd8c03",
       "path": "scripts/ops/watch-ci.ts",
       "rule": "TS1375",
@@ -23094,46 +23030,6 @@
       "rule": "TS2339",
       "owner": "thestral-ui",
       "reason": "Existing package input requires strict migration. Property 'FORCE_COLOR' does not exist on type '{ NO_COLOR: string; NODE_ENV?: string | undefined; TZ?: string | undefined; }'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "10618bb4b57b54df0647881357f24a11fa39fe4e91dbd64d360d3766fe43fb10",
-      "path": "scripts/ops/watch-ci.ts",
-      "rule": "TS2451",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot redeclare block-scoped variable 'sha'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "174ea9ddddeb759be326eef32f9c28a1ff30f88c61a6cda5df7fb7d3d3d0b88b",
-      "path": "scripts/ops/watch-ci.ts",
-      "rule": "TS2451",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot redeclare block-scoped variable 'bad'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6ba3c1daf048dbcd92e2cb330093b6c9fc615999d1b4a993231f7d7ce14d7a35",
-      "path": "scripts/ops/watch-ci.ts",
-      "rule": "TS2451",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot redeclare block-scoped variable 'args'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "748b6299d0dff99c7ada801bb94cb9571ab0467c22b90d26bb2013d6f45ee75f",
-      "path": "scripts/ops/watch-ci.ts",
-      "rule": "TS2451",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot redeclare block-scoped variable 'readFlag'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ede81ae5d0e36332acf76be0ba09fcf792c8bda7f2d251a81166efe5246cd05c",
-      "path": "scripts/ops/watch-ci.ts",
-      "rule": "TS2451",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot redeclare block-scoped variable 'repo'.",
       "expires": "2027-03-01"
     },
     {
