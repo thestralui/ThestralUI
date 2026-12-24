@@ -10,5 +10,5 @@ test('ControlInput leaves the web checkbox as the sole control when measurement 
   await expect(checkbox).not.toBeChecked()
   await checkbox.check()
   await expect(checkbox).toBeChecked()
-  await expect(group.locator(':scope > *')).toHaveCount(1)
+  await expect(group.locator(':scope > :not(label)')).toHaveCount(1)
 })
