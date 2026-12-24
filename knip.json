@@ -42,7 +42,8 @@
         "tsx",
         "tko",
         "up",
-        "workspaces"
+        "workspaces",
+        "cie"
       ]
     }
   },
