@@ -401,22 +401,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "9104673caa36d00d571679493e8732835dd8c4edb0be8ba0dc76f719ed5e6eb1",
-      "path": "code/core/native/setup-burnt.cjs",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of setup-burnt.cjs before retiring this unreferenced file.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8c03e5e6a0ad023eea59f06b8aafc692a81c733a0ab972e9077741ca489e0845",
-      "path": "code/core/native/setup-expo-ui-menu.cjs",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of setup-expo-ui-menu.cjs before retiring this unreferenced file.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f5d0709a2b49a98ee04d23362d7b789d7a4595c0fb3b52b8ac5bfbea7588c6f8",
       "path": "code/core/native/setup-gesture-handler.cjs",
       "rule": "unused-file",
@@ -462,14 +446,6 @@
       "rule": "unused-file",
       "owner": "thestral-ui",
       "reason": "Verify build entrypoints and installed-package consumers of setup-worklets.cjs before retiring this unreferenced file.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7a4a48798a2f296bf1c8ee0840cdba64c2c638f7a5961e6908c376a4a1cf72b4",
-      "path": "code/core/native/setup-zeego.cjs",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of setup-zeego.cjs before retiring this unreferenced file.",
       "expires": "2027-03-01"
     },
     {
@@ -1550,30 +1526,6 @@
       "rule": "unused-file",
       "owner": "thestral-ui",
       "reason": "Verify build entrypoints and installed-package consumers of types.tsx before retiring this unreferenced file.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "95850a3708eb4117ec7baa076dddbfe3cdbdb6ec445e054e56c214247b7b7468",
-      "path": "code/core/helpers-thestralui/src/nativeControlTarget.native.tsx",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify that Metro and web resolve the platform implementation nativeControlTarget.native.tsx before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "55a834b1561845764775a06fb42094e7113e1775a2a6896adbe99a95eec09e54",
-      "path": "code/ui/glass-entry/a.d.ts",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "TypeScript resolves this ESM declaration next to a.js for @thestralui/glass/action. It forwards the public action controls and their props to the platform runtime.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "db252afd27706b70fe7fff490cdcb26351d493a9d9458c498b0d483840370dff",
-      "path": "code/ui/glass-entry/n.d.ts",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "TypeScript resolves this ESM declaration next to n.js for @thestralui/glass/native. It forwards the public native controls and their props to the platform runtime.",
       "expires": "2027-03-01"
     },
     {

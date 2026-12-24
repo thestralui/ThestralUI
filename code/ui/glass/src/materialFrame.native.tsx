@@ -174,7 +174,7 @@ export function materialFrame(
   )
 }
 
-export function resolveInset(value: unknown, minimum?: number) {
+function resolveInset(value: unknown, minimum?: number) {
   const points =
     typeof value === 'string' ? getTokenValue(value as Token, 'space') : value
   if (typeof points === 'number' && Number.isFinite(points))

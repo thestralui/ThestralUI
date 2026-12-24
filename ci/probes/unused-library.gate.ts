@@ -48,6 +48,16 @@ function sourceConfig(platform: string) {
         }
       }
     }
+    // TypeScript resolves JS targets in a types condition to an adjacent
+    // declaration. Unrelated declarations must still be checked by Knip.
+    for (const branch of Object.values(pkg.exports ?? {})) {
+      if (!branch || typeof branch !== 'object' || !('types' in branch)) continue
+      for (const target of strings(branch.types)) {
+        if (!/^\.\/[^*]+\.[cm]?js$/.test(target)) continue
+        const types = target.replace(/\.([cm]?)js$/, '.d.$1ts')
+        if (existsSync(join(dir, types))) entry.add(types)
+      }
+    }
     // ThestralUI publishes parallel dist and declaration trees with the same source stems.
     for (const target of strings([
       pkg.exports,
@@ -62,6 +72,16 @@ function sourceConfig(platform: string) {
       if (stem) {
         for (const source of globSync('src/' + stem + '.' + extensions, { cwd: dir }))
           entry.add(source)
+        if (
+          platform === 'web' &&
+          !/\.(web|native|ios|android)$/.test(stem) &&
+          /^(?:\.\/)?dist\//.test(target)
+        ) {
+          for (const source of globSync('src/' + stem + '.web.' + extensions, {
+            cwd: dir,
+          }))
+            entry.add(source)
+        }
       } else if (/\.(?:[cm]?[jt]sx?)$/.test(target)) {
         entry.add(target)
       } else if (target.startsWith('./') && extname(target)) {
