@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "tier": "block",
-  "profiles": ["typescript", "ui-library", "mobile-app"],
+  "profiles": ["core", "typescript", "ui-library"],
   "visual": {
     "browsers": ["chromium", "firefox", "webkit"],
     "checks": ["w09-browser", "w09-visual", "w09-next", "w09-ssr", "w09-ci"],
