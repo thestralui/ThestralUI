@@ -1,4 +1,4 @@
-// Generated from scripts/gates/native-layout-metrics.ts.
+// Generated from ci/checks/native-layout-metrics.ts.
 import CoreGraphics
 
 enum PlatformLayout {

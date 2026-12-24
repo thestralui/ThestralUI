@@ -15,7 +15,7 @@ import {
   proveGateRejection,
   runFixtureGate,
   withSourceFixture,
-} from '../../../../scripts/gates/self-test'
+} from '../../../../ci/checks/self-test'
 import { families, schemes } from '../matrix'
 import { androidCaretVisible } from './androidControls'
 import { compareScreenshots } from './compare'

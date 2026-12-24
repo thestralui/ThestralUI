@@ -4,14 +4,14 @@
     ".": {
       "entry": [
         "scripts/*.{ts,js}",
-        "scripts/gates/*.gate.ts",
-        "scripts/gates/styling-and-scope-*.gate.ts",
-        "scripts/gates/native-lanes.gate.ts"
+        "ci/checks/*.gate.ts",
+        "ci/checks/styling-and-scope-*.gate.ts",
+        "ci/checks/native-lanes.gate.ts"
       ],
       "project": [
         "scripts/*.{ts,js}",
         "scripts/native-lanes/contracts.ts",
-        "scripts/gates/native-lanes.gate.ts"
+        "ci/checks/native-lanes.gate.ts"
       ],
       "ignore": [
         "scripts/codemod-*.js",
