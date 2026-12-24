@@ -31,6 +31,12 @@ below a flexing scroll view to keep it reachable while typing.
 | `@thestralui/ui` | Update exact component and compound-static annotations for the radio, select, and scroll-related re-exports. |
 | `thestralui` | The styled Button adds optional `title`. Its other accessible-name props retain their existing input types. It accepts `variant="soft"` for a full-width tinted bar. Derive frame props from `typeof ButtonFrame` to include the new variant. Wrappers around `facets.interactive` can read its disabled border and outline styles directly. The styled radio frame, Select parts, and scrolling components carry the new underlying contracts. Rebuild typed skins against their current exports. The root, `/web`, `/native`, and `/native-test` also export `MessageProvider` and the `MessageCatalog` type. Import `useMessages` from `@thestralui/core`. |
 
+## Native capabilities and Tailwind
+
+`@thestralui/constants` 3.4.0 exports native control capabilities, resolution and validation helpers. Use `getNativeCapabilities` to inspect support and `onNativeControlFailure` to receive failure notifications.
+
+`@thestralui/tailwind` 4.0.0 adds an optional `transition` prop to View and Text. Its component types now require all three `staticConfig.styleFrontend` methods. Use a parent from `@thestralui/tailwind` for `styled()`. Preserve the original static configuration when wrapping a component so TypeScript can infer refs, non-style props and variants.
+
 ## React Native and scroll handles in 4.0.0
 
 `@thestralui/react-native-types` now defines `InnerViewInstance` as
@@ -73,13 +79,13 @@ The browser navigation adapter imports the named `navigation` export from `@thes
 
 ## Native candidate versions
 
-The 62 candidates below use the 3.3.3 reference. The 477 newly versioned additions are listed by package, entry and binding. [Public additions](./additions-3.3.3.json)
+The 64 candidates below use the 3.3.3 reference. The 494 newly versioned additions are listed by package, entry and binding. [Public additions](./additions-3.3.3.json)
 
 | Candidate | Packages |
 | --- | --- |
-| 4.0.0 | `@thestralui/accordion`, `@thestralui/alert-dialog`, `@thestralui/avatar`, `@thestralui/button`, `@thestralui/card`, `@thestralui/checkbox`, `@thestralui/cli`, `@thestralui/collapsible`, `@thestralui/config`, `@thestralui/core`, `@thestralui/create-menu`, `@thestralui/dialog`, `@thestralui/field`, `@thestralui/form`, `@thestralui/group`, `@thestralui/image`, `@thestralui/label`, `@thestralui/linear-gradient`, `@thestralui/list-item`, `@thestralui/menu`, `@thestralui/metro-plugin`, `@thestralui/popover`, `@thestralui/popper`, `@thestralui/progress`, `@thestralui/radio-group`, `@thestralui/react-native-web`, `@thestralui/select`, `@thestralui/separator`, `@thestralui/shapes`, `@thestralui/sheet`, `@thestralui/slider`, `@thestralui/spacer`, `@thestralui/spinner`, `@thestralui/stacks`, `@thestralui/static`, `@thestralui/switch`, `@thestralui/tabs`, `@thestralui/test-design-system`, `@thestralui/text`, `@thestralui/toast`, `@thestralui/toggle-group`, `@thestralui/tooltip`, `@thestralui/ui`, `@thestralui/visually-hidden`, `@thestralui/vite-plugin`, `@thestralui/web`, `thestralui` |
+| 4.0.0 | `@thestralui/accordion`, `@thestralui/alert-dialog`, `@thestralui/avatar`, `@thestralui/button`, `@thestralui/card`, `@thestralui/checkbox`, `@thestralui/cli`, `@thestralui/collapsible`, `@thestralui/config`, `@thestralui/core`, `@thestralui/create-menu`, `@thestralui/dialog`, `@thestralui/field`, `@thestralui/form`, `@thestralui/group`, `@thestralui/image`, `@thestralui/label`, `@thestralui/linear-gradient`, `@thestralui/list-item`, `@thestralui/menu`, `@thestralui/metro-plugin`, `@thestralui/popover`, `@thestralui/popper`, `@thestralui/progress`, `@thestralui/radio-group`, `@thestralui/react-native-web`, `@thestralui/select`, `@thestralui/separator`, `@thestralui/shapes`, `@thestralui/sheet`, `@thestralui/slider`, `@thestralui/spacer`, `@thestralui/spinner`, `@thestralui/stacks`, `@thestralui/static`, `@thestralui/switch`, `@thestralui/tabs`, `@thestralui/tailwind`, `@thestralui/test-design-system`, `@thestralui/text`, `@thestralui/toast`, `@thestralui/toggle-group`, `@thestralui/tooltip`, `@thestralui/ui`, `@thestralui/visually-hidden`, `@thestralui/vite-plugin`, `@thestralui/web`, `thestralui` |
 | 3.5.0 | `@thestralui/eslint-plugin` |
-| 3.4.0 | `@thestralui/compiler-core`, `@thestralui/context-menu`, `@thestralui/dom`, `@thestralui/helpers`, `@thestralui/helpers-thestralui`, `@thestralui/input`, `@thestralui/logo`, `@thestralui/native`, `@thestralui/portal`, `@thestralui/react-native-svg`, `@thestralui/react-native-use-responder-events`, `@thestralui/react-native-web-internals`, `@thestralui/react-native-web-lite`, `@thestralui/roving-focus` |
+| 3.4.0 | `@thestralui/compiler-core`, `@thestralui/constants`, `@thestralui/context-menu`, `@thestralui/dom`, `@thestralui/helpers`, `@thestralui/helpers-thestralui`, `@thestralui/input`, `@thestralui/logo`, `@thestralui/native`, `@thestralui/portal`, `@thestralui/react-native-svg`, `@thestralui/react-native-use-responder-events`, `@thestralui/react-native-web-internals`, `@thestralui/react-native-web-lite`, `@thestralui/roving-focus` |
 
 | Package | Additional public change |
 | --- | --- |

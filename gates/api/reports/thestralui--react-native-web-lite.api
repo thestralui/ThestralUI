@@ -5,6 +5,10 @@ getNativeColorFactories = export declare function getNativeColorFactories(platfo
   PlatformColor(...args: Array<string | { fallback: string }>): unknown
   DynamicColorIOS(colors: Record<string, unknown>): unknown
 }
+getNativeEvaluationPlatform = export declare function getNativeEvaluationPlatform(os: string): {
+  OS: string
+  select<T>(values: Record<string, T>): T | undefined
+}
 [./navigation types] types/navigation.d.ts
 Host = type Host<Props, Instance = HTMLElement & PlatformMethods> = ForwardRefExoticComponent<
   Props & RefAttributes<Instance>

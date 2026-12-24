@@ -10283,6 +10283,62 @@
     "note": "Re-infer wrappers around TabsTabFrame from this entry, including any retained component statics or resolver callbacks. The shared role type includes 'menuitemcheckbox'. Add that case to exhaustive role mappings before passing the upgraded binding to a renderer or skin."
   },
   {
+    "package": "@thestralui/tailwind",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type arguments . types styled",
+    "note": "Pass View, Text, html tags or a styled component imported from @thestralui/tailwind as the parent. A generic core component no longer supplies the complete staticConfig.styleFrontend required by both overloads."
+  },
+  {
+    "package": "@thestralui/tailwind",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types TailwindComponent",
+    "note": "Keep the original staticConfig when wrapping a Tailwind component. If you implement an adapter, its styleFrontend must supply resolveClassName, normalizeStaticConfig and compose."
+  },
+  {
+    "package": "@thestralui/tailwind",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types GetTailwindRef",
+    "note": "Pass the actual component type, such as GetTailwindRef<typeof View> with View from @thestralui/tailwind. A wrapper with a partial styleFrontend falls back to any and loses the inferred ref."
+  },
+  {
+    "package": "@thestralui/tailwind",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types GetTailwindNonStyleProps",
+    "note": "Use GetTailwindNonStyleProps<typeof Text> with Text from @thestralui/tailwind or preserve the full staticConfig.styleFrontend on your wrapper. A partial descriptor causes the helper to return {}."
+  },
+  {
+    "package": "@thestralui/tailwind",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types GetTailwindVariantProps",
+    "note": "Infer variants from the result of @thestralui/tailwind styled() before widening its type. A parent missing any required styleFrontend method no longer matches the variant inference branch."
+  },
+  {
+    "package": "@thestralui/tailwind",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types TailwindView",
+    "note": "Type custom view wrappers against typeof View from @thestralui/tailwind and forward View.staticConfig intact. A bare FrontendStaticConfig no longer satisfies TailwindView."
+  },
+  {
+    "package": "@thestralui/tailwind",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types TailwindText",
+    "note": "Derive a text wrapper from Text exported by @thestralui/tailwind and retain Text.staticConfig, including its complete styleFrontend. Rebuild text adapters that copied the previous metadata type."
+  },
+  {
+    "package": "@thestralui/tailwind",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types TailwindHTML",
+    "note": "Use html from @thestralui/tailwind for semantic elements. Derive each wrapper from its tag, such as typeof html.button, and retain that tag’s staticConfig so it carries the required styleFrontend and element ref."
+  },
+  {
     "package": "@thestralui/test-design-system",
     "from": "3.3.3",
     "to": "4.0.0",
