@@ -22,7 +22,7 @@
 | `lazyMount?` | `boolean \| undefined` |
 | `multiple?` | `Multiple \| undefined` |
 | `name?` | `string \| undefined` |
-| `native?` | `NativeValue<"web"> \| undefined` |
+| `native?` | `NativeValue \| undefined` |
 | `onActiveChange?` | `((value: string, details: SelectActiveChangeDetails) => void) \| undefined` |
 | `onOpenChange?` | `((open: boolean, details: SelectOpenChangeDetails) => void) \| undefined` |
 | `onValueChange?` | `((value: SelectValueForMode<Value, Multiple>, details: SelectValueChangeDetails) => void) \| undefined` |
@@ -247,7 +247,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 | `lazyMount?` | `boolean \| undefined` |
 | `multiple?` | `Multiple \| undefined` |
 | `name?` | `string \| undefined` |
-| `native?` | `NativeValue<"web"> \| undefined` |
+| `native?` | `NativeValue \| undefined` |
 | `onActiveChange?` | `((value: string, details: SelectActiveChangeDetails) => void) \| undefined` |
 | `onOpenChange?` | `((open: boolean, details: SelectOpenChangeDetails) => void) \| undefined` |
 | `onValueChange?` | `((value: SelectValueForMode<Value, Multiple>, details: SelectValueChangeDetails) => void) \| undefined` |

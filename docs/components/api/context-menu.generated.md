@@ -509,7 +509,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `slot?` | `string \| undefined` |
 | `source?` | `ImageSource \| undefined` |
 | `spellCheck?` | `Booleanish \| undefined` |
-| `src?` | `string \| undefined` |
+| `src?` | `string \| number \| undefined` |
 | `srcSet?` | `string \| undefined` |
 | `suppressContentEditableWarning?` | `boolean \| undefined` |
 | `suppressHydrationWarning?` | `boolean \| undefined` |

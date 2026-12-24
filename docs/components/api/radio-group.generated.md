@@ -9,7 +9,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `accentColor?` | `string \| undefined` |
 | `defaultValue?` | `string \| undefined` |
 | `dir?` | `Direction \| undefined` |
-| `native?` | `boolean \| undefined` |
+| `native?` | `NativeValue<NativePlatform> \| undefined` |
 | `onValueChange?` | `((value: string) => void) \| undefined` |
 | `orientation?` | `FlatStyleValue<NonNullable<"horizontal" \| "vertical" \| undefined>> \| undefined` |
 | `required?` | `boolean \| undefined` |

@@ -85,6 +85,9 @@ Labels extend SizableText inheriting all the [ThestralUI standard props](/docs/c
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -118,6 +121,9 @@ Label passes through all ARIA attributes. These are the most commonly used for f
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
     {
       name: 'onHoverIn',
       required: false,

@@ -41,6 +41,7 @@
 | `preferAdaptParentOpenState?` | `boolean \| undefined` |
 | `ref?` | `Ref<ViewInstance> \| undefined` |
 | `scope?` | `string \| undefined` |
+| `showsGrabber?` | `boolean \| undefined` |
 | `snapPoints?` | `(string \| number)[] \| undefined` |
 | `snapPointsMode?` | `SnapPointsMode \| undefined` |
 | `transition?` | `TransitionProp \| undefined` |
@@ -74,6 +75,7 @@
 | `preferAdaptParentOpenState?` | `boolean \| undefined` |
 | `ref?` | `Ref<ViewInstance> \| undefined` |
 | `scope?` | `string \| undefined` |
+| `showsGrabber?` | `boolean \| undefined` |
 | `snapPoints?` | `(string \| number)[] \| undefined` |
 | `snapPointsMode?` | `SnapPointsMode \| undefined` |
 | `transition?` | `TransitionProp \| undefined` |
@@ -247,6 +249,8 @@ Inherits [thestralui:View](base-view.generated.md).
 | --- | --- |
 | `download?` | `string \| boolean \| undefined` |
 | `rel?` | `string \| undefined` |
+| `sectionPaddingVertical?` | `number \| undefined` |
+| `sectionTrailingSpace?` | `number \| undefined` |
 | `contentLabel` | `string` |
 | `navigationLabel` | `string` |
 | `railWidth` | `number` |

@@ -67,6 +67,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `iconSize?` | `string \| number \| boolean \| undefined` |
 | `lineHeight?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"lineHeight"> \| undefined>` |
 | `maxFontSizeMultiplier?` | `number \| undefined` |
+| `native?` | `boolean \| undefined` |
 | `noTextWrap?` | `boolean \| undefined` |
 | `numberOfLines?` | `FlatStyleValue<number \| "unset" \| undefined>` |
 | `scaleIcon?` | `number \| undefined` |

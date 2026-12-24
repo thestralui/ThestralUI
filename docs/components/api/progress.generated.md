@@ -9,6 +9,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `__scopeProgress?` | `Scope` |
 | `getValueLabel?` | `((value: number, max: number) => string) \| undefined` |
 | `max?` | `number \| undefined` |
+| `native?` | `NativeValue<NativePlatform> \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<ProgressSize \| undefined>> \| undefined` |
 | `value?` | `number \| null \| undefined` |
 
@@ -42,6 +43,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `__scopeProgress?` | `Scope<any>` |
 | `getValueLabel?` | `((value: number, max: number) => string) \| undefined` |
 | `max?` | `number \| undefined` |
+| `native?` | `NativeValue<NativePlatform> \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<ProgressSize \| undefined>> \| undefined` |
 | `value?` | `number \| null \| undefined` |
 
