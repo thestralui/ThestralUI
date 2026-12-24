@@ -513,23 +513,12 @@ function reportFailure(component: string, reason: string, view?: string) {
   }
 }
 
-export function guardDrawnControl(
-  component: NativeControl,
-  reason: string,
-  mode: 'native' | 'same-style' = 'native'
-): boolean {
-  if (mode === 'same-style' || getNativeCapabilities().platform === 'web') return true
-  const entry = resolveControl(component)
-  if (entry.kind === 'drawn' && entry.reason === reason) return true
-  nativeControlFailure(component, 'drawn control entered native mode (' + reason + ')')
-  return false
-}
-
 export function validateNativeControls(
   components: readonly NativeControl[] = Object.keys(
     controlImplementations
   ) as NativeControl[]
 ): boolean {
+  if (process.env.THESTRALUI_TARGET === 'web') return true
   const { capabilities, viewExists } = runtime()
   let valid = true
   for (const name of components) {

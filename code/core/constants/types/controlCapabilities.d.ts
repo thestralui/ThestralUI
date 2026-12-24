@@ -38,7 +38,6 @@ export type NativeControl = "Glass" | "GlassGroup" | "GlassBackdrop" | "GlassBut
 export declare const controlImplementations: Readonly<Record<NativeControl, Table>>;
 export declare function resolveControl(name: NativeControl, capabilities?: ControlCapabilities): Mobile | Web;
 export declare function nativeControlFailure(component: string, reason: string): void;
-export declare function guardDrawnControl(component: NativeControl, reason: string, mode?: "native" | "same-style"): boolean;
 export declare function validateNativeControls(components?: readonly NativeControl[]): boolean;
 export {};
 
