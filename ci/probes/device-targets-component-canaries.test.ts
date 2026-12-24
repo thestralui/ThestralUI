@@ -28,6 +28,7 @@ test.each([
         recursive: true,
         filter: (entry) => !entry.endsWith('/node_modules'),
       })
+      await mkdir(join(root, 'scripts'), { recursive: true })
       for (const entry of [
         'tsconfig.json',
         'node_modules',
