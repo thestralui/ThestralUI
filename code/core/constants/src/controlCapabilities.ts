@@ -508,7 +508,9 @@ function reportFailure(component: string, reason: string, view?: string) {
     if (view && bridge) state.reported.add(bridge)
     const failure = new Error(message)
     state.failure ??= failure
-    console.error(message)
+    // A bridge may include application data in a rejection. Keep details
+    // on the application-owned listener and out of production device logs.
+    console.error('[ThestralUI] Native control failed. See onNativeControlFailure.')
     for (const listener of state.listeners) listener(failure)
   }
 }
