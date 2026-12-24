@@ -9,9 +9,13 @@ const isWeb =
   (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
 // Glyph proportions are relative to the em square, independent of the spacing scale.
-const chevronRatio = 0.47
-const dotGapRatio = 1 / 8
-const dotStrokeRatio = 1.8
+const chevron = {
+  side: 0.47,
+  // After rotation the tip extends by side / √2, but the open end only
+  // extends by stroke / √2. Center the ink without moving the slot.
+  offset: (side: number, stroke: number) => (side - stroke) / (2 * Math.SQRT2),
+} as const
+const ellipsis = { gap: 1 / 8, dot: 1.8 } as const
 const angles = { right: '-45deg', down: '45deg', left: '135deg', up: '-135deg' } as const
 
 /** Decorative, scalable geometry for control skins that run without an icon font or SVG module. */
@@ -21,9 +25,9 @@ export function DrawnControlSymbol({
   color = 'color',
 }: ControlSymbolProps) {
   const stroke = Math.max(1, size / 9)
-  const side = size * chevronRatio
-  // After rotation, center the ink of the tip and the open edge.
-  const offset = (side - stroke) / (2 * Math.SQRT2)
+  const side = size * chevron.side
+  const offset = chevron.offset(side, stroke)
+  const dotSize = stroke * ellipsis.dot
   const line = {
     position: 'absolute',
     width: size * 0.78,
@@ -39,12 +43,12 @@ export function DrawnControlSymbol({
         )}
       </>
     ) : name === 'more' ? (
-      <View flexDirection="row" gap={size * dotGapRatio}>
+      <View flexDirection="row" gap={size * ellipsis.gap}>
         {[0, 1, 2].map((dot) => (
           <View
             key={dot}
-            width={stroke * dotStrokeRatio}
-            height={stroke * dotStrokeRatio}
+            width={dotSize}
+            height={dotSize}
             borderRadius={size}
             backgroundColor={color}
           />
