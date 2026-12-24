@@ -7761,14 +7761,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0230cf1c0b65a066c2e966dc744f6016514c81f036b975d83e48dcfd68010613",
-      "path": "code/ui/alert-dialog/src/AlertDialog.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "a20cef3f81a2631c4a4ffcccb9acda4c6524c6d76c007357265f57ce1568829e",
       "path": "code/ui/alert-dialog/src/AlertDialog.tsx",
       "rule": "react-hooks(rules-of-hooks)",
