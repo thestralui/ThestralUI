@@ -48,12 +48,14 @@ function sourceConfig(platform: string) {
         }
       }
     }
-    // TypeScript resolves JS targets in a types condition to an adjacent
+    // TypeScript resolves public JS exports to an adjacent
     // declaration. Unrelated declarations must still be checked by Knip.
     for (const branch of Object.values(pkg.exports ?? {})) {
-      if (!branch || typeof branch !== 'object' || !('types' in branch)) continue
-      for (const target of strings(branch.types)) {
-        if (!/^\.\/[^*]+\.[cm]?js$/.test(target)) continue
+      const targets =
+        branch && typeof branch === 'object' && 'types' in branch ? branch.types : branch
+      for (const target of strings(targets)) {
+        if (!/^\.\/[^*]+\.[cm]?js$/.test(target) || !existsSync(join(dir, target)))
+          continue
         const types = target.replace(/\.([cm]?)js$/, '.d.$1ts')
         if (existsSync(join(dir, types))) entry.add(types)
       }

@@ -50,12 +50,6 @@ GlassGroupExtraProps = export type GlassGroupExtraProps = {
 GlassGroupProps = export type GlassGroupProps = SurfaceProps & GlassGroupExtraProps;
 GlassProps = export type GlassProps = Omit<SurfaceProps, keyof GlassExtraProps> & GlassExtraProps;
 isSystemGlassPlatform = isSystemGlassPlatform: () => boolean
-[. types browser] index.d.ts
-[. types default] index.d.ts
-[. types import] index.d.ts
-[. types module] index.d.ts
-[. types react-native] index.d.ts
-[. types require] index.d.cts
 [./action browser] a.d.ts
 ActionPresentationProvider = export declare function ActionPresentationProvider({ children }: PropsWithChildren): import("react").JSX.Element;
 AlertRequest = export interface AlertRequest extends DialogRequest {
@@ -422,12 +416,6 @@ SystemFilterChipProps = export type SystemFilterChipProps = GlassButtonProps & {
     disclosure?: boolean;
 };
 useActionPresentation = export declare function useActionPresentation(): PresentationActions;
-[./action types browser] a.js
-[./action types default] a.js
-[./action types import] a.js
-[./action types module] a.js
-[./action types react-native] a.js
-[./action types require] a.cjs
 [./native browser] n.d.ts
 AppCommand = export interface AppCommand {
     id: string;
@@ -1144,12 +1132,6 @@ useUndoHistory = export declare function useUndoHistory(): {
     canUndo: boolean;
     canRedo: boolean;
 };
-[./native types browser] n.js
-[./native types default] n.js
-[./native types import] n.js
-[./native types module] n.js
-[./native types react-native] n.js
-[./native types require] n.cjs
 [./same-style browser] same-style.d.ts
 ActionPresentationProvider = export declare function ActionPresentationProvider({ children }: PropsWithChildren): import("react").JSX.Element;
 ContextMenu = ContextMenu: (props: ContextMenuProps) => import("react").JSX.Element
@@ -1188,9 +1170,3 @@ PresentationActions = export interface PresentationActions {
 }
 PullDownButton = export declare function PullDownButton({ items, ...props }: PullDownButtonProps): import("react").JSX.Element;
 useActionPresentation = export declare function useActionPresentation(): PresentationActions;
-[./same-style types browser] same-style.js
-[./same-style types default] same-style.js
-[./same-style types import] same-style.js
-[./same-style types module] same-style.js
-[./same-style types react-native] same-style.js
-[./same-style types require] same-style.cjs
