@@ -3,7 +3,7 @@
 Run `cie run --tier block` locally. Require `cie prove <sha> --tier block`
 to report proven for the exact revision. The engine bundles the core,
 typescript and ui-library profiles selected in `cie.toml`. Reviewed checks
-and their exceptions live under `ci/checks` and `ci/baselines`.
+and their exceptions live under `ci/probes` and `ci/baselines`.
 
 For an admitted change the operator runs the trusted base's
 `ci/studio.sh <worker> <run> <head> <tree> <base>` in a107. Supply full Git

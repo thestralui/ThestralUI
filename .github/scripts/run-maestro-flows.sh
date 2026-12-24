@@ -51,7 +51,7 @@ MAESTRO_APP_PATH="${MAESTRO_APP_PATH:-}"
 scripts_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 1
 if [ -n "${CI:-}" ]; then
   MAX_ATTEMPTS=1
-  gate="$scripts_dir/../../ci/checks/test-reports.gate.ts"
+  gate="$scripts_dir/../../ci/probes/test-reports.gate.ts"
   reports="$(mktemp -d "${RUNNER_TEMP:-/tmp}/maestro-junit.XXXXXX")" || exit 1
 fi
 

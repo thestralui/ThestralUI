@@ -424,13 +424,13 @@ test('gate runner CLI fails after a pinned fixture edit in a temporary plain sou
     ])) {
       cpSync(join(root, path), join(dir, path), { recursive: true })
     }
-    mkdirSync(join(dir, 'ci/checks'))
+    mkdirSync(join(dir, 'ci/probes'))
     symlinkSync(
-      join(root, 'ci/checks/native-timing.gate.ts'),
-      join(dir, 'ci/checks/native-timing.gate.ts')
+      join(root, 'ci/probes/native-timing.gate.ts'),
+      join(dir, 'ci/probes/native-timing.gate.ts')
     )
     const run = () =>
-      spawnSync(process.execPath, [join(root, 'ci/checks/run.ts'), 'native-timing'], {
+      spawnSync(process.execPath, [join(root, 'ci/probes/run.ts'), 'native-timing'], {
         cwd: dir,
         env: {
           ...process.env,
