@@ -106,6 +106,19 @@ const SheetBackgroundFrame = styled(YStack, {
   pointerEvents: 'none',
 })
 
+// The system sheet is the only host that consumes handle registration.
+const useNativeGrabber =
+  process.env.THESTRALUI_TARGET === 'web'
+    ? () => {}
+    : function useGrabberRegistration(onlyShowContainer?: boolean) {
+        const registerGrabber = useContext(NativeGrabberContext)
+        useIsomorphicLayoutEffect(() => {
+          if (!registerGrabber || !onlyShowContainer) return
+          registerGrabber((count) => count + 1)
+          return () => registerGrabber((count) => count - 1)
+        }, [registerGrabber, onlyShowContainer])
+      }
+
 export const SheetHandle = createStyledHOC(
   SheetHandleFrame,
   (propsIn: SheetScopedProps<{}>, forwardedRef) => {
@@ -117,12 +130,7 @@ export const SheetHandle = createStyledHOC(
     }
     const context = useSheetContext(scope)
     const messages = useMessages()
-    const registerGrabber = useContext(NativeGrabberContext)
-    useIsomorphicLayoutEffect(() => {
-      if (!registerGrabber || !context.onlyShowContainer) return
-      registerGrabber((count) => count + 1)
-      return () => registerGrabber((count) => count - 1)
-    }, [registerGrabber, context.onlyShowContainer])
+    useNativeGrabber(context.onlyShowContainer)
     const composedRef = useComposedRefs<ThestralUIElement>(
       context.handleRef,
       forwardedRef
@@ -332,7 +340,8 @@ export const SheetRoot = createRefComponent<RNView, SheetProps>(
     const isShowingAdaptNonSheet =
       isAdaptTarget && !adaptContext.active && adaptContext.open
 
-    const { platform } = getNativeCapabilities()
+    const platform =
+      process.env.THESTRALUI_TARGET === 'web' ? 'web' : getNativeCapabilities().platform
     const requested =
       !isWeb &&
       platform !== 'web' &&

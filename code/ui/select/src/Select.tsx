@@ -664,7 +664,11 @@ function SelectInner(
     }
   })
 
-  if (!isWeb && shouldRenderNativePlatform(native)) {
+  if (
+    process.env.THESTRALUI_TARGET !== 'web' &&
+    !isWeb &&
+    shouldRenderNativePlatform(native)
+  ) {
     return (
       <NativeSelectPicker
         id={id}
@@ -681,6 +685,7 @@ function SelectInner(
   }
 
   if (
+    process.env.THESTRALUI_TARGET !== 'web' &&
     !guardDrawnControl(
       'Select',
       'same-style Select',

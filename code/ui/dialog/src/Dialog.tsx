@@ -268,7 +268,7 @@ const DialogPortal = createRefComponent<ThestralUIElement, DialogPortalProps>(
       </StackZIndexContext>
     )
 
-    if (context.native) return contents
+    if (!isWeb && context.native) return contents
     const framedContents =
       !isVisible && !keepMounted && !isAdapted ? null : (
         <LayoutMeasurementController disable={!context.open}>
@@ -439,11 +439,15 @@ const DialogOverlay = createStyledHOC(
     const isAdapted = useAdaptIsActive(context.adaptScope)
     const presence = useDialogPartPresence(
       context,
-      isAdapted || !!context.native,
+      isAdapted || (!isWeb && !!context.native),
       forceMount
     )
 
-    if (context.native || (!forceMount && isAdapted) || !presence.shouldRender) {
+    if (
+      (!isWeb && context.native) ||
+      (!forceMount && isAdapted) ||
+      !presence.shouldRender
+    ) {
       return null
     }
 
@@ -539,7 +543,7 @@ const DialogContent = createStyledHOC(
       reporter.onExitComplete
     )
 
-    if (context.native) {
+    if (!isWeb && context.native) {
       if (!presence.shouldRender) return null
       return (
         <SystemPresentation
@@ -559,6 +563,7 @@ const DialogContent = createStyledHOC(
       )
     }
     if (
+      !isWeb &&
       !guardDrawnControl(
         'Dialog',
         'same-style Dialog',

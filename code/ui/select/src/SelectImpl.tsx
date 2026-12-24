@@ -71,15 +71,18 @@ export const SelectInlineImpl = (
   // close when mouseup outside select
   useIsomorphicLayoutEffect(() => {
     if (process.env.THESTRALUI_TARGET !== 'web' || !open) return
-    const clearOpening = () => {
+    const trackOpening = (e: MouseEvent) => {
+      const p = openingPoint.current
+      if (!p) return
+      // The selected option can open beneath the stationary pointer. Consume
+      // only that opening release, including after the 300 ms drag timer.
+      if (p.x === e.clientX && p.y === e.clientY) {
+        if (e.type === 'mousemove') return
+        if (e.type === 'mouseup' && e.button === 0) allowMouseUpRef.current = false
+      }
       openingPoint.current = null
     }
-    const moved = (e: MouseEvent) => {
-      const p = openingPoint.current
-      if (p && (p.x !== e.clientX || p.y !== e.clientY)) clearOpening()
-    }
     const mouseUp = (e: MouseEvent) => {
-      clearOpening()
       if (isMouseOutside.current) {
         requestOpenChange(
           false,
@@ -87,13 +90,12 @@ export const SelectInlineImpl = (
         )
       }
     }
-    document.addEventListener('mousedown', clearOpening, true)
-    document.addEventListener('mousemove', moved, true)
+    const events = ['mousedown', 'mousemove', 'mouseup'] as const
+    for (const type of events) document.addEventListener(type, trackOpening, true)
     document.addEventListener('mouseup', mouseUp)
     return () => {
-      clearOpening()
-      document.removeEventListener('mousedown', clearOpening, true)
-      document.removeEventListener('mousemove', moved, true)
+      openingPoint.current = null
+      for (const type of events) document.removeEventListener(type, trackOpening, true)
       document.removeEventListener('mouseup', mouseUp)
     }
   }, [open, requestOpenChange])
@@ -246,15 +248,6 @@ export const SelectInlineImpl = (
     (props: React.HTMLProps<HTMLElement> = {}) => ({
       ...props,
       onFocus: composeEventHandlers(props.onFocus, onItemFocus, allHandlers),
-      onMouseUp(event: React.MouseEvent<HTMLElement>) {
-        // The selected option can open directly beneath the stationary pointer.
-        // Consume only the opening release, even after the 300 ms drag timer.
-        const p = openingPoint.current
-        if (event.button === 0 && p && p.x === event.clientX && p.y === event.clientY) {
-          allowMouseUpRef.current = false
-        }
-        props.onMouseUp?.(event)
-      },
       onClick: composeEventHandlers(
         props.onClick,
         (event) => {

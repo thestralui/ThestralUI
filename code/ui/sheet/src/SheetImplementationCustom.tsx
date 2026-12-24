@@ -82,18 +82,6 @@ const rnghRootStyleClosed = { width: '100%', height: 0 } as const
 // deepest sheet sits last), popped on close/unmount.
 const sheetEscapeLayers: object[] = []
 
-export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
-  function SheetImplementationCustom(props, forwardedRef) {
-    const { platform } = getNativeCapabilities()
-    const native =
-      platform !== 'web' &&
-      (props.native === true || (!!props.native && props.native.includes(platform)))
-    if (!guardDrawnControl('Sheet', 'custom sheet', native ? 'native' : 'same-style'))
-      return null
-    return <SameStyleSheet {...props} ref={forwardedRef} />
-  }
-)
-
 const SameStyleSheet = createRefComponent<View, SheetProps>(
   function SameStyleSheet(props, forwardedRef) {
     const parentSheet = React.useContext(ParentSheetContext)
@@ -1366,6 +1354,25 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
     return contents
   }
 )
+
+// Web never selects a native presentation. Avoid mounting an extra forwarding
+// component or retaining the native registry in every Dialog and Sheet.
+export const SheetImplementationCustom =
+  process.env.THESTRALUI_TARGET === 'web'
+    ? SameStyleSheet
+    : createRefComponent<View, SheetProps>(
+        function SheetImplementationCustom(props, forwardedRef) {
+          const { platform } = getNativeCapabilities()
+          const native =
+            platform !== 'web' &&
+            (props.native === true || (!!props.native && props.native.includes(platform)))
+          if (
+            !guardDrawnControl('Sheet', 'custom sheet', native ? 'native' : 'same-style')
+          )
+            return null
+          return <SameStyleSheet {...props} ref={forwardedRef} />
+        }
+      )
 
 type SheetPartStaticConfig = {
   [SHEET_OVERLAY_MARKER]?: boolean
