@@ -11,6 +11,7 @@ export function CoreInputFixture() {
         <input
           id={id}
           type="checkbox"
+          style={{ appearance: 'auto' }}
           checked={enabled}
           onChange={(event) => setEnabled(event.target.checked)}
         />
