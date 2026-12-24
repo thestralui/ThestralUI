@@ -3,6 +3,7 @@ import { Module } from 'node:module'
 import { join } from 'node:path'
 import { act, create } from 'react-test-renderer'
 import { afterAll, expect, onTestFinished, test, vi } from 'vitest'
+import { collectNativeFailures, nativeFailureSignal } from './nativeControlDiagnostics'
 
 // Discover the actual package exports, including the umbrella's subpaths and
 // the standalone action, presentation, navigation and same-style entries.
@@ -230,6 +231,7 @@ test.each(['module', 'view', 'loader'])(
         load.mockClear()
       }
       vi.stubEnv('NODE_ENV', 'production')
+      const failures = await collectNativeFailures()
       for (const name of ['Select', 'Slider', 'Select', 'Slider'] as const)
         expect(controlHost(name)).toBeNull()
       expect(lookup).toHaveBeenCalledTimes(missing === 'module' ? 0 : 1)
@@ -239,10 +241,11 @@ test.each(['module', 'view', 'loader'])(
         missing === 'loader'
           ? `Could not load ${key}. Link and rebuild the app. Error: View manager unavailable`
           : `Missing native module ${key}. Link it and rebuild the app.`
-      expect(report.mock.calls).toEqual([
-        [`[ThestralUI] Select on ${platform}: ${reason}`],
-        [`[ThestralUI] Slider on ${platform}: ${reason}`],
+      expect(failures).toEqual([
+        `[ThestralUI] Select on ${platform}: ${reason}`,
+        `[ThestralUI] Slider on ${platform}: ${reason}`,
       ])
+      expect(report.mock.calls).toEqual([[nativeFailureSignal], [nativeFailureSignal]])
     } finally {
       report.mockRestore()
       hook.mockRestore()
@@ -368,13 +371,15 @@ test('production reports a missing configured menu peer once and never falls thr
     const { getNativeMenuAdapter, requireNativeMenu } = await import('@thestralui/native')
     await import('@thestralui/native/setup-expo-ui-menu')
     await import('@thestralui/native/setup-zeego')
+    const failures = await collectNativeFailures()
     expect(requireNativeMenu('Menu')).toBeNull()
     expect(getNativeMenuAdapter()).toBeNull()
     expect(requireNativeMenu('ContextMenuRoot')).toBeNull()
     expect(peers['zeego/dropdown-menu']).not.toHaveBeenCalled()
-    expect(report).toHaveBeenCalledExactlyOnceWith(
-      `[ThestralUI] Menu on ${platform}: Missing native module NativeMenuAdapter. Link the configured @expo/ui peer and rebuild the app.`
-    )
+    expect(failures).toEqual([
+      `[ThestralUI] Menu on ${platform}: Missing native module NativeMenuAdapter. Link the configured @expo/ui peer and rebuild the app.`,
+    ])
+    expect(report).toHaveBeenCalledExactlyOnceWith(nativeFailureSignal)
   } finally {
     report.mockRestore()
     vi.unstubAllEnvs()

@@ -4,6 +4,10 @@ import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import {
+  collectNativeFailures,
+  expectRedactedRenderFailure,
+} from './nativeControlDiagnostics'
+import {
   hasSystemPresentation,
   SystemPresentation,
 } from '../sheet/src/system-presentation.native'
@@ -26,6 +30,7 @@ test('production does not mount a positioning frame without the native presentat
     const { SystemPresentation: Presentation } =
       await import('../sheet/src/system-presentation.native')
     vi.stubEnv('NODE_ENV', 'production')
+    const failures = await collectNativeFailures()
     await act(async () => {
       tree = create(
         <Presentation kind="dialog" open onOpenChange={vi.fn()}>
@@ -33,9 +38,10 @@ test('production does not mount a positioning frame without the native presentat
         </Presentation>
       )
     })
-    expect(report).toHaveBeenCalledWith(
-      '[ThestralUI] Dialog on ios: Missing native module ThestralPresentation. Link it and rebuild the app.'
-    )
+    expect(failures).toEqual([
+      '[ThestralUI] Dialog on ios: Missing native module ThestralPresentation. Link it and rebuild the app.',
+    ])
+    expectRedactedRenderFailure(report.mock.calls)
     expect(tree!.toJSON()).toBeNull()
   } finally {
     await act(async () => tree?.unmount())
