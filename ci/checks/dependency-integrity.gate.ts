@@ -1,7 +1,10 @@
 import { existsSync } from 'node:fs'
 import { reviewedCanary } from '../../scripts/lib/canary-lock'
 import { isDeepStrictEqual } from 'node:util'
-import { DEPENDENCY_FIELDS, isThestralUIPackage } from '../../scripts/v3-release-dry-run-lib'
+import {
+  DEPENDENCY_FIELDS,
+  isThestralUIPackage,
+} from '../../scripts/v3-release-dry-run-lib'
 import {
   digest,
   packageParts,

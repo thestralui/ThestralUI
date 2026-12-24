@@ -16,7 +16,12 @@ test('Studio rejects a missing browser, check, hydration case or production mode
     for (const key of ['browsers', 'checks', 'hydration', 'mode']) {
       const value = key === 'mode' ? 'dev' : policy.visual[key].slice(1)
       const seeded = await run({ ...policy.visual, [key]: value })
-      proveGateRejection(name, clean, seeded, new RegExp('Invalid Studio visual matrix: ' + key))
+      proveGateRejection(
+        name,
+        clean,
+        seeded,
+        new RegExp('Invalid Studio visual matrix: ' + key)
+      )
     }
   })
 })

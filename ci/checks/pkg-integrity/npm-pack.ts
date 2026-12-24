@@ -11,7 +11,10 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
-import { createTemporaryPackManifest, stableJson } from '../../../scripts/v3-release-dry-run-lib'
+import {
+  createTemporaryPackManifest,
+  stableJson,
+} from '../../../scripts/v3-release-dry-run-lib'
 
 interface Workspace {
   path: string

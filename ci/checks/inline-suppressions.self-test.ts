@@ -23,10 +23,7 @@ withSourceFixture('inline-suppressions', (root) => {
     },
   ]
   mkdirSync(join(root, 'ci/baselines'), { recursive: true })
-  writeFileSync(
-    join(root, 'ci/baselines', name + '.json'),
-    JSON.stringify({ entries })
-  )
+  writeFileSync(join(root, 'ci/baselines', name + '.json'), JSON.stringify({ entries }))
   writeFileSync(
     file,
     [

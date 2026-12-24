@@ -303,9 +303,7 @@ function executeSuites(
         // fixture has none, so inside this checkout that would be the reports' own root.
         mkdtempSync(
           join(
-            packagePath === 'ci/checks/fixtures/next'
-              ? realpathSync(tmpdir())
-              : reports,
+            packagePath === 'ci/checks/fixtures/next' ? realpathSync(tmpdir()) : reports,
             'fixture-'
           )
         )

@@ -23,7 +23,9 @@ export default {
       assert.deepEqual(visual?.[key], value, 'Invalid Studio visual matrix: ' + key)
     return {
       violations: [],
-      notes: ['Verified all three browsers, five production hydration specs and five checks.'],
+      notes: [
+        'Verified all three browsers, five production hydration specs and five checks.',
+      ],
     }
   },
 } satisfies Gate

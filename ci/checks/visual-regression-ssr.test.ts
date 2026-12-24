@@ -23,10 +23,7 @@ for (const [id, original, mutation, diagnostic] of [
       )
       if (await Bun.file(`ci/baselines/${gate}.json`).exists()) {
         await mkdir(join(root, 'ci/baselines'), { recursive: true })
-        await cp(
-          `ci/baselines/${gate}.json`,
-          join(root, 'ci/baselines', gate + '.json')
-        )
+        await cp(`ci/baselines/${gate}.json`, join(root, 'ci/baselines', gate + '.json'))
       }
       const clean = runFixtureGate(root, [gate])
       expect(clean.status, clean.output).toBe(0)
