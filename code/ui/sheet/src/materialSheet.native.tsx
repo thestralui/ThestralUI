@@ -17,6 +17,7 @@ import { DeviceInfo, Dimensions, UIManager, useWindowDimensions } from 'react-na
 import { SafeAreaFrameContext } from 'react-native-safe-area-context'
 import type { FormSheetProps } from 'react-native-screens/experimental'
 import type { NativeSheetRenderer, NativeSheetRendererProps } from './types'
+import { MATERIAL_TOUCH_TARGET } from './constants'
 import { useSafeAreaInsets } from './useSafeAreaInsets'
 
 // A standalone Material FormSheet measures its React content for a fit detent,
@@ -76,7 +77,7 @@ export function MaterialSheet({
   'aria-label': label,
 }: NativeSheetRendererProps & { Host: React.ComponentType<FormSheetProps> }) {
   const { height, width, scale } = useWindowDimensions()
-  const dragHandleHeight = showsGrabber ? 48 : 0
+  const dragHandleHeight = showsGrabber ? MATERIAL_TOUCH_TARGET : 0
   const frame = useContext(SafeAreaFrameContext)
   const insets = useSafeAreaInsets()
   // Screens measures every stop against the dialog decor, which can occupy

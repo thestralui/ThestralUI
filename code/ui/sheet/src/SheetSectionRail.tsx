@@ -10,11 +10,9 @@ import {
   type ComponentPropsWithRef,
   type ReactNode,
 } from 'react'
+import { MATERIAL_TOUCH_TARGET } from './constants'
 import { SectionScrollView } from './SectionScrollView'
 import { getStableViewportHeight } from './stableViewportHeight'
-
-// One Android touch target. A partial leading row can be left behind by focus restoration.
-const materialRowHeight = 48
 
 const scrollProps = {
   keyboardShouldPersistTaps: 'handled',
@@ -142,7 +140,7 @@ export function SheetSectionRail<T extends { id: string }>({
       grew && hidden > 0 && hidden <= viewport.height - scroll.anchorHeight
     if (
       ((reflow || canReveal) && section.height <= viewport.height) ||
-      (Math.abs(hidden) < materialRowHeight && (reflow || grew))
+      (Math.abs(hidden) < MATERIAL_TOUCH_TARGET && (reflow || grew))
     ) {
       scroll.anchorHeight = viewport.height
       body.current?.scrollTo({ y: section.y, animated: false })

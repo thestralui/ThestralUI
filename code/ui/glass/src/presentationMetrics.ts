@@ -3,6 +3,17 @@ import { isAndroid } from '@thestralui/constants'
 /** The smallest interactive side, independent of the painted control face. */
 export const minimumControlSize = isAndroid ? 48 : 44
 
+// A compact face paints its border inside. Reserve the stroke itself and
+// one more stroke of clear material when Android enlarges the label.
+export function compactOutlineInset(stroke: number) {
+  return stroke * 2
+}
+
+// Android's reader needs room for its outline and a gap outside the face.
+const readerOutline = 4
+const readerGap = 2
+export const compactMenuTitleInset = readerOutline + readerGap
+
 // Fabric rounds nested origins and viewport edges independently. At a
 // fractional Android density a nominal 48 dp target can lose a physical pixel.
 export function nestedControlInset(density: number) {

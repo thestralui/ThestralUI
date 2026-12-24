@@ -3,7 +3,13 @@
 import { isAndroid, isWeb, View } from '@thestralui/web'
 
 import type { ControlSymbolProps } from './controlSymbolTypes'
-// Ratios in the scalable three-dot glyph are relative to its em square.
+// Glyph proportions are relative to the em square, independent of the spacing scale.
+const chevron = {
+  side: 0.47,
+  // After rotation the tip extends by side / √2, but the open end only
+  // extends by stroke / √2. Center the ink without moving the slot.
+  offset: (side: number, stroke: number) => (side - stroke) / (2 * Math.SQRT2),
+} as const
 const ellipsis = { gap: 1 / 8, dot: 1.8 } as const
 const angles = { right: '-45deg', down: '45deg', left: '135deg', up: '-135deg' } as const
 
@@ -14,10 +20,8 @@ export function DrawnControlSymbol({
   color = 'color',
 }: ControlSymbolProps) {
   const stroke = Math.max(1, size / 9)
-  const side = size * 0.47
-  // After rotation the tip extends by side / √2, but the open end only
-  // extends by stroke / √2. Center the ink without moving the slot.
-  const offset = (side - stroke) / (2 * Math.SQRT2)
+  const side = size * chevron.side
+  const offset = chevron.offset(side, stroke)
   const line = {
     position: 'absolute',
     width: size * 0.78,
