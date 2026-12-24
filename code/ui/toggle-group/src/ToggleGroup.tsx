@@ -5,10 +5,22 @@ import { withStaticProperties } from '@thestralui/helpers'
 import { RovingFocusGroup } from '@thestralui/roving-focus'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import { useDirection } from '@thestralui/use-direction'
-import type { GetProps, ThestralUIElement } from '@thestralui/web'
-import { createStyledHOC, createStyledContext, styled, View } from '@thestralui/web'
+import type {
+  GetProps,
+  NativeValue,
+  RNViewProps,
+  ThestralUIElement,
+} from '@thestralui/web'
+import {
+  createStyledHOC,
+  createStyledContext,
+  shouldRenderNativePlatform,
+  styled,
+  View,
+} from '@thestralui/web'
 import React from 'react'
 
+import { NativeToggleGroup } from './NativeToggleGroup'
 import type { ToggleProps } from './Toggle'
 import { Toggle, ToggleFrame } from './Toggle'
 import { context as ToggleContext } from './context'
@@ -179,7 +191,8 @@ const ToggleGroupImplSingle = createRefComponent<
     value: valueProp,
     defaultValue,
     onValueChange,
-    disableDeactivation = false,
+    disableDeactivation,
+    native,
     ...toggleGroupSingleProps
   } = props
 
@@ -189,16 +202,29 @@ const ToggleGroupImplSingle = createRefComponent<
     onChange: onValueChange,
   })
 
+  const deactivate = React.useCallback(
+    () => (disableDeactivation ? null : setValue('')),
+    [setValue, disableDeactivation]
+  )
+  if (!isWeb && shouldRenderNativePlatform(native)) {
+    return (
+      <NativeToggleGroup
+        group={toggleGroupSingleProps}
+        ref={forwardedRef}
+        type="single"
+        disableDeactivation={disableDeactivation}
+        value={value ?? ''}
+        onChange={setValue}
+      />
+    )
+  }
   return (
     <ToggleGroupValueProvider
       scope={props.__scopeToggleGroup}
       type="single"
       value={value ? [value] : []}
       onItemActivate={setValue}
-      onItemDeactivate={React.useCallback(
-        () => (disableDeactivation ? null : setValue('')),
-        [setValue, disableDeactivation]
-      )}
+      onItemDeactivate={deactivate}
     >
       <ToggleGroupImpl {...toggleGroupSingleProps} ref={forwardedRef} />
     </ToggleGroupValueProvider>
@@ -224,6 +250,7 @@ const ToggleGroupImplMultiple = createRefComponent<
     defaultValue,
     onValueChange,
     disableDeactivation,
+    native,
     ...toggleGroupMultipleProps
   } = props
 
@@ -244,6 +271,17 @@ const ToggleGroupImplMultiple = createRefComponent<
     [setValue]
   )
 
+  if (!isWeb && shouldRenderNativePlatform(native)) {
+    return (
+      <NativeToggleGroup
+        group={toggleGroupMultipleProps}
+        ref={forwardedRef}
+        type="multiple"
+        value={value}
+        onChange={setValue}
+      />
+    )
+  }
   return (
     <ToggleGroupValueProvider
       scope={props.__scopeToggleGroup}
@@ -276,6 +314,8 @@ const ToggleGroupFrame = styled(View, {
 })
 
 type ToggleGroupImplExtraProps = {
+  native?: NativeValue
+  onLayout?: RNViewProps['onLayout']
   orientation?: 'horizontal' | 'vertical'
   rovingFocus?: boolean
   dir?: RovingFocusGroupProps['dir']

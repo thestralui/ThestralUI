@@ -63,6 +63,7 @@
       "dependencies": [
         "@thestralui/button",
         "@thestralui/core",
+        "@thestralui/glass",
         "@thestralui/helpers-thestralui",
         "@thestralui/text"
       ],

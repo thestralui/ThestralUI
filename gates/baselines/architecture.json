@@ -1993,14 +1993,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "9804eb51795fcb7ce3818dd1848098fa2abd3a4c4f75a26068226d76a32eb088",
-      "path": "code/ui/thestralui/src/components/AlertDialog.tsx",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public thestralui/alert-dialog entry reaches useIsomorphicLayoutEffect in code/core/core/src/runtime.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "8ec056d13292df47263dd9ec29e0357669ab6f765a6e9ad49a75d39bbbe65fa7",
       "path": "code/ui/thestralui/src/components/Button.tsx",
       "rule": "S-17",
@@ -2022,14 +2014,6 @@
       "rule": "S-17",
       "owner": "thestral-ui",
       "reason": "The public thestralui/checkbox entry reaches useIsomorphicLayoutEffect in code/core/core/src/runtime.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0b7e420131c210bc12f27329d20e17994896d7c2963704a3d7a84325a7942f12",
-      "path": "code/ui/thestralui/src/components/Dialog.tsx",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public thestralui/dialog entry reaches useIsomorphicLayoutEffect in code/core/core/src/runtime.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
       "expires": "2027-03-01"
     },
     {

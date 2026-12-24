@@ -1,11 +1,8 @@
 package ui.thestral.presentation
 
-import android.app.Activity
 import android.content.Context
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.children
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -15,10 +12,7 @@ import com.facebook.react.uimanager.JSTouchDispatcher
 import com.facebook.react.uimanager.RootView
 import com.facebook.react.uimanager.UIManagerHelper
 import com.facebook.react.views.view.ReactViewGroup
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.snackbar.Snackbar
 import expo.modules.kotlin.AppContext
-import expo.modules.kotlin.Promise
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
 import expo.modules.kotlin.types.OptimizedRecord
@@ -100,23 +94,21 @@ class MaterialDialogView(context: Context, appContext: AppContext) :
   private val onRequestClose by EventDispatcher<Map<String, String>>()
   private val onDismiss by EventDispatcher<Map<String, String>>()
   private val onViewport by EventDispatcher<Map<String, Double>>()
-  private var dialog: AlertDialog? = null
+  private val presentation = MaterialDialogWindow(content,
+    onRequestClose = { onRequestClose(emptyMap()) },
+    onDismiss = { onDismiss(emptyMap()) },
+    onViewport = { width, height ->
+      val density = resources.displayMetrics.density.toDouble()
+      onViewport(mapOf("width" to width / density, "height" to height / density))
+    }
+  )
   private var binding: LifecycleOwner? = null
-  private var appearance: Boolean? = null
   var dark = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
     android.content.res.Configuration.UI_MODE_NIGHT_YES
   var open = true
   var cancelable = true
   var dismissOnTouchOutside = true
-
-  init {
-    content.addOnLayoutChangeListener { _, l, t, r, b, oldL, oldT, oldR, oldB ->
-      if (r - l != oldR - oldL || b - t != oldB - oldT) {
-        val density = resources.displayMetrics.density.toDouble()
-        onViewport(mapOf("width" to (r - l) / density, "height" to (b - t) / density))
-      }
-    }
-  }
+  fun acknowledge() = presentation.acknowledge()
 
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
@@ -127,45 +119,17 @@ class MaterialDialogView(context: Context, appContext: AppContext) :
   }
 
   fun update() {
-    if (!isAttachedToWindow) return
-    if (!open) {
-      dialog?.dismiss()
-      return
-    }
-    val activity = appContext.currentActivity ?: return
-    if (activity.isDestroyed || activity.isFinishing) return
-    if (appearance != dark) dispose()
-    appearance = dark
-    val window = dialog ?: MaterialAlertDialogBuilder(activity.materialTheme(dark))
-      .setView(content).create().also { host ->
-        dialog = host
-        host.setOnCancelListener { if (dialog === host) onRequestClose(emptyMap()) }
-        host.setOnDismissListener {
-          if (dialog === host) {
-            dialog = null
-            (content.parent as? ViewGroup)?.removeView(content)
-            onDismiss(emptyMap())
-          }
-        }
-      }
-    window.setCancelable(cancelable)
-    window.setCanceledOnTouchOutside(cancelable && dismissOnTouchOutside)
-    if (!window.isShowing) window.show()
+    // Track the requested state even before a nested host joins its parent's window.
+    presentation.update(if (isAttachedToWindow) appContext.currentActivity else null,
+      open, dark, cancelable, dismissOnTouchOutside)
   }
 
-  private fun dispose() {
-    val previous = dialog
-    dialog = null
-    previous?.dismiss()
-    (content.parent as? ViewGroup)?.removeView(content)
-  }
-
-  override fun onDestroy(owner: LifecycleOwner) = dispose()
+  override fun onDestroy(owner: LifecycleOwner) = presentation.detach()
 
   override fun onDetachedFromWindow() {
     binding?.lifecycle?.removeObserver(this)
     binding = null
-    dispose()
+    presentation.detach()
     super.onDetachedFromWindow()
   }
 }
@@ -177,35 +141,5 @@ class MaterialToast : Record {
   @Field var description: String? = null
   @Field var duration: Int? = null
   @Field var action: String? = null
-}
-
-internal class MaterialMessages {
-  private val shown = mutableMapOf<String, Snackbar>()
-
-  fun show(activity: Activity?, request: MaterialToast, promise: Promise) {
-    if (activity == null || activity.isFinishing || activity.isDestroyed) {
-      promise.reject("E_ACTIVITY", "A visible activity is required to show a message.", null)
-      return
-    }
-    val text = listOfNotNull(request.title, request.description).filter { it.isNotBlank() }.joinToString("\n")
-    val host = activity.findViewById<View>(android.R.id.content)
-    val bar = Snackbar.make(activity.materialTheme(), host, text, request.duration ?: Snackbar.LENGTH_LONG)
-    var action = false
-    request.action?.let { label -> bar.setAction(label) { action = true } }
-    bar.addCallback(object : Snackbar.Callback() {
-      override fun onDismissed(snackbar: Snackbar, event: Int) {
-        if (shown[request.id] === bar) shown.remove(request.id)
-        promise.resolve(if (action) "action" else "dismissed")
-      }
-    })
-    shown.put(request.id, bar)?.dismiss()
-    bar.show()
-  }
-
-  fun dismiss(id: String) { shown.remove(id)?.dismiss() }
-
-  fun close() {
-    shown.values.toList().forEach { it.dismiss() }
-    shown.clear()
-  }
+  @Field var loading = false
 }

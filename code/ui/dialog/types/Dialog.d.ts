@@ -1,4 +1,4 @@
-import type { GetProps, OnTransition, ThestralUIElement, ViewProps } from '@thestralui/core';
+import type { GetProps, NativeValue, OnTransition, ThestralUIElement, ViewProps } from '@thestralui/core';
 import type { DismissableProps } from '@thestralui/dismissable';
 import type { FocusScopeProps } from '@thestralui/focus-scope';
 import type { YStackProps } from '@thestralui/stacks';
@@ -9,7 +9,7 @@ type ScopedProps<P> = P & {
 };
 type DialogProps = ScopedProps<{
     /** Host the content in the platform's own presentation window. */
-    native?: boolean;
+    native?: NativeValue<'mobile' | 'ios' | 'android'>;
     /** Allow dismissal from system Back and outside taps. */
     cancelable?: boolean;
     children?: React.ReactNode;

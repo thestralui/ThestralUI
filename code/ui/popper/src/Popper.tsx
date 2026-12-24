@@ -34,12 +34,11 @@ import {
   platform,
   shift,
   size as sizeMiddleware,
-  useFloating,
 } from '@thestralui/floating'
 import { startTransition } from '@thestralui/start-transition'
 import * as React from 'react'
 
-import { useRepositionOnNative } from './useRepositionOnNative'
+import { useFloating, useRepositionOnNative } from './useRepositionOnNative'
 
 type ShiftProps = typeof shift extends (options: infer Opts) => void ? Opts : never
 type FlipProps = typeof flip extends (options: infer Opts) => void ? Opts : never

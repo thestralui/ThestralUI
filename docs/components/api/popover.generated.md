@@ -13,7 +13,7 @@
 | `disableRTL?` | `boolean \| undefined` |
 | `hoverable?` | `boolean \| UseHoverProps \| undefined` |
 | `keepChildrenMounted?` | `boolean \| "lazy" \| undefined` |
-| `native?` | `boolean \| undefined` |
+| `native?` | `NativeValue \| undefined` |
 | `offset?` | `OffsetOptions \| undefined` |
 | `onOpenChange?` | `((open: boolean, via?: PopoverVia \| undefined) => void) \| undefined` |
 | `open?` | `boolean \| undefined` |

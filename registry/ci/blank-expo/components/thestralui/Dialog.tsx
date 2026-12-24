@@ -1,3 +1,5 @@
+'use client'
+
 // styled Dialog = the unstyled @thestralui/ui Dialog behavior + the default v2-look
 // skin on its Overlay (scrim background) and Content (background, border,
 // padding, radius, shadow). The behavior frames keep only positioning +
@@ -10,11 +12,12 @@
 // static background/border/padding/radius.
 import {
   createRefComponent,
+  createStyledHOC,
   styled,
   type ThestralUIElement,
   withStaticProperties,
 } from '@thestralui/core'
-import { Dialog as UiDialog } from '@thestralui/dialog'
+import { Dialog as UiDialog, useDialogContext } from '@thestralui/dialog'
 import type * as React from 'react'
 
 export const dialogOverlayStyles = {
@@ -35,12 +38,27 @@ export const DialogOverlay = styled(UiDialog.Overlay, {
   ...dialogOverlayStyles,
 })
 
-export const DialogContent = styled(UiDialog.Content, {
+const DrawnDialogContent = styled(UiDialog.Content, {
   displayName: 'DialogContent',
   ...dialogContentStyles,
   maxWidth: '90%',
   gap: '2',
 })
+
+// The OS supplies the outer surface. Only apply the skin's defaults to
+// drawn dialogs, so native content can still use the caller's own styles.
+export const DialogContent =
+  process.env.THESTRALUI_TARGET === 'web'
+    ? DrawnDialogContent
+    : createStyledHOC(
+        UiDialog.Content,
+        function DialogContent(props, ref) {
+          const { native } = useDialogContext(props.scope)
+          const Content = native ? UiDialog.Content : DrawnDialogContent
+          return <Content {...props} ref={ref} />
+        },
+        { displayName: 'DialogContent', staticConfig: { memo: true } }
+      )
 
 // `withStaticProperties` assigns onto the component it is given, so composing the
 // styled parts straight onto UiDialog would rewrite @thestralui/ui's own

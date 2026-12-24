@@ -1,7 +1,15 @@
 import { controlHost, nativeControlView } from '@thestralui/native'
-import { getNativeCapabilities, View } from '@thestralui/core'
+import {
+  ComponentContext,
+  getNativeCapabilities,
+  type ThestralUIElement,
+  useConfiguration,
+  useThemeScheme,
+  View,
+} from '@thestralui/core'
+import { PortalProvider } from '@thestralui/portal'
 import { ScrollView } from '@thestralui/scroll-view'
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { findNodeHandle, useWindowDimensions, useColorScheme } from 'react-native'
 import type { SystemPresentationProps } from './system-presentation'
 
@@ -18,10 +26,17 @@ const presentations = {
   dialog: presentation('Dialog'),
 }
 
-export function SystemPresentation({
+export function SystemPresentation(props: SystemPresentationProps) {
+  // Report a missing registration before looking up the theme or mounting
+  // any children in the presenting window.
+  if (!controlHost(presentations[props.kind].name)) return null
+  return <MountedPresentation {...props} />
+}
+
+function MountedPresentation({
   kind,
   showsGrabber,
-  dismissOnOverlayPress,
+  dismissOnOverlayPress: overlayPress,
   label,
   onAppear,
   open,
@@ -41,13 +56,21 @@ export function SystemPresentation({
 }: SystemPresentationProps) {
   const android = getNativeCapabilities().platform === 'android'
   const window = useWindowDimensions()
-  const dark = useColorScheme() === 'dark'
+  const dismissOnOverlayPress = overlayPress ?? (kind === 'sheet' || dismissible)
+  const deviceScheme = useColorScheme()
+  const scheme = useThemeScheme() ?? deviceScheme
+  // Android's native popover also uses the Material dialog window.
+  const dialogWindow = kind === 'dialog' || (android && kind === 'popover')
+  const dark = (dialogWindow ? scheme : deviceScheme) === 'dark'
+  const portalId = useId()
+  const parent = useConfiguration()
+  const overlayRoot = useRef<ThestralUIElement>(null)
   const [measuredWidth, setMeasuredWidth] = useState(0)
   const [viewport, setViewport] = useState<{ width: number; height: number }>()
   const [measuredHeight, setMeasuredHeight] = useState(0)
   const [revision, acknowledge] = useReducer((value: number) => value + 1, 0)
   const [anchorTag, setAnchorTag] = useState<number | null>()
-  const needsAnchor = !anchorID && !anchorRect && !!anchorRef
+  const needsAnchor = !android && !anchorID && !anchorRect && !!anchorRef
   useLayoutEffect(() => {
     if (open && needsAnchor) {
       const source = anchorRef.current as Parameters<typeof findNodeHandle>[0]
@@ -63,44 +86,50 @@ export function SystemPresentation({
       if (!open) onDismiss?.()
     }
   }, [revision, open, onDismiss])
-  const { Host, name } = presentations[kind]
+  const { Host } = presentations[kind]
   const width = viewport?.width ?? window.width
   const height = viewport?.height ?? window.height
-  if (android) {
-    return (
-      <Host
-        ref={ref}
-        dark={dark}
-        style={{ position: 'absolute', width: 1, height: 1 }}
-        open={open}
-        cancelable={dismissible}
-        dismissOnTouchOutside={dismissOnOverlayPress ?? dismissible}
-        onRequestClose={() => {
-          if (dismissible) onOpenChange(false)
-        }}
-        onDismiss={onDismiss}
-        onViewport={({
-          nativeEvent,
-        }: {
-          nativeEvent: { width: number; height: number }
-        }) => {
-          setViewport({ width: nativeEvent.width, height: nativeEvent.height })
-          if (open) onAppear?.()
+  function onViewport({
+    nativeEvent,
+  }: {
+    nativeEvent: { width: number; height: number }
+  }) {
+    setViewport({ width: nativeEvent.width, height: nativeEvent.height })
+    if (open) onAppear?.()
+  }
+
+  function onRemoved(interactive: boolean) {
+    removed.current = true
+    if (interactive && (dismissible || dismissOnOverlayPress)) onOpenChange(false)
+    // Even a rejected dismissal needs an acknowledgement. The OS window
+    // has already gone away and must be presented again with its live body.
+    acknowledge()
+  }
+
+  // Host overlays next to the scroll view, inside the reparented React
+  // body. They must neither contribute to fit height nor escape the window.
+  const body =
+    android || kind === 'sheet' ? (
+      children
+    ) : (
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={(nextWidth, nextHeight) => {
+          setMeasuredWidth(nextWidth)
+          setMeasuredHeight(nextHeight)
         }}
       >
-        <View
-          collapsable={false}
-          accessibilityLabel={label}
-          style={{ width, maxHeight: height }}
-        >
-          <ScrollView keyboardShouldPersistTaps="handled" flexGrow={0}>
-            {children}
-          </ScrollView>
-        </View>
-      </Host>
+        {children}
+      </ScrollView>
     )
-  }
-  if (!controlHost(name)) return null
+  const contents = dialogWindow ? (
+    <ComponentContext.Provider {...parent} nativeOverlayRoot={overlayRoot}>
+      <PortalProvider rootHostName={`dialog-${portalId}`}>{body}</PortalProvider>
+    </ComponentContext.Provider>
+  ) : (
+    body
+  )
+
   return (
     <View
       position="absolute"
@@ -109,60 +138,78 @@ export function SystemPresentation({
       pointerEvents="box-none"
       overflow="hidden"
     >
-      <Host
-        ref={ref}
-        style={{ position: 'absolute', width, height }}
-        pointerEvents="box-none"
-        kind={kind === 'dialog' ? 'sheet' : kind}
-        fitWidth={measuredWidth}
-        showsGrabber={showsGrabber}
-        dismissOnOverlayPress={dismissOnOverlayPress}
-        open={open && (!needsAnchor || anchorTag !== undefined)}
-        revision={revision}
-        snapPoints={kind === 'dialog' ? [{ type: 'fit' }] : snapPoints}
-        position={Math.max(0, position)}
-        fitHeight={fitHeight ?? measuredHeight}
-        dismissible={dismissible}
-        disableDrag={disableDrag}
-        anchorID={anchorID}
-        anchorTag={anchorTag}
-        anchorRect={anchorRect}
-        onViewport={({
-          nativeEvent,
-        }: {
-          nativeEvent: { width: number; height: number }
-        }) => {
-          setViewport({ width: nativeEvent.width, height: nativeEvent.height })
-          if (open) onAppear?.()
-        }}
-        onSelectedPosition={({ nativeEvent }: { nativeEvent: { position: number } }) => {
-          onPositionChange?.(nativeEvent.position)
-          acknowledge()
-        }}
-        onRemoved={({ nativeEvent }: { nativeEvent: { interactive: boolean } }) => {
-          removed.current = true
-          if (nativeEvent.interactive) onOpenChange(false)
-          acknowledge()
-        }}
-      >
-        {/* Fabric positions this child within the host before UIKit reparents it.
+      {android ? (
+        <Host
+          ref={ref}
+          dark={dark}
+          style={{ position: 'absolute', width }}
+          open={open}
+          revision={revision}
+          cancelable={dismissible}
+          dismissOnTouchOutside={dismissOnOverlayPress}
+          onRequestClose={() => {
+            if (dismissible) onOpenChange(false)
+          }}
+          onDismiss={() => onRemoved(false)}
+          onViewport={onViewport}
+        >
+          {/* The dialog window scrolls the entire body. Its last measured
+              height must not constrain the next React layout. */}
+          <View
+            ref={dialogWindow ? overlayRoot : undefined}
+            collapsable={false}
+            accessibilityLabel={label}
+            style={{ width }}
+          >
+            {contents}
+          </View>
+        </Host>
+      ) : (
+        <Host
+          ref={ref}
+          style={{ position: 'absolute', width, height }}
+          pointerEvents="box-none"
+          kind={kind === 'dialog' ? 'sheet' : kind}
+          prefersFormSheet={kind === 'dialog'}
+          appearance={kind === 'dialog' ? scheme : undefined}
+          fitWidth={measuredWidth}
+          showsGrabber={showsGrabber}
+          dismissOnOverlayPress={dismissOnOverlayPress}
+          open={open && (!needsAnchor || anchorTag !== undefined)}
+          revision={revision}
+          snapPoints={kind === 'dialog' ? [{ type: 'fit' }] : snapPoints}
+          position={Math.max(0, position)}
+          fitHeight={fitHeight ?? measuredHeight}
+          dismissible={dismissible}
+          disableDrag={disableDrag}
+          anchorID={anchorID}
+          anchorTag={anchorTag}
+          anchorRect={anchorRect}
+          onViewport={onViewport}
+          onSelectedPosition={({
+            nativeEvent,
+          }: {
+            nativeEvent: { position: number }
+          }) => {
+            onPositionChange?.(nativeEvent.position)
+            acknowledge()
+          }}
+          onRemoved={({ nativeEvent }: { nativeEvent: { interactive: boolean } }) => {
+            onRemoved(nativeEvent.interactive)
+          }}
+        >
+          {/* Fabric positions this child within the host before UIKit reparents it.
           Matching the viewport keeps its physical origin at zero in either direction. */}
-        <View collapsable={false} style={{ width, height }}>
-          {kind !== 'sheet' ? (
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              onContentSizeChange={(nextWidth, nextHeight) => {
-                setMeasuredWidth(nextWidth)
-                setMeasuredHeight(nextHeight)
-              }}
-            >
-              {children}
-            </ScrollView>
-          ) : (
-            children
-          )}
-        </View>
-      </Host>
+          <View
+            ref={dialogWindow ? overlayRoot : undefined}
+            collapsable={false}
+            accessibilityLabel={label}
+            style={{ width, height }}
+          >
+            {contents}
+          </View>
+        </Host>
+      )}
     </View>
   )
 }

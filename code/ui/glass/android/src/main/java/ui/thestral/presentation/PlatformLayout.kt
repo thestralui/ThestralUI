@@ -5,6 +5,8 @@ internal object PlatformLayout {
   const val zero = 0
   const val minimumFittingDimension = 1
   const val minimumHitTarget = 48
+  const val largeButtonTarget = 56
+  const val extraLargeButtonTarget = 64
   const val listItemInset = 16
   const val twoLineListHeight = 72
   const val cardContentInset = 16

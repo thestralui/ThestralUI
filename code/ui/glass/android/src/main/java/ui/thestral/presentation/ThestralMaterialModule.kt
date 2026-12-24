@@ -51,13 +51,17 @@ class MaterialAlertRequest : Record {
 }
 
 @Suppress("DEPRECATION")
-internal fun showMaterialAlert(dialog: AlertDialog, activityDecor: View) {
+internal fun focusedMaterialWindow(activityDecor: View): View {
   val token = (activityDecor.layoutParams as? WindowManager.LayoutParams)?.token
-  val underlay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && token != null) {
+  return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && token != null) {
     WindowInspector.getGlobalWindowViews().lastOrNull {
       it.hasWindowFocus() && (it.layoutParams as? WindowManager.LayoutParams)?.token == token
     } ?: activityDecor
   } else activityDecor
+}
+
+internal fun showMaterialAlert(dialog: AlertDialog, activityDecor: View) {
+  val underlay = focusedMaterialWindow(activityDecor)
   dialog.show()
   dialog.window?.decorView?.let { matchStatusBarForeground(underlay, it) }
 

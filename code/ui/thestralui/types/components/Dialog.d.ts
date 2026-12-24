@@ -55,7 +55,7 @@ export declare const DialogContent: import("@thestralui/core").ThestralUICompone
     elevate?: boolean | undefined;
 }, "branches" | "children" | "disableOutsidePointerEvents" | "forceUnmount" | "onBlurCapture" | "onCloseAutoFocus" | "onEscapeKeyDown" | "onFocusCapture" | "onFocusOutside" | "onInteractOutside" | "onOpenAutoFocus" | "onPointerDownOutside" | "onTransition" | "scope" | "trapFocus">, import("@thestralui/core").StaticConfigPublic>;
 export declare const Dialog: import("@thestralui/core").Combined<import("@thestralui/core").RefComponent<ThestralUIElement, {
-    native?: boolean;
+    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
     cancelable?: boolean;
     children?: React.ReactNode;
     open?: boolean;

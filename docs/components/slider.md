@@ -20,6 +20,14 @@ Drag to set values, vertically or horizontally
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/slider/3.0.0.mdx).
 
+## Native rendering
+
+Pass `native` to use a UIKit `UISlider` on iOS or a Material `Slider` on Android.
+With two or more values, Android uses a single Material `RangeSlider`. UIKit has no
+multiple-thumb slider, so iOS draws a system-style track with individually adjustable
+thumbs. Omit `native` to compose your own track and thumbs. Web keeps that composition.
+Use `native="ios"`, `native="android"` or `native={['mobile']}` to target platforms.
+
 ## Slots
 
 | Slot | Requirement | Omission |

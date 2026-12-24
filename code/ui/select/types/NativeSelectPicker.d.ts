@@ -1,11 +1,12 @@
-import { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { SelectDirection } from './types.js';
-export declare function NativeSelectPicker({ children, selected, multiple, onChoose, id, dir, }: {
+export type NativeSelectPickerProps = {
     children: ReactNode;
     selected: readonly string[];
     multiple: boolean;
     onChoose: (choice: string) => void;
     id?: string;
     dir?: SelectDirection;
-}): import("react").JSX.Element;
+};
+export declare function NativeSelectPicker(_props: NativeSelectPickerProps): null;
 //# sourceMappingURL=NativeSelectPicker.d.ts.map

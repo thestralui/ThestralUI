@@ -1753,6 +1753,7 @@
         "nested button is a non-interactive presentation part",
         "plumbs leading and trailing icons around wrapped text",
         "soft bar fills its row and keeps a regular label and hairline border",
+        "the public button variants render their appearance on web",
         "uses button behavior without framework aesthetics"
       ],
       "code/test-app/tests/ButtonUnstyled.test.tsx": [
@@ -2203,6 +2204,9 @@
         "Multi-driver animation config > no animatedBy defaults to motion driver",
         "Multi-driver group hover transitions > group hover with css driver uses CSS transitions",
         "Multi-driver group hover transitions > group hover with motion driver animates child"
+      ],
+      "code/test-app/tests/NativeControlCard.test.tsx": [
+        "mobile opt-ins keep every web control and trigger inside a 160px card"
       ],
       "code/test-app/tests/NativeCrossPlatformScenarios.test.tsx": [
         "button.save-once",
@@ -3208,7 +3212,8 @@
         "z-index-stack renders its live example"
       ],
       "registry/ci/blank-web/tests/smoke.spec.ts": [
-        "installed Button renders and responds to press"
+        "installed Button renders and responds to press",
+        "native symbol names keep the web label and React icons without custom tags"
       ],
       "scripts/gates/i18n/CombinedFormReflow.spec.ts": [
         "T-42 ar settings review reflows and retains focus and the draft",
@@ -3303,6 +3308,7 @@
         "nested button is a non-interactive presentation part",
         "plumbs leading and trailing icons around wrapped text",
         "soft bar fills its row and keeps a regular label and hairline border",
+        "the public button variants render their appearance on web",
         "uses button behavior without framework aesthetics"
       ],
       "code/test-app/tests/ButtonUnstyled.test.tsx": [
@@ -3753,6 +3759,9 @@
         "Multi-driver animation config > no animatedBy defaults to motion driver",
         "Multi-driver group hover transitions > group hover with css driver uses CSS transitions",
         "Multi-driver group hover transitions > group hover with motion driver animates child"
+      ],
+      "code/test-app/tests/NativeControlCard.test.tsx": [
+        "mobile opt-ins keep every web control and trigger inside a 160px card"
       ],
       "code/test-app/tests/NativeCrossPlatformScenarios.test.tsx": [
         "button.save-once",
@@ -4514,6 +4523,7 @@
         "nested button is a non-interactive presentation part",
         "plumbs leading and trailing icons around wrapped text",
         "soft bar fills its row and keeps a regular label and hairline border",
+        "the public button variants render their appearance on web",
         "uses button behavior without framework aesthetics"
       ],
       "code/test-app/tests/ButtonUnstyled.test.tsx": [
@@ -4964,6 +4974,9 @@
         "Multi-driver animation config > no animatedBy defaults to motion driver",
         "Multi-driver group hover transitions > group hover with css driver uses CSS transitions",
         "Multi-driver group hover transitions > group hover with motion driver animates child"
+      ],
+      "code/test-app/tests/NativeControlCard.test.tsx": [
+        "mobile opt-ins keep every web control and trigger inside a 160px card"
       ],
       "code/test-app/tests/NativeCrossPlatformScenarios.test.tsx": [
         "button.save-once",
@@ -11343,7 +11356,8 @@
         "Adapt native live slot contents > keeps active published children mounted across parent re-renders",
         "Adapt native live slot contents > merges adapt target capabilities through context",
         "Adapt native live slot contents > passes resolved state to the render callback escape hatch",
-        "Adapt native live slot contents > platform narrows every when, including when={true}"
+        "Adapt native live slot contents > platform narrows every when, including when={true}",
+        "Adapt native live slot contents > restores the originating slot under a different dialog adaptation scope"
       ],
       "code/ui/components-test/Alert.android.test.tsx": [
         "updates the Android live region when a status becomes urgent"
@@ -12474,6 +12488,7 @@
         "android uses the registered platform host for 'AlertTextField'",
         "android uses the registered platform host for 'Anchor'",
         "android uses the registered platform host for 'Breadcrumbs'",
+        "android uses the registered platform host for 'Button'",
         "android uses the registered platform host for 'CardInteraction'",
         "android uses the registered platform host for 'Chart'",
         "android uses the registered platform host for 'Checkbox'",
@@ -12524,6 +12539,7 @@
         "android uses the registered platform host for 'SheetBackdrop'",
         "android uses the registered platform host for 'SheetFrame'",
         "android uses the registered platform host for 'Slider'",
+        "android uses the registered platform host for 'SliderRange'",
         "android uses the registered platform host for 'Spinner'",
         "android uses the registered platform host for 'SwipeActionRow'",
         "android uses the registered platform host for 'Switch'",
@@ -12542,6 +12558,8 @@
         "android uses the registered platform host for 'SystemWindowTint'",
         "android uses the registered platform host for 'TextArea'",
         "android uses the registered platform host for 'Toast'",
+        "android uses the registered platform host for 'ToggleGroup'",
+        "android uses the registered platform host for 'ToggleGroupMultiple'",
         "android uses the registered platform host for 'Tooltip'",
         "android uses the registered platform host for 'WebView'",
         "android validates each native view only when it renders",
@@ -12552,6 +12570,7 @@
         "ios-compat uses the registered platform host for 'AlertTextField'",
         "ios-compat uses the registered platform host for 'Anchor'",
         "ios-compat uses the registered platform host for 'Breadcrumbs'",
+        "ios-compat uses the registered platform host for 'Button'",
         "ios-compat uses the registered platform host for 'CardInteraction'",
         "ios-compat uses the registered platform host for 'Chart'",
         "ios-compat uses the registered platform host for 'Checkbox'",
@@ -12602,6 +12621,7 @@
         "ios-compat uses the registered platform host for 'SheetBackdrop'",
         "ios-compat uses the registered platform host for 'SheetFrame'",
         "ios-compat uses the registered platform host for 'Slider'",
+        "ios-compat uses the registered platform host for 'SliderRange'",
         "ios-compat uses the registered platform host for 'Spinner'",
         "ios-compat uses the registered platform host for 'SwipeActionRow'",
         "ios-compat uses the registered platform host for 'Switch'",
@@ -12620,6 +12640,8 @@
         "ios-compat uses the registered platform host for 'SystemWindowTint'",
         "ios-compat uses the registered platform host for 'TextArea'",
         "ios-compat uses the registered platform host for 'Toast'",
+        "ios-compat uses the registered platform host for 'ToggleGroup'",
+        "ios-compat uses the registered platform host for 'ToggleGroupMultiple'",
         "ios-compat uses the registered platform host for 'Tooltip'",
         "ios-compat uses the registered platform host for 'WebView'",
         "ios-compat validates each native view only when it renders",
@@ -12630,6 +12652,7 @@
         "ios-glass uses the registered platform host for 'AlertTextField'",
         "ios-glass uses the registered platform host for 'Anchor'",
         "ios-glass uses the registered platform host for 'Breadcrumbs'",
+        "ios-glass uses the registered platform host for 'Button'",
         "ios-glass uses the registered platform host for 'CardInteraction'",
         "ios-glass uses the registered platform host for 'Chart'",
         "ios-glass uses the registered platform host for 'Checkbox'",
@@ -12680,6 +12703,7 @@
         "ios-glass uses the registered platform host for 'SheetBackdrop'",
         "ios-glass uses the registered platform host for 'SheetFrame'",
         "ios-glass uses the registered platform host for 'Slider'",
+        "ios-glass uses the registered platform host for 'SliderRange'",
         "ios-glass uses the registered platform host for 'Spinner'",
         "ios-glass uses the registered platform host for 'SwipeActionRow'",
         "ios-glass uses the registered platform host for 'Switch'",
@@ -12698,6 +12722,8 @@
         "ios-glass uses the registered platform host for 'SystemWindowTint'",
         "ios-glass uses the registered platform host for 'TextArea'",
         "ios-glass uses the registered platform host for 'Toast'",
+        "ios-glass uses the registered platform host for 'ToggleGroup'",
+        "ios-glass uses the registered platform host for 'ToggleGroupMultiple'",
         "ios-glass uses the registered platform host for 'Tooltip'",
         "ios-glass uses the registered platform host for 'WebView'",
         "ios-glass validates each native view only when it renders",
@@ -12756,6 +12782,42 @@
         "tabs.select-details",
         "toast.reading-order"
       ],
+      "code/ui/components-test/NativeDialog.android.test.tsx": [
+        "Android Popover uses the Material dialog window independently of the sheet host",
+        "Dialog native=ios keeps the drawn overlay and content",
+        "Dialog native=undefined keeps the drawn overlay and content",
+        "Dialog uses one bounded system window from a 160 px card",
+        "Popover native=ios keeps its in-app content",
+        "Popover native=undefined keeps its in-app content",
+        "Popover uses one bounded system window from a 160 px card",
+        "a controlled dismissal can be declined without losing the editor or returning focus",
+        "a nested native dialog dismisses independently while its parent remains locked",
+        "a nested open cancelled before the first viewport releases its presence exactly once",
+        "dialog portals target their own window, including named hosts and nested dialogs",
+        "mobile presentations warn for unsupported content props and accept stock frames",
+        "native content keeps the accessible title and its trigger relationship",
+        "native non-modal requests warn and use the registered modal presentation",
+        "teleport uses distinct root names for the presenter and each modal window",
+        "the dialog surface follows local themes and preserves authored frame styles"
+      ],
+      "code/ui/components-test/NativeDialog.native.test.tsx": [
+        "Dialog native=android keeps the drawn overlay and content",
+        "Dialog native=undefined keeps the drawn overlay and content",
+        "Dialog uses one bounded system window from a 160 px card",
+        "Popover native=android keeps its in-app content",
+        "Popover native=undefined keeps its in-app content",
+        "Popover uses one bounded system window from a 160 px card",
+        "a controlled dismissal can be declined without losing the editor or returning focus",
+        "a nested native dialog dismisses independently while its parent remains locked",
+        "a nested open cancelled before the first viewport releases its presence exactly once",
+        "dialog portals target their own window, including named hosts and nested dialogs",
+        "iOS Dialog and Popover use the same UIKit presentation host as Sheet",
+        "mobile presentations warn for unsupported content props and accept stock frames",
+        "native content keeps the accessible title and its trigger relationship",
+        "native non-modal requests warn and use the registered modal presentation",
+        "teleport uses distinct root names for the presenter and each modal window",
+        "the dialog surface follows local themes and preserves authored frame styles"
+      ],
       "code/ui/components-test/NativeGlassActions.native.test.tsx": [
         "ContextMenu refuses to mount its trigger when the native interaction view is unregistered",
         "EditMenu refuses to mount its trigger when the native interaction view is unregistered",
@@ -12780,6 +12842,12 @@
         "registered ContextMenu receives the scoped trigger, open state and selected action without opening a React panel",
         "registered Menu receives the scoped trigger, open state and selected action without opening a React panel",
         "the action hosts are mounted against iOS with Liquid Glass enabled"
+      ],
+      "code/ui/components-test/NativeInputDirection.native.test.tsx": [
+        "native inputs in an RTL=false app mirror rows once with dir='rtl'",
+        "native inputs in an RTL=true app mirror rows once with dir='ltr'",
+        "native inputs in an RTL=true app mirror rows once with dir='rtl'",
+        "native inputs in an RTL=true app mirror rows once with dir=undefined"
       ],
       "code/ui/components-test/NativeMediaLifetime.native.test.tsx": [
         "configured queries stay current without constructing new query lists on resize",
@@ -13058,43 +13126,106 @@
         "extends the native press areas of toast actions, close controls, and sheet handles"
       ],
       "code/ui/components-test/PrimitiveGlassHosts.native.test.tsx": [
+        "Button routes only requested platforms to one system action and keeps its native width inside the card",
+        "a 160 point card uses the native switch only on the requested platform and keeps the OS spinner",
+        "a queued choice delivered to the latest callback cannot edit a replacement Select",
+        "a single unlabelled Select.Group keeps both options in the UIKit pop-up",
         "a tooltip uses the platform interaction and exposes a spoken hint",
+        "multiple Select shows labels with one accessible checkbox and one toggle per tap",
         "native AlertDialog flattens nested text, preserves cancel order and completes only once",
+        "native Button keeps its label for custom icons and accepts an explicit symbol override",
+        "native Button maps every named variant to a platform configuration",
         "native Dialog presents one platform window and passes its dismissal policy to the host",
         "native Select passes all choices and the selection to a platform picker and rejects disabled and stale edits",
+        "native Select rejects edits when the only group or the trigger is disabled",
         "native Slider binds the numeric range and receives native gestures without rendering a responder thumb",
         "native controls preserve mixed, selected, disabled and fractional state",
         "native multiline input renders the platform editor with the authored text",
+        "native switches keep their external label and extended touch area",
         "native text fields retain decimal input, password semantics and selectable read-only text",
+        "styled Select reads nested groups and disabled items, accepts native edits and constrains the picker to 160",
         "the native primitive contracts ran in the Liquid Glass startup configuration"
       ],
       "code/ui/components-test/PrimitiveHosts.android.test.tsx": [
+        "Android forwards indefinite loading messages and warns when a snackbar has two actions",
+        "Android keeps loading messages open and restores the root duration when a promise settles",
+        "Android reads custom toast text and descriptions without posting blank messages",
+        "Android warns only when a plain title requests a non-system duration",
+        "Button routes only requested platforms to one system action and keeps its native width inside the card",
         "Material Snackbar keeps the description, routes the current action once and ignores stale dismissals",
+        "a 160 point card uses the native switch only on the requested platform and keeps the OS spinner",
+        "a narrow toast root requests Android messages only when opted in, including a title by itself",
+        "a queued choice delivered to the latest callback cannot edit a replacement Select",
         "a tooltip uses the platform interaction and exposes a spoken hint",
+        "multiple Select shows labels with one accessible checkbox and one toggle per tap",
         "native AlertDialog flattens nested text, preserves cancel order and completes only once",
+        "native Button keeps its label for custom icons and accepts an explicit symbol override",
+        "native Button maps every named variant to a platform configuration",
         "native Dialog presents one platform window and passes its dismissal policy to the host",
         "native Select passes all choices and the selection to a platform picker and rejects disabled and stale edits",
+        "native Select rejects edits when the only group or the trigger is disabled",
         "native Slider binds the numeric range and receives native gestures without rendering a responder thumb",
         "native controls preserve mixed, selected, disabled and fractional state",
         "native multiline input renders the platform editor with the authored text",
-        "native text fields retain decimal input, password semantics and selectable read-only text"
+        "native switches keep their external label and extended touch area",
+        "native text fields retain decimal input, password semantics and selectable read-only text",
+        "styled Select reads nested groups and disabled items, accepts native edits and constrains the picker to 160"
       ],
       "code/ui/components-test/PrimitiveHosts.native.test.tsx": [
+        "Button routes only requested platforms to one system action and keeps its native width inside the card",
+        "a 160 point card uses the native switch only on the requested platform and keeps the OS spinner",
+        "a queued choice delivered to the latest callback cannot edit a replacement Select",
+        "a single unlabelled Select.Group keeps both options in the UIKit pop-up",
         "a tooltip uses the platform interaction and exposes a spoken hint",
         "an unlinked iOS toast host fails immediately and a linked host updates and dismisses by id",
+        "multiple Select shows labels with one accessible checkbox and one toggle per tap",
         "native AlertDialog flattens nested text, preserves cancel order and completes only once",
+        "native Button keeps its label for custom icons and accepts an explicit symbol override",
+        "native Button maps every named variant to a platform configuration",
         "native Dialog presents one platform window and passes its dismissal policy to the host",
         "native Select passes all choices and the selection to a platform picker and rejects disabled and stale edits",
+        "native Select rejects edits when the only group or the trigger is disabled",
         "native Slider binds the numeric range and receives native gestures without rendering a responder thumb",
         "native controls preserve mixed, selected, disabled and fractional state",
         "native multiline input renders the platform editor with the authored text",
+        "native switches keep their external label and extended touch area",
         "native text fields retain decimal input, password semantics and selectable read-only text",
+        "styled Select reads nested groups and disabled items, accepts native edits and constrains the picker to 160",
         "the native primitive contracts ran in the iOS compatibility startup configuration"
       ],
       "code/ui/components-test/RadioGroup.web.test.tsx": [
         "RadioGroup indicator > does not forward theme interaction props to the DOM",
         "a quick RTL arrow press checks the newly focused radio in the form",
         "passes accessible names to the native HTML radio inputs"
+      ],
+      "code/ui/components-test/RangeAndSegments.android.test.tsx": [
+        "'multi-select' keeps the next queued Material edit only after an accepted proposal",
+        "'range' keeps the next queued Material edit only after an accepted proposal",
+        "a native slider reports the release back at its 'last accepted value'",
+        "a native slider reports the release back at its 'starting value'",
+        "multiple selection and range in ltr use a single native track or the declared iOS controls",
+        "multiple selection and range in rtl use a single native track or the declared iOS controls",
+        "native=false keeps the authored slider and toggle group parts",
+        "native=ios keeps the authored slider and toggle group parts",
+        "native=undefined keeps the authored slider and toggle group parts",
+        "one native slider and one native group stay inside a 160px card and reconcile edits",
+        "vertical Material tracks and groups use the native axis, and UIKit reports its horizontal fallback"
+      ],
+      "code/ui/components-test/RangeAndSegments.native.test.tsx": [
+        "UIKit has system hosts for single values and declares both multi-value exceptions",
+        "a continuous UISlider drag delivers every sample through release before UIKit receives the next binding",
+        "a debounced UISlider owner receives [ 100 ] before acknowledging the release",
+        "a debounced UISlider owner receives [ 75, 40 ] before acknowledging the release",
+        "a native slider reports the release back at its 'last accepted value'",
+        "a native slider reports the release back at its 'starting value'",
+        "an owner can reject a UISlider edit while acknowledging its latest position",
+        "multiple selection and range in ltr use a single native track or the declared iOS controls",
+        "multiple selection and range in rtl use a single native track or the declared iOS controls",
+        "native=android keeps the authored slider and toggle group parts",
+        "native=false keeps the authored slider and toggle group parts",
+        "native=undefined keeps the authored slider and toggle group parts",
+        "one native slider and one native group stay inside a 160px card and reconcile edits",
+        "vertical Material tracks and groups use the native axis, and UIKit reports its horizontal fallback"
       ],
       "code/ui/components-test/ReaderFocus.android.test.tsx": [
         "Material reveal includes only mounted related choices with native context support set to false",
@@ -13190,6 +13321,7 @@
       ],
       "code/ui/components-test/ResponsivePresentation.web.test.tsx": [
         "Escape dismisses a confirmation before its requesting modal sheet",
+        "a web popover opens from a 160 px card without exceeding the compact viewport",
         "an external anchor opens an adaptive modal, locks the page and receives focus after Escape"
       ],
       "code/ui/components-test/RovingFocus.web.test.tsx": [
@@ -13293,6 +13425,9 @@
         "native renderer normalizes percent detents and mounts one content tree",
         "native renderer owns uncontrolled requests without mounting duplicate content",
         "native requests retain controlled values and hidden content waits for physical dismissal",
+        "overlay taps are independent of native sheet drag settings {\"disableDrag\":true,\"dismissOnOverlayPress\":false}",
+        "overlay taps are independent of native sheet drag settings {\"disableDrag\":true}",
+        "overlay taps are independent of native sheet drag settings {\"dismissOnSnapToBottom\":false}",
         "the default iOS renderer mounts UIKit with only its content and native handle"
       ],
       "code/ui/components-test/SheetPaneAnnouncement.android.test.tsx": [
@@ -13569,6 +13704,7 @@
         "late native inputs cannot select removed options or edit a fixed range",
         "only the explicit window tint follows authored accents and native inputs inherit UIKit colors",
         "slider steps remain valid across overflowing spans and subnormal magnitudes",
+        "system slider measurements cannot acknowledge a drag before the owner commits",
         "the native input receives the authored weight when the typography provider applies Bold Text"
       ],
       "code/ui/components-test/SystemInputs.web.test.tsx": [

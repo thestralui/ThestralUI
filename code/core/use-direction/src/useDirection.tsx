@@ -15,12 +15,18 @@ export const DirectionProvider: React.FC<DirectionProviderProps> = (props) => {
   return <DirectionContext.Provider value={dir}>{children}</DirectionContext.Provider>
 }
 
+/** Pass null to let the platform decide when neither a prop nor a provider sets a direction. */
+export function useDirection(
+  localDir: Direction | undefined,
+  fallback: null
+): Direction | undefined
+export function useDirection(localDir?: Direction, fallback?: Direction): Direction
 export function useDirection(
   localDir?: Direction,
-  fallback: Direction = 'ltr'
-): Direction {
+  fallback: Direction | null = 'ltr'
+): Direction | undefined {
   const globalDir = React.useContext(DirectionContext)
-  return localDir || globalDir || fallback
+  return localDir || globalDir || fallback || undefined
 }
 
 export const Provider: React.FC<DirectionProviderProps> = DirectionProvider

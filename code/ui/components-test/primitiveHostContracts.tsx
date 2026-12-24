@@ -6,6 +6,8 @@ import { Checkbox } from '@thestralui/checkbox'
 import { Dialog } from '@thestralui/dialog'
 import { Input, TextArea } from '@thestralui/input'
 import { ListItem } from 'thestralui'
+import { Button } from 'thestralui/button'
+import { Select as StyledSelect } from 'thestralui/select'
 import { PortalProvider } from '@thestralui/portal'
 import { Progress } from '@thestralui/progress'
 import { RadioGroup } from '@thestralui/radio-group'
@@ -15,6 +17,7 @@ import { Spinner } from '@thestralui/spinner'
 import { Switch } from '@thestralui/switch'
 import { TooltipSimple } from '@thestralui/tooltip'
 import { Alert } from 'react-native'
+import { useState } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -52,6 +55,251 @@ afterEach(async () => {
   await act(async () => tree?.unmount())
   tree = undefined
   vi.clearAllMocks()
+})
+
+test('Button routes only requested platforms to one system action and keeps its native width inside the card', async () => {
+  const activate = vi.fn()
+  const root = await mount(
+    <View width={160} testID="actions">
+      <Button testID="drawn-action">Custom</Button>
+      <Button native={android ? 'ios' : 'android'} testID="other-action">
+        Other
+      </Button>
+      <Button
+        native={['mobile']}
+        icon="check"
+        variant="bordered"
+        size="sm"
+        onPress={activate}
+        testID="save"
+      >
+        Save <Button.Text>{3}</Button.Text>
+      </Button>
+      <Button native disabled variant="destructive" iconAfter="minus" onPress={activate}>
+        Delete
+      </Button>
+    </View>
+  )
+  const card = root.find(
+    (node) => typeof node.type === 'string' && node.props.testID === 'actions'
+  )
+  const hosts = card.findAllByType(
+    (android ? 'MaterialActionView' : 'GlassButtonView') as never
+  )
+  expect(hosts).toHaveLength(2)
+  const [button, disabled] = hosts
+  const config = (node: typeof root) => (android ? node.props.configuration : node.props)
+  expect(config(button)).toMatchObject({
+    title: 'Save 3',
+    buttonVariant: 'bordered',
+    controlSize: 'sm',
+    systemImage: 'checkmark',
+  })
+  expect(config(disabled)).toMatchObject({
+    title: 'Delete',
+    buttonVariant: 'destructive',
+    imagePlacement: 'trailing',
+    ...(android ? { disabled: true } : { controlDisabled: true }),
+  })
+  expect(disabled.props.onActivate).toBeUndefined()
+  expect(button.children).toHaveLength(0)
+  await act(async () => button.props.onActivate())
+  expect(activate).toHaveBeenCalledOnce()
+  for (const testID of ['drawn-action', 'other-action']) {
+    expect(
+      card.findAll(
+        (node) => typeof node.type === 'string' && node.props.testID === testID
+      )
+    ).toHaveLength(1)
+  }
+  const style = (node: typeof root) =>
+    Object.assign({}, ...[node.props.style].flat(Infinity))
+  expect(style(card).width).toBe(160)
+  await act(async () =>
+    button.props.onIntrinsicSize({ nativeEvent: { width: 320, height: 55 } })
+  )
+  expect(style(button)).toMatchObject({ width: 320, height: 55, maxWidth: '100%' })
+})
+
+test('native Button maps every named variant to a platform configuration', async () => {
+  const variants = [
+    'filled',
+    'tinted',
+    'soft',
+    'bordered',
+    'outlined',
+    'plain',
+    'text',
+    'quiet',
+    'destructive',
+    'glass',
+  ] as const
+  const root = await mount(
+    <View>
+      {variants.map((variant) => (
+        <Button key={variant} native variant={variant}>
+          Save
+        </Button>
+      ))}
+    </View>
+  )
+  const hosts = root.findAllByType(
+    (android ? 'MaterialActionView' : 'GlassButtonView') as never
+  )
+  expect(
+    hosts.map(({ props }) => (android ? props.configuration : props).buttonVariant)
+  ).toEqual([
+    'filled',
+    'tinted',
+    'tinted',
+    'bordered',
+    'bordered',
+    'plain',
+    'plain',
+    'plain',
+    'destructive',
+    'glass',
+  ])
+})
+
+test('native Button keeps its label for custom icons and accepts an explicit symbol override', async () => {
+  const warning = vi.spyOn(console, 'warn')
+  try {
+    const root = await mount(
+      <View>
+        <Button native icon={<View />} aria-label="Saved" />
+        <Button native iconAfter={<View />} systemImage="star" iconSize={20} size="lg">
+          Save
+        </Button>
+      </View>
+    )
+    const hosts = root.findAllByType(
+      (android ? 'MaterialActionView' : 'GlassButtonView') as never
+    )
+    const [label, mapped] = hosts.map(({ props }) =>
+      android ? props.configuration : props
+    )
+    expect(label.title).toBe('Saved')
+    expect(label.systemImage).toBeUndefined()
+    expect(warning).toHaveBeenCalledWith(expect.stringContaining('Use systemImage'))
+    expect(mapped).toMatchObject({
+      title: 'Save',
+      controlSize: 'lg',
+      systemImage: 'star',
+      imagePlacement: 'trailing',
+      systemImageSize: 20,
+    })
+  } finally {
+    warning.mockRestore()
+  }
+})
+
+if (!android) {
+  test('a single unlabelled Select.Group keeps both options in the UIKit pop-up', async () => {
+    const root = await mount(
+      <StyledSelect native defaultValue="a">
+        <StyledSelect.Content>
+          <StyledSelect.Viewport>
+            <StyledSelect.Group>
+              <StyledSelect.Item value="a" textValue="Home" />
+              <StyledSelect.Item value="b" textValue="Work" disabled />
+            </StyledSelect.Group>
+          </StyledSelect.Viewport>
+        </StyledSelect.Content>
+      </StyledSelect>
+    )
+    const picker = root.findByType(input as never)
+    expect(picker.props.configuration).toMatchObject({ kind: 'menu', value: 'a' })
+    expect(picker.props.configuration.options).toEqual([
+      { value: 'a', label: 'Home', disabled: undefined },
+      { value: 'b', label: 'Work', disabled: true },
+    ])
+  })
+}
+
+test('styled Select reads nested groups and disabled items, accepts native edits and constrains the picker to 160', async () => {
+  const choose = vi.fn()
+  const root = await mount(
+    <View width={160} testID="choices">
+      <StyledSelect>
+        <StyledSelect.Trigger testID="drawn-trigger">
+          <StyledSelect.Value placeholder="Drawn" />
+        </StyledSelect.Trigger>
+      </StyledSelect>
+      <StyledSelect native={android ? 'ios' : 'android'}>
+        <StyledSelect.Trigger testID="other-trigger">
+          <StyledSelect.Value placeholder="Other" />
+        </StyledSelect.Trigger>
+      </StyledSelect>
+      <StyledSelect native="mobile" defaultValue="a" onValueChange={choose}>
+        <StyledSelect.Trigger testID="choice" aria-label="Destination">
+          <StyledSelect.Value placeholder="Choose" />
+        </StyledSelect.Trigger>
+        <StyledSelect.Content>
+          <StyledSelect.Viewport>
+            <StyledSelect.Group>
+              <StyledSelect.Label>Recent</StyledSelect.Label>
+              <>
+                <StyledSelect.Item value="a">
+                  <StyledSelect.ItemText>Home {1}</StyledSelect.ItemText>
+                  <StyledSelect.ItemIndicator>✓</StyledSelect.ItemIndicator>
+                </StyledSelect.Item>
+                <StyledSelect.Item value="b" disabled textValue="Work" />
+              </>
+            </StyledSelect.Group>
+            <StyledSelect.Group aria-label="All">
+              <StyledSelect.Item value="c" testID="other">
+                <StyledSelect.ItemText>Other</StyledSelect.ItemText>
+              </StyledSelect.Item>
+            </StyledSelect.Group>
+          </StyledSelect.Viewport>
+        </StyledSelect.Content>
+      </StyledSelect>
+    </View>
+  )
+  const card = root.find(
+    (node) => typeof node.type === 'string' && node.props.testID === 'choices'
+  )
+  for (const testID of ['drawn-trigger', 'other-trigger']) {
+    expect(
+      card.findAll(
+        (node) => typeof node.type === 'string' && node.props.testID === testID
+      )
+    ).toHaveLength(1)
+  }
+  const picker = card.findByType(input as never)
+  expect(picker.props.configuration).toMatchObject({
+    label: 'Destination',
+    placeholder: 'Choose',
+    value: 'a',
+    presentation: android ? 'dropdown' : 'menu',
+    options: [
+      { value: 'a', label: 'Home 1', group: 1, groupLabel: 'Recent' },
+      { value: 'b', label: 'Work', group: 1, disabled: true },
+      { value: 'c', label: 'Other', group: 2, groupLabel: 'All', testID: 'other' },
+    ],
+  })
+  const style = (node: typeof root) =>
+    Object.assign({}, ...[node.props.style].flat(Infinity))
+  expect(style(card).width).toBe(160)
+  expect(style(picker)).toMatchObject({ width: 160, maxWidth: '100%' })
+  await act(async () =>
+    picker.props.onInputSize({ nativeEvent: { width: 92, height: 34 } })
+  )
+  expect(style(picker).height).toBe(android ? 48 : 44)
+  await act(async () =>
+    picker.props.onInputSize({ nativeEvent: { width: 275, height: 50 } })
+  )
+  expect(style(picker).height).toBe(50)
+  expect(style(picker)).toMatchObject({ width: 275, maxWidth: '100%' })
+  await act(async () => picker.props.onInputChange({ nativeEvent: { value: 'b' } }))
+  expect(choose).not.toHaveBeenCalled()
+  await act(async () => picker.props.onInputChange({ nativeEvent: { value: 'c' } }))
+  expect(choose).toHaveBeenCalledExactlyOnceWith(
+    'c',
+    expect.objectContaining({ reason: 'native-change' })
+  )
+  expect(picker.props.configuration.value).toBe('c')
 })
 
 test('native Select passes all choices and the selection to a platform picker and rejects disabled and stale edits', async () => {
@@ -95,6 +343,126 @@ test('native Select passes all choices and the selection to a platform picker an
   await act(async () => stale({ nativeEvent: { value: 'b' } }))
   expect(change).toHaveBeenCalledOnce()
   expect(picker.props.configuration.value).toBe('a')
+})
+
+test('a queued choice delivered to the latest callback cannot edit a replacement Select', async () => {
+  const original = vi.fn()
+  const replacement = vi.fn()
+  function Owner() {
+    const [second, setSecond] = useState(false)
+    return (
+      <>
+        <View testID="rebind" onPress={() => setSecond(true)} />
+        <Select native defaultValue="a" onValueChange={second ? replacement : original}>
+          <Select.Trigger testID={second ? 'next' : 'first'} />
+          <Select.Item value="a">Home</Select.Item>
+          <Select.Item value="b">Work</Select.Item>
+        </Select>
+      </>
+    )
+  }
+  const root = await mount(<Owner />)
+  const field = () => root.findByType(input as never)
+  const queued = { value: 'b', stepContext: field().props.configuration.stepContext }
+  await act(async () => root.findByProps({ testID: 'rebind' }).props.onPress())
+  const next = field().props.configuration.stepContext
+  expect(next).not.toBe(queued.stepContext)
+  await act(async () => field().props.onInputChange({ nativeEvent: queued }))
+  expect(original).not.toHaveBeenCalled()
+  expect(replacement).not.toHaveBeenCalled()
+  expect(field().props.configuration.value).toBe('a')
+  await act(async () =>
+    field().props.onInputChange({ nativeEvent: { value: 'b', stepContext: next } })
+  )
+  expect(replacement).toHaveBeenCalledExactlyOnceWith(
+    'b',
+    expect.objectContaining({ reason: 'native-change' })
+  )
+})
+
+test('multiple Select shows labels with one accessible checkbox and one toggle per tap', async () => {
+  const change = vi.fn()
+  const root = await mount(
+    <View width={160}>
+      <Select native multiple defaultValue={[]} onValueChange={change}>
+        <Select.Item value="a" testID="home">
+          Home
+        </Select.Item>
+        <Select.Item value="b" testID="work" disabled>
+          Work
+        </Select.Item>
+      </Select>
+    </View>
+  )
+  const labels = root.findAll(
+    (node) => node.props['aria-hidden'] === true && node.props.tabIndex === -1,
+    { deep: false }
+  )
+  const boxes = root.findAllByType(input as never)
+  expect(boxes).toHaveLength(2)
+  expect(labels.map((node) => node.findByType('Text' as never).props.children)).toEqual([
+    'Home',
+    'Work',
+  ])
+  for (const [index, field] of boxes.entries()) {
+    expect(field.props.configuration).toMatchObject({
+      kind: 'checkbox',
+      label: index ? 'Work' : 'Home',
+      value: 'false',
+    })
+    expect(field.props.style[0].maxWidth).toBe('100%')
+    expect(labels[index].props).toMatchObject({
+      accessible: false,
+      minWidth: 0,
+      flexShrink: 1,
+    })
+    expect(labels[index].parent?.props.onPress).toBeUndefined()
+  }
+  expect(labels[1].props.onPress).toBeUndefined()
+  expect(boxes[1].props.configuration.disabled).toBe(true)
+  await act(async () => boxes[1].props.onInputChange({ nativeEvent: { value: 'true' } }))
+  expect(change).not.toHaveBeenCalled()
+  await act(async () => labels[0].props.onPress())
+  expect(change).toHaveBeenCalledExactlyOnceWith(
+    ['a'],
+    expect.objectContaining({ reason: 'native-change' })
+  )
+  expect(boxes[0].props.configuration.value).toBe('true')
+  await act(async () => boxes[0].props.onInputChange({ nativeEvent: { value: 'false' } }))
+  expect(change).toHaveBeenCalledTimes(2)
+  expect(change.mock.calls[1][0]).toEqual([])
+  expect(boxes[0].props.configuration.value).toBe('false')
+})
+
+test('native Select rejects edits when the only group or the trigger is disabled', async () => {
+  const choose = vi.fn()
+  const root = await mount(
+    <View>
+      {[false, true].map((disabled) => (
+        <Select native key={String(disabled)} onValueChange={choose}>
+          <Select.Trigger disabled={disabled}>
+            <Select.Value placeholder="Choose" />
+          </Select.Trigger>
+          <Select.Group aria-disabled={!disabled}>
+            <Select.Item value="a">
+              <Select.ItemText>Item</Select.ItemText>
+            </Select.Item>
+          </Select.Group>
+        </Select>
+      ))}
+    </View>
+  )
+  const pickers = root.findAllByType(input as never)
+  expect(pickers).toHaveLength(2)
+  expect(pickers[0].props.configuration.options[0].disabled).toBe(true)
+  for (const picker of pickers) {
+    expect(picker.props.configuration).toMatchObject({
+      placeholder: 'Choose',
+      disabled: true,
+    })
+    await act(async () => picker.props.onInputChange({ nativeEvent: { value: 'a' } }))
+  }
+  expect(choose).not.toHaveBeenCalled()
 })
 
 test('native Slider binds the numeric range and receives native gestures without rendering a responder thumb', async () => {
@@ -177,6 +545,90 @@ test('native controls preserve mixed, selected, disabled and fractional state', 
     animating: true,
     hidesWhenStopped: false,
   })
+})
+
+test('a 160 point card uses the native switch only on the requested platform and keeps the OS spinner', async () => {
+  const change = vi.fn()
+  const root = await mount(
+    <View width={160} testID="card">
+      <Switch testID="drawn" />
+      <Switch testID="other" native={android ? 'ios' : 'android'} />
+      <Switch
+        testID="alerts"
+        native={['mobile']}
+        aria-label="Alerts"
+        onCheckedChange={change}
+      />
+      <Spinner size="large" />
+    </View>
+  )
+  const toggle = root.findByType((android ? input : 'Switch') as never)
+  const style = (node: typeof root) =>
+    Object.assign({}, ...[node.props.style].flat(Infinity))
+  const card = root.find(
+    (node) => typeof node.type === 'string' && node.props.testID === 'card'
+  )
+  expect(style(card).width).toBe(160)
+  expect(toggle.props.testID).toBe('alerts')
+  for (const testID of ['drawn', 'other']) {
+    const frame = root.find(
+      (node) => typeof node.type === 'string' && node.props.testID === testID
+    )
+    expect(frame.type).not.toBe(toggle.type)
+    expect(frame.props.configuration).toBeUndefined()
+  }
+  if (android) {
+    expect(toggle.props.configuration).toMatchObject({
+      kind: 'toggle',
+      label: 'Alerts',
+      value: 'false',
+    })
+    expect(style(toggle).width).toBeLessThanOrEqual(style(card).width)
+    expect(style(toggle).maxWidth).toBe('100%')
+    await act(async () => toggle.props.onInputChange({ nativeEvent: { value: 'true' } }))
+    expect(toggle.props.configuration.value).toBe('true')
+  } else {
+    expect(toggle.props.accessibilityLabel).toBe('Alerts')
+    await act(async () => toggle.props.onValueChange(true))
+    expect(toggle.props.value).toBe(true)
+  }
+  expect(change).toHaveBeenCalledExactlyOnceWith(true)
+  expect(card.findByType('ActivityIndicator' as never).props.size).toBe('large')
+})
+
+test('native switches keep their external label and extended touch area', async () => {
+  const change = vi.fn()
+  const root = await mount(
+    <View width={160}>
+      <Text id="notify">Notify me</Text>
+      <Switch native aria-labelledby="notify" hitSlop={8} onCheckedChange={change} />
+    </View>
+  )
+  const toggle = root.findByType((android ? input : 'Switch') as never)
+  expect(
+    android ? toggle.props.configuration.labelledBy : toggle.props.accessibilityLabelledBy
+  ).toBe('notify')
+  await act(async () =>
+    toggle.props.onLayout({
+      nativeEvent: { layout: { x: 4, y: 12, width: 56, height: 48 } },
+    })
+  )
+  const extension = root.find(
+    (node) =>
+      typeof node.type === 'string' &&
+      node.props.hitSlop === 8 &&
+      node.props.accessible === false
+  )
+  // The styled View translates onPress into responder props on its host.
+  expect(extension.props.importantForAccessibility).toBe('no')
+  const hitArea = root.find(
+    (node) =>
+      node.props.hitSlop === 8 &&
+      node.props.accessible === false &&
+      typeof node.props.onPress === 'function'
+  )
+  await act(async () => hitArea.props.onPress({}))
+  expect(change).toHaveBeenCalledExactlyOnceWith(true)
 })
 
 test('native text fields retain decimal input, password semantics and selectable read-only text', async () => {

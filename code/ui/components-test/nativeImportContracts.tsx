@@ -79,7 +79,7 @@ test('the public entries expose the same styled components before any host is li
 })
 
 test('native controls report their own missing host on render', async () => {
-  const { ThestralUIProvider, createThestralUI, Glass, GlassButton } =
+  const { ThestralUIProvider, createThestralUI, Glass, GlassButton, Button } =
     await import('thestralui')
   const { getDefaultThestralUIConfig } = await import('@thestralui/config-default')
   const { getNativeCapabilities } = await import('@thestralui/constants')
@@ -117,6 +117,11 @@ test('native controls report their own missing host on render', async () => {
   const missing = (name: string) =>
     `Missing native module ${name}. Link it and rebuild the app.`
   await expectMissing(<Glass />, 'Glass', missing(surface))
+  await expectMissing(
+    <Button native>Save</Button>,
+    'Button',
+    missing(android ? 'ThestralMaterialControls' : 'ThestralGlass')
+  )
   await expectMissing(
     <GlassButton title="Save" />,
     'GlassButton',
@@ -172,6 +177,41 @@ test('native controls report their own missing host on render', async () => {
       ? missing('ThestralMaterialControls')
       : "Missing native module Burnt. Import '@thestralui/native/setup-burnt' and rebuild the app."
   )
+})
+
+test('production multiple Select leaves no labels or press targets without its native checkboxes', async () => {
+  const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+  let tree: ReturnType<typeof create> | undefined
+  try {
+    const { Select } = await import('@thestralui/select')
+    const { ThestralUIProvider, createThestralUI } = await import('@thestralui/core')
+    const { getDefaultThestralUIConfig } = await import('@thestralui/config-default')
+    const config = createThestralUI(getDefaultThestralUIConfig('native'))
+    vi.stubEnv('NODE_ENV', 'production')
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config} defaultTheme="light">
+          <Select native multiple defaultValue={['a']}>
+            <Select.Item value="a">Home</Select.Item>
+            <Select.Item value="b">Work</Select.Item>
+          </Select>
+        </ThestralUIProvider>
+      )
+    })
+    const bridge = platform === 'android' ? 'ThestralMaterial' : 'ThestralGlass'
+    expect(
+      report.mock.calls.filter(([text]) => String(text).includes('[ThestralUI]'))
+    ).toEqual([
+      [
+        `[ThestralUI] Checkbox on ${platform}: Missing native module ${bridge}. Link it and rebuild the app.`,
+      ],
+    ])
+    expect(tree!.toJSON()).toBeNull()
+  } finally {
+    await act(async () => tree?.unmount())
+    report.mockRestore()
+    vi.unstubAllEnvs()
+  }
 })
 
 test('a linked CommandScope gives a flex-only navigator the full screen', async () => {

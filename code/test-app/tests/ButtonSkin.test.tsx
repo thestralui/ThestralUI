@@ -231,3 +231,22 @@ test('applies circular and explicit named sizes from the copied skin', async ({
   await expect(wide).toHaveCSS('height', '42px')
   await expect(wide).toHaveCSS('min-width', '180px')
 })
+
+test('the public button variants render their appearance on web', async ({ page }) => {
+  const button = (name: string) => page.getByTestId('variant-' + name)
+  const background = (name: string) =>
+    button(name).evaluate((node) => getComputedStyle(node).backgroundColor)
+  const filled = await background('filled')
+  const clear = 'rgba(0, 0, 0, 0)'
+  expect(filled).not.toBe(clear)
+  expect(await background('destructive')).toBe(await background('red'))
+  expect(await background('destructive')).not.toBe(filled)
+  expect(await background('tinted')).not.toBe(filled)
+  expect(await background('tinted')).not.toBe(clear)
+  for (const name of ['plain', 'text', 'bordered']) {
+    expect(await background(name)).toBe(clear)
+  }
+  await expect(button('bordered')).not.toHaveCSS('border-top-color', clear)
+  await expect(button('glass')).toHaveCSS('backdrop-filter', 'blur(12px)')
+  expect(await background('glass')).toBe(await background('tinted'))
+})

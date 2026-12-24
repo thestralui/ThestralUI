@@ -10,7 +10,10 @@ final class SystemInputView: ExpoView {
     super.init(appContext: appContext)
     isAccessibilityElement = false
     input.isAccessibilityElement = false
-    input.changed = { [weak self] value in self?.onInputChange(["value": value]) }
+    input.changed = { [weak self] value in
+      guard let self else { return }
+      self.onInputChange(self.input.changeEvent(value))
+    }
     input.measured = { [weak self] size in self?.onInputSize(["width": size.width, "height": size.height]) }
     addSubview(input)
   }

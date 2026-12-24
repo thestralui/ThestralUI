@@ -63,6 +63,7 @@ public final class ThestralGlassModule: Module {
       }
       Prop("controlRole") { (view, role: String?) in view.button.setControlRole(role) }
       Prop("controlSize") { (view, size: String?) in view.controlSize = size }
+      Prop("buttonVariant") { (view, variant: String?) in view.buttonVariant = variant }
       Prop("compactHeight") { (view, height: CGFloat?) in view.compact = (height ?? .zero) > .zero }
       Prop("systemImageSize") { (view, size: CGFloat?) in view.symbolSize = size }
       Prop("imagePlacement") { (view, placement: String?) in view.placement = placement }
@@ -193,6 +194,7 @@ final class GlassButtonView: ExpoView {
   var symbolEffect: String?
   private var previousSymbol: SymbolState?
   var controlSize: String?
+  var buttonVariant: String?
   var compact = false
   var placement: String?
   var prominent = false
@@ -235,7 +237,7 @@ final class GlassButtonView: ExpoView {
   }
 
   func applyConfiguration() {
-    var config = button.glassConfiguration(prominent: prominent, filled: filled, filterChip: filterChip,
+    var config = button.glassConfiguration(prominent: prominent, filled: filled, filterChip: filterChip, variant: buttonVariant,
       tint: controlTint, foreground: foreground ?? systemImageColor, typography: typography, category: typographyCategory)
     switch controlSize {
     case "xs": config.buttonSize = .mini
@@ -247,6 +249,12 @@ final class GlassButtonView: ExpoView {
     let titleFont = typography?.buttonFont(for: controlTypographyTraits(category: typographyCategory)) ?? .preferredFont(forTextStyle: .body, compatibleWith: traitCollection)
     config.setGlassTitle(title, leadingSymbol: symbol == nil ? nil : leadingSymbol, dotted: dottedTitle, font: titleFont)
     config.image = (symbol ?? leadingSymbol).flatMap { UIImage(systemName: $0) }
+    if buttonVariant != nil, symbol != nil, config.image == nil {
+      #if DEBUG
+      NSLog("[ThestralUI] Button has no matching system symbol. Using its title or accessible label.")
+      #endif
+      if !config.hasGlassTitle { config.title = button.accessibilityLabel }
+    }
     config.imagePlacement = placement == "trailing" ? .trailing : placement == "top" ? .top : .leading
     if config.image != nil && config.hasGlassTitle { config.imagePadding = PlatformLayout.buttonImageGap }
     if let size = symbolSize, size.isFinite, size > 0 {

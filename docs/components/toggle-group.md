@@ -20,6 +20,15 @@ Two-state buttons that can be toggled on or off
 
 Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/toggle-group/2.0.0.mdx).
 
+## Native rendering
+
+Pass `native` to use `UISegmentedControl` on iOS or a Material
+`MaterialButtonToggleGroup` on Android for `type="single"`. With `type="multiple"`,
+Android enables multiple selection on the same control. UIKit has no multi-select
+segmented control, so iOS draws independently pressable segments in the iOS style.
+Omit `native` to keep the authored buttons. Web keeps the authored buttons in both
+modes. You can also scope the opt-in to `"ios"`, `"android"` or `['mobile']`.
+
 ## Slots
 
 | Slot | Requirement | Omission |

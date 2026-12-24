@@ -25,9 +25,10 @@ import {
   type ThemeProps,
   withStaticProperties,
 } from '@thestralui/core'
+import { GlassButton, type GlassButtonProps } from '@thestralui/glass/native-button'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { textParentInlineProps } from '@thestralui/text'
-import type React from 'react'
+import { isValidElement } from 'react'
 
 export type ButtonSize = ComponentSize | boolean
 
@@ -56,11 +57,10 @@ const getButtonFrameSize = styled.dynamic<ButtonSize>((val, env) => {
     gap: sizing.gap,
     // keep text buttons at the same outer height as circular buttons: the
     // text's line box plus vertical padding, plus the frame's 1px border
-    ...(process.env.THESTRALUI_TARGET === 'native' && nativeControlTarget.minimumFrame),
-    minHeight:
-      process.env.THESTRALUI_TARGET === 'native'
-        ? Math.max(nativeControlTarget.minimum, borderedHeight)
-        : borderedHeight,
+    ...(GlassButton && nativeControlTarget.minimumFrame),
+    minHeight: GlassButton
+      ? Math.max(nativeControlTarget.minimum, borderedHeight)
+      : borderedHeight,
     // `size` is a control preset, not square geometry. keep the frame's width
     // content-driven even if an outer styled layer also recognizes `size` as
     // the generic width/height shorthand.
@@ -76,6 +76,36 @@ const getButtonTextSize = styled.dynamic<ButtonSize>((val, env) => {
     lineHeight: sizing.lineHeight,
   }
 })
+
+const borderedVariant = {
+  borderColor: 'border-color disabled:border-color-disabled',
+  opacity: 'disabled:1',
+} as const
+
+const drawnVariants = {
+  filled: {},
+  tinted: { backgroundColor: 'background/45' },
+  bordered: { backgroundColor: 'transparent', borderColor: 'border-color' },
+  plain: { backgroundColor: 'transparent' },
+  text: { backgroundColor: 'transparent' },
+  destructive: { backgroundColor: 'red-600' },
+  glass: GlassButton
+    ? {}
+    : { backgroundColor: 'background/45', backdropFilter: 'blur(12px)' },
+  outlined: {
+    backgroundColor: 'transparent',
+    ...borderedVariant,
+  },
+  soft: {
+    backgroundColor: 'background disabled:background/45',
+    ...borderedVariant,
+    fontWeight: '400',
+  },
+  quiet: {
+    backgroundColor: 'transparent',
+    borderColor: 'transparent',
+  },
+} as const
 
 const ButtonFrameBase = styled(ButtonBehaviorFrame, {
   context: ButtonContext,
@@ -107,23 +137,7 @@ const ButtonFrameBase = styled(ButtonBehaviorFrame, {
       },
     },
 
-    variant: {
-      outlined: {
-        backgroundColor: 'transparent',
-        borderColor: 'border-color disabled:border-color-disabled',
-        opacity: 'disabled:1',
-      },
-      soft: {
-        backgroundColor: 'background disabled:background/45',
-        borderColor: 'border-color disabled:border-color-disabled',
-        opacity: 'disabled:1',
-        fontWeight: '400',
-      },
-      quiet: {
-        backgroundColor: 'transparent',
-        borderColor: 'transparent',
-      },
-    },
+    variant: drawnVariants,
   } as const,
   defaultVariants: {
     size: 'md',
@@ -136,10 +150,9 @@ export const ButtonFrame = ButtonFrameBase.resolve((props, env) => {
   if (!sizing) return
   // the control height plus the frame's 1px border on each side
   const borderedHeight = sizing.height + 2
-  const side =
-    process.env.THESTRALUI_TARGET === 'native'
-      ? Math.max(nativeControlTarget.minimum, borderedHeight)
-      : borderedHeight
+  const side = GlassButton
+    ? Math.max(nativeControlTarget.minimum, borderedHeight)
+    : borderedHeight
   return {
     borderRadius: 1000,
     paddingHorizontal: 0,
@@ -173,20 +186,137 @@ export const ButtonIcon = ({
   return <ButtonBehaviorIcon {...props} size={size ?? buttonIconSize(context?.size)} />
 }
 
+const buttonVariants = {
+  filled: 'filled',
+  tinted: 'tinted',
+  soft: 'tinted',
+  bordered: 'bordered',
+  outlined: 'bordered',
+  quiet: 'plain',
+  text: 'plain',
+  plain: 'plain',
+  destructive: 'destructive',
+  glass: 'glass',
+} as const
+
+function buttonSymbol(icon: ButtonBehaviorProps['icon']) {
+  const name =
+    typeof icon === 'string'
+      ? icon
+      : isValidElement<{ systemImage?: string; name?: string }>(icon)
+        ? (icon.props.systemImage ?? icon.props.name)
+        : undefined
+  if (!name) return
+  switch (name) {
+    case 'check':
+      return 'checkmark'
+    case 'close':
+      return 'xmark'
+    case 'more':
+      return 'ellipsis'
+    case 'left':
+    case 'right':
+    case 'up':
+    case 'down':
+      return 'chevron.' + name
+    default:
+      return name
+  }
+}
+
+type ButtonOptions = ButtonBehaviorProps & {
+  size?: ButtonSize
+  theme?: ThemeProps['name']
+}
+
 const ButtonComponent = createStyledHOC(
   ButtonFrame,
-  function Button(
-    props: ButtonBehaviorProps & { size?: ButtonSize; theme?: ThemeProps['name'] },
-    ref
-  ) {
+  function Button(props: ButtonOptions, ref) {
     const context = ButtonContext.useStyledContext()
-    const { props: buttonProps } = useButton(props, {
+    const button = useButton(props, {
       Text: ButtonText,
       iconSize: buttonIconSize(props.size ?? context?.size ?? 'md'),
     })
+    // Build-time targeting removes this branch from the package. The platform
+    // export also protects copied skins built without a ThestralUI target.
+    if (GlassButton && process.env.THESTRALUI_TARGET !== 'web' && button.isNative) {
+      const frame: GetProps<typeof ButtonFrame> = button.props
+      const { icon, iconAfter, iconSize, scaleIcon } = props
+      const {
+        variant,
+        circular,
+        asChild,
+        onLongPress,
+        onPressIn,
+        onPressOut,
+        onClick,
+        onPress,
+        ...rest
+      } = frame
+      // useButton also supplies a disabled HTML button when no render was authored.
+      delete rest.render
+      const image = props.systemImage ?? buttonSymbol(icon ?? iconAfter)
+      const configuration =
+        typeof variant === 'string' && Object.hasOwn(buttonVariants, variant)
+          ? buttonVariants[variant as keyof typeof buttonVariants]
+          : undefined
+      const preset = props.size ?? context?.size
+      const controlSize =
+        preset === 'xs' || preset === 'sm' || preset === 'lg' || preset === 'xl'
+          ? preset
+          : 'md'
+      if (process.env.NODE_ENV !== 'production') {
+        if ((icon || iconAfter) && (!image || (icon && iconAfter)))
+          console.warn(
+            'A native Button uses one system symbol. Use systemImage to map a custom icon. Unmapped icons use the button label.'
+          )
+        if (asChild || props.render || onLongPress || onPressIn || onPressOut || onClick)
+          console.warn(
+            'A native Button owns its view and press gesture. Use onPress for activation.'
+          )
+        if (
+          frame.backgroundColor ||
+          frame.borderColor ||
+          props.textProps ||
+          props.color ||
+          props.fontSize ||
+          props.fontWeight ||
+          'bg' in frame
+        )
+          console.warn(
+            'A native Button uses the platform appearance. Use variant and size, or omit native for custom styling.'
+          )
+        if (typeof preset === 'string' && preset !== controlSize)
+          console.warn('A native Button uses the medium preset for custom size names.')
+        if (variant != null && !configuration)
+          console.warn(
+            'A native Button uses the filled style for custom or conditional variants.'
+          )
+      }
+      return (
+        <GlassButton
+          {...(rest as GlassButtonProps)}
+          ref={ref}
+          buttonVariant={configuration ?? 'filled'}
+          size={controlSize}
+          maxWidth="100%"
+          shape={circular ? 'circle' : undefined}
+          systemImage={image}
+          systemImageSize={
+            image && (iconSize || scaleIcon)
+              ? (iconSize ?? buttonIconSize(controlSize)) * (scaleIcon ?? 1)
+              : undefined
+          }
+          imagePlacement={iconAfter && !icon ? 'trailing' : 'leading'}
+          onPress={onPress as GlassButtonProps['onPress']}
+        >
+          {props.children}
+        </GlassButton>
+      )
+    }
     return (
       <Theme name="level2">
-        <ButtonFrame ref={ref} {...buttonProps} />
+        <ButtonFrame ref={ref} {...button.props} />
       </Theme>
     )
   },

@@ -1,4 +1,6 @@
+import { shouldRenderNativePlatform, type NativeValue } from '@thestralui/core'
 import { useGetThemedIcon } from '@thestralui/helpers-thestralui'
+import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { ButtonNestingContext } from '@thestralui/stacks'
 import type { TextParentStyles } from '@thestralui/text'
 import { textParentProps, wrapChildrenInText } from '@thestralui/text'
@@ -55,6 +57,7 @@ export type ButtonIconProps = {
 }
 
 type ButtonIconInput =
+  | React.ComponentProps<typeof ControlSymbol>['name']
   | JSX.Element
   | FunctionComponent<{ color?: any; size?: any }>
   | ((props: { color?: any; size?: any }) => ReactNode)
@@ -83,6 +86,9 @@ export const ButtonIcon: (props: ButtonIconProps) => ReturnType<typeof ThemedIco
  */
 type ButtonConsumedProps = {
   children?: ReactNode
+  native?: NativeValue<'mobile' | 'ios' | 'android'>
+  /** Native symbol to use in place of a custom React icon. */
+  systemImage?: string
   disabled?: boolean
   render?: ThestralUIComponentPropsBaseBase['render']
 
@@ -194,7 +200,7 @@ export function useButton<Props extends ButtonBehaviorProps>(
     iconSize: iconSizeOption,
     textProps: textPropsOption,
   }: UseButtonOptions = {}
-): { isNested: boolean; props: UseButtonProps<Props> } {
+): { isNested: boolean; isNative?: boolean; props: UseButtonProps<Props> } {
   const isNested = useContext(ButtonNestingContext)
   const [wrappedTextProps, buttonProps] = splitStyleProps(propsIn, {
     expandShorthands: true,
@@ -207,6 +213,8 @@ export function useButton<Props extends ButtonBehaviorProps>(
     icon,
     iconAfter,
     iconSize,
+    native,
+    systemImage,
     render,
     scaleIcon,
     ...frameProps
@@ -215,14 +223,29 @@ export function useButton<Props extends ButtonBehaviorProps>(
 
   useIconNameWarning(propsIn, isNested)
 
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    process.env.THESTRALUI_TARGET === 'web' &&
+    (systemImage || typeof icon === 'string' || typeof iconAfter === 'string')
+  ) {
+    console.warn(
+      'Button symbol names are native-only. Use a React icon for web. The button keeps its label.'
+    )
+  }
+
   const renderIcon = (child: ButtonIconInput | undefined) =>
-    child && (
+    child &&
+    (process.env.THESTRALUI_TARGET === 'native' || typeof child !== 'string') && (
       <ThemedIcon
         color={iconColor}
         size={iconSize ?? iconSizeOption}
         scaleIcon={scaleIcon}
       >
-        {child}
+        {process.env.THESTRALUI_TARGET === 'native' && typeof child === 'string' ? (
+          <ControlSymbol name={child} />
+        ) : (
+          child
+        )}
       </ThemedIcon>
     )
   // adjacent text children join into one Text: `<Button>hi {name}</Button>` is
@@ -299,6 +322,9 @@ export function useButton<Props extends ButtonBehaviorProps>(
 
   return {
     isNested,
+    ...(process.env.THESTRALUI_TARGET === 'native' && {
+      isNative: !isNested && !!shouldRenderNativePlatform(native),
+    }),
     props: resolvedProps,
   }
 }

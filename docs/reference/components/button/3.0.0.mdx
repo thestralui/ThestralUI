@@ -42,6 +42,45 @@ import { Button } from 'thestralui'
 export default () => <Button>Lorem ipsum</Button>
 ```
 
+## Native button
+
+```tsx
+<Button native variant="filled" icon="check" size="md" onPress={save}>
+  Save
+</Button>
+```
+
+Set `native` to use a UIKit button on iOS and a Material 3 button on Android.
+Platform names and arrays such as `native={['ios', 'android']}` work too.
+The web button keeps its HTML behavior. Without `native`, Button keeps its
+styled frame on every platform.
+
+The default native variant is `filled`. Use `tinted` or `soft` for a tinted
+or tonal button, `bordered` or `outlined` for an outline, `plain`, `text` or
+`quiet` for a text action, and `destructive` for a system error-colored fill.
+`glass` selects iOS Liquid Glass where available. Earlier designs use the
+standard UIKit background, and Android uses a filled Material button. Native
+sizes run from `xs` through `xl`. A custom size name uses `md`.
+
+On web, `filled` uses the default fill, `tinted` uses a translucent background,
+and `bordered` adds an outline to a transparent button. Both `plain` and `text`
+have a transparent background. `destructive` uses the red fill. The `glass`
+variant adds a backdrop blur where the browser supports it and keeps a
+translucent fill otherwise.
+
+Use text children for the title. For one leading or trailing symbol, set
+`icon` or `iconAfter` to `plus`, `minus`, `check`, `close`, `more`, `up`,
+`down`, `left` or `right`. You can also provide a system symbol element or
+specify its native name with `systemImage`. A custom React icon without a
+mapping falls back to the title or accessible label. If you supply both
+icons, the leading icon wins. Give an icon-only button an `aria-label`.
+On web, Button omits native symbol names and keeps the label. To display
+an icon on web too, pass a React icon to `icon` or `iconAfter`.
+
+Native buttons own their surface and gestures. Use `onPress` and `disabled`.
+Choose the default styled button for custom background and text styling,
+arbitrary React content, `asChild`, `render`, press phases or long presses.
+
 ## Sizing
 
 Sizing a button means adjusting many properties at once, not just on the outer
@@ -291,11 +330,23 @@ Button extends View, inheriting all the
       description: `A named size ("xs" to "xl", default "md") is a rung in the sizing ladder: padding, border radius, font size, and icon size, never a height. Published to Button.Text and Button.Icon through the Button context.`,
     },
     {
+      name: 'native',
+      required: false,
+      type: "NativeValue<'mobile' | 'ios' | 'android'>",
+      description: 'Use a configured UIButton on iOS or a MaterialButton on Android. Web keeps its HTML button.',
+    },
+    {
+      name: 'systemImage',
+      required: false,
+      type: 'string',
+      description: 'The symbol name for a native button, including a native alternative to a custom React icon.',
+    },
+    {
       name: 'variant',
       required: false,
-      type: 'FlatStyleValue<NonNullable<"outlined" | "quiet" | "soft" | undefined>> | undefined',
+      type: '"filled" | "tinted" | "bordered" | "plain" | "text" | "destructive" | "glass" | "outlined" | "quiet" | "soft"',
       description:
-        'Selects a transparent outlined button, a full-width soft bar, or a quiet text action.',
+        'Selects the appearance of the button. Conditional variants fall back to the filled style on mobile in native mode.',
     },
     {
       name: 'circular',

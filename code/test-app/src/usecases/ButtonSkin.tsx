@@ -187,6 +187,24 @@ export function ButtonSkin() {
       <Activation />
       <ButtonParts />
       <NestedActivation />
+      <XStack flexWrap="wrap">
+        {(
+          [
+            'filled',
+            'tinted',
+            'bordered',
+            'plain',
+            'text',
+            'destructive',
+            'glass',
+          ] as const
+        ).map((variant) => (
+          <Button key={variant} variant={variant} testID={`variant-${variant}`}>
+            {variant}
+          </Button>
+        ))}
+        <View testID="variant-red" bg="red-600" width={8} height={8} />
+      </XStack>
     </YStack>
   )
 }

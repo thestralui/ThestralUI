@@ -329,3 +329,48 @@ test('UIKit input hosts carry controlled values, layout, appearance and native e
     await act(async () => scene.tree.unmount())
   }
 })
+
+test('system slider measurements cannot acknowledge a drag before the owner commits', async () => {
+  mockGlassPlatform('ios')
+  const changed = vi.fn()
+  const owner = createRef<{ commit(value: number): void }>()
+  const scene = await loadGlass(
+    { NativeInput: 'SystemInputView' },
+    'light',
+    undefined,
+    async () => {
+      const { SystemSlider } = await import('@thestralui/glass/native')
+      function Volume() {
+        const [value, commit] = useState(40)
+        useImperativeHandle(owner, () => ({ commit }), [])
+        return (
+          <SystemSlider
+            label="Volume"
+            min={0}
+            max={100}
+            value={value}
+            onValueChange={changed}
+          />
+        )
+      }
+      return <Volume />
+    }
+  )
+  try {
+    const host = scene.find('SystemInputView')[0]
+    const { sliderID } = host.props.configuration
+    expect(sliderID).toBeTruthy()
+    await act(async () => {
+      host.props.onInputChange({
+        nativeEvent: { sliderID, value: 100, sliderEventCount: 1 },
+      })
+      host.props.onInputSize({ nativeEvent: { width: 160, height: 48 } })
+    })
+    expect(changed).toHaveBeenCalledExactlyOnceWith(100)
+    expect(host.props.configuration).toMatchObject({ value: 40, sliderEventCount: 0 })
+    await act(async () => owner.current!.commit(100))
+    expect(host.props.configuration).toMatchObject({ value: 100, sliderEventCount: 1 })
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})

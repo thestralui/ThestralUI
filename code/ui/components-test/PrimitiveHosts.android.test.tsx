@@ -1,4 +1,8 @@
 import './primitiveHostContracts'
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { Text, ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import { Toast, toast } from '@thestralui/toast'
+import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { getNativeCapabilities } from '@thestralui/constants'
 import { expect, test, vi } from 'vitest'
 import { createNativeToastQueue } from '../toast/src/dispatchNativeToast.native'
@@ -50,5 +54,232 @@ test('Material Snackbar keeps the description, routes the current action once an
     queue.dispose()
   } finally {
     Object.assign(material, initial)
+  }
+})
+
+test('a narrow toast root requests Android messages only when opted in, including a title by itself', async () => {
+  const material = getNativeCapabilities().modules.ThestralMaterialControls
+  const original = { showToast: material.showToast, dismissToast: material.dismissToast }
+  const showToast = vi.fn().mockResolvedValue('dismissed')
+  Object.assign(material, { showToast, dismissToast: vi.fn() })
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  let tree: ReactTestRenderer | undefined
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config} defaultTheme="light">
+          <View width={160}>
+            <Toast toasterId="same">
+              <Toast.Viewport portalToRoot={false}>
+                <Toast.List />
+              </Toast.Viewport>
+            </Toast>
+            <Toast toasterId="ios" native="ios">
+              <Toast.Viewport portalToRoot={false}>
+                <Toast.List />
+              </Toast.Viewport>
+            </Toast>
+            <Toast toasterId="device" native={['android']} duration={2000}>
+              <Toast.List />
+            </Toast>
+          </View>
+        </ThestralUIProvider>
+      )
+    })
+    await act(async () => {
+      toast('In app', { toasterId: 'same' })
+      toast('In app too', { toasterId: 'ios' })
+    })
+    expect(showToast).not.toHaveBeenCalled()
+    const rendered = (label: string) =>
+      tree!.root.findAll(
+        (node) => typeof node.type === 'string' && node.children.includes(label)
+      ).length
+    expect(rendered('In app too')).toBeGreaterThan(0)
+    expect(rendered('In app')).toBeGreaterThan(0)
+    const onAutoClose = vi.fn()
+    await act(async () => {
+      toast('Saved', { toasterId: 'device', id: 'ok', onAutoClose })
+    })
+    expect(showToast).toHaveBeenCalledExactlyOnceWith({
+      id: 'ok',
+      title: 'Saved',
+      description: undefined,
+      duration: 2000,
+      action: undefined,
+    })
+    expect(rendered('Saved')).toBe(0)
+    expect(onAutoClose).toHaveBeenCalledOnce()
+  } finally {
+    await act(async () => {
+      tree?.unmount()
+    })
+    toast.dismiss()
+    Object.assign(material, original)
+  }
+})
+
+test('Android reads custom toast text and descriptions without posting blank messages', () => {
+  const material = getNativeCapabilities().modules.ThestralMaterialControls
+  const original = { showToast: material.showToast, dismissToast: material.dismissToast }
+  const showToast = vi.fn().mockResolvedValue('dismissed')
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  Object.assign(material, { showToast, dismissToast: vi.fn() })
+  const queue = createNativeToastQueue()
+  const dispatchLatest = () =>
+    queue.dispatch(toast.getHistory().at(-1)!, { duration: 2000 })
+  try {
+    toast.custom(() => (
+      <Text>
+        Saved <Text>{2}</Text>
+      </Text>
+    ))
+    dispatchLatest()
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('custom toast'))
+    expect(showToast).toHaveBeenLastCalledWith(
+      expect.objectContaining({ title: 'Saved 2' })
+    )
+    toast.custom(() => <View />, { description: 'Library updated' })
+    dispatchLatest()
+    expect(showToast).toHaveBeenLastCalledWith(
+      expect.objectContaining({ title: '', description: 'Library updated' })
+    )
+    toast.custom(() => <View />, { description: '   ' })
+    expect(dispatchLatest).toThrow(/Toast on android.*displayable text/)
+    expect(showToast).toHaveBeenCalledTimes(2)
+  } finally {
+    queue.dispose()
+    toast.dismiss()
+    warn.mockRestore()
+    Object.assign(material, original)
+  }
+})
+
+test('Android warns only when a plain title requests a non-system duration', async () => {
+  const material = getNativeCapabilities().modules.ThestralMaterialControls
+  const original = { showToast: material.showToast, dismissToast: material.dismissToast }
+  const showToast = vi.fn().mockResolvedValue('dismissed')
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  Object.assign(material, { showToast, dismissToast: vi.fn() })
+  const queue = createNativeToastQueue()
+  try {
+    const note = { id: 'saved', title: 'Saved' }
+    queue.dispatch(note, { duration: 2000 })
+    queue.dispatch(note, { duration: 3500 })
+    queue.dispatch(note, { duration: 4000, usesDefaultDuration: true })
+    queue.dispatch({ ...note, description: 'Library updated' }, { duration: Infinity })
+    queue.dispatch({ ...note, action: { label: 'Undo' } }, { duration: 10000 })
+    expect(warn).not.toHaveBeenCalled()
+    queue.dispatch({ ...note, duration: 10000 }, { duration: 2000 })
+    queue.dispatch({ ...note, duration: Infinity }, { duration: 3500 })
+    queue.dispatch(note, { duration: 10000 })
+    expect(warn).toHaveBeenCalledTimes(3)
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/Android Toast.*2000.*3500/))
+    expect(showToast).toHaveBeenCalledTimes(8)
+
+    await toast
+      .promise(Promise.resolve(true), { loading: 'Saving', success: 'Saved' })
+      ?.unwrap()
+    const saved = toast.getHistory().at(-1)!
+    queue.dispatch(saved, { duration: 4000, usesDefaultDuration: true })
+    expect(warn).toHaveBeenCalledTimes(3)
+    toast('Pinned', { id: saved.id, duration: Infinity })
+    queue.dispatch(toast.getHistory().at(-1)!, {
+      duration: 4000,
+      usesDefaultDuration: true,
+    })
+    expect(warn).toHaveBeenCalledTimes(4)
+    toast.dismiss(saved.id)
+  } finally {
+    queue.dispose()
+    warn.mockRestore()
+    Object.assign(material, original)
+  }
+})
+
+test('Android keeps loading messages open and restores the root duration when a promise settles', async () => {
+  const material = getNativeCapabilities().modules.ThestralMaterialControls
+  const original = { showToast: material.showToast, dismissToast: material.dismissToast }
+  const showToast = vi.fn().mockResolvedValue('dismissed')
+  Object.assign(material, { showToast, dismissToast: vi.fn() })
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  let tree: ReactTestRenderer | undefined
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config} defaultTheme="light">
+          <Toast native duration={3200}>
+            <Toast.List />
+          </Toast>
+        </ThestralUIProvider>
+      )
+    })
+    await act(async () => {
+      toast.loading('Waiting')
+      toast.loading('Brief wait', { duration: 1500 })
+      toast('Pinned', { description: 'Keep open', duration: Infinity })
+      const saved = toast.promise(Promise.resolve(true), {
+        loading: 'Saving',
+        success: 'Saved',
+        description: 'To Library',
+      })
+      await saved?.unwrap()
+      const failed = toast.promise(Promise.reject(new Error('offline')), {
+        loading: 'Sending',
+        error: 'Failed',
+        description: 'Try again',
+      })
+      await expect(failed?.unwrap()).rejects.toThrow('offline')
+    })
+    expect(showToast.mock.calls.map(([note]) => [note.title, note.duration])).toEqual([
+      ['Waiting', -2],
+      ['Brief wait', 1500],
+      ['Pinned', -2],
+      ['Saving', -2],
+      ['Saved', 3200],
+      ['Sending', -2],
+      ['Failed', 3200],
+    ])
+  } finally {
+    await act(async () => tree?.unmount())
+    toast.dismiss()
+    Object.assign(material, original)
+  }
+})
+
+test('Android forwards indefinite loading messages and warns when a snackbar has two actions', () => {
+  const material = getNativeCapabilities().modules.ThestralMaterialControls
+  const original = { showToast: material.showToast, dismissToast: material.dismissToast }
+  const showToast = vi.fn().mockResolvedValue('dismissed')
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  Object.assign(material, { showToast, dismissToast: vi.fn() })
+  try {
+    const queue = createNativeToastQueue()
+    queue.dispatch(
+      {
+        id: 'working',
+        title: 'Saving',
+        description: 'To Library',
+        type: 'loading',
+        duration: Infinity,
+        action: { label: 'Stop' },
+        cancel: { label: 'Cancel' },
+      },
+      { duration: 4000 }
+    )
+    expect(showToast).toHaveBeenCalledExactlyOnceWith({
+      id: 'working',
+      title: 'Saving',
+      description: 'To Library',
+      duration: -2,
+      action: 'Stop',
+      loading: true,
+    })
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('supports one action'))
+    queue.dispose()
+    expect(material.dismissToast).toHaveBeenCalledWith('working')
+  } finally {
+    warn.mockRestore()
+    Object.assign(material, original)
   }
 })

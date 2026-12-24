@@ -1,6 +1,41 @@
 import UIKit
 import LinkPresentation
 
+enum ContentPresentationPhase {
+  case hidden, pendingDialog, presenting, presented, dismissing, awaitingDialogOwner
+
+  enum Effect { case none, cancelledOpen, restoreFocus }
+
+  // Remember the request even if both prop commits precede the first
+  // scheduled UIKit update, or the presenting controller is still animating.
+  mutating func requestDialog() {
+    if self == .hidden { self = .pendingDialog }
+  }
+
+  mutating func reconcileDialog(open: Bool, awaitingResponse: Bool, attached: Bool = true) -> Effect {
+    switch self {
+    case .pendingDialog where !open:
+      self = .hidden
+      return .cancelledOpen
+    case .awaitingDialogOwner where !open || !attached:
+      self = .hidden
+      return .restoreFocus
+    case .awaitingDialogOwner where !awaitingResponse:
+      self = .pendingDialog
+    default: break
+    }
+    return .none
+  }
+
+  mutating func removed(dialogStillOpen: Bool, attached: Bool = true) -> Effect {
+    // Unmounting while open does not send a final open=false prop. Only a
+    // live owner can decline a dismissal and present again.
+    let canReopen = dialogStillOpen && attached
+    self = canReopen ? .awaitingDialogOwner : .hidden
+    return canReopen ? .none : .restoreFocus
+  }
+}
+
 struct PresentationFailure: LocalizedError {
   let reason: String
   init(_ reason: String) { self.reason = reason }
@@ -52,6 +87,10 @@ private final class ShareLinkSource: ShareSource {
 
 @MainActor
 enum SystemPresentations {
+  static func sheetStyle(prefersFormSheet: Bool, width: UIUserInterfaceSizeClass) -> UIModalPresentationStyle {
+    prefersFormSheet && width == .regular ? .formSheet : .pageSheet
+  }
+
   /// UIKit invalidates these constraints as the docked keyboard moves, including interactive dismissal.
   static func constrainBody(_ body: UIView, in root: UIView, keyboardTop: NSLayoutYAxisAnchor) -> NSLayoutConstraint {
     body.translatesAutoresizingMaskIntoConstraints = false

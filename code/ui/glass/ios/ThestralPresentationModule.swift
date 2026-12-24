@@ -10,6 +10,7 @@ public final class ThestralPresentationModule: Module {
     View(PresentationContentView.self) {
       Events("onViewport", "onSelectedPosition", "onRemoved")
       Prop("kind") { (view, kind: String?) in view.isPopover = kind == "popover" }
+      Prop("prefersFormSheet") { (view, prefer: Bool?) in view.prefersFormSheet = prefer ?? false }
       Prop("open") { (view, open: Bool) in view.wantsOpen = open }
       Prop("revision") { (view, _: Int) in view.awaitingResponse = false }
       Prop("appearance") { (view, scheme: String?) in
@@ -226,7 +227,8 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     }
   }
   var isPopover = false
-  var wantsOpen = false
+  var prefersFormSheet = false { didSet { observeDialogRequest() } }
+  var wantsOpen = false { didSet { observeDialogRequest() } }
   var awaitingResponse = false
   var position = 0
   var points = PresentationDetents([])
@@ -240,8 +242,7 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
   var anchorTag: Int?
   var anchorRect: CGRect?
 
-  private enum Phase { case hidden, presenting, presented, dismissing }
-  private var phase = Phase.hidden
+  private var phase = ContentPresentationPhase.hidden
   private var scheduled = false
   private var waitingForTransition = false
   private var appliedPoints: PresentationDetents?
@@ -249,6 +250,10 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
   private var appliedHeight: CGFloat = .zero
   private weak var installedSheet: UISheetPresentationController?
   private weak var origin: UIView?
+
+  private func observeDialogRequest() {
+    if prefersFormSheet && wantsOpen { phase.requestDialog() }
+  }
 
   override func mountChildComponentView(_ childComponentView: UIView, index: Int) {
     content.loadViewIfNeeded()
@@ -274,8 +279,22 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     }
   }
 
+  private var attached: Bool { window != nil && superview != nil }
+
   private func updatePresentation() {
-    let show = wantsOpen && window != nil && superview != nil
+    if prefersFormSheet {
+      switch phase.reconcileDialog(open: wantsOpen, awaitingResponse: awaitingResponse, attached: attached) {
+      case .cancelledOpen:
+        onRemoved(["interactive": false])
+        restoreFocus()
+        return
+      case .restoreFocus:
+        restoreFocus()
+        return
+      case .none: break
+      }
+    }
+    let show = wantsOpen && attached
     if phase == .presented && !show {
       dismissStack(interactive: false)
       return
@@ -285,7 +304,8 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
       configure()
       return
     }
-    guard phase == .hidden, !waitingForTransition, var presenter = window?.rootViewController else { return }
+    guard phase == .hidden || phase == .pendingDialog, !waitingForTransition,
+          var presenter = window?.rootViewController else { return }
     while let next = presenter.presentedViewController { presenter = next }
     if (presenter.isBeingDismissed || presenter.isBeingPresented),
        let coordinator = presenter.transitionCoordinator {
@@ -297,8 +317,13 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
       waitingForTransition = false
     }
     guard presenter.viewIfLoaded?.window != nil else { return }
-    origin = UIAccessibility.focusedElement(using: .notificationVoiceOver) as? UIView
-    content.modalPresentationStyle = isPopover ? .popover : .pageSheet
+    // A declined dismissal re-presents the same dialog. Preserve its opener.
+    if !prefersFormSheet || origin == nil {
+      origin = UIAccessibility.focusedElement(using: .notificationVoiceOver) as? UIView
+    }
+    content.modalPresentationStyle = isPopover ? .popover : SystemPresentations.sheetStyle(
+      prefersFormSheet: prefersFormSheet, width: presenter.traitCollection.horizontalSizeClass
+    )
     content.popoverPresentationController?.delegate = self
     if let popover = content.popoverPresentationController {
       let tagView = anchorTag.flatMap { appContext?.findView(withTag: $0, ofType: UIView.self) }
@@ -382,11 +407,16 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
   }
 
   private func finished(interactive: Bool) {
-    guard phase != .hidden else { return }
-    phase = .hidden
+    guard phase == .presented || phase == .presenting || phase == .dismissing else { return }
+    let effect = phase.removed(dialogStillOpen: prefersFormSheet && wantsOpen, attached: attached)
     installedSheet = nil
     awaitingResponse = interactive
     onRemoved(["interactive": interactive])
+    if effect == .restoreFocus { restoreFocus() }
+  }
+
+  private func restoreFocus() {
+    defer { origin = nil }
     if let origin, origin.window != nil, UIAccessibility.isVoiceOverRunning {
       UIAccessibility.post(notification: .screenChanged, argument: origin)
     }
