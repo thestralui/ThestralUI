@@ -504,34 +504,39 @@ test('native controls preserve mixed, selected, disabled and fractional state', 
     </>
   )
   const controls = root.findAllByType(input as never)
-  const [box, small, large, accessory] = controls
+  const [box, small, large] = controls
   expect(box.props.configuration).toMatchObject({ kind: 'checkbox', value: 'mixed' })
   expect(small.props.configuration).toMatchObject({
     kind: android ? 'radio' : 'inline',
     value: 'true',
   })
   expect(large.props.configuration).toMatchObject({
-    label: 'Large',
+    ...(android ? { accessibilityLabel: 'Large' } : { label: 'Large' }),
     value: android ? 'false' : '',
   })
-  expect(accessory.props.configuration).toMatchObject(
-    android
-      ? { kind: 'checkbox', value: 'true' }
-      : { kind: 'inline', inlineIndicator: 'checkmark', value: 'true' }
+  const row = root.findByType(
+    (android ? 'MaterialListItemView' : 'SystemListItemView') as never
   )
+  expect(row.props.configuration).toMatchObject({
+    title: 'Favorite',
+    accessory: 'checkmark',
+    checked: true,
+  })
   await act(async () =>
     box.props.onInputChange({ nativeEvent: { value: android ? 'true' : true } })
   )
   await act(async () => large.props.onInputChange({ nativeEvent: { value: 'true' } }))
   expect(check).toHaveBeenCalledExactlyOnceWith(true)
   expect(select).toHaveBeenCalledExactlyOnceWith('large')
-  const progress = android ? root.findByType('GaugeTrackView' as never) : controls[4]
+  const progress = root.findByType(
+    (android ? 'MaterialProgressView' : 'SystemProgressView') as never
+  )
   expect(progress.props.configuration).toMatchObject({
-    variant: 'linear',
-    fraction: 0.375,
+    indeterminate: false,
+    value: 0.375,
   })
   if (android)
-    expect(controls[4].props.configuration).toMatchObject({
+    expect(controls[3].props.configuration).toMatchObject({
       kind: 'toggle',
       value: 'true',
       disabled: true,

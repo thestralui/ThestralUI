@@ -9,6 +9,7 @@ import {
   defaultSizing,
   type GetProps,
   isWeb,
+  shouldRenderNativePlatform,
   styled,
   Theme,
   type ThemeName,
@@ -90,7 +91,8 @@ const TextAreaFrame = styled(UiTextArea, {
 
 // v5 provides field subthemes. Other configs can inherit the parent theme.
 export const Input = createStyledHOC(InputFrame, function Input(props, ref) {
-  if (!isWeb && props.native) return <UiInput {...props} ref={ref} />
+  if (!isWeb && shouldRenderNativePlatform(props.native))
+    return <UiInput {...props} ref={ref} />
   return (
     <Theme name={'Input' as ThemeName}>
       <InputFrame ref={ref} {...props} />
@@ -99,7 +101,8 @@ export const Input = createStyledHOC(InputFrame, function Input(props, ref) {
 })
 
 export const TextArea = createStyledHOC(TextAreaFrame, function TextArea(props, ref) {
-  if (!isWeb && props.native) return <UiTextArea {...props} ref={ref} />
+  if (!isWeb && shouldRenderNativePlatform(props.native))
+    return <UiTextArea {...props} ref={ref} />
   return (
     <Theme name={'TextArea' as ThemeName}>
       <TextAreaFrame ref={ref} {...props} />

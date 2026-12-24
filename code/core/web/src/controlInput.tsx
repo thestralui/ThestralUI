@@ -1,4 +1,5 @@
 import type { ReactElement, Ref } from 'react'
+import type { GestureResponderEvent } from '@thestralui/react-native-types'
 type InputOption = {
   value: string
   label: string
@@ -18,8 +19,7 @@ export type InputProps = {
     | 'Switch'
     | 'Checkbox'
     | 'RadioGroup'
-    | 'ListItem'
-    | 'Progress'
+  accessibilityLabel?: string
   label?: string
   labelledBy?: string
   placeholder?: string
@@ -35,6 +35,7 @@ export type InputProps = {
   fullWidth?: boolean
   allowDeselect?: boolean
   options?: readonly InputOption[]
+  onPress?: (event: GestureResponderEvent) => void
   /** Array controls report the normalized value proposed to their owner. */
   onChange?: (value: InputValue, propose?: (value: string) => void) => void
   ref?: Ref<any>

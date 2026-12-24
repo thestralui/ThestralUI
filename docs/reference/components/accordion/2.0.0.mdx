@@ -48,6 +48,14 @@ export default () => (
 )
 ```
 
+## Native controls
+
+Set `native` on a vertical `Accordion` to use SwiftUI’s `DisclosureGroup` on iOS. Android has no system disclosure control, so the trigger uses a drawn Material 3 row with a ripple and an expand or collapse icon. React keeps the content and the single or multiple selection state. The heading stays enabled when single selection prevents closing the open item.
+
+Both rows grow as text wraps or system font size increases. Set `dir` to override the device’s reading direction. Use text in `Accordion.Trigger` and mark any decorative chevron with `aria-hidden`. Horizontal accordions, custom graphics, triggers without a text label, `asChild` and `onLongPress` use the original React controls and warn in development. If a trigger render function returns no label, the trigger keeps its usual skin. Web keeps the drawn accordion.
+
+Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the request to specific platforms.
+
 ## API reference
 
 ### Accordion
@@ -56,6 +64,13 @@ Contains all the parts of an accordion.
 
 <PropsTable
   data={[
+    {
+      name: 'native',
+      required: false,
+      type: 'NativeValue<"mobile" | "ios" | "android">',
+      default: 'false',
+      description: 'Use SwiftUI disclosure rows on iOS and drawn Material 3 rows on Android for vertical accordions.',
+    },
     {
       name: 'onHoverIn',
       required: false,

@@ -2205,6 +2205,10 @@
         "Multi-driver group hover transitions > group hover with css driver uses CSS transitions",
         "Multi-driver group hover transitions > group hover with motion driver animates child"
       ],
+      "code/test-app/tests/NativeComponentsFit.test.tsx": [
+        "component bounds stay inside narrow cards, including 120 px progress tracks",
+        "layout props size and position the public frame inside a 160 px card"
+      ],
       "code/test-app/tests/NativeControlCard.test.tsx": [
         "mobile opt-ins keep every web control and trigger inside a 160px card"
       ],
@@ -3760,6 +3764,10 @@
         "Multi-driver group hover transitions > group hover with css driver uses CSS transitions",
         "Multi-driver group hover transitions > group hover with motion driver animates child"
       ],
+      "code/test-app/tests/NativeComponentsFit.test.tsx": [
+        "component bounds stay inside narrow cards, including 120 px progress tracks",
+        "layout props size and position the public frame inside a 160 px card"
+      ],
       "code/test-app/tests/NativeControlCard.test.tsx": [
         "mobile opt-ins keep every web control and trigger inside a 160px card"
       ],
@@ -4974,6 +4982,10 @@
         "Multi-driver animation config > no animatedBy defaults to motion driver",
         "Multi-driver group hover transitions > group hover with css driver uses CSS transitions",
         "Multi-driver group hover transitions > group hover with motion driver animates child"
+      ],
+      "code/test-app/tests/NativeComponentsFit.test.tsx": [
+        "component bounds stay inside narrow cards, including 120 px progress tracks",
+        "layout props size and position the public frame inside a 160 px card"
       ],
       "code/test-app/tests/NativeControlCard.test.tsx": [
         "mobile opt-ins keep every web control and trigger inside a 160px card"
@@ -6717,7 +6729,8 @@
         "function-scope constants fold and shadowing parameters do not"
       ],
       "code/compiler/static-tests/tests/skinSubpaths.native.test.tsx": [
-        "a styled component subpath lowers on native"
+        "a styled component subpath lowers on native",
+        "only a native opt-in retains the runtime host"
       ],
       "code/compiler/static-tests/tests/skinSubpaths.web.test.tsx": [
         "a styled component subpath lowers on web"
@@ -11451,6 +11464,9 @@
         "public Button skin native behavior > delayed press callbacks receive the grant event with its nativeEvent",
         "public Button skin native behavior > handles a press and removes disabled press responders"
       ],
+      "code/ui/components-test/Card.web.test.tsx": [
+        "Card renders drawn variants and consumes platform props on web"
+      ],
       "code/ui/components-test/Chart.web.test.tsx": [
         "all marks share the localized accessible data and keep categories in reading order",
         "empty, constant and out-of-domain data always have a usable numeric scale"
@@ -12478,10 +12494,42 @@
         "registered Menu receives the scoped trigger, open state and selected action without opening a React panel",
         "the action hosts are mounted against iOS compatibility mode"
       ],
+      "code/ui/components-test/NativeComponentRows.native.test.tsx": [
+        "ListItem uses a single native row with leading image, secondary text and action",
+        "Progress preserves fractions, theme colors, custom spoken values and indeterminate state",
+        "a customized indicator retains its content on the drawn progress path",
+        "custom row content stays interactive in the documented fallback",
+        "native Tabs inherit the app direction unless the row has an override",
+        "native card, separator and input use the platform layout and preserve React children",
+        "native controls lay out the inset content inside the caller’s frame",
+        "native horizontal separators share the available row width with siblings",
+        "omitted and platform-excluded native props preserve drawn content",
+        "the iOS inset-grouped section and drawn Card render the selected variant",
+        "unsupported native editor options keep selection and submit callbacks"
+      ],
+      "code/ui/components-test/NativeCompoundControls.native.test.tsx": [
+        "a custom Accordion trigger retains its heading when drawn",
+        "a native Accordion render function selects the skinned fallback from its result",
+        "a single open Accordion row stays enabled while closing is locked",
+        "an associated label checks a mixed native checkbox",
+        "both disclosure triggers apply only caller-supplied layout around the native row",
+        "changing the native mode or adding an indicator preserves an uncontrolled checkbox selection",
+        "default compound tooltips keep the platform interaction and original label priority",
+        "disclosures render the platform header and leave expansion and content in React",
+        "drawn native checkbox fallbacks distinguish checked, mixed and empty states with symbols",
+        "native Tabs keeps content in React, ignores disabled edits and accepts a valid selection",
+        "native check and radio activations reach press handlers and honor cancellation",
+        "native checkbox and radio honor the platform selector, preserve mixed state and reject disabled edits",
+        "native tooltips use the platform interaction, keep a custom hint and respect platform selection",
+        "rows respect layout direction and resize after native font measurements",
+        "unsupported native interactions warn and preserve the authored React controls",
+        "without native, compound controls keep the React hosts and the spoken hint"
+      ],
       "code/ui/components-test/NativeControlContract.native.test.tsx": [
         "a linked module with a missing native view fails before Expo can return an empty wrapper",
         "a registry is read once across entry points and an absent module cannot redirect the implementation",
         "android mounts the registered Expo hosts once per class and preserves control props",
+        "android uses the registered platform host for 'Accordion'",
         "android uses the registered platform host for 'ActionSheet'",
         "android uses the registered platform host for 'Alert'",
         "android uses the registered platform host for 'AlertDialog'",
@@ -12489,9 +12537,11 @@
         "android uses the registered platform host for 'Anchor'",
         "android uses the registered platform host for 'Breadcrumbs'",
         "android uses the registered platform host for 'Button'",
+        "android uses the registered platform host for 'Card'",
         "android uses the registered platform host for 'CardInteraction'",
         "android uses the registered platform host for 'Chart'",
         "android uses the registered platform host for 'Checkbox'",
+        "android uses the registered platform host for 'Collapsible'",
         "android uses the registered platform host for 'CommandScope'",
         "android uses the registered platform host for 'ContextMenu'",
         "android uses the registered platform host for 'ContextMenuRoot'",
@@ -12534,6 +12584,7 @@
         "android uses the registered platform host for 'SectionScrollView'",
         "android uses the registered platform host for 'Select'",
         "android uses the registered platform host for 'SelectableText'",
+        "android uses the registered platform host for 'Separator'",
         "android uses the registered platform host for 'ShareSheet'",
         "android uses the registered platform host for 'Sheet'",
         "android uses the registered platform host for 'SheetBackdrop'",
@@ -12556,6 +12607,7 @@
         "android uses the registered platform host for 'SystemTextField'",
         "android uses the registered platform host for 'SystemToggle'",
         "android uses the registered platform host for 'SystemWindowTint'",
+        "android uses the registered platform host for 'Tabs'",
         "android uses the registered platform host for 'TextArea'",
         "android uses the registered platform host for 'Toast'",
         "android uses the registered platform host for 'ToggleGroup'",
@@ -12563,7 +12615,9 @@
         "android uses the registered platform host for 'Tooltip'",
         "android uses the registered platform host for 'WebView'",
         "android validates each native view only when it renders",
+        "iPhone keeps only the hint and iPad can install the pointer interaction",
         "ios-compat mounts the registered Expo hosts once per class and preserves control props",
+        "ios-compat uses the registered platform host for 'Accordion'",
         "ios-compat uses the registered platform host for 'ActionSheet'",
         "ios-compat uses the registered platform host for 'Alert'",
         "ios-compat uses the registered platform host for 'AlertDialog'",
@@ -12571,9 +12625,11 @@
         "ios-compat uses the registered platform host for 'Anchor'",
         "ios-compat uses the registered platform host for 'Breadcrumbs'",
         "ios-compat uses the registered platform host for 'Button'",
+        "ios-compat uses the registered platform host for 'Card'",
         "ios-compat uses the registered platform host for 'CardInteraction'",
         "ios-compat uses the registered platform host for 'Chart'",
         "ios-compat uses the registered platform host for 'Checkbox'",
+        "ios-compat uses the registered platform host for 'Collapsible'",
         "ios-compat uses the registered platform host for 'CommandScope'",
         "ios-compat uses the registered platform host for 'ContextMenu'",
         "ios-compat uses the registered platform host for 'ContextMenuRoot'",
@@ -12616,6 +12672,7 @@
         "ios-compat uses the registered platform host for 'SectionScrollView'",
         "ios-compat uses the registered platform host for 'Select'",
         "ios-compat uses the registered platform host for 'SelectableText'",
+        "ios-compat uses the registered platform host for 'Separator'",
         "ios-compat uses the registered platform host for 'ShareSheet'",
         "ios-compat uses the registered platform host for 'Sheet'",
         "ios-compat uses the registered platform host for 'SheetBackdrop'",
@@ -12638,6 +12695,7 @@
         "ios-compat uses the registered platform host for 'SystemTextField'",
         "ios-compat uses the registered platform host for 'SystemToggle'",
         "ios-compat uses the registered platform host for 'SystemWindowTint'",
+        "ios-compat uses the registered platform host for 'Tabs'",
         "ios-compat uses the registered platform host for 'TextArea'",
         "ios-compat uses the registered platform host for 'Toast'",
         "ios-compat uses the registered platform host for 'ToggleGroup'",
@@ -12646,6 +12704,7 @@
         "ios-compat uses the registered platform host for 'WebView'",
         "ios-compat validates each native view only when it renders",
         "ios-glass mounts the registered Expo hosts once per class and preserves control props",
+        "ios-glass uses the registered platform host for 'Accordion'",
         "ios-glass uses the registered platform host for 'ActionSheet'",
         "ios-glass uses the registered platform host for 'Alert'",
         "ios-glass uses the registered platform host for 'AlertDialog'",
@@ -12653,9 +12712,11 @@
         "ios-glass uses the registered platform host for 'Anchor'",
         "ios-glass uses the registered platform host for 'Breadcrumbs'",
         "ios-glass uses the registered platform host for 'Button'",
+        "ios-glass uses the registered platform host for 'Card'",
         "ios-glass uses the registered platform host for 'CardInteraction'",
         "ios-glass uses the registered platform host for 'Chart'",
         "ios-glass uses the registered platform host for 'Checkbox'",
+        "ios-glass uses the registered platform host for 'Collapsible'",
         "ios-glass uses the registered platform host for 'CommandScope'",
         "ios-glass uses the registered platform host for 'ContextMenu'",
         "ios-glass uses the registered platform host for 'ContextMenuRoot'",
@@ -12698,6 +12759,7 @@
         "ios-glass uses the registered platform host for 'SectionScrollView'",
         "ios-glass uses the registered platform host for 'Select'",
         "ios-glass uses the registered platform host for 'SelectableText'",
+        "ios-glass uses the registered platform host for 'Separator'",
         "ios-glass uses the registered platform host for 'ShareSheet'",
         "ios-glass uses the registered platform host for 'Sheet'",
         "ios-glass uses the registered platform host for 'SheetBackdrop'",
@@ -12720,6 +12782,7 @@
         "ios-glass uses the registered platform host for 'SystemTextField'",
         "ios-glass uses the registered platform host for 'SystemToggle'",
         "ios-glass uses the registered platform host for 'SystemWindowTint'",
+        "ios-glass uses the registered platform host for 'Tabs'",
         "ios-glass uses the registered platform host for 'TextArea'",
         "ios-glass uses the registered platform host for 'Toast'",
         "ios-glass uses the registered platform host for 'ToggleGroup'",

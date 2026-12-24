@@ -10,6 +10,7 @@ import type { TextInputInstance } from '@thestralui/react-native-types'
 import {
   getNativeCapabilities,
   resolveControl,
+  shouldRenderNativePlatform,
   createStyledHOC,
   type GetProps,
   styled,
@@ -45,6 +46,7 @@ export const Input = createStyledHOC(
       // Web props we need to convert
       type,
       native,
+      label,
       disabled,
       readOnly,
       id,
@@ -332,15 +334,40 @@ export const Input = createStyledHOC(
 
     if (type === 'password') finalProps.textContentType ??= 'password'
     if (readOnly) finalProps.selectTextOnFocus ??= true
-    if (native) {
-      if (multiline)
+    const platform = shouldRenderNativePlatform(native)
+    if (platform) {
+      // The system decoration exposes text changes but no range, key or
+      // submit events. Keep the actual React Native editor for these APIs.
+      const requiresEditor =
+        multiline ||
+        selection != null ||
+        props.maxLength != null ||
+        onKeyDown ||
+        onKeyPressProp ||
+        onSubmitEditing ||
+        onSelectionChange ||
+        onEndEditing ||
+        onContentSizeChange ||
+        onScroll ||
+        props.onFocus ||
+        props.onBlur
+      if (requiresEditor) {
+        if (process.env.NODE_ENV !== 'production' && render !== 'textarea') {
+          console.warn(
+            '[ThestralUI] Input native cannot decorate multiline text, selection, length limits or editor events. Using the platform text editor.'
+          )
+        }
         return resolveControl('TextArea').kind === 'native' ? (
-          <NativeTextInput ref={composedRef} {...finalProps} />
+          <NativeTextInput
+            ref={composedRef}
+            {...finalProps}
+            accessibilityLabel={finalProps.accessibilityLabel ?? label}
+          />
         ) : null
-      return <SystemEditor {...finalProps} ref={composedRef} />
+      }
+      return <SystemEditor {...finalProps} label={label} ref={composedRef} />
     }
-    if (!guardDrawnControl('Input', 'same-style Input', native ? 'native' : 'same-style'))
-      return null
+    if (!guardDrawnControl('Input', 'same-style Input', 'same-style')) return null
     return <StyledInput ref={composedRef} {...finalProps} />
   }
 )
@@ -348,7 +375,11 @@ export const Input = createStyledHOC(
 function SystemEditor({
   ref,
   ...props
-}: RNTextInputProps & { ref?: React.Ref<TextInputInstance>; disabled?: boolean }) {
+}: RNTextInputProps & {
+  ref?: React.Ref<TextInputInstance>
+  disabled?: boolean
+  label?: string
+}) {
   const scheme = useColorScheme()
   const [value, setValue] = React.useState(props.defaultValue ?? '')
   const [revision, reconcile] = React.useReducer((n: number) => n + 1, 0)
@@ -356,15 +387,24 @@ function SystemEditor({
   return (
     <Field
       ref={ref}
-      testID={props.testID}
+      testID={android ? props.testID : undefined}
       accessible={false}
-      style={[{ width: '100%', height: android ? 56 : 44 }, props.style]}
+      onLayout={props.onLayout}
+      style={[
+        {
+          width: '100%',
+          maxWidth: '100%',
+          height: android ? (props.label ? 64 : 56) : 36,
+        },
+        props.style,
+      ]}
       configuration={{
         kind: 'text',
         revision,
         value: props.value ?? value,
         testID: props.testID,
-        label: props['aria-label'] ?? props.accessibilityLabel,
+        label: props['aria-label'] ?? props.accessibilityLabel ?? props.label,
+        floatingLabel: android ? props.label : undefined,
         disabled: !!props.disabled,
         placeholder: props.placeholder,
         autoFocus: !!props.autoFocus,

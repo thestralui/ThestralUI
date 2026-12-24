@@ -385,4 +385,14 @@ export { useEvent, useGet } from '@thestralui/use-event'
 
 export { hooks, setupHooks } from './setupHooks'
 
+export { controlLabel } from './controlLabel'
 export { ControlInput } from './controlInput'
+export {
+  SystemControlFrame,
+  SystemProgress,
+  SystemDisclosure,
+  SystemListItem,
+  SystemSeparator,
+  SystemCard,
+  SystemTabs,
+} from './systemComponents'

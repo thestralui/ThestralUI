@@ -7,7 +7,7 @@ import {
   useDelayGroupContext,
   type Delay,
 } from '@thestralui/floating'
-import type { ThestralUIElement } from '@thestralui/core'
+import type { NativeValue, ThestralUIElement } from '@thestralui/core'
 import { useEvent } from '@thestralui/core'
 import { FloatingOverrideContext } from '@thestralui/floating'
 import { withStaticProperties } from '@thestralui/helpers'
@@ -104,6 +104,7 @@ const TooltipArrow = createRefComponent<ThestralUIElement, PopperArrowProps>(
 
 export type TooltipProps = ScopedProps<
   PopperProps & {
+    native?: NativeValue<'mobile' | 'ios' | 'android'>
     open?: boolean
     children?: React.ReactNode
     onOpenChange?: (open: boolean) => void
@@ -170,6 +171,7 @@ const TooltipComponent = createRefComponent(function Tooltip(
 
   const {
     children,
+    native,
     delay: delayProp,
     restMs: restMsProp,
     onOpenChange: onOpenChangeProp,
@@ -180,6 +182,8 @@ const TooltipComponent = createRefComponent(function Tooltip(
     scope = TOOLTIP_SCOPE,
     ...restProps
   } = props
+  // The mobile renderer consumes this option. Keep it off the web popper.
+  void native
   const triggerRef = React.useRef<HTMLButtonElement>(null)
   const closeReasonRef = React.useRef<OpenChangeReason | undefined>(undefined)
   const [hasCustomAnchor, setHasCustomAnchor] = React.useState(false)

@@ -42,15 +42,18 @@ export function validateNativeBaselines() {
 export default {
   name: 'native-visual',
   description:
-    'Check native and styled baselines and compare phone screenshots on macOS.',
+    'Check native, styled, component and wiring baselines and compare phone screenshots on macOS.',
   async run() {
     const count = validateNativeBaselines()
     const notes = [
-      `${count} native and styled baselines match the rosters and phone dimensions.`,
+      `${count} baselines match the four rosters, reference samples and phone dimensions.`,
     ]
     if (process.platform === 'darwin') {
+      // The full run compares components and wiring on the same phones as the native and styled sets.
       execFileSync('bun', ['run', 'visual:native'], { cwd: app, stdio: 'inherit' })
-      notes.push('Compared iOS and Android screenshots.')
+      notes.push(
+        'Compared native, styled, component and wiring screenshots on iOS and Android.'
+      )
     } else {
       notes.push('Live iOS and Android comparisons require the macOS device host.')
     }

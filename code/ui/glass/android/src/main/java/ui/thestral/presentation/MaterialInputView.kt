@@ -470,6 +470,7 @@ class InputConfiguration : Record {
   @Field var titleTypography: MaterialTypography? = null
   @Field var kind = ""
   @Field var label = ""
+  @Field var accessibilityLabel: String? = null
   @Field var value = ""
   @Field var options: List<InputChoice> = emptyList()
   @Field var presentation = ""
@@ -779,7 +780,7 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     val view = control ?: return
     val enabled = !config.disabled
     view.isEnabled = enabled
-    view.contentDescription = config.label
+    view.contentDescription = config.accessibilityLabel ?: config.label
     val index = config.options.indexOfFirst { it.value == config.value }
     when (view) {
       is MaterialButtonToggleGroup -> view.bindInputSegments(config)

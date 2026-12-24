@@ -1,4 +1,4 @@
-import { type ComponentSize, type GetProps } from '@thestralui/core';
+import { type ComponentSize, type GetProps, SystemListItem } from '@thestralui/core';
 import { type ListItemIconProps as ListItemBehaviorIconProps } from '@thestralui/list-item';
 export type ListItemSize = ComponentSize | boolean;
 export declare const ListItemFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").StackNonStyleProps, import("@thestralui/core").StackStyleBase, {
@@ -20,8 +20,12 @@ export declare const ListItemSubtitle: import("@thestralui/core").ThestralUIComp
     variant?: "outlined" | undefined;
 }, import("@thestralui/core").StaticConfigPublic>;
 export declare const ListItemIcon: ({ children, size, scaleIcon, }: ListItemBehaviorIconProps) => any;
-declare const ListItemComponent: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").StackNonStyleProps, "maxFontSizeMultiplier" | "noTextWrap" | "size" | "textProps" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
-    native?: boolean;
+declare const ListItemComponent: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").StackNonStyleProps, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
+    dir?: 'ltr' | 'rtl';
+    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
+    systemImage?: string;
+    accessory?: 'disclosure' | 'checkmark' | 'detail' | 'none';
+    separator?: boolean;
     checked?: boolean;
     children?: import("react").ReactNode;
     icon?: import("react").JSX.Element | import("react").FunctionComponent<{
@@ -41,7 +45,11 @@ declare const ListItemComponent: import("@thestralui/core").ThestralUIComponent<
     textProps?: Partial<import("@thestralui/text").SizableTextProps>;
     noTextWrap?: boolean;
 } & {
-    native?: boolean;
+    dir?: 'ltr' | 'rtl';
+    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
+    systemImage?: string;
+    accessory?: 'disclosure' | 'checkmark' | 'detail' | 'none';
+    separator?: boolean;
     checked?: boolean;
     children?: import("react").ReactNode;
     icon?: import("react").JSX.Element | import("react").FunctionComponent<{
@@ -57,6 +65,7 @@ declare const ListItemComponent: import("@thestralui/core").ThestralUIComponent<
     subTitle?: import("react").ReactNode;
     title?: import("react").ReactNode;
 } & {
+    onLayout?: React.ComponentProps<typeof SystemListItem>['onLayout'];
     color?: import("@thestralui/core").ColorTokens | string;
     size?: string | boolean;
 }, import("@thestralui/core").StackStyleBase, Omit<{
@@ -64,8 +73,12 @@ declare const ListItemComponent: import("@thestralui/core").ThestralUIComponent<
     disabled?: boolean | undefined;
     size?: string | boolean | undefined;
     variant?: "outlined" | undefined;
-}, "maxFontSizeMultiplier" | "noTextWrap" | "size" | "textProps" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
-    native?: boolean;
+}, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
+    dir?: 'ltr' | 'rtl';
+    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
+    systemImage?: string;
+    accessory?: 'disclosure' | 'checkmark' | 'detail' | 'none';
+    separator?: boolean;
     checked?: boolean;
     children?: import("react").ReactNode;
     icon?: import("react").JSX.Element | import("react").FunctionComponent<{
@@ -81,8 +94,12 @@ declare const ListItemComponent: import("@thestralui/core").ThestralUIComponent<
     subTitle?: import("react").ReactNode;
     title?: import("react").ReactNode;
 }>, import("@thestralui/core").StaticConfigPublic>;
-export declare const ListItem: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").StackNonStyleProps, "maxFontSizeMultiplier" | "noTextWrap" | "size" | "textProps" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
-    native?: boolean;
+export declare const ListItem: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").StackNonStyleProps, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
+    dir?: 'ltr' | 'rtl';
+    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
+    systemImage?: string;
+    accessory?: 'disclosure' | 'checkmark' | 'detail' | 'none';
+    separator?: boolean;
     checked?: boolean;
     children?: import("react").ReactNode;
     icon?: import("react").JSX.Element | import("react").FunctionComponent<{
@@ -102,7 +119,11 @@ export declare const ListItem: import("@thestralui/core").Combined<import("@thes
     textProps?: Partial<import("@thestralui/text").SizableTextProps>;
     noTextWrap?: boolean;
 } & {
-    native?: boolean;
+    dir?: 'ltr' | 'rtl';
+    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
+    systemImage?: string;
+    accessory?: 'disclosure' | 'checkmark' | 'detail' | 'none';
+    separator?: boolean;
     checked?: boolean;
     children?: import("react").ReactNode;
     icon?: import("react").JSX.Element | import("react").FunctionComponent<{
@@ -118,6 +139,7 @@ export declare const ListItem: import("@thestralui/core").Combined<import("@thes
     subTitle?: import("react").ReactNode;
     title?: import("react").ReactNode;
 } & {
+    onLayout?: React.ComponentProps<typeof SystemListItem>['onLayout'];
     color?: import("@thestralui/core").ColorTokens | string;
     size?: string | boolean;
 }, import("@thestralui/core").StackStyleBase, Omit<{
@@ -125,8 +147,12 @@ export declare const ListItem: import("@thestralui/core").Combined<import("@thes
     disabled?: boolean | undefined;
     size?: string | boolean | undefined;
     variant?: "outlined" | undefined;
-}, "maxFontSizeMultiplier" | "noTextWrap" | "size" | "textProps" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
-    native?: boolean;
+}, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
+    dir?: 'ltr' | 'rtl';
+    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
+    systemImage?: string;
+    accessory?: 'disclosure' | 'checkmark' | 'detail' | 'none';
+    separator?: boolean;
     checked?: boolean;
     children?: import("react").ReactNode;
     icon?: import("react").JSX.Element | import("react").FunctionComponent<{

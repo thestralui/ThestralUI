@@ -1,7 +1,16 @@
-import { controlText } from '@thestralui/native'
 import type { TooltipSimpleProps } from './TooltipSimple'
 import { Tooltip } from './Tooltip.native'
-export function TooltipSimple({ children, disabled, label }: TooltipSimpleProps) {
+export function TooltipSimple({
+  children,
+  disabled,
+  label,
+  ...props
+}: TooltipSimpleProps) {
   if (disabled || !label) return <>{children}</>
-  return <Tooltip.Trigger aria-label={controlText(label)}>{children}</Tooltip.Trigger>
+  return (
+    <Tooltip {...props}>
+      <Tooltip.Trigger>{children}</Tooltip.Trigger>
+      <Tooltip.Content>{label}</Tooltip.Content>
+    </Tooltip>
+  )
 }

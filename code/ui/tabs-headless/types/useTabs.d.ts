@@ -30,6 +30,7 @@ export declare function useTabs(props?: UseTabsProps): {
     setValue: import("@thestralui/use-controllable-state").ControllableStateSetter<string, import("@thestralui/web").ThestralUIChangeEventDetails>;
     baseId: string;
     direction: "ltr" | "rtl";
+    directionOverride: ("ltr" | "rtl") | undefined;
     orientation: TabsOrientation;
     activationMode: TabsActivationMode;
     triggersCount: number;

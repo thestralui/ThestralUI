@@ -218,6 +218,8 @@ SheetProps = export type SheetProps = SheetScopedProps<{
     onPositionChange?: PositionChangeHandler;
     children?: ReactNode;
     dismissOnOverlayPress?: boolean;
+    /** Let the platform present its own drag handle. */
+    showsGrabber?: boolean;
     dismissOnSnapToBottom?: boolean;
     /**
      * Disables the RemoveScroll behavior that prevents body scrolling while sheet is open.
@@ -311,13 +313,17 @@ SheetScrollView = SheetScrollView: import("@thestralui/core").ThestralUIComponen
 }>
 SheetSectionRail = export declare function SheetSectionRail<T extends {
     id: string;
-}>({ sections, renderItem, renderSection, railWidth, navigationLabel, contentLabel, ...props }: Omit<ComponentPropsWithRef<typeof XStack>, 'children' | 'rel' | 'download'> & {
+}>({ sections, renderItem, renderSection, railWidth, sectionPaddingVertical, sectionTrailingSpace, navigationLabel, contentLabel, ...props }: Omit<ComponentPropsWithRef<typeof XStack>, 'children' | 'rel' | 'download'> & {
     rel?: string;
     download?: boolean | string;
     sections: readonly T[];
     renderItem: (section: T, selected: boolean, select: () => void) => ReactNode;
     renderSection: (section: T) => ReactNode;
     railWidth: number;
+    /** Space above and below each panel. A panel's trailing space does not keep it selected. */
+    sectionPaddingVertical?: number;
+    /** Non-interactive space inside a rendered panel, after its final option. */
+    sectionTrailingSpace?: number;
     navigationLabel: string;
     contentLabel: string;
 }): import("react").JSX.Element;
@@ -332,7 +338,10 @@ SnapPointsMode = export type SnapPointsMode = 'percent' | 'constant' | 'fit' | '
 getNativeSheet = export declare function getNativeSheet(_platform: SheetNativePlatforms, _props?: SheetProps): ComponentType<SheetProps & {
     ref?: Ref<View>;
 }> | null;
+hasNativeSheetPaneTitle = export declare function hasNativeSheetPaneTitle(_props?: SheetProps): boolean;
+hasSheetRestoration = export declare function hasSheetRestoration(key: string): boolean;
 setupNativeSheet = export declare function setupNativeSheet(_platform: SheetNativePlatforms, _Renderer: NativeSheetRenderer): void;
+useHasSheetRestoration = export declare function useHasSheetRestoration(key: string): boolean;
 useSheetContext = useSheetContext: (scope?: string) => SheetContextValue
 useSheetController = useSheetController: (scope?: string) => {
     controller: SheetControllerContextValue | null;
@@ -349,6 +358,7 @@ useSheetOpenState = useSheetOpenState: (props: SheetProps, strategy?: 'prop-wins
     strategy: "most-recent-wins" | "prop-wins";
     onNativeDismiss: (() => void | undefined) | undefined;
 }
+useSheetRestoration = export declare function useSheetRestoration<T>(key: string): readonly [T | null, (value: T | null) => void];
 [. default] index.d.ts
 [. module] index.d.ts
 [. types] index.d.ts
@@ -384,7 +394,11 @@ KeyboardAvoidingViewProps = export type KeyboardAvoidingViewProps = GetProps<typ
 [./system-presentation browser] system.d.ts
 SystemPresentation = export declare function SystemPresentation(_props: SystemPresentationProps): null;
 SystemPresentationProps = export type SystemPresentationProps = {
-    kind: 'sheet' | 'popover';
+    kind: 'sheet' | 'popover' | 'dialog';
+    showsGrabber?: boolean;
+    dismissOnOverlayPress?: boolean;
+    label?: string;
+    onAppear?: () => void;
     open: boolean;
     onOpenChange: (open: boolean) => void;
     position?: number;
@@ -407,7 +421,7 @@ SystemPresentationProps = export type SystemPresentationProps = {
     children: ReactNode;
     ref?: Ref<ViewInstance>;
 };
-hasSystemPresentation = export declare function hasSystemPresentation(): boolean;
+hasSystemPresentation = export declare function hasSystemPresentation(_control?: 'Sheet' | 'Popover'): boolean;
 [./system-presentation default] system.d.ts
 [./system-presentation module] system.d.ts
 [./system-presentation types] system.d.ts

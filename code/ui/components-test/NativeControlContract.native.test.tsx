@@ -20,9 +20,6 @@ const inputs = [
   'Select',
   'Slider',
   'ToggleGroup',
-  'Checkbox',
-  'RadioGroup',
-  'ListItem',
 ] as const
 const buttons = [
   'Button',
@@ -208,7 +205,29 @@ const registrations: [readonly NativeControl[], string, string][] = [
   [['Spinner'], 'react-native.ActivityIndicator', 'react-native.ActivityIndicator'],
   [['AlertDialog'], 'react-native.Alert', 'react-native.Alert'],
   [['Toast'], 'drawn:Burnt', 'ThestralMaterialControls.showToast'],
-  [['Progress'], 'ThestralGlass.SystemInputView', 'ThestralMaterial.GaugeTrackView'],
+  [
+    ['Checkbox', 'RadioGroup'],
+    'drawn:ThestralGlass.SystemInputView',
+    'ThestralMaterial.MaterialInputView',
+  ],
+  [
+    ['Progress'],
+    'ThestralComponents.SystemProgressView',
+    'ThestralComponents.MaterialProgressView',
+  ],
+  [
+    ['ListItem'],
+    'ThestralComponents.SystemListItemView',
+    'ThestralComponents.MaterialListItemView',
+  ],
+  [
+    ['Accordion', 'Collapsible'],
+    'ThestralComponents.SystemDisclosureView',
+    'drawn:ThestralComponents.MaterialListItemView',
+  ],
+  [['Card'], 'drawn:react-native.View', 'ThestralComponents.MaterialCardHost'],
+  [['Separator'], 'react-native.View', 'ThestralComponents.MaterialDividerView'],
+  [['Tabs'], 'ThestralGlass.SystemInputView', 'ThestralComponents.MaterialTabsView'],
   [
     ['Tooltip'],
     'ThestralGlass.TooltipView',
@@ -447,4 +466,19 @@ test('a linked module with a missing native view fails before Expo can return an
     vi.unstubAllGlobals()
     vi.resetModules()
   }
+})
+
+test('iPhone keeps only the hint and iPad can install the pointer interaction', () => {
+  expect(
+    resolveControl('Tooltip', controlCapabilities('ios', 26, {}, false))
+  ).toMatchObject({
+    kind: 'unavailable',
+    reason: expect.stringContaining('iPhone'),
+  })
+  expect(
+    resolveControl('Tooltip', controlCapabilities('ios', 26, {}, true))
+  ).toMatchObject({
+    kind: 'native',
+    view: 'TooltipView',
+  })
 })

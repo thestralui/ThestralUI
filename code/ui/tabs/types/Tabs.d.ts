@@ -1,3 +1,4 @@
+import { type NativeValue } from '@thestralui/core';
 import { type RovingFocusGroupProps } from '@thestralui/roving-focus';
 import type { GetProps, StylePiece, ThestralUIElement } from '@thestralui/web';
 import * as React from 'react';
@@ -15,6 +16,7 @@ type TabsScopeProps = {
 };
 type TabsFrameProps = GetProps<typeof TabsFrame>;
 type TabsExtraProps<Tab = string> = TabsScopeProps & {
+    native?: NativeValue<'mobile' | 'ios' | 'android'>;
     /** The value for the selected tab, if controlled */
     value?: string;
     /** The value of the tab to select by default, if uncontrolled */
@@ -91,7 +93,8 @@ export declare const TabsContent: import("@thestralui/web").ThestralUIComponent<
     /** Mounts the content even when its value is not selected. */
     forceMount?: boolean;
 }, import("@thestralui/web").StackStyleBase, Omit<{}, "__scopeTabs" | "forceMount" | "value">, import("@thestralui/web").StaticConfigPublic>;
-export declare const Tabs: import("@thestralui/helpers").Combined<import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeTabs" | "activationMode" | "defaultValue" | "dir" | "onValueChange" | "orientation" | "value"> & TabsScopeProps & {
+export declare const Tabs: import("@thestralui/helpers").Combined<import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeTabs" | "activationMode" | "defaultValue" | "dir" | "native" | "onValueChange" | "orientation" | "value"> & TabsScopeProps & {
+    native?: NativeValue<'mobile' | 'ios' | 'android'>;
     /** The value for the selected tab, if controlled */
     value?: string;
     /** The value of the tab to select by default, if uncontrolled */
@@ -112,7 +115,7 @@ export declare const Tabs: import("@thestralui/helpers").Combined<import("@thest
      * @defaultValue automatic
      */
     activationMode?: 'automatic' | 'manual';
-}, import("@thestralui/web").StackStyleBase, Omit<{}, "__scopeTabs" | "activationMode" | "defaultValue" | "dir" | "onValueChange" | "orientation" | "value">, import("@thestralui/web").StaticConfigPublic>, {
+}, import("@thestralui/web").StackStyleBase, Omit<{}, "__scopeTabs" | "activationMode" | "defaultValue" | "dir" | "native" | "onValueChange" | "orientation" | "value">, import("@thestralui/web").StaticConfigPublic>, {
     Frame: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/web").StackStyleBase, {}, import("@thestralui/web").StaticConfigPublic>;
     List: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, ThestralUIElement, Omit<Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeGroup" | keyof import("@thestralui/group").GroupExtraProps> & import("@thestralui/group").GroupExtraProps & {
         __scopeGroup?: import("@thestralui/create-context").Scope;

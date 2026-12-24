@@ -2144,6 +2144,19 @@ export function createThestralUICompilerHost(
         }
         return { unknown, span }
       }
+      // A native opt-in replaces the host at runtime. The ordinary styled
+      // path (including native={false}) still lowers to a plain view.
+      if (platform === 'native' && component.staticConfig.renderNative) {
+        const native = componentOnlyProp('native')
+        if (native.unknown || props.native) {
+          return bailout(
+            input,
+            'local/unsupported-target',
+            'The native prop selects a platform control at runtime',
+            native.span
+          )
+        }
+      }
       const disableOptimization = componentOnlyProp('disableOptimization')
       if (disableOptimization.unknown || props.disableOptimization) {
         return bailout(

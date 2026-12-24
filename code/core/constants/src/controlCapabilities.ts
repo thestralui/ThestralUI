@@ -4,6 +4,7 @@ export type ControlPlatform = 'ios' | 'android' | 'web'
 export type ControlCapabilities = Readonly<{
   platform: ControlPlatform
   version: number
+  isPad?: boolean
   liquidGlassActive: boolean
   modules: Readonly<Record<string, any>>
 }>
@@ -19,6 +20,7 @@ const registered = [
   'ThestralPlaces',
   'ThestralChart',
   'ThestralAppearance',
+  'ThestralComponents',
   'ThestralBehaviours',
   'ThestralWebView',
   'ThestralNavigationTypography',
@@ -29,7 +31,8 @@ const registered = [
 export function controlCapabilities(
   platform: ControlPlatform,
   osVersion: number | string,
-  registry: Record<string, any> = {}
+  registry: Record<string, any> = {},
+  isPad?: boolean
 ): ControlCapabilities {
   const version = Number.parseFloat(String(osVersion)) || 0
   const modules: Record<string, any> = Object.create(null)
@@ -41,6 +44,7 @@ export function controlCapabilities(
     platform,
     version,
     modules: Object.freeze(modules),
+    isPad,
     liquidGlassActive:
       platform === 'ios' &&
       version >= 26 &&
@@ -72,11 +76,11 @@ function runtime(): Runtime {
   const registry = host.expo?.modules
   const existing = registry && runtimes.get(registry)
   if (existing) return (startup = existing)
-  const { platform, version } = readPlatform()
+  const { platform, version, isPad } = readPlatform()
   const getViewConfig = host.expo?.getViewConfig?.bind(host.expo)
   const views = new Map<string, boolean>()
   startup = {
-    capabilities: controlCapabilities(platform, version, registry),
+    capabilities: controlCapabilities(platform, version, registry, isPad),
     // Expo's view-manager loader can return a wrapper even when the view is
     // absent from a linked module. Check the native registration once per view.
     viewExists: getViewConfig
@@ -166,6 +170,15 @@ const navigation = (view: string) => ({
   android: control('MaterialNavigationView'),
   web,
 })
+const component = (view: string) => native('ThestralComponents', view)
+const disclosure = {
+  ios: component('SystemDisclosureView'),
+  android: drawn(
+    component('MaterialListItemView'),
+    'Android has no system disclosure row.'
+  ),
+  web,
+}
 const behaviour = (view: string) => native('ThestralBehaviours', view)
 const noColorPicker = drawn(
   input.android,
@@ -257,6 +270,11 @@ export type NativeControl =
   | 'Checkbox'
   | 'RadioGroup'
   | 'Progress'
+  | 'Accordion'
+  | 'Collapsible'
+  | 'Separator'
+  | 'Card'
+  | 'Tabs'
   | 'ListItem'
   | 'Tooltip'
   | 'Breadcrumbs'
@@ -473,18 +491,47 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
     android: { ...native('ThestralMaterialControls'), method: 'showToast' },
     web,
   },
-  Checkbox: input,
-  RadioGroup: input,
-  ListItem: input,
+  Checkbox: {
+    ios: drawn(input.ios, 'UIKit has no checkbox.'),
+    android: input.android,
+    web,
+  },
+  RadioGroup: {
+    ios: drawn(input.ios, 'UIKit has no radio button.'),
+    android: input.android,
+    web,
+  },
+  Accordion: disclosure,
+  Collapsible: disclosure,
+  ListItem: {
+    ios: component('SystemListItemView'),
+    android: component('MaterialListItemView'),
+    web,
+  },
+  Separator: { ios: rn('View'), android: component('MaterialDividerView'), web },
+  Card: {
+    // Use the inset-grouped section appearance for the drawn UIKit fallback.
+    ios: drawn(rn('View'), 'UIKit has no card control.'),
+    android: component('MaterialCardHost'),
+    web,
+  },
+  Tabs: { ios: input.ios, android: component('MaterialTabsView'), web },
   Breadcrumbs: button,
-  Progress: { ios: input.ios, android: material('GaugeTrackView'), web },
+  Progress: {
+    ios: component('SystemProgressView'),
+    android: component('MaterialProgressView'),
+    web,
+  },
   Dialog: {
     ios: native('ThestralPresentation', 'PresentationContentView'),
     android: control('MaterialDialogView'),
     web,
   },
   Tooltip: {
-    ios: ios('TooltipView'),
+    ios: ({ isPad }) =>
+      isPad === false
+        ? unavailable('iPhone has no touch tooltip. Keep the accessibility hint.')
+        : ios('TooltipView'),
     android: control('MaterialTooltipView'),
     web,
   },

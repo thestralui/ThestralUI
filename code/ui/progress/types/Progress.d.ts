@@ -1,4 +1,5 @@
 import type { ComponentSize, GetProps, SizeTokens } from '@thestralui/core';
+import { type ColorTokens } from '@thestralui/core';
 import type { Scope } from '@thestralui/create-context';
 declare const createProgressScope: import("@thestralui/create-context").CreateScope;
 export declare const ProgressIndicatorFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>;
@@ -11,7 +12,9 @@ export declare const ProgressFrame: import("@thestralui/core").ThestralUICompone
     size?: ProgressSize | undefined;
 }, import("@thestralui/core").StaticConfigPublic>;
 export interface ProgressExtraProps {
-    native?: import('@thestralui/core').NativeValue;
+    native?: import('@thestralui/core').NativeValue<'mobile' | 'ios' | 'android'>;
+    tintColor?: ColorTokens | string;
+    trackColor?: ColorTokens | string;
     value?: number | null | undefined;
     max?: number;
     getValueLabel?(value: number, max: number): string;

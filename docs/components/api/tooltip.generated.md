@@ -11,6 +11,7 @@
 | `disableRTL?` | `boolean \| undefined` |
 | `focus?` | `{ enabled?: boolean \| undefined; visibleOnly?: boolean \| undefined; } \| undefined` |
 | `groupId?` | `string \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `offset?` | `OffsetOptions \| undefined` |
 | `onOpenChange?` | `((open: boolean) => void) \| undefined` |
 | `open?` | `boolean \| undefined` |
@@ -105,6 +106,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `focus?` | `{ enabled?: boolean \| undefined; visibleOnly?: boolean \| undefined; } \| undefined` |
 | `groupId?` | `string \| undefined` |
 | `label?` | `ReactNode` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `offset?` | `OffsetOptions \| undefined` |
 | `onOpenChange?` | `((open: boolean) => void) \| undefined` |
 | `open?` | `boolean \| undefined` |

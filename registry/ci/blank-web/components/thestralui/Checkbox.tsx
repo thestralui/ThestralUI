@@ -1,5 +1,6 @@
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
-import { Checkbox as CheckboxBehavior } from '@thestralui/checkbox'
+import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
+import { Checkbox as CheckboxBehavior, CheckboxStyledContext } from '@thestralui/checkbox'
 import {
   type ComponentSize,
   createStyledHOC,
@@ -25,13 +26,19 @@ const getCheckboxSize = styled.dynamic<CheckboxSize>((val, env) => {
 })
 
 const CheckboxControl = nativeControlTarget.host
-  ? createStyledHOC(CheckboxBehavior, (props, ref) => (
-      <CheckboxBehavior
-        {...(!props.asChild && nativeControlTarget.host)}
-        {...props}
-        ref={ref}
-      />
-    ))
+  ? createStyledHOC(CheckboxBehavior, function CheckboxControl(props, ref) {
+      const context = CheckboxStyledContext.useStyledContext()
+      // Keep the behavior mounted when the native mode or indicator changes.
+      return (
+        <CheckboxStyledContext.Provider {...context} Indicator={ControlSymbol}>
+          <CheckboxBehavior
+            {...(!props.asChild && nativeControlTarget.host)}
+            {...props}
+            ref={ref}
+          />
+        </CheckboxStyledContext.Provider>
+      )
+    })
   : CheckboxBehavior
 
 export const CheckboxFrame = styled(CheckboxControl, {

@@ -339,7 +339,7 @@ createBaseMenu = export declare function createBaseMenu(): {
     }>;
 };
 createNativeMenu = createNativeMenu: (MenuType: 'ContextMenu' | 'Menu') => NativeMenuComponents
-withNativeMenu = export declare function withNativeMenu<C extends React.ComponentType<any>, N extends React.ComponentType<any>, CP = GetProps<C>, NP = GetProps<N>>({ Component, NativeComponent, }: {
+withNativeMenu = export declare function withNativeMenu<C extends React.ComponentType<any>, N extends React.ComponentType<any>, CP = GetProps<C>, NP = GetProps<N>>({ Component, NativeComponent, isRoot, scope, }: {
     Component: C;
     NativeComponent: N;
     scope?: string;

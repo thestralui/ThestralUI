@@ -101,7 +101,7 @@ PopoverContextProviderProps = export type PopoverContextProviderProps = {
 };
 PopoverProps = export type PopoverProps = ScopedPopoverProps<PopperProps> & {
     /** Use the platform presentation, anchored on regular-width iOS and adaptive on iPhone. */
-    native?: boolean;
+    native?: NativeValue;
     /** Identifier of an external initiating control, such as a native toolbar item. */
     anchorID?: string;
     open?: boolean;

@@ -1,3 +1,5 @@
+import { ComponentCard, ComponentLayout } from '../../src/usecases/NativeComponentsFit'
+import { componentExamples } from '../../src/usecases/nativeComponentNames'
 import { Glass, isSystemGlassPlatform } from '@thestralui/glass'
 import {
   ActionPresentationProvider,
@@ -697,6 +699,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: 24 },
 })
 
+const componentRoutes = [...componentExamples, 'Layout'] as const
 const captureCases = [
   ...nativeCases,
   ...wiringCases,
@@ -706,6 +709,9 @@ const captureCases = [
 
 export function NativeControlsCases() {
   const initial = Platform.OS === 'ios' && Settings.get('visualCase')
+  const [component, setComponent] = useState(() =>
+    componentRoutes.find((row) => row === initial)
+  )
   const explicitStatusBar = initial === popupWithStatusBar
   const [name, setName] = useState<(typeof captureCases)[number] | undefined>(() => {
     if (explicitStatusBar) return 'PopUpButton'
@@ -722,11 +728,37 @@ export function NativeControlsCases() {
   useEffect(() => {
     const sub = Linking.addEventListener('url', ({ url }) => {
       const key = /^thestralui-test-app:\/\/controls\/(\w+)$/.exec(url)?.[1]
+      setComponent(componentRoutes.find((row) => row === key))
       setName(captureCases.find((row) => row === key))
     })
     void AccessibilityInfo.isReduceMotionEnabled().then(setMotion)
     return () => sub.remove()
   }, [])
+  if (component) {
+    return (
+      <View
+        testID={`component-${component}-${scheme}`}
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor:
+            scheme === 'dark' ? (Platform.OS === 'ios' ? '#1c1b1e' : '#000') : '#fff',
+        }}
+      >
+        {Platform.OS === 'android' && (
+          <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
+        )}
+        <AndroidCenter vertical key={component}>
+          {component === 'Layout' ? (
+            <ComponentLayout />
+          ) : (
+            <ComponentCard name={component} Center={AndroidCenter} />
+          )}
+        </AndroidCenter>
+      </View>
+    )
+  }
   const control = nativeCases.find((key) => key === name)
   const wiring = wiringCases.find((key) => key === name)
   const navigation = navigationCases.find((key) => key === name)

@@ -3,7 +3,8 @@
 [. types] types/index.d.ts
 InteractionType = export type InteractionType = 'select' | 'focus' | 'hover';
 TabLayout = export type TabLayout = LayoutRectangle;
-Tabs = Tabs: import("@thestralui/helpers").Combined<import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeTabs" | "activationMode" | "defaultValue" | "dir" | "onValueChange" | "orientation" | "value"> & TabsScopeProps & {
+Tabs = Tabs: import("@thestralui/helpers").Combined<import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeTabs" | "activationMode" | "defaultValue" | "dir" | "native" | "onValueChange" | "orientation" | "value"> & TabsScopeProps & {
+    native?: NativeValue<'mobile' | 'ios' | 'android'>;
     /** The value for the selected tab, if controlled */
     value?: string;
     /** The value of the tab to select by default, if uncontrolled */
@@ -24,7 +25,7 @@ Tabs = Tabs: import("@thestralui/helpers").Combined<import("@thestralui/web").Th
      * @defaultValue automatic
      */
     activationMode?: 'automatic' | 'manual';
-}, import("@thestralui/web").StackStyleBase, Omit<{}, "__scopeTabs" | "activationMode" | "defaultValue" | "dir" | "onValueChange" | "orientation" | "value">, import("@thestralui/web").StaticConfigPublic>, {
+}, import("@thestralui/web").StackStyleBase, Omit<{}, "__scopeTabs" | "activationMode" | "defaultValue" | "dir" | "native" | "onValueChange" | "orientation" | "value">, import("@thestralui/web").StaticConfigPublic>, {
     Frame: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/web").StackStyleBase, {}, import("@thestralui/web").StaticConfigPublic>;
     List: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, ThestralUIElement, Omit<Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeGroup" | keyof import("@thestralui/group").GroupExtraProps> & import("@thestralui/group").GroupExtraProps & {
         __scopeGroup?: import("@thestralui/create-context").Scope;
@@ -63,6 +64,7 @@ TabsContentFrame = TabsContentFrame: import("@thestralui/web").ThestralUICompone
 TabsContentProps = export type TabsContentProps = GetProps<typeof TabsContentFrame> & TabsContentExtraProps;
 TabsContextValue = export type TabsContextValue = {
     baseId: string;
+    native?: boolean;
     value?: string;
     onChange: (value: string) => void;
     orientation?: TabsProps['orientation'];

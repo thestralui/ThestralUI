@@ -28,3 +28,9 @@ contentColumnStyle = contentColumnStyle: {
     readonly minWidth: 0;
     readonly paddingHorizontal: 24;
 }
+fitItemEdge = export declare function fitItemEdge(viewport: number, sizes: readonly (number | undefined)[], gap: number, edge: 'start' | 'end'): number;
+fitTabPages = export declare function fitTabPages(viewport: number, minimum: readonly (number | undefined)[], gap: number, pixelRatio?: number): TabPage[] | undefined;
+fitVisibleItems = export declare function fitVisibleItems(viewport: number, minimum: number | readonly (number | undefined)[], gap?: number): {
+    count: number;
+    extra: number;
+};

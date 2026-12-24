@@ -1,4 +1,3 @@
-import { guardDrawnControl } from '@thestralui/core'
 // fork of radix
 // https://github.com/radix-ui/primitives/tree/main/packages/react/checkbox/src/Checkbox.tsx
 
@@ -9,14 +8,16 @@ import type {
 import { isIndeterminate, useCheckbox } from '@thestralui/checkbox-headless'
 import type { GetProps, NativeValue, StylePiece } from '@thestralui/core'
 import {
+  ControlInput,
   createStyledHOC,
+  guardDrawnControl,
+  isThestralUIElement,
   isWeb,
   shouldRenderNativePlatform,
   styled,
   View,
   withStaticProperties,
 } from '@thestralui/core'
-import { ControlInput } from '@thestralui/core'
 import { registerFocusable } from '@thestralui/focusable'
 import { LabelFrame } from '@thestralui/label'
 import { useControllableState } from '@thestralui/use-controllable-state'
@@ -117,6 +118,8 @@ const CheckboxComponent = createStyledHOC(
       [checked, setChecked],
       forwardedRef
     )
+    const platform = shouldRenderNativePlatform(native)
+    const mobile = platform === 'ios' || platform === 'android'
 
     React.useEffect(() => {
       if (process.env.THESTRALUI_TARGET !== 'native' || !props.id || props.disabled)
@@ -124,11 +127,11 @@ const CheckboxComponent = createStyledHOC(
 
       return registerFocusable(props.id, {
         focusAndSelect: () => {
-          setChecked?.((value) => !value)
+          setChecked((value) => (mobile && isIndeterminate(value) ? true : !value))
         },
         focus: () => {},
       })
-    }, [props.id, props.disabled, setChecked])
+    }, [props.id, props.disabled, setChecked, mobile])
 
     const memoizedContext = useMemo(
       () => ({
@@ -138,17 +141,37 @@ const CheckboxComponent = createStyledHOC(
       [checked, checkboxProps.disabled]
     )
 
+    const { Indicator } = CheckboxStyledContext.useStyledContext()
     const generatedId = React.useId()
-    const platform = shouldRenderNativePlatform(native)
-    if (platform && platform !== 'web') {
+    const custom =
+      mobile &&
+      (props.asChild ||
+        props.onLongPress ||
+        activeStyle ||
+        (activeTheme && activeTheme !== 'brand') ||
+        (children != null &&
+          (!isThestralUIElement(children) ||
+            children.type.staticConfig.displayName !== INDICATOR_NAME ||
+            children.props.children != null ||
+            children.props.forceMount ||
+            children.props.activeStyle ||
+            children.props.style)))
+    if (process.env.NODE_ENV !== 'production' && custom) {
+      console.warn(
+        '[ThestralUI] Checkbox native cannot render a custom indicator, active style, long-press handler or asChild. Using the drawn checkbox.'
+      )
+    }
+    if (mobile && !custom) {
       return (
         <ControlInput
           component="Checkbox"
           ref={checkboxRef}
           testID={props.testID}
+          onLayout={props.onLayout}
           label={props['aria-label'] ?? props.accessibilityLabel}
-          disabled={checkboxProps.disabled}
+          disabled={props.disabled}
           value={isIndeterminate(checked) ? 'mixed' : checked === true}
+          onPress={props.onPress}
           onChange={(next) => setChecked(next === true || next === 'true')}
         />
       )
@@ -188,22 +211,22 @@ const CheckboxComponent = createStyledHOC(
       )
     }
 
-    if (
-      !guardDrawnControl(
-        'Checkbox',
-        'same-style Checkbox',
-        platform ? 'native' : 'same-style'
-      )
-    )
-      return null
+    if (!guardDrawnControl('Checkbox', 'same-style Checkbox', 'same-style')) return null
     const isActive = !!checked
-    const disabled = checkboxProps.disabled
+    const disabled = platform ? props.disabled : checkboxProps.disabled
 
     return (
       <CheckboxContext.Provider value={memoizedContext}>
         <CheckboxFrame
           render="button"
           ref={checkboxRef}
+          {...(platform && {
+            width: 28,
+            height: 28,
+            borderWidth: 1,
+            borderRadius: 6,
+            borderColor: 'color',
+          })}
           theme={isActive ? (activeTheme ?? null) : null}
           {...(isWeb && { type: 'button' })}
           checked={checked}
@@ -212,7 +235,11 @@ const CheckboxComponent = createStyledHOC(
           active={isActive}
           disabled={disabled}
         >
-          {children}
+          {mobile && !children && isActive && Indicator ? (
+            <Indicator name={isIndeterminate(checked) ? 'minus' : 'check'} />
+          ) : (
+            children
+          )}
         </CheckboxFrame>
         {bubbleInput}
       </CheckboxContext.Provider>

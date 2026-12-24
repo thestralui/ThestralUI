@@ -45,12 +45,13 @@
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
-| `value` | `ComponentContextI` |
+| `value` | `ComponentContextValue` |
 
 ## `@thestralui/core:ComponentContext.Provider`, `@thestralui/ui:ComponentContext.Provider`, `thestralui:ComponentContext.Provider`
 
 | Property | Type |
 | --- | --- |
+| `androidMenuHold?` | `(RefObject<boolean> & { resolve?: ((event: Readonly<Omit<Readonly<{ bubbles: boolean \| undefined; cancelable: boolean \| undefined; currentTarget: number \| ReactNativeElement; defaultPrevented: boolean \| undefined; dispatchConfig: Readonly<{ registrationName: string; }>; eventPhase: number \| undefined; preventDefault: () => void; isDefaultPrevented: () => boolean; stopPropagation: () => void; isPropagationStopped: () => boolean; isTrusted: boolean \| undefined; nativeEvent: Readonly<{ changedTouches: readonly Readonly<any>[]; force?: number \| undefined; identifier: number; locationX: number; locationY: number; pageX: number; pageY: number; target: number \| undefined; timestamp: number; touches: readonly Readonly<any>[]; }>; persist: () => void; target: number \| ReactNativeElement \| undefined; timeStamp: number; type: string \| undefined; }>, "touchHistory"> & { touchHistory: Readonly<{ indexOfSingleActiveTouch: number; mostRecentTimeStamp: number; numberActiveTouches: number; touchBank: readonly Readonly<{ touchActive: boolean; startPageX: number; startPageY: number; startTimeStamp: number; currentPageX: number; currentPageY: number; currentTimeStamp: number; previousPageX: number; previousPageY: number; previousTimeStamp: number; }>[]; }>; }>, childHoldDelay?: number \| undefined) => void) \| undefined; cancel?: (() => void) \| undefined; }) \| undefined` |
 | `animatedText?` | `AnimatedTextChannel \| null \| undefined` |
 | `animationDriver?` | `AnimationDriver<AnimationConfig> \| null \| undefined` |
 | `children?` | `ReactNode` |
@@ -59,17 +60,18 @@
 | `insets?` | `{ top: number; right: number; bottom: number; left: number; } \| null \| undefined` |
 | `language?` | `Partial<{ [x: string]: FontLanguages; }> \| null \| undefined` |
 | `largeText?` | `boolean \| undefined` |
+| `nativeOverlayRoot?` | `RefObject<ThestralUIElement \| null> \| undefined` |
 | `parentFontSize?` | `number \| undefined` |
 | `parentLineHeight?` | `` number \| "normal" \| `${number}px` \| undefined `` |
 | `scope?` | `string \| undefined` |
 | `setParentFocusState?` | `ComponentSetStateShallow \| null \| undefined` |
-| `value` | `ComponentContextI` |
+| `value` | `ComponentContextValue` |
 
 ## `@thestralui/core:ComponentContext.Consumer`, `@thestralui/ui:ComponentContext.Consumer`, `thestralui:ComponentContext.Consumer`
 
 | Property | Type |
 | --- | --- |
-| `children` | `(value: ComponentContextI) => ReactNode` |
+| `children` | `(value: ComponentContextValue) => ReactNode` |
 
 ## `@thestralui/core:Configuration`, `@thestralui/ui:Configuration`, `thestralui:Configuration`
 

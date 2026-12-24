@@ -1,11 +1,16 @@
 import { type ReactNode } from 'react';
+import type { TooltipProps } from './Tooltip.js';
 type Parts = {
     children?: ReactNode;
     'aria-label'?: string;
+    testID?: string;
 };
 declare function Content(_props: Parts): null;
-declare function Trigger({ children, 'aria-label': label }: Parts): import("react").JSX.Element;
-declare function Root({ children }: Parts): import("react").JSX.Element;
+declare function Trigger({ children, 'aria-label': label, testID }: Parts): import("react").JSX.Element;
+declare function Root(props: TooltipProps & {
+    contentProps?: object;
+    size?: number;
+}): import("react").JSX.Element;
 export declare function TooltipGroup({ children }: Parts): import("react").JSX.Element;
 export declare function closeOpenTooltips(): void;
 export declare const Tooltip: import("@thestralui/helpers").Combined<typeof Root, {

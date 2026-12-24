@@ -1,6 +1,15 @@
 # @thestralui/constants
 
 [. types] types/index.d.ts
+ControlCapabilities = export type ControlCapabilities = Readonly<{
+	platform: ControlPlatform;
+	version: number;
+	isPad?: boolean;
+	liquidGlassActive: boolean;
+	modules: Readonly<Record<string, any>>;
+}>;
+ControlPlatform = export type ControlPlatform = "ios" | "android" | "web";
+NativeControl = export type NativeControl = "Glass" | "GlassGroup" | "GlassBackdrop" | "GlassButton" | "Button" | "SystemFilterChip" | "PullDownButton" | "PopUpButton" | "Menu" | "ContextMenuRoot" | "ContextMenu" | "EditMenu" | "SelectableText" | "Alert" | "AlertTextField" | "ActionSheet" | "ShareSheet" | "NavigationBar" | "NavigationLargeTitle" | "NavigationSearchField" | "NavigationToolbar" | "NavigationTabs" | "NavigationHeaderCircle" | "NavigationAccessoryButton" | "NavigationPortrait" | "NavigationSidebar" | "NavigationSplitView" | "Sheet" | "SheetFrame" | "SheetBackdrop" | "Popover" | "SystemToggle" | "SystemSlider" | "SystemStepper" | "SystemSegmentedControl" | "SystemPicker" | "SystemDatePicker" | "SystemColorWell" | "SystemColorPicker" | "SystemTextField" | "PageIndicator" | "PageAdjustment" | "Gauge" | "GaugeGroup" | "Chart" | "WebView" | "SystemSymbol" | "ControlSymbol" | "SwipeActionRow" | "CardInteraction" | "CommandScope" | "ScrollFocusRegion" | "SectionScrollView" | "ReaderRevealGroup" | "SystemWindowTint" | "SystemServiceButton" | "Map" | "LivePhoto" | "Select" | "Slider" | "SliderRange" | "ToggleGroup" | "ToggleGroupMultiple" | "Switch" | "Spinner" | "Input" | "TextArea" | "AlertDialog" | "Toast" | "PullToRefresh" | "Checkbox" | "RadioGroup" | "Progress" | "Accordion" | "Collapsible" | "Separator" | "Card" | "Tabs" | "ListItem" | "Tooltip" | "Breadcrumbs" | "Dialog" | "Anchor" | "Portal" | "PresentationPortal";
 PlatformDriver = export interface PlatformDriver {
 	pseudo?: {
 		/**
@@ -16,8 +25,12 @@ PlatformDriverPseudoState = export interface PlatformDriverPseudoState {
 	hovered: boolean;
 	pressed: boolean;
 }
+controlCapabilities = export declare function controlCapabilities(platform: ControlPlatform, osVersion: number | string, registry?: Record<string, any>, isPad?: boolean): ControlCapabilities;
+controlImplementations = controlImplementations: Readonly<Record<NativeControl, Table>>
 currentPlatform = currentPlatform: "web" | "ios" | "native" | "android"
+getNativeCapabilities = export declare function getNativeCapabilities(): ControlCapabilities;
 getPlatformDriver = export declare function getPlatformDriver(): PlatformDriver | null;
+guardDrawnControl = export declare function guardDrawnControl(component: NativeControl, reason: string, mode?: "native" | "same-style"): boolean;
 isAndroid = isAndroid: boolean
 isBrowser = isBrowser: boolean
 isChrome = isChrome: boolean
@@ -29,7 +42,11 @@ isTV = isTV: boolean
 isTouchable = isTouchable: boolean
 isWeb = isWeb: boolean
 isWebTouchable = isWebTouchable: boolean
+nativeControlFailure = export declare function nativeControlFailure(component: string, reason: string): void;
+onNativeControlFailure = export declare function onNativeControlFailure(listener: (failure: Error) => void): () => void;
 platformMatches = export declare function platformMatches(name: string): boolean;
+resolveControl = export declare function resolveControl(name: NativeControl, capabilities?: ControlCapabilities): Mobile | Web;
 setupPlatformDriver = export declare function setupPlatformDriver(driver: PlatformDriver): void;
 supportsDynamicColorIOS = supportsDynamicColorIOS: boolean
 useIsomorphicLayoutEffect = useIsomorphicLayoutEffect: typeof useEffect
+validateNativeControls = export declare function validateNativeControls(components?: readonly NativeControl[]): boolean;

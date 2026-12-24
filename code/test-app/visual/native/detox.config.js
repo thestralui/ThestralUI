@@ -1,12 +1,10 @@
 const serial = process.env.NATIVE_VISUAL_DEVICE
 const ios = process.env.NATIVE_VISUAL_CONFIG !== 'android'
 // Validate before Detox can unlock or install on an attached device.
-const port = process.env.NATIVE_VISUAL_ANDROID_PORT || '5584'
+const port = process.env.NATIVE_VISUAL_ANDROID_PORT ?? '5726'
 const valid = ios
   ? /^[A-F0-9-]{36}$/i.test(serial)
-  : /^\d+$/.test(port) &&
-    !['5560', '5566'].includes(port) &&
-    serial === `emulator-${port}`
+  : /^57[0-9][02468]$/.test(port) && serial === `emulator-${port}`
 if (!valid) {
   throw Error('Run via visual:native:ios, visual:native:android or visual:native:update')
 }

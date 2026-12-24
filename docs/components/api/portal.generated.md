@@ -8,6 +8,7 @@
 | `accessibilityViewIsModal?` | `boolean \| undefined` |
 | `children?` | `ReactNode` |
 | `hidden?` | `boolean \| undefined` |
+| `onRequestClose?` | `(() => void) \| undefined` |
 | `open?` | `boolean \| undefined` |
 | `passThrough?` | `boolean \| undefined` |
 | `stackZIndex?` | `StackZIndexProp \| undefined` |

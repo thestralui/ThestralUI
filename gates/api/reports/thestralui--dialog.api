@@ -103,6 +103,10 @@ DialogPortalProps = type DialogPortalProps = ScopedProps<YStackProps & {
     forceMount?: boolean;
 }>;
 DialogProps = type DialogProps = ScopedProps<{
+    /** Host the content in the platform's own presentation window. */
+    native?: NativeValue<'mobile' | 'ios' | 'android'>;
+    /** Allow dismissal from system Back and outside taps. */
+    cancelable?: boolean;
     children?: React.ReactNode;
     open?: boolean;
     defaultOpen?: boolean;
