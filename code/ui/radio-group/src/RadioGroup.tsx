@@ -1,14 +1,14 @@
-import { guardDrawnControl } from '@thestralui/core'
 import type { GetProps, StylePiece } from '@thestralui/core'
 import {
+  ControlInput,
   createStyledHOC,
-  isWeb,
+  guardDrawnControl,
+  isWeb as runtimeIsWeb,
   shouldRenderNativePlatform,
   styled,
   View,
   withStaticProperties,
 } from '@thestralui/core'
-import { ControlInput } from '@thestralui/core'
 import { LabelFrame } from '@thestralui/label'
 import type {
   RadioGroupContextValue,
@@ -21,6 +21,10 @@ import {
 } from '@thestralui/radio-headless'
 import { RovingFocusGroup, type RovingFocusGroupProps } from '@thestralui/roving-focus'
 import React from 'react'
+
+const isWeb =
+  process.env.THESTRALUI_TARGET === 'web' ||
+  (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
 const RADIO_GROUP_ITEM_NAME = 'RadioGroupItem'
 
@@ -204,6 +208,7 @@ const RadioGroupItem = createStyledHOC(
     }
 
     if (
+      !isWeb &&
       !guardDrawnControl(
         'RadioGroup',
         'same-style RadioGroup',

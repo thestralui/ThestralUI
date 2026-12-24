@@ -1,4 +1,3 @@
-import { ControlInput, guardDrawnControl } from '@thestralui/web'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { labelTruncation } from '@thestralui/helpers-thestralui/labelTruncation'
 import { getThemedIconSize, useGetThemedIcon } from '@thestralui/helpers-thestralui'
@@ -7,9 +6,11 @@ import type { TextParentStyles } from '@thestralui/text'
 import { SizableText, textParentProps, wrapChildrenInText } from '@thestralui/text'
 import type { ColorTokens, ComponentSize, GetProps } from '@thestralui/web'
 import {
+  ControlInput,
   createStyledContext,
   getConfig,
-  isAndroid,
+  guardDrawnControl,
+  isAndroid as runtimeIsAndroid,
   resolveSizing,
   splitStyleProps,
   styled,
@@ -17,6 +18,8 @@ import {
 } from '@thestralui/web'
 import type { FunctionComponent, JSX, ReactNode } from 'react'
 import { Children, useId } from 'react'
+
+const isAndroid = process.env.THESTRALUI_TARGET !== 'web' && runtimeIsAndroid
 
 type IconProp = JSX.Element | FunctionComponent<{ color?: any; size?: any }> | null
 
@@ -279,11 +282,12 @@ export function useListItem<Props extends ListItemBehaviorProps>(
             </View>
           ) : (
             checked !== undefined &&
-            guardDrawnControl(
-              'ListItem',
-              'same-style checked accessory',
-              native ? 'native' : 'same-style'
-            ) && (
+            (process.env.THESTRALUI_TARGET === 'web' ||
+              guardDrawnControl(
+                'ListItem',
+                'same-style checked accessory',
+                native ? 'native' : 'same-style'
+              )) && (
               <View
                 aria-hidden
                 accessible={false}
@@ -293,10 +297,12 @@ export function useListItem<Props extends ListItemBehaviorProps>(
                 flexShrink={0}
                 alignItems="center"
                 justifyContent="center"
-                borderWidth={isAndroid ? 2 : 0}
-                borderRadius={isAndroid ? '1' : 0}
-                borderColor="color"
-                backgroundColor={isAndroid && checked ? 'color' : 'transparent'}
+                {...(process.env.THESTRALUI_TARGET !== 'web' && {
+                  borderWidth: isAndroid ? 2 : 0,
+                  borderRadius: isAndroid ? '1' : 0,
+                  borderColor: 'color',
+                  backgroundColor: isAndroid && checked ? 'color' : 'transparent',
+                })}
               >
                 {checked && (
                   <ControlSymbol

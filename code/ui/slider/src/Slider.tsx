@@ -1,13 +1,18 @@
-import { guardDrawnControl } from '@thestralui/core'
 // forked from radix-ui
 
 import { composeRefs, useComposedRefs } from '@thestralui/compose-refs'
-import { isAndroid, isIos, isWeb } from '@thestralui/constants'
+import {
+  isAndroid as runtimeIsAndroid,
+  isIos,
+  isWeb as runtimeIsWeb,
+} from '@thestralui/constants'
 import type { GestureReponderEvent, GetProps, ThestralUIElement } from '@thestralui/core'
 import {
+  ControlInput,
   createStyledHOC,
   createRefComponent,
   getConfig,
+  guardDrawnControl,
   getVariableValue,
   resolveTextMetrics,
   styled,
@@ -17,7 +22,6 @@ import {
   useMessages,
 } from '@thestralui/core'
 import { clamp, composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
-import { ControlInput } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import { useDirection } from '@thestralui/use-direction'
@@ -59,6 +63,16 @@ import type {
   SliderTrackProps,
   SliderVerticalProps,
 } from './types'
+
+// A browser uses local DOM coordinates even on Android. Only native
+// responders need Fabric measurement and physical thumb tracking.
+const isWeb =
+  process.env.THESTRALUI_TARGET === 'web' ||
+  (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
+const isAndroid = process.env.THESTRALUI_TARGET !== 'web' && runtimeIsAndroid
+
+// Web focus and ARIA are synchronous and have no queued native action.
+const useNativeBinding = isWeb ? () => undefined : React.useInsertionEffect
 
 const activeSliderMeasureListeners = new Set<Function>()
 let activeSliderMeasureInterval: ReturnType<typeof setInterval> | undefined
@@ -117,12 +131,12 @@ function useSlideHandlers(
   const scale = linearScale([0, size], range)
   // A contact is tied to a physical frame. Once the rail moves or
   // resizes, samples in the previous coordinate system are stale.
-  React.useInsertionEffect(() => {
+  useNativeBinding(() => {
     if (isAndroid && contact.current) contact.current = 'cancelled'
   }, [size, offset])
   function getValue(event: GestureReponderEvent, target?: 'track' | 'thumb') {
     const touch = event.nativeEvent
-    const page = touch[horizontal ? 'pageX' : 'pageY']
+    const page = isWeb ? 0 : touch[horizontal ? 'pageX' : 'pageY']
     let position =
       isWeb || target ? touch[horizontal ? 'locationX' : 'locationY'] : page - offset
     if (isAndroid && target) {
@@ -181,7 +195,7 @@ function useSlideHandlers(
     },
     onSlideEnd(event) {
       const value = getValue(event)
-      contact.current = null
+      if (isAndroid) contact.current = null
       if (value !== undefined) onSlideEnd?.(event, value)
     },
   }
@@ -433,10 +447,20 @@ const thumbSize = (val: string | number | boolean | null | undefined) => {
     const font = conf.fontsParsed[conf.defaultFontToken]
     const fontSize = font?.size[val]
     if (fontSize != null) {
-      const metrics: Record<string, unknown> = {
-        fontSize: Number.parseFloat(String(getVariableValue(fontSize))),
-      }
+      const size = Number.parseFloat(String(getVariableValue(fontSize)))
       const lineHeight = font?.lineHeight?.[val]
+      if (isWeb) {
+        // The initial web thumb has a known font size, no inherited metrics
+        // or animation channel. Numeric tokens and px lengths are absolute,
+        // whereas a unitless string is a line-height multiplier.
+        const height = getVariableValue(lineHeight)
+        const length = typeof height === 'number' ? `${height}px` : height
+        if (typeof length !== 'string') return size
+        if (/^(?:\d+\.?\d*|\.\d+)px$/.test(length)) return Number.parseFloat(length)
+        const ratio = Number(length)
+        return length.trim() && Number.isFinite(ratio) && ratio >= 0 ? ratio * size : size
+      }
+      const metrics: Record<string, unknown> = { fontSize: size }
       resolveTextMetrics(
         metrics,
         typeof lineHeight === 'number' ? `${lineHeight}px` : lineHeight
@@ -496,6 +520,18 @@ function spokenValueFormatter(style: 'decimal' | 'percent', language?: string) {
   }
 }
 
+const useSpokenValueFormatter = isWeb
+  ? () => undefined
+  : function useSpokenValueFormatter(
+      style: 'decimal' | 'percent' | undefined,
+      language?: string
+    ) {
+      return React.useMemo(
+        () => style && spokenValueFormatter(style, language),
+        [style, language]
+      )
+    }
+
 const adjustmentActions = [{ name: 'increment' }, { name: 'decrement' }] as const
 
 const SliderThumb = createStyledHOC(
@@ -534,13 +570,12 @@ const SliderThumb = createStyledHOC(
         valueStyle = 'percent'
       }
     }
-    const { accessibilityLanguage } = thumbProps
-    const formatter = React.useMemo(
-      () => valueStyle && spokenValueFormatter(valueStyle, accessibilityLanguage),
-      [valueStyle, accessibilityLanguage]
+    const formatter = useSpokenValueFormatter(
+      valueStyle,
+      isWeb ? undefined : thumbProps.accessibilityLanguage
     )
     const valueText =
-      formatter && value !== undefined
+      !isWeb && formatter && value !== undefined
         ? formatter.format(valueStyle === 'percent' ? percent / 100 : value)
         : thumbProps['aria-valuetext']
     const messages = useMessages()
@@ -549,9 +584,9 @@ const SliderThumb = createStyledHOC(
     // for SSR
     const [dimensions, setDimensions] = React.useState(() => {
       const size = thumbSize(sizeIn)
-      return { size, crossSize: size, targetInset: 0 }
+      return { size, ...(isAndroid && { crossSize: size, targetInset: 0 }) }
     })
-    const { size, crossSize, targetInset } = dimensions
+    const { size, crossSize = size, targetInset = 0 } = dimensions
     const updateDimensions = useCreateShallowSetState(setDimensions)
 
     React.useEffect(() => {
@@ -566,10 +601,11 @@ const SliderThumb = createStyledHOC(
     // Android may deliver an action queued before this thumb was disabled,
     // removed or assigned another index. Consult the last committed binding.
     const activeIndex = React.useRef<number | undefined>(undefined)
-    const adjustable = value !== undefined && !thumbProps.disabled && !context.disabled
-    const { androidDrag } = context
+    const adjustable =
+      !isWeb && value !== undefined && !thumbProps.disabled && !context.disabled
+    const androidDrag = isAndroid ? context.androidDrag : undefined
     const present = value !== undefined
-    React.useInsertionEffect(() => {
+    useNativeBinding(() => {
       if (!androidDrag || !present) return
       if (thumbProps.disabled) androidDrag.locked.add(index)
       return () => {
@@ -578,7 +614,7 @@ const SliderThumb = createStyledHOC(
         if (androidDrag.index === index) androidDrag.index = null
       }
     }, [androidDrag, present, thumbProps.disabled, index])
-    React.useInsertionEffect(() => {
+    useNativeBinding(() => {
       if (!adjustable) return
       activeIndex.current = index
       return () => {
@@ -666,11 +702,13 @@ const SliderThumb = createStyledHOC(
           // host. A direct mark reports its position relative to the rail.
           updateDimensions({
             size: main,
-            crossSize: isAndroid ? layout[horizontal ? 'height' : 'width'] : main,
-            targetInset:
-              isAndroid && thumbProps.render && e.currentTarget !== thumb
-                ? Math.max(0, layout[horizontal ? 'x' : 'y'])
-                : 0,
+            ...(isAndroid && {
+              crossSize: layout[horizontal ? 'height' : 'width'],
+              targetInset:
+                thumbProps.render && e.currentTarget !== thumb
+                  ? Math.max(0, layout[horizontal ? 'x' : 'y'])
+                  : 0,
+            }),
           })
         }}
         onFocus={composeEventHandlers(props.onFocus, () => {
@@ -718,7 +756,7 @@ const SliderComponent = createRefComponent(
     if (isAndroid && !dragRef.current) {
       dragRef.current = { index: 0, locked: new Set() }
     }
-    const androidDrag = dragRef.current
+    const androidDrag = isAndroid ? dragRef.current : undefined
     const lockedThumbs = androidDrag?.locked
     const valueIndexToChangeRef = React.useRef<number>(0)
     const isHorizontal = orientation === 'horizontal'
@@ -759,7 +797,7 @@ const SliderComponent = createRefComponent(
 
     // Keep ordinary controlled value updates in the same gesture, but retire
     // a contact whose field, domain, or physical axis has been replaced.
-    React.useInsertionEffect(() => {
+    useNativeBinding(() => {
       if (!androidDrag) return
       return () => {
         androidDrag.index = null
@@ -894,6 +932,7 @@ const SliderComponent = createRefComponent(
       )
     }
     if (
+      !isWeb &&
       !guardDrawnControl(
         'Slider',
         'same-style Slider',
@@ -911,7 +950,7 @@ const SliderComponent = createRefComponent(
         max={max}
         valueIndexToChangeRef={valueIndexToChangeRef}
         thumbs={thumbRefs.current}
-        androidDrag={androidDrag}
+        {...(isAndroid && { androidDrag })}
         values={values}
         stepThumb={stepThumb}
         orientation={orientation}
@@ -928,9 +967,11 @@ const SliderComponent = createRefComponent(
           onSlideEnd={
             disabled
               ? undefined
-              : (event, value) => {
-                  if (androidDrag?.index !== null) onSlideEnd?.(event, value)
-                }
+              : !androidDrag
+                ? onSlideEnd
+                : (event, value) => {
+                    if (androidDrag.index !== null) onSlideEnd?.(event, value)
+                  }
           }
           onSlideStart={
             disabled
