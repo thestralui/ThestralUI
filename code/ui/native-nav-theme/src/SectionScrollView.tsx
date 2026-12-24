@@ -122,10 +122,11 @@ export function SectionScrollView({
       undefined,
       paged || alignGroups ? 'immediate' : undefined
     )
-  useImperativeHandle(ref, () => ({ scrollToTop: () => scrollToTop(animated) }), [
-    scrollToTop,
-    animated,
-  ])
+  useImperativeHandle(
+    ref,
+    () => ({ scrollToTop: () => scrollToTop(animated) }),
+    [scrollToTop, animated]
+  )
   const [anchors, setAnchors] = useState<ReadonlyMap<string, number>>(() => new Map())
   // Zero is a valid measured hero. On Android the first layout callback can
   // arrive after the route (and its absolute tab bar) has already painted.
