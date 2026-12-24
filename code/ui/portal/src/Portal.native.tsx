@@ -4,6 +4,7 @@ import { getPortal, NativePortal } from '@thestralui/native'
 import { useStackedZIndex } from '@thestralui/z-index-stack'
 import { GorhomPortalItem } from './GorhomPortalItem'
 import { getStackedZIndexProps } from './helpers'
+import { usePortalHostName } from './portalRoot'
 import type { PortalProps } from './PortalProps'
 
 // react-native parses zIndex as a 32-bit int (RawValue casts number props to
@@ -13,6 +14,7 @@ import type { PortalProps } from './PortalProps'
 const MAX_INT32_Z_INDEX = 2147483647
 
 export const Portal = (propsIn: PortalProps) => {
+  const hostName = usePortalHostName()
   const stackedZIndex = useStackedZIndex(getStackedZIndexProps(propsIn))
   const zIndex = Math.min(stackedZIndex, MAX_INT32_Z_INDEX)
   const {
@@ -39,6 +41,7 @@ export const Portal = (propsIn: PortalProps) => {
   )
 
   if (
+    hostName === 'root' &&
     accessibilityViewIsModal &&
     !passThrough &&
     !hidden &&
@@ -59,12 +62,12 @@ export const Portal = (propsIn: PortalProps) => {
 
   // use teleport if available (best option - preserves context)
   if (portalState.type === 'teleport') {
-    return <NativePortal hostName="root">{contents}</NativePortal>
+    return <NativePortal hostName={hostName}>{contents}</NativePortal>
   }
 
   // fall back to Gorhom portal system (JS-based, needs context re-propagation)
   return (
-    <GorhomPortalItem passThrough={passThrough} hostName="root">
+    <GorhomPortalItem passThrough={passThrough} hostName={hostName}>
       {contents}
     </GorhomPortalItem>
   )

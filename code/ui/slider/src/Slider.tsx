@@ -1,4 +1,3 @@
-import { guardDrawnControl } from '@thestralui/core'
 // forked from radix-ui
 
 import { composeRefs, useComposedRefs } from '@thestralui/compose-refs'
@@ -9,6 +8,9 @@ import {
   createRefComponent,
   getConfig,
   getVariableValue,
+  guardDrawnControl,
+  ControlInput,
+  useThemeScheme,
   resolveTextMetrics,
   styled,
   shouldRenderNativePlatform,
@@ -17,7 +19,6 @@ import {
   useMessages,
 } from '@thestralui/core'
 import { clamp, composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
-import { ControlInput } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import { useDirection } from '@thestralui/use-direction'
@@ -60,6 +61,7 @@ import type {
   SliderVerticalProps,
 } from './types'
 
+const iosRangeThumbSize = 28
 const activeSliderMeasureListeners = new Set<Function>()
 let activeSliderMeasureInterval: ReturnType<typeof setInterval> | undefined
 
@@ -114,7 +116,8 @@ function useSlideHandlers(
     { page: number; local: number; position: number } | 'cancelled' | null
   >(null)
   const horizontal = orientation === 'horizontal'
-  const scale = linearScale([0, size], range)
+  const edge = context.iosRange ? Math.min(iosRangeThumbSize / 2, size / 2) : 0
+  const scale = linearScale([edge, size - edge], range)
   // A contact is tied to a physical frame. Once the rail moves or
   // resizes, samples in the previous coordinate system are stale.
   React.useInsertionEffect(() => {
@@ -509,8 +512,9 @@ const SliderThumb = createStyledHOC(
 
     // We cast because index could be `-1` which would return undefined
     const value = context.values[index] as number | undefined
-    const percent =
+    const position =
       value === undefined ? 0 : convertValueToPercentage(value, context.min, context.max)
+    const percent = context.iosRange ? clamp(position, [0, 100]) : position
     // Native range metadata truncates fractional values to integers. Preserve the
     // actual spoken position when that metadata cannot describe the range.
     let valueStyle: 'decimal' | 'percent' | undefined
@@ -595,6 +599,10 @@ const SliderThumb = createStyledHOC(
       horizontal && size
         ? getThumbInBoundsOffset(size, percent, isAndroid ? 1 : orientation.direction)
         : 0
+    if (context.iosRange) {
+      // Keep the complete knob inside both ends of the track, including RTL.
+      inset = (0.5 - percent / 100) * size
+    }
     if (isAndroid && orientation.size > 0) {
       const length = orientation.size
       const position = (percent / 100) * length
@@ -690,6 +698,42 @@ const SliderThumb = createStyledHOC(
  * Slider
  * -----------------------------------------------------------------------------------------------*/
 
+function IOSRangeParts({ scope, count }: { scope?: string; count: number }) {
+  const dark = useThemeScheme() === 'dark'
+  const { orientation } = useSliderContext(scope)
+  return (
+    <>
+      <SliderTrack
+        __scopeSlider={scope}
+        {...(orientation === 'horizontal' ? { height: 4 } : { width: 4 })}
+        borderRadius={2}
+        backgroundColor="#78788033"
+      >
+        <SliderActive
+          __scopeSlider={scope}
+          backgroundColor={dark ? '#0A84FF' : '#007AFF'}
+        />
+      </SliderTrack>
+      {Array.from({ length: count }, (_, index) => (
+        <SliderThumb
+          key={index}
+          __scopeSlider={scope}
+          index={index}
+          size={iosRangeThumbSize}
+          width={iosRangeThumbSize}
+          height={iosRangeThumbSize}
+          circular
+          backgroundColor="#FFFFFF"
+          shadowColor="#000000"
+          shadowOpacity={0.16}
+          shadowRadius={3}
+          shadowOffset={{ width: 0, height: 1 }}
+        />
+      ))}
+    </>
+  )
+}
+
 const SliderComponent = createRefComponent(
   (props: ScopedProps<SliderProps>, forwardedRef) => {
     const {
@@ -740,12 +784,45 @@ const SliderComponent = createRefComponent(
       },
     })
 
+    const platform = !isWeb && shouldRenderNativePlatform(native)
+    const range = values.length > 1
+    const iosRange = platform === 'ios' && range
+    const systemSlider = !!platform && !iosRange
+    const unsupportedGestures = !!(onSlideStart || onSlideMove || onSlideEnd)
+    const customParts =
+      process.env.NODE_ENV !== 'production' &&
+      !!platform &&
+      React.Children.toArray(sliderProps.children).some(
+        (child) =>
+          React.isValidElement<SliderTrackProps>(child) &&
+          !!(child.props.style || child.props.backgroundColor || child.props.borderColor)
+      )
+    React.useEffect(() => {
+      if (process.env.NODE_ENV === 'production') return
+      if (customParts) {
+        console.warn(
+          '[ThestralUI] Native Slider uses platform styling. Omit native for custom tracks and thumbs.'
+        )
+      }
+      if (!systemSlider) return
+      if (platform === 'ios' && !isHorizontal) {
+        console.warn(
+          '[ThestralUI] UISlider only supports a horizontal track. Using horizontal orientation.'
+        )
+      }
+      if (unsupportedGestures) {
+        console.warn(
+          '[ThestralUI] Native Slider delivers onValueChange. Omit native for onSlideStart, onSlideMove and onSlideEnd.'
+        )
+      }
+    }, [systemSlider, platform, isHorizontal, unsupportedGestures, customParts])
+
     // The last partial interval has no additional tick. Clamping a rounded
     // step to the raw maximum would emit an off-grid value. Keep the
     // authored bounds for rendering and continuous gesture coordinates.
     const decimalCount = Math.max(getDecimalCount(min), getDecimalCount(step))
     const lastTick =
-      isAndroid && max > min && step > 0
+      (isAndroid || platform) && max > min && step > 0
         ? Math.min(
             max,
             roundValue(snapValueToStep(max, min, step, 'floor'), decimalCount)
@@ -815,6 +892,11 @@ const SliderComponent = createRefComponent(
       onSlideMove?.(event, value)
     }
 
+    function snappedValue(requested: number) {
+      const snapped = roundValue(snapValueToStep(requested, min, step), decimalCount)
+      return clamp(snapped, [min, lastTick])
+    }
+
     function updateValues(
       value: number | ((previous: number) => number | undefined),
       atIndex: number
@@ -825,8 +907,7 @@ const SliderComponent = createRefComponent(
         }
         const requested = typeof value === 'function' ? value(prevValues[atIndex]) : value
         if (requested === undefined) return prevValues
-        const snapToStep = roundValue(snapValueToStep(requested, min, step), decimalCount)
-        const nextValue = clamp(snapToStep, [min, lastTick])
+        const nextValue = snappedValue(requested)
         const nextValues = getNextSortedValues(prevValues, nextValue, atIndex)
         // Sorting a moving thumb past a locked neighbour changes that
         // neighbour's bound value even when it wasn't the active thumb.
@@ -863,43 +944,76 @@ const SliderComponent = createRefComponent(
       }, index)
     })
 
-    if (!isWeb && shouldRenderNativePlatform(native)) {
+    if (systemSlider) {
+      const { width, height, style } = sliderProps
+      // Coalesce samples at the same step within this binding. The owner's
+      // rendered value can lag the drag, including when the thumb returns to it.
+      let proposed: number | undefined
       return (
-        <>
-          {values.map((current, index) => (
-            <ControlInput
-              key={index}
-              component="Slider"
-              ref={index === 0 ? composedRefs : undefined}
-              label={sliderProps['aria-label'] ?? sliderProps.accessibilityLabel ?? name}
-              testID={index === 0 ? sliderProps.testID : undefined}
-              style={sliderProps.style}
-              disabled={disabled}
-              value={current}
-              min={index > 0 ? values[index - 1] + minStepsBetweenThumbs * step : min}
-              max={
-                index < values.length - 1
-                  ? values[index + 1] - minStepsBetweenThumbs * step
-                  : max
-              }
-              step={step}
-              direction={direction}
-              onChange={(next) => {
-                valueIndexToChangeRef.current = index
-                updateValues(Number(next), index)
-              }}
-            />
-          ))}
-        </>
+        <ControlInput
+          component={range ? 'SliderRange' : 'Slider'}
+          ref={composedRefs}
+          label={sliderProps['aria-label'] ?? sliderProps.accessibilityLabel ?? name}
+          testID={sliderProps.testID}
+          onLayout={sliderProps.onLayout}
+          style={[
+            width != null && { width },
+            height != null && { height },
+            style,
+            { maxWidth: '100%' },
+          ]}
+          disabled={disabled}
+          value={range ? JSON.stringify(values) : (values[0] ?? min)}
+          min={min}
+          max={lastTick}
+          step={step}
+          minStepsBetweenThumbs={range ? minStepsBetweenThumbs : undefined}
+          orientation={isAndroid ? orientation : 'horizontal'}
+          direction={direction}
+          onChange={(next, propose) => {
+            if (!range) {
+              const requested = Number(next)
+              if (!Number.isFinite(requested)) return
+              if (platform === 'ios' && value !== undefined) {
+                const position = snappedValue(requested)
+                if (position === proposed) return
+                proposed = position
+                setValues([position])
+              } else updateValues(requested, 0)
+              return
+            }
+            // Material reports all thumbs in a single edit. Never apply just
+            // one endpoint of a rejected range or a previous field's edit.
+            let positions: unknown
+            try {
+              positions = JSON.parse(String(next))
+            } catch {
+              return
+            }
+            if (
+              !Array.isArray(positions) ||
+              positions.length !== values.length ||
+              !positions.every(Number.isFinite)
+            )
+              return
+            const snapped = positions.map(snappedValue)
+            // Material already filters unchanged native edits. A queued edit
+            // back to the rendered range still supersedes the previous one.
+            if (
+              snapped.every((x, i) => !i || x >= snapped[i - 1]) &&
+              hasMinStepsBetweenValues(snapped, minStepsBetweenThumbs, step)
+            ) {
+              propose?.(JSON.stringify(snapped))
+              setValues(snapped)
+            }
+          }}
+        />
       )
     }
-    if (
-      !guardDrawnControl(
-        'Slider',
-        'same-style Slider',
-        shouldRenderNativePlatform(native) ? 'native' : 'same-style'
-      )
-    )
+    if (iosRange) {
+      if (!guardDrawnControl('SliderRange', 'UIKit has no multi-thumb slider.'))
+        return null
+    } else if (!guardDrawnControl('Slider', 'same-style Slider', 'same-style'))
       return null
     const SliderOriented = isHorizontal ? SliderHorizontal : SliderVertical
 
@@ -912,6 +1026,8 @@ const SliderComponent = createRefComponent(
         valueIndexToChangeRef={valueIndexToChangeRef}
         thumbs={thumbRefs.current}
         androidDrag={androidDrag}
+        iosRange={iosRange}
+        onRangeLayout={iosRange ? sliderProps.onLayout : undefined}
         values={values}
         stepThumb={stepThumb}
         orientation={orientation}
@@ -921,6 +1037,14 @@ const SliderComponent = createRefComponent(
           aria-disabled={disabled}
           data-disabled={disabled ? '' : undefined}
           {...sliderProps}
+          {...(iosRange && {
+            maxWidth: '100%',
+            opacity: disabled ? 0.4 : 1,
+            ...(isHorizontal
+              ? { height: sliderProps.height ?? 44, alignSelf: 'stretch' as const }
+              : { width: sliderProps.width ?? 44, height: sliderProps.height ?? 160 }),
+            children: <IOSRangeParts scope={props.__scopeSlider} count={values.length} />,
+          })}
           dir={isHorizontal ? direction : sliderProps.dir}
           ref={composedRefs as any}
           min={min}

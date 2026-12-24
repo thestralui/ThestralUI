@@ -1,6 +1,11 @@
 import { useContext } from 'react'
 import { createStyledContext } from '../helpers/createStyledContext'
-import type { ComponentContextI } from '../types'
+import type { ComponentContextI, ThestralUIElement } from '../types'
+
+// Owned by the presenter, outside the public provider configuration.
+type ComponentContextValue = ComponentContextI & {
+  nativeOverlayRoot?: React.RefObject<ThestralUIElement | null>
+}
 
 const componentContextKeys = [
   'disableSSR',
@@ -15,7 +20,7 @@ const componentContextKeys = [
 ] as const
 
 export const ComponentContext = createStyledContext<
-  ComponentContextI,
+  ComponentContextValue,
   (typeof componentContextKeys)[number]
 >(
   {

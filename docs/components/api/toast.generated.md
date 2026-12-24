@@ -10,7 +10,7 @@
 | `expand?` | `boolean \| undefined` |
 | `gap?` | `number \| undefined` |
 | `icons?` | `ToastIcons \| undefined` |
-| `native?` | `boolean \| undefined` |
+| `native?` | `NativeValue \| undefined` |
 | `notificationOptions?` | `NotificationOptions \| undefined` |
 | `position?` | `ToastPosition \| undefined` |
 | `reducedMotion?` | `boolean \| undefined` |

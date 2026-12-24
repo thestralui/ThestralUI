@@ -47,15 +47,17 @@ Inherits [thestralui:View](base-view.generated.md).
 | `formMethod?` | `string \| undefined` |
 | `formNoValidate?` | `boolean \| undefined` |
 | `formTarget?` | `string \| undefined` |
-| `icon?` | `Element \| FunctionComponent<{ color?: any; size?: any; }> \| ((props: { color?: any; size?: any; }) => ReactNode) \| null \| undefined` |
-| `iconAfter?` | `Element \| FunctionComponent<{ color?: any; size?: any; }> \| ((props: { color?: any; size?: any; }) => ReactNode) \| null \| undefined` |
+| `icon?` | `"left" \| "right" \| Element \| "check" \| "close" \| "down" \| "minus" \| "more" \| "plus" \| "up" \| FunctionComponent<{ color?: any; size?: any; }> \| ((props: { color?: any; size?: any; }) => ReactNode) \| null \| undefined` |
+| `iconAfter?` | `"left" \| "right" \| Element \| "check" \| "close" \| "down" \| "minus" \| "more" \| "plus" \| "up" \| FunctionComponent<{ color?: any; size?: any; }> \| ((props: { color?: any; size?: any; }) => ReactNode) \| null \| undefined` |
 | `iconSize?` | `number \| undefined` |
 | `lineHeight?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"lineHeight"> \| undefined>` |
 | `maxFontSizeMultiplier?` | `number \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `noTextWrap?` | `boolean \| undefined` |
 | `numberOfLines?` | `FlatStyleValue<number \| "unset" \| undefined>` |
 | `scaleIcon?` | `number \| undefined` |
 | `size?` | `ButtonSize \| undefined` |
+| `systemImage?` | `string \| undefined` |
 | `textAlign?` | `FlatStyleValue<"left" \| "right" \| "start" \| "end" \| "unset" \| "center" \| "auto" \| "justify" \| undefined>` |
 | `textDecoration?` | `FlatStyleValue<string \| undefined>` |
 | `textDecorationColor?` | `FlatStyleValue<number \| NativeColorValue \| GetThemeValueForKey<"textDecorationColor"> \| null \| undefined>` |
@@ -71,7 +73,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `title?` | `string \| undefined` |
 | `type?` | `"button" \| "reset" \| "submit" \| undefined` |
 | `value?` | `string \| number \| readonly string[] \| undefined` |
-| `variant?` | `FlatStyleValue<NonNullable<"outlined" \| "quiet" \| "soft" \| undefined>> \| undefined` |
+| `variant?` | `FlatStyleValue<NonNullable<"text" \| "filled" \| "bordered" \| "destructive" \| "glass" \| "outlined" \| "plain" \| "quiet" \| "soft" \| "tinted" \| undefined>> \| undefined` |
 | `writingDirection?` | `FlatStyleValue<"ltr" \| "rtl" \| "unset" \| "auto" \| undefined>` |
 | Excluded inherited properties | `download`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
@@ -84,7 +86,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `circular?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `disabled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<ButtonSize \| undefined>> \| undefined` |
-| `variant?` | `FlatStyleValue<NonNullable<"outlined" \| "quiet" \| "soft" \| undefined>> \| undefined` |
+| `variant?` | `FlatStyleValue<NonNullable<"text" \| "filled" \| "bordered" \| "destructive" \| "glass" \| "outlined" \| "plain" \| "quiet" \| "soft" \| "tinted" \| undefined>> \| undefined` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
 ## `thestralui:Button.Text`, `thestralui:ButtonText`

@@ -1,4 +1,4 @@
-import type { GetProps, ThestralUIElement } from '@thestralui/core';
+import type { GetProps, NativeValue, ThestralUIElement } from '@thestralui/core';
 import { SizableText } from '@thestralui/text';
 import * as React from 'react';
 import type { SwipeDirection } from './types.js';
@@ -77,10 +77,10 @@ export interface ToastRootProps {
      */
     reducedMotion?: boolean;
     /**
-     * Uses Material Snackbar on Android and the optional Burnt host on iOS.
+     * Uses Android Toast for titles, Material Snackbar for actions or descriptions, and Burnt on iOS.
      * @default false
      */
-    native?: boolean;
+    native?: NativeValue;
     /**
      * Options for Burnt toasts on iOS
      */

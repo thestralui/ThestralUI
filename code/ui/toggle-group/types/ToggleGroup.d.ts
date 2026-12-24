@@ -1,5 +1,5 @@
 import { RovingFocusGroup } from '@thestralui/roving-focus';
-import type { GetProps, ThestralUIElement } from '@thestralui/web';
+import type { GetProps, NativeValue, RNViewProps, ThestralUIElement } from '@thestralui/web';
 import React from 'react';
 import type { ToggleProps } from './Toggle.js';
 import { ToggleFrame } from './Toggle.js';
@@ -60,6 +60,8 @@ declare const ToggleGroupFrame: import("@thestralui/web").ThestralUIComponent<im
     orientation?: "horizontal" | "vertical" | undefined;
 }, import("@thestralui/web").StaticConfigPublic>;
 type ToggleGroupImplExtraProps = {
+    native?: NativeValue;
+    onLayout?: RNViewProps['onLayout'];
     orientation?: 'horizontal' | 'vertical';
     rovingFocus?: boolean;
     dir?: RovingFocusGroupProps['dir'];

@@ -133,14 +133,26 @@ struct ControlTypography: Equatable {
 
 extension UIButton {
   /// Only expressly requested typography changes the system text attributes.
-  func glassConfiguration(prominent: Bool, filled: Bool = false, filterChip: Bool = false,
+  func glassConfiguration(prominent: Bool, filled: Bool = false, filterChip: Bool = false, variant: String? = nil,
                           tint: UIColor?, foreground: UIColor?, typography: ControlTypography? = nil,
                           category: UIContentSizeCategory? = nil) -> Configuration {
     var configuration: Configuration
-    if filterChip {
+    if variant == "bordered" {
+      configuration = .plain()
+      configuration.background.strokeWidth = PlatformLayout.buttonOutlineWidth
+      // A nil stroke resolves against the live tint, including UIKit dimming.
+      configuration.background.strokeColor = tint
+    } else if variant == "plain" {
+      configuration = .plain()
+    } else if variant == "tinted" {
+      configuration = .tinted()
+    } else if variant == "destructive" {
+      configuration = .filled()
+      configuration.baseBackgroundColor = .systemRed
+    } else if filterChip {
       configuration = .tinted()
       configuration.buttonSize = .small
-    } else if filled {
+    } else if filled || variant == "filled" {
       configuration = .filled()
     } else {
       #if compiler(>=6.2)

@@ -4,11 +4,13 @@
 
 | Property | Type |
 | --- | --- |
+| `cancelable?` | `boolean \| undefined` |
 | `children?` | `ReactNode` |
 | `defaultOpen?` | `boolean \| undefined` |
 | `disableRemoveScroll?` | `boolean \| undefined` |
 | `keepChildrenMounted?` | `boolean \| undefined` |
 | `modal?` | `boolean \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `onAnimationComplete?` | `((info: { open: boolean; }) => void) \| undefined` |
 | `onOpenChange?` | `((open: boolean) => void) \| undefined` |
 | `open?` | `boolean \| undefined` |
@@ -130,6 +132,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `adaptScope?` | `string \| undefined` |
+| `cancelable?` | `boolean \| undefined` |
 | `children?` | `ReactNode` |
 | `contentId?` | `string \| undefined` |
 | `contentRef?` | `RefObject<ThestralUIElement \| null> \| undefined` |
@@ -141,6 +144,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `hasPresentParts?` | `boolean \| undefined` |
 | `keepChildrenMounted?` | `boolean \| undefined` |
 | `modal?` | `boolean \| undefined` |
+| `native?` | `boolean \| undefined` |
 | `onAnimationComplete?` | `((info: { open: boolean; }) => void) \| undefined` |
 | `onOpenChange?` | `((open: boolean) => void) \| undefined` |
 | `onOpenToggle?` | `(() => void) \| undefined` |

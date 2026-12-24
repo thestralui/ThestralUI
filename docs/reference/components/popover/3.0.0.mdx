@@ -143,8 +143,8 @@ Contains every component for the popover.
     },
     {
       name: 'native',
-      type: 'boolean',
-      description: `Request a platform presentation. With the ThestralUI Glass module installed, UIKit anchors the popover on iPad and adapts it to a sheet at compact widths. A controlled Popover reports a swipe or outside tap through onOpenChange.`,
+      type: 'NativeValue',
+      description: `Pass true, a platform name or an array of platforms. With Glass linked, UIKit anchors the popover at regular widths and adapts to a sheet at compact widths. Android uses a centered Material 3 dialog window with scrollable React content. Web uses an anchored panel or compact sheet. Omit native for the styled Popover. The system reports dismissal through onOpenChange. Use disableDismissable to lock outside taps and Android Back.`,
     },
     {
       name: 'anchorID',
@@ -283,6 +283,14 @@ see [Stacks](/docs/components/stacks).
 
 Extends PopperContent which extends a YStack (see
 [Stacks](/docs/components/stacks)). Used to display the content of the popover.
+
+On mobile with `native`, style the React body through `Popover.Content`.
+The OS positions the window and manages focus and dismissal. Use
+`disableDismissable` and `onOpenChange` on the root. The system presentation
+ignores `trapFocus`, `disableFocusScope`, `onOpenAutoFocus`, `onCloseAutoFocus`,
+`onEscapeKeyDown`, `onPointerDownOutside`, `onFocusOutside`, `onInteractOutside`,
+`animatePosition` and `enableRemoveScroll`. Passing these props warns in
+development. Omit `native` for custom focus or positioning behavior.
 
 <PropsTable
   data={[

@@ -12,6 +12,14 @@ export function App() {
       <Button id="smoke-button" onPress={() => setCount((c) => c + 1)}>
         <Button.Text>pressed {count}</Button.Text>
       </Button>
+      <Button
+        id="symbol-button"
+        native
+        icon="check"
+        iconAfter={<span data-icon="after" />}
+      >
+        Save
+      </Button>
     </YStack>
   )
 }

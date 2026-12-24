@@ -6,6 +6,7 @@ enum PlatformLayout {
   static let minimumFittingDimension: CGFloat = 1
   static let segmentSelectionClearance: CGFloat = 3
   static let buttonImageGap: CGFloat = 5
+  static let buttonOutlineWidth: CGFloat = 1
   static let directionalDisclosureXHeight: CGFloat = 0.8
   static let roundedButtonRadius: CGFloat = 12
   static let listRowEstimate: CGFloat = 48

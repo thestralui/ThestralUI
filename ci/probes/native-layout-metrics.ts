@@ -6,6 +6,7 @@ const apple = { minimumHitTarget: 44, minimumFittingDimension: 1 }
 const glass = {
   segmentSelectionClearance: 3,
   buttonImageGap: 5,
+  buttonOutlineWidth: 1,
   directionalDisclosureXHeight: 0.8,
   roundedButtonRadius: 12,
   listRowEstimate: 48,
@@ -49,6 +50,8 @@ const material = {
   zero: 0,
   minimumFittingDimension: 1,
   minimumHitTarget: 48,
+  largeButtonTarget: 56,
+  extraLargeButtonTarget: 64,
   listItemInset: 16,
   twoLineListHeight: 72,
   cardContentInset: 16,

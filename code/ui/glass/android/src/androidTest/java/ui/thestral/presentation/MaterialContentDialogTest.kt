@@ -1,0 +1,184 @@
+package ui.thestral.presentation
+
+import android.graphics.drawable.InsetDrawable
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.ScrollView
+import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.FragmentActivity
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.shape.MaterialShapeDrawable
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MaterialContentDialogTest {
+  @Test fun closingAndReopeningInOneFrameReportsTheNewViewportAtTheSameSize() {
+    ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
+      val first = CountDownLatch(1)
+      val reopened = CountDownLatch(1)
+      val sizes = mutableListOf<Pair<Int, Int>>()
+      var dismissed = 0
+      lateinit var body: View
+      lateinit var window: MaterialDialogWindow
+      scenario.onActivity { activity ->
+        body = View(activity).apply { minimumHeight = 80 }
+        window = MaterialDialogWindow(body, { error("Unexpected cancellation") }, { dismissed++ }) { w, h ->
+          sizes.add(w to h)
+          if (dismissed == 0) first.countDown() else reopened.countDown()
+        }
+        window.update(activity, open = true, dark = false, cancelable = true, outside = true)
+      }
+      try {
+        assertTrue(first.await(5, TimeUnit.SECONDS))
+        scenario.onActivity { activity ->
+          assertTrue(body.isShown)
+          window.update(activity, open = false, dark = false, cancelable = true, outside = true)
+          window.update(activity, open = true, dark = false, cancelable = true, outside = true)
+        }
+        assertTrue("Missing enter completion on reopen", reopened.await(5, TimeUnit.SECONDS))
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        scenario.onActivity {
+          assertEquals(sizes.first(), sizes.last())
+          assertEquals(1, dismissed)
+          assertTrue(body.isShown)
+        }
+      } finally {
+        scenario.onActivity { window.detach() }
+      }
+    }
+  }
+
+  @Test fun closingBeforeAttachmentOrAfterDetachmentReportsExactlyOneRemovalPerRequest() {
+    ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
+      scenario.onActivity { activity ->
+        val body = View(activity)
+        var dismissed = 0
+        val window = MaterialDialogWindow(body, { error("Unexpected cancellation") }, { dismissed++ }) { _, _ -> }
+        fun request(open: Boolean, attached: Boolean = false) {
+          window.update(if (attached) activity else null, open, dark = true, cancelable = false, outside = false)
+        }
+        request(false)
+        assertEquals(0, dismissed)
+        request(true)
+        request(true)
+        request(false)
+        request(false, attached = true)
+        assertEquals(1, dismissed)
+        assertFalse(body.isAttachedToWindow)
+        request(true, attached = true)
+        assertTrue(body.parent != null)
+        window.detach()
+        assertEquals(1, dismissed)
+        request(false)
+        request(false)
+        assertEquals(2, dismissed)
+        assertTrue(body.parent == null)
+      }
+    }
+  }
+
+  @Test fun dialogUsesTheMaterialSurfaceAndBoundsChangingContent() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
+      lateinit var body: View
+      lateinit var dialog: AlertDialog
+      var width = 0
+      var height = 0
+      scenario.onActivity { activity ->
+        val context = activity.materialTheme(false)
+        body = View(context).apply { minimumHeight = 80 }
+        dialog = createMaterialContentDialog(context, body) { w, h -> width = w; height = h }
+        showMaterialAlert(dialog, activity.window.decorView)
+      }
+      try {
+        runner.waitForIdleSync()
+        scenario.onActivity { activity ->
+          val window = requireNotNull(dialog.window)
+          val background = window.decorView.background as InsetDrawable
+          assertTrue(background.drawable is MaterialShapeDrawable)
+          assertTrue(window.attributes.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND != 0)
+          assertEquals(80, body.height)
+          assertEquals(width, body.width)
+          assertTrue(width in 1..activity.window.decorView.width)
+          body.minimumHeight = activity.window.decorView.height * 2
+        }
+        runner.waitForIdleSync()
+        scenario.onActivity { activity ->
+          val viewport = body.parent as ScrollView
+          assertTrue(height in 81..activity.window.decorView.height)
+          assertEquals(height, viewport.height)
+          assertEquals(width, viewport.width)
+          assertTrue(viewport.canScrollVertically(1))
+          assertTrue(body.height > viewport.height)
+        }
+      } finally {
+        scenario.onActivity { dialog.dismiss() }
+      }
+    }
+  }
+
+  @Suppress("DEPRECATION")
+  @Test fun backDismissesOnlyTheTopWindowAndHonoursTheParentsLock() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
+      lateinit var parent: AlertDialog
+      lateinit var child: AlertDialog
+      lateinit var trigger: Button
+      scenario.onActivity { activity ->
+        val context = activity.materialTheme(true)
+        trigger = Button(context).apply { text = "Details"; isFocusableInTouchMode = true }
+        parent = createMaterialContentDialog(context, trigger) { _, _ -> }
+        parent.configureContentDismissal(cancelable = false, outside = true)
+        showMaterialAlert(parent, activity.window.decorView)
+      }
+      try {
+        runner.waitForIdleSync()
+        scenario.onActivity { activity ->
+          assertTrue(trigger.requestFocus())
+          val context = activity.materialTheme(true)
+          child = createMaterialContentDialog(context, Button(context)) { _, _ -> }
+          child.configureContentDismissal(cancelable = true, outside = false)
+          showMaterialAlert(child, activity.window.decorView)
+        }
+        try {
+          runner.waitForIdleSync()
+          scenario.onActivity {
+            val now = SystemClock.uptimeMillis()
+            val outside = MotionEvent.obtain(now, now, MotionEvent.ACTION_OUTSIDE, -1f, -1f, 0)
+            try {
+              child.onTouchEvent(outside)
+              assertTrue(child.isShowing)
+              child.onBackPressed()
+              assertFalse(child.isShowing)
+              parent.onTouchEvent(outside)
+              parent.onBackPressed()
+              assertTrue(parent.isShowing)
+            } finally {
+              outside.recycle()
+            }
+          }
+          runner.waitForIdleSync()
+          scenario.onActivity {
+            assertSame(trigger, parent.currentFocus)
+            parent.configureContentDismissal(cancelable = true, outside = true)
+            parent.onBackPressed()
+            assertFalse(parent.isShowing)
+          }
+        } finally {
+          scenario.onActivity { child.dismiss() }
+        }
+      } finally {
+        scenario.onActivity { parent.dismiss() }
+      }
+    }
+  }
+}

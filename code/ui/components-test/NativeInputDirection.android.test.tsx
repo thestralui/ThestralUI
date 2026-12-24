@@ -1,0 +1,1 @@
+import './NativeInputDirection.native.test'

@@ -3,4 +3,5 @@
 [. types] types/index.d.ts
 DirectionProvider = DirectionProvider: React.FC<DirectionProviderProps>
 Provider = Provider: React.FC<DirectionProviderProps>
-useDirection = export declare function useDirection(localDir?: Direction, fallback?: Direction): Direction;
+useDirection = export declare function useDirection(localDir: Direction | undefined, fallback: null): Direction | undefined;
+export declare function useDirection(localDir?: Direction, fallback?: Direction): Direction;

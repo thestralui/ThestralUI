@@ -1,0 +1,465 @@
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import {
+  createThestralUI,
+  getNativeCapabilities,
+  Theme,
+  ThestralUIProvider,
+  View,
+} from '@thestralui/core'
+import { Dialog, type DialogProps } from '@thestralui/dialog'
+import { getPortal } from '@thestralui/native'
+import { Popover } from '@thestralui/popover'
+import { Portal, PortalHost, PortalItem, PortalProvider } from '@thestralui/portal'
+import { Dialog as StyledDialog, Popover as StyledPopover } from 'thestralui'
+import type { ReactNode } from 'react'
+import {
+  act,
+  create,
+  type ReactTestInstance,
+  type ReactTestRenderer,
+} from 'react-test-renderer'
+import { expect, onTestFinished, test, vi } from 'vitest'
+import { isNativeHost } from './nativeRendererHost'
+
+const events = vi.hoisted(() => ({
+  focus: vi.fn(),
+  back: vi.fn(() => ({ remove() {} })),
+}))
+vi.mock('react-native', async (load) => {
+  const rn = await load<typeof import('react-native')>()
+  return {
+    ...rn,
+    Platform: { ...rn.Platform, OS: process.env.TEST_NATIVE_PLATFORM ?? 'ios' },
+    useWindowDimensions: () => ({ width: 390, height: 844, scale: 3, fontScale: 1 }),
+    AccessibilityInfo: { ...rn.AccessibilityInfo, sendAccessibilityEvent: events.focus },
+    BackHandler: { addEventListener: events.back },
+  }
+})
+
+const config = createThestralUI(getDefaultThestralUIConfig('native'))
+const android = getNativeCapabilities().platform === 'android'
+const host = android ? 'MaterialDialogView' : 'PresentationContentView'
+const other = android ? 'ios' : 'android'
+const launcher = { focus() {} }
+
+async function mount(element: ReactNode) {
+  let tree!: ReactTestRenderer
+  const scene = (children: ReactNode) => (
+    <ThestralUIProvider config={config}>
+      <PortalProvider shouldAddRootHost>
+        <View testID="card" width={160}>
+          {children}
+        </View>
+      </PortalProvider>
+    </ThestralUIProvider>
+  )
+  events.focus.mockClear()
+  events.back.mockClear()
+  onTestFinished(async () => {
+    await act(async () => tree?.unmount())
+  })
+  await act(async () => {
+    tree = create(scene(element), {
+      createNodeMock: ({ props }) =>
+        (props as { testID?: string }).testID === 'launcher' ? launcher : null,
+    })
+  })
+  return {
+    hosts: () => tree.root.findAll((node) => isNativeHost(node, host)),
+    byId: (id: string) =>
+      tree.root.findAll(
+        (node) => typeof node.type === 'string' && node.props.testID === id
+      ),
+    update: async (next: ReactNode) => {
+      await act(async () => tree.update(scene(next)))
+    },
+  }
+}
+
+function dialog(props: DialogProps) {
+  return (
+    <Dialog {...props}>
+      <Dialog.Trigger testID="launcher" />
+      <Dialog.Portal>
+        <Dialog.Overlay testID="drawn-overlay" />
+        <Dialog.Content testID="panel" aria-label="Edit trip">
+          <View testID="editor" />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog>
+  )
+}
+
+function requestClose(window: ReactTestInstance) {
+  if (android) {
+    window.props.onRequestClose()
+    window.props.onDismiss()
+  } else {
+    window.props.onRemoved({ nativeEvent: { interactive: true } })
+  }
+}
+
+test.each([undefined, other] as const)(
+  'Dialog native=%s keeps the drawn overlay and content',
+  async (native) => {
+    const app = await mount(dialog({ native, defaultOpen: true }))
+    expect(app.hosts()).toHaveLength(0)
+    expect(app.byId('editor')).toHaveLength(1)
+    expect(app.byId('drawn-overlay')).toHaveLength(1)
+  }
+)
+
+test.each([undefined, other] as const)(
+  'Popover native=%s keeps its in-app content',
+  async (native) => {
+    const app = await mount(
+      <Popover native={native} defaultOpen>
+        <Popover.Trigger testID="launcher" />
+        <Popover.Content>
+          <View testID="editor" />
+        </Popover.Content>
+      </Popover>
+    )
+    expect(app.hosts()).toHaveLength(0)
+    expect(app.byId('editor')).toHaveLength(1)
+  }
+)
+
+test('native non-modal requests warn and use the registered modal presentation', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  onTestFinished(() => {
+    warn.mockRestore()
+  })
+  const app = await mount(dialog({ native: true, modal: false, defaultOpen: true }))
+  expect(warn).toHaveBeenCalledWith(
+    expect.stringContaining('Dialog native always presents modally')
+  )
+  expect(app.hosts()).toHaveLength(1)
+  expect(app.byId('drawn-overlay')).toHaveLength(0)
+})
+
+test('mobile presentations warn for unsupported content props and accept stock frames', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  onTestFinished(() => {
+    warn.mockRestore()
+  })
+  const app = await mount(
+    <StyledDialog native defaultOpen>
+      <StyledDialog.Content>
+        <View padding={8} />
+      </StyledDialog.Content>
+    </StyledDialog>
+  )
+  await app.update(
+    <StyledPopover native defaultOpen anchorID="source">
+      <StyledPopover.Content padding={8}>
+        <View />
+      </StyledPopover.Content>
+    </StyledPopover>
+  )
+  expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('native presentation'))
+  await app.update(
+    <Dialog native defaultOpen>
+      <Dialog.Content bordered onEscapeKeyDown={vi.fn()} onOpenAutoFocus={vi.fn()}>
+        <View />
+      </Dialog.Content>
+    </Dialog>
+  )
+  expect(warn).toHaveBeenCalledWith(
+    expect.stringMatching(/Dialog\.Content.*onOpenAutoFocus.*onEscapeKeyDown.*bordered/)
+  )
+  await app.update(
+    <Popover native defaultOpen anchorID="source">
+      <Popover.Content onCloseAutoFocus={false} onInteractOutside={vi.fn()}>
+        <View />
+      </Popover.Content>
+    </Popover>
+  )
+  expect(warn).toHaveBeenCalledWith(
+    expect.stringMatching(/Popover\.Content.*onCloseAutoFocus.*onInteractOutside/)
+  )
+  expect(app.hosts()).toHaveLength(1)
+})
+
+test.each(['Dialog', 'Popover'])(
+  '%s uses one bounded system window from a 160 px card',
+  async (name) => {
+    const app = await mount(
+      name === 'Dialog' ? (
+        dialog({ native: ['mobile'], defaultOpen: true })
+      ) : (
+        <Popover native defaultOpen anchorID="source" disableDismissable>
+          <Popover.Content testID="panel">
+            <View testID="editor" />
+          </Popover.Content>
+        </Popover>
+      )
+    )
+    expect(app.hosts()).toHaveLength(1)
+    const window = () => app.hosts()[0]
+    expect(window().props.open).toBe(true)
+    if (android) {
+      expect(window().props.cancelable).toBe(name === 'Dialog')
+      expect(window().props.dismissOnTouchOutside).toBe(name === 'Dialog')
+    } else {
+      expect(window().props.kind).toBe(name === 'Dialog' ? 'sheet' : 'popover')
+      expect(window().props.prefersFormSheet).toBe(name === 'Dialog')
+      expect(window().props.dismissOnOverlayPress).toBe(name === 'Dialog')
+      if (name === 'Dialog') expect(window().props.snapPoints).toEqual([{ type: 'fit' }])
+    }
+    expect(app.byId('editor')).toHaveLength(1)
+    expect(app.byId('drawn-overlay')).toHaveLength(0)
+    expect(events.back).not.toHaveBeenCalled()
+    let frame = window().parent!
+    while (typeof frame.type !== 'string') frame = frame.parent!
+    const frameStyle = Object.assign({}, ...[frame.props.style].flat(Infinity))
+    expect(frameStyle).toMatchObject({ position: 'absolute', overflow: 'hidden' })
+    expect(frameStyle.width).toBeLessThanOrEqual(160)
+    for (const width of [160, 126]) {
+      await act(async () => {
+        window().props.onViewport({ nativeEvent: { width, height: 132 } })
+      })
+      const body = window().findAll(
+        (node) => typeof node.type === 'string' && node.props.collapsable === false
+      )[0]
+      expect(body.props.style.width).toBe(width)
+      expect(window().props.style.width).toBe(width)
+      if (android) expect(body.props.style.maxHeight).toBeUndefined()
+    }
+  }
+)
+
+test('a controlled dismissal can be declined without losing the editor or returning focus', async () => {
+  const change = vi.fn()
+  const props = { native: true, open: true, onOpenChange: change }
+  const app = await mount(dialog(props))
+  const original = app.byId('editor')[0]
+  await act(async () => {
+    requestClose(app.hosts()[0])
+  })
+  expect(change).toHaveBeenCalledExactlyOnceWith(false)
+  expect(app.hosts()[0].props).toMatchObject({ open: true, revision: 1 })
+  expect(app.byId('editor')[0]).toBe(original)
+  expect(events.focus).not.toHaveBeenCalled()
+  await app.update(dialog({ ...props, open: false }))
+  expect(app.byId('editor')[0]).toBe(original)
+  expect(events.focus).not.toHaveBeenCalled()
+  await act(async () => {
+    const window = app.hosts()[0]
+    if (android) window.props.onDismiss()
+    else window.props.onRemoved({ nativeEvent: { interactive: false } })
+  })
+  expect(app.hosts()).toHaveLength(0)
+  expect(events.focus).toHaveBeenCalledExactlyOnceWith(launcher, 'focus')
+})
+
+test('native content keeps the accessible title and its trigger relationship', async () => {
+  const app = await mount(
+    <Dialog native defaultOpen>
+      <Dialog.Trigger testID="launcher" />
+      <Dialog.Content testID="panel">
+        <Dialog.Title testID="heading">Edit trip</Dialog.Title>
+      </Dialog.Content>
+    </Dialog>
+  )
+  const panel = app.byId('panel')[0].props
+  const trigger = app.byId('launcher')[0]
+  const title = app.byId('heading')[0].props
+  expect(panel.role).toBe('dialog')
+  expect(panel.accessibilityViewIsModal).toBe(true)
+  expect(title.nativeID ?? title.id).toBeTruthy()
+  expect(panel.nativeID ?? panel.id).toBeTruthy()
+  expect([panel.accessibilityLabelledBy ?? panel['aria-labelledby']].flat()).toEqual([
+    title.nativeID ?? title.id,
+  ])
+  expect(
+    trigger.props.accessibilityState?.expanded ?? trigger.props['aria-expanded']
+  ).toBe(true)
+  // The native view maps expanded state, while the trigger frame owns aria-controls.
+  let frame: ReactTestInstance | null = trigger
+  while (frame && !frame.props['aria-controls']) frame = frame.parent
+  expect(frame?.props['aria-controls']).toBe(panel.nativeID ?? panel.id)
+})
+
+test('a nested native dialog dismisses independently while its parent remains locked', async () => {
+  const outer = vi.fn()
+  const inner = vi.fn()
+  const app = await mount(
+    <Dialog native defaultOpen cancelable={false} onOpenChange={outer}>
+      <Dialog.Content>
+        <View testID="parent" />
+        {dialog({ native: true, defaultOpen: true, onOpenChange: inner })}
+      </Dialog.Content>
+    </Dialog>
+  )
+  expect(app.hosts()).toHaveLength(2)
+  const parent = app.hosts()[0]
+  expect(parent.props).toMatchObject(
+    android
+      ? { cancelable: false, dismissOnTouchOutside: false }
+      : { dismissible: false, dismissOnOverlayPress: false }
+  )
+  await act(async () => {
+    requestClose(app.hosts()[1])
+  })
+  expect(inner).toHaveBeenCalledExactlyOnceWith(false)
+  expect(outer).not.toHaveBeenCalled()
+  expect(app.hosts()).toHaveLength(1)
+  expect(app.hosts()[0]).toBe(parent)
+  expect(app.byId('parent')).toHaveLength(1)
+  expect(app.byId('editor')).toHaveLength(0)
+  expect(events.focus).toHaveBeenCalledExactlyOnceWith(launcher, 'focus')
+})
+
+test('a nested open cancelled before the first viewport releases its presence exactly once', async () => {
+  const changed = vi.fn()
+  const completed = vi.fn()
+  const scene = (open: boolean) => (
+    <Dialog native defaultOpen>
+      <Dialog.Content>
+        {dialog({
+          native: true,
+          open,
+          onOpenChange: changed,
+          onAnimationComplete: completed,
+        })}
+      </Dialog.Content>
+    </Dialog>
+  )
+  const app = await mount(scene(true))
+  const [parent, child] = app.hosts()
+  expect(child.props.open).toBe(true)
+  await app.update(scene(false))
+  expect(child.props.open).toBe(false)
+  expect(completed).not.toHaveBeenCalled()
+  expect(events.focus).not.toHaveBeenCalled()
+  await act(async () => {
+    if (android) child.props.onDismiss()
+    else child.props.onRemoved({ nativeEvent: { interactive: false } })
+  })
+  await app.update(scene(false))
+  expect(app.hosts()).toHaveLength(1)
+  expect(app.hosts()[0]).toBe(parent)
+  expect(app.byId('editor')).toHaveLength(0)
+  expect(changed).not.toHaveBeenCalled()
+  expect(completed).toHaveBeenCalledExactlyOnceWith({ open: false })
+  expect(events.focus).toHaveBeenCalledExactlyOnceWith(launcher, 'focus')
+})
+
+test('the dialog surface follows local themes and preserves authored frame styles', async () => {
+  const scene = (theme?: 'light' | 'dark') => (
+    <Theme name="dark">
+      <StyledDialog native defaultOpen>
+        <StyledDialog.Content
+          theme={theme}
+          testID="frame"
+          width={124}
+          padding={12}
+          gap={6}
+          backgroundColor="#123456"
+          style={{ minHeight: 36 }}
+        >
+          <View />
+        </StyledDialog.Content>
+      </StyledDialog>
+    </Theme>
+  )
+  const app = await mount(scene())
+  for (const scheme of ['dark', 'light', 'dark'] as const) {
+    expect(app.hosts()[0].props).toMatchObject(
+      android ? { dark: scheme === 'dark' } : { appearance: scheme }
+    )
+    const frame = app.byId('frame')[0]
+    const style = Object.assign({}, ...[frame.props.style].flat(Infinity))
+    expect(style).toMatchObject({
+      width: 124,
+      minHeight: 36,
+      gap: 6,
+      paddingTop: 12,
+      paddingBottom: 12,
+      paddingLeft: 12,
+      paddingRight: 12,
+      backgroundColor: '#123456',
+    })
+    await app.update(scene(scheme === 'dark' ? 'light' : 'dark'))
+  }
+})
+
+test('dialog portals target their own window, including named hosts and nested dialogs', async () => {
+  const app = await mount(
+    <>
+      <Portal>
+        <View testID="app-overlay" />
+      </Portal>
+      <Dialog native defaultOpen>
+        <Dialog.Content>
+          <Portal accessibilityViewIsModal>
+            <View testID="outer-overlay" />
+          </Portal>
+          <PortalHost name="custom" />
+          <PortalItem hostName="custom">
+            <View testID="named-overlay" />
+          </PortalItem>
+          <Dialog native defaultOpen>
+            <Dialog.Content>
+              <PortalItem hostName="root">
+                <View testID="inner-overlay" />
+              </PortalItem>
+            </Dialog.Content>
+          </Dialog>
+        </Dialog.Content>
+      </Dialog>
+    </>
+  )
+  const [outer, inner] = app.hosts()
+  expect(app.byId('app-overlay')).toHaveLength(1)
+  expect(outer.findAllByProps({ testID: 'app-overlay' })).toHaveLength(0)
+  for (const id of ['outer-overlay', 'named-overlay']) {
+    expect(app.byId(id)).toHaveLength(1)
+    expect(outer.findAllByProps({ testID: id })).toContain(app.byId(id)[0])
+    expect(inner.findAllByProps({ testID: id })).toHaveLength(0)
+  }
+  expect(app.byId('inner-overlay')).toHaveLength(1)
+  expect(inner.findAllByProps({ testID: 'inner-overlay' })).toContain(
+    app.byId('inner-overlay')[0]
+  )
+})
+
+test('teleport uses distinct root names for the presenter and each modal window', async () => {
+  const previous = getPortal().state
+  vi.stubGlobal('__thestralui_teleport', {
+    Portal: 'TeleportItem',
+    PortalHost: 'TeleportHost',
+  })
+  getPortal().set({ enabled: true, type: 'teleport' })
+  onTestFinished(() => {
+    getPortal().set(previous)
+    vi.unstubAllGlobals()
+  })
+  const app = await mount(
+    <Dialog native defaultOpen>
+      <Dialog.Content>
+        <Portal>
+          <View />
+        </Portal>
+        <Dialog native defaultOpen>
+          <Dialog.Content>
+            <PortalItem hostName="root">
+              <View />
+            </PortalItem>
+          </Dialog.Content>
+        </Dialog>
+      </Dialog.Content>
+    </Dialog>
+  )
+  const [outer, inner] = app.hosts()
+  const hostNames = outer
+    .findAllByType('TeleportHost' as never)
+    .map((node) => node.props.name)
+  expect(new Set(['root', ...hostNames]).size).toBe(3)
+  const child = inner.findByType('TeleportHost' as never).props.name
+  expect(inner.findByType('TeleportItem' as never).props.hostName).toBe(child)
+  const [parentItem, childItem] = outer.findAllByType('TeleportItem' as never)
+  expect(parentItem.props.hostName).toBe(hostNames.find((name) => name !== child))
+  expect(childItem.props.hostName).toBe(child)
+})

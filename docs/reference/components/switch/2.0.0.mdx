@@ -144,12 +144,12 @@ function MySwitch({ defaultChecked, onCheckedChange, ...props }) {
     {
       name: 'native',
       type: 'NativeValue<"mobile" | "ios" | "android">',
-      description: `Render to a native switch. (Not supported on web)`,
+      description: `Render UISwitch on iOS or Material 3 MaterialSwitch on Android. The default and web keep the styled switch.`,
     },
     {
       name: 'nativeProps',
       type: 'SwitchProps (from `react-native`)',
-      description: `Props to pass to the native Switch.`,
+      description: `Pass the label, value and change callbacks to the native switch. Android uses Material colors for the track and thumb.`,
     },
     {
       name: 'activeStyle',

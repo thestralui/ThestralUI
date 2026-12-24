@@ -188,6 +188,7 @@ export type NativeControl =
   | 'GlassGroup'
   | 'GlassBackdrop'
   | 'GlassButton'
+  | 'Button'
   | 'SystemFilterChip'
   | 'PullDownButton'
   | 'PopUpButton'
@@ -243,6 +244,9 @@ export type NativeControl =
   | 'LivePhoto'
   | 'Select'
   | 'Slider'
+  | 'SliderRange'
+  | 'ToggleGroup'
+  | 'ToggleGroupMultiple'
   | 'Switch'
   | 'Spinner'
   | 'Input'
@@ -291,6 +295,7 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
       'Android has no glass button. Use MaterialButton.'
     ),
   },
+  Button: button,
   SystemFilterChip: button,
   PullDownButton: button,
   PopUpButton: button,
@@ -447,6 +452,17 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
   },
   Select: input,
   Slider: input,
+  SliderRange: {
+    ios: drawn(rn('View'), 'UIKit has no multi-thumb slider.'),
+    android: input.android,
+    web,
+  },
+  ToggleGroup: input,
+  ToggleGroupMultiple: {
+    ios: drawn(rn('View'), 'UIKit has no multi-select segmented control.'),
+    android: input.android,
+    web,
+  },
   Switch: { ios: rn('Switch'), android: input.android, web },
   Spinner: { ios: rn('ActivityIndicator'), android: rn('ActivityIndicator'), web },
   TextArea: { ios: rn('TextInput'), android: rn('TextInput'), web },

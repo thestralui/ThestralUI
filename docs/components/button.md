@@ -18,6 +18,25 @@
 
 A pressable button with sizing, icons, and themes
 
+## Native controls
+
+`<Button native>` uses a configured `UIButton` on iOS and a Material 3
+`MaterialButton` on Android. Omit `native` for the usual composable frame or
+choose a platform with `native="ios"`, `native="android"` or `native="mobile"`.
+Web continues to use an HTML button. On web, native symbol names are
+omitted and the label remains. Use a React icon for a cross-platform image.
+The system owns activation, disabled feedback and the button surface. A native button accepts one system image
+and a text title. Pass `systemImage` when a custom React icon has no native
+name. Without a mapping the text or accessible label remains the title.
+The glass variant uses the system glass design where available, a standard
+UIKit button on earlier designs, and a filled Material button on Android.
+
+On web, `filled` uses the default fill, `tinted` uses a translucent background,
+and `bordered` adds an outline to a transparent button. Both `plain` and `text`
+have a transparent background. `destructive` uses the red fill. The `glass`
+variant adds a backdrop blur where the browser supports it and keeps a
+translucent fill otherwise.
+
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/button/3.0.0.mdx).
 
 ## Slots

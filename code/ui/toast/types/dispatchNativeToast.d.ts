@@ -6,6 +6,7 @@ import type { BurntToastOptions } from './types.js';
  */
 declare function dispatchNativeToast(toast: ToastT, opts: {
     duration: number;
+    usesDefaultDuration?: boolean;
     burntOptions?: Omit<BurntToastOptions, 'title' | 'message' | 'duration'>;
     notificationOptions?: NotificationOptions;
 }): boolean;

@@ -12,12 +12,13 @@ Inherits [thestralui:View](base-view.generated.md).
 | `dir?` | `Direction \| undefined` |
 | `disableDeactivation?` | `boolean \| undefined` |
 | `loop?` | `boolean \| undefined` |
+| `native?` | `NativeValue \| undefined` |
 | `onValueChange?` | `((value: any) => void) \| undefined or ((value: string) => void) \| undefined or ((value: string[]) => void) \| undefined` |
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
 | `rovingFocus?` | `boolean \| undefined` |
 | `value?` | `string \| string[] \| undefined or string \| undefined or string[] \| undefined` |
 | `type` | `"multiple" or "multiple" \| "single" or "single"` |
-| Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
+| Excluded inherited properties | `download`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
 ## `@thestralui/toggle-group:ToggleGroup.Item`, `@thestralui/ui:ToggleGroup.Item`
 

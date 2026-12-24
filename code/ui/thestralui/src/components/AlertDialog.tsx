@@ -1,3 +1,5 @@
+'use client'
+
 import { AlertDialog as UiAlertDialog } from '@thestralui/alert-dialog'
 import {
   createRefComponent,

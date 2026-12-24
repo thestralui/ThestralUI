@@ -30,7 +30,7 @@ export interface UnregisterHostAction {
     hostName: string;
 }
 export type ActionTypes = AddUpdatePortalAction | RemovePortalAction | RegisterHostAction | UnregisterHostAction;
-export declare const usePortal: (hostName?: string) => {
+export declare const usePortal: (name?: string) => {
     registerHost: () => void;
     deregisterHost: () => void;
     addPortal: (name: string, node: ReactNode, owner?: symbol) => void;

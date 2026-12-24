@@ -19,11 +19,13 @@ const inputs = [
   'SystemDatePicker',
   'Select',
   'Slider',
+  'ToggleGroup',
   'Checkbox',
   'RadioGroup',
   'ListItem',
 ] as const
 const buttons = [
+  'Button',
   'PullDownButton',
   'PopUpButton',
   'SystemFilterChip',
@@ -196,6 +198,11 @@ const registrations: [readonly NativeControl[], string, string][] = [
     ['Map'],
     'ThestralPlaces.PlaceMapView',
     'drawn:ThestralMaterialControls.MaterialMapView',
+  ],
+  [
+    ['SliderRange', 'ToggleGroupMultiple'],
+    'drawn:react-native.View',
+    'ThestralMaterial.MaterialInputView',
   ],
   [['Switch'], 'react-native.Switch', 'ThestralMaterial.MaterialInputView'],
   [['Spinner'], 'react-native.ActivityIndicator', 'react-native.ActivityIndicator'],

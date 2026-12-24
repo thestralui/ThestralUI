@@ -7,6 +7,56 @@ private final class DismissalObserver: NSObject, UIPopoverPresentationController
 struct SystemPresentationTests {
   @MainActor
   static func main() throws {
+    // A keep-mounted dialog starts closed. A queued nested open can be
+    // cancelled before the parent finishes its transition.
+    var phase = ContentPresentationPhase.hidden
+    precondition(phase.reconcileDialog(open: false, awaitingResponse: false) == .none)
+    phase.requestDialog()
+    precondition(phase.reconcileDialog(open: true, awaitingResponse: false) == .none)
+    precondition(phase.reconcileDialog(open: false, awaitingResponse: false) == .cancelledOpen)
+    precondition(phase == .hidden)
+    precondition(phase.reconcileDialog(open: false, awaitingResponse: false) == .none)
+    phase.requestDialog()
+    precondition(phase.reconcileDialog(open: false, awaitingResponse: false) == .cancelledOpen)
+    phase = .presented
+    precondition(phase.removed(dialogStillOpen: true) == .none)
+    precondition(phase.reconcileDialog(open: true, awaitingResponse: true) == .none)
+    precondition(phase == .awaitingDialogOwner)
+    // Declined swipe. Reopen without sending VoiceOver to the presenter.
+    precondition(phase.reconcileDialog(open: true, awaitingResponse: false) == .none)
+    precondition(phase == .pendingDialog)
+    phase = .presented
+    precondition(phase.removed(dialogStillOpen: true) == .none)
+    precondition(phase.reconcileDialog(open: false, awaitingResponse: false) == .restoreFocus)
+    precondition(phase.reconcileDialog(open: false, awaitingResponse: false) == .none)
+    phase = .dismissing
+    precondition(phase.removed(dialogStillOpen: false) == .restoreFocus)
+    precondition(phase == .hidden)
+
+    // The owner can unmount with open=true either before the dismissal
+    // finishes or after UIKit sends its interactive callback.
+    phase = .dismissing
+    precondition(phase.removed(dialogStillOpen: true, attached: false) == .restoreFocus)
+    precondition(phase == .hidden)
+    phase = .presented
+    precondition(phase.removed(dialogStillOpen: true, attached: true) == .none)
+    precondition(phase.reconcileDialog(open: true, awaitingResponse: true, attached: false) == .restoreFocus)
+    precondition(phase.reconcileDialog(open: true, awaitingResponse: true, attached: false) == .none)
+    precondition(phase == .hidden)
+
+    for width in [UIUserInterfaceSizeClass.compact, .regular] {
+      let dialog = UIViewController()
+      dialog.modalPresentationStyle = SystemPresentations.sheetStyle(prefersFormSheet: true, width: width)
+      precondition(dialog.modalPresentationStyle == (width == .regular ? .formSheet : .pageSheet))
+      guard let sheet = dialog.sheetPresentationController else {
+        preconditionFailure("A native dialog must use UIKit sheet presentation")
+      }
+      let fit = PresentationDetents([["type": "fit"]])
+      fit.configure(sheet, position: 0, locked: false) { 160 }
+      precondition(sheet.detents.count == 1 && sheet.selectedDetentIdentifier == fit.identifier(0))
+      precondition(!sheet.prefersGrabberVisible)
+      precondition(SystemPresentations.sheetStyle(prefersFormSheet: false, width: width) == .pageSheet)
+    }
     let request: [String: Any] = [
       "title": "Record payment",
       "actions": [["id": "approve", "title": "Pay", "role": "destructive", "disabled": true],

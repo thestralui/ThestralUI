@@ -14,6 +14,7 @@ import React, {
   useState,
 } from 'react'
 import { allPortalHosts, portalListeners } from './constants'
+import { PortalRootContext, usePortalHostName } from './portalRoot'
 
 interface PortalType {
   name: string
@@ -119,7 +120,8 @@ const usePortalState = (hostName: string) => {
   return state[hostName] || []
 }
 
-export const usePortal = (hostName = 'root') => {
+export const usePortal = (name = 'root') => {
+  const hostName = usePortalHostName(name)
   const dispatch = useContext(PortalDispatchContext)
 
   if (dispatch === null) {
@@ -177,7 +179,7 @@ const PortalProviderComponent = ({
   const parentDispatch = useContext(PortalDispatchContext)
 
   if (process.env.NODE_ENV === 'development') {
-    if (parentDispatch && shouldAddRootHost) {
+    if (parentDispatch && shouldAddRootHost && rootHostName === 'root') {
       console.warn(
         `[thestralui] Nested PortalProvider with shouldAddRootHost detected. ` +
           `This causes hydration mismatches. ThestralUIProvider from 'thestralui' already includes PortalProvider - ` +
@@ -194,8 +196,6 @@ const PortalProviderComponent = ({
 
   const portalState = getPortal().state
 
-  // when teleport is enabled, use NativePortalProvider as the wrapper
-  // the Gorhom context is still needed for fallback cases
   const content = (
     <PortalDispatchContext.Provider value={transitionDispatch}>
       <PortalStateContext.Provider value={state}>
@@ -205,12 +205,23 @@ const PortalProviderComponent = ({
     </PortalDispatchContext.Provider>
   )
 
+  // The native host registry is global. Shadow the default destination
+  // inside each OS window without replacing the app's Teleport provider.
+  const scoped =
+    process.env.THESTRALUI_TARGET !== 'web' && rootHostName !== 'root' ? (
+      <PortalRootContext.Provider value={rootHostName}>
+        {content}
+      </PortalRootContext.Provider>
+    ) : (
+      content
+    )
+
   // wrap with NativePortalProvider if teleport is available
-  if (portalState.type === 'teleport') {
-    return <NativePortalProvider>{content}</NativePortalProvider>
+  if (portalState.type === 'teleport' && !parentDispatch) {
+    return <NativePortalProvider>{scoped}</NativePortalProvider>
   }
 
-  return content
+  return scoped
 }
 
 export const PortalProvider = memo(PortalProviderComponent)

@@ -141,6 +141,7 @@ const loaders: Record<string, () => ComponentType<any>> = {
   ComplexVariants: () => require('./ComplexVariants').ComplexVariants,
   ControlSizesCase: () => require('./ControlSizesCase').ControlSizesCase,
   PressTargetCase: () => require('./PressTargetCase').PressTargetCase,
+  NativeControlCardCase: () => require('./NativeControlCardCase').NativeControlCardCase,
   NativeFormTargetsCase: () => require('./NativeFormTargetsCase').NativeFormTargetsCase,
   PressPartsCase: () => require('./PressPartsCase').PressPartsCase,
   CrashAdaptSheet: () => require('./CrashAdaptSheet').CrashAdaptSheet,

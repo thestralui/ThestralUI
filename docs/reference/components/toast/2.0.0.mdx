@@ -33,7 +33,11 @@ yarn add @thestralui/toast
 
 ### Native Toast Setup
 
-For native toasts on iOS/Android (using [Burnt](https://github.com/nandorojo/burnt) by Fernando Rojo), install the native dependency and import the setup module:
+By default Toast renders its in-app list. Set `native` on the root to use platform messages, or pass a platform name or array such as `native={['android']}`. A plain title uses Android Toast. A duration from 1 through 2000 ms selects the short interval (about 2 seconds). All other values, including `Infinity`, select the long interval (about 3.5 seconds). Android controls the exact timing. Development builds warn when you request a duration other than 2000 or 3500 ms. `onAutoClose` runs when the toast disappears. If Android silently drops a queued toast, it runs after the queue timeout.
+
+An action, cancel action, description or loading state uses a Material Snackbar. Loading messages stay open until updated or dismissed unless you set a duration. Android uses the text in custom content and warns in development. Provide a title or description for content without readable text. Android supports one action, so `action` takes precedence over `cancel` and development builds warn if both are supplied. The OS positions messages independently of the width of their React parent. On iOS, UIKit has no toast. The declared Burnt adapter displays transient notices and a system alert presents actions. Import `@thestralui/native/setup-burnt` for iOS. On web, notification requests that cannot be shown use the in-app list.
+
+For iOS, add the optional dependency and load its setup module before rendering the native root.
 
 ```bash
 yarn add burnt
@@ -44,7 +48,7 @@ yarn add burnt
 import '@thestralui/native/setup-burnt'
 ```
 
-Then rebuild your React Native app. Without this setup, toasts will still work but the `native` prop will have no effect on mobile.
+Rebuild the native app after linking the adapter. Missing native hosts produce a diagnostic when the root is used.
 
 ## Anatomy
 
@@ -106,14 +110,14 @@ Your toasts should be wrapped within a `ToastProvider`. This is usually done at 
     {
       name: 'native',
       required: false,
-      type: 'boolean | ToastNativePlatform | ToastNativePlatform[]',
-      description: `Will show a native toast if is true or is set to the current platform. On iOS, it wraps \`SPIndicator\` and \`SPAlert\`. On Android, it wraps \`ToastAndroid\`. On web, it wraps Notification API. Mobile's native features are handled by \`burnt\`.`,
+      type: 'NativeValue',
+      description: `Use a platform host on matching platforms. Android uses Toast or Material Snackbar. iOS uses Burnt or an alert. Web uses the Notification API.`,
     },
     {
       name: `burntOptions`,
       required: false,
       type: `Omit<BurntToastOptions, 'title' | 'message' | 'duration'>`,
-      description: `Options for the burnt package if you're using native toasts on mobile`,
+      description: `Options for the burnt package if you're using native toasts on iOS`,
     },
     {
       name: `notificationOptions`,

@@ -6,3 +6,5 @@ export const useRepositionOnNative = (
   _update: () => void,
   _passThrough: boolean | undefined
 ) => {}
+
+export { useFloating } from '@thestralui/floating'

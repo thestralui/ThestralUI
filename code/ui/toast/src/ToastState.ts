@@ -131,8 +131,12 @@ class Observer {
       // update existing toast
       this.toasts = this.toasts.map((toast) => {
         if (toast.id === id) {
-          this.publish({ ...toast, ...data, id, title, dismissible })
-          return { ...toast, ...data, id, title, dismissible }
+          const next = { ...toast, ...data, id, title, dismissible }
+          // A new explicit duration belongs to this update. In particular,
+          // Infinity is no longer inherited from a promise's loading state.
+          if (toast.promise && !data.promise && data.duration != null) delete next.promise
+          this.publish({ ...next })
+          return next
         }
         return toast
       })
