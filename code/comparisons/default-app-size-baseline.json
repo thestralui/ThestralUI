@@ -248,7 +248,6 @@
       "code/ui/sheet/dist/esm/stableViewportHeight.mjs",
       "code/ui/sheet/dist/esm/useGestureHandlerPan.mjs",
       "code/ui/sheet/dist/esm/useKeyboardControllerSheet.mjs",
-      "code/ui/sheet/dist/esm/useSafeAreaInsets.mjs",
       "code/ui/sheet/dist/esm/useSheetController.mjs",
       "code/ui/sheet/dist/esm/useSheetListboxTarget.mjs",
       "code/ui/sheet/dist/esm/useSheetOffscreenSize.mjs",
