@@ -273,7 +273,8 @@ export const SelectGroup = createStyledHOC(
     const context = useSelectContext(scope)
     const itemParentContext = useSelectItemParentContext(scope)
     const StyledNativeSelect = React.useContext(SelectNativeComponentContext)
-    const reflow = useConfiguration().largeText && context.mode !== 'multiple'
+    const multiple = context.mode === 'multiple'
+    const reflow = useConfiguration().largeText && !multiple
 
     const content = itemParentContext.shouldRenderWebNative ? (
       <LabelFrame
@@ -291,19 +292,18 @@ export const SelectGroup = createStyledHOC(
           {...groupProps}
           // @ts-ignore it's ok since render="select"
           value={context.value}
-          multiple={context.mode === 'multiple'}
+          multiple={multiple}
           name={itemParentContext.name}
           form={itemParentContext.form}
           id={itemParentContext.id}
           onChange={
             ((event: React.ChangeEvent<HTMLSelectElement>) => {
-              const value =
-                context.mode === 'multiple'
-                  ? Array.from(
-                      event.currentTarget.selectedOptions,
-                      (option) => option.value
-                    )
-                  : event.currentTarget.value
+              const value = multiple
+                ? Array.from(
+                    event.currentTarget.selectedOptions,
+                    (option) => option.value
+                  )
+                : event.currentTarget.value
               itemParentContext.changeNativeValue(value, event.nativeEvent)
             }) as any
           }
@@ -423,7 +423,6 @@ export function SelectRoot<
     >
       <SelectInner
         {...(props as SelectScopedProps<SelectProps<string, boolean>>)}
-        scope={props.scope}
         adaptScope={adaptScope}
         open={open}
         requestOpenChange={requestOpenChange}
@@ -462,6 +461,28 @@ function createEmitter<Value>() {
     }
   }
   return { emit, subscribe }
+}
+
+// Browser focus goes through the trigger element, without the native registry.
+const usePlatformFocus =
+  process.env.THESTRALUI_TARGET === 'native' ? useNativeFocus : () => {}
+function useNativeFocus(
+  id: string | undefined,
+  requestOpenChange: ControllableStateSetter<boolean, SelectOpenChangeDetails>
+) {
+  React.useEffect(() => {
+    if (!id) return
+
+    return registerFocusable(id, {
+      focusAndSelect: () => {
+        requestOpenChange(
+          (current) => !current,
+          createChangeEventDetails('trigger-press') as SelectOpenChangeDetails
+        )
+      },
+      focus: () => {},
+    })
+  }, [id, requestOpenChange])
 }
 
 function SelectInner(
@@ -504,7 +525,7 @@ function SelectInner(
     SelectValueChangeDetails
   >({
     prop: valueProp as SelectSelection | undefined,
-    defaultProp: (defaultValue ?? (mode === 'multiple' ? [] : '')) as SelectSelection,
+    defaultProp: (defaultValue ?? (multiple ? [] : '')) as SelectSelection,
     onChange: onValueChange as any,
     transition: true,
   })
@@ -525,19 +546,7 @@ function SelectInner(
     pendingSelection.current = selectedValues
   })
 
-  React.useEffect(() => {
-    if (process.env.THESTRALUI_TARGET !== 'native' || !props.id) return
-
-    return registerFocusable(props.id, {
-      focusAndSelect: () => {
-        requestOpenChange(
-          (current) => !current,
-          createChangeEventDetails('trigger-press') as SelectOpenChangeDetails
-        )
-      },
-      focus: () => {},
-    })
-  }, [props.id, requestOpenChange])
+  usePlatformFocus(id, requestOpenChange)
 
   // the active index is a ref plus an emitter, never React state: hover and
   // arrow keys must not re-render the list. an item that has to react (focus,
@@ -561,7 +570,7 @@ function SelectInner(
   }, [registry, registryVersion])
 
   const shouldRenderWebNative =
-    isWeb &&
+    (process.env.THESTRALUI_TARGET === 'web' || isWeb) &&
     (native === true ||
       native === 'web' ||
       (Array.isArray(native) && native.includes('web')))
@@ -638,7 +647,7 @@ function SelectInner(
         pendingSelection.current = selectedValues
         return
       }
-      if (mode === 'single') {
+      if (!multiple) {
         requestOpenChange(
           false,
           createChangeEventDetails(
@@ -749,7 +758,9 @@ function SelectInner(
           </SelectInlineImpl>
         )}
       </SelectProvider>
-      {isWeb && !shouldRenderWebNative && name
+      {(process.env.THESTRALUI_TARGET === 'web' || isWeb) &&
+      !shouldRenderWebNative &&
+      name
         ? (mode === 'multiple' ? selectedValues : [value as string]).map((inputValue) => (
             <input
               key={inputValue}
