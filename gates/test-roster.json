@@ -1780,6 +1780,7 @@
         "CheckboxFixture renders without errors",
         "ChipFixture renders without errors",
         "ContextMenuFixture renders without errors",
+        "CoreInputFixture renders without errors",
         "DialogFixture renders without errors",
         "EmptyFixture renders without errors",
         "FieldFixture renders without errors",
@@ -1833,6 +1834,9 @@
         "icons are the size icon px",
         "size tokens stay geometry",
         "the unsized default is md"
+      ],
+      "code/test-app/tests/CoreInput.test.tsx": [
+        "ControlInput leaves the web checkbox as the sole control when measurement is disabled"
       ],
       "code/test-app/tests/DOMNodeAPIs.test.tsx": [
         "child.contains(parent) returns false",
@@ -3330,6 +3334,7 @@
         "CheckboxFixture renders without errors",
         "ChipFixture renders without errors",
         "ContextMenuFixture renders without errors",
+        "CoreInputFixture renders without errors",
         "DialogFixture renders without errors",
         "EmptyFixture renders without errors",
         "FieldFixture renders without errors",
@@ -3383,6 +3388,9 @@
         "icons are the size icon px",
         "size tokens stay geometry",
         "the unsized default is md"
+      ],
+      "code/test-app/tests/CoreInput.test.tsx": [
+        "ControlInput leaves the web checkbox as the sole control when measurement is disabled"
       ],
       "code/test-app/tests/DOMNodeAPIs.test.tsx": [
         "child.contains(parent) returns false",
@@ -4541,6 +4549,7 @@
         "CheckboxFixture renders without errors",
         "ChipFixture renders without errors",
         "ContextMenuFixture renders without errors",
+        "CoreInputFixture renders without errors",
         "DialogFixture renders without errors",
         "EmptyFixture renders without errors",
         "FieldFixture renders without errors",
@@ -4594,6 +4603,9 @@
         "icons are the size icon px",
         "size tokens stay geometry",
         "the unsized default is md"
+      ],
+      "code/test-app/tests/CoreInput.test.tsx": [
+        "ControlInput leaves the web checkbox as the sole control when measurement is disabled"
       ],
       "code/test-app/tests/DOMNodeAPIs.test.tsx": [
         "child.contains(parent) returns false",
@@ -7802,6 +7814,10 @@
       "code/core/core-test/motionDriverConversion.web.test.tsx": [
         "motion driver getProps conversion > converts getStyle output shapes to web CSS",
         "motion driver getProps conversion > per-change conversion stays cheap (sanity ceiling)"
+      ],
+      "code/core/core-test/nativeBoundary.web.test.tsx": [
+        "DOM controls use web hosts while explicit previews still select device implementations",
+        "DOM fallback forwards styles, props and children for both compiler call forms"
       ],
       "code/core/core-test/nativeFastPath.native.test.tsx": [
         "a compiled child keeps its host when its parent first gains and then drops a theme",
@@ -11178,6 +11194,7 @@
         "Arabic Android choice labels keep ink outside the line without growing a wrapped control",
         "Arabic text keeps its cursive joins at the same size on every renderer",
         "Bold Text increases the authored native weight while preserving the Dynamic Type curve and size",
+        "Kurdish uses cursive spacing for Arabic script and regular spacing for Latin",
         "UIKit compact tab captions preserve the icon area under both preview and system scaling",
         "a native control and an RN label share one base size, family, weight and scaling curve",
         "compact Material and browser bars enlarge localized captions within each destination",
@@ -11934,7 +11951,8 @@
         "regular saturates its blurred backdrop beneath the highlight",
         "web Glass blurs the backdrop and tints it with the surface token",
         "web Glass blurs the backdrop behind its children",
-        "web Glass clips its content and filter on one directional shape"
+        "web Glass clips its content and filter on one directional shape",
+        "web backdrop media and foreground controls paint as ordered siblings"
       ],
       "code/ui/components-test/GlassButton.native.test.tsx": [
         "UIKit alone supplies compact insets and strokes for every button shape",
