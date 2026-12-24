@@ -140,7 +140,7 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
   if (process.env.THESTRALUI_RUNTIME === 'zero') {
     throw new Error(
       process.env.NODE_ENV === 'production'
-        ? '❌ Error 014'
+        ? '❌ Error 007'
         : `[thestralui zero-runtime] createThestralUI ran in a zero-runtime graph. Config parsing and CSS generation happen at build time in this mode and the bundler loads the generated CSS artifact. Remove the client config reference or make this entry full-runtime.`
     )
   }

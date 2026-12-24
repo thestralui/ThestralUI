@@ -177,11 +177,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "8391fc7e2b59542d52854934642b92b06152fb4327b89daeae0b9da426573fe5",
+      "fingerprint": "6a3ecef5debac67ac856e09a13b6b0bd5eba4c59fd6447ae06a2b0bdaa8180d6",
       "path": "code/comparisons/size-bands.json",
       "rule": "family-size-band",
       "owner": "thestral-ui",
-      "reason": "thestralui adds 150261 B over styled View in the heavy band. The documented root namespace exports the full styled component catalog. The root exports seven new stack and sheet helpers and includes the Glass menu fallback. The Android menu-return bridge has been removed from the browser bundle. Individual imports and the starter app retain their original ceilings.",
+      "reason": "thestralui adds 150262 B over styled View in the heavy band. The documented root namespace exports the full styled component catalog. The root exports seven new stack and sheet helpers and includes the Glass menu fallback. The Android menu-return bridge has been removed from the browser bundle. Individual imports and the starter app retain their original ceilings.",
       "expires": "2027-03-01"
     }
   ]
