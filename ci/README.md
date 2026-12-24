@@ -51,3 +51,5 @@ checkout. `cie prove` rechecks that private proof against the Git tree.
 Use `cie provider generate --check` with the cutover engine to verify the
 pinned signer. Changing the switch to `hardened` requires host enrollment
 and admission first.
+
+A signed verdict applies only to the exact commit checked.
