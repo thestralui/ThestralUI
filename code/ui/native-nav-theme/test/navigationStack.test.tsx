@@ -374,7 +374,7 @@ test('a symbol on a tinted header has one native material and keeps its named ac
   expect(onPress).toHaveBeenCalledOnce()
 })
 
-test.each(['web', 'android'] as const)(
+test.each<'web' | 'android'>(['web', 'android'])(
   'an accessibility-sized compact %s header gives its title menu a separate row',
   async (os) => {
     platform.OS = os
@@ -408,7 +408,7 @@ test.each(['web', 'android'] as const)(
   }
 )
 
-test.each(['web', 'android'] as const)(
+test.each<'web' | 'android'>(['web', 'android'])(
   'the %s category menu attaches a single symbol to its area line',
   async (os) => {
     platform.OS = os
@@ -574,7 +574,7 @@ test.each(['ltr', 'rtl'] as const)(
   }
 )
 
-test.each(['web', 'android'] as const)(
+test.each<'web' | 'android'>(['web', 'android'])(
   '%s leaves a plain header icon and invalid circle unstyled',
   async (os) => {
     platform.OS = os
@@ -940,7 +940,7 @@ test('the title menu, subtitle and balance keep their actions and spoken names i
   ).toBe(false)
 })
 
-test.each(['android', 'web'] as const)(
+test.each<'web' | 'android'>(['android', 'web'])(
   'the %s value pill retains its tonal shape through focus and press',
   async (os) => {
     platform.OS = os
