@@ -61,12 +61,14 @@ test('Arabic text keeps its cursive joins at the same size on every renderer', (
     const badge = getTypography('eyebrow', { ...options, language: 'ar' })
     expect(badge.size).toBeCloseTo(34.32)
     expect(badge.letterSpacing).toBe(0)
-    expect(
-      getTypography('eyebrow', { ...options, language: 'fa-IR' }).letterSpacing
-    ).toBe(0)
-    expect(
-      getTypography('eyebrow', { ...options, language: 'ar-Latn' }).letterSpacing
-    ).toBeCloseTo(0.624)
+    for (const language of ['fa-IR', 'ku-Arab-IQ', 'ckb-IQ']) {
+      expect(getTypography('eyebrow', { ...options, language }).letterSpacing).toBe(0)
+    }
+    for (const language of ['ar-Latn', 'ckb-Latn-IQ', 'ku-Latn']) {
+      expect(
+        getTypography('eyebrow', { ...options, language }).letterSpacing
+      ).toBeCloseTo(0.624)
+    }
   }
 })
 

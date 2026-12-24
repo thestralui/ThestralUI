@@ -12,7 +12,11 @@ import {
   type TypographyRole,
 } from './typographyTokens'
 
-const useLargeAndroidText = isAndroid ? useAccessibleLayout : () => false
+// Android fontScale comes from native Dimensions. Web previews use the largeText option.
+const useLargeAndroidText =
+  process.env.THESTRALUI_TARGET === 'native' && isAndroid
+    ? useAccessibleLayout
+    : () => false
 
 export function TypographyProvider({
   children,
