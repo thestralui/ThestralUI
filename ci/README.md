@@ -6,10 +6,15 @@ Install the reviewed engine on the supervisor laptop and add it to this shell's 
 cargo install --locked --path "$HOME/Documents/ci_engine-wt/cutover/crates/cie-cli" --root "$HOME/.local/cie" --bin cie --force && export PATH="$HOME/.local/cie/bin:$PATH"
 ```
 
-From the checkout root, run `cie run --tier block` for feedback on HEAD.
+From the checkout root, run `cie run --tier block` for feedback on committed
+HEAD. While Studio results are pending or HEAD exists only locally, this
+previews subject formatting and conflict markers. A clean preview exits
+2 until the supervisor has verified the full 65-check report.
 Use `cie prove "$(git rev-parse HEAD)" --tier block` for the exact commit.
 Only `"proven": true` with exit code 0 means the signed checks passed.
 A verified failure exits 1. Missing or incomplete proof exits 2.
+A passing proof requires a successful supervisor poll within the last
+three minutes and the same published head, main revision and App status.
 An unsigned report can help diagnose failures and grants no merge credit.
 
 ## Automatic runs
