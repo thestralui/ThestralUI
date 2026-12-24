@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { fileURLToPath } from 'node:url'
 import { bundleNative } from '@thestralui/native-bundle'
 
 // Bundle for production (native.cjs)
@@ -18,6 +19,17 @@ await bundleNative({
   outDir: 'dist',
   fileName: 'test.native.cjs',
   isTest: true,
+  minify: true,
+  // Compile the published web sources once, including /internal-runtime, so both
+  // entry points share state and avoid a second layer of transpilation helpers.
+  alias: [
+    {
+      find: '@thestralui/web',
+      replacement: fileURLToPath(
+        new URL('./src', import.meta.resolve('@thestralui/web/package.json'))
+      ),
+    },
+  ],
   define: {
     // tests exercise test-only paths and temporarily switch to development
     // to assert diagnostics, so preserve the runtime environment in this artifact

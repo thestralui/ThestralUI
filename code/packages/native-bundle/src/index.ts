@@ -2,9 +2,6 @@ import { build } from 'vite'
 import { fileURLToPath } from 'node:url'
 import { resolve, dirname } from 'node:path'
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(__filename)
-
 export interface BundleOptions {
   /**
    * Entry point file path (absolute or relative to cwd)
@@ -42,7 +39,7 @@ export interface BundleOptions {
 
   /**
    * Whether this is a test bundle
-   * If true, react-native will be replaced with fake-react-native mocks
+   * Leave react-native external so the test runner can provide its mocks.
    * @default false
    */
   isTest?: boolean
@@ -51,6 +48,11 @@ export interface BundleOptions {
    * Additional package ids to preserve as runtime dependencies.
    */
   external?: Array<string | RegExp>
+
+  /**
+   * Package aliases for sources that should be compiled in this bundle.
+   */
+  alias?: Array<{ find: string | RegExp; replacement: string }>
 }
 
 /**
@@ -66,6 +68,7 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
     minify = false,
     isTest = false,
     external: extraExternal = [],
+    alias: extraAlias = [],
   } = options
 
   const resolvePath = (name: string) => {
@@ -88,7 +91,6 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
 
   const rnwl = resolvePath('@thestralui/react-native-web-lite')
   const rnwlDir = resolvePackageDir('@thestralui/react-native-web-lite')
-  const fakeRN = resolvePath('@thestralui/fake-react-native')
   const entryPath = resolve(cwd, entry)
 
   const defaultDefine = {
@@ -97,7 +99,7 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
     'process.env.THESTRALUI_IS_CORE_NODE': JSON.stringify('1'),
   }
 
-  // For test bundles, bundle a fake react-native implementation
+  // For test bundles, the test runner supplies react-native.
   // For production bundles, bundle react-native-web-lite
   // Note: react and all its subpaths (jsx-runtime, compiler-runtime, etc.) must be external
   const external = (
@@ -151,6 +153,8 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
           // Ensure CommonJS output
           format: 'cjs',
           exports: 'named',
+          // React diagnostics and component registration use function names.
+          keepNames: minify,
         },
       },
       target: 'es2015',
@@ -169,7 +173,7 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
         '.jsx',
       ],
       conditions: ['react-native', 'import', 'module', 'default'],
-      alias,
+      alias: [...alias, ...extraAlias],
     },
     define: {
       ...defaultDefine,
