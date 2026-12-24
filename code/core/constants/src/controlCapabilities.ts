@@ -65,10 +65,24 @@ const host = globalThis as typeof globalThis & {
     getViewConfig?: (module: string, view: string) => unknown
   }
 }
-const runtimes = (host[runtimeKey] ??= new WeakMap<object, Runtime>())
 let startup: Runtime | undefined
 function runtime(): Runtime {
   if (startup) return startup
+  // A DOM renderer has no native view managers, even when an Expo web
+  // adapter is present. Explicit capabilities still support platform previews.
+  if (process.env.THESTRALUI_TARGET === 'web') {
+    return (startup = {
+      capabilities: Object.freeze({
+        platform: 'web',
+        version: 0,
+        liquidGlassActive: false,
+        modules: Object.freeze(Object.create(null)),
+      }),
+      reported: new Set(),
+      listeners: new Set(),
+    })
+  }
+  const runtimes = (host[runtimeKey] ??= new WeakMap<object, Runtime>())
   const registry = host.expo?.modules
   const existing = registry && runtimes.get(registry)
   if (existing) return (startup = existing)

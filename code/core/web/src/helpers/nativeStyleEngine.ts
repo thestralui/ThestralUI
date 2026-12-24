@@ -228,7 +228,7 @@ export function setNativeStyleEngine(next: NativeStyleEngine | null): void {
     installedEngine = next
     if (!enabled) next = null
   }
-  if (engine !== next) {
+  if (process.env.THESTRALUI_TARGET !== 'web' && engine !== next) {
     compiledMappings.clear()
     scopeMappings.clear()
     pendingHosts = []
@@ -264,7 +264,7 @@ export function updateNativeStyleScope(
   flushNativeStyleLinks()
   scopeStates.set(scopeId, { name: stateName, theme })
 
-  if (engine) {
+  if (process.env.THESTRALUI_TARGET !== 'web' && engine) {
     // one table entry per mapping, never per view: a state name resolves to
     // one theme, so every scope showing it reads the same table entry
     const linked = scopeMappings.get(scopeId)
@@ -281,9 +281,11 @@ export function removeNativeStyleScope(scopeId: string): void {
   if (!scopeStates.delete(scopeId)) return
   // a <Theme> removes and re-adds its scope in one commit whenever its state
   // changes; only a scope still gone after that commit drops its mappings
-  queueMicrotask(() => {
-    if (!scopeStates.has(scopeId)) scopeMappings.delete(scopeId)
-  })
+  if (process.env.THESTRALUI_TARGET !== 'web') {
+    queueMicrotask(() => {
+      if (!scopeStates.has(scopeId)) scopeMappings.delete(scopeId)
+    })
+  }
   engine?.removeScope(scopeId)
 }
 
@@ -440,6 +442,9 @@ function addScopeMapping(scopeId: string, compiled: CompiledMapping) {
 
 /** links every pending view in one engine call */
 export function flushNativeStyleLinks(): void {
+  // The web wrapper uses the themed fallback and never enqueues a host.
+  // Keep scope notifications, but don't ship the Fabric tree walker to DOM.
+  if (process.env.THESTRALUI_TARGET === 'web') return
   if (needsDiscover) {
     needsDiscover = false
     const current = fiberRoot?.current
