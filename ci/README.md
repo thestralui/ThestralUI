@@ -10,6 +10,18 @@ For an admitted change the operator runs the trusted base's
 object IDs from the independently observed change. Keep all provider
 credentials off the Studio. The measurement report alone grants no credit.
 
+Stage a credential-free Git bundle named `reviewed.bundle` with the
+reviewed worker. The worker verifies the commit, tree and base before
+provisioning a private offline checkout. Launch via nohup outside a slot.
+The single scheduler admits up to six isolated jobs through a107-slot.
+Retain the run directory, including the raw block result and summary.
+
+The 59 profile checks include the browser matrix and production hydration
+specs. The Studio also runs the six additional checks in `studio.json`.
+Review both sets and the independent Firefox interaction results. A missing
+measurement is incomplete. The pending Android reference runs its offline
+checks on PRs. It gives no evidence of physical device timing.
+
 ## Hosted signing
 
 The trusted base's `[soak].signing` switch selects `hosted`. The protected
