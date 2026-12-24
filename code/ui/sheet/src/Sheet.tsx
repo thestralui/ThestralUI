@@ -36,7 +36,7 @@ import {
 import { getNativeSheet } from './nativeSheet'
 import {
   SheetOverlayLayerContext,
-  NativeGrabberContext,
+  useNativeGrabber,
   useAnimatedPosition,
   useSheetContext,
 } from './SheetContext'
@@ -105,19 +105,6 @@ const SheetBackgroundFrame = styled(YStack, {
   zIndex: -1,
   pointerEvents: 'none',
 })
-
-// The system sheet is the only host that consumes handle registration.
-const useNativeGrabber =
-  process.env.THESTRALUI_TARGET === 'web'
-    ? () => {}
-    : function useGrabberRegistration(onlyShowContainer?: boolean) {
-        const registerGrabber = useContext(NativeGrabberContext)
-        useIsomorphicLayoutEffect(() => {
-          if (!registerGrabber || !onlyShowContainer) return
-          registerGrabber((count) => count + 1)
-          return () => registerGrabber((count) => count - 1)
-        }, [registerGrabber, onlyShowContainer])
-      }
 
 export const SheetHandle = createStyledHOC(
   SheetHandleFrame,
