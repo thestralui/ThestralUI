@@ -1595,6 +1595,11 @@
       "brotli": 935,
       "probe": "function"
     },
+    "@thestralui/core#ControlInput": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
     "@thestralui/core#FontLanguage": {
       "gzip": 224,
       "brotli": 207,
@@ -1861,6 +1866,11 @@
       "brotli": 119,
       "probe": "function"
     },
+    "@thestralui/core#getNativeCapabilities": {
+      "gzip": 1890,
+      "brotli": 1944,
+      "probe": "function"
+    },
     "@thestralui/core#getNativeStyleEngine": {
       "gzip": 102,
       "brotli": 80,
@@ -1939,6 +1949,11 @@
     "@thestralui/core#getVariableValue": {
       "gzip": 373,
       "brotli": 349,
+      "probe": "function"
+    },
+    "@thestralui/core#guardDrawnControl": {
+      "gzip": 106,
+      "brotli": 82,
       "probe": "function"
     },
     "@thestralui/core#hasNativeRadiusDrawing": {
@@ -2114,6 +2129,11 @@
       "brotli": 69,
       "probe": "object"
     },
+    "@thestralui/core#nativeControlFailure": {
+      "gzip": 2111,
+      "brotli": 2163,
+      "probe": "function"
+    },
     "@thestralui/core#nonAnimatableStyleProps": {
       "gzip": 3623,
       "brotli": 3779,
@@ -2139,6 +2159,11 @@
       "brotli": 5712,
       "probe": "function"
     },
+    "@thestralui/core#onNativeControlFailure": {
+      "gzip": 1933,
+      "brotli": 1988,
+      "probe": "function"
+    },
     "@thestralui/core#px": {
       "gzip": 110,
       "brotli": 87,
@@ -2158,6 +2183,11 @@
       "gzip": 186,
       "brotli": 180,
       "probe": "object"
+    },
+    "@thestralui/core#resolveControl": {
+      "gzip": 1944,
+      "brotli": 1995,
+      "probe": "function"
     },
     "@thestralui/core#resolveNativeRadii": {
       "gzip": 588,
@@ -2480,6 +2510,11 @@
       "brotli": 3783,
       "probe": "object"
     },
+    "@thestralui/core#validateNativeControls": {
+      "gzip": 1806,
+      "brotli": 1867,
+      "probe": "function"
+    },
     "@thestralui/core#variableToString": {
       "gzip": 417,
       "brotli": 391,
@@ -2584,6 +2619,11 @@
     "@thestralui/core/native#Configuration": {
       "gzip": 130379,
       "brotli": 129635,
+      "probe": "function"
+    },
+    "@thestralui/core/native#ControlInput": {
+      "gzip": 111812,
+      "brotli": 110474,
       "probe": "function"
     },
     "@thestralui/core/native#FontLanguage": {
@@ -2851,6 +2891,11 @@
       "brotli": 129634,
       "probe": "function"
     },
+    "@thestralui/core/native#getNativeCapabilities": {
+      "gzip": 111812,
+      "brotli": 110472,
+      "probe": "function"
+    },
     "@thestralui/core/native#getNativeStyleEngine": {
       "gzip": 130380,
       "brotli": 129634,
@@ -2929,6 +2974,11 @@
     "@thestralui/core/native#getVariableValue": {
       "gzip": 130380,
       "brotli": 129633,
+      "probe": "function"
+    },
+    "@thestralui/core/native#guardDrawnControl": {
+      "gzip": 111812,
+      "brotli": 110472,
       "probe": "function"
     },
     "@thestralui/core/native#hasNativeRadiusDrawing": {
@@ -3092,6 +3142,11 @@
       "brotli": 129633,
       "probe": "object"
     },
+    "@thestralui/core/native#nativeControlFailure": {
+      "gzip": 111812,
+      "brotli": 110471,
+      "probe": "function"
+    },
     "@thestralui/core/native#nonAnimatableStyleProps": {
       "gzip": 130380,
       "brotli": 129635,
@@ -3117,6 +3172,11 @@
       "brotli": 129635,
       "probe": "function"
     },
+    "@thestralui/core/native#onNativeControlFailure": {
+      "gzip": 111813,
+      "brotli": 110472,
+      "probe": "function"
+    },
     "@thestralui/core/native#px": {
       "gzip": 130379,
       "brotli": 129636,
@@ -3136,6 +3196,11 @@
       "gzip": 130379,
       "brotli": 129633,
       "probe": "object"
+    },
+    "@thestralui/core/native#resolveControl": {
+      "gzip": 111812,
+      "brotli": 110477,
+      "probe": "function"
     },
     "@thestralui/core/native#resolveNativeRadii": {
       "gzip": 102386,
@@ -3440,6 +3505,11 @@
       "brotli": 129635,
       "probe": "object"
     },
+    "@thestralui/core/native#validateNativeControls": {
+      "gzip": 111812,
+      "brotli": 110473,
+      "probe": "function"
+    },
     "@thestralui/core/native#variableToString": {
       "gzip": 130379,
       "brotli": 129633,
@@ -3487,6 +3557,11 @@
     "@thestralui/core/native-test#Configuration": {
       "gzip": 87513,
       "brotli": 86230,
+      "probe": "function"
+    },
+    "@thestralui/core/native-test#ControlInput": {
+      "gzip": 95320,
+      "brotli": 95401,
       "probe": "function"
     },
     "@thestralui/core/native-test#FontLanguage": {
@@ -3754,6 +3829,11 @@
       "brotli": 86228,
       "probe": "function"
     },
+    "@thestralui/core/native-test#getNativeCapabilities": {
+      "gzip": 95321,
+      "brotli": 95400,
+      "probe": "function"
+    },
     "@thestralui/core/native-test#getNativeStyleEngine": {
       "gzip": 87513,
       "brotli": 86227,
@@ -3832,6 +3912,11 @@
     "@thestralui/core/native-test#getVariableValue": {
       "gzip": 87513,
       "brotli": 86230,
+      "probe": "function"
+    },
+    "@thestralui/core/native-test#guardDrawnControl": {
+      "gzip": 95321,
+      "brotli": 95399,
       "probe": "function"
     },
     "@thestralui/core/native-test#hasNativeRadiusDrawing": {
@@ -3995,6 +4080,11 @@
       "brotli": 86227,
       "probe": "object"
     },
+    "@thestralui/core/native-test#nativeControlFailure": {
+      "gzip": 95320,
+      "brotli": 95400,
+      "probe": "function"
+    },
     "@thestralui/core/native-test#nonAnimatableStyleProps": {
       "gzip": 87514,
       "brotli": 86229,
@@ -4020,6 +4110,11 @@
       "brotli": 86230,
       "probe": "function"
     },
+    "@thestralui/core/native-test#onNativeControlFailure": {
+      "gzip": 95321,
+      "brotli": 95400,
+      "probe": "function"
+    },
     "@thestralui/core/native-test#px": {
       "gzip": 87513,
       "brotli": 86226,
@@ -4039,6 +4134,11 @@
       "gzip": 87513,
       "brotli": 86227,
       "probe": "object"
+    },
+    "@thestralui/core/native-test#resolveControl": {
+      "gzip": 95320,
+      "brotli": 95402,
+      "probe": "function"
     },
     "@thestralui/core/native-test#resolveNativeRadii": {
       "gzip": 95725,
@@ -4342,6 +4442,11 @@
       "gzip": 87513,
       "brotli": 86230,
       "probe": "object"
+    },
+    "@thestralui/core/native-test#validateNativeControls": {
+      "gzip": 95320,
+      "brotli": 95399,
+      "probe": "function"
     },
     "@thestralui/core/native-test#variableToString": {
       "gzip": 87513,
@@ -5715,6 +5820,11 @@
       "brotli": 36238,
       "probe": "function"
     },
+    "@thestralui/glass#isSystemGlassPlatform": {
+      "gzip": 55,
+      "brotli": 39,
+      "probe": "function"
+    },
     "@thestralui/glass-runtime": {
       "gzip": 34782,
       "brotli": 35633,
@@ -5725,6 +5835,11 @@
       "brotli": 35650,
       "probe": "function",
       "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime#isSystemGlassPlatform": {
+      "gzip": 55,
+      "brotli": 39,
+      "probe": "function"
     },
     "@thestralui/glass-runtime/action": {
       "gzip": 79275,
@@ -5814,6 +5929,11 @@
       "probe": "function",
       "reason": "native control split from the Glass root, owner-approved 2026-12-10"
     },
+    "@thestralui/glass-runtime/native#GaugeGroup": {
+      "gzip": 36812,
+      "brotli": 37520,
+      "probe": "function"
+    },
     "@thestralui/glass-runtime/native#GlassBackdrop": {
       "gzip": 127,
       "brotli": 101,
@@ -5837,6 +5957,11 @@
       "brotli": 36724,
       "probe": "function",
       "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#ReaderRevealGroup": {
+      "gzip": 137,
+      "brotli": 111,
+      "probe": "function"
     },
     "@thestralui/glass-runtime/native#SwipeActionRow": {
       "gzip": 151,
@@ -5892,6 +6017,11 @@
       "probe": "function",
       "reason": "native control split from the Glass root, owner-approved 2026-12-10"
     },
+    "@thestralui/glass-runtime/native#SystemTextField": {
+      "gzip": 35473,
+      "brotli": 36204,
+      "probe": "function"
+    },
     "@thestralui/glass-runtime/native#SystemToggle": {
       "gzip": 36892,
       "brotli": 37673,
@@ -5934,11 +6064,41 @@
       "probe": "function",
       "reason": "native control split from the Glass root, owner-approved 2026-12-10"
     },
+    "@thestralui/glass-runtime/native#getMaterialChoiceInsets": {
+      "gzip": 2129,
+      "brotli": 2181,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/native#getMaterialTextFocusInset": {
+      "gzip": 226,
+      "brotli": 198,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/native#getMaterialTextPreview": {
+      "gzip": 2017,
+      "brotli": 2075,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/native#minimumControlSize": {
+      "gzip": 132,
+      "brotli": 112,
+      "probe": "number"
+    },
+    "@thestralui/glass-runtime/native#minimumNestedControlSize": {
+      "gzip": 240,
+      "brotli": 211,
+      "probe": "function"
+    },
     "@thestralui/glass-runtime/native#performHaptic": {
       "gzip": 529,
       "brotli": 513,
       "probe": "function",
       "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#requestReaderFocus": {
+      "gzip": 539,
+      "brotli": 522,
+      "probe": "function"
     },
     "@thestralui/glass-runtime/native#signInWithApple": {
       "gzip": 112,
@@ -5951,6 +6111,11 @@
       "brotli": 190,
       "probe": "function",
       "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass-runtime/native#useMaterialSelectionReveal": {
+      "gzip": 535,
+      "brotli": 519,
+      "probe": "function"
     },
     "@thestralui/glass-runtime/native#usePullToRefresh": {
       "gzip": 120,
@@ -6089,6 +6254,65 @@
       "probe": "string",
       "reason": "native control split from the Glass root, owner-approved 2026-12-10"
     },
+    "@thestralui/glass-runtime/same-style": {
+      "gzip": 88857,
+      "brotli": 89776
+    },
+    "@thestralui/glass-runtime/same-style#ActionPresentationProvider": {
+      "gzip": 56155,
+      "brotli": 57056,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/same-style#ContextMenu": {
+      "gzip": 70156,
+      "brotli": 71080,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/same-style#EditMenu": {
+      "gzip": 70149,
+      "brotli": 71075,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/same-style#Glass": {
+      "gzip": 34745,
+      "brotli": 35561,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/same-style#GlassBackdrop": {
+      "gzip": 144,
+      "brotli": 120,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/same-style#GlassButton": {
+      "gzip": 70995,
+      "brotli": 71943,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/same-style#Map": {
+      "gzip": 42164,
+      "brotli": 42955,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/same-style#PageIndicator": {
+      "gzip": 36206,
+      "brotli": 37047,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/same-style#PopUpButton": {
+      "gzip": 71150,
+      "brotli": 72094,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/same-style#PullDownButton": {
+      "gzip": 71033,
+      "brotli": 71990,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/same-style#useActionPresentation": {
+      "gzip": 288,
+      "brotli": 268,
+      "probe": "function"
+    },
     "@thestralui/glass/action": {
       "gzip": 79275,
       "brotli": 79983,
@@ -6177,6 +6401,11 @@
       "probe": "function",
       "reason": "native control split from the Glass root, owner-approved 2026-12-10"
     },
+    "@thestralui/glass/native#GaugeGroup": {
+      "gzip": 36812,
+      "brotli": 37520,
+      "probe": "function"
+    },
     "@thestralui/glass/native#GlassBackdrop": {
       "gzip": 127,
       "brotli": 101,
@@ -6200,6 +6429,11 @@
       "brotli": 36724,
       "probe": "function",
       "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#ReaderRevealGroup": {
+      "gzip": 137,
+      "brotli": 111,
+      "probe": "function"
     },
     "@thestralui/glass/native#SwipeActionRow": {
       "gzip": 151,
@@ -6255,6 +6489,11 @@
       "probe": "function",
       "reason": "native control split from the Glass root, owner-approved 2026-12-10"
     },
+    "@thestralui/glass/native#SystemTextField": {
+      "gzip": 35473,
+      "brotli": 36204,
+      "probe": "function"
+    },
     "@thestralui/glass/native#SystemToggle": {
       "gzip": 36892,
       "brotli": 37673,
@@ -6297,11 +6536,41 @@
       "probe": "function",
       "reason": "native control split from the Glass root, owner-approved 2026-12-10"
     },
+    "@thestralui/glass/native#getMaterialChoiceInsets": {
+      "gzip": 2129,
+      "brotli": 2181,
+      "probe": "function"
+    },
+    "@thestralui/glass/native#getMaterialTextFocusInset": {
+      "gzip": 226,
+      "brotli": 198,
+      "probe": "function"
+    },
+    "@thestralui/glass/native#getMaterialTextPreview": {
+      "gzip": 2017,
+      "brotli": 2075,
+      "probe": "function"
+    },
+    "@thestralui/glass/native#minimumControlSize": {
+      "gzip": 132,
+      "brotli": 112,
+      "probe": "number"
+    },
+    "@thestralui/glass/native#minimumNestedControlSize": {
+      "gzip": 240,
+      "brotli": 211,
+      "probe": "function"
+    },
     "@thestralui/glass/native#performHaptic": {
       "gzip": 529,
       "brotli": 513,
       "probe": "function",
       "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#requestReaderFocus": {
+      "gzip": 539,
+      "brotli": 522,
+      "probe": "function"
     },
     "@thestralui/glass/native#signInWithApple": {
       "gzip": 112,
@@ -6314,6 +6583,11 @@
       "brotli": 190,
       "probe": "function",
       "reason": "native control split from the Glass root, owner-approved 2026-12-10"
+    },
+    "@thestralui/glass/native#useMaterialSelectionReveal": {
+      "gzip": 535,
+      "brotli": 519,
+      "probe": "function"
     },
     "@thestralui/glass/native#usePullToRefresh": {
       "gzip": 120,
@@ -6431,6 +6705,65 @@
       "gzip": 56,
       "brotli": 40,
       "probe": "string"
+    },
+    "@thestralui/glass/same-style": {
+      "gzip": 88857,
+      "brotli": 89776
+    },
+    "@thestralui/glass/same-style#ActionPresentationProvider": {
+      "gzip": 56155,
+      "brotli": 57056,
+      "probe": "function"
+    },
+    "@thestralui/glass/same-style#ContextMenu": {
+      "gzip": 70156,
+      "brotli": 71080,
+      "probe": "function"
+    },
+    "@thestralui/glass/same-style#EditMenu": {
+      "gzip": 70149,
+      "brotli": 71075,
+      "probe": "function"
+    },
+    "@thestralui/glass/same-style#Glass": {
+      "gzip": 34745,
+      "brotli": 35561,
+      "probe": "function"
+    },
+    "@thestralui/glass/same-style#GlassBackdrop": {
+      "gzip": 144,
+      "brotli": 120,
+      "probe": "function"
+    },
+    "@thestralui/glass/same-style#GlassButton": {
+      "gzip": 70995,
+      "brotli": 71943,
+      "probe": "function"
+    },
+    "@thestralui/glass/same-style#Map": {
+      "gzip": 42164,
+      "brotli": 42955,
+      "probe": "function"
+    },
+    "@thestralui/glass/same-style#PageIndicator": {
+      "gzip": 36206,
+      "brotli": 37047,
+      "probe": "function"
+    },
+    "@thestralui/glass/same-style#PopUpButton": {
+      "gzip": 71150,
+      "brotli": 72094,
+      "probe": "function"
+    },
+    "@thestralui/glass/same-style#PullDownButton": {
+      "gzip": 71033,
+      "brotli": 71990,
+      "probe": "function"
+    },
+    "@thestralui/glass/same-style#useActionPresentation": {
+      "gzip": 288,
+      "brotli": 268,
+      "probe": "function"
     },
     "@thestralui/group": {
       "gzip": 35879,
@@ -9132,9 +9465,24 @@
       "brotli": 46,
       "probe": "function"
     },
+    "@thestralui/sheet#hasNativeSheetPaneTitle": {
+      "gzip": 65,
+      "brotli": 42,
+      "probe": "function"
+    },
+    "@thestralui/sheet#hasSheetRestoration": {
+      "gzip": 65,
+      "brotli": 42,
+      "probe": "function"
+    },
     "@thestralui/sheet#setupNativeSheet": {
       "gzip": 59,
       "brotli": 40,
+      "probe": "function"
+    },
+    "@thestralui/sheet#useHasSheetRestoration": {
+      "gzip": 81,
+      "brotli": 54,
       "probe": "function"
     },
     "@thestralui/sheet#useSheetContext": {
@@ -9155,6 +9503,11 @@
     "@thestralui/sheet#useSheetOpenState": {
       "gzip": 2666,
       "brotli": 2696,
+      "probe": "function"
+    },
+    "@thestralui/sheet#useSheetRestoration": {
+      "gzip": 93,
+      "brotli": 69,
       "probe": "function"
     },
     "@thestralui/sheet/controller": {
@@ -9701,6 +10054,21 @@
       "brotli": 97,
       "probe": "object",
       "reason": "The responsive layout export provides the content column or grid calculation and host."
+    },
+    "@thestralui/stacks#fitItemEdge": {
+      "gzip": 347,
+      "brotli": 334,
+      "probe": "function"
+    },
+    "@thestralui/stacks#fitTabPages": {
+      "gzip": 414,
+      "brotli": 398,
+      "probe": "function"
+    },
+    "@thestralui/stacks#fitVisibleItems": {
+      "gzip": 282,
+      "brotli": 268,
+      "probe": "function"
     },
     "@thestralui/stacks/package.json": {
       "gzip": 644,
@@ -12235,6 +12603,21 @@
       "brotli": 1000,
       "probe": "object"
     },
+    "@thestralui/ui#fitItemEdge": {
+      "gzip": 347,
+      "brotli": 334,
+      "probe": "function"
+    },
+    "@thestralui/ui#fitTabPages": {
+      "gzip": 414,
+      "brotli": 398,
+      "probe": "function"
+    },
+    "@thestralui/ui#fitVisibleItems": {
+      "gzip": 282,
+      "brotli": 268,
+      "probe": "function"
+    },
     "@thestralui/ui#getCSSStylesAtomic": {
       "gzip": 5652,
       "brotli": 5838,
@@ -12335,9 +12718,19 @@
       "brotli": 118,
       "probe": "function"
     },
+    "@thestralui/ui#hasNativeSheetPaneTitle": {
+      "gzip": 65,
+      "brotli": 42,
+      "probe": "function"
+    },
     "@thestralui/ui#hasOpenPopovers": {
       "gzip": 63443,
       "brotli": 64750,
+      "probe": "function"
+    },
+    "@thestralui/ui#hasSheetRestoration": {
+      "gzip": 65,
+      "brotli": 42,
       "probe": "function"
     },
     "@thestralui/ui#insertFont": {
@@ -12841,6 +13234,11 @@
       "brotli": 36701,
       "probe": "function"
     },
+    "@thestralui/ui#useHasSheetRestoration": {
+      "gzip": 81,
+      "brotli": 54,
+      "probe": "function"
+    },
     "@thestralui/ui#useIsPresent": {
       "gzip": 166,
       "brotli": 142,
@@ -12954,6 +13352,11 @@
     "@thestralui/ui#useSheetOpenState": {
       "gzip": 2665,
       "brotli": 2695,
+      "probe": "function"
+    },
+    "@thestralui/ui#useSheetRestoration": {
+      "gzip": 93,
+      "brotli": 69,
       "probe": "function"
     },
     "@thestralui/ui#useSwitchNative": {
@@ -13267,6 +13670,11 @@
       "brotli": 935,
       "probe": "function"
     },
+    "@thestralui/web#ControlInput": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
     "@thestralui/web#FontLanguage": {
       "gzip": 224,
       "brotli": 207,
@@ -13523,6 +13931,11 @@
       "brotli": 119,
       "probe": "function"
     },
+    "@thestralui/web#getNativeCapabilities": {
+      "gzip": 1890,
+      "brotli": 1944,
+      "probe": "function"
+    },
     "@thestralui/web#getNativeStyleEngine": {
       "gzip": 102,
       "brotli": 80,
@@ -13596,6 +14009,11 @@
     "@thestralui/web#getVariableValue": {
       "gzip": 373,
       "brotli": 349,
+      "probe": "function"
+    },
+    "@thestralui/web#guardDrawnControl": {
+      "gzip": 106,
+      "brotli": 82,
       "probe": "function"
     },
     "@thestralui/web#hasNativeRadiusDrawing": {
@@ -13771,6 +14189,11 @@
       "brotli": 69,
       "probe": "object"
     },
+    "@thestralui/web#nativeControlFailure": {
+      "gzip": 2111,
+      "brotli": 2163,
+      "probe": "function"
+    },
     "@thestralui/web#nonAnimatableStyleProps": {
       "gzip": 3623,
       "brotli": 3779,
@@ -13796,6 +14219,11 @@
       "brotli": 5712,
       "probe": "function"
     },
+    "@thestralui/web#onNativeControlFailure": {
+      "gzip": 1933,
+      "brotli": 1988,
+      "probe": "function"
+    },
     "@thestralui/web#px": {
       "gzip": 110,
       "brotli": 87,
@@ -13810,6 +14238,11 @@
       "gzip": 186,
       "brotli": 180,
       "probe": "object"
+    },
+    "@thestralui/web#resolveControl": {
+      "gzip": 1944,
+      "brotli": 1995,
+      "probe": "function"
     },
     "@thestralui/web#resolveNativeRadii": {
       "gzip": 588,
@@ -14126,6 +14559,11 @@
       "gzip": 3626,
       "brotli": 3783,
       "probe": "object"
+    },
+    "@thestralui/web#validateNativeControls": {
+      "gzip": 1806,
+      "brotli": 1867,
+      "probe": "function"
     },
     "@thestralui/web#variableToString": {
       "gzip": 417,
@@ -16197,6 +16635,21 @@
       "brotli": 354,
       "probe": "object"
     },
+    "thestralui#fitItemEdge": {
+      "gzip": 347,
+      "brotli": 334,
+      "probe": "function"
+    },
+    "thestralui#fitTabPages": {
+      "gzip": 414,
+      "brotli": 398,
+      "probe": "function"
+    },
+    "thestralui#fitVisibleItems": {
+      "gzip": 282,
+      "brotli": 268,
+      "probe": "function"
+    },
     "thestralui#getCSSStylesAtomic": {
       "gzip": 5714,
       "brotli": 5881,
@@ -16297,9 +16750,19 @@
       "brotli": 118,
       "probe": "function"
     },
+    "thestralui#hasNativeSheetPaneTitle": {
+      "gzip": 65,
+      "brotli": 42,
+      "probe": "function"
+    },
     "thestralui#hasOpenPopovers": {
       "gzip": 63462,
       "brotli": 64713,
+      "probe": "function"
+    },
+    "thestralui#hasSheetRestoration": {
+      "gzip": 65,
+      "brotli": 42,
       "probe": "function"
     },
     "thestralui#html": {
@@ -16823,6 +17286,11 @@
       "brotli": 36724,
       "probe": "function"
     },
+    "thestralui#useHasSheetRestoration": {
+      "gzip": 81,
+      "brotli": 54,
+      "probe": "function"
+    },
     "thestralui#useHighContrast": {
       "gzip": 332,
       "brotli": 318,
@@ -16942,6 +17410,11 @@
     "thestralui#useSheetOpenState": {
       "gzip": 2665,
       "brotli": 2691,
+      "probe": "function"
+    },
+    "thestralui#useSheetRestoration": {
+      "gzip": 93,
+      "brotli": 69,
       "probe": "function"
     },
     "thestralui#useStyle": {
@@ -18781,6 +19254,21 @@
       "brotli": 224454,
       "probe": "object"
     },
+    "thestralui/native#fitItemEdge": {
+      "gzip": 246780,
+      "brotli": 241909,
+      "probe": "function"
+    },
+    "thestralui/native#fitTabPages": {
+      "gzip": 246780,
+      "brotli": 241909,
+      "probe": "function"
+    },
+    "thestralui/native#fitVisibleItems": {
+      "gzip": 246780,
+      "brotli": 241908,
+      "probe": "function"
+    },
     "thestralui/native#getCSSStylesAtomic": {
       "gzip": 227005,
       "brotli": 224456,
@@ -18881,9 +19369,19 @@
       "brotli": 224456,
       "probe": "function"
     },
+    "thestralui/native#hasNativeSheetPaneTitle": {
+      "gzip": 246780,
+      "brotli": 241908,
+      "probe": "function"
+    },
     "thestralui/native#hasOpenPopovers": {
       "gzip": 227004,
       "brotli": 224456,
+      "probe": "function"
+    },
+    "thestralui/native#hasSheetRestoration": {
+      "gzip": 246780,
+      "brotli": 241910,
       "probe": "function"
     },
     "thestralui/native#html": {
@@ -19377,6 +19875,11 @@
       "brotli": 224456,
       "probe": "function"
     },
+    "thestralui/native#useHasSheetRestoration": {
+      "gzip": 246780,
+      "brotli": 241910,
+      "probe": "function"
+    },
     "thestralui/native#useHighContrast": {
       "gzip": 234750,
       "brotli": 230207,
@@ -19496,6 +19999,11 @@
     "thestralui/native#useSheetOpenState": {
       "gzip": 227004,
       "brotli": 224456,
+      "probe": "function"
+    },
+    "thestralui/native#useSheetRestoration": {
+      "gzip": 246780,
+      "brotli": 241910,
       "probe": "function"
     },
     "thestralui/native#useStyle": {
@@ -21087,6 +21595,21 @@
       "brotli": 227738,
       "probe": "object"
     },
+    "thestralui/native-test#fitItemEdge": {
+      "gzip": 251254,
+      "brotli": 246038,
+      "probe": "function"
+    },
+    "thestralui/native-test#fitTabPages": {
+      "gzip": 251254,
+      "brotli": 246038,
+      "probe": "function"
+    },
+    "thestralui/native-test#fitVisibleItems": {
+      "gzip": 251254,
+      "brotli": 246037,
+      "probe": "function"
+    },
     "thestralui/native-test#getCSSStylesAtomic": {
       "gzip": 230363,
       "brotli": 227739,
@@ -21187,9 +21710,19 @@
       "brotli": 227740,
       "probe": "function"
     },
+    "thestralui/native-test#hasNativeSheetPaneTitle": {
+      "gzip": 251255,
+      "brotli": 246037,
+      "probe": "function"
+    },
     "thestralui/native-test#hasOpenPopovers": {
       "gzip": 230363,
       "brotli": 227739,
+      "probe": "function"
+    },
+    "thestralui/native-test#hasSheetRestoration": {
+      "gzip": 251254,
+      "brotli": 246037,
       "probe": "function"
     },
     "thestralui/native-test#html": {
@@ -21683,6 +22216,11 @@
       "brotli": 227740,
       "probe": "function"
     },
+    "thestralui/native-test#useHasSheetRestoration": {
+      "gzip": 251255,
+      "brotli": 246038,
+      "probe": "function"
+    },
     "thestralui/native-test#useHighContrast": {
       "gzip": 239053,
       "brotli": 234124,
@@ -21802,6 +22340,11 @@
     "thestralui/native-test#useSheetOpenState": {
       "gzip": 230363,
       "brotli": 227739,
+      "probe": "function"
+    },
+    "thestralui/native-test#useSheetRestoration": {
+      "gzip": 251254,
+      "brotli": 246037,
       "probe": "function"
     },
     "thestralui/native-test#useStyle": {
@@ -23769,6 +24312,21 @@
       "brotli": 1000,
       "probe": "object"
     },
+    "thestralui/unstyled#fitItemEdge": {
+      "gzip": 347,
+      "brotli": 334,
+      "probe": "function"
+    },
+    "thestralui/unstyled#fitTabPages": {
+      "gzip": 414,
+      "brotli": 398,
+      "probe": "function"
+    },
+    "thestralui/unstyled#fitVisibleItems": {
+      "gzip": 282,
+      "brotli": 268,
+      "probe": "function"
+    },
     "thestralui/unstyled#getCSSStylesAtomic": {
       "gzip": 5652,
       "brotli": 5838,
@@ -23869,9 +24427,19 @@
       "brotli": 118,
       "probe": "function"
     },
+    "thestralui/unstyled#hasNativeSheetPaneTitle": {
+      "gzip": 65,
+      "brotli": 42,
+      "probe": "function"
+    },
     "thestralui/unstyled#hasOpenPopovers": {
       "gzip": 63443,
       "brotli": 64750,
+      "probe": "function"
+    },
+    "thestralui/unstyled#hasSheetRestoration": {
+      "gzip": 65,
+      "brotli": 42,
       "probe": "function"
     },
     "thestralui/unstyled#insertFont": {
@@ -24375,6 +24943,11 @@
       "brotli": 36701,
       "probe": "function"
     },
+    "thestralui/unstyled#useHasSheetRestoration": {
+      "gzip": 81,
+      "brotli": 54,
+      "probe": "function"
+    },
     "thestralui/unstyled#useIsPresent": {
       "gzip": 166,
       "brotli": 142,
@@ -24488,6 +25061,11 @@
     "thestralui/unstyled#useSheetOpenState": {
       "gzip": 2665,
       "brotli": 2695,
+      "probe": "function"
+    },
+    "thestralui/unstyled#useSheetRestoration": {
+      "gzip": 93,
+      "brotli": 69,
       "probe": "function"
     },
     "thestralui/unstyled#useSwitchNative": {
@@ -26081,6 +26659,21 @@
       "brotli": 354,
       "probe": "object"
     },
+    "thestralui/web#fitItemEdge": {
+      "gzip": 347,
+      "brotli": 334,
+      "probe": "function"
+    },
+    "thestralui/web#fitTabPages": {
+      "gzip": 414,
+      "brotli": 398,
+      "probe": "function"
+    },
+    "thestralui/web#fitVisibleItems": {
+      "gzip": 282,
+      "brotli": 268,
+      "probe": "function"
+    },
     "thestralui/web#getCSSStylesAtomic": {
       "gzip": 5714,
       "brotli": 5881,
@@ -26181,9 +26774,19 @@
       "brotli": 118,
       "probe": "function"
     },
+    "thestralui/web#hasNativeSheetPaneTitle": {
+      "gzip": 65,
+      "brotli": 42,
+      "probe": "function"
+    },
     "thestralui/web#hasOpenPopovers": {
       "gzip": 63462,
       "brotli": 64713,
+      "probe": "function"
+    },
+    "thestralui/web#hasSheetRestoration": {
+      "gzip": 65,
+      "brotli": 42,
       "probe": "function"
     },
     "thestralui/web#html": {
@@ -26707,6 +27310,11 @@
       "brotli": 36724,
       "probe": "function"
     },
+    "thestralui/web#useHasSheetRestoration": {
+      "gzip": 81,
+      "brotli": 54,
+      "probe": "function"
+    },
     "thestralui/web#useHighContrast": {
       "gzip": 332,
       "brotli": 318,
@@ -26826,6 +27434,11 @@
     "thestralui/web#useSheetOpenState": {
       "gzip": 2665,
       "brotli": 2691,
+      "probe": "function"
+    },
+    "thestralui/web#useSheetRestoration": {
+      "gzip": 93,
+      "brotli": 69,
       "probe": "function"
     },
     "thestralui/web#useStyle": {
