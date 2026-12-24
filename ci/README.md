@@ -50,9 +50,9 @@ for the event, base, policy, workflow and readback bindings.
 
 ## Deployment requirements
 
-This branch supplies the signing job. The existing provider generator
-still emits the staging classifier for this policy, so do not regenerate
-over the signer. The generic hosted evidence path requires a separate
+This branch supplies the signing job. Use the cutover engine to verify
+`cie provider generate --check`. Earlier engines generate a staging
+classifier and must never overwrite the pinned signer. The generic hosted evidence path requires a separate
 same-run hosted executor. It cannot accept Studio receipts directly.
 Connect a reviewed supervisor with an authenticated evidence path and
 verify one end-to-end App publication before requiring `cie/verdict`.
