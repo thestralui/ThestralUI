@@ -1,4 +1,6 @@
 import { build } from 'vite'
+import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { resolve, dirname } from 'node:path'
 
@@ -48,11 +50,34 @@ export interface BundleOptions {
    * Additional package ids to preserve as runtime dependencies.
    */
   external?: Array<string | RegExp>
+}
 
-  /**
-   * Package aliases for sources that should be compiled in this bundle.
-   */
-  alias?: Array<{ find: string | RegExp; replacement: string }>
+// Compile core's test bundle against one copy of web, including its internal
+// runtime. Other test entries keep their own package resolution.
+function coreTestAliases(cwd: string, entryPath: string) {
+  const manifest = resolve(cwd, 'package.json')
+  if (!existsSync(manifest)) return []
+  const { name, source } = JSON.parse(readFileSync(manifest, 'utf8'))
+  if (
+    name !== '@thestralui/core' ||
+    typeof source !== 'string' ||
+    resolve(cwd, source) !== entryPath
+  )
+    return []
+
+  let webManifest: string
+  try {
+    webManifest = createRequire(entryPath).resolve('@thestralui/web/package.json')
+  } catch {
+    return []
+  }
+  const web = resolve(dirname(webManifest), 'src')
+  if (
+    !existsSync(resolve(web, 'index.ts')) ||
+    !existsSync(resolve(web, 'internal-runtime.ts'))
+  )
+    return []
+  return [{ find: /^@thestralui\/web(?=$|\/internal-runtime$)/, replacement: web }]
 }
 
 /**
@@ -68,7 +93,6 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
     minify = false,
     isTest = false,
     external: extraExternal = [],
-    alias: extraAlias = [],
   } = options
 
   const resolvePath = (name: string) => {
@@ -121,9 +145,7 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
   ) as Array<string | RegExp>
   external.push(...extraExternal)
   const alias = isTest
-    ? [
-        // Aliases don't work for pre-bundled deps, so we externalize and alias in vitest config
-      ]
+    ? coreTestAliases(cwd, entryPath)
     : [
         {
           find: /^react-native$/,
@@ -173,7 +195,7 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
         '.jsx',
       ],
       conditions: ['react-native', 'import', 'module', 'default'],
-      alias: [...alias, ...extraAlias],
+      alias,
     },
     define: {
       ...defaultDefine,
