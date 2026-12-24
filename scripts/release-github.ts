@@ -15,78 +15,17 @@ type ReleasePullRequest = {
   }
 }
 
-type WorkflowRun = {
-  id: number
-  event: string
-  head_sha: string
-  status: string
-  conclusion: string | null
-  created_at: string
-}
-
 export type StableReleaseOperations = {
   verifyPreparedCommit(version: string, targetSha: string): Promise<void>
   findPullRequests(branch: string): Promise<ReleasePullRequest[]>
   getCurrentMainSha(): Promise<string>
   ensureReleaseBranch(branch: string): Promise<void>
   createPullRequest(branch: string, version: string): Promise<ReleasePullRequest>
-  listChecksRuns(headSha: string): Promise<WorkflowRun[]>
-  dispatchChecks(branch: string): Promise<void>
-  getWorkflowRun(runId: number): Promise<WorkflowRun>
+  proveBlock(headSha: string): Promise<void>
   squashPullRequest(number: number, checkedHeadSha: string): Promise<void>
   getPullRequest(number: number): Promise<ReleasePullRequest>
   verifyMergedCommit(sha: string): Promise<void>
   sleep(ms: number): Promise<void>
-}
-
-function latestRun(runs: WorkflowRun[], headSha: string) {
-  return runs
-    .filter((run) => run.head_sha === headSha)
-    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id)[0]
-}
-
-async function requireSuccessfulChecks(
-  headSha: string,
-  branch: string,
-  operations: StableReleaseOperations
-) {
-  let runs = await operations.listChecksRuns(headSha)
-  let run = latestRun(runs, headSha)
-
-  if (!run) {
-    const previousRunIds = new Set(runs.map(({ id }) => id))
-    await operations.dispatchChecks(branch)
-
-    for (let attempt = 0; attempt < 12; attempt++) {
-      await operations.sleep(10_000)
-      runs = await operations.listChecksRuns(headSha)
-      run = latestRun(
-        runs.filter(
-          ({ id, event }) => event === 'workflow_dispatch' && !previousRunIds.has(id)
-        ),
-        headSha
-      )
-      if (run) break
-    }
-
-    if (!run) {
-      throw new Error(`ci-core-checks did not start for ${headSha}`)
-    }
-  }
-
-  for (let attempt = 0; attempt < 50; attempt++) {
-    if (run.status === 'completed') {
-      if (run.conclusion !== 'success') {
-        throw new Error(`ci-core-checks run ${run.id} concluded ${run.conclusion}`)
-      }
-      return
-    }
-
-    await operations.sleep(120_000)
-    run = await operations.getWorkflowRun(run.id)
-  }
-
-  throw new Error(`Timed out waiting for ci-core-checks run ${run.id}`)
 }
 
 export async function mergeStableRelease(
@@ -135,12 +74,15 @@ export async function mergeStableRelease(
   pullRequest ||= await operations.createPullRequest(branch, version)
 
   const checkedHeadSha = pullRequest.head.sha
-  await requireSuccessfulChecks(checkedHeadSha, branch, operations)
+  if (!/^[0-9a-f]{40}$/.test(checkedHeadSha)) throw new Error('Invalid release PR head')
+  // The Studio handles PR checks. If proof is pending, leave the branch open
+  // and rerun this coordinator with the authorized proof context.
+  await operations.proveBlock(checkedHeadSha)
 
   pullRequest = await operations.getPullRequest(pullRequest.number)
   if (pullRequest.head.sha !== checkedHeadSha) {
     throw new Error(
-      `Release pull request #${pullRequest.number} head changed from ${checkedHeadSha} to ${pullRequest.head.sha} after ci-core-checks`
+      `Release pull request #${pullRequest.number} head changed from ${checkedHeadSha} to ${pullRequest.head.sha} after block proof`
     )
   }
   if (!pullRequest.merged_at) {
@@ -279,37 +221,8 @@ export function createStableReleaseOperations(
       )
     },
 
-    async listChecksRuns(headSha) {
-      const response = parseJSON<{ workflow_runs: WorkflowRun[] }>(
-        await execute('gh', [
-          'api',
-          '--method',
-          'GET',
-          `repos/${repository}/actions/workflows/ci-core-checks.yml/runs`,
-          '-f',
-          `head_sha=${headSha}`,
-          '-f',
-          'per_page=20',
-        ])
-      )
-      return response.workflow_runs
-    },
-
-    async dispatchChecks(branch) {
-      await execute('gh', [
-        'api',
-        '--method',
-        'POST',
-        `repos/${repository}/actions/workflows/ci-core-checks.yml/dispatches`,
-        '-f',
-        `ref=${branch}`,
-      ])
-    },
-
-    async getWorkflowRun(runId) {
-      return parseJSON<WorkflowRun>(
-        await execute('gh', ['api', `repos/${repository}/actions/runs/${runId}`])
-      )
+    async proveBlock(headSha) {
+      await execute('cie', ['prove', headSha, '--tier', 'block'])
     },
 
     async squashPullRequest(number, checkedHeadSha) {
