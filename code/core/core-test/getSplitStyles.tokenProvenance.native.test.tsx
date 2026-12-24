@@ -26,7 +26,7 @@ const componentState = {
 }
 
 function splitInspect(
-  themeName: string,
+  themeName: keyof typeof config.themes,
   props: Record<string, any>,
   staticConfig = View.staticConfig
 ) {

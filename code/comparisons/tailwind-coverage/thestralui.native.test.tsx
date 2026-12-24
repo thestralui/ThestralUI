@@ -3,7 +3,7 @@
 // each component's own defaults, and the class walk's entries for composer parts
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { defaultConfig } from '../../core/config/src/v6'
-import { createThestralUI } from '@thestralui/web'
+import { createThestralUI, getConfig } from '@thestralui/web'
 import { test } from 'vitest'
 
 import { resolveTailwindCandidate } from '../../core/tailwind/src/candidate'
@@ -13,7 +13,8 @@ import { splitTailwindStyles, styleOf } from '../../core/tailwind/src/__tests__/
 const out = new URL('./out/', import.meta.url)
 
 test('dump thestralui native coverage', () => {
-  const config = createThestralUI(defaultConfig as any)
+  createThestralUI(defaultConfig as any)
+  const config = getConfig()
   mkdirSync(out, { recursive: true })
   const registry: string[] = [
     ...JSON.parse(readFileSync(new URL('registry.json', out), 'utf8')),

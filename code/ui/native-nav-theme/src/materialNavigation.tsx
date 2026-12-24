@@ -57,7 +57,13 @@ type Action = Exclude<NavigationItem, { control: ReactNode }>
 function isAction(item: NavigationItem): item is Action {
   return !('control' in item)
 }
-function command(item: Action) {
+type MaterialCommand = Pick<
+  Action,
+  'id' | 'systemImage' | 'label' | 'disabled' | 'selected'
+> & {
+  actions?: MaterialCommand[]
+}
+function command(item: Action): MaterialCommand {
   return {
     id: item.id,
     systemImage: item.systemImage,

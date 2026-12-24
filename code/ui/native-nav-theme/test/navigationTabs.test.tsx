@@ -1,3 +1,4 @@
+import type { ControlPlatform, NativeControl } from '@thestralui/constants'
 import { TypographyProvider } from '@thestralui/web/typography'
 import { act, createElement, useContext, type PropsWithChildren } from 'react'
 import { normalizeColor } from '@thestralui/web'
@@ -13,7 +14,7 @@ import {
   NavigationTabs,
   useNavigationStatusBarBackground,
   type NavigationTab,
-} from '../src/tabs.tsx'
+} from '../src/tabs.jsx'
 import * as Native from '../src/tabs.native'
 
 const state = vi.hoisted(() => ({
@@ -22,7 +23,7 @@ const state = vi.hoisted(() => ({
   width: 390,
   fontScale: 1,
   pad: false,
-  os: 'ios',
+  os: 'ios' as ControlPlatform,
   dark: false,
 }))
 vi.mock('@thestralui/web', async (load) => {
@@ -35,7 +36,8 @@ vi.mock('@thestralui/web', async (load) => {
   return {
     ...api,
     getNativeCapabilities,
-    resolveControl: (name) => api.resolveControl(name, getNativeCapabilities()),
+    resolveControl: (name: NativeControl) =>
+      api.resolveControl(name, getNativeCapabilities()),
   }
 })
 vi.mock('@thestralui/native', async (load) => {
@@ -45,9 +47,10 @@ vi.mock('@thestralui/native', async (load) => {
   >('@thestralui/constants')
   return {
     ...actual,
-    controlHost: (name, view) => {
+    controlHost: (name: NativeControl, view?: string) => {
       const entry = resolveControl(name, controlCapabilities(state.os, 26))
-      return view ?? (entry.view === 'MaterialNavigationView' ? 'section' : entry.view)
+      const host = 'view' in entry ? entry.view : undefined
+      return view ?? (host === 'MaterialNavigationView' ? 'section' : host)
     },
   }
 })
@@ -678,7 +681,7 @@ test.each([false, true])(
   async (dark) => {
     const ink = dark ? 'white' : 'black'
     Object.assign(state, { system: false, dark })
-    for (const os of ['android', 'web']) {
+    for (const os of ['android', 'web'] as const) {
       state.os = os
       const tree = await render(<NavigationTabs router={router} items={items} />)
       const options = tree.root.findByType(router.Tabs).props.screenOptions

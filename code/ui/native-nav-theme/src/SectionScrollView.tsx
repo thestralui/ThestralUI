@@ -1,4 +1,4 @@
-import type { ViewStyle } from 'react-native'
+import type { NativeScrollEvent, NativeSyntheticEvent, ViewStyle } from 'react-native'
 import { halfExtent } from './navigationMetrics'
 import {
   Children,
@@ -28,6 +28,7 @@ import {
   SectionReaderGroup,
 } from './scrollFocusRegion'
 
+type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>
 type Section = { id: string; body: ReactNode }
 
 export interface SectionScrollViewProps {
@@ -121,11 +122,10 @@ export function SectionScrollView({
       undefined,
       paged || alignGroups ? 'immediate' : undefined
     )
-  useImperativeHandle(
-    ref,
-    () => ({ scrollToTop: () => scrollToTop(animated) }),
-    [scrollToTop, animated]
-  )
+  useImperativeHandle(ref, () => ({ scrollToTop: () => scrollToTop(animated) }), [
+    scrollToTop,
+    animated,
+  ])
   const [anchors, setAnchors] = useState<ReadonlyMap<string, number>>(() => new Map())
   // Zero is a valid measured hero. On Android the first layout callback can
   // arrive after the route (and its absolute tab bar) has already painted.
@@ -351,7 +351,7 @@ export function SectionScrollView({
               coverDrag.current = undefined
               scrollViewProps.onTouchStartCapture?.()
             },
-            onScrollBeginDrag: (event) => {
+            onScrollBeginDrag: (event: ScrollEvent) => {
               const { contentOffset, layoutMeasurement } = event.nativeEvent
               // A reader can reveal part of the first section without
               // dismissing the cover. Once less than a tab row remains,
@@ -370,7 +370,7 @@ export function SectionScrollView({
                   : undefined
               scrollViewProps.onScrollBeginDrag(event)
             },
-            onMomentumScrollEnd: (event) => {
+            onMomentumScrollEnd: (event: ScrollEvent) => {
               // Android may snap once more after the release command. Only
               // recover the earlier cover stop from this same page request.
               const drag = coverDrag.current
@@ -394,7 +394,9 @@ export function SectionScrollView({
             },
           })}
           {...(stops?.firstPage !== undefined && {
-            onScrollEndDrag: ({ nativeEvent: { contentOffset, layoutMeasurement } }) => {
+            onScrollEndDrag: ({
+              nativeEvent: { contentOffset, layoutMeasurement },
+            }: ScrollEvent) => {
               const drag = coverDrag.current
               coverDrag.current = undefined
               const anchor = stops.firstPage

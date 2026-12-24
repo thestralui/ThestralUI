@@ -42,7 +42,7 @@ export const ButtonText = styled(Text, {
   color: 'color',
   variants: {
     size: styled.dynamic<SizeTokens>((size, { font }) => ({
-      fontSize: font?.size[tokenKey(size)],
+      fontSize: font?.size[tokenKey(size) as keyof typeof font.size],
     })),
   },
 })
