@@ -1,7 +1,11 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { dimensions, screenshots } from '../../code/test-app/visual/native/config'
+import {
+  dimensions,
+  screenshots,
+  supplementalBaselines,
+} from '../../code/test-app/visual/native/config'
 import type { Gate } from './run'
 
 const app = 'code/test-app'
@@ -12,7 +16,7 @@ export function validateNativeBaselines() {
     existsSync(dir) ? new Bun.Glob('**/*.png').scanSync({ cwd: dir }) : []
   )
   const errors: string[] = []
-  for (const { config, path: file } of screenshots) {
+  for (const { config, path: file } of [...screenshots, ...supplementalBaselines]) {
     const { width, height } = dimensions[config]
     if (!found.delete(file)) {
       errors.push(`Missing ${file}`)

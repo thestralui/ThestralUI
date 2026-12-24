@@ -6,8 +6,11 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
+| `__disclosureComponent?` | `"Accordion" \| undefined` |
 | `__scopeCollapsible?` | `string \| undefined` |
 | `defaultOpen?` | `boolean \| undefined` |
+| `dir?` | `"ltr" \| "rtl" \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `onOpenChange?` | `((open: boolean) => void) \| undefined` |
 | `open?` | `boolean \| undefined` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
@@ -19,7 +22,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `__scopeCollapsible?` | `string \| undefined` |
-| Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
+| Excluded inherited properties | `download`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
 ## `@thestralui/collapsible:Collapsible.Content`, `@thestralui/collapsible:CollapsibleContent`, `@thestralui/ui:Collapsible.Content`, `@thestralui/ui:CollapsibleContent`, `thestralui:Collapsible.Content`, `thestralui:CollapsibleContent`
 

@@ -24,11 +24,13 @@ For one case, append `--project=chromium --grep 'Button-dark-phone$'` to the upd
 
 ## Native phones
 
-The [phone matrix](./native/config.ts) has two sets. Each row has a separate light and dark capture per configuration.
+The [phone matrix](./native/config.ts) has four sets. Each row has a separate light and dark capture per configuration.
 
 | Set | Source | Configurations | Images |
 | --- | --- | --- | --- |
 | `native` | [NativeControlsCases](./native/NativeControlsCases.tsx), [inputs](./native/InputCases.tsx) and [navigation](./native/NavigationCases.tsx) | `ios-glass`, `ios-compat`, `android` | 49 states × 6 = 294 |
+| `components` | [NativeComponentsFit](../src/usecases/NativeComponentsFit.tsx) exercises public API controls, fallbacks and narrow cards | `ios-glass`, `android` | 18 cases × 4 = 72 |
+| `wiring` | [WiringCases](./native/WiringCases.tsx) exercises public controls, dialogs and transient messages | `ios-glass`, `android` | 10 iOS and 12 Android cases × 2 = 44 |
 | `styled` | [NativeVisualCases](./native/VisualCases.tsx) uses the original [family fixtures](./matrix.ts) | `ios`, `android` | 44 families × 4 = 176 |
 
 Both iOS variants run the same bundle on iPhone 17, iOS 26.2 (1206 × 2622). Each gets a disposable app copy with `UIDesignRequiresCompatibility` set to `NO` for Liquid Glass or `YES` for compatibility. The screen reports the result of Expo’s `isLiquidGlassAvailable()` before capture. Android runs on a Pixel 6, API 31 (1080 × 2400 at 420 dpi). The styled set keeps one iOS reference because the cross-platform fixtures largely draw their own controls.
@@ -40,18 +42,34 @@ On macOS, use existing builds matching the checkout’s React Native and Expo ve
 | Variable | Existing build or directory |
 | --- | --- |
 | `NATIVE_VISUAL_IOS_APP` | Release simulator `.app` with ThestralUI native modules, Expo Glass Effect, gesture handler, safe area, screens and fonts |
-| `NATIVE_VISUAL_ANDROID_APK` | Release Expo APK with the ThestralUI Material modules, Expo Blur, gesture handler, safe area and screens |
+| `NATIVE_VISUAL_ANDROID_APK` | Release Expo APK with the ThestralUI Material modules, Expo Blur, gesture handler, safe area, screens and loopback enabled for the test connection |
+| `NATIVE_VISUAL_ANDROID_TEST_APK` | Matching instrumentation APK for the release host, defaults to `DETOX_ANDROID_TEST_PATH` if the test binary is shared |
 | `NATIVE_VISUAL_PEERS` | Optional host `node_modules` directory containing matching `expo-blur`, `react-native-gesture-handler` and `react-native-screens` when those peers differ from the workspace |
 | `DETOX_IOS_APP_PATH` | Debug test-app simulator `.app` for styled fixtures |
 | `DETOX_ANDROID_APP_PATH`, `DETOX_ANDROID_TEST_PATH` | Debug test-app APK and its Android test APK for styled fixtures |
 
 The release hosts supply native code. Expo embeds [this checkout’s entry](./native/entry.tsx) and local assets in temporary copies. Android also needs the SDK build tools, Java, `zip` and the existing `~/.android/debug.keystore` to align, sign and verify its temporary APK. The original builds stay intact. Detox drives iOS using a loopback listener for row selection. Android uses explicit activity links and ADB to check the mounted row, window and keyboard. Styled fixtures run under Detox with Metro on both platforms.
 
-The runner creates two temporary iOS simulators and boots one read-only `Pixel_6_API_31` AVD on port 5584. Set `NATIVE_VISUAL_ANDROID_PORT` to change the port. Ports 5560 and 5566 are reserved. Cleanup shuts down the devices started by the runner and deletes its temporary simulators.
+The runner creates two temporary iOS simulators and boots one read-only `Pixel_6_API_31` AVD on port 5726. Set `NATIVE_VISUAL_ANDROID_PORT` to a free even port from 5700 to 5798. Studio uses its shared device lock and honors `STUDIO_ANDROID_CONSOLE_PORT` when set. Cleanup shuts down the devices started by the runner and deletes its temporary simulators.
 
-From the repository root, `bun run gates:native-visual` validates both rosters, rejects missing, extra or incorrectly sized PNGs, and on macOS runs a fresh phone comparison. `bun test ./scripts/gates/native-visual.test.ts` exercises the roster, comparator and difference calculations without phones. From `code/test-app`, run `bun run visual:native` to compare both platforms or use `bun run visual:native:ios` or `bun run visual:native:android` for one platform.
+From the repository root, `bun run gates:native-visual` validates all four rosters and their reference samples, rejects missing, extra or incorrectly sized PNGs, and on macOS runs a fresh phone comparison. `bun test ./scripts/gates/native-visual.test.ts` exercises the roster, comparator and difference calculations without phones. From `code/test-app`, run `bun run visual:native` to compare both platforms or use `bun run visual:native:ios` or `bun run visual:native:android` for one platform.
 
-For an intentional refresh, run these commands from `code/test-app`. The first captures and validates every selected image before writing references. The second independently recaptures the same states and compares them against the first pass. Append `ios` or `android` to the update command to limit it to that platform. To refresh individual native controls in both appearances, pass the platform or `all` followed by roster names, for example `bun run visual:native:update ios EditMenu`. Comparison commands always run both sets.
+To compare the component and wiring sets together, run `bun run visual:native:components` from `code/test-app`, optionally followed by `ios` or `android`. The Studio visual workflow uses this same command with release hosts. It also measures public layout props, grows rows at the largest accessibility text size and checks Android tooltip holds and taps.
+
+For the wiring set, each baseline is a standalone Swift or Kotlin capture. Every RGBA channel must fall within the range measured at that pixel in the standalone app. Only the light iOS buttons and the two iOS spinner captures varied across the reference runs. The comparison includes every distinct frame from three button samples and 36 spinner samples per appearance. When a bare React Native host reproduced a difference, the runner also accepts an exact whole-screen match to a recorded bare frame. It never mixes bare frames or widens the standalone range with them. The [sample list](./native/config.ts) keeps the original capture numbers. The update command leaves both wiring and component references untouched.
+
+The component set requires identical RGBA pixels over the entire screen. Seed each OS control from the first of two identical standalone Swift or Kotlin captures at the same device settings. For a declared fallback with no corresponding system widget, use the platform-style reference where available or the reviewed fallback capture. Re-run the comparison after copying a reference. A missing baseline or a single changed pixel fails the run.
+
+The first 72 component baselines use the following sources.
+
+| Source | Frames | Cases |
+| --- | --- | --- |
+| Standalone Swift | 24 | iOS controls, filled inset-grouped section and iPhone without a touch tooltip |
+| Standalone Kotlin | 34 | Android controls and both Material disclosure rows |
+| Bare React Native on iOS | 4 | Outlined and elevated sections. The plain view reproduced the border and shadow differences from UIKit in two captures per appearance. |
+| Reviewed drawn captures | 10 | Default Progress on both platforms and the iOS checkbox, mixed checkbox and radio item |
+
+For an intentional refresh, run these commands from `code/test-app`. The first captures and validates every selected image before writing references. The second independently recaptures the same states and compares them against the first pass. Append `ios` or `android` to the update command to limit it to that platform. To refresh individual native controls in both appearances, pass the platform or `all` followed by roster names, for example `bun run visual:native:update ios EditMenu`. The ordinary comparison runs all three sets. The update command only writes the native and styled sets.
 
 ```sh
 bun run visual:native:update
@@ -59,7 +77,7 @@ bun run visual:native
 bun run visual:native:review test-results/native-visual/review
 ```
 
-Only the explicit update writes `visual/baselines-native/<set>/<configuration>/<name>-<scheme>.png`. Inspect full-resolution captures in `test-results/native-visual/actual` and failing comparisons in `test-results/native-visual/diff`. The review command reads the baselines. Its `index.html` embeds every 420 px wide JPEG, so it can be opened alone. Use the filters for rendering issues and small iOS differences. Select a screenshot to enlarge it and use the arrow keys to compare its row.
+The explicit update writes `visual/baselines-native/<set>/<configuration>/<name>-<scheme>.png`. Inspect full-resolution captures in `test-results/native-visual/actual` and failing comparisons in `test-results/native-visual/diff`. The review command reads the baselines. Its `index.html` embeds every 420 px wide JPEG, so it can be opened alone. Use the filters for rendering issues and small iOS differences. Select a screenshot to enlarge it and use the arrow keys to compare its row.
 
 ### Public API coverage
 
@@ -94,7 +112,7 @@ The remaining runtime exports have no independent system control to capture on t
 
 The capture drivers set a 9:41 status bar, check reduced motion and default font scale, disable Android animation scales, use bundled Inter fonts and wait for transitions to settle. The disposable Android overlay disables Wi-Fi before entering demo mode so a late association cannot restore the status icon. On iOS the gradient is drawn before the glass is mounted. Glass and the toolbar wait three seconds for compositing and the styled Toast waits two seconds for its scroll thumb to fade. The date and time fixtures start at the same local wall time on each phone.
 
-The [pngjs comparator](./native/compare.ts) checks full-size PNGs. Any RGBA channel difference greater than 8 counts as a changed pixel. A size mismatch or more than 0.01% changed pixels outside the masks fails the repeat comparison. The simulator can intermittently render the Dynamic Island, so [the mask configuration](./native/config.ts) excludes its 378 × 112 px bounds at (414, 41) on iOS. The clock, radio and battery icons remain checked. The native iOS host also excludes the 432 × 15 px system home indicator at (387, 2583), which intermittently reappears after a picker relaunch. The Map case on both iOS designs excludes three small MapKit label regions. The station name can switch to a BART logo and move the adjacent street label between captures of the same build. A clipped street name at the left edge can also disappear. The marker, surrounding streets and attribution remain visible. The two Android editors without a public `caretHidden` option exclude just the blinking insertion point. NavigationSearchField uses a 5 × 61 px rectangle at (168, 275) and AlertTextField uses 5 × 56 px at (117, 1071).
+The [pngjs comparator](./native/compare.ts) checks full-size PNGs. For the native and styled sets, any RGBA channel difference greater than 8 counts as a changed pixel. A size mismatch or more than 0.01% changed pixels fails the comparison. For components, any channel difference in even one pixel fails. [The configuration](./native/config.ts) has no masks. The capture drivers wait for transient system UI and blinking carets to settle before saving the full frame.
 
 The [sanity check](./native/sanity.ts) compares the original native PNGs, using the same channel tolerance. It reports glass versus compatibility and glass versus Android for each appearance and the mean of the two appearances. Android is sampled by nearest pixel center at the same relative position on the iOS grid. These are whole-screen percentages, so layout, system bars and the space around a small control all affect the result. The adjacent `sanity.json` also records exact pixel differences without channel tolerance.
 

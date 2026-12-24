@@ -1,44 +1,104 @@
-import { withStaticProperties } from '@thestralui/helpers'
+import { shouldRenderNativePlatform, withStaticProperties } from '@thestralui/helpers'
+import { controlLabel, resolveControl } from '@thestralui/core'
 import { nativeControlView, controlText } from '@thestralui/native'
 import {
   Children,
   cloneElement,
   createContext,
+  Fragment,
   isValidElement,
   useContext,
   type ReactNode,
 } from 'react'
+import type { TooltipProps } from './Tooltip'
 
-const Hint = createContext('')
-type Parts = { children?: ReactNode; 'aria-label'?: string }
+const Hint = createContext<{ hint: string; mode: 'default' | 'native' | 'hint' }>({
+  hint: '',
+  mode: 'default',
+})
+type Parts = { children?: ReactNode; 'aria-label'?: string; testID?: string }
 const Host = nativeControlView('Tooltip')
 
 function Content(_props: Parts) {
   return null
 }
-function Trigger({ children, 'aria-label': label }: Parts) {
-  const hint = useContext(Hint)
-  const text = label || hint
+function Trigger({ children, 'aria-label': label, testID }: Parts) {
+  const { hint, mode } = useContext(Hint)
+  const native = mode === 'native'
+  const text = (native && hint) || label || hint
+  if (process.env.NODE_ENV !== 'production' && native && !text) {
+    console.warn(
+      '[ThestralUI] Tooltip native needs text content or an aria-label. Keeping the trigger without a popup.'
+    )
+  }
   if (!text) return <>{children}</>
-  return (
-    <Host text={text}>
-      {Children.map(children, (child) =>
-        isValidElement<{ accessibilityHint?: string }>(child)
-          ? cloneElement(child, {
-              accessibilityHint: child.props.accessibilityHint ?? text,
-            })
-          : child
-      )}
+  const target = Children.map(children, (child) =>
+    isValidElement<{ accessibilityHint?: string }>(child)
+      ? cloneElement(child, {
+          accessibilityHint: child.props.accessibilityHint ?? text,
+        })
+      : child
+  )
+  return mode !== 'hint' && resolveControl('Tooltip').kind !== 'unavailable' ? (
+    <Host text={text} testID={testID} style={native ? { maxWidth: '100%' } : undefined}>
+      {target}
     </Host>
+  ) : (
+    <>{target}</>
   )
 }
-function Root({ children }: Parts) {
+function Root(props: TooltipProps & { contentProps?: object; size?: number }) {
+  const { children } = props
+  const platform = shouldRenderNativePlatform(props.native)
+  const requested = platform === 'android' || platform === 'ios'
+  const custom =
+    props.open != null ||
+    props.onOpenChange ||
+    props.delay != null ||
+    props.restMs != null ||
+    props.placement != null ||
+    props.offset != null ||
+    props.zIndex != null ||
+    props.focus != null ||
+    props.groupId != null ||
+    props.allowFlip != null ||
+    props.stayInFrame != null ||
+    props.resize != null ||
+    props.strategy != null ||
+    props.passThrough != null ||
+    props.disableRTL != null ||
+    props.disableAutoCloseOnScroll != null ||
+    props.contentProps != null ||
+    props.size != null
   let hint = ''
-  Children.forEach(children, (child) => {
-    if (isValidElement<Parts>(child) && child.type === Content)
-      hint = controlText(child.props.children)
-  })
-  return <Hint.Provider value={hint}>{children}</Hint.Provider>
+  let customContent = false
+  function read(parts: ReactNode) {
+    Children.forEach(parts, (child) => {
+      if (!isValidElement<Parts>(child)) return
+      if (child.type === Fragment) read(child.props.children)
+      else if (child.type === Content) {
+        const text = requested && !custom ? controlLabel(child.props.children) : undefined
+        customContent =
+          !text || Object.keys(child.props).some((name) => name !== 'children')
+        hint = text ?? controlText(child.props.children)
+      }
+    })
+  }
+  read(children)
+  if (process.env.NODE_ENV !== 'production' && requested && (custom || customContent)) {
+    console.warn(
+      '[ThestralUI] Tooltip native supports plain text with system visibility, timing and placement. Using only the accessibility hint for custom options.'
+    )
+  }
+  // Existing mobile tooltips already use the system interaction. An explicit
+  // request adds platform selection and stricter text-only validation.
+  const mode =
+    props.native == null
+      ? 'default'
+      : requested && !custom && !customContent
+        ? 'native'
+        : 'hint'
+  return <Hint.Provider value={{ hint, mode }}>{children}</Hint.Provider>
 }
 export function TooltipGroup({ children }: Parts) {
   return <>{children}</>

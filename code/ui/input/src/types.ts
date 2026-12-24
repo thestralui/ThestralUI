@@ -54,7 +54,9 @@ export type InputExtraProps = Omit<
      * <Input autoCorrect="off" />
      * ```
      */
-    native?: boolean
+    native?: import('@thestralui/web').NativeValue<'mobile' | 'ios' | 'android'>
+    /** Floating label for the native Android outlined field. */
+    label?: string
     autoCorrect?: boolean | 'on' | 'off'
 
     /**

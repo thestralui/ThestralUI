@@ -1,5 +1,6 @@
 import { getNativeCapabilities } from '@thestralui/constants'
 import { nativeControlView } from '@thestralui/native'
+import type { GestureResponderEvent } from '@thestralui/react-native-types'
 import {
   useId,
   useLayoutEffect,
@@ -18,16 +19,18 @@ type HostProps = Pick<
 > & {
   configuration: object
   onInputSize: (event: { nativeEvent: { height: number; width?: number } }) => void
-  onInputChange: (event: {
-    nativeEvent: {
-      value: InputValue
-      previousValue?: string
-      stepContext?: string
-      inputID?: string
-      sliderID?: string
-      sliderEventCount?: number
+  onInputChange: (
+    event: GestureResponderEvent & {
+      nativeEvent: {
+        value: InputValue
+        previousValue?: string
+        stepContext?: string
+        inputID?: string
+        sliderID?: string
+        sliderEventCount?: number
+      }
     }
-  }) => void
+  ) => void
 }
 
 const inputHosts = {
@@ -39,8 +42,6 @@ const inputHosts = {
   Switch: nativeControlView<HostProps>('Switch'),
   Checkbox: nativeControlView<HostProps>('Checkbox'),
   RadioGroup: nativeControlView<HostProps>('RadioGroup'),
-  ListItem: nativeControlView<HostProps>('ListItem'),
-  Progress: nativeControlView<HostProps>('Progress'),
 } satisfies Record<InputProps['component'], React.ComponentType<HostProps>>
 
 // Like the native search field, record the latest edit without scheduling a render.
@@ -64,6 +65,7 @@ export function ControlInput({
   style,
   pointerEvents,
   onChange: listener,
+  onPress,
   ...props
 }: InputProps): ReactElement | null {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light'
@@ -145,14 +147,12 @@ export function ControlInput({
     }
   }, [token, field, value, queued, onChange])
   const radio = component === 'RadioGroup'
-  const accessory = component === 'ListItem' && !android
-  const checkbox = component === 'Checkbox' || (component === 'ListItem' && android)
+  const checkbox = component === 'Checkbox'
   const picker = component === 'Select'
-  const progress = component === 'Progress'
   const slider = component === 'Slider' || component === 'SliderRange'
   const vertical = slider && android && props.orientation === 'vertical'
   const segments = component === 'ToggleGroup' || component === 'ToggleGroupMultiple'
-  const stretch = (slider && !vertical) || segments || progress || radio
+  const stretch = (slider && !vertical) || segments || (radio && !android)
   const kind = {
     Select: android ? 'picker' : 'menu',
     Slider: 'slider',
@@ -162,8 +162,6 @@ export function ControlInput({
     Switch: 'toggle',
     Checkbox: 'checkbox',
     RadioGroup: android ? 'radio' : 'inline',
-    ListItem: android ? 'checkbox' : 'inline',
-    Progress: 'progress',
   }[component]
   const configuration = {
     ...props,
@@ -173,19 +171,18 @@ export function ControlInput({
     stepContext: token,
     ...(sliderID && { sliderID, sliderEventCount }),
     ...(picker && { presentation: android ? 'dropdown' : 'menu' }),
-    ...(progress && { fraction: value, variant: 'linear' }),
     value: android || checkbox ? String(value) : value,
-    ...((accessory || (radio && !android)) && {
-      kind: 'inline',
-      inlineIndicator: accessory ? 'checkmark' : 'radio',
-      options: [{ label: props.label ?? '', value: 'true', disabled }],
-      value: value ? 'true' : '',
-    }),
+    ...(radio &&
+      !android && {
+        inlineIndicator: 'radio',
+        options: [{ label: props.label ?? '', value: 'true', disabled }],
+        value: value ? 'true' : '',
+      }),
   }
   // A compact title can be shorter than the platform tap target. Keep the
   // menu anchor large enough to tap, and grow it for a wrapped title.
   const targetHeight = android ? 48 : 44
-  const measuredHeight = size?.height ?? (progress ? 8 : targetHeight)
+  const measuredHeight = size?.height ?? targetHeight
   const frame = {
     height: vertical
       ? 160
@@ -201,7 +198,7 @@ export function ControlInput({
   return (
     <Host
       ref={ref}
-      testID={testID}
+      testID={!android && (radio || checkbox) ? undefined : testID}
       onLayout={onLayout}
       pointerEvents={pointerEvents}
       configuration={configuration}
@@ -212,7 +209,8 @@ export function ControlInput({
             prev?.height === height && prev?.width === width ? prev : { width, height }
           )
       }}
-      onInputChange={({ nativeEvent: event }) => {
+      onInputChange={(input) => {
+        const event = input.nativeEvent
         if (event.inputID != null && event.inputID !== (testID ?? '')) return
         const committed = current.current
         if (!committed || committed.field !== field) return
@@ -264,6 +262,10 @@ export function ControlInput({
             !options.some((x) => x.value === event.value && !x.disabled))
         )
           return
+        if (onPress) {
+          onPress(input)
+          if (input.defaultPrevented) return
+        }
         onChange?.(event.value)
       }}
     />

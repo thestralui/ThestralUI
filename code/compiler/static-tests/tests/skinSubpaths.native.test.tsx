@@ -26,3 +26,17 @@ test('a styled component subpath lowers on native', async () => {
     bailed: 0,
   })
 })
+
+test('only a native opt-in retains the runtime host', async () => {
+  const native = await extractForNative(
+    source.replace('<Separator ', '<Separator native '),
+    options
+  )
+  expect(native.stats).toMatchObject({ found: 1, flattened: 0, bailed: 1 })
+  expect(native.diagnostics[0]?.message).toContain('native prop')
+  const drawn = await extractForNative(
+    source.replace('<Separator ', '<Separator native={false} '),
+    options
+  )
+  expect(drawn.stats).toMatchObject({ found: 1, flattened: 1, bailed: 0 })
+})

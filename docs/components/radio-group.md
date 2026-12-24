@@ -20,6 +20,12 @@ Use in a form to allow selecting one option from multiple
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/radio-group/3.0.0.mdx).
 
+## Native controls
+
+Set `native` on `RadioGroup` to use `MaterialRadioButton` for each item on Android or HTML radio inputs on web. UIKit has no radio button, so iOS draws a selection accessory in an inline list. Give each item an accessible label and use `onValueChange` for changes. On mobile, a custom indicator, `forceMount`, a custom active style or theme, a long-press handler or `asChild` uses the drawn React item and warns in development.
+
+Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the request to specific platforms.
+
 ## Slots
 
 | Slot | Requirement | Omission |

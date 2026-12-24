@@ -11,6 +11,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `control?` | `((selected: string[]) => void) \| undefined` |
 | `defaultValue?` | `string \| undefined or string[] \| undefined` |
 | `dir?` | `Direction \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `onValueChange?` | `((value: string) => void) \| undefined or ((value: string[]) => void) \| undefined` |
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
 | `ref?` | `Ref<AccordionElement> \| undefined` |
@@ -25,7 +26,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | --- | --- |
 | `__scopeAccordion?` | `string \| undefined` |
 | `__scopeCollapsible?` | `string \| undefined` |
-| Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
+| Excluded inherited properties | `download`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
 ## `@thestralui/accordion:Accordion.Header`, `@thestralui/ui:Accordion.Header`, `thestralui:Accordion.Header`
 
@@ -35,7 +36,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 | --- | --- |
 | `size?` | `FlatStyleValue<NonNullable<GetFontSizedInput \| undefined>> \| undefined` |
 | `unstyled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
-| Excluded inherited properties | `dir`, `onLayout`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onTextLayout` |
+| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onTextLayout` |
 
 ## `@thestralui/accordion:Accordion.Content`, `@thestralui/ui:Accordion.Content`, `thestralui:Accordion.Content`
 
@@ -58,6 +59,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `__scopeCollapsible?` | `string \| undefined` |
+| `dir?` | `"ltr" \| "rtl" \| undefined` |
 | `ref?` | `Ref<(HTMLElement & ThestralUIElementMethods) \| ViewInstance> \| undefined` |
 | `value` | `string` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
@@ -78,6 +80,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `control?` | `((selected: string[]) => void) \| undefined` |
 | `defaultValue?` | `string \| undefined or string[] \| undefined` |
 | `dir?` | `Direction \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `onValueChange?` | `((value: string) => void) \| undefined or ((value: string[]) => void) \| undefined` |
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
 | `value?` | `string \| undefined or string[] \| undefined` |

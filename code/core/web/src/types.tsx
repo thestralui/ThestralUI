@@ -3355,6 +3355,10 @@ export type StaticConfigPublic = {
    */
   isZStack?: boolean
 
+  /** @internal A native opt-in can replace a plain styled host. Return
+   * undefined to keep its normal styled rendering on this platform. */
+  renderNative?: (props: Record<string, any>) => React.ReactElement | undefined
+
   /** @internal The native host measures and fits its own material shape. */
   ownsNativeRadius?: boolean
 

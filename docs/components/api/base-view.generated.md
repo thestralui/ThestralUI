@@ -242,6 +242,9 @@
 | `d?` | `FlatStyleValue<D \| undefined>` |
 | `dangerouslySetInnerHTML?` | `{ __html: string; } \| undefined` |
 | `debug?` | `DebugProp \| undefined` |
+| `delayLongPress?` | `number \| undefined` |
+| `delayPressIn?` | `number \| undefined` |
+| `delayPressOut?` | `number \| undefined` |
 | `direction?` | `FlatStyleValue<"ltr" \| "rtl" \| "inherit" \| "unset" \| undefined>` |
 | `disableClassName?` | `boolean \| undefined` |
 | `disableNativeStyle?` | `boolean \| undefined` |
@@ -595,6 +598,7 @@
 | `positionTryOptions?` | `FlatStyleValue<PositionTryFallbacks \| undefined>` |
 | `positionTryOrder?` | `FlatStyleValue<PositionTryOrder \| undefined>` |
 | `positionVisibility?` | `FlatStyleValue<PositionVisibility \| undefined>` |
+| `pressRetentionOffset?` | `number \| Insets \| null \| undefined` |
 | `printColorAdjust?` | `FlatStyleValue<PrintColorAdjust \| undefined>` |
 | `quotes?` | `FlatStyleValue<Quotes \| undefined>` |
 | `r?` | `FlatStyleValue<R<string \| number> \| undefined>` |

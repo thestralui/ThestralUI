@@ -23,12 +23,66 @@ class MaterialTooltipView(context: Context, appContext: AppContext) : ExpoView(c
   var text: String? = null
     set(value) {
       field = value
-      TooltipCompat.setTooltipText(getChildAt(0) ?: this, value)
+      TooltipCompat.setTooltipText(this, value)
     }
 
-  override fun onViewAdded(child: View) {
-    super.onViewAdded(child)
-    TooltipCompat.setTooltipText(child, text)
+  // ReactViewGroup accepts touches without calling View.onTouchEvent.
+  // Let the host observe each event once. Keep the press active until
+  // Android actually consumes a long click.
+  private var handledByHost = false
+  private var down: MotionEvent? = null
+  private var gestureRoot: RootView? = null
+
+  override fun performLongClick(): Boolean {
+    val handled = super.performLongClick()
+    val contact = down ?: return handled
+    if (!handled || text.isNullOrEmpty() || gestureRoot != null) return handled
+
+    // The platform consumed a hold. Android dispatches to the child, while
+    // React's press responder listens at the root. Cancel both before UP.
+    contact.action = MotionEvent.ACTION_CANCEL
+    var ancestor = parent
+    while (ancestor is View) {
+      if (ancestor is RootView) {
+        gestureRoot = ancestor
+        ancestor.onChildStartedNativeGesture(this, contact)
+        break
+      }
+      ancestor = ancestor.parent
+    }
+    if (!handledByHost) super.dispatchTouchEvent(contact)
+    return true
+  }
+
+  private fun finishGesture(event: MotionEvent) {
+    gestureRoot?.onChildEndedNativeGesture(this, event)
+    gestureRoot = null
+    down?.recycle()
+    down = null
+  }
+
+  override fun onDetachedFromWindow() {
+    down?.let { finishGesture(it) }
+    super.onDetachedFromWindow()
+  }
+
+  override fun onTouchEvent(event: MotionEvent): Boolean {
+    handledByHost = true
+    return super.onTouchEvent(event)
+  }
+
+  override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+      down?.let { finishGesture(it) }
+      if (!text.isNullOrEmpty()) down = MotionEvent.obtain(event)
+    }
+    handledByHost = false
+    val handled = super.dispatchTouchEvent(event)
+    val result = if (handledByHost || text.isNullOrEmpty()) handled else super.onTouchEvent(event) || handled
+    if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+      finishGesture(event)
+    }
+    return result
   }
 }
 

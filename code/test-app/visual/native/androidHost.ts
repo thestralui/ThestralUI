@@ -33,7 +33,6 @@ export async function prepareAndroidHost(apk: string, dir: string): Promise<stri
   const app = resolve(import.meta.dirname, '../..')
   const tools = androidBuildTools()
   const zipalign = join(tools, 'zipalign')
-  const apksigner = join(tools, 'apksigner')
   const output = resolve(dir, 'native-controls.apk')
   assert.notEqual(resolve(apk), output, 'Use a separate source APK')
   mkdirSync(dir, { recursive: true })
@@ -78,31 +77,35 @@ export async function prepareAndroidHost(apk: string, dir: string): Promise<stri
     copyFileSync(apk, join(cwd, 'unsigned.apk'))
     await execute('zip', ['-q', '-0', '-r', 'unsigned.apk', 'assets'], { cwd })
     await execute(zipalign, ['-P', '16', '4', 'unsigned.apk', 'aligned.apk'], { cwd })
-    await execute(
-      apksigner,
-      [
-        'sign',
-        '--ks',
-        join(homedir(), '.android/debug.keystore'),
-        '--ks-key-alias',
-        'androiddebugkey',
-        '--ks-pass',
-        'pass:android',
-        '--key-pass',
-        'pass:android',
-        '--v4-signing-enabled',
-        'false',
-        '--out',
-        'signed.apk',
-        'aligned.apk',
-      ],
-      { cwd }
-    )
-    await execute(apksigner, ['verify', 'signed.apk'], { cwd })
+    await signAndroidApk(join(cwd, 'aligned.apk'), join(cwd, 'signed.apk'))
     await execute(zipalign, ['-c', '-P', '16', '4', 'signed.apk'], { cwd })
     renameSync(join(cwd, 'signed.apk'), output)
     return output
   } finally {
     rmSync(cwd, { recursive: true, force: true })
   }
+}
+
+// Android requires instrumentation and target APKs to share a certificate.
+// The generated project and the Studio host can have different debug keys.
+export async function signAndroidApk(input: string, output: string) {
+  const apksigner = join(androidBuildTools(), 'apksigner')
+  assert.notEqual(resolve(input), resolve(output), 'Use a disposable APK copy')
+  await execute(apksigner, [
+    'sign',
+    '--ks',
+    join(homedir(), '.android/debug.keystore'),
+    '--ks-key-alias',
+    'androiddebugkey',
+    '--ks-pass',
+    'pass:android',
+    '--key-pass',
+    'pass:android',
+    '--v4-signing-enabled',
+    'false',
+    '--out',
+    output,
+    input,
+  ])
+  await execute(apksigner, ['verify', output])
 }

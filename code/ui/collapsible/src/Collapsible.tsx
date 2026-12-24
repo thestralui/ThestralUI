@@ -1,4 +1,14 @@
-import { createStyledHOC, createRefComponent } from '@thestralui/core'
+import {
+  controlLabel,
+  createStyledHOC,
+  createRefComponent,
+  guardDrawnControl,
+  type NativeValue,
+  shouldRenderNativePlatform,
+  SystemControlFrame,
+  SystemDisclosure,
+  Text,
+} from '@thestralui/core'
 import type { AnimatePresenceProps } from '@thestralui/animate-presence'
 import { AnimatePresence, ResetPresence } from '@thestralui/animate-presence'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
@@ -18,6 +28,8 @@ type ScopedProps<P> = P & { __scopeCollapsible?: string }
 
 type CollapsibleContextValue = {
   contentId: string
+  disclosure?: 'Accordion' | 'Collapsible'
+  direction?: 'ltr' | 'rtl'
   disabled?: boolean
   open: boolean
   onOpenToggle(): void
@@ -27,50 +39,66 @@ const { Provider: CollapsibleProvider, useStyledContext: useCollapsibleContext }
   createStyledContext<CollapsibleContextValue>()
 
 interface CollapsibleProps extends ViewProps {
+  dir?: 'ltr' | 'rtl'
+  native?: NativeValue<'mobile' | 'ios' | 'android'>
   defaultOpen?: boolean
   open?: boolean
   disabled?: boolean
   onOpenChange?(open: boolean): void
 }
 
-const _Collapsible = createRefComponent<ThestralUIElement, ScopedProps<CollapsibleProps>>(
-  (props, forwardedRef) => {
-    const {
-      __scopeCollapsible,
-      open: openProp,
-      defaultOpen,
-      disabled,
-      onOpenChange,
-      ...collapsibleProps
-    } = props
+const _Collapsible = createRefComponent<
+  ThestralUIElement,
+  ScopedProps<CollapsibleProps> & { __disclosureComponent?: 'Accordion' }
+>((props, forwardedRef) => {
+  const {
+    __scopeCollapsible,
+    __disclosureComponent: component = 'Collapsible',
+    native,
+    open: openProp,
+    defaultOpen,
+    disabled,
+    onOpenChange,
+    ...collapsibleProps
+  } = props
 
-    const [open = false, setOpen] = useControllableState({
-      prop: openProp,
-      defaultProp: defaultOpen!,
-      onChange: onOpenChange,
-    })
+  const [open = false, setOpen] = useControllableState({
+    prop: openProp,
+    defaultProp: defaultOpen!,
+    onChange: onOpenChange,
+  })
 
-    return (
-      <CollapsibleProvider
-        scope={__scopeCollapsible}
-        disabled={disabled}
-        contentId={React.useId()}
-        open={open}
-        onOpenToggle={React.useCallback(
-          () => setOpen((prevOpen) => !prevOpen),
-          [setOpen]
-        )}
-      >
-        <View
-          data-state={getState(open)}
-          data-disabled={disabled ? '' : undefined}
-          {...collapsibleProps}
-          ref={forwardedRef}
-        />
-      </CollapsibleProvider>
-    )
-  }
-)
+  const platform = shouldRenderNativePlatform(native)
+  const contentId = React.useId()
+  const onOpenToggle = React.useCallback(
+    () => setOpen((prevOpen) => !prevOpen),
+    [setOpen]
+  )
+  if (
+    platform === 'android' &&
+    !guardDrawnControl(component, 'Android has no system disclosure row.')
+  )
+    return null
+
+  return (
+    <CollapsibleProvider
+      scope={__scopeCollapsible}
+      disclosure={platform === 'ios' || platform === 'android' ? component : undefined}
+      direction={collapsibleProps.dir}
+      disabled={disabled}
+      contentId={contentId}
+      open={open}
+      onOpenToggle={onOpenToggle}
+    >
+      <View
+        data-state={getState(open)}
+        data-disabled={disabled ? '' : undefined}
+        {...collapsibleProps}
+        ref={forwardedRef}
+      />
+    </CollapsibleProvider>
+  )
+})
 
 _Collapsible.displayName = COLLAPSIBLE_NAME
 
@@ -80,7 +108,7 @@ _Collapsible.displayName = COLLAPSIBLE_NAME
 
 const TRIGGER_NAME = 'CollapsibleTrigger'
 
-type CollapsibleTriggerProps = GetProps<typeof View>
+type CollapsibleTriggerProps = GetProps<typeof View> & Pick<YStackProps, 'onLayout'>
 
 const CollapsibleTriggerFrame = styled(View, {
   displayName: TRIGGER_NAME,
@@ -92,6 +120,46 @@ const CollapsibleTrigger = createStyledHOC(
   (props: ScopedProps<CollapsibleTriggerProps>, forwardedRef) => {
     const { __scopeCollapsible, children, ...triggerProps } = props
     const context = useCollapsibleContext(__scopeCollapsible)
+    const content =
+      typeof children === 'function' ? children({ open: context.open }) : children
+    if (context.disclosure) {
+      const label = controlLabel(content, true)
+      if (label && !props.asChild && !props.onLongPress) {
+        const {
+          testID,
+          disabled,
+          'aria-disabled': locked,
+          onPress,
+          onClick,
+          ...frame
+        } = triggerProps
+        return (
+          <View alignSelf="stretch" {...frame} asChild ref={forwardedRef}>
+            <SystemControlFrame>
+              <SystemDisclosure
+                component={context.disclosure}
+                testID={testID}
+                label={label}
+                expanded={context.open}
+                direction={context.direction}
+                disabled={!!context.disabled || disabled === true}
+                locked={locked === true}
+                onPress={
+                  onPress
+                    ? composeEventHandlers(onPress, context.onOpenToggle)
+                    : composeEventHandlers(onClick, context.onOpenToggle)
+                }
+              />
+            </SystemControlFrame>
+          </View>
+        )
+      }
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn(
+          `[ThestralUI] ${context.disclosure} native requires a text trigger without asChild or long-press handlers. Using the drawn trigger.`
+        )
+      }
+    }
 
     return (
       <CollapsibleTriggerFrame
@@ -103,9 +171,14 @@ const CollapsibleTrigger = createStyledHOC(
         disabled={context.disabled}
         {...(triggerProps as any)}
         ref={forwardedRef}
-        onPress={composeEventHandlers(props.onPress as any, context.onOpenToggle)}
+        onPress={composeEventHandlers(props.onPress, context.onOpenToggle)}
       >
-        {typeof children === 'function' ? children({ open: context.open }) : children}
+        {context.disclosure &&
+        (typeof content === 'string' || typeof content === 'number') ? (
+          <Text>{content}</Text>
+        ) : (
+          content
+        )}
       </CollapsibleTriggerFrame>
     )
   }

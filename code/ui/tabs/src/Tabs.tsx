@@ -1,6 +1,15 @@
 import { composeRefs } from '@thestralui/compose-refs'
-import { isWeb } from '@thestralui/constants'
-import { createStyledHOC, styled, View } from '@thestralui/core'
+import { isIos, isWeb } from '@thestralui/constants'
+import {
+  controlLabel,
+  createStyledHOC,
+  type NativeValue,
+  shouldRenderNativePlatform,
+  styled,
+  SystemControlFrame,
+  SystemTabs,
+  View,
+} from '@thestralui/core'
 import { Group, useGroupItem } from '@thestralui/group'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
 import { RovingFocusGroup, type RovingFocusGroupProps } from '@thestralui/roving-focus'
@@ -53,6 +62,7 @@ type TabsScopeProps = {
 type TabsFrameProps = GetProps<typeof TabsFrame>
 
 type TabsExtraProps<Tab = string> = TabsScopeProps & {
+  native?: NativeValue<'mobile' | 'ios' | 'android'>
   /** The value for the selected tab, if controlled */
   value?: string
   /** The value of the tab to select by default, if uncontrolled */
@@ -115,6 +125,56 @@ export type TabsContentProps = GetProps<typeof TabsContentFrame> & TabsContentEx
 
 const TabsListDisabledContext = React.createContext(false)
 
+// The platform owns the whole strip. If one trigger needs its own host, keep
+// the whole React list so roving focus and custom indicators still work.
+function tabOptions(children: React.ReactNode) {
+  const options: { value: string; label: string; disabled: boolean; testID?: string }[] =
+    []
+  let supported = true
+  function read(node: React.ReactNode) {
+    React.Children.forEach(node, (child) => {
+      if (child == null || !supported) return
+      if (!React.isValidElement<TabsTabProps>(child)) {
+        supported = false
+        return
+      }
+      const { props } = child
+      if (child.type === React.Fragment) {
+        read(props.children)
+        return
+      }
+      const type = child.type as { staticConfig?: { displayName?: string } }
+      const label = controlLabel(props.children)
+      if (
+        (child.type !== TabsTab && type.staticConfig?.displayName !== 'TabsTrigger') ||
+        typeof props.value !== 'string' ||
+        !label ||
+        props.asChild ||
+        props.onInteraction ||
+        props.onLayout ||
+        props.onPress ||
+        props.onPressIn ||
+        props.onPressOut ||
+        props.onLongPress ||
+        props.style ||
+        props.activeStyle ||
+        props.activeTheme
+      ) {
+        supported = false
+        return
+      }
+      options.push({
+        value: props.value,
+        label,
+        disabled: props.disabled === true || props['aria-disabled'] === true,
+        testID: props.testID,
+      })
+    })
+  }
+  read(children)
+  return supported && options.length ? options : null
+}
+
 export const TabsList = createStyledHOC(
   TabsListFrame,
   function TabsList(propsIn: TabsListExtraProps, forwardedRef) {
@@ -125,6 +185,49 @@ export const TabsList = createStyledHOC(
       orientation: context.orientation,
       disabled,
     })
+
+    if (context.native) {
+      const {
+        children,
+        testID,
+        'aria-label': ariaLabel,
+        accessibilityLabel,
+        ...frame
+      } = listProps
+      const options =
+        context.orientation !== 'vertical' && !listProps.asChild
+          ? tabOptions(children)
+          : null
+      if (options) {
+        // UIKit extends one point beyond the alignment rectangle.
+        return (
+          <View
+            alignSelf="stretch"
+            marginVertical={isIos ? 1 : undefined}
+            {...frame}
+            asChild
+            ref={forwardedRef}
+          >
+            <SystemControlFrame>
+              <SystemTabs
+                label={ariaLabel ?? accessibilityLabel ?? ''}
+                options={options}
+                value={context.value ?? ''}
+                direction={context.dir}
+                disabled={disabled}
+                testID={testID}
+                onValueChange={context.onChange}
+              />
+            </SystemControlFrame>
+          </View>
+        )
+      }
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn(
+          '[ThestralUI] Tabs native requires a horizontal list of text tabs without custom styles, interactions or asChild. Using the drawn list.'
+        )
+      }
+    }
 
     return (
       <TabsListDisabledContext.Provider value={disabled}>
@@ -318,6 +421,7 @@ const TabsComponent = createStyledHOC(
     const props: TabsProps = propsIn
     const {
       __scopeTabs,
+      native,
       value,
       onValueChange,
       defaultValue,
@@ -329,14 +433,24 @@ const TabsComponent = createStyledHOC(
     const {
       setValue,
       direction,
+      directionOverride,
       tabsProps: headlessTabsProps,
       ...context
     } = useTabs({ value, onValueChange, defaultValue, orientation, dir, activationMode })
 
+    const platform = shouldRenderNativePlatform(native)
+    const nativeTabs = platform === 'ios' || platform === 'android'
+    const tabDirection = nativeTabs ? directionOverride : direction
     return (
-      <TabsProvider scope={__scopeTabs} {...context} onChange={setValue} dir={direction}>
+      <TabsProvider
+        scope={__scopeTabs}
+        {...context}
+        native={nativeTabs}
+        onChange={setValue}
+        dir={tabDirection}
+      >
         <TabsFrame
-          direction={direction}
+          direction={tabDirection}
           {...headlessTabsProps}
           {...tabsProps}
           ref={forwardedRef}

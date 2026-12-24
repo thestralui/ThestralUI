@@ -10,6 +10,9 @@ import {
   createStyledHOC,
   type GetProps,
   resolveSizing,
+  SystemControlFrame,
+  SystemListItem,
+  View,
   styled,
   withStaticProperties,
 } from '@thestralui/core'
@@ -174,11 +177,21 @@ const ListItemComponent = createStyledHOC(
     const size = props.size ?? contextSize ?? 'md'
     const scaleIcon = props.scaleIcon ?? 1
     const iconSize = props.iconSize ?? listItemIconPx(size, scaleIcon)
-    const { props: listItemProps } = useListItem({
+    const { props: listItemProps, nativeProps } = useListItem({
       ...props,
       iconSize,
       scaleIcon: props.iconSize == null ? 1 : scaleIcon,
     })
+    if (nativeProps) {
+      const { frame, ...row } = nativeProps
+      return (
+        <View alignSelf="stretch" {...frame} asChild ref={ref}>
+          <SystemControlFrame>
+            <SystemListItem {...row} />
+          </SystemControlFrame>
+        </View>
+      )
+    }
     return <ListItemFrame ref={ref} {...listItemProps} />
   },
   { staticConfig: { inlineProps: textParentInlineProps } }

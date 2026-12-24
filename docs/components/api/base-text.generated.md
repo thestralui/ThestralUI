@@ -244,6 +244,9 @@
 | `dangerouslySetInnerHTML?` | `{ __html: string; } \| undefined` |
 | `dataDetectorType?` | `"all" \| "link" \| "none" \| "phoneNumber" \| "email" \| undefined` |
 | `debug?` | `DebugProp \| undefined` |
+| `delayLongPress?` | `number \| undefined` |
+| `delayPressIn?` | `number \| undefined` |
+| `delayPressOut?` | `number \| undefined` |
 | `dir?` | `"ltr" \| "rtl" \| "auto" \| undefined` |
 | `direction?` | `FlatStyleValue<"ltr" \| "rtl" \| "inherit" \| "unset" \| undefined>` |
 | `disableClassName?` | `boolean \| undefined` |
@@ -554,7 +557,7 @@
 | `positionTryOptions?` | `FlatStyleValue<PositionTryFallbacks \| undefined>` |
 | `positionTryOrder?` | `FlatStyleValue<PositionTryOrder \| undefined>` |
 | `positionVisibility?` | `FlatStyleValue<PositionVisibility \| undefined>` |
-| `pressRetentionOffset?` | `Readonly<{ top: number; left: number; bottom: number; right: number; }> \| undefined` |
+| `pressRetentionOffset?` | `number \| Insets \| null \| undefined` |
 | `printColorAdjust?` | `FlatStyleValue<PrintColorAdjust \| undefined>` |
 | `quotes?` | `FlatStyleValue<Quotes \| undefined>` |
 | `r?` | `FlatStyleValue<R<string \| number> \| undefined>` |

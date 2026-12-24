@@ -1,0 +1,1 @@
+import './NativeComponentRows.native.test'

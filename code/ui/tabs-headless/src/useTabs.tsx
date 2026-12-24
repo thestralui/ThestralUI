@@ -55,7 +55,8 @@ export function useTabs(props: UseTabsProps = {}) {
     activationMode = 'automatic',
   } = props
 
-  const direction = useDirection(dir)
+  const directionOverride = useDirection(dir, null)
+  const direction = directionOverride ?? 'ltr'
   const baseId = React.useId()
 
   const [value, setValue] = useControllableState({
@@ -80,6 +81,7 @@ export function useTabs(props: UseTabsProps = {}) {
     setValue,
     baseId,
     direction,
+    directionOverride,
     orientation,
     activationMode,
     triggersCount,

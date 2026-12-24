@@ -1,3 +1,4 @@
+import { SystemTabs } from '@thestralui/web'
 import { useControlTypography } from './useControlTypography'
 import { nativeControlView } from '@thestralui/native'
 import { useDirection } from '@thestralui/use-direction'
@@ -25,7 +26,6 @@ const inputControls = {
   menu: Picker,
   wheel: Picker,
   inline: Picker,
-  segments: nativeControlView('SystemSegmentedControl'),
   date: nativeControlView('SystemDatePicker'),
   slider: nativeControlView('SystemSlider'),
   stepper: nativeControlView('SystemStepper'),
@@ -140,19 +140,14 @@ export function SystemPicker(props: SystemPickerProps) {
 }
 
 export function SystemSegmentedControl(props: SystemSegmentedControlProps) {
+  const typography = useControlTypography(props.typographyRole)
+  const direction = useDirection(props.direction, I18nManager.isRTL ? 'rtl' : 'ltr')
   return (
-    <InputHost
-      kind="segments"
-      common={props}
-      config={{
-        value: props.value,
-        options: props.options,
-        fullWidth: props.fullWidth,
-        iosSelectionStyle: props.iosSelectionStyle,
-      }}
-      initial={{ width: 180, height: 44 }}
-      stretch
-      change={props.onValueChange}
+    <SystemTabs
+      {...props}
+      direction={direction}
+      typography={props.typographyRole ? typography.token : undefined}
+      style={nativeGlassLayout(StyleSheet.flatten(props.style) ?? {}, true)}
     />
   )
 }

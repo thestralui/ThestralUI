@@ -9,7 +9,8 @@
       "ui.thestral.presentation.ThestralChartModule",
       "ui.thestral.presentation.ThestralWebViewModule",
       "ui.thestral.presentation.ThestralBehavioursModule",
-      "ui.thestral.presentation.ThestralMaterialControlsModule"
+      "ui.thestral.presentation.ThestralMaterialControlsModule",
+      "ui.thestral.presentation.ThestralComponentsModule"
     ]
   },
   "apple": {
@@ -21,7 +22,8 @@
       "ThestralWebViewModule",
       "ThestralAppearanceModule",
       "ThestralPlacesModule",
-      "ThestralBehavioursModule"
+      "ThestralBehavioursModule",
+      "ThestralComponentsModule"
     ]
   }
 }

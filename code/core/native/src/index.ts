@@ -90,3 +90,4 @@ export { NativePortal, NativePortalHost, NativePortalProvider } from './componen
 export { controlHost } from './controlHost'
 export { nativeControlView } from './nativeControlView'
 export { controlText } from './controlText'
+export { loadGlassModules } from './loadGlassModules'

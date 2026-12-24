@@ -1,4 +1,9 @@
-import { ControlInput, guardDrawnControl } from '@thestralui/web'
+import {
+  getNativeCapabilities,
+  SystemListItem,
+  shouldRenderNativePlatform,
+  type NativeValue,
+} from '@thestralui/web'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { labelTruncation } from '@thestralui/helpers-thestralui/labelTruncation'
 import { getThemedIconSize, useGetThemedIcon } from '@thestralui/helpers-thestralui'
@@ -92,8 +97,12 @@ export type ListItemIconProps = {
  * The props `useListItem` reads and replaces, so exactly what its result omits.
  */
 type ListItemConsumedProps = {
-  /** A controlled choice row with a platform selection accessory. */
-  native?: boolean
+  dir?: 'ltr' | 'rtl'
+  native?: NativeValue<'mobile' | 'ios' | 'android'>
+  /** A platform symbol name in the leading image slot. */
+  systemImage?: string
+  accessory?: 'disclosure' | 'checkmark' | 'detail' | 'none'
+  separator?: boolean
   checked?: boolean
   children?: ReactNode
   icon?: IconProp
@@ -106,6 +115,7 @@ type ListItemConsumedProps = {
 
 export type ListItemBehaviorProps = TextParentStyles &
   ListItemConsumedProps & {
+    onLayout?: React.ComponentProps<typeof SystemListItem>['onLayout']
     // read to theme an `icon` prop, then passed through untouched: the frame
     // declares the styled context, so it is what publishes these to the parts
     color?: ColorTokens | string
@@ -145,7 +155,12 @@ const toIconFontKey = (size: IconSizeInput): IconSizeInput => {
 
 export function useListItem<Props extends ListItemBehaviorProps>(
   propsIn: Props
-): { props: UseListItemProps<Props> } {
+): {
+  props: UseListItemProps<Props>
+  nativeProps?: React.ComponentProps<typeof SystemListItem> & {
+    frame: GetProps<typeof View>
+  }
+} {
   const [wrappedTextProps, listItemProps] = splitStyleProps(propsIn, {
     expandShorthands: true,
     filter: textParentProps,
@@ -154,6 +169,10 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     children,
     checked,
     native,
+    dir,
+    systemImage,
+    accessory,
+    separator,
     icon,
     iconAfter,
     iconSize,
@@ -201,13 +220,67 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     textStyleProps
   )
 
+  const platform = shouldRenderNativePlatform(native)
+  const requested = platform === 'ios' || platform === 'android'
+  const symbols =
+    requested && systemImage
+      ? getNativeCapabilities().modules[
+          platform === 'ios' ? 'ThestralComponents' : 'ThestralMaterialControls'
+        ]
+      : undefined
+  const missingImage = symbols?.hasSymbol?.(systemImage) === false
+  if (missingImage && process.env.NODE_ENV !== 'production')
+    console.warn(
+      `[ThestralUI] ListItem native has no system image "${systemImage}" on ${platform}. Using a text row without the image.`
+    )
+  const heading = title ?? children
+  const simple =
+    (typeof heading === 'string' || typeof heading === 'number') &&
+    (subTitle == null || typeof subTitle === 'string' || typeof subTitle === 'number') &&
+    (title == null || children == null) &&
+    !icon &&
+    !iconAfter &&
+    !host.asChild &&
+    !host.onLongPress &&
+    !('variant' in host && host.variant === 'outlined')
+  if (requested && !simple && process.env.NODE_ENV !== 'production')
+    console.warn(
+      '[ThestralUI] ListItem native supports text, systemImage and a system accessory. Using a drawn row for custom content, outlined styling, asChild or long press.'
+    )
+  const {
+    onPress,
+    onClick,
+    disabled,
+    testID,
+    'aria-label': ariaLabel,
+    accessibilityLabel,
+    ...frame
+  } = host
   return {
+    nativeProps:
+      requested && simple
+        ? {
+            title: String(heading),
+            subtitle: subTitle == null ? undefined : String(subTitle),
+            image: missingImage ? undefined : systemImage,
+            accessory: accessory ?? (checked ? 'checkmark' : 'none'),
+            separator: separator ?? true,
+            checked,
+            frame,
+            disabled: !!disabled,
+            label: ariaLabel ?? accessibilityLabel,
+            testID,
+            direction: dir,
+            onPress: onPress ?? onClick,
+          }
+        : undefined,
     props: {
       ...(labelChoice && {
         flexDirection: 'row' as const,
         alignItems: 'center' as const,
       }),
       ...frameProps,
+      ...(dir && { dir }),
       ...(process.env.THESTRALUI_TARGET === 'native' &&
         !host.role &&
         !host.accessibilityRole &&
@@ -266,47 +339,29 @@ export function useListItem<Props extends ListItemBehaviorProps>(
             wrappedChildren
           )}
           {iconAfter ? getThemedIcon(iconAfter) : null}
-          {checked !== undefined &&
-          native &&
-          process.env.THESTRALUI_TARGET === 'native' ? (
-            <View aria-hidden accessible={false} pointerEvents="none">
-              <ControlInput
-                component="ListItem"
-                value={checked}
-                disabled={!!host.disabled}
-                pointerEvents="none"
-              />
+          {checked !== undefined && (
+            <View
+              aria-hidden
+              accessible={false}
+              pointerEvents="none"
+              width={20}
+              height={20}
+              flexShrink={0}
+              alignItems="center"
+              justifyContent="center"
+              borderWidth={isAndroid ? 2 : 0}
+              borderRadius={isAndroid ? '1' : 0}
+              borderColor="color"
+              backgroundColor={isAndroid && checked ? 'color' : 'transparent'}
+            >
+              {checked && (
+                <ControlSymbol
+                  name="check"
+                  color={isAndroid ? 'background' : 'color'}
+                  size={isAndroid ? 14 : 20}
+                />
+              )}
             </View>
-          ) : (
-            checked !== undefined &&
-            guardDrawnControl(
-              'ListItem',
-              'same-style checked accessory',
-              native ? 'native' : 'same-style'
-            ) && (
-              <View
-                aria-hidden
-                accessible={false}
-                pointerEvents="none"
-                width={20}
-                height={20}
-                flexShrink={0}
-                alignItems="center"
-                justifyContent="center"
-                borderWidth={isAndroid ? 2 : 0}
-                borderRadius={isAndroid ? '1' : 0}
-                borderColor="color"
-                backgroundColor={isAndroid && checked ? 'color' : 'transparent'}
-              >
-                {checked && (
-                  <ControlSymbol
-                    name="check"
-                    color={isAndroid ? 'background' : 'color'}
-                    size={isAndroid ? 14 : 20}
-                  />
-                )}
-              </View>
-            )
           )}
         </>
       ),

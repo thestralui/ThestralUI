@@ -52,9 +52,10 @@ Color = export type Color = ColorTokenBase | CSSColorNames | TokenWithOpacity | 
 ColorScheme = export type ColorScheme = 'light' | 'dark';
 ColorTokens = export type ColorTokens = Color;
 Combined = export type Combined<A, B> = A & B;
-ComponentContext = ComponentContext: import("../index.js").StyledContext<ComponentContextI, "animatedText" | "animationDriver" | "disableSSR" | "inText" | "insets" | "language" | "parentFontSize" | "parentLineHeight" | "setParentFocusState">
+ComponentContext = ComponentContext: import("../index.js").StyledContext<ComponentContextValue, "animatedText" | "animationDriver" | "disableSSR" | "inText" | "insets" | "language" | "parentFontSize" | "parentLineHeight" | "setParentFocusState">
 ComponentSize = export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | (string extends keyof ThestralUIConfig['sizing']['sizes'] ? never : Extract<keyof ThestralUIConfig['sizing']['sizes'], string>);
 Configuration = Configuration: (props: ConfigurationProps) => React.JSX.Element
+ControlInput = export declare function ControlInput(_props: InputProps): ReactElement | null;
 CreateThestralUIConfig = export type CreateThestralUIConfig<A extends GenericTokens, B extends GenericThemes, C extends GenericShorthands = GenericShorthands, D extends GenericMedia = GenericMedia, E extends GenericAnimations = GenericAnimations, F extends GenericFonts = GenericFonts, H extends GenericThestralUISettings = GenericThestralUISettings, S extends GenericSizing = GenericSizing, AnimDriverKeys extends string = string> = {
     fonts: RemoveLanguagePostfixes<F>;
     fontLanguages: GetLanguagePostfixes<F> extends never ? string[] : GetLanguagePostfixes<F>[];
@@ -151,7 +152,7 @@ FontStyleTokens = export type FontStyleTokens = GetTokenString<GetTokenFontKeysF
 FontTokens = export type FontTokens = GetTokenString<keyof ThestralUIConfig['fonts']>;
 FontTransformTokens = export type FontTransformTokens = GetTokenString<GetTokenFontKeysFor<'transform'>> | RNTextStyle['textTransform'];
 FontWeightTokens = export type FontWeightTokens = GetTokenString<GetTokenFontKeysFor<'weight'>> | FontWeightValues;
-Fonts = export type Fonts = DefaultFont extends string ? ThestralUIConfig['fonts'][DefaultFont] : never;
+Fonts = export type Fonts = RegisteredFont<ThestralUIConfig['fonts'], DefaultFont>;
 GenericFont = export type GenericFont<Key extends GenericFontKey = GenericFontKey> = {
     size: {
         [key in Key]: number | Variable;
@@ -454,7 +455,7 @@ SizingEnv = export type SizingEnv = {
     sizing: GenericSizing;
     fonts: ThestralUIConfig['fonts'];
     tokens: TokensParsed;
-    font?: Font;
+    font?: [Fonts] extends [never] ? GenericFont : Font;
 };
 Slot = Slot: import("react").NamedExoticComponent<SlotProps & import("@thestralui/compose-refs").RefProp<any>>
 Slottable = export declare function Slottable({ children }: {
@@ -553,6 +554,9 @@ StaticConfigPublic = export type StaticConfigPublic = {
      * Auto-detected, but can override. Wraps children to space them on top
      */
     isZStack?: boolean;
+    /** @internal A native opt-in can replace a plain styled host. Return
+     * undefined to keep its normal styled rendering on this platform. */
+    renderNative?: (props: Record<string, any>) => React.ReactElement | undefined;
     /** @internal The native host measures and fits its own material shape. */
     ownsNativeRadius?: boolean;
     /** @internal Host prop enabling system-owned press feedback. */
@@ -608,6 +612,13 @@ StyledContextOptions = export type StyledContextOptions<Props extends Record<str
     namespace?: string;
 };
 StyledHOCMergedProps = export type StyledHOCMergedProps<Props, CustomProps> = keyof CustomProps extends never ? Props : Omit<Props, keyof CustomProps> & CustomProps;
+SystemCard = export declare function SystemCard(_props: SystemCardProps): ReactElement | null;
+SystemControlFrame = export declare function SystemControlFrame(_props: SystemControlFrameProps): ReactElement | null;
+SystemDisclosure = export declare function SystemDisclosure(_props: DisclosureProps): ReactElement | null;
+SystemListItem = export declare function SystemListItem(_props: SystemListItemProps): ReactElement | null;
+SystemProgress = export declare function SystemProgress(_props: SystemProgressProps): ReactElement | null;
+SystemSeparator = export declare function SystemSeparator(_props: SystemSeparatorProps): ReactElement | null;
+SystemTabs = export declare function SystemTabs(_props: SystemTabsProps): ReactElement | null;
 TamaDefer = export type TamaDefer = {
     __tamaDefer: true;
 };
@@ -832,6 +843,14 @@ ThestralUIComponentPropsBaseBase = export type ThestralUIComponentPropsBaseBase 
      */
     hitSlop?: number | Insets | null;
     /**
+     * Native press retention distance outside the hit area. On Android,
+     * setting this and hitSlop to zero keeps an exact cell boundary.
+     */
+    pressRetentionOffset?: number | Insets | null;
+    /** Native press feedback delays in milliseconds. */
+    delayPressIn?: number;
+    delayPressOut?: number;
+    /**
      * Select which animation driver to use for this component.
      * Pass a string key matching a driver registered in the `animations` config.
      * Example: `<View animatedBy="spring">` when config has `animations: { default: css, spring: moti }`
@@ -1006,6 +1025,7 @@ composeEventHandlers = export declare function composeEventHandlers<E extends Ev
 composeRefs = export declare function composeRefs<T>(...refs: PossibleRef<T>[]): (node: T) => void;
 configureMedia = configureMedia: (config: ThestralUIInternalConfig) => void
 containsThemeRef = export declare function containsThemeRef(value: unknown): boolean;
+controlLabel = export declare function controlLabel(node: ReactNode, disclosure?: boolean): string | undefined;
 createCSSVariable = createCSSVariable: (nameProp: string, includeVar?: boolean) => string
 createChangeEventDetails = export declare function createChangeEventDetails<Reason extends ThestralUIChangeReason, NativeEvent = unknown, Extra extends object = {}>(reason: Reason, event?: NativeEvent, trigger?: unknown, extra?: Extra): ThestralUIChangeEventDetails<Reason, NativeEvent, Extra>;
 createComponent = export declare function createComponent<ComponentPropTypes extends Record<string, any> = {}, Ref extends ThestralUIElement = ThestralUIElement, BaseProps = never, BaseStyles extends object = never>(staticConfig: StaticConfig): ThestralUIComponent<ComponentPropTypes, Ref, BaseProps, BaseStyles, {}>;
@@ -1098,6 +1118,7 @@ getConfig = getConfig: () => ThestralUIInternalConfig
 getExpandedShorthand = export declare function getExpandedShorthand(propKey: string, props: object): any;
 getMedia = getMedia: () => MediaQueryState
 getMutatedAutoVariableCSS = getMutatedAutoVariableCSS: () => string
+getNativeCapabilities = export declare function getNativeCapabilities(): ControlCapabilities;
 getNativeStyleEngine = export declare function getNativeStyleEngine(): NativeStyleEngine | null;
 getPlatformDriver = export declare function getPlatformDriver(): PlatformDriver | null;
 getPressLabelProps = export declare function getPressLabelProps(children: ReactNode, fallback: string): {
@@ -1123,6 +1144,7 @@ getTokenValue = getTokenValue: (value: Token | 'unset' | 'auto', group?: keyof T
 getTokens = getTokens: () => TokensParsed
 getVariable = export declare function getVariable(nameOrVariable: Variable | string | any, group?: TokenCategories): any;
 getVariableValue = export declare function getVariableValue(v: Variable | any, group?: TokenCategories): any;
+guardDrawnControl = export declare function guardDrawnControl(component: NativeControl, reason: string, mode?: "native" | "same-style"): boolean;
 hasNativeRadiusDrawing = export declare function hasNativeRadiusDrawing(style: Record<string, unknown>): boolean;
 hooks = hooks: InternalHooks
 html = html: {
@@ -1214,6 +1236,7 @@ mergeIfNotShallowEqual = export declare function mergeIfNotShallowEqual<State ex
 mergeProps = mergeProps: (defaultProps: object, props: object) => GenericProps
 mergeSlotStyleProps = export declare function mergeSlotStyleProps(base: Record<string, any>, overlay: Record<string, any>): Record<string, any>;
 mutatedAutoVariables = mutatedAutoVariables: Variable[]
+nativeControlFailure = export declare function nativeControlFailure(component: string, reason: string): void;
 nonAnimatableStyleProps = nonAnimatableStyleProps: {
     WebkitBoxOrient: true;
     WebkitLineClamp: true;
@@ -1348,10 +1371,12 @@ nonAnimatableWebViewProps = nonAnimatableWebViewProps: {
 }
 normalizeColor = normalizeColor: (color?: string | null, opacity?: number) => string | undefined
 normalizeStyle = export declare function normalizeStyle(style: Record<string, any>, disableNormalize?: boolean, mergeTransforms?: boolean): Record<string, any>;
+onNativeControlFailure = export declare function onNativeControlFailure(listener: (failure: Error) => void): () => void;
 px = export declare function px(value: number): PxValue;
 registerLayoutNode = export declare function registerLayoutNode(node: HTMLElement, onChange: () => void, disableKey?: string): () => void;
 removeNativeStyleScope = export declare function removeNativeStyleScope(scopeId: string): void;
 reservedThemeProps = reservedThemeProps: Record<string, true>
+resolveControl = export declare function resolveControl(name: NativeControl, capabilities?: ControlCapabilities): Mobile | Web;
 resolveNativeRadii = export declare function resolveNativeRadii(style: ViewStyle, bounds: Bounds | undefined, rtl: boolean): {
     frame: ViewStyle;
     needsBounds: boolean;
@@ -3984,7 +4009,7 @@ useAnimatedNumbersStyle = useAnimatedNumbersStyle: UseAnimatedNumbersStyle
 useAnimationDriver = export declare function useAnimationDriver(): AnimationDriver;
 useClientValue = export declare function useClientValue<Value>(value?: Value): FunctionOrValue<Value> | undefined;
 useComposedRefs = export declare function useComposedRefs<T>(...refs: PossibleRef<T>[]): (node: T) => void;
-useConfiguration = useConfiguration: () => ComponentContextI
+useConfiguration = useConfiguration: () => ComponentContextValue
 useCreateShallowSetState = export declare function useCreateShallowSetState<State extends Record<string, unknown>>(setter: CallbackSetState<State>, debug?: DebugProp): React.Dispatch<React.SetStateAction<Partial<State>>>;
 useDidFinishSSR = export declare function useDidFinishSSR(): boolean;
 useEvent = export declare function useEvent<T extends AnyFunction>(callback?: T): T;
@@ -4607,6 +4632,7 @@ validStyles = validStyles: {
     zIndex: true;
     zoom: true;
 }
+validateNativeControls = export declare function validateNativeControls(components?: readonly NativeControl[]): boolean;
 variableToString = export declare function variableToString(vrble?: any, getValue?: boolean): any;
 viewStaticConfig = viewStaticConfig: StaticConfig
 webOnlyStylePropsText = webOnlyStylePropsText: {

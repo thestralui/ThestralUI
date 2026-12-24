@@ -2,6 +2,8 @@ import { guardDrawnControl } from '@thestralui/core'
 import type { GetProps, StylePiece } from '@thestralui/core'
 import {
   createStyledHOC,
+  getNativeCapabilities,
+  isThestralUIElement,
   isWeb,
   shouldRenderNativePlatform,
   styled,
@@ -182,16 +184,38 @@ const RadioGroupItem = createStyledHOC(
       onFocus,
     })
 
-    if (!isWeb && native) {
+    const platform = native ? getNativeCapabilities().platform : null
+    const mobile = platform === 'ios' || platform === 'android'
+    const label = rest['aria-label'] ?? rest.accessibilityLabel ?? value
+    const custom =
+      mobile &&
+      (rest.asChild ||
+        rest.onLongPress ||
+        activeStyle ||
+        (activeTheme && activeTheme !== 'brand') ||
+        (rest.children != null &&
+          (!isThestralUIElement(rest.children) ||
+            rest.children.type.staticConfig.displayName !== RADIO_GROUP_INDICATOR_NAME ||
+            rest.children.props.children != null ||
+            rest.children.props.forceMount ||
+            rest.children.props.style)))
+    if (process.env.NODE_ENV !== 'production' && custom) {
+      console.warn(
+        '[ThestralUI] RadioGroup native cannot render a custom indicator, active style, long-press handler or asChild. Using the drawn radio button.'
+      )
+    }
+    if (mobile && !custom) {
       return (
         <ControlInput
           component="RadioGroup"
           ref={frameAttrs.ref}
           testID={rest.testID}
-          label={rest['aria-label'] ?? rest.accessibilityLabel ?? value}
+          onLayout={rest.onLayout}
+          label={platform === 'android' ? '' : label}
+          accessibilityLabel={label}
           value={checked}
           disabled={frameAttrs.disabled}
-          onChange={() => frameAttrs.onPress?.({ nativeEvent: { value } } as any)}
+          onPress={frameAttrs.onPress}
         />
       )
     }
@@ -203,23 +227,36 @@ const RadioGroupItem = createStyledHOC(
       )
     }
 
-    if (
-      !guardDrawnControl(
-        'RadioGroup',
-        'same-style RadioGroup',
-        native ? 'native' : 'same-style'
-      )
-    )
+    if (!guardDrawnControl('RadioGroup', 'same-style RadioGroup', 'same-style'))
       return null
     return (
       <RadioGroupItemContext.Provider value={providerValue}>
         <RovingFocusGroup.Item {...rovingFocusGroupAttrs}>
           <RadioGroupItemFrame
             theme={checked ? (activeTheme ?? null) : null}
+            {...(platform && {
+              width: 28,
+              height: 28,
+              borderWidth: 1,
+              borderRadius: 100,
+              borderColor: 'color',
+            })}
             {...frameAttrs}
             {...rest}
             style={[rest.style, checked && activeStyle]}
-          />
+          >
+            {platform && !rest.children && checked ? (
+              <View
+                pointerEvents="none"
+                width="50%"
+                height="50%"
+                borderRadius={100}
+                backgroundColor="color"
+              />
+            ) : (
+              rest.children
+            )}
+          </RadioGroupItemFrame>
         </RovingFocusGroup.Item>
         {isFormControl && bubbleInput}
       </RadioGroupItemContext.Provider>

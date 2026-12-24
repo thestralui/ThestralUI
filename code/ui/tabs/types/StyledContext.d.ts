@@ -1,6 +1,7 @@
 import type { TabsProps } from './Tabs.js';
 export type TabsContextValue = {
     baseId: string;
+    native?: boolean;
     value?: string;
     onChange: (value: string) => void;
     orientation?: TabsProps['orientation'];

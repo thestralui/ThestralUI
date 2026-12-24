@@ -1,8 +1,9 @@
 import { type ComponentSize } from '@thestralui/core';
 export type TabsSize = ComponentSize | boolean;
-export declare const TabsFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeTabs" | "activationMode" | "defaultValue" | "dir" | "onValueChange" | "orientation" | "value"> & {
+export declare const TabsFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeTabs" | "activationMode" | "defaultValue" | "dir" | "native" | "onValueChange" | "orientation" | "value"> & {
     __scopeTabs?: string;
 } & {
+    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
     value?: string;
     defaultValue?: string | undefined;
     onValueChange?: ((value: string) => void) | undefined;
@@ -38,9 +39,10 @@ export declare const TabsContent: import("@thestralui/core").ThestralUIComponent
     value: string;
     forceMount?: boolean;
 }, import("@thestralui/core").StackStyleBase, Omit<{}, "__scopeTabs" | "forceMount" | "value">, import("@thestralui/core").StaticConfigPublic>;
-export declare const Tabs: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeTabs" | "activationMode" | "defaultValue" | "dir" | "onValueChange" | "orientation" | "value"> & {
+export declare const Tabs: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeTabs" | "activationMode" | "defaultValue" | "dir" | "native" | "onValueChange" | "orientation" | "value"> & {
     __scopeTabs?: string;
 } & {
+    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
     value?: string;
     defaultValue?: string | undefined;
     onValueChange?: ((value: string) => void) | undefined;

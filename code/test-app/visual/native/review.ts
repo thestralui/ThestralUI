@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path'
 import { PNG } from 'pngjs'
 import { families, schemes } from '../matrix'
 import { channelTolerance } from './compare'
-import { dimensions, maskRules, masksFor } from './config'
+import { screenshots, sets, dimensions, maskRules, masksFor } from './config'
 import { nativeNotes, notes } from './notes'
 import { nativeCases } from './roster'
 import { measureDifference, summarizeDifferences } from './sanity'
@@ -20,6 +20,8 @@ const styledCases = Object.keys(families) as (keyof typeof families)[]
 const devices = {
   native: ['ios-glass', 'ios-compat', 'android'],
   styled: ['ios', 'android'],
+  components: sets.components.configurations,
+  wiring: sets.wiring.configurations,
 } as const
 
 type SetName = keyof typeof devices
@@ -93,6 +95,17 @@ async function screenshotRow(
   const images = await Promise.all(
     devices[set].flatMap((config) =>
       schemes.map(async (scheme) => {
+        if (
+          set === 'wiring' &&
+          !screenshots.some(
+            (shot) =>
+              shot.set === set &&
+              shot.config === config &&
+              shot.name === name &&
+              shot.scheme === scheme
+          )
+        )
+          return '<td>Android only</td>'
         const path = join(source, set, config, `${name}-${scheme}.png`)
         const preview = new Image(path).resize(420).jpeg({ quality: 88 })
         const uri = await preview.dataurl()
@@ -114,6 +127,11 @@ async function screenshotRow(
 }
 
 const nativeRows: string[] = []
+const componentRows: string[] = []
+for (const name of sets.components.names)
+  componentRows.push(await screenshotRow('components', name))
+const wiringRows: string[] = []
+for (const name of sets.wiring.names) wiringRows.push(await screenshotRow('wiring', name))
 const styledRows: string[] = []
 const rows: (Metrics & { name: string; note?: string })[] = []
 // Process one row at a time to keep the full-resolution PNGs out of the page and
@@ -143,10 +161,7 @@ const maskNotes = maskRules.map(({ configurations, control, mask }) => {
   return `<p>${scope} — ${mask.width} × ${mask.height} px at (${mask.x}, ${mask.y}). ${escapeText(mask.reason)}</p>`
 })
 const lowCount = rows.filter((row) => row.belowOnePercent).length
-const count =
-  (nativeRows.length * devices.native.length +
-    styledRows.length * devices.styled.length) *
-  schemes.length
+const count = screenshots.length
 
 const page = `<!doctype html>
 <html lang="en">
@@ -220,7 +235,7 @@ const page = `<!doctype html>
   @media (max-width: 650px) { th:first-child { width: 9rem; padding-left: .5rem } }
 </style>
 <header>
-  <strong>ThestralUI · ${nativeRows.length} native states · ${styledRows.length} styled families · ${count} images</strong>
+  <strong>ThestralUI · ${nativeRows.length} native states · ${componentRows.length + wiringRows.length} component cases · ${styledRows.length} styled families · ${count} images</strong>
   <h1>Native visual review</h1>
   <p>iPhone 17 on iOS 26.2 with Liquid Glass and compatibility mode · Pixel 6 on Android API 31</p>
   ${buildNote ? `<p>${escapeText(buildNote)}</p>` : ''}
@@ -229,7 +244,7 @@ const page = `<!doctype html>
     <input type="search" aria-label="Find a control" placeholder="Find a control">
     <select aria-label="Show rows"><option value="">All rows</option><option value="issue">Render issues</option><option value="flagged">Glass below 1%</option></select>
     <output aria-live="polite"></output>
-    <a href="#native">Native controls</a><a href="#styled">Styled</a>
+    <a href="#native">Native controls</a><a href="#components">Component controls</a><a href="#wiring">Public control references</a><a href="#styled">Styled</a>
   </nav>
 </header>
 <details id="summary">
@@ -250,6 +265,16 @@ const page = `<!doctype html>
 <section id="native">
   <h2>Native controls</h2>
   <table aria-label="Native control captures">${headings('native')}<tbody>${nativeRows.join('\n')}</tbody></table>
+</section>
+<section id="components">
+  <h2>Component controls</h2>
+  <p>Regression comparisons require an exact match for every RGBA channel in the full-size images.</p>
+  <table aria-label="Component controls">${headings('components')}<tbody>${componentRows.join('\n')}</tbody></table>
+</section>
+<section id="wiring">
+  <h2>Public control references</h2>
+  <p>These are the first standalone OS captures. The comparison checks the measured range of each channel or an exact full-screen match to an approved bare React Native capture.</p>
+  <table aria-label="Public control references">${headings('wiring')}<tbody>${wiringRows.join('\n')}</tbody></table>
 </section>
 <section id="styled">
   <h2>Styled components</h2>

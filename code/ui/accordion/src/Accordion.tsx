@@ -1,4 +1,10 @@
-import { createStyledHOC, createRefComponent } from '@thestralui/core'
+import {
+  controlLabel,
+  createStyledHOC,
+  createRefComponent,
+  shouldRenderNativePlatform,
+  type NativeValue,
+} from '@thestralui/core'
 import { Collapsible } from '@thestralui/collapsible'
 import { createCollection } from '@thestralui/collection'
 import { useComposedRefs } from '@thestralui/compose-refs'
@@ -219,6 +225,7 @@ const AccordionImplMultiple = createRefComponent<
 /* -----------------------------------------------------------------------------------------------*/
 
 type AccordionImplContextValue = {
+  native?: 'ios' | 'android'
   disabled?: boolean
   direction: AccordionImplProps['dir']
   orientation: AccordionImplProps['orientation']
@@ -230,6 +237,7 @@ const { Provider: AccordionImplProvider, useStyledContext: useAccordionContext }
 type AccordionImplElement = ThestralUIElement
 type PrimitiveDivProps = GetProps<typeof View>
 interface AccordionImplProps extends PrimitiveDivProps {
+  native?: NativeValue<'mobile' | 'ios' | 'android'>
   /**
    * Whether or not an accordion is disabled from user interaction.
    *
@@ -256,6 +264,7 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
   (props: ScopedProps<AccordionImplProps>, forwardedRef) => {
     const {
       __scopeAccordion,
+      native,
       disabled,
       dir,
       orientation = 'vertical',
@@ -267,6 +276,14 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
     const getItems = useCollection(__scopeAccordion || ACCORDION_CONTEXT)
     const direction = useDirection(dir)
     const isDirectionLTR = direction === 'ltr'
+    const platform = shouldRenderNativePlatform(native)
+    const horizontalDisclosure =
+      (platform === 'ios' || platform === 'android') && orientation === 'horizontal'
+    if (process.env.NODE_ENV !== 'production' && horizontalDisclosure) {
+      console.warn(
+        '[ThestralUI] Accordion native supports vertical disclosure rows. Using the drawn horizontal accordion.'
+      )
+    }
     const handleKeyDown = composeEventHandlers(props.onKeyDown, (event) => {
       if (!ACCORDION_KEYS.includes(event.key)) return
       const target = event.target as HTMLElement
@@ -315,6 +332,9 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
     return (
       <AccordionImplProvider
         scope={__scopeAccordion}
+        native={
+          platform && platform !== 'web' && !horizontalDisclosure ? platform : undefined
+        }
         disabled={disabled}
         direction={dir}
         orientation={orientation}
@@ -351,7 +371,7 @@ type AccordionItemElement = GetRef<typeof Collapsible>
 type CollapsibleProps = React.ComponentPropsWithoutRef<typeof Collapsible>
 interface AccordionItemProps extends Omit<
   CollapsibleProps,
-  'open' | 'defaultOpen' | 'onOpenChange'
+  'open' | 'defaultOpen' | 'onOpenChange' | 'native' | '__disclosureComponent'
 > {
   /**
    * Whether or not an accordion item is disabled from user interaction.
@@ -386,6 +406,9 @@ const AccordionItem = createRefComponent<AccordionItemElement, AccordionItemProp
         triggerId={triggerId}
       >
         <Collapsible
+          __disclosureComponent="Accordion"
+          native={accordionContext.native}
+          {...(accordionContext.native && { dir: accordionContext.direction })}
           data-orientation={accordionContext.orientation}
           data-state={open ? 'open' : 'closed'}
           __scopeCollapsible={__scopeAccordion || ACCORDION_CONTEXT}
@@ -416,7 +439,8 @@ const HEADER_NAME = 'AccordionHeader'
 
 type AccordionHeaderElement = GetRef<typeof H1>
 type PrimitiveHeading3Props = React.ComponentPropsWithoutRef<typeof H1>
-type AccordionHeaderProps = PrimitiveHeading3Props
+type AccordionHeaderProps = PrimitiveHeading3Props &
+  Pick<GetProps<typeof View>, 'onLayout'>
 
 /**
  * `AccordionHeader` contains the content for the parts of an `AccordionItem` that will be visible
@@ -427,6 +451,21 @@ const AccordionHeader = createRefComponent<AccordionHeaderElement, AccordionHead
     const { __scopeAccordion, ...headerProps } = props
     const accordionContext = useAccordionContext(__scopeAccordion)
     const itemContext = useAccordionItemContext(__scopeAccordion)
+    // A native row needs a full-width layout host, including the drawn Android trigger.
+    if (accordionContext.native) {
+      // The native trigger owns typography. Keep the header's layout, events and
+      // accessibility props on the View that replaces the heading.
+      delete headerProps.size
+      delete headerProps.unstyled
+      return (
+        <View
+          role="heading"
+          aria-level={1}
+          {...(headerProps as GetProps<typeof View>)}
+          ref={forwardedRef}
+        />
+      )
+    }
     return (
       <H1
         data-orientation={accordionContext.orientation}
@@ -484,6 +523,31 @@ const AccordionTrigger = createStyledHOC(
     )
   }
 )
+
+// A system disclosure owns its insets and colors. Select the unstyled trigger
+// before the skin resolves so the native frame gets only the caller's props.
+export function withAccordionTriggerSkin(DrawnTrigger: typeof AccordionTrigger) {
+  return createStyledHOC(
+    AccordionTrigger,
+    function AccordionTriggerSkin(props: ScopedProps<AccordionTriggerProps>, ref) {
+      const { native } = useAccordionContext(props.__scopeAccordion)
+      const { open } = useAccordionItemContext(props.__scopeAccordion)
+      if (!native || props.asChild || props.onLongPress) {
+        return <DrawnTrigger {...props} ref={ref} />
+      }
+      // Decide from the rendered label, and pass it through so Collapsible
+      // doesn't invoke the render function a second time.
+      const content =
+        typeof props.children === 'function' ? props.children({ open }) : props.children
+      const Trigger = controlLabel(content, true) ? AccordionTrigger : DrawnTrigger
+      return (
+        <Trigger {...props} ref={ref}>
+          {content}
+        </Trigger>
+      )
+    }
+  )
+}
 
 /* -------------------------------------------------------------------------------------------------
  * AccordionContent

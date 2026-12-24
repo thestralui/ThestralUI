@@ -51,10 +51,12 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
+| `accessory?` | `"none" \| "checkmark" \| "disclosure" \| "detail" \| undefined` |
 | `active?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `checked?` | `boolean \| undefined` |
 | `children?` | `ReactNode` |
 | `color?` | `((GetThemeValueForKey<"color"> \| FlatStyleObject<GetThemeValueForKey<"color"> \| undefined>) & Color) \| undefined` |
+| `dir?` | `"ltr" \| "rtl" \| undefined` |
 | `disabled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `ellipsis?` | `FlatStyleValue<boolean \| "unset" \| undefined>` |
 | `font?` | `FlatStyleValue<string \| undefined>` |
@@ -67,11 +69,15 @@ Inherits [thestralui:View](base-view.generated.md).
 | `iconSize?` | `string \| number \| boolean \| undefined` |
 | `lineHeight?` | `FlatStyleValue<"unset" \| GetThemeValueForKey<"lineHeight"> \| undefined>` |
 | `maxFontSizeMultiplier?` | `number \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `noTextWrap?` | `boolean \| undefined` |
 | `numberOfLines?` | `FlatStyleValue<number \| "unset" \| undefined>` |
+| `onLayout?` | `((event: any) => void) \| undefined` |
 | `scaleIcon?` | `number \| undefined` |
+| `separator?` | `boolean \| undefined` |
 | `size?` | `string \| boolean \| undefined` |
 | `subTitle?` | `ReactNode` |
+| `systemImage?` | `string \| undefined` |
 | `textAlign?` | `FlatStyleValue<"left" \| "right" \| "start" \| "end" \| "unset" \| "center" \| "auto" \| "justify" \| undefined>` |
 | `textDecoration?` | `FlatStyleValue<string \| undefined>` |
 | `textDecorationColor?` | `FlatStyleValue<number \| NativeColorValue \| GetThemeValueForKey<"textDecorationColor"> \| null \| undefined>` |
@@ -87,7 +93,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `title?` | `ReactNode` |
 | `variant?` | `FlatStyleValue<"outlined"> \| undefined` |
 | `writingDirection?` | `FlatStyleValue<"ltr" \| "rtl" \| "unset" \| "auto" \| undefined>` |
-| Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
+| Excluded inherited properties | `download`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
 ## `thestralui:ListItem.Frame`
 

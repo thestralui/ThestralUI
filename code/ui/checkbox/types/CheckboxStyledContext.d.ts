@@ -1,5 +1,11 @@
-export declare const CheckboxStyledContext: import("@thestralui/core").StyledContext<{
+type CheckboxStyle = {
     active?: boolean;
     disabled?: boolean;
-}, "active" | "disabled">;
+};
+export declare const CheckboxStyledContext: import("@thestralui/core").StyledContext<CheckboxStyle & {
+    Indicator?: React.ComponentType<{
+        name: 'check' | 'minus';
+    }>;
+}, keyof CheckboxStyle>;
+export {};
 //# sourceMappingURL=CheckboxStyledContext.d.ts.map
