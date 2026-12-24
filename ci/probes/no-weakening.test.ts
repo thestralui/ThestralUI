@@ -15,7 +15,7 @@ const job =
 const cases: [string, string, string | null, RegExp][] = [
   ['code/test-app/tests/Screenshot.png', 'original', 'substitute', /binary-baseline/],
   [
-    'ci/probes/check.gate.ts',
+    'ci/probes/example.gate.ts',
     'if (!valid) throw Error("invalid")',
     'export const valid = true',
     /gate-check/,

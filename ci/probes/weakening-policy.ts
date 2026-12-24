@@ -79,7 +79,7 @@ function collect(path: string, text: string, priorEachTitles?: Set<string>) {
       limits.set(id, [...(limits.get(id) ?? []), value.value])
     }
   }
-  const isGate = /(?:^|\/)(?:gates|checks|rules)\/|(?:^|\/)check[-.]/.test(path)
+  const isGate = /(?:^|\/)(?:gates|checks|probes|rules)\/|(?:^|\/)check[-.]/.test(path)
   new Visitor({
     ImportSpecifier(node) {
       aliases.set(node.local.name, identifier(node.imported))

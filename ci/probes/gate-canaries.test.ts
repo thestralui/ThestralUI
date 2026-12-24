@@ -43,7 +43,7 @@ test('the canary audit rejects a gate after its rejecting test is removed', asyn
       'gate-canaries',
       clean,
       audit(),
-      /missing-canary ci\/checks\/conflict-markers\.gate\.ts/
+      /missing-canary ci\/probes\/conflict-markers\.gate\.ts/
     )
   } finally {
     await rm(root, { recursive: true, force: true })
