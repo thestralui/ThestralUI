@@ -1,0 +1,54 @@
+schema = 1
+# All CI infrastructure and measurement inputs require protected review.
+mandatory_checks = ["behaviour-and-visual/packed-smoke", "ci/retirement-inventory"]
+pipeline_script_globs = [
+  ".github/**", ".githooks/**", "ci/**", "profiles/**", "scripts/**", "gates/**",
+  "package.json", "**/package.json", "bun.lock", "bunfig.toml", "patches/**",
+  "mise.toml", ".node-version", "turbo.json", "**/*.config.*", "**/*.sh",
+  "**/Makefile", "**/tsconfig*.json", "code/test-app/flows/**", "**/.maestro/**",
+]
+
+# Change only this value on the trusted base to require hardened admission.
+[soak]
+signing = "hosted"
+
+# Only the pinned laptop App can publish a block verdict.
+[verdict_publisher]
+app_id = 6362807
+workflow = ".github/workflows/cie-block.yml"
+ref = "refs/heads/main"
+
+# The hosted grant covers Linux only. Studio measurements require independent verification.
+[[hosted_grants]]
+issuer = "https://token.actions.githubusercontent.com"
+repository = "1482011773"
+workflow = ".github/workflows/cie-block.yml"
+refs = ["refs/heads/main"]
+tiers = ["block"]
+runner_types = ["github-hosted"]
+machines = ["linux"]
+execution_job = "shard"
+items = ["*"]
+signing_job = "sign"
+operations = ["evidence", "verdict"]
+
+[[trusted_steps]]
+issuer = "https://token.actions.githubusercontent.com"
+workflow = ".github/workflows/cie-block.yml"
+workflow_digest = "72cbfc1a2867844a0c6ac7b61ffa5da8114ffd987e50a755e37529df7d911cf4"
+job = "sign"
+refs = ["refs/heads/main"]
+tiers = ["block"]
+operations = ["evidence", "verdict"]
+permissions = ["id-token:write"]
+
+# This permission belongs to the pinned App publisher outside Actions.
+[[trusted_steps]]
+issuer = "https://token.actions.githubusercontent.com"
+workflow = ".github/workflows/cie-block.yml"
+workflow_digest = "72cbfc1a2867844a0c6ac7b61ffa5da8114ffd987e50a755e37529df7d911cf4"
+job = "verdict"
+refs = ["refs/heads/main"]
+tiers = ["block"]
+operations = ["status"]
+permissions = ["statuses:write"]

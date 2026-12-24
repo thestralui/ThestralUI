@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "tier": "block",
+  "profiles": ["core", "typescript", "ui-library"],
+  "visual": {
+    "browsers": ["chromium", "firefox", "webkit"],
+    "checks": ["w09-browser", "w09-visual", "w09-next", "w09-ssr", "w09-ci"],
+    "mode": "prod",
+    "hydration": [
+      "hydration-drivers.test.ts",
+      "motion-hydration.test.ts",
+      "ssr-theme.test.ts",
+      "tooltip-ssr.test.ts",
+      "tooltip-heavy-ssr.test.ts"
+    ]
+  },
+  "additional": [
+    "glass-tint",
+    "native-glass",
+    "native-layout-literals",
+    "native-visual",
+    "symbol-indicators",
+    "typography"
+  ],
+  "no_weakening": "advisory",
+  "native_timing": "pr-reference"
+}

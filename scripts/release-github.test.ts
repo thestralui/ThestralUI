@@ -33,11 +33,7 @@ function makeOperations(
     getCurrentMainSha: async () => targetSha,
     ensureReleaseBranch: async () => {},
     createPullRequest: async () => makePullRequest(),
-    listChecksRuns: async () => [],
-    dispatchChecks: async () => {},
-    getWorkflowRun: async () => {
-      throw new Error('unexpected workflow run read')
-    },
+    proveBlock: async () => {},
     squashPullRequest: async () => {},
     getPullRequest: async () => makePullRequest(),
     verifyMergedCommit: async () => {},
@@ -47,9 +43,8 @@ function makeOperations(
 }
 
 describe('stable release pull request coordinator', () => {
-  test('runs full CI, squash-merges the protected pull request, and returns the merged commit', async () => {
+  test('proves the release head, squash-merges the protected pull request, and returns the merged commit', async () => {
     const events: string[] = []
-    let checksDispatched = false
     let pullReads = 0
 
     const operations = makeOperations({
@@ -63,22 +58,8 @@ describe('stable release pull request coordinator', () => {
         events.push('opened pull request')
         return makePullRequest()
       },
-      listChecksRuns: async () => {
-        if (!checksDispatched) return []
-        return [
-          {
-            id: 7,
-            event: 'workflow_dispatch',
-            head_sha: releaseSha,
-            status: 'completed',
-            conclusion: 'success',
-            created_at: '2026-08-24T00:00:00Z',
-          },
-        ]
-      },
-      dispatchChecks: async () => {
-        checksDispatched = true
-        events.push('dispatched checks')
+      proveBlock: async (head) => {
+        events.push('proved ' + head)
       },
       squashPullRequest: async () => {
         events.push('squashed pull request')
@@ -104,7 +85,7 @@ describe('stable release pull request coordinator', () => {
       'verified release commit',
       `pushed release-v2.7.8-${targetSha}`,
       'opened pull request',
-      'dispatched checks',
+      'proved ' + releaseSha,
       'squashed pull request',
       `verified ${mergedSha}`,
     ])
@@ -122,8 +103,8 @@ describe('stable release pull request coordinator', () => {
       ensureReleaseBranch: async () => {
         events.push('pushed')
       },
-      dispatchChecks: async () => {
-        events.push('dispatched')
+      proveBlock: async () => {
+        events.push('proved')
       },
       squashPullRequest: async () => {
         events.push('squashed')
@@ -154,77 +135,50 @@ describe('stable release pull request coordinator', () => {
     expect(releaseBranchCreated).toBe(false)
   })
 
-  test('does not squash-merge a release whose full CI failed', async () => {
+  test('does not squash-merge a release without a current block proof', async () => {
     let squashMerged = false
     const operations = makeOperations({
       findPullRequests: async () => [makePullRequest()],
-      listChecksRuns: async () => [
-        {
-          id: 8,
-          event: 'workflow_dispatch',
-          head_sha: releaseSha,
-          status: 'completed',
-          conclusion: 'failure',
-          created_at: '2026-08-24T00:00:00Z',
-        },
-      ],
+      proveBlock: async () => {
+        throw new Error('block proof unavailable')
+      },
       squashPullRequest: async () => {
         squashMerged = true
       },
     })
 
     await expect(mergeStableRelease('2.7.8', targetSha, operations)).rejects.toThrow(
-      'ci-core-checks run 8 concluded failure'
+      'block proof unavailable'
     )
     expect(squashMerged).toBe(false)
   })
 
-  test.each(['success', 'failure'])(
-    'uses the higher run id when full CI timestamps tie (%s)',
-    async (conclusion) => {
-      let squashMerged = false
-      const olderRun = {
-        id: 41707195291,
-        event: 'workflow_dispatch',
-        head_sha: releaseSha,
-        status: 'completed',
-        conclusion: conclusion === 'success' ? 'cancelled' : 'success',
-        created_at: '2026-11-03T19:51:42Z',
+  test('requests the block proof for the exact PR head without dispatching a workflow', async () => {
+    const calls: string[][] = []
+    const ops = createStableReleaseOperations(
+      'thestralui/ThestralUI',
+      async (command, args) => {
+        calls.push([command, ...args])
+        return ''
       }
-      const operations = makeOperations({
-        findPullRequests: async () => [makePullRequest()],
-        listChecksRuns: async () => [
-          olderRun,
-          { ...olderRun, id: 41707196228, event: 'pull_request', conclusion },
-        ],
-        squashPullRequest: async () => {
-          squashMerged = true
-        },
-        getPullRequest: async () =>
-          makePullRequest(
-            squashMerged
-              ? {
-                  state: 'closed',
-                  merged_at: '2026-11-03T21:53:01Z',
-                  merge_commit_sha: mergedSha,
-                }
-              : {}
-          ),
-      })
+    )
+    await ops.proveBlock(releaseSha)
+    expect(calls).toEqual([['cie', 'prove', releaseSha, '--tier', 'block']])
+  })
 
-      const release = mergeStableRelease('2.7.8', targetSha, operations)
-      if (conclusion === 'success') {
-        await expect(release).resolves.toBe(mergedSha)
-      } else {
-        await expect(release).rejects.toThrow(
-          'ci-core-checks run 41707196228 concluded failure'
-        )
-      }
-      expect(squashMerged).toBe(conclusion === 'success')
-    }
-  )
+  test('rejects a malformed release head before invoking the proof tool', async () => {
+    const ops = makeOperations({
+      createPullRequest: async () => makePullRequest({ head: { sha: 'HEAD' } }),
+      proveBlock: async () => {
+        throw new Error('unexpected proof request')
+      },
+    })
+    await expect(mergeStableRelease('2.7.8', targetSha, ops)).rejects.toThrow(
+      'Invalid release PR head'
+    )
+  })
 
-  test('rechecks main after full CI and leaves the attempt branch intact if it advanced', async () => {
+  test('rechecks main after block proof and leaves the attempt branch intact if it advanced', async () => {
     let mainReads = 0
     let squashMerged = false
     const operations = makeOperations({
@@ -232,16 +186,6 @@ describe('stable release pull request coordinator', () => {
         mainReads++
         return mainReads === 1 ? targetSha : '4'.repeat(40)
       },
-      listChecksRuns: async () => [
-        {
-          id: 9,
-          event: 'workflow_dispatch',
-          head_sha: releaseSha,
-          status: 'completed',
-          conclusion: 'success',
-          created_at: '2026-08-24T00:00:00Z',
-        },
-      ],
       squashPullRequest: async () => {
         squashMerged = true
       },
@@ -283,21 +227,11 @@ describe('stable release pull request coordinator', () => {
     ])
   })
 
-  test('rejects a pull request head that changes after ci-core-checks', async () => {
+  test('rejects a pull request head that changes after block proof', async () => {
     let squashMerged = false
     const changedHeadSha = '5'.repeat(40)
     const operations = makeOperations({
       findPullRequests: async () => [makePullRequest()],
-      listChecksRuns: async () => [
-        {
-          id: 10,
-          event: 'workflow_dispatch',
-          head_sha: releaseSha,
-          status: 'completed',
-          conclusion: 'success',
-          created_at: '2026-08-24T00:00:00Z',
-        },
-      ],
       getPullRequest: async () =>
         makePullRequest({
           head: {
@@ -311,7 +245,7 @@ describe('stable release pull request coordinator', () => {
     })
 
     await expect(mergeStableRelease('2.7.8', targetSha, operations)).rejects.toThrow(
-      `head changed from ${releaseSha} to ${changedHeadSha} after ci-core-checks`
+      `head changed from ${releaseSha} to ${changedHeadSha} after block proof`
     )
     expect(squashMerged).toBe(false)
   })

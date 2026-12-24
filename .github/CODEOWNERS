@@ -1,6 +1,7 @@
 # Integrity policy and the evidence used to qualify a release.
 /.github/ @thestralui/maintainers
 /scripts/ @thestralui/maintainers
+/ci/ @thestralui/maintainers
 /gates/ @thestralui/maintainers
 /code/test-app/e2e/ @thestralui/maintainers
 /code/test-app/tests/ @thestralui/maintainers

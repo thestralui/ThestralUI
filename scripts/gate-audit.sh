@@ -147,7 +147,7 @@ verify_ci_plan() {
 }
 
 echo
-echo "--- CI task graph (the matrix must be executable in ci-core-checks.yml) ---"
+echo "--- CI task graph (verify the local web and native tasks) ---"
 verify_ci_plan \
   "test-web" \
   "bun turbo run test:web --filter='!@thestralui/test-app' --dry=json" \

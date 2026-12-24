@@ -38,7 +38,7 @@ export async function withPerformanceBudgets<T>(
     'The web performance baseline is required. Run from the integrated tree or set NATIVE_TIMING_BUDGETS_WEB_ROOT'
   )
   const module = (file: string) =>
-    import(pathToFileURL(join(root, 'scripts/gates', file)).href)
+    import(pathToFileURL(join(root, 'ci/probes', file)).href)
   process.chdir(root)
   try {
     const gate = await module('web-runtime.gate.ts'),
@@ -55,7 +55,7 @@ export async function withPerformanceBudgets<T>(
             'web-runtime-browser.ts',
             'fixtures/runtime/entry.tsx',
           ].map((path) => {
-            const bytes = readFileSync(join(root, 'scripts/gates', path))
+            const bytes = readFileSync(join(root, 'ci/probes', path))
             return [
               path,
               createHash('sha1')

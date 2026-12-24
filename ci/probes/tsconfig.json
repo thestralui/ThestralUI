@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "noImplicitAny": true,
+    "types": [
+      "bun"
+    ]
+  },
+  "include": [
+    "*.ts",
+    "architecture/*.ts",
+    "../../scripts/lib/exceptions*.ts",
+    "i18n/**/*.ts",
+    "i18n/**/*.tsx",
+    "fixtures/visual-regression-ssr/*.tsx",
+    "pkg-integrity/*.ts"
+  ]
+}

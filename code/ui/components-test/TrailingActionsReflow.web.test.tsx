@@ -8,7 +8,7 @@ import TrailingActionsCase, {
   region,
   subtitle,
   title,
-} from '../../../scripts/gates/i18n/TrailingActionsCase'
+} from '../../../ci/probes/i18n/TrailingActionsCase'
 
 const config = createThestralUI(defaultConfig)
 

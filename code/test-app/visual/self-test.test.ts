@@ -3,8 +3,8 @@ import { link, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from 'node:fs/p
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { PNG } from 'pngjs'
-import { proveGateRejection, runFixtureGate } from '../../../scripts/gates/self-test'
-import { compareScreenshots } from '../../../scripts/gates/visual-regression.gate'
+import { proveGateRejection, runFixtureGate } from '../../../ci/probes/self-test'
+import { compareScreenshots } from '../../../ci/probes/visual-regression.gate'
 import { engines, families, schemes, viewports } from './matrix'
 
 test('a missing engine baseline and a seeded pixel change fail the visual checks', async () => {
@@ -13,10 +13,10 @@ test('a missing engine baseline and a seeded pixel change fail the visual checks
   const baselines = join(visual, 'baselines/darwin')
   const gate = 'visual-regression'
   try {
-    await mkdir(join(root, 'scripts/gates'), { recursive: true })
+    await mkdir(join(root, 'ci/probes'), { recursive: true })
     await symlink(
-      resolve(import.meta.dir, '../../../scripts/gates/', gate + '.gate.ts'),
-      join(root, 'scripts/gates/', gate + '.gate.ts')
+      resolve(import.meta.dir, '../../../ci/probes/', gate + '.gate.ts'),
+      join(root, 'ci/probes/', gate + '.gate.ts')
     )
     await symlink(
       resolve(import.meta.dir, '../../../node_modules'),

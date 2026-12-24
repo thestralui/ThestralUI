@@ -8,7 +8,7 @@ export default defineConfig({
     '**/code/test-app/tests/ComponentFixtures.test.tsx',
     '**/code/test-app/tests/CombinedFormScreen.test.tsx',
     '**/code/test-app/tests/a11y/CombinedFormReflow.a11y.tsx',
-    '**/scripts/gates/i18n/CombinedFormReflow.spec.ts',
+    '**/ci/probes/i18n/CombinedFormReflow.spec.ts',
   ],
   retries: 0,
   use: { ...testApp.use, headless: true },

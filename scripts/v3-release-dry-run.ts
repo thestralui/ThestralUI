@@ -5,7 +5,7 @@ import {
   releaseNpmEnvironment,
   releaseRegistry,
 } from './release-npm-registry'
-import { inspectPackedArchive } from './gates/packed-integrity.gate'
+import { inspectPackedArchive } from '../ci/probes/packed-integrity.gate'
 import pMap from 'p-map'
 import { tmpdir } from 'node:os'
 import { prepareLockedCanary } from './lib/locked-canary'
@@ -694,7 +694,7 @@ async function main(): Promise<void> {
 
   if (options.releasePreview) {
     const { verifyReleaseSurfaces } =
-      await import('./gates/api-public-contracts-api.gate')
+      await import('../ci/probes/api-public-contracts-api.gate')
     verifyReleaseSurfaces(
       ordered.map((pkg) => ({
         name: pkg.name,

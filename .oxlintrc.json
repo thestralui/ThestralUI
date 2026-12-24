@@ -140,6 +140,7 @@
   ],
   "ignorePatterns": [
     "**/scripts/**",
+    "ci/probes/**",
     "**/.thestralui/**",
     "**/tmp-data/**",
     "**/.build/**",

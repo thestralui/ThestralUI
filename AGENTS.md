@@ -42,36 +42,24 @@ unpushed. Rules:
 - Managers prune without asking: any worktree with no live owner, a clean tree,
   and a HEAD reachable from `origin` is removed. `tm drift` is the audit.
 
-## Before you call anything done, run these two at the REPO ROOT
+## Prove the change before calling it done
+
+From the repository root, run the blocking checks locally against the commit
+you intend to ship.
 
 ```sh
-bun run lint     # oxfmt --check && oxlint. oxlint alone misses formatting
-bun run check    # deps, unused, thestralui, references, paths, web-types, lsp-pins
+cie run --tier block
+cie prove "$(git rev-parse HEAD)" --tier block
 ```
 
-Your package's own suite cannot see either one, and neither can `bun run
-typecheck`. Both are whole-workspace questions, so a change that is green in
-every test you ran can still be red here:
+A change is done only when `cie prove <sha> --tier block` reports **proven**
+for that exact commit. Repeat after every change to the commit, including a
+rebase. The Studio runs checks for pull requests. GitHub hosts the signing
+job and the required check is `cie/verdict`.
 
-- `bun run check` runs `knip`, which sees across package boundaries. It catches
-  an unreferenced file, a dependency nothing imports, and a second way to invoke
-  something that already has a declared script. A CI step written as
-  `bun scripts/whatever.ts --check` when the package already declares
-  `check:whatever` is a real finding, not a style nit.
-- `oxfmt` is separate from `oxlint`. A file committed unformatted passes lint
-  locally if you only ran the linter.
-
-Both were learned the expensive way: two of three CI cycles on the v3-beta wave
-B tip went red on exactly these, after every lane had reported its own suites
-green.
-
-In a shared checkout, both commands see the WHOLE worktree, including other
-agents' uncommitted and untracked files, so they can fail on a file you never
-opened. Read which files are named. Fix the ones that are yours; for anyone
-else's, say so in your report and leave them alone. Formatting a co-tenant's
-in-progress file is worse than the failure, because your edit lands inside their
-uncommitted work where they cannot see it. The rule asks that YOUR change not
-break the workspace, not that a tree five agents are editing is spotless.
+Use `bun run lint`, `bun run check` and package tests to diagnose individual
+failures. Run them from a clean checkout so unrelated edits cannot affect the
+results. These commands alone do not prove a change.
 
 ---
 
@@ -153,7 +141,7 @@ It has no server routes.
 - Publishing to the private `@thestralui` scope on GitHub Packages requires an owner-confirmed manual release. Use patches only for reviewed bug fixes with no unreleased features.
 - Dependency and documentation maintenance need no library release when published runtime bytes are unchanged.
 - Run `bun release --into ~/<downstream>` in an isolated worktree to build the installed package family and replace downstream `node_modules` immediately. No commit, push, publish, CI, or tests are required. Use `--skip-build` only for outputs already built from your current source.
-- Dispatch the release-packages workflow with `canary` and the `publish` confirmation to cut a canary from the selected branch. Canaries build independently of full CI. Beta and stable releases retain their existing validation gates.
+- Obtain owner confirmation before publishing a canary. Record the version and exact commit. A signed CI verdict never authorizes publication.
 - Use any canary, including your own, without waiting for an official beta. Pin the printed version because the shared `canary` tag moves. Record the source branch.
 - Verify content by packing the exact scoped version from GitHub Packages and inspecting changed dist or source files and `releaseSourceCommit` in its manifest.
 - State the validation actually performed in each commit message body. Write `Validation: none` when no checks were run. Do not imply a canary has passed tests.

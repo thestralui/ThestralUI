@@ -1,0 +1,90 @@
+name: cie-block
+on:
+  repository_dispatch:
+    types: [cie-sign-v1]
+permissions: {}
+
+jobs:
+  sign:
+    if: >-
+      github.repository_id == '1482011773' &&
+      github.actor_id == '372767678' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      id-token: write
+    steps:
+      - name: Sign the protected App's block verdict
+        shell: python3 -I {0}
+        run: |
+          import hashlib, http.client, json, os, re, ssl, subprocess
+          from pathlib import Path
+          from urllib.parse import parse_qsl, urlencode, urlsplit
+
+          def require(ok):
+              if not ok:
+                  raise ValueError("invalid signing assignment")
+
+          def assignment(event, base):
+              repo = "thestralui/ThestralUI"
+              require(event["action"] == "cie-sign-v1" and event["sender"]["id"] == 372767678
+                      and event["sender"]["type"] == "Bot" and event["repository"]["id"] == 1482011773
+                      and event["repository"]["full_name"] == repo)
+              request = event["client_payload"]
+              require(set(request) == {"head", "verdict", "recipient"})
+              raw = request["verdict"].encode("utf-8")
+              verdict = json.loads(raw)
+              # Canonical JSON v1 encodes even tabs and newlines as four hex digits.
+              compact = json.dumps(verdict, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+              escapes = {chr(92) + k: chr(92) + f"u{ord(v):04x}" for k, v in zip("bfnrt", "\b\f\n\r\t")}
+              canonical = re.sub(r"\\\\|\\[bfnrt]", lambda m: escapes.get(m[0], m[0]), compact)
+              require(canonical.encode() == raw)
+              require(verdict["schema"] == 1 and verdict["repository"] == repo and verdict["tier"] == "block"
+                      and verdict["policy_revision"] == base and re.fullmatch("[a-f0-9]{40}", request["head"])
+                      and verdict["commit"] == request["head"] and verdict["run_id"] and "signature" not in verdict
+                      and verdict["outcome"] in ("Pass", "Fail", "Incomplete") and verdict["items"])
+              for key in ("tree", "plan_hash", "snapshot", "replay_manifest", "executable_digest"):
+                  require(re.fullmatch("[a-f0-9]{64}", verdict[key]) and verdict[key] != "0" * 64)
+              cert = request["recipient"]
+              require(ssl.PEM_cert_to_DER_cert(cert))
+              return hashlib.sha256(raw).hexdigest(), cert
+
+          def sign(audience, cert):
+              env = os.environ
+              temp = Path(env["RUNNER_TEMP"])
+              recipient = temp / "cie-recipient.pem"
+              recipient.write_text(cert)
+              url = urlsplit(env["ACTIONS_ID_TOKEN_REQUEST_URL"])
+              require(url.scheme == "https" and url.hostname and not url.username and not url.fragment)
+              query = dict(parse_qsl(url.query, keep_blank_values=True), audience=audience)
+              connection = http.client.HTTPSConnection(url.hostname, url.port, timeout=15)
+              try:
+                  connection.request("GET", url.path + "?" + urlencode(query),
+                                     headers={"Authorization": "Bearer " + env["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  response = connection.getresponse()
+                  require(response.status == 200)
+                  token = json.loads(response.read(65537))["value"]
+                  require(re.fullmatch(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+", token))
+              finally:
+                  connection.close()
+              subprocess.run(["openssl", "cms", "-encrypt", "-binary", "-aes256", "-outform", "DER",
+                              "-out", temp / "cie-verdict.p7m", recipient], input=token.encode("ascii"),
+                             capture_output=True, check=True, timeout=10)
+
+          if __name__ == "__main__":
+              try:
+                  require(os.environ["RUNNER_ENVIRONMENT"] == "github-hosted")
+                  event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
+                  sign(*assignment(event, os.environ["GITHUB_SHA"]))
+              except Exception:
+                  raise SystemExit("Block signing failed") from None
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cie-verdict-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cie-verdict.p7m
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+          overwrite: false
