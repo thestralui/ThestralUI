@@ -1,3 +1,4 @@
+import { isWeb } from '@thestralui/constants'
 import { useState } from 'react'
 import {
   Button,
@@ -22,12 +23,15 @@ export function PressPartsCase() {
     <YStack padding="6" gap="6" items="flex-start">
       <Text testID="part-result">{result}</Text>
       <YStack render="ul" padding={0} margin={0}>
-        <ListItem
-          {...compact}
-          title="Itinerary"
-          testID="trip-item"
-          onPress={() => setResult('Selected')}
-        />
+        <YStack render="li" passThrough={!isWeb}>
+          <ListItem
+            render="div"
+            {...compact}
+            title="Itinerary"
+            testID="trip-item"
+            onPress={() => setResult('Selected')}
+          />
+        </YStack>
       </YStack>
       <Toast position="top-center">
         <Button onPress={() => toast('Trip saved', { duration: Infinity })}>
