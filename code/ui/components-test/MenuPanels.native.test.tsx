@@ -88,3 +88,34 @@ test('a parent transition never requests a close from a closed submenu', async (
   await mount(panel(true))
   expect(onOpenChange).not.toHaveBeenCalled()
 })
+
+function rows(node: ReactNode) {
+  return mount(
+    <Menu native={false} open>
+      <Menu.Content>{node}</Menu.Content>
+    </Menu>
+  )
+}
+
+test('inline content and subcontent mount on demand or when explicitly retained', async () => {
+  const panel = (forceMount: boolean) => (
+    <Menu native={false} open={false}>
+      <Menu.Content testID="panel" forceMount={forceMount}>
+        <Menu.Sub open={false}>
+          <Menu.SubContent testID="sub" forceMount={forceMount} />
+        </Menu.Sub>
+      </Menu.Content>
+    </Menu>
+  )
+  await mount(panel(false))
+  expect(hosts('panel')).toHaveLength(0)
+  await mount(panel(true))
+  expect(hosts('panel')).toHaveLength(1)
+  expect(hosts('sub')).toHaveLength(1)
+  await rows(
+    <Menu.Sub open={false}>
+      <Menu.SubContent testID="sub" />
+    </Menu.Sub>
+  )
+  expect(hosts('sub')).toHaveLength(0)
+})

@@ -116,7 +116,7 @@ interface MenuAnchorProps extends PopperAnchorProps {}
  * MenuPortal
  * -----------------------------------------------------------------------------------------------*/
 
-type PortalContextValue = { forceMount?: boolean }
+type PortalContextValue = { forceMount?: boolean; portaled?: boolean }
 
 interface MenuPortalProps {
   children?: React.ReactNode
@@ -594,7 +594,7 @@ export function createBaseMenu() {
     return (
       <Animate type="presence" present={isPresent}>
         <MenuPortalHost scope={scope}>
-          <PortalProvider scope={scope} forceMount={forceMount}>
+          <PortalProvider scope={scope} forceMount={forceMount} portaled>
             <View
               zIndex={zIndex || 100}
               inset={0}
@@ -639,6 +639,9 @@ export function createBaseMenu() {
       const portalContext = usePortalContext(scope)
       const { forceMount = portalContext.forceMount, ...contentProps } = props
       const rootContext = useMenuRootContext(scope)
+      // The portal owns the exit lifecycle when present. Inline panels own
+      // their own lifetime and only stay mounted when explicitly requested.
+      if (!rootContext.open && !forceMount && !portalContext.portaled) return null
 
       return (
         <Collection.Provider scope={scope}>
@@ -1766,6 +1769,8 @@ export function createBaseMenu() {
       const popperContext = PopperPrimitive.usePopperContext(scope)
       const ref = React.useRef<MenuSubContentElement>(null)
       const composedRefs = useComposedRefs(forwardedRef, ref)
+      if (!(rootContext.open && context.open) && !forceMount && !portalContext.portaled)
+        return null
 
       // determine side from actual placement, not just RTL direction
       // placement like "left-start" or "right-end" - extract the side
