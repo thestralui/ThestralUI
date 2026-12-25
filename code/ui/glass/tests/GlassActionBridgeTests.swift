@@ -75,6 +75,40 @@ final class GlassActionBridgeTests: XCTestCase {
     XCTAssertNotNil(unnamed.button.configuration?.image)
   }
 
+  @MainActor func testMenuTriggerKeepsItsConfigurationWhileHighlighting() throws {
+    let button = GlassControlButton(type: .system)
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 80))
+    window.overrideUserInterfaceStyle = .light
+    window.addSubview(button)
+    window.isHidden = false
+    defer { window.isHidden = true }
+    if #available(iOS 17.0, *) { button.updateTraitsIfNeeded() }
+    XCTAssertEqual(button.traitCollection.userInterfaceStyle, .light)
+    var base = button.glassConfiguration(prominent: false, filled: false, filterChip: false,
+                                         tint: nil, foreground: .white)
+    base.title = "Trip options"
+    base.image = UIImage(systemName: "plus")
+    let font = UIFont.preferredFont(forTextStyle: .headline)
+    base.titleTextAttributesTransformer = .init { attributes in
+      var result = attributes
+      result.uiKit.font = font
+      result.uiKit.foregroundColor = .white
+      return result
+    }
+    button.setGlassConfiguration(base, contrastOnPress: true)
+    let installed = try XCTUnwrap(button.configuration)
+    let size = button.intrinsicContentSize
+    button.isHighlighted = true
+    XCTAssertEqual(installed.titleTextAttributesTransformer?(AttributeContainer()).uiKit.foregroundColor, .black)
+    XCTAssertEqual(installed.titleTextAttributesTransformer?(AttributeContainer()).uiKit.font, font)
+    XCTAssertEqual(installed.imageColorTransformer?(.white), .black)
+    XCTAssertEqual(button.intrinsicContentSize, size)
+    button.isHighlighted = false
+    XCTAssertEqual(installed.titleTextAttributesTransformer?(AttributeContainer()).uiKit.foregroundColor, .white)
+    XCTAssertEqual(installed.imageColorTransformer?(.white), .white)
+    XCTAssertEqual(button.intrinsicContentSize, size)
+  }
+
   @MainActor func testHighlightKeepsLegibleInkAndRestoresBothColors() throws {
     let host = GlassButtonView(appContext: nil)
     host.title = "Open"

@@ -41,9 +41,25 @@ final class GlassControlButton: UIButton {
   private var highlightTint: UIColor?
 
   func setGlassConfiguration(_ base: UIButton.Configuration, highlight: UIColor? = nil, contrastOnPress: Bool = false) {
-    idle = contrastOnPress || highlight != nil ? base : nil
+    idle = highlight == nil ? nil : base
     highlightTint = highlight
-    configuration = isHighlighted && idle != nil ? pressedConfiguration(base, tint: highlight) : base
+    if contrastOnPress && highlight == nil {
+      // Replacing a glass configuration during a press changes the animated
+      // frame UIKit uses to anchor a menu. Keep the same face and vary only its ink.
+      let pressed = pressedConfiguration(base, tint: nil)
+      var face = base
+      face.titleTextAttributesTransformer = .init { [weak self] attributes in
+        let style = self?.isHighlighted == true ? pressed : base
+        return style.titleTextAttributesTransformer?(attributes) ?? attributes
+      }
+      face.imageColorTransformer = .init { [weak self] color in
+        let style = self?.isHighlighted == true ? pressed : base
+        return style.imageColorTransformer?(color) ?? color
+      }
+      configuration = face
+    } else {
+      configuration = isHighlighted && highlight != nil ? pressedConfiguration(base, tint: highlight) : base
+    }
     titleLabel?.adjustsFontForContentSizeCategory = true
   }
 
