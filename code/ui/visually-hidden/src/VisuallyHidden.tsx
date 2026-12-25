@@ -1,6 +1,12 @@
 'use client'
 
-import { isValidElement, useState, type ReactNode, type FocusEvent } from 'react'
+import {
+  Children,
+  isValidElement,
+  useState,
+  type ReactNode,
+  type FocusEvent,
+} from 'react'
 import { isAndroid, isWeb } from '@thestralui/constants'
 import {
   createStyledHOC,
@@ -8,6 +14,7 @@ import {
   type ThestralUIComponent,
   type ThestralUITextElement,
   Text,
+  View,
   type TextNonStyleProps,
   type TextStylePropsBase,
   styled,
@@ -133,6 +140,26 @@ export const VisuallyHidden: ThestralUIComponent<
   // When `visible` is true the user opted out of hiding entirely — pass through.
   if (visible === true || focused) {
     return <VisuallyHiddenFrame ref={forwardedRef} {...rest} visible />
+  }
+
+  if (!isWeb && !rest.render) {
+    const targets = Children.toArray(rest.children)
+    if (
+      targets.length > 1 &&
+      targets.every(
+        (child) =>
+          isValidElement<Record<string, unknown>>(child) &&
+          (child.props.accessible ||
+            child.props.accessibilityLabel ||
+            child.props['aria-label'] ||
+            child.props.role)
+      )
+    ) {
+      // A native Text combines its descendant runs into one accessible label.
+      // A grouping View lets individually named children own separate stops.
+      rest.render = <View />
+      rest.accessible = false
+    }
   }
 
   // a11y semantics: visually hidden but still announced.
