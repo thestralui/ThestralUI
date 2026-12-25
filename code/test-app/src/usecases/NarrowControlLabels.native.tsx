@@ -1,6 +1,14 @@
 import { useState } from 'react'
-import { Platform, ScrollView, Text, type TextProps, View } from 'react-native'
+import {
+  Platform,
+  ScrollView,
+  Text,
+  type TextLayoutEvent,
+  type TextProps,
+  View,
+} from 'react-native'
 import { Button } from 'thestralui'
+import { measureTitle } from './measureTitle'
 
 type Box = { width: number; height: number }
 
@@ -9,46 +17,26 @@ function MeasuredTitle({
   title,
   width,
   uppercase,
+  androidSpaceWidth,
 }: {
   name: string
   title: string
   width?: number
   uppercase?: boolean
+  androidSpaceWidth: number
 }) {
   const [frame, setFrame] = useState<Box>()
-  const [ink, setInk] = useState<Box & { left: number; rendered: string }>()
+  const [lines, setLines] = useState<TextLayoutEvent['nativeEvent']['lines']>([])
   const textProps: Pick<TextProps, 'testID' | 'onLayout' | 'onTextLayout'> = {
     testID: name + '-title',
     onLayout: ({ nativeEvent }) => setFrame(nativeEvent.layout),
-    onTextLayout: ({ nativeEvent: { lines } }) => {
-      if (!lines.length) return
-      // Android includes trailing wrap spaces in getLineWidth(). For these
-      // centered lines x is the visible bearing, which excludes that space.
-      const left = Math.min(...lines.map((line) => line.x))
-      const width = Math.max(
-        ...lines.map((line) =>
-          Platform.OS === 'android' && /\s$/.test(line.text) ? 0 : line.x + line.width
-        )
-      )
-      const rendered = lines
-        .map((line) => line.text)
-        .join('')
-        .replace(/\s/g, '')
-      const height = Math.max(...lines.map((line) => line.y + line.height))
-      setInk((previous) =>
-        previous?.width === width &&
-        previous.height === height &&
-        previous.left === left &&
-        previous.rendered === rendered
-          ? previous
-          : { width, height, left, rendered }
-      )
-    },
+    onTextLayout: ({ nativeEvent }) => setLines(nativeEvent.lines),
   }
-  const measured = frame && ink && ink.width > 0 && ink.height > 0
+  const ink = lines.length ? measureTitle(lines, androidSpaceWidth) : undefined
+  const measured = frame && ink && ink.right > 0 && ink.height > 0
   const expected = (uppercase ? title.toUpperCase() : title).replace(/\s/g, '')
   const result = measured
-    ? ink.width <= frame.width + 1 &&
+    ? ink.right <= frame.width + 1 &&
       ink.height <= frame.height + 1 &&
       ink.left >= -1 &&
       ink.rendered === expected
@@ -68,14 +56,35 @@ function MeasuredTitle({
 }
 
 export function NarrowControlLabels() {
+  const [androidSpaceWidth, setAndroidSpaceWidth] = useState(0)
+  const measureSpace: Pick<TextProps, 'onTextLayout'> = {
+    onTextLayout: ({ nativeEvent }) =>
+      setAndroidSpaceWidth(nativeEvent.lines[0]?.width ?? 0),
+  }
   return (
     <ScrollView>
-      <MeasuredTitle name="transform" title="Save" uppercase />
+      {Platform.OS === 'android' && (
+        <View
+          aria-hidden
+          pointerEvents="none"
+          style={{ position: 'absolute', left: 0, right: 0, opacity: 0 }}
+        >
+          <Button.Text {...measureSpace}> </Button.Text>
+        </View>
+      )}
       <MeasuredTitle
+        androidSpaceWidth={androidSpaceWidth}
+        name="transform"
+        title="Save"
+        uppercase
+      />
+      <MeasuredTitle
+        androidSpaceWidth={androidSpaceWidth}
         name="hindi"
         title="टीम के सभी सदस्यों के लिए सूचनाओं की सेटिंग में किए गए बदलाव सहेजें"
       />
       <MeasuredTitle
+        androidSpaceWidth={androidSpaceWidth}
         name="arabic"
         title="احفظ التغييرات التي أجريتها على إعدادات الإشعارات لجميع أعضاء الفريق"
         width={80}
