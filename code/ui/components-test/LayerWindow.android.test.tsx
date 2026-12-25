@@ -110,6 +110,7 @@ test('a locked Material sheet has no grabber and reports the three-stop limit', 
         </ThestralUIProvider>
       )
     })
+    expect.soft(tree.root.findByType(Host).props.prefersGrabberVisible).toBe(false)
     expect(warn).toHaveBeenCalledWith(expect.stringMatching(/three.*snap points/i))
   } finally {
     warn.mockRestore()

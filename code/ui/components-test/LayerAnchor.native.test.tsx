@@ -74,3 +74,48 @@ test('a context menu does not put an empty anchor next to the trigger', async ()
     await act(async () => tree?.unmount())
   }
 })
+test('a touch anchor follows its native trigger when rotation changes window coordinates', async () => {
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  let left = 50
+  const target = {
+    measureInWindow: (report: (x: number, y: number, w: number, h: number) => void) =>
+      report(left, 80, 90, 42),
+  }
+  const measure = vi.fn()
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <ContextMenu native={false}>
+            <ContextMenu.Trigger testID="rotate">
+              <View />
+            </ContextMenu.Trigger>
+          </ContextMenu>
+        </ThestralUIProvider>,
+        {
+          createNodeMock: ({ props }) =>
+            (props as { testID?: string }).testID === 'rotate' ? target : null,
+        }
+      )
+    })
+    const trigger = tree.root
+      .findAll((n) => n.props.testID === 'rotate' && n.props.onLongPress)
+      .at(-1)!
+    await act(async () =>
+      trigger.props.onLongPress({
+        nativeEvent: { pageX: 61, pageY: 94, locationX: 11, locationY: 14 },
+        preventDefault() {},
+      })
+    )
+    const anchor = tree.root.findAll((n) => !!n.props.virtualRef)[0].props.virtualRef
+      .current
+    anchor.measureInWindow(measure)
+    expect(measure).toHaveBeenLastCalledWith(61, 94, 0, 0)
+    left = 110
+    anchor.measureInWindow(measure)
+    expect(measure).toHaveBeenLastCalledWith(121, 94, 0, 0)
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})

@@ -39,7 +39,11 @@ export const SurfaceFrame = styled(YStack, {
     roundedFacet: rounded,
     interactive,
   } as const,
-})
+}).resolve((props) =>
+  props.filled && props.interactive
+    ? { backgroundColor: 'hover:background-hover press:background-press' }
+    : undefined
+)
 
 export type SurfaceProps = Omit<
   GetProps<typeof SurfaceFrame>,

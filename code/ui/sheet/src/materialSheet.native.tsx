@@ -74,7 +74,7 @@ export function MaterialSheet({
   disableDrag,
   dismissOnOverlayPress,
   dismissOnSnapToBottom,
-  showsGrabber = true,
+  showsGrabber = !disableDrag,
   unmountChildrenWhenHidden,
   children,
   ref,

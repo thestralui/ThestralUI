@@ -28,7 +28,6 @@ export declare const rounded: {
 };
 export declare const interactive: {
     readonly true: {
-        readonly backgroundColor: 'hover:background-hover press:background-press';
         readonly borderColor: 'hover:border-color-hover press:border-color-press disabled:border-color-disabled';
         readonly scale: 'press:0.97';
         readonly outlineColor: 'focus-visible:outline-color disabled:border-color-disabled';
@@ -67,7 +66,6 @@ export declare const facets: {
     };
     readonly interactive: {
         readonly true: {
-            readonly backgroundColor: 'hover:background-hover press:background-press';
             readonly borderColor: 'hover:border-color-hover press:border-color-press disabled:border-color-disabled';
             readonly scale: 'press:0.97';
             readonly outlineColor: 'focus-visible:outline-color disabled:border-color-disabled';

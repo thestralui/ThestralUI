@@ -3,10 +3,12 @@
  */
 
 import { composeEventHandlers } from '@thestralui/helpers'
+import type { GestureResponderEvent } from '@thestralui/react-native-types'
 import { getGestureHandler } from '@thestralui/native'
 import React, { useRef } from 'react'
 import { Platform, View } from 'react-native'
 import { useMainThreadPressEvents } from './helpers/mainThreadPressEvents'
+import type { ThestralUIComponentEvents } from './interfaces/ThestralUIComponentEvents'
 import type { StaticConfig, ThestralUIComponentStateRef } from './types'
 
 const isFabric = !!(globalThis as any).nativeFabricUIManager
@@ -110,6 +112,76 @@ class MenuPressObserver {
   }
 }
 
+// TextInput owns its responder and reports successful taps separately
+// from releases. It does not recognize long presses for us.
+function createInputPress() {
+  type Touch = (event: GestureResponderEvent) => void
+  let start: GestureResponderEvent['nativeEvent'] | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let held = false
+  let longPress: Touch | undefined
+  function cancel() {
+    if (timer !== undefined) clearTimeout(timer)
+    timer = undefined
+    start = undefined
+  }
+  function move(event: GestureResponderEvent) {
+    const point = event.nativeEvent
+    if (
+      start &&
+      (start.identifier !== point.identifier ||
+        Math.hypot(point.pageX - start.pageX, point.pageY - start.pageY) > 10)
+    )
+      cancel()
+  }
+
+  return {
+    cancel,
+    update(next?: Touch) {
+      longPress = next
+      if (!next) cancel()
+    },
+    handlers(
+      events: ThestralUIComponentEvents,
+      host: {
+        onTouchMove?: Touch
+        onTouchCancel?: Touch
+        onTouchEnd?: Touch
+      }
+    ) {
+      return {
+        onPressIn(event: GestureResponderEvent) {
+          cancel()
+          held = false
+          if (longPress) {
+            event.persist?.()
+            start = event.nativeEvent
+            timer = setTimeout(() => {
+              cancel()
+              held = true
+              longPress?.(event)
+            }, events.delayLongPress ?? 500)
+          }
+          events.onPressIn?.(event)
+        },
+        onPressOut(event: GestureResponderEvent) {
+          cancel()
+          events.onPressOut?.(event)
+        },
+        onPress(event: GestureResponderEvent) {
+          cancel()
+          if (!held) events.onPress?.(event)
+        },
+        ...(events.onLongPress && {
+          onTouchMove: composeEventHandlers(move, host.onTouchMove),
+          onTouchCancel: composeEventHandlers(cancel, host.onTouchCancel),
+          onTouchEnd: composeEventHandlers(cancel, host.onTouchEnd),
+        }),
+      }
+    },
+  }
+}
+
 const responderClaim = () => true
 const responderWrapperStyle = { display: 'contents' } as const
 
@@ -128,6 +200,14 @@ export function useEvents(
   debugName?: string | null,
   hasRealPressEvents?: boolean
 ) {
+  const input = React.useMemo(
+    () => (staticConfig.isInput ? createInputPress() : null),
+    [staticConfig.isInput]
+  )
+  const longPress = events?.onLongPress
+  React.useLayoutEffect(() => input?.update(longPress), [input, longPress])
+  React.useLayoutEffect(() => input?.cancel, [input])
+
   // focus/blur events always attached directly
   if (events) {
     if (events.onFocus) {
@@ -172,17 +252,8 @@ export function useEvents(
 
   // input special case - TextInput needs press events attached directly (not via RNGH)
   if (staticConfig.isInput) {
-    if (events) {
-      const { onPressIn, onPressOut, onPress } = events
-      const inputEvents: any = {
-        onPressIn,
-        onPressOut: onPressOut || onPress,
-      }
-      if (onPressOut && onPress) {
-        // only supports onPressIn and onPressOut so combine them
-        inputEvents.onPressOut = composeEventHandlers(onPress, onPressOut)
-      }
-      Object.assign(viewProps, inputEvents)
+    if (events && input) {
+      Object.assign(viewProps, input.handlers(events, viewProps))
     }
 
     // inputs don't use gesture handler

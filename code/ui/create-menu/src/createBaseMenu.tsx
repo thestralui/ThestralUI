@@ -551,23 +551,44 @@ export function createBaseMenu() {
   function MenuPortalHost({
     children,
     scope,
+    zIndex,
+    outside,
   }: {
     children: React.ReactNode
     scope: string
+    zIndex?: number
+    outside: React.RefObject<(() => void) | null>
   }) {
     const presence = React.useContext(PresenceContext)
-    // Animate can keep a frozen child through exit. Read the live menu
-    // owners so the page is released as soon as the menu closes.
+    // Animate freezes its exit child. Read the live owners here so a closing
+    // panel releases input immediately and a submenu shares the root backdrop.
     const root = useMenuRootContext(scope)
     const menu = useMenuContext(scope)
+    const sub = useMenuSubContext(scope)
     const open = root.open && menu.open
+    const modal = root.modal && open && !sub?.triggerId
+    const dismiss = useCallbackRef(() => {
+      if (!open) return
+      if (outside.current) outside.current()
+      else menu.onOpenChange(false)
+    })
     return (
       <PortalPrimitive
         stackZIndex
-        accessibilityViewIsModal={root.modal && open}
+        accessibilityViewIsModal={modal}
         onRequestClose={open ? () => menu.onOpenChange(false) : undefined}
       >
-        <PresenceContext.Provider value={presence}>{children}</PresenceContext.Provider>
+        <PresenceContext.Provider value={presence}>
+          <View
+            zIndex={zIndex ?? 100}
+            inset={0}
+            position="absolute"
+            pointerEvents={isWeb ? undefined : open ? 'box-none' : 'none'}
+          >
+            {!isWeb && modal && <MenuDismissLayer onDismiss={dismiss} />}
+            {children}
+          </View>
+        </PresenceContext.Provider>
       </PortalPrimitive>
     )
   }
@@ -607,34 +628,14 @@ export function createBaseMenu() {
 
     return (
       <Animate type="presence" present={isPresent}>
-        <MenuPortalHost scope={scope}>
+        <MenuPortalHost scope={scope} outside={outside} zIndex={zIndex}>
           <PortalProvider
             scope={scope}
             forceMount={forceMount}
             portaled
             outside={outside}
           >
-            <View
-              zIndex={zIndex || 100}
-              inset={0}
-              position="absolute"
-              {...(!isWeb && {
-                pointerEvents:
-                  rootContext.open && menuContext.open
-                    ? ('box-none' as const)
-                    : ('none' as const),
-              })}
-            >
-              {rootContext.modal && rootContext.open && menuContext.open && !isWeb && (
-                <MenuDismissLayer
-                  onDismiss={() => {
-                    if (outside.current) outside.current()
-                    else menuContext.onOpenChange(false)
-                  }}
-                />
-              )}
-              {content}
-            </View>
+            {content}
           </PortalProvider>
         </MenuPortalHost>
       </Animate>

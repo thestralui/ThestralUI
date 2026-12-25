@@ -19,7 +19,7 @@ import {
 import React, { useId } from 'react'
 
 type Direction = 'ltr' | 'rtl'
-type Point = { x: number; y: number }
+type Point = { x: number; y: number; locationX?: number; locationY?: number }
 
 export const CONTEXTMENU_CONTEXT = 'ContextMenuContext'
 
@@ -189,10 +189,19 @@ export function createNonNativeContextMenu() {
       const measureAnchor = React.useCallback(
         (done: (x: number, y: number, width: number, height: number) => void) => {
           const point = pointRef.current
-          if (point) return done(point.x, point.y, 0, 0)
+          const trigger = context.triggerRef.current
+          if (point) {
+            // A rotation moves the trigger. Keep the original position within it.
+            const { locationX, locationY } = point
+            if (locationX != null && locationY != null && trigger?.measureInWindow) {
+              return trigger.measureInWindow((x, y) =>
+                done(x + locationX, y + locationY, 0, 0)
+              )
+            }
+            return done(point.x, point.y, 0, 0)
+          }
           // A controlled or default-open menu has no long-press coordinates.
           // Measure on demand so ancestor scrolling cannot stale the anchor.
-          const trigger = context.triggerRef.current
           if (trigger?.measureInWindow) return trigger.measureInWindow(done)
           done(0, 0, 0, 0)
         },
@@ -254,6 +263,8 @@ export function createNonNativeContextMenu() {
           pointRef.current = {
             x: (event as any).nativeEvent.pageX,
             y: (event as any).nativeEvent.pageY,
+            locationX: (event as any).nativeEvent.locationX,
+            locationY: (event as any).nativeEvent.locationY,
           }
         }
         const openChangeEvent = createOpenChangeEvent()
