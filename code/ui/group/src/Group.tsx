@@ -18,6 +18,7 @@ import { useIndex, useIndexedChildren } from './useIndexedChildren'
 interface GroupContextValue {
   depth: number
   separated: boolean
+  itemIndices: number[]
   vertical: boolean
   disabled?: boolean
 }
@@ -79,6 +80,13 @@ function createGroup(verticalDefault: boolean) {
       const depth = useIndex()?.indexPath.length ?? 0
       const children = flattenSlots(childrenProp)
       const indexedChildren = useIndexedChildren(children)
+      const itemIndices = children.flatMap((child, index) =>
+        React.isValidElement<{ children?: React.ReactNode }>(child) &&
+        child.type === GroupItem &&
+        React.Children.toArray(child.props.children).length
+          ? [index]
+          : []
+      )
       const materialGap = buttonGroupGap(children, GroupItem)
       // Material spaces native buttons apart. Only connected controls
       // should lose corners and borders on the edges they share.
@@ -92,6 +100,7 @@ function createGroup(verticalDefault: boolean) {
       return (
         <GroupProvider
           depth={depth}
+          itemIndices={itemIndices}
           separated={separated}
           vertical={vertical}
           disabled={disabled}
@@ -145,13 +154,16 @@ function GroupItem(props: ScopedProps<GroupItemProps & Record<string, any>>) {
     return children
   }
 
+  const index = treeIndex.indexPath[context.depth]
+  const placed = context.itemIndices.includes(index)
   const isFirst =
     forcePlacement === 'first' ||
-    (!forcePlacement && treeIndex.indexPath[context.depth] === 0)
+    (!forcePlacement && index === (placed ? context.itemIndices[0] : 0))
   const isLast =
     forcePlacement === 'last' ||
     (!forcePlacement &&
-      treeIndex.indexPath[context.depth] === treeIndex.maxIndexPath[context.depth])
+      index ===
+        (placed ? context.itemIndices.at(-1) : treeIndex.maxIndexPath[context.depth]))
 
   // zero out border radius on connecting sides
   const radiusStyles = context.separated
