@@ -19,11 +19,14 @@ extension UIView {
   // when its size and the surrounding touch target have different parity.
   func centeredControlFrame(_ size: CGSize) -> CGRect {
     let scale = traitCollection.displayScale
-    func align(_ point: CGFloat) -> CGFloat {
-      scale > 0 ? (point * scale).rounded() / scale : point
+    func origin(_ midpoint: CGFloat, _ length: CGFloat) -> CGFloat {
+      guard scale > 0 else { return midpoint - length / 2 }
+      // Convert the measurements separately. Subtracting a third of a
+      // point first can turn an exact half-pixel tie into a value below it.
+      return (midpoint * scale - length * scale / 2).rounded() / scale
     }
-    return CGRect(origin: CGPoint(x: align(bounds.midX - size.width / 2),
-                                  y: align(bounds.midY - size.height / 2)), size: size)
+    return CGRect(origin: CGPoint(x: origin(bounds.midX, size.width),
+                                  y: origin(bounds.midY, size.height)), size: size)
   }
 
   // A navigation bar can clamp its own trait to Large. A text role follows the window

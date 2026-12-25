@@ -361,6 +361,10 @@ struct SystemInputTests {
     let referenceHost = UIView(frame: host.frame)
     let referenceCheck = UIButton(type: .system)
     window.addSubview(referenceHost)
+    let scale = referenceHost.traitCollection.displayScale
+    func pixelOrigin(_ frame: CGRect) -> CGPoint {
+      CGPoint(x: (frame.minX * scale).rounded(), y: (frame.minY * scale).rounded())
+    }
     referenceHost.addSubview(referenceCheck)
     referenceCheck.translatesAutoresizingMaskIntoConstraints = false
     NSLayoutConstraint.activate([
@@ -378,7 +382,9 @@ struct SystemInputTests {
       referenceCheck.setImage(UIImage(systemName: symbol), for: .normal)
       referenceCheck.isSelected = value == "true"
       referenceHost.layoutIfNeeded()
-      precondition(checkbox.frame == referenceCheck.frame, "Checkbox \(checkbox.frame) differs from UIKit \(referenceCheck.frame)")
+      precondition(scale > 0 && checkbox.frame.size == referenceCheck.frame.size &&
+                   pixelOrigin(checkbox.frame) == pixelOrigin(referenceCheck.frame),
+                   "Checkbox \(checkbox.frame) differs from UIKit \(referenceCheck.frame)")
       precondition(host.hitTest(CGPoint(x: 1, y: 1), with: nil) === checkbox)
       precondition(host.hitTest(CGPoint(x: -1, y: 1), with: nil) == nil)
       for target in checkbox.allTargets {

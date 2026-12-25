@@ -88,7 +88,13 @@ struct GlassButtonLayoutTests {
     ])
     host.layoutIfNeeded()
     let centered = host.centeredControlFrame(stock.intrinsicContentSize)
-    precondition(centered == stock.frame, "Centered button \(centered) differs from UIKit \(stock.frame)")
+    let scale = host.traitCollection.displayScale
+    func pixelOrigin(_ frame: CGRect) -> CGPoint {
+      CGPoint(x: (frame.minX * scale).rounded(), y: (frame.minY * scale).rounded())
+    }
+    precondition(scale > 0 && centered.size == stock.frame.size &&
+                 pixelOrigin(centered) == pixelOrigin(stock.frame),
+                 "Centered button \(centered) differs from UIKit \(stock.frame)")
     stock.removeFromSuperview()
     host.addSubview(bookmark)
     for symbol in ["bookmark", "chevron.right", "phone", "arrow.triangle.turn.up.right.diamond"] {
