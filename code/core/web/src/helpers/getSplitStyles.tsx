@@ -527,7 +527,7 @@ function contributeProp(
         if (
           process.env.THESTRALUI_TARGET === 'native' &&
           isText &&
-          key === 'textOverflow'
+          (key === 'textOverflow' || key === 'userSelect')
         ) {
           contributeProp(pass, key, value)
           continue
@@ -612,6 +612,16 @@ function contributeProp(
       contributeValue(styleState, 'writingDirection', valInit)
     return
   }
+  if (
+    process.env.THESTRALUI_TARGET === 'native' &&
+    isText &&
+    !isInput &&
+    keyInit === 'selectionColor'
+  ) {
+    if (!asChildExceptStyleLike && valInit != null)
+      viewProps.selectionColor = resolveValue(styleState, 'color', valInit)
+    return
+  }
   const isNativeInputColor =
     process.env.THESTRALUI_TARGET === 'native' &&
     isInput &&
@@ -672,7 +682,12 @@ function contributeProp(
     }
     // Project text-only style clauses through the same active condition
     // selection as native variants, including object-form conditions.
-    if (isText && keyInit === 'textOverflow') {
+    if (
+      isText &&
+      (keyInit === 'textOverflow' ||
+        keyInit === 'userSelect' ||
+        keyInit === 'numberOfLines')
+    ) {
       if (asChildExceptStyleLike) return
       const parent = pass[passParentCursor] as Condition | null
       let active: unknown
@@ -687,30 +702,19 @@ function contributeProp(
       }
       if (!walkConditionalValue(styleState, keyInit, valInit, parent, choose))
         choose(valInit, parent)
-      if (active === 'ellipsis') {
+      if (active == null) return
+      if (keyInit === 'userSelect') {
+        viewProps.selectable = active !== 'none'
+      } else if (keyInit === 'numberOfLines') {
+        const limit = Number(active)
+        if (Number.isInteger(limit) && limit >= 0) viewProps.numberOfLines = limit
+      } else if (active === 'ellipsis') {
         viewProps.numberOfLines ??= 1
         viewProps.ellipsizeMode ??= 'tail'
       }
       return
     }
-    // These styles project to host props before the normal style cascade.
-    // Apply the same slot and condition filters here.
-    if (keyInit === 'userSelect' || keyInit === 'textOverflow') {
-      const parent = pass[passParentCursor] as Condition | null
-      if (
-        asChildExceptStyleLike ||
-        (parent &&
-          (!(parent[conditionValue] & conditionResolvedFlag) ||
-            !(parent[conditionValue] & 1)))
-      )
-        return
-    }
-    // only text has the native selectable prop. consume the authoring name on
-    // either host so a view never receives a text-only host attribute.
-    if (keyInit === 'userSelect') {
-      if (isText && valInit != null) viewProps.selectable = valInit !== 'none'
-      return
-    }
+    if (keyInit === 'userSelect') return
     if (!isValidStyleKeyInit) {
       if (keyInit === 'textOverflow' || keyInit.startsWith('data-')) {
         return
@@ -1562,6 +1566,7 @@ export const getSplitStyles: StyleSplitter = (
       }
     }
     const style = styleState.style
+    if (style?.fontFamily === 'inherit') delete style.fontFamily
     if (style?.fontFamily) {
       const fonts = styleState.context?.language
         ? getDynamicEnv(styleState).fonts
@@ -2854,7 +2859,13 @@ function emitTextDecoration(
   originalValue: any,
   contextOnly: boolean
 ) {
-  for (const part of splitComponents(raw)) {
+  const parts = splitComponents(raw)
+  const combined =
+    process.env.THESTRALUI_TARGET === 'native' &&
+    parts.includes('underline') &&
+    parts.includes('line-through')
+  for (const part of parts) {
+    if (combined && (part === 'line-through' || part === 'underline')) continue
     const property =
       part === 'solid' ||
       part === 'double' ||
@@ -2870,6 +2881,15 @@ function emitTextDecoration(
           : 'textDecorationColor'
     emitResolved(state, property, part, cursor, originalValue, contextOnly)
   }
+  if (combined)
+    emitResolved(
+      state,
+      'textDecorationLine',
+      'underline line-through',
+      cursor,
+      originalValue,
+      contextOnly
+    )
 }
 
 function emitResolved(

@@ -138,3 +138,44 @@ test('the family override keeps the heading level scale', async () => {
   )
   expect(flat().fontSize).toBe(50)
 })
+if (android)
+  test('the Android text selection color reaches the host', async () => {
+    await mount(
+      <Text testID="target" selectionColor="#112233">
+        Read
+      </Text>
+    )
+    expect(host().props.selectionColor).toBeTruthy()
+  })
+test('native text selection follows its active condition', async () => {
+  await mount(
+    <Text testID="target" userSelect={'auto native:none' as never}>
+      Private
+    </Text>
+  )
+  expect(host().props.selectable).toBe(false)
+})
+test('inherited fonts never name a native font inherit', async () => {
+  await mount(
+    <SizableText fontFamily="inherit" testID="target">
+      Read
+    </SizableText>
+  )
+  expect(flat().fontFamily).toBeUndefined()
+})
+test('conditional line limits reach the native host as numbers', async () => {
+  await mount(
+    <Text numberOfLines={'2 native:3' as never} testID="target">
+      Read
+    </Text>
+  )
+  expect(host().props.numberOfLines).toBe(3)
+})
+test('underlining and striking through combine', async () => {
+  await mount(
+    <Text textDecoration={'underline line-through' as never} testID="target">
+      Old
+    </Text>
+  )
+  expect(flat().textDecorationLine).toBe('underline line-through')
+})
