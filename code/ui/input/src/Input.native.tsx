@@ -280,16 +280,16 @@ export const Input = createStyledHOC(
 
     // Some keyboards report a key press and a submit for the same Enter.
     // Keep the decision only for this editor and its next submit.
-    const pending = React.useMemo<{ enterCanceled?: boolean }>(
-      () => ({}),
-      [draft, hidden, disabled, multiline]
-    )
+    const pendingEnter = React.useRef<boolean | undefined>(undefined)
+    React.useLayoutEffect(() => {
+      pendingEnter.current = undefined
+    }, [draft, hidden, disabled, multiline])
     if (hidden) return null
 
     // Handle web onChange/onInput -> native onChangeText
     const handleChangeText = (text: string) => {
       if (disabled || readOnly) return
-      pending.enterCanceled = undefined
+      pendingEnter.current = undefined
       if (rest.value === undefined) draft.text = text
       onChangeText?.(text)
       if (onChange) {
@@ -300,7 +300,10 @@ export const Input = createStyledHOC(
       }
     }
 
-    const dispatchKey = (e: any, key: string) => {
+    const dispatchKey = (
+      e: { defaultPrevented?: boolean; preventDefault?(): void },
+      key: string
+    ) => {
       const event = {
         key,
         type: 'keydown' as const,
@@ -315,16 +318,16 @@ export const Input = createStyledHOC(
     }
     const handleKeyPress = (e: any) => {
       onKeyPressProp?.(e)
-      pending.enterCanceled = undefined
+      pendingEnter.current = undefined
       const key = e.nativeEvent.key
       if (typeof key !== 'string' || !key) return
       const canceled = dispatchKey(e, key)
-      if (key === 'Enter') pending.enterCanceled = canceled
+      if (key === 'Enter') pendingEnter.current = canceled
     }
 
     const handleSubmitEditing = (e: any) => {
-      const canceled = pending.enterCanceled
-      pending.enterCanceled = undefined
+      const canceled = pendingEnter.current
+      pendingEnter.current = undefined
       if (disabled || e.defaultPrevented || (canceled ?? dispatchKey(e, 'Enter'))) return
       onSubmitEditing?.(e)
     }

@@ -178,3 +178,18 @@ test('Enter reported by both native key press and submit runs the key handler on
   expect(submit).toHaveBeenCalledOnce()
   expect(key).toHaveBeenCalledTimes(2)
 })
+
+test('a canceled mobile key does not suppress a new record’s keyboard action', async () => {
+  const submit = vi.fn()
+  const key = vi.fn().mockImplementationOnce((event) => event.preventDefault())
+  const scene = (id: string) => (
+    <Input native id={id} onKeyDown={key} onSubmitEditing={submit} />
+  )
+  const root = await render(scene('first'))
+  const editor = () => root.findByType('TextInput' as never)
+  editor().props.onKeyPress({ nativeEvent: { key: 'Enter' } })
+  await render(scene('second'))
+  editor().props.onSubmitEditing({ nativeEvent: { text: 'new' } })
+  expect(submit).toHaveBeenCalledExactlyOnceWith({ nativeEvent: { text: 'new' } })
+  expect(key).toHaveBeenCalledTimes(2)
+})
