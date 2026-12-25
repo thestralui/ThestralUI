@@ -167,3 +167,24 @@ test('the dismissable layer and its child share the live host and native inspect
   expect(layer).toHaveBeenCalledWith(child.mock.calls[0][0])
   expect(debugDismissableLayers()).toEqual([])
 })
+
+test('drawn alert controls host literal labels in native text', async () => {
+  await mount(
+    <>
+      <AlertUI.Trigger testID="open">Open</AlertUI.Trigger>
+      <AlertUI.Portal>
+        <AlertUI.Content>
+          <AlertUI.Title>Continue?</AlertUI.Title>
+          <AlertUI.Action testID="act">Save {2}</AlertUI.Action>
+          <AlertUI.Cancel testID="cancel">Cancel</AlertUI.Cancel>
+          <AlertUI.Destructive testID="remove">Delete</AlertUI.Destructive>
+        </AlertUI.Content>
+      </AlertUI.Portal>
+    </>,
+    { native: false }
+  )
+  for (const id of ['open', 'act', 'cancel', 'remove']) {
+    expect(host(id).children.some((child) => typeof child === 'string')).toBe(false)
+    expect(host(id).children.length).toBeGreaterThan(0)
+  }
+})
