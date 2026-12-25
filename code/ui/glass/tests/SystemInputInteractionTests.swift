@@ -5,6 +5,36 @@ import XCTest
 #endif
 
 final class SystemInputInteractionTests: XCTestCase {
+  @MainActor func testTwoCheckboxTapsAdvanceBeforeRenderAndLateEchoCannotRewind() throws {
+    let input = SystemInputContent()
+    var events: [[String: Any]] = []
+    input.changed = { [weak input] value in
+      if let input { events.append(input.changeEvent(value)) }
+    }
+    var config: [String: Any] = ["kind": "checkbox", "value": "mixed", "checkboxID": "draft",
+                                 "stepContext": "first", "checkboxEventCount": 0]
+    input.apply(config)
+    let button = try XCTUnwrap(input.widget as? UIButton)
+    button.sendActions(for: .primaryActionTriggered)
+    button.sendActions(for: .primaryActionTriggered)
+    config["value"] = "true"
+    config["checkboxEventCount"] = 1
+    config["stepContext"] = "later"
+    input.apply(config)
+    button.sendActions(for: .primaryActionTriggered)
+    XCTAssertEqual(events.compactMap { $0["value"] as? Bool }, [true, false, true])
+    XCTAssertEqual(events.compactMap { $0["previousValue"] as? String }, ["mixed", "true", "false"])
+    XCTAssertEqual(events.compactMap { $0["checkboxEventCount"] as? Int }, [1, 2, 3])
+    XCTAssertTrue(events.allSatisfy { $0["stepContext"] as? String == "first" })
+    config["value"] = "false"
+    config["checkboxEventCount"] = 3
+    input.apply(config)
+    button.sendActions(for: .primaryActionTriggered)
+    XCTAssertEqual(events.last?["value"] as? Bool, true)
+    XCTAssertEqual(events.last?["stepContext"] as? String, "later")
+    XCTAssertEqual(events.last?["checkboxEventCount"] as? Int, 4)
+  }
+
   @MainActor func testInlineRadioAndCheckmarkReturnToInheritedTintAfterClear() throws {
     let input = SystemInputContent()
     input.tintColor = .systemGreen

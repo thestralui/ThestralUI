@@ -33,6 +33,8 @@ type HostProps = Pick<
         previousValue?: string
         stepContext?: string
         inputID?: string
+        checkboxID?: string
+        checkboxEventCount?: number
         sliderID?: string
         sliderEventCount?: number
       }
@@ -52,7 +54,7 @@ const inputHosts = {
 } satisfies Record<InputProps['component'], React.ComponentType<HostProps>>
 
 // Like the native search field, record the latest edit without scheduling a render.
-function createSliderEvents() {
+function createInputEvents() {
   let count = 0
   return {
     get count() {
@@ -89,13 +91,16 @@ export function ControlInput({
     token: string
     field: string
     onChange: InputProps['onChange']
+    onPress: InputProps['onPress']
   } | null>(null)
+  const iosCheckbox = !android && component === 'Checkbox'
   const queued =
-    android &&
-    (component === 'SliderRange' ||
-      component === 'ToggleGroupMultiple' ||
-      component === 'Switch' ||
-      component === 'Slider')
+    iosCheckbox ||
+    (android &&
+      (component === 'SliderRange' ||
+        component === 'ToggleGroupMultiple' ||
+        component === 'Switch' ||
+        component === 'Slider'))
   const field = JSON.stringify([
     component,
     testID,
@@ -112,16 +117,17 @@ export function ControlInput({
   ])
   const instance = useId()
   const sliderID = !android && component === 'Slider' ? instance + ':' + field : undefined
-  const [sliderEvents] = useState(createSliderEvents)
+  const checkboxID = iosCheckbox ? instance + ':' + field : undefined
+  const [inputEvents] = useState(createInputEvents)
   // Slider supplies a new listener with each owner render, including when
   // it rejects an edit. Size and appearance updates keep the previous pair.
   const { value, onChange, sliderEventCount } = useMemo(
     () => ({
       value: props.value,
       onChange: listener,
-      sliderEventCount: sliderEvents.count,
+      sliderEventCount: inputEvents.count,
     }),
-    [props.value, listener, sliderEvents]
+    [props.value, listener, inputEvents]
   )
   const [binding, setBinding] = useState({ field, value, revision, generation: 0 })
   if (
@@ -142,13 +148,13 @@ export function ControlInput({
     | undefined
   >(undefined)
   useLayoutEffect(() => {
-    current.current = { token, field, onChange }
+    current.current = { token, field, onChange, onPress }
     if (queued) {
       const prior = edits.current
       if (prior?.token === token) {
         prior.onChange = onChange
       } else {
-        // Material may have already emitted the rest of the gesture before
+        // Native controls may have emitted the rest of the gesture before
         // receiving this commit. A veto or a different field ends the chain.
         const previous =
           prior?.field === field && prior.proposed === String(value)
@@ -161,7 +167,7 @@ export function ControlInput({
     return () => {
       current.current = null
     }
-  }, [token, field, value, queued, onChange])
+  }, [token, field, value, queued, onChange, onPress])
   const radio = component === 'RadioGroup'
   const checkbox = component === 'Checkbox'
   const picker = component === 'Select'
@@ -188,6 +194,7 @@ export function ControlInput({
     stepContext: token,
     ...(slider && onSlide && { slideID: instance + ':' + field }),
     ...(sliderID && { sliderID, sliderEventCount }),
+    ...(checkboxID && { checkboxID, checkboxEventCount: inputEvents.count }),
     ...(picker && { presentation: android ? 'dropdown' : 'menu' }),
     value: android || checkbox ? String(value) : value,
     ...(radio &&
@@ -279,11 +286,28 @@ export function ControlInput({
           if (event.sliderID != null && event.sliderID !== sliderID) return
           // Acknowledge with the owner's next render. Rendering here would
           // send its old value back as an accepted correction after release.
-          if (event.sliderEventCount != null) sliderEvents.record(event.sliderEventCount)
+          if (event.sliderEventCount != null) inputEvents.record(event.sliderEventCount)
           if (!disabled) committed.onChange?.(event.value)
           return
         }
-        if (queued && event.stepContext != null) {
+        if (iosCheckbox && event.checkboxID != null) {
+          const count = event.checkboxEventCount
+          if (
+            event.checkboxID !== checkboxID ||
+            count == null ||
+            count <= inputEvents.count
+          )
+            return
+          // Acknowledge even vetoed proposals, so UIKit can return to the
+          // owner's value after the last outstanding activation.
+          inputEvents.record(count)
+          reconcile()
+        }
+        if (
+          queued &&
+          event.stepContext != null &&
+          (!iosCheckbox || event.checkboxID != null)
+        ) {
           const live = edits.current
           const source = event.stepContext
           if (!live || live.field !== field || !live.previous.has(source)) return
@@ -293,12 +317,23 @@ export function ControlInput({
               : event.previousValue !== live.previous.get(source)
           )
             return
-          // Once Android has echoed a newer binding, earlier ones are stale.
+          // Once the host has echoed a newer binding, earlier ones are stale.
           for (const key of live.previous.keys()) {
             if (key === source) break
             live.previous.delete(key)
           }
           live.previous.set(source, String(event.value))
+          if (iosCheckbox) {
+            if (disabled) return
+            committed.onPress?.(input)
+            if (input.defaultPrevented) {
+              live.proposed = undefined
+              return
+            }
+            live.proposed = String(event.value)
+            live.onChange?.(event.value)
+            return
+          }
           // Material reports scalar edits as strings. Match the accepted
           // owner value, keeping the raw previousValue for the next sample.
           live.proposed =

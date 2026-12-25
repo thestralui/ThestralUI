@@ -204,6 +204,10 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   private var selected: String?
   private var stepContext: String?
   private var textEventCount = 0
+  private var checkboxID: String?
+  private var checkboxEventCount = 0
+  private var checkboxProposal = "false"
+  private var checkboxPrevious = "false"
   private var radioIndicators = false
   private enum FocusRequest { case automatic, explicit }
   private var focusOnMount: FocusRequest?
@@ -244,7 +248,16 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     kind = newKind
     options = nextOptions
     selected = config["value"] as? String
-    stepContext = binding
+    let owner = config["checkboxID"] as? String
+    let acknowledged = (config["checkboxEventCount"] as? NSNumber)?.intValue ?? 0
+    if owner == nil || owner != checkboxID || acknowledged >= checkboxEventCount {
+      // A commit for the first tap can arrive after another activation.
+      // Keep the proposal and its binding together until JS catches up.
+      checkboxID = owner
+      checkboxEventCount = acknowledged
+      checkboxProposal = selected ?? "false"
+      stepContext = binding
+    }
     if rebuilt {
       textEventCount = 0
       (widget as? UITextField)?.delegate = nil
@@ -754,6 +767,11 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     var event = ["value": value]
     if let stepContext { event["stepContext"] = stepContext }
     if kind == "text" { event["textEventCount"] = textEventCount }
+    if kind == "checkbox" {
+      event["previousValue"] = checkboxPrevious
+      event["checkboxEventCount"] = checkboxEventCount
+      event["checkboxID"] = checkboxID
+    }
     if let sliderID {
       event["sliderID"] = sliderID
       event["sliderEventCount"] = sliderEventCount
@@ -768,7 +786,12 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   @objc private func didChange(_ sender: UIControl) {
     guard sender === widget else { return }
     switch sender {
-    case is UIButton where kind == "checkbox": emit(selected != "true")
+    case is UIButton where kind == "checkbox":
+      guard !applying, sender.isEnabled, sender.isUserInteractionEnabled else { return }
+      checkboxPrevious = checkboxProposal
+      checkboxProposal = checkboxPrevious == "true" ? "false" : "true"
+      checkboxEventCount += 1
+      emit(checkboxProposal == "true")
     case let field as SystemTextEditor:
       guard !applying, field.isEnabled, !field.readOnly else { return }
       textEventCount += 1
