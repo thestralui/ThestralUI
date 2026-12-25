@@ -33,7 +33,14 @@ export function useSheetState(props: SheetProps, state: SheetOpenState) {
     strategy: state.strategy,
   })
 
-  const position = state.open === false ? -1 : position_
+  // The synthetic bottom stop represents dismissal. An opening must show a
+  // real detent even before the controlled owner can accept a reset.
+  const openingAtDismiss = !!(
+    state.open &&
+    props.dismissOnSnapToBottom &&
+    position_ === snapPoints.length - 1
+  )
+  const position = state.open === false ? -1 : openingAtDismiss ? 0 : position_
 
   const { open } = state
 
@@ -103,9 +110,9 @@ export function useSheetState(props: SheetProps, state: SheetOpenState) {
   }
 
   // reset position to fully open on re-open after dismissOnSnapToBottom
-  if (open && props.dismissOnSnapToBottom && position === snapPoints.length - 1) {
-    setPositionImmediate(0)
-  }
+  React.useEffect(() => {
+    if (openingAtDismiss) setPositionImmediate(0)
+  }, [openingAtDismiss, setPositionImmediate])
 
   // open must set position
   const shouldSetPositionOpen = open && position < 0
