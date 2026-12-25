@@ -1,20 +1,3 @@
 {
-  "entries": [
-    {
-      "fingerprint": "02d1f639847bd236a0c497296a39ca043e61cd0a7bc9ea3e698ad1dfcab2537b",
-      "path": "code/tests/next-webpack/packages/app/features/home/screen.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "[items] — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2d571e7ac2010caaf571531f947ffe5989b890a9ac507c5174a2b95ec8a807c9",
-      "path": "code/tests/next-webpack/packages/app/features/home/screen.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "[items] — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    }
-  ]
+  "entries": []
 }

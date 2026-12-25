@@ -55,14 +55,6 @@
       "owner": "thestral-ui",
       "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e57f3718b12e35db7b286360ac632abafc5882045d76e3e7b7a94ae0880d3a9b",
-      "path": "code/tests/next-webpack/packages/app/provider/NextThestralUIProvider.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `const rnwStyle = StyleSheet.getSheet()`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
     }
   ]
 }
