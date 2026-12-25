@@ -1,9 +1,60 @@
-import type { MediaQueryList } from '@thestralui/web'
+import { getNativeCapabilities, type MediaQueryList } from '@thestralui/web'
 import { AccessibilityInfo, Dimensions } from 'react-native'
 
 import { matchQuery } from './matchQuery'
 
 type Listener = () => void
+
+type InputCapabilities = { hover: boolean; touch: boolean }
+const inputQuery = /\(\s*(?:hover|pointer)\s*:/i
+const inputListeners = new Set<Listener>()
+let input: InputCapabilities | undefined
+let stopInput: (() => void) | undefined
+
+function inputValues(query: string) {
+  if (!inputQuery.test(query)) return
+  const flags: InputCapabilities = input ??
+    getNativeCapabilities().modules.ThestralBehaviours?.inputCapabilities?.() ?? {
+      hover: false,
+      touch: true,
+    }
+  return {
+    hover: flags.hover ? 'hover' : 'none',
+    pointer: flags.touch ? 'coarse' : flags.hover ? 'fine' : 'none',
+  }
+}
+
+function subscribeInput(notify: Listener) {
+  inputListeners.add(notify)
+  if (inputListeners.size === 1) {
+    const bridge = getNativeCapabilities().modules.ThestralBehaviours
+    if (bridge?.inputCapabilities) {
+      let active = true
+      const subscription = bridge.addListener(
+        'onInputCapabilities',
+        (next: InputCapabilities) => {
+          if (!active || (next.touch === input?.touch && next.hover === input?.hover))
+            return
+          input = next
+          inputListeners.forEach((listener) => listener())
+        }
+      )
+      input = bridge.inputCapabilities()
+      stopInput = () => {
+        active = false
+        subscription.remove()
+        input = undefined
+      }
+    }
+  }
+  return () => {
+    inputListeners.delete(notify)
+    if (!inputListeners.size) {
+      stopInput?.()
+      stopInput = undefined
+    }
+  }
+}
 
 // detect prefers-reduced-motion queries so we can subscribe to
 // AccessibilityInfo instead of Dimensions
@@ -85,11 +136,15 @@ export class NativeMediaQueryList implements MediaQueryList {
       this.disconnect = subscribeReducedMotion(notify)
     } else {
       let active = true
+      const releaseInput = inputQuery.test(this.query)
+        ? subscribeInput(notify)
+        : undefined
       const subscription = Dimensions.addEventListener('change', () => {
         if (active) notify()
       })
       this.disconnect = () => {
         active = false
+        releaseInput?.()
         subscription?.remove()
       }
     }
@@ -113,6 +168,7 @@ export class NativeMediaQueryList implements MediaQueryList {
     return matchQuery(query, {
       type: 'screen',
       orientation: height > width ? 'portrait' : 'landscape',
+      ...inputValues(query),
       'device-width': width,
       'device-height': height,
     })
@@ -135,6 +191,7 @@ export class NativeMediaQueryList implements MediaQueryList {
       orientation:
         windowDimensions.height > windowDimensions.width ? 'portrait' : 'landscape',
       ...windowDimensions,
+      ...inputValues(this.query),
       'device-width': windowDimensions.width,
       'device-height': windowDimensions.height,
     })

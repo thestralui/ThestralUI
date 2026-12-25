@@ -18,18 +18,12 @@ export const breakpoints = {
 
 const mediaQueryForceNonOverlap = process.env.THESTRALUI_TARGET === 'native' ? 1 : 0.02
 
-export const media = {
-  // always true on native
-  touchable:
-    process.env.THESTRALUI_TARGET === 'native'
-      ? ({ minWidth: 0 } as never)
-      : { pointer: 'coarse' },
+const touchable = { pointer: 'coarse' }
+const hoverable = { hover: 'hover' }
 
-  // always false on native (can't hover on touch)
-  hoverable:
-    process.env.THESTRALUI_TARGET === 'native'
-      ? ({ maxWidth: 0 } as never)
-      : { hover: 'hover' },
+export const media = {
+  touchable,
+  hoverable,
 
   // Max-width queries (desktop-first, ordered large-to-small so smaller wins)
   'max-xxl': { maxWidth: breakpoints.xxl - mediaQueryForceNonOverlap },

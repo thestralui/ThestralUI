@@ -4,12 +4,18 @@ import UIKit
 
 public final class ThestralBehavioursModule: Module {
   @MainActor private lazy var images = ImagePrefetches()
+  private let pointers = PointerCapabilities()
   private var keyboardTargets: [Int: KeyboardTarget] = [:]
   private var registrations: [Int: SystemUndoRegistration] = [:]
 
   public func definition() -> ModuleDefinition {
     Name("ThestralBehaviours")
-    Events("onUndoReplay", "onKeyboardTarget")
+    Events("onUndoReplay", "onKeyboardTarget", "onInputCapabilities")
+    Function("inputCapabilities") { self.pointers.snapshot }
+    OnStartObserving("onInputCapabilities") {
+      self.pointers.observe { [weak self] in self?.sendEvent("onInputCapabilities", $0) }
+    }
+    OnStopObserving("onInputCapabilities") { self.pointers.stop() }
     AsyncFunction("prefetchImage") { (uri: String, id: Int, promise: Promise) in
       guard let url = URL(string: uri),
             let loader: RCTImageLoader = self.appContext?.nativeModule(named: "RCTImageLoader") else {
@@ -64,6 +70,7 @@ public final class ThestralBehavioursModule: Module {
       return registration.perform(id: id, redo: redo)
     }.runOnQueue(.main)
     OnDestroy {
+      self.pointers.stop()
       DispatchQueue.main.async {
         self.images.abortAll()
         for registration in self.registrations.values { registration.clear() }
