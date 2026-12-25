@@ -6,7 +6,7 @@
  * Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)
  */
 
-import { View, normalizeColor, isWeb } from '@thestralui/core'
+import { html, View, normalizeColor, isWeb } from '@thestralui/core'
 import * as React from 'react'
 
 type NativeLinearGradientPoint = [x: number, y: number]
@@ -28,7 +28,9 @@ export type LinearGradientProps = Omit<
 
 // one path on every platform: a backgroundImage gradient, which react native
 // draws natively (experimental_backgroundImage) and the web draws as css.
-const GradientView = View as React.ComponentType<any>
+// The absolutely positioned fill can live inside an inline gradient on the
+// web. Use a phrasing host there and View for the native drawing layer.
+const GradientView = (isWeb ? html.span : View) as React.ComponentType<any>
 
 export function LinearGradient({
   colors,
@@ -68,7 +70,6 @@ export function LinearGradient({
       {...props}
       {...(isWeb
         ? {
-            render: 'span',
             style: [props.style, { backgroundImage: linearGradientBackgroundImage }],
           }
         : { backgroundImage: linearGradientBackgroundImage })}
