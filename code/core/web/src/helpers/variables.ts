@@ -708,7 +708,9 @@ export function getMergedInlineTheme(
   const bucketNames = getThemedBucketNames(inline.themes)
   let matched: string[] | undefined
   if (bucketNames.length) {
-    const baseName = name.replace(schemePrefix, '')
+    const baseName = name
+      .replace(/^([^_]+)_highContrast(?=_|$)/, '$1')
+      .replace(schemePrefix, '')
     for (const bucketName of bucketNames) {
       if (!isProd && process.env.NODE_ENV === 'development') {
         warnOnUnknownThemeBucket(bucketName, conf)

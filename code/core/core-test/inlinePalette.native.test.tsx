@@ -1,0 +1,33 @@
+import { expect, test } from 'vitest'
+import { createThestralUI } from '../web/src'
+import {
+  getInlineValuesFromProps,
+  getMergedInlineTheme,
+} from '../web/src/helpers/variables'
+import { setAuthoredThemeScheme } from '../web/src/helpers/themes'
+const colors = { color: '#111', source: '#abb', width: 4 }
+const config = createThestralUI({
+  tokens: { size: { '8': 80 } },
+  themes: {
+    light: colors,
+    dark: colors,
+    light_blue: colors,
+    light_night: setAuthoredThemeScheme({ ...colors }, 'dark'),
+  },
+  highContrastThemes: { light: { color: 'source' } },
+})
+function apply(
+  props: Record<string, unknown>,
+  name = 'light',
+  parent = config.themes[name]
+) {
+  return getMergedInlineTheme(
+    parent,
+    getInlineValuesFromProps(props, config)!,
+    name,
+    config
+  )
+}
+test('native high contrast is transparent to ordinary theme clauses', () => {
+  expect(apply({ color: 'blue:#fea' }, 'light_highContrast_blue').color.val).toBe('#fea')
+})
