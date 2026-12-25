@@ -353,6 +353,9 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       let checked = selected == "true"
       let symbol = mixed ? "minus.square" : checked ? "checkmark.square.fill" : "square"
       button.setImage(UIImage(systemName: symbol), for: .normal)
+      // The system button paints its filled background from UIControl.State.
+      // VoiceOver gets the localized value without repeating "selected".
+      button.isSelected = checked
       button.accessibilityTraits.remove(.selected)
       button.accessibilityValue = config["accessibilityValue"] as? String ?? selected
     case let button as UIButton:

@@ -34,6 +34,7 @@ final class ControlInteractionTests: XCTestCase {
     input.apply(["kind": "checkbox", "value": "true", "accessibilityValue": "Cochée"])
     let box = try XCTUnwrap(input.widget as? UIButton)
     XCTAssertNotNil(box.currentImage)
+    XCTAssertTrue(box.isSelected)
     XCTAssertFalse(box.accessibilityTraits.contains(.selected))
     XCTAssertEqual(box.accessibilityValue, "Cochée")
   }
