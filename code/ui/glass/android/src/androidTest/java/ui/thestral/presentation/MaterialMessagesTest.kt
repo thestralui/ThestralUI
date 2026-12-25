@@ -1,7 +1,9 @@
 package ui.thestral.presentation
 
 import android.app.Activity
+import android.os.SystemClock
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -74,9 +76,9 @@ class MaterialMessagesTest {
       scenario.onActivity { activity ->
         assertTrue(result.events.isEmpty())
         activity.setContentView(View(activity))
-        assertEquals(listOf("dismissed"), result.events)
+        assertEquals(listOf("timeout"), result.events)
         plain.close()
-        assertEquals(listOf("dismissed"), result.events)
+        assertEquals(listOf("timeout"), result.events)
       }
     }
   }
@@ -281,6 +283,61 @@ class MaterialMessagesTest {
       runner.waitForIdleSync()
       result.awaitDismissal()
       assertEquals(listOf("action"), result.events)
+    }
+  }
+
+  @Test fun snackbarTimeoutIsDistinctFromManualDismissal() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      val messages = MaterialMessages()
+      val result = Result()
+      scenario.onActivity { activity ->
+        messages.show(activity, MaterialToast().apply {
+          title = "Saved"
+          description = "Finished upload"
+          duration = 100
+        }, result)
+      }
+      result.awaitDismissal()
+      assertEquals(listOf("timeout"), result.events)
+    }
+  }
+
+  @Test fun bothAuthoredChoicesAreVisibleAndResolveTheirOwnToken() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      val messages = MaterialMessages()
+      for ((label, token) in listOf("Replace" to "action", "Keep" to "cancel")) {
+        val result = Result()
+        scenario.onActivity { activity ->
+          messages.show(activity, MaterialToast().apply {
+            title = "Conflict"
+            action = "Replace"
+            cancel = "Keep"
+          }, result)
+        }
+        // Layout of the underlying Activity does not imply the separate
+        // dialog has focus yet. Wait for its two actions in the active tree.
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val deadline = SystemClock.uptimeMillis() + 5000
+        var choices = emptyMap<String, AccessibilityNodeInfo>()
+        val labels = listOf("Replace", "Keep")
+        while (SystemClock.uptimeMillis() < deadline) {
+          val root = automation.rootInActiveWindow
+          if (root != null) {
+            choices = labels.mapNotNull { name ->
+              root.findAccessibilityNodeInfosByText(name).firstOrNull {
+                it.text?.toString()?.equals(name, ignoreCase = true) == true &&
+                  it.isVisibleToUser && it.isClickable && it.isEnabled
+              }?.let { name to it }
+            }.toMap()
+            if (choices.keys.containsAll(labels)) break
+          }
+          awaitWindowFrame(scenario)
+        }
+        assertEquals("Visible, enabled dialog choices", labels.toSet(), choices.keys)
+        assertTrue(choices.getValue(label).performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        result.awaitDismissal()
+        assertEquals(listOf(token), result.events)
+      }
     }
   }
 }

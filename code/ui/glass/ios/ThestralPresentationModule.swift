@@ -7,6 +7,7 @@ public final class ThestralPresentationModule: Module {
 
   public func definition() -> ModuleDefinition {
     Name("ThestralPresentation")
+    Constant("portalRelay") { true }
     View(PresentationContentView.self) {
       Events("onViewport", "onSelectedPosition", "onRemoved")
       Prop("kind") { (view, kind: String?) in view.isPopover = kind == "popover" }
@@ -21,16 +22,24 @@ public final class ThestralPresentationModule: Module {
         view.points = PresentationDetents(points ?? [])
       }
       Prop("position") { (view, value: Int) in view.position = value }
+      Prop("allowBackgroundInteraction") { (view, allowed: Bool?) in view.allowBackgroundInteraction = allowed ?? false }
       Prop("dismissOnOverlayPress") { (view, allowed: Bool?) in view.dismissOnOverlayPress = allowed ?? true }
       Prop("dismissible") { (view, value: Bool) in view.dismissible = value }
       Prop("disableDrag") { (view, value: Bool) in view.locked = value }
+      Prop("placement") { (view, placement: String?) in view.placement = placement }
       Prop("anchorID") { (view, id: String?) in view.anchorID = id }
       Prop("anchorTag") { (view, tag: Int?) in view.anchorTag = tag }
       Prop("anchorRect") { (view, rect: CGRect?) in view.anchorRect = rect }
       Prop("fitWidth") { (view, width: CGFloat?) in view.fitWidth = width ?? .zero }
       Prop("showsGrabber") { (view, visible: Bool?) in view.showsGrabber = visible }
-      Prop("fitHeight") { (view, height: CGFloat?) in view.fitHeight = height ?? .zero }
+      Prop("fitHeight") { (view, height: CGFloat?) in view.fitHeight = height }
       OnViewDidUpdateProps { view in view.commitProps() }
+    }
+    View(PortalRelayView.self) {
+      Prop("portalName") { (view, name: String?) in view.portalName = name }
+      Prop("destination") { (view, destination: Bool) in view.destination = destination }
+      Prop("passThrough") { (view, pass: Bool) in view.passThrough = pass }
+      OnViewDidUpdateProps { view in view.connect() }
     }
     AsyncFunction("share") { (request: [String: Any], promise: Promise) in
       self.start("share", request: request, promise: promise)
@@ -264,6 +273,16 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
 
   private func dismissStack(interactive: Bool) {
     guard phase == .presented, !waitingForTransition else { return }
+    if let child = content.presentedViewController as? PresentationContentController {
+      // Calling dismiss on our presenter also tears down every presentation
+      // above us. Wait for that owner's actual removal, including an
+      // interactive dismissal. Reconcile a reopen before trying again.
+      child.afterRemoval = { [self] in
+        if interactive { dismissAfterEscape() }
+        else { scheduleUpdate() }
+      }
+      return
+    }
     var current: UIViewController? = content
     while let controller = current {
       if let transition = controller.transitionCoordinator {
@@ -298,12 +317,14 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
   var awaitingResponse = false
   var position = 0
   var points = PresentationDetents([])
-  var fitHeight: CGFloat = .zero
+  var fitHeight: CGFloat?
   var fitWidth: CGFloat = .zero
   var showsGrabber: Bool?
   var locked = false
   var dismissible = true
   var dismissOnOverlayPress = true
+  var allowBackgroundInteraction = false
+  var placement: String?
   var anchorID: String?
   var anchorTag: Int?
   var anchorRect: CGRect?
@@ -313,7 +334,7 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
   private var waitingForTransition = false
   private var appliedPoints: PresentationDetents?
   private var appliedLock = false
-  private var appliedHeight: CGFloat = .zero
+  private var appliedHeight: CGFloat?
   private weak var installedSheet: UISheetPresentationController?
   private weak var origin: UIView?
 
@@ -364,6 +385,10 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
         return
       case .none: break
       }
+      // The initial null height represents a pending body. Zero is a
+      // completed layout. A cancellation above must always reach JS.
+      if phase == .pendingDialog, fitHeight == nil, !points.points.isEmpty,
+         points.points[max(0, min(position, points.points.count - 1))] == .fit { return }
     }
     let show = wantsOpen && attached
     if phase == .presented && !show {
@@ -397,6 +422,7 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     )
     content.popoverPresentationController?.delegate = self
     if let popover = content.popoverPresentationController {
+      popover.permittedArrowDirections = SystemPresentations.arrow(for: placement)
       let tagView = anchorTag.flatMap { appContext?.findView(withTag: $0, ofType: UIView.self) }
       if let rect = anchorRect, let window {
         popover.sourceView = window
@@ -405,7 +431,6 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
         popover.sourceView = source
         popover.sourceRect = source.bounds
       } else {
-        popover.permittedArrowDirections = .any
         SystemPresentations.anchor(popover, to: anchorID, in: presenter.view)
       }
       origin = popover.sourceView
@@ -425,7 +450,11 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
       let available = window.bounds.inset(by: window.safeAreaInsets).size
       let fitting = content.body.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
       let width = fitWidth > 0 ? fitWidth : fitting.width
-      let height = fitHeight > 0 ? fitHeight : fitting.height
+      let measured = fitHeight ?? .zero
+      let height = measured > 0 ? measured : fitting.height
+      if let popover = content.popoverPresentationController, !popover.permittedArrowDirections.isEmpty {
+        popover.permittedArrowDirections = SystemPresentations.arrow(for: placement)
+      }
       if width > 0 && height > 0 {
         content.preferredContentSize = CGSize(width: min(available.width, width), height: min(available.height, height))
       }
@@ -453,6 +482,13 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
       }
     } else if !isPopover && sheet.selectedDetentIdentifier != detents.identifier(target) {
       sheet.animateChanges { sheet.selectedDetentIdentifier = detents.identifier(target) }
+    }
+    // UIKit uses the highest permitted identifier for both dimming and
+    // hit testing. A locked sheet installs only its selected stop.
+    let interactiveBackground = allowBackgroundInteraction && !isPopover && !prefersFormSheet
+    let undimmed = interactiveBackground ? sheet.detents.last?.identifier : nil
+    if sheet.largestUndimmedDetentIdentifier != undimmed {
+      sheet.largestUndimmedDetentIdentifier = undimmed
     }
     sheet.prefersGrabberVisible = !locked && (showsGrabber ?? (detents.points.count > 1))
     if appliedHeight != fitHeight {
@@ -483,6 +519,9 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     let effect = phase.removed(dialogStillOpen: prefersFormSheet && wantsOpen, attached: attached)
     installedSheet = nil
     awaitingResponse = interactive
+    let resume = content.afterRemoval
+    content.afterRemoval = nil
+    defer { resume?() }
     onRemoved(["interactive": interactive])
     if effect == .restoreFocus { restoreFocus() }
   }
@@ -518,6 +557,7 @@ final class PresentationContentController: UIViewController {
       }
     }
   }
+  var afterRemoval: (() -> Void)?
   private let contentBody = Body()
   var body: UIView { contentBody }
   let onSize: (CGSize) -> Void
@@ -709,5 +749,90 @@ private extension UIView {
       if let responder = child.firstResponderView { return responder }
     }
     return nil
+  }
+}
+
+/// Fabric mounts and unmounts at the source. Only UIKit parentage follows
+/// the slot, which may arrive a commit later or be replaced while typing.
+final class PortalRelayView: ExpoView {
+  private static var live: [Endpoint] = []
+  private final class Endpoint {
+    weak var view: PortalRelayView?
+    init(_ view: PortalRelayView) { self.view = view }
+  }
+  var portalName: String?
+  var destination = false
+  var passThrough = false
+  private var owned: [UIView] = []
+  private weak var waitingFocus: UIView?
+  private var selection: UITextRange?
+
+  // UIKit can resign the responder before didMoveToWindow. Capture the
+  // editor while the old target is still in the window.
+  override func willMove(toWindow newWindow: UIWindow?) {
+    if newWindow == nil, destination {
+      for source in Self.live.compactMap(\.view) where !source.destination {
+        for child in source.owned where child.superview === self { source.rememberFocus(in: child) }
+      }
+    }
+    super.willMove(toWindow: newWindow)
+  }
+
+  private func rememberFocus(in child: UIView) {
+    guard let editor = child.firstResponderView else { return }
+    waitingFocus = editor
+    selection = (editor as? UITextInput)?.selectedTextRange
+  }
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    connect()
+  }
+
+  func connect() {
+    let active = window != nil && portalName != nil
+    Self.live.removeAll { $0.view == nil || (!active && $0.view === self) }
+    if active && !Self.live.contains(where: { $0.view === self }) { Self.live.append(Endpoint(self)) }
+    let live = Self.live.compactMap(\.view)
+    if !active { place(in: nil) }
+    for source in live where !source.destination {
+      let host = live.last {
+        $0.destination && $0.portalName == source.portalName &&
+          $0.appContext === source.appContext && $0.window?.windowScene === source.window?.windowScene
+      }
+      source.place(in: source.passThrough ? source : host)
+    }
+  }
+
+  override func mountChildComponentView(_ childComponentView: UIView, index: Int) {
+    owned.insert(childComponentView, at: index)
+    connect()
+  }
+
+  override func unmountChildComponentView(_ childComponentView: UIView, index: Int) {
+    owned.removeAll { $0 === childComponentView }
+    if waitingFocus?.isDescendant(of: childComponentView) == true {
+      waitingFocus = nil
+      selection = nil
+    }
+    childComponentView.removeFromSuperview()
+  }
+
+  private func place(in host: UIView?) {
+    for (index, child) in owned.enumerated() {
+      guard let host, !host.isDescendant(of: child) else {
+        rememberFocus(in: child)
+        child.removeFromSuperview()
+        continue
+      }
+      if child.superview === host && host.subviews.firstIndex(of: child) == index { continue }
+      rememberFocus(in: child)
+      host.insertSubview(child, at: index)
+      guard let editor = waitingFocus, editor.isDescendant(of: child) else { continue }
+      if !editor.isFirstResponder && host.window?.firstResponderView == nil { editor.becomeFirstResponder() }
+      if let selection { (editor as? UITextInput)?.selectedTextRange = selection }
+      waitingFocus = nil
+      selection = nil
+    }
   }
 }

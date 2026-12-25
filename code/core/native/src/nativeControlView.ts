@@ -1,6 +1,6 @@
 import type { NativeControl } from '@thestralui/constants'
 import { createElement, Fragment, type ComponentType, type ReactNode } from 'react'
-import { controlHost } from './controlHost'
+import { controlHost, selectTriggerHost } from './controlHost'
 import { NativeLayer, type NativeLayerProps } from './NativeLayer'
 
 /** Declare the component once. Resolve its native registration when first mounted
@@ -13,6 +13,11 @@ export function nativeControlView<Props extends object = any>(
     // Ordinary application shortcuts still pass directly to the native host.
     if (name === 'CommandScope' && 'layer' in props) {
       return createElement(NativeLayer, props as Props & NativeLayerProps)
+    }
+    if (name === 'Select' && 'selectTrigger' in props) {
+      const { selectTrigger, ...rest } = props
+      const Trigger = selectTrigger === true && selectTriggerHost<typeof rest>()
+      return Trigger ? createElement(Trigger, rest) : null
     }
     const Host = controlHost<Props>(name)
     if (Host) return createElement(Host, props)

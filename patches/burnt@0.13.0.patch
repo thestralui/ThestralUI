@@ -1,0 +1,59 @@
+diff --git a/ios/BurntModule.swift b/ios/BurntModule.swift
+--- a/ios/BurntModule.swift
++++ b/ios/BurntModule.swift
+@@ -122,2 +122,5 @@
+   @Field
++  var presentationID: String?
++
++  @Field
+   var title: String = ""
+@@ -210,2 +213,3 @@
+   public func definition() -> ModuleDefinition {
++    Events("onToastDragDismiss")
+     Name("Burnt")
+@@ -234,2 +238,14 @@
+       view.present(haptic: options.haptic.toSPIndicatorHaptic())
++      // SPIndicator installs a pan at initialization and can add another
++      // when dismissByDrag changes. Use only the current recognizer.
++      let pans = (view.gestureRecognizers ?? []).compactMap { $0 as? UIPanGestureRecognizer }
++      for pan in pans { pan.isEnabled = options.shouldDismissByDrag && pan === pans.last }
++      if let id = options.presentationID, let pan = pans.last, pan.isEnabled {
++        let observer = BurntToastDrag(id: id) { [weak self] token in
++          self?.sendEvent("onToastDragDismiss", ["presentationID": token])
++        }
++        pan.addTarget(observer, action: #selector(BurntToastDrag.moved(_:)))
++        // Gesture targets are weak. Keep this one alive for this indicator.
++        view.completion = { withExtendedLifetime(observer) {} }
++      }
+     }.runOnQueue(.main)
+@@ -268 +284,30 @@
+ }
++
++// SPIndicator calls its completion on both timeout and drag, after two
++// animations. Observe the drag decision before a JS expiry can win the race.
++public final class BurntToastDrag: NSObject {
++  private var notify: ((String) -> Void)?
++  private let id: String
++
++  public init(id: String, notify: @escaping (String) -> Void) {
++    self.id = id
++    self.notify = notify
++    super.init()
++  }
++
++  @MainActor @objc public func moved(_ pan: UIPanGestureRecognizer) {
++    guard pan.state == .ended, let view = pan.view else { return }
++    // Read the model frame after all targets, including SPIndicator's own
++    // target, have run. A short drag animates back into the window.
++    DispatchQueue.main.async { [weak self, weak view] in
++      guard let self = self, let view = view, let window = view.window else { return }
++      self.finish(frame: view.convert(view.bounds, to: window), bounds: window.bounds)
++    }
++  }
++
++  public func finish(frame: CGRect, bounds: CGRect) {
++    guard !bounds.intersects(frame), let callback = notify else { return }
++    notify = nil
++    callback(id)
++  }
++}

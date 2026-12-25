@@ -1,3 +1,4 @@
+import { isValidElement } from 'react'
 import { View, useMessages } from '@thestralui/core'
 import { isAndroid } from '@thestralui/constants'
 import { nativeControlView } from '@thestralui/native'
@@ -74,9 +75,13 @@ export function ContextMenu(props: ContextMenuProps) {
 
 export function EditMenu(props: EditMenuProps) {
   // A floating Copy command belongs to the passage that opened it. Retire
-  // the Android selection when a recycled row displays different text.
+  // the Android selection when the keyed editor or its text changes.
   const key = isAndroid
-    ? JSON.stringify([props.testID, props.selectedText])
+    ? JSON.stringify([
+        props.testID,
+        props.selectedText,
+        isValidElement(props.children) ? props.children.key : null,
+      ])
     : props.testID
   return <SystemInteraction key={key} {...props} mode="edit" />
 }

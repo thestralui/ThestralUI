@@ -12,12 +12,110 @@ final class GlassControlButton: UIButton {
     menuDidClose?(animator)
   }
 
-  func setGlassConfiguration(_ base: UIButton.Configuration) {
-    configuration = base
+  var controlAccessible = true { didSet { isAccessibilityElement = controlAccessible } }
+  var controlFocusable = true
+  override var canBecomeFocused: Bool { controlFocusable && super.canBecomeFocused }
+  private var controlRole: String?
+  private var adjustments = Set<String>()
+  private var onAdjustment: ((String) -> Void)?
+  private var spokenValue: String?
+  var controlStatus: [String] = [] { didSet { updateValue() } }
+
+  private func updateValue() {
+    let words = ([spokenValue].compactMap { $0 } + controlStatus).filter { !$0.isEmpty }
+    accessibilityValue = words.isEmpty ? nil : words.joined(separator: ", ")
+  }
+
+  override func accessibilityIncrement() { adjust("increment") }
+  override func accessibilityDecrement() { adjust("decrement") }
+  private func adjust(_ name: String) {
+    guard isEnabled, controlRole == "adjustable", adjustments.contains(name) else { return }
+    onAdjustment?(name)
+  }
+
+  var delayPressIn = 0.0
+  var delayPressOut = 0.0
+  var retention: [String: Double]?
+  private var scheduledHighlight: DispatchWorkItem?
+  private var idle: UIButton.Configuration?
+  private var highlightTint: UIColor?
+
+  func setGlassConfiguration(_ base: UIButton.Configuration, highlight: UIColor? = nil, contrastOnPress: Bool = false) {
+    idle = highlight == nil ? nil : base
+    highlightTint = highlight
+    if contrastOnPress && highlight == nil {
+      // Replacing a glass configuration during a press changes the animated
+      // frame UIKit uses to anchor a menu. Keep the same face and vary only its ink.
+      let pressed = pressedConfiguration(base, tint: nil)
+      var face = base
+      face.titleTextAttributesTransformer = .init { [weak self] attributes in
+        let style = self?.isHighlighted == true ? pressed : base
+        return style.titleTextAttributesTransformer?(attributes) ?? attributes
+      }
+      face.imageColorTransformer = .init { [weak self] color in
+        let style = self?.isHighlighted == true ? pressed : base
+        return style.imageColorTransformer?(color) ?? color
+      }
+      configuration = face
+    } else {
+      configuration = isHighlighted && highlight != nil ? pressedConfiguration(base, tint: highlight) : base
+    }
     titleLabel?.adjustsFontForContentSizeCategory = true
   }
 
+  override var isHighlighted: Bool {
+    get { super.isHighlighted }
+    set {
+      scheduledHighlight?.cancel()
+      scheduledHighlight = nil
+      guard newValue != super.isHighlighted else { return }
+      let delay = newValue ? delayPressIn : delayPressOut
+      guard delay > 0, delay.isFinite, window != nil else { applyHighlight(newValue); return }
+      let work = DispatchWorkItem { [weak self] in self?.applyHighlight(newValue) }
+      scheduledHighlight = work
+      DispatchQueue.main.asyncAfter(deadline: .now() + delay / 1000, execute: work)
+    }
+  }
+
+  private func applyHighlight(_ pressed: Bool) {
+    super.isHighlighted = pressed
+    if let idle { configuration = pressed ? pressedConfiguration(idle, tint: highlightTint) : idle }
+  }
+
+  private func cancelHighlight() {
+    scheduledHighlight?.cancel()
+    scheduledHighlight = nil
+    if super.isHighlighted { applyHighlight(false) }
+  }
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    if window == nil { cancelHighlight() }
+  }
+
+  override var isEnabled: Bool {
+    didSet {
+      if !isEnabled { cancelHighlight() }
+      if oldValue != isEnabled { setControlRole(controlRole) }
+    }
+  }
+
+  func faceSize(in bounds: CGSize, natural: CGSize, compactWidth: CGFloat?, compactHeight: CGFloat?,
+                intrinsicHeight: Bool, circle: Bool) -> CGSize {
+    func valid(_ value: CGFloat?) -> CGFloat? {
+      guard let value, value.isFinite, value > 0 else { return nil }
+      return value
+    }
+    let width = min(bounds.width, valid(compactWidth) ?? bounds.width)
+    let height = min(bounds.height, valid(compactHeight) ?? (intrinsicHeight ? natural.height : bounds.height))
+    let side = min(width, height)
+    return circle ? CGSize(width: side, height: side) : CGSize(width: width, height: height)
+  }
+
   func setControlActions(_ descriptors: [[String: String]]?, onAction: @escaping (String) -> Void) {
+    adjustments = Set((descriptors ?? []).compactMap { $0["name"] }.filter { $0 == "increment" || $0 == "decrement" })
+    onAdjustment = adjustments.isEmpty ? nil : onAction
+    setControlRole(controlRole)
     accessibilityCustomActions = descriptors?.compactMap { descriptor in
       guard let name = descriptor["name"], !name.isEmpty else { return nil }
       return UIAccessibilityCustomAction(name: descriptor["label"] ?? name) { [weak self] _ in
@@ -29,34 +127,44 @@ final class GlassControlButton: UIButton {
   }
 
   func setControlRole(_ role: String?) {
+    controlRole = role
     accessibilityTraits.subtract([.button, .link, .header, .image, .adjustable])
     switch role {
     case "link": accessibilityTraits.insert(.link)
     case "heading", "header": accessibilityTraits.insert(.header)
     case "image", "imagebutton": accessibilityTraits.formUnion([.image, .button])
-    case "adjustable": accessibilityTraits.insert(.adjustable)
+    case "adjustable" where !adjustments.isEmpty && isEnabled: accessibilityTraits.insert(.adjustable)
     default: accessibilityTraits.insert(.button)
     }
   }
 
   func setControlValue(_ value: [String: Any]?) {
+    defer { updateValue() }
     if let text = value?["text"] as? String {
-      accessibilityValue = text
+      spokenValue = text
     } else if let lower = (value?["min"] as? NSNumber)?.doubleValue,
               let upper = (value?["max"] as? NSNumber)?.doubleValue,
               let now = (value?["now"] as? NSNumber)?.doubleValue,
               now.isFinite, upper > lower, (upper - lower).isFinite {
       let position = (min(upper, max(lower, now)) - lower) / (upper - lower)
-      accessibilityValue = position.formatted(.percent.precision(.fractionLength(0)))
+      spokenValue = position.formatted(.percent.precision(.fractionLength(0)))
     } else {
-      accessibilityValue = nil
+      spokenValue = nil
     }
   }
 
   // The outside layout may reserve a larger hit region than the visible UIButton.
   var expandsHitTarget = false
 
+  func retainsContact(at point: CGPoint) -> Bool {
+    let region = expandsHitTarget ? superview.map { convert($0.bounds, from: $0) } ?? bounds : bounds
+    func edge(_ name: String) -> CGFloat { -CGFloat(max(0, retention?[name] ?? 0)) }
+    return region.inset(by: UIEdgeInsets(top: edge("top"), left: edge("left"),
+                                        bottom: edge("bottom"), right: edge("right"))).contains(point)
+  }
+
   override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+    if isTracking, retention != nil { return retainsContact(at: point) }
     if expandsHitTarget, let host = superview {
       return host.bounds.contains(convert(point, to: host))
     }

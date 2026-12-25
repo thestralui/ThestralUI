@@ -11,6 +11,7 @@ export declare const SolidFrame: import("@thestralui/core").ThestralUIComponent<
     nativePressFeedback?: boolean;
     tint?: string;
     blurMethod?: string;
+    blurOverlay?: GlassProps['tint'];
     blurTarget?: {
         current: NativeView;
     };
@@ -26,6 +27,7 @@ export declare const SolidFrame: import("@thestralui/core").ThestralUIComponent<
     nativePressFeedback?: boolean;
     tint?: string;
     blurMethod?: string;
+    blurOverlay?: GlassProps['tint'];
     blurTarget?: {
         current: NativeView;
     };

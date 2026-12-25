@@ -76,10 +76,10 @@ test('native menu display and dismissal update TalkBack expansion without changi
 })
 
 test('replacing the passage retires the old Android selection and its Copy fallback', () => {
-  const passage = (text: string) => (
+  const passage = (text: string, editor = 'first') => (
     <ThestralUIProvider config={config}>
       <EditMenu testID="passage" selectedText={text} items={[]}>
-        <Text>{text}</Text>
+        <Text key={editor}>{text}</Text>
       </EditMenu>
     </ThestralUIProvider>
   )
@@ -93,6 +93,10 @@ test('replacing the passage retires the old Android selection and its Copy fallb
   })
   app.rerender(passage('Second station'))
   expect(host()).not.toBe(first)
+  expect(host().props.selectedText).toBe('Second station')
+  const previous = host()
+  app.rerender(passage('Second station', 'replacement'))
+  expect(host()).not.toBe(previous)
   expect(host().props.selectedText).toBe('Second station')
 })
 
@@ -113,3 +117,43 @@ test('auto-height Material titles accept wrapped and re-expanded sizes at the sa
     })
   }
 })
+
+test.each(['press', 'longPress'] as const)(
+  'closing a %s menu retires its commands and nested loaders',
+  async (menuTrigger) => {
+    const command = vi.fn()
+    const load = vi.fn(() => [])
+    const app = render(
+      <ThestralUIProvider config={config}>
+        <GlassButton
+          title="Places"
+          menuTrigger={menuTrigger}
+          menu={[
+            { id: 'a', type: 'deferred', load },
+            {
+              id: 'sub',
+              type: 'submenu',
+              title: 'Places',
+              items: [{ type: 'deferred', id: 'b', load }],
+            },
+            { id: 'go', title: 'Go', onPress: command },
+          ]}
+        />
+      </ThestralUIProvider>
+    )
+    const host = app.UNSAFE_root.findByType(action)
+    const [first, sub, go] = JSON.parse(host.props.menuItems)
+    expect(host.props.configuration.longPress).toBe(menuTrigger === 'longPress')
+    expect(first.type).toBe('deferred')
+    expect(sub.items[0].id).toBe(sub.id + '/b')
+    act(() => host.props.onMenuDisplay({ nativeEvent: first }))
+    expect(load).not.toHaveBeenCalled()
+    act(() => host.props.onMenuDismiss())
+    act(() => host.props.onMenuAction({ nativeEvent: go }))
+    await act(async () =>
+      host.props.onMenuDeferred({ nativeEvent: { ...sub.items[0], request: 'late' } })
+    )
+    expect(command).not.toHaveBeenCalled()
+    expect(load).not.toHaveBeenCalled()
+  }
+)

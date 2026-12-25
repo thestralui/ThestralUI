@@ -37,7 +37,9 @@ export function controlCapabilities(
 ): ControlCapabilities {
   const version = Number.parseFloat(String(osVersion)) || 0
   const modules: Record<string, any> = Object.create(null)
-  for (const name of registered) {
+  // Burnt remains an optional peer. Snapshot its event emitter when linked
+  // without requiring it at startup in applications that do not use Toast.
+  for (const name of [...registered, 'Burnt']) {
     const host = registry[name]
     if (host != null) modules[name] = host
   }
@@ -607,8 +609,15 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
   },
   Anchor: { ios: rn('Linking'), android: rn('Linking'), web },
   Portal: {
-    ios: drawn(rn('View'), 'iOS renders portal content inside the existing host window.'),
-    android: rn('Modal'),
+    ios: ({ modules }) =>
+      modules.ThestralPresentation?.portalRelay
+        ? native('ThestralPresentation', 'PortalRelayView')
+        : drawn(
+            rn('View'),
+            'iOS renders portal content inside the existing host window.'
+          ),
+    android: ({ modules }) =>
+      modules.ThestralMaterial?.portalRelay ? material('PortalRelayView') : rn('Modal'),
     web,
   },
   PresentationPortal: {

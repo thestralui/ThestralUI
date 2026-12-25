@@ -257,9 +257,28 @@ class ThestralMaterialModule : Module() {
       Unit
     }.runOnQueue(Queues.MAIN)
 
+    Constant("portalRelay") { true }
+    Constant("retainedPortals") { true }
+    View(PortalRelayView::class) {
+      Name("PortalRelayView")
+      Prop("portalName") { view: PortalRelayView, name: String? -> view.portalName = name }
+      Prop("destination") { view: PortalRelayView, value: Boolean -> view.destination = value }
+      Prop("passThrough") { view: PortalRelayView, value: Boolean -> view.passThrough = value }
+      OnViewDidUpdateProps { view: PortalRelayView -> view.connect() }
+      GroupView<PortalRelayView> {
+        AddChildView<View> { parent, child, index -> parent.mount(child, index) }
+        GetChildCount { it.owned.size }
+        GetChildViewAt<View> { parent, index -> parent.owned[index] }
+        RemoveChildViewAt { parent, index -> parent.unmount(parent.owned[index]) }
+        RemoveChildView<View> { parent, child -> parent.unmount(child) }
+      }
+    }
     View(MaterialPresentationWindow::class) {
       Name("MaterialPresentationWindow")
       Events("onRequestClose", "onViewport")
+      Prop("open") { view: MaterialPresentationWindow, value: Boolean? -> view.open = value }
+      Prop("readerHidden") { view: MaterialPresentationWindow, value: Boolean? -> view.readerHidden = value == true }
+      OnViewDidUpdateProps { view: MaterialPresentationWindow -> view.updateWindow() }
       GroupView<MaterialPresentationWindow> {
         AddChildView<View> { parent, child, index -> parent.windowHost.addView(child, index) }
         GetChildCount { it.windowHost.childCount }
@@ -336,6 +355,9 @@ class ThestralMaterialModule : Module() {
       Events("onPeekInset", "onKeyboardViewport")
       Prop("paneTitle") { view: MaterialSheetBackdropAnchor, title: String? -> view.paneTitle = title }
       Prop("cancelable") { view: MaterialSheetBackdropAnchor, value: Boolean -> view.cancelable = value }
+      Prop("allowBackgroundInteraction") { view: MaterialSheetBackdropAnchor, allowed: Boolean ->
+        view.allowBackgroundInteraction = allowed
+      }
       Prop("dismissOnTouchOutside") { view: MaterialSheetBackdropAnchor, value: Boolean -> view.dismissOnTouchOutside = value }
       Prop("disableDrag") { view: MaterialSheetBackdropAnchor, value: Boolean -> view.disableDrag = value }
       Prop("hideable") { view: MaterialSheetBackdropAnchor, value: Boolean -> view.hideable = value }
@@ -347,7 +369,7 @@ class ThestralMaterialModule : Module() {
 
     View(MaterialTextFieldView::class) {
       Name("MaterialTextFieldView")
-      Events("onInputChange", "onInputFocus", "onInputBlur", "onInputSelection")
+      Events("onInputChange", "onInputFocus", "onInputBlur", "onInputSelection", "onInputEdit")
       Prop("configuration") { view: MaterialTextFieldView, config: TextFieldConfiguration -> view.applyConfig(config) }
       AsyncFunction("focus") { view: MaterialTextFieldView, binding: String ->
         view.editor.focusEditor(binding)
@@ -370,7 +392,7 @@ class ThestralMaterialModule : Module() {
 
     View(MaterialInputView::class) {
       Name("MaterialInputView")
-      Events("onInputChange", "onInputSize")
+      Events("onInputChange", "onInputSize", "onInputSlide")
       Prop("configuration") { view: MaterialInputView, configuration: InputConfiguration ->
         view.applyConfig(configuration)
       }

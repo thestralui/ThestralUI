@@ -4,12 +4,14 @@ import android.app.Activity
 import android.view.KeyEvent
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.EditText
 import androidx.activity.ComponentDialog
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -83,6 +85,66 @@ class CommandScopeTest {
           assertSame(original, dialog.window!!.callback)
           dialog.dismiss()
         }
+      }
+    }
+  }
+
+  @Test fun focusedDrawnTargetReceivesOnlyItsOwnArrowDownsAndRepeats() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      val focused = CountDownLatch(1)
+      lateinit var thumb: View
+      lateinit var tab: View
+      lateinit var editor: EditText
+      scenario.onActivity { activity ->
+        val root = FrameLayout(activity)
+        thumb = View(activity).apply { id = 40; isFocusableInTouchMode = true }
+        tab = View(activity).apply { id = 41; isFocusableInTouchMode = true }
+        editor = EditText(activity)
+        root.addView(thumb, 90, 50)
+        root.addView(tab, 90, 50)
+        root.addView(editor, 90, 50)
+        activity.setContentView(root)
+        root.viewTreeObserver.addOnWindowFocusChangeListener { if (it) focused.countDown() }
+        if (root.hasWindowFocus()) focused.countDown()
+      }
+      assertTrue(focused.await(15, TimeUnit.SECONDS))
+      scenario.onActivity { activity ->
+        val window = activity.window
+        val original = window.callback
+        val events = mutableListOf<Map<String, Any>>()
+        val slider = KeyboardTarget(thumb, window, 10, "horizontal", false) { events.add(it) }
+        val choice = KeyboardTarget(tab, window, 11, "vertical", true) { events.add(it) }
+        val typing = KeyboardTarget(editor, window, 12, "both", true) { events.add(it) }
+        try {
+          slider.focus()
+          assertTrue(thumb.isFocused)
+          val right = KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT)
+          assertTrue(window.callback.dispatchKeyEvent(right))
+          assertTrue(window.callback.dispatchKeyEvent(KeyEvent.changeTimeRepeat(right, right.eventTime, 1)))
+          assertEquals(listOf(false, true), events.map { it["repeat"] })
+          assertEquals(listOf(40, 40), events.map { it["focusedTag"] })
+          assertFalse(slider.dispatch(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_RIGHT)))
+          assertFalse(slider.dispatch(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN)))
+          choice.focus()
+          assertTrue(tab.isFocused)
+          assertFalse(slider.dispatch(right))
+          val shortcut = KeyEvent(0, 0, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_K, 0, KeyEvent.META_CTRL_ON)
+          assertFalse(choice.dispatch(shortcut))
+          assertEquals("k", events.last()["key"])
+          assertEquals(true, events.last()["ctrlKey"])
+          assertEquals(41, events.last()["focusedTag"])
+          assertEquals(11, events.last()["binding"])
+          assertTrue(window.callback.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN)))
+          assertEquals("ArrowDown", events.last()["key"])
+          assertTrue(editor.requestFocus())
+          assertFalse(typing.dispatch(right))
+          assertEquals(4, events.size)
+        } finally {
+          slider.release()
+          choice.release()
+          typing.release()
+        }
+        assertSame(original, window.callback)
       }
     }
   }

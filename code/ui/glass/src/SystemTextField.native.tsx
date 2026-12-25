@@ -34,6 +34,7 @@ function BoundTextField({ style, onValueChange, ...props }: SystemTextFieldProps
   }, [])
   const latest = useRef(0)
   const [textEventCount, acknowledge] = useState(0)
+  const [height, setHeight] = useState(isAndroid ? 56 : 44)
   return (
     <Field
       testID={props.testID}
@@ -45,7 +46,15 @@ function BoundTextField({ style, onValueChange, ...props }: SystemTextFieldProps
         stepContext,
         textEventCount,
       }}
-      style={[{ width: '100%', height: isAndroid ? 56 : 44 }, style]}
+      style={[{ width: '100%', height }, style]}
+      onInputSize={
+        isAndroid
+          ? undefined
+          : ({ nativeEvent }: NativeSyntheticEvent<{ height: number }>) => {
+              if (mounted.current && nativeEvent.height > 0)
+                setHeight(Math.max(44, nativeEvent.height))
+            }
+      }
       onInputChange={({
         nativeEvent,
       }: NativeSyntheticEvent<{

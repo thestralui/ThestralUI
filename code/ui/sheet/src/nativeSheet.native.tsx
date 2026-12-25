@@ -5,7 +5,7 @@ import {
   useThemeScheme,
 } from '@thestralui/core'
 import type { ViewInstance as View } from '@thestralui/react-native-types'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { getMaterialSheet } from './materialSheet.native'
 import {
   getNativeCapabilities,
@@ -80,15 +80,6 @@ export function setupNativeSheet(
 ) {
   nativeSheets[platform] = createRefComponent<View, SheetProps>(
     function NativeSheet(props, ref) {
-      useEffect(() => {
-        if (
-          process.env.NODE_ENV !== 'production' &&
-          (!props.modal || props.disableRemoveScroll)
-        )
-          console.warn(
-            '[ThestralUI] Native Sheet is always modal. Use a drawn Sheet for inline presentation or disableRemoveScroll.'
-          )
-      }, [props.modal, props.disableRemoveScroll])
       // a native request cannot replace a controlled parent's accepted value.
       const labelledBy = props['aria-labelledby']
       const referenced = useNativeControlLabel(

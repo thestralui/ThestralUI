@@ -19,6 +19,20 @@ import kotlin.math.ceil
 /** All thumbs share one gesture, track, and controlled revision. */
 internal class MaterialMultiThumbSlider(context: Context, emit: MaterialMultiThumbSlider.(String) -> Unit) :
   RangeSlider(context) {
+  var onSlide: ((String, Double) -> Unit)? = null
+  private var contact: Double? = null
+  private fun track(phase: String) {
+    val position = values.getOrNull(focusedThumbIndex) ?: return
+    val amount = range.amount(position)
+    if (phase == "end") {
+      val previous = contact ?: return
+      contact = null
+      onSlide?.invoke(phase, if (cancelling) previous else amount)
+    } else if (phase == "start" || contact != null) {
+      contact = amount
+      onSlide?.invoke(phase, amount)
+    }
+  }
   private lateinit var range: MaterialInputRange
   private var cancelling = false
   private var thumbLabels: List<String> = emptyList()
@@ -62,9 +76,14 @@ internal class MaterialMultiThumbSlider(context: Context, emit: MaterialMultiThu
   }
 
   init {
+    addOnSliderTouchListener(object : RangeSlider.OnSliderTouchListener {
+      override fun onStartTrackingTouch(slider: RangeSlider) = track("start")
+      override fun onStopTrackingTouch(slider: RangeSlider) = track("end")
+    })
     setLabelFormatter { materialNumberText(range.amount(it)) }
     addOnChangeListener { _, _, fromUser ->
       if (fromUser && isEnabled && !cancelling) {
+        track("move")
         emit(JSONArray(values.map(range::amount)).toString())
       }
     }

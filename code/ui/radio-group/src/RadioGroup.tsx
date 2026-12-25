@@ -132,6 +132,26 @@ function ResolvedRadioAxis({
   )
 }
 
+// Separate platform cells still form one logical group. Use the item values
+// so a React reorder updates positions without replacing the focused cell.
+const RadioPositions = React.createContext<{
+  id: string
+  items: Map<string, number>
+} | null>(null)
+
+function radioPositions(children: React.ReactNode, items = new Map<string, number>()) {
+  React.Children.forEach(children, (child) => {
+    if (!React.isValidElement<{ children?: React.ReactNode; value?: string }>(child))
+      return
+    const name = (child.type as { displayName?: string }).displayName
+    if (name === RADIO_GROUP_NAME) return
+    if (name === RADIO_GROUP_ITEM_NAME && child.props.value != null) {
+      items.set(child.props.value, items.size)
+    } else if (child.props.children != null) radioPositions(child.props.children, items)
+  })
+  return items
+}
+
 const RadioGroupComponent = createStyledHOC(
   RadioGroupFrame,
   (propsIn: RadioGroupExtraProps, ref) => {
@@ -178,10 +198,19 @@ const RadioGroupInner = createStyledHOC(
     const list = providerValue.native
       ? renderPlatformRadioList(props, providerValue)
       : null
+    const groupID = React.useId()
+    const positions =
+      providerValue.native && !list
+        ? {
+            id: rest.id ?? rest.nativeID ?? groupID,
+            items: radioPositions(rest.children),
+          }
+        : null
     const frame = (
       <RadioGroupFrame
         orientation={orientation}
         {...frameAttrs}
+        {...(positions && { nativeID: positions.id, collapsable: false })}
         ref={ref}
         {...(isWeb ? { tabIndex: -1 } : { focusable: !disabled })}
         {...rest}
@@ -207,7 +236,13 @@ const RadioGroupInner = createStyledHOC(
           },
         })}
       >
-        {list ?? rest.children}
+        {positions ? (
+          <RadioPositions.Provider value={positions}>
+            {rest.children}
+          </RadioPositions.Provider>
+        ) : (
+          (list ?? rest.children)
+        )}
       </RadioGroupFrame>
     )
     // Only the web keyboard handler needs a wrapper. A bare View here would
@@ -271,13 +306,23 @@ const RadioGroupItem = createStyledHOC(
       native,
     } = item
 
+    const positions = React.useContext(RadioPositions)
     if (native) {
       const control = renderPlatformRadio(
         _nativeLayout ?? props,
         item,
         RADIO_GROUP_INDICATOR_NAME
       )
-      if (control) return control
+      if (control) {
+        const index = positions?.items.get(value)
+        return positions && index != null
+          ? React.cloneElement(control, {
+              radioGroupID: positions.id,
+              radioIndex: index,
+              radioCount: positions.items.size,
+            })
+          : control
+      }
     }
     const mobile = !isWeb && native
     if (!isWeb && !guardDrawnControl('RadioGroup', 'same-style RadioGroup', 'same-style'))

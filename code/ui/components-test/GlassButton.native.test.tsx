@@ -706,3 +706,127 @@ test('a selected glass title and its backing resolve in the same palette', async
     await act(async () => scene.tree.unmount())
   }
 })
+
+test('older iPhones receive the four fitted material corners without clipping badges', async () => {
+  mockGlassPlatform('ios')
+  const scene = await loadGlass(undefined, 'light', undefined, (Glass, View) => (
+    <Glass
+      width={100}
+      height={30}
+      direction="rtl"
+      borderTopStartRadius={40}
+      borderBottomEndRadius={10}
+    >
+      <View testID="badge" />
+    </Glass>
+  ))
+  try {
+    const [material] = scene.find('SystemMaterialView')
+    expect(material.props.materialCorners).toEqual([0, 30, 0, 7.5])
+    expect(scene.style(material).overflow).toBe('visible')
+    expect(hostChildren(material)[0].props.testID).toBe('badge')
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})
+
+test('UIKit gets optical dimensions, a full hit frame, accessible fallback and contact policy', async () => {
+  const scene = await loadGlass(undefined, 'light', undefined, async () => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <>
+        <GlassButton
+          systemImage="unknown.symbol"
+          shape="circle"
+          compactHeight={24}
+          height={72}
+          width={44}
+          aria-label="Read"
+          highlightedTint="background"
+          delayPressIn={30}
+          delayPressOut={80}
+          pressRetentionOffset={12}
+        />
+        <GlassButton
+          title="Read"
+          compactHeight={26}
+          compactWidth={70}
+          width={98}
+          height={52}
+          foregroundColor="ink"
+          highlightedTint="background"
+        />
+      </>
+    )
+  })
+  try {
+    const [circle, capsule] = scene.find('GlassButtonView')
+    expect(circle.props).toMatchObject({
+      controlShape: 'circle',
+      compactHeight: 24,
+      compactWidth: 24,
+      controlLabel: 'Read',
+      systemImage: 'unknown.symbol',
+      highlightedTint: '#fff',
+      delayPressIn: 30,
+      delayPressOut: 80,
+      pressRetentionOffset: { top: 12, right: 12, bottom: 12, left: 12 },
+    })
+    expect(scene.style(circle)).toMatchObject({ height: 72, width: 44 })
+    expect(capsule.props).toMatchObject({
+      compactHeight: 26,
+      compactWidth: 70,
+      foregroundColor: '#141315',
+      highlightedTint: '#fff',
+    })
+    expect(scene.style(capsule)).toMatchObject({ height: 52, width: 98 })
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})
+
+test('VoiceOver gets only supported adjustments, current state, and opt-outs on the child', async () => {
+  const action = vi.fn()
+  const scene = await loadGlass(undefined, 'light', undefined, async () => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <>
+        <GlassButton
+          title="Rate"
+          accessibilityRole="adjustable"
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={action}
+          aria-selected
+          aria-checked="mixed"
+          aria-busy
+          accessibilityValue={{ text: 'Two' }}
+        />
+        <GlassButton
+          title="Static"
+          accessibilityRole="adjustable"
+          aria-hidden
+          tabIndex={-1}
+        />
+      </>
+    )
+  })
+  try {
+    const [adjustable, hidden] = scene.find('GlassButtonView')
+    expect(adjustable.props).toMatchObject({
+      controlSelected: true,
+      controlRole: 'adjustable',
+      controlStatus: ['Partially checked', 'Loading'],
+      controlValue: { text: 'Two' },
+    })
+    const event = { nativeEvent: { actionName: 'increment' } }
+    adjustable.props.onControlAction(event)
+    expect(action).toHaveBeenCalledWith(event)
+    expect(hidden.props).toMatchObject({
+      controlRole: 'button',
+      controlAccessible: false,
+      controlFocusable: false,
+    })
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})

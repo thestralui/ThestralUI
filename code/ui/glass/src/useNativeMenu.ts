@@ -22,6 +22,7 @@ export function useNativeMenu(
     mounted.current = true
     return () => {
       mounted.current = false
+      presented.current?.cancelLoads()
       presented.current = undefined
     }
   }, [])
@@ -56,7 +57,9 @@ export function useNativeMenu(
       presented.current = owner(id)
     },
     onMenuDismiss: () => {
-      dismissed.current = (presented.current ?? current.current).snapshot
+      const active = presented.current ?? current.current
+      active.cancelLoads()
+      dismissed.current = active.snapshot
       presented.current = undefined
     },
     onMenuAction: ({ nativeEvent: { id } }: MenuEvent) => owner(id)?.select(id),

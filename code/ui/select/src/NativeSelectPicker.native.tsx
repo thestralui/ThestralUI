@@ -12,7 +12,7 @@ import {
   useMessages,
   View,
 } from '@thestralui/core'
-import { controlHost } from '@thestralui/native'
+import { controlHost, nativeControlView } from '@thestralui/native'
 import { PartSource } from './nativeSelectParts'
 import {
   Children,
@@ -20,12 +20,13 @@ import {
   useState,
   useEffect,
   useRef,
+  useSyncExternalStore,
   useCallback,
   type ReactElement,
   type ReactNode,
 } from 'react'
 import { getSelectLabelText } from './selectionController'
-import type { NativeSelectPickerProps } from './NativeSelectPicker'
+import type { NativeSelectPickerProps, VoiceOverTriggerProps } from './NativeSelectPicker'
 
 type Choice = {
   value: string
@@ -378,3 +379,30 @@ export function NativeSelectPicker({
     </>
   )
 }
+
+const SelectHost = isIos ? nativeControlView('Select') : null
+
+// A named trigger needs a separate value. Watch the same item registry
+// as Select.Value so a label that mounts later replaces its raw value.
+function Trigger({ registry, selection, ...props }: VoiceOverTriggerProps) {
+  const messages = useMessages()
+  const text = useSyncExternalStore(registry.subscribe, () =>
+    selection
+      .map((value) => {
+        const item = registry.getItem(value)
+        return item?.textValue || getSelectLabelText(item?.label) || value
+      })
+      .join(messages['select.valueSeparator'])
+  )
+  return (
+    SelectHost && (
+      <SelectHost
+        selectTrigger
+        {...(text && { accessibilityValue: { text } })}
+        {...props}
+      />
+    )
+  )
+}
+
+export const VoiceOverTrigger = SelectHost ? Trigger : null

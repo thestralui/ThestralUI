@@ -8,6 +8,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.view.WindowManager
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.PopupWindow
@@ -39,6 +40,21 @@ internal fun AlertDialog.configureContentDismissal(cancelable: Boolean, outside:
   setCanceledOnTouchOutside(cancelable && outside)
 }
 
+internal fun popupOrigin(side: String, anchor: Rect, frame: Rect, width: Int, height: Int): Pair<Int, Int> {
+  val x = when (side) {
+    "left" -> anchor.left - width
+    "right" -> anchor.right
+    else -> anchor.centerX() - width / 2
+  }
+  val y = when (side) {
+    "top" -> anchor.top - height
+    "bottom" -> anchor.bottom
+    else -> anchor.centerY() - height / 2
+  }
+  return x.coerceIn(frame.left, maxOf(frame.left, frame.right - width)) to
+    y.coerceIn(frame.top, maxOf(frame.top, frame.bottom - height))
+}
+
 private class ContentPopup(context: Context) : PopupWindow(context) {
   var cancelable = true
   var outside = true
@@ -59,28 +75,61 @@ private class ContentPopup(context: Context) : PopupWindow(context) {
     if (cancelable) super.dismiss()
   }
 
-  fun showAnchored(anchor: View) {
-    showAsDropDown(anchor)
+  fun showAnchored(anchor: View, placement: String?, explicit: Rect?) {
+    val side = placement?.takeIf { it in setOf("top", "bottom", "left", "right") }
+    if (side == null && explicit == null) showAsDropDown(anchor)
     // Fabric can resize or move the trigger after its first intrinsic measurement.
     // A popup follows scroll changes itself, but a React layout need not scroll.
     val observer = anchor.viewTreeObserver
     val location = IntArray(2)
     val previousBounds = Rect()
     val currentBounds = Rect()
-    val listener = ViewTreeObserver.OnPreDrawListener {
-      if (isShowing && anchor.isAttachedToWindow) {
-        anchor.getLocationInWindow(location)
-        val (x, y) = location
-        currentBounds.set(x, y, x + anchor.width, y + anchor.height)
+    val frame = Rect()
+    val screen = IntArray(2)
+    var lastPosition: Pair<Int, Int>? = null
+    fun position() {
+      if (!anchor.isAttachedToWindow) return
+      anchor.getLocationInWindow(location)
+      val (x, y) = location
+      if (explicit == null) currentBounds.set(x, y, x + anchor.width, y + anchor.height)
+      else currentBounds.set(explicit)
+      if (side == null && explicit == null) {
         if (currentBounds != previousBounds) {
           previousBounds.set(currentBounds)
           update(anchor, -1, -1)
         }
+        return
       }
-      true
+      // The visible frame is screen-relative. PopupWindow offsets and
+      // anchorRect are window-relative, including in freeform windows.
+      anchor.getWindowVisibleDisplayFrame(frame)
+      anchor.getLocationOnScreen(screen)
+      frame.offset(x - screen[0], y - screen[1])
+      if (frame.isEmpty) return
+      if (!isShowing) {
+        contentView.measure(
+          View.MeasureSpec.makeMeasureSpec(frame.width(), View.MeasureSpec.AT_MOST),
+          View.MeasureSpec.makeMeasureSpec(frame.height(), View.MeasureSpec.AT_MOST)
+        )
+      }
+      val width = contentView.measuredWidth
+      val height = contentView.measuredHeight
+      val origin = if (side == null) currentBounds.left to currentBounds.bottom
+        else popupOrigin(side, currentBounds, frame, width, height)
+      if (origin == lastPosition) return
+      lastPosition = origin
+      if (isShowing) update(origin.first, origin.second, -1, -1)
+      else showAtLocation(anchor, Gravity.TOP or Gravity.LEFT, origin.first, origin.second)
     }
+    position()
+    val listener = ViewTreeObserver.OnPreDrawListener { position(); true }
+    val resized = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> position() }
     observer.addOnPreDrawListener(listener)
-    stopTracking = { if (observer.isAlive) observer.removeOnPreDrawListener(listener) }
+    contentView.addOnLayoutChangeListener(resized)
+    stopTracking = {
+      if (observer.isAlive) observer.removeOnPreDrawListener(listener)
+      contentView.removeOnLayoutChangeListener(resized)
+    }
   }
 
   fun close() {
@@ -101,6 +150,7 @@ internal class MaterialDialogWindow(
   private var popup: ContentPopup? = null
   private var source: View? = null
   private var rect: Map<String, Double>? = null
+  private var side: String? = null
   private var appearance: Boolean? = null
   private var requested = false
   private var awaitingResponse = false
@@ -109,7 +159,8 @@ internal class MaterialDialogWindow(
 
   fun update(
     activity: Activity?, open: Boolean, dark: Boolean, cancelable: Boolean, outside: Boolean,
-    anchor: View? = null, anchorRect: Map<String, Double>? = null
+    anchor: View? = null, anchorRect: Map<String, Double>? = null,
+    placement: String? = null, acceptsInput: Boolean = true
   ) {
     if (!open) {
       // Dismiss on the UI thread and retire this instance immediately. Android
@@ -121,7 +172,8 @@ internal class MaterialDialogWindow(
     if (awaitingResponse) return
     requested = true
     if (activity == null || activity.isDestroyed || activity.isFinishing) return
-    if (appearance != dark || source !== anchor || rect != anchorRect) detach()
+    if (appearance != dark || source !== anchor || rect != anchorRect || side != placement) detach()
+    side = placement
     appearance = dark
     source = anchor
     rect = anchorRect
@@ -145,12 +197,14 @@ internal class MaterialDialogWindow(
           finish()
         }
       }
-      if (anchorRect == null) host.showAnchored(anchor)
-      else {
+      val explicit = anchorRect?.let { bounds ->
         val density = anchor.resources.displayMetrics.density
-        fun pixels(key: String) = ((anchorRect[key] ?: 0.0) * density).roundToInt()
-        host.showAtLocation(anchor, Gravity.TOP or Gravity.LEFT, pixels("x"), pixels("y") + pixels("height"))
+        fun pixels(key: String) = ((bounds[key] ?: 0.0) * density).roundToInt()
+        val x = pixels("x")
+        val y = pixels("y")
+        Rect(x, y, x + pixels("width"), y + pixels("height"))
       }
+      host.showAnchored(anchor, placement, explicit)
       return
     }
     dialog?.let {
@@ -169,6 +223,9 @@ internal class MaterialDialogWindow(
     }
     host.configureContentDismissal(cancelable, outside)
     showMaterialAlert(host, activity.window.decorView)
+    // AppCompat infers this flag only once, before Fabric has necessarily
+    // mounted the editor. A later focus request must be able to reach the IME.
+    if (acceptsInput) host.window?.clearFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
   }
 
   private fun finish() {

@@ -3,6 +3,7 @@ import type { ReactNode, RefObject } from 'react';
 export interface ResponsivePopoverProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    placement?: string;
     anchorID?: string;
     anchorRef: RefObject<ThestralUIElement | null>;
     anchorRect?: {

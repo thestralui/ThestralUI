@@ -14,6 +14,7 @@ function MaterialContextMenu({
   actions,
   children,
   dir,
+  colorScheme,
   shouldOpenOnLongPress,
   open,
   defaultOpen,
@@ -36,6 +37,7 @@ function MaterialContextMenu({
   return (
     <Interaction
       mode={command ? 'command' : 'context'}
+      colorScheme={colorScheme}
       menuOpen={command && expanded}
       style={{ maxWidth: '100%', flexShrink: 1, direction: dir }}
       menuItems={JSON.stringify(entries)}

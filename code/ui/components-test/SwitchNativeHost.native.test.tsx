@@ -135,12 +135,13 @@ if (android) {
     await act(async () => {
       tree = create(render())
     })
+    const mounted = tree
     const host = platformHost()
     await act(async () =>
       host.props.onInputSize({ nativeEvent: { width: 52, height: 48 } })
     )
     for (const color of ['#123456', undefined]) {
-      await act(async () => tree.update(render(color)))
+      await act(async () => mounted.update(render(color)))
       expect(platformHost()).toBe(host)
       expect(host.props.configuration).toMatchObject({ kind: 'toggle', value: 'true' })
       expect(host.props.configuration.thumbColor).toBe(color)

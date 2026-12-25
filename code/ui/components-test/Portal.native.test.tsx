@@ -249,3 +249,109 @@ test('clamps the native portal z-index at the lower signed boundary', async () =
   )
   expect(zIndicesOf(tree)).toContain(-2147483648)
 })
+
+test('a linked pass-through change moves one native child without replacing the registration', async () => {
+  const { getNativeCapabilities } = await import('@thestralui/core')
+  const { PortalHost, PortalItem } = await import('@thestralui/portal')
+  const capabilities = getNativeCapabilities()
+  const module =
+    capabilities.modules[
+      capabilities.platform === 'ios' ? 'ThestralPresentation' : 'ThestralMaterial'
+    ]
+  const previous = module.portalRelay
+  module.portalRelay = true
+  let mounted = 0
+  let registrations = 0
+  function Editor({ testID }: { testID?: string }) {
+    React.useEffect(() => {
+      mounted++
+    }, [])
+    return <View testID={testID} />
+  }
+  const show = (passThrough: boolean) => (
+    <ThestralUIProvider config={conf}>
+      <PortalProvider shouldAddRootHost={false}>
+        <PortalHost name="editor" forwardProps={{ testID: 'forwarded' }} />
+        <PortalItem
+          hostName="editor"
+          passThrough={passThrough}
+          handleOnMount={(publish) => {
+            registrations++
+            publish()
+          }}
+        >
+          <Editor />
+        </PortalItem>
+      </PortalProvider>
+    </ThestralUIProvider>
+  )
+  try {
+    await act(async () => {
+      rendered = TestRenderer.create(show(false))
+    })
+    const source = () =>
+      rendered!.root.find(
+        (node) =>
+          typeof node.type === 'string' &&
+          node.type.includes('PortalRelayView') &&
+          !node.props.destination
+      )
+    const initial = source()
+    expect(initial.findByType(Editor).props.testID).toBe('forwarded')
+    const update = (inline: boolean) => act(async () => rendered!.update(show(inline)))
+    for (const inline of [true, false]) {
+      await update(inline)
+      expect(source()).toBe(initial)
+      expect(source().props.passThrough).toBe(inline)
+      expect(initial.findByType(Editor).props.testID).toBe(
+        inline ? undefined : 'forwarded'
+      )
+    }
+    expect(mounted).toBe(1)
+    expect(registrations).toBe(1)
+  } finally {
+    module.portalRelay = previous
+  }
+})
+
+test('a linked portal only inherits its surrounding button while inline', async () => {
+  const { getNativeCapabilities } = await import('@thestralui/core')
+  const { ButtonNestingContext } = await import('@thestralui/stacks')
+  const { PortalItem } = await import('@thestralui/portal')
+  const capabilities = getNativeCapabilities()
+  const module =
+    capabilities.modules[
+      capabilities.platform === 'ios' ? 'ThestralPresentation' : 'ThestralMaterial'
+    ]
+  const previous = module.portalRelay
+  module.portalRelay = true
+  function Reading() {
+    return <View accessibilityLabel={String(React.useContext(ButtonNestingContext))} />
+  }
+  const scene = (inline: boolean) => (
+    <ThestralUIProvider config={conf}>
+      <PortalProvider>
+        <ButtonNestingContext.Provider value={true}>
+          <PortalItem passThrough={inline}>
+            <Reading />
+          </PortalItem>
+        </ButtonNestingContext.Provider>
+      </PortalProvider>
+    </ThestralUIProvider>
+  )
+  try {
+    await act(async () => {
+      rendered = TestRenderer.create(scene(false))
+    })
+    const mounted = rendered!
+    const reading = mounted.root.findByType(Reading)
+    for (const inline of [false, true, false]) {
+      await act(async () => mounted.update(scene(inline)))
+      expect(mounted.root.findByType(Reading)).toBe(reading)
+      const host = reading.find((node) => typeof node.type === 'string')
+      expect(host.props.accessibilityLabel).toBe(String(inline))
+    }
+  } finally {
+    module.portalRelay = previous
+  }
+})

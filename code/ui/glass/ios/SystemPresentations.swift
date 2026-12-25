@@ -105,6 +105,16 @@ private final class ShareLinkSource: ShareSource {
 
 @MainActor
 enum SystemPresentations {
+  static func arrow(for placement: String?) -> UIPopoverArrowDirection {
+    switch placement {
+    case "top": return .down
+    case "bottom": return .up
+    case "left": return .right
+    case "right": return .left
+    default: return .any
+    }
+  }
+
   static func sheetStyle(prefersFormSheet: Bool, width: UIUserInterfaceSizeClass) -> UIModalPresentationStyle {
     prefersFormSheet && width == .regular ? .formSheet : .pageSheet
   }

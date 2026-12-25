@@ -24,6 +24,7 @@ import { registerFocusable } from '@thestralui/focusable'
 import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { clamp, composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
 import { YStack } from '@thestralui/stacks'
+import { useKeyboardTarget } from '@thestralui/web/internal-runtime'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import { useDirection } from '@thestralui/use-direction'
 import * as React from 'react'
@@ -645,6 +646,29 @@ const SliderThumb = createStyledHOC(
       }
     }, [adjustable, index])
 
+    useKeyboardTarget(
+      isAndroid && adjustable ? thumb : null,
+      context.orientation ?? 'horizontal',
+      false,
+      (key) => {
+        if (
+          activeIndex.current !== index ||
+          key.shiftKey ||
+          key.metaKey ||
+          key.ctrlKey ||
+          key.altKey
+        )
+          return
+        if (context.orientation === 'horizontal') {
+          if (key.key === 'ArrowLeft') context.stepThumb(index, -orientation.direction)
+          if (key.key === 'ArrowRight') context.stepThumb(index, orientation.direction)
+        } else {
+          if (key.key === 'ArrowUp') context.stepThumb(index, 1)
+          if (key.key === 'ArrowDown') context.stepThumb(index, -1)
+        }
+      }
+    )
+
     if (value === undefined) return null
 
     // Measure from the logical start, then mirror the complete translation
@@ -812,10 +836,7 @@ const SliderComponent = createRefComponent(
     })
 
     const messages = useMessages()
-    const platform = useSliderPlatform(
-      { native, onSlideStart, onSlideMove, onSlideEnd, children: sliderProps.children },
-      values.length
-    )
+    const platform = useSliderPlatform({ native, children: sliderProps.children })
     const iosRange = !isWeb && platform === 'ios' && values.length > 1
 
     // The last partial interval has no additional tick. Clamping a rounded

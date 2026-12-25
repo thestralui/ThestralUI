@@ -18,6 +18,7 @@ export const popoverContentInset = {
 export function ResponsivePopover({
   open,
   onOpenChange,
+  placement,
   anchorID,
   anchorRef,
   anchorRect,
@@ -34,6 +35,7 @@ export function ResponsivePopover({
       kind="popover"
       open={open}
       onOpenChange={onOpenChange}
+      {...{ placement }}
       anchorID={anchorID}
       anchorRef={anchorRef}
       anchorRect={anchorRect ?? undefined}

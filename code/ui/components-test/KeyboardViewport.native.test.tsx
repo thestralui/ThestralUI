@@ -1,5 +1,6 @@
 import { defaultConfig } from '@thestralui/config/v6'
 import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { getNativeCapabilities } from '@thestralui/constants'
 import { getSafeArea } from '@thestralui/native'
 import { KeyboardAvoidingView as Form } from '@thestralui/sheet/keyboard-avoiding-view'
 import { act, cleanup, fireEvent, render } from '@testing-library/react-native'
@@ -12,6 +13,7 @@ vi.mock('react-native', async (load) => {
   const native = await load<typeof import('react-native')>()
   return {
     ...native,
+    findNodeHandle: () => 42,
     Animated: { ...native.Animated, View: 'AnimatedView' },
     Platform: {
       ...native.Platform,
@@ -184,3 +186,30 @@ test('animated spacing is connected to an animated content host', () => {
   const host = mount({ style: { rowGap: gap } })
   expect(host.content.type).toBe('AnimatedView')
 })
+
+test.each(['ios', 'android'])(
+  '%s converts both coordinates and limits overlap to the keyboard window',
+  async (os) => {
+    platform.os = os
+    const bridge = getNativeCapabilities().modules.ThestralBehaviours
+    const activeKeyboardWindow = vi.fn(async () => 'scene-A')
+    let window = { x: 0, y: 120, windowID: 'scene-A' }
+    const keyboardWindow = vi.fn(async () => window)
+    Object.assign(bridge, { activeKeyboardWindow, keyboardWindow })
+    try {
+      const host = mount({}, undefined, 460)
+      await act(async () => show(500))
+      expect(keyboardWindow).toHaveBeenCalledWith(42)
+      expect(host.style().marginBottom).toBe(80)
+      window = { ...window, windowID: 'scene-B' }
+      await act(async () => show(400))
+      expect(host.style().marginBottom).toBe(0)
+      window = { ...window, windowID: 'scene-A', x: 420 }
+      await act(async () => show(300))
+      expect(host.style().marginBottom).toBe(0)
+    } finally {
+      delete bridge.keyboardWindow
+      delete bridge.activeKeyboardWindow
+    }
+  }
+)

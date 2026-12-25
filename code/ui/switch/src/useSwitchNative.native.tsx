@@ -204,11 +204,10 @@ export function useSwitchNative(
         )}
         {systemToggle ? (
           <ControlInput
-            key={id}
             component="Switch"
             {...colors}
             direction={props.direction}
-            hostProps={hostAttributes(switchProps)}
+            hostProps={{ nativeID: id, ...hostAttributes(switchProps) }}
             pointerEvents={switchProps.pointerEvents}
             ref={composedRef}
             disabled={disabled}

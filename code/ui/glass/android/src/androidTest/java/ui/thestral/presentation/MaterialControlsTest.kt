@@ -190,6 +190,27 @@ class MaterialControlsTest {
         host.selectedText = null
         assertTrue(host.onInterceptTouchEvent(down))
         assertEquals(null, text.customSelectionActionModeCallback)
+        assertFalse(text.isTextSelectable)
+        host.selectedText = "Central Station"
+        text.setTextIsSelectable(true)
+        val original = object : android.view.ActionMode.Callback {
+          override fun onCreateActionMode(mode: android.view.ActionMode, menu: android.view.Menu) = true
+          override fun onPrepareActionMode(mode: android.view.ActionMode, menu: android.view.Menu) = false
+          override fun onActionItemClicked(mode: android.view.ActionMode, item: android.view.MenuItem) = false
+          override fun onDestroyActionMode(mode: android.view.ActionMode) {}
+        }
+        text.customSelectionActionModeCallback = original
+        assertFalse(host.onInterceptTouchEvent(down))
+        host.mode = "context"
+        assertTrue(text.isTextSelectable)
+        assertTrue(original === text.customSelectionActionModeCallback)
+        host.colorScheme = "light"
+        val light = host.commandTheme()
+        host.colorScheme = "dark"
+        val dark = host.commandTheme()
+        fun surface(theme: android.content.Context) = com.google.android.material.color.MaterialColors.getColor(
+          theme, com.google.android.material.R.attr.colorSurface, 0)
+        assertTrue(surface(light) != surface(dark))
         host.mode = "context"
         host.removeAllViews()
         val touch = mutableListOf<Int>()

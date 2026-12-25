@@ -112,3 +112,31 @@ test('custom adapters retain their own context menu', async () => {
   const { MenuView } = await contextMenu('custom')
   expect(MenuView).toHaveBeenCalledOnce()
 })
+
+test('the Zeego trigger inherits logical layout direction for the system START edge', async () => {
+  const Root = vi.fn(({ children }) => children)
+  const adapter = createExpoUIMenuAdapter({ MenuView: () => null })
+  registerNativeMenuAdapter({
+    ...adapter,
+    name: 'zeego',
+    Menu: { ...adapter.Menu, Root },
+  })
+  const { Menu } = createNativeMenu('Menu')
+  const menu = (dir: 'rtl' | 'ltr') => (
+    <Menu dir={dir}>
+      <Menu.Trigger>
+        <View />
+      </Menu.Trigger>
+    </Menu>
+  )
+  let tree!: ReactTestRenderer
+  onTestFinished(async () => {
+    await act(async () => tree.unmount())
+  })
+  await act(async () => {
+    tree = create(menu('rtl'))
+  })
+  expect(tree.root.findByType(Root).props.style.direction).toBe('rtl')
+  await act(async () => tree.update(menu('ltr')))
+  expect(tree.root.findByType(Root).props.style.direction).toBe('ltr')
+})

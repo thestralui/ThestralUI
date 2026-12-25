@@ -1,4 +1,5 @@
 import { View } from '@thestralui/core'
+import { hasPortalRelay, PortalRelay } from './PortalRelay'
 // from https://github.com/gorhom/react-native-portal
 // MIT License Copyright (c) 2020 Mo Gorhom
 // fixing SSR issue
@@ -342,6 +343,8 @@ function PortalHostNative(props: PortalHostProps) {
   // Named Adapt slots participate in their parent layout. Only the root
   // destination is a full-window sibling that isolates modal content.
   if (teleport && !hosts) return <NativePortalHost name={props.name} />
+  if (!hosts && hasPortalRelay())
+    return <PortalRelay destination portalName={props.name} />
   // Imperative items and lifecycle callbacks produce React nodes. Give
   // them a destination even when ordinary children use native teleport.
   return (

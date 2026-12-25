@@ -127,7 +127,7 @@ test('Material Snackbar keeps the description, routes the current action once an
 test('a narrow toast root requests Android messages only when opted in, including a title by itself', async () => {
   const material = getNativeCapabilities().modules.ThestralMaterialControls
   const original = { showToast: material.showToast, dismissToast: material.dismissToast }
-  const showToast = vi.fn().mockResolvedValue('dismissed')
+  const showToast = vi.fn().mockResolvedValue('timeout')
   Object.assign(material, { showToast, dismissToast: vi.fn() })
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   let tree: ReactTestRenderer | undefined
@@ -165,8 +165,9 @@ test('a narrow toast root requests Android messages only when opted in, includin
     expect(rendered('In app too')).toBeGreaterThan(0)
     expect(rendered('In app')).toBeGreaterThan(0)
     const onAutoClose = vi.fn()
+    const onDismiss = vi.fn()
     await act(async () => {
-      toast('Saved', { toasterId: 'device', id: 'ok', onAutoClose })
+      toast('Saved', { toasterId: 'device', id: 'ok', onAutoClose, onDismiss })
     })
     expect(showToast).toHaveBeenCalledExactlyOnceWith({
       id: 'ok',
@@ -177,6 +178,7 @@ test('a narrow toast root requests Android messages only when opted in, includin
     })
     expect(rendered('Saved')).toBe(0)
     expect(onAutoClose).toHaveBeenCalledOnce()
+    expect(onDismiss).not.toHaveBeenCalled()
   } finally {
     await act(async () => {
       tree?.unmount()
@@ -267,7 +269,11 @@ test('Android warns only when a plain title requests a non-system duration', asy
 test('Android keeps loading messages open and restores the root duration when a promise settles', async () => {
   const material = getNativeCapabilities().modules.ThestralMaterialControls
   const original = { showToast: material.showToast, dismissToast: material.dismissToast }
-  const showToast = vi.fn().mockResolvedValue('dismissed')
+  // Indefinite messages stay pending while their promise resolves. A
+  // dismissal is an explicit user action and would retire the promise.
+  const showToast = vi.fn(({ duration }) =>
+    duration === -2 ? new Promise<string>(() => {}) : Promise.resolve('timeout')
+  )
   Object.assign(material, { showToast, dismissToast: vi.fn() })
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   let tree: ReactTestRenderer | undefined
@@ -314,7 +320,7 @@ test('Android keeps loading messages open and restores the root duration when a 
   }
 })
 
-test('Android forwards indefinite loading messages and warns when a snackbar has two actions', () => {
+test('Android forwards both choices for an indefinite loading message', () => {
   const material = getNativeCapabilities().modules.ThestralMaterialControls
   const original = { showToast: material.showToast, dismissToast: material.dismissToast }
   const showToast = vi.fn().mockResolvedValue('dismissed')
@@ -340,9 +346,10 @@ test('Android forwards indefinite loading messages and warns when a snackbar has
       description: 'To Library',
       duration: -2,
       action: 'Stop',
+      cancel: 'Cancel',
       loading: true,
     })
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('supports one action'))
+    expect(warn).not.toHaveBeenCalled()
     queue.dispose()
     expect(material.dismissToast).toHaveBeenCalledWith('working')
   } finally {

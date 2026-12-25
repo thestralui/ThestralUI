@@ -6,6 +6,7 @@ import { getSafeArea } from '@thestralui/native'
 import type { ReactNode } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
+import { isNativeHost } from './nativeRendererHost'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 let tree: ReactTestRenderer | undefined
 const safe = getSafeArea(),
@@ -73,7 +74,33 @@ test('an inline sheet background never spills below its container', async () => 
   })
   expect(style('paint').bottom).toBe(0)
 })
-test('native sheets report unsupported inline and background scrolling requests', async () => {
+test('a live native sheet permits background scrolling unless the owner requests a blocking modal', async () => {
+  const scene = (props: { modal?: boolean; disableRemoveScroll?: boolean }) => (
+    <Sheet native open {...props}>
+      <Sheet.Container>
+        <View />
+      </Sheet.Container>
+    </Sheet>
+  )
+  await mount(scene({ modal: true }))
+  const host = () =>
+    tree!.root.find((node) => isNativeHost(node, 'PresentationContentView'))
+  const initial = host()
+  for (const [props, allowed] of [
+    [{ modal: true }, false],
+    [{ modal: false }, true],
+    [{}, true],
+    [{ modal: true, disableRemoveScroll: true }, true],
+    [{ modal: true, disableRemoveScroll: false }, false],
+  ] as const) {
+    await mount(scene(props))
+    expect(host()).toBe(initial)
+    expect(host().props.open).toBe(true)
+    expect(host().props.allowBackgroundInteraction).toBe(allowed)
+  }
+})
+
+test('an inline native sheet accepts an explicit background scrolling request', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
   await mount(
     <Sheet native open modal={false} disableRemoveScroll>
@@ -82,7 +109,9 @@ test('native sheets report unsupported inline and background scrolling requests'
       </Sheet.Container>
     </Sheet>
   )
-  expect(warn.mock.calls.flat().join(' ')).toMatch(/modal.*disableRemoveScroll/)
+  const host = tree!.root.find((node) => isNativeHost(node, 'PresentationContentView'))
+  expect(host.props.allowBackgroundInteraction).toBe(true)
+  expect(warn.mock.calls.flat().join(' ')).not.toMatch(/modal.*disableRemoveScroll/)
 })
 
 test('a styled sheet clips custom content to its top corners', async () => {

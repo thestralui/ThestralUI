@@ -5,6 +5,7 @@ import { Input as SkinnedInput } from 'thestralui'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 import { createRef, createElement } from 'react'
+import type { TextInputProps } from 'react-native'
 
 vi.hoisted(() => {
   require('react-native').Platform.OS = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
@@ -79,6 +80,16 @@ if (android)
       nextFocusDown: 33,
       nextFocusForward: 44,
     })
+  })
+
+if (!android)
+  test('iOS forwards the React Native ASCII number pad and independent spelling policy', async () => {
+    const options = {
+      keyboardType: 'ascii-capable-number-pad',
+      autoCorrect: false,
+      spellCheck: true,
+    } satisfies Pick<TextInputProps, 'keyboardType' | 'autoCorrect' | 'spellCheck'>
+    expect((await editor(options)).configuration).toMatchObject(options)
   })
 
 if (!android)
@@ -376,7 +387,9 @@ test('positioning and visibility reach the system field', async () => {
 })
 
 test('the mobile editor receives explicit and default selection on focus', async () => {
-  expect((await editor({ selectTextOnFocus: true })).selectTextOnFocus).toBe(true)
+  expect(
+    (await editor({ selectTextOnFocus: true })).configuration.selectTextOnFocus
+  ).toBe(true)
   expect((await editor({ readOnly: true })).configuration).toMatchObject({
     readOnly: true,
     selectTextOnFocus: true,

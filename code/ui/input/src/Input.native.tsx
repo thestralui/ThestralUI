@@ -518,7 +518,6 @@ export const Input = createStyledHOC(
       caretColor != null ||
       enablesReturnKeyAutomatically != null ||
       returnKeyLabel != null ||
-      selectTextOnFocus != null ||
       keyboardAppearance != null ||
       allowFontScaling != null ||
       maxFontSizeMultiplier != null ||
@@ -564,6 +563,16 @@ export const Input = createStyledHOC(
     React.useLayoutEffect(() => {
       const { draft, host } = listener
       listener.mounted = true
+      // Material suppresses selection callbacks during controlled setText.
+      // Keep the handoff range in sync even if the text grows again before
+      // a multiline editor takes over.
+      if (isAndroid && draft.host === 'system' && draft.selection && rest.value != null) {
+        const length = String(rest.value).length
+        draft.selection = {
+          start: Math.min(draft.selection.start, length),
+          end: Math.min(draft.selection.end, length),
+        }
+      }
       if (hidden || disabled) {
         draft.focused = false
         listener.pendingFocus = false
@@ -579,7 +588,7 @@ export const Input = createStyledHOC(
       return () => {
         listener.mounted = false
       }
-    }, [listener, hidden, disabled, selection])
+    }, [listener, hidden, disabled, selection, rest.value])
 
     // Standalone labels use the supplied id. Field.Label and Form use the
     // association's control id, even when the editor has no explicit id.
@@ -891,22 +900,47 @@ type EditorEvent<Name extends 'onFocus' | 'onBlur' | 'onSelectionChange'> = Para
   NonNullable<RNTextInputProps[Name]>
 >[0] & { nativeEvent: { stepContext: string } }
 
+type EditEvent = {
+  nativeEvent: {
+    type: 'beforeinput' | 'compositionstart' | 'compositionupdate' | 'compositionend'
+    stepContext: string
+    data: string
+    range: { start: number; end: number }
+  }
+}
+
+const editHandlers = {
+  beforeinput: 'onBeforeInput',
+  compositionstart: 'onCompositionStart',
+  compositionupdate: 'onCompositionUpdate',
+  compositionend: 'onCompositionEnd',
+} as const
+
+type EditorCallbacks = Partial<
+  Record<
+    (typeof editHandlers)[keyof typeof editHandlers],
+    (event: EditEvent & { type: string; data: string }) => void
+  >
+>
+
 function SystemEditor({
   ref,
   draft,
   fontScale,
   ...props
-}: RNTextInputProps & {
-  ref?: React.Ref<SystemEditorHandle>
-  draft: EditorDraft
-  disabled?: boolean
-  fontScale: number
-  label?: string
-}) {
+}: RNTextInputProps &
+  EditorCallbacks & {
+    ref?: React.Ref<SystemEditorHandle>
+    draft: EditorDraft
+    disabled?: boolean
+    fontScale: number
+    label?: string
+  }) {
   const scheme = useThemeScheme()
   // Material requests focus on each false-to-true configuration change.
   // Hold the mount value for this editor, including across palette updates.
   const [focusOnMount] = React.useState(!!props.autoFocus)
+  const [lineHeight, setLineHeight] = React.useState(36)
   const binding = React.useId()
   const mounted = React.useRef(false)
   React.useLayoutEffect(() => {
@@ -964,7 +998,7 @@ function SystemEditor({
           // Material reserves one 24sp line plus the field's fixed insets.
           height: android
             ? (label ? 64 : 56) + Math.ceil(24 * Math.max(0, fontScale - 1))
-            : 36,
+            : lineHeight,
         },
         props.style,
       ]}
@@ -981,6 +1015,9 @@ function SystemEditor({
         placeholder: props.placeholder,
         autoFocus: android ? focusOnMount : !!props.autoFocus,
         autoCorrect: props.autoCorrect,
+        spellCheck: props.spellCheck,
+        showSoftInputOnFocus: props.showSoftInputOnFocus,
+        disableFullscreenUI: props.disableFullscreenUI,
         readOnly: props.readOnly,
         selectTextOnFocus: props.selectTextOnFocus,
         secureTextEntry: props.secureTextEntry,
@@ -1000,6 +1037,21 @@ function SystemEditor({
               ? materialAutofill(props.autoComplete)
               : props.autoComplete,
         ...(android ? { dark: scheme === 'dark' } : { scheme }),
+      }}
+      onInputSize={
+        android
+          ? undefined
+          : ({ nativeEvent }: { nativeEvent: { height: number } }) => {
+              if (mounted.current && nativeEvent.height > 0)
+                setLineHeight(Math.max(36, nativeEvent.height))
+            }
+      }
+      onInputEdit={(event: EditEvent) => {
+        const { stepContext, type, data } = event.nativeEvent
+        if (!mounted.current || disabled || props.readOnly || stepContext !== binding)
+          return
+        const handler = props[editHandlers[type]]
+        handler?.({ ...event, type, data })
       }}
       onInputFocus={(event: EditorEvent<'onFocus'>) => {
         if (mounted.current && event.nativeEvent.stepContext === binding && !disabled)
@@ -1037,4 +1089,10 @@ function SystemEditor({
 }
 
 // Resolve layout on the decoration without forwarding style shorthands to Expo.
-const DecoratedEditor = styled(SystemEditor, { displayName: 'DecoratedInput' })
+const DecoratedEditor = styled(
+  SystemEditor,
+  { displayName: 'DecoratedInput' },
+  {
+    neverSkipProps: { onBeforeInput: 1 },
+  }
+)

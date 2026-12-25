@@ -154,10 +154,19 @@ test('Android standalone glass actions use the requested symbol size without a v
   vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
   const { tree, find } = await loadGlass(undefined, 'light', undefined, async () => {
     const { GlassButton } = await import('@thestralui/glass/action')
-    return <GlassButton title="Pin" systemImage="star.fill" systemImageSize={25} />
+    return (
+      <>
+        <GlassButton title="Pin" systemImage="star.fill" systemImageSize={25} />
+        <GlassButton title="Extra large" size="xl" />
+      </>
+    )
   })
   try {
-    expect(find('MaterialActionView')[0].props.configuration.systemImageSize).toBe(25)
+    const [pin, extra] = find('MaterialActionView')
+    expect(pin.props.configuration.systemImageSize).toBe(25)
+    // Material already has a separate XL title role.
+    expect(extra.props.configuration.controlSize).toBe('xl')
+    expect(extra.props.configuration.typography).toBeUndefined()
   } finally {
     await act(async () => tree.unmount())
   }

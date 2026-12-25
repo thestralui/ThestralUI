@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
+import type { SelectItemRegistry } from './selectionController.js';
 import type { SelectDirection } from './types.js';
 export type NativeSelectPickerProps = {
     children: ReactNode;
@@ -10,4 +11,9 @@ export type NativeSelectPickerProps = {
     dir?: SelectDirection;
 };
 export declare function NativeSelectPicker(_props: NativeSelectPickerProps): null;
+export type VoiceOverTriggerProps = {
+    registry: SelectItemRegistry;
+    selection: readonly string[];
+};
+export declare const VoiceOverTrigger: ComponentType<VoiceOverTriggerProps> | null;
 //# sourceMappingURL=NativeSelectPicker.d.ts.map

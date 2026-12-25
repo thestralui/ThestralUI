@@ -8,6 +8,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.webkit.RenderProcessGoneDetail
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.allViews
 import androidx.fragment.app.FragmentActivity
 import androidx.test.core.app.ActivityScenario
@@ -209,6 +210,158 @@ class MaterialPlatformContractTest {
         stepper(null, null)
         assertEquals(listOf(R.string.thestral_stepper_decrease, R.string.thestral_stepper_increase)
           .map { context.getString(it, "Voyageurs") }, buttons.map { it.contentDescription })
+      }
+    }
+  }
+
+  @Test fun switchFitsItsHostAndRetainsTheFocusedChildAcrossNamesAndPalettes() {
+    ActivityScenario.launch(Activity::class.java).use { scene ->
+      scene.onActivity { activity ->
+        val app = app(activity)
+        val react = requireNotNull(app.reactContext) as ReactApplicationContext
+        val input = MaterialInputView(com.facebook.react.uimanager.ThemedReactContext(react, activity, null, 1), app)
+        activity.setContentView(input)
+        fun bind(name: String, night: Boolean) {
+          input.applyConfig(InputConfiguration().apply {
+            kind = "toggle"
+            testID = name
+            dark = night
+            value = "true"
+          })
+        }
+        bind("first", false)
+        val child = input.getChildAt(0) as MaterialSwitch
+        assertTrue(child.requestFocusFromTouch())
+        bind("second", true)
+        assertTrue(child === input.getChildAt(0))
+        assertTrue(child.isFocused)
+        assertEquals("second", child.createAccessibilityNodeInfo().viewIdResourceName)
+        val width = (24 * activity.resources.displayMetrics.density).toInt()
+        input.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+          View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        input.layout(0, 0, width, input.measuredHeight)
+        assertTrue(child.width * child.scaleX <= width + 0.5f)
+        assertEquals(child.scaleX, child.scaleY, 0.0f)
+        assertTrue(input.naturalWidth > width)
+      }
+    }
+  }
+
+  @Test fun independentRadioReadsItsExternalCaptionInTheActiveWindow() {
+    val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+    ActivityScenario.launch(Activity::class.java).use { scene ->
+      scene.onActivity { activity ->
+        val host = app(activity)
+        val react = requireNotNull(host.reactContext) as ReactApplicationContext
+        val context = com.facebook.react.uimanager.ThemedReactContext(react, activity, null, 1)
+        val group = android.widget.LinearLayout(activity).apply {
+          orientation = android.widget.LinearLayout.VERTICAL
+        }
+        group.addView(TextView(activity).apply {
+          text = "Central Station"
+          setTag(com.facebook.react.R.id.view_tag_native_id, "station")
+          importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        })
+        val radio = MaterialInputView(context, host)
+        group.addView(radio, android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+          (56 * activity.resources.displayMetrics.density).toInt())
+        radio.applyConfig(InputConfiguration().apply {
+          kind = "radio"
+          label = "Northbound"
+          labelledBy = "station"
+        })
+        activity.setContentView(group)
+      }
+      // Wait for WindowManager to publish the radio, then inspect the relation
+      // as an accessibility service would, independently of the visible title.
+      fun choice() = automation.rootInActiveWindow?.findAccessibilityNodeInfosByText("Northbound")
+        ?.firstOrNull { it.isCheckable }
+      val deadline = android.os.SystemClock.uptimeMillis() + 5000
+      var node = choice()
+      while (node == null && android.os.SystemClock.uptimeMillis() < deadline) {
+        android.os.SystemClock.sleep(50)
+        node = choice()
+      }
+      val button = requireNotNull(node) { "Radio button missing from the active accessibility window" }
+      assertEquals("Central Station", AccessibilityNodeInfoCompat.wrap(button).labeledByList.single().text.toString())
+    }
+  }
+
+  @Test fun independentRadioExposesTheSharedCollectionAndExternalName() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    runner.runOnMainSync {
+      val context = runner.targetContext
+      val host = app(context)
+      val react = requireNotNull(host.reactContext) as ReactApplicationContext
+      val group = android.widget.LinearLayout(react)
+      group.setTag(com.facebook.react.R.id.view_tag_native_id, "journey")
+      val label = TextView(react).apply {
+        text = "Station"
+        setTag(com.facebook.react.R.id.view_tag_native_id, "station")
+      }
+      group.addView(label)
+      val radio = MaterialInputView(com.facebook.react.uimanager.ThemedReactContext(react, context, null, 1), host)
+      group.addView(radio)
+      radio.applyConfig(InputConfiguration().apply {
+        kind = "radio"
+        value = "true"
+        labelledBy = "station"
+        radioGroupID = "journey"
+        radioIndex = 1
+        radioCount = 4
+      })
+      val button = radio.getChildAt(0)
+      val info = button.createAccessibilityNodeInfo()
+      assertEquals(1, info.collectionItemInfo.rowIndex)
+      assertTrue(info.collectionItemInfo.isSelected)
+      assertEquals(4, group.createAccessibilityNodeInfo().collectionInfo.rowCount)
+      assertEquals(AccessibilityNodeInfo.CollectionInfo.SELECTION_MODE_SINGLE, group.createAccessibilityNodeInfo().collectionInfo.selectionMode)
+      assertEquals(label, com.facebook.react.uimanager.util.ReactFindViewUtil.findView(button.rootView, "station"))
+    }
+  }
+
+  @Test fun materialSliderDragsReportValueSpaceAtFirstAndLastContact() {
+    ActivityScenario.launch(Activity::class.java).use { scene ->
+      scene.onActivity { activity ->
+        val context = activity.materialTheme()
+        val host = android.widget.FrameLayout(context)
+        activity.setContentView(host)
+        val reports = mutableListOf<Pair<String, Double>>()
+        val report: (String, Double) -> Unit = { phase, value -> reports.add(phase to value) }
+        val single = MaterialRangeSlider(context) {}.apply {
+          applyRange(MaterialInputRange(10.0, 30.0, 1.0), 20.0, true)
+          onSlide = report
+        }
+        val multiple = MaterialMultiThumbSlider(context) {}.apply {
+          bind(InputConfiguration().apply {
+            min = 10.0
+            max = 30.0
+            step = 1.0
+            value = "[10,20]"
+          })
+          onSlide = report
+        }
+        for (slider in listOf<View>(single, multiple)) {
+          reports.clear()
+          host.addView(slider)
+          val w = 720
+          val h = 168
+          slider.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+          slider.layout(0, 0, w, h)
+          fun event(action: Int, x: Float) {
+            val e = android.view.MotionEvent.obtain(0, 0, action, x, h / 2f, 0)
+            try { slider.dispatchTouchEvent(e) } finally { e.recycle() }
+          }
+          event(android.view.MotionEvent.ACTION_DOWN, w / 2f)
+          event(android.view.MotionEvent.ACTION_MOVE, w * 0.75f)
+          event(android.view.MotionEvent.ACTION_UP, w * 0.75f)
+          assertEquals("start", reports.first().first)
+          assertTrue(reports.any { it.first == "move" })
+          assertEquals("end", reports.last().first)
+          assertTrue(reports.last().second in 21.0..30.0)
+          host.removeView(slider)
+        }
       }
     }
   }

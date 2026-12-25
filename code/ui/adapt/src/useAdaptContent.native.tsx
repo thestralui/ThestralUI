@@ -1,4 +1,4 @@
-import { MessageProvider, useMessages } from '@thestralui/core'
+import { resolveControl, MessageProvider, useMessages } from '@thestralui/core'
 import { isTeleportEnabled, PortalHost, PortalItem } from '@thestralui/portal'
 import React from 'react'
 
@@ -13,8 +13,25 @@ export function useAdaptContent(
     [messages, children]
   )
   const host = React.useMemo(() => (name ? <PortalHost name={name} /> : null), [name])
-  // A configured renderer can move the host without moving React ownership.
-  // Without it, carry the resolved catalog through the live slot.
+  // Keep the React child under its original providers and error boundary.
+  // Linked hosts move only the native view, even without Teleport.
+  const linked = resolveControl('Portal')
+  if (
+    name &&
+    !isTeleportEnabled() &&
+    linked.kind === 'native' &&
+    linked.view === 'PortalRelayView'
+  ) {
+    return {
+      inline: (
+        <PortalItem hostName={name} passThrough={!active}>
+          {children}
+        </PortalItem>
+      ),
+      destination: host,
+    }
+  }
+  // Older native binaries can still carry the catalog through the live slot.
   if (!name || !isTeleportEnabled() || !('__thestralui_teleport' in globalThis)) {
     return { inline: active ? null : children, destination }
   }

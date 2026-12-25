@@ -163,6 +163,8 @@ class MaterialDialogView(context: Context, appContext: AppContext) :
   var dark = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
     android.content.res.Configuration.UI_MODE_NIGHT_YES
   var open = true
+  var acceptsInput = true
+  var placement: String? = null
   var anchorID: String? = null
   var anchorTag: Int? = null
   var anchorRect: Map<String, Double>? = null
@@ -204,7 +206,7 @@ class MaterialDialogView(context: Context, appContext: AppContext) :
         }
       }
     } else null
-    presentation.update(activity, open, dark, cancelable, dismissOnTouchOutside, source, anchorRect)
+    presentation.update(activity, open, dark, cancelable, dismissOnTouchOutside, source, anchorRect, placement, acceptsInput)
   }
 
   override fun onDestroy(owner: LifecycleOwner) = presentation.detach()
@@ -225,5 +227,6 @@ class MaterialToast : Record {
   @Field var description: String? = null
   @Field var duration: Int? = null
   @Field var action: String? = null
+  @Field var cancel: String? = null
   @Field var loading = false
 }

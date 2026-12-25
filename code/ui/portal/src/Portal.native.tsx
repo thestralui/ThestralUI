@@ -15,6 +15,7 @@ import { getPortal, nativeControlView, NativePortal } from '@thestralui/native'
 import { useStackedZIndex, ZIndexHardcodedContext } from '@thestralui/z-index-stack'
 import { GorhomPortalItem } from './GorhomPortalItem'
 import { PortalProvider } from './GorhomPortal'
+import { hasPortalRelay } from './PortalRelay'
 import { getStackedZIndexProps } from './helpers'
 import {
   ManagedHostsContext,
@@ -35,6 +36,7 @@ const MIN_INT32_Z_INDEX = -2147483648
 type CloseRequest = () => void
 const ParentRequests = createContext<Set<CloseRequest> | null>(null)
 const LayerScope = nativeControlView('CommandScope')
+const RetainedWindow = nativeControlView('PresentationPortal')
 
 export const Portal = (propsIn: PortalProps) => {
   const direction = useDirection(undefined, null)
@@ -77,10 +79,11 @@ export const Portal = (propsIn: PortalProps) => {
     }
   }, [active, dismiss, parent])
 
+  const nested = useContext(ButtonNestingContext)
   const content = (
     <ZIndexHardcodedContext.Provider value={zIndex}>
       <ParentRequests.Provider value={requests}>
-        <ButtonNestingContext.Provider value={false}>
+        <ButtonNestingContext.Provider value={!!passThrough && nested}>
           {children}
         </ButtonNestingContext.Provider>
       </ParentRequests.Provider>
@@ -94,6 +97,7 @@ export const Portal = (propsIn: PortalProps) => {
       inset={0}
       maxWidth="100%"
       zIndex={zIndex}
+      passThrough={passThrough}
       style={propsIn.style as React.ComponentProps<typeof View>['style']}
       accessibilityViewIsModal={accessibilityViewIsModal}
       onAccessibilityEscape={active ? dismiss : undefined}
@@ -117,19 +121,57 @@ export const Portal = (propsIn: PortalProps) => {
     </View>
   )
 
-  const modal =
+  const capability = getNativeCapabilities()
+  const androidRoot =
     (hosts?.isRoot ?? hostName === 'root') &&
-    accessibilityViewIsModal &&
     !passThrough &&
+    capability.platform === 'android'
+  const modal =
+    androidRoot &&
+    accessibilityViewIsModal &&
     !hidden &&
-    getNativeCapabilities().platform === 'android' &&
     resolveControl('Portal').kind === 'native' &&
     'Modal' in ReactNative
-  const open = modal && propsIn.open !== false
+  // A nested sheet temporarily removes reader modality from its parent.
+  // Keep the same owner and window while the child is using it.
+  const retained =
+    androidRoot &&
+    capability.modules.ThestralMaterial?.retainedPortals &&
+    (accessibilityViewIsModal ||
+      (accessibilityViewIsModal != null &&
+        propsIn.hidden != null &&
+        propsIn.onRequestClose))
+  const open = retained
+    ? !propsIn.hidden && propsIn.open !== false
+    : modal && propsIn.open !== false
   const [shown, setShown] = useState(false)
+  const [viewport, setViewport] = useState<{ width: number; height: number }>()
   // A portal may stay mounted between presentations. Each window needs its own onShow.
   if (!open && shown) setShown(false)
-  if (passThrough) return <>{children}</>
+  // A linked relay moves its existing child inline. Teleport needs a bypass.
+  if (passThrough && (teleport || !hasPortalRelay())) return <>{children}</>
+  if (retained) {
+    return (
+      <RetainedWindow
+        open={open}
+        readerHidden={!open || !!hidden}
+        style={{ position: 'absolute', ...(viewport ?? { inset: 0 }) }}
+        pointerEvents="box-none"
+        onViewport={({
+          nativeEvent,
+        }: {
+          nativeEvent: { width: number; height: number }
+        }) => {
+          setViewport({ width: nativeEvent.width, height: nativeEvent.height })
+          setShown(true)
+        }}
+        onRequestClose={dismiss}
+      >
+        {shown && open && <ModalStatusBar />}
+        <PortalProvider rootHostName={`modal-${windowId}`}>{contents}</PortalProvider>
+      </RetainedWindow>
+    )
+  }
   if (modal) {
     return open ? (
       <ReactNative.Modal
@@ -152,7 +194,11 @@ export const Portal = (propsIn: PortalProps) => {
   }
 
   // fall back to Gorhom portal system (JS-based, needs context re-propagation)
-  return <GorhomPortalItem hostName={hostName}>{contents}</GorhomPortalItem>
+  return (
+    <GorhomPortalItem passThrough={passThrough} hostName={hostName}>
+      {contents}
+    </GorhomPortalItem>
+  )
 }
 
 // React Native registers a separate window for Android modals. Apply the surface

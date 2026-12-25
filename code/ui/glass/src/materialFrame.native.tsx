@@ -33,6 +33,7 @@ type MaterialProps = GetProps<typeof View> &
     nativePressFeedback?: boolean
     tint?: string
     blurMethod?: string
+    blurOverlay?: GlassProps['tint']
     blurTarget?: { current: NativeView }
     intensity?: number
     minimumTitleInset?: number
@@ -67,7 +68,8 @@ export function materialFrame(
   inlineProps: string[],
   trackSquare = false,
   liquid = false,
-  defaultOverflow?: 'visible' | 'hidden'
+  defaultOverflow?: 'visible' | 'hidden',
+  bridgeCorners = false
 ) {
   // Expo BlurView only exposes its inner effect. Its outer frame may acquire a radius later.
   function Surface({
@@ -146,6 +148,26 @@ export function materialFrame(
     return (
       <Host
         {...props}
+        {...(bridgeCorners && {
+          materialCorners:
+            needsBounds ||
+            nativeStyle.borderRadius != null ||
+            nativeStyle.borderTopLeftRadius != null ||
+            nativeStyle.borderTopRightRadius != null ||
+            nativeStyle.borderBottomRightRadius != null ||
+            nativeStyle.borderBottomLeftRadius != null
+              ? [
+                  corners.borderTopLeftRadius,
+                  corners.borderTopRightRadius,
+                  corners.borderBottomRightRadius,
+                  corners.borderBottomLeftRadius,
+                ].map((value) =>
+                  typeof value === 'number' && Number.isFinite(value)
+                    ? Math.max(0, value)
+                    : 0
+                )
+              : undefined,
+        })}
         ref={composedRef}
         onLayout={needsBounds || trackSquare || onLayout ? measure : undefined}
         style={[

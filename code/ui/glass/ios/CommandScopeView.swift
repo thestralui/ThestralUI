@@ -190,3 +190,87 @@ private extension UIViewController {
     return self as? UINavigationController
   }
 }
+
+// A drawn React view does not implement pressesBegan. Its transparent keyboard
+// responder tracks that same rectangle without adding a Yoga or VoiceOver stop.
+final class KeyboardTarget: UIView {
+  private let binding: Int
+  private let tagID: Int
+  private let axis: String
+  private let observe: Bool
+  private let emit: ([String: Any]) -> Void
+
+  init?(host: UIView, tag: Int, binding: Int, axis: String, observe: Bool, emit: @escaping ([String: Any]) -> Void) {
+    guard !(host is UITextInput) else { return nil }
+    self.binding = binding
+    tagID = tag
+    self.axis = axis
+    self.observe = observe
+    self.emit = emit
+    super.init(frame: host.bounds)
+    autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    isAccessibilityElement = false
+    accessibilityElementsHidden = true
+    host.addSubview(self)
+  }
+
+  required init?(coder: NSCoder) { nil }
+
+  override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? { nil }
+  override var canBecomeFocused: Bool { canBecomeFirstResponder }
+  override var canBecomeFirstResponder: Bool {
+    guard let host = superview, window?.isKeyWindow == true else { return false }
+    return !host.isHidden && host.alpha > 0 && host.isUserInteractionEnabled && (host as? UIControl)?.isEnabled != false
+  }
+
+  func focusTarget() {
+    guard canBecomeFirstResponder else { return }
+    if let system = UIFocusSystem.focusSystem(for: self) {
+      system.requestFocusUpdate(to: self)
+      system.updateFocusIfNeeded()
+    }
+    becomeFirstResponder()
+  }
+
+  override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
+    super.didUpdateFocus(in: context, with: coordinator)
+    if context.nextFocusedView === self { becomeFirstResponder() }
+    else if isFirstResponder { resignFirstResponder() }
+  }
+
+  override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+    let unhandled = presses.filter { press in
+      guard let key = press.key else { return true }
+      return !dispatch(key.charactersIgnoringModifiers, modifiers: key.modifierFlags)
+    }
+    if !unhandled.isEmpty { super.pressesBegan(unhandled, with: event) }
+  }
+
+  func dispatch(_ input: String, modifiers: UIKeyModifierFlags) -> Bool {
+    guard isFirstResponder, canBecomeFirstResponder, !input.isEmpty else { return false }
+    let key: String
+    switch input {
+    case UIKeyCommand.inputLeftArrow: key = "ArrowLeft"
+    case UIKeyCommand.inputRightArrow: key = "ArrowRight"
+    case UIKeyCommand.inputUpArrow: key = "ArrowUp"
+    case UIKeyCommand.inputDownArrow: key = "ArrowDown"
+    case UIKeyCommand.inputEscape: key = "Escape"
+    case "\r", "\n": key = "Enter"
+    case "\t": key = "Tab"
+    default: key = input
+    }
+    let arrow: Bool
+    switch key {
+    case "ArrowLeft", "ArrowRight": arrow = axis != "vertical"
+    case "ArrowUp", "ArrowDown": arrow = axis != "horizontal"
+    default: arrow = false
+    }
+    let move = arrow && modifiers.intersection([.command, .control, .alternate, .shift]).isEmpty
+    if observe || move {
+      emit(["binding": binding, "focusedTag": tagID, "key": key,
+            "shiftKey": modifiers.contains(.shift), "metaKey": modifiers.contains(.command),
+            "ctrlKey": modifiers.contains(.control), "altKey": modifiers.contains(.alternate)])
+    }
+    return move
+  }
+}

@@ -14,13 +14,9 @@ function menuItems(
   const items: Record<string, unknown>[] = []
   for (const action of actions) {
     if (action.attributes?.hidden) continue
-    // Keep Compose for image sources and inline sections. The platform
-    // popup understands symbol names, but cannot render these decorations.
-    if (
-      material &&
-      (action.displayInline || (action.image != null && typeof action.image !== 'string'))
-    )
-      return null
+    // Material rows support inline sections and named symbols. Arbitrary
+    // image sources still need the Compose adapter.
+    if (material && action.image != null && typeof action.image !== 'string') return null
     const children = action.subactions && menuItems(action.subactions, material)
     if (children === null) return null
     items.push({
@@ -41,6 +37,7 @@ function CommandMenu({
   open,
   defaultOpen,
   dir,
+  colorScheme,
   items,
   material,
   title,
@@ -55,6 +52,7 @@ function CommandMenu({
   return (
     <Interaction
       mode="command"
+      colorScheme={colorScheme}
       menuOpen={open ?? internal ?? false}
       {...(!material && { menuLongPress: Boolean(shouldOpenOnLongPress) })}
       menuItems={material ? JSON.stringify(commands) : commands}
