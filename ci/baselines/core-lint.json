@@ -1145,30 +1145,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "071c43f24bd62038b717f247ca149c1442db563ba70a5fea8074aea14fa769d1",
-      "path": "code/core/web/src/animationDriverTypes.test-d.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const _config: Animations = {} as MultiDriverConfig — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2a62901b46e7dd2fc884e858c9fe9d285772c03b75e495e318f11a36972efc79",
-      "path": "code/core/web/src/animationDriverTypes.test-d.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const _driver: Animations = {} as MockCSSDriver — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7e42d6bab5fba6328b357325eab0d3423b4fac6452c3b88fb5f03deb3a315266",
-      "path": "code/core/web/src/animationDriverTypes.test-d.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const _multi: Animations = {} as MultiDriver — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "39d6be7765d40b95a91b88ce2c20c40c7d4f9021aed322c78b6edc5202563598",
       "path": "code/core/web/src/createThestralUI.ts",
       "rule": "eslint(no-unused-vars)",
@@ -1721,14 +1697,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "bc9c5688fc553a59e8d87a7a72b0ca15d4ed51cec5f42fa09772baf823aa4be6",
-      "path": "code/core/web/src/variables.test-d.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const bad: GenericVariables = { scoped: { light: [] } } — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "25db7d266a54369314c8f784ffe675397f5050979331f04a7ccdfa82f8f41e6f",
       "path": "code/core/web/src/views/ThestralUIProvider.tsx",
       "rule": "react-hooks(exhaustive-deps)",
@@ -1862,62 +1830,6 @@
       "rule": "react-hooks(rules-of-hooks)",
       "owner": "thestral-ui",
       "reason": "useIsomorphicLayoutEffect(() => { — The document theme class is installed by the web build. Keep native builds free of document side effects.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "168f34de2591a84a36835451891fe6cdf31978f83bad6b8c3f4935d33db9d7be",
-      "path": "code/core/web/test/font-family/fixture.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const cursive = <Text fontFamily=\"cursive\" /> — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7e824fa03e8285fdff0009f96057d712d38a51f49312a92a50b1fa2ac46b7d59",
-      "path": "code/core/web/test/font-family/fixture.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const configuredGeneric = <Text fontFamily=\"serif\" /> — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "939fbbd187db0b5dc7040926812b5b2a688a5a8867b20f1ec71bd55262acf596",
-      "path": "code/core/web/test/font-family/fixture.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const validStyled = styled(Text, { fontFamily: 'body' }) — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ac53ede638a94eb7021a2832a03355d9e3a6b3a21afc8b8d52485b441e15c310",
-      "path": "code/core/web/test/font-family/fixture.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const fantasy = <Text fontFamily=\"fantasy\" /> — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b5ee7dd140c4f776327ec127e869455f7722f8e7f64946eee269dd927afc6436",
-      "path": "code/core/web/test/font-family/fixture.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const unknown = <Text fontFamily=\"missing-font\" /> — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ba4fcc8e13eee76496ca84667f3685ac9c7fcec14504a11a3e02aff957ebc377",
-      "path": "code/core/web/test/font-family/fixture.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const unknownStyled = styled(Text, { fontFamily: 'math' }) — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bfa5a248c5f748a5c9d468b2ad50ce7b56b981a7fb7bd9e73c7f4552574ed54f",
-      "path": "code/core/web/test/font-family/fixture.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const valid = <Text fontFamily=\"display\" /> — Review removal against module initialization, destructured prop filtering and exported signatures.",
       "expires": "2027-03-01"
     },
     {
