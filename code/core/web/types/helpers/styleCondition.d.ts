@@ -16,6 +16,7 @@ export declare const conditionKey = 2;
 export declare const conditionSelector = 3;
 export declare const conditionTheme = 4;
 export declare const conditionWrappers = 5;
+export declare const conditionExitFlag = 8;
 export declare const conditionResolvedFlag = 16;
 export declare const conditionPlatformPseudoFlag = 32;
 export declare function setConditionUnresolved(condition: Condition, name?: string): void;

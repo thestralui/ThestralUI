@@ -2157,6 +2157,8 @@ export type SplitStyleProps = {
     canPlatformPseudo?: boolean;
     isAnimated: boolean;
     isExiting?: boolean;
+    /** Frozen presence data used only when resolving a variant's exit clauses. */
+    exitVariants?: Record<string, unknown>;
     prevStyle?: Record<string, any> | null;
 };
 export interface PresenceContextProps {
