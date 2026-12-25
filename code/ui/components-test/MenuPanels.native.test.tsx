@@ -182,3 +182,13 @@ test('dark-surface titles and section labels inherit the foreground', async () =
   )
   for (const id of ['title', 'group']) expect(style(id).color).toBeTruthy()
 })
+
+test('action labels can shrink alongside an indicator', async () => {
+  await rows(
+    <Menu.Item key="one">
+      <Menu.ItemTitle testID="title">A long action title</Menu.ItemTitle>
+      <View />
+    </Menu.Item>
+  )
+  expect(style('title').flexShrink).toBe(1)
+})

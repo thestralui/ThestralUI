@@ -1218,7 +1218,11 @@ export function createBaseMenu() {
       const destructive = React.useContext(DestructiveItem)
       return (
         <Text
-          {...(!isWeb && { color: destructive ? 'red11' : 'color' })}
+          {...(!isWeb && {
+            flexShrink: 1,
+            minWidth: 0,
+            color: destructive ? 'red11' : 'color',
+          })}
           {...props}
           ref={forwardedRef}
         />
@@ -1236,7 +1240,13 @@ export function createBaseMenu() {
   const MenuItemSubTitle = createStyledHOC(
     Text,
     (props: MenuItemSubTitleProps, forwardedRef) => {
-      return <Text {...(!isWeb && { color: 'color' })} {...props} ref={forwardedRef} />
+      return (
+        <Text
+          {...(!isWeb && { flexShrink: 1, minWidth: 0, color: 'color' })}
+          {...props}
+          ref={forwardedRef}
+        />
+      )
     }
   )
 
@@ -1904,7 +1914,13 @@ export function createBaseMenu() {
   const Label = createStyledHOC(
     Text,
     ({ textValue: _nativeText, ...props }: MenuLabelProps, ref) => {
-      return <Text {...(!isWeb && { color: 'color' })} {...props} ref={ref} />
+      return (
+        <Text
+          {...(!isWeb && { flexShrink: 1, minWidth: 0, color: 'color' })}
+          {...props}
+          ref={ref}
+        />
+      )
     }
   )
   Label.displayName = 'MenuLabel'
