@@ -65,6 +65,7 @@ import { mediaState as globalMediaState } from './mediaState'
 import {
   type Condition,
   conditionValue,
+  conditionExitFlag,
   conditionKey,
   conditionSelector,
   conditionTheme,
@@ -2595,7 +2596,7 @@ function emitProperty(
       getFontFamilyFromNameOrVariable(value, state.conf)
   }
   if (condition & 4) (state.flatEnterKeys ||= new Set()).add(property)
-  if (condition & 8) (state.flatExitKeys ||= new Set()).add(property)
+  if (condition & conditionExitFlag) (state.flatExitKeys ||= new Set()).add(property)
 
   const theme = cursor ? cursor[conditionTheme] : ''
   if (process.env.THESTRALUI_TARGET === 'native' && theme) {

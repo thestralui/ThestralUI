@@ -1,6 +1,7 @@
 import type { GetStyleState } from '../types'
 import { emitVariantStyle, walkConditionalValue } from './getSplitStyles'
 import { isObj } from './isObj'
+import { type Condition, conditionExitFlag, conditionValue } from './styleCondition'
 import { skipProps } from './skipProps'
 import { styleOriginalValues } from './styleOriginalValues'
 import { normalizeValueWithProperty } from './normalizeValueWithProperty'
@@ -20,7 +21,7 @@ export function resolveVariantStyle(
   if (typeof definition !== 'function' && isStyledDynamic(definition)) {
     return
   }
-  if (
+  const conditional =
     !(
       typeof value === 'string' &&
       definition &&
@@ -30,10 +31,16 @@ export function resolveVariantStyle(
     walkConditionalValue(state, key, value, parentCondition, (payload, condition) =>
       resolveSelection(state, variants, key, payload, parentKey, condition || undefined)
     )
-  ) {
-    return
+  if (!conditional) {
+    resolveSelection(state, variants, key, value, parentKey, parentCondition)
   }
-  resolveSelection(state, variants, key, value, parentKey, parentCondition)
+
+  // The exiting child still has its old props. Only the exit destinations
+  // can come from the frozen selection, never its ordinary layout styles.
+  const exit = state.styleProps.exitVariants
+  if (exit && isObj(exit) && Object.hasOwn(exit, key) && exit[key] !== value) {
+    resolveSelection(state, variants, key, exit[key], parentKey, parentCondition, true)
+  }
 }
 
 function resolveSelection(
@@ -42,7 +49,8 @@ function resolveSelection(
   key: string,
   value: any,
   parentKey: string,
-  condition?: unknown
+  condition?: unknown,
+  exitOnly = false
 ) {
   const definition = variants[key]
   let output
@@ -65,6 +73,21 @@ function resolveSelection(
     const value = state.styleProps.noNormalize
       ? raw
       : normalizeValueWithProperty(raw, state.conf.shorthands[outputKey] || outputKey)
+    if (exitOnly) {
+      walkConditionalValue(state, outputKey, value, condition, (payload, cursor) => {
+        if (cursor && (cursor as Condition)[conditionValue] & conditionExitFlag) {
+          emitVariantStyle(
+            state,
+            outputKey,
+            payload,
+            payload,
+            cursor,
+            parentKey === key && outputKey === key
+          )
+        }
+      })
+      continue
+    }
     emitVariantStyle(
       state,
       outputKey,

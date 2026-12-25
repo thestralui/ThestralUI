@@ -54,6 +54,56 @@ test('initial false suppresses authored enter styles and custom only supplies ab
   })
 })
 
+test('frozen custom variants update only exit clauses when the direction reverses', () => {
+  const record = vi.fn()
+  const driver = createAnimations({ quick: 'opacity 100ms linear' })
+  const config = createThestralUI({
+    ...getDefaultThestralUIConfig(),
+    animations: {
+      ...driver,
+      inputStyle: 'value',
+      outputStyle: 'inline',
+      useAnimations: ({ style }) => {
+        record(style)
+        return null
+      },
+    },
+  })
+  const Slide = styled(View, {
+    variants: {
+      going: styled.dynamic<number>((going) => ({
+        paddingLeft: 12 + going,
+        opacity: `1 exit:${going === 1 ? 0.25 : 0.5}`,
+      })),
+    } as const,
+  })
+  const scene = (show: boolean, going: number) => (
+    <ThestralUIProvider config={config}>
+      <AnimatePresence initial={false} custom={{ going, width: 99 }}>
+        {show && <Slide key="a" going={0} width={20} transition="quick" />}
+      </AnimatePresence>
+    </ThestralUIProvider>
+  )
+  const view = render(scene(true, 0))
+  expect(record.mock.calls.at(-1)![0]).toMatchObject({
+    opacity: 1,
+    paddingLeft: 12,
+    width: 20,
+  })
+  view.rerender(scene(false, 1))
+  expect(record.mock.calls.at(-1)![0]).toMatchObject({
+    opacity: 0.25,
+    paddingLeft: 12,
+    width: 20,
+  })
+  view.rerender(scene(false, -1))
+  expect(record.mock.calls.at(-1)![0]).toMatchObject({
+    opacity: 0.25,
+    paddingLeft: 12,
+    width: 20,
+  })
+})
+
 test('CSS exit waits for its transition and ignores an independent endless animation', async () => {
   vi.useFakeTimers()
   const config = createThestralUI({

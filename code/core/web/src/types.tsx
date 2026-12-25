@@ -3654,6 +3654,8 @@ export type SplitStyleProps = {
   canPlatformPseudo?: boolean
   isAnimated: boolean
   isExiting?: boolean
+  /** Frozen presence data used only when resolving a variant's exit clauses. */
+  exitVariants?: Record<string, unknown>
   // native style stability: previous render's resolved style object, used to
   // return the same reference when the resolved values haven't changed (avoids
   // React Native's diffNestedProperty + cloneNodeWithNewProps on every re-render)

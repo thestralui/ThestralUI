@@ -841,6 +841,8 @@ export function createComponent<
       noClass,
       resolveValues,
       isExiting,
+      exitVariants:
+        isExiting && isAnimated && isHydrated ? presenceState?.custom : undefined,
       isAnimated,
       willBeAnimated,
       canPlatformPseudo: componentState.platformPseudo,
