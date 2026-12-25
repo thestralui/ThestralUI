@@ -10,6 +10,7 @@ export declare const navSpace: {
     readonly five: number;
     readonly six: number;
     readonly seven: number;
+    readonly portrait: number;
     readonly disclosureGap: number;
     readonly badgeInset: number;
     readonly fieldInset: number;

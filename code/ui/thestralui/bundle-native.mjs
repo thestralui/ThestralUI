@@ -15,6 +15,7 @@ const external = [
 await bundleNative({
   entry: 'src/index.ts',
   external,
+  minify: true,
   outDir: 'dist',
   fileName: 'native.cjs',
 })
@@ -23,6 +24,7 @@ await bundleNative({
 await bundleNative({
   entry: 'src/index.ts',
   external,
+  minify: true,
   outDir: 'dist',
   fileName: 'test.cjs',
   define: {

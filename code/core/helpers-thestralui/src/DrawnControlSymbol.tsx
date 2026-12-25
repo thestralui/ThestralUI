@@ -1,9 +1,20 @@
 'use client'
 
-import { isAndroid, isWeb, View } from '@thestralui/web'
+import { isAndroid, isWeb as runtimeIsWeb, View } from '@thestralui/web'
 
 import type { ControlSymbolProps } from './controlSymbolTypes'
-// Ratios in the scalable three-dot glyph are relative to its em square.
+
+const isWeb =
+  process.env.THESTRALUI_TARGET === 'web' ||
+  (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
+
+// Glyph proportions are relative to the em square, independent of the spacing scale.
+const chevron = {
+  side: 0.47,
+  // After rotation the tip extends by side / √2, but the open end only
+  // extends by stroke / √2. Center the ink without moving the slot.
+  offset: (side: number, stroke: number) => (side - stroke) / (2 * Math.SQRT2),
+} as const
 const ellipsis = { gap: 1 / 8, dot: 1.8 } as const
 const angles = { right: '-45deg', down: '45deg', left: '135deg', up: '-135deg' } as const
 
@@ -14,10 +25,9 @@ export function DrawnControlSymbol({
   color = 'color',
 }: ControlSymbolProps) {
   const stroke = Math.max(1, size / 9)
-  const side = size * 0.47
-  // After rotation the tip extends by side / √2, but the open end only
-  // extends by stroke / √2. Center the ink without moving the slot.
-  const offset = (side - stroke) / (2 * Math.SQRT2)
+  const side = size * chevron.side
+  const offset = chevron.offset(side, stroke)
+  const dotSize = stroke * ellipsis.dot
   const line = {
     position: 'absolute',
     width: size * 0.78,
@@ -37,8 +47,8 @@ export function DrawnControlSymbol({
         {[0, 1, 2].map((dot) => (
           <View
             key={dot}
-            width={stroke * ellipsis.dot}
-            height={stroke * ellipsis.dot}
+            width={dotSize}
+            height={dotSize}
             borderRadius={size}
             backgroundColor={color}
           />

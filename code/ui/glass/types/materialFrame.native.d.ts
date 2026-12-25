@@ -35,6 +35,5 @@ export declare function materialFrame(Host: ComponentType<any>, inlineProps: str
     ownsNativePress?: string | undefined;
     inlineProps: Set<string>;
 }>;
-export declare function resolveInset(value: unknown, minimum?: number): number | undefined;
 export {};
 //# sourceMappingURL=materialFrame.native.d.ts.map

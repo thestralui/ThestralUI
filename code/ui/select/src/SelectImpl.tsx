@@ -59,6 +59,7 @@ export const SelectInlineImpl = (
   const upArrowRef = React.useRef<HTMLDivElement | null>(null)
   const downArrowRef = React.useRef<HTMLDivElement | null>(null)
   const allowSelectRef = React.useRef(false)
+  const openingPoint = React.useRef<{ x: number; y: number } | null>(null)
   const allowMouseUpRef = React.useRef(true)
   const selectTimeoutRef = React.useRef<any>(null)
   const latestKeyboardEventRef = React.useRef<Event | undefined>(undefined)
@@ -70,6 +71,17 @@ export const SelectInlineImpl = (
   // close when mouseup outside select
   useIsomorphicLayoutEffect(() => {
     if (process.env.THESTRALUI_TARGET !== 'web' || !open) return
+    const trackOpening = (e: MouseEvent) => {
+      const p = openingPoint.current
+      if (!p) return
+      // The selected option can open beneath the stationary pointer. Consume
+      // only that opening release, including after the 300 ms drag timer.
+      if (p.x === e.clientX && p.y === e.clientY) {
+        if (e.type === 'mousemove') return
+        if (e.type === 'mouseup' && e.button === 0) allowMouseUpRef.current = false
+      }
+      openingPoint.current = null
+    }
     const mouseUp = (e: MouseEvent) => {
       if (isMouseOutside.current) {
         requestOpenChange(
@@ -78,8 +90,12 @@ export const SelectInlineImpl = (
         )
       }
     }
+    const events = ['mousedown', 'mousemove', 'mouseup'] as const
+    for (const type of events) document.addEventListener(type, trackOpening, true)
     document.addEventListener('mouseup', mouseUp)
     return () => {
+      openingPoint.current = null
+      for (const type of events) document.removeEventListener(type, trackOpening, true)
       document.removeEventListener('mouseup', mouseUp)
     }
   }, [open, requestOpenChange])
@@ -267,7 +283,10 @@ export const SelectInlineImpl = (
                 lastPointerRef.current.y = event.clientY
               }
               if (event.button !== 0) return
-              if (!open) event.preventDefault()
+              if (!open) {
+                openingPoint.current = { x: event.clientX, y: event.clientY }
+                event.preventDefault()
+              }
               toggle(event)
             },
             allHandlers

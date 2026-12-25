@@ -18,6 +18,7 @@ await bundleNative({
   outDir: 'dist',
   fileName: 'test.native.cjs',
   isTest: true,
+  minify: true,
   define: {
     // tests exercise test-only paths and temporarily switch to development
     // to assert diagnostics, so preserve the runtime environment in this artifact

@@ -678,6 +678,72 @@
     "change": "Added optional prop . types MaterializedElement.isElementProp"
   },
   {
+    "package": "@thestralui/constants",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added export . types controlCapabilities"
+  },
+  {
+    "package": "@thestralui/constants",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added export . types getNativeCapabilities"
+  },
+  {
+    "package": "@thestralui/constants",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added export . types onNativeControlFailure"
+  },
+  {
+    "package": "@thestralui/constants",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added export . types resolveControl"
+  },
+  {
+    "package": "@thestralui/constants",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added export . types nativeControlFailure"
+  },
+  {
+    "package": "@thestralui/constants",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added export . types guardDrawnControl"
+  },
+  {
+    "package": "@thestralui/constants",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added export . types validateNativeControls"
+  },
+  {
+    "package": "@thestralui/constants",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added export . types ControlPlatform"
+  },
+  {
+    "package": "@thestralui/constants",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added export . types ControlCapabilities"
+  },
+  {
+    "package": "@thestralui/constants",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added export . types NativeControl"
+  },
+  {
+    "package": "@thestralui/constants",
+    "from": "3.3.3",
+    "to": "3.4.0",
+    "change": "Added export . types controlImplementations"
+  },
+  {
     "package": "@thestralui/create-menu",
     "from": "3.3.3",
     "to": "4.0.0",
@@ -2530,6 +2596,42 @@
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Added optional prop . types TabsTabProps.onHoverOut"
+  },
+  {
+    "package": "@thestralui/tailwind",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types View.transition"
+  },
+  {
+    "package": "@thestralui/tailwind",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types Text.transition"
+  },
+  {
+    "package": "@thestralui/tailwind",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TailwindViewNonStyleProps.transition"
+  },
+  {
+    "package": "@thestralui/tailwind",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TailwindTextNonStyleProps.transition"
+  },
+  {
+    "package": "@thestralui/tailwind",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TailwindViewProps.transition"
+  },
+  {
+    "package": "@thestralui/tailwind",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types TailwindTextProps.transition"
   },
   {
     "package": "@thestralui/test-design-system",

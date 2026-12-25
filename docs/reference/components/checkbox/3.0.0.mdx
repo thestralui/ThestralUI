@@ -107,6 +107,10 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -158,7 +162,7 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
     {
       name: 'native',
       type: 'NativeValue',
-      description: `Use MaterialCheckBox on Android, a drawn SF Symbol button on iOS and an HTML checkbox on web.`,
+      description: `Choose true, web, ios, android, mobile or a list of platforms. Use MaterialCheckBox on Android, a drawn SF Symbol button on iOS and an HTML checkbox on web.`,
       default: false,
     },
     {
@@ -194,6 +198,10 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -248,6 +256,10 @@ The checkbox supports three states:
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,

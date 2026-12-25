@@ -24,7 +24,7 @@ import {
   composeEventHandlers,
   composeRefs,
   createStyledContext,
-  isWeb,
+  isWeb as runtimeIsWeb,
   styled,
   Text,
   Theme,
@@ -36,6 +36,10 @@ import {
 } from '@thestralui/web'
 import * as React from 'react'
 import { useId } from 'react'
+
+const isWeb =
+  process.env.THESTRALUI_TARGET === 'web' ||
+  (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
 type Direction = 'ltr' | 'rtl'
 

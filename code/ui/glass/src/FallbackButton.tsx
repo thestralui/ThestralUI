@@ -1,6 +1,11 @@
 import { useDrawnControl } from './drawnDesign'
 import { useState } from 'react'
-import { minimumControlSize, presentationCorners } from './presentationMetrics'
+import {
+  compactMenuTitleInset,
+  compactOutlineInset,
+  minimumControlSize,
+  presentationCorners,
+} from './presentationMetrics'
 import {
   Text,
   View,
@@ -29,14 +34,14 @@ function CompactContent({
   children: React.ReactNode
 }) {
   const [contentHeight, setContentHeight] = useState(0)
-  // The outline is painted inside the face. Include a stroke of clear
-  // material on either side of the line when Android enlarges the label.
   const stroke =
     typeof button.borderWidth === 'string'
       ? getTokenValue(button.borderWidth as Token, 'space')
       : button.borderWidth
   const inset =
-    isAndroid && typeof stroke === 'number' && stroke > 0 ? stroke * 2 : undefined
+    isAndroid && typeof stroke === 'number' && stroke > 0
+      ? compactOutlineInset(stroke)
+      : undefined
   return (
     <>
       <View
@@ -234,7 +239,7 @@ function FallbackButtonContent({
     if (compactTitle && filledFrame) {
       const Frame = filledFrame
       // When an Arabic menu title outgrows its face, the line can fill the
-      // entire target. Leave the 4 dp reader outline and 2 dp of separation
+      // entire target. Leave room for the reader outline and separation
       // outside the face, preserving the label size and compact material.
       const protectTitle =
         menu?.length &&
@@ -244,7 +249,7 @@ function FallbackButtonContent({
       return (
         <Frame
           {...layout}
-          paddingVertical={protectTitle ? 6 : undefined}
+          paddingVertical={protectTitle ? compactMenuTitleInset : undefined}
           opacity={interaction.opacity}
           {...events}
           {...feedback}

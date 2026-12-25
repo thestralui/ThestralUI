@@ -13,7 +13,7 @@ import {
 import { Animate } from '@thestralui/animate'
 import { ResetPresence } from '@thestralui/animate-presence'
 import { useComposedRefs } from '@thestralui/compose-refs'
-import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
+import { isWeb as runtimeIsWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import type { GetRef, NativeValue, ThestralUIElement, ViewProps } from '@thestralui/core'
 import {
   createStyledHOC,
@@ -63,6 +63,10 @@ import { ResponsivePopover } from './ResponsivePopover'
 import { useFloatingContext } from './useFloatingContext'
 
 // adapted from radix-ui popover
+
+const isWeb =
+  process.env.THESTRALUI_TARGET === 'web' ||
+  (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
 type ScopedPopoverProps<P> = Omit<P, 'scope'> & {
   scope?: PopoverScopes
@@ -569,7 +573,7 @@ export const PopoverContent = createStyledHOC(
         )
     }, [ignored])
 
-    if (context.native && hasSystemPresentation('Popover')) {
+    if (!isWeb && context.native && hasSystemPresentation('Popover')) {
       return (
         <SystemPresentation
           kind="popover"
@@ -610,6 +614,7 @@ export const PopoverContent = createStyledHOC(
     }
 
     if (
+      !isWeb &&
       !guardDrawnControl(
         'Popover',
         'same-style Popover',

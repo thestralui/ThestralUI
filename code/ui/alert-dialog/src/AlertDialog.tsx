@@ -4,7 +4,7 @@ import { createStyledHOC } from '@thestralui/core'
 // https://github.com/radix-ui/primitives/blob/main/packages/react/alert-dialog/src/AlertDialog.tsx
 
 import { useComposedRefs } from '@thestralui/compose-refs'
-import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
+import { isWeb as runtimeIsWeb } from '@thestralui/constants'
 import type { ThestralUIElement } from '@thestralui/core'
 import { Slottable, View, createStyledContext, styled } from '@thestralui/core'
 import type {
@@ -36,6 +36,10 @@ import * as React from 'react'
 
 import { markAlertDialogPart } from './alertDialogPart'
 import { useNativeAlertDialog } from './useNativeAlertDialog'
+
+const isWeb =
+  process.env.THESTRALUI_TARGET === 'web' ||
+  (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
 const getAlertDialogScope = (scope?: string) => scope
 
@@ -381,6 +385,7 @@ const AlertDialogInner: React.FC<AlertDialogProps> = (props) => {
   if (native && !isWeb) return nativeAlert
 
   if (
+    !isWeb &&
     !guardDrawnControl(
       'AlertDialog',
       'same-style AlertDialog',

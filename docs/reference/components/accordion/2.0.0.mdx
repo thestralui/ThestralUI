@@ -64,6 +64,10 @@ Contains all the parts of an accordion.
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'native',
       required: false,
@@ -227,6 +231,10 @@ Contains all the parts of a collapsible section.
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -273,6 +281,9 @@ Wraps an `Accordion.Trigger`. Use the `asChild` prop to update it to the appropr
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -302,6 +313,10 @@ Toggles the collapsed state of its associated item. It should be nested inside o
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -331,6 +346,10 @@ Contains the collapsible content for an item.
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,

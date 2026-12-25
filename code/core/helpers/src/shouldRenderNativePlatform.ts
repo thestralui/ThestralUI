@@ -21,7 +21,6 @@ export type NativeValue<Platform extends NativePlatform = NativePlatform> =
   | Platform
   | Platform[]
 
-const ALL_PLATFORMS: ExplicitNativePlatform[] = ['web', 'android', 'ios']
 /**
  *
  * takes in what user has inputted the native-supporting component and returns the name of the native platform we should render
@@ -34,38 +33,16 @@ const ALL_PLATFORMS: ExplicitNativePlatform[] = ['web', 'android', 'ios']
  * @param nativeProp the platforms your user is requesting you to use
  * @returns
  */
-export function shouldRenderNativePlatform(nativeProp?: NativeValue) {
-  if (!nativeProp) {
-    return null
-  }
-  const currentPlatform = getNativeCapabilities().platform
-  const userRequestedPlatforms = resolvePlatformNames(nativeProp)
-
-  for (const platform of ALL_PLATFORMS) {
-    if (platform === currentPlatform && userRequestedPlatforms.has(platform)) {
-      return platform
-    }
-  }
-
-  return null
-}
-
-function resolvePlatformNames(nativeProp: NativeValue) {
-  const platforms: NativePlatform[] =
-    nativeProp === true // all native platforms
-      ? ALL_PLATFORMS
-      : nativeProp === false // no native platform
-        ? []
-        : Array.isArray(nativeProp)
-          ? nativeProp
-          : [nativeProp]
-  const set = new Set(platforms)
-
-  if (set.has('mobile')) {
-    // mobile means android and ios so we'll just use the explicit platforms here
-    set.add('android')
-    set.add('ios')
-    set.delete('mobile')
-  }
-  return set as Set<ExplicitNativePlatform>
+export function shouldRenderNativePlatform(
+  nativeProp?: NativeValue
+): ExplicitNativePlatform | null {
+  if (!nativeProp) return null
+  const platform =
+    process.env.THESTRALUI_TARGET === 'web' ? 'web' : getNativeCapabilities().platform
+  if (nativeProp === true) return platform
+  const requested = Array.isArray(nativeProp) ? nativeProp : [nativeProp]
+  return requested.includes(platform) ||
+    (platform !== 'web' && requested.includes('mobile'))
+    ? platform
+    : null
 }

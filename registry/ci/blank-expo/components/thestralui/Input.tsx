@@ -8,7 +8,7 @@ import {
   createStyledHOC,
   defaultSizing,
   type GetProps,
-  isWeb,
+  isWeb as runtimeIsWeb,
   shouldRenderNativePlatform,
   styled,
   Theme,
@@ -16,6 +16,10 @@ import {
 } from '@thestralui/core'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { Input as UiInput, TextArea as UiTextArea } from '@thestralui/input'
+
+const isWeb =
+  process.env.THESTRALUI_TARGET === 'web' ||
+  (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
 export type InputSize = ComponentSize | boolean
 

@@ -439,6 +439,11 @@ test('production reports a missing bridge only once and never authorizes a drawn
       expect(controls.guardDrawnControl('Alert', 'drawn window')).toBe(false)
     expect(report).toHaveBeenCalledTimes(2)
     expect(listen).toHaveBeenCalledTimes(2)
+    controls.nativeControlFailure('Toast', 'private rejection payload')
+    expect(listen.mock.lastCall?.[0].message).toContain('private rejection payload')
+    expect(report).toHaveBeenLastCalledWith(
+      '[ThestralUI] Native control failed. See onNativeControlFailure.'
+    )
     stop()
   } finally {
     report.mockRestore()

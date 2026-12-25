@@ -1,0 +1,192 @@
+import {
+  ControlInput,
+  shouldRenderNativePlatform,
+  useThemeScheme,
+} from '@thestralui/core'
+import * as React from 'react'
+import { useSliderContext } from './constants'
+import { hasMinStepsBetweenValues } from './helpers'
+import type { Slider } from './Slider'
+import type { Direction, SliderProps, SliderTrackProps } from './types'
+
+export const iosRangeThumbSize = 28
+
+export function useSliderPlatform(props: SliderProps, count: number) {
+  const platform = shouldRenderNativePlatform(props.native)
+  const { onSlideStart, onSlideMove, onSlideEnd } = props
+  const isHorizontal = props.orientation !== 'vertical'
+  const range = count > 1
+  const iosRange = platform === 'ios' && range
+  const systemSlider = !!platform && !iosRange
+  const unsupportedGestures = !!(onSlideStart || onSlideMove || onSlideEnd)
+  const customParts =
+    process.env.NODE_ENV !== 'production' &&
+    !!platform &&
+    React.Children.toArray(props.children).some(
+      (child) =>
+        React.isValidElement<SliderTrackProps>(child) &&
+        !!(child.props.style || child.props.backgroundColor || child.props.borderColor)
+    )
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === 'production') return
+    if (customParts) {
+      console.warn(
+        '[ThestralUI] Native Slider uses platform styling. Omit native for custom tracks and thumbs.'
+      )
+    }
+    if (!systemSlider) return
+    if (platform === 'ios' && !isHorizontal) {
+      console.warn(
+        '[ThestralUI] UISlider only supports a horizontal track. Using horizontal orientation.'
+      )
+    }
+    if (unsupportedGestures) {
+      console.warn(
+        '[ThestralUI] Native Slider delivers onValueChange. Omit native for onSlideStart, onSlideMove and onSlideEnd.'
+      )
+    }
+  }, [systemSlider, platform, isHorizontal, unsupportedGestures, customParts])
+
+  return platform
+}
+
+export function IOSRangeParts({
+  scope,
+  count,
+  parts: { Track: SliderTrack, TrackActive: SliderActive, Thumb: SliderThumb },
+}: {
+  scope?: string
+  count: number
+  parts: typeof Slider
+}): React.ReactElement | null {
+  const dark = useThemeScheme() === 'dark'
+  const { orientation } = useSliderContext(scope)
+  return (
+    <>
+      <SliderTrack
+        __scopeSlider={scope}
+        {...(orientation === 'horizontal' ? { height: 4 } : { width: 4 })}
+        borderRadius={2}
+        backgroundColor="#78788033"
+      >
+        <SliderActive
+          __scopeSlider={scope}
+          backgroundColor={dark ? '#0A84FF' : '#007AFF'}
+        />
+      </SliderTrack>
+      {Array.from({ length: count }, (_, index) => (
+        <SliderThumb
+          key={index}
+          __scopeSlider={scope}
+          index={index}
+          size={iosRangeThumbSize}
+          width={iosRangeThumbSize}
+          height={iosRangeThumbSize}
+          circular
+          backgroundColor="#FFFFFF"
+          shadowColor="#000000"
+          shadowOpacity={0.16}
+          shadowRadius={3}
+          shadowOffset={{ width: 0, height: 1 }}
+        />
+      ))}
+    </>
+  )
+}
+
+export function renderSystemSlider({
+  sliderProps,
+  composedRefs,
+  values,
+  disabled,
+  min,
+  lastTick,
+  step,
+  minStepsBetweenThumbs,
+  direction,
+  platform,
+  snappedValue,
+  updateValues,
+  setValues,
+}: {
+  sliderProps: SliderProps
+  composedRefs: React.ComponentProps<typeof ControlInput>['ref']
+  values: number[]
+  disabled: boolean
+  min: number
+  lastTick: number
+  step: number
+  minStepsBetweenThumbs: number
+  direction: Direction
+  platform: NonNullable<ReturnType<typeof shouldRenderNativePlatform>>
+  snappedValue(value: number): number
+  updateValues(value: number, index: number): void
+  setValues(values: number[]): void
+}): React.ReactElement | null {
+  const range = values.length > 1
+  const { name, value, orientation = 'horizontal' } = sliderProps
+  const { width, height, style } = sliderProps
+  // Coalesce samples at the same step within this binding. The owner's
+  // rendered value can lag the drag, including when the thumb returns to it.
+  let proposed: number | undefined
+  return (
+    <ControlInput
+      component={range ? 'SliderRange' : 'Slider'}
+      ref={composedRefs}
+      label={sliderProps['aria-label'] ?? sliderProps.accessibilityLabel ?? name}
+      testID={sliderProps.testID}
+      onLayout={sliderProps.onLayout}
+      style={[
+        width != null && { width },
+        height != null && { height },
+        style,
+        { maxWidth: '100%' },
+      ]}
+      disabled={disabled}
+      value={range ? JSON.stringify(values) : (values[0] ?? min)}
+      min={min}
+      max={lastTick}
+      step={step}
+      minStepsBetweenThumbs={range ? minStepsBetweenThumbs : undefined}
+      orientation={platform === 'android' ? orientation : 'horizontal'}
+      direction={direction}
+      onChange={(next, propose) => {
+        if (!range) {
+          const requested = Number(next)
+          if (!Number.isFinite(requested)) return
+          if (platform === 'ios' && value !== undefined) {
+            const position = snappedValue(requested)
+            if (position === proposed) return
+            proposed = position
+            setValues([position])
+          } else updateValues(requested, 0)
+          return
+        }
+        // Material reports all thumbs in a single edit. Never apply just
+        // one endpoint of a rejected range or a previous field's edit.
+        let positions: unknown
+        try {
+          positions = JSON.parse(String(next))
+        } catch {
+          return
+        }
+        if (
+          !Array.isArray(positions) ||
+          positions.length !== values.length ||
+          !positions.every(Number.isFinite)
+        )
+          return
+        const snapped = positions.map(snappedValue)
+        // Material already filters unchanged native edits. A queued edit
+        // back to the rendered range still supersedes the previous one.
+        if (
+          snapped.every((x, i) => !i || x >= snapped[i - 1]) &&
+          hasMinStepsBetweenValues(snapped, minStepsBetweenThumbs, step)
+        ) {
+          propose?.(JSON.stringify(snapped))
+          setValues(snapped)
+        }
+      }}
+    />
+  )
+}

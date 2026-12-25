@@ -64,7 +64,7 @@ function ReanimatedSheet({ modal }: { modal: boolean }) {
     >
       <Sheet.Overlay transition="lazy" bg="shadow-6" opacity="enter:0 exit:0" />
       <Sheet.Handle />
-      <Sheet.Container p="4" justifyContent="center" alignItems="center" gap="5">
+      <Sheet.Container padding="4" justifyContent="center" alignItems="center" gap="5">
         <Sheet.Background />
         <Button>close</Button>
         <Input width={200} />

@@ -187,6 +187,8 @@ Contains every component for the dialog. Beyond
 
 <PropsTable
   data={[
+    { name: 'native', type: 'boolean', description: 'Present the dialog in the platform window.' },
+    { name: 'cancelable', type: 'boolean', description: 'Allow system Back and outside taps to dismiss the dialog.' },
     {
       name: 'children',
       type: 'React.ReactNode',
@@ -263,6 +265,10 @@ Renders Dialog into appropriate container. Beyond
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -306,6 +312,10 @@ Beyond [ThestralUI Props](/docs/core/style-props), adds:
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -357,6 +367,10 @@ Displays behind Content. Beyond [ThestralUI Props](/docs/core/style-props), adds
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -397,6 +411,10 @@ your own component and `asChild`.
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,

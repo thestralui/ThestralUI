@@ -70,6 +70,20 @@ test('Arabic text keeps its cursive joins at the same size on every renderer', (
   }
 })
 
+test('Kurdish uses cursive spacing for Arabic script and regular spacing for Latin', () => {
+  for (const platform of ['ios', 'android', 'web'] as const) {
+    const options = { platform, scale: 3.12 }
+    for (const language of ['ku-Arab-IQ', 'ckb-IQ']) {
+      expect(getTypography('eyebrow', { ...options, language }).letterSpacing).toBe(0)
+    }
+    for (const language of ['ckb-Latn-IQ', 'ku-Latn']) {
+      expect(
+        getTypography('eyebrow', { ...options, language }).letterSpacing
+      ).toBeCloseTo(0.624)
+    }
+  }
+})
+
 test('enlarged Android Arabic body roles reserve dots without rescaling the type', () => {
   const options = {
     platform: 'android',

@@ -1,17 +1,13 @@
-import { guardDrawnControl } from '@thestralui/core'
 import type { GetProps, StylePiece } from '@thestralui/core'
 import {
   createStyledHOC,
-  getNativeCapabilities,
-  isThestralUIElement,
-  isWeb,
+  guardDrawnControl,
+  isWeb as runtimeIsWeb,
   shouldRenderNativePlatform,
   styled,
   View,
   withStaticProperties,
 } from '@thestralui/core'
-import { ControlInput } from '@thestralui/core'
-import { LabelFrame } from '@thestralui/label'
 import type {
   RadioGroupContextValue,
   RadioGroupItemContextValue,
@@ -23,6 +19,11 @@ import {
 } from '@thestralui/radio-headless'
 import { RovingFocusGroup, type RovingFocusGroupProps } from '@thestralui/roving-focus'
 import React from 'react'
+import { renderPlatformRadio } from './platformRadio'
+
+const isWeb =
+  process.env.THESTRALUI_TARGET === 'web' ||
+  (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
 const RADIO_GROUP_ITEM_NAME = 'RadioGroupItem'
 
@@ -161,15 +162,7 @@ const RadioGroupItem = createStyledHOC(
       ...rest
     } = props
 
-    const {
-      providerValue,
-      checked,
-      bubbleInput,
-      rovingFocusGroupAttrs,
-      frameAttrs,
-      isFormControl,
-      native,
-    } = useRadioGroupItem({
+    const item = useRadioGroupItem({
       radioGroupContext: RadioGroupContext,
       ref,
       value,
@@ -184,57 +177,29 @@ const RadioGroupItem = createStyledHOC(
       onFocus,
     })
 
-    const platform = native ? getNativeCapabilities().platform : null
-    const mobile = platform === 'ios' || platform === 'android'
-    const label = rest['aria-label'] ?? rest.accessibilityLabel ?? value
-    const custom =
-      mobile &&
-      (rest.asChild ||
-        rest.onLongPress ||
-        activeStyle ||
-        (activeTheme && activeTheme !== 'brand') ||
-        (rest.children != null &&
-          (!isThestralUIElement(rest.children) ||
-            rest.children.type.staticConfig.displayName !== RADIO_GROUP_INDICATOR_NAME ||
-            rest.children.props.children != null ||
-            rest.children.props.forceMount ||
-            rest.children.props.style)))
-    if (process.env.NODE_ENV !== 'production' && custom) {
-      console.warn(
-        '[ThestralUI] RadioGroup native cannot render a custom indicator, active style, long-press handler or asChild. Using the drawn radio button.'
-      )
-    }
-    if (mobile && !custom) {
-      return (
-        <ControlInput
-          component="RadioGroup"
-          ref={frameAttrs.ref}
-          testID={rest.testID}
-          onLayout={rest.onLayout}
-          label={platform === 'android' ? '' : label}
-          accessibilityLabel={label}
-          value={checked}
-          disabled={frameAttrs.disabled}
-          onPress={frameAttrs.onPress}
-        />
-      )
-    }
-    if (isWeb && native) {
-      return (
-        <LabelFrame display="inline-flex" className="t_press_target">
-          {bubbleInput}
-        </LabelFrame>
-      )
-    }
+    const {
+      providerValue,
+      checked,
+      bubbleInput,
+      rovingFocusGroupAttrs,
+      frameAttrs,
+      isFormControl,
+      native,
+    } = item
 
-    if (!guardDrawnControl('RadioGroup', 'same-style RadioGroup', 'same-style'))
+    if (native) {
+      const control = renderPlatformRadio(props, item, RADIO_GROUP_INDICATOR_NAME)
+      if (control) return control
+    }
+    const mobile = !isWeb && native
+    if (!isWeb && !guardDrawnControl('RadioGroup', 'same-style RadioGroup', 'same-style'))
       return null
     return (
       <RadioGroupItemContext.Provider value={providerValue}>
         <RovingFocusGroup.Item {...rovingFocusGroupAttrs}>
           <RadioGroupItemFrame
             theme={checked ? (activeTheme ?? null) : null}
-            {...(platform && {
+            {...(mobile && {
               width: 28,
               height: 28,
               borderWidth: 1,
@@ -245,7 +210,7 @@ const RadioGroupItem = createStyledHOC(
             {...rest}
             style={[rest.style, checked && activeStyle]}
           >
-            {platform && !rest.children && checked ? (
+            {mobile && !rest.children && checked ? (
               <View
                 pointerEvents="none"
                 width="50%"

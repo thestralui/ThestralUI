@@ -15,7 +15,8 @@ const nativeBehaviorProps = new Set([
 
 function unsupported(property: string) {
   return (
-    (!Object.hasOwn(stylePropsAll, property) || !stylePropsAll[property]) &&
+    (!Object.hasOwn(stylePropsAll, property) ||
+      !stylePropsAll[property as keyof typeof stylePropsAll]) &&
     !nativeBehaviorProps.has(property)
   )
 }

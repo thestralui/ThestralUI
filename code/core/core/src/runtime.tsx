@@ -110,13 +110,13 @@ setupHooks({
   usePropsTransform:
     process.env.THESTRALUI_TARGET === 'web'
       ? function usePropsTransform(elementType, propsIn, stateRef) {
-          const domProps = typeof elementType === 'string' ? propsIn : undefined
+          const domProps = typeof elementType === 'string' && propsIn
 
           const { onLayout, hrefAttrs, ...plainDOMProps } = domProps || {}
           useElementLayout(stateRef, onLayout)
           if (!domProps) return
 
-          for (const key of Object.keys(plainDOMProps)) {
+          for (const key in plainDOMProps) {
             if (nativeHostProp.test(key)) delete plainDOMProps[key]
           }
           // TODO move into getSplitStyles

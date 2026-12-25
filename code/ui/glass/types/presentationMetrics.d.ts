@@ -1,5 +1,7 @@
 /** The smallest interactive side, independent of the painted control face. */
 export declare const minimumControlSize: number;
+export declare function compactOutlineInset(stroke: number): number;
+export declare const compactMenuTitleInset: number;
 export declare function nestedControlInset(density: number): number;
 /** Minimum side for a nested hit target, in logical units at this display density. */
 export declare function minimumNestedControlSize(density: number, host?: 'control' | 'list-cell'): number;

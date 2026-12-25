@@ -6305,22 +6305,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2178315f4c4fb120a13a5bf6774a5ea4d0072e0049350b111ba2c198ba8f9307",
-      "path": "code/packages/native-bundle/src/index.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const fakeRN = resolvePath('@thestralui/fake-react-native') — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cd843154b956e3028982a9ff63caff5133d6ff64e449d7d6b8355ae26a3007cf",
-      "path": "code/packages/native-bundle/src/index.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const __dirname = dirname(__filename) — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "46bc3e2dfd1caad0db1bb868ca748367332fbdfb97e9921d754b212041cdf67c",
       "path": "code/packages/native-ci/src/android-utils.ts",
       "rule": "eslint(preserve-caught-error)",
@@ -7774,14 +7758,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "const { __native, onPress, __onPress, ...rest } = props as any — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0230cf1c0b65a066c2e966dc744f6016514c81f036b975d83e48dcfd68010613",
-      "path": "code/ui/alert-dialog/src/AlertDialog.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants' — Review removal against module initialization, destructured prop filtering and exported signatures.",
       "expires": "2027-03-01"
     },
     {

@@ -16,7 +16,8 @@
 
 ## Purpose
 
-The platform's translucent material, with token tint and solid fallbacks
+Glass uses the platform material. Same-style mode can draw a tinted blur or
+a solid accessible surface. Missing required native modules fail explicitly.
 
 Usage and composition examples appear in [1.0.0.mdx](../../docs/reference/components/glass/1.0.0.mdx).
 
@@ -31,8 +32,8 @@ Usage and composition examples appear in [1.0.0.mdx](../../docs/reference/compon
 | State | Scenario |
 | --- | --- |
 | Liquid Glass renders the native GlassView with token-resolved props | [Glass.native.test.tsx](../../code/ui/components-test/Glass.native.test.tsx) |
-| without Liquid Glass it falls back to expo-blur with a token tint layer | [Glass.native.test.tsx](../../code/ui/components-test/Glass.native.test.tsx) |
-| with neither module it renders the solid theme surface | [Glass.native.test.tsx](../../code/ui/components-test/Glass.native.test.tsx) |
+| same-style draws expo-blur with a token tint layer | [Glass.native.test.tsx](../../code/ui/components-test/Glass.native.test.tsx) |
+| a missing required glass module fails before rendering a substitute | [Glass.native.test.tsx](../../code/ui/components-test/Glass.native.test.tsx) |
 | UIKit owns transparency changes without replacing the glass or its children | [Glass.native.test.tsx](../../code/ui/components-test/Glass.native.test.tsx) |
 | web Glass blurs the backdrop and tints it with the surface token | [Glass.web.test.tsx](../../code/ui/components-test/Glass.web.test.tsx) |
 | prefers-reduced-transparency renders the solid surface and follows changes | [Glass.web.test.tsx](../../code/ui/components-test/Glass.web.test.tsx) |

@@ -4,6 +4,7 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { Glass, type GlassProps } from '@thestralui/glass'
 import { GlassButton } from '@thestralui/glass/action'
+import { GlassBackdrop } from '@thestralui/glass/native'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -88,6 +89,22 @@ afterEach(() => {
   env.reduced = false
   env.blur = true
   env.filterList = true
+})
+
+test('web backdrop media and foreground controls paint as ordered siblings', () => {
+  const activate = vi.fn()
+  const { getByRole } = render(
+    <GlassBackdrop content={<img alt="Harbour" />}>
+      <button type="button" onClick={activate}>
+        Play
+      </button>
+    </GlassBackdrop>
+  )
+  const media = getByRole('img', { name: 'Harbour' })
+  const play = getByRole('button', { name: 'Play' })
+  expect(media.nextElementSibling).toBe(play)
+  fireEvent.click(play)
+  expect(activate).toHaveBeenCalledOnce()
 })
 
 test.each([

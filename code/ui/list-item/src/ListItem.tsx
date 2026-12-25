@@ -1,20 +1,20 @@
-import {
-  getNativeCapabilities,
-  SystemListItem,
-  shouldRenderNativePlatform,
-  type NativeValue,
-} from '@thestralui/web'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { labelTruncation } from '@thestralui/helpers-thestralui/labelTruncation'
 import { getThemedIconSize, useGetThemedIcon } from '@thestralui/helpers-thestralui'
 import { YStack } from '@thestralui/stacks'
 import type { TextParentStyles } from '@thestralui/text'
 import { SizableText, textParentProps, wrapChildrenInText } from '@thestralui/text'
-import type { ColorTokens, ComponentSize, GetProps } from '@thestralui/web'
+import type {
+  ColorTokens,
+  ComponentSize,
+  GetProps,
+  NativeValue,
+  SystemListItem,
+} from '@thestralui/web'
 import {
   createStyledContext,
   getConfig,
-  isAndroid,
+  isAndroid as runtimeIsAndroid,
   resolveSizing,
   splitStyleProps,
   styled,
@@ -22,6 +22,10 @@ import {
 } from '@thestralui/web'
 import type { FunctionComponent, JSX, ReactNode } from 'react'
 import { Children, useId } from 'react'
+
+import { getNativeListItemProps } from './nativeListItem'
+
+const isAndroid = process.env.THESTRALUI_TARGET !== 'web' && runtimeIsAndroid
 
 type IconProp = JSX.Element | FunctionComponent<{ color?: any; size?: any }> | null
 
@@ -168,11 +172,11 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   const {
     children,
     checked,
-    native,
+    native: _native,
     dir,
-    systemImage,
-    accessory,
-    separator,
+    systemImage: _systemImage,
+    accessory: _accessory,
+    separator: _separator,
     icon,
     iconAfter,
     iconSize,
@@ -220,60 +224,11 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     textStyleProps
   )
 
-  const platform = shouldRenderNativePlatform(native)
-  const requested = platform === 'ios' || platform === 'android'
-  const symbols =
-    requested && systemImage
-      ? getNativeCapabilities().modules[
-          platform === 'ios' ? 'ThestralComponents' : 'ThestralMaterialControls'
-        ]
-      : undefined
-  const missingImage = symbols?.hasSymbol?.(systemImage) === false
-  if (missingImage && process.env.NODE_ENV !== 'production')
-    console.warn(
-      `[ThestralUI] ListItem native has no system image "${systemImage}" on ${platform}. Using a text row without the image.`
-    )
-  const heading = title ?? children
-  const simple =
-    (typeof heading === 'string' || typeof heading === 'number') &&
-    (subTitle == null || typeof subTitle === 'string' || typeof subTitle === 'number') &&
-    (title == null || children == null) &&
-    !icon &&
-    !iconAfter &&
-    !host.asChild &&
-    !host.onLongPress &&
-    !('variant' in host && host.variant === 'outlined')
-  if (requested && !simple && process.env.NODE_ENV !== 'production')
-    console.warn(
-      '[ThestralUI] ListItem native supports text, systemImage and a system accessory. Using a drawn row for custom content, outlined styling, asChild or long press.'
-    )
-  const {
-    onPress,
-    onClick,
-    disabled,
-    testID,
-    'aria-label': ariaLabel,
-    accessibilityLabel,
-    ...frame
-  } = host
   return {
     nativeProps:
-      requested && simple
-        ? {
-            title: String(heading),
-            subtitle: subTitle == null ? undefined : String(subTitle),
-            image: missingImage ? undefined : systemImage,
-            accessory: accessory ?? (checked ? 'checkmark' : 'none'),
-            separator: separator ?? true,
-            checked,
-            frame,
-            disabled: !!disabled,
-            label: ariaLabel ?? accessibilityLabel,
-            testID,
-            direction: dir,
-            onPress: onPress ?? onClick,
-          }
-        : undefined,
+      process.env.THESTRALUI_TARGET === 'web'
+        ? undefined
+        : getNativeListItemProps(propsIn, host),
     props: {
       ...(labelChoice && {
         flexDirection: 'row' as const,
@@ -349,10 +304,12 @@ export function useListItem<Props extends ListItemBehaviorProps>(
               flexShrink={0}
               alignItems="center"
               justifyContent="center"
-              borderWidth={isAndroid ? 2 : 0}
-              borderRadius={isAndroid ? '1' : 0}
-              borderColor="color"
-              backgroundColor={isAndroid && checked ? 'color' : 'transparent'}
+              {...(process.env.THESTRALUI_TARGET !== 'web' && {
+                borderWidth: isAndroid ? 2 : 0,
+                borderRadius: isAndroid ? '1' : 0,
+                borderColor: 'color',
+                backgroundColor: isAndroid && checked ? 'color' : 'transparent',
+              })}
             >
               {checked && (
                 <ControlSymbol

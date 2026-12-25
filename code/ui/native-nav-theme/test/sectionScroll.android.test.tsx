@@ -8,6 +8,12 @@ import {
   SectionScrollView,
 } from '../src/SectionScrollView'
 
+function rowLabel(props: unknown) {
+  return props && typeof props === 'object' && 'children' in props
+    ? props.children
+    : undefined
+}
+
 const reader = vi.hoisted(() => ({
   change: undefined as ((on: boolean) => void) | undefined,
   stop: vi.fn(),
@@ -1537,7 +1543,7 @@ test('free section drags keep marked scores clear of pinned tabs without paging'
       />,
       {
         createNodeMock: ({ type, props }) =>
-          type === 'main' ? host : props.children === 'ratings' ? row : null,
+          type === 'main' ? host : rowLabel(props) === 'ratings' ? row : null,
       }
     )
   })
@@ -1602,7 +1608,7 @@ test('Android paged sections finish a gesture with the visible price row clear o
   await act(async () => {
     tree = TestRenderer.create(scene(true), {
       createNodeMock: ({ type, props }) =>
-        type === 'main' ? host : props.children === 'price' ? row : null,
+        type === 'main' ? host : rowLabel(props) === 'price' ? row : null,
     })
   })
   try {

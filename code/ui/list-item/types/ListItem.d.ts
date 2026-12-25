@@ -1,7 +1,6 @@
-import { SystemListItem, type NativeValue } from '@thestralui/web';
 import type { TextParentStyles } from '@thestralui/text';
 import { textParentProps } from '@thestralui/text';
-import type { ColorTokens, GetProps } from '@thestralui/web';
+import type { ColorTokens, GetProps, NativeValue, SystemListItem } from '@thestralui/web';
 import { View } from '@thestralui/web';
 import type { FunctionComponent, JSX, ReactNode } from 'react';
 type IconProp = JSX.Element | FunctionComponent<{

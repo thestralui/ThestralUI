@@ -172,6 +172,10 @@ RadioGroup extends View, inheriting all the [ThestralUI standard props](/docs/co
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -216,8 +220,8 @@ RadioGroup extends View, inheriting all the [ThestralUI standard props](/docs/co
     },
     {
       name: 'native',
-      type: 'NativeValue',
-      description: `Use MaterialRadioButton on Android, a drawn inline selection accessory on iOS and HTML radio inputs on web.`,
+      type: 'NativeValue<NativePlatform>',
+      description: `Choose true, web, ios, android, mobile or a list of platforms. Use MaterialRadioButton on Android, a drawn inline selection accessory on iOS and HTML radio inputs on web.`,
       default: 'false',
     },
     {
@@ -244,6 +248,10 @@ Item sizes come from the shared [Sizing](/docs/core/sizing) ladder.
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -297,6 +305,10 @@ RadioGroup.Indicator appears only when the parent Item is checked. It extends [Y
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,

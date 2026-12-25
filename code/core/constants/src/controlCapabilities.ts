@@ -69,10 +69,24 @@ const host = globalThis as typeof globalThis & {
     getViewConfig?: (module: string, view: string) => unknown
   }
 }
-const runtimes = (host[runtimeKey] ??= new WeakMap<object, Runtime>())
 let startup: Runtime | undefined
 function runtime(): Runtime {
   if (startup) return startup
+  // A DOM renderer has no native view managers, even when an Expo web
+  // adapter is present. Explicit capabilities still support platform previews.
+  if (process.env.THESTRALUI_TARGET === 'web') {
+    return (startup = {
+      capabilities: Object.freeze({
+        platform: 'web',
+        version: 0,
+        liquidGlassActive: false,
+        modules: Object.freeze(Object.create(null)),
+      }),
+      reported: new Set(),
+      listeners: new Set(),
+    })
+  }
+  const runtimes = (host[runtimeKey] ??= new WeakMap<object, Runtime>())
   const registry = host.expo?.modules
   const existing = registry && runtimes.get(registry)
   if (existing) return (startup = existing)
@@ -571,21 +585,11 @@ function reportFailure(component: string, reason: string, view?: string) {
     if (view && bridge) state.reported.add(bridge)
     const failure = new Error(message)
     state.failure ??= failure
-    console.error(message)
+    // A bridge may include application data in a rejection. Keep details
+    // on the application-owned listener and out of production device logs.
+    console.error('[ThestralUI] Native control failed. See onNativeControlFailure.')
     for (const listener of state.listeners) listener(failure)
   }
-}
-
-export function guardDrawnControl(
-  component: NativeControl,
-  reason: string,
-  mode: 'native' | 'same-style' = 'native'
-): boolean {
-  if (mode === 'same-style' || getNativeCapabilities().platform === 'web') return true
-  const entry = resolveControl(component)
-  if (entry.kind === 'drawn' && entry.reason === reason) return true
-  nativeControlFailure(component, 'drawn control entered native mode (' + reason + ')')
-  return false
 }
 
 export function validateNativeControls(
@@ -593,6 +597,7 @@ export function validateNativeControls(
     controlImplementations
   ) as NativeControl[]
 ): boolean {
+  if (process.env.THESTRALUI_TARGET === 'web') return true
   const { capabilities, viewExists } = runtime()
   let valid = true
   for (const name of components) {

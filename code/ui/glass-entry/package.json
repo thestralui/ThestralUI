@@ -16,14 +16,6 @@
   "types": "./index.d.ts",
   "exports": {
     ".": {
-      "types": {
-        "react-native": "./index.d.ts",
-        "browser": "./index.d.ts",
-        "module": "./index.d.ts",
-        "import": "./index.d.ts",
-        "require": "./index.d.cts",
-        "default": "./index.d.ts"
-      },
       "react-native": "./index.js",
       "browser": "./index.js",
       "module": "./index.js",
@@ -32,14 +24,6 @@
       "default": "./index.js"
     },
     "./native": {
-      "types": {
-        "react-native": "./n.js",
-        "browser": "./n.js",
-        "module": "./n.js",
-        "import": "./n.js",
-        "require": "./n.cjs",
-        "default": "./n.js"
-      },
       "react-native": "./n.js",
       "browser": "./n.js",
       "module": "./n.js",
@@ -48,14 +32,6 @@
       "default": "./n.js"
     },
     "./action": {
-      "types": {
-        "react-native": "./a.js",
-        "browser": "./a.js",
-        "module": "./a.js",
-        "import": "./a.js",
-        "require": "./a.cjs",
-        "default": "./a.js"
-      },
       "react-native": "./a.js",
       "browser": "./a.js",
       "module": "./a.js",
@@ -74,14 +50,6 @@
     },
     "./package.json": "./package.json",
     "./same-style": {
-      "types": {
-        "react-native": "./same-style.js",
-        "browser": "./same-style.js",
-        "module": "./same-style.js",
-        "import": "./same-style.js",
-        "require": "./same-style.cjs",
-        "default": "./same-style.js"
-      },
       "react-native": "./same-style.js",
       "browser": "./same-style.js",
       "module": "./same-style.js",

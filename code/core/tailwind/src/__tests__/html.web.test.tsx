@@ -18,7 +18,7 @@ beforeAll(() => {
 describe('html on the tailwind frontend', () => {
   test('covers every tag the regular html does, without sharing components', () => {
     expect(Object.keys(html).sort()).toEqual(Object.keys(regularHtml).sort())
-    for (const tag of Object.keys(html)) {
+    for (const tag of Object.keys(html) as (keyof typeof html)[]) {
       expect(html[tag]).not.toBe(regularHtml[tag])
     }
   })

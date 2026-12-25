@@ -20,6 +20,11 @@
       "accept": "Boolean(1)",
       "reject": "Symbol()"
     },
+    "ControlInput": {
+      "prop": "component",
+      "accept": "'Slider'",
+      "reject": "'TextInput'"
+    },
     "FontLanguage": {
       "prop": "children",
       "accept": "Boolean(1)",
@@ -596,6 +601,16 @@
     }
   },
   "@thestralui/glass/native": {
+    "GlassBackdrop": {
+      "prop": "content",
+      "accept": "'Backdrop'",
+      "reject": "Symbol()"
+    },
+    "ReaderRevealGroup": {
+      "prop": "revealFromStart",
+      "accept": "true",
+      "reject": "'start'"
+    },
     "SystemSymbol": {
       "prop": "weight",
       "accept": "'semibold'",
@@ -630,6 +645,11 @@
       "prop": "variant",
       "accept": "'circular'",
       "reject": "'arc'"
+    },
+    "GaugeGroup": {
+      "prop": "readings",
+      "accept": "[{ label: 'Storage', value: 0.75 }]",
+      "reject": "[{ label: 'Storage', value: '75%' }]"
     },
     "WebView": {
       "prop": "source",
@@ -670,6 +690,11 @@
       "prop": "step",
       "accept": "2",
       "reject": "'two'"
+    },
+    "SystemTextField": {
+      "prop": "value",
+      "accept": "'example'",
+      "reject": "123"
     },
     "SystemToggle": {
       "prop": "value",

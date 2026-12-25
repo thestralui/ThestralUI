@@ -1,4 +1,4 @@
-import { navRadius, navSpace } from './navigationMetrics'
+import { halfExtent, navRadius, navSpace } from './navigationMetrics'
 import { normalizeColor } from '@thestralui/web'
 import { Path, Svg } from '@thestralui/react-native-svg'
 import { useTypography, useTypographyOptions } from '@thestralui/web/typography'
@@ -218,16 +218,18 @@ function Action({
   const portrait = action.portrait
   const android = Platform.OS === 'android'
   const size = android ? portrait?.size : undefined
-  const edge = size !== undefined && Number.isFinite(size) && size > 0 ? size : 32
+  const edge =
+    size !== undefined && Number.isFinite(size) && size > 0 ? size : navSpace.portrait
   const radius = portrait?.cornerRadius
+  const roundCorner = halfExtent(edge)
   const corner =
     radius !== undefined && Number.isFinite(radius)
-      ? Math.max(0, Math.min(edge / 2, radius))
-      : edge / 2
+      ? Math.max(0, Math.min(roundCorner, radius))
+      : roundCorner
   // Leave the focus stroke outside the image. A circular outer clip would
   // otherwise shave the corners off a large square portrait.
   const target = Math.max(48, edge + navSpace.one)
-  const clipRadius = android && portrait ? corner + (target - edge) / 2 : undefined
+  const clipRadius = android && portrait ? corner + halfExtent(target - edge) : undefined
   const iconOnly = !!(
     portrait ||
     (action.icon && !action.value && !menuItem) ||
@@ -321,7 +323,7 @@ function Action({
           style={{
             width: diameter,
             height: diameter,
-            borderRadius: diameter / 2,
+            borderRadius: halfExtent(diameter),
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: circle.tint,
@@ -530,7 +532,7 @@ export function DrawnNavigationBar({
     !!last.portrait &&
     width >=
       48 +
-        Math.max(48, (last.portrait.size ?? 32) + navSpace.one) +
+        Math.max(48, (last.portrait.size ?? navSpace.portrait) + navSpace.one) +
         navSpace.one * 3 +
         Math.max(heading.size, caption.size) * (fontScale || 1) * 8
   // Keep the enlarged disclosure on the same line in the narrow column

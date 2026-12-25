@@ -36,8 +36,7 @@ function role(
   textStyle: TextStyle,
   materialRole: string,
   leading = 1.25,
-  letterSpacing = 0,
-  maxFontSizeMultiplier = 0
+  letterSpacing = 0
 ): RoleDefinition {
   return {
     family,
@@ -48,7 +47,7 @@ function role(
     materialRole,
     leading,
     letterSpacing,
-    maxFontSizeMultiplier,
+    maxFontSizeMultiplier: 0,
   }
 }
 
@@ -86,16 +85,6 @@ const defaults: Record<Platform, string> = {
   ios: 'System',
   android: 'sans-serif',
 }
-const platform = isAndroid ? 'android' : isIos ? 'ios' : 'web'
-
-// Tracking separates cursive joins. On iOS TextKit can also fail to finish shaping
-// a right-aligned Arabic run when its tracked width rounds down to the available width.
-function usesArabicScript(language: string | undefined) {
-  if (!language) return false
-  const script = language.match(/^[a-z]{2,3}-([a-z]{4})(?:-|$)/i)?.[1]
-  if (script) return script.toLowerCase() === 'arab'
-  return /^(?:ar|fa|ur|ps|sd|ug|ckb|ks|bal)(?:-|$)/i.test(language)
-}
 
 /** The preview factor changes the base metrics. The OS user preference still applies once. */
 export function getTypography(
@@ -103,29 +92,35 @@ export function getTypography(
   options: TypographyOptions = {},
   layout?: 'compactTab' | 'choice' | 'insetChoice' | 'preview'
 ) {
-  const entry = options.roles?.[name]
-    ? { ...roles[name], ...options.roles[name] }
-    : roles[name]
-  const target = options.platform ?? platform
-  const requested =
-    (entry.family === 'heading' && options.headingFamily) || options.bodyFamily
+  const override = options.roles?.[name]
+  const entry = override ? { ...roles[name], ...override } : roles[name]
+  const target = options.platform ?? (isAndroid ? 'android' : isIos ? 'ios' : 'web')
+  const android = target === 'android'
+  const web = target === 'web'
+  const heading = entry.family === 'heading'
+  const requested = (heading && options.headingFamily) || options.bodyFamily
   const family = requested && requested !== 'System' ? requested : defaults[target]
   const scale =
     options.scale && options.scale > 0 && Number.isFinite(options.scale)
       ? options.scale
       : 1
-  const authoredSize =
-    (target === 'web' && options.wide ? entry.wideSize : entry.size) * scale
+  const authoredSize = (web && options.wide ? entry.wideSize : entry.size) * scale
   // A compact bar reserves space for the icon and the gesture area. Its caption
   // can grow further on Material and web than in the fixed UIKit title area.
   const compactTab = name === 'caption' && layout === 'compactTab'
   const tabLimit = target === 'ios' ? 14 : 18
   const size = compactTab ? Math.min(authoredSize, tabLimit) : authoredSize
   const maxFontSizeMultiplier =
-    compactTab && target !== 'web'
+    compactTab && !web
       ? Math.min(entry.maxFontSizeMultiplier || Infinity, tabLimit / size)
       : entry.maxFontSizeMultiplier
-  const arabic = usesArabicScript(options.language)
+  // Tracking separates cursive joins. Match an explicit Arab script on any
+  // language, or a default Arabic-script language with no script override.
+  // For example, ku-Arab preserves joins while ar-Latn uses normal tracking.
+  const arabic =
+    /^(?:[a-z]{2,3}-arab|(?:ar|fa|ur|ps|sd|ug|ckb|ks|bal)(?!-[a-z]{4}(?:-|$)))(?:-|$)/i.test(
+      options.language ?? ''
+    )
   // Android converts the font size and the line height from sp independently.
   // At 200% a 23.4 sp label can have a 76 px line for 72 px type at xhdpi.
   // RN's fixed line span also replaces the font padding. Display sizes are
@@ -133,7 +128,7 @@ export function getTypography(
   // still clips dots under the baseline. Keep existing, more generous roles.
   const arabicLeading = entry.family === 'body' ? 2 : name === 'hero' ? 1.55 : 0
   const leading =
-    target === 'android' && arabic && options.largeText && !compactTab
+    android && arabic && options.largeText && !compactTab
       ? Math.max(arabicLeading, entry.leading)
       : entry.leading
   const lineHeight = Math.round(size * leading * 100) / 100
@@ -142,17 +137,15 @@ export function getTypography(
   // line and for the system high-contrast outline. Matching margins keep
   // the text advance, wrapping width and control height unchanged.
   const inkInset =
-    target === 'android' && name === 'label' && layout === 'insetChoice'
-      ? Math.ceil(size / 12)
-      : 0
+    android && name === 'label' && layout === 'insetChoice' ? Math.ceil(size / 12) : 0
   // At large Android sizes the inherited negative display tracking can
   // join adjacent capitals on the system face. Respect custom tracking.
   const naturalDisplaySpacing =
-    target === 'android' &&
+    android &&
     options.largeText &&
     name === 'display' &&
     family === defaults.android &&
-    options.roles?.[name]?.letterSpacing == null
+    override?.letterSpacing == null
   const letterSpacing = arabic || naturalDisplaySpacing ? 0 : entry.letterSpacing * scale
   const { textStyle, materialRole } = entry
   const weight = options.boldText
@@ -160,7 +153,7 @@ export function getTypography(
     : entry.weight
   // RN Web accepts CSS lengths. RN's shared TextStyle declaration covers only native units.
   const length = (value: number): number =>
-    target === 'web' ? (`${value / 16}rem` as unknown as number) : value
+    web ? (`${value / 16}rem` as unknown as number) : value
   return {
     family,
     size,
@@ -177,18 +170,15 @@ export function getTypography(
       // without moving neighbouring controls when the language changes.
       // In a right-aligned ellipsized preview, the first Latin glyph of
       // the last line can also extend into the card's existing gutter.
-      ...(target === 'android' &&
-        ((arabic &&
-          (entry.family === 'heading' || name === 'footnote' || layout === 'preview')) ||
+      ...(android &&
+        ((arabic && (heading || name === 'footnote' || layout === 'preview')) ||
           (name === 'label' && layout === 'choice' && (arabic || options.largeText)) ||
           inkInset > 0) && {
           overflow: 'visible' as const,
         }),
       ...(inkInset > 0 && { padding: inkInset, margin: -inkInset }),
       fontFamily:
-        target === 'android' && needsDefaultAndroidTypeface(family, weight)
-          ? undefined
-          : family,
+        android && needsDefaultAndroidTypeface(family, weight) ? undefined : family,
       fontSize: length(size),
       fontWeight: weight,
       lineHeight: length(lineHeight),

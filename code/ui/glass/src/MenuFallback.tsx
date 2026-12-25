@@ -107,7 +107,7 @@ function MenuFallbackContent({
           onDismiss={(selected) => {
             // The chosen action can immediately open another Material sheet.
             // Register before dispatch so its first attachment owns the return.
-            if (isAndroid && selected) {
+            if (process.env.THESTRALUI_TARGET !== 'web' && isAndroid && selected) {
               const host = getNativeCapabilities().modules.ThestralMaterial
               void host?.prepareMenuReturn?.(anchorID).catch(() => {})
             }

@@ -2,7 +2,7 @@ import { useTypographyOptions } from './typographyOptions'
 import { composeRefs, setRef } from '@thestralui/compose-refs'
 import {
   getPlatformDriver,
-  isAndroid,
+  isAndroid as platformIsAndroid,
   isClient,
   isNativeDesktop,
   isServer,
@@ -81,6 +81,9 @@ import { getThemeProviderScope, ThemeStateContext } from './hooks/useThemeState'
 import { ThemeDebug } from './views/ThemeDebug'
 import { themeClassName, getThemedChildren } from './views/Theme'
 import type { ViewProps } from './views/View'
+
+// Browser platform previews do not attach Android native responders.
+const isAndroid = process.env.THESTRALUI_TARGET !== 'web' && platformIsAndroid
 
 // cache production mode for node; retain inline checks for client dead-code removal.
 const isWeb = process.env.THESTRALUI_TARGET !== 'native'

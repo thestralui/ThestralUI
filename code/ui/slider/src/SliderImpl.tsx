@@ -3,7 +3,7 @@ import { createRefComponent } from '@thestralui/core'
  * SliderImpl
  * -----------------------------------------------------------------------------------------------*/
 
-import { isWeb } from '@thestralui/constants'
+import { isWeb as runtimeIsWeb } from '@thestralui/constants'
 import type { ThestralUIElement } from '@thestralui/core'
 import { styled } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
@@ -12,6 +12,10 @@ import * as React from 'react'
 import { ARROW_KEYS, PAGE_KEYS, SLIDER_NAME, useSliderContext } from './constants'
 import { SliderResponder } from './SliderResponder'
 import type { ScopedProps, SliderImplProps } from './types'
+
+const isWeb =
+  process.env.THESTRALUI_TARGET === 'web' ||
+  (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
 // Unstyled track container: positioning only. Track thickness lives in the
 // thestralui skin (code/ui/thestralui/src/components/Slider.tsx).
@@ -44,7 +48,7 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
       ...sliderProps
     } = props
     const context = useSliderContext(__scopeSlider)
-    const { androidDrag, values } = context
+    const androidDrag = isWeb ? undefined : context.androidDrag
 
     const handleResponderGrant = React.useCallback(
       (event: any) => {
@@ -56,11 +60,7 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
         // Prevent browser focus behaviour because we focus a thumb manually when values change.
         // Touch devices have a delay before focusing so won't focus if touch immediately moves
         // away from target (sliding). We want thumb to focus regardless.
-        if (isWeb && target instanceof HTMLElement) {
-          if (context.thumbs.has(target)) {
-            target.focus()
-          }
-        }
+        if (isWeb && isStartingOnThumb && target instanceof HTMLElement) target.focus()
 
         // Thumbs won't receive focus events on native, so we have to manually
         // set the value index to change when sliding starts on a thumb.
@@ -94,12 +94,13 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
       <SliderFrame
         ref={forwardedRef as any}
         {...sliderProps}
-        {...(context.onRangeLayout && {
-          onLayout: (event) => {
-            sliderProps.onLayout?.(event)
-            context.onRangeLayout?.(event)
-          },
-        })}
+        {...(!isWeb &&
+          context.onRangeLayout && {
+            onLayout: (event) => {
+              sliderProps.onLayout?.(event)
+              context.onRangeLayout?.(event)
+            },
+          })}
         data-orientation={sliderProps.orientation}
         {...(isWeb && {
           onKeyDown: (event) => {
@@ -121,9 +122,9 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
       >
         <SliderResponder
           disabled={context.disabled}
-          isLocked={
-            androidDrag ? () => androidDrag.locked.size === values.length : undefined
-          }
+          {...(androidDrag && {
+            isLocked: () => androidDrag.locked.size === context.values.length,
+          })}
           onResponderGrant={handleResponderGrant}
           onResponderMove={handleResponderMove}
           onResponderRelease={handleResponderRelease}

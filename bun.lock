@@ -523,7 +523,7 @@
     },
     "code/core/constants": {
       "name": "@thestralui/constants",
-      "version": "3.3.3",
+      "version": "3.4.0",
       "devDependencies": {
         "@thestralui/build": "workspace:*",
         "react": "19.3.0",
@@ -1182,7 +1182,7 @@
     },
     "code/core/tailwind": {
       "name": "@thestralui/tailwind",
-      "version": "3.3.3",
+      "version": "4.0.0",
       "dependencies": {
         "@tailwindcss/node": "4.3.0",
         "@tailwindcss/oxide": "4.3.0",

@@ -1,9 +1,8 @@
 import { build } from 'vite'
+import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { resolve, dirname } from 'node:path'
-
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(__filename)
 
 export interface BundleOptions {
   /**
@@ -42,7 +41,7 @@ export interface BundleOptions {
 
   /**
    * Whether this is a test bundle
-   * If true, react-native will be replaced with fake-react-native mocks
+   * Leave react-native external so the test runner can provide its mocks.
    * @default false
    */
   isTest?: boolean
@@ -51,6 +50,34 @@ export interface BundleOptions {
    * Additional package ids to preserve as runtime dependencies.
    */
   external?: Array<string | RegExp>
+}
+
+// Compile core's test bundle against one copy of web, including its internal
+// runtime. Other test entries keep their own package resolution.
+function coreTestAliases(cwd: string, entryPath: string) {
+  const manifest = resolve(cwd, 'package.json')
+  if (!existsSync(manifest)) return []
+  const { name, source } = JSON.parse(readFileSync(manifest, 'utf8'))
+  if (
+    name !== '@thestralui/core' ||
+    typeof source !== 'string' ||
+    resolve(cwd, source) !== entryPath
+  )
+    return []
+
+  let webManifest: string
+  try {
+    webManifest = createRequire(entryPath).resolve('@thestralui/web/package.json')
+  } catch {
+    return []
+  }
+  const web = resolve(dirname(webManifest), 'src')
+  if (
+    !existsSync(resolve(web, 'index.ts')) ||
+    !existsSync(resolve(web, 'internal-runtime.ts'))
+  )
+    return []
+  return [{ find: /^@thestralui\/web(?=$|\/internal-runtime$)/, replacement: web }]
 }
 
 /**
@@ -88,7 +115,6 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
 
   const rnwl = resolvePath('@thestralui/react-native-web-lite')
   const rnwlDir = resolvePackageDir('@thestralui/react-native-web-lite')
-  const fakeRN = resolvePath('@thestralui/fake-react-native')
   const entryPath = resolve(cwd, entry)
 
   const defaultDefine = {
@@ -97,7 +123,7 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
     'process.env.THESTRALUI_IS_CORE_NODE': JSON.stringify('1'),
   }
 
-  // For test bundles, bundle a fake react-native implementation
+  // For test bundles, the test runner supplies react-native.
   // For production bundles, bundle react-native-web-lite
   // Note: react and all its subpaths (jsx-runtime, compiler-runtime, etc.) must be external
   const external = (
@@ -119,9 +145,7 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
   ) as Array<string | RegExp>
   external.push(...extraExternal)
   const alias = isTest
-    ? [
-        // Aliases don't work for pre-bundled deps, so we externalize and alias in vitest config
-      ]
+    ? coreTestAliases(cwd, entryPath)
     : [
         {
           find: /^react-native$/,
@@ -151,6 +175,8 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
           // Ensure CommonJS output
           format: 'cjs',
           exports: 'named',
+          // React diagnostics and component registration use function names.
+          keepNames: minify,
         },
       },
       target: 'es2015',

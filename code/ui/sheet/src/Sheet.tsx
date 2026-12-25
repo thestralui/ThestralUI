@@ -36,7 +36,7 @@ import {
 import { getNativeSheet } from './nativeSheet'
 import {
   SheetOverlayLayerContext,
-  NativeGrabberContext,
+  useNativeGrabber,
   useAnimatedPosition,
   useSheetContext,
 } from './SheetContext'
@@ -117,12 +117,7 @@ export const SheetHandle = createStyledHOC(
     }
     const context = useSheetContext(scope)
     const messages = useMessages()
-    const registerGrabber = useContext(NativeGrabberContext)
-    useIsomorphicLayoutEffect(() => {
-      if (!registerGrabber || !context.onlyShowContainer) return
-      registerGrabber((count) => count + 1)
-      return () => registerGrabber((count) => count - 1)
-    }, [registerGrabber, context.onlyShowContainer])
+    useNativeGrabber(context.onlyShowContainer)
     const composedRef = useComposedRefs<ThestralUIElement>(
       context.handleRef,
       forwardedRef
@@ -332,7 +327,8 @@ export const SheetRoot = createRefComponent<RNView, SheetProps>(
     const isShowingAdaptNonSheet =
       isAdaptTarget && !adaptContext.active && adaptContext.open
 
-    const { platform } = getNativeCapabilities()
+    const platform =
+      process.env.THESTRALUI_TARGET === 'web' ? 'web' : getNativeCapabilities().platform
     const requested =
       !isWeb &&
       platform !== 'web' &&

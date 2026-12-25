@@ -1,3 +1,4 @@
+import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { createStyledContext, type UniversalAnimatedNumber } from '@thestralui/core'
 import React from 'react'
 
@@ -19,6 +20,19 @@ export const SheetNativeSystemContext = React.createContext(false)
 export const NativeGrabberContext = React.createContext<React.Dispatch<
   React.SetStateAction<number>
 > | null>(null)
+
+// The system sheet is the only host that consumes handle registration.
+export const useNativeGrabber: (onlyShowContainer?: boolean) => void =
+  process.env.THESTRALUI_TARGET === 'web'
+    ? () => {}
+    : function useGrabberRegistration(onlyShowContainer?: boolean) {
+        const registerGrabber = React.useContext(NativeGrabberContext)
+        useIsomorphicLayoutEffect(() => {
+          if (!registerGrabber || !onlyShowContainer) return
+          registerGrabber((count) => count + 1)
+          return () => registerGrabber((count) => count - 1)
+        }, [registerGrabber, onlyShowContainer])
+      }
 
 export type SheetAnimatedPositionContextValue = {
   // the exact animated number driving the frame's translateY (px from screen
@@ -53,7 +67,7 @@ export function useAnimatedPosition(): SheetAnimatedPositionContextValue {
   const context = React.useContext(SheetAnimatedPositionContext)
   const isNativeSystemSheet = React.useContext(SheetNativeSystemContext)
   if (!context) {
-    if (isNativeSystemSheet) {
+    if (process.env.THESTRALUI_TARGET !== 'web' && isNativeSystemSheet) {
       throw new Error(
         "Sheet.useAnimatedPosition() is unavailable when Sheet uses the native iOS system sheet because UIKit does not expose its continuous position. Remove the `native` prop to use ThestralUI's custom Sheet and animated position hooks."
       )

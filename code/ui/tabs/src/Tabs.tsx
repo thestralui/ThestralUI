@@ -1,5 +1,5 @@
 import { composeRefs } from '@thestralui/compose-refs'
-import { isIos, isWeb } from '@thestralui/constants'
+import { isIos, isWeb as runtimeIsWeb } from '@thestralui/constants'
 import {
   controlLabel,
   createStyledHOC,
@@ -19,6 +19,10 @@ import { isEqualShallow, useEvent } from '@thestralui/web'
 import * as React from 'react'
 import type { LayoutRectangle } from '@thestralui/react-native-types'
 import { TabsProvider, useTabsContext } from './StyledContext'
+
+const isWeb =
+  process.env.THESTRALUI_TARGET === 'web' ||
+  (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
 const TABS_CONTEXT = 'TabsContext'
 
@@ -186,7 +190,7 @@ export const TabsList = createStyledHOC(
       disabled,
     })
 
-    if (context.native) {
+    if (!isWeb && context.native) {
       const {
         children,
         testID,
@@ -438,7 +442,7 @@ const TabsComponent = createStyledHOC(
       ...context
     } = useTabs({ value, onValueChange, defaultValue, orientation, dir, activationMode })
 
-    const platform = shouldRenderNativePlatform(native)
+    const platform = !isWeb && shouldRenderNativePlatform(native)
     const nativeTabs = platform === 'ios' || platform === 'android'
     const tabDirection = nativeTabs ? directionOverride : direction
     return (
