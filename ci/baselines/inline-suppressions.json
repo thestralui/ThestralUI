@@ -1,14 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "8b7d918063bc55b6e8134b72a6eaba93b1f8cb3152fb378b6fff6adbbb0e972a",
-      "path": "code/compiler/vite-plugin/test/types/consumer.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `const invalidThemes: CreateThestralUIProps = { themes: { light: { color: {} } } }`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "faa12922e4ba115a29c34538ba838174c5857481f9d6907fd478c50d954a845a",
       "path": "code/core/animations-css/src/createAnimations.tsx",
       "rule": "@ts-ignore",
@@ -70,70 +62,6 @@
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `createThestralUI(config.getDefaultThestralUIConfig())`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3b6ce359f59e9f0c915e0aa132aaee38460f4c55f2261831281e96fb78b56d75",
-      "path": "code/core/core-test/variantStylesOnly.web.test.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `true: { theme: 'red', 'aria-label': 'accent', 'data-accent': 'on', width: 10 },`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a411c25d66e8cf65c2a75650b8cfa87dd800429281cded75f93314be9e1c3155",
-      "path": "code/core/core-test/variantStylesOnly.web.test.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `true: { theme: 'red', width: 10 },`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "463515a1af61edb74dc40e465c6b85462ccbf04a33ace6cd56754457e62d2d2c",
-      "path": "code/core/create-theme/tests/createThemes.test-d.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `const invalidName: Names = 'light_blue'`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "28ff46ccef94007e2288e9cca46e1b1529d506fffa18c72d2676ce9e5f99851e",
-      "path": "code/core/create-theme/tests/createThemes.test-d.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `themes.light_blue`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c92e3f6f1fe3b38505a0ff5c5ee152104f4ac750069aecf5e81541bb7101a895",
-      "path": "code/core/create-theme/tests/createThemes.test-d.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `themes.light.border`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "895a7c00328d757630d052c24681124dbf481300285f7fbcdfed9f4a3a4261f0",
-      "path": "code/core/create-theme/tests/createThemes.test-d.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `background: 'missing',`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d1f80f2a13074db70fff6e5c8af21886f2b599889f125fd556e2b4073487f687",
-      "path": "code/core/create-theme/tests/createThemes.test-d.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `border: 'red',`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "075d5c4086f2a7f296a51d7ecf495f2705e3da0d901e4a88a052389db3c478f7",
-      "path": "code/core/create-theme/tests/createThemes.test-d.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `getTheme: () => ({ background: 'missing' }),`.",
       "expires": "2027-03-01"
     },
     {
@@ -334,30 +262,6 @@
       "rule": "@ts-nocheck",
       "owner": "thestral-ui",
       "reason": "The native compiler fixture records generated output. Revalidate its generated types before removing the file-wide directive.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f3298921627a562d3fdfe516af64c73a6305edabf58e0046fe01a2fd04e60388",
-      "path": "code/packages/build/__tests__/fixtures/inferred-native-props/consumer.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `const wrongValue: typeof props = { scrollEnabled: 'yes' }`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "281a496fb85307071b0b46bcdc59094fdb680d89e90173a53e19c4cf48612b0c",
-      "path": "code/packages/build/__tests__/fixtures/inferred-native-props/consumer.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `const shorthand: typeof props = { contentContainerStyle: { miw: '100%' } }`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c82f265fe774b7d24c7051d0e682143c86c167037d4c7c75916e3b03ef44237c",
-      "path": "code/packages/build/__tests__/fixtures/inferred-native-props/consumer.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `const unknownProp: typeof props = { madeUpProp: true }`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
     },
     {
@@ -713,14 +617,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "ba437b8b6550cb4f4fd9ffbd1add8b570e654498d0935fa48f0d603c98cfc245",
-      "path": "code/ui/checkbox/test/Checkbox.test-d.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `<Checkbox activeStyle={{ opacity: 0.5 }} />`.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "06d944a29391964640699976e5aefa19a765a533f383d6eeea4cfdebca063946",
       "path": "code/ui/collapsible/src/Collapsible.tsx",
       "rule": "@ts-expect-error",
@@ -961,14 +857,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4867b210e1938872999dbdc03db0d6f046588f704274e994a2de6dbcc65081c6",
-      "path": "code/ui/input/src/inputTypes.test-d.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `const _ref: InputRef = {} as HTMLDivElement`.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "3a4ad4e335917e613268ad57b415d381e05a98b016bb63ef71379b804b5cc588",
       "path": "code/ui/label/src/Label.tsx",
       "rule": "@ts-ignore",
@@ -982,14 +870,6 @@
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `props[pressEvent],`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a702794a0ea876d15a7d752bb26c618f744790a34b7b64b040d3bb15da1f497b",
-      "path": "code/ui/menu/test/Menu.test-d.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `createBaseMenu({ Item: Menu.Item })`.",
       "expires": "2027-03-01"
     },
     {
@@ -1065,62 +945,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "eddfe25faa1467aba02515d59df01c64a481c9b4ce0a49a72a0df86e64070db2",
-      "path": "code/ui/select/test/Select.test-d.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `export const InvalidSelectValue = () => <Select.Root<Fruit> value=\"orange\" />`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2ff64475cc0b9518e9968cde0b926cc937f93649c7e492a1bc1dc9d600915158",
-      "path": "code/ui/select/test/Select.test-d.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `<Select.Root<Fruit, true> multiple value=\"apple\" />`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f128d694357bd61fc10ac877a1d6af795c8917df8e1f7f89b058df77c6651d9c",
-      "path": "code/ui/select/test/Select.test-d.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `<Select.Root<Fruit, true> multiple defaultValue=\"apple\" />`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "13e2b7ce2e81b40e35c0114e23e6f9d6316f45da803e95991650a94cf98e6ab5",
-      "path": "code/ui/select/test/Select.test-d.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `onValueChange={(value: Fruit) => void value}`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c6f10f90851b591b77577c6c7c1880b2c6b84ea329b750de0720781645fdfc30",
-      "path": "code/ui/select/test/Select.test-d.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `renderValue={(value: Fruit) => value}`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "15778cb29d0af1b164ca496d52735d1228659da762eacb7371fbf71e99fb6c09",
-      "path": "code/ui/select/test/Select.test-d.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `details.cancel()`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "70fbccb6bd593c1a8ffe74f235b12a0086b7bbf8f0cb236b62fb72d9c86c7b4d",
-      "path": "code/ui/select/test/Select.test-d.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `export const InvalidSingleArrayValue = () => <Select.Root<Fruit> value={['apple']} />`.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "546e903b57c8f10a7b938176be604991b32395cd36de37b51a11220c42f66702",
       "path": "code/ui/separator/src/Separator.tsx",
       "rule": "@ts-ignore",
@@ -1161,14 +985,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2d63c41d0f6937e2043f48dca103c54c325a3dfc688b4220c22877aff235d0a0",
-      "path": "code/ui/sheet/test/Sheet.test-d.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `export const SheetControlledOpenTypeTest = () => <Sheet.Controlled open />`.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "1b4aeb16f1ac07a51424accdfb7c05a39d16ffd3d4657add1f3318654638b68d",
       "path": "code/ui/slider/src/Slider.tsx",
       "rule": "@ts-ignore",
@@ -1198,14 +1014,6 @@
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `{...headlessContentProps}`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c7f4f30cb5ba373ea363d418e0248a89ee0847aebc7e0f32c0b9b4646356227b",
-      "path": "code/ui/tabs/test/Tabs.test-d.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `<Tabs.Tab value=\"one\" activeStyle={{ opacity: 0.5 }} />`.",
       "expires": "2027-03-01"
     }
   ]

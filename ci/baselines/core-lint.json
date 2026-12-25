@@ -489,22 +489,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0b304654adcbb23f119731d4fd0752e90e1a5b52143da4fa4ef80b19071f91f9",
-      "path": "code/core/create-theme/tests/createThemes.test-d.ts",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "themes.light_blue — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "576425b58c0ac162d5dcad9d764707369b4a372cb0e296e2f54f180a68aea60c",
-      "path": "code/core/create-theme/tests/createThemes.test-d.ts",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "themes.light.border — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "0d16596c185ef7dc8ecf43fcc44454166af3dcc10fd8f4fc87604f47b23d6182",
       "path": "code/core/dom/bench/native-element-cost.mjs",
       "rule": "eslint(no-undef)",
@@ -1657,38 +1641,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "7a8feee14c33e1c5e3b084dddc94b82a9287ffdafcae371f7282484033820da9",
-      "path": "code/packages/build/__tests__/fixtures/inferred-native-props/consumer.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const shorthand: typeof props = { contentContainerStyle: { miw: '100%' } } — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "997ade7a8a730653d611c34363244ff3cc7ffcc5a8e509a2a2824c145c9032c4",
-      "path": "code/packages/build/__tests__/fixtures/inferred-native-props/consumer.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const valid: typeof props = { — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a136086073c20c7e971c21c7a0087ae0dd7508e862e35d7ce3c0284527a28c7f",
-      "path": "code/packages/build/__tests__/fixtures/inferred-native-props/consumer.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const wrongValue: typeof props = { scrollEnabled: 'yes' } — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dca53171e649010ca79c3cc4460563231c85cc62c8f029ff172f36402dbe4c59",
-      "path": "code/packages/build/__tests__/fixtures/inferred-native-props/consumer.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const unknownProp: typeof props = { madeUpProp: true } — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "0a62e7a3fd2607f208c6d68237429af187de7e636280f257f9cf2a8b2ba938c0",
       "path": "code/packages/native-ci/src/detox.ts",
       "rule": "eslint(no-control-regex)",
@@ -2646,22 +2598,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "defaultSource, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6e9a76f1d5795e076c4a036f58218d4786b85075e218911fd99b091dd82bc56d",
-      "path": "code/ui/input/src/inputTypes.test-d.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const _ref: InputRef = {} as TextInput — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7754d0dea5dc92fad275c4da51fb620244f0b89e01cee18afdf340c024f12905",
-      "path": "code/ui/input/src/inputTypes.test-d.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const _ref: InputRef = {} as HTMLDivElement — Review removal against module initialization, destructured prop filtering and exported signatures.",
       "expires": "2027-03-01"
     },
     {
