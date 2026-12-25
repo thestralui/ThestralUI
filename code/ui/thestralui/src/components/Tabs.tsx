@@ -1,3 +1,4 @@
+import * as React from 'react'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   type ComponentSize,
@@ -24,16 +25,29 @@ export const TabsFrame = styled(TabsBehavior, {
   context: TabsContext,
 })
 
-const ListState = createStyledContext({ disabled: false })
+const ListState = createStyledContext({ disabled: false, narrow: false })
 
 const TabsListFrame = styled(TabsBehavior.List, {
   displayName: 'TabsList',
 })
 
 export const TabsList = createStyledHOC(TabsListFrame, function TabsList(props, ref) {
+  const [narrow, setNarrow] = React.useState(false)
   return (
-    <ListState.Provider disabled={props.disabled === true}>
-      <TabsListFrame {...props} ref={ref} />
+    <ListState.Provider disabled={props.disabled === true} narrow={narrow}>
+      <TabsListFrame
+        {...props}
+        ref={ref}
+        onLayout={
+          process.env.THESTRALUI_TARGET === 'native'
+            ? (event) => {
+                const { width } = event.nativeEvent.layout
+                setNarrow(width > 0 && width < nativeControlTarget.minimum)
+                props.onLayout?.(event)
+              }
+            : props.onLayout
+        }
+      />
     </ListState.Provider>
   )
 })
@@ -112,12 +126,13 @@ const activeSurface =
 
 export const TabsTab = createStyledHOC(TabsTabFrame, function TabsTab(props, ref) {
   const { children, ...frameProps } = props
-  const { disabled: listDisabled } = ListState.useStyledContext()
+  const { disabled: listDisabled, narrow } = ListState.useStyledContext()
   return (
     <TabsTabFrame
       activeStyle={
         props.unstyled ? undefined : props.activeTheme ? activeSurface : selectedIndicator
       }
+      {...(narrow && !props.unstyled && { minWidth: 0, paddingInline: 0 })}
       {...frameProps}
       disabled={listDisabled || frameProps.disabled}
       ref={ref}
