@@ -1176,6 +1176,8 @@ const ToastItemInner = createStyledHOC(
           <ToastItemContext.Provider value={itemContextValue}>
             <ToastItemFrame
               ref={ref}
+              style={toast.style as ToastItemProps['style']}
+              {...(isWeb && { className: toast.className })}
               role={toastType === 'error' ? 'alert' : 'status'}
               {...(nativeIos && { accessible: false })}
               {...(isWeb
