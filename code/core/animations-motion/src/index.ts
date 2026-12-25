@@ -1,3 +1,4 @@
 import './polyfill'
 
-export * from './createAnimations'
+export { createAnimations } from './createAnimations'
+export { disableAnimationProps } from './disableAnimationProps'

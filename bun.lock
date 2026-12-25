@@ -355,6 +355,7 @@
         "@react-native/normalize-colors": "0.86.2",
         "@thestralui/animation-helpers": "workspace:*",
         "@thestralui/core": "workspace:*",
+        "@thestralui/normalize-css-color": "workspace:*",
         "@thestralui/use-presence": "workspace:*",
         "@thestralui/web": "workspace:*",
       },

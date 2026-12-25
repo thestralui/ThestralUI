@@ -1,4 +1,5 @@
 import "./polyfill.js";
-export * from "./createAnimations.js";
+export { createAnimations } from "./createAnimations.js";
+export { disableAnimationProps } from "./disableAnimationProps.js";
 
 //# sourceMappingURL=index.d.ts.map

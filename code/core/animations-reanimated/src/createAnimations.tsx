@@ -1,3 +1,5 @@
+'use client'
+
 import {
   easingToBezier,
   forAnimationState,
@@ -24,9 +26,9 @@ import {
   createRefComponent,
 } from '@thestralui/core'
 import { useThemeWithState } from '@thestralui/web/internal-runtime'
-import { TextInputHost } from './textInputHost'
+import { createAnimatedTextInput } from './textInputHost'
 import { ResetPresence, usePresence } from '@thestralui/use-presence'
-import normalizeColor from '@react-native/normalize-colors'
+import normalizeColor from './normalizeColor'
 import React, { useMemo, useRef } from 'react'
 import type { AnimationObject, SharedValue } from 'react-native-reanimated'
 import Animated_, {
@@ -1202,10 +1204,12 @@ export function createAnimations<A extends AnimationsConfig>(
         return ratio === null ? { fontSize } : { fontSize, lineHeight: fontSize * ratio }
       }, [node, ratio])
       const textChannel = inheritedText ?? null
-      // TextInputHost is absent only in the web build, which core never hands a
+      // The native text binding is absent in the web build, which core never hands a
       // channel, so this is the same condition as `node` twice over.
-      if (!node || !TextInputHost) return { style: null, textChannel }
-      animatedTextInput ||= Animated.createAnimatedComponent(TextInputHost)
+      if (!node || !createAnimatedTextInput) return { style: null, textChannel }
+      animatedTextInput ||= createAnimatedTextInput((host) =>
+        Animated.createAnimatedComponent(host)
+      )
       return {
         // reanimated's animated style is an opaque handle its own hosts read,
         // not a plain object, so it does not fit the contract's Record shape.

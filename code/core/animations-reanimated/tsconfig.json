@@ -11,6 +11,9 @@
   ],
   "references": [
     {
+      "path": "../normalize-css-color"
+    },
+    {
       "path": "../use-presence"
     },
     {

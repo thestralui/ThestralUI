@@ -1,3 +1,5 @@
+'use client'
+
 import {
   entryToCSS,
   forAnimationState,
@@ -167,6 +169,7 @@ function readComputedProperties(
   node: HTMLElement,
   properties: readonly string[]
 ): Record<string, string> {
+  if (typeof getComputedStyle !== 'function') return {}
   const computed = getComputedStyle(node)
   const values: Record<string, string> = {}
   for (const property of properties) {

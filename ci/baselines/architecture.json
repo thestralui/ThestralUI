@@ -1,14 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "d95642e78a7031e5d82ab2d724379b7ffad3de5eb10111061a6849fb021e393b",
-      "path": "code/core/animations-reanimated/src/textInputHost.native.ts",
-      "rule": "S-10",
-      "owner": "thestral-ui",
-      "reason": "The private Reanimated platform bridge passes the real native TextInput class to createAnimatedComponent on first use. Replacing it with a wrapper changes host identity and inherited text metrics.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "8dccd8d7041259d597c818b3af717b7bee0f11aed07a600708fb484a055587d3",
       "path": "code/core/web/src/views/ConfigRevisionCheck.tsx",
       "rule": "S-10",
@@ -86,30 +78,6 @@
       "rule": "S-10",
       "owner": "thestral-ui",
       "reason": "Web toast gestures measure and mutate this drag-surface div directly. Replacing it requires pointer capture and swipe-dismiss verification.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9a828a66bf46caa9011bc23adacfcd4d6fd2c47fc770f54bfc1b572a57afb067",
-      "path": "code/core/animations-css/src/animated-number.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The CSS animation driver publishes a native condition that reaches its DOM scheduler. Establish the supported native driver behavior before splitting this implementation. Site: native imports react-dom",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d02ea7b74d4ea00b411680824bfd19151d2b54b0ad16603d8b9f978bd54fb3b2",
-      "path": "code/core/animations-css/src/createAnimations.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The CSS animation driver publishes a native condition that reaches its DOM scheduler. Establish the supported native driver behavior before splitting this implementation. Site: native DOM access: getComputedStyle(node)",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ba5f1a1a11c42c37f2014f8aeeb48827ee86a85cec4810e8021a1503934fbbb8",
-      "path": "code/core/animations-reanimated/src/createAnimations.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "Reanimated shares the React Native color normalizer with its web driver. Maintain color interpolation parity when changing renderer dependencies. Site: web imports @react-native/normalize-colors",
       "expires": "2027-03-01"
     },
     {
@@ -278,94 +246,6 @@
       "rule": "S-16",
       "owner": "thestral-ui",
       "reason": "The zero-runtime controller invokes the Vite plugin for an isolated island build. Preserve recursive build behavior while moving the factory dependency. runtime cycle (web, ios, android): imports code/compiler/vite-plugin/src/plugin.ts",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1096793709444424a41418f6e9614be5dba1c2a27d54b1cd2cab352136a008bb",
-      "path": "code/core/animations-css/src/animated-number.tsx",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/animations-css/animated-number entry reaches useRef in code/core/animations-css/src/animated-number.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6ab9be7e0011f7bac5a5c28b3fc8f7fe56d2cef149911f8417f632d1478f0678",
-      "path": "code/core/animations-css/src/extras.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/animations-css/extras entry reaches useRef in code/core/animations-css/src/animated-number.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0690b016d77396d7214fcfcd05bd8ca4fe54eeec67f42a2e1657f3317f9224b9",
-      "path": "code/core/animations-css/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/animations-css entry reaches requestAnimationFrame in code/core/animations-css/src/createAnimations.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "84476d9f2bc3af875aa9ab5f94231985ba3d47212757a12b5bde843b3ab2813b",
-      "path": "code/core/animations-motion/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/animations-motion entry reaches useRef in code/core/animations-motion/src/createAnimations.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1d59cc67d9b39658b6e31bc61d19a3e8dc2a00a8002a639229a0822b9cb176a8",
-      "path": "code/core/animations-reanimated/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/animations-reanimated entry reaches useRef in code/core/animations-reanimated/src/createAnimations.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2db7dda022de281377f5e717bad0e181002186acc1b56bd720aff7e4dc79923a",
-      "path": "code/core/config-default/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/config-default entry reaches useContext in code/core/use-did-finish-ssr/src/index.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "38c1c3ce9a641b9404b2d2c7301d56d1ef950fd06e8893b24207667ff4e289d7",
-      "path": "code/core/config/src/animations-motion.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/config/v5-motion entry reaches useRef in code/core/animations-motion/src/createAnimations.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e2f394a87f63095505137267e159d696105f2fec954489719797b1bb95a9a2d7",
-      "path": "code/core/config/src/animations-motion.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/config/animations-motion entry reaches useRef in code/core/animations-motion/src/createAnimations.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "59813bfcffcf514a8f5ee6158d3b1203644930c24cb6d947b3ae20b7acb64044",
-      "path": "code/core/config/src/animations-reanimated.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/config/animations-reanimated entry reaches useRef in code/core/animations-reanimated/src/createAnimations.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cd8d64276000c018a2a5c0bbc5c543feb1d77586ace836cfd1472728fc85eae7",
-      "path": "code/core/config/src/animations-reanimated.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/config/v5-reanimated entry reaches useRef in code/core/animations-reanimated/src/createAnimations.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4a0d0a21a8d4a8566320c05628dec242a65af4f70f62a575f022b18e05515d73",
-      "path": "code/core/cubic-bezier-animator/src/index.tsx",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/cubic-bezier-animator entry reaches requestAnimationFrame in code/core/cubic-bezier-animator/src/index.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
       "expires": "2027-03-01"
     }
   ]

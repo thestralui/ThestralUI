@@ -1,3 +1,5 @@
+'use client'
+
 import type {
   AnimatedNumberStrategy,
   UniversalAnimatedNumber,
@@ -6,7 +8,7 @@ import type {
   UseAnimatedNumbersStyle,
 } from '@thestralui/web'
 import React from 'react'
-import { unstable_batchedUpdates } from 'react-dom'
+import { batchUpdates } from './batchUpdates'
 
 /**
  * The optional animated-number leaf.
@@ -39,7 +41,7 @@ type CSSAnimatedNumber = UniversalAnimatedNumber<CSSAnimatedNumberInstance>
 function notifyAnimatedNumber(instance: CSSAnimatedNumberInstance, value: number) {
   instance.current = value
   if (instance.listeners.size === 0) return
-  unstable_batchedUpdates(() => {
+  batchUpdates(() => {
     for (const listener of instance.listeners) listener(value)
   })
 }
