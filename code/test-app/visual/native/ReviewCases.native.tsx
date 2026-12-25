@@ -10,13 +10,20 @@ import { Kbd } from '@thestralui/kbd'
 import { Backpack, Check } from '@thestralui/local-icons'
 import { Skeleton } from '@thestralui/skeleton'
 import { useState } from 'react'
-import { DynamicColorIOS, Platform, Text as NativeText, View } from 'react-native'
+import {
+  DynamicColorIOS,
+  Platform,
+  PlatformColor,
+  Text as NativeText,
+  View,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import {
   AlertDialog,
   Anchor,
   Avatar,
   Button,
+  Card,
   Checkbox,
   Circle,
   Collapsible,
@@ -54,7 +61,6 @@ const noop = () => {}
 // These routes deliberately leave the regression and interaction cases alone.
 const cardExamples = {
   ReviewAccordion: 'Accordion',
-  ReviewCard: 'CardElevated',
   ReviewInput: 'Input',
   ReviewListItem: 'ListItem',
   ReviewProgress: 'Progress',
@@ -79,6 +85,7 @@ const reviewNames = [
   'ReviewAvatar',
   'ReviewBadge',
   'ReviewBreadcrumbs',
+  'ReviewCard',
   'ReviewCheckbox',
   'ReviewChip',
   'ReviewCollapsible',
@@ -382,8 +389,23 @@ function Sample({ name }: { name: ReviewName }) {
       return <Checkbox native defaultChecked aria-label="Save" />
     case 'ReviewGlass':
       return <GlassExample />
+    case 'ReviewCard':
+      if (!ios) return <ComponentCard name="CardElevated" />
+      return (
+        <Card native variant="elevated" width={160}>
+          <Card.Header>
+            <Text>Saved trips</Text>
+          </Card.Header>
+        </Card>
+      )
     case 'ReviewSurface':
-      return <Surface native={ios} filled rounded={ios} width={160} height={64} />
+      return ios ? (
+        <Surface native filled rounded width={160} padding={16}>
+          <Text>Trip details</Text>
+        </Surface>
+      ) : (
+        <Surface filled width={160} height={64} />
+      )
     case 'ReviewImage':
       return (
         <Image
@@ -544,32 +566,35 @@ export function ReviewCases({ name }: { name: ReviewName }) {
   const card =
     name in cardExamples ||
     name === 'ReviewCollapsible' ||
+    name === 'ReviewCard' ||
     name === 'ReviewSurface' ||
     (!ios && (name === 'ReviewCheckbox' || name === 'ReviewRadioGroup'))
   const background =
-    full || card
-      ? dark
-        ? card && ios
-          ? '#1c1b1e'
-          : '#000'
-        : '#fff'
-      : ios
+    ios && (name === 'ReviewSurface' || name === 'ReviewCard')
+      ? PlatformColor('systemGroupedBackgroundColor')
+      : full || card
         ? dark
-          ? '#1c1b1e'
-          : '#faf9fb'
-        : dark
-          ? '#141218'
-          : '#fef7ff'
+          ? card && ios
+            ? '#1c1b1e'
+            : '#000'
+          : '#fff'
+        : ios
+          ? dark
+            ? '#1c1b1e'
+            : '#faf9fb'
+          : dark
+            ? '#141218'
+            : '#fef7ff'
   if (name === 'ReviewFastList' || name === 'ReviewScrollView') {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: background }}>
         {name === 'ReviewFastList' ? (
           <FastList
             data={books}
-            style={{ flex: 1, ...(ios && { backgroundColor: dark ? '#000' : '#fff' }) }}
+            style={{ flex: 1 }}
             estimatedItemSize={ios ? 44 : 56}
             ItemSeparatorComponent={null}
-            renderItem={({ item }) => <ListItem native title={item} separator={ios} />}
+            renderItem={({ item }) => <ListItem native title={item} />}
           />
         ) : (
           <ScrollView>
