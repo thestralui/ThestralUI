@@ -7,6 +7,7 @@ import {
   getVariableValue,
   type ColorTokens,
   isWeb,
+  isAndroid,
   styled,
   shouldRenderNativePlatform,
 } from '@thestralui/core'
@@ -112,7 +113,7 @@ function isNumber(value: any): value is number {
 }
 
 function isValidMaxNumber(max: any): max is number {
-  return isNumber(max) && !Number.isNaN(max) && max > 0
+  return isNumber(max) && Number.isFinite(max) && max > 0
 }
 
 function isValidValueNumber(value: any, max: number): value is number {
@@ -238,6 +239,16 @@ const Progress = withStaticProperties(
           )
       }
       const { direction, trackRef } = track
+      // Android stores the reader range as signed integers. Preserve the
+      // authored domain for layout and the spoken value formatter.
+      const scaled = isAndroid && max > 2147483647
+      const readerMax = scaled ? 10000 : max
+      const readerValue =
+        value === null
+          ? undefined
+          : scaled
+            ? Math.round((value / max) * readerMax)
+            : value
       return (
         <ProgressProvider
           rtl={direction === 'rtl'}
@@ -248,9 +259,9 @@ const Progress = withStaticProperties(
         >
           <ProgressFrame
             {...(!isWeb && { accessible: true, direction })}
-            aria-valuemax={max}
+            aria-valuemax={readerMax}
             aria-valuemin={0}
-            aria-valuenow={isNumber(value) ? value : undefined}
+            aria-valuenow={readerValue}
             aria-valuetext={isNumber(value) ? getValueLabel(value, max) : undefined}
             // @ts-ignore
             role="progressbar"
