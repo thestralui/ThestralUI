@@ -104,10 +104,13 @@ function MountedPresentation({
   const [measuredWidth, setMeasuredWidth] = useState(0)
   const [viewport, setViewport] = useState<{ width: number; height: number }>()
   const [measuredHeight, setMeasuredHeight] = useState<number>()
-  // UIKit clamps an unmeasured fit detent to one point. Mount the body for
-  // layout immediately, but present it only after its first size callback.
+  // A standalone presentation can wait for its first fit measurement.
+  // A dialog with a dismissal owner must register the open request now:
+  // UIKit acknowledges a cancelled pre-layout request through onRemoved,
+  // which releases the retained body and returns focus to its trigger.
   const waitingForBody =
     kind === 'dialog' &&
+    !onDismiss &&
     children != null &&
     (!snapPoints || snapPoints[position]?.type === 'fit') &&
     fitHeight == null &&
@@ -255,7 +258,7 @@ function MountedPresentation({
           revision={revision}
           snapPoints={snapPoints ?? (kind === 'dialog' ? [{ type: 'fit' }] : undefined)}
           position={Math.max(0, position)}
-          fitHeight={fitHeight ?? measuredHeight ?? 0}
+          fitHeight={fitHeight ?? measuredHeight ?? (kind === 'dialog' ? undefined : 0)}
           dismissible={dismissible}
           disableDrag={disableDrag}
           anchorID={anchorID}
