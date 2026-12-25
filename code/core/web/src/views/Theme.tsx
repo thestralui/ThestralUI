@@ -47,7 +47,7 @@ const useNativeThemeScope =
     : () => {}
 
 const ActiveTheme = createRefComponent(function ActiveTheme(
-  props: ThemeComponentPropsOnly,
+  props: ThemeComponentPropsOnly & { _isRoot?: typeof React.useId },
   ref
 ) {
   'use no memo'
@@ -67,7 +67,7 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
 
   const { passThrough } = props
 
-  const isRoot = !!props['_isRoot']
+  const isRoot = !!props._isRoot
 
   // pass forThemeView=true so the descendant-cascade effect is installed —
   // <Theme> pushes themeState.id into ThemeStateContext, so children subscribe

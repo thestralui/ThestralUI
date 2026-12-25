@@ -1,7 +1,7 @@
 'use client'
 
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
-import { useId } from 'react'
+import { useId, type ComponentProps } from 'react'
 import { highContrastName } from '../helpers/themes'
 import { useHighContrast } from '../hooks/useHighContrast'
 import { getSetting } from '../config'
@@ -9,6 +9,11 @@ import { useThemeConfig } from '../contexts/ThemeConfigContext'
 import { THEME_CLASSNAME_PREFIX } from '../constants/constants'
 import type { ThemeProviderProps } from '../types'
 import { Theme } from './Theme'
+
+// The provider alone supplies the root marker consumed by ActiveTheme.
+const RootTheme: (
+  props: ComponentProps<typeof Theme> & { _isRoot: typeof useId }
+) => React.ReactNode = Theme
 
 function useNativeTheme(name: ThemeProviderProps['defaultTheme']) {
   const config = useThemeConfig()
@@ -47,13 +52,13 @@ export const ThemeProvider = (props: ThemeProviderProps) => {
   const forceClassName = props.isSubtreeRoot || addThemeClassName === undefined
 
   return (
-    <Theme
+    <RootTheme
       className={props.className}
       name={name}
       forceClassName={forceClassName}
-      {...{ _isRoot: useId }}
+      _isRoot={useId}
     >
       {props.children}
-    </Theme>
+    </RootTheme>
   )
 }
