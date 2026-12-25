@@ -1,5 +1,5 @@
 import type { ReactElement, Ref } from 'react'
-import type { GestureResponderEvent } from '@thestralui/react-native-types'
+import type { GestureResponderEvent, ViewProps } from '@thestralui/react-native-types'
 type InputOption = {
   value: string
   label: string
@@ -42,7 +42,9 @@ export type InputProps = {
   ref?: Ref<any>
   onLayout?: (event: any) => void
   style?: unknown
-  pointerEvents?: 'none'
+  /** Host-only accessibility and responder props must stay out of the serialized configuration. */
+  hostProps?: ViewProps
+  pointerEvents?: ViewProps['pointerEvents']
 }
 
 export function ControlInput(_props: InputProps): ReactElement | null {

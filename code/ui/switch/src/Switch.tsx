@@ -147,6 +147,7 @@ export function createSwitch(createProps: {
         forwardedRef
       )
       const nativeOptions = {
+        rootProps: props,
         ref: forwardedRef,
         id: props.id,
         hasNativeOverrides: nativeProps != null,

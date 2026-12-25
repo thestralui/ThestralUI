@@ -63,6 +63,7 @@ export function ControlInput({
   ref,
   onLayout,
   style,
+  hostProps,
   pointerEvents,
   onChange: listener,
   onPress,
@@ -210,6 +211,7 @@ export function ControlInput({
   }
   return (
     <Host
+      {...hostProps}
       ref={ref}
       testID={
         !android && (radio || checkbox || component === 'Switch') ? undefined : testID

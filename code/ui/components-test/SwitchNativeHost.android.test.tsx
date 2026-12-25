@@ -1,0 +1,1 @@
+import './SwitchNativeHost.native.test'

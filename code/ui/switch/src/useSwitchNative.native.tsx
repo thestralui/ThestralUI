@@ -6,11 +6,18 @@ import {
   useComposedRefs,
   useEvent,
   resolveControl,
+  stylePropsView,
+  getVariableValue,
 } from '@thestralui/core'
 import { registerFocusable } from '@thestralui/focusable'
 import * as React from 'react'
 import { findNodeHandle, Switch as NativeSwitch } from 'react-native'
-import type { LayoutRectangle, SwitchChangeEvent } from '@thestralui/react-native-types'
+import type {
+  LayoutRectangle,
+  SwitchChangeEvent,
+  ViewProps,
+  ViewStyle,
+} from '@thestralui/react-native-types'
 import type { UseSwitchNativeProps } from './types'
 
 // The Material bridge and label activations supply a value without an RN
@@ -42,6 +49,29 @@ function changeEvent(target: number, value: boolean): SwitchChangeEvent {
     isPropagationStopped: () => stopped,
     persist() {},
   }
+}
+
+function nativePointerEvents(value: unknown): ViewProps['pointerEvents'] {
+  if (
+    value === 'none' ||
+    value === 'box-none' ||
+    value === 'box-only' ||
+    value === 'auto'
+  )
+    return value
+}
+
+function hostAttributes(props: object) {
+  const host: Record<string, unknown> = {}
+  for (const [name, value] of Object.entries(props)) {
+    if (
+      /^(accessibility|aria-|importantForAccessibility|accessible$|role$|focusable$|tabIndex$|nextFocus|nativeID$|on(Accessibility|MagicTap|Focus|Blur|Responder|StartShouldSetResponder|MoveShouldSetResponder|Touch|Pointer))/.test(
+        name
+      )
+    )
+      host[name] = value
+  }
+  return host as ViewProps
 }
 
 /**
@@ -83,17 +113,26 @@ export function useSwitchNative(
 
   React.useEffect(() => {
     if (!id) return
-    if (disabled) return
+    if (disabled || (renderNative && !switchRef.current)) return
 
     return registerFocusable(id, {
       focusAndSelect: activateLabel,
-      focus: () => {},
+      focus: () => switchRef.current?.focus?.(),
     })
-  }, [id, disabled, activateLabel])
+  }, [id, disabled, renderNative, activateLabel])
 
   if (renderNative === 'android' || renderNative === 'ios') {
+    const root = props.rootProps
+    const layoutStyle: Record<string, unknown> = {}
+    for (const [name, value] of Object.entries(root ?? {})) {
+      if (name in stylePropsView && name !== 'pointerEvents')
+        layoutStyle[name] = getVariableValue(value)
+    }
     const { hitSlop, onLayout, ...switchProps } = {
+      ...hostAttributes(root ?? {}),
+      pointerEvents: nativePointerEvents(root?.pointerEvents),
       ...nativeProps,
+      style: [layoutStyle, root?.style, nativeProps?.style] as ViewStyle[],
       disabled,
       value: checked,
       onValueChange(next: boolean) {
@@ -156,6 +195,8 @@ export function useSwitchNative(
           <ControlInput
             key={id}
             component="Switch"
+            hostProps={hostAttributes(switchProps)}
+            pointerEvents={switchProps.pointerEvents}
             ref={composedRef}
             disabled={disabled}
             value={!!switchProps.value}
