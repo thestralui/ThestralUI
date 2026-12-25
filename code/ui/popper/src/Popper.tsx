@@ -854,7 +854,7 @@ export const PopperArrow = createRefComponent<ThestralUIElement, PopperArrowProp
     // see PopperContent for why we detect controlled animatePosition before destructuring
     const isAnimatePosControlled = 'animatePosition' in propsIn
     const { scope, animatePosition, transition, ...rest } = propsIn
-    const { offset, size: sizeProp, borderWidth = 0, ...arrowProps } = rest
+    const { offset = 0, size: sizeProp, borderWidth = 0, ...arrowProps } = rest
 
     const context = usePopperContext(scope)
 
@@ -887,7 +887,7 @@ export const PopperArrow = createRefComponent<ThestralUIElement, PopperArrowProp
       y,
       width: vertical ? size * 2 : depth,
       height: vertical ? depth : size * 2,
-      [edge]: -size,
+      [edge]: -size - offset,
       [vertical ? 'left' : 'top']: 0,
     }
     const innerArrowStyle: ViewProps = {
