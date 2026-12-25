@@ -206,6 +206,8 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     let index = options.firstIndex { $0.value == selected }
     switch widget {
     case let field as UITextField:
+      let border: UITextField.BorderStyle = config["inlineLabel"] as? Bool == true ? .none : .roundedRect
+      if field.borderStyle != border { field.borderStyle = border }
       if field.markedTextRange == nil, field.text != selected { field.text = selected }
       field.placeholder = config["placeholder"] as? String
       field.isSecureTextEntry = config["secureTextEntry"] as? Bool == true
@@ -529,7 +531,6 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       return button
     case "text":
       let field = SystemTextEditor()
-      field.borderStyle = .roundedRect
       field.delegate = self
       field.addTarget(self, action: #selector(didChange(_:)), for: .editingChanged)
       return field

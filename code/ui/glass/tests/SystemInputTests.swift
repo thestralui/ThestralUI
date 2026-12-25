@@ -348,7 +348,11 @@ struct SystemInputTests {
     }
     precondition(event() as? String == "Edited")
 
+    host.apply(["kind":"text", "value":"Edited", "placeholder":"Title", "label":"Reminder", "inlineLabel":true])
+    precondition(host.widget === field && field.borderStyle == .none)
+    precondition(field.text == "Edited" && field.placeholder == "Title" && field.accessibilityLabel == "Reminder")
     host.apply(["kind":"text", "value":"Read only", "readOnly":true, "keyboardType":"decimal-pad", "textContentType":"password"])
+    precondition(host.widget === field && field.borderStyle == .roundedRect)
     precondition(field.keyboardType == .decimalPad && field.textContentType == .password && field.isEnabled)
     precondition(field.delegate?.textField?(field, shouldChangeCharactersIn: NSRange(location: 0, length: 0), replacementString: "9") == false)
     host.apply(["kind":"progress", "value":0.75])
