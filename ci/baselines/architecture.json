@@ -529,14 +529,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f39c9389776812642264b5f74f22e70b580cd9150be5eb2e89431d08de836e9c",
-      "path": "code/core/web/src/stylePropParity.test-d.ts",
-      "rule": "S-12",
-      "owner": "thestral-ui",
-      "reason": "The web declaration-parity test compares the exact key union of the internal cssStyleProps table with UnprefixedCSSProperties. The helpers package does not export this table.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "2eb70c454cb9a24bbcba73a1ed0dd6d2290f7692a76d4ed09864c2664d4d9681",
       "path": "code/core/tailwind/package.json",
       "rule": "S-15",
