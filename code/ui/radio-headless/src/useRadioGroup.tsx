@@ -167,9 +167,10 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
   }, [])
 
   useEffect(() => {
-    if (process.env.THESTRALUI_TARGET !== 'native' || !id || isDisabled) return
+    if (process.env.THESTRALUI_TARGET !== 'native' || !id) return
 
     const control = {
+      disabled: isDisabled,
       activate: () => {
         onChange?.(value)
       },

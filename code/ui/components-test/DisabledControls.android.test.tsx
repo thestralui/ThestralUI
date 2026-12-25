@@ -176,3 +176,40 @@ test('disabled fieldsets block form triggers and drawn actions', async () => {
   await act(async () => focusFocusable('drawn'))
   expect(submit).not.toHaveBeenCalled()
 })
+
+test('disabled caption targets remain registered and inert until unmounted', async () => {
+  const warn = vi.spyOn(console, 'warn')
+  const edit = vi.fn()
+  const ids = ['email', 'send', 'alerts', 'subscribed', 'region']
+  try {
+    vi.stubEnv('NODE_ENV', 'development')
+    await render(
+      <Fieldset disabled>
+        <Input id="email" />
+        <Checkbox id="send" onCheckedChange={edit} />
+        <Switch id="alerts" onCheckedChange={edit} />
+        <RadioGroup onValueChange={edit}>
+          <RadioGroup.Item value="yes" id="subscribed" />
+        </RadioGroup>
+        <Select id="region" onOpenChange={edit}>
+          <Select.Trigger />
+        </Select>
+      </Fieldset>
+    )
+    await act(async () => {
+      for (const id of ids) focusFocusable(id)
+    })
+    expect(edit).not.toHaveBeenCalled()
+    expect(
+      warn.mock.calls.filter(([message]) => message === 'No input found for id')
+    ).toEqual([])
+    await render(null)
+    for (const id of ids) {
+      focusFocusable(id)
+      expect(warn).toHaveBeenCalledWith('No input found for id', id)
+    }
+  } finally {
+    vi.unstubAllEnvs()
+    warn.mockRestore()
+  }
+})

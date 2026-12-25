@@ -48,10 +48,11 @@ export const SelectTrigger = createStyledHOC(
     const trigger = React.useRef<React.ComponentRef<typeof SelectTriggerFrame>>(null)
     const { id, requestOpenChange } = itemParentContext
     React.useEffect(() => {
-      if (isWeb || !id || disabled) return
+      if (isWeb || !id) return
       // A native picker never mounts the drawn trigger, so a label must
       // not toggle a second, invisible popup state on its behalf.
       const control = {
+        disabled,
         focus: () => trigger.current?.focus(),
         activate: () =>
           requestOpenChange(

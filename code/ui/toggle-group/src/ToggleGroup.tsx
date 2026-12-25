@@ -151,9 +151,11 @@ const ToggleGroup = withStaticProperties(
       const ref = useComposedRefs(forwardedRef, frame)
       if (!isWeb) {
         React.useEffect(() => {
-          if (!props.id || toggleGroupProps.disabled) return
+          if (!props.id) return
           return registerFocusable(props.id, {
-            focus: () => frame.current?.focus?.(),
+            focus: () => {
+              if (!toggleGroupProps.disabled) frame.current?.focus?.()
+            },
           })
         }, [props.id, toggleGroupProps.disabled])
       }

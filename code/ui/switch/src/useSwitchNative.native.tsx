@@ -113,9 +113,10 @@ export function useSwitchNative(
 
   React.useEffect(() => {
     if (!id) return
-    if (disabled || (renderNative && !switchRef.current)) return
+    if (!disabled && renderNative && !switchRef.current) return
 
     const control = {
+      disabled,
       activate: activateLabel,
       focus: () => switchRef.current?.focus?.(),
     }

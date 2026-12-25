@@ -580,14 +580,14 @@ export const Input = createStyledHOC(
     // Standalone labels use the supplied id. Field.Label and Form use the
     // association's control id, even when the editor has no explicit id.
     React.useEffect(() => {
-      if ((!id && !fieldId) || disabled || field.disabled || hidden) return
+      if ((!id && !fieldId) || hidden) return
       const focus = () => ref.current?.focus?.()
       const focusAndSelect = () => {
         focus()
         const text = rest.value ?? draft.text ?? rest.defaultValue ?? ''
         ref.current?.setSelection?.(0, String(text).length)
       }
-      const target = { focusAndSelect, focus }
+      const target = { focusAndSelect, focus, disabled: disabled || field.disabled }
       const unregister = id ? registerFocusable(id, target) : undefined
       const unlink =
         fieldId && fieldId !== id ? registerFocusable(fieldId, target) : undefined

@@ -128,10 +128,10 @@ const CheckboxComponent = createStyledHOC(
     const mobile = platform === 'ios' || platform === 'android'
 
     React.useEffect(() => {
-      if (process.env.THESTRALUI_TARGET !== 'native' || !props.id || props.disabled)
-        return
+      if (process.env.THESTRALUI_TARGET !== 'native' || !props.id) return
 
       const control = {
+        disabled: props.disabled,
         activate: () => {
           setChecked((value) => (isIndeterminate(value) ? true : !value))
         },
