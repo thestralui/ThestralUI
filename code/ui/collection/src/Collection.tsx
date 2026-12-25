@@ -51,7 +51,7 @@ function createCollection<ItemElement extends ThestralUIElement, ItemData = {}>(
   > = (props) => {
     const { scope, children } = props
     const ref = React.useRef<CollectionElement>(undefined)
-    const itemMap = React.useRef<ContextValue['itemMap']>(new Map()).current
+    const [itemMap] = React.useState<ContextValue['itemMap']>(() => new Map())
     return (
       <CollectionProviderImpl scope={scope} itemMap={itemMap} collectionRef={ref}>
         {children}

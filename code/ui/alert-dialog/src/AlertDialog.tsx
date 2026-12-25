@@ -82,7 +82,8 @@ const AlertDialogTrigger = createStyledHOC(
   NativeAlertDialogTriggerFrame,
   function AlertDialogTrigger(props: AlertDialogTriggerProps, forwardedRef) {
     if (props['__native']) {
-      const { __native, onPress, __onPress, ...rest } = props as any
+      const { onPress, __onPress, ...rest } = props as any
+      delete rest.__native
       return (
         <NativeAlertDialogTriggerFrame
           role="button"
@@ -417,24 +418,21 @@ function RegisteredDescriptionWarning({ contentRef }: DescriptionWarningProps) {
 }
 
 const DescriptionWarning: React.FC<DescriptionWarningProps> = ({ contentRef }) => {
-  if (process.env.NODE_ENV === 'development') {
-    React.useEffect(() => {
-      if (!isWeb) return
-      const hasDescription = document.getElementById(
-        // @ts-ignore
-        contentRef.current?.getAttribute('aria-describedby')
-      )
-      if (!hasDescription) {
-        console.warn(`\`${CONTENT_NAME}\` requires a description for the component to be accessible for screen reader users.
+  React.useEffect(() => {
+    if (!isWeb || process.env.NODE_ENV !== 'development') return
+    const node = contentRef.current
+    const id = node instanceof HTMLElement ? node.getAttribute('aria-describedby') : null
+    const hasDescription = id && document.getElementById(id)
+    if (!hasDescription) {
+      console.warn(`\`${CONTENT_NAME}\` requires a description for the component to be accessible for screen reader users.
   
         You can add a description to the \`${CONTENT_NAME}\` by passing a \`${DESCRIPTION_NAME}\` component as a child, which also benefits sighted users by adding visible context to the dialog.
         
         Alternatively, you can use your own component as a description by assigning it an \`id\` and passing the same value to the \`aria-describedby\` prop in \`${CONTENT_NAME}\`. If the description is confusing or duplicative for sighted users, you can use the \`@radix-ui/react-visually-hidden\` primitive as a wrapper around your description component.
         
         For more information, see https://github.com/roopism/thestralUI`)
-      }
-    }, [contentRef])
-  }
+    }
+  }, [contentRef])
 
   return null
 }

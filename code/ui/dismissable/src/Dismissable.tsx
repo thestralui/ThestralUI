@@ -72,18 +72,20 @@ export function debugDismissableLayers(): HTMLElement[] {
  * uses module-level globals, not React context, so works anywhere in tree
  */
 export function useHasDismissableLayers(): boolean {
-  const [count, setCount] = React.useState(() => globalLayers.size)
+  return (
+    React.useSyncExternalStore(
+      subscribeToLayerChanges,
+      getDismissableLayerCount,
+      getDismissableLayerCount
+    ) > 0
+  )
+}
 
-  React.useEffect(() => {
-    setCount(globalLayers.size)
-    const update = () => setCount(globalLayers.size)
-    layerChangeListeners.add(update)
-    return () => {
-      layerChangeListeners.delete(update)
-    }
-  }, [])
-
-  return count > 0
+function subscribeToLayerChanges(listener: () => void) {
+  layerChangeListeners.add(listener)
+  return () => {
+    layerChangeListeners.delete(listener)
+  }
 }
 
 const DismissableContext = React.createContext({
@@ -177,8 +179,11 @@ const Dismissable = createRefComponent<
   const context = React.useContext(DismissableContext)
   const [node, setNode] = React.useState<HTMLElement | null>(null)
   const [, force] = React.useState({})
-  const composedRefs = useComposedRefs(forwardedRef, (node: HTMLElement | null) =>
-    setNode(node)
+  const composedRefs = useComposedRefs<HTMLElement | null>(forwardedRef, setNode)
+  const attachLayer = React.useCallback(
+    (host: ThestralUIElement | null) =>
+      composedRefs(host instanceof HTMLElement ? host : null),
+    [composedRefs]
   )
   const layers = Array.from(context.layers)
 
@@ -326,8 +331,7 @@ const Dismissable = createRefComponent<
   return (
     <Comp
       {...layerProps}
-      // @ts-ignore
-      ref={composedRefs}
+      ref={attachLayer}
       {...(!asChild && {
         display: 'contents',
       })}

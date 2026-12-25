@@ -271,10 +271,9 @@ const CollapsibleContent = createStyledHOC(
       onExitComplete,
       presenceAffectsLayout,
       children,
-      // @ts-expect-error
       __scopeCollapsible,
       ...contentProps
-    } = props
+    }: ScopedProps<typeof props> = props
     const context = useCollapsibleContext(__scopeCollapsible)
 
     const defaultId = React.useId()
