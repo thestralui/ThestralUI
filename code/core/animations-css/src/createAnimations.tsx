@@ -1,6 +1,7 @@
 import {
   entryToCSS,
   forAnimationState,
+  getMaxDurationMs,
   hasTransition,
   resolveTransition,
   toCSSTransition,
@@ -20,27 +21,47 @@ const hasRAF = typeof requestAnimationFrame !== 'undefined'
 function waitForAnimations(
   node: HTMLElement,
   onFinish: (finished: boolean) => void,
-  transitionsOnly = false
+  exitDurationMs?: number
 ) {
   let wait: { node: HTMLElement; onFinish: typeof onFinish } | undefined = {
     node,
     onFinish,
   }
   let frame: number | undefined
+  let deadline: Promise<void> | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
   const finish = (value: boolean) => {
+    clearTimeout(timer)
     const callback = wait?.onFinish
     wait = undefined
     callback?.(value)
   }
+  const shouldWait = (animation: Animation) => {
+    if (exitDurationMs === undefined || 'transitionProperty' in animation) return true
+    // A host can run an independent keyframe loop alongside its exit.
+    // Honor finite effects only when they fit the authored transition.
+    const end = animation.effect?.getComputedTiming().endTime
+    return (
+      animation.playState === 'running' &&
+      typeof end === 'number' &&
+      Number.isFinite(end) &&
+      end / Math.abs(animation.playbackRate) <= exitDurationMs
+    )
+  }
+  const completion = (animation: Animation) => {
+    if (exitDurationMs === undefined || 'transitionProperty' in animation)
+      return animation.finished
+    // A previously running WAAPI animation can pause or slow down at any time.
+    deadline ??= new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, exitDurationMs)
+    })
+    return Promise.race([animation.finished, deadline])
+  }
   const check = () => {
     frame = undefined
-    // Only CSS transitions belong to this driver. Keyframes and WAAPI
-    // animations on the same node can continue indefinitely.
-    const animations = wait?.node
-      .getAnimations()
-      .filter((animation) => !transitionsOnly || 'transitionProperty' in animation)
+    const animations = wait?.node.getAnimations().filter(shouldWait)
     if (!animations?.length) return finish(true)
-    Promise.all(animations.map((animation) => animation.finished)).then(
+    Promise.all(animations.map(completion)).then(
       () => finish(true),
       () => {
         if (!wait) return
@@ -49,7 +70,7 @@ function waitForAnimations(
             .getAnimations()
             .some(
               (animation) =>
-                (!transitionsOnly || 'transitionProperty' in animation) &&
+                shouldWait(animation) &&
                 (animation.playState === 'running' || animation.pending)
             )
         )
@@ -62,6 +83,7 @@ function waitForAnimations(
   else if (hasRAF) frame = requestAnimationFrame(check)
   else queueMicrotask(check)
   return () => {
+    clearTimeout(timer)
     if (frame !== undefined) cancelAnimationFrame(frame)
     frame = undefined
     wait = undefined
@@ -412,10 +434,13 @@ export function createAnimations<A extends AnimationsConfig>(
           })
         }
 
-        // wait for the browser's concrete animations. this covers `all`,
-        // transform aliases and delays without
-        // guessing property names or maintaining a duration timer.
-        const cancelWait = waitForAnimations(node, completeExit, true)
+        // Browser transitions own their completion. Only concurrent effects
+        // are limited to the configured exit duration.
+        const cancelWait = waitForAnimations(
+          node,
+          completeExit,
+          getMaxDurationMs(resolved)
+        )
 
         return () => {
           cancelWait()
