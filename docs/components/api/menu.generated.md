@@ -85,7 +85,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 | Property | Type |
 | --- | --- |
 | `textValue?` | `string \| undefined` |
-| Excluded inherited properties | `dir`, `onLayout`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onTextLayout` |
+| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
 
 ## `@thestralui/menu:Menu.Item`, `@thestralui/ui:Menu.Item`, `thestralui:Menu.Item`
 
@@ -139,6 +139,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `destructive?` | `boolean \| undefined` |
+| `hidden?` | `boolean \| undefined` |
 | `onSelect?` | `((event: Event) => void) \| undefined` |
 | `preventCloseOnSelect?` | `boolean \| undefined` |
 | `scope?` | `string \| undefined` |
@@ -222,7 +223,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
-| Excluded inherited properties | `dir`, `onLayout`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onTextLayout` |
+| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
 
 ## `@thestralui/menu:Menu.ItemIcon`, `@thestralui/ui:Menu.ItemIcon`, `thestralui:Menu.ItemIcon`
 
@@ -312,7 +313,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `inlist?` | `any` |
 | `inputMode?` | `"search" \| "none" \| "text" \| "email" \| "tel" \| "url" \| "numeric" \| "decimal" \| undefined` |
 | `internal_analyticTag?` | `string \| undefined` |
-| `ios?` | `({ name: SFSymbols7_0; weight?: "black" \| "medium" \| "thin" \| "light" \| "bold" \| "regular" \| "semibold" \| "heavy" \| "ultraLight" \| undefined; scale?: "small" \| "medium" \| "large" \| undefined; hierarchicalColor?: string \| undefined; paletteColors?: string[] \| undefined; } & { style?: { tint?: string \| undefined; } \| undefined; lazy?: boolean \| undefined; }) \| undefined` |
+| `ios?` | `{ style?: { tint?: string \| undefined; } \| undefined; lazy?: boolean \| undefined; } \| undefined` |
 | `is?` | `string \| undefined` |
 | `itemID?` | `string \| undefined` |
 | `itemProp?` | `string \| undefined` |
@@ -520,6 +521,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `spellCheck?` | `Booleanish \| undefined` |
 | `src?` | `string \| number \| undefined` |
 | `srcSet?` | `string \| undefined` |
+| `style?` | `false \| void \| "" \| ViewStyle \| StylePiece \| CSSProperties \| (CSSProperties & ViewStyle) \| RegisteredStyle<LooseCombinedObjects<CSSProperties, ViewStyle>> \| readonly StyleProp<LooseCombinedObjects<CSSProperties, ViewStyle>>[] \| Readonly<Partial<ImageStyle>> \| readonly StyleProp<Readonly<Partial<ImageStyle>>>[] \| null \| undefined` |
 | `suppressContentEditableWarning?` | `boolean \| undefined` |
 | `suppressHydrationWarning?` | `boolean \| undefined` |
 | `tabIndex?` | `number \| undefined` |

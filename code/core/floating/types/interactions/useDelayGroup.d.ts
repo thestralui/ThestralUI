@@ -3,7 +3,7 @@ import type { Delay, FloatingInteractionContext } from './types.js';
 type DelayGroupContextValue = {
     currentId: string | null | undefined;
     setCurrentId: (id: string | null | undefined) => void;
-    isGrouped: boolean;
+    isGrouped?: boolean;
     releaseId?: (id: string) => void;
     delay: Delay;
     timeoutMs: number;

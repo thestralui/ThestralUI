@@ -630,6 +630,7 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
     undefined
   )
   const prevOpenRef = React.useRef(open)
+  const closeRunning = React.useRef(false)
 
   if (prevOpenRef.current !== open) {
     prevOpenRef.current = open
@@ -691,10 +692,14 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
     if (naturalHeight != null && naturalHeight >= 0) recordContentHeight(naturalHeight)
   })
 
-  // A transition can be disabled while the panel is closing.
+  // Native drivers report update starts in their child layout effects. A
+  // transition can be present but have no matching property to animate.
   useIsomorphicLayoutEffect(() => {
-    if (open || !contentPresent || pinned) return
-    if (!canAnimate) setContentPresent(false)
+    if (open || !contentPresent || pinned) {
+      closeRunning.current = false
+      return
+    }
+    if (!canAnimate || (!isWeb && !closeRunning.current)) setContentPresent(false)
   }, [open, contentPresent, pinned, canAnimate])
 
   const minHeight = pinnedHeight ?? (open ? contentHeight : 0)
@@ -732,16 +737,17 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
         }
       }}
       onTransition={(event) => {
-        // Web drivers cancel the pinning update when the actual close starts.
-        // On native a canceled update may be the last callback we receive.
-        if (
-          event.phase === 'end' &&
-          event.cause === 'update' &&
-          (event.finished || !isWeb) &&
-          !prevOpenRef.current &&
-          !pinned
-        ) {
-          setContentPresent(false)
+        if (event.cause !== 'update' || prevOpenRef.current || pinned) return
+        closeRunning.current = event.phase === 'start'
+        if (event.phase === 'end') {
+          if (event.finished) setContentPresent(false)
+          else if (!isWeb) {
+            // A superseded update ends immediately before its replacement
+            // starts. Retain the body if that replacement owns the close.
+            queueMicrotask(() => {
+              if (!prevOpenRef.current && !closeRunning.current) setContentPresent(false)
+            })
+          }
         }
       }}
     >

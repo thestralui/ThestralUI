@@ -1,21 +1,16 @@
 import { type GetProps, styled } from '@thestralui/web'
 import { Input } from './Input'
-import { defaultStyles, resolveTextAreaSize } from './shared'
+import { resolveTextAreaSize, textAreaDefaults } from './shared'
 
 /**
  * A web-aligned textarea component (multi-line input).
  * @see — Docs https://github.com/roopism/thestralUI
  */
 const TextAreaFrame = styled(Input, {
-  displayName: 'TextArea',
   render: 'textarea',
-
-  // this attribute fixes firefox newline issue
-  // @ts-ignore
+  // Preserve newlines when editing in Firefox.
   whiteSpace: 'pre-wrap',
-  height: 'auto',
-  ...defaultStyles,
-  rows: 3,
+  ...textAreaDefaults,
 })
 
 export const TextArea = TextAreaFrame.resolve(resolveTextAreaSize)

@@ -71,7 +71,13 @@ export const Surface = forwardRef<GetRef<typeof SurfaceFrame>, SurfaceProps>(
     const raised = level && level !== 1 ? (`level${level}` as const) : undefined
     return (
       <Theme name={raised} passThrough={!raised}>
-        {fill && !raised ? <BodyTextProvider surface>{frame}</BodyTextProvider> : frame}
+        {fill ? (
+          <BodyTextProvider surface passThrough={!!raised}>
+            {frame}
+          </BodyTextProvider>
+        ) : (
+          frame
+        )}
       </Theme>
     )
   }

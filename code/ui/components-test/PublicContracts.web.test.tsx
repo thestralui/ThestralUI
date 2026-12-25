@@ -6,8 +6,14 @@ import {
   View,
   resolveSizing,
 } from '@thestralui/core'
+import { Slot } from '@thestralui/web'
+import {
+  useRadioGroup,
+  useRadioGroupItem,
+  type RadioGroupContextValue,
+} from '@thestralui/radio-headless'
 import { createCollection } from '@thestralui/collection'
-import { Input } from '@thestralui/input'
+import { Input, TextArea } from '@thestralui/input'
 import { createSwitch } from '@thestralui/switch'
 import { useTab, useTabsList } from '@thestralui/tabs-headless'
 import { Square, getShapeSize } from '@thestralui/shapes'
@@ -15,7 +21,7 @@ import { wrapChildrenInText } from '@thestralui/text'
 import { Spinner } from '@thestralui/spinner'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { isValidElement, type ReactNode } from 'react'
+import { createContext, isValidElement, type ReactNode } from 'react'
 
 const config = createThestralUI(defaultConfig)
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -43,6 +49,14 @@ test('ordinary frame and thumb functions render and toggle without a staticConfi
   fireEvent.click(toggle)
   expect(toggle).toHaveAttribute('aria-checked', 'true')
   expect(Frame).not.toHaveProperty('staticConfig')
+})
+
+test('TextArea preserves multi-line editing even with one visible row', () => {
+  const page = render(<TextArea rows={1} defaultValue={'one\ntwo'} />, { wrapper })
+  const field = page.getByRole('textbox')
+  expect(field.tagName).toBe('TEXTAREA')
+  expect(field).toHaveAttribute('rows', '1')
+  expect(field).toHaveValue('one\ntwo')
 })
 
 test('rows switches Input to a textarea and keeps selection on its new host', () => {
@@ -78,6 +92,39 @@ test('Collection.Slot forwards names, styles and composed events', () => {
   fireEvent.click(button)
   expect(click).toHaveBeenCalledOnce()
   expect(child).toHaveBeenCalledOnce()
+})
+
+test('the headless radio example maps a DOM button click to selection through Slot', () => {
+  const Group = createContext<RadioGroupContextValue>({})
+  const change = vi.fn()
+  function Item() {
+    const { frameAttrs } = useRadioGroupItem({ radioGroupContext: Group, value: 'B' })
+    return (
+      <Slot {...frameAttrs}>
+        <button type="button">Second</button>
+      </Slot>
+    )
+  }
+  function Example() {
+    const { providerValue, frameAttrs } = useRadioGroup({
+      orientation: 'vertical',
+      defaultValue: 'A',
+      onValueChange: change,
+    })
+    return (
+      <Group.Provider value={providerValue}>
+        <div {...frameAttrs}>
+          <Item />
+        </div>
+      </Group.Provider>
+    )
+  }
+  const page = render(<Example />, { wrapper })
+  const radio = page.getByRole('radio', { name: 'Second' })
+  expect(radio).toHaveAttribute('aria-checked', 'false')
+  fireEvent.click(radio)
+  expect(change).toHaveBeenCalledExactlyOnceWith('B')
+  expect(radio).toHaveAttribute('aria-checked', 'true')
 })
 
 test('headless tabs expose one tab stop and skip disabled peers on arrows, Home and End', () => {

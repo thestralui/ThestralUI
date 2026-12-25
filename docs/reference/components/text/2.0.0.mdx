@@ -224,6 +224,8 @@ Extends Text with the `size` prop for theme-aware font sizing.
 
 <PropsTable
   data={[
+    { name: 'onLayout', type: 'OnLayout', description: 'Runs when the text first lays out or its position or size changes.' },
+    { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
@@ -266,6 +268,8 @@ Extends SizableText with semantic defaults. Renders as `<p>` on web, uses theme 
 
 <PropsTable
   data={[
+    { name: 'onLayout', type: 'OnLayout', description: 'Runs when the text first lays out or its position or size changes.' },
+    { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },

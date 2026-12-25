@@ -6,6 +6,9 @@ StackZIndexContext = StackZIndexContext: ({ children, zIndex, }: {
     zIndex?: number;
 }) => import("react").JSX.Element
 StackZIndexProp = export type StackZIndexProp = boolean | number | 'global';
+StackZIndexRoot = export declare function StackZIndexRoot({ children }: {
+    children: React.ReactNode;
+}): import("react").JSX.Element;
 ZIndexHardcodedContext = ZIndexHardcodedContext: import("react").Context<number | undefined>
 ZIndexStackContext = ZIndexStackContext: import("react").Context<number>
 useStackedZIndex = useStackedZIndex: (props: {

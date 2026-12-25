@@ -3233,35 +3233,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "27b6a687678a6fd6efa0422406d21f214541617d94cb5f28e4e96473e0daa069",
-      "path": "code/core/react-native-use-responder-events/src/ResponderSystem.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'domEvent' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "2b15b9ed90ae03cd54f90964dc5fec77c04ce3c6a1a103bb6e557b5420372958",
       "path": "code/core/react-native-use-responder-events/src/ResponderSystem.ts",
       "rule": "TS7006",
       "owner": "thestral-ui",
       "reason": "Existing package input requires strict migration. Parameter 'id' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "81f9c7a470e3d8903669159e7b52a16456dd39c2b69e6b74c2dab224fd508adc",
-      "path": "code/core/react-native-use-responder-events/src/ResponderSystem.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'eventPaths' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8aa9805df23d18e500a0eac186d1bddb32a9d9ca00d7fb5516192b84e77212a9",
-      "path": "code/core/react-native-use-responder-events/src/ResponderSystem.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'responderEvent' implicitly has an 'any' type.",
       "expires": "2027-03-01"
     },
     {
@@ -11161,14 +11137,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "11ed84d5f22f4eb3b7f3c9e83c1aeeec31f9430434b973caf2fc0e0bc01e544b",
-      "path": "code/core/web/src/hooks/useComponentState.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5e5565c2e4cf196eef62737cd87cbbd6030746f4b2e009cb70d1416077545b64",
       "path": "code/core/web/src/hooks/useComponentState.ts",
       "rule": "TS7053",
@@ -16750,70 +16718,6 @@
       "rule": "TS7006",
       "owner": "thestral-ui",
       "reason": "Existing package input requires strict migration. Parameter 'children' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "10fbd4d246db345dae149af235b66d5eb0fba8f0473a90feeed0231782cf0873",
-      "path": "code/ui/react-native-web/src/Dimensions.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"change\"' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1b9dbff650ba092a5910af30d8cd9e63aea66917b91716fb94467f31024f4ae3",
-      "path": "code/ui/react-native-web/src/Dimensions.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"change\"' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3c2ea844863dfb567b21799f6b75a61f2103b9920c3c6a5bdcf7bf1dccbd430a",
-      "path": "code/ui/react-native-web/src/Dimensions.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"change\"' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6173117253a0fba60eeed2a21901454db5bb4a6a4f096e8af13c26093635afa0",
-      "path": "code/ui/react-native-web/src/Dimensions.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"change\"' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6811506cebbd0d773321a7016448eabfc42d996964a0390074131784a9fc54b6",
-      "path": "code/ui/react-native-web/src/Dimensions.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"change\"' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8b04902448cae59b1490436774f46fa9807d151e9c4997e7a9f8269e9eaa8fc9",
-      "path": "code/ui/react-native-web/src/Dimensions.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"change\"' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "97b248e35868c527ce461c65785ad1f36eaa6101d02a2cb7badd0ee981a1c486",
-      "path": "code/ui/react-native-web/src/Dimensions.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"change\"' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9a8b79e32903e664534eedce299e7a01bc19bc17389f328c7fafd7e09e5a94d7",
-      "path": "code/ui/react-native-web/src/Dimensions.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"change\"' can't be used to index type '{}'.",
       "expires": "2027-03-01"
     },
     {

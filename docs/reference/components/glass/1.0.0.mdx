@@ -105,7 +105,7 @@ positioned under sibling content and for a painted parent around interactive gla
 
 ## Performance rules
 
-Every Glass is its own GPU blur or sample pass, so keep the count low.
+On platforms with blur, each Glass can require its own GPU pass. Keep the count low.
 
 - For a list on a glass surface, mount the list inside one Glass. For a few
   neighboring glass controls, use `Glass.Group`.
@@ -279,6 +279,9 @@ Give each sibling a stable `id`. An action accepts `state` values of
 A `submenu` reveals another level. A `deferred` element calls its `load`
 function when UIKit requests the contents, or when its drawn level opens.
 The loader may return an array or a promise of more menu items.
+A drawn menu reloads when the `load` function changes. If loading updates
+parent state, use `useCallback` with the data source as a dependency so
+progress updates don’t start another request.
 
 ```tsx
 <GlassButton

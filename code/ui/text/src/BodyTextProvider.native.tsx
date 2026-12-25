@@ -106,9 +106,11 @@ export function plainSystemLabel(
 export function BodyTextProvider({
   children,
   surface = false,
+  passThrough,
 }: {
   children?: ReactNode
   surface?: boolean
+  passThrough?: boolean
 }) {
   const dark = useThemeScheme() === 'dark'
   const value = useMemo(() => {
@@ -122,7 +124,9 @@ export function BodyTextProvider({
     )
   }, [dark, surface])
   const Context = hooks.textStyle?.Context
-  return Context ? <Context value={value}>{children}</Context> : children
+  if (!Context) return children
+  // Raised surfaces inherit the surrounding body style without reparenting editors.
+  return <Context value={passThrough ? use(Context) : value}>{children}</Context>
 }
 
 export function useBodyTextStyle() {

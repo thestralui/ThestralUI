@@ -4164,6 +4164,11 @@
       "accept": "Boolean(1)",
       "reject": "Symbol()"
     },
+    "StackZIndexRoot": {
+      "prop": "children",
+      "accept": "\"Overlay\"",
+      "reject": "Symbol()"
+    },
     "ZIndexHardcodedContext": {
       "prop": "value",
       "accept": "Number(1)",

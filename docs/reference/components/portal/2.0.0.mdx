@@ -128,19 +128,31 @@ elements.
 Import `Theme` and `useThemeName` from `thestralui`. Capture the current name and your context value in the component that renders the sheet.
 
 ```tsx
-const themeName = useThemeName()
-const myValue = useContext(MyContext)
+import { createContext, useContext } from 'react'
+import { Sheet, Text, Theme, useThemeName } from 'thestralui'
 
-<Sheet>
-  <Sheet.Container>
-    <Sheet.Background />
-    <Theme name={themeName}>
-      <MyContext.Provider value={myValue}>
-        {/* content that needs context */}
-      </MyContext.Provider>
-    </Theme>
-  </Sheet.Container>
-</Sheet>
+const UserContext = createContext('Guest')
+
+export function ProfileSheet() {
+  const themeName = useThemeName()
+  const user = useContext(UserContext)
+  return (
+    <Sheet>
+      <Sheet.Container>
+        <Sheet.Background />
+        <Theme name={themeName}>
+          <UserContext.Provider value={user}>
+            <Profile />
+          </UserContext.Provider>
+        </Theme>
+      </Sheet.Container>
+    </Sheet>
+  )
+}
+
+function Profile() {
+  return <Text>{useContext(UserContext)}</Text>
+}
 ```
 
 This is more verbose and error-prone as you need to remember to re-propagate

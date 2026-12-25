@@ -231,6 +231,7 @@ Contains all the parts of a collapsible section.
 
 <PropsTable
   data={[
+    { name: '__scopeAccordion', type: 'string', description: 'Internal context scope shared by the accordion parts. Leave this unset for ordinary use.' },
     {
       name: 'dir',
       type: '"ltr" | "rtl"',
@@ -286,6 +287,7 @@ Wraps an `Accordion.Trigger`. Use the `asChild` prop to update it to the appropr
 
 <PropsTable
   data={[
+    { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
     {
       name: 'onLayout',
       type: 'OnLayout',
@@ -361,6 +363,7 @@ Contains the collapsible content for an item.
 
 <PropsTable
   data={[
+    { name: 'present', type: 'boolean', description: 'Reserved for presence handling. Control expansion with the accordion value.' },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },

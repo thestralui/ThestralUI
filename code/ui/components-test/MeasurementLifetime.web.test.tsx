@@ -33,10 +33,18 @@ test('portals retain the originating font language and follow changes', () => {
   expect(view.getByText('Portaled').closest('.t_lang-body-es')).toBeTruthy()
 })
 
-test('unbound Dimensions subscriptions remove safely and publish immutable snapshots', () => {
+test('unbound Dimensions subscriptions remove safely', () => {
   const change = vi.fn()
   const { addEventListener } = Dimensions
   const subscription = addEventListener('change', change)
+  subscription.remove()
+  window.dispatchEvent(new Event('resize'))
+  expect(change).not.toHaveBeenCalled()
+})
+
+test('Dimensions publishes immutable snapshots', () => {
+  const change = vi.fn()
+  const subscription = Dimensions.addEventListener('change', change)
   const width = vi
     .spyOn(document.documentElement, 'clientWidth', 'get')
     .mockReturnValue(400)
@@ -82,13 +90,17 @@ test('changing gradient colors updates one inline paint and invalid colors disca
   const view = render(scene('red'))
   const fill = view.getByTestId('grad').firstElementChild as HTMLElement
   const before = fill.className
+  const red = fill.style.backgroundImage
   expect(fill.style.backgroundImage).toContain('20%')
   view.rerender(scene('green'))
   expect(fill.className).toBe(before)
+  expect(fill.style.backgroundImage).not.toBe(red)
   expect(fill.style.backgroundImage).toContain('70%')
   view.rerender(scene(''))
   expect(error).toHaveBeenCalledWith(expect.stringContaining('invalid color'))
+  expect(fill.style.backgroundImage).toContain('linear-gradient')
   expect(fill.style.backgroundImage).not.toContain('20%')
+  expect(fill.style.backgroundImage).not.toContain('70%')
 })
 test('a recycled drawn button closes the menu before showing a new record', () => {
   const scene = (id: string) => (

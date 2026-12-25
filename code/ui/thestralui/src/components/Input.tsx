@@ -8,6 +8,8 @@ import {
   createStyledHOC,
   resolveSizing,
   type GetProps,
+  type ThestralUIComponent,
+  type Variable,
   isWeb as runtimeIsWeb,
   shouldRenderNativePlatform,
   styled,
@@ -22,6 +24,18 @@ const isWeb =
   (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
 export type InputSize = ComponentSize | boolean
+
+// Keep the dependency on the platform entry in the emitted declaration.
+// Inferring the skin directly would bake the web editor's events into native builds.
+type Field = typeof UiInput.__tama
+type SizedField = ThestralUIComponent<
+  Field[0],
+  Field[1],
+  Field[2],
+  Field[3],
+  { size?: InputSize },
+  Field[5]
+>
 
 const fieldSize = styled.dynamic<InputSize>((value, env) => {
   const preset = resolveSizing(value, env)
@@ -80,7 +94,8 @@ const InputFrame = styled(UiInput, {
   for (const key in props) {
     if (customFieldBox.test(key)) return
   }
-  const inset = env.tokens.space[env.sizing.sizes.xs.paddingBlock]?.variable
+  const space: Readonly<Record<string, Variable | undefined>> = env.tokens.space
+  const inset = space[env.sizing.sizes.xs.paddingBlock]?.variable
   if (inset) return { maxBlockSize: `calc(1lh + 2 * ${inset} + 2px)` }
 })
 
@@ -91,7 +106,7 @@ const TextAreaFrame = styled(UiTextArea, {
 })
 
 // v5 provides field subthemes. Other configs can inherit the parent theme.
-export const Input = createStyledHOC(InputFrame, function Input(props, ref) {
+export const Input: SizedField = createStyledHOC(InputFrame, function Input(props, ref) {
   if (!isWeb && shouldRenderNativePlatform(props.native))
     return <UiInput {...props} ref={ref} />
   return (
@@ -101,15 +116,18 @@ export const Input = createStyledHOC(InputFrame, function Input(props, ref) {
   )
 })
 
-export const TextArea = createStyledHOC(TextAreaFrame, function TextArea(props, ref) {
-  if (!isWeb && shouldRenderNativePlatform(props.native))
-    return <UiTextArea {...props} ref={ref} />
-  return (
-    <Theme name={'TextArea' as ThemeName}>
-      <TextAreaFrame ref={ref} {...props} />
-    </Theme>
-  )
-})
+export const TextArea: SizedField = createStyledHOC(
+  TextAreaFrame,
+  function TextArea(props, ref) {
+    if (!isWeb && shouldRenderNativePlatform(props.native))
+      return <UiTextArea {...props} ref={ref} />
+    return (
+      <Theme name={'TextArea' as ThemeName}>
+        <TextAreaFrame ref={ref} {...props} />
+      </Theme>
+    )
+  }
+)
 
 export type InputProps = GetProps<typeof Input>
 export type TextAreaProps = GetProps<typeof TextArea>

@@ -28,7 +28,6 @@
 | `disableRemoveScroll?` | `boolean \| undefined` |
 | `dismissOnOverlayPress?` | `boolean \| undefined` |
 | `dismissOnSnapToBottom?` | `boolean \| undefined` |
-| `handleDisableScroll?` | `boolean \| undefined` |
 | `modal?` | `boolean \| undefined` |
 | `moveOnKeyboardChange?` | `boolean \| undefined` |
 | `native?` | `boolean \| SheetNativePlatforms[] \| undefined` |
@@ -64,7 +63,6 @@
 | `disableRemoveScroll?` | `boolean \| undefined` |
 | `dismissOnOverlayPress?` | `boolean \| undefined` |
 | `dismissOnSnapToBottom?` | `boolean \| undefined` |
-| `handleDisableScroll?` | `boolean \| undefined` |
 | `modal?` | `boolean \| undefined` |
 | `moveOnKeyboardChange?` | `boolean \| undefined` |
 | `native?` | `boolean \| SheetNativePlatforms[] \| undefined` |

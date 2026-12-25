@@ -165,10 +165,10 @@ See the [Floating UI docs](https://floating-ui.com/docs/floatingdelaygroup) for 
   data={[
     {
       name: 'delay',
-      type: 'number | { open?: number; close?: number }',
+      type: 'Delay',
       default: 0,
       required: false,
-      description: `The delay to use for the group.`,
+      description: `A delay in milliseconds or an object with separate open and close delays.`,
     },
     {
       name: 'timeoutMs',

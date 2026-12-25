@@ -15,13 +15,15 @@ package: core
 ## Usage
 
 ```tsx
-import { Dialog, MessageProvider } from 'thestralui'
+import { Button, Dialog, MessageProvider } from 'thestralui'
 
 export function FrenchCloseButton() {
   return (
     <MessageProvider messages={{ 'dialog.close': 'Fermer' }}>
       <Dialog>
-        <Dialog.Trigger>Ouvrir</Dialog.Trigger>
+        <Dialog.Trigger asChild>
+          <Button>Ouvrir</Button>
+        </Dialog.Trigger>
         <Dialog.Portal>
           <Dialog.Content>
             <Dialog.Title>Paramètres</Dialog.Title>

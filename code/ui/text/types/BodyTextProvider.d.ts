@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 export declare function BodyTextProvider({ children, }: {
     children?: ReactNode;
     surface?: boolean;
+    passThrough?: boolean;
 }): ReactNode;
 export declare function plainSystemLabel(_props: Record<string, any>, _typography?: 'body' | 'bodyLarge' | 'link', _href?: string): ReactNode;
 export declare function useBodyTextStyle(): {

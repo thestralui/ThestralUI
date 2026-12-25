@@ -1,5 +1,5 @@
 export * from './ScrollView.native'
-export type { ScrollView as ScrollViewRef } from './ScrollView.native'
+export type ScrollViewRef = import('./ScrollView.native').ScrollView
 export type {
   ScrollViewMethods,
   WebScrollEvent,

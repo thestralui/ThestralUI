@@ -1,5 +1,5 @@
 import { PortalProvider } from '@thestralui/portal'
-import { useStackedZIndex } from '@thestralui/z-index-stack'
+import { StackZIndexRoot, useStackedZIndex } from '@thestralui/z-index-stack'
 import { act, cleanup, render } from '@testing-library/react'
 import { Activity } from 'react'
 import { hydrateRoot } from 'react-dom/client'
@@ -22,6 +22,21 @@ function layers(container: HTMLElement) {
     (layer) => Number(layer.style.zIndex)
   )
 }
+
+test('StackZIndexRoot isolates sibling overlays from a second root', () => {
+  const view = render(
+    <>
+      <StackZIndexRoot>
+        <Overlay />
+        <Overlay />
+      </StackZIndexRoot>
+      <StackZIndexRoot>
+        <Overlay />
+      </StackZIndexRoot>
+    </>
+  )
+  expect(layers(view.container)).toEqual([5001, 5002, 5001])
+})
 
 test('independent portal roots start at the same rank', () => {
   const root = () =>

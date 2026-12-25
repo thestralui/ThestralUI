@@ -64,9 +64,30 @@ test('an unscoped trigger submits its named form', () => {
   expect(submit).toHaveBeenCalledOnce()
 })
 
-test.each(['single', 'multiple'] as const)(
-  'named %s toggles apply queued presses to the latest selection',
-  (type) => {
+test('an explicitly scoped custom toggle inherits its group color', () => {
+  function Caption() {
+    return <span>{useToggleGroupItem().color}</span>
+  }
+  const view = render(
+    wrap(
+      <ToggleGroup type="single" __scopeToggleGroup="colors" color="red">
+        <ToggleGroup.Item value="one" __scopeToggleGroup="colors">
+          <Caption />
+        </ToggleGroup.Item>
+      </ToggleGroup>
+    )
+  )
+  expect(view.getByRole('button').textContent).toBe('red')
+})
+
+test.each([
+  ['named', 'single', 'bar'],
+  ['named', 'multiple', 'bar'],
+  ['plain', 'single', undefined],
+  ['plain', 'multiple', undefined],
+] as const)(
+  '%s %s toggles apply queued presses to the latest selection',
+  (_, type, scope) => {
     function Color() {
       return <span>{useToggleGroupItem().color}</span>
     }
@@ -74,11 +95,11 @@ test.each(['single', 'multiple'] as const)(
       wrap(
         <ToggleGroup
           type={type}
-          __scopeToggleGroup="bar"
+          __scopeToggleGroup={scope}
           color="red"
           defaultValue={type === 'single' ? 'a' : []}
         >
-          <ToggleGroup.Item value="a" __scopeToggleGroup="bar">
+          <ToggleGroup.Item value="a" __scopeToggleGroup={scope}>
             <Color />
           </ToggleGroup.Item>
           <ToggleGroup.Item value="b">B</ToggleGroup.Item>
@@ -164,7 +185,7 @@ test('roving entry waits for hydration and two queued arrows advance two places'
       <RovingFocusGroup.Item>C</RovingFocusGroup.Item>
     </RovingFocusGroup>
   )
-  expect(renderToString(tree)).not.toContain('tabindex="0"')
+  expect.soft(renderToString(tree)).not.toContain('tabindex="0"')
   const view = render(tree)
   const first = view.getByText('A')
   act(() => {
@@ -173,76 +194,85 @@ test('roving entry waits for hydration and two queued arrows advance two places'
   fireEvent.keyDown(first, { key: 'ArrowRight' })
   fireEvent.keyDown(first, { key: 'ArrowRight' })
   act(() => vi.runOnlyPendingTimers())
-  expect(document.activeElement).toBe(view.getByText('C'))
+  expect.soft(document.activeElement).toBe(view.getByText('C'))
 })
 
-test('scoped Tabs track replacement, reorder, focus and removal of selected controls', async () => {
-  const observed = new Set<Element>()
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      nodes = new Set<Element>()
-      observe(el: Element) {
-        this.nodes.add(el)
-        observed.add(el)
+test.each(['scoped', 'plain', 'group only', 'root only'])(
+  '%s Tabs track replacement, reorder, focus and removal of selected controls',
+  async (kind) => {
+    const observed = new Set<Element>()
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        nodes = new Set<Element>()
+        observe(el: Element) {
+          this.nodes.add(el)
+          observed.add(el)
+        }
+        unobserve(el: Element) {
+          observed.delete(el)
+        }
+        disconnect() {
+          this.nodes.forEach((el) => observed.delete(el))
+        }
       }
-      unobserve(el: Element) {
-        observed.delete(el)
-      }
-      disconnect() {
-        this.nodes.forEach((el) => observed.delete(el))
-      }
-    }
-  )
-  vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(
-    function (this: HTMLElement) {
-      return this.closest('[role="tablist"]')?.querySelector('[role="tab"]') === this
-        ? 0
-        : 50
-    }
-  )
-  const changed = vi.fn()
-  const useGroupScope = createGroupScope()
-  function Tree({
-    items,
-    host,
-    selected,
-  }: {
-    items: string[]
-    host: 'button' | 'div'
-    selected: string
-  }) {
-    const group = useGroupScope(undefined)
-    return (
-      <Tabs __scopeTabs="editor" value={selected}>
-        <Tabs.List {...group}>
-          {items.map((item) => (
-            <Tabs.Tab render={host} key={item} value={item} onInteraction={changed}>
-              {item}
-            </Tabs.Tab>
-          ))}
-        </Tabs.List>
-        <Tabs.Content value="a">
-          <input />
-        </Tabs.Content>
-        <Tabs.Content value="b">Two</Tabs.Content>
-      </Tabs>
     )
+    vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(
+      function (this: HTMLElement) {
+        return this.closest('[role="tablist"]')?.querySelector('[role="tab"]') === this
+          ? 0
+          : 50
+      }
+    )
+    const changed = vi.fn()
+    const useGroupScope = createGroupScope()
+    function Tree({
+      items,
+      host,
+      selected,
+    }: {
+      items: string[]
+      host: 'button' | 'div'
+      selected: string
+    }) {
+      const group = useGroupScope(undefined)
+      return (
+        <Tabs
+          __scopeTabs={kind === 'scoped' || kind === 'root only' ? 'editor' : undefined}
+          value={selected}
+        >
+          <Tabs.List {...(kind === 'scoped' || kind === 'group only' ? group : {})}>
+            {items.map((item) => (
+              <Tabs.Tab render={host} key={item} value={item} onInteraction={changed}>
+                {item}
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+          <Tabs.Content value="a">
+            <input />
+          </Tabs.Content>
+          <Tabs.Content value="b">Two</Tabs.Content>
+        </Tabs>
+      )
+    }
+    const tree = (items: string[], host: 'button' | 'div', selected = 'a') =>
+      wrap(<Tree {...{ items, host, selected }} />)
+    const view = render(tree(['a', 'b'], 'button'))
+    const initial = view.getAllByRole('tab')[0]
+    expect.soft(observed.has(initial)).toBe(true)
+    view.rerender(tree(['a', 'b'], 'div'))
+    expect.soft(observed.has(initial)).toBe(false)
+    expect.soft(observed.has(view.getAllByRole('tab')[0])).toBe(true)
+    view.rerender(tree(['b', 'a'], 'div'))
+    await act(async () => {})
+    expect
+      .soft(changed)
+      .toHaveBeenLastCalledWith('select', expect.objectContaining({ x: 50 }))
+    act(() => view.getByRole('textbox').focus())
+    view.rerender(tree(['b', 'a'], 'div', 'b'))
+    expect.soft(document.activeElement).toBe(view.getAllByRole('tab')[0])
+    changed.mockClear()
+    view.rerender(tree(['a'], 'div', 'b'))
+    expect.soft(changed).toHaveBeenCalledWith('select', null)
   }
-  const tree = (items: string[], host: 'button' | 'div', selected = 'a') =>
-    wrap(<Tree {...{ items, host, selected }} />)
-  const view = render(tree(['a', 'b'], 'button'))
-  const initial = view.getAllByRole('tab')[0]
-  expect(observed.has(initial)).toBe(true)
-  view.rerender(tree(['a', 'b'], 'div'))
-  expect(observed.has(initial)).toBe(false)
-  expect(observed.has(view.getAllByRole('tab')[0])).toBe(true)
-  view.rerender(tree(['b', 'a'], 'div'))
-  await act(async () => {})
-  expect(changed).toHaveBeenLastCalledWith('select', expect.objectContaining({ x: 50 }))
-  act(() => view.getByRole('textbox').focus())
-  view.rerender(tree(['b', 'a'], 'div', 'b'))
-  expect(document.activeElement).toBe(view.getAllByRole('tab')[0])
-  view.rerender(tree(['a'], 'div', 'b'))
-  expect(changed).toHaveBeenCalledWith('select', null)
-})
+)

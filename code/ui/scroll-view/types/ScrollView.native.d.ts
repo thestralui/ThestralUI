@@ -1,13 +1,15 @@
-import type { GetProps, GetRef, StylePiece } from '@thestralui/web';
+import type { GetProps, GetRef, StylePiece, StackStyleBase, TamaDefer, ThestralUIComponent, ThestralUIComponentPropsBaseBase } from '@thestralui/web';
 import React from 'react';
 import { type ScrollViewInstance, type ScrollViewProps as ReactNativeScrollViewProps } from 'react-native';
-export declare const ScrollView: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, ScrollViewInstance, import("@thestralui/web").ThestralUIComponentPropsBaseBase & Omit<ReactNativeScrollViewProps, "contentContainerStyle"> & {
+type NativeScrollViewProps = Omit<ReactNativeScrollViewProps, 'contentContainerStyle'> & {
     contentContainerStyle?: StylePiece | ReactNativeScrollViewProps['contentContainerStyle'];
-} & React.RefAttributes<ScrollViewInstance>, import("@thestralui/web").StackStyleBase, {}, {
+};
+export declare const ScrollView: ThestralUIComponent<TamaDefer, ScrollViewInstance, Omit<ThestralUIComponentPropsBaseBase, 'children'> & NativeScrollViewProps & React.RefAttributes<ScrollViewInstance>, StackStyleBase, {}, {
     neverFlatten: true;
 }>;
 export type ScrollView = GetRef<typeof ScrollView>;
 export type ScrollViewProps = Omit<GetProps<typeof ScrollView>, 'contentContainerStyle'> & {
     contentContainerStyle?: StylePiece | ReactNativeScrollViewProps['contentContainerStyle'];
 };
+export {};
 //# sourceMappingURL=ScrollView.native.d.ts.map

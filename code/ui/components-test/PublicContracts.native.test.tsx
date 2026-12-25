@@ -145,7 +145,7 @@ test('opaque translated alert parts render through the native modal', async () =
   expect(Alert.alert).not.toHaveBeenCalled()
   expect(root.findByType(Translation).children).toEqual(['Réserver'])
 })
-test('Field uses rendered translation text and localized required validation', async () => {
+function fieldEditor() {
   const editor = createRef<{
     control: ReturnType<typeof useFieldControl>
     state: ReturnType<typeof useFieldState>
@@ -162,6 +162,22 @@ test('Field uses rendered translation text and localized required validation', a
     )
     return null
   }
+  return { Editor, editor }
+}
+
+test('required validation uses the field catalog independently of text layout', async () => {
+  const { Editor, editor } = fieldEditor()
+  await mount(
+    <Field validationMode="onChange">
+      <Editor />
+    </Field>
+  )
+  await act(async () => editor.current!.control.onChange(''))
+  expect(editor.current!.state.error).toBe('Requis')
+})
+
+test('Field uses rendered translation text for its name and hint', async () => {
+  const { Editor, editor } = fieldEditor()
   function Translated() {
     return <>Ville</>
   }
@@ -188,8 +204,6 @@ test('Field uses rendered translation text and localized required validation', a
     accessibilityHint: 'Votre ville',
   })
   expect(layout).toHaveBeenCalledOnce()
-  await act(async () => editor.current!.control.onChange(''))
-  expect(editor.current!.state.error).toBe('Requis')
 })
 test('map cluster names use the active catalog with the map label and count', async () => {
   const root = await mount(
@@ -212,4 +226,47 @@ test('native iOS range thumbs preserve individual labels beside catalog defaults
     )
     .map((n) => n.props.accessibilityLabel ?? n.props['aria-label'])
   expect(labels).toEqual(['Départ', 'Haut'])
+})
+
+test('a translation next to literal text cannot be truncated by the native alert parser', async () => {
+  function Translation({ children }: { children: string }) {
+    return <>{children === 'save' ? 'Enregistrer' : children}</>
+  }
+  const root = await mount(
+    <AlertDialog native defaultOpen>
+      <AlertDialog.Portal>
+        <AlertDialog.Content>
+          <AlertDialog.Title>
+            <Translation>save</Translation> Paris?
+          </AlertDialog.Title>
+        </AlertDialog.Content>
+      </AlertDialog.Portal>
+    </AlertDialog>
+  )
+  expect(Alert.alert).not.toHaveBeenCalled()
+  expect(root.findByType(Translation).children).toEqual(['Enregistrer'])
+})
+
+test('a translated title wrapper cannot disappear beside a static description', async () => {
+  function Title({ children }: { children: string }) {
+    return (
+      <AlertDialog.Title>
+        {children === 'save' ? 'Enregistrer' : children}
+      </AlertDialog.Title>
+    )
+  }
+  const root = await mount(
+    <AlertDialog native defaultOpen>
+      <AlertDialog.Portal>
+        <AlertDialog.Content>
+          <Title>save</Title>
+          <AlertDialog.Description>Paris?</AlertDialog.Description>
+        </AlertDialog.Content>
+      </AlertDialog.Portal>
+    </AlertDialog>
+  )
+  expect(Alert.alert).not.toHaveBeenCalled()
+  expect(root.findByType(Title).findByType(AlertDialog.Title).props.children).toBe(
+    'Enregistrer'
+  )
 })

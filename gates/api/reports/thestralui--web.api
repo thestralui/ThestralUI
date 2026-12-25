@@ -474,6 +474,8 @@ SplitStyleProps = export type SplitStyleProps = {
     canPlatformPseudo?: boolean;
     isAnimated: boolean;
     isExiting?: boolean;
+    /** Frozen presence data used only when resolving a variant's exit clauses. */
+    exitVariants?: Record<string, unknown>;
     prevStyle?: Record<string, any> | null;
 };
 SplitStylePropsFilter = export type SplitStylePropsFilter<Props extends object> = Readonly<Record<string, unknown>> | SplitStylePropsFilterCallback<Props>;
@@ -615,7 +617,7 @@ TamaDefer = export type TamaDefer = {
 };
 Text = export type Text = ThestralUITextElement;
 Text: import("../index.js").ThestralUIComponent<TextProps, ThestralUITextElement, TextNonStyleProps, TextStylePropsBase, {}>
-TextNonStyleProps = export interface TextNonStyleProps extends Omit<ReactTextProps, 'children' | keyof ThestralUIComponentPropsBase | RNOnlyProps | keyof ExtendBaseTextProps | 'style' | 'selectable' | 'numberOfLines' | 'pointerEvents'>, ExtendBaseTextProps, ThestralUIComponentPropsBase {
+TextNonStyleProps = export interface TextNonStyleProps extends Pick<RNTextProps, 'onLayout' | 'onTextLayout'>, Omit<ReactTextProps, 'children' | keyof ThestralUIComponentPropsBase | RNOnlyProps | keyof ExtendBaseTextProps | 'style' | 'selectable' | 'numberOfLines' | 'pointerEvents'>, ExtendBaseTextProps, ThestralUIComponentPropsBase {
     style?: StyleProp<LooseCombinedObjects<React.CSSProperties, RNTextStyle>>;
 }
 TextProps = export type TextProps = TextNonStyleProps & TextStyle;
@@ -908,7 +910,7 @@ ThestralUIProjectInfo = export type ThestralUIProjectInfo = {
 ThestralUIProvider = export declare function ThestralUIProvider({ children, disableInjectCSS, config, className, defaultTheme: defaultThemeProp, insets, isSubtreeRoot, }: ThestralUIProviderProps): React.JSX.Element;
 ThestralUIProviderProps = export type ThestralUIProviderProps = Omit<ThemeProviderProps, 'children' | 'defaultTheme'> & {
     defaultTheme?: ThemeProviderProps['defaultTheme'];
-    config?: ThestralUIInternalConfig;
+    config: ThestralUIInternalConfig;
     disableInjectCSS?: boolean;
     children?: ReactNode;
     insets?: {
@@ -3998,7 +4000,7 @@ useClientValue = export declare function useClientValue<Value>(value?: Value): F
 useComposedRefs = export declare function useComposedRefs<T>(...refs: PossibleRef<T>[]): (node: T) => void;
 useConfiguration = useConfiguration: () => ComponentContextValue
 useCreateShallowSetState = export declare function useCreateShallowSetState<State extends Record<string, unknown>>(setter: CallbackSetState<State>, debug?: DebugProp): React.Dispatch<React.SetStateAction<Partial<State>>>;
-useDidFinishSSR = export declare function useDidFinishSSR(): boolean;
+useDidFinishSSR = useDidFinishSSR: () => boolean
 useEvent = export declare function useEvent<T extends AnyFunction>(callback?: T): T;
 useGet = export declare function useGet<A>(currentValue: A, initialValue?: any, forwardToFunction?: boolean): () => A;
 useHighContrast = useHighContrast: () => boolean
@@ -4701,6 +4703,7 @@ webOnlyStylePropsView = webOnlyStylePropsView: {
     willChange: true;
     wordWrap: true;
 }
+withCSSRequest = export declare function withCSSRequest<T>(render: () => T): T;
 withStaticProperties = withStaticProperties: <A extends Function, B extends Record<string, any>>(component: A, staticProps: B) => Combined<A, B>
 [./dom react-native types] types/dom/index.native.d.ts
 CompiledStyle = export type CompiledStyle = {
@@ -4911,6 +4914,7 @@ createThestralUI = createThestralUI: (config: any) => any
 createVariables = createVariables: (tokens: Record<string, any>, parentPath?: string, isFont?: boolean) => any
 ensureThemeVariable = ensureThemeVariable: (theme: any, key: string) => void
 fixStyles = fixStyles: (style: Record<string, any>) => void
+getStyleNonce = getStyleNonce: () => string
 getThemeCSSRules = getThemeCSSRules: (props: {
     config: any;
     themeName: string;

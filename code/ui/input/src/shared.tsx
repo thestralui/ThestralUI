@@ -13,6 +13,13 @@ export const defaultStyles = {
   minWidth: 0,
 } as const
 
+export const textAreaDefaults = {
+  displayName: 'TextArea',
+  height: 'auto',
+  ...defaultStyles,
+  rows: 3,
+} as const
+
 // Textarea height from `rows`: lines times the font's line height for the
 // explicit fontSize/lineHeight when given, else the font's default size.
 export const resolveTextAreaSize = (

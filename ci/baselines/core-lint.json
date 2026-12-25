@@ -2505,22 +2505,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "88aeb7cc4c40c72860f7199962f4c7af2842a92b6cf97dec39c773c82e0650fe",
-      "path": "code/core/floating/src/interactions/useDelayGroup.ts",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "context.onOpenChange(false) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ca677c10d57f8633a1823fb796826fb0f6b88ca052af2d01cde3a1ff0cae492e",
-      "path": "code/core/floating/src/interactions/useDelayGroup.ts",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "groupContext.setCurrentId(null) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "2d70e8eaf2d363461e22363c2ab1524255b1f07a6e83ae17e8d67cdf5167d971",
       "path": "code/core/floating/src/interactions/useFocus.ts",
       "rule": "eslint(no-unused-vars)",
@@ -3329,14 +3313,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1a67d0f01b9d5b4cfe2a351fe774176b70c3a4d35d932cbe7efb3ebef8b624a9",
-      "path": "code/core/use-did-finish-ssr/src/index.ts",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "return React.useSyncExternalStore( — The hydration implementation depends on the renderer environment. Verify SSR and first client snapshots before restructuring it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f18c83dac032a69eb3664818588b0fa11bb4d1a65851c2594239a3a79734780a",
       "path": "code/core/use-event/src/useGet.ts",
       "rule": "react-hooks(exhaustive-deps)",
@@ -3422,22 +3398,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "const { _expressions: _ignoredExpressions, ...withoutExpressions } = props — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8ad93d5dc1b33999a3190da3977d666e3ad5e7db3bd0bd09feeb8e6ac115f0f6",
-      "path": "code/core/web/src/_withNativeStyle.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const inText = TextAncestor ? use(TextAncestor) : false — The native wrapper factory returns a React component. Its context reads use React 19 use during render.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "08321004970e5ede15151b168d2737d1f22cc4c1d7316e051a6ad3af0b6e36c6",
-      "path": "code/core/web/src/_withNativeStyle.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const scopeId = use(ScopeContext) — The native wrapper factory returns a React component. Its context reads use React 19 use during render.",
       "expires": "2027-03-01"
     },
     {
@@ -3721,14 +3681,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "da8b52f83498e57eb8230ab5359f125edb61705f36f0f5e3fccd48045b7e6a13",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const styledContextKeys = styleStaticConfig.styledContextKeys — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "e678d458f6e528149e839703e6c556e45b852304d448776155e4755647a10235",
       "path": "code/core/web/src/createComponent.tsx",
       "rule": "eslint(no-unused-vars)",
@@ -3742,14 +3694,6 @@
       "rule": "eslint(no-useless-assignment)",
       "owner": "thestral-ui",
       "reason": "willBeAnimatedClient, — Confirm the overwritten value and its initializer have no required side effects before deleting the assignment.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8ac738d0255fabeca89805a911bdfed4ef45d9d1462734dd0349b7fd068a9784",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "eslint(no-useless-assignment)",
-      "owner": "thestral-ui",
-      "reason": "let overriddenContextProps: GenericProps | null = null — Confirm the overwritten value and its initializer have no required side effects before deleting the assignment.",
       "expires": "2027-03-01"
     },
     {
@@ -4233,14 +4177,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e19499bc8ea62fcb31b903211e0ffec6d08f9af6b18a173e7d2855ff710db6dd",
-      "path": "code/core/web/src/helpers/insertStyleRule.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const [identifier, cssRule, isTheme] = response — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "cc53b2b151f81db5954d59a33fd78d22aa438779c7179f6d431d6ad79ae9dd7f",
       "path": "code/core/web/src/helpers/matchMedia.native.ts",
       "rule": "eslint(no-unused-vars)",
@@ -4465,14 +4401,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "21932301041ea3c29572a1f7b9396634f6af57a9fb73a6b1e2396d113c2c285f",
-      "path": "code/core/web/src/hooks/useComponentState.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "config: ThestralUIInternalConfig — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ff6dc4c35f4bcbbdbad9358568ca5642b03c28f894e9ea397cf80c28db3223b3",
       "path": "code/core/web/src/hooks/useIsTouchDevice.tsx",
       "rule": "react-hooks(rules-of-hooks)",
@@ -4486,214 +4414,6 @@
       "rule": "eslint(no-loop-func)",
       "owner": "thestral-ui",
       "reason": "get(this: { [refSlot]: MediaRefSlot }) { — Verify closure behavior across successive iterations before changing the captured value.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "008e4d7e920480e6b12c856ade6b79420d6c7045e76c71856a933a168c20235c",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "ref.lastState = ref.pendingState — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "056bba5b6db129bee9fc53f4834b913fed6822b7eb1c049ce33269970ccc49ee",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "if (ref.keys?.size) { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0ae2078f17683a14d9700fcc41d8ce0f72fa4ff9da5a6edfbdaf8b1da6bb9184",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": ": ref.optimizeForFirstRender && ref.renderVersion === 1 — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "136e819dff64c22cc1813eaaf5e15b026e3a02dc64f2a58bfcd24ac895e4a446",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "if (!internalRef.current) { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "15349807a02116c471b3ae1bd1918feb33423906c90ba4e18a13e37c19c0f304",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "if (ref.pendingState) { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1e33518dd75bfa90f850ebbdfcc8098216d90aa5587ee4847193ebfc9f72f152",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "ref.proxyTarget = state — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "29ec9889fe60d9d926bf4d3789b9e7a704894a60d33bc0328b11166b8d54aefd",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "return ref.optimizeForFirstRender ? (state as UseMediaState) : ref.proxy — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3a6009dec09a2ae06d51eadfe0e91866871970f4000e72682efe14df9aeccb19",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": ": ref.optimizeForFirstRender && ref.renderVersion === 1 — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3efc9b36aa461c843ccfbdab96c88b689624cac0b0e4c15f8afb42fe1f72477d",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "ref.pendingState = undefined — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "43f00845cbe6a2909fa380b1334144ca38c4a63186d2fcd92ec04645821b3c06",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "ref.renderVersion++ — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "57e7a49babe0f3bbb44c878afb32ac0a5d7cf2b1c3fe3a2f5ef5dd334c6ee871",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "internalRef.current.debug = debug — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5f90ab34e7293a31d20ab6e69daa74868b74eb56ca916ce0122f945ced221fa3",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "ref.renderVersion++ — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "60990aaf3840b566e54fad416188c9b6cec43d5c5594403b4d72d4c08d531846",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": ": ref.optimizeForFirstRender && ref.renderVersion === 1 — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "67477766d9def878dadafb491198a6c52659b3ded18dced2b86f8a52300ebdd4",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": ": ref.getSnapshot(true) — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "766867e816146b20923e07a1ef7c261a715993026fdc40f3f1083ae92023f874",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "return ref.optimizeForFirstRender ? (state as UseMediaState) : ref.proxy — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8529735df37dee9e81aab633bba56843414586d61e0cc02f15374947781afabd",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": ";(ref.proxy as any)[refSlot].proxyTarget = state — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "99b6af0a484cd5a7b6415cb9bdd0eb2aff3c63a16731a863004073d2b4c7a560",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": ": ref.getSnapshot(true) — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a2a6d702eaa33240348d7a09999565aca30572a04449ba58d6b9f99399cbe0dd",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "if (!ref.optimizeForFirstRender) { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b5a32bece190a5982e1744004f843d5e81a7bca037a2c422b4313cf17ef2edb6",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "if (ref.keys?.size) { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c25b318dc3f3937dee5820dd490ea853769adbd782c7671765269862df1dbc53",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "internalRef.current.emitter = emitter — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c630b7414b3b9184eb901c9164cecd49bc79496982276a0eb02094ddb383a4bc",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": ";(ref.proxy as any)[refSlot].proxyTarget = state — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d19c4a87f0e7e04e7031d7e1439dc19ed741d17a110180fb08b492014f1b1f95",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "ref.keys.clear() — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dc3f0adc9880d989e2e517b4c4cdb68572510ce6e81f39232ae63e18199f3c5a",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "ref.lastState = ref.pendingState — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "de4b5960d1a105e7d0fe27eafb73a445f91b33885d6929d59468474f125d7cde",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "ref.proxyTarget = state — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fc62d78f5c4d275801de23388f43ec8da6feb810a025f7ef425d8ec4e7e9bead",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "internalRef.current.uid = uid — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fc659b2bb019a88991b71d2d10709917b0e96bd4cbce6c76faae9189f4dbfe86",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "ref.keys.clear() — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
       "expires": "2027-03-01"
     },
     {
@@ -4849,14 +4569,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "61b5f9a7e88ac4684229b8e50c19f145283d9aa0339575c8178d9dfc1f69e128",
-      "path": "code/core/web/src/views/ThestralUIProvider.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "defaultAnimationDriver?.onMount?.() — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "25db7d266a54369314c8f784ffe675397f5050979331f04a7ccdfa82f8f41e6f",
       "path": "code/core/web/src/views/ThestralUIProvider.tsx",
       "rule": "react-hooks(exhaustive-deps)",
@@ -4865,27 +4577,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e10912cbf35e0cdf8cc2932558a0b76bfbb32056def5a7f2cfe6b5b7dd5650b9",
-      "path": "code/core/web/src/views/ThestralUIRoot.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "if (!mounted) { — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "41c9365e743d505774893ba2f19123e819e143484b84a28c994dc5a0d83be789",
       "path": "code/core/web/src/views/ThestralUIRoot.tsx",
       "rule": "react(globals)",
       "owner": "thestral-ui",
       "reason": "defaultFontClass = `font_${defaultFont}` — This render writes shared state. Verify how consumers observe the value before moving it to an effect.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e36be9199a3882ce57704bcc46f4dff67a8dcf22bd0d041ae8c802538848fa3e",
-      "path": "code/core/web/src/views/ThestralUIRoot.tsx",
-      "rule": "react(set-state-in-effect)",
-      "owner": "thestral-ui",
-      "reason": "setMounted(true) — This effect synchronizes React state. Test the initial and subsequent render sequence before removing the extra update.",
       "expires": "2027-03-01"
     },
     {
@@ -7769,110 +7465,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1ed2b7bdd78f343200f81bbbcc4543842f958012d6c03bb552674b8844317c42",
-      "path": "code/ui/animate-presence/src/AnimatePresence.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "if (!frozenCustomRef.current.has(key)) { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "726b0aab747b083766060d0d443ca5421c34d4e791f7e841a8349a9bce7025f1",
-      "path": "code/ui/animate-presence/src/AnimatePresence.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "{renderedChildren.map((child) => { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d0a379de97cf03dbb8eb1661ea97587eed04d6d2ea34bd51aa33a7651cfac210",
-      "path": "code/ui/animate-presence/src/AnimatePresence.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "frozenCustomRef.current.set(key, custom) — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e9793c290e7e5a2428e33078898fb3883c84ad4f84553b493dcbbf6bed7218f2",
-      "path": "code/ui/animate-presence/src/AnimatePresence.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "frozenCustomRef.current.set(key, custom) — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f090ca96b89583c9d2ddcad1da211e6f91b9bdac2ffaef64b3cff7f4d829fe6b",
-      "path": "code/ui/animate-presence/src/AnimatePresence.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "if (!frozenCustomRef.current.has(key)) { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "77222ac3d6b9f2e8ac0a4abf0ba44941301f76809b2599a3e43809787c8c47b0",
-      "path": "code/ui/animate-presence/src/PresenceChild.tsx",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "!isPresent && !presenceChildren.size && onExitComplete?.() — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1d185b6f1c6a0a7ffabb02d9a0d6b19c0c47cb231de6d9174842784f9b6ea773",
-      "path": "code/ui/animate-presence/src/PresenceChild.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "!isPresent && !presenceChildren.size && onExitComplete?.() — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8782e2b10dcaae8a938966b2e2350b09bc9a61de6daf6ccc94186102231a4c01",
-      "path": "code/ui/animate-presence/src/PresenceChild.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "presenceAffectsLayout ? undefined : [isPresent, custom] — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a38b3aa2ef67c0fa0212bba7f221ae4fa9c3abec0cb6122b76ce8515fc3805fa",
-      "path": "code/ui/animate-presence/src/PresenceChild.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "}, [isPresent]) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e96548649535bc86abd28156e5a29bf101b625a0927905d5203139e2b7d0da84",
-      "path": "code/ui/animate-presence/src/PresenceChild.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "presenceChildren.forEach((_, key) => presenceChildren.set(key, false)) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "15bc4c2696bdd666cd5290a58aa366308dd3373a3ab327a67fb71c6f1f9fa748",
-      "path": "code/ui/animate-presence/src/PresenceChild.tsx",
-      "rule": "react(use-memo)",
-      "owner": "thestral-ui",
-      "reason": "presenceAffectsLayout ? undefined : [isPresent, custom] — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "25c947456e20ee2608585477edaefcc9013e13a44554137ac30b27aebe443ff2",
-      "path": "code/ui/animate-presence/src/PresenceChild.tsx",
-      "rule": "react(void-use-memo)",
-      "owner": "thestral-ui",
-      "reason": "React.useMemo(() => { — The current memo callback updates presence bookkeeping. Verify exit completion timing before moving it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "db73ad0872257b159c2c80c57a45ed3ebce357de14f961212a3609d894f97efd",
-      "path": "code/ui/animate/src/Animate.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "if (passThrough) return — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "d527f7bd3b78f9f5964b37db5842f0feffffedd34bd55f585e43066b9cdf58df",
       "path": "code/ui/avatar/src/Avatar.tsx",
       "rule": "react-hooks(exhaustive-deps)",
@@ -8297,27 +7889,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "aaebedcbfed637461590097884d53c158fcdb1fcbb69d111f564e7385fe7f683",
-      "path": "code/ui/focusable/src/registerFocusable.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "export const focusFocusable = (id: string) => { — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "e7c03f64ac84efaa4dbcfbbd5cd1160624da7454e08b23a9dd4f6e7a17467809",
       "path": "code/ui/focusable/src/registerFocusable.ts",
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "export const registerFocusable = (id: string, input: Focusable) => () => { — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2c0cdf6af70cedb0bfe0fd6fe442c262aa60332641c9cd12ce014378418ec7c7",
-      "path": "code/ui/group/src/useIndexedChildren.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "() => parentMaxIndexPath.concat(childrenCount - 1), — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
       "expires": "2027-03-01"
     },
     {
@@ -8529,22 +8105,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2fadb5f2f7fa8ac54c677aec313a5a9c61b2bee144fc018611eab16440d65b6a",
-      "path": "code/ui/input/src/Input.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "const node = ref.current — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "40e604f9eb538a7b5d8df8c55578321cc5c55947e667f1c490c7ddd05f8e1566",
-      "path": "code/ui/input/src/Input.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "if (selection && ref.current) { — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "6e9a76f1d5795e076c4a036f58218d4786b85075e218911fd99b091dd82bc56d",
       "path": "code/ui/input/src/inputTypes.test-d.ts",
       "rule": "eslint(no-unused-vars)",
@@ -8558,14 +8118,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "const _ref: InputRef = {} as HTMLDivElement — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "70d9f01c457d196ecf4feea2437d7f439774dd966befee975a815e8751bc10a0",
-      "path": "code/ui/label/src/Label.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "useIsomorphicLayoutEffect(() => { — The label hook differs between the native and web builds. Verify their accessible label relationships before splitting it.",
       "expires": "2027-03-01"
     },
     {
@@ -8646,14 +8198,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "disableOutsidePointerEvents, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b6168ac1fd87deccf58c31e3f2b036c9b1d95c5ff216fb4d826776be808cc284",
-      "path": "code/ui/popover/src/Popover.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "freezeContentsWhenHidden, — Review removal against module initialization, destructured prop filtering and exported signatures.",
       "expires": "2027-03-01"
     },
     {
@@ -8889,123 +8433,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2811a231a429b99ec9e93f647918807a03b7885c8e5c98ec3c18897b044d323c",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { offset, size: sizeProp, borderWidth = 0, ...arrowProps } = rest — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "379da571116a8ad4604cd7423ab7b4ee22340f7eef5428cfeb9820593f40d5ab",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "}, [floating, resize ? JSON.stringify(resize) : null]) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "61de4f9c1f78c9e4c9c818df4423b427ec7960e11f48062ee8a17de210748837",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "if (ourNode && refs.floating.current === ourNode) { — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "96d19cc33e4ebf635860bccdc3474e2d5ee86ee117a1bb9c9759758b209db576",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "if (resize && og) { — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9aa8403b29d66d79334b7fdad8b88ee5b7b0f4d98da3b9fc5ec72fb837e270f9",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "if (ourNode && refs.floating.current === ourNode) { — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cfed584b42474471a7b8faa44a0176fa8ca25e0402d871c10b2008ef072d216d",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "refs.setFloating(node) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e95e19794c31d28e89d6df5916af8b8d5039d59cab34d35690fbb4377b140455",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "floating = React.useMemo(() => { — The placement path reads floating context for supported placements. Verify arrow positioning and native adaptation before restructuring it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1518b131e7ea731a323d08e0b005216cc3147bbd1d3cb465ed0fd1880ff4255c",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "react(immutability)",
-      "owner": "thestral-ui",
-      "reason": "const floatingChild = floating.refs.floating.current?.firstChild — This code mutates renderer or application state. Verify its ownership and update propagation before replacing the mutation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "96aa1fd27c62648478fbd056a8aa7912bb59b1ba8ea7839729541cc2ec00453f",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "react(immutability)",
-      "owner": "thestral-ui",
-      "reason": "floating.getFloatingProps = (props) => { — This code mutates renderer or application state. Verify its ownership and update propagation before replacing the mutation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "361f0ea990fe76291e3d0cb60b99e5b3fac147e1fa74d53aca38a93d8d688990",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "middlewareRef.current = [ — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dc72730b655df8ac63b81156e1b655fc26c13a4de1e3e96c552251573b8dac35",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "let floating = useFloating({ — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "932dd5e2b14757092a243f7585394ffec6193c896264831a504e034e00387340",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "middleware: middlewareRef.current, — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b22d13ccc54163d2adfa4ad40835a7e9ac509cf19c97e6b022438d4c78dd3b64",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "? sizeMiddleware({ — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "c5085ce968835d83141b2ef078b5f39c16b32c93003ffd3bff49072d0f1c681f",
       "path": "code/ui/popper/src/Popper.tsx",
       "rule": "react(refs)",
       "owner": "thestral-ui",
       "reason": "fns.current = context — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3ddd565408844d1c53643d88e3aa01a2762f31279f5bfc23f36e81ceb774931c",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "react(use-memo)",
-      "owner": "thestral-ui",
-      "reason": "}, [floating, resize ? JSON.stringify(resize) : null]) — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
       "expires": "2027-03-01"
     },
     {
@@ -9694,14 +9126,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "disableDeactivation, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b3c0a578edffb424e4c7202365910fe369d06a9e3c43acec9ff82cfcc68fa912",
-      "path": "code/ui/tooltip/src/Tooltip.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "ref — Review removal against module initialization, destructured prop filtering and exported signatures.",
       "expires": "2027-03-01"
     },
     {

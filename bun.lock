@@ -1421,7 +1421,7 @@
     },
     "code/core/use-presence": {
       "name": "@thestralui/use-presence",
-      "version": "3.3.3",
+      "version": "3.4.0",
       "dependencies": {
         "@thestralui/web": "workspace:*",
       },
@@ -2385,7 +2385,7 @@
     },
     "code/ui/animate-presence": {
       "name": "@thestralui/animate-presence",
-      "version": "3.3.3",
+      "version": "3.4.0",
       "dependencies": {
         "@thestralui/constants": "workspace:*",
         "@thestralui/helpers": "workspace:*",
@@ -2604,7 +2604,7 @@
     },
     "code/ui/collection": {
       "name": "@thestralui/collection",
-      "version": "3.3.3",
+      "version": "3.4.0",
       "dependencies": {
         "@thestralui/compose-refs": "workspace:*",
         "@thestralui/constants": "workspace:*",
@@ -3587,7 +3587,7 @@
     },
     "code/ui/switch-headless": {
       "name": "@thestralui/switch-headless",
-      "version": "3.4.0",
+      "version": "4.0.0",
       "dependencies": {
         "@thestralui/compose-refs": "workspace:*",
         "@thestralui/constants": "workspace:*",
@@ -3631,7 +3631,7 @@
     },
     "code/ui/tabs-headless": {
       "name": "@thestralui/tabs-headless",
-      "version": "3.3.3",
+      "version": "3.4.0",
       "dependencies": {
         "@thestralui/constants": "workspace:*",
         "@thestralui/use-controllable-state": "workspace:*",
@@ -3942,7 +3942,7 @@
     },
     "code/ui/z-index-stack": {
       "name": "@thestralui/z-index-stack",
-      "version": "3.3.3",
+      "version": "3.4.0",
       "devDependencies": {
         "@thestralui/build": "workspace:*",
         "react": "19.3.0",

@@ -158,6 +158,51 @@ test('a scoped popper selects its first host, follows SVG focus and releases the
   await waitFor(() => expect(reference.current).toBeNull())
 })
 
+test('keyboard focus can position a scoped SVG independently of initial placement', () => {
+  const refs = {
+    reference: { current: document.createElement('button') },
+    setReference: vi.fn(),
+  }
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <PopperProviderSlow scope="vector" refs={refs as never} update={() => {}}>
+        <PopperAnchor scope="vector" asChild>
+          <svg data-testid="focusable" tabIndex={0} />
+        </PopperAnchor>
+      </PopperProviderSlow>
+    </ThestralUIProvider>
+  )
+  const svg = view.getByTestId('focusable')
+  expect(refs.setReference).not.toHaveBeenCalled()
+  fireEvent.focus(svg)
+  expect(refs.setReference).toHaveBeenCalledWith(svg)
+})
+
+test('scoped mouse handlers run even without pointer or interaction handlers', () => {
+  const enter = vi.fn()
+  const leave = vi.fn()
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <PopperProviderSlow
+        scope="mouse"
+        refs={{ setReference: vi.fn() } as never}
+        update={() => {}}
+      >
+        <PopperAnchor
+          scope="mouse"
+          data-testid="mouse"
+          onMouseEnter={enter}
+          onMouseLeave={leave}
+        />
+      </PopperProviderSlow>
+    </ThestralUIProvider>
+  )
+  const anchor = view.getByTestId('mouse')
+  fireEvent.mouseEnter(anchor)
+  fireEvent.mouseLeave(anchor)
+  expect([enter.mock.calls.length, leave.mock.calls.length]).toEqual([1, 1])
+})
+
 test.each([true, false])(
   'a mouse hover calls each pointer and mouse handler once (interaction props %s)',
   (withInteractions) => {

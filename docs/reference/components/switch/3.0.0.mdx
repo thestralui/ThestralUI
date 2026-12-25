@@ -60,16 +60,17 @@ The `useSwitch` hook reads the checked state and setter from its second argument
 
 ```tsx
 import { useSwitch } from '@thestralui/switch-headless'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
 
 function MySwitch({ defaultChecked = false, ...props }: { defaultChecked?: boolean }) {
   const [checked, setChecked] = useState(defaultChecked)
+  const ref = useRef<React.ComponentRef<typeof Pressable>>(null)
 
   const { switchProps, switchRef, bubbleInput } = useSwitch(
     props,
     [checked, setChecked],
-    null
+    ref
   )
 
   return (

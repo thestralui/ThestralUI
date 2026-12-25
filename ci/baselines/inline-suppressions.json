@@ -1529,14 +1529,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f5793a59249fe3f50efd366e2f6df4dfef2ab938857d89c8d0f42fa3d7aee682",
-      "path": "code/core/web/src/views/ThestralUIProvider.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `precedence=\"default\"`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "6b511c0ab423d4f65b508f92035378954b0ab88e8bc7487c19ac1061fd7929ae",
       "path": "code/core/web/src/views/ThemeProvider.tsx",
       "rule": "@ts-expect-error",
@@ -2105,14 +2097,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "5f42c3ea8ee4b32cf767923f6f7a66e215f88d3aa6764ffcf020ffe135dd86f8",
-      "path": "code/ui/animate-presence/src/PresenceChild.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `presenceAffectsLayout ? undefined : [isPresent, custom]`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "3f4ccc7e5e0147a23bdb32596e55bbe4de239666ffae725f90dfadc3f4de1300",
       "path": "code/ui/avatar/src/Avatar.tsx",
       "rule": "@ts-ignore",
@@ -2409,14 +2393,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "ab82285fcf7bc5f102ce82fa72bf721213b06c638a4e04ea371105f2fffd9349",
-      "path": "code/ui/input/src/TextArea.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `whiteSpace: 'pre-wrap',`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "4867b210e1938872999dbdc03db0d6f046588f704274e994a2de6dbcc65081c6",
       "path": "code/ui/input/src/inputTypes.test-d.ts",
       "rule": "@ts-expect-error",
@@ -2630,14 +2606,6 @@
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `const node = sliderRef.current as HTMLElement`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a414ae13f3755253fb0b8fd250407348cc4e29c5d5ba5ff552c0587b80594a40",
-      "path": "code/ui/spacer/src/Spacer.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `size: true,`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
     },
     {

@@ -1,4 +1,12 @@
-import type { GetProps, GetRef, StylePiece } from '@thestralui/web'
+import type {
+  GetProps,
+  GetRef,
+  StylePiece,
+  StackStyleBase,
+  TamaDefer,
+  ThestralUIComponent,
+  ThestralUIComponentPropsBaseBase,
+} from '@thestralui/web'
 import {
   hooks,
   isThestralUIComponent,
@@ -79,7 +87,16 @@ const ScrollViewNative = React.forwardRef<ScrollViewInstance, NativeScrollViewPr
   }
 )
 
-export const ScrollView = styled(
+export const ScrollView: ThestralUIComponent<
+  TamaDefer,
+  ScrollViewInstance,
+  Omit<ThestralUIComponentPropsBaseBase, 'children'> &
+    NativeScrollViewProps &
+    React.RefAttributes<ScrollViewInstance>,
+  StackStyleBase,
+  {},
+  { neverFlatten: true }
+> = styled(
   ScrollViewNative,
   {
     displayName: 'ScrollView',

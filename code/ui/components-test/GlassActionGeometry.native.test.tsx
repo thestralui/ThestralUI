@@ -120,3 +120,31 @@ test('Android ordinary actions retain a standalone leading symbol and both discl
     await act(async () => tree.unmount())
   }
 })
+
+test('a spaced Material group keeps each outlined button’s native contour', async () => {
+  mockGlassPlatform('android')
+  vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
+  const { tree, find } = await loadGlass(undefined, 'light', undefined, async () => {
+    const { Group } = await import('@thestralui/group')
+    const { Button } = await import('thestralui')
+    return (
+      <Group orientation="horizontal">
+        {['Day', 'Week', 'Month'].map((period) => (
+          <Group.Item key={period}>
+            <Button native variant="outlined" onPress={() => {}}>
+              {period}
+            </Button>
+          </Group.Item>
+        ))}
+      </Group>
+    )
+  })
+  try {
+    const variants = find('MaterialActionView').map(
+      (action) => action.props.configuration.buttonVariant
+    )
+    expect(variants).toEqual(['bordered', 'bordered', 'bordered'])
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})

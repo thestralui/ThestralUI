@@ -92,3 +92,23 @@ test.describe('group + disabled clause emitter latch', () => {
       .toBe(GREY)
   })
 })
+
+test('a press spanning a disabled interval cannot activate the newly enabled control', async ({
+  page,
+}) => {
+  await setupPage(page, { name: 'GroupDisabledStyleLatchCase', type: 'useCase' })
+  const target = page.getByTestId('group-disabled-press-btn')
+  const state = page.getByTestId('group-disabled-state')
+  const toggle = page.getByTestId('group-disabled-toggle')
+  await target.hover()
+  await page.mouse.down()
+  // Change permission while the pointer stays on the original target.
+  await toggle.evaluate((button: HTMLElement) => button.click())
+  await expect(state).toHaveText('disabled')
+  await toggle.evaluate((button: HTMLElement) => button.click())
+  await expect(state).toHaveText('enabled')
+  await page.mouse.up()
+  await expect(state).toHaveText('enabled')
+  await target.click()
+  await expect(state).toHaveText('disabled')
+})

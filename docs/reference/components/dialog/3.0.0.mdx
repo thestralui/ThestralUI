@@ -312,6 +312,7 @@ Beyond [ThestralUI Props](/docs/core/style-props), adds:
 
 <PropsTable
   data={[
+    { name: 'disableOutsidePointerEvents', type: 'boolean', description: 'Accepted for compatibility but ignored on Content. Set modal on Dialog to control outside pointer events.' },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
@@ -336,13 +337,13 @@ Beyond [ThestralUI Props](/docs/core/style-props), adds:
     },
     {
       name: 'onEscapeKeyDown',
-      type: '(details: ThestralUIChangeEventDetails) => void',
+      type: '((details: ThestralUIChangeEventDetails<"escape-key", KeyboardEvent<Element>>) => void)',
       required: false,
-      description: `Called when Escape is pressed while the content is active.`,
+      description: `Called on Escape. Call details.cancel() to keep the dialog open.`,
     },
     {
       name: 'onInteractOutside',
-      type: '(details: ThestralUIChangeEventDetails) => void',
+      type: '((details: InteractOutsideDetails) => void)',
       required: false,
       description: `Called when pointer or focus interaction happens outside the content. Call details.cancel() to stop dismissal.`,
     },

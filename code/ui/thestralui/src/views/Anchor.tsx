@@ -4,8 +4,9 @@ import { SizableText } from '@thestralui/text'
 
 export interface AnchorExtraProps extends Pick<
   React.AnchorHTMLAttributes<HTMLAnchorElement>,
-  'download' | 'hrefLang' | 'referrerPolicy' | 'type'
+  'hrefLang' | 'referrerPolicy' | 'type'
 > {
+  download?: boolean | string
   href?: string
   target?: string
   rel?: string

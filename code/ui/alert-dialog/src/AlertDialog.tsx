@@ -431,7 +431,10 @@ const AlertDialogInner: React.FC<AlertDialogProps> = (props) => {
     defaultProp: props.defaultOpen ?? false,
     onChange: props.onOpenChange,
   })
-  const nativeAlert = useNativeAlertDialog({ ...props, open, onOpenChange })
+  const nativeAlert = useNativeAlertDialog(
+    { ...props, open, onOpenChange },
+    AlertDialogPortal
+  )
   if (nativeAlert) return nativeAlert
   // Opaque translated parts need React to render them. Keep a native modal
   // window for these children instead of silently dropping their content.

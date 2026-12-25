@@ -5,6 +5,10 @@
   "since": "3.3.3",
   "owner": "thestral-ui",
   "platforms": [
+    "native",
+    "web"
+  ],
+  "scrollLockPlatforms": [
     "web"
   ],
   "rendering": "client-only"

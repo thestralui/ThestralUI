@@ -63,6 +63,14 @@ Contains every component for the sheet.
 
 <PropsTable
   data={[
+    { name: 'aria-label', type: 'string', description: 'An accessible name for the sheet.' },
+    { name: 'aria-labelledby', type: 'string', description: 'The ID of the element that labels the sheet.' },
+    { name: 'children', type: 'ReactNode', description: 'The sheet frame, overlay and other parts.' },
+    { name: 'containerComponent', type: 'ComponentType<any>', description: 'A custom container for the sheet.' },
+    { name: 'ref', type: 'Ref<ViewInstance>', description: 'A ref to the sheet view.' },
+    { name: 'snapPointsMode', type: 'SnapPointsMode', description: 'Sets how the sheet interprets its snap points.' },
+    { name: 'transition', type: 'TransitionProp', description: 'The transition used when the sheet moves.' },
+    { name: 'zIndex', type: 'number', description: 'Override the sheet stacking order.' },
     { name: 'showsGrabber', type: 'boolean', description: 'Show the drag handle on a native sheet.' },
     {
       name: 'open',

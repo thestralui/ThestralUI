@@ -56,7 +56,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 | --- | --- |
 | `size?` | `FlatStyleValue<NonNullable<GetFontSizedInput \| undefined>> \| undefined` |
 | `variant?` | `FlatStyleValue<"outlined"> \| undefined` |
-| Excluded inherited properties | `dir`, `onLayout`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onTextLayout` |
+| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
 
 ## `thestralui:ListItem`
 
@@ -136,4 +136,4 @@ Inherits [thestralui:Text](base-text.generated.md).
 | --- | --- |
 | `size?` | `FlatStyleValue<NonNullable<string \| number \| boolean \| undefined>> \| undefined` |
 | `variant?` | `FlatStyleValue<"outlined"> \| undefined` |
-| Excluded inherited properties | `dir`, `onLayout`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onTextLayout` |
+| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |

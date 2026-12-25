@@ -23,11 +23,12 @@ export function wrapChildrenInText(
     ...extraProps,
   }
 
-  const shorthands = getConfigMaybe()?.shorthands
+  const shorthands: Readonly<Record<string, string>> | undefined =
+    getConfigMaybe()?.shorthands
   for (const key in propsIn) {
     if (key === 'textProps' || key === 'noTextWrap') continue
     if (key === 'size' || Object.hasOwn(textParentProps, shorthands?.[key] ?? key)) {
-      const value = propsIn[key]
+      const value = propsIn[key as keyof Props]
       if (value != null) props[key] = value
     }
   }

@@ -48,10 +48,10 @@ export default () => (
 
 ### Headless usage
 
-To use headless without `@thestralui/core`, install `@thestralui/radio-headless`:
+For a plain DOM button, use `Slot` from `@thestralui/web` to map the headless `onPress` handler to `onClick` and forward the ref.
 
 ```bash
-npm install @thestralui/radio-headless
+npm install @thestralui/radio-headless @thestralui/web
 ```
 
 The `@thestralui/radio-headless` package provides three hooks for building custom radio groups:
@@ -65,10 +65,11 @@ import {
   useRadioGroup,
   useRadioGroupItem,
   useRadioGroupItemIndicator,
-  RadioGroupContextValue,
-  RadioGroupItemContextValue,
+  type RadioGroupContextValue,
+  type RadioGroupItemContextValue,
 } from '@thestralui/radio-headless'
-import { createContext, type ComponentProps, type ReactNode } from 'react'
+import { Slot } from '@thestralui/web'
+import { createContext, type ReactNode } from 'react'
 
 // Create contexts for the group and item
 const RadioGroupContext = createContext<RadioGroupContextValue>({})
@@ -101,27 +102,25 @@ function RadioItem({ value, children }: { value: string, children: ReactNode }) 
     value,
   })
 
-  // A DOM button calls onClick. Its React event supplies the propagation
-  // methods used by the headless press handler.
-  const { onPress, ...attrs } = frameAttrs
-  const buttonProps = { ...attrs, type: 'button', onClick: onPress } as unknown as ComponentProps<'button'>
   return (
     <RadioGroupItemContext.Provider value={providerValue}>
-      <button
-        {...buttonProps}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          padding: 8,
-          border: '1px solid #ccc',
-          borderRadius: 4,
-          background: checked ? '#e0f2fe' : 'white',
-        }}
-      >
-        <RadioIndicator />
-        {children}
-      </button>
+      <Slot {...frameAttrs}>
+        <button
+          type="button"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: 8,
+            border: '1px solid #ccc',
+            borderRadius: 4,
+            background: checked ? '#e0f2fe' : 'white',
+          }}
+        >
+          <RadioIndicator />
+          {children}
+        </button>
+      </Slot>
       {bubbleInput}
     </RadioGroupItemContext.Provider>
   )

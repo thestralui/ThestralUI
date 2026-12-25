@@ -27,8 +27,9 @@ type ClipboardHandler = `on${'Copy' | 'Cut' | 'Paste'}${'' | 'Capture'}`
 
 export type InputExtraProps = Omit<
   SharedInputExtraProps,
-  ClipboardHandler | 'onChange' | 'onInput' | 'onKeyDown'
+  ClipboardHandler | 'inlist' | 'onChange' | 'onInput' | 'onKeyDown'
 > & {
+  children?: React.ReactNode
   onChange?: (event: { target: { value: string }; type: 'change' }) => void
   onInput?: (event: { target: { value: string }; type: 'input' }) => void
   onKeyDown?: (event: { key: string; type: 'keydown' }) => void

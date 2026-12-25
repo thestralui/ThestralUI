@@ -17,7 +17,6 @@
 | `open?` | `boolean \| undefined` |
 | `passThrough?` | `boolean \| undefined` |
 | `placement?` | `Placement \| undefined` |
-| `ref?` | `Ref<unknown> \| undefined` |
 | `resize?` | `boolean \| Omit<{ padding?: Padding \| undefined; rootBoundary?: RootBoundary \| undefined; elementContext?: ElementContext \| undefined; altBoundary?: boolean \| undefined; boundary?: Boundary \| undefined; apply?: ((args: { x: number; y: number; platform: { detectOverflow: (state: MiddlewareState, options?: DetectOverflowOptions \| Derivable<DetectOverflowOptions> \| undefined) => Promise<SideObject>; } & Platform; placement: Placement; strategy: Strategy; initialPlacement: Placement; middlewareData: MiddlewareData; rects: ElementRects; elements: Elements; } & { availableWidth: number; availableHeight: number; }) => Promisable<void>) \| undefined; }, "apply"> \| undefined` |
 | `restMs?` | `number \| undefined` |
 | `scope?` | `string \| undefined` |
@@ -59,7 +58,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `enableRemoveScroll?` | `boolean \| undefined` |
 | `forceMount?` | `boolean \| undefined` |
 | `forceUnmount?` | `boolean \| undefined` |
-| `freezeContentsWhenHidden?` | `boolean \| undefined` |
 | `lazyMount?` | `boolean \| undefined` |
 | `onBlurCapture?` | `any` |
 | `onCloseAutoFocus?` | `false \| ((details: ThestralUIChangeEventDetails<"focus-out", Event>) => void) \| undefined` |
@@ -88,9 +86,9 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `children?` | `any` |
+| `delay?` | `Delay \| undefined` |
 | `preventAnimation?` | `boolean \| undefined` |
 | `timeoutMs?` | `number \| undefined` |
-| `delay` | `Delay` |
 
 ## `@thestralui/tooltip:TooltipSimple`, `@thestralui/ui:TooltipSimple`, `thestralui:TooltipSimple`
 

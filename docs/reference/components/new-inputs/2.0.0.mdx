@@ -113,7 +113,7 @@ Standard HTML form attributes work:
 
 ### Events
 
-On web, handlers receive standard React events. On mobile, `onChange` and `onInput` receive only `target.value` and `type` (`change` or `input`). Capture the field name in your callback if needed. Use `event.target.value` for shared code.
+On web, handlers receive standard React events. On mobile, `onChange` and `onInput` receive only `target.value` and `type` (`change` or `input`). Capture the field name in your callback if needed. Use `event.target.value` for shared code. Clipboard callbacks (`onCopy`, `onCut` and `onPaste`) are web-only.
 
 ```tsx
 <Input

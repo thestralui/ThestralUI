@@ -3,7 +3,7 @@ import { act, cleanup, render } from '@testing-library/react'
 import { useContext, useLayoutEffect, Suspense, startTransition } from 'react'
 import { renderToString } from 'react-dom/server'
 import { hydrateRoot } from 'react-dom/client'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import {
   createThestralUI,
   Theme,
@@ -22,6 +22,68 @@ const config = createThestralUI({
   themes: { light: { color: 'red', [key]: 7 }, dark: { color: 'blue', [key]: 9 } },
 })
 afterEach(cleanup)
+// Exercise the same scanner as a real CSS-only client, including when
+// comparing against versions that bypassed stylesheet reads in test mode.
+function readPalettes(...sources: string[]) {
+  const sheets = sources.map((css) => {
+    const style = document.createElement('style')
+    style.textContent = css
+    document.head.append(style)
+    return style
+  })
+  vi.stubEnv('NODE_ENV', 'development')
+  try {
+    return scanAllSheets(true) ?? []
+  } finally {
+    vi.unstubAllEnvs()
+    sheets.forEach((sheet) => sheet.remove())
+  }
+}
+
+test.each([
+  [
+    'a long unrelated prefix',
+    '.x{color:red}'.repeat(8002) + ':root .t_day, .tm_xxt {--fg:navy}',
+  ],
+  ['a body selector', 'body.t_day, .tm_xxt {--fg:navy}'],
+  ['a reordered marker', '.tm_xxt, :root .t_day {--fg:navy}'],
+])('finds a theme following %s', (_, css) => {
+  expect(readPalettes(css).find((t) => t.names.includes('day'))?.theme.fg.val).toBe(
+    'navy'
+  )
+})
+
+test('a Unicode theme survives a conventional root selector', () => {
+  expect(readPalettes(':root .t_夜, .tm_xxt {--fg:navy}')[0]?.names).toEqual(['夜'])
+})
+
+test('later declarations on one sheet replace a property without losing its siblings', () => {
+  const theme = readPalettes(
+    ':root .t_day, .tm_xxt {--fg:red;--bg:blue} :root .t_day, .tm_xxt {--fg:navy}'
+  )[0]?.theme
+  expect([theme?.fg.val, theme?.bg.val]).toEqual(['navy', 'blue'])
+})
+
+test('a second stylesheet adds a palette without replacing the first', () => {
+  const found = readPalettes(
+    ':root .t_day, .tm_xxt {--fg:blue}',
+    ':root .t_night, .tm_xxt {--fg:white}'
+  )
+  expect(found.flatMap((t) => t.names)).toEqual(['day', 'night'])
+})
+
+test.each(['level', key])('restores the authored numeric value for %s', (name) => {
+  const generated = createThestralUI({ ...base, themes: { light: { [name]: 7 } } })
+  try {
+    const palette = readPalettes(generated.getCSS()).find((t) =>
+      t.names.includes('light')
+    )
+    expect(palette?.theme[name]?.val).toBe(7)
+  } finally {
+    installThestralUIConfig(config)
+  }
+})
+
 test('rebuilds authored first palette, hashed key names and numeric values from generated CSS', () => {
   const sheet = document.createElement('style')
   const css = config.getCSS()
@@ -176,12 +238,12 @@ test('document theme paints before hydration and SVG, table, select and language
   const container = document.createElement('div')
   container.innerHTML = renderToString(tree)
   const original = container.querySelector('g')
-  expect(container.querySelector('.t_dark')).toBeTruthy()
-  expect(container.querySelector('svg > g.t_light')).toBe(original)
-  expect(container.querySelector('filter > feGaussianBlur.t_light')).toBeTruthy()
-  expect(container.querySelector('table > tbody.t_light')).toBeTruthy()
-  expect(container.querySelector('select > option.t_light')).toBeTruthy()
-  expect(container.querySelector('p .t_lang-body-ja')?.textContent).toBe('日本語')
+  expect.soft(container.querySelector('.t_dark')).toBeTruthy()
+  expect.soft(container.querySelector('svg > g.t_light')).toBe(original)
+  expect.soft(container.querySelector('filter > feGaussianBlur.t_light')).toBeTruthy()
+  expect.soft(container.querySelector('table > tbody.t_light')).toBeTruthy()
+  expect.soft(container.querySelector('select > option.t_light')).toBeTruthy()
+  expect.soft(container.querySelector('p .t_lang-body-ja')?.textContent).toBe('日本語')
   const errors: unknown[] = []
   let root!: ReturnType<typeof hydrateRoot>
   await act(async () => {

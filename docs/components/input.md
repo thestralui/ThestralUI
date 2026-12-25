@@ -41,6 +41,7 @@ Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select 
 | Input and TextArea refs resolve to their DOM elements and can focus them | [InputRef.test.tsx](../../code/test-app/tests/InputRef.test.tsx) |
 | styled input + focus clause | [StyledInputFocusStyle.test.tsx](../../code/test-app/tests/StyledInputFocusStyle.test.tsx) |
 | candidate slot exposes target context, accessibility label, and native input/press focus path | [AdaptLiveSlotSpike.test.ts](../../code/test-app/e2e/AdaptLiveSlotSpike.test.ts) |
+| TextArea preserves multi-line editing even with one visible row | [PublicContracts.web.test.tsx](../../code/ui/components-test/PublicContracts.web.test.tsx) |
 
 ## Tokens
 
@@ -56,3 +57,4 @@ Token values come from the consumer’s ThestralUI configuration.
 - Test — [InputRef.test.tsx](../../code/test-app/tests/InputRef.test.tsx)
 - Test — [StyledInputFocusStyle.test.tsx](../../code/test-app/tests/StyledInputFocusStyle.test.tsx)
 - Test — [AdaptLiveSlotSpike.test.ts](../../code/test-app/e2e/AdaptLiveSlotSpike.test.ts)
+- Test — [PublicContracts.web.test.tsx](../../code/ui/components-test/PublicContracts.web.test.tsx)

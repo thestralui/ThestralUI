@@ -2,6 +2,7 @@ import { fireEvent, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { AnimatePresence } from '../animate-presence/src/AnimatePresence'
 import { LayoutGroupContext } from '../animate-presence/src/LayoutGroupContext'
+import { PresenceChild } from '../animate-presence/src/PresenceChild'
 
 test('passThrough can be toggled while the visible child changes', () => {
   const onExitComplete = vi.fn()
@@ -138,6 +139,54 @@ test('missing exit custom stays frozen and completed keys do not rejoin future b
   expect(complete).toHaveBeenCalledTimes(2)
 })
 
+test('completed exits release their key and frozen payload while the parent stays mounted', () => {
+  const { Participant, finish } = participants()
+  const key = 'retired-item'
+  const payload = { side: 'past' }
+  const view = render(
+    <AnimatePresence>
+      <Participant key={key} name="editor" />
+    </AnimatePresence>
+  )
+  // Observe the actual maps holding this exit. Reusing the key can mask a
+  // leak because re-entry also deletes old records.
+  const write = vi.spyOn(Map.prototype, 'set')
+  const records = new Set<Map<unknown, unknown>>()
+  try {
+    view.rerender(<AnimatePresence custom={payload} />)
+    write.mock.calls.forEach(([item, value], index) => {
+      if (
+        item === key &&
+        (value === false || value === payload || value?.custom === payload)
+      ) {
+        const record = write.mock.contexts[index]
+        if (record instanceof Map) records.add(record)
+      }
+    })
+  } finally {
+    write.mockRestore()
+  }
+  expect(records.size).toBeGreaterThan(0)
+  for (const record of records) expect(record.has(key)).toBe(true)
+  act(() => finish.get('editor')!())
+  expect(view.queryByLabelText('editor')).toBeNull()
+  for (const record of records) expect(record.has(key)).toBe(false)
+})
+
+test('enabling and disabling retention alone keeps the mounted editor', () => {
+  const scene = (keepChildrenMounted: boolean) => (
+    <Animate type="presence" present keepChildrenMounted={keepChildrenMounted}>
+      <input />
+    </Animate>
+  )
+  const view = render(scene(false))
+  const editor = view.getByRole('textbox')
+  view.rerender(scene(true))
+  expect(view.getByRole('textbox')).toBe(editor)
+  view.rerender(scene(false))
+  expect(view.getByRole('textbox')).toBe(editor)
+})
+
 test('Animate preserves edits across passThrough, lazy and retained updates', () => {
   const complete = vi.fn()
   const show = (
@@ -196,3 +245,85 @@ test('retained Animate defers its first lazy mount and waits for keyed exits', (
   act(() => finish.get('two')!())
   expect(view.queryByLabelText('two')).toBeTruthy()
 })
+
+test('enabling lazy mount after a non-lazy open cannot trigger an exit', () => {
+  const complete = vi.fn()
+  const show = (present: boolean, lazyMount: boolean) => (
+    <Animate
+      type="presence"
+      present={present}
+      lazyMount={lazyMount}
+      onExitComplete={complete}
+    >
+      <input />
+    </Animate>
+  )
+  const view = render(show(false, false))
+  view.rerender(show(true, false))
+  const editor = view.getByRole('textbox')
+  view.rerender(show(true, true))
+  expect(view.getByRole('textbox')).toBe(editor)
+  expect(complete).not.toHaveBeenCalled()
+})
+
+test('a superseded exit cannot complete a later exit of the same mounted child', () => {
+  const { Participant, finish } = participants()
+  const complete = vi.fn()
+  const scene = (show: boolean) => (
+    <AnimatePresence onExitComplete={complete}>
+      {show && <Participant name="current" key="current" />}
+    </AnimatePresence>
+  )
+  const view = render(scene(true))
+  view.rerender(scene(false))
+  const cancelled = finish.get('current')!
+  view.rerender(scene(true))
+  view.rerender(scene(false))
+  act(cancelled)
+  expect(complete).not.toHaveBeenCalled()
+  expect(view.queryByLabelText('current')).toBeTruthy()
+  act(() => finish.get('current')!())
+  expect(complete).toHaveBeenCalledOnce()
+  expect(view.queryByLabelText('current')).toBeNull()
+})
+
+test('an exiting PresenceChild drops a removed completion callback', () => {
+  const { Participant, finish } = participants()
+  const complete = vi.fn()
+  const scene = (isPresent: boolean, onExitComplete?: () => void) => (
+    <PresenceChild isPresent={isPresent} onExitComplete={onExitComplete}>
+      <Participant name="child" />
+    </PresenceChild>
+  )
+  const view = render(scene(true, complete))
+  view.rerender(scene(false, complete))
+  view.rerender(scene(false))
+  act(() => finish.get('child')!())
+  expect(complete).not.toHaveBeenCalled()
+})
+
+test.each([true, false])(
+  'retained Animate respects presenceAffectsLayout=%s',
+  (presenceAffectsLayout) => {
+    const observe = vi.fn()
+    function Reader() {
+      const [, , context] = usePresence()
+      observe(context)
+      return null
+    }
+    const scene = () => (
+      <Animate
+        type="presence"
+        present
+        keepChildrenMounted
+        presenceAffectsLayout={presenceAffectsLayout}
+      >
+        <Reader />
+      </Animate>
+    )
+    const view = render(scene())
+    const first = observe.mock.lastCall![0]
+    view.rerender(scene())
+    expect(observe.mock.lastCall![0] !== first).toBe(presenceAffectsLayout)
+  }
+)

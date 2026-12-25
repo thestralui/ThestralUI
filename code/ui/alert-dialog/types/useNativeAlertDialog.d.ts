@@ -7,5 +7,5 @@ import type * as React from 'react';
  */
 export declare const useNativeAlertDialog: (_props: DialogProps & {
     native?: boolean;
-}) => React.ReactElement | null;
+}, _portal: React.ElementType) => React.ReactElement | null;
 //# sourceMappingURL=useNativeAlertDialog.d.ts.map

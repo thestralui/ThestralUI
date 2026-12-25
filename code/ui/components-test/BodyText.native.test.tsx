@@ -162,3 +162,34 @@ test('plain platform labels preserve authored text, inline spans and accessible 
     Object.assign(controls, previous)
   }
 })
+
+test('a filled native surface keeps the same child when its level changes', () => {
+  const controls = getNativeCapabilities().modules.ThestralMaterialControls
+  const previous = controls?.systemColors
+  if (android) {
+    controls.systemColors = () => ({
+      ...previous?.(false),
+      systemSurface: '#fef7ff',
+      systemLabel: '#1d1b20',
+    })
+  }
+  const config = createThestralUI(defaultConfig)
+  const scene = (level: 1 | 2) => (
+    <Provider config={config}>
+      <Surface native filled level={level}>
+        <View testID="editor" />
+      </Surface>
+    </Provider>
+  )
+  try {
+    const app = render(scene(1))
+    const editor = app.getByTestId('editor')
+    app.rerender(scene(2))
+    expect(app.getByTestId('editor')).toBe(editor)
+    app.rerender(scene(1))
+    expect(app.getByTestId('editor')).toBe(editor)
+    app.unmount()
+  } finally {
+    if (android) controls.systemColors = previous
+  }
+})

@@ -40,10 +40,14 @@ Omit `native` to keep the authored buttons. Web keeps the authored buttons in bo
 modes. You can also scope the opt-in to `"ios"`, `"android"` or `['mobile']`.
 
 ```tsx
-<ToggleGroup native type="single" defaultValue="day" aria-label="Period">
-  <ToggleGroup.Item value="day"><Text>Day</Text></ToggleGroup.Item>
-  <ToggleGroup.Item value="week"><Text>Week</Text></ToggleGroup.Item>
-</ToggleGroup>
+import { Text, ToggleGroup } from 'thestralui'
+
+export const Period = () => (
+  <ToggleGroup native type="single" defaultValue="day" aria-label="Period">
+    <ToggleGroup.Item value="day"><Text>Day</Text></ToggleGroup.Item>
+    <ToggleGroup.Item value="week"><Text>Week</Text></ToggleGroup.Item>
+  </ToggleGroup>
+)
 ```
 
 Use `value` or `defaultValue` with `onValueChange`. A single selection is a

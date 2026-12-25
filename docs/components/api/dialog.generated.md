@@ -14,7 +14,6 @@
 | `onAnimationComplete?` | `((info: { open: boolean; }) => void) \| undefined` |
 | `onOpenChange?` | `((open: boolean) => void) \| undefined` |
 | `open?` | `boolean \| undefined` |
-| `ref?` | `Ref<ThestralUIElement> \| undefined` |
 | `scope?` | `string \| undefined` |
 
 ## `@thestralui/dialog:Dialog.Trigger`, `@thestralui/dialog:DialogTrigger`, `@thestralui/ui:Dialog.Trigger`, `@thestralui/ui:DialogTrigger`, `thestralui:Dialog.Trigger`, `thestralui:DialogTrigger`
@@ -76,7 +75,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 | `scope?` | `string \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<GetFontSizedInput \| undefined>> \| undefined` |
 | `unstyled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
-| Excluded inherited properties | `dir`, `onLayout`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onTextLayout` |
+| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
 
 ## `@thestralui/dialog:Dialog.Description`, `@thestralui/dialog:DialogDescription`, `@thestralui/ui:Dialog.Description`, `@thestralui/ui:DialogDescription`, `thestralui:Dialog.Description`, `thestralui:DialogDescription`
 
@@ -86,7 +85,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 | --- | --- |
 | `scope?` | `string \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<GetFontSizedInput \| undefined>> \| undefined` |
-| Excluded inherited properties | `dir`, `onLayout`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onTextLayout` |
+| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
 
 ## `@thestralui/dialog:Dialog.Close`, `@thestralui/dialog:DialogClose`, `@thestralui/ui:Dialog.Close`, `@thestralui/ui:DialogClose`, `thestralui:Dialog.Close`, `thestralui:DialogClose`
 

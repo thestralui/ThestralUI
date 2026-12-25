@@ -63,6 +63,8 @@ AnimatePresenceProps = export interface AnimatePresenceProps {
      * @internal
      */
     presenceAffectsLayout?: boolean;
+    /** @internal Remain mounted with an absent presence value after exit. */
+    present?: boolean;
     passThrough?: boolean;
 }
 Axis = export interface Axis {
@@ -73,10 +75,11 @@ Box = export interface Box {
     x: Axis;
     y: Axis;
 }
-PresenceChild = PresenceChild: React.MemoExoticComponent<({ children, initial, isPresent, onExitComplete, presenceAffectsLayout, custom, }: PresenceChildProps) => React.JSX.Element>
+PresenceChild = PresenceChild: React.MemoExoticComponent<({ children, initial, isPresent, onExitComplete, presenceAffectsLayout, custom, passThrough, }: PresenceChildProps) => React.JSX.Element>
 PresenceContext = PresenceContext: React.Context<PresenceContextProps | null>
 ResetPresence = ResetPresence: (props: {
 	children?: React.ReactNode;
+	disabled?: boolean;
 	disable?: boolean;
 }) => React.ReactNode
 VariantLabels = export type VariantLabels = string | string[];

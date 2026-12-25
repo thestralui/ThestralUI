@@ -11,6 +11,7 @@ import { useIndex, useIndexedChildren } from './useIndexedChildren'
 
 interface GroupContextValue {
   depth: number
+  separated: boolean
   vertical: boolean
   disabled?: boolean
 }
@@ -49,6 +50,10 @@ function createGroup(verticalDefault: boolean) {
       const children = React.Children.toArray(childrenProp)
       const indexedChildren = useIndexedChildren(children)
       const materialGap = buttonGroupGap(children, GroupItem)
+      // Material spaces native buttons apart. Only connected controls
+      // should lose corners and borders on the edges they share.
+      const axisGap = vertical ? props.rowGap : props.columnGap
+      const separated = materialGap != null && !!(axisGap ?? props.gap ?? materialGap)
       const actions =
         !vertical && !props.asChild && props.gap == null && props.columnGap == null
           ? controlGroupActions(children, GroupItem, disabled)
@@ -57,6 +62,7 @@ function createGroup(verticalDefault: boolean) {
       return (
         <GroupProvider
           depth={depth}
+          separated={separated}
           vertical={vertical}
           disabled={disabled}
           scope={__scopeGroup}
@@ -111,7 +117,9 @@ function GroupItem(props: ScopedProps<GroupItemProps & Record<string, any>>) {
       treeIndex.indexPath[context.depth] === treeIndex.maxIndexPath[context.depth])
 
   // zero out border radius on connecting sides
-  const radiusStyles = getZeroedRadius(isFirst, isLast, context.vertical)
+  const radiusStyles = context.separated
+    ? {}
+    : getZeroedRadius(isFirst, isLast, context.vertical)
 
   // start with forwarded props (from parent Slot via asChild)
   // then merge in group-specific props (radius styles, disabled)
@@ -151,7 +159,9 @@ export const useGroupItem = (
     (!forcePlacement &&
       treeIndex.indexPath[context.depth] === treeIndex.maxIndexPath[context.depth])
 
-  const radiusStyles = getZeroedRadius(isFirst, isLast, context.vertical)
+  const radiusStyles = context.separated
+    ? {}
+    : getZeroedRadius(isFirst, isLast, context.vertical)
 
   return {
     disabled: childrenProps.disabled ?? context.disabled,

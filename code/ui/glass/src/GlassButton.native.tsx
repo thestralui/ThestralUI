@@ -78,7 +78,8 @@ const SystemButton = styled(
             : undefined),
       })
       for (const key of Object.keys(resolved)) {
-        if (key.startsWith('border')) frame[key] = resolved[key]
+        if (key.startsWith('border'))
+          Object.assign(frame, { [key]: resolved[key as keyof typeof resolved] })
       }
     }
 

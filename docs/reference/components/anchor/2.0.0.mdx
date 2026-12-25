@@ -37,6 +37,12 @@ Inherits [ThestralUI props](/docs/core/style-props) as well as:
 
 <PropsTable
   data={[
+    { name: 'download', type: 'string | boolean', description: 'On web, request a download with true or suggest a file name with a string.' },
+    { name: 'hrefLang', type: 'string', description: 'The language of the linked resource on web.' },
+    { name: 'onLayout', type: 'OnLayout', description: 'Runs when the text first lays out or its position or size changes.' },
+    { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
+    { name: 'referrerPolicy', type: 'HTMLAttributeReferrerPolicy', description: 'On web, choose how much referrer information the browser sends.' },
+    { name: 'type', type: 'string', description: 'The media type of the linked resource on web.' },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },

@@ -33,13 +33,13 @@ test.each([false, 0])('line limits clear both kinds of clamp for %s', (off) => {
 
 test('responsive spacers can retract size or swap the constrained axis', () => {
   const options = { noClass: true, mediaState: { sm: true } }
-  expect(
-    split(Spacer, { size: { default: 24, sm: false } }, options).style
-  ).toMatchObject({ width: 0, height: 0 })
-  expect(
-    split(Spacer, { size: 24, direction: 'horizontal sm:vertical' }, options).style
-  ).toMatchObject({ height: 24, maxWidth: 0, maxHeight: 'unset' })
-  expect(
-    split(Spacer, { size: 24, direction: 'vertical sm:horizontal' }, options).style
-  ).toMatchObject({ width: 24, maxHeight: 0, maxWidth: 'unset' })
+  expect
+    .soft(split(Spacer, { size: { default: 24, sm: false } }, options).style)
+    .toMatchObject({ width: 0, height: 0 })
+  expect
+    .soft(split(Spacer, { size: 24, direction: 'horizontal sm:vertical' }, options).style)
+    .toMatchObject({ height: 24, maxWidth: 0, maxHeight: 'unset' })
+  expect
+    .soft(split(Spacer, { size: 24, direction: 'vertical sm:horizontal' }, options).style)
+    .toMatchObject({ width: 24, maxHeight: 0, maxWidth: 'unset' })
 })

@@ -17,7 +17,7 @@ test('embedded providers inherit menu ownership and attach late inset trackers',
   const original = { ...safe.state }
   const tracker = vi.fn(() => ({ top: 1, right: 2, bottom: 3, left: 4 }))
   function Probe() {
-    expect(useConfiguration().androidMenuHold).toBe(hold)
+    expect.soft(useConfiguration().androidMenuHold).toBe(hold)
     return null
   }
   let tree!: Renderer.ReactTestRenderer

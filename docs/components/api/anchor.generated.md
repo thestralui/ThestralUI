@@ -6,7 +6,11 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
+| `download?` | `string \| boolean \| undefined` |
 | `href?` | `string \| undefined` |
+| `hrefLang?` | `string \| undefined` |
+| `referrerPolicy?` | `HTMLAttributeReferrerPolicy \| undefined` |
 | `rel?` | `string \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<GetFontSizedInput \| undefined>> \| undefined` |
-| Excluded inherited properties | `dir`, `onLayout`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onTextLayout` |
+| `type?` | `string \| undefined` |
+| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |

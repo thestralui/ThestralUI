@@ -38,7 +38,8 @@ function DeferredRows({
   useEffect(() => {
     let active = true
     Promise.resolve()
-      .then(request.load)
+      // The effect may already have been replayed or unmounted by this turn.
+      .then(() => (active ? request.load() : []))
       .then(
         (rows) => {
           if (active) setResult({ request, rows })

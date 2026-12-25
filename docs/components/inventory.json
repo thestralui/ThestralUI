@@ -514,6 +514,7 @@
       "@thestralui/core:viewStaticConfig",
       "@thestralui/core:webOnlyStylePropsText",
       "@thestralui/core:webOnlyStylePropsView",
+      "@thestralui/core:withCSSRequest",
       "@thestralui/core:withStaticProperties",
       "@thestralui/react-native-web:canUseDOM",
       "@thestralui/react-native-web:getBoundingClientRect",
@@ -1148,7 +1149,8 @@
     "tests": [
       "code/test-app/tests/InputRef.test.tsx",
       "code/test-app/tests/StyledInputFocusStyle.test.tsx",
-      "code/test-app/e2e/AdaptLiveSlotSpike.test.ts"
+      "code/test-app/e2e/AdaptLiveSlotSpike.test.ts",
+      "code/ui/components-test/PublicContracts.web.test.tsx"
     ]
   },
   {
@@ -2294,12 +2296,17 @@
     "owner": "thestral-ui",
     "exports": [
       "@thestralui/z-index-stack:StackZIndexContext",
+      "@thestralui/z-index-stack:StackZIndexRoot",
       "@thestralui/z-index-stack:ZIndexHardcodedContext",
       "@thestralui/z-index-stack:ZIndexStackContext",
       "@thestralui/z-index-stack:useStackedZIndex"
     ],
-    "doc": null,
-    "stories": [],
-    "tests": []
+    "doc": "docs/reference/components/z-index/2.0.0.mdx",
+    "stories": [
+      "code/test-app/src/families/StackZIndexRootFixture.tsx"
+    ],
+    "tests": [
+      "code/ui/components-test/ScopedZIndex.web.test.tsx"
+    ]
   }
 ]

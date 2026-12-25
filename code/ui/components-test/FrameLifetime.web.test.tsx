@@ -19,11 +19,12 @@ test('a static frame can gain a transition and switch between drivers with diffe
     ...getDefaultThestralUIConfig('web'),
     animations: { default: primary, secondary } as never,
   })
-  const show = (animatedBy?: string) => (
+  const show = (animatedBy?: string, transition = true) => (
     <ThestralUIProvider config={config}>
       <View
         data-testid="frame"
-        {...(animatedBy ? { animatedBy, transition: 'fade' } : {})}
+        {...(animatedBy ? { animatedBy } : {})}
+        {...(animatedBy && transition ? { transition: 'fade' } : {})}
       />
     </ThestralUIProvider>
   )
@@ -35,6 +36,10 @@ test('a static frame can gain a transition and switch between drivers with diffe
     expect(view.getByTestId('frame').style.opacity).toBe('0.4')
     view.rerender(show('default'))
     expect(view.getByTestId('frame').style.transition).toContain('230ms')
+    view.rerender(show('secondary', false))
+    expect(view.getByTestId('frame').style.opacity).toBe('')
+    view.rerender(show('secondary'))
+    expect(view.getByTestId('frame').style.opacity).toBe('0.4')
   } finally {
     view.unmount()
   }

@@ -244,7 +244,7 @@ if (isWeb && typeof document !== 'undefined') {
 
 function hasAnimatedStyleValue(style: object) {
   for (const k in style) {
-    const val = style[k]
+    const val: unknown = (style as Record<string, unknown>)[k]
     if (val && typeof val === 'object' && '_animation' in val) {
       return true
     }
@@ -2096,7 +2096,14 @@ export function createComponent<
       if (current.webPress && (disabled || !onLongPress)) {
         clearTimeout(current.webPress.timer)
         current.webPress.timer = undefined
-        if (disabled) current.webPress = undefined
+        if (disabled) {
+          // The browser can still send this contact's click after re-enabling.
+          // Drop the grant and its callbacks, retaining only the click guard
+          // until the next physical press. Keyboard clicks remain independent.
+          const { active, suppressClick, lastTouch } = current.webPress
+          current.webPress =
+            active || suppressClick ? { suppressClick: true, lastTouch } : undefined
+        }
       }
       // A press clause can keep the observer attached when the actual
       // action goes away. A new action must start with a fresh contact.
@@ -2626,9 +2633,13 @@ export function createComponent<
     const animationHook =
       !isHOC && frame.hasAnimationProp ? driver?.useAnimations : undefined
     const [hooks, setHooks] = React.useState({ presenceHook, animationHook, key: 0 })
-    const nextHook = hooks.animationHook ? driver?.useAnimations : animationHook
-    if (hooks.presenceHook !== presenceHook || hooks.animationHook !== nextHook) {
-      setHooks({ presenceHook, animationHook: nextHook, key: hooks.key + 1 })
+    // Only an existing frame remembers a removed transition. A replacement
+    // starts static if its new driver and the removal arrive in the same update.
+    const animationChanged = hooks.animationHook
+      ? hooks.animationHook !== driver?.useAnimations
+      : !!animationHook
+    if (hooks.presenceHook !== presenceHook || animationChanged) {
+      setHooks({ presenceHook, animationHook, key: hooks.key + 1 })
     }
     return React.createElement(component, { key: hooks.key, frame })
   }

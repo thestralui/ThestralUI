@@ -36,7 +36,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 | --- | --- |
 | `size?` | `FlatStyleValue<NonNullable<GetFontSizedInput \| undefined>> \| undefined` |
 | `unstyled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
-| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onTextLayout` |
+| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
 
 ## `@thestralui/accordion:Accordion.Content`, `@thestralui/ui:Accordion.Content`, `thestralui:Accordion.Content`
 
@@ -51,6 +51,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `mode?` | `"wait" \| "sync" \| undefined` |
 | `onExitComplete?` | `(() => void) \| undefined` |
 | `presenceAffectsLayout?` | `boolean \| undefined` |
+| `present?` | `boolean \| undefined` |
 
 ## `@thestralui/accordion:Accordion.Item`, `@thestralui/ui:Accordion.Item`, `thestralui:Accordion.Item`
 
@@ -58,6 +59,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
+| `__scopeAccordion?` | `string \| undefined` |
 | `__scopeCollapsible?` | `string \| undefined` |
 | `dir?` | `"ltr" \| "rtl" \| undefined` |
 | `ref?` | `Ref<(HTMLElement & ThestralUIElementMethods) \| ViewInstance> \| undefined` |

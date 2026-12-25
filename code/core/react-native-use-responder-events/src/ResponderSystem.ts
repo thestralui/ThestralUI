@@ -339,7 +339,12 @@ function eventListener(domEvent: any) {
  * relevant "shouldSet" functions for the given event type. If any of those functions
  * call "stopPropagation" on the event, stop searching for a responder.
  */
-function findWantsResponder(state: ResponderState, eventPaths, domEvent, responderEvent) {
+function findWantsResponder(
+  state: ResponderState,
+  eventPaths: ReturnType<typeof getResponderPaths>,
+  domEvent: Event,
+  responderEvent: ResponderEvent
+) {
   const shouldSetCallbacks = shouldSetResponderEvents[domEvent.type as any] // for Flow
 
   if (shouldSetCallbacks != null) {

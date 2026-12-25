@@ -8,4 +8,4 @@ Inherits [thestralui:Text](base-text.generated.md).
 | --- | --- |
 | `preserveDimensions?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `visible?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
-| Excluded inherited properties | `dir`, `onLayout`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onTextLayout` |
+| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |

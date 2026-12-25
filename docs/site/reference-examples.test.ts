@@ -18,11 +18,14 @@ test('reference examples compile against the public packages', () => {
   for (const [name, heading] of [
     ['accordion', 'Anatomy'],
     ['card', 'Anatomy'],
+    ['checkbox', 'Headless usage'],
+    ['switch', 'Headless usage'],
     ['group', 'Separators'],
     ['group', 'Disabled'],
     ['group', 'Option 2'],
     ['label', 'Usage'],
     ['message-catalog', 'Usage'],
+    ['portal', 'Manual context re-propagation'],
     ['menu', 'Menu.ItemIcon'],
     ['context-menu', 'ContextMenu.ItemIcon'],
     ['surface', 'Reusing facets'],
@@ -31,6 +34,7 @@ test('reference examples compile against the public packages', () => {
     ['tabs', 'Headless usage'],
     ['text', 'Text'],
     ['toggle-group', 'Usage'],
+    ['toggle-group', 'Native rendering'],
     ['toggle-group', 'useToggleGroupItem'],
   ]) {
     const section = reference(name).split(
@@ -102,7 +106,9 @@ test('headless switches and checkboxes explain functional state updates', () => 
 })
 
 test('headless DOM controls bind press, selection, and trigger lifetime', () => {
-  expect(reference('radio-group')).toMatch(/onClick:\s*onPress/)
+  const radio = reference('radio-group')
+  expect(radio).toMatch(/<Slot \{\.\.\.frameAttrs\}>\s*<button/)
+  expect(radio).not.toContain('as unknown as')
   const tabs = reference('tabs')
   expect(tabs).not.toMatch(/getTabProps|getContentProps|contextValue/)
   expect(tabs).toContain('onClick={onPress}')
@@ -118,6 +124,7 @@ test('label, field and input references describe how native forms differ', () =>
   const label = reference('label')
   expect(label).toContain("import { Input, Label } from 'thestralui'")
   expect(label).toContain('npm install @thestralui/label')
+  expect(label).toContain('import `Label` from that package')
   expect(label).toMatch(/name: 'htmlFor',\s*type: 'string',\s*required: false/)
   expect(label).not.toMatch(/<Label [^>]*aria-(required|invalid)/)
   expect(label).toContain('on the label do not announce')
@@ -125,6 +132,7 @@ test('label, field and input references describe how native forms differ', () =>
   const input = reference('new-inputs')
   expect(input).toMatch(/number-pad.*positive integer.*step.*decimal-pad/)
   expect(input).toMatch(/onChange[^]*onInput[^]*target.value[^]*type/)
+  expect(input).toMatch(/onCopy.*onCut.*onPaste.*web-only/)
 })
 
 test('outside and autofocus callbacks use change details', () => {
@@ -136,16 +144,15 @@ test('outside and autofocus callbacks use change details', () => {
     expect(focus).toMatch(new RegExp('on' + phase + 'AutoFocus[^}]*details.cancel\\(\\)'))
   }
   for (const page of ['menu', 'context-menu']) {
-    for (const event of [
-      'onCloseAutoFocus',
-      'onEscapeKeyDown',
-      'onPointerDownOutside',
-      'onInteractOutside',
-    ]) {
+    for (const [event, details] of Object.entries({
+      onCloseAutoFocus: 'ThestralUIChangeEventDetails<"focus-out", Event>',
+      onEscapeKeyDown:
+        'ThestralUIChangeEventDetails<"escape-key", KeyboardEvent<Element>>',
+      onPointerDownOutside: 'PointerDownOutsideDetails',
+      onInteractOutside: 'InteractOutsideDetails',
+    })) {
       expect(reference(page)).toMatch(
-        new RegExp(
-          event + '[^}]*details: ThestralUIChangeEventDetails[^}]*details.cancel'
-        )
+        new RegExp(event + '[^}]*details: ' + details + '[^}]*details.cancel\\(\\)')
       )
     }
   }
@@ -154,13 +161,18 @@ test('outside and autofocus callbacks use change details', () => {
 test('overlay options belong to the parts that consume them', () => {
   const content = props('dialog', 'Dialog.Content')
   expect(content).not.toContain('forceMount')
-  expect(content).not.toContain('disableOutsidePointerEvents')
+  expect(content).toContain('disableOutsidePointerEvents')
+  expect(reference('dialog')).toMatch(
+    /disableOutsidePointerEvents[^}]*ignored on Content[^}]*Set modal on Dialog/
+  )
+  expect(content).not.toContain('trapFocus')
   expect(reference('dialog')).toContain('root `modal` option determines')
   expect(props('dialog', 'Dialog.Portal')).toContain('forceMount')
   const tooltip = props('tooltip', 'Tooltip')
   expect(tooltip).not.toContain('modal')
   expect(tooltip).not.toContain('defaultOpen')
   expect(tooltip).toContain('open')
+  expect(reference('tooltip')).toContain('Uncontrolled tooltips start closed')
   expect(reference('portal')).toContain('<Theme name={themeName}>')
   expect(reference('adapt')).toContain('render duplicate copies without a diagnostic')
   expect(reference('message-catalog')).toMatch(
@@ -173,9 +185,13 @@ test('platform-specific instructions identify native host limitations', () => {
     join(import.meta.dir, '../components/remove-scroll.md'),
     'utf8'
   )
-  expect(JSON.parse(removeScroll.split('---')[1]).platforms).toEqual(['web'])
+  const contract = JSON.parse(removeScroll.split('---')[1])
+  expect(contract.platforms).toEqual(['native', 'web'])
+  expect(contract.scrollLockPlatforms).toEqual(['web'])
+  expect(removeScroll).toContain('On iOS and Android it renders its children unchanged')
   expect(reference('glass')).toMatch(/Android[^]*opaque Material card/)
   expect(reference('glass')).not.toContain('Expo Blur samples')
+  expect(reference('glass')).toContain('does not sample or blur this backdrop')
   expect(reference('sheet')).toContain('missing host reports a native control failure')
   for (const page of ['menu', 'context-menu']) {
     expect(reference(page)).toContain('Expo UI adapter omits item subtitles')
@@ -188,7 +204,9 @@ test('list item guidance follows the frame and generated label recipes', () => {
   expect(list).toContain('Set `minHeight` separately')
   expect(list).toMatch(/Disables pointer events and applies disabled text/)
   expect(list).toContain('Generated labels inherit')
-  expect(list.match(/React.FunctionComponent</g)).toHaveLength(2)
+  expect(list.match(/FunctionComponent<\{ color\?: any; size\?: any; \}>/g)).toHaveLength(
+    2
+  )
   expect(list).not.toContain('React.ComponentType<')
 })
 

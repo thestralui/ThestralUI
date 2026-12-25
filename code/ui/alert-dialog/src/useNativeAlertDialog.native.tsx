@@ -1,4 +1,3 @@
-import { controlText } from '@thestralui/native'
 import {
   getNativeCapabilities,
   resolveControl,
@@ -17,7 +16,8 @@ import { ALERT_DIALOG_PART } from './alertDialogPart'
  * falls through to a native dialog so React can render the translation.
  */
 export const useNativeAlertDialog = (
-  props: DialogProps & { native?: boolean; onOpenChange: (open: boolean) => void }
+  props: DialogProps & { native?: boolean; onOpenChange: (open: boolean) => void },
+  portal: React.ElementType
 ): React.ReactElement | null => {
   const { native, open, onOpenChange: setOpen } = props
   const messages = useMessages()
@@ -45,15 +45,35 @@ export const useNativeAlertDialog = (
   }[] = []
 
   function textFor(child: React.ReactElement) {
-    const attrs = child.props as { accessibilityLabel?: string; 'aria-label'?: string }
-    const text =
-      controlText(child) || attrs['aria-label'] || attrs.accessibilityLabel || ''
-    if (
-      !text &&
-      React.isValidElement((child.props as { children?: React.ReactNode }).children)
-    )
-      opaque = true
-    return text
+    const attrs = child.props as {
+      children?: React.ReactNode
+      accessibilityLabel?: string
+      'aria-label'?: string
+    }
+    // A translation can consume an authored key or sit next to literal text.
+    // Only transparent wrappers are safe to flatten without rendering them.
+    let text = ''
+    let needsRender = false
+    function collect(node: React.ReactNode) {
+      React.Children.forEach(node, (part) => {
+        if (typeof part === 'string' || typeof part === 'number') text += part
+        else if (React.isValidElement<{ children?: React.ReactNode }>(part)) {
+          if (
+            part.type === React.Fragment ||
+            typeof part.type === 'string' ||
+            isThestralUIElement(part)
+          ) {
+            collect(part.props.children)
+          } else {
+            needsRender = true
+          }
+        }
+      })
+    }
+    collect(attrs.children)
+    const explicit = attrs['aria-label'] || attrs.accessibilityLabel
+    if (needsRender && !explicit) opaque = true
+    return (needsRender ? explicit : text || explicit) || ''
   }
   forEachChildDeep(React.Children.toArray(props.children), (child) => {
     if (!React.isValidElement(child)) return false
@@ -98,15 +118,17 @@ export const useNativeAlertDialog = (
         return false
       }
       default: {
-        // A wrapper may return an entire title or description without exposing
-        // any children to this parser. Never call a consumer's component here.
+        // A wrapper can turn its children into an entire title or action.
+        // Only traverse known containers without first rendering them.
         if (
           !isThestralUIElement(child) &&
           typeof child.type !== 'string' &&
           child.type !== React.Fragment &&
-          !(child.props as { children?: React.ReactNode }).children
-        )
+          child.type !== portal
+        ) {
           opaque = true
+          return false
+        }
         return true
       }
     }

@@ -1,5 +1,6 @@
 import type { SizableTextProps } from '@thestralui/text';
-export interface AnchorExtraProps extends Pick<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'download' | 'hrefLang' | 'referrerPolicy' | 'type'> {
+export interface AnchorExtraProps extends Pick<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'hrefLang' | 'referrerPolicy' | 'type'> {
+    download?: boolean | string;
     href?: string;
     target?: string;
     rel?: string;

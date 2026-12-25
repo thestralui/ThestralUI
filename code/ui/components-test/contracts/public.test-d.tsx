@@ -22,6 +22,7 @@ import { Tooltip, TooltipGroup } from '@thestralui/tooltip'
 const host = createRef<ThestralUIElement>()
 const wrongHost = createRef<{ unrelated: string }>()
 ;<Surface ref={host} />
+;<Anchor href="/guide" download="guide.txt" />
 ;<Anchor href="/guide" hrefLang="en" referrerPolicy="origin" download type="text/plain" />
 ;<Tabs.Frame />
 ;<Slot onPress={() => {}} accessibilityLabel="Add" style={{ opacity: 0.5 }}>
@@ -50,6 +51,7 @@ type Reject<T extends false> = T
 type Includes<T, K extends PropertyKey> = K extends keyof T ? true : false
 
 export type InvalidPublicBindings = [
+  Reject<number extends ComponentProps<typeof Anchor>['download'] ? true : false>,
   Reject<typeof wrongHost extends ComponentProps<typeof Surface>['ref'] ? true : false>,
   Reject<Includes<ComponentProps<typeof Dialog>, 'ref'>>,
   Reject<Includes<ComponentProps<typeof StyledDialog>, 'ref'>>,

@@ -62,6 +62,26 @@ test('an open tooltip transfers group ownership when renamed and releases it on 
   expect(view.getByRole('status').textContent).toBe('idle')
 })
 
+test('the last open tooltip releases its group ID on unmount', async () => {
+  vi.useFakeTimers()
+  const view = render(group('primary'))
+  hover(view.getByRole('button', { name: 'First' }))
+  await tick(230)
+  expect(view.getByRole('status').textContent).toBe('primary')
+  view.rerender(group(null))
+  expect(view.getByRole('status').textContent).toBe('idle')
+})
+
+test('a simple tooltip on first entry uses the delay of its group', async () => {
+  vi.useFakeTimers()
+  const view = render(group(null))
+  hover(view.getByRole('button'))
+  await tick(70)
+  expect(view.queryByRole('tooltip')).toBeNull()
+  await tick(160)
+  expect(view.getByRole('tooltip').textContent).toBe('Help')
+})
+
 test('a simple tooltip honors the group delay after the previous active member unmounts', async () => {
   vi.useFakeTimers()
   const view = render(group('original'))

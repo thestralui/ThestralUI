@@ -27,16 +27,23 @@ export const PresenceChild = React.memo(function PresenceChild({
   const parent = React.useContext(PresenceContext)
   const id = React.useId()
   const participants = useConstant(() => new Map<string, boolean>())
-  const pending = React.useRef<(() => void) | undefined>(undefined)
+  const cycle = React.useMemo(
+    () => ({ isPresent, passThrough }),
+    [isPresent, passThrough]
+  )
+  const pending = React.useRef<{
+    cycle: typeof cycle
+    notify: PresenceChildProps['onExitComplete']
+  } | null>(null)
 
   const finish = React.useCallback(() => {
     if (!pending.current) return
     for (const complete of participants.values()) {
       if (!complete) return
     }
-    const notify = pending.current
-    pending.current = undefined
-    notify()
+    const { notify } = pending.current
+    pending.current = null
+    notify?.()
   }, [participants])
 
   const register = React.useCallback(
@@ -52,13 +59,14 @@ export const PresenceChild = React.memo(function PresenceChild({
   // Install the new cycle before the drivers can synchronously finish in layout.
   React.useInsertionEffect(() => {
     participants.forEach((_, key) => participants.set(key, false))
-    pending.current = !isPresent && !passThrough ? onExitComplete : undefined
+    pending.current =
+      !cycle.isPresent && !cycle.passThrough ? { cycle, notify: onExitComplete } : null
     return () => {
-      pending.current = undefined
+      pending.current = null
     }
-  }, [isPresent, passThrough])
+  }, [cycle])
   React.useInsertionEffect(() => {
-    if (pending.current) pending.current = onExitComplete
+    if (pending.current) pending.current.notify = onExitComplete
   })
   React.useEffect(finish, [finish, isPresent, passThrough])
 
@@ -70,12 +78,13 @@ export const PresenceChild = React.memo(function PresenceChild({
       custom,
       register,
       onExitComplete(key) {
-        if (!participants.has(key)) return
+        // A driver can settle after re-entry and a second exit of the same key.
+        if (pending.current?.cycle !== cycle || !participants.has(key)) return
         participants.set(key, true)
         finish()
       },
     }),
-    [id, initial, isPresent, custom, register, participants, finish]
+    [id, initial, isPresent, custom, register, participants, finish, cycle]
   )
 
   return (

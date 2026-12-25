@@ -1,0 +1,67 @@
+import { createRef, type ComponentProps } from 'react'
+import { Input, TextArea } from '@thestralui/input'
+import { Input as StyledInput, TextArea as StyledTextArea } from 'thestralui'
+import { Input as DirectInput } from 'thestralui/input'
+import { ScrollView, type ScrollViewRef } from '@thestralui/scroll-view'
+import { useTab } from '@thestralui/tabs-headless'
+import { Pressable, type ScrollViewInstance } from 'react-native'
+
+const scrollRef = createRef<ScrollViewRef>()
+const nativeScrollRef: React.RefObject<ScrollViewInstance | null> = scrollRef
+;<ScrollView
+  ref={scrollRef}
+  contentContainerStyle={{ padding: 12 }}
+  onScroll={(event) => {
+    const inset: number = event.nativeEvent.contentInset.bottom
+    event.stopPropagation()
+    return inset
+  }}
+/>
+nativeScrollRef.current?.scrollToEnd()
+;<Input
+  onInput={(e) => e.target.value}
+  onChange={(e) => {
+    const type: 'change' = e.type
+    return type
+  }}
+/>
+;<TextArea rows={3} onInput={(event) => event.target.value} />
+;<StyledInput size="lg" onInput={(event) => event.target.value} />
+;<StyledTextArea size="sm" onInput={(event) => event.target.value} />
+;<DirectInput onInput={(event) => event.target.value} />
+
+type NativeInputProps = ComponentProps<typeof Input>
+type ClipboardKey = `on${'Paste' | 'Copy' | 'Cut'}${'' | 'Capture'}`
+type NativeHandler = (event: never) => unknown
+type InvalidEventKeys<Handler extends NativeHandler> =
+  | Extract<
+      'currentTarget' | 'preventDefault' | 'stopPropagation',
+      keyof Parameters<Handler>[0]
+    >
+  | (Parameters<Handler>[0] extends { target: infer Target }
+      ? Extract<'id' | 'name', keyof Target>
+      : 'target')
+type InvalidFieldKeys<T extends { onChange?: NativeHandler; onInput?: NativeHandler }> =
+  | Extract<ClipboardKey | 'inlist', keyof T>
+  | InvalidEventKeys<NonNullable<T['onChange']>>
+  | InvalidEventKeys<NonNullable<T['onInput']>>
+type InvalidChildren<T extends { children?: unknown }> = symbol extends T['children']
+  ? 'children'
+  : never
+type RejectKeys<T extends never> = T
+
+export type InvalidMobileBindings = [
+  RejectKeys<InvalidChildren<NativeInputProps>>,
+  RejectKeys<InvalidChildren<ComponentProps<typeof TextArea>>>,
+  RejectKeys<InvalidChildren<ComponentProps<typeof ScrollView>>>,
+  RejectKeys<InvalidFieldKeys<NativeInputProps>>,
+  RejectKeys<InvalidFieldKeys<ComponentProps<typeof TextArea>>>,
+  RejectKeys<InvalidFieldKeys<ComponentProps<typeof StyledInput>>>,
+  RejectKeys<InvalidFieldKeys<ComponentProps<typeof StyledTextArea>>>,
+  RejectKeys<InvalidFieldKeys<ComponentProps<typeof DirectInput>>>,
+]
+
+export function usePressableTab() {
+  const { tabProps } = useTab({ baseId: 'tabs', value: 'a', onChange() {} })
+  return <Pressable {...tabProps} />
+}

@@ -11,6 +11,7 @@
 | `onExitComplete?` | `(() => void) \| undefined` |
 | `passThrough?` | `boolean \| undefined` |
 | `presenceAffectsLayout?` | `boolean \| undefined` |
+| `present?` | `boolean \| undefined` |
 
 ## `@thestralui/animate-presence:PresenceChild`, `@thestralui/ui:PresenceChild`, `thestralui:PresenceChild`
 
@@ -19,6 +20,7 @@
 | `custom?` | `any` |
 | `initial?` | `false \| VariantLabels \| undefined` |
 | `onExitComplete?` | `(() => void) \| undefined` |
+| `passThrough?` | `boolean \| undefined` |
 | `presenceAffectsLayout?` | `boolean \| undefined` |
 | `children` | `ReactElement<any, string \| JSXElementConstructor<any>>` |
 | `isPresent` | `boolean` |

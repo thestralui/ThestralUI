@@ -344,14 +344,14 @@ ListItem extends View, inheriting all the
     {
       name: 'icon',
       required: false,
-      type: 'JSX.Element | React.FunctionComponent<{ size?: any; color?: any }> | null',
+      type: 'Element | FunctionComponent<{ color?: any; size?: any; }> | null',
       description:
         'Icon element or component displayed before the main content. Receives `size` and `color` if a component.',
     },
     {
       name: 'iconAfter',
       required: false,
-      type: 'JSX.Element | React.FunctionComponent<{ size?: any; color?: any }> | null',
+      type: 'Element | FunctionComponent<{ color?: any; size?: any; }> | null',
       description:
         'Icon element or component displayed after the main content. Receives `size` and `color` if a component.',
     },

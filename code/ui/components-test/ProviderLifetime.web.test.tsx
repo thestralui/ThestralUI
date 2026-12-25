@@ -15,7 +15,7 @@ import {
   updateMediaListeners,
 } from '@thestralui/core'
 import { mutateThemes } from '@thestralui/theme'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -25,20 +25,24 @@ afterEach(() => {
   setNonce('')
 })
 
-test('configuration and mutation styles carry the configured nonce', () => {
+test('server configuration styles carry the configured nonce', () => {
   setNonce('approved')
   const html = renderToString(
     <ThestralUIProvider config={config}>page</ThestralUIProvider>
   )
   expect(html).toMatch(/<style [^>]*nonce="approved"/)
   expect(html).not.toMatch(/class="[^"]*t_unmounted/)
+})
+
+test('a mutation batch carries the configured nonce independently of the provider', () => {
+  setNonce('approved')
   mutateThemes({ batch: 'preview', themes: [{ name: 'blue', theme: { color: 'blue' } }] })
   expect(document.querySelector<HTMLStyleElement>('#t_theme_style_preview')?.nonce).toBe(
     'approved'
   )
 })
 
-test('client-only content waits for hydration and context switches keep hook order', () => {
+test('client-only content waits for hydration', () => {
   function Child() {
     return <b>{String(useDidFinishSSR())}</b>
   }
@@ -55,14 +59,49 @@ test('client-only content waits for hydration and context switches keep hook ord
   expect(renderToString(inner)).toBe('')
   const view = render(inner)
   expect(view.container.textContent).toBe('truetrue')
+})
+
+test('changing client-only context preserves hooks after the hydration subscription', () => {
+  function Child() {
+    const hydrated = useDidFinishSSR()
+    const [marker] = useState('mounted')
+    return (
+      <b>
+        {String(hydrated)} {marker}
+      </b>
+    )
+  }
   const tree = (enabled: boolean) => (
     <ClientOnlyContext.Provider value={enabled}>
       <Child />
     </ClientOnlyContext.Provider>
   )
-  view.rerender(tree(true))
+  const view = render(tree(true))
   view.rerender(tree(false))
-  expect(view.container.textContent).toBe('true')
+  expect(view.container.textContent).toBe('true mounted')
+  view.rerender(tree(true))
+  expect(view.container.textContent).toBe('true mounted')
+})
+
+test('the explicit config hands hydration to a named non-default driver', () => {
+  const main = { onMount: vi.fn() }
+  const motion = { onMount: vi.fn() }
+  const { animations, animationDrivers } = config
+  try {
+    Object.assign(config, {
+      animations: main,
+      animationDrivers: { default: main, motion },
+    })
+    render(
+      <ThestralUIProvider disableInjectCSS config={config}>
+        OK
+      </ThestralUIProvider>
+    )
+    expect(motion.onMount).toHaveBeenCalledOnce()
+    expect(main.onMount).toHaveBeenCalledOnce()
+  } finally {
+    Object.assign(config, { animations, animationDrivers })
+  }
 })
 
 test('provider resolves omitted config and initializes each selected driver', () => {
@@ -104,6 +143,28 @@ test('provider resolves omitted config and initializes each selected driver', ()
   }
 })
 
+test('an explicit provider initializes a replacement animation driver once', () => {
+  const initial = { onMount: vi.fn() }
+  const replacement = { onMount: vi.fn() }
+  const { animations, animationDrivers } = config
+  const install = (driver: typeof initial) => {
+    const settings = Object.assign(config, {
+      animations: driver,
+      animationDrivers: { default: driver },
+    })
+    return <ThestralUIProvider config={settings}>Content</ThestralUIProvider>
+  }
+  try {
+    const view = render(install(initial))
+    expect(initial.onMount).toHaveBeenCalledOnce()
+    view.rerender(install(replacement))
+    expect(replacement.onMount).toHaveBeenCalledOnce()
+    expect(initial.onMount).toHaveBeenCalledOnce()
+  } finally {
+    Object.assign(config, { animations, animationDrivers })
+  }
+})
+
 test('media spread and memo snapshots stay subscribed across reconfiguration', () => {
   const publish = (sm: boolean, md: boolean) =>
     act(() => {
@@ -119,9 +180,9 @@ test('media spread and memo snapshots stay subscribed across reconfiguration', (
     initialProps: 'sm' as 'sm' | 'md',
   })
   publish(false, true)
-  expect(all.result.current.md).toBe(true)
+  expect.soft(all.result.current.md).toBe(true)
   one.rerender('md')
-  expect(one.result.current).toBe(true)
+  expect.soft(one.result.current).toBe(true)
   act(() => configureMedia({ ...config, media: { md: { minWidth: 10000 } } } as any))
   expect(one.result.current).toBe(false)
   expect(all.result.current.md).toBe(false)

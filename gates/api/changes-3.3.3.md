@@ -117,3 +117,16 @@ Import the actions and their types from `@thestralui/glass/action`. The remainin
 | System colors | System color tokens |
 
 The public package installs its platform implementation in `@thestralui/glass-runtime`. Neither Glass package has a pinned stable npm release. The packed API reports list each declaration and export condition for this first release. [Glass API](reports/thestralui--glass.api) · [Platform implementation API](reports/thestralui--glass-runtime.api)
+
+## Rendering, focus and component lifetimes
+
+- Wrap a server render and its CSS extractions in `withCSSRequest` from `@thestralui/core` or `@thestralui/web`. For streaming renders, start the request before calling the renderer. Custom overlay hosts can use `StackZIndexRoot` from `@thestralui/z-index-stack` to isolate layer order.
+- `Collection.Slot` forwards host attributes, styles and handlers. Headless tabs accept `dir` and `keyboardNavigation`. Set `keyboardNavigation={false}` when an enclosing focus group already handles arrow keys. Tab press details can include `nativeEvent`.
+- `ResetPresence` accepts `disabled`, and `PresenceChild` accepts `passThrough`. The new `AnimatePresence.present` flag is reserved for internal exit handling.
+- Use the `react-native` condition for native Input, TextArea and ScrollView types. Native field callbacks expose `type` and `target.value`. DOM clipboard handlers are web-only. Pass `useSwitch` a ref to its actual button or native view.
+
+### Updating wrappers and renderers
+
+- Remove `freezeContentsWhenHidden` from Popover and Tooltip content. Use the root mount policy or conditionally mount the content. Remove `handleDisableScroll` from Sheet and native sheet renderers. Configure the scrolling child directly and use `disableDrag` for sheet gestures.
+- In `NativeMenuComponents`, supply a source to the image slot. Its optional iOS settings are `style` and `lazy`. Supply SF Symbol names to the icon slot.
+- `createTokens` preserves individual scale values. Narrow relative lengths before arithmetic and check that an optional category exists before indexing it.
