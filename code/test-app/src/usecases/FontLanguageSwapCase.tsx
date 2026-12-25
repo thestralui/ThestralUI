@@ -12,6 +12,16 @@ export function FontLanguageSwapCase() {
         <Text testID="ja-face" fontFamily="body" lineHeight="3" fontSize="3">
           日本語
         </Text>
+        <FontLanguage body="default">
+          <Text testID="reset-face" fontFamily="body" lineHeight="3" fontSize="3">
+            Reset
+          </Text>
+          <FontLanguage body="ja">
+            <Text testID="nested-ja-face" fontFamily="body" lineHeight="3" fontSize="3">
+              日本語
+            </Text>
+          </FontLanguage>
+        </FontLanguage>
       </FontLanguage>
       <Button
         testID="toggle-language"

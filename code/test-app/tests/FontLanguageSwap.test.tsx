@@ -76,3 +76,11 @@ test('the swap is scoped to the wrapper and leaves the rest of the page alone', 
     'system-ui'
   )
 })
+
+test('the nearest nested language controls the font and can reset an outer locale', async ({
+  page,
+}) => {
+  await expect(page.getByTestId('reset-face')).toHaveCSS('font-size', '13px')
+  await expect(page.getByTestId('reset-face')).toHaveCSS('line-height', '21px')
+  await expect(page.getByTestId('nested-ja-face')).toHaveCSS('font-size', '20px')
+})
