@@ -11,6 +11,7 @@ import {
 import type { TextInputInstance } from '@thestralui/react-native-types'
 import {
   useConfiguration,
+  useMessages,
   useThemeScheme,
   getNativeCapabilities,
   resolveControl,
@@ -49,6 +50,7 @@ export type InputExtraProps = Omit<
   | 'onChange'
   | 'onInput'
   | 'onKeyDown'
+  | 'onSelect'
   | 'onInvalid'
   | 'onScroll'
   | 'onKeyPress'
@@ -57,6 +59,7 @@ export type InputExtraProps = Omit<
 > &
   Pick<RNTextInputProps, 'onScroll' | 'onKeyPress' | 'onFocus' | 'onBlur'> & {
     children?: React.ReactNode
+    onSelect?: RNTextInputProps['onSelectionChange']
     onInvalid?: (event: {
       type: 'invalid'
       target: { value: string; validity: ReturnType<typeof editorValidity> }
@@ -100,7 +103,9 @@ function editorValidity(
     // Invalid expressions do not create a constraint, matching HTML inputs.
     try {
       patternMismatch = !new RegExp('^(?:' + pattern + ')$', 'u').test(value)
-    } catch {}
+    } catch {
+      patternMismatch = false
+    }
   }
   return {
     valueMissing,
@@ -164,6 +169,7 @@ export const Input = createStyledHOC(
       onInput,
       onKeyDown,
       onChangeText,
+      onSelect,
       onSubmitEditing,
       onSelectionChange,
       onEndEditing,
@@ -220,12 +226,9 @@ export const Input = createStyledHOC(
       numberOfLines: numberOfLinesProp,
 
       // Web-only props to filter out
-      // @ts-ignore
-      dirname,
       min,
       max,
       minLength,
-      multiple,
       name,
       pattern,
       required,
@@ -244,7 +247,8 @@ export const Input = createStyledHOC(
     } = props
 
     const type = inputType?.toLowerCase()
-    const hidden = type === 'hidden'
+    const hidden = type === 'hidden' || !!rest.hidden
+    const messages = useMessages()
     const caption = useNativeControlLabel(hidden ? undefined : id)
     const readOnly = readOnlyProp || editable === false
     // The platform and multiline hosts can replace one another. Keep the
@@ -254,7 +258,7 @@ export const Input = createStyledHOC(
       () => ({ key: bindingKey }),
       [bindingKey]
     )
-    const disabled = useConfiguration().fieldsetDisabled || ownDisabled
+    const disabled = useConfiguration().fieldsetDisabled || ownDisabled || !!rest.inert
     const { ref, composedRef } = useNativeInputRef(forwardedRef)
     const { fontScale } = useWindowDimensions()
 
@@ -275,6 +279,8 @@ export const Input = createStyledHOC(
           inputMode = 'tel'
           break
         case 'number': {
+          // The unsigned iOS and Android number pads have no minus key.
+          if (Number(min) < 0) break
           const integer =
             Number.isInteger(Number(step)) &&
             Number(step) > 0 &&
@@ -431,6 +437,7 @@ export const Input = createStyledHOC(
     // Handle selection change
     const handleSelectionChange = (e: any) => {
       onSelectionChange?.(e)
+      onSelect?.(e)
     }
 
     const direction = rest.direction ?? rest.dir
@@ -439,7 +446,19 @@ export const Input = createStyledHOC(
       ...((direction === 'rtl' || direction === 'ltr') && {
         writingDirection: rest.writingDirection ?? direction,
       }),
-      defaultValue: draft.text ?? rest.defaultValue,
+      value: rest.value == null ? undefined : String(rest.value),
+      defaultValue:
+        draft.text ?? (rest.defaultValue == null ? undefined : String(rest.defaultValue)),
+      ...(rest.inert && {
+        pointerEvents: 'none',
+        accessibilityElementsHidden: true,
+        importantForAccessibility: 'no-hide-descendants',
+      }),
+      ...(required && {
+        accessibilityHint: [rest.accessibilityHint, messages['field.required']]
+          .filter(Boolean)
+          .join('. '),
+      }),
       accessibilityLabel:
         rest.accessibilityLabel ?? rest['aria-label'] ?? label ?? caption,
       id,
@@ -463,7 +482,8 @@ export const Input = createStyledHOC(
       onKeyPress: onKeyPressProp || onKeyDown ? handleKeyPress : undefined,
       onSubmitEditing:
         hasConstraints || onKeyDown || onSubmitEditing ? handleSubmitEditing : undefined,
-      onSelectionChange: onSelectionChange ? handleSelectionChange : undefined,
+      onSelectionChange:
+        onSelectionChange || onSelect ? handleSelectionChange : undefined,
       onEndEditing,
       onContentSizeChange,
       onScroll,
@@ -513,7 +533,9 @@ export const Input = createStyledHOC(
       selectionColor: selectionColorProp ?? caretColor,
     }
 
-    // Native editor fallbacks bypass styled() and its CSS reset handling.
+    delete finalProps.dirname
+    delete finalProps.multiple
+    // Raw React Native styles may still contain a CSS reset.
     if (finalProps.elevation === 'unset') delete finalProps.elevation
     if (getNativeCapabilities().platform === 'android' && finalProps.style) {
       const style = StyleSheet.flatten(finalProps.style)
@@ -569,7 +591,7 @@ export const Input = createStyledHOC(
         props.accessibilityElementsHidden != null ||
         props.importantForAccessibility != null ||
         props['aria-hidden'] != null ||
-        props.accessible != null ||
+        props.accessible === false ||
         props.fontSize != null ||
         props.fontFamily != null ||
         props.fontWeight != null ||
@@ -586,6 +608,26 @@ export const Input = createStyledHOC(
         direction != null ||
         props.textAlign != null ||
         props.writingDirection != null ||
+        rest.inert ||
+        onSelect ||
+        inputModeProp != null ||
+        (forwardedRef != null && !multilineProp) ||
+        passwordRules != null ||
+        rejectResponderTermination != null ||
+        props.onAccessibilityAction ||
+        props.onAccessibilityTap ||
+        props.onMagicTap ||
+        props.onAccessibilityEscape ||
+        props.accessibilityActions != null ||
+        props.placeholderTextColor != null ||
+        selectionColorProp != null ||
+        cursorColorProp != null ||
+        caretColor != null ||
+        enablesReturnKeyAutomatically != null ||
+        returnKeyLabel != null ||
+        selectTextOnFocus != null ||
+        readOnlyProp ||
+        keyboardAppearance != null ||
         props.asChild ||
         multiline ||
         returnKeyType != null ||
@@ -648,7 +690,10 @@ function SystemEditor({
       mounted.current = false
     }
   }, [])
-  const [value, setValue] = React.useState(props.defaultValue ?? '')
+  const [lastAccepted, setAccepted] = React.useState(
+    props.value ?? props.defaultValue ?? ''
+  )
+  if (props.value != null && props.value !== lastAccepted) setAccepted(props.value)
   const [revision, reconcile] = React.useReducer((n: number) => n + 1, 0)
   const android = getNativeCapabilities().platform === 'android'
   const fieldLabel = useFieldInputLabel(props.label == null)
@@ -675,7 +720,7 @@ function SystemEditor({
         kind: 'text',
         ...(!android && { stepContext: binding }),
         revision,
-        value: props.value ?? value,
+        value: props.value ?? lastAccepted,
         testID: props.testID,
         label: props['aria-label'] ?? props.accessibilityLabel ?? label,
         floatingLabel: android ? label : undefined,
@@ -708,7 +753,7 @@ function SystemEditor({
         )
           return
         if (props.disabled || props.readOnly) return
-        setValue(nativeEvent.value)
+        if (props.value == null) setAccepted(nativeEvent.value)
         props.onChangeText?.(nativeEvent.value)
         reconcile()
       }}

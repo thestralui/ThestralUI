@@ -1,6 +1,6 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Input, TextArea } from '@thestralui/input'
+import { Input } from '@thestralui/input'
 import { Input as SkinnedInput } from 'thestralui'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -28,7 +28,9 @@ async function mount(child: React.ReactNode) {
 
 async function editor(props: Record<string, unknown> = {}) {
   const root = await mount(<Input native {...props} />)
-  return root.find((node) => node.type === system || node.type === 'TextInput').props
+  return root.find(
+    (node) => typeof node.type === 'string' && [system, 'TextInput'].includes(node.type)
+  ).props
 }
 
 function flat(props: Record<string, unknown>): Record<string, any> {
@@ -215,6 +217,168 @@ test('native text accepts font and foreground customizations', async () => {
   expect(flat(input)).toMatchObject({ fontSize: 22, color: '#125577' })
 })
 
+test('native values are strings even when supplied by HTML callers', async () => {
+  const number = await editor({ value: 27 })
+  expect(number.configuration?.value ?? number.value).toBe('27')
+  const array = await editor({ value: ['a', 'b'], rows: 2 })
+  expect(array.value).toBe('a,b')
+})
+
+test('hidden and inert editors cannot be activated', async () => {
+  const hidden = await mount(<Input native hidden />)
+  expect(hidden.findAllByType(system as never)).toHaveLength(0)
+  expect(hidden.findAllByType('TextInput' as never)).toHaveLength(0)
+  const inert = await editor({ inert: true })
+  expect(inert.configuration?.disabled ?? inert.editable === false).toBe(true)
+  expect(inert.pointerEvents ?? flat(inert).pointerEvents).toBe('none')
+})
+
+test('multiline editor resolves tokens before passing caret and placeholder colors', async () => {
+  const props = await editor({
+    rows: 3,
+    placeholderTextColor: 'background',
+    selectionColor: 'color',
+  })
+  const color = (value: any) => value?.dynamic?.dark ?? value
+  expect(color(props.placeholderTextColor)).toBe(config.themes.dark.background.val)
+  expect(color(props.selectionColor)).toBe(config.themes.dark.color.val)
+})
+
+test('an imperative editor ref reaches a real TextInput', async () => {
+  const root = await mount(
+    <Input native ref={createRef<React.ComponentRef<typeof Input>>()} />
+  )
+  expect(root.findAllByType('TextInput' as never)).toHaveLength(1)
+})
+
+test('native selection changes notify onSelect', async () => {
+  const onSelect = vi.fn()
+  const props = await editor({ onSelect })
+  const event = { nativeEvent: { selection: { start: 1, end: 3 } } }
+  props.onSelectionChange(event)
+  expect(onSelect).toHaveBeenCalledWith(event)
+})
+
+test('negative numeric ranges have a keyboard with a minus sign', async () => {
+  const input = await editor({ type: 'number', min: -10, step: 1 })
+  expect(input.configuration?.keyboardType ?? input.keyboardType).toBe('default')
+  expect(input.inputMode).not.toBe('numeric')
+})
+
+test('one native Return press produces one keydown', async () => {
+  const onKeyDown = vi.fn()
+  const props = await editor({ onKeyDown })
+  props.onKeyPress({ nativeEvent: { key: 'Enter' } })
+  props.onSubmitEditing({ nativeEvent: { text: 'one' } })
+  expect(onKeyDown).toHaveBeenCalledOnce()
+})
+
+test('a rejected controlled edit cannot return on release', async () => {
+  const props = await editor({ value: 'accepted' })
+  await act(async () => props.onInputChange({ nativeEvent: { value: 'rejected' } }))
+  expect((await editor()).configuration.value).toBe('accepted')
+})
+
+test('an explicit input mode wins over the HTML type', async () => {
+  expect(await editor({ inputMode: 'email', type: 'number' })).toMatchObject({
+    inputMode: 'email',
+  })
+})
+
+test('row budget includes the vertical insets', async () => {
+  const props = await editor({
+    rows: 3,
+    lineHeight: '20px',
+    paddingTop: 5,
+    paddingBottom: 7,
+    borderWidth: 2,
+  })
+  expect(flat(props).height).toBe(76)
+})
+
+if (!android)
+  test('iOS keeps password generation rules', async () => {
+    expect(await editor({ passwordRules: 'minlength: 12;' })).toMatchObject({
+      passwordRules: 'minlength: 12;',
+    })
+  })
+
+if (!android)
+  test('iOS keeps the responder termination choice', async () => {
+    expect(await editor({ rejectResponderTermination: false })).toMatchObject({
+      rejectResponderTermination: false,
+    })
+  })
+
+test('accessibility actions and gesture handlers reach the editor', async () => {
+  const onAccessibilityAction = vi.fn(),
+    onAccessibilityTap = vi.fn()
+  const props = await editor({
+    onAccessibilityAction,
+    onAccessibilityTap,
+    accessibilityActions: [{ name: 'activate' }],
+  })
+  expect(props).toMatchObject({
+    onAccessibilityAction,
+    onAccessibilityTap,
+    accessibilityActions: [{ name: 'activate' }],
+  })
+})
+
+test('disabled multiline fields report disabled accessibility state', async () => {
+  const props = await editor({ disabled: true, rows: 3 })
+  expect(props.accessibilityState?.disabled ?? props['aria-disabled']).toBe(true)
+})
+
+test('custom placeholder, selection and caret colors reach the native text host', async () => {
+  expect(
+    await editor({
+      placeholderTextColor: '#336699',
+      selectionColor: '#cceeff',
+      cursorColor: '#113355',
+    })
+  ).toMatchObject({
+    placeholderTextColor: '#336699',
+    selectionColor: '#cceeff',
+    cursorColor: '#113355',
+  })
+})
+
+if (!android)
+  test('iOS keeps automatic return-key enablement', async () => {
+    expect(await editor({ enablesReturnKeyAutomatically: true })).toMatchObject({
+      enablesReturnKeyAutomatically: true,
+    })
+  })
+
+test('native editor preserves the configured return action or Android label', async () => {
+  if (android)
+    expect((await editor({ returnKeyLabel: 'Attach' })).returnKeyLabel).toBe('Attach')
+  expect((await editor({ returnKeyType: 'go' })).returnKeyType).toBe('go')
+})
+
+test('a required control is identified to assistive technology', async () => {
+  const props = await editor({ required: true })
+  expect(props.accessibilityHint).toBeTruthy()
+})
+
+test('positioning and visibility reach the system field', async () => {
+  const props = await editor({ position: 'absolute', top: 7, opacity: 0 })
+  expect(flat(props)).toMatchObject({ position: 'absolute', top: 7, opacity: 0 })
+})
+
+test('select on focus and the read-only default reach TextInput', async () => {
+  expect((await editor({ selectTextOnFocus: true })).selectTextOnFocus).toBe(true)
+  expect((await editor({ readOnly: true })).selectTextOnFocus).toBe(true)
+})
+
+if (!android)
+  test('iOS uses the requested keyboard appearance', async () => {
+    expect(await editor({ keyboardAppearance: 'dark' })).toMatchObject({
+      keyboardAppearance: 'dark',
+    })
+  })
+
 test('the decorated field follows the provider scheme', async () => {
   const props = await editor()
   expect(android ? props.configuration.dark : props.configuration.scheme).toBe(
@@ -241,4 +405,30 @@ test('native keypress and keydown listeners receive the typed key', async () => 
 test('decorated native width stays capped by the parent', async () => {
   const input = await editor({ style: { width: 1000 } })
   expect(flat(input).maxWidth).toBe('100%')
+})
+
+test('the configured selection range reaches the native editor', async () => {
+  const selection = { start: 1, end: 3 }
+  expect((await editor({ selection })).selection).toEqual(selection)
+})
+
+test('native editing completion reaches the application', async () => {
+  const onEndEditing = vi.fn()
+  const props = await editor({ onEndEditing })
+  props.onEndEditing({ nativeEvent: { text: 'final' } })
+  expect(onEndEditing).toHaveBeenCalledOnce()
+})
+
+if (!android)
+  test('iOS assigns the test identifier to only the actual input', async () => {
+    const props = await editor({ testID: 'editor' })
+    expect(props.configuration.testID).toBe('editor')
+    expect(props.testID).toBeUndefined()
+  })
+
+test('selection notifications reach the application', async () => {
+  const onSelectionChange = vi.fn()
+  const props = await editor({ onSelectionChange })
+  props.onSelectionChange({ nativeEvent: { selection: { start: 1, end: 3 } } })
+  expect(onSelectionChange).toHaveBeenCalledOnce()
 })

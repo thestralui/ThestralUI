@@ -48,9 +48,25 @@ export const resolveTextAreaSize = (
       : leading
   )
   const lines = props.rows ?? props.numberOfLines
+  const length = (raw: unknown) => {
+    const value = getVariableValue(raw)
+    if (typeof value === 'number') return value
+    if (typeof value === 'string' && /^\d+(?:\.\d+)?px$/.test(value))
+      return Number.parseFloat(value)
+    return 0
+  }
+  const block =
+    props.paddingBlock ?? props.paddingVertical ?? props.py ?? props.padding ?? props.p
+  const border = props.borderBlockWidth ?? props.borderWidth ?? props.bw
+  const insets =
+    length(props.paddingTop ?? props.paddingBlockStart ?? props.pt ?? block) +
+    length(props.paddingBottom ?? props.paddingBlockEnd ?? props.pb ?? block) +
+    length(props.borderTopWidth ?? props.borderBlockStartWidth ?? props.btw ?? border) +
+    length(props.borderBottomWidth ?? props.borderBlockEndWidth ?? props.bbw ?? border)
+
   const height =
     typeof lines === 'number' && typeof metrics.lineHeight === 'number'
-      ? lines * metrics.lineHeight
+      ? lines * metrics.lineHeight + insets
       : undefined
   return {
     height,
