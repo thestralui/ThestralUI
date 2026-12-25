@@ -8,12 +8,7 @@ import {
   simpleHash,
   updateConfig,
 } from '@thestralui/web'
-import {
-  ensureThemeVariable,
-  getThemeCSSRules,
-  getStyleNonce,
-  proxyThemeToParents,
-} from '@thestralui/web/internal-runtime'
+import { getThemeCSSRules, getStyleNonce } from '@thestralui/web/internal-runtime'
 
 type MutateThemeOptions = {
   mutationType: 'replace' | 'update' | 'add'
@@ -36,7 +31,7 @@ export function mutateThemes({
   themes,
   batch,
   insertCSS = true,
-  ...props
+  avoidUpdate
 }: Omit<MutateThemeOptions, 'mutationType'> & {
   themes: MutateOneThemeProps[] // if using batch, know that if you later on do addTheme/etc it will break things
   // batch is only useful if you know youre only ever going to change these themes using batch
@@ -46,28 +41,18 @@ export function mutateThemes({
   const allThemesProxied: Record<string, ThemeParsed> = {}
   const allThemesRaw: Record<string, ThemeParsed> = {}
   if (isServer) return { themes: allThemesProxied, themesRaw: allThemesRaw, cssRules: [] }
-  for (const { name, theme } of themes) {
-    const res = _mutateTheme({
-      ...props,
-      name,
-      theme,
-      // we'll do one update at the end
-      avoidUpdate: true,
-      // always add which also replaces but doesnt fail first time
-      mutationType: 'add',
-    })
-    if (res) {
-      allThemesProxied[name] = res.theme
-      allThemesRaw[name] = res.themeRaw
-    }
+  const change = getConfig().themeConfig.prepareThemes(
+    themes,
+    false,
+    typeof batch === 'string' ? batch : undefined
+  )
+  for (const { name } of themes) {
+    allThemesProxied[name] = change.expanded[name]
+    allThemesRaw[name] = change.raw[name]
   }
+  const cssRules = !avoidUpdate && insertCSS ? insertThemeCSS(allThemesRaw, batch) : []
 
-  const cssRules = insertCSS ? insertThemeCSS(allThemesRaw, batch) : []
-
-  startTransition(() => {
-    updateConfig('themes', allThemesProxied)
-    updateThemeStates()
-  })
+  if (!avoidUpdate) startTransition(() => publishThemeChange(change))
 
   return {
     themes: allThemesProxied,
@@ -101,17 +86,12 @@ export function _mutateTheme(props: MutateThemeOptions & MutateOneThemeProps) {
     }
   }
 
-  const theme = {
-    ...(mutationType === 'update' ? (config.themes[themeName] ?? {}) : {}),
-    ...themeIn,
-  } as ThemeParsed
-
-  for (const key in theme) {
-    ensureThemeVariable(theme, key)
-  }
-
-  const themeProxied = proxyThemeToParents(themeName, theme)
-
+  const change = config.themeConfig.prepareThemes(
+    [{ name: themeName, theme: themeIn }],
+    mutationType === 'update'
+  )
+  const theme: ThemeParsed = change.raw[themeName]
+  const themeProxied: ThemeParsed = change.expanded[themeName]
   const response: {
     themeRaw: ThemeParsed
     theme: ThemeParsed
@@ -132,17 +112,15 @@ export function _mutateTheme(props: MutateThemeOptions & MutateOneThemeProps) {
     })
   }
 
-  updateThemeConfig(themeName, themeProxied)
-  updateThemeStates()
+  publishThemeChange(change)
 
   return response
 }
 
-function updateThemeConfig(themeName: string, theme: ThemeParsed) {
-  updateConfig('themes', { [themeName]: theme })
-}
-
-function updateThemeStates() {
+function publishThemeChange(change: { commit(): void }) {
+  change.commit()
+  // Refresh the grammar snapshot once, after replacing the whole table.
+  updateConfig('themes', {})
   forceUpdateThemes()
 }
 

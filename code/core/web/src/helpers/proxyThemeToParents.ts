@@ -9,6 +9,8 @@ export function proxyThemesToParents(
   dedupedThemes: DedupedThemes,
   declarationOrder?: string[]
 ): Record<string, ThemeParsed> {
+  // Resolve ancestors only against the declarations in this configuration.
+  for (const name in themesRaw) delete themesRaw[name]
   // fill it in so we can look it up next
   for (const { names, theme } of dedupedThemes) {
     for (const name of names) {

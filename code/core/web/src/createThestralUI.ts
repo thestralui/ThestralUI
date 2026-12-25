@@ -35,7 +35,6 @@ import type {
   InferThestralUIConfig,
   ThestralUIInternalConfig,
   ThemeParsed,
-  ThemesLikeObject,
   TokensParsed,
   Variable,
 } from './types'
@@ -239,17 +238,61 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
     const fontDeclarations = createFontCSS(fontsParsed, registerFontVariables)
     const cssRuleSets = buildCSSRuleSets(declarations, fontDeclarations, defaultFontToken)
 
-    const themesIn = (configIn.themes ?? {}) as ThemesLikeObject
-    const dedupedThemes =
+    let themesIn: Record<string, Record<string, unknown>> = configIn.themes ?? {}
+    let dedupedThemes =
       foundThemes ?? getThemesDeduped(themesIn, tokensParsed, configIn.variables)
     const themes = proxyThemesToParents(dedupedThemes, Object.keys(themesIn))
     if (process.env.THESTRALUI_TARGET === 'native' && configIn.highContrastThemes) {
       addHighContrastThemes(themes, configIn.highContrastThemes)
     }
 
+    // Edits apply to authored declarations. Expanding an already resolved
+    // palette would turn inherited values and computed aliases into overrides.
+    const batches = new Map<string, Set<string>>()
+    if (foundThemes) {
+      themesIn = Object.fromEntries(
+        foundThemes.flatMap(({ names, theme }) => names.map((name) => [name, theme]))
+      )
+    }
     return {
       themes,
       cssRuleSets,
+      prepareThemes(
+        edits: { name: string; theme: Record<string, unknown> }[],
+        update: boolean,
+        batch?: string
+      ) {
+        const sources = { ...themesIn }
+        const names = new Set(edits.map(({ name }) => name))
+        if (batch) {
+          for (const name of batches.get(batch) ?? []) {
+            if (!names.has(name)) delete sources[name]
+          }
+        }
+        for (const { name, theme } of edits) {
+          const previous = update && sources[name]
+          const source = previous ? { ...previous, ...theme } : { ...theme }
+          const schemeSource = getAuthoredThemeScheme(theme) ? theme : previous || theme
+          sources[name] = copyAuthoredThemeScheme(source, schemeSource)
+        }
+        const parsed = getThemesDeduped(sources, tokensParsed, configIn.variables)
+        const expanded = proxyThemesToParents(parsed, Object.keys(sources))
+        const raw: Record<string, ThemeParsed> = {}
+        for (const group of parsed) {
+          for (const name of group.names) if (names.has(name)) raw[name] = group.theme
+        }
+        return {
+          raw,
+          expanded,
+          commit() {
+            themesIn = sources
+            dedupedThemes = parsed
+            if (batch) batches.set(batch, names)
+            config.themeConfig.themes = expanded
+            config.themes = expanded
+          },
+        }
+      },
       getThemeRulesSets() {
         return createThemeCSS(dedupedThemes, configIn, tokensParsed.color)
       },
@@ -335,7 +378,7 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
 
 // dedupes the themes if given them via JS config
 function getThemesDeduped(
-  themes: ThemesLikeObject,
+  themes: Record<string, Record<string, unknown>>,
   tokensParsed: TokensParsed,
   variables?: CreateThestralUIProps['variables']
 ): DedupedThemes {

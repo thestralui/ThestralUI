@@ -10,7 +10,7 @@ export type MutateOneThemeProps = {
     theme: PartialTheme;
 };
 type Batch = boolean | string;
-export declare function mutateThemes({ themes, batch, insertCSS, ...props }: Omit<MutateThemeOptions, 'mutationType'> & {
+export declare function mutateThemes({ themes, batch, insertCSS, avoidUpdate }: Omit<MutateThemeOptions, 'mutationType'> & {
     themes: MutateOneThemeProps[];
     batch?: Batch;
 }): {
