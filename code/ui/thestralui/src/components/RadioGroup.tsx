@@ -14,7 +14,11 @@ export type RadioGroupSize = ComponentSize | boolean
 // a radio reads as a control next to its label, so it matches the checkbox
 // square and the switch track height rather than the icon square
 const getRadioSize = styled.dynamic<RadioGroupSize>((val, env) => {
-  const sizing = resolveSizing(val, env)
+  if (val === false) return
+  // Older callers can still pass pixel lengths or token strings at runtime.
+  if (typeof val === 'number' && Number.isFinite(val) && val > 0)
+    return { width: val, height: val }
+  const sizing = resolveSizing(val, env) ?? resolveSizing(true, env)
   if (!sizing) return
   return {
     width: sizing.square,
