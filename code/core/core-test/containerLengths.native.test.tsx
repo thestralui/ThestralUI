@@ -51,3 +51,8 @@ test('a nested query container subscribes to its parent for its own width', () =
   layout(608)
   expect(size('inner')).toBe(152)
 })
+test('calc percentages resolve against the corresponding measured dimension', () => {
+  expect(resolveNativeUnits('width', 'calc(50% - 12px)', state(240, 160))).toBe(108)
+  expect(resolveNativeUnits('height', 'calc(100% - 8px)', state(240, 160))).toBe(152)
+  expect(resolveNativeUnits('width', '50%', state(240, 160))).toBe('50%')
+})

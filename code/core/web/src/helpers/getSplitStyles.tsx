@@ -2039,7 +2039,11 @@ function mergeStyle(
           ? `${out}px`
           : out
     } else if (process.env.THESTRALUI_TARGET === 'native' && typeof out === 'string') {
-      if (out.includes('cqi') || out.includes('cqw')) {
+      if (
+        out.includes('cqi') ||
+        out.includes('cqw') ||
+        (out.includes('%') && /(?:calc|clamp)\(/i.test(out))
+      ) {
         ;(styleState.flatGroupKeys ||= new Set()).add('@')
         ;(styleState.flatGroupMedia ||= new Set()).add('@')
       }

@@ -7,6 +7,7 @@ export interface UnitContext {
   remBaseFontSize: number
   containerWidth: number
   containerHeight: number
+  percentageBase?: number
   elementFontSize: number
   isFontSizeProp: boolean
 }
@@ -72,6 +73,9 @@ function getUnitContext(key: string, styleState?: any): UnitContext {
     remBaseFontSize,
     containerWidth,
     containerHeight,
+    percentageBase: /^(?:height|minHeight|maxHeight|top|bottom|translateY)$/.test(key)
+      ? containerHeight
+      : containerWidth,
     elementFontSize,
     isFontSizeProp,
   }
@@ -79,6 +83,9 @@ function getUnitContext(key: string, styleState?: any): UnitContext {
 
 export function resolveSingleUnit(val: string, ctx: UnitContext): number {
   const trimmed = val.replace(/\s+/g, '')
+  if (/^[+-]?(?:\d+\.?\d*|\.\d+)%$/.test(trimmed)) {
+    return (Number.parseFloat(trimmed) / 100) * (ctx.percentageBase ?? ctx.containerWidth)
+  }
   const match = UNIT_RE.exec(trimmed)
   if (!match) return Number(trimmed) || 0
 
