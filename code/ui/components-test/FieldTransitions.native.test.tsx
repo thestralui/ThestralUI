@@ -1,0 +1,480 @@
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import {
+  Field,
+  useFieldControl,
+  useFieldState,
+  type FieldControlRegistration,
+} from '@thestralui/field'
+import { registerFocusable } from '@thestralui/focusable'
+import { Form, useFormContext } from '@thestralui/form'
+import { createRef, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+import { afterEach, expect, test, vi } from 'vitest'
+
+const announce = vi.hoisted(() => vi.fn())
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  AccessibilityInfo: { announceForAccessibility: announce },
+}))
+const config = createThestralUI(getDefaultThestralUIConfig('native'))
+const controls = new Map<string, ReturnType<typeof useFieldControl>>()
+const states = new Map<string, ReturnType<typeof useFieldState>>()
+const submit = vi.fn()
+let trigger: ReturnType<typeof useFormContext>['onSubmit']
+let tree: ReactTestRenderer | undefined
+function Editor({
+  id = 'answer',
+  value,
+  name,
+  required,
+  disabled,
+  focus,
+  registerFocus = true,
+  automaticID = false,
+}: Omit<FieldControlRegistration, 'controlRef'> & {
+  focus?: () => void
+  registerFocus?: boolean
+  automaticID?: boolean
+}) {
+  const control = useFieldControl()
+  const state = useFieldState()
+  const { registerControl } = control
+  const { onSubmit } = useFormContext()
+  const ref = useRef({ focus })
+  const rules = useRef({ required, disabled })
+  useLayoutEffect(() => {
+    ref.current.focus = focus
+    rules.current = { required, disabled }
+  }, [focus, required, disabled])
+  useLayoutEffect(
+    () =>
+      registerControl({
+        id: automaticID ? undefined : id,
+        name,
+        controlRef: ref,
+        value,
+        get required() {
+          return rules.current.required
+        },
+        get disabled() {
+          return rules.current.disabled
+        },
+      }),
+    [registerControl, id, name, value, automaticID]
+  )
+  useLayoutEffect(() => {
+    if (registerFocus && focus) return registerFocusable(id, { focus })
+  }, [registerFocus, focus, id])
+  useLayoutEffect(() => {
+    controls.set(id, control)
+    states.set(id, state)
+    trigger = onSubmit
+  })
+  return null
+}
+function control(id = 'answer') {
+  return controls.get(id)!
+}
+function state(id = 'answer') {
+  return states.get(id)!
+}
+async function mount(children: ReactNode) {
+  const app = <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
+  await act(async () => {
+    if (tree) tree.update(app)
+    else tree = create(app)
+  })
+}
+async function send() {
+  await act(async () => {
+    trigger!()
+  })
+}
+afterEach(async () => {
+  await act(async () => tree?.unmount())
+  tree = undefined
+  controls.clear()
+  states.clear()
+  vi.useRealTimers()
+  vi.clearAllMocks()
+})
+
+test('blur-only edits update filled and dirty and submit the committed value', async () => {
+  await mount(
+    <Form onSubmit={submit}>
+      <Field name="answer">
+        <Editor value="" />
+      </Field>
+    </Form>
+  )
+  await act(async () => control().onBlur('Paris'))
+  expect(state()).toMatchObject({ dirty: true, filled: true, touched: true })
+  await send()
+  expect(submit.mock.calls[0][0]).toEqual({ answer: 'Paris' })
+})
+
+test('a blur-only edit clears its server error', async () => {
+  await mount(
+    <Form errors={{ answer: 'Invalid' }}>
+      <Field name="answer">
+        <Editor value="" />
+      </Field>
+    </Form>
+  )
+  await act(async () => control().onBlur('Paris'))
+  expect(state().errors).toEqual([])
+})
+
+test('changing the validation policy cancels queued changes', async () => {
+  vi.useFakeTimers()
+  const validate = vi.fn(() => null)
+  const app = (delay: number) => (
+    <Field validate={validate} validationMode="onChange" validationDebounceTime={delay}>
+      <Editor />
+    </Field>
+  )
+  await mount(app(20))
+  await act(async () => control().onChange('Paris'))
+  await mount(app(100))
+  await act(async () => {
+    vi.advanceTimersByTime(30)
+  })
+  expect(validate).not.toHaveBeenCalled()
+})
+
+test('group required validation focuses the editor missing its value', async () => {
+  const first = vi.fn(),
+    last = vi.fn()
+  await mount(
+    <Form>
+      <Field>
+        <Field.Item>
+          <Editor id="first" focus={first} value="a" />
+        </Field.Item>
+        <Field.Item>
+          <Editor id="last" focus={last} required value="" />
+        </Field.Item>
+      </Field>
+    </Form>
+  )
+  await send()
+  expect(last).toHaveBeenCalledOnce()
+  expect(first).not.toHaveBeenCalled()
+})
+
+test('a pristine missing value stays unvalidated on blur', async () => {
+  await mount(
+    <Field validationMode="onBlur">
+      <Editor required value="" />
+    </Field>
+  )
+  await act(async () => control().onBlur())
+  expect(state().valid).toBeNull()
+  expect(state().errors).toEqual([])
+})
+
+test('resubmission in the change event sees the cleared server error', async () => {
+  await mount(
+    <Form errors={{ answer: 'Invalid' }} onSubmit={submit}>
+      <Field name="answer">
+        <Editor />
+      </Field>
+    </Form>
+  )
+  await act(async () => {
+    control().onChange('Paris')
+    trigger!()
+  })
+  expect(submit).toHaveBeenCalledOnce()
+})
+
+test('empty server messages do not block submit', async () => {
+  await mount(
+    <Form errors={{ answer: ['', ''] }} onSubmit={submit}>
+      <Field name="answer">
+        <Editor />
+      </Field>
+    </Form>
+  )
+  await send()
+  expect(submit).toHaveBeenCalledOnce()
+  expect(state().errors).toEqual([])
+})
+
+test('parent layout validation includes newly mounted fields', async () => {
+  const actions = createRef<Form.Actions>()
+  const validate = vi.fn(() => null)
+  function Screen() {
+    useLayoutEffect(() => {
+      actions.current!.validate()
+    }, [])
+    return (
+      <Form actionsRef={actions}>
+        <Field validate={validate}>
+          <Editor />
+        </Field>
+      </Form>
+    )
+  }
+  await mount(<Screen />)
+  expect(validate).toHaveBeenCalledOnce()
+})
+
+test('clearing an invalid field waits for the configured blur boundary', async () => {
+  await mount(
+    <Field validationMode="onBlur" validate={() => 'Invalid'}>
+      <Editor required value="start" />
+    </Field>
+  )
+  await act(async () => control().onBlur())
+  await act(async () => control().onChange(''))
+  expect(state().valid).toBeNull()
+  expect(state().errors).toEqual([])
+})
+
+test('disabled notifications survive a peer registering and leaving', async () => {
+  const scene = (second: boolean) => (
+    <Form onSubmit={submit}>
+      <Field name="answer">
+        <Editor value="first" />
+        {second && (
+          <Field.Item>
+            <Editor id="peer" value="second" />
+          </Field.Item>
+        )}
+      </Field>
+    </Form>
+  )
+  await mount(scene(false))
+  await act(async () => control().onDisabledChange(true))
+  await mount(scene(true))
+  await send()
+  expect(submit.mock.calls[0][0]).toEqual({ answer: 'second' })
+  await mount(scene(false))
+  expect(state().disabled).toBe(true)
+})
+
+test('disabled fields hide external invalidity from consumers', async () => {
+  await mount(
+    <Form errors={{ answer: 'Invalid' }}>
+      <Field name="answer" disabled>
+        <Editor />
+      </Field>
+    </Form>
+  )
+  expect(state()).toMatchObject({ valid: null, errors: [], error: '' })
+})
+
+test('description text changes preserve the spoken order', async () => {
+  const app = (text: string) => (
+    <Field>
+      <Field.Description>{text}</Field.Description>
+      <Field.Description>Second</Field.Description>
+      <Editor />
+    </Field>
+  )
+  await mount(app('Old'))
+  await mount(app('First'))
+  expect(control().ariaProps.accessibilityHint).toBe('First Second')
+})
+
+test('editing an invalid answer returns to unvalidated until blur', async () => {
+  await mount(
+    <Field validationMode="onBlur" validate={() => 'Invalid'}>
+      <Editor value="start" />
+    </Field>
+  )
+  await act(async () => control().onBlur())
+  await act(async () => control().onChange('new'))
+  expect(state().valid).toBeNull()
+})
+
+test('external invalidity overrides both success flags and messages', async () => {
+  const app = (invalid: boolean) => (
+    <Field validationMode="onBlur" invalid={invalid}>
+      <Editor />
+      <Field.Error match="valid">Success</Field.Error>
+    </Field>
+  )
+  await mount(app(false))
+  await act(async () => control().onBlur())
+  expect(state().validity.valid).toBe(true)
+  await mount(app(true))
+  expect(state().validity.valid).toBe(false)
+  expect(JSON.stringify(tree!.toJSON())).not.toContain('Success')
+})
+
+test('match false suppresses the error even when invalid', async () => {
+  await mount(
+    <Field invalid>
+      <Field.Error match={false}>Hidden error</Field.Error>
+    </Field>
+  )
+  expect(JSON.stringify(tree!.toJSON())).not.toContain('Hidden error')
+})
+
+test('prototype names are ordinary fields without inherited server errors', async () => {
+  await mount(
+    <Form onSubmit={submit}>
+      <Field name="constructor">
+        <Editor value="ok" />
+      </Field>
+    </Form>
+  )
+  await send()
+  expect(submit).toHaveBeenCalledOnce()
+  expect(state().errors).toEqual([])
+})
+
+test('new field errors are announced once as they appear', async () => {
+  const app = (invalid: boolean) => (
+    <Field invalid={invalid}>
+      <Field.Error>Invalid city</Field.Error>
+    </Field>
+  )
+  await mount(app(false))
+  await mount(app(true))
+  await mount(app(true))
+  expect(announce).toHaveBeenCalledExactlyOnceWith('Invalid city')
+})
+
+test('changing record name resets initial value, dirty, touched and validity', async () => {
+  const app = (name: string) => (
+    <Field name={name} validationMode="onBlur" validate={() => 'Invalid'}>
+      <Editor value={name} />
+    </Field>
+  )
+  await mount(app('a'))
+  await act(async () => {
+    control().onChange('new')
+    control().onBlur()
+  })
+  await mount(app('b'))
+  expect(state()).toMatchObject({ value: 'b', dirty: false, touched: false, valid: null })
+  await act(async () => control().onChange('b'))
+  expect(state().dirty).toBe(false)
+})
+
+test('equivalent server messages stay cleared on parent rerender', async () => {
+  const app = () => (
+    <Form errors={{ answer: ['Error'] }}>
+      <Field name="answer">
+        <Editor />
+      </Field>
+    </Form>
+  )
+  await mount(app())
+  await act(async () => control().onChange('ok'))
+  await mount(app())
+  expect(state().errors).toEqual([])
+})
+
+test('required is read live from the registration', async () => {
+  const app = (required: boolean) => (
+    <Form onSubmit={submit}>
+      <Field>
+        <Editor required={required} value="" />
+      </Field>
+    </Form>
+  )
+  await mount(app(false))
+  await mount(app(true))
+  await send()
+  expect(submit).not.toHaveBeenCalled()
+  expect(state().validity.valueMissing).toBe(true)
+})
+
+test('restoring equivalent selection contents clears dirty', async () => {
+  await mount(
+    <Field>
+      <Editor value={['a', 'b']} />
+    </Field>
+  )
+  await act(async () => control().onChange(['a']))
+  await act(async () => control().onChange(['a', 'b']))
+  expect(state().dirty).toBe(false)
+})
+
+test('server error focus skips a newly disabled validation target', async () => {
+  const first = vi.fn(),
+    last = vi.fn()
+  let finish!: () => void
+  const save = () =>
+    new Promise<void>((resolve) => {
+      finish = resolve
+    })
+  const app = (disabled: boolean) => (
+    <Form onSubmit={save} errors={disabled ? { group: 'Invalid' } : undefined}>
+      <Field name="group">
+        <Field.Item disabled={disabled}>
+          <Editor id="first" focus={first} value="a" />
+        </Field.Item>
+        <Field.Item>
+          <Editor id="last" focus={last} value="b" />
+        </Field.Item>
+      </Field>
+    </Form>
+  )
+  await mount(app(false))
+  await send()
+  await mount(app(true))
+  expect(last).toHaveBeenCalledOnce()
+  expect(first).not.toHaveBeenCalled()
+  finish()
+})
+
+test('a completed submit does not take focus on unrelated future errors', async () => {
+  const focus = vi.fn()
+  const app = (error: boolean) => (
+    <Form onSubmit={submit} errors={error ? { answer: 'Invalid' } : undefined}>
+      <Field name="answer">
+        <Editor focus={focus} />
+      </Field>
+    </Form>
+  )
+  await mount(app(false))
+  await send()
+  await mount(app(true))
+  expect(focus).not.toHaveBeenCalled()
+})
+
+test('server error focus ignores unrelated local invalidity', async () => {
+  const first = vi.fn(),
+    last = vi.fn()
+  let finish!: () => void
+  const save = () =>
+    new Promise<void>((resolve) => {
+      finish = resolve
+    })
+  const app = (error: boolean) => (
+    <Form onSubmit={save} errors={error ? { last: 'Invalid' } : undefined}>
+      <Field name="first" invalid={error}>
+        <Editor id="first" focus={first} />
+      </Field>
+      <Field name="last">
+        <Editor id="last" focus={last} />
+      </Field>
+    </Form>
+  )
+  await mount(app(false))
+  await send()
+  await mount(app(true))
+  expect(last).toHaveBeenCalledOnce()
+  expect(first).not.toHaveBeenCalled()
+  finish()
+})
+
+test('submitting a field named __proto__ retains its value as an own property', async () => {
+  await mount(
+    <Form errors={Object.create(null)} onSubmit={submit}>
+      <Field name="__proto__">
+        <Editor value="ok" />
+      </Field>
+    </Form>
+  )
+  await send()
+  const values = submit.mock.calls[0][0]
+  expect(Object.hasOwn(values, '__proto__')).toBe(true)
+  expect(values.__proto__).toBe('ok')
+})

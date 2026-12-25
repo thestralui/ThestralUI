@@ -130,11 +130,21 @@ export type FormProps<FormValue extends FormValues = FormValues> = Omit<
   FormExtraProps<FormValue>
 
 function hasError(errors: FormErrors, name?: string) {
-  if (!name || !(name in errors)) {
+  if (!name || !Object.hasOwn(errors, name)) {
     return false
   }
   const error = errors[name]
-  return Array.isArray(error) ? error.length > 0 : Boolean(error)
+  return Array.isArray(error) ? error.some((message) => message.trim()) : !!error?.trim()
+}
+
+function sameMessages(a: FormErrors[string] | undefined, b: FormErrors[string]) {
+  return (
+    a === b ||
+    (Array.isArray(a) &&
+      Array.isArray(b) &&
+      a.length === b.length &&
+      a.every((message, index) => message === b[index]))
+  )
 }
 
 const FormComponent = createStyledHOC(
@@ -152,7 +162,8 @@ const FormComponent = createStyledHOC(
   ) {
     const registryRef = React.useRef(new Map<string, FormFieldRegistration>())
     const formElementRef = React.useRef<HTMLFormElement | null>(null)
-    const submittedRef = React.useRef(false)
+    const submittedRef = React.useRef<number | null>(null)
+    const [settled, setSettled] = React.useState(0)
     const submitAttemptedRef = React.useRef(false)
     const pendingSubmitDetailsRef = React.useRef<FormSubmitEventDetails | null>(null)
     const onSubmitRef = React.useRef(onSubmit)
@@ -162,8 +173,19 @@ const FormComponent = createStyledHOC(
     const errorsRef = React.useRef(errors)
     errorsRef.current = errors
 
+    const previousErrors = React.useRef(externalErrors)
     React.useEffect(() => {
-      const next = externalErrors ?? EMPTY_ERRORS
+      const previous = previousErrors.current
+      previousErrors.current = externalErrors
+      const next = { ...externalErrors }
+      // An unrelated parent render must not restore a message cleared by an edit.
+      for (const name of Object.keys(next)) {
+        if (
+          !Object.hasOwn(errorsRef.current, name) &&
+          sameMessages(previous?.[name], next[name])
+        )
+          delete next[name]
+      }
       errorsRef.current = next
       setErrors(next)
     }, [externalErrors])
@@ -181,13 +203,11 @@ const FormComponent = createStyledHOC(
     )
 
     const getValues = React.useCallback(() => {
-      const values: FormValues = {}
+      const entries: [string, unknown][] = []
       for (const field of registryRef.current.values()) {
-        if (field.name) {
-          values[field.name] = field.getValue()
-        }
+        if (field.name) entries.push([field.name, field.getValue()])
       }
-      return values
+      return Object.fromEntries(entries)
     }, [])
 
     const clearErrors = React.useCallback((name?: string) => {
@@ -200,13 +220,13 @@ const FormComponent = createStyledHOC(
       setErrors(next)
     }, [])
 
-    const focusFirstInvalid = React.useCallback(() => {
+    const focusFirstInvalid = React.useCallback((serverOnly = false) => {
       let hasInvalid = false
 
       for (const field of registryRef.current.values()) {
         if (
           !hasError(errorsRef.current, field.name) &&
-          field.validityData.state.valid !== false
+          (serverOnly || field.validityData.state.valid !== false)
         ) {
           continue
         }
@@ -253,6 +273,7 @@ const FormComponent = createStyledHOC(
       (details: FormSubmitEventDetails) => {
         submitAttemptedRef.current = true
 
+        submittedRef.current = null
         const sequence = ++submitSequence.current
         const pending: Promise<unknown>[] = []
         for (const field of registryRef.current.values()) {
@@ -264,8 +285,13 @@ const FormComponent = createStyledHOC(
 
         function finish() {
           if (sequence !== submitSequence.current || focusFirstInvalid()) return
-          submittedRef.current = true
-          void onSubmitRef.current?.(getValues(), details)
+          submittedRef.current = sequence
+          const result = onSubmitRef.current?.(getValues(), details)
+          const complete = () => {
+            if (sequence === submitSequence.current) setSettled(sequence)
+          }
+          if (result) void Promise.resolve(result).then(complete)
+          else complete()
         }
 
         if (!pending.length) finish()
@@ -298,12 +324,12 @@ const FormComponent = createStyledHOC(
     )
 
     React.useEffect(() => {
-      if (!submittedRef.current) {
-        return
-      }
-      submittedRef.current = false
-      focusFirstInvalid()
-    }, [errors, focusFirstInvalid])
+      const pending = submittedRef.current
+      if (pending === null) return
+      // An empty intermediate response carries no focus target. Stop watching
+      // once the matching callback settles or a server error takes focus.
+      if (focusFirstInvalid(true) || pending === settled) submittedRef.current = null
+    }, [externalErrors, focusFirstInvalid, settled])
 
     React.useImperativeHandle(
       actionsRef,
