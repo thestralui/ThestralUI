@@ -201,9 +201,11 @@ const FormComponent = createStyledHOC(
       const previous = previousErrors.current
       previousErrors.current = externalErrors
       const next = { ...externalErrors }
-      // An unrelated parent render must not restore a message cleared by an edit.
+      // A new submission can reject the next answer with the same message.
+      // Only ignore duplicate props outside a pending server response.
       for (const name of Object.keys(next)) {
         if (
+          submittedRef.current === null &&
           !Object.hasOwn(errorsRef.current, name) &&
           sameMessages(previous?.[name], next[name])
         )

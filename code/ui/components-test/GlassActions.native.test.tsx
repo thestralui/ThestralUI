@@ -1,7 +1,13 @@
 import { createElement } from 'react'
 import { act } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import { loadGlass, loadSameStyle, nativeBlur, a11y } from './glassNativeFixture'
+import {
+  loadGlass,
+  loadSameStyle,
+  nativeBlur,
+  a11y,
+  pressControl,
+} from './glassNativeFixture'
 
 const android = process.env.TEST_NATIVE_PLATFORM === 'android'
 let scene: Awaited<ReturnType<typeof loadGlass>> | undefined
@@ -69,6 +75,8 @@ if (!android)
       (n) => typeof n.type === 'string' && n.props.testID === 'target'
     )
     expect(group.props.onResponderRelease ?? group.props.onClick).toBeTypeOf('function')
+    await pressControl(group)
+    expect(onPress).toHaveBeenCalledOnce()
   })
 
 if (android)
@@ -83,6 +91,10 @@ if (android)
       true
     )
     expect(host.props.onFocus).toBeTypeOf('function')
+    await act(async () => host.props.onFocus({ target: host, currentTarget: host }))
+    expect(scene!.style(host)).toMatchObject({ outlineWidth: 2, outlineStyle: 'solid' })
+    await act(async () => host.props.onBlur({ target: host, currentTarget: host }))
+    expect(scene!.style(host).outlineWidth ?? 0).toBe(0)
   })
 
 test('explicit focus outlines survive native material filtering', async () => {
@@ -176,9 +188,13 @@ if (!android)
   })
 
 if (android)
-  test('Android material variants are distinguishable from default glass', async () => {
-    const { config } = await button({ title: 'Go', prominent: true })
-    expect(config.prominent ?? config.buttonVariant).toBeTruthy()
+  test.each([
+    [{}, undefined],
+    [{ prominent: true }, 'tinted'],
+    [{ filled: true }, 'filled'],
+  ] as const)('Android material action %j uses variant %s', async (props, variant) => {
+    const { config } = await button({ title: 'Go', ...props })
+    expect(config.buttonVariant).toBe(variant)
   })
 
 test('an explicit narrow width bounds the drawn press target', async () => {

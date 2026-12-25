@@ -126,6 +126,11 @@ test('conditional safe-area opt-out is resolved for the platform', () => {
   const host = mount({ includeBottomSafeArea: { default: true, ios: false } })
   expect(host.style().marginBottom ?? 0).toBe(0)
 })
+test('the default safe-area setting stays a fallback when authored last', () => {
+  safeArea(30)
+  const host = mount({ includeBottomSafeArea: { ios: false, default: true } })
+  expect(host.style().marginBottom ?? 0).toBe(0)
+})
 test('imperative content spacing updates reach the child container', () => {
   const host = mount()
   act(() => {

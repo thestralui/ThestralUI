@@ -370,6 +370,30 @@ test('equivalent server messages stay cleared on parent rerender', async () => {
   expect(state().errors).toEqual([])
 })
 
+test('a new submission can return the same server error after an edit', async () => {
+  const focus = vi.fn()
+  let finish!: () => void
+  const save = () =>
+    new Promise<void>((resolve) => {
+      finish = resolve
+    })
+  const app = () => (
+    <Form onSubmit={save} errors={{ answer: ['Already taken'] }}>
+      <Field name="answer">
+        <Editor focus={focus} />
+      </Field>
+    </Form>
+  )
+  await mount(app())
+  await act(async () => control().onChange('another name'))
+  expect(state().errors).toEqual([])
+  await send()
+  await mount(app())
+  await act(async () => finish())
+  expect(state().errors).toEqual(['Already taken'])
+  expect(focus).toHaveBeenCalledOnce()
+})
+
 test('required is read live from the registration', async () => {
   const app = (required: boolean) => (
     <Form onSubmit={submit}>

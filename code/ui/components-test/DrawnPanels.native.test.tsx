@@ -254,6 +254,52 @@ test('opening a dialog from code restores the previously focused editor', async 
   focused.current = null
   await mount(scene(false))
   expect(focus).toHaveBeenLastCalledWith(previous, 'focus')
+  expect(previous.focus).toHaveBeenCalledOnce()
+})
+
+test('a trigger press takes precedence over an unrelated focused editor', async () => {
+  const previous = { id: 'prior', focus: vi.fn(), blur: vi.fn() }
+  focused.current = previous
+  await mount(
+    <Dialog>
+      <Dialog.Trigger testID="opener" />
+      <Dialog.Portal>
+        <Dialog.Content>
+          <Dialog.Close testID="close" />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog>
+  )
+  await press('opener')
+  focused.current = null
+  await press('close')
+  expect(focus).toHaveBeenLastCalledWith(
+    expect.objectContaining({ id: 'opener' }),
+    'focus'
+  )
+  expect(previous.focus).not.toHaveBeenCalled()
+})
+
+test('a refused trigger request does not claim a later programmatic open', async () => {
+  const previous = { id: 'prior', focus: vi.fn(), blur: vi.fn() }
+  const scene = (open: boolean) => (
+    <Dialog open={open}>
+      <Dialog.Trigger testID="opener" />
+      <Dialog.Portal>
+        <Dialog.Content>
+          <View />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog>
+  )
+  await mount(scene(false))
+  await press('opener')
+  focused.current = previous
+  await mount(scene(true))
+  focused.current = null
+  await mount(scene(false))
+  expect(focus).toHaveBeenLastCalledWith(previous, 'focus')
+  expect(previous.focus).toHaveBeenCalledOnce()
 })
 
 test('a drawn dialog limits its scrolling viewport to the space above the keyboard', async () => {

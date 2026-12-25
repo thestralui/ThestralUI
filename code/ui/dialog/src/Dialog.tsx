@@ -1293,11 +1293,15 @@ const Dialog = withStaticProperties(
     }, [systemModal, modal])
     const requestBack = useEvent(() => requestEscape(contentRef, () => setOpen(false)))
     useDialogBack(!!open && modal && !systemModal, requestBack, cancelable)
-    useNativeFocusReturn(!!open || presentPartCount > 0, triggerRef)
+    const requestTriggerFocus = useNativeFocusReturn(
+      !!open || presentPartCount > 0,
+      triggerRef
+    )
 
     const onOpenToggle = React.useCallback(() => {
+      if (!open) requestTriggerFocus()
       setOpen((prevOpen) => !prevOpen)
-    }, [setOpen])
+    }, [open, requestTriggerFocus, setOpen])
 
     const adaptScope = `DialogAdapt${scope}`
 

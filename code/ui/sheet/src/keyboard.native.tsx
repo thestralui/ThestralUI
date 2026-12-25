@@ -83,32 +83,31 @@ function useSafeAreaEnabled(value: unknown) {
   const media = useMedia()
   const scheme = useThemeScheme()
   if (typeof value === 'boolean') return value
-  const clauses =
-    typeof value === 'string'
-      ? value.split(/\s+/).map((clause) => {
-          const parts = clause.split(':')
-          const enabled = parts.pop()
-          return [parts.join(':') || 'default', enabled] as const
-        })
-      : Object.entries(value ?? {})
-  let enabled = true
-  for (const [condition, branch] of clauses) {
-    if (
-      condition
-        .split(':')
-        .every(
-          (key: string) =>
-            key === 'default' ||
-            key === 'native' ||
-            key === Platform.OS ||
-            key === scheme ||
-            media[key]
-        )
-    ) {
-      enabled = branch === true || branch === 'true'
+  let fallback = true
+  let selected: boolean | undefined
+  const matches = (key: string) =>
+    key === 'default' ||
+    key === 'native' ||
+    key === Platform.OS ||
+    key === scheme ||
+    media[key]
+  if (typeof value === 'string') {
+    for (const clause of value.split(/\s+/)) {
+      if (!clause) continue
+      const conditions = clause.split(':')
+      const enabled = conditions.pop() === 'true'
+      if (!conditions.length || (conditions.length === 1 && conditions[0] === 'default'))
+        fallback = enabled
+      else if (conditions.every(matches)) selected = enabled
+    }
+  } else if (value && typeof value === 'object') {
+    for (const [condition, branch] of Object.entries(value)) {
+      const enabled = branch === true || branch === 'true'
+      if (condition === 'default') fallback = enabled
+      else if (condition.split(':').every(matches)) selected = enabled
     }
   }
-  return enabled
+  return selected ?? fallback
 }
 
 const KeyboardViewport = forwardRef<

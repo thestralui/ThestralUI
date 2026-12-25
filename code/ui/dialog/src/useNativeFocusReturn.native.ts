@@ -5,7 +5,7 @@ import {
 } from '@thestralui/core'
 import type { FocusScopeProps } from '@thestralui/focus-scope'
 import type { ThestralUIElement } from '@thestralui/core'
-import { useEffect, useRef } from 'react'
+import { useEffect, useReducer, useRef } from 'react'
 import { AccessibilityInfo, type View } from 'react-native'
 import * as ReactNative from 'react-native'
 
@@ -14,19 +14,29 @@ export function useNativeFocusReturn(
   trigger: React.RefObject<ThestralUIElement | null>
 ) {
   const wasOpen = useRef(false)
+  // A mounted trigger need not have opened the dialog. Associate a press
+  // with its commit so a refused request cannot claim a later opening.
+  const [request, requestTriggerFocus] = useReducer((n: number) => n + 1, 0)
+  const previousRequest = useRef(request)
   const previous = useRef<React.ComponentRef<typeof View> | null>(null)
   useEffect(() => {
+    const triggerRequested = request !== previousRequest.current
+    previousRequest.current = request
     if (!wasOpen.current && open) {
       previous.current =
-        'TextInput' in ReactNative
+        !triggerRequested && 'TextInput' in ReactNative
           ? ((ReactNative.TextInput?.State?.currentlyFocusedInput?.() as React.ComponentRef<
               typeof View
             >) ?? null)
           : null
     }
     if (wasOpen.current && !open) {
-      const target = previous.current ?? trigger.current
+      const editor = previous.current
+      const connected =
+        editor && (!('isConnected' in editor) || editor.isConnected !== false)
+      const target = connected ? editor : trigger.current
       previous.current = null
+      if (connected) editor.focus?.()
       if (target) {
         const { platform, modules } = getNativeCapabilities()
         const material = platform === 'android' && modules.ThestralMaterial
@@ -42,7 +52,8 @@ export function useNativeFocusReturn(
       }
     }
     wasOpen.current = !!open
-  }, [open, trigger])
+  }, [open, trigger, request])
+  return requestTriggerFocus
 }
 
 export function useNativeFocusEnter(

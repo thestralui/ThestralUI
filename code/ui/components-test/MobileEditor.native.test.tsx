@@ -245,10 +245,18 @@ test('multiline editor resolves tokens before passing caret and placeholder colo
 })
 
 test('an imperative editor ref reaches a real TextInput', async () => {
-  const root = await mount(
-    <Input native ref={createRef<React.ComponentRef<typeof Input>>()} />
-  )
-  expect(root.findAllByType('TextInput' as never)).toHaveLength(1)
+  const ref = createRef<React.ComponentRef<typeof Input>>()
+  const editor = { clear: vi.fn(), isFocused: vi.fn(() => true), setSelection: vi.fn() }
+  await act(async () => {
+    tree = create(
+      <ThestralUIProvider config={config}>
+        <Input native ref={ref} />
+      </ThestralUIProvider>,
+      { createNodeMock: (node) => (node.type === 'TextInput' ? editor : null) }
+    )
+  })
+  expect(tree!.root.findAllByType('TextInput' as never)).toHaveLength(1)
+  expect(ref.current).toBe(editor)
 })
 
 test('native selection changes notify onSelect', async () => {
