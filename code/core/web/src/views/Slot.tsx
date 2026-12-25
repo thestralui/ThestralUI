@@ -28,35 +28,7 @@ interface SlotProps extends ViewNonStyleProps {
 export const Slot = memo(
   createRefComponent<any, SlotProps>(function SlotImpl(props, forwardedRef) {
     const { children: supplied, ...slotProps } = props
-    let children = supplied
-    if (!isValidElement(supplied) || supplied.type === Slottable) {
-      const parts = Children.toArray(supplied)
-      const markers = parts.filter(
-        (part) => isValidElement(part) && part.type === Slottable
-      )
-      if (markers.length === 1) {
-        const marker = markers[0]
-        const target =
-          isValidElement<{ children: ReactNode }>(marker) && marker.props.children
-        if (!isValidElement<{ children?: ReactNode }>(target))
-          return Children.only(target)
-        children = cloneElement(
-          target,
-          undefined,
-          ...parts.map((part) => (part === marker ? target.props.children : part))
-        )
-      } else {
-        children = parts.length > 1 ? Children.only(null) : parts[0]
-      }
-    }
-
-    if (typeof children === 'number' || typeof children === 'string') {
-      children = createElement(
-        isWeb ? 'span' : hooks.getBaseViews?.().Text,
-        null,
-        children
-      )
-    }
+    const children = resolveSlotChild(supplied)
     const childRef = isValidElement<{ ref?: React.Ref<unknown> }>(children)
       ? children.props.ref
       : undefined
@@ -135,4 +107,32 @@ function mergeSlotProps(child: any, slotProps: Record<string, any>) {
   }
   if (html) mapPressProps(merged)
   return merged
+}
+
+function resolveSlotChild(supplied: ReactNode) {
+  let children = supplied
+  if (!isValidElement(supplied) || supplied.type === Slottable) {
+    const parts = Children.toArray(supplied)
+    const markers = parts.filter(
+      (part) => isValidElement(part) && part.type === Slottable
+    )
+    if (markers.length === 1) {
+      const marker = markers[0]
+      const target =
+        isValidElement<{ children: ReactNode }>(marker) && marker.props.children
+      if (!isValidElement<{ children?: ReactNode }>(target)) return Children.only(target)
+      children = cloneElement(
+        target,
+        undefined,
+        ...parts.map((part) => (part === marker ? target.props.children : part))
+      )
+    } else {
+      children = parts.length > 1 ? Children.only(null) : parts[0]
+    }
+  }
+
+  if (typeof children === 'number' || typeof children === 'string') {
+    children = createElement(isWeb ? 'span' : hooks.getBaseViews?.().Text, null, children)
+  }
+  return children
 }
