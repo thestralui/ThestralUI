@@ -5,6 +5,7 @@ import {
   type Middleware,
   type Rect,
   type UseFloatingProps,
+  type UseFloatingReturn,
 } from '@thestralui/floating'
 import { startTransition } from '@thestralui/start-transition'
 import * as React from 'react'
@@ -49,7 +50,7 @@ export const useRepositionOnNative = (
 // Floating UI measures anchors in window coordinates. A native dialog
 // reparents its portal host, so collision detection must use that body's
 // bounds and the final position must be relative to its origin.
-export function useFloating(props: UseFloatingProps) {
+export function useFloating(props: UseFloatingProps): UseFloatingReturn {
   const { nativeOverlayRoot } = useConfiguration()
   // Native Floating UI retains its last coordinates while a new asynchronous
   // measurement is pending. Mark each result with its opening and actual nodes.
