@@ -22,16 +22,20 @@ public final class ThestralBehavioursModule: Module {
         promise.reject("E_PREFETCH_FAILURE", "Could not start the image request.")
         return
       }
-      self.images.start(id) { finish in
-        loader.loadImage(with: URLRequest(url: url), priority: .prefetch) { error, _ in finish(error) }
-      } complete: { result in
-        switch result {
-        case .success(let loaded): promise.resolve(loaded)
-        case .failure(let error): promise.reject(error)
+      MainActor.assumeIsolated {
+        self.images.start(id) { finish in
+          loader.loadImage(with: URLRequest(url: url), priority: .prefetch) { error, _ in finish(error) }
+        } complete: { result in
+          switch result {
+          case .success(let loaded): promise.resolve(loaded)
+          case .failure(let error): promise.reject(error)
+          }
         }
       }
     }.runOnQueue(.main)
-    AsyncFunction("abortImagePrefetch") { (id: Int) in self.images.abort(id) }.runOnQueue(.main)
+    AsyncFunction("abortImagePrefetch") { (id: Int) in
+      MainActor.assumeIsolated { self.images.abort(id) }
+    }.runOnQueue(.main)
     AsyncFunction("registerKeyboardTarget") { (tag: Int, id: Int, axis: String, observe: Bool) in
       self.keyboardTargets.removeValue(forKey: id)?.removeFromSuperview()
       guard let host = self.appContext?.findView(withTag: tag, ofType: UIView.self) else { return }
