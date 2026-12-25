@@ -688,6 +688,9 @@ function SystemEditor({
   label?: string
 }) {
   const scheme = useThemeScheme()
+  // Material requests focus on each false-to-true configuration change.
+  // Hold the mount value for this editor, including across palette updates.
+  const [focusOnMount] = React.useState(!!props.autoFocus)
   const binding = React.useId()
   const mounted = React.useRef(false)
   React.useLayoutEffect(() => {
@@ -733,7 +736,7 @@ function SystemEditor({
         ...(!android && fieldLabel && { inlineLabel: true }),
         disabled: !!props.disabled,
         placeholder: props.placeholder,
-        autoFocus: !!props.autoFocus,
+        autoFocus: android ? focusOnMount : !!props.autoFocus,
         autoCorrect: props.autoCorrect,
         readOnly: props.readOnly,
         selectTextOnFocus: props.selectTextOnFocus,
