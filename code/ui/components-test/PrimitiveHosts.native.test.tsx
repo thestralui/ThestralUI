@@ -29,18 +29,30 @@ test('an unlinked iOS toast host fails immediately and a linked host updates and
     const queue = createNativeToastQueue()
     const options = { duration: 4500 }
     queue.dispatch({ id: 0, title: 'Fetching', type: 'loading' }, options)
-    expect(toast).not.toHaveBeenCalled()
+    expect(toast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ title: 'Fetching', duration: 2_147_483_647 / 1000 })
+    )
+    expect(dismissAllAlerts).not.toHaveBeenCalled()
     queue.dispatch({ id: 0, title: <>Ready {2}</>, description: 'Saved' }, options)
-    expect(toast).toHaveBeenCalledWith(
+    expect(toast).toHaveBeenCalledTimes(2)
+    expect(toast).toHaveBeenNthCalledWith(
+      2,
       expect.objectContaining({ title: 'Ready 2', message: 'Saved', duration: 4.5 })
     )
+    expect(dismissAllAlerts).toHaveBeenCalledTimes(1)
     queue.dispatch({ id: 0, title: 'Updated' }, options)
-    expect(dismissAllAlerts).toHaveBeenCalledTimes(1)
-    queue.dismiss(1)
-    expect(dismissAllAlerts).toHaveBeenCalledTimes(1)
-    queue.dismiss(0)
+    expect(toast).toHaveBeenCalledTimes(3)
+    expect(toast).toHaveBeenNthCalledWith(
+      3,
+      expect.objectContaining({ title: 'Updated', duration: 4.5 })
+    )
     expect(dismissAllAlerts).toHaveBeenCalledTimes(2)
+    queue.dismiss(1)
+    expect(dismissAllAlerts).toHaveBeenCalledTimes(2)
+    queue.dismiss(0)
+    expect(dismissAllAlerts).toHaveBeenCalledTimes(3)
     queue.dispose()
+    expect(dismissAllAlerts).toHaveBeenCalledTimes(3)
   } finally {
     burnt.set(saved)
   }
