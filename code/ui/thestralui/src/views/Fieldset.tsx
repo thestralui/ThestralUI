@@ -66,6 +66,7 @@ export const Fieldset = styled(FieldsetStack, {
   // remove browser default styling
   display: 'flex',
   borderWidth: 0,
+  ...(isWeb && { margin: 0, padding: 0, minWidth: 0, boxSizing: 'border-box' as const }),
 
   variants: {
     horizontal: {
