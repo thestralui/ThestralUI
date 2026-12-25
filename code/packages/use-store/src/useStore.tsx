@@ -44,7 +44,7 @@ export function createStore<A, B extends object>(
 // TODO selector support with types...
 
 export function useGlobalStore<A, B extends object>(instance: A, debug?: boolean): A {
-  const store = instance[UNWRAP_PROXY]
+  const store: { constructor: Function; props?: B } = instance[UNWRAP_PROXY]
   const uid = getStoreUid(store.constructor, store.props)
   const info = cache.get(uid)
   if (!info) {
@@ -233,10 +233,7 @@ function getOrCreateStoreInfo(
   // if has a mount function call it
   store.mount?.()
 
-  // @ts-ignore
-  storeInfo.store = store
-
-  const result = storeInfo as any as StoreInfo
+  const result: StoreInfo = Object.assign(storeInfo, { store })
 
   // still set even when avoidCache is true (hmr)
   cache.set(uid, result)
@@ -275,22 +272,40 @@ function useStoreFromInfo(
   options?: UseStoreOptions
 ): any {
   const store = info?.store
-  const internal = React.useRef<StoreTracker>(undefined)
   const component = useCurrentComponent()
-  if (!internal.current) {
-    internal.current = {
-      component,
-      tracked: new Set<string>(),
-      last: null,
-      lastKeys: null,
-    }
-  }
-  const curInternal = internal.current!
+  const [tracker] = React.useState(() => createStoreTracker(component))
   const shouldPrintDebug = options?.debug
+  const getSnapshot = React.useCallback(
+    () => (info ? tracker.read(info, userSelector, shouldPrintDebug) : undefined),
+    [info, tracker, userSelector, shouldPrintDebug]
+  )
+  const state = React.useSyncExternalStore(
+    info?.subscribe || idFn,
+    getSnapshot,
+    getSnapshot
+  )
 
-  const getSnapshot = React.useCallback(() => {
-    if (!info || !store) return
-    const curInternal = internal.current!
+  if (!info || !store || !state || userSelector) return state
+  return tracker.wrap(info, state, shouldPrintDebug)
+}
+
+// Snapshot caching and tracked keys belong to one subscription. The proxy
+// records property reads without consulting a component ref during render.
+function createStoreTracker(component: ReturnType<typeof useCurrentComponent>) {
+  const curInternal: StoreTracker = {
+    component,
+    tracked: new Set<string>(),
+    last: null,
+    lastKeys: null,
+  }
+
+  function read(
+    info: StoreInfo,
+    userSelector?: Selector<any>,
+    shouldPrintDebug?: boolean
+  ) {
+    const { store } = info
+    if (!store) return
     const isTracking = curInternal.tracked.size
     const keys = [...(!isTracking ? info.stateKeys : curInternal.tracked)]
     const nextKeys = `${info.version}${keys.join('')}${userSelector || ''}`
@@ -301,18 +316,16 @@ function useStoreFromInfo(
       return curInternal.last
     }
 
-    curInternal.lastKeys = nextKeys
-
-    let snap: any
-    // dont track during selector
-    info.disableTracking = true
     const last = curInternal.last
-    if (userSelector) {
-      snap = userSelector(store)
-    } else {
-      snap = selectKeys(store, keys)
+    const wasDisabled = info.disableTracking
+    let snap: any
+    try {
+      info.disableTracking = true
+      snap = userSelector ? userSelector(store) : selectKeys(store, keys)
+    } finally {
+      info.disableTracking = wasDisabled
     }
-    info.disableTracking = false
+    curInternal.lastKeys = nextKeys
 
     // this wasn't updating in AnimationsStore
     const isUnchanged =
@@ -344,45 +357,33 @@ function useStoreFromInfo(
 
     curInternal.last = snap
     return snap
-  }, [store])
-
-  // sync by default
-  const state = React.useSyncExternalStore(
-    info?.subscribe || idFn,
-    getSnapshot,
-    getSnapshot
-  )
-
-  if (!info || !store || !state) {
-    return state
   }
 
-  if (userSelector) {
-    return state
-  }
-
-  return new Proxy(store, {
-    get(target, key) {
-      // be sure to touch the value for tracking purposes
-      const curVal = Reflect.get(target, key)
-      // while in reactions, don't proxy to old state as they aren't inside of react render
-      if (isInReaction) {
-        return curVal
-      }
-      const keyString = key as string // fine for our uses
-
-      if (info.stateKeys.has(keyString) || keyString in info.getters) {
-        if (shouldPrintDebug) {
-          console.info('👀 tracking', keyString)
+  function wrap(info: StoreInfo, state: object, shouldPrintDebug?: boolean) {
+    return new Proxy(info.store, {
+      get(target, key) {
+        // be sure to touch the value for tracking purposes
+        const curVal = Reflect.get(target, key)
+        // while in reactions, don't proxy to old state as they aren't inside of react render
+        if (isInReaction) {
+          return curVal
         }
-        curInternal.tracked.add(keyString)
-      }
-      if (Reflect.has(state, key)) {
-        return Reflect.get(state, key)
-      }
-      return curVal
-    },
-  })
+        const keyString = key as string // fine for our uses
+
+        if (info.stateKeys.has(keyString) || keyString in info.getters) {
+          if (shouldPrintDebug) {
+            console.info('👀 tracking', keyString)
+          }
+          curInternal.tracked.add(keyString)
+        }
+        if (Reflect.has(state, key)) {
+          return Reflect.get(state, key)
+        }
+        return curVal
+      },
+    })
+  }
+  return { read, wrap }
 }
 
 let setters = new Set<any>()
@@ -399,10 +400,10 @@ function createProxiedStore(storeInfo: StoreInfo) {
 
   // pre-setup actions
   for (const key in actions) {
-    if (key === 'subscribe') {
-      continue
-    }
+    if (key !== 'subscribe') wrapAction(key)
+  }
 
+  function wrapAction(key: string) {
     // wrap action and call didSet after
     const actionFn = actions[key]
 

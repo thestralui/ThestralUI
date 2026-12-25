@@ -22,12 +22,13 @@ export function getStoreDescriptors(storeInstance: any) {
     ...protoDescriptors,
     ...instanceDescriptors,
   }
-  // @ts-ignore
-  delete descriptors.constructor
+  Reflect.deleteProperty(descriptors, 'constructor')
   return descriptors
 }
 
-export function get<A>(_: A, _b?: any): A extends new (props?: any) => infer B ? B : A {
+// Keep the legacy second argument on the callable signature.
+export function get<A>(_: A, b?: any): A extends new (props?: any) => infer B ? B : A
+export function get<A>(_: A, _b?: any) {
   return _ as any
 }
 

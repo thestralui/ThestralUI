@@ -2,15 +2,10 @@ import React from 'react'
 
 import type { StoreInfo } from './interfaces'
 
-// const { ReactCurrentOwner } = (React as any)
-//   .__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED
+// Debug registrations and tracking survive rerenders of the same subscriber.
 export const useCurrentComponent = () => {
-  return {}
-  // return ReactCurrentOwner &&
-  //   ReactCurrentOwner.current &&
-  //   ReactCurrentOwner.current.elementType
-  //   ? ReactCurrentOwner.current.elementType
-  //   : {}
+  const [component] = React.useState(() => ({}))
+  return component
 }
 
 export function useDebugStoreComponent(StoreCons: any) {
@@ -29,7 +24,7 @@ export function useDebugStoreComponent(StoreCons: any) {
       DebugStores.delete(StoreCons)
       stores.delete(StoreCons)
     }
-  }, [])
+  }, [StoreCons, stores])
 }
 
 export const shouldDebug = (component: any, info: Pick<StoreInfo, 'storeInstance'>) => {

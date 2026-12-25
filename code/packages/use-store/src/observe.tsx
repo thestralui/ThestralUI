@@ -71,10 +71,17 @@ export function useObserve<A>(fn: () => A): A {
     return getObserverValueAndStoresAccessed(fn)
   })
 
+  // An inline selector may change while its subscriptions stay the same.
+  const selector = React.useRef(fn)
+  React.useInsertionEffect(() => {
+    selector.current = fn
+  }, [fn])
+
   React.useEffect(() => {
     let dispose
     const unsub = subscribeToStores([...state.storeInfos], () => {
       dispose?.()
+      const fn = selector.current
       const next = getObserverValueAndStoresAccessed(fn)
 
       const nextStoreInfos = [...next.storeInfos]
@@ -90,16 +97,14 @@ export function useObserve<A>(fn: () => A): A {
       }
 
       setState((prev) => {
-        if (
-          isEqualSubsetShallow(prevStoreInfos, nextStoreInfos) &&
-          isEqualSubsetShallow(prev.value, next.value)
-        ) {
-          return prev
-        }
+        const sameStores =
+          prevStoreInfos.length === nextStoreInfos.length &&
+          isEqualSubsetShallow(prevStoreInfos, nextStoreInfos)
+        if (sameStores && isEqualSubsetShallow(prev.value, next.value)) return prev
         if (process.env.NODE_ENV === 'development') {
           logUpdate!(fn, nextStoreInfos, prev.value, next.value)
         }
-        return next
+        return sameStores ? { ...next, storeInfos: prev.storeInfos } : next
       })
     })
 
@@ -107,7 +112,7 @@ export function useObserve<A>(fn: () => A): A {
       unsub()
       dispose?.()
     }
-  }, [[...state.storeInfos].map((i) => i.uid).join(',')])
+  }, [state.storeInfos])
 
   return state.value
 }

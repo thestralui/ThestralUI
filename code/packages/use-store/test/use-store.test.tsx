@@ -10,6 +10,7 @@ import {
   createStore,
   useGlobalStore,
   useGlobalStoreSelector,
+  useObserve,
   useStore,
 } from '../src'
 
@@ -97,6 +98,29 @@ const findTitle = (rr: RR, title: string) => getLastByTitle(rr, title).innerHTML
 
 describe('basic tests', () => {
   afterEach(cleanup)
+
+  it('uses the latest observer when props change without changing stores', async () => {
+    class Counter {
+      count = 1
+      increment() {
+        this.count++
+      }
+    }
+    const store = createStore(Counter)
+    function Readout({ scale }: { scale: number }) {
+      const value = useObserve(() => store.count * scale)
+      return <span>{value}</span>
+    }
+
+    const page = render(<Readout scale={2} />)
+    expect(page.container.textContent).toBe('2')
+    page.rerender(<Readout scale={3} />)
+    await act(async () => {
+      store.increment()
+      await Promise.resolve()
+    })
+    expect(page.container.textContent).toBe('6')
+  })
 
   it('propagates synchronous action errors with development logging enabled', () => {
     vi.stubEnv('NODE_ENV', 'development')
