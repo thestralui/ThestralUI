@@ -134,8 +134,7 @@ export const createStyledContext = (<VariantProps extends Record<string, any>>(
     return (binding ? binding.value : defaultValues) as VariantProps
   }
 
-  // @ts-expect-error we are overriding default provider
-  Context.Provider = Provider
+  Object.assign(Context, { Provider })
   Context.props = defaultValues
   Context.propKeys = propKeys
   Context.context = OGContext as Context<VariantProps>

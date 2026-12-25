@@ -769,12 +769,10 @@ export function getMergedInlineTheme(
   // resolve one key within an effective map to a raw value (fixed-point over
   // sibling refs, then parent theme, then tokens); undefined = drop
   const resolveRaw = (keyIn: string, map: Record<string, VariableValIn>): unknown => {
-    let key = keyIn
-    let value: VariableValIn | undefined = map[key]
+    let value: VariableValIn | undefined = map[keyIn]
     while (typeof value === 'string') {
       const name = value
       if (keySet.has(name) && Object.hasOwn(map, name) && !dropped?.has(name)) {
-        key = name
         value = map[name]
         continue
       }

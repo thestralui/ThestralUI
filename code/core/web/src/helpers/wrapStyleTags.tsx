@@ -45,9 +45,7 @@ function getCachedStyleTag(styleObject: StyleObject) {
   const element = (
     <style
       key={identifier}
-      // @ts-ignore
       href={`t_${identifier}`}
-      // @ts-ignore
       precedence="default"
       // we remove after first render in favor of inserting to a global stylesheet (faster)
       suppressHydrationWarning

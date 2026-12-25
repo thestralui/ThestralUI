@@ -8,14 +8,14 @@ export function transformsToString(transforms: object[]) {
   let out = ''
   for (const transform of transforms) {
     // each transform object has exactly one key
-    for (const type in transform) {
+    const type = Object.keys(transform)[0]
+    if (type !== undefined) {
       const value = transform[type]
       if (out) out += ' '
       out +=
         type === 'matrix' || type === 'matrix3d'
           ? `${type}(${value.join(',')})`
           : `${type}(${normalizeValueWithProperty(value, type)})`
-      break
     }
   }
   return out

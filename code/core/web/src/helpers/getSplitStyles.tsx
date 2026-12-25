@@ -1,3 +1,5 @@
+declare const time: (strings: TemplateStringsArray, ...values: unknown[]) => void
+
 import type { TextStyle as NativeTextStyle } from '@thestralui/react-native-types'
 // leaf subpath on purpose, see grammarConfig
 import { getTransitionResolver } from '@thestralui/animation-helpers/transitionResolver'
@@ -306,8 +308,7 @@ function contributeProp(
   }
 
   if (!isProd && process.env.NODE_ENV === 'development' && (globalThis as any).time) {
-    // @ts-expect-error
-    time`before-prop-${keyInit}`
+    void time`before-prop-${keyInit}`
   }
 
   if (!isProd && process.env.NODE_ENV === 'test' && keyInit === 'jestAnimatedStyle') {
@@ -461,9 +462,9 @@ function contributeProp(
                         : entry[0]
               const value =
                 styleState.animationDriver?.inputStyle === 'value' ? entry[6] : entry[1]
-              entry[3]
-                ? contributeValue(styleState, property, value, entry[6], false, entry[3])
-                : emitValue(styleState, property, value, null, entry[6], false)
+              if (entry[3])
+                contributeValue(styleState, property, value, entry[6], false, entry[3])
+              else emitValue(styleState, property, value, null, entry[6], false)
             } else {
               writeStyleSlot(slots, slot, [...entry], pass[passSourceLayer])
             }
@@ -1101,8 +1102,7 @@ export const getSplitStyles: StyleSplitter = (
   const validStyles = getComponentStyleProps(staticConfig)
 
   if (!isProd && process.env.NODE_ENV === 'development' && (globalThis as any).time) {
-    // @ts-expect-error
-    time`split-styles-setup`
+    void time`split-styles-setup`
   }
 
   /**
@@ -1143,8 +1143,7 @@ export const getSplitStyles: StyleSplitter = (
   }
 
   if (!isProd && process.env.NODE_ENV === 'development' && (globalThis as any).time) {
-    // @ts-expect-error
-    time`style-state`
+    void time`style-state`
   }
 
   if (
@@ -1174,7 +1173,6 @@ export const getSplitStyles: StyleSplitter = (
     noSkip,
     disableExpandShorthands,
     noExpand,
-    noClass,
     noMergeStyle,
     noNormalize,
     isAnimated,
@@ -1359,8 +1357,7 @@ export const getSplitStyles: StyleSplitter = (
   }
 
   if (!isProd && process.env.NODE_ENV === 'development' && (globalThis as any).time) {
-    // @ts-expect-error
-    time`split-styles-propsend`
+    void time`split-styles-propsend`
   }
 
   const conditionalStates = styleState.flatStateKeys
@@ -1633,8 +1630,7 @@ export const getSplitStyles: StyleSplitter = (
   }
 
   if (!isProd && process.env.NODE_ENV === 'development' && (globalThis as any).time) {
-    // @ts-expect-error
-    time`split-styles-pre-result`
+    void time`split-styles-pre-result`
   }
 
   // stamp exact token provenance onto the final winning style object. on native
@@ -1841,8 +1837,7 @@ export const getSplitStyles: StyleSplitter = (
   }
 
   if (!isProd && process.env.NODE_ENV === 'development' && (globalThis as any).time) {
-    // @ts-expect-error
-    time`split-styles-done`
+    void time`split-styles-done`
   }
 
   return result

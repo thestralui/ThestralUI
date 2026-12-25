@@ -365,15 +365,10 @@ function styledImpl<
   const resolvedIsReactNative = Boolean(reactNativeConfig || isReactNative)
 
   const staticConfigProps = (() => {
-    let {
-      variants,
-      displayName: _displayName,
-      defaultVariants,
-      context,
-      contextProps,
-      ...defaultProps
-    } = (options || {}) as Record<string, any>
+    let { variants, defaultVariants, context, contextProps, ...defaultProps } =
+      (options || {}) as Record<string, any>
 
+    delete defaultProps.displayName
     let parentDefaultVariants
     let parentDefaultProps
     const mergedBaseClassName =
@@ -489,8 +484,7 @@ function styledImpl<
     // dont inherit propTypes
     if (key === 'propTypes') continue
     if (key in component) continue
-    // @ts-expect-error assigning static properties over
-    component[key] = ComponentIn[key]
+    Object.assign(component, { [key]: ComponentIn[key] })
   }
 
   return component as any as StyledComponent

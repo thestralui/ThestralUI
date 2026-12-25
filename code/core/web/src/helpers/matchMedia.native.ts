@@ -46,6 +46,5 @@ export function setupMatchMedia(_: MatchMedia) {
   }
 
   matchMediaImpl = _
-  // @ts-ignore
-  globalThis['matchMedia'] = _
+  Object.assign(globalThis, { matchMedia: _ })
 }

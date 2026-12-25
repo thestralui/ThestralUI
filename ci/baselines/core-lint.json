@@ -505,86 +505,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0057dd5ea1cf8fa8974c49deb2f247a206a7eda11d0e534d934abf307966db9b",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "time`split-styles-done` — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "34125c707cf6e7efe0112458b75a3d7396497603b4873dcea7fe90da5eea08fa",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "entry[3] — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "48f4c8c22c349c520dce95997aceb7cc2d2f5ed0f5a45cdbc43ba32aee29dace",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "time`style-state` — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "66dd137f681aaba0fb20c0945471d4e745bfe5f487f4ee4776344738955616da",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "time`split-styles-propsend` — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a2429b5699e02d60ab09fc32ba27e1932be623eed7af2ffdfc6355a67bd20d67",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "time`split-styles-pre-result` — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ba8fb371590e59d85cd1cc4b8c1dc3c0633ac2966d9409fee0c11a4981adfcdd",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "time`before-prop-${keyInit}` — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e64fead3565114331933cb76235ed2e319959bc4e8d2a086726d242a15563bac",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "time`split-styles-setup` — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "16f709e9368f44523e773d398a60602f4b9e220267a51ad5ec151a7a4d84552b",
-      "path": "code/core/web/src/helpers/getSplitStyles.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "noClass, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "139d984f41d1a55b3f5d56f9e3c87d2098b1678a8c65b2ffb122247ab3c4823a",
-      "path": "code/core/web/src/helpers/transformsToString.ts",
-      "rule": "eslint(no-unreachable-loop)",
-      "owner": "thestral-ui",
-      "reason": "for (const type in transform) { — The current loop selects its first matching element or key; retain selection and empty-input behavior when simplifying.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "30be6a2a1f8cb95735e1debf5500c975dc84b2707d4d387e9c916cf1b07641cf",
-      "path": "code/core/web/src/helpers/variables.ts",
-      "rule": "eslint(no-useless-assignment)",
-      "owner": "thestral-ui",
-      "reason": "key = name — Confirm the overwritten value and its initializer have no required side effects before deleting the assignment.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "61c9a1b816c5cd00a1a27d780c0d8a2ec8bfaf59bf648fcb1988af7412edd9d1",
       "path": "code/core/web/src/helpers/webPropsToSkip.native.ts",
       "rule": "eslint(no-unused-vars)",
@@ -598,14 +518,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "const { textOverflow: _textOverflow, ...webOnlyStylePropsTextWithoutTextOverflow } = — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6c8788841e9aeb1cea753ae19db7b5fa907e7c5de15a5aeec36fc2d35a081a4e",
-      "path": "code/core/web/src/styled.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "displayName: _displayName, — Review removal against module initialization, destructured prop filtering and exported signatures.",
       "expires": "2027-03-01"
     },
     {
