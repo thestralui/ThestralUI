@@ -45,6 +45,7 @@
     "@thestralui/react-native-types": "workspace:*",
     "@thestralui/scroll-view": "workspace:*",
     "@thestralui/use-controllable-state": "workspace:*",
+    "@thestralui/use-direction": "workspace:*",
     "@thestralui/web": "workspace:*"
   },
   "devDependencies": {

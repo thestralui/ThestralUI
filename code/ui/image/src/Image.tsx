@@ -20,6 +20,8 @@ export const Image = createStyledHOC(
       onPartialLoad,
       progressiveRenderingEnabled,
       resizeMethod,
+      resizeMultiplier,
+      internal_analyticTag,
       tintColor,
       ...rest
     } = inProps

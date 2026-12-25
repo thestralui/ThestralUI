@@ -53,6 +53,7 @@ interface ContextMenuProps extends BaseMenuTypes.MenuProps {
 }
 
 interface ContextMenuTriggerProps extends ViewProps {
+  action?: 'press' | 'longPress'
   disabled?: boolean
 }
 
@@ -173,6 +174,7 @@ export function createNonNativeContextMenu() {
         disabled = false,
         asChild,
         children,
+        action: _nativeAction,
         ...triggerProps
       } = props
       const context = useContextMenuContext(scope)

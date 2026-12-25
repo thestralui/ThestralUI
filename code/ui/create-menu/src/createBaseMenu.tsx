@@ -24,6 +24,7 @@ import {
   composeEventHandlers,
   composeRefs,
   createStyledContext,
+  isAndroid,
   isWeb as runtimeIsWeb,
   styled,
   Text,
@@ -214,7 +215,9 @@ interface MenuGroupProps extends ViewProps {}
  * MenuLabel
  * -----------------------------------------------------------------------------------------------*/
 
-interface MenuLabelProps extends TextProps {}
+interface MenuLabelProps extends TextProps {
+  textValue?: string
+}
 
 type MenuItemElement = MenuItemImplElement
 interface MenuItemProps extends Omit<MenuItemImplProps, 'onSelect'> {
@@ -229,6 +232,7 @@ interface MenuItemProps extends Omit<MenuItemImplProps, 'onSelect'> {
 type MenuItemImplElement = ThestralUIElement
 
 interface MenuItemImplProps extends ViewProps {
+  destructive?: boolean
   disabled?: boolean
   textValue?: string
 }
@@ -370,6 +374,9 @@ const { Provider: MenuProvider, useStyledContext: useMenuContext } =
 
 const { Provider: MenuRootProvider, useStyledContext: useMenuRootContext } =
   createStyledContext<MenuRootContextValue>()
+
+// Reserve each action’s full target in layout so adjacent hit insets cannot overlap.
+const menuTarget = isWeb ? 24 : isAndroid ? 48 : 44
 
 const MENU_CONTEXT = 'MenuContext'
 
@@ -958,8 +965,6 @@ export function createBaseMenu() {
         scope = MENU_CONTEXT,
         // filter out native-only props that shouldn't reach the DOM
         // @ts-ignore
-        destructive,
-        // @ts-ignore
         hidden,
         // @ts-ignore
         androidIconName,
@@ -1059,6 +1064,7 @@ export function createBaseMenu() {
       className,
       disabled = false,
       textValue,
+      destructive: _nativeDestructive,
       ...itemProps
     } = props
     const contentContext = useMenuContentContext(scope)
@@ -1092,6 +1098,9 @@ export function createBaseMenu() {
           <View
             className={`is_${ITEM_NAME} ${className || ''}`.trim()}
             role="menuitem"
+            minHeight={menuTarget}
+            minWidth={menuTarget}
+            justifyContent="center"
             data-highlighted={isFocused ? '' : undefined}
             aria-disabled={disabled || undefined}
             data-disabled={disabled ? '' : undefined}
@@ -1804,9 +1813,12 @@ export function createBaseMenu() {
     return <View role="group" {...props} ref={ref} />
   })
   Group.displayName = 'MenuGroup'
-  const Label = createStyledHOC(Text, (props: MenuLabelProps, ref) => {
-    return <Text {...props} ref={ref} />
-  })
+  const Label = createStyledHOC(
+    Text,
+    ({ textValue: _nativeText, ...props }: MenuLabelProps, ref) => {
+      return <Text {...props} ref={ref} />
+    }
+  )
   Label.displayName = 'MenuLabel'
   const Item = MenuItem
   const CheckboxItem = MenuCheckboxItem

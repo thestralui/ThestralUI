@@ -19,6 +19,7 @@ import {
 import { usePopperContextSlow } from '@thestralui/popper'
 import { needsPortalRepropagation } from '@thestralui/portal'
 import { ScrollView, type ScrollViewProps } from '@thestralui/scroll-view'
+import { useDirection } from '@thestralui/use-direction'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import {
   composeEventHandlers,
@@ -81,7 +82,8 @@ const MenuBarFrame = View.resolve((_, { largeText }) => ({
 
 const MenuTriggerGroup = createStyledHOC(
   View,
-  ({ children, dir = 'ltr', ...props }: MenuTriggerGroupProps, forwardedRef) => {
+  ({ children, dir: dirProp, ...props }: MenuTriggerGroupProps, forwardedRef) => {
+    const dir = useDirection(dirProp)
     const entries = React.useRef(new Map<string, TriggerGroupEntry>())
     const active = React.useRef<TriggerGroupEntry | null>(null)
     const [tabStopId, setTabStopId] = React.useState<string | null>(null)
@@ -267,6 +269,7 @@ interface MenuProps extends BaseMenuTypes.MenuProps {
  * -----------------------------------------------------------------------------------------------*/
 
 interface MenuTriggerProps extends ViewProps {
+  action?: 'press' | 'longPress'
   /** @deprecated misspelled, use `onKeyDown` (this alias is honored when `onKeyDown` is absent) */
   onKeydown?(event: React.KeyboardEvent): void
 }
@@ -445,6 +448,7 @@ export function createNonNativeMenu() {
         asChild,
         children,
         disabled = false,
+        action: _nativeAction,
         onKeydown,
         onKeyDown = onKeydown,
         ...triggerProps
@@ -532,6 +536,7 @@ export function createNonNativeMenu() {
           scope={scope || DROPDOWN_MENU_CONTEXT}
         >
           <Comp
+            {...(group && { minWidth: 0, maxWidth: '100%', flexShrink: 1 })}
             role={group ? 'menuitem' : 'button'}
             tabIndex={group ? (group.tabStopId === triggerId ? 0 : -1) : undefined}
             id={context.triggerId}
