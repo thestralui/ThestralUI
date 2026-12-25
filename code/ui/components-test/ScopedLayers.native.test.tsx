@@ -4,7 +4,7 @@ import {
   StackZIndexRoot,
   useStackedZIndex,
 } from '@thestralui/z-index-stack'
-import { useState, type ReactNode } from 'react'
+import { Activity, useState, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { expect, test } from 'vitest'
 
@@ -105,4 +105,45 @@ test('a later sibling stays above the earlier branch, even if it gains another c
   update(branch(true, true))
   expect(rank('nested')).toBeGreaterThan(rank('menu'))
   expect(rank('last')).toBeGreaterThan(rank('nested'))
+})
+
+test('a large parent offset remains below the nested layer in the same commit', () => {
+  const { rank } = stack(
+    <Overlay id="parent" offset={100000}>
+      <StackZIndexContext>
+        <Overlay id="child" />
+      </StackZIndexContext>
+    </Overlay>
+  )
+  expect(rank('child')).toBeGreaterThan(rank('parent'))
+})
+
+test('restoring a high-offset branch preserves parent-before-child order', () => {
+  const branch = (visible: boolean) => (
+    <Activity mode={visible ? 'visible' : 'hidden'}>
+      <Overlay id="parent" offset={100000}>
+        <StackZIndexContext>
+          <Overlay id="child" />
+        </StackZIndexContext>
+      </Overlay>
+    </Activity>
+  )
+  const { update, rank } = stack(branch(true))
+  update(branch(false))
+  update(branch(true))
+  expect(rank('child')).toBeGreaterThan(rank('parent'))
+})
+test('an overlay reopened after an active sibling takes a fresh higher rank', () => {
+  const branch = (visible: boolean, other: boolean) => (
+    <>
+      <Activity mode={visible ? 'visible' : 'hidden'}>
+        <Overlay id="first" />
+      </Activity>
+      {other && <Overlay id="second" />}
+    </>
+  )
+  const { update, rank } = stack(branch(true, false))
+  update(branch(false, true))
+  update(branch(true, true))
+  expect(rank('first')).toBeGreaterThan(rank('second'))
 })

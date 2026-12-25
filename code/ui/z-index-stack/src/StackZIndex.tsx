@@ -1,6 +1,10 @@
 import { useContext, useMemo, useState } from 'react'
 import { ZIndexHardcodedContext, ZIndexStackContext } from './context'
-import { newOrder, ZIndexBranchContext, ZIndexRegistryContext } from './scopedZIndices'
+import {
+  useLayerOrder,
+  ZIndexBranchContext,
+  ZIndexRegistryContext,
+} from './scopedZIndices'
 
 export function StackZIndexRoot({ children }: { children: React.ReactNode }) {
   const [registry] = useState(() => ({}))
@@ -28,7 +32,7 @@ export const StackZIndexContext = ({
 
   const parent = useContext(ZIndexBranchContext)
   const inheritedPin = useContext(ZIndexHardcodedContext)
-  const [order] = useState(newOrder)
+  const order = useLayerOrder()
   const branch = useMemo(
     () => ({
       depth: parent?.depth ?? existing,

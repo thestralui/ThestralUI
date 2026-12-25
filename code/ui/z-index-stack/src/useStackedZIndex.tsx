@@ -11,7 +11,8 @@ import { ZIndexHardcodedContext, ZIndexStackContext } from './context'
 import type { StackZIndexProp } from './types'
 
 import {
-  newOrder,
+  useLayerOrder,
+  getLayerPath,
   ZIndexBranchContext,
   ZIndexRegistryContext,
   registerScopedZIndex,
@@ -56,7 +57,7 @@ function useScopedZIndex(props: StackingProps) {
   const branch = useContext(ZIndexBranchContext)
   const path = stackZIndex === 'global' ? undefined : branch?.path
   const rootDepth = stackZIndex === 'global' ? 0 : (branch?.depth ?? depth)
-  const [order] = useState(() => ({ initial: newOrder() as number | undefined }))
+  const order = useLayerOrder()
   const hardcoded = useContext(ZIndexHardcodedContext)
   // A pin establishes the start of a branch, not a fixed value shared by
   // every descendant. All automatic children of a pin compete for slots.
@@ -72,11 +73,11 @@ function useScopedZIndex(props: StackingProps) {
 
   useLayoutEffect(() => {
     if (!enabled) return
-    const position = [...(path ?? []), order.initial ?? newOrder()]
+    const position = getLayerPath([...(path ?? []), order])
     const entry = registerScopedZIndex(registry, layer, base, position, setSlot)
     registration.current = entry
     return () => {
-      order.initial = undefined
+      order.active = undefined
       registration.current = null
       entry.remove()
     }

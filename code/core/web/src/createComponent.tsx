@@ -2259,7 +2259,28 @@ export function createComponent<
       (isWeb
         ? typeof elementType === 'string'
         : !Component && !renderProp && !isAnimatedCustomComponent)
-    const rawChildren = isPassthrough ? propsIn.children : children
+    let rawChildren = isPassthrough ? propsIn.children : children
+    if (staticConfig.isZStack && !isPassthrough && !asChild) {
+      // Keep the first layer in normal flow to give an unsized stack its
+      // intrinsic height. Later layers fill it without claiming empty space.
+      let first = true
+      const Layer = isWeb ? 'div' : BaseViewComponent
+      rawChildren = React.Children.map(rawChildren, (child) => {
+        if (child == null) return child
+        if (first) {
+          first = false
+          return child
+        }
+        return React.createElement(
+          Layer,
+          {
+            style: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
+            ...(!isWeb && { pointerEvents: 'box-none' }),
+          },
+          child
+        )
+      })
+    }
     const hostChildren =
       plainHost && rawChildren && typeof rawChildren === 'object' ? (
         <ThemeStateContext.Provider value={scopeId}>

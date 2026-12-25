@@ -1,7 +1,12 @@
-export declare const newOrder: () => number;
+type Order = {
+    original: number;
+    active?: number;
+};
+export declare function useLayerOrder(): Order;
+export declare function getLayerPath(orders: Order[]): number[];
 type Branch = {
     depth: number;
-    path: number[];
+    path: Order[];
 };
 export declare const ZIndexBranchContext: import("react").Context<Branch | null>;
 type Entry = {

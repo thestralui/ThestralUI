@@ -1,11 +1,45 @@
-import { createContext } from 'react'
+import { createContext, useLayoutEffect, useState } from 'react'
 
 // Effects mount children before parents. Only use the render order to sort
 // committed registrations. A discarded render cannot reserve a live slot.
 let nextOrder = 0
-export const newOrder = () => ++nextOrder
+type Order = { original: number; active?: number }
+let reconnectOrder: number | undefined
 
-type Branch = { depth: number; path: number[] }
+function finishReconnect() {
+  reconnectOrder = undefined
+}
+
+export function useLayerOrder() {
+  const [order] = useState<Order>(() => ({ original: ++nextOrder, active: nextOrder }))
+  useLayoutEffect(
+    () => () => {
+      order.active = undefined
+    },
+    [order]
+  )
+  return order
+}
+
+// Activity reconnects layout effects in child-first order. Give a restored
+// subtree a fresh opening position and retain the original parent-before-
+// child order within that position. Later additions reuse their branch mark.
+export function getLayerPath(orders: Order[]) {
+  const path: number[] = []
+  for (const order of orders) {
+    if (order.active === undefined) {
+      if (reconnectOrder === undefined) {
+        reconnectOrder = ++nextOrder
+        queueMicrotask(finishReconnect)
+      }
+      order.active = reconnectOrder
+    }
+    path.push(order.active, order.original)
+  }
+  return path
+}
+
+type Branch = { depth: number; path: Order[] }
 export const ZIndexBranchContext = createContext<Branch | null>(null)
 
 type Entry = {

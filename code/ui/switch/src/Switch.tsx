@@ -139,7 +139,8 @@ export function createSwitch(createProps: {
         // @ts-ignore TODO thestralui react 19 type error
         forwardedRef
       )
-      const nativeSwitch = useSwitchNative({
+      const nativeOptions = {
+        ref: forwardedRef,
         id: props.id,
         hasNativeOverrides: nativeProps != null,
         disabled,
@@ -160,7 +161,8 @@ export function createSwitch(createProps: {
             : nativeProps,
         checked,
         setChecked,
-      })
+      }
+      const nativeSwitch = useSwitchNative(nativeOptions)
 
       if (!isWeb && shouldRenderNativePlatform(native)) {
         return nativeSwitch

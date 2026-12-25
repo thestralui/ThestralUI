@@ -3,6 +3,7 @@ import {
   getNativeCapabilities,
   shouldRenderNativePlatform,
   View,
+  useComposedRefs,
   resolveControl,
 } from '@thestralui/core'
 import { registerFocusable } from '@thestralui/focusable'
@@ -14,7 +15,11 @@ import type { UseSwitchNativeProps } from './types'
 /**
  * native version - handles registerFocusable and renders NativeSwitch when appropriate
  */
-export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | null {
+export function useSwitchNative(
+  props: UseSwitchNativeProps & {
+    ref?: React.Ref<React.ComponentRef<typeof NativeSwitch>>
+  }
+): React.ReactNode | null {
   const { id, native, nativeProps, checked, setChecked } = props
   const renderNative = shouldRenderNativePlatform(native)
   const disabled = !!(
@@ -27,6 +32,8 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
   const [frame, setFrame] = React.useState<LayoutRectangle>()
   const [origin, setOrigin] = React.useState({ x: 0, y: 0 })
   const switchRef = React.useRef<React.ComponentRef<typeof NativeSwitch>>(null)
+
+  const composedRef = useComposedRefs(switchRef, props.ref)
 
   React.useEffect(() => {
     if (!id) return
@@ -114,7 +121,7 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
           <ControlInput
             key={id}
             component="Switch"
-            ref={switchRef}
+            ref={composedRef}
             disabled={disabled}
             value={!!switchProps.value}
             onLayout={hitSlop ? measure : onLayout}
@@ -134,7 +141,7 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
           />
         ) : (
           <NativeSwitch
-            ref={switchRef}
+            ref={composedRef}
             {...switchProps}
             onLayout={measure}
             // RN forces flex-start to prevent a stretched UISwitch. Once UIKit
