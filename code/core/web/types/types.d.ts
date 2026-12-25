@@ -1875,16 +1875,20 @@ export type StaticComponentObject<Props, Ref, NonStyledProps, BaseStyles extends
 export type ThestralUIComponentExpectingVariants<Props = {}, Variants extends object = {}> = ThestralUIComponent<Props, any, any, any, Variants>;
 export type ThestralUIProviderProps = Omit<ThemeProviderProps, 'children' | 'defaultTheme'> & {
     defaultTheme?: ThemeProviderProps['defaultTheme'];
-    config?: ThestralUIInternalConfig;
     disableInjectCSS?: boolean;
-    children?: ReactNode;
     insets?: {
         top: number;
         right: number;
         bottom: number;
         left: number;
     };
-};
+} & ({
+    config: ThestralUIInternalConfig;
+    children?: ReactNode;
+} | {
+    config?: undefined;
+    children: ReactNode;
+});
 export type PropMappedValue = [string, any, any?, string?][] | undefined;
 export type GetStyleState = {
     style: TextStyle | null;

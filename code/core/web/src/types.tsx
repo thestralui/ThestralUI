@@ -3228,11 +3228,12 @@ export type ThestralUIProviderProps = Omit<
   'children' | 'defaultTheme'
 > & {
   defaultTheme?: ThemeProviderProps['defaultTheme']
-  config?: ThestralUIInternalConfig
   disableInjectCSS?: boolean
-  children?: ReactNode
   insets?: { top: number; right: number; bottom: number; left: number }
-}
+} & (
+    | { config: ThestralUIInternalConfig; children?: ReactNode }
+    | { config?: undefined; children: ReactNode }
+  )
 
 // entry[3] is the raw modifier source of a conditional variant clause
 // (`"sm"` in `density="compact sm:roomy"`), present only on clause entries
