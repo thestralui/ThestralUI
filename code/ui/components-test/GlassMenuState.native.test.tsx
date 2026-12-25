@@ -150,6 +150,19 @@ test('a reinserted submenu starts closed', async () => {
   expect(item('sub').props.accessibilityState?.expanded).toBe(false)
 })
 
+test('material paint selects the active conditional token and fractional alpha', async () => {
+  scene = await loadGlass({ GlassView: 'GlassView' }, 'light', 'regular', async () => {
+    const { useMaterialColor } = await import('../glass/src/nativeAppearance')
+    function Paint() {
+      return createElement('paint-result', {
+        value: useMaterialColor('ink/50 native:ink/37.5' as never),
+      })
+    }
+    return <Paint />
+  })
+  expect(scene.find('paint-result')[0].props.value).toBe('rgba(20,19,21,0.375)')
+})
+
 test('the drawn menu inherits a trigger-specific RTL override', async () => {
   const { find, style } = await drawn({ direction: 'rtl' })
   const list = find('ScrollView').find((n) => n.props.role === 'menu')!

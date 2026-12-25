@@ -1,5 +1,11 @@
 import { getNativeCapabilities } from '@thestralui/constants'
-import { getVariableValue, normalizeColor, useTheme } from '@thestralui/core'
+import {
+  getVariableValue,
+  normalizeColor,
+  useTheme,
+  useMedia,
+  useThemeScheme,
+} from '@thestralui/core'
 import { processColor, type ViewStyle } from 'react-native'
 import type { GlassProps } from './types'
 
@@ -12,9 +18,28 @@ export function useSystemAccent(fallback = true) {
 
 export function useMaterialColor(value: GlassProps['tint']) {
   const theme = useTheme()
+  const media = useMedia()
+  const scheme = useThemeScheme()
   if (value == null) return
-  const token = String(value)
-  const match = /^([^/]+)\/(\d{1,3})$/.exec(token)
+  const clauses = String(value).split(/\s+(?=[\w-]+:)/)
+  let token: string | undefined
+  for (const clause of clauses) {
+    const parts = clause.split(':')
+    const color = parts.pop()
+    if (
+      parts.every(
+        (key) =>
+          key === 'default' ||
+          key === 'native' ||
+          key === getNativeCapabilities().platform ||
+          key === scheme ||
+          media[key]
+      )
+    )
+      token = color
+  }
+  if (!token) return
+  const match = /^([^/]+)\/(\d{1,3}(?:\.\d+)?)$/.exec(token)
   const key = match?.[1] ?? token
   // UIKit may give glass content a different appearance. Pin theme tokens to the authored palette.
   const color = theme[key]?.val ?? getVariableValue(key, 'color')
