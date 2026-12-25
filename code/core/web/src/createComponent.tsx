@@ -2138,11 +2138,11 @@ export function createComponent<
                 // Android actions receive input focus from keys or explicit
                 // focus requests. Taps use the responder path. Focus bubbles
                 // from children, so only outline the action that owns it.
-                next.focusVisible = isAndroid
-                  ? !!pressTarget &&
+                next.focusVisible = isWeb
+                  ? lastInteractionWasKeyboard
+                  : !!pressTarget &&
                     !staticConfig.isInput &&
                     e?.target === e?.currentTarget
-                  : lastInteractionWasKeyboard
               }
               setStateShallow(next)
               onFocus?.(e)
@@ -2222,13 +2222,16 @@ export function createComponent<
         androidPressTarget,
         observePressOnly: !hasRealPressEvents,
         androidMenuHold: isAndroid ? componentContext.androidMenuHold : undefined,
-        cancelable: !viewProps.rejectResponderTermination,
+        cancelable:
+          (props as Partial<ThestralUIComponentEvents>).cancelable ??
+          !viewProps.rejectResponderTermination,
         disabled: disabled,
         hitSlop: viewProps.hitSlop,
         delayLongPress: viewProps.delayLongPress,
         delayPressIn: viewProps.delayPressIn,
         delayPressOut: viewProps.delayPressOut,
-        minPressDuration: 0,
+        minPressDuration:
+          (props as Partial<ThestralUIComponentEvents>).minPressDuration ?? 0,
       })
     }
 
