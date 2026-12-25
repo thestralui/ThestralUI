@@ -16,6 +16,7 @@ import { isWeb, withStaticProperties, isIos } from '@thestralui/web'
 import { useDirection } from '@thestralui/use-direction'
 import type { FC } from 'react'
 import React from 'react'
+import { materialContextMenu } from './materialContextMenu'
 import type {
   ContextMenuPreviewProps,
   NativeContextMenuAuxiliaryProps,
@@ -226,6 +227,26 @@ function createWebStubs(): NativeMenuComponents {
   }
 }
 
+function useTriggerBoundary(): TriggerPressBoundaryHandlers {
+  const triggerOwnerRef = React.useRef<object | null>(null)
+  const claimTriggerBoundary = React.useCallback((debugName?: string | null) => {
+    if (triggerOwnerRef.current) {
+      unstable_releaseExternalPressOwnership(triggerOwnerRef.current, debugName)
+    }
+    triggerOwnerRef.current = unstable_claimExternalPressOwnership(debugName)
+  }, [])
+
+  const releaseTriggerBoundary = React.useCallback((debugName?: string | null) => {
+    if (!triggerOwnerRef.current) return
+    unstable_releaseExternalPressOwnership(triggerOwnerRef.current, debugName)
+    triggerOwnerRef.current = null
+  }, [])
+
+  React.useEffect(() => releaseTriggerBoundary, [releaseTriggerBoundary])
+
+  return { claim: claimTriggerBoundary, release: releaseTriggerBoundary }
+}
+
 export const createNativeMenu = (
   MenuType: 'ContextMenu' | 'Menu'
 ): NativeMenuComponents => {
@@ -245,10 +266,10 @@ export const createNativeMenu = (
 
   function resolve(): typeof resolved {
     if (resolved) return resolved
-    const menu = requireNativeMenu(
-      isContextMenu ? 'ContextMenuRoot' : 'Menu'
-    ) as NativeMenuModule | null
-    if (!menu) return null
+    const registered = requireNativeMenu(isContextMenu ? 'ContextMenuRoot' : 'Menu')
+    if (!registered) return null
+    const menu = ((isContextMenu && materialContextMenu()) ||
+      registered) as NativeMenuModule
     resolved = {
       menu,
       componentMap: {
@@ -592,21 +613,8 @@ export const createNativeMenu = (
     onOpenWillChange,
   }) => {
     const direction = useDirection(dir, null)
-    const triggerOwnerRef = React.useRef<object | null>(null)
-    const claimTriggerBoundary = React.useCallback((debugName?: string | null) => {
-      if (triggerOwnerRef.current) {
-        unstable_releaseExternalPressOwnership(triggerOwnerRef.current, debugName)
-      }
-      triggerOwnerRef.current = unstable_claimExternalPressOwnership(debugName)
-    }, [])
-
-    const releaseTriggerBoundary = React.useCallback((debugName?: string | null) => {
-      if (!triggerOwnerRef.current) return
-      unstable_releaseExternalPressOwnership(triggerOwnerRef.current, debugName)
-      triggerOwnerRef.current = null
-    }, [])
-
-    React.useEffect(() => releaseTriggerBoundary, [releaseTriggerBoundary])
+    const { claim: claimTriggerBoundary, release: releaseTriggerBoundary } =
+      useTriggerBoundary()
 
     const handleOpenChange = React.useCallback(
       (isOpen: boolean) => {
