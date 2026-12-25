@@ -2,11 +2,19 @@ import { styled, View, type SpaceTokens } from '@thestralui/core'
 
 const getSpacerSize = styled.dynamic<SpaceTokens | number | boolean>((size, env) => {
   if (size === false) return { width: 0, height: 0 }
-  // a number is px. `true` is the default gap, else a space token key.
+  // Parsed token variables carry the value. Raw lengths already express
+  // their unit and must reach the platform resolver without a token lookup.
   const sizePx =
-    typeof size === 'number'
+    typeof size === 'object' || typeof size === 'number'
       ? size
-      : env.tokens.space[size === true ? '4' : String(size).replace(/^\$/, '')]
+      : size === true
+        ? env.tokens.space['4']
+        : (env.tokens.space[String(size).replace(/^\$/, '')] ??
+          (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:%|px|rem|em|[dls]?v[hw]|cq[whib])$|^(?:calc|clamp)\(/.test(
+            String(size)
+          )
+            ? size
+            : undefined))
   return {
     width: sizePx,
     height: sizePx,
