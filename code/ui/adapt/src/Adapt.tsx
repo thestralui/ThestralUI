@@ -1,12 +1,11 @@
 import {
-  isAndroid,
-  isIos,
+  platformMatches,
   isTouchable,
   isWeb,
   useIsomorphicLayoutEffect,
 } from '@thestralui/constants'
 import type { AllPlatforms, MediaQueryKey, StyledContext } from '@thestralui/core'
-import { createStyledContext, useMedia } from '@thestralui/core'
+import { createStyledContext, useMedia, useIsTouchDevice } from '@thestralui/core'
 import { withStaticProperties } from '@thestralui/helpers'
 import { StackZIndexContext } from '@thestralui/z-index-stack'
 import React, { createContext, useContext, useId } from 'react'
@@ -324,7 +323,8 @@ export const AdaptParent = ({
     [adaptChildren, children, scope]
   )
   const [publishedConfig, setPublishedConfig] = React.useState<AdaptConfig | null>(null)
-  const rawActive = useAdaptIsActiveGiven(staticConfig ?? publishedConfig)
+  const config = staticConfig ?? publishedConfig
+  const rawActive = useAdaptIsActiveGiven(config)
 
   // written during render because a child's layout effect calls setAdaptConfig
   // before this component's own effects run
@@ -344,8 +344,9 @@ export const AdaptParent = ({
   const wasTargetHiddenRef = React.useRef(!rawActive)
   const hasHadActiveTargetRef = React.useRef(false)
 
-  const shouldStartExit = !rawActive && present && Boolean(open)
-  const active = rawActive || exiting || shouldStartExit
+  // A removed target cannot report an exit. Release its slot immediately.
+  const shouldStartExit = !!config && !rawActive && present && Boolean(open)
+  const active = rawActive || (!!config && exiting) || shouldStartExit
   const targetHidden = !rawActive
   const skipNextAnimation = Boolean(
     rawActive && wasTargetHiddenRef.current && hasHadActiveTargetRef.current && open
@@ -353,7 +354,7 @@ export const AdaptParent = ({
 
   useIsomorphicLayoutEffect(() => {
     if (shouldStartExit) setExiting(true)
-    else if (rawActive && exiting) setExiting(false)
+    else if ((rawActive || !config) && exiting) setExiting(false)
     if (rawActive || !active) setPresent(rawActive)
 
     // committed snapshot: skipNextAnimation compares the next render against
@@ -367,8 +368,8 @@ export const AdaptParent = ({
 
     // An active exit waits for its close-complete transition.
     if (open && rawActive) setTargetFullyHidden(false)
-    else if (!open && !active) setTargetFullyHidden(true)
-  }, [active, exiting, open, rawActive, shouldStartExit, targetHidden])
+    else if (!active) setTargetFullyHidden(true)
+  }, [active, config, exiting, open, rawActive, shouldStartExit, targetHidden])
 
   const handoff = React.useMemo<AdaptTargetHandoff>(
     () => ({
@@ -479,7 +480,7 @@ export const Adapt = withStaticProperties(
 
     if (isRenderCallback) {
       const Component = context?.Contents
-      output = children(Component ? <Component /> : null, {
+      output = children(Component ? <Component scope={context.scopeName} /> : null, {
         active: enabled,
         ...adaptTarget(context),
       })
@@ -556,19 +557,13 @@ export const AdaptPortalContents = (props: {
 const emptySubscribe = () => ignoreRegistration
 const emptySnapshot = () => 0
 
-const adaptPlatforms: Partial<Record<NonNullable<AdaptPlatform>, boolean>> = {
-  touch: isTouchable,
-  native: !isWeb,
-  web: isWeb,
-  ios: isIos,
-  android: isAndroid,
-}
-
 const useAdaptIsActiveGiven = (config: AdaptConfig | null) => {
   const media = useMedia()
   const when = config?.when
   const platform = config?.platform
-  if (platform && adaptPlatforms[platform] !== true) return false
+  const touch = isWeb ? useIsTouchDevice() : isTouchable
+  if (platform && !(platform === 'touch' ? touch : platformMatches(platform)))
+    return false
   if (typeof when === 'string' && when) return media[when]
   return when === true || !!platform
 }
