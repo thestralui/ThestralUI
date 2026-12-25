@@ -18,6 +18,7 @@ import { needsPortalRepropagation, Portal as PortalPrimitive } from '@thestralui
 import { RemoveScroll } from '@thestralui/remove-scroll'
 import type { RovingFocusGroupProps } from '@thestralui/roving-focus'
 import { RovingFocusGroup } from '@thestralui/roving-focus'
+import { wrapChildrenInText } from '@thestralui/text'
 import { useCallbackRef } from '@thestralui/use-callback-ref'
 import { useDirection } from '@thestralui/use-direction'
 import type { ThestralUIElement, TextProps } from '@thestralui/web'
@@ -1054,12 +1055,15 @@ export function createBaseMenu() {
         }
       }
 
-      const content =
+      const content = isWeb ? (
         typeof children === 'string' ? (
-          <MenuItemTitle>{children}</MenuItemTitle>
+          <Text>{children}</Text>
         ) : (
           children
         )
+      ) : (
+        wrapChildrenInText(MenuItemTitle, { children })
+      )
 
       return (
         <MenuItemImpl
@@ -1608,6 +1612,11 @@ export function createBaseMenu() {
           aria-controls={subContext.contentId}
           data-state={getOpenState(context.open)}
           {...triggerProps}
+          {...(!isWeb && {
+            children: wrapChildrenInText(MenuItemTitle, {
+              children: triggerProps.children,
+            }),
+          })}
           ref={composeRefs(forwardedRef, subContext.onTriggerChange)}
           // This is redundant for mouse users but we cannot determine pointer type from
           // click event and we cannot use pointerup event (see git history for reasons why)

@@ -160,3 +160,13 @@ test('native Menu reports each impending open and close before committing it', a
   props.onCloseMenu()
   expect(log).toEqual(['willtrue', 'didtrue', 'willfalse', 'didfalse'])
 })
+
+test('primitive label segments never reach a native view as bare strings', async () => {
+  await rows(
+    <Menu.Item key="save" testID="save">
+      Save {2} files
+    </Menu.Item>
+  )
+  expect(host('save').children.filter((child) => typeof child === 'string')).toEqual([])
+  expect(JSON.stringify(tree!.toJSON())).toContain('Save ')
+})
