@@ -196,6 +196,10 @@ export function claimExternalPressOwnership(
 
 export function releaseExternalPressOwnership(
   token: ExternalPressOwnershipToken | null | undefined,
+  debugName?: string | null
+): void
+export function releaseExternalPressOwnership(
+  token: ExternalPressOwnershipToken | null | undefined,
   _debugName?: string | null
 ): void {
   if (!token || pressState.owner !== token) {
