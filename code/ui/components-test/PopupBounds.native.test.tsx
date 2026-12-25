@@ -145,3 +145,27 @@ test('native resize constrains an oversized drawn surface to its available frame
   } as never)
   expect(bounds.data).toMatchObject({ maxWidth: 310, maxHeight: 400 })
 })
+test('while an anchor scrolls, floating content is repositioned and stops tracking on close', async () => {
+  const frames: (() => void)[] = []
+  vi.stubGlobal('requestAnimationFrame', (next: () => void) => frames.push(next))
+  vi.stubGlobal('cancelAnimationFrame', vi.fn())
+  let y = 18
+  vi.spyOn(elements.reference, 'measureInWindow').mockImplementation((read) =>
+    read(12, y)
+  )
+  await show()
+  const tick = async () => {
+    const next = frames.splice(0)
+    await act(async () => next.forEach((run) => run()))
+  }
+  await tick()
+  update.mockClear()
+  y = 32
+  await tick()
+  expect(update).toHaveBeenCalled()
+  await show({ open: false })
+  update.mockClear()
+  y = 64
+  await tick()
+  expect(update).not.toHaveBeenCalled()
+})

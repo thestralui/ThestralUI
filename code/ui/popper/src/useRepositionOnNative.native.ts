@@ -142,6 +142,35 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
     return [{ ...measure, options: insets }, ...bounded, local, measurement]
   }, [props.middleware, nativeOverlayRoot, opening, insets])
   const result = useBaseFloating({ ...props, middleware })
+  const reference = result.elements.reference
+  React.useEffect(() => {
+    if (!props.open || !reference || !('measureInWindow' in reference)) return
+    const anchor = reference as unknown as {
+      measureInWindow: (
+        read: (x: number, y: number, width: number, height: number) => void
+      ) => void
+    }
+    let frame = 0,
+      disposed = false
+    let last: string | undefined
+    // Native scroll events belong to the ancestor, which can be a list
+    // outside our tree. Observe the live anchor only while a panel is open.
+    function sample() {
+      if (disposed) return
+      anchor.measureInWindow((x, y, width, height) => {
+        if (disposed) return
+        const position = [x, y, width, height].join(',')
+        if (last !== undefined && last !== position) result.update()
+        last = position
+        frame = requestAnimationFrame(sample)
+      })
+    }
+    frame = requestAnimationFrame(sample)
+    return () => {
+      disposed = true
+      cancelAnimationFrame(frame)
+    }
+  }, [props.open, reference, result.update])
   const measurement = result.middlewareData.measurement
   const isPositioned =
     measurement?.opening === opening &&
