@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Square, styled, Text, YStack } from 'thestralui'
+import { Button, Square, isWeb, styled, Text, YStack } from 'thestralui'
 
 const AlphaSample = styled(Square, {
   variants: { faded: { true: { backgroundColor: 'customRed/50' } } } as const,
@@ -19,7 +19,10 @@ export function OpacityModifierCase() {
         <Square size={40} key={id} testID={`opacity-bg-${id}`} bg={color} />
       ))}
       <YStack testID="opacity-text-container">
-        <Text testID="opacity-text" color="customRed/50">
+        <Text
+          testID="opacity-text"
+          color={isWeb ? 'red-800/90 dark:red-300/90' : 'customRed/50'}
+        >
           Alpha text
         </Text>
       </YStack>

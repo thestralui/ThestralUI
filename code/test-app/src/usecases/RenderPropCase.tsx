@@ -9,7 +9,10 @@ const Action = styled(View, {
   borderRadius: '4',
   backgroundColor: 'background',
 })
-const Link = styled(html.a, { textDecorationLine: 'underline', color: 'blue-600' })
+const Link = styled(html.a, {
+  textDecorationLine: 'underline',
+  color: isWeb ? 'blue-600 dark:blue-300' : 'blue-600',
+})
 const Navigation = styled(View, {
   render: 'nav',
   backgroundColor: 'background-hover',
@@ -112,7 +115,7 @@ export function RenderPropCase() {
           <a href="/test-link" aria-label="Linked sample" data-jsx-element="true" />
         }
       >
-        <Text>Linked sample</Text>
+        <Text color={isWeb ? 'color dark:black' : undefined}>Linked sample</Text>
       </View>
       <View
         className="fixture-control"
@@ -123,7 +126,7 @@ export function RenderPropCase() {
           <button type="submit" aria-label="Submit sample" data-jsx-button="true" />
         }
       >
-        <Text>Submit sample</Text>
+        <Text color={isWeb ? 'color dark:black' : undefined}>Submit sample</Text>
       </View>
       <View
         testID="function-render"
@@ -139,7 +142,12 @@ export function RenderPropCase() {
           )
         }
       >
-        <Text testID="function-render-text">Callback sample</Text>
+        <Text
+          testID="function-render-text"
+          color={isWeb ? 'color dark:black' : undefined}
+        >
+          Callback sample
+        </Text>
       </View>
       <View
         testID="function-render-with-state"

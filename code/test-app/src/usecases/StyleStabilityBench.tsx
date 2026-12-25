@@ -5,7 +5,7 @@ import {
   Text as NativeText,
   StyleSheet,
 } from 'react-native'
-import { Text, View, YStack, styled } from 'thestralui'
+import { Text, View, YStack, isWeb, styled, useTheme } from 'thestralui'
 
 const rows = Array.from({ length: 500 }, (_, n) => n)
 const cell = {
@@ -85,6 +85,7 @@ function TimedGrid({
 }
 
 export function StyleStabilityBench() {
+  const theme = useTheme()
   const [active, setActive] = useState<number>()
   const [timings, save] = useState<Timing[]>([])
   const complete = useCallback((sample: Timing) => {
@@ -107,7 +108,7 @@ export function StyleStabilityBench() {
           setActive(0)
         }}
       >
-        <NativeText>
+        <NativeText style={isWeb ? { color: theme.color.val } : undefined}>
           {active === undefined ? 'Run All' : 'Measuring ' + cases[active].name}
         </NativeText>
       </Pressable>

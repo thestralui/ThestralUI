@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Text, View, XStack, YStack, styled, type GetProps } from 'thestralui'
+import { Text, View, XStack, YStack, isWeb, styled, type GetProps } from 'thestralui'
 
 type Sample = readonly [string, GetProps<typeof View>]
 function Swatches({
@@ -146,7 +146,7 @@ export function StyleValidation() {
         <YStack gap={4}>
           <Text
             id="sv-text-basic"
-            color="rgb(17,24,39)"
+            color={isWeb ? 'rgb(17,24,39) dark:gray-100' : 'rgb(17,24,39)'}
             lineHeight="24px"
             letterSpacing={1.5}
             fontWeight="700"
@@ -157,7 +157,7 @@ export function StyleValidation() {
           <Text
             id="sv-text-transform"
             fontSize={14}
-            color="rgb(100,100,100)"
+            color={isWeb ? 'rgb(100,100,100) dark:gray-300' : 'rgb(100,100,100)'}
             textAlign="center"
             textDecorationLine="underline"
             textTransform="uppercase"
