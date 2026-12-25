@@ -16,6 +16,7 @@ import {
   createThestralUI,
   ListItem,
   RadioGroup,
+  styled,
   Tabs,
   Text,
   ThestralUIProvider,
@@ -523,6 +524,31 @@ test('contiguous iOS radio rows share the UIKit list and its selection', async (
   }
   expect(change).toHaveBeenCalledExactlyOnceWith('am')
   expect(list.props.configuration.value).toBe('am')
+})
+
+test('custom radio items keep the disabled state and label supplied by their skin', async () => {
+  const Unavailable = styled(RadioGroup.Item, {
+    disabled: true,
+    'aria-label': 'Unavailable',
+  })
+  const change = vi.fn()
+  const root = await mount(
+    <RadioGroup native onValueChange={change}>
+      <Unavailable value="closed" />
+      <RadioGroup.Item value="open" />
+    </RadioGroup>
+  )
+  const controls = root.findAllByType(input as never)
+  expect(controls).toHaveLength(2)
+  const [closed, open] = controls
+  expect(closed.props.configuration).toMatchObject({
+    accessibilityLabel: 'Unavailable',
+    disabled: true,
+  })
+  await act(async () => closed.props.onInputChange({ nativeEvent: { value: 'true' } }))
+  expect(change).not.toHaveBeenCalled()
+  await act(async () => open.props.onInputChange({ nativeEvent: { value: 'true' } }))
+  expect(change).toHaveBeenCalledExactlyOnceWith('open')
 })
 
 test('native radio groups distinguish no selection from an empty value and reject disabled edits', async () => {

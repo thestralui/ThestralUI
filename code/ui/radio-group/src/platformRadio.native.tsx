@@ -42,6 +42,24 @@ export function renderPlatformRadioList(
       separate = true
       return
     }
+    // styled() inherits the item's display name. Let custom skins render so
+    // their defaults and variants run before the individual host is chosen.
+    const config = child.type.staticConfig
+    const defaults = config.defaultProps
+    if (
+      !config.isHOC ||
+      config.parentStaticConfig?.isStyledHOC ||
+      defaults?.disabled != null ||
+      defaults?.onPress ||
+      defaults?.onLongPress ||
+      defaults?.['aria-label'] != null ||
+      defaults?.accessibilityLabel != null ||
+      defaults?.id != null ||
+      defaults?.testID != null
+    ) {
+      separate = true
+      return
+    }
     const item: RadioGroupItemProps = child.props
     for (const key in item) {
       if (
