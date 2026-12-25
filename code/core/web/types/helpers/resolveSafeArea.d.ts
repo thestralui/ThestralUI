@@ -1,2 +1,2 @@
-export declare function expandSafeAreaValue(key: string): Array<[string, string]> | undefined;
+export declare function expandSafeAreaValue(key: string, _direction?: unknown): Array<[string, string]> | undefined;
 //# sourceMappingURL=resolveSafeArea.d.ts.map

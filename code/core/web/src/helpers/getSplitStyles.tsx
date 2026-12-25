@@ -2853,7 +2853,10 @@ function emitValue(
   const grammar = getConfigRevisionState(state.conf)
 
   if (raw === 'safe') {
-    const expanded = grammar.expandSafeArea(property)
+    const expanded = grammar.expandSafeArea(
+      property,
+      state.props.direction ?? state.style?.direction
+    )
     if (expanded) {
       state.flatUsesSafeArea = true
       for (const [key, inset] of expanded) {
