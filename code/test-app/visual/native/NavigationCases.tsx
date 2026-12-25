@@ -55,7 +55,11 @@ import type { navigationCases } from './roster'
 type Case = (typeof navigationCases)[number]
 type Props = { name: Case }
 type Review =
-  'ReviewScrollView' | 'ReviewFastList' | 'ReviewShapes' | 'ReviewLabel' | 'ReviewText'
+  | 'ReviewScrollView'
+  | 'ReviewFastList'
+  | 'ReviewShapes'
+  | 'ReviewLabel'
+  | 'ReviewText'
 const ReviewContext = createContext<Review | undefined>(undefined)
 const noop = () => {}
 const tabs: NavigationTab[] = [
