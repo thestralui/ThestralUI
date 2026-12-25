@@ -373,7 +373,7 @@ export function createAnimations<A extends AnimationsConfig>(
         // React can apply the exit class in the same render batch as the
         // transition. Restart from the last mounted computed values so normal
         // and interrupted exits both produce a concrete browser transition.
-        let rafId: number | undefined
+        let cancelled = false
         let usesExitOpacityProperty = false
 
         const mountedStyle = lastMountedStyleRef.current
@@ -407,16 +407,19 @@ export function createAnimations<A extends AnimationsConfig>(
             })}`
           }
           void node.offsetHeight
-          rafId = requestAnimationFrame(() => {
-            if (cycleId !== exitCycleIdRef.current) return
+          // Keep the mounted snapshot through the commit. Start the exit
+          // before paint so even a one-millisecond transition can finish
+          // on the next frame. Re-entry can cancel it in the same turn.
+          queueMicrotask(() => {
+            if (cancelled || cycleId !== exitCycleIdRef.current) return
             node.style.transition = exitTransition
-            void node.offsetHeight
             applyCSSProperties(node, exitTarget!)
+            void node.offsetHeight
           })
         }
 
         return () => {
-          if (rafId !== undefined) cancelAnimationFrame(rafId)
+          cancelled = true
           clearCSSProperties(node, exitCSSProperties)
           if (usesExitOpacityProperty) node.style.removeProperty(exitOpacityProperty)
           // restore transition: the exit handling sets node.style.transition='none'

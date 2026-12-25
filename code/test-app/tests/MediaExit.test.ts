@@ -26,3 +26,35 @@ test('changing the exit property set keeps the running opacity transition', asyn
   await expect(panel).toHaveCount(0)
   expect(await page.evaluate(() => mediaExit.phases)).toEqual(['start', 'end', 'removed'])
 })
+
+test('the exit transition is active before the next animation frame', async ({
+  page,
+}) => {
+  await load(page)
+  await page.evaluate(() => mediaExit.render(true))
+  await expect(page.locator('#panel')).toBeVisible()
+
+  const transitions = await page.evaluate(async () => {
+    const panel = document.querySelector('#panel')!
+    mediaExit.render(false)
+    await Promise.resolve()
+    return panel
+      .getAnimations()
+      .flatMap((animation) =>
+        animation instanceof CSSTransition
+          ? [
+              {
+                property: animation.transitionProperty,
+                duration: animation.effect?.getTiming().duration,
+              },
+            ]
+          : []
+      )
+  })
+  expect(transitions).toContainEqual({
+    property: expect.stringMatching(/^(opacity|--thestralui-exit-opacity)$/),
+    duration: 1400,
+  })
+  await expect(page.locator('#panel')).toHaveCount(0)
+  expect(await page.evaluate(() => mediaExit.phases)).toEqual(['start', 'end', 'removed'])
+})
