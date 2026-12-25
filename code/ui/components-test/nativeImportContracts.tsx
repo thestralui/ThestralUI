@@ -3,7 +3,11 @@ import { Module } from 'node:module'
 import { join } from 'node:path'
 import { act, create } from 'react-test-renderer'
 import { afterAll, expect, onTestFinished, test, vi } from 'vitest'
-import { collectNativeFailures, nativeFailureSignal } from './nativeControlDiagnostics'
+import {
+  collectNativeFailures,
+  expectRedactedRenderFailure,
+  nativeFailureSignal,
+} from './nativeControlDiagnostics'
 
 // Discover the actual package exports, including the umbrella's subpaths and
 // the standalone action, presentation, navigation and same-style entries.
@@ -189,6 +193,7 @@ test('production multiple Select leaves no labels or press targets without its n
     const { getDefaultThestralUIConfig } = await import('@thestralui/config-default')
     const config = createThestralUI(getDefaultThestralUIConfig('native'))
     vi.stubEnv('NODE_ENV', 'production')
+    const failures = await collectNativeFailures()
     await act(async () => {
       tree = create(
         <ThestralUIProvider config={config} defaultTheme="light">
@@ -200,13 +205,10 @@ test('production multiple Select leaves no labels or press targets without its n
       )
     })
     const bridge = platform === 'android' ? 'ThestralMaterial' : 'ThestralGlass'
-    expect(
-      report.mock.calls.filter(([text]) => String(text).includes('[ThestralUI]'))
-    ).toEqual([
-      [
-        `[ThestralUI] Checkbox on ${platform}: Missing native module ${bridge}. Link it and rebuild the app.`,
-      ],
+    expect(failures).toEqual([
+      `[ThestralUI] Checkbox on ${platform}: Missing native module ${bridge}. Link it and rebuild the app.`,
     ])
+    expectRedactedRenderFailure(report.mock.calls)
     expect(tree!.toJSON()).toBeNull()
   } finally {
     await act(async () => tree?.unmount())
@@ -300,7 +302,9 @@ test.each(['module', 'view', 'loader'])(
 // factories only intercept imports, so count those requires at the Node boundary.
 function mockSetupPeers(missing?: 'expo-ui' | 'zeego') {
   vi.resetModules()
-  vi.stubGlobal('expo', unlinkedExpo)
+  // Startup failures replay to new listeners on the same native registry.
+  // Give each peer scenario its own unlinked application instance.
+  vi.stubGlobal('expo', { modules: {}, getViewConfig })
   vi.stubGlobal('__thestralui_native-menu-adapter__', undefined)
   vi.stubGlobal('__thestralui_burnt__', undefined)
   vi.stubGlobal('__thestralui_native_burnt_setup', undefined)
