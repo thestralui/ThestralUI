@@ -60,10 +60,13 @@ export function getApplication(
       <RootComponent {...initialProps} />
     </AppContainer>
   )
-  const getStyleElement = (props) => {
+  const getStyleElement = (props: React.ComponentProps<'style'> = {}) => {
     const sheet = StyleSheet.getSheet()
+    // Only the generated sheet may supply style content.
+    const styleProps = { ...props }
+    delete styleProps.dangerouslySetInnerHTML
     return (
-      <style {...props} id={sheet.id}>
+      <style {...styleProps} id={sheet.id}>
         {sheet.textContent}
       </style>
     )
