@@ -31,6 +31,7 @@ vi.mock('react-native', async (load) => {
     ...rn,
     Platform: { ...rn.Platform, OS: process.env.TEST_NATIVE_PLATFORM ?? 'ios' },
     useWindowDimensions: () => ({ width: 390, height: 844, scale: 3, fontScale: 1 }),
+    findNodeHandle: (source: unknown) => (source === launcher ? 42 : null),
     AccessibilityInfo: { ...rn.AccessibilityInfo, sendAccessibilityEvent: events.focus },
     BackHandler: { addEventListener: events.back },
   }
@@ -124,6 +125,36 @@ test.each([undefined, other] as const)(
     expect(app.byId('editor')).toHaveLength(1)
   }
 )
+
+test('a default-open popover anchors to the mounted trigger before the first press', async () => {
+  if (android) {
+    const material = getNativeCapabilities().modules.ThestralMaterialControls
+    const previous = material.anchoredPopovers
+    material.anchoredPopovers = true
+    onTestFinished(() => {
+      material.anchoredPopovers = previous
+    })
+  }
+  const app = await mount(
+    <Popover native defaultOpen>
+      <Popover.Trigger testID="launcher">
+        <View />
+      </Popover.Trigger>
+      <Popover.Content>
+        <View testID="body" />
+      </Popover.Content>
+    </Popover>
+  )
+  const host = app.hosts()[0]
+  expect(host.props).toMatchObject({ open: true, anchorTag: 42 })
+  if (android) {
+    expect(host.props.style).toMatchObject({ width: 390 })
+    const body = host.findAll(
+      (node) => typeof node.type === 'string' && node.props.collapsable === false
+    )[0]
+    expect(body.props.style).toMatchObject({ alignSelf: 'flex-start', maxWidth: 390 })
+  }
+})
 
 test('native popovers inset their content inside rounded corners and allow full-bleed artwork', async () => {
   const scene = (fullBleed: boolean) => (
@@ -265,6 +296,7 @@ test.each(['Dialog', 'Popover'])(
     const window = () => app.hosts()[0]
     expect(window().props.open).toBe(true)
     if (android) {
+      expect(window().props.anchorID).toBe(name === 'Popover' ? 'source' : undefined)
       expect(window().props.cancelable).toBe(name === 'Dialog')
       expect(window().props.dismissOnTouchOutside).toBe(name === 'Dialog')
     } else {

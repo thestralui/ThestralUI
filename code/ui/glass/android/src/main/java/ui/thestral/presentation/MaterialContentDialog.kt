@@ -2,13 +2,17 @@ package ui.thestral.presentation
 
 import android.app.Activity
 import android.content.Context
+import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.PopupWindow
 import android.widget.ScrollView
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlin.math.roundToInt
 
 /** The Material window bounds the viewport. The React body can change height
  * after presentation, including when an editor opens or the keyboard moves. */
@@ -33,6 +37,28 @@ internal fun AlertDialog.configureContentDismissal(cancelable: Boolean, outside:
   setCanceledOnTouchOutside(cancelable && outside)
 }
 
+private class ContentPopup(context: Context) : PopupWindow(context) {
+  var cancelable = true
+  var outside = true
+
+  init {
+    isFocusable = true
+    width = WRAP_CONTENT
+    height = WRAP_CONTENT
+    setTouchInterceptor { view, event ->
+      !outside && (event.actionMasked == MotionEvent.ACTION_OUTSIDE ||
+        (event.actionMasked == MotionEvent.ACTION_DOWN &&
+          (event.x < 0 || event.y < 0 || event.x >= view.width || event.y >= view.height)))
+    }
+  }
+
+  override fun dismiss() {
+    if (cancelable) super.dismiss()
+  }
+
+  fun close() = super.dismiss()
+}
+
 /** A React open request can outlive its window, or finish before one attaches. */
 internal class MaterialDialogWindow(
   private val content: View,
@@ -41,13 +67,19 @@ internal class MaterialDialogWindow(
   private val onViewport: (Int, Int) -> Unit
 ) {
   private var dialog: AlertDialog? = null
+  private var popup: ContentPopup? = null
+  private var source: View? = null
+  private var rect: Map<String, Double>? = null
   private var appearance: Boolean? = null
   private var requested = false
   private var awaitingResponse = false
 
   fun acknowledge() { awaitingResponse = false }
 
-  fun update(activity: Activity?, open: Boolean, dark: Boolean, cancelable: Boolean, outside: Boolean) {
+  fun update(
+    activity: Activity?, open: Boolean, dark: Boolean, cancelable: Boolean, outside: Boolean,
+    anchor: View? = null, anchorRect: Map<String, Double>? = null
+  ) {
     if (!open) {
       // Dismiss on the UI thread and retire this instance immediately. Android
       // posts its listener later, possibly after Fabric has opened a new window.
@@ -58,8 +90,38 @@ internal class MaterialDialogWindow(
     if (awaitingResponse) return
     requested = true
     if (activity == null || activity.isDestroyed || activity.isFinishing) return
-    if (appearance != dark) detach()
+    if (appearance != dark || source !== anchor || rect != anchorRect) detach()
     appearance = dark
+    source = anchor
+    rect = anchorRect
+    if (anchor != null) {
+      val host = popup ?: ContentPopup(activity.materialTheme(dark))
+      host.cancelable = cancelable
+      host.outside = outside
+      if (popup === host) return
+      popup = host
+      host.contentView = ScrollView(activity.materialTheme(dark)).apply {
+        addView(content, WRAP_CONTENT, WRAP_CONTENT)
+        addOnLayoutChangeListener { _, l, t, r, b, oldL, oldT, oldR, oldB ->
+          if (r > l && b > t && (r - l != oldR - oldL || b - t != oldB - oldT)) onViewport(r - l, b - t)
+        }
+      }
+      host.setOnDismissListener {
+        if (popup === host) {
+          onRequestClose()
+          detach()
+          awaitingResponse = true
+          finish()
+        }
+      }
+      if (anchorRect == null) host.showAsDropDown(anchor)
+      else {
+        val density = anchor.resources.displayMetrics.density
+        fun pixels(key: String) = ((anchorRect[key] ?: 0.0) * density).roundToInt()
+        host.showAtLocation(anchor, Gravity.TOP or Gravity.LEFT, pixels("x"), pixels("y") + pixels("height"))
+      }
+      return
+    }
     dialog?.let {
       it.configureContentDismissal(cancelable, outside)
       return
@@ -88,6 +150,11 @@ internal class MaterialDialogWindow(
   // must still complete, even if the activity has already disappeared.
   fun detach() {
     awaitingResponse = false
+    val previousPopup = popup
+    popup = null
+    source = null
+    rect = null
+    previousPopup?.close()
     val previous = dialog
     dialog = null
     previous?.dismiss()

@@ -112,6 +112,7 @@ class ThestralMaterialControlsModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ThestralMaterialControls")
     Constant("commandMenus") { true }
+    Constant("anchoredPopovers") { true }
     AsyncFunction("showToast") { request: MaterialToast, promise: expo.modules.kotlin.Promise ->
       messages.show(appContext.currentActivity, request, promise)
     }.runOnQueue(Queues.MAIN)
@@ -125,6 +126,9 @@ class ThestralMaterialControlsModule : Module() {
       Events("onRequestClose", "onDismiss", "onViewport")
       Prop("dark") { view: MaterialDialogView, value: Boolean -> view.dark = value }
       Prop("open") { view: MaterialDialogView, value: Boolean -> view.open = value }
+      Prop("anchorID") { view: MaterialDialogView, value: String? -> view.anchorID = value }
+      Prop("anchorTag") { view: MaterialDialogView, value: Int? -> view.anchorTag = value }
+      Prop("anchorRect") { view: MaterialDialogView, value: Map<String, Double>? -> view.anchorRect = value }
       Prop("revision") { view: MaterialDialogView, _: Int -> view.acknowledge() }
       Prop("cancelable") { view: MaterialDialogView, value: Boolean -> view.cancelable = value }
       Prop("dismissOnTouchOutside") { view: MaterialDialogView, value: Boolean -> view.dismissOnTouchOutside = value }

@@ -417,6 +417,18 @@ const PopoverTriggerComponent = createRefComponent<
   const triggerElRef = React.useRef<ThestralUIElement>(null)
   const composedTriggerRef = useComposedRefs(forwardedRef, triggerElRef)
 
+  // A default-open presentation has no press event to identify its source.
+  // The first mounted trigger supplies the initial anchor until one is activated.
+  const { triggerRef } = triggerContext
+  React.useLayoutEffect(() => {
+    if (isWeb) return
+    const trigger = triggerElRef.current
+    triggerRef.current ??= trigger
+    return () => {
+      if (triggerRef.current === trigger) triggerRef.current = null
+    }
+  }, [triggerRef])
+
   const { registerTrigger, unregisterTrigger } = triggerContext
   React.useEffect(() => {
     registerTrigger(triggerId, setOpen)

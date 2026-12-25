@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { isAndroid } from '@thestralui/constants'
+import { getNativeCapabilities, isAndroid } from '@thestralui/constants'
 import { SystemPresentation } from '@thestralui/sheet/system-presentation'
 import type { ResponsivePopoverProps } from './responsivePopoverTypes'
 
-// UIKit's adaptive sheet and Material's dialog both mask their corners.
-// Keep the inset on the content so a full-bleed child can opt out.
-export const popoverContentInset = { padding: isAndroid ? 24 : 20 }
+// PopupWindow supplies its own background inset. Older Android hosts use a
+// rounded dialog, which needs the same child inset as a Material dialog.
+const anchored =
+  getNativeCapabilities().modules.ThestralMaterialControls?.anchoredPopovers
+export const popoverContentInset = { padding: isAndroid ? (anchored ? 0 : 24) : 20 }
 
 export function ResponsivePopover({
   open,
