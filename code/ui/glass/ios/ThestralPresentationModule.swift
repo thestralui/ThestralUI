@@ -637,13 +637,15 @@ final class DrawnModalFocusController: UIViewController {
   private weak var precedingResponder: UIView?
 
   func contain(_ scope: CommandScopeView, in host: UIViewController) {
+    precedingFocus = nil
+    precedingResponder = nil
     let focused = UIFocusSystem.focusSystem(for: host)?.focusedItem as? UIView
     if let focused, !focused.isDescendant(of: scope) { precedingFocus = focused }
     if let responder = host.view.firstResponderView, !responder.isDescendant(of: scope) {
       precedingResponder = responder
     }
     host.addChild(self)
-    view = scope
+    if viewIfLoaded !== scope { view = scope }
     didMove(toParent: host)
     DispatchQueue.main.async { [weak self] in self?.enter() }
   }
@@ -658,10 +660,12 @@ final class DrawnModalFocusController: UIViewController {
   }
 
   override func shouldUpdateFocus(in context: UIFocusUpdateContext) -> Bool {
+    permitsFocus(to: context.nextFocusedView) && super.shouldUpdateFocus(in: context)
+  }
+
+  func permitsFocus(to destination: UIView?) -> Bool {
     guard let scope = viewIfLoaded as? CommandScopeView, scope.isFrontmostModal,
-          context.nextFocusedView?.isDescendant(of: scope) != true else {
-      return super.shouldUpdateFocus(in: context)
-    }
+          destination?.isDescendant(of: scope) != true else { return true }
     // Do not re-enter UIKit's focus engine from inside a focus update.
     DispatchQueue.main.async { [weak self] in self?.enter() }
     return false
@@ -676,10 +680,21 @@ final class DrawnModalFocusController: UIViewController {
     else if scope.hasFirstResponder { scope.endEditing(true) }
     guard owned, let window = host.view.window, window.isKeyWindow,
           host.presentedViewController == nil else { return }
-    if let responder = precedingResponder, responder.window === window {
+    // Sibling modals can mount before either deferred focus request runs.
+    // A shared snapshot of the background must not bypass the lower modal.
+    let remaining = host.children.compactMap { $0 as? DrawnModalFocusController }.first {
+      ($0.viewIfLoaded as? CommandScopeView)?.isFrontmostModal == true
+    }
+    func canRestore(_ target: UIView) -> Bool {
+      guard target.window === window else { return false }
+      guard let boundary = remaining?.viewIfLoaded else { return true }
+      return target.isDescendant(of: boundary)
+    }
+    if let responder = precedingResponder, canRestore(responder) {
       responder.becomeFirstResponder()
     }
-    if let focused = precedingFocus, focused.window === window {
+    remaining?.enter()
+    if let focused = precedingFocus, canRestore(focused) {
       let system = UIFocusSystem.focusSystem(for: host)
       system?.requestFocusUpdate(to: focused)
       system?.updateFocusIfNeeded()

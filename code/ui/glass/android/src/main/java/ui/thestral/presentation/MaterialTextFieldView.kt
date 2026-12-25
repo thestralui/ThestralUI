@@ -6,6 +6,7 @@ import android.text.InputType
 import android.text.method.PasswordTransformationMethod
 import android.view.Gravity
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
@@ -63,6 +64,16 @@ class MaterialTextFieldView(context: Context, appContext: AppContext) : ExpoView
 
 private class ObservedEditText(context: Context) : TextInputEditText(context) {
   var selectionChanged: ((Int, Int) -> Unit)? = null
+
+  override fun createAccessibilityNodeInfo(): AccessibilityNodeInfo {
+    val node = super.createAccessibilityNodeInfo()
+    // Material's delegate can put the untransformed value back in a password
+    // node. Mask it after the delegate runs, keeping the empty field's hint.
+    if (transformationMethod is PasswordTransformationMethod && length() > 0) {
+      node.text = "•".repeat(length())
+    }
+    return node
+  }
 
   override fun onSelectionChanged(start: Int, end: Int) {
     super.onSelectionChanged(start, end)

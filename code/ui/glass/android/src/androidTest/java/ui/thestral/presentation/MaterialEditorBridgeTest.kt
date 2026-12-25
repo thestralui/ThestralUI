@@ -116,7 +116,9 @@ class MaterialEditorBridgeTest {
       assertEquals(InputType.TYPE_CLASS_PHONE, field.inputType and InputType.TYPE_MASK_CLASS)
       assertEquals(number, field.text.toString())
       assertEquals(secure, field.transformationMethod is PasswordTransformationMethod)
-      assertEquals(secure, field.createAccessibilityNodeInfo().isPassword)
+      val node = field.createAccessibilityNodeInfo()
+      assertEquals(secure, node.isPassword)
+      assertEquals(if (secure) "•".repeat(number.length) else number, node.text.toString())
       val displayed = field.transformationMethod?.getTransformation(field.text, field) ?: field.text
       if (secure) assertFalse(displayed.toString().any { it.isDigit() })
       else assertEquals(number, displayed.toString())

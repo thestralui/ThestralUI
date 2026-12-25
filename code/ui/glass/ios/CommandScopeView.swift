@@ -66,10 +66,12 @@ final class CommandScopeView: ExpoView {
     // A retained portal can close without leaving its window.
     if !containsFocus || host !== focusController?.parent {
       focusController?.releaseFocus()
-      focusController = nil
     }
-    if containsFocus, let host, focusController == nil {
-      let controller = DrawnModalFocusController()
+    if containsFocus, let host, focusController?.parent == nil {
+      // A retained portal can reopen while UIKit still associates it with
+      // the detached controller. Clearing that controller's view would also
+      // remove the portal from React's hierarchy.
+      let controller = focusController ?? DrawnModalFocusController()
       focusController = controller
       controller.contain(self, in: host)
     }
@@ -94,16 +96,29 @@ final class CommandScopeView: ExpoView {
       guard let host = visibleHost, let command = sender as? UIKeyCommand,
             let id = command.propertyList as? String,
             shortcuts.contains(where: { $0.propertyList as? String == id && $0.input == command.input && $0.modifierFlags == command.modifierFlags }) else { return false }
-      return command.input != UIKeyCommand.inputEscape || host.view.frontmostScope(where: { $0.escapeCommand != nil }) === self
+      if command.input != UIKeyCommand.inputEscape { return true }
+      guard let top = host.view.frontmostScope(where: { $0.escapeCommand != nil }) else { return false }
+      // UIKit validates the nearest matching command and stops there, even
+      // when an editor's enclosing dialog sits behind a sibling popup.
+      return top === self || hasFirstResponder
     }
     return super.canPerformAction(action, withSender: sender)
   }
 
-  @objc func thestralInvokeNavigation(_ command: UIKeyCommand) { invoke(command) }
+  @objc func thestralInvokeNavigation(_ command: UIKeyCommand) {
+    if command.input == UIKeyCommand.inputEscape {
+      guard canPerformAction(#selector(thestralInvokeNavigation(_:)), withSender: command) else { return }
+      visibleHost?.thestralInvokeLayerEscape(command)
+    } else {
+      invoke(command)
+    }
+  }
 
   func invoke(_ command: UIKeyCommand) {
     guard let id = command.propertyList as? String,
           canPerformAction(#selector(thestralInvokeNavigation(_:)), withSender: command) else { return }
+    if command.input == UIKeyCommand.inputEscape,
+       visibleHost?.view.frontmostScope(where: { $0.escapeCommand != nil }) !== self { return }
     searchFocus.cancel()
     if fieldCommands.contains(id) {
       searchFocus.request(id)
@@ -157,7 +172,8 @@ private extension UIViewController {
   }
 
   @objc func thestralInvokeLayerEscape(_ command: UIKeyCommand) {
-    guard let window = viewIfLoaded?.window, window.isKeyWindow,
+    guard command.input == UIKeyCommand.inputEscape, command.modifierFlags.isEmpty,
+          let window = viewIfLoaded?.window, window.isKeyWindow,
           var host = window.rootViewController else { return }
     while let presented = host.presentedViewController { host = presented }
     guard let scope = host.viewIfLoaded?.frontmostScope(where: { $0.escapeCommand != nil }),

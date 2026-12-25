@@ -93,8 +93,19 @@ test('the current listener refuses queued events from the previous record', asyn
 })
 
 test('only a focused editor hands its draft and range to the replacement host', async () => {
+  const layout = vi.fn()
+  let handle: { isFocused(): boolean } | null = null
   const scene = (rows: number, id = 'address') => (
-    <Input native id={id} rows={rows} defaultValue="original" />
+    <Input
+      native
+      id={id}
+      rows={rows}
+      defaultValue="original"
+      onLayout={layout}
+      ref={(node) => {
+        handle = node as typeof handle
+      }}
+    />
   )
   await render(scene(1))
   const { stepContext } = input().configuration
@@ -110,11 +121,22 @@ test('only a focused editor hands its draft and range to the replacement host', 
   })
   await render(scene(2))
   expect(text().defaultValue).toBe('edited')
-  expect(fallback.focus).toHaveBeenCalledOnce()
-  expect(fallback.setSelection).toHaveBeenCalledExactlyOnceWith(1, 4)
+  expect(fallback.focus).not.toHaveBeenCalled()
   const multiline = text()
   await act(async () => {
+    multiline.onLayout({})
+    multiline.onLayout({})
+  })
+  expect(layout).toHaveBeenCalledTimes(2)
+  expect(fallback.focus).toHaveBeenCalledOnce()
+  expect(fallback.setSelection).not.toHaveBeenCalled()
+  await act(async () => {
+    // Android can announce its initial end-of-text caret before focus.
+    multiline.onSelectionChange({ nativeEvent: { selection: { start: 6, end: 6 } } })
     multiline.onFocus({})
+  })
+  expect(fallback.setSelection).toHaveBeenCalledExactlyOnceWith(1, 4)
+  await act(async () => {
     multiline.onChangeText('address')
     multiline.onSelectionChange({ nativeEvent: { selection: { start: 6, end: 6 } } })
     retired.onInputBlur({ nativeEvent: { stepContext } })
@@ -122,15 +144,25 @@ test('only a focused editor hands its draft and range to the replacement host', 
   await render(scene(1))
   const next = input().configuration
   expect(next.value).toBe('address')
+  expect(handle!.isFocused()).toBe(false)
+  expect(platform.focus).not.toHaveBeenCalled()
+  await act(async () => input().onLayout({}))
   expect(platform.focus).toHaveBeenCalledExactlyOnceWith(next.stepContext)
+  expect(platform.setSelection).not.toHaveBeenCalled()
+  await act(async () =>
+    input().onInputFocus({ nativeEvent: { stepContext: next.stepContext } })
+  )
+  expect(handle!.isFocused()).toBe(true)
   expect(platform.setSelection).toHaveBeenCalledExactlyOnceWith(next.stepContext, 6, 6)
   await act(async () =>
     input().onInputBlur({ nativeEvent: { stepContext: next.stepContext } })
   )
   await render(scene(2))
+  await act(async () => text().onLayout({}))
   expect(fallback.focus).toHaveBeenCalledOnce()
   await act(async () => text().onFocus({}))
   await render(scene(1, 'other'))
+  await act(async () => input().onLayout({}))
   expect(platform.focus).toHaveBeenCalledOnce()
   expect(input().configuration.value).toBe('original')
 })

@@ -87,7 +87,12 @@ final class EditorBridgeTests: XCTestCase {
   }
 
   @MainActor private func mountedEditor() throws -> (UIWindow, SystemInputContent, UITextField) {
-    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+    let window: UIWindow
+    if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
+      window = UIWindow(windowScene: scene)
+    } else {
+      window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+    }
     let controller = UIViewController()
     window.rootViewController = controller
     let host = SystemInputContent(frame: CGRect(x: 0, y: 0, width: 300, height: 48))

@@ -300,24 +300,34 @@ export const Input = createStyledHOC(
     // The active field outlives an individual renderer. Retire callbacks from
     // its old host before applying focus and the UTF-16 range on the new one.
     const listener = React.useMemo(
-      () => ({ draft, host: host as EditorDraft['host'], mounted: false }),
+      () => ({
+        draft,
+        host: host as EditorDraft['host'],
+        mounted: false,
+        pendingFocus: false,
+        range: undefined as EditorDraft['selection'],
+      }),
       [draft, host]
     )
     React.useLayoutEffect(() => {
       const { draft, host } = listener
       listener.mounted = true
-      if (hidden || disabled) draft.focused = false
-      if (draft.focused && draft.host !== host) {
-        ref.current?.focus()
-        if (!selection && draft.selection) {
-          ref.current?.setSelection(draft.selection.start, draft.selection.end)
-        }
+      if (hidden || disabled) {
+        draft.focused = false
+        listener.pendingFocus = false
+        listener.range = undefined
+      } else if (draft.focused && draft.host !== host) {
+        // Fabric may still be mounting the new editor. Keep the old range
+        // separate from the initial caret the replacement reports on focus.
+        listener.pendingFocus = true
+        listener.range = selection ? undefined : draft.selection
+        draft.focused = false
       }
       draft.host = host
       return () => {
         listener.mounted = false
       }
-    }, [listener, hidden, disabled, ref, selection])
+    }, [listener, hidden, disabled, selection])
 
     // Standalone labels use the supplied id. Field.Label and Form use the
     // association's control id, even when the editor has no explicit id.
@@ -415,13 +425,26 @@ export const Input = createStyledHOC(
       onChangeText: handleChangeText,
       onKeyPress: onKeyPressProp || onKeyDown ? handleKeyPress : undefined,
       onSubmitEditing: onKeyDown || onSubmitEditing ? handleSubmitEditing : undefined,
+      onLayout: (e: any) => {
+        if (listener.mounted && listener.pendingFocus && !disabled) {
+          listener.pendingFocus = false
+          ref.current?.focus()
+        }
+        rest.onLayout?.(e)
+      },
       onFocus: (e: any) => {
         if (!listener.mounted || disabled) return
         draft.focused = true
+        listener.pendingFocus = false
+        const range = listener.range
+        listener.range = undefined
+        if (range && !selection) ref.current?.setSelection(range.start, range.end)
         rest.onFocus?.(e)
       },
       onBlur: (e: any) => {
         if (!listener.mounted) return
+        listener.pendingFocus = false
+        listener.range = undefined
         draft.focused = false
         rest.onBlur?.(e)
       },
