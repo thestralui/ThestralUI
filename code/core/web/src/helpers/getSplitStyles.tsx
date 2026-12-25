@@ -607,6 +607,11 @@ function contributeProp(
     }
   }
 
+  if (process.env.THESTRALUI_TARGET === 'native' && isText && keyInit === 'dir') {
+    if (valInit === 'ltr' || valInit === 'rtl' || valInit === 'auto')
+      contributeValue(styleState, 'writingDirection', valInit)
+    return
+  }
   const isNativeInputColor =
     process.env.THESTRALUI_TARGET === 'native' &&
     isInput &&

@@ -89,3 +89,11 @@ test('overflow works through style objects and active conditions', async () => {
   for (const id of ['style', 'target'])
     expect(host(id).props).toMatchObject({ numberOfLines: 1, ellipsizeMode: 'tail' })
 })
+test('text direction reaches the native writing direction', async () => {
+  await mount(
+    <Text testID="target" dir="rtl">
+      عربي
+    </Text>
+  )
+  expect(flat().writingDirection).toBe('rtl')
+})
