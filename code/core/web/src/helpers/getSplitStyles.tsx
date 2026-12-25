@@ -1856,7 +1856,7 @@ function resolveStylePiece(styleState: GetStyleState, piece: StylePiece): TextSt
   const cached = themeCache.get(theme)
   if (cached) return cached
   const resolved = resolveStyleObject(styleState, definition)
-  themeCache.set(theme, resolved)
+  if (!styleState.flatUsesSafeArea) themeCache.set(theme, resolved)
   return resolved
 }
 
@@ -2138,6 +2138,12 @@ const resolveStyleObject = (
     contributeValue(childState, key, value)
   }
   completeResolvedStyles(childState, mergeAccepted)
+  // Conditions in an inline fragment still belong to the rendering frame.
+  styleState.flatMediaKeys ??= childState.flatMediaKeys
+  styleState.flatStateKeys ??= childState.flatStateKeys
+  styleState.flatGroupKeys ??= childState.flatGroupKeys
+  styleState.flatGroupMedia ??= childState.flatGroupMedia
+  if (childState.flatUsesSafeArea) styleState.flatUsesSafeArea = true
   if (childState.transformAccumulator) {
     styleOut.transform = finalizeTransformAccumulator(childState.transformAccumulator)
   }
@@ -2845,6 +2851,17 @@ function emitValue(
 ) {
   const condition = cursor ? cursor[conditionValue] : 0
   const grammar = getConfigRevisionState(state.conf)
+
+  if (raw === 'safe') {
+    const expanded = grammar.expandSafeArea(property)
+    if (expanded) {
+      state.flatUsesSafeArea = true
+      for (const [key, inset] of expanded) {
+        emitValue(state, key, inset, cursor, originalValue, contextOnly)
+      }
+      return
+    }
+  }
 
   if (process.env.THESTRALUI_TARGET === 'web') {
     property = webStyleProperty(property)
@@ -3567,16 +3584,6 @@ function contributeValue(
       warnOnce(`conditional "${property}" needs its composite property; dropping it`)
     }
     return true
-  }
-  if (value === 'safe') {
-    const expanded = getConfigRevisionState(state.conf).expandSafeArea(property)
-    if (expanded) {
-      state.flatUsesSafeArea = true
-      for (const [key, resolved] of expanded) {
-        emitAtParentCondition(state, key, resolved, originalValue ?? value, contextOnly)
-      }
-      return true
-    }
   }
   const parent =
     ((state as DirectState).flatPass?.[passParentCursor] as Condition) || null
