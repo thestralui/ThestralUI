@@ -73,3 +73,14 @@ test('an inline sheet background never spills below its container', async () => 
   })
   expect(style('paint').bottom).toBe(0)
 })
+test('native sheets report unsupported inline and background scrolling requests', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  await mount(
+    <Sheet native open modal={false} disableRemoveScroll>
+      <Sheet.Container>
+        <View />
+      </Sheet.Container>
+    </Sheet>
+  )
+  expect(warn.mock.calls.flat().join(' ')).toMatch(/modal.*disableRemoveScroll/)
+})
