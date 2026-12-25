@@ -103,7 +103,8 @@ export function createSwitch(createProps: {
   const SwitchComponent = createStyledHOC(
     Frame.staticConfig ? Frame : SwitchFrame,
     function Switch(propsIn: SwitchExtraProps & SwitchSharedProps, forwardedRef) {
-      const _props: SwitchProps = propsIn
+      const _props: SwitchProps & { onLayout?: (event: LayoutChangeEvent) => void } =
+        propsIn
       const {
         native,
         nativeProps,
@@ -157,6 +158,9 @@ export function createSwitch(createProps: {
                   props['aria-labelledby'] ?? props.accessibilityLabelledBy,
                 hitSlop: props.hitSlop ?? undefined,
                 ...nativeProps,
+                onLayout: composeEventHandlers(props.onLayout, nativeProps?.onLayout, {
+                  checkDefaultPrevented: false,
+                }),
               }
             : nativeProps,
         checked,

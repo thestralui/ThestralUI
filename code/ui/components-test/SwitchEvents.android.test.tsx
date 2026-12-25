@@ -1,0 +1,1 @@
+import './SwitchEvents.native.test'

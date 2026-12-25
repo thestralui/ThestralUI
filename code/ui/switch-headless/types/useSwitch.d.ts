@@ -1,5 +1,5 @@
 import * as React from 'react';
-import type { PressableProps, ViewInstance, ViewProps } from '@thestralui/react-native-types';
+import type { GestureResponderEvent, PressableProps, ViewInstance, ViewProps } from '@thestralui/react-native-types';
 type SwitchBaseProps = ViewProps & Pick<PressableProps, 'onPress'>;
 export type SwitchExtraProps = {
     labeledBy?: string;
@@ -19,7 +19,7 @@ export declare function useSwitch<View extends ViewInstance | HTMLButtonElement,
         accessibilityLabel: string | undefined;
         'aria-checked': boolean;
         'aria-disabled': boolean;
-        onPress(): void;
+        onPress(event?: GestureResponderEvent): void;
     };
     switchRef: React.Ref<View>;
     bubbleInput: null;

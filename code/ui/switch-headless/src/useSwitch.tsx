@@ -103,9 +103,10 @@ export function useSwitch<
         accessibilityLabel: props['aria-label'] ?? props.accessibilityLabel ?? caption,
         'aria-checked': checked,
         'aria-disabled': disabled,
-        onPress() {
+        onPress(event?: GestureResponderEvent) {
           if (disabled) return
-          setChecked((prevChecked) => !prevChecked)
+          if (event) props.onPress?.(event)
+          if (!event?.defaultPrevented) setChecked((prevChecked) => !prevChecked)
         },
       } satisfies SwitchBaseProps,
       switchRef: ref,
