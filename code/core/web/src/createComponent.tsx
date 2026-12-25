@@ -2508,6 +2508,38 @@ export function createComponent<
         )
       })
     }
+    const clippedStyle = viewProps.style as React.CSSProperties | undefined
+    // Keep the expansion pseudo-element on the host, outside the clipped
+    // paint layer. A small avatar still needs to clip its image to the radius.
+    if (
+      process.env.THESTRALUI_TARGET === 'web' &&
+      plainHost &&
+      pressTarget &&
+      !isText &&
+      (elementType === 'div' || elementType === 'span') &&
+      (clippedStyle?.overflow ?? props.overflow) === 'hidden'
+    ) {
+      viewProps.style = { ...clippedStyle, overflow: 'visible' }
+      if (rawChildren != null)
+        rawChildren = React.createElement(
+          elementType,
+          {
+            style: {
+              display: 'flex',
+              flexDirection: 'inherit',
+              alignItems: 'inherit',
+              justifyContent: 'inherit',
+              gap: 'inherit',
+              width: '100%',
+              height: '100%',
+              position: 'relative',
+              borderRadius: 'inherit',
+              overflow: 'hidden',
+            },
+          },
+          rawChildren
+        )
+    }
     const hostChildren =
       plainHost && rawChildren && typeof rawChildren === 'object' ? (
         <ThemeStateContext.Provider value={scopeId}>

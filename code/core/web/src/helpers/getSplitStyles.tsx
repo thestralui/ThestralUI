@@ -1804,6 +1804,13 @@ export const getSplitStyles: StyleSplitter = (
       const style = styleState.style
 
       if (process.env.THESTRALUI_TARGET === 'web') {
+        // Inline styles cannot express descendant hit testing. Keep the box
+        // policy for the base stylesheet and emit a browser value on the host.
+        const pointer = style?.pointerEvents
+        if (!isHOC && style && (pointer === 'box-only' || pointer === 'box-none')) {
+          viewProps['data-t-pointer-events'] = pointer
+          style.pointerEvents = pointer === 'box-only' ? 'auto' : 'none'
+        }
         // merge className and style back into viewProps:
         // only emit font class if fontFamily was explicitly in props (not from defaults)
         const fontFamily = isText || isInput ? styleState.fontFamily : null
