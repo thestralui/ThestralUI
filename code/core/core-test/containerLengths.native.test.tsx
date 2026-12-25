@@ -44,3 +44,10 @@ test('renaming a container retains its last measured dimensions', () => {
   screen.rerender(scene('tiles'))
   expect(size('leaf')).toBe(520)
 })
+test('a nested query container subscribes to its parent for its own width', () => {
+  const { size, layout } = setup()
+  layout(1040)
+  expect(size('inner')).toBe(260)
+  layout(608)
+  expect(size('inner')).toBe(152)
+})

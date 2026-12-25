@@ -1840,9 +1840,9 @@ export function createComponent<
       }
 
       if (!pseudoGroups && !mediaGroups) return disposeSafeArea
-      if (!allGroupContexts) return disposeSafeArea
+      if (!groupContextParent) return disposeSafeArea
       const disposeGroup = subscribeToContextGroup({
-        groupContext: allGroupContexts,
+        groupContext: groupContextParent,
         setStateShallow,
         mediaGroups,
         pseudoGroups,
@@ -1852,7 +1852,7 @@ export function createComponent<
         disposeSafeArea()
         disposeGroup?.()
       }
-    }, [allGroupContexts, splitStyles?.usesSafeArea, groupSetRevision])
+    }, [groupContextParent, splitStyles?.usesSafeArea, groupSetRevision])
 
     const groupEmitter = stateRef.current.group
     useIsomorphicLayoutEffect(() => {
