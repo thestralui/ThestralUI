@@ -1,4 +1,8 @@
-import { createStyledHOC, createRefComponent } from '@thestralui/core'
+import {
+  createStyledHOC,
+  createRefComponent,
+  isThestralUIElement,
+} from '@thestralui/core'
 import type * as BaseMenuTypes from '@thestralui/create-menu'
 import {
   type MenuArrowProps as BaseMenuArrowProps,
@@ -77,7 +81,8 @@ type MenuTriggerGroupProps = ViewProps & { dir?: Direction }
 const TriggerGroupContext = React.createContext<TriggerGroupContextValue | null>(null)
 
 const MenuBarFrame = View.resolve((_, { largeText }) => ({
-  flexWrap: !isWeb || largeText ? 'wrap' : 'nowrap',
+  flexWrap: largeText ? 'wrap' : 'nowrap',
+  ...(!isWeb && { minWidth: 0, maxWidth: '100%', flexShrink: 1 }),
 }))
 
 const MenuTriggerGroup = createStyledHOC(
@@ -156,7 +161,20 @@ const MenuTriggerGroup = createStyledHOC(
     return (
       <TriggerGroupContext.Provider value={value}>
         <MenuBarFrame flexDirection="row" role="menubar" {...props} {...frameProps}>
-          {children}
+          {isWeb
+            ? children
+            : React.Children.map(children, (child) => {
+                if (
+                  !React.isValidElement<ViewProps>(child) ||
+                  !isThestralUIElement(child)
+                )
+                  return child
+                return React.cloneElement(child, {
+                  flexShrink: child.props.flexShrink ?? 1,
+                  minWidth: child.props.minWidth ?? 0,
+                  maxWidth: child.props.maxWidth ?? '100%',
+                })
+              })}
         </MenuBarFrame>
       </TriggerGroupContext.Provider>
     )

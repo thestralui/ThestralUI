@@ -4,7 +4,7 @@ vi.hoisted(() => {
   vi.stubEnv('TEST_NATIVE_PLATFORM', 'ios')
 })
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { createThestralUI, ThestralUIProvider, Text, View } from '@thestralui/core'
 import { Menu } from '@thestralui/menu'
 import { PortalProvider } from '@thestralui/portal'
 import { type ReactNode } from 'react'
@@ -215,18 +215,18 @@ test('submenus preserve caller style arrays', async () => {
   })
 })
 
-test('a native menubar wraps long captions', async () => {
+test('a native menubar lets long captions shrink to fit the row', async () => {
   await mount(
-    <>
-      <Menu.TriggerGroup testID="bar">
-        <View />
-      </Menu.TriggerGroup>
-      <Menu native={false}>
-        <Menu.Trigger testID="single" />
-      </Menu>
-    </>
+    <Menu.TriggerGroup testID="bar">
+      <Text testID="caption">A long caption that exceeds the available width</Text>
+      <Text testID="fixed" flexShrink={0}>
+        File
+      </Text>
+    </Menu.TriggerGroup>
   )
-  expect(style('bar').flexWrap).toBe('wrap')
+  expect(style('bar').minWidth).toBe(0)
+  expect(style('caption')).toMatchObject({ flexShrink: 1, maxWidth: '100%' })
+  expect(style('fixed').flexShrink).toBe(0)
 })
 
 test('an explicit RTL menubar lays out its children from the right', async () => {
