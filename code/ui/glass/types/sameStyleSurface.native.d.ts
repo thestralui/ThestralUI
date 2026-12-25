@@ -8,6 +8,7 @@ export declare const SolidFrame: import("@thestralui/core").ThestralUIComponent<
     opaqueTint?: string;
     glassEffectStyle?: GlassProps['glassStyle'];
     isInteractive?: boolean;
+    nativePressFeedback?: boolean;
     tint?: string;
     blurMethod?: string;
     blurTarget?: {
@@ -22,6 +23,7 @@ export declare const SolidFrame: import("@thestralui/core").ThestralUIComponent<
     opaqueTint?: string;
     glassEffectStyle?: GlassProps['glassStyle'];
     isInteractive?: boolean;
+    nativePressFeedback?: boolean;
     tint?: string;
     blurMethod?: string;
     blurTarget?: {

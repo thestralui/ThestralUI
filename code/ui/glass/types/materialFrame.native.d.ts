@@ -9,6 +9,7 @@ type MaterialProps = GetProps<typeof View> & RefProp<ThestralUIElement> & {
     opaqueTint?: string;
     glassEffectStyle?: GlassProps['glassStyle'];
     isInteractive?: boolean;
+    nativePressFeedback?: boolean;
     tint?: string;
     blurMethod?: string;
     blurTarget?: {
@@ -24,6 +25,7 @@ export declare function materialFrame(Host: ComponentType<any>, inlineProps: str
     opaqueTint?: string;
     glassEffectStyle?: GlassProps['glassStyle'];
     isInteractive?: boolean;
+    nativePressFeedback?: boolean;
     tint?: string;
     blurMethod?: string;
     blurTarget?: {

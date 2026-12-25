@@ -30,6 +30,7 @@ type MaterialProps = GetProps<typeof View> &
     opaqueTint?: string
     glassEffectStyle?: GlassProps['glassStyle']
     isInteractive?: boolean
+    nativePressFeedback?: boolean
     tint?: string
     blurMethod?: string
     blurTarget?: { current: NativeView }
@@ -177,7 +178,7 @@ export function materialFrame(
     { displayName: 'Glass' },
     {
       ownsNativeRadius: true,
-      ...(liquid && { ownsNativePress: 'isInteractive' }),
+      ...(liquid && { ownsNativePress: 'nativePressFeedback' }),
       inlineProps: new Set([...inlineProps, 'minimumTitleInset', 'renderInsetTitle']),
     }
   )

@@ -11,13 +11,14 @@ import { warnIfOpaqueGlassTint } from './warnIfOpaqueGlassTint'
 import { isAndroid, resolveControl, guardDrawnControl } from '@thestralui/constants'
 import { MaterialSurface } from './MaterialSurface.native'
 import { materialFrame } from './materialFrame.native'
-import { hasGlassAction, isGlassEnabled } from './material'
+import { hasGlassAction, isGlassEnabled, withPressFeedback } from './material'
 import { loadGlassModules } from './nativeModules'
 import { nativeGlassLayout, useMaterialColor } from './nativeAppearance'
 import { useReduceTransparency } from './materialTransparency.native'
 import type { GlassComponent, GlassGroupProps, GlassProps } from './types'
 
-const { GlassView, GlassContainer } = loadGlassModules()
+const hosts = loadGlassModules()
+const { GlassView, GlassContainer } = hosts
 const Frame = styled(YStack, { displayName: 'Glass' })
 const Group = styled(YStack, { displayName: 'GlassGroup' })
 
@@ -27,6 +28,7 @@ const LiquidFrame = materialFrame(
     solidColor,
     opaqueTint,
     materialAppearance,
+    nativePressFeedback: _nativePressFeedback,
     ...props
   }) {
     const reduced = useReduceTransparency(solidColor != null)
@@ -44,6 +46,7 @@ const LiquidFrame = materialFrame(
     'opaqueTint',
     'glassEffectStyle',
     'isInteractive',
+    'nativePressFeedback',
   ],
   false,
   true
@@ -97,14 +100,15 @@ export const Glass: GlassComponent = withStaticProperties(
       children,
       ...rest
     } = props
+    const responds = interactive && hasGlassAction(rest, children) && isGlassEnabled(rest)
+    const systemMaterial = hosts.usesSystemMaterial
     return (
       <LiquidFrame
-        {...rest}
+        {...withPressFeedback(rest, responds && systemMaterial)}
         ref={ref}
         glassEffectStyle={glassStyle}
-        isInteractive={
-          interactive && hasGlassAction(rest, children) && isGlassEnabled(rest)
-        }
+        isInteractive={responds}
+        nativePressFeedback={responds && !systemMaterial}
         materialColor={tint}
         solidColor={surface}
         opaqueTint={opaqueTint}
