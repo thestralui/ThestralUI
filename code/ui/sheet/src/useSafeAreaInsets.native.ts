@@ -3,11 +3,16 @@ import * as React from 'react'
 
 import type { SafeAreaInsets } from './useSafeAreaInsets'
 
+type SafeAreaFrame = { x: number; y: number; width: number; height: number }
+
 // Metro treats a require inside try as optional. The barrel also loads Sheet
 // for consumers that have no safe-area peer installed.
 function loadContexts() {
   try {
-    return require('react-native-safe-area-context') as typeof import('react-native-safe-area-context')
+    return require('react-native-safe-area-context') as {
+      SafeAreaInsetsContext: React.Context<SafeAreaInsets | null>
+      SafeAreaFrameContext: React.Context<SafeAreaFrame | null>
+    }
   } catch {
     return undefined
   }
@@ -17,10 +22,7 @@ const contexts = loadContexts()
 export const SafeAreaInsetsContext =
   contexts?.SafeAreaInsetsContext ?? React.createContext<SafeAreaInsets | null>(null)
 export const SafeAreaFrameContext =
-  contexts?.SafeAreaFrameContext ??
-  React.createContext<{ x: number; y: number; width: number; height: number } | null>(
-    null
-  )
+  contexts?.SafeAreaFrameContext ?? React.createContext<SafeAreaFrame | null>(null)
 
 const safeArea = getSafeArea()
 
