@@ -65,14 +65,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "43508be17fbdabe2ad7147c9aeb6fb4e523d7b6804427ef969d55c3e98513fbb",
-      "path": "code/core/floating/src/useFloating.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `...props.middleware,`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "9069b8e6dc5ba99faaa655a823691377c69cb5f3ce1606a630a75ec13bd1d2a4",
       "path": "code/core/react-native-use-responder-events/src/ResponderTouchHistoryStore.ts",
       "rule": "@ts-ignore",
