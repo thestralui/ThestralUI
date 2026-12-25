@@ -5,6 +5,8 @@ import { isWeb as runtimeIsWeb, useIsomorphicLayoutEffect } from '@thestralui/co
 import type { ThestralUIElement, ViewProps } from '@thestralui/core'
 import {
   createStyledHOC,
+  getTokenValue,
+  type Token,
   LayoutMeasurementController,
   View as ThestralUIView,
   createRefComponent,
@@ -1050,7 +1052,11 @@ export const PopperArrow = createRefComponent<ThestralUIElement, PopperArrowProp
     const vertical = side === 'top' || side === 'bottom'
     // The clip spans two arrow widths across the anchor. Extend its nearer
     // edge by the content border so the rotated square covers the seam.
-    const depth = size + (typeof borderWidth === 'number' ? borderWidth : 0)
+    const stroke =
+      typeof borderWidth === 'string'
+        ? getTokenValue(borderWidth as Token, 'space')
+        : borderWidth
+    const depth = size + (typeof stroke === 'number' ? stroke : 0)
     const arrowStyle: ViewProps = {
       x,
       y,

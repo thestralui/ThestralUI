@@ -200,7 +200,9 @@ const getProgressSize = styled.dynamic<ProgressSize>((val) => {
   const size = resolveProgressSize(val)
   return {
     height: size,
-    width: '100%',
+    maxHeight: size,
+    alignSelf: 'stretch',
+    flexShrink: 1,
   }
 })
 
@@ -317,6 +319,10 @@ const Progress = withStaticProperties(
             data-value={value ?? undefined}
             data-max={max}
             size={size}
+            // Grow into the free horizontal space in a row. In a column the
+            // track stops at its thickness, and stretch accounts for margins.
+            flexGrow={progressProps.width == null ? 1 : 0}
+            {...(progressProps.height != null && { maxHeight: 'unset' as const })}
             {...progressProps}
             {...(!isWeb && {
               onLayout: (e) => {

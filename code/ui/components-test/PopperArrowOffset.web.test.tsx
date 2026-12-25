@@ -28,3 +28,21 @@ test.each([
   view.rerender(arrow(-2))
   expect(distance()).toBe('-6px')
 })
+
+test('token border widths extend the arrow clip by the same amount as numeric widths', async () => {
+  const { getTokenValue } = await import('@thestralui/core')
+  const stroke = Number(getTokenValue('1' as never, 'space'))
+  expect(stroke).toBeGreaterThan(0)
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <PopperProviderFast placement="bottom" arrowStyle={{ centerOffset: 0 }}>
+        <PopperArrow size={8} borderWidth="1" data-testid="token" />
+        <PopperArrow size={8} borderWidth={stroke} data-testid="numeric" />
+      </PopperProviderFast>
+    </ThestralUIProvider>
+  )
+  const clipHeight = (id: string) =>
+    getComputedStyle(view.getByTestId(id).parentElement!).height
+  expect(clipHeight('numeric')).toBe(`${8 + stroke}px`)
+  expect(clipHeight('token')).toBe(clipHeight('numeric'))
+})

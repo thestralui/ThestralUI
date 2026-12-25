@@ -96,3 +96,70 @@ test('conditional gaps and padding size the same tracks as the resolved grid fra
   expect(style(frame!).columnGap).toBe(12)
   expect(style(cells()[0]).width).toBe(110)
 })
+
+test('an exact decimal grid boundary keeps the third column', async () => {
+  const { frame, cells } = await grid({ minColumnWidth: 100.4, gap: 0 })
+  await act(async () =>
+    frame!.props.onLayout({ nativeEvent: { layout: { width: 301.2 } } })
+  )
+  expect(style(cells()[0]).width).toBe(301.2 / 3)
+})
+
+test('known widths determine tracks before layout and on the first resized render', async () => {
+  const scene = (width: number) => (
+    <ThestralUIProvider config={config}>
+      <ResponsiveGrid testID="grid" width={width} minColumnWidth={120} gap={10}>
+        <YStack testID="child" />
+      </ResponsiveGrid>
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    tree = create(scene(400))
+  })
+  const track = () =>
+    tree!.root.find((node) => typeof node.type === 'string' && !node.props.testID)
+  expect(style(track()).width).toBe(380 / 3)
+  await act(async () => {
+    tree!.update(scene(300))
+  })
+  expect(style(track()).width).toBe(145)
+})
+
+test('the visible grid child fills the row height without overriding an explicit height', async () => {
+  const { hosts } = await grid({}, [
+    <YStack key="card" testID="card" />,
+    <YStack key="fixed" height={43} testID="fixed" />,
+  ])
+  const styleOf = (name: string) => style(hosts().find((n) => n.props.testID === name)!)
+  expect(styleOf('card').flexGrow).toBe(1)
+  expect(styleOf('fixed').height).toBe(43)
+  expect(styleOf('fixed').flexGrow).not.toBe(1)
+})
+
+test('an auto-width grid reads Fabric layout before paint and responds to its next commit', async () => {
+  let width = 400
+  const read = vi.fn(() => ({ width }))
+  const scene = (name: string) => (
+    <ThestralUIProvider config={config}>
+      <ResponsiveGrid testID="grid" minColumnWidth={120} gap={10}>
+        <YStack testID={name} />
+      </ResponsiveGrid>
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    tree = create(scene('child'), {
+      createNodeMock: ({ props }) =>
+        (props as { testID?: string }).testID === 'grid'
+          ? { getBoundingClientRect: read }
+          : null,
+    })
+  })
+  const track = () =>
+    tree!.root.find((node) => typeof node.type === 'string' && !node.props.testID)
+  expect(style(track()).width).toBe(380 / 3)
+  width = 300
+  await act(async () => {
+    tree!.update(scene('changed'))
+  })
+  expect(style(track()).width).toBe(145)
+})

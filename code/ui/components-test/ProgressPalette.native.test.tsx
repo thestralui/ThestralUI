@@ -23,3 +23,18 @@ test.each(['light', 'dark'])(
     expect(color('fill')).not.toEqual(color('track'))
   }
 )
+
+test('drawn progress can shrink beside a label and stretch inside column margins', () => {
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <Progress testID="track" value={20} marginHorizontal={10} />
+    </ThestralUIProvider>
+  )
+  const style = Object.assign(
+    {},
+    ...[view.getByTestId('track').props.style].flat(Infinity)
+  )
+  expect(style.flexShrink).toBe(1)
+  expect(style.width).not.toBe('100%')
+  expect(style.alignSelf).toBe('stretch')
+})

@@ -1,13 +1,16 @@
-import { View } from '@thestralui/core'
+import { View, useComposedRefs, type ThestralUIElement } from '@thestralui/core'
 import {
   Children,
   Fragment,
   cloneElement,
   isValidElement,
   useState,
+  useLayoutEffect,
+  useRef,
   type ReactNode,
 } from 'react'
 import { StyleSheet, View as NativeView, type ViewProps } from 'react-native'
+import { fitVisibleItems } from './fitVisibleItems'
 import type { ResponsiveGridProps } from './gridProps'
 import { YStack } from './Stacks'
 
@@ -33,9 +36,18 @@ function tracks(children: ReactNode, width: number | '100%'): ReactNode {
     ) {
       return cloneElement(child, { style: [{ width }, props.style] })
     }
+    // Yoga stretches the wrapper to the row height. Let an unsized card
+    // fill that wrapper without replacing the caller's own dimensions.
+    const fill =
+      props.height == null &&
+      inline.height == null &&
+      props.flex == null &&
+      inline.flex == null &&
+      props.flexGrow == null &&
+      inline.flexGrow == null
     return (
       <YStack width={width} position="static" pointerEvents="box-none">
-        {child}
+        {fill ? cloneElement(child, { style: [{ flexGrow: 1 }, props.style] }) : child}
       </YStack>
     )
   })
@@ -46,15 +58,35 @@ function tracks(children: ReactNode, width: number | '100%'): ReactNode {
 function GridFrame({
   minimum,
   hostRender,
+  ref,
   children,
   onLayout,
   ...props
 }: ViewProps & {
   minimum: number
+  ref?: React.Ref<ThestralUIElement>
   hostRender?: ResponsiveGridProps['render']
 }) {
-  const [width, setWidth] = useState(0)
   const layout = StyleSheet.flatten(props.style) ?? {}
+  const host = useRef<ThestralUIElement>(null)
+  const composedRef = useComposedRefs(host, ref)
+  const [measurement, setMeasurement] = useState<{ width: number; basis: unknown }>()
+  const basis = layout.width
+  const width =
+    measurement && measurement.basis === basis
+      ? measurement.width
+      : typeof basis === 'number'
+        ? basis
+        : 0
+  // Fabric exposes the freshly laid-out bounds in the commit, before the
+  // bridge delivers onLayout. Older hosts still use the event below.
+  useLayoutEffect(() => {
+    const node = host.current as {
+      getBoundingClientRect?: () => { width: number }
+    } | null
+    const next = node?.getBoundingClientRect?.().width
+    if (next != null && next > 0 && next !== width) setMeasurement({ width: next, basis })
+  }, [basis, width, props.style, children])
   const number = (value: unknown) => {
     if (typeof value === 'number' && Number.isFinite(value)) return value
     if (typeof value === 'string' && value.endsWith('%')) {
@@ -71,15 +103,17 @@ function GridFrame({
     number(layout.borderStartWidth ?? layout.borderLeftWidth ?? layout.borderWidth) +
     number(layout.borderEndWidth ?? layout.borderRightWidth ?? layout.borderWidth)
   const available = Math.max(0, width - insets)
-  const columns = Math.max(1, Math.floor((available + spacing) / (minimum + spacing)))
+  const columns = Math.max(1, fitVisibleItems(available, minimum, spacing).count)
   const cellWidth = width ? (available - spacing * (columns - 1)) / columns : '100%'
   const Host: React.ElementType = hostRender ? View : NativeView
   return (
     <Host
       {...props}
+      ref={composedRef}
       {...(hostRender && { render: hostRender })}
       onLayout={(event: Parameters<NonNullable<ViewProps['onLayout']>>[0]) => {
-        setWidth(event.nativeEvent.layout.width)
+        const next = event.nativeEvent.layout.width
+        if (next !== width) setMeasurement({ width: next, basis })
         onLayout?.(event)
       }}
     >
