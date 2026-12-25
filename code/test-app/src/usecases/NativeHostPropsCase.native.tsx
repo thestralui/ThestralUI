@@ -26,7 +26,7 @@ export function NativeHostPropsCase() {
           src={uri}
           srcSet={srcSet}
           alt="Avatar"
-          onLoad={() => setAvatar(true)}
+          onLoadingStatusChange={(status) => setAvatar(status === 'loaded')}
         />
       </Avatar>
       <TextArea native elevation="unset" defaultValue="Save" testID="editor-reset" />
