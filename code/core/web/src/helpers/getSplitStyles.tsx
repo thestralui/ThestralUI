@@ -663,6 +663,18 @@ function contributeProp(
       viewProps.accessibilityLiveRegion = valInit === 'off' ? 'none' : valInit
       return
     }
+    // These styles project to host props before the normal style cascade.
+    // Apply the same slot and condition filters here.
+    if (keyInit === 'userSelect' || keyInit === 'textOverflow') {
+      const parent = pass[passParentCursor] as Condition | null
+      if (
+        asChildExceptStyleLike ||
+        (parent &&
+          (!(parent[conditionValue] & conditionResolvedFlag) ||
+            !(parent[conditionValue] & 1)))
+      )
+        return
+    }
     // only text has the native selectable prop. consume the authoring name on
     // either host so a view never receives a text-only host attribute.
     if (keyInit === 'userSelect') {
@@ -1499,9 +1511,12 @@ export const getSplitStyles: StyleSplitter = (
         (!overrideFace || overrideFace === style.fontFamily) &&
         (isAndroid || (styleProps.isStatic && nativeSystemFont))
       ) {
-        // The compiler selects the Android default on the device; a live native
-        // host can use it directly. Preserve the exact requested weight in both.
-        if (!styleProps.isStatic) delete style.fontFamily
+        // A root can omit the family to retain the exact numeric weight. A
+        // nested span must override the family it would inherit from its parent.
+        if (!styleProps.isStatic) {
+          if (styleProps.hasTextAncestor) style.fontFamily = 'sans-serif'
+          else delete style.fontFamily
+        }
       } else if (overrideFace) {
         style.fontFamily = overrideFace
         styleState.fontFamily = overrideFace
@@ -2563,6 +2578,19 @@ function emitProperty(
       ;(state.overriddenContextProps ||= {})[property] = false
     }
     return
+  }
+  if (
+    process.env.THESTRALUI_TARGET === 'web' &&
+    property === 'fontFamily' &&
+    (!condition || condition & 1)
+  ) {
+    // The font class selects metrics as well as the face. Track the active
+    // authored token even when the face itself is emitted as a CSS rule.
+    const authored =
+      typeof originalValue === 'string' ? originalValue.replace(/^\$/, '') : originalValue
+    state.fontFamily =
+      getFontFamilyFromNameOrVariable(authored, state.conf) ??
+      getFontFamilyFromNameOrVariable(value, state.conf)
   }
   if (condition & 4) (state.flatEnterKeys ||= new Set()).add(property)
   if (condition & 8) (state.flatExitKeys ||= new Set()).add(property)

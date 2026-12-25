@@ -1,6 +1,7 @@
 import { stylePropsTextOnly, validStyles } from '@thestralui/helpers'
 
 import { createComponent } from '../createComponent'
+import { resolveVariantStyle } from '../helpers/resolveVariantStyle'
 import { styledDynamic } from '../helpers/styledDynamic'
 import type {
   StaticConfig,
@@ -30,6 +31,9 @@ const ellipsisStyle =
  */
 export const textStaticConfig: StaticConfig = {
   acceptsClassName: true,
+  ...(process.env.THESTRALUI_TARGET === 'web' && {
+    variantStyleResolver: resolveVariantStyle,
+  }),
   isText: true,
 
   defaultProps:
@@ -43,9 +47,23 @@ export const textStaticConfig: StaticConfig = {
 
   variants: {
     ...(process.env.THESTRALUI_TARGET === 'web' && {
-      numberOfLines: styledDynamic<number>((numberOfLines) => {
+      numberOfLines: styledDynamic<number | false>((numberOfLines) => {
+        if (!numberOfLines) {
+          return {
+            maxWidth: 'unset',
+            overflow: 'visible',
+            textOverflow: 'clip',
+            whiteSpace: 'normal',
+            WebkitLineClamp: 'unset',
+            WebkitBoxOrient: 'unset',
+            display: 'unset',
+          }
+        }
         if (numberOfLines === 1) {
           return {
+            display: 'unset',
+            WebkitLineClamp: 'unset',
+            WebkitBoxOrient: 'unset',
             maxWidth: '100%',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -55,6 +73,8 @@ export const textStaticConfig: StaticConfig = {
         return numberOfLines >= 1
           ? {
               maxWidth: '100%',
+              whiteSpace: 'normal',
+              textOverflow: 'clip',
               WebkitLineClamp: numberOfLines,
               WebkitBoxOrient: 'vertical',
               display: '-webkit-box',
