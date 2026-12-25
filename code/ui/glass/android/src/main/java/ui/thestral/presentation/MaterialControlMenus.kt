@@ -465,7 +465,7 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
   }
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-    if (command) return super.dispatchTouchEvent(event)
+    if (command && !menuLongPress) return super.dispatchTouchEvent(event)
     if (event.actionMasked == MotionEvent.ACTION_DOWN) {
       if (edit) bindEditor()
       childTap = (!edit || editor == null) && hasActions() && hasTapTarget(this, event.x, event.y)
@@ -477,7 +477,7 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
   }
 
   override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
-    if (command) return true
+    if (command && !menuLongPress) return true
     if (edit && event.actionMasked == MotionEvent.ACTION_DOWN) bindEditor()
     if (childTap || (edit && editor != null) || !hasActions())
       return super.onInterceptTouchEvent(event)
