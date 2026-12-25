@@ -189,3 +189,30 @@ test('a nonmodal dialog escapes a clipping parent and lets unrelated touches thr
   expect(host('box').findAll((n) => n.props.testID === 'panel')).toHaveLength(0)
   expect(host('panel')).toBeDefined()
 })
+function style(node: { props: { style?: unknown } }) {
+  return Object.assign({}, ...[node.props.style].flat(Infinity))
+}
+test('the native dialog viewport keeps the card inside all four system edges', async () => {
+  safe.set({
+    enabled: true,
+    initialMetrics: {
+      insets: { top: 49, bottom: 34, left: 11, right: 12 },
+      frame: { x: 0, y: 0, width: 390, height: 840 },
+    },
+  })
+  await mount(
+    <Dialog open>
+      <Dialog.Portal testID="surface">
+        <Dialog.Content>
+          <View />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog>
+  )
+  expect(style(host('surface'))).toMatchObject({
+    paddingTop: 49,
+    paddingBottom: 34,
+    paddingLeft: 11,
+    paddingRight: 12,
+  })
+})

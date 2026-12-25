@@ -2723,6 +2723,7 @@
         "@thestralui/focus-scope": "workspace:*",
         "@thestralui/get-font-sized": "workspace:*",
         "@thestralui/helpers": "workspace:*",
+        "@thestralui/native": "workspace:*",
         "@thestralui/polyfill-dev": "workspace:*",
         "@thestralui/portal": "workspace:*",
         "@thestralui/remove-scroll": "workspace:*",

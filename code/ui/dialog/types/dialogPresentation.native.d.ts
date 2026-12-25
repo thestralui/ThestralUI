@@ -19,4 +19,10 @@ export declare const dialogTitleStyle: {
     readonly fontWeight: '400';
     readonly letterSpacing: 0;
 };
+export declare function useDialogInsets(): {
+    paddingLeft: number;
+    paddingRight: number;
+    paddingTop: number;
+    paddingBottom: number;
+};
 //# sourceMappingURL=dialogPresentation.native.d.ts.map

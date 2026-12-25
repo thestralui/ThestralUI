@@ -48,6 +48,7 @@ import { useControllableState } from '@thestralui/use-controllable-state'
 import { StackZIndexContext } from '@thestralui/z-index-stack'
 import * as React from 'react'
 import {
+  useDialogInsets,
   dialogContentInset,
   dialogDetent,
   dialogSystemTitle,
@@ -267,6 +268,7 @@ const DialogPortal = createRefComponent<ThestralUIElement, DialogPortalProps>(
     const { scope, forceMount, children, ...frameProps } = props
 
     const context = useDialogContext(scope)
+    const insets = useDialogInsets()
     const portalContext = forceMount ? { ...context, forceMount: true } : context
     const keepMounted = forceMount || context.keepChildrenMounted
     const isAdapted = useAdaptIsActive(context.adaptScope)
@@ -300,6 +302,7 @@ const DialogPortal = createRefComponent<ThestralUIElement, DialogPortalProps>(
                     : 'box-none'
                 : 'none'
             }
+            {...(!isAdapted && insets)}
             {...frameProps}
             className={`_no_backdrop ` + (frameProps.className || '')}
           >

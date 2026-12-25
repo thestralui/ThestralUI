@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react'
+import { getSafeArea } from '@thestralui/native'
 import { getNativeCapabilities, isAndroid, isIos } from '@thestralui/constants'
 import { SystemLabel } from '@thestralui/core'
 import { createElement, type ReactElement } from 'react'
@@ -75,3 +77,18 @@ export const dialogTitleStyle = {
   letterSpacing: 0,
   ...(isIos && iosTitle()),
 } as const
+
+export function useDialogInsets() {
+  const area = getSafeArea()
+  const { left, right, top, bottom } = useSyncExternalStore(
+    area.subscribe,
+    area.getInsets,
+    area.getInsets
+  )
+  return {
+    paddingLeft: left,
+    paddingRight: right,
+    paddingTop: top,
+    paddingBottom: bottom,
+  }
+}
