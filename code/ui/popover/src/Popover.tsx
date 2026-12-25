@@ -23,6 +23,7 @@ import {
   useCreateShallowSetState,
   useEvent,
   useMessages,
+  getPressLabelProps,
   View,
 } from '@thestralui/core'
 import {
@@ -1029,6 +1030,7 @@ const PopoverContentImpl = createRefComponent<
     }
   }
 
+  const directSlot = contentProps.asChild && !context.breakpointActive
   return (
     <Animate
       type="presence"
@@ -1047,7 +1049,11 @@ const PopoverContentImpl = createRefComponent<
         passThrough={context.breakpointActive}
         {...contentProps}
       >
-        <PortalAdaptSafe context={context}>{contents}</PortalAdaptSafe>
+        {directSlot ? (
+          children
+        ) : (
+          <PortalAdaptSafe context={context}>{contents}</PortalAdaptSafe>
+        )}
       </PopperContent>
     </Animate>
   )
@@ -1063,8 +1069,14 @@ export const PopoverClose = createRefComponent<ThestralUIElement, PopoverClosePr
   function PopoverClose(props: ScopedPopoverProps<PopoverCloseProps>, forwardedRef) {
     const { scope, className, ...rest } = props
     const context = usePopoverContext(scope)
+    const messages = useMessages()
     return (
       <YStack
+        {...(!rest.accessibilityLabel &&
+          !rest['aria-label'] &&
+          !rest.accessibilityLabelledBy &&
+          !rest['aria-labelledby'] &&
+          getPressLabelProps(rest.children, messages['popover.close']))}
         {...rest}
         ref={forwardedRef}
         className={`is_PopoverClose ${className || ''}`.trim()}
