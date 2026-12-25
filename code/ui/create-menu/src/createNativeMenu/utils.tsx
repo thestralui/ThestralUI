@@ -103,8 +103,8 @@ export const pickChildren = <Props = any>(
   const withoutTargetChildren = React.Children.map(children, (item) => {
     if (!isValidElement(item)) return item
     if (isInstanceOfComponent(item, targetChild)) {
-      // @ts-expect-error
-      target.push(cloneElement(item))
+      // Only an element matching the requested component carries its props.
+      target.push(cloneElement(item as ReactElement<Props>))
       return null
     }
     return item

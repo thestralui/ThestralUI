@@ -355,16 +355,9 @@ type MenuItemProps = BaseMenuItemProps
 
 type MenuCheckboxItemProps = BaseMenuCheckboxItemProps
 
-type MenuRadioGroupElement = ThestralUIElement
 type MenuRadioGroupProps = BaseMenuRadioGroupProps
 type MenuRadioItemProps = BaseMenuRadioItemProps
 type MenuItemIndicatorProps = BaseMenuItemIndicatorProps
-
-/* -------------------------------------------------------------------------------------------------
- * MenuSeparator
- * -----------------------------------------------------------------------------------------------*/
-
-type MenuSeparatorProps = BaseMenuSeparatorProps
 
 /* -------------------------------------------------------------------------------------------------
  * MenuArrow
@@ -449,7 +442,9 @@ export function createNonNativeMenu() {
       },
     })
     const openRef = React.useRef(open)
-    openRef.current = open
+    React.useLayoutEffect(() => {
+      openRef.current = open
+    }, [open])
     const { activeGroup, ...triggers } = useMenuTriggerSetup(open, setOpen)
     const contentRef = React.useRef<ThestralUIElement>(null)
 
@@ -608,7 +603,28 @@ export function createNonNativeMenu() {
 
       // Use onClick for touch devices to avoid race condition with Dismissable
       // Use onPointerDown for mouse for faster feedback
-      const pressEvent = isWeb ? (isTouchDevice ? 'onClick' : 'onPointerDown') : 'onPress'
+      const handlePress = (event: { preventDefault(): void }) => {
+        // only call handler if it's the left button (mousedown gets triggered by all mouse buttons)
+        // but not when the control key is pressed (avoiding MacOS right click)
+        if (!disabled) {
+          if (
+            isWeb &&
+            event instanceof PointerEvent &&
+            event.button !== 0 &&
+            event.ctrlKey === true
+          )
+            return
+          toggleSelf()
+          // prevent trigger focusing when opening
+          // this allows the content to be given focus without competition
+          if (!context.openRef.current) event.preventDefault()
+        }
+      }
+      const pressProps = !isWeb
+        ? { onPress: composeEventHandlers(props.onPress, handlePress) }
+        : isTouchDevice
+          ? { onClick: composeEventHandlers(props.onClick, handlePress) }
+          : { onPointerDown: composeEventHandlers(props.onPointerDown, handlePress) }
 
       return (
         <MenuTriggerFrame
@@ -664,29 +680,7 @@ export function createNonNativeMenu() {
                 }
               })?.(event)
             }}
-            {...{
-              [pressEvent]: composeEventHandlers(
-                //@ts-ignore
-                props[pressEvent],
-                (event) => {
-                  // only call handler if it's the left button (mousedown gets triggered by all mouse buttons)
-                  // but not when the control key is pressed (avoiding MacOS right click)
-                  if (!disabled) {
-                    if (
-                      isWeb &&
-                      event instanceof PointerEvent &&
-                      event.button !== 0 &&
-                      event.ctrlKey === true
-                    )
-                      return
-                    toggleSelf()
-                    // prevent trigger focusing when opening
-                    // this allows the content to be given focus without competition
-                    if (!context.openRef.current) event.preventDefault()
-                  }
-                }
-              ),
-            }}
+            {...pressProps}
             {...(isWeb && {
               onKeyDown: composeEventHandlers(onKeyDown, (event) => {
                 if (disabled) return
@@ -912,7 +906,7 @@ export function createNonNativeMenu() {
     RadioGroup: Menu.RadioGroup,
     RadioItem: Menu.RadioItem,
     ItemIndicator: Menu.ItemIndicator,
-    Separator: Menu.Separator,
+    Separator: Menu.Separator satisfies React.ComponentType<BaseMenuSeparatorProps>,
     Arrow: Menu.Arrow,
     Sub: MenuSub,
     SubTrigger: Menu.SubTrigger,
