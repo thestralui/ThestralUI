@@ -139,7 +139,9 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
   // full `process.env` comparison is written out here on purpose.
   if (process.env.THESTRALUI_RUNTIME === 'zero') {
     throw new Error(
-      `[thestralui zero-runtime] createThestralUI ran in a zero-runtime graph. Config parsing and CSS generation happen at build time in this mode and the bundler loads the generated CSS artifact. Remove the client config reference or make this entry full-runtime.`
+      process.env.NODE_ENV === 'production'
+        ? '❌ Error 007'
+        : `[thestralui zero-runtime] createThestralUI ran in a zero-runtime graph. Config parsing and CSS generation happen at build time in this mode and the bundler loads the generated CSS artifact. Remove the client config reference or make this entry full-runtime.`
     )
   }
 
@@ -165,7 +167,9 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
         // idents before any lookup) and would silently render the CSS keyword
         if (reservedCssIdentsLower.has(key.toLowerCase())) {
           throw new Error(
-            `Token tokens.${cat}.${key} takes a reserved CSS-wide keyword name. These always resolve as literal CSS ("${key.toLowerCase()}"), so this token could never be referenced. Rename it.`
+            process.env.NODE_ENV === 'production'
+              ? `Reserved token: ${cat}.${key}`
+              : `Token tokens.${cat}.${key} takes a reserved CSS-wide keyword name. These always resolve as literal CSS ("${key.toLowerCase()}"), so this token could never be referenced. Rename it.`
           )
         }
       }
@@ -232,7 +236,9 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
         : Object.keys(fontsParsed || {})[0]) || ''
   if (defaultFont && !fontsParsed?.[defaultFontToken]) {
     throw new Error(
-      `settings.defaultFont points to missing font "${defaultFontToken}". Configure fonts.${defaultFont} or choose an existing default.`
+      process.env.NODE_ENV === 'production'
+        ? `Missing font: ${defaultFontToken}`
+        : `settings.defaultFont points to missing font "${defaultFontToken}". Configure fonts.${defaultFont} or choose an existing default.`
     )
   }
 

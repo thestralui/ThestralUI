@@ -1,7 +1,7 @@
 // adapted from radix-ui popper
 import { flushSync } from 'react-dom'
 import { useComposedRefs } from '@thestralui/compose-refs'
-import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
+import { isWeb as runtimeIsWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import type { ThestralUIElement, ViewProps } from '@thestralui/core'
 import {
   createStyledHOC,
@@ -40,6 +40,10 @@ import { startTransition } from '@thestralui/start-transition'
 import * as React from 'react'
 
 import { useRepositionOnNative } from './useRepositionOnNative'
+
+const isWeb =
+  process.env.THESTRALUI_TARGET === 'web' ||
+  (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
 type ShiftProps = typeof shift extends (options: infer Opts) => void ? Opts : never
 type FlipProps = typeof flip extends (options: infer Opts) => void ? Opts : never

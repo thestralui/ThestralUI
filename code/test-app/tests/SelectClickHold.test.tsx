@@ -97,6 +97,13 @@ test.describe('Select Click and Hold', () => {
 
     // Close menu
     await page.keyboard.press('Escape')
+    await expect(selectViewport).not.toBeVisible()
+
+    // A stationary release still belongs to the trigger after the drag guard expires.
+    await trigger.click({ delay: 400 })
+    await expect(selectViewport).toBeVisible()
+    await expect(trigger).toHaveText(triggerText!)
+    await page.keyboard.press('Escape')
   })
 
   test('click-and-release-too-fast does not select', async ({ page }) => {

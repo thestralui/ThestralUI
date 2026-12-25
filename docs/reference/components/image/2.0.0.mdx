@@ -182,6 +182,10 @@ Extends View with [ThestralUI props](/docs/core/style-props), plus:
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -234,10 +238,15 @@ Extends View with [ThestralUI props](/docs/core/style-props), plus:
 
 ### Web-only props
 
-These props pass through to the native `<img>` element on web:
+The image attributes below pass through to the `<img>` element on web.
+The table also includes the inherited press options, which apply to native touch input.
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -297,6 +306,10 @@ These props pass through to the native `<img>` element on web:
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,

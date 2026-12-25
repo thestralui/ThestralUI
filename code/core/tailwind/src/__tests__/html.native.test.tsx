@@ -18,7 +18,7 @@ beforeAll(() => {
 describe('html on the tailwind frontend, native', () => {
   test('covers every tag the regular html does, without sharing components', () => {
     expect(Object.keys(html).sort()).toEqual(Object.keys(regularHtml).sort())
-    for (const tag of Object.keys(html)) {
+    for (const tag of Object.keys(html) as (keyof typeof html)[]) {
       // a tag native does not support is one shared thrower, with nothing to build
       if (!(regularHtml[tag] as any).staticConfig) {
         expect(html[tag]).toBe(regularHtml[tag])

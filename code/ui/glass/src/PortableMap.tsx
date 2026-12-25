@@ -416,7 +416,8 @@ function MapViewport({
           </MapCredit>
         ))}
       </View>
-      {choices && places && (
+      {/* Only Android groups overlapping pins into a place chooser at max zoom. */}
+      {process.env.THESTRALUI_TARGET !== 'web' && choices && places && (
         <PresentationSurface
           presentation={{
             kind: 'actionSheet',

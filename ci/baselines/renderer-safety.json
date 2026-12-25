@@ -9,6 +9,14 @@
       "expires": "2027-03-01"
     },
     {
+      "fingerprint": "816d0511f3961919ace5d17244945d50173cb50a58c91403ca6ddf63e4251111",
+      "path": "code/core/constants/src/controlCapabilities.ts",
+      "rule": "renderer-console",
+      "owner": "thestral-ui",
+      "reason": "NativeControlContract requires one production diagnostic per failed bridge even before a host subscribes. Only this fixed instruction may reach device logs. The rejection payload stays on the host listener, verified by the production redaction test.",
+      "expires": "2027-02-01"
+    },
+    {
       "fingerprint": "985cef104eb739424cbbc3b4344ae0a6ffb04e31e9b61e1a6707d125496d03ae",
       "path": "code/core/create-context/src/create-context.tsx",
       "rule": "renderer-console",
@@ -81,14 +89,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "9396a3b6fe3194ac795c5f0af2cd0d549c5e6af4e9d74dc2c36ce9139f905b2f",
-      "path": "code/ui/create-menu/src/createNativeMenu/createNativeMenu.tsx",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "An unregistered native menu adapter produces a fixed setup warning to help consumers enable menus.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "07d1a0206c51f5513a213a90e628429c4719c28b2d4c73d6a2101982fb65bb4f",
       "path": "code/ui/portal/src/native-portal.ts",
       "rule": "renderer-console",
@@ -126,14 +126,6 @@
       "rule": "renderer-console",
       "owner": "thestral-ui",
       "reason": "Invalid sheet snap point input uses the existing configuration diagnostic before fallback sizing.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dced6cb59e57549eb59790f0850e9be0ee3f12724949af1beb16ed0f6e040de1",
-      "path": "code/ui/toast/src/createNativeToast.native.tsx",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "The native toast fallback reports the missing Burnt setup using a fixed warning.",
       "expires": "2027-03-01"
     }
   ]

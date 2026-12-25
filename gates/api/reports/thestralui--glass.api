@@ -3,6 +3,8 @@
 [. browser] index.d.ts
 Glass = Glass: GlassComponent
 GlassExtraProps = export type GlassExtraProps = {
+    /** Override the system appearance of this effect only. */
+    materialAppearance?: 'light' | 'dark';
     /** `regular` frosts the backdrop; `clear` lets more of it through. Default `regular`. */
     glassStyle?: 'regular' | 'clear';
     /** Theme or color token that tints the material. */
@@ -20,6 +22,7 @@ GlassGroupExtraProps = export type GlassGroupExtraProps = {
 };
 GlassGroupProps = export type GlassGroupProps = SurfaceProps & GlassGroupExtraProps;
 GlassProps = export type GlassProps = Omit<SurfaceProps, keyof GlassExtraProps> & GlassExtraProps;
+isSystemGlassPlatform = isSystemGlassPlatform: () => boolean
 [. default] index.d.ts
 [. import] index.d.ts
 [. module] index.d.ts
@@ -27,6 +30,8 @@ GlassProps = export type GlassProps = Omit<SurfaceProps, keyof GlassExtraProps> 
 [. require] index.d.cts
 Glass = Glass: GlassComponent
 GlassExtraProps = export type GlassExtraProps = {
+    /** Override the system appearance of this effect only. */
+    materialAppearance?: 'light' | 'dark';
     /** `regular` frosts the backdrop; `clear` lets more of it through. Default `regular`. */
     glassStyle?: 'regular' | 'clear';
     /** Theme or color token that tints the material. */
@@ -44,12 +49,7 @@ GlassGroupExtraProps = export type GlassGroupExtraProps = {
 };
 GlassGroupProps = export type GlassGroupProps = SurfaceProps & GlassGroupExtraProps;
 GlassProps = export type GlassProps = Omit<SurfaceProps, keyof GlassExtraProps> & GlassExtraProps;
-[. types browser] index.d.ts
-[. types default] index.d.ts
-[. types import] index.d.ts
-[. types module] index.d.ts
-[. types react-native] index.d.ts
-[. types require] index.d.cts
+isSystemGlassPlatform = isSystemGlassPlatform: () => boolean
 [./action browser] a.d.ts
 ActionPresentationProvider = export declare function ActionPresentationProvider({ children }: PropsWithChildren): import("react").JSX.Element;
 AlertRequest = export interface AlertRequest extends DialogRequest {
@@ -96,7 +96,9 @@ GlassButton = export declare function GlassButton(props: GlassButtonProps): impo
 GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive' | 'size' | 'glassStyle' | 'onPress' | 'onPressIn' | 'onPressOut' | 'onLongPress' | 'onClick'> & {
     /** Select the title's semantic size while preserving the native minimum touch target. */
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-    /** Override the size's role on every platform. The default size md uses label. */
+    /** Use the compact system filter style for a native chip. */
+    filterChip?: boolean;
+    /** Override the title role. Native buttons use the platform font by default. */
     typographyRole?: TypographyRole;
     /** Localized title drawn by the system button. */
     title?: string;
@@ -112,10 +114,12 @@ GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive'
     systemImageColor?: GlassProps['tint'];
     /** Animate a changed symbol or selection through the system button. */
     symbolEffect?: SymbolEffect;
-    /** Optical height of the iOS title button or solid fallback, centered in its full touch target. */
+    /** Optical height of the iOS button, solid title or Android material inside its touch target. */
     compactHeight?: number;
-    /** Optical width of an icon-only iOS button when compactHeight is set. Defaults to its compact height. */
+    /** Optical width with compactHeight. Icons default to a square. Android rectangular titles may grow beyond this width. */
     compactWidth?: number;
+    /** Stretch the Android circular icon's touch target to its row, keeping its face centered. */
+    matchRowHeight?: boolean;
     imagePlacement?: 'leading' | 'trailing' | 'top';
     'aria-pressed'?: boolean;
     /** Override the system Dynamic Type category for an app-requested accessibility size. */
@@ -123,7 +127,7 @@ GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive'
     shape?: 'capsule' | 'roundedRectangle' | 'circle';
     /** Override the iOS system button's material appearance over fixed artwork. Defaults to the current theme. */
     materialAppearance?: 'light' | 'dark';
-    /** Backing tint of regular iOS glass during a sustained press over variable artwork. */
+    /** Backing tint of regular iOS glass or an Android material button while pressed. */
     highlightedTint?: GlassProps['tint'];
     /** Native prominent glass adjusts its tint for legibility and uses the system title color. */
     prominent?: boolean;
@@ -131,7 +135,7 @@ GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive'
     filled?: boolean;
     /** Regular and drawn button content color. On prominent iOS glass UIKit selects the foreground for contrast. */
     foregroundColor?: GlassProps['tint'];
-    /** Keep an informational title legible when the iOS system control is disabled. */
+    /** Preserve a disabled iOS title or a filled Android action's ink without fading its surface. Custom children supply their own ink. */
     disabledForegroundColor?: GlassProps['tint'];
     /** Menu owned by the button. The primary action opens it by default. */
     menu?: readonly MenuItem[];
@@ -185,11 +189,14 @@ SelectableTextProps = export type SelectableTextProps = Omit<import('@thestralui
     children: string;
 };
 ShareRequest = export interface ShareRequest {
-    /** On Android, open the system chooser directly above the current window. */
+    /** Android opens the system chooser by default. Set false to preview items first. */
     direct?: boolean;
     /** testID of the originating view or navigation item, used for iPad popovers. */
     anchorID?: string;
     title?: string;
+    /** Mail subject for text and image shares on iOS. Defaults to the title.
+     * An empty subject leaves the item and its preview entirely to UIKit. */
+    iosSubject?: string;
     items: readonly ({
         type: 'text';
         value: string;
@@ -274,7 +281,9 @@ GlassButton = export declare function GlassButton(props: GlassButtonProps): impo
 GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive' | 'size' | 'glassStyle' | 'onPress' | 'onPressIn' | 'onPressOut' | 'onLongPress' | 'onClick'> & {
     /** Select the title's semantic size while preserving the native minimum touch target. */
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-    /** Override the size's role on every platform. The default size md uses label. */
+    /** Use the compact system filter style for a native chip. */
+    filterChip?: boolean;
+    /** Override the title role. Native buttons use the platform font by default. */
     typographyRole?: TypographyRole;
     /** Localized title drawn by the system button. */
     title?: string;
@@ -290,10 +299,12 @@ GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive'
     systemImageColor?: GlassProps['tint'];
     /** Animate a changed symbol or selection through the system button. */
     symbolEffect?: SymbolEffect;
-    /** Optical height of the iOS title button or solid fallback, centered in its full touch target. */
+    /** Optical height of the iOS button, solid title or Android material inside its touch target. */
     compactHeight?: number;
-    /** Optical width of an icon-only iOS button when compactHeight is set. Defaults to its compact height. */
+    /** Optical width with compactHeight. Icons default to a square. Android rectangular titles may grow beyond this width. */
     compactWidth?: number;
+    /** Stretch the Android circular icon's touch target to its row, keeping its face centered. */
+    matchRowHeight?: boolean;
     imagePlacement?: 'leading' | 'trailing' | 'top';
     'aria-pressed'?: boolean;
     /** Override the system Dynamic Type category for an app-requested accessibility size. */
@@ -301,7 +312,7 @@ GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive'
     shape?: 'capsule' | 'roundedRectangle' | 'circle';
     /** Override the iOS system button's material appearance over fixed artwork. Defaults to the current theme. */
     materialAppearance?: 'light' | 'dark';
-    /** Backing tint of regular iOS glass during a sustained press over variable artwork. */
+    /** Backing tint of regular iOS glass or an Android material button while pressed. */
     highlightedTint?: GlassProps['tint'];
     /** Native prominent glass adjusts its tint for legibility and uses the system title color. */
     prominent?: boolean;
@@ -309,7 +320,7 @@ GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive'
     filled?: boolean;
     /** Regular and drawn button content color. On prominent iOS glass UIKit selects the foreground for contrast. */
     foregroundColor?: GlassProps['tint'];
-    /** Keep an informational title legible when the iOS system control is disabled. */
+    /** Preserve a disabled iOS title or a filled Android action's ink without fading its surface. Custom children supply their own ink. */
     disabledForegroundColor?: GlassProps['tint'];
     /** Menu owned by the button. The primary action opens it by default. */
     menu?: readonly MenuItem[];
@@ -363,11 +374,14 @@ SelectableTextProps = export type SelectableTextProps = Omit<import('@thestralui
     children: string;
 };
 ShareRequest = export interface ShareRequest {
-    /** On Android, open the system chooser directly above the current window. */
+    /** Android opens the system chooser by default. Set false to preview items first. */
     direct?: boolean;
     /** testID of the originating view or navigation item, used for iPad popovers. */
     anchorID?: string;
     title?: string;
+    /** Mail subject for text and image shares on iOS. Defaults to the title.
+     * An empty subject leaves the item and its preview entirely to UIKit. */
+    iosSubject?: string;
     items: readonly ({
         type: 'text';
         value: string;
@@ -402,12 +416,6 @@ SystemFilterChipProps = export type SystemFilterChipProps = GlassButtonProps & {
     disclosure?: boolean;
 };
 useActionPresentation = export declare function useActionPresentation(): PresentationActions;
-[./action types browser] a.js
-[./action types default] a.js
-[./action types import] a.js
-[./action types module] a.js
-[./action types react-native] a.js
-[./action types require] a.cjs
 [./native browser] n.d.ts
 AppCommand = export interface AppCommand {
     id: string;
@@ -425,6 +433,7 @@ ApplePaymentAuthorization = export type ApplePaymentAuthorization = {
 };
 ApplePaymentRequest = export type ApplePaymentRequest = {
     merchantIdentifier: string;
+    supportedNetworks?: readonly string[];
     countryCode: string;
     currencyCode: string;
     label: string;
@@ -447,6 +456,7 @@ ChartProps = export type ChartProps = {
     yAxisLabel: string;
     mark: ChartMark;
     data: readonly ChartDatum[];
+    yAxisPosition?: 'leading' | 'trailing';
     domain?: readonly [number, number];
     color?: string;
     height?: number;
@@ -458,6 +468,12 @@ CommandScope = export declare function CommandScope({ children, commands, }: Pro
     commands: readonly AppCommand[];
 }>): import("react").JSX.Element;
 Gauge = export declare function Gauge(props: GaugeProps): import("react").JSX.Element;
+GaugeGroup = export declare function GaugeGroup({ readings, direction, tint, testID, spacing, minHeight, }: GaugeGroupProps): import("react").JSX.Element | null;
+GaugeGroupProps = export type GaugeGroupProps = Pick<GaugeProps, 'direction' | 'tint' | 'testID'> & {
+    readings: readonly Omit<GaugeProps, 'direction' | 'tint'>[];
+    spacing: number;
+    minHeight?: number;
+};
 GaugeProps = export type GaugeProps = {
     label: string;
     value: number;
@@ -469,7 +485,7 @@ GaugeProps = export type GaugeProps = {
     testID?: string;
     direction?: 'ltr' | 'rtl';
 };
-GlassBackdrop = export declare function GlassBackdrop({ content, children }: GlassBackdropProps): import("react").FunctionComponentElement<import("react").FragmentProps>;
+GlassBackdrop = export declare function GlassBackdrop({ content, children }: GlassBackdropProps): import("react").JSX.Element;
 GlassBackdropProps = export type GlassBackdropProps = {
     content: ReactNode;
     children: ReactNode;
@@ -490,7 +506,7 @@ LivePhotoProps = export type LivePhotoProps = {
     poster?: ReactNode;
     onLoad?: (ready: boolean) => void;
 };
-Map = export declare function PortableMap(props: MapProps): import("react").JSX.Element;
+Map = export declare function PortableMap(props: MapProps): import("react").JSX.Element | null;
 MapMarker = export type MapMarker = {
     id: string;
     title: string;
@@ -504,8 +520,11 @@ MapProps = export type MapProps = {
         latitude: number;
         longitude: number;
     };
+    /** Include the system map’s own points of interest alongside markers. */
+    showsPointsOfInterest?: boolean;
     /** Initial slippy-map zoom. */
     zoom?: number;
+    zoomOnCluster?: boolean;
     height?: number;
     testID?: string;
     onSelect?: (id: string) => void;
@@ -513,10 +532,20 @@ MapProps = export type MapProps = {
         zoomIn: string;
         zoomOut: string;
         cluster?: (count: number) => string;
+        /** Distinguish equally sized groups and the place chooser on the portable map. */
+        group?: (count: number, member: MapMarker, action: 'zoom' | 'choose') => string;
         /** The localized number painted inside a group of places. */
         count?: (count: number) => string;
         /** Dismiss the place list when zoom cannot separate its markers. */
         cancel?: string;
+    };
+    /** XYZ tile provider and attribution for web and same-style maps. No requests are sent by default. */
+    tileSource?: {
+        url: (zoom: number, column: number, row: number) => string;
+        attribution: readonly {
+            title: string;
+            url: string;
+        }[];
     };
     /** Optional georeferenced image of a service area, in XYZ tile coordinates. */
     basemap?: {
@@ -536,6 +565,9 @@ PageIndicator = export declare function PageIndicator(props: PageIndicatorProps)
 PageIndicatorProps = export type PageIndicatorProps = {
     /** Show only dots, preserving the full scrub and accessibility target. */
     compact?: boolean;
+    style?: import('react-native').StyleProp<import('react-native').ViewStyle>;
+    /** Shape of the selected mark on a compact Android track. Defaults to a dot. */
+    androidActiveShape?: 'dot' | 'pill';
     count: number;
     page: number;
     onPageChange: (page: number) => void;
@@ -544,6 +576,7 @@ PageIndicatorProps = export type PageIndicatorProps = {
     direction?: 'ltr' | 'rtl';
     testID?: string;
 };
+ReaderRevealGroup = export declare function ReaderRevealGroup({ children }: ReaderRevealGroupProps): import("react").JSX.Element;
 RowAction = export interface RowAction {
     title: string;
     systemImage?: string;
@@ -553,7 +586,10 @@ RowAction = export interface RowAction {
 SwipeActionRow = export declare function SwipeActionRow({ fallback, onOpen }: SwipeActionProps): import("react").JSX.Element;
 SymbolEffect = export type SymbolEffect = 'bounce' | 'pulse' | 'replace';
 SystemColorWell = export declare function SystemColorWell(props: SystemColorWellProps): import("react").JSX.Element;
-SystemColorWellProps = export type SystemColorWellProps = ControlProps<string>;
+SystemColorWellProps = export type SystemColorWellProps = ControlProps<string> & {
+    /** Size the Material button to its swatch and value in a wrapping row. */
+    androidFitContent?: boolean;
+};
 SystemDatePicker = export declare function SystemDatePicker(props: SystemDatePickerProps): import("react").JSX.Element;
 SystemDatePickerProps = export type SystemDatePickerProps = ControlProps<Date> & {
     mode?: 'date' | 'time' | 'datetime';
@@ -563,13 +599,16 @@ SystemDatePickerProps = export type SystemDatePickerProps = ControlProps<Date> &
 };
 SystemPicker = export declare function SystemPicker(props: SystemPickerProps): import("react").JSX.Element;
 SystemPickerOption = export type SystemPickerOption = {
+    disabled?: boolean;
     label: string;
     value: string;
     testID?: string;
 };
 SystemPickerProps = export type SystemPickerProps = Omit<SystemSegmentedControlProps, 'iosSelectionStyle'> & {
     presentation?: 'menu' | 'wheel' | 'inline';
-    /** Use a persistent radio indicator for each inline UITableView choice. */
+    /** Maximum columns for Android inline choices. Long labels keep one column. */
+    androidInlineColumns?: 1 | 2;
+    /** Use a persistent radio indicator for each inline list choice. */
     inlineIndicator?: 'checkmark' | 'radio';
 };
 SystemSegmentedControl = export declare function SystemSegmentedControl(props: SystemSegmentedControlProps): import("react").JSX.Element;
@@ -582,6 +621,7 @@ SystemSegmentedControlProps = export type SystemSegmentedControlProps = ControlP
 };
 SystemServiceButton = export declare function SystemServiceButton({ fallback }: SystemServiceButtonProps): import("react").JSX.Element;
 SystemServiceButtonProps = export type SystemServiceButtonProps = {
+    style?: import('react-native').StyleProp<import('react-native').ViewStyle>;
     kind: 'applePay' | 'appleSignIn' | 'appleWallet';
     disabled?: boolean;
     onPress: () => void;
@@ -590,13 +630,12 @@ SystemServiceButtonProps = export type SystemServiceButtonProps = {
     fallback?: ReactNode;
 };
 SystemSlider = export declare function SystemSlider(props: SystemSliderProps): import("react").JSX.Element;
-SystemSliderProps = export type SystemSliderProps = ControlProps<number> & {
-    min?: number;
-    max?: number;
-    step?: number;
+SystemSliderProps = export type SystemSliderProps = NumericControlProps & {
+    /** Localized reading of the current value, including units, for the Material thumb. */
+    androidValueText?: string;
 };
 SystemStepper = export declare function SystemStepper(props: SystemStepperProps): import("react").JSX.Element;
-SystemStepperProps = export type SystemStepperProps = SystemSliderProps & {
+SystemStepperProps = export type SystemStepperProps = NumericControlProps & {
     showValue?: boolean;
 };
 SystemSymbol = export declare function SystemSymbol({ children }: SystemSymbolProps & {
@@ -611,6 +650,14 @@ SystemSymbolProps = export type SystemSymbolProps = {
     effect?: SymbolEffect;
     trigger?: string | number | boolean;
     children?: ReactNode;
+};
+SystemTextField = export declare function SystemTextField({ label, style, secureTextEntry, onValueChange, ...input }: SystemTextFieldProps): import("react").JSX.Element;
+SystemTextFieldProps = export type SystemTextFieldProps = Omit<ControlProps<string>, 'typographyRole' | 'direction'> & {
+    placeholder?: string;
+    secureTextEntry?: boolean;
+    autoFocus?: boolean;
+    caretHidden?: boolean;
+    autoCorrect?: boolean;
 };
 SystemToggle = export declare function SystemToggle(props: SystemToggleProps): import("react").JSX.Element;
 SystemToggleProps = export type SystemToggleProps = ControlProps<boolean>;
@@ -627,6 +674,8 @@ WebViewProps = export type WebViewProps = {
     title: string;
     /** Static HTML or an absolute HTTP(S) address. Document scripts are disabled. */
     source: WebViewSource;
+    /** Enable scripts only for remote native documents. */
+    allowRemoteJavaScript?: boolean;
     /**
      * Browser transport for same-origin pages when the browser withholds iframe HTTP status.
      * Return the original GET response and honor its cancellation signal. Omitting this
@@ -644,15 +693,48 @@ WebViewProps = export type WebViewProps = {
 WebViewSource = export type WebViewSource = {
     html: string;
     uri?: never;
+    /** Opt in for noninteractive text documents. Android can expose each rendered
+     * block directly to assistive services when the entire page fits the reader. */
+    accessibility?: 'staticText';
 } | {
     uri: string;
     html?: never;
+    accessibility?: never;
 };
 addWalletPass = export declare function addWalletPass(_signedPassURL?: string): Promise<boolean>;
 authorizeApplePayment = export declare function authorizeApplePayment(_request: ApplePaymentRequest, _process: (payment: ApplePaymentAuthorization) => Promise<boolean>): Promise<boolean>;
-canMakeApplePayment = export declare function canMakeApplePayment(): boolean;
+canMakeApplePayment = export declare function canMakeApplePayment(_supportedNetworks?: readonly string[]): boolean;
 chooseLivePhoto = export declare function chooseLivePhoto(): Promise<string | null>;
+getMaterialChoiceInsets = export declare function getMaterialChoiceInsets(text: string, role: {
+    size: number;
+    family: string;
+    weight: string;
+    lineHeight: number;
+    maxFontSizeMultiplier: number;
+    style: {
+        padding?: number;
+    };
+}): {
+    paddingTop: number;
+    paddingBottom: number;
+    marginTop?: number;
+    marginBottom?: number;
+    lineHeight?: number;
+} | undefined;
+getMaterialTextFocusInset = export declare function getMaterialTextFocusInset(size: number, density: number): number;
+getMaterialTextPreview = export declare function getMaterialTextPreview(role: {
+    size: number;
+    leading: number;
+}, minimumScale: number): {
+    size: number;
+    leading: number;
+} | undefined;
+minimumControlSize = minimumControlSize: number
+minimumNestedControlSize = export declare function minimumNestedControlSize(density: number, host?: 'control' | 'list-cell'): number;
 performHaptic = export declare function performHaptic(_feedback: HapticFeedback): void;
+requestReaderFocus = export declare function requestReaderFocus(node: {
+    focus(): void;
+}): void;
 signInWithApple = export declare function signInWithApple(): Promise<{
     user: string;
     authorizationCode?: string;
@@ -673,6 +755,7 @@ systemColorTokens = export declare function systemColorTokens(scheme: 'light' | 
     systemSeparator: string;
     systemLink: string;
 };
+useMaterialSelectionReveal = export declare function useMaterialSelectionReveal(_value?: string, _related?: readonly RefObject<ThestralUIElement | null>[]): RefObject<ThestralUIElement | null> | undefined;
 usePullToRefresh = export declare function usePullToRefresh(_reload?: () => Promise<void>): undefined;
 useSystemPreferences = useSystemPreferences: () => {
     boldText: boolean;
@@ -710,6 +793,7 @@ ApplePaymentAuthorization = export type ApplePaymentAuthorization = {
 };
 ApplePaymentRequest = export type ApplePaymentRequest = {
     merchantIdentifier: string;
+    supportedNetworks?: readonly string[];
     countryCode: string;
     currencyCode: string;
     label: string;
@@ -732,6 +816,7 @@ ChartProps = export type ChartProps = {
     yAxisLabel: string;
     mark: ChartMark;
     data: readonly ChartDatum[];
+    yAxisPosition?: 'leading' | 'trailing';
     domain?: readonly [number, number];
     color?: string;
     height?: number;
@@ -743,6 +828,12 @@ CommandScope = export declare function CommandScope({ children, commands, }: Pro
     commands: readonly AppCommand[];
 }>): import("react").JSX.Element;
 Gauge = export declare function Gauge(props: GaugeProps): import("react").JSX.Element;
+GaugeGroup = export declare function GaugeGroup({ readings, direction, tint, testID, spacing, minHeight, }: GaugeGroupProps): import("react").JSX.Element | null;
+GaugeGroupProps = export type GaugeGroupProps = Pick<GaugeProps, 'direction' | 'tint' | 'testID'> & {
+    readings: readonly Omit<GaugeProps, 'direction' | 'tint'>[];
+    spacing: number;
+    minHeight?: number;
+};
 GaugeProps = export type GaugeProps = {
     label: string;
     value: number;
@@ -754,7 +845,7 @@ GaugeProps = export type GaugeProps = {
     testID?: string;
     direction?: 'ltr' | 'rtl';
 };
-GlassBackdrop = export declare function GlassBackdrop({ content, children }: GlassBackdropProps): import("react").FunctionComponentElement<import("react").FragmentProps>;
+GlassBackdrop = export declare function GlassBackdrop({ content, children }: GlassBackdropProps): import("react").JSX.Element;
 GlassBackdropProps = export type GlassBackdropProps = {
     content: ReactNode;
     children: ReactNode;
@@ -775,7 +866,7 @@ LivePhotoProps = export type LivePhotoProps = {
     poster?: ReactNode;
     onLoad?: (ready: boolean) => void;
 };
-Map = export declare function PortableMap(props: MapProps): import("react").JSX.Element;
+Map = export declare function PortableMap(props: MapProps): import("react").JSX.Element | null;
 MapMarker = export type MapMarker = {
     id: string;
     title: string;
@@ -789,8 +880,11 @@ MapProps = export type MapProps = {
         latitude: number;
         longitude: number;
     };
+    /** Include the system map’s own points of interest alongside markers. */
+    showsPointsOfInterest?: boolean;
     /** Initial slippy-map zoom. */
     zoom?: number;
+    zoomOnCluster?: boolean;
     height?: number;
     testID?: string;
     onSelect?: (id: string) => void;
@@ -798,10 +892,20 @@ MapProps = export type MapProps = {
         zoomIn: string;
         zoomOut: string;
         cluster?: (count: number) => string;
+        /** Distinguish equally sized groups and the place chooser on the portable map. */
+        group?: (count: number, member: MapMarker, action: 'zoom' | 'choose') => string;
         /** The localized number painted inside a group of places. */
         count?: (count: number) => string;
         /** Dismiss the place list when zoom cannot separate its markers. */
         cancel?: string;
+    };
+    /** XYZ tile provider and attribution for web and same-style maps. No requests are sent by default. */
+    tileSource?: {
+        url: (zoom: number, column: number, row: number) => string;
+        attribution: readonly {
+            title: string;
+            url: string;
+        }[];
     };
     /** Optional georeferenced image of a service area, in XYZ tile coordinates. */
     basemap?: {
@@ -821,6 +925,9 @@ PageIndicator = export declare function PageIndicator(props: PageIndicatorProps)
 PageIndicatorProps = export type PageIndicatorProps = {
     /** Show only dots, preserving the full scrub and accessibility target. */
     compact?: boolean;
+    style?: import('react-native').StyleProp<import('react-native').ViewStyle>;
+    /** Shape of the selected mark on a compact Android track. Defaults to a dot. */
+    androidActiveShape?: 'dot' | 'pill';
     count: number;
     page: number;
     onPageChange: (page: number) => void;
@@ -829,6 +936,7 @@ PageIndicatorProps = export type PageIndicatorProps = {
     direction?: 'ltr' | 'rtl';
     testID?: string;
 };
+ReaderRevealGroup = export declare function ReaderRevealGroup({ children }: ReaderRevealGroupProps): import("react").JSX.Element;
 RowAction = export interface RowAction {
     title: string;
     systemImage?: string;
@@ -838,7 +946,10 @@ RowAction = export interface RowAction {
 SwipeActionRow = export declare function SwipeActionRow({ fallback, onOpen }: SwipeActionProps): import("react").JSX.Element;
 SymbolEffect = export type SymbolEffect = 'bounce' | 'pulse' | 'replace';
 SystemColorWell = export declare function SystemColorWell(props: SystemColorWellProps): import("react").JSX.Element;
-SystemColorWellProps = export type SystemColorWellProps = ControlProps<string>;
+SystemColorWellProps = export type SystemColorWellProps = ControlProps<string> & {
+    /** Size the Material button to its swatch and value in a wrapping row. */
+    androidFitContent?: boolean;
+};
 SystemDatePicker = export declare function SystemDatePicker(props: SystemDatePickerProps): import("react").JSX.Element;
 SystemDatePickerProps = export type SystemDatePickerProps = ControlProps<Date> & {
     mode?: 'date' | 'time' | 'datetime';
@@ -848,13 +959,16 @@ SystemDatePickerProps = export type SystemDatePickerProps = ControlProps<Date> &
 };
 SystemPicker = export declare function SystemPicker(props: SystemPickerProps): import("react").JSX.Element;
 SystemPickerOption = export type SystemPickerOption = {
+    disabled?: boolean;
     label: string;
     value: string;
     testID?: string;
 };
 SystemPickerProps = export type SystemPickerProps = Omit<SystemSegmentedControlProps, 'iosSelectionStyle'> & {
     presentation?: 'menu' | 'wheel' | 'inline';
-    /** Use a persistent radio indicator for each inline UITableView choice. */
+    /** Maximum columns for Android inline choices. Long labels keep one column. */
+    androidInlineColumns?: 1 | 2;
+    /** Use a persistent radio indicator for each inline list choice. */
     inlineIndicator?: 'checkmark' | 'radio';
 };
 SystemSegmentedControl = export declare function SystemSegmentedControl(props: SystemSegmentedControlProps): import("react").JSX.Element;
@@ -867,6 +981,7 @@ SystemSegmentedControlProps = export type SystemSegmentedControlProps = ControlP
 };
 SystemServiceButton = export declare function SystemServiceButton({ fallback }: SystemServiceButtonProps): import("react").JSX.Element;
 SystemServiceButtonProps = export type SystemServiceButtonProps = {
+    style?: import('react-native').StyleProp<import('react-native').ViewStyle>;
     kind: 'applePay' | 'appleSignIn' | 'appleWallet';
     disabled?: boolean;
     onPress: () => void;
@@ -875,13 +990,12 @@ SystemServiceButtonProps = export type SystemServiceButtonProps = {
     fallback?: ReactNode;
 };
 SystemSlider = export declare function SystemSlider(props: SystemSliderProps): import("react").JSX.Element;
-SystemSliderProps = export type SystemSliderProps = ControlProps<number> & {
-    min?: number;
-    max?: number;
-    step?: number;
+SystemSliderProps = export type SystemSliderProps = NumericControlProps & {
+    /** Localized reading of the current value, including units, for the Material thumb. */
+    androidValueText?: string;
 };
 SystemStepper = export declare function SystemStepper(props: SystemStepperProps): import("react").JSX.Element;
-SystemStepperProps = export type SystemStepperProps = SystemSliderProps & {
+SystemStepperProps = export type SystemStepperProps = NumericControlProps & {
     showValue?: boolean;
 };
 SystemSymbol = export declare function SystemSymbol({ children }: SystemSymbolProps & {
@@ -896,6 +1010,14 @@ SystemSymbolProps = export type SystemSymbolProps = {
     effect?: SymbolEffect;
     trigger?: string | number | boolean;
     children?: ReactNode;
+};
+SystemTextField = export declare function SystemTextField({ label, style, secureTextEntry, onValueChange, ...input }: SystemTextFieldProps): import("react").JSX.Element;
+SystemTextFieldProps = export type SystemTextFieldProps = Omit<ControlProps<string>, 'typographyRole' | 'direction'> & {
+    placeholder?: string;
+    secureTextEntry?: boolean;
+    autoFocus?: boolean;
+    caretHidden?: boolean;
+    autoCorrect?: boolean;
 };
 SystemToggle = export declare function SystemToggle(props: SystemToggleProps): import("react").JSX.Element;
 SystemToggleProps = export type SystemToggleProps = ControlProps<boolean>;
@@ -912,6 +1034,8 @@ WebViewProps = export type WebViewProps = {
     title: string;
     /** Static HTML or an absolute HTTP(S) address. Document scripts are disabled. */
     source: WebViewSource;
+    /** Enable scripts only for remote native documents. */
+    allowRemoteJavaScript?: boolean;
     /**
      * Browser transport for same-origin pages when the browser withholds iframe HTTP status.
      * Return the original GET response and honor its cancellation signal. Omitting this
@@ -929,15 +1053,48 @@ WebViewProps = export type WebViewProps = {
 WebViewSource = export type WebViewSource = {
     html: string;
     uri?: never;
+    /** Opt in for noninteractive text documents. Android can expose each rendered
+     * block directly to assistive services when the entire page fits the reader. */
+    accessibility?: 'staticText';
 } | {
     uri: string;
     html?: never;
+    accessibility?: never;
 };
 addWalletPass = export declare function addWalletPass(_signedPassURL?: string): Promise<boolean>;
 authorizeApplePayment = export declare function authorizeApplePayment(_request: ApplePaymentRequest, _process: (payment: ApplePaymentAuthorization) => Promise<boolean>): Promise<boolean>;
-canMakeApplePayment = export declare function canMakeApplePayment(): boolean;
+canMakeApplePayment = export declare function canMakeApplePayment(_supportedNetworks?: readonly string[]): boolean;
 chooseLivePhoto = export declare function chooseLivePhoto(): Promise<string | null>;
+getMaterialChoiceInsets = export declare function getMaterialChoiceInsets(text: string, role: {
+    size: number;
+    family: string;
+    weight: string;
+    lineHeight: number;
+    maxFontSizeMultiplier: number;
+    style: {
+        padding?: number;
+    };
+}): {
+    paddingTop: number;
+    paddingBottom: number;
+    marginTop?: number;
+    marginBottom?: number;
+    lineHeight?: number;
+} | undefined;
+getMaterialTextFocusInset = export declare function getMaterialTextFocusInset(size: number, density: number): number;
+getMaterialTextPreview = export declare function getMaterialTextPreview(role: {
+    size: number;
+    leading: number;
+}, minimumScale: number): {
+    size: number;
+    leading: number;
+} | undefined;
+minimumControlSize = minimumControlSize: number
+minimumNestedControlSize = export declare function minimumNestedControlSize(density: number, host?: 'control' | 'list-cell'): number;
 performHaptic = export declare function performHaptic(_feedback: HapticFeedback): void;
+requestReaderFocus = export declare function requestReaderFocus(node: {
+    focus(): void;
+}): void;
 signInWithApple = export declare function signInWithApple(): Promise<{
     user: string;
     authorizationCode?: string;
@@ -958,6 +1115,7 @@ systemColorTokens = export declare function systemColorTokens(scheme: 'light' | 
     systemSeparator: string;
     systemLink: string;
 };
+useMaterialSelectionReveal = export declare function useMaterialSelectionReveal(_value?: string, _related?: readonly RefObject<ThestralUIElement | null>[]): RefObject<ThestralUIElement | null> | undefined;
 usePullToRefresh = export declare function usePullToRefresh(_reload?: () => Promise<void>): undefined;
 useSystemPreferences = useSystemPreferences: () => {
     boldText: boolean;
@@ -974,9 +1132,41 @@ useUndoHistory = export declare function useUndoHistory(): {
     canUndo: boolean;
     canRedo: boolean;
 };
-[./native types browser] n.js
-[./native types default] n.js
-[./native types import] n.js
-[./native types module] n.js
-[./native types react-native] n.js
-[./native types require] n.cjs
+[./same-style browser] same-style.d.ts
+ActionPresentationProvider = export declare function ActionPresentationProvider({ children }: PropsWithChildren): import("react").JSX.Element;
+ContextMenu = ContextMenu: (props: ContextMenuProps) => import("react").JSX.Element
+EditMenu = EditMenu: (props: EditMenuProps) => import("react").JSX.Element
+Glass = Glass: GlassComponent
+GlassBackdrop = export declare function GlassBackdrop(props: GlassBackdropProps): import("react").JSX.Element;
+GlassButton = export declare function GlassButton(props: GlassButtonProps): import("react").JSX.Element;
+Map = export declare function PortableMap(props: MapProps): import("react").JSX.Element | null;
+PageIndicator = export declare function PageIndicator(props: PageIndicatorProps): import("react").JSX.Element;
+PopUpButton = export declare function PopUpButton({ value, options, onValueChange, ...props }: PopUpButtonProps): import("react").JSX.Element;
+PresentationActions = export interface PresentationActions {
+    share(request: ShareRequest): Promise<ShareResult>;
+    alert(request: AlertRequest): Promise<DialogResult>;
+    actionSheet(request: DialogRequest): Promise<DialogResult>;
+}
+PullDownButton = export declare function PullDownButton({ items, ...props }: PullDownButtonProps): import("react").JSX.Element;
+useActionPresentation = export declare function useActionPresentation(): PresentationActions;
+[./same-style default] same-style.d.ts
+[./same-style import] same-style.d.ts
+[./same-style module] same-style.d.ts
+[./same-style react-native] same-style.d.ts
+[./same-style require] same-style.d.cts
+ActionPresentationProvider = export declare function ActionPresentationProvider({ children }: PropsWithChildren): import("react").JSX.Element;
+ContextMenu = ContextMenu: (props: ContextMenuProps) => import("react").JSX.Element
+EditMenu = EditMenu: (props: EditMenuProps) => import("react").JSX.Element
+Glass = Glass: GlassComponent
+GlassBackdrop = export declare function GlassBackdrop(props: GlassBackdropProps): import("react").JSX.Element;
+GlassButton = export declare function GlassButton(props: GlassButtonProps): import("react").JSX.Element;
+Map = export declare function PortableMap(props: MapProps): import("react").JSX.Element | null;
+PageIndicator = export declare function PageIndicator(props: PageIndicatorProps): import("react").JSX.Element;
+PopUpButton = export declare function PopUpButton({ value, options, onValueChange, ...props }: PopUpButtonProps): import("react").JSX.Element;
+PresentationActions = export interface PresentationActions {
+    share(request: ShareRequest): Promise<ShareResult>;
+    alert(request: AlertRequest): Promise<DialogResult>;
+    actionSheet(request: DialogRequest): Promise<DialogResult>;
+}
+PullDownButton = export declare function PullDownButton({ items, ...props }: PullDownButtonProps): import("react").JSX.Element;
+useActionPresentation = export declare function useActionPresentation(): PresentationActions;

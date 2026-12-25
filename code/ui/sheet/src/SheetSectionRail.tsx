@@ -9,12 +9,11 @@ import {
   useState,
   type ComponentPropsWithRef,
   type ReactNode,
+  type RefObject,
 } from 'react'
+import { MATERIAL_TOUCH_TARGET } from './constants'
 import { SectionScrollView } from './SectionScrollView'
 import { getStableViewportHeight } from './stableViewportHeight'
-
-// One Android touch target. A partial leading row can be left behind by focus restoration.
-const materialRowHeight = 48
 
 const scrollProps = {
   keyboardShouldPersistTaps: 'handled',
@@ -50,6 +49,86 @@ function Item<T extends { id: string }>({
 }
 const SectionItem = memo(Item) as typeof Item
 
+// The DOM has no native drag callbacks or Android window-manager reflows.
+const nativeAndroid = process.env.THESTRALUI_TARGET !== 'web' && isAndroid
+const useSectionScroll = nativeAndroid ? useAndroidSectionScroll : () => undefined
+
+function useAndroidSectionScroll(
+  body: RefObject<ScrollView | null>,
+  sectionBounds: RefObject<Map<string, { y: number; height: number }>>,
+  current: string,
+  viewport: { width: number; height: number }
+) {
+  const bodyLayout = useRef({ width: 0, height: 0, offset: 0, screenHeight: 0 })
+  const bodyScroll = useRef({ active: false, manual: false, anchorHeight: 0 })
+  // In a width-capped Android dialog, moving accessibility focus can scroll
+  // past the heading and into a row. For larger offsets, restore the start
+  // only if the previously visible content will still fit. Window managers
+  // can report that extra height over several frames.
+  useLayoutEffect(() => {
+    if (!viewport.width || !viewport.height) return
+    const previous = bodyLayout.current
+    const { offset } = previous
+    // A wide dialog can keep its width cap through rotation. Distinguish
+    // that reflow from a keyboard covering the same physical display.
+    const screenHeight = getStableViewportHeight()
+    bodyLayout.current = { ...viewport, offset, screenHeight }
+    const reflow =
+      previous.width !== viewport.width || previous.screenHeight !== screenHeight
+    const scroll = bodyScroll.current
+    if (reflow || viewport.height < previous.height) scroll.anchorHeight = viewport.height
+    const section = sectionBounds.current.get(current)
+    if (
+      !previous.width ||
+      !section ||
+      section.y === offset ||
+      scroll.active ||
+      scroll.manual
+    )
+      return
+    const grew = viewport.height > previous.height
+    const hidden = offset - section.y
+    const canReveal =
+      grew && hidden > 0 && hidden <= viewport.height - scroll.anchorHeight
+    if (
+      ((reflow || canReveal) && section.height <= viewport.height) ||
+      (Math.abs(hidden) < MATERIAL_TOUCH_TARGET && (reflow || grew))
+    ) {
+      scroll.anchorHeight = viewport.height
+      body.current?.scrollTo({ y: section.y, animated: false })
+    }
+  }, [body, sectionBounds, current, viewport])
+
+  function startScrolling() {
+    bodyScroll.current.active = true
+  }
+
+  function stopScrolling() {
+    bodyScroll.current.active = false
+  }
+
+  function trackOffset(offset: number) {
+    const layout = bodyLayout.current
+    if (offset !== layout.offset) {
+      layout.offset = offset
+      const scroll = bodyScroll.current
+      scroll.anchorHeight = layout.height
+      scroll.manual = scroll.active
+    }
+  }
+
+  return {
+    trackOffset,
+    handlers: {
+      onScrollBeginDrag: startScrolling,
+      onScrollEndDrag: stopScrolling,
+      onMomentumScrollBegin: startScrolling,
+      onMomentumScrollEnd: stopScrolling,
+      onTouchCancel: stopScrolling,
+    },
+  }
+}
+
 /** Two independent scroll regions inside a bounded sheet or dialog.
  * Selection follows the visible section. The final section can reach the leading edge
  * even when its content is shorter than the viewport.
@@ -83,8 +162,6 @@ export function SheetSectionRail<T extends { id: string }>({
   const rowBounds = useRef(new Map<string, { y: number; height: number }>()).current
   const railLayout = useRef({ height: 0, offset: 0 })
   const sectionBounds = useRef(new Map<string, { y: number; height: number }>())
-  const bodyLayout = useRef({ width: 0, height: 0, offset: 0, screenHeight: 0 })
-  const bodyScroll = useRef({ active: false, manual: false, anchorHeight: 0 })
   const first = sections[0]?.id
   const [selected, setSelected] = useState(first)
   const [viewport, setViewport] = useState({ width: 0, height: 0 })
@@ -111,60 +188,10 @@ export function SheetSectionRail<T extends { id: string }>({
   })
   useLayoutEffect(revealCurrent, [current, revealCurrent])
 
-  // In a width-capped Android dialog, moving accessibility focus can scroll
-  // past the heading and into a row. For larger offsets, restore the start
-  // only if the previously visible content will still fit. Window managers
-  // can report that extra height over several frames.
-  useLayoutEffect(() => {
-    if (!isAndroid || !viewport.width || !viewport.height) return
-    const previous = bodyLayout.current
-    const { offset } = previous
-    // A wide dialog can keep its width cap through rotation. Distinguish
-    // that reflow from a keyboard covering the same physical display.
-    const screenHeight = getStableViewportHeight()
-    bodyLayout.current = { ...viewport, offset, screenHeight }
-    const reflow =
-      previous.width !== viewport.width || previous.screenHeight !== screenHeight
-    const scroll = bodyScroll.current
-    if (reflow || viewport.height < previous.height) scroll.anchorHeight = viewport.height
-    const section = sectionBounds.current.get(current)
-    if (
-      !previous.width ||
-      !section ||
-      section.y === offset ||
-      scroll.active ||
-      scroll.manual
-    )
-      return
-    const grew = viewport.height > previous.height
-    const hidden = offset - section.y
-    const canReveal =
-      grew && hidden > 0 && hidden <= viewport.height - scroll.anchorHeight
-    if (
-      ((reflow || canReveal) && section.height <= viewport.height) ||
-      (Math.abs(hidden) < materialRowHeight && (reflow || grew))
-    ) {
-      scroll.anchorHeight = viewport.height
-      body.current?.scrollTo({ y: section.y, animated: false })
-    }
-  }, [current, viewport])
-
-  function startScrolling() {
-    bodyScroll.current.active = true
-  }
-
-  function stopScrolling() {
-    bodyScroll.current.active = false
-  }
+  const scroll = useSectionScroll(body, sectionBounds, current, viewport)
 
   function follow(offset: number) {
-    const layout = bodyLayout.current
-    if (offset !== layout.offset) {
-      layout.offset = offset
-      const scroll = bodyScroll.current
-      scroll.anchorHeight = layout.height
-      scroll.manual = scroll.active
-    }
+    scroll?.trackOffset(offset)
     let next = first
     // Advance once the previous panel's last option leaves the viewport.
     // Keep the wrapper start for direct jumps so the leading inset stays visible.
@@ -191,11 +218,11 @@ export function SheetSectionRail<T extends { id: string }>({
         <SectionScrollView
           ref={rail}
           // Adjacent Android hit bounds round outwards at fractional display densities.
-          contentContainerStyle={
-            isAndroid
-              ? { rowGap: Number(getTokenValue('px' as Token, 'space') ?? 1) }
-              : undefined
-          }
+          {...(nativeAndroid && {
+            contentContainerStyle: {
+              rowGap: Number(getTokenValue('px' as Token, 'space') ?? 1),
+            },
+          })}
           aria-label={navigationLabel}
           {...scrollProps}
           onLayout={(event) => {
@@ -231,11 +258,7 @@ export function SheetSectionRail<T extends { id: string }>({
         minWidth={0}
         aria-label={contentLabel}
         {...scrollProps}
-        onScrollBeginDrag={isAndroid ? startScrolling : undefined}
-        onScrollEndDrag={isAndroid ? stopScrolling : undefined}
-        onMomentumScrollBegin={isAndroid ? startScrolling : undefined}
-        onMomentumScrollEnd={isAndroid ? stopScrolling : undefined}
-        onTouchCancel={isAndroid ? stopScrolling : undefined}
+        {...scroll?.handlers}
         onLayout={(event) => {
           const { width, height } = event.nativeEvent.layout
           setViewport({ width, height })

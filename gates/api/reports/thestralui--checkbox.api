@@ -2,7 +2,7 @@
 
 [. types] types/index.d.ts
 Checkbox = Checkbox: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "native" | keyof HeadlessCheckboxExtraProps | keyof CheckboxFrameActiveStyleProps> & HeadlessCheckboxExtraProps & {
-    native?: NativeValue<'web'>;
+    native?: NativeValue;
 } & CheckboxFrameActiveStyleProps, import("@thestralui/core").StackStyleBase, Omit<{
     active?: boolean | undefined;
     disabled?: boolean | undefined;

@@ -2,7 +2,7 @@ import {
   composeRefs,
   createRefComponent,
   createStyledHOC,
-  isWeb,
+  isWeb as runtimeIsWeb,
   View,
   type GetProps,
 } from '@thestralui/core'
@@ -20,6 +20,10 @@ import {
   getWebKeyboardBottomInset,
   isEditableElement,
 } from './webViewport'
+
+const isWeb =
+  process.env.THESTRALUI_TARGET === 'web' ||
+  (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
 const SHEET_SCROLL_VIEW_NAME = 'SheetScrollView'
 // plain object, not a style piece: these values are static (no theme tokens),

@@ -22,10 +22,21 @@ test('default feedback belongs to the active host and dragging its label leaves 
   const label = page.getByText('Choose a place to visit')
   const child = page.getByRole('button', { name: 'Save it', exact: true })
   const drag = async (target: typeof label) => {
-    const box = (await target.boundingBox())!
-    await page.mouse.move(box.x + 1, box.y + box.height / 2)
+    // A wrapped inline label's bounding box can start in the preceding input.
+    const { start, end, y } = await target.evaluate((node) => {
+      const line = node.getClientRects()[0]
+      const start = line.left + 1
+      const y = line.top + line.height / 2
+      if (document.elementFromPoint(start, y) !== node) throw Error('Wrong drag target')
+      return { start, end: line.right + 5, y }
+    })
+    await page.mouse.move(start, y)
+    // Firefox can coalesce a rapid press and drag, leaving a partial selection
+    // or the previous field selected. Keep the three phases distinct.
+    await page.waitForTimeout(80)
     await page.mouse.down()
-    await page.mouse.move(box.x + box.width + 5, box.y + box.height / 2, { steps: 8 })
+    await page.waitForTimeout(100)
+    await page.mouse.move(end, y, { steps: 8 })
     await page.mouse.up()
   }
   await expect(row).toHaveCSS('opacity', '1')

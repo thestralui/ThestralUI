@@ -24,7 +24,7 @@ function read<T>(host: MaterialState | undefined, key: string): T | null {
 
 /** Let the root restore a destination before its sheet owner mounts. */
 export function hasSheetRestoration(key: string): boolean {
-  return read(materialHost(), key) !== null
+  return process.env.THESTRALUI_TARGET !== 'web' && read(materialHost(), key) !== null
 }
 
 const observers = new Map<string, Set<() => void>>()
@@ -33,6 +33,10 @@ const observers = new Map<string, Set<() => void>>()
  * Observe the actual task value, including writes rejected by a stale owner.
  */
 export function useHasSheetRestoration(key: string): boolean {
+  return usePlatformHasRestoration(key)
+}
+
+function useTaskHasRestoration(key: string) {
   const subscribe = useCallback(
     (notify: () => void) => {
       const listeners = observers.get(key) ?? new Set<() => void>()
@@ -52,12 +56,21 @@ export function useHasSheetRestoration(key: string): boolean {
   )
 }
 
+// Browser sessions do not have an Android task, an owner or a snapshot.
+function ignoreSnapshot<T>(_value: T | null): void {}
+
 /**
  * Read an editor's initial Android task snapshot and record subsequent changes.
  * Use a stable, screen-specific key and small JSON values, never credentials or
  * payment details. Pass null on dismissal. Other hosts start without a snapshot.
  */
-export function useSheetRestoration<T>(key: string) {
+export function useSheetRestoration<T>(
+  key: string
+): readonly [T | null, (value: T | null) => void] {
+  return usePlatformRestoration<T>(key)
+}
+
+function useTaskRestoration<T>(key: string) {
   const host = materialHost()
   // React can unmount a retiring surface after the replacement Activity
   // becomes current. Bind edits and cleanup to the original task owner.
@@ -80,3 +93,11 @@ export function useSheetRestoration<T>(key: string) {
   useLayoutEffect(() => () => save(null), [save])
   return [restored, save] as const
 }
+
+// Select the platform hooks once. Hook order is stable on every render.
+const usePlatformHasRestoration =
+  process.env.THESTRALUI_TARGET === 'web' ? () => false : useTaskHasRestoration
+const usePlatformRestoration =
+  process.env.THESTRALUI_TARGET === 'web'
+    ? <T>() => [null, ignoreSnapshot<T>] as const
+    : useTaskRestoration

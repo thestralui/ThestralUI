@@ -66,6 +66,24 @@ import { useSheetOpenState } from './useSheetOpenState'
 import { useSheetProviderProps } from './useSheetProviderProps'
 
 const isWeb = process.env.THESTRALUI_TARGET !== 'native'
+const useSheetInsets = isWeb ? () => null : useSafeAreaInsets
+
+// On native, keyboard occlusion padding grows a fit sheet, which then needs
+// more padding. Pin it to the pre-keyboard frame to break that feedback loop.
+// The web viewport already does this without an extra effect.
+const usePreKeyboardFrame = isWeb ? () => null : useNativePreKeyboardFrame
+function useNativePreKeyboardFrame(
+  enabled: boolean,
+  open: boolean,
+  visible: boolean,
+  size: number
+) {
+  const frame = React.useRef(0)
+  React.useEffect(() => {
+    if (enabled && open && !visible && size > 0) frame.current = size
+  }, [enabled, open, visible, size])
+  return frame
+}
 
 const hiddenSize = 10_000.1
 
@@ -82,18 +100,6 @@ const rnghRootStyleClosed = { width: '100%', height: 0 } as const
 // deepest sheet sits last), popped on close/unmount.
 const sheetEscapeLayers: object[] = []
 
-export const SheetImplementationCustom = createRefComponent<View, SheetProps>(
-  function SheetImplementationCustom(props, forwardedRef) {
-    const { platform } = getNativeCapabilities()
-    const native =
-      platform !== 'web' &&
-      (props.native === true || (!!props.native && props.native.includes(platform)))
-    if (!guardDrawnControl('Sheet', 'custom sheet', native ? 'native' : 'same-style'))
-      return null
-    return <SameStyleSheet {...props} ref={forwardedRef} />
-  }
-)
-
 const SameStyleSheet = createRefComponent<View, SheetProps>(
   function SameStyleSheet(props, forwardedRef) {
     const parentSheet = React.useContext(ParentSheetContext)
@@ -105,7 +111,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
     // sheet tops out at the notch instead of sliding under it. web has no native
     // safe-area context (CSS env() handles it) and uses the visual-viewport
     // offset instead.
-    const safeAreaInsets = useSafeAreaInsets()
+    const safeAreaInsets = useSheetInsets()
     const safeAreaTopInset = safeAreaInsets?.top ?? 0
 
     const {
@@ -196,15 +202,12 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
     /**
      * This is a hacky workaround for native:
      */
-    const [isShowingInnerSheet, setIsShowingInnerSheet] = React.useState(false)
+    const [isShowingInnerSheet, onInnerSheet] = React.useState(false)
     // when using Gorhom portal (no teleport), inner sheets need to hide parent
     const shouldHideParentSheet =
       !isWeb && modal && isShowingInnerSheet && needsPortalRepropagation()
 
     const sheetInsideSheet = React.useContext(SheetInsideSheetContext)
-    const onInnerSheet = React.useCallback((hasChild: boolean) => {
-      setIsShowingInnerSheet(hasChild)
-    }, [])
 
     // keyboard state tracking — just tracks height/visibility, no position animation.
     // Position animation is handled via keyboard-adjusted positions below,
@@ -246,25 +249,13 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
     // height would mismatch).
     const isWebKbSheet = isWeb && hasFit && moveOnKeyboardChange
 
-    // NATIVE keyboard frame freeze. native fit sheets feed keyboardOccludedHeight
-    // into the ScrollView as scrollable tail padding so content can clear the
-    // keyboard. but that padding grows the fit content, which grows the frame,
-    // which grows the occluded height — a feedback loop that balloons the sheet
-    // to the full-screen cap. web breaks the loop by freezing geometry against
-    // effScreenSize; native has no such freeze, so we pin the ScrollView to the
-    // frame height measured while the keyboard was closed (preKeyboardFrameSize)
-    // via keyboardStableFrameHeight below. unlike web, the native keyboard is an
-    // overlay that never shrinks the measured screen, so screenSize stays live.
     const isNativeKbFitSheet = !isWeb && hasFit && Boolean(moveOnKeyboardChange)
-
-    // snapshot the fit frame height while the keyboard is closed, so the pin above
-    // holds the pre-keyboard viewport rather than a mid-feedback-loop value.
-    const preKeyboardFrameSize = React.useRef(0)
-    React.useEffect(() => {
-      if (isNativeKbFitSheet && open && !isKeyboardVisible && frameSize > 0) {
-        preKeyboardFrameSize.current = frameSize
-      }
-    }, [isNativeKbFitSheet, open, isKeyboardVisible, frameSize])
+    const preKeyboardFrameSize = usePreKeyboardFrame(
+      isNativeKbFitSheet,
+      open,
+      isKeyboardVisible,
+      frameSize
+    )
 
     // the space the snap positions are built against. WEB: the stable layout
     // viewport (document.documentElement.clientHeight), which the soft keyboard
@@ -322,7 +313,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
         // when drag ends, flush any keyboard hide that was suppressed during drag
         // so isKeyboardVisible/keyboardHeight reflect actual state
         if (!val) {
-          dismissedKeyboardDuringDrag.current = false
+          if (!isWeb) dismissedKeyboardDuringDrag.current = false
           flushPendingHide()
         }
       },
@@ -399,7 +390,10 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
     const keyboardStableFrameHeight =
       isWebKbSheet && isKeyboardVisible && frameSize > 0
         ? frameSize
-        : isNativeKbFitSheet && isKeyboardVisible && preKeyboardFrameSize.current > 0
+        : isNativeKbFitSheet &&
+            isKeyboardVisible &&
+            preKeyboardFrameSize &&
+            preKeyboardFrameSize.current > 0
           ? preKeyboardFrameSize.current
           : 0
 
@@ -480,7 +474,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
 
       scrollBridge.isAtTop = nowAtTop
       if (nowAtTop) {
-        if (scrollBridge.lockScrollAtTop) {
+        if (!isWeb && scrollBridge.lockScrollAtTop) {
           if (scrollBridge.y > 0) {
             scrollBridge.forceScrollTo?.(0)
             scrollBridge.y = 0
@@ -1241,10 +1235,12 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
                   aria-modal={isWeb && modal ? true : undefined}
                   aria-label={isWeb && modal ? ariaLabel : undefined}
                   aria-labelledby={isWeb && modal ? ariaLabelledby : undefined}
-                  accessibilityElementsHidden={hideInlineContent || undefined}
-                  importantForAccessibility={
-                    hideInlineContent ? 'no-hide-descendants' : undefined
-                  }
+                  {...(!isWeb && {
+                    accessibilityElementsHidden: hideInlineContent || undefined,
+                    importantForAccessibility: hideInlineContent
+                      ? ('no-hide-descendants' as const)
+                      : undefined,
+                  })}
                   onLayout={handleAnimationViewLayout}
                   // @ts-ignore for CSS driver this is necessary to attach the transition
                   // also motion driver at least though i suspect all drivers?
@@ -1366,6 +1362,25 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
     return contents
   }
 )
+
+// Web never selects a native presentation. Avoid mounting an extra forwarding
+// component or retaining the native registry in every Dialog and Sheet.
+export const SheetImplementationCustom =
+  process.env.THESTRALUI_TARGET === 'web'
+    ? SameStyleSheet
+    : createRefComponent<View, SheetProps>(
+        function SheetImplementationCustom(props, forwardedRef) {
+          const { platform } = getNativeCapabilities()
+          const native =
+            platform !== 'web' &&
+            (props.native === true || (!!props.native && props.native.includes(platform)))
+          if (
+            !guardDrawnControl('Sheet', 'custom sheet', native ? 'native' : 'same-style')
+          )
+            return null
+          return <SameStyleSheet {...props} ref={forwardedRef} />
+        }
+      )
 
 type SheetPartStaticConfig = {
   [SHEET_OVERLAY_MARKER]?: boolean

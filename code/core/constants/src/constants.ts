@@ -8,14 +8,8 @@ export {
 
 export { isChrome, isTouchable, isWebTouchable } from './webBrowserCapabilities'
 
-export {
-  isAndroid,
-  isNativeDesktop,
-  isIos,
-  isTV,
-  platformMatches,
-  supportsDynamicColorIOS,
-} from './webPlatform'
+export { isAndroid, isNativeDesktop, isIos, isTV, platformMatches } from './webPlatform'
+export { supportsDynamicColorIOS } from './webDynamicColor'
 
 /**
  * Reflects Platform.OS. TV platforms are intentionally NOT separate values:

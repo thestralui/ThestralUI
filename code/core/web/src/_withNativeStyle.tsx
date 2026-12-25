@@ -62,6 +62,15 @@ export const _withNativeStyle = (
     true,
     false
   )
+  // DOM hosts never expose Fabric tables or native text ancestors. Keep the
+  // compiler's direct and inline call forms on the same themed fallback.
+  if (process.env.THESTRALUI_TARGET === 'web') {
+    const WebStyleView = (props: any) => <Fallback {...props} />
+    WebStyleView.inline = (element: React.ReactElement<any>) => (
+      <Fallback key={element.key ?? undefined} {...element.props} />
+    )
+    return WebStyleView
+  }
   const baseViews = host ? hooks.getBaseViews?.() : undefined
   const TextAncestor: React.Context<boolean> | undefined = baseViews?.TextAncestor
   const TextAncestorProvider = TextAncestor?.Provider as React.Provider<boolean>

@@ -45,6 +45,7 @@ PortalProps = export type PortalProps = {
      * Optional property just to indicate open and enable pointer-events
      */
     open?: boolean;
+    onRequestClose?: () => void;
     /**
      * Web only: sets visibility:hidden on the portal host. Pass while the
      * content is closed and not animating out - iOS 26 Safari otherwise samples

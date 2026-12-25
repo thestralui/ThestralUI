@@ -1,3 +1,4 @@
+import type { ControlPlatform, NativeControl } from '@thestralui/constants'
 import { getTypography, TypographyProvider } from '@thestralui/web/typography'
 import {
   act,
@@ -35,14 +36,14 @@ import {
 } from '../src/navigationScrollGroups'
 import { NavigationDirection } from '../src/navigationLayout'
 import { NavigationSplitView as NativeSplitView } from '../src/tabs.native'
-import { NavigationSplitView as WebSplitView } from '../src/tabs.tsx'
+import { NavigationSplitView as WebSplitView } from '../src/tabs.jsx'
 import { SafeAreaInsetsContext } from '../src/navigationSafeArea'
 import { NavigationItemButton, NavigationPortrait } from '../src/navigationTypography'
 import { NavigationHeaderCircle } from '../src/NavigationHeaderCircle.native'
 import { WebSearchField } from '../src/WebSearchField'
 
 const platform = vi.hoisted(() => ({
-  OS: 'ios',
+  OS: 'ios' as ControlPlatform,
   Version: '26.2',
   width: 393,
   fontScale: 1,
@@ -84,7 +85,8 @@ vi.mock('@thestralui/web', async (load) => {
   return {
     ...api,
     getNativeCapabilities,
-    resolveControl: (name) => api.resolveControl(name, getNativeCapabilities()),
+    resolveControl: (name: NativeControl) =>
+      api.resolveControl(name, getNativeCapabilities()),
   }
 })
 vi.mock('@thestralui/native', async (load) => {
@@ -94,9 +96,10 @@ vi.mock('@thestralui/native', async (load) => {
   >('@thestralui/constants')
   return {
     ...actual,
-    controlHost: (name, view) => {
+    controlHost: (name: NativeControl, view?: string) => {
       const entry = resolveControl(name, controlCapabilities(platform.OS, 26))
-      return view ?? (entry.view === 'MaterialNavigationView' ? 'section' : entry.view)
+      const host = 'view' in entry ? entry.view : undefined
+      return view ?? (host === 'MaterialNavigationView' ? 'section' : host)
     },
   }
 })
@@ -326,7 +329,12 @@ test('UIKit sizes a changing value without a measured custom bar view', async ()
     <NavigationStackProvider value={hosts}>
       <NavigationBar
         title="Wallet"
-        trailing={[{ ...action, content: { title, minWidth: 63 } }]}
+        trailing={[
+          {
+            ...action,
+            content: { title, minWidth: 63, imageURI: 'file:///coin.png', imageSize: 24 },
+          },
+        ]}
       />
     </NavigationStackProvider>
   )
@@ -366,7 +374,7 @@ test('a symbol on a tinted header has one native material and keeps its named ac
   expect(onPress).toHaveBeenCalledOnce()
 })
 
-test.each(['web', 'android'])(
+test.each<'web' | 'android'>(['web', 'android'])(
   'an accessibility-sized compact %s header gives its title menu a separate row',
   async (os) => {
     platform.OS = os
@@ -400,7 +408,7 @@ test.each(['web', 'android'])(
   }
 )
 
-test.each(['web', 'android'])(
+test.each<'web' | 'android'>(['web', 'android'])(
   'the %s category menu attaches a single symbol to its area line',
   async (os) => {
     platform.OS = os
@@ -566,7 +574,7 @@ test.each(['ltr', 'rtl'] as const)(
   }
 )
 
-test.each(['web', 'android'])(
+test.each<'web' | 'android'>(['web', 'android'])(
   '%s leaves a plain header icon and invalid circle unstyled',
   async (os) => {
     platform.OS = os
@@ -932,7 +940,7 @@ test('the title menu, subtitle and balance keep their actions and spoken names i
   ).toBe(false)
 })
 
-test.each(['android', 'web'])(
+test.each<'web' | 'android'>(['android', 'web'])(
   'the %s value pill retains its tonal shape through focus and press',
   async (os) => {
     platform.OS = os
@@ -1631,7 +1639,7 @@ test('only an expanded Android split fades the detail stack beside its fixed sid
     expect(options().animation).toBe('none')
     await act(async () => tree.update(split(true, true)))
     expect(options().animation).toBe('fade')
-    for (const os of ['ios', 'web']) {
+    for (const os of ['ios', 'web'] as const) {
       platform.OS = os
       await act(refresh)
       expect(options().animation).toBe('default')
@@ -2013,7 +2021,11 @@ test.each([['android', '35']])(
       expect(tree.root.findAllByType('section')[2].props.testID).toBeUndefined()
       expect(tree.root.findAllByType('button')).toHaveLength(0)
     } finally {
-      Object.assign(platform, { OS: 'ios', Version: '26.2', width: 393 })
+      Object.assign(platform, {
+        OS: 'ios',
+        Version: '26.2',
+        width: 393,
+      })
     }
   }
 )
@@ -2171,7 +2183,7 @@ test.each([false, true])(
   async (dark) => {
     appearance.dark = dark
     try {
-      for (const os of ['android', 'web']) {
+      for (const os of ['android', 'web'] as const) {
         platform.OS = os
         await render(
           <DrawnSearchField value="" label="Find a venue" onChangeText={vi.fn()} />

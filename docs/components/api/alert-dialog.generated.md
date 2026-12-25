@@ -4,6 +4,7 @@
 
 | Property | Type |
 | --- | --- |
+| `cancelable?` | `boolean \| undefined` |
 | `children?` | `ReactNode` |
 | `defaultOpen?` | `boolean \| undefined` |
 | `disableRemoveScroll?` | `boolean \| undefined` |
@@ -96,7 +97,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `maxFontSizeMultiplier?` | `number \| undefined` |
 | `minimumFontScale?` | `number \| undefined` |
 | `numberOfLines?` | `FlatStyleValue<number \| "unset" \| undefined>` |
-| `pressRetentionOffset?` | `Readonly<{ top: number; left: number; bottom: number; right: number; }> \| undefined` |
 | `scope?` | `string \| undefined` |
 | `selectionColor?` | `____ColorValue_Internal \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<GetFontSizedInput \| undefined>> \| undefined` |
@@ -142,7 +142,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `maxFontSizeMultiplier?` | `number \| undefined` |
 | `minimumFontScale?` | `number \| undefined` |
 | `numberOfLines?` | `FlatStyleValue<number \| "unset" \| undefined>` |
-| `pressRetentionOffset?` | `Readonly<{ top: number; left: number; bottom: number; right: number; }> \| undefined` |
 | `scope?` | `string \| undefined` |
 | `selectionColor?` | `____ColorValue_Internal \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<GetFontSizedInput \| undefined>> \| undefined` |
@@ -167,6 +166,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
+| `cancelable?` | `boolean \| undefined` |
 | `children?` | `ReactNode` |
 | `defaultOpen?` | `boolean \| undefined` |
 | `disableRemoveScroll?` | `boolean \| undefined` |

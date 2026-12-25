@@ -59,6 +59,7 @@ Contains every component for the AlertDialog. Shares all [Dialog Props](/docs/co
 
 <PropsTable
   data={[
+    { name: 'cancelable', type: 'boolean', description: 'Allow system Back and outside taps to dismiss the dialog.' },
     {
       name: 'native',
       type: 'boolean',
@@ -78,6 +79,10 @@ Renders AlertDialog into appropriate container. Beyond [ThestralUI Props](/docs/
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -107,6 +112,10 @@ Beyond [ThestralUI Props](/docs/core/style-props), adds:
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -134,6 +143,10 @@ Displays behind Content. Beyond [ThestralUI Props](/docs/core/style-props), adds
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -173,6 +186,10 @@ Closes the AlertDialog, accepts all View props. Recommended to use with your own
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -199,6 +216,10 @@ Confirms the AlertDialog action, accepts all View props. Recommended to use with
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -246,6 +267,10 @@ A destructive action button for the AlertDialog. When using `native` mode on iOS
 
 <PropsTable
   data={[
+    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
+    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
+    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
+    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'onHoverIn',
       required: false,
@@ -268,13 +293,4 @@ A destructive action button for the AlertDialog. When using `native` mode on iOS
 
 ### PortalProvider
 
-<PropsTable
-  data={[
-    {
-      name: 'shouldAddRootHost',
-      type: 'boolean',
-      required: false,
-      description: `Defines whether to add a default root host or not.`,
-    },
-  ]}
-/>
+See [PortalProvider](/docs/components/portal#portalprovider) for root host setup and the `shouldAddRootHost` prop.

@@ -985,22 +985,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "10f36b1480982a3cb584cc09c94e52ab68d06ca991681db458e31ea26f128737",
-      "path": "docs/reference/components/alert-dialog/2.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: PortalProvider.shouldAddRootHost.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b204ae2545689db4a872f5d51679b2344d9ff5c0a9d7ccc2087f90b70db3ff89",
-      "path": "docs/reference/components/alert-dialog/2.0.0.mdx",
-      "rule": "S-39-site-missing",
-      "owner": "thestral-ui",
-      "reason": "The curated website table omits properties exposed by the packed declaration: PortalProvider children,.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "0cc5e18ee72c50a5b7c368821c143829594a71a031873912984a94460ff43395",
       "path": "docs/components/alert-dialog.md",
       "rule": "T-53-state-scenario",
@@ -2169,14 +2153,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3379bb7e98fede15a1e6996ed8049500e20afa11b447f920a818e4553b59739d",
-      "path": "docs/reference/components/checkbox/3.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Checkbox.native.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ce349a0effc4571ef280e779ab26848fbf583a28c0d934f7c8926bd70486b3c7",
       "path": "docs/reference/components/checkbox/3.0.0.mdx",
       "rule": "S-39-site-type",
@@ -2937,35 +2913,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "a8c27374cad60e40d5165440c337b366deefc6877807125f9600b9c3046e4800",
-      "path": "docs/components/inventory.json",
-      "rule": "T-06-missing-story",
-      "owner": "thestral-ui",
-      "reason": "No existing component demo imports and uses this packed binding: @thestralui/core:LayoutMeasurementController.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "238d8bb3dd97a459cc5c47e3e1ae6d1650c3b731e6192d9b8d3e504c94c703f2",
-      "path": "docs/components/inventory.json",
-      "rule": "T-06-missing-test",
-      "owner": "thestral-ui",
-      "reason": "No existing component suite or launched test-app case imports and uses this packed binding: @thestralui/core:LayoutMeasurementController.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "6f53f860b7ec4874676c9169a4497dc8089478a4fb095ba1353102888fc59b7b",
       "path": "docs/components/inventory.json",
       "rule": "S-38-site-doc",
       "owner": "thestral-ui",
       "reason": "The ThestralUI website has no dedicated component usage page for this family: core.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e44d6613af78645f809a36c7ca90538e8f3d162a79fa66fe2bac1806641c67ee",
-      "path": "docs/components/core.md",
-      "rule": "T-53-state-scenario",
-      "owner": "thestral-ui",
-      "reason": "No existing scenario title exercising this family can populate the states matrix: core.",
       "expires": "2027-03-01"
     },
     {
@@ -4958,14 +4910,6 @@
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
       "reason": "The curated website table omits properties exposed by the packed declaration: Group.Item __scopeGroup.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3406524d53c078e3ba647b69f61578f8695bfd2a760bbe06968346c708176179",
-      "path": "docs/reference/components/image/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Image.src.",
       "expires": "2027-03-01"
     },
     {
@@ -10118,14 +10062,6 @@
       "rule": "S-39-site-type",
       "owner": "thestral-ui",
       "reason": "The hand-authored website type differs from the packed declaration: Select.dir.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c9b642e6a2c2584c78eed056cebb76b7edd664d3ba1837cd32f619ca12c20fc7",
-      "path": "docs/reference/components/select/3.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Select.native.",
       "expires": "2027-03-01"
     },
     {

@@ -9,6 +9,7 @@ export declare const SheetProvider: React.Provider<SheetContextValue> & React.Pr
 export declare const SheetOverlayLayerContext: React.Context<React.EffectCallback | null>;
 export declare const SheetNativeSystemContext: React.Context<boolean>;
 export declare const NativeGrabberContext: React.Context<React.Dispatch<React.SetStateAction<number>> | null>;
+export declare const useNativeGrabber: (onlyShowContainer?: boolean) => void;
 export type SheetAnimatedPositionContextValue = {
     value: UniversalAnimatedNumber<any>;
     screenSize: number;

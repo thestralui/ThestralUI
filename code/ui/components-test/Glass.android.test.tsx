@@ -4,6 +4,10 @@ import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
 import { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import {
+  collectNativeFailures,
+  expectRedactedRenderFailure,
+} from './nativeControlDiagnostics'
+import {
   a11y,
   expectCapsuleAfterResize,
   expectSolidSurfaces,
@@ -155,6 +159,7 @@ test.each([
       getViewConfig: (_module: string, view: string) => (view === missing ? null : {}),
     })
     const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+    let failures: string[] = []
     const Child = vi.fn(() => null)
     let screen: Awaited<ReturnType<typeof loadGlass>> | undefined
     try {
@@ -162,6 +167,7 @@ test.each([
         const { GlassBackdrop, LivePhoto, PageIndicator } =
           await import('@thestralui/glass/native')
         vi.stubEnv('NODE_ENV', 'production')
+        failures = await collectNativeFailures()
         if (control === 'Glass')
           return (
             <Glass interactive backgroundColor="red" padding={20} onPress={vi.fn()}>
@@ -191,9 +197,10 @@ test.each([
           />
         )
       })
-      expect(report).toHaveBeenCalledWith(
-        `[ThestralUI] ${control} on android: Missing native module ${module}.${missing}. Link it and rebuild the app.`
-      )
+      expect(failures).toEqual([
+        `[ThestralUI] ${control} on android: Missing native module ${module}.${missing}. Link it and rebuild the app.`,
+      ])
+      expectRedactedRenderFailure(report.mock.calls)
       expect(screen.tree.toJSON()).toBeNull()
       expect(Child).not.toHaveBeenCalled()
     } finally {

@@ -10,6 +10,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `download?` | `string \| boolean \| undefined` |
 | `glassStyle?` | `"clear" \| "regular" \| undefined` |
 | `interactive?` | `boolean \| undefined` |
+| `materialAppearance?` | `"dark" \| "light" \| undefined` |
 | `opaqueTint?` | `string \| undefined` |
 | `rel?` | `string \| undefined` |
 | `surface?` | `Color \| undefined` |
@@ -40,10 +41,12 @@ Inherits [thestralui:View](base-view.generated.md).
 | `disabledForegroundColor?` | `Color \| undefined` |
 | `download?` | `string \| boolean \| undefined` |
 | `filled?` | `boolean \| undefined` |
+| `filterChip?` | `boolean \| undefined` |
 | `foregroundColor?` | `Color \| undefined` |
 | `highlightedTint?` | `Color \| undefined` |
 | `imagePlacement?` | `"top" \| "leading" \| "trailing" \| undefined` |
 | `leadingSystemImage?` | `string \| undefined` |
+| `matchRowHeight?` | `boolean \| undefined` |
 | `materialAppearance?` | `"dark" \| "light" \| undefined` |
 | `menu?` | `readonly MenuItem[] \| undefined` |
 | `menuSelection?` | `"single" \| undefined` |

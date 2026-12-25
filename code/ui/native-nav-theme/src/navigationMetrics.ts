@@ -13,6 +13,7 @@ export const navSpace = {
   five: unit * 5,
   six: unit * 6,
   seven: unit * 7,
+  portrait: unit * 8,
   disclosureGap: unit * 0.75,
   badgeInset: unit * 1.25,
   fieldInset: unit * 4.5,

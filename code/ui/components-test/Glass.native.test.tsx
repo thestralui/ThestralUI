@@ -2,6 +2,10 @@ import { Profiler, useState } from 'react'
 import { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import {
+  collectNativeFailures,
+  expectRedactedRenderFailure,
+} from './nativeControlDiagnostics'
+import {
   a11y,
   expectCapsuleAfterResize,
   expectSolidSurfaces,
@@ -29,19 +33,22 @@ test('production LivePhoto does not mount its poster without the native photo ho
   mockGlassPlatform('ios')
   vi.stubGlobal('expo', { modules: {} })
   const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+  let failures: string[] = []
   const Poster = vi.fn(() => null)
   let screen: Awaited<ReturnType<typeof loadGlass>> | undefined
   try {
     screen = await loadGlass(undefined, 'light', undefined, async () => {
       const { LivePhoto } = await import('@thestralui/glass/native')
       vi.stubEnv('NODE_ENV', 'production')
+      failures = await collectNativeFailures()
       return (
         <LivePhoto label="Photo" source={{ identifier: 'photo' }} poster={<Poster />} />
       )
     })
-    expect(report).toHaveBeenCalledWith(
-      '[ThestralUI] LivePhoto on ios: Missing native module ThestralPlaces. Link it and rebuild the app.'
-    )
+    expect(failures).toEqual([
+      '[ThestralUI] LivePhoto on ios: Missing native module ThestralPlaces. Link it and rebuild the app.',
+    ])
+    expectRedactedRenderFailure(report.mock.calls)
     expect(screen.tree.toJSON()).toBeNull()
     expect(Poster).not.toHaveBeenCalled()
   } finally {

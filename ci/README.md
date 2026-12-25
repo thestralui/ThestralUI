@@ -1,60 +1,55 @@
 # ThestralUI block checks
 
-Run `cie run --tier block` locally. Require `cie prove <sha> --tier block`
-to report proven for the exact revision. The engine bundles the core,
-typescript and ui-library profiles selected in `cie.toml`. Reviewed checks
-and their exceptions live under `ci/probes` and `ci/baselines`.
+Install the reviewed engine on the supervisor laptop and add it to this shell's path.
 
-For an admitted change the operator runs the trusted base's
-`ci/studio.sh <worker> <run> <head> <tree> <base>` in a107. Supply full Git
-object IDs from the independently observed change. Keep all provider
-credentials off the Studio. The measurement report alone grants no credit.
+```sh
+cargo install --locked --path "$HOME/Documents/ci_engine-wt/cutover/crates/cie-cli" --root "$HOME/.local/cie" --bin cie --force && export PATH="$HOME/.local/cie/bin:$PATH"
+```
 
-Stage a credential-free Git bundle named `reviewed.bundle` with the
-reviewed worker. The worker verifies the commit, tree and base before
-provisioning a private offline checkout. Launch via nohup outside a slot.
-The single scheduler admits up to six isolated jobs through a107-slot.
-Retain the run directory, including the raw block result and summary.
+From the checkout root, run `cie run --tier block` for feedback on committed
+HEAD. While Studio results are pending or HEAD exists only locally, this
+previews subject formatting and conflict markers. A clean preview exits
+2 until the supervisor has verified the full 65-check report.
+Use `cie prove "$(git rev-parse HEAD)" --tier block` for the exact commit.
+Only `"proven": true` with exit code 0 means the signed checks passed.
+A verified failure exits 1. Missing or incomplete proof exits 2.
+A passing proof requires a successful supervisor poll within the last
+three minutes and the same published head, main revision and App status.
+An unsigned report can help diagnose failures and grants no merge credit.
 
-The 59 profile checks include the browser matrix and production hydration
-specs. The Studio also runs the six additional checks in `studio.json`.
-Review both sets and the independent Firefox interaction results. A missing
-measurement is incomplete. The pending Android reference runs its offline
-checks on PRs. It gives no evidence of physical device timing.
+## Automatic runs
+
+The laptop supervisor polls open PRs and main every 60 seconds. It sends
+the exact commit, Git tree and trusted base to a private Studio checkout.
+The Studio receives no GitHub credentials. The scheduler runs up to six
+jobs through a107-slot. Use `~/Documents/ci_engine-work/cutover/pipeline.sh status`
+on the laptop to inspect progress.
+
+While the laptop sleeps, checks pause. On wake, the supervisor processes missed heads oldest first.
+
+The core, typescript and ui-library profiles in `cie.toml` cover 59 checks,
+including browser accessibility and production hydration. `studio.json`
+adds six checks. Reviewed instruments and exceptions live in `ci/probes`
+and `ci/baselines`. The pending Android reference runs offline checks on
+PRs and supplies no physical device timing.
 
 ## Hosted signing
 
-The trusted base's `[soak].signing` switch selects `hosted`. The protected
-laptop supervisor must authenticate the evidence, replay the engine
-decision and verify both workflow pins before requesting a signature.
-Only the pinned App can request `repository_dispatch` type `cie-sign-v1`
-on protected main. Its `client_payload` contains exactly these fields.
+The trusted base selects `hosted` in `[soak].signing`. After validating the
+Studio evidence and workflow pins, the laptop App dispatches `cie-sign-v1`
+on protected main. Its payload contains the commit SHA, canonical unsigned
+verdict and a single-use public encryption certificate.
 
-- `head` is the candidate commit SHA.
-- `verdict` is the unsigned kernel Verdict as a canonical JSON **string**
-  with `policy_revision` equal to the current main SHA.
-- `recipient` is the supervisor's single-use public PEM encryption certificate.
+The signing job requests a GitHub OIDC token bound to the verdict's SHA-256
+digest. It uploads encrypted ciphertext only. It has no checkout, status
+permission or App key. The laptop authenticates the run, job and artifact,
+decrypts the receipt and verifies the signature, audience, claims and time.
+The App publishes `cie/verdict` on the tested SHA. The supervisor confirms
+the status with an independent readback and keeps the proof outside the
+checkout. `cie prove` rechecks that private proof against the Git tree.
 
-The single isolated job checks the assignment and requests a GitHub OIDC
-signature with the exact verdict's SHA-256 as audience. It uploads only
-CMS ciphertext in `cie-verdict-<run_id>-1/cie-verdict.p7m`. It has no
-checkout, status permission or App key.
+Use `cie provider generate --check` with the cutover engine to verify the
+pinned signer. Changing the switch to `hardened` requires host enrollment
+and admission first.
 
-The supervisor must authenticate the current run, attempt, job and
-artifact, decrypt on the laptop, verify the issuer, audience, claims and
-time against that assignment, and persist the verified signature and
-receipt. Recheck the signed decision before calling the engine's
-`scripts/soak/publish.py` library function `relay(event, pins, engine)`
-under the publication lock. See `scripts/soak/PUBLISH.md` in thestral-ci
-for the event, base, policy, workflow and readback bindings.
-
-## Deployment requirements
-
-This branch supplies the signing job. Use the cutover engine to verify
-`cie provider generate --check`. Earlier engines generate a staging
-classifier and must never overwrite the pinned signer. The generic hosted evidence path requires a separate
-same-run hosted executor. It cannot accept Studio receipts directly.
-Connect a reviewed supervisor with an authenticated evidence path and
-verify one end-to-end App publication before requiring `cie/verdict`.
-There is no standalone publication command. Changing the switch to
-`hardened` requires registered host enrollment and admission first.
+A signed verdict applies only to the exact commit checked.

@@ -306,9 +306,10 @@ test(`updates passthrough candidates on add, remove, and re-add`, async ({
   }
 })
 
+// The design note referenced below is archived in revision dee0f5a7.
 test.fixme(
   'D3 layers runtime ThestralUI CSS with grammar-owned and passthrough Tailwind rules',
-  // runtime layer interop is the
+  // plans/dom-tailwind-flat-values.md:940-951: runtime layer interop is the
   // named unblocker; until then unlayered ThestralUI rules win over layered CSS.
   async ({ page }) => {
     const server = spawnServer('dev', devPort)

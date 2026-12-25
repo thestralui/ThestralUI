@@ -1,3 +1,7 @@
+function measured(value: number | undefined): value is number {
+  return !!value && value > 0 && Number.isFinite(value)
+}
+
 /**
  * Fit whole cells at the reading edge without shrinking any target or changing
  * scroll behavior. Add `extra` to each of the first `count` natural sizes.
@@ -10,11 +14,10 @@ export function fitVisibleItems(
   gap = 0
 ): { count: number; extra: number } {
   const empty = { count: 0, extra: 0 }
-  if (!Number.isFinite(viewport) || viewport <= 0 || !Number.isFinite(gap) || gap < 0)
-    return empty
+  if (!measured(viewport) || !Number.isFinite(gap) || gap < 0) return empty
 
   if (typeof minimum === 'number') {
-    if (!Number.isFinite(minimum) || minimum <= 0) return empty
+    if (!measured(minimum)) return empty
     const count = Math.floor((viewport + gap) / (minimum + gap))
     return count > 0
       ? { count, extra: Math.max(0, (viewport - (count - 1) * gap) / count - minimum) }
@@ -24,7 +27,7 @@ export function fitVisibleItems(
   let used = 0
   for (let index = 0; index < minimum.length; index++) {
     const size = minimum[index]
-    if (size == null || !Number.isFinite(size) || size <= 0) return empty
+    if (!measured(size)) return empty
     const next = used + (index ? gap : 0) + size
     if (next > viewport) {
       return index ? { count: index, extra: (viewport - used) / index } : empty
@@ -45,7 +48,7 @@ export function fitItemEdge(
   gap: number,
   edge: 'start' | 'end'
 ): number {
-  if (sizes.some((size) => size == null || !Number.isFinite(size) || size <= 0)) return 0
+  if (!sizes.every(measured)) return 0
   const { count, extra } = fitVisibleItems(
     viewport,
     edge === 'start' ? sizes : sizes.slice().reverse(),
@@ -72,17 +75,14 @@ export function fitTabPages(
   pixelRatio?: number
 ): TabPage[] | undefined {
   const available = viewport - 2 * gap
-  if (!Number.isFinite(available) || !Number.isFinite(gap) || gap < 0 || available <= 0)
-    return
+  if (!measured(available) || !Number.isFinite(gap) || gap < 0) return
   // A full-width first tab ends at the viewport edge. Every subsequent
   // advance subtracts a separator. A half-pixel advance can expose the
   // next tab when Fabric and Android round in opposite directions. Keep
   // the first inset and tab widths, adding less than one physical pixel
   // to each interior separator so every scroll command lands on a pixel.
   if (
-    pixelRatio &&
-    Number.isFinite(pixelRatio) &&
-    pixelRatio > 0 &&
+    measured(pixelRatio) &&
     minimum.length > 2 &&
     minimum.every((size) => size === available)
   ) {
@@ -111,7 +111,7 @@ export function fitTabPages(
     offset += offset === 0 ? viewport : viewport - gap
   }
   for (const size of minimum) {
-    if (size == null || !Number.isFinite(size) || size <= 0 || size > available) return
+    if (!measured(size) || size > available) return
     if (used && used + gap + size > available) finish()
     cells.push({ width: size, offset })
     used += (used ? gap : 0) + size

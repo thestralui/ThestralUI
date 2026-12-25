@@ -6,8 +6,6 @@ const platform = process.env.TEST_NATIVE_PLATFORM
 export const isAndroid: boolean = platform === 'android' || platform === 'androidtv'
 export const isIos: boolean = platform === 'ios' || platform === 'tvos'
 export const isTV: boolean = platform === 'androidtv' || platform === 'tvos'
-export const supportsDynamicColorIOS: boolean =
-  isIos || process.env.THESTRALUI_DYNAMIC_COLOR_IOS === '1'
 
 export function platformMatches(name: string): boolean {
   if (name === 'web') return true

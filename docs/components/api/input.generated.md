@@ -129,6 +129,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `minLength?` | `number \| undefined` |
 | `multiline?` | `boolean \| undefined` |
 | `multiple?` | `boolean \| undefined` |
+| `native?` | `boolean \| undefined` |
 | `nonce?` | `string \| undefined` |
 | `numberOfLines?` | `number \| undefined` |
 | `onAbort?` | `ReactEventHandler<HTMLInputElement> \| undefined` |
@@ -497,6 +498,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `minLength?` | `number \| undefined` |
 | `multiline?` | `boolean \| undefined` |
 | `multiple?` | `boolean \| undefined` |
+| `native?` | `boolean \| undefined` |
 | `nonce?` | `string \| undefined` |
 | `numberOfLines?` | `number \| undefined` |
 | `onAbort?` | `ReactEventHandler<HTMLInputElement> \| undefined` |

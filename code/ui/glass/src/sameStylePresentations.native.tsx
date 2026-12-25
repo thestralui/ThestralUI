@@ -12,7 +12,6 @@ import type {
 } from './presentationTypes'
 
 import { checkDialog, PresentationContext } from './presentationContext'
-export { useActionPresentation } from './presentationContext'
 
 export function ActionPresentationProvider({ children }: PropsWithChildren) {
   const [visible, setVisible] = useState<{ id: number; surface: Presentation } | null>(

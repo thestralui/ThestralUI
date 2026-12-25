@@ -7,7 +7,9 @@ GetTailwindVariantProps = export type GetTailwindVariantProps<Component> = Compo
 TailwindComponent = export interface TailwindComponent<Ref = any, NonStyleProps = {}, VariantProps = {}> extends FunctionComponent<NonStyleProps & TailwindStyleProps & VariantProps & {
     ref?: ReactRef<Ref>;
 }> {
-    staticConfig: FrontendStaticConfig;
+    staticConfig: FrontendStaticConfig & {
+        styleFrontend: Required<StyleFrontend>;
+    };
     /** phantom carrier so `styled()` can recover the parts of a parent component */
     __tailwind?: {
         ref: Ref;

@@ -148,6 +148,8 @@ WorkletsState = export interface WorkletsState {
 	useWorklet: any;
 	createWorkletContextValue: any;
 }
+controlHost = export declare function controlHost<Props = any>(_name: NativeControl): ComponentType<Props> | null;
+controlText = export declare function controlText(node: ReactNode): string;
 createExpoUIMenuAdapter = export declare function createExpoUIMenuAdapter({ MenuView }: ExpoUIMenuAdapterOptions): NativeMenuAdapter;
 getBurnt = export declare function getBurnt(): BurntAccessor;
 getGestureHandler = export declare function getGestureHandler(): GestureHandlerAccessor;
@@ -158,11 +160,14 @@ getSafeArea = export declare function getSafeArea(): SafeAreaAccessor;
 getWorklets = export declare function getWorklets(): WorkletsAccessor;
 hasSafeAreaSetup = export declare function hasSafeAreaSetup(): boolean;
 isKeyboardControllerEnabled = export declare function isKeyboardControllerEnabled(): boolean;
+nativeControlView = export declare function nativeControlView<Props extends object = any>(name: NativeControl): ComponentType<Props>;
 registerNativeMenuAdapter = export declare function registerNativeMenuAdapter(adapter: NativeMenuAdapter): void;
+requireNativeMenu = export declare function requireNativeMenu(name: "Menu" | "ContextMenuRoot"): NativeMenuModule | null;
 setKeyboardControllerState = export declare function setKeyboardControllerState(updates: Partial<KeyboardControllerState>): void;
 unstable_claimExternalPressOwnership = export declare function claimExternalPressOwnership(debugName?: string | null): ExternalPressOwnershipToken;
 unstable_hasExternalPressOwnership = export declare function hasExternalPressOwnership(): boolean;
 unstable_releaseExternalPressOwnership = export declare function releaseExternalPressOwnership(token: ExternalPressOwnershipToken | null | undefined, debugName?: string | null): void;
+usesNativeMenus = export declare function usesNativeMenus(): boolean;
 [./gesture-handler types] types/gesture-handler.d.ts
 ExternalPressOwnershipToken = export type ExternalPressOwnershipToken = object;
 GestureHandlerAccessor = export interface GestureHandlerAccessor {

@@ -161,14 +161,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "ece7ea05be87919cbaca77f069cadce3dc85e1977c3a5f979de9c6604057dcdd",
-      "path": "code/core/constants/package.json",
-      "rule": "version-advance",
-      "owner": "thestral-ui",
-      "reason": "The checkout matches its pinned npm stable version. The release preview requires a distinct staged version before producing publish commands.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "035819837cb1847b77ca56454e5dfc129bddc9fa3022f459bce8ee30435d7b9b",
       "path": "code/core/create-context/package.json",
       "rule": "version-advance",
@@ -539,14 +531,6 @@
     {
       "fingerprint": "9ea9c613dbe9b96cf3a59d5d867fe05472d408580c057a3090b374b5ac392370",
       "path": "code/ui/tabs-headless/package.json",
-      "rule": "version-advance",
-      "owner": "thestral-ui",
-      "reason": "The checkout matches its pinned npm stable version. The release preview requires a distinct staged version before producing publish commands.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fb8f8ad3da338492104fc1bd2d4a57bd3acf4709b9b4e5c40137da090ef3fd4b",
-      "path": "code/core/tailwind/package.json",
       "rule": "version-advance",
       "owner": "thestral-ui",
       "reason": "The checkout matches its pinned npm stable version. The release preview requires a distinct staged version before producing publish commands.",
