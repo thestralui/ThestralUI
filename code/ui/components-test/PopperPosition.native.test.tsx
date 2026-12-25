@@ -7,6 +7,7 @@ import {
   PopperProviderFast,
   PopperProviderSlow,
 } from '@thestralui/popper'
+import { useLayoutEffect } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
@@ -227,3 +228,96 @@ test('position context exposes live coordinates and handles a resized content fr
     await act(async () => tree?.unmount())
   }
 })
+
+test('removing the last arrow resets the implicit gap', async () => {
+  const { PopperArrow } = await import('@thestralui/popper')
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  const size = vi.fn()
+  const scene = (shown: boolean) => (
+    <ThestralUIProvider config={config}>
+      <PopperProviderFast placement="bottom" onArrowSize={size}>
+        {shown && <PopperArrow size={11} />}
+      </PopperProviderFast>
+    </ThestralUIProvider>
+  )
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(scene(true))
+    })
+    expect(size).toHaveBeenLastCalledWith(11)
+    await act(async () => tree.update(scene(false)))
+    expect(size).toHaveBeenLastCalledWith(0)
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})
+
+test.each(['offset', 'allowFlip', 'stayInFrame', 'resize'] as const)(
+  'a replaced %s callback supplies the current geometry',
+  async (option) => {
+    const config = createThestralUI(getDefaultThestralUIConfig('native'))
+    const { useFloatingRaw } = await import('@thestralui/floating')
+    const seen = vi.fn()
+    const measure = (read: (x: number, y: number, w: number, h: number) => void) =>
+      read(30, 40, 80, 35)
+    const reference = { measure, measureInWindow: measure }
+    const floating = { measure, measureInWindow: measure }
+    let middleware!: Middleware[]
+    const dummy = {
+      x: 0,
+      y: 0,
+      middlewareData: {},
+      refs: {},
+      elements: {},
+      update: vi.fn(),
+    }
+    let current!: ReturnType<typeof useFloatingRaw>
+    function Driver() {
+      const driver = useFloatingRaw({ middleware })
+      useLayoutEffect(() => {
+        current = driver
+      }, [driver])
+      return null
+    }
+    const scene = (margin: number) => (
+      <ThestralUIProvider config={config}>
+        <FloatingOverrideContext.Provider
+          value={(options) => {
+            middleware = options?.middleware as Middleware[]
+            return dummy as never
+          }}
+        >
+          <Popper
+            open
+            {...{
+              [option]: () => {
+                seen(margin)
+                return option === 'offset' ? margin : { padding: margin }
+              },
+            }}
+          />
+        </FloatingOverrideContext.Provider>
+        <Driver />
+      </ThestralUIProvider>
+    )
+    let tree!: ReactTestRenderer
+    try {
+      await act(async () => {
+        tree = create(scene(6))
+      })
+      await act(async () => {
+        current.refs.setReference(reference as never)
+        current.refs.setFloating(floating as never)
+        current.update()
+      })
+      expect(seen).toHaveBeenCalledWith(6)
+      seen.mockClear()
+      await act(async () => tree.update(scene(19)))
+      await act(async () => current.update())
+      expect(seen).toHaveBeenLastCalledWith(19)
+    } finally {
+      await act(async () => tree?.unmount())
+    }
+  }
+)
