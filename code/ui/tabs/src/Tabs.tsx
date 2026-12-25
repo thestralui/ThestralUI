@@ -133,10 +133,11 @@ type TabsContentExtraProps = TabsScopeProps & {
 
 export type TabsContentProps = GetProps<typeof TabsContentFrame> & TabsContentExtraProps
 
-type Choice = { value: string; disabled: boolean }
+type Choice = { value: string; disabled: boolean; labelId?: string }
 const RegisterChoices = React.createContext<
   ((choices: Choice[]) => () => void) | undefined
 >(undefined)
+const NativeChoices = React.createContext<Choice[]>([])
 
 // A native strip owns all of its choices. A drawn strip may compose them
 // through arbitrary children, so register those as individual mounted tabs.
@@ -165,7 +166,7 @@ function useChoices(
       }
     }
   }, [mounted, selected, controlled, select])
-  return register
+  return { register, mounted }
 }
 
 const TabsListContext = React.createContext<{
@@ -375,9 +376,15 @@ export const TabsTab = createStyledHOC(
     const emitInteraction = useEvent(onInteraction)
 
     const register = React.useContext(RegisterChoices)
+    // Several lists can mirror one selection. Each drawn native tab needs
+    // its own label target even when it controls the same panel.
+    const instanceId = React.useId()
+    const labelId = isWeb
+      ? undefined
+      : (triggerProps.id ?? triggerProps.nativeID ?? makeTriggerId(instanceId, value))
     React.useLayoutEffect(
-      () => register?.([{ value, disabled }]),
-      [register, value, disabled]
+      () => register?.([{ value, disabled, labelId }]),
+      [register, value, disabled, labelId]
     )
 
     const { registerTrigger, unregisterTrigger } = context
@@ -462,6 +469,7 @@ export const TabsTab = createStyledHOC(
           theme={isSelected ? (activeTheme ?? null) : null}
           {...groupItemProps}
           {...triggerProps}
+          {...(!isWeb && { id: labelId })}
           // after triggerProps so active styles beat base styles from styled() skins
           style={[triggerProps.style, isSelected && activeStyle]}
           ref={triggerRef}
@@ -496,6 +504,10 @@ export const TabsContent = createStyledHOC(
     const props: TabsContentProps = propsIn
     const { __scopeTabs, value, forceMount, ...contentProps } = props
     const context = useTabsContext(__scopeTabs)
+    const choices = React.useContext(NativeChoices)
+    const labelId = choices.find(
+      (choice) => choice.value === value && choice.labelId
+    )?.labelId
     const {
       isSelected,
       shouldMount,
@@ -525,6 +537,7 @@ export const TabsContent = createStyledHOC(
         key={value}
         // @ts-ignore hidden is a web-only accessibility attribute
         {...headlessContentProps}
+        {...(labelId && { 'aria-labelledby': labelId })}
         {...contentProps}
         {...(!isSelected && { display: 'none' as const, 'aria-hidden': true })}
         {...(isWeb && {
@@ -570,10 +583,18 @@ const TabsComponent = createStyledHOC(
       ...context
     } = useTabs({ value, onValueChange, defaultValue, orientation, dir, activationMode })
 
-    const register = useChoices(context.value, value !== undefined, setValue)
+    const { register, mounted } = useChoices(context.value, value !== undefined, setValue)
     const platform = !isWeb && shouldRenderNativePlatform(native)
     const nativeTabs = platform === 'ios' || platform === 'android'
     const tabDirection = nativeTabs ? directionOverride : direction
+    const frame = (
+      <TabsFrame
+        direction={tabDirection}
+        {...headlessTabsProps}
+        {...tabsProps}
+        ref={forwardedRef}
+      />
+    )
     return (
       <TabsProvider
         scope={__scopeTabs}
@@ -584,12 +605,11 @@ const TabsComponent = createStyledHOC(
         dir={tabDirection}
       >
         <RegisterChoices.Provider value={register}>
-          <TabsFrame
-            direction={tabDirection}
-            {...headlessTabsProps}
-            {...tabsProps}
-            ref={forwardedRef}
-          />
+          {isWeb ? (
+            frame
+          ) : (
+            <NativeChoices.Provider value={mounted}>{frame}</NativeChoices.Provider>
+          )}
         </RegisterChoices.Provider>
       </TabsProvider>
     )
