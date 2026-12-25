@@ -2,7 +2,7 @@ import { createElement, memo, type ComponentType, type ReactNode } from 'react'
 import * as Native from 'react-native'
 
 export * from '@thestralui/react-native-use-responder-events'
-export { usePressEvents } from '@thestralui/react-native-use-pressable'
+import { getResponderConfigIfDefined } from '@thestralui/react-native-use-responder-events'
 import {
   Text as BaseText,
   View as BaseView,
@@ -51,6 +51,45 @@ export type PressResponderConfig = Pick<
   onPressStart?: Native.PressabilityConfig['onPressIn']
   onPressEnd?: Native.PressabilityConfig['onPressOut']
   onPressChange?: (active: boolean) => void
+}
+
+// React Native registers responder callbacks on the host during commit.
+// Return the host props instead of installing browser document listeners.
+export function useResponderEvents(
+  _hostRef: unknown,
+  config: Native.GestureResponderHandlers = {}
+) {
+  return getResponderConfigIfDefined(
+    config as Parameters<typeof getResponderConfigIfDefined>[0]
+  ) as Native.GestureResponderHandlers
+}
+
+export function usePressEvents(_hostRef: unknown, config: PressResponderConfig = {}) {
+  const {
+    delayPressStart,
+    delayPressEnd,
+    onPressStart,
+    onPressEnd,
+    onPressChange,
+    ...rest
+  } = config
+  const usePressability: typeof Native.usePressability =
+    Native.usePressability ??
+    (Native as { default?: typeof Native }).default?.usePressability ??
+    require('react-native/Libraries/Pressability/usePressability').default
+  return usePressability({
+    ...rest,
+    delayPressIn: delayPressStart,
+    delayPressOut: delayPressEnd,
+    onPressIn(event) {
+      onPressStart?.(event)
+      onPressChange?.(true)
+    },
+    onPressOut(event) {
+      onPressEnd?.(event)
+      onPressChange?.(false)
+    },
+  })
 }
 
 // Preserve the callable compatibility export. Only the gesture factory

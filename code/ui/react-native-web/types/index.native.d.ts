@@ -1,7 +1,6 @@
 import { type ReactNode } from 'react';
 import * as Native from 'react-native';
 export * from '@thestralui/react-native-use-responder-events';
-export { usePressEvents } from '@thestralui/react-native-use-pressable';
 import { Text as BaseText, View as BaseView, type TextProps, type ViewProps, type ThestralUIComponent, type TextNonStyleProps, type TextStylePropsBase, type StackNonStyleProps, type StackStyleBase } from '@thestralui/web';
 export { Animated, Dimensions, Keyboard, Linking, Platform, StyleSheet, } from 'react-native';
 export type { DisplayMetrics } from './Dimensions.js';
@@ -19,6 +18,22 @@ export type PressResponderConfig = Pick<Native.PressabilityConfig, 'cancelable' 
     onPressEnd?: Native.PressabilityConfig['onPressOut'];
     onPressChange?: (active: boolean) => void;
 };
+export declare function useResponderEvents(_hostRef: unknown, config?: Native.GestureResponderHandlers): Native.GestureResponderHandlers;
+export declare function usePressEvents(_hostRef: unknown, config?: PressResponderConfig): Readonly<{
+    onBlur: (event: Native.BlurEvent) => void;
+    onClick: (event: Native.GestureResponderEvent) => void;
+    onFocus: (event: Native.FocusEvent) => void;
+    onMouseEnter?: ((event: Native.MouseEvent) => void) | undefined;
+    onMouseLeave?: ((event: Native.MouseEvent) => void) | undefined;
+    onPointerEnter?: ((event: Native.PointerEvent) => void) | undefined;
+    onPointerLeave?: ((event: Native.PointerEvent) => void) | undefined;
+    onResponderGrant: (event: Native.GestureResponderEvent) => void | boolean;
+    onResponderMove: (event: Native.GestureResponderEvent) => void;
+    onResponderRelease: (event: Native.GestureResponderEvent) => void;
+    onResponderTerminate: (event: Native.GestureResponderEvent) => void;
+    onResponderTerminationRequest: () => boolean;
+    onStartShouldSetResponder: () => boolean;
+}> | null;
 export declare const PanResponder: (() => null) & {
     create: (options: Native.PanResponderCallbacks) => Native.PanResponderInstance;
 };
