@@ -110,6 +110,7 @@ const CheckboxComponent = createStyledHOC(
     if (useConfiguration().fieldsetDisabled) props.disabled = true
 
     const [checked = false, setChecked] = useControllableState({
+      notifyOnEdit: true,
       prop: checkedProp,
       defaultProp: defaultChecked!,
       onChange: onCheckedChange,

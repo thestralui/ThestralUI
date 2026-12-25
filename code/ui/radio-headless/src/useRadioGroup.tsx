@@ -40,6 +40,7 @@ export function useRadioGroup(params: UseRadioGroupParams) {
     orientation,
   } = params
   const [value, setValue] = useControllableState({
+    notifyOnEdit: true,
     prop: valueProp,
     defaultProp: defaultValue!,
     onChange: onValueChange,

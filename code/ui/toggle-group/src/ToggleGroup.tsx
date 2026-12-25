@@ -226,6 +226,7 @@ const ToggleGroupImplSingle = createRefComponent<
   } = props
 
   const [value, setValue] = useControllableState<string | null>({
+    notifyOnEdit: true,
     prop: valueProp,
     defaultProp: defaultValue ?? null,
     onChange: (next) => onValueChange?.(next ?? ''),
@@ -284,6 +285,7 @@ const ToggleGroupImplMultiple = createRefComponent<
   } = props
 
   const [value = [], setValue] = useControllableState({
+    notifyOnEdit: true,
     prop: valueProp,
     defaultProp: defaultValue!,
     onChange: onValueChange,

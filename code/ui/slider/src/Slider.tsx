@@ -786,6 +786,7 @@ const SliderComponent = createRefComponent(
     //   sliderRef.current instanceof HTMLElement ? Boolean(sliderRef.current.closest('form')) : true
 
     const [values = [], setValues] = useControllableState({
+      notifyOnEdit: true,
       prop: value,
       defaultProp: defaultValue,
       transition: true,

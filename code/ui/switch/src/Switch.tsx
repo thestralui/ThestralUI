@@ -128,6 +128,7 @@ export function createSwitch(createProps: {
         props.accessibilityState?.disabled ||
         props['aria-disabled'] === true
       const [checked, setChecked] = useControllableState({
+        notifyOnEdit: true,
         prop: checkedProp,
         defaultProp: defaultChecked || false,
         onChange: onCheckedChange,
