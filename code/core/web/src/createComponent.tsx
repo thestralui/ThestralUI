@@ -1029,6 +1029,9 @@ export function createComponent<
       const nativeEngine = getNativeStyleEngine()
       const canNativeUpdate =
         !!nativeEngine &&
+        // A named container also publishes the child's render palette.
+        // A direct write to the host alone cannot update that context.
+        !(themeStateProps.name && props.children != null) &&
         !props.asChild &&
         !isPassthrough &&
         !isHOC &&
