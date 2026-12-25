@@ -22,6 +22,7 @@ import {
   shouldRenderNativePlatform,
   useCreateShallowSetState,
   useEvent,
+  useMessages,
   View,
 } from '@thestralui/core'
 import {
@@ -786,6 +787,7 @@ function PopoverPortal({
 }) {
   'use no memo'
 
+  const messages = useMessages()
   let content = children
 
   // native without teleport
@@ -809,6 +811,7 @@ function PopoverPortal({
         <YStack
           position="absolute"
           inset={0}
+          {...(!isWeb && { 'aria-label': messages['popover.close'] })}
           onPress={composeEventHandlers(onPress as any, context.onOpenToggle)}
         />
       )}
@@ -1204,15 +1207,18 @@ const PopoverInner = createRefComponent<
   const triggerRef = React.useRef<ThestralUIElement>(null)
   const [hasCustomAnchor, setHasCustomAnchor] = React.useState(false)
 
-  // 'lazy' mounts the content in a transition after hydration. it must read as
-  // not mounted during the server and hydration renders so both match
+  // Defer closed content until hydration. An open popup already has to mount,
+  // so use the persistent presence tree immediately. Switching presence trees
+  // mid-measurement can leave Floating UI positioning a detached, zero-width node.
   const [lazyMounted, setLazyMounted] = React.useState(false)
   React.useEffect(() => {
     if (keepChildrenMountedProp !== 'lazy') return
     React.startTransition(() => setLazyMounted(true))
   }, [keepChildrenMountedProp])
   const keepChildrenMounted =
-    keepChildrenMountedProp === 'lazy' ? lazyMounted : Boolean(keepChildrenMountedProp)
+    keepChildrenMountedProp === 'lazy'
+      ? open || lazyMounted
+      : Boolean(keepChildrenMountedProp)
 
   const isAdapted = useAdaptIsActive(adaptScope)
 

@@ -4,6 +4,8 @@ export default {
   'menu.label': 'Menu',
   'dialog.close': 'Dialog Close',
   'select.valueSeparator': ', ',
+  'popover.close': 'Dismiss popover',
+  'sheet.close': 'Dismiss sheet',
   'sheet.handle': 'Adjust sheet position',
   'slider.minimum': 'Minimum',
   'slider.maximum': 'Maximum',

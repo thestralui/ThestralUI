@@ -76,9 +76,9 @@ export type PopperProps = {
      */
     placement?: Placement;
     /**
-     * Shifts content horizontally to stay within viewport.
+     * Shifts content along either axis to stay within the viewport.
      * Pass an object to override shift options (mainAxis, crossAxis, padding, etc).
-     * Defaults: { mainAxis: true, crossAxis: false, padding: 10 }
+     * Defaults: { mainAxis: true, crossAxis: true, padding: 10 }
      * @see https://floating-ui.com/docs/shift
      */
     stayInFrame?: ShiftProps | boolean;

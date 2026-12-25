@@ -4,6 +4,8 @@ declare const _default: {
     'menu.label': string;
     'dialog.close': string;
     'select.valueSeparator': string;
+    'popover.close': string;
+    'sheet.close': string;
     'sheet.handle': string;
     'slider.minimum': string;
     'slider.maximum': string;

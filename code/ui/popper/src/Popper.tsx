@@ -268,9 +268,8 @@ function thestraluiAutoUpdate(
     sizeObserver = new ResizeObserver((entries) => {
       const size = entries.at(-1)?.contentRect
       if (!size) return
-      // Lazy content may have been hidden during both initial measurements.
       const changed =
-        !lastSize || size.width !== lastSize.width || size.height !== lastSize.height
+        lastSize && (size.width !== lastSize.width || size.height !== lastSize.height)
       lastSize = size
       if (changed) update()
     })
