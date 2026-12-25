@@ -1,4 +1,8 @@
-import type { ThestralUIEventDetails, ViewProps } from '@thestralui/core'
+import type {
+  ThestralUIElement,
+  ThestralUIEventDetails,
+  ViewProps,
+} from '@thestralui/core'
 import {
   createStyledContext,
   createStyledHOC,
@@ -162,6 +166,24 @@ const FormComponent = createStyledHOC(
   ) {
     const registryRef = React.useRef(new Map<string, FormFieldRegistration>())
     const formElementRef = React.useRef<HTMLFormElement | null>(null)
+    const composedRef = React.useMemo(() => {
+      // Styled hosts report detach as null. Forward a React 19 callback's
+      // disposer instead of calling that callback again with a null host.
+      let dispose: (() => void) | undefined
+      return (node: ThestralUIElement | null) => {
+        formElementRef.current = isWeb && node instanceof HTMLFormElement ? node : null
+        if (typeof forwardedRef === 'function') {
+          if (node === null && dispose) {
+            const cleanup = dispose
+            dispose = undefined
+            cleanup()
+          } else {
+            const result = forwardedRef(node)
+            dispose = typeof result === 'function' ? result : undefined
+          }
+        } else if (forwardedRef) forwardedRef.current = node
+      }
+    }, [forwardedRef])
     const submittedRef = React.useRef<number | null>(null)
     const [settled, setSettled] = React.useState(0)
     const submitAttemptedRef = React.useRef(false)
@@ -365,14 +387,7 @@ const FormComponent = createStyledHOC(
         <FormProvider scope={scope} onSubmit={requestSubmit}>
           <FormFrame
             {...(props as any)}
-            ref={(element: any) => {
-              formElementRef.current = element
-              if (typeof forwardedRef === 'function') {
-                forwardedRef(element)
-              } else if (forwardedRef) {
-                forwardedRef.current = element
-              }
-            }}
+            ref={composedRef}
             noValidate
             onSubmit={(event: any) => {
               event.preventDefault()
