@@ -10,6 +10,9 @@ import {
 import { PortalProvider } from '@thestralui/portal'
 import { ScrollView } from '@thestralui/scroll-view'
 import {
+  Children,
+  isValidElement,
+  type ReactNode,
   useContext,
   useEffect,
   useId,
@@ -40,6 +43,24 @@ export function SystemPresentation(props: SystemPresentationProps) {
   // any children in the presenting window.
   if (!controlHost(presentations[props.kind].name)) return null
   return <MountedPresentation {...props} />
+}
+
+// A vertical list needs the bounded native viewport. A surrounding
+// ScrollView would give its virtualized rows an unbounded layout instead.
+function ownsVerticalScroll(children: ReactNode): boolean {
+  return Children.toArray(children).some((child) => {
+    if (!isValidElement<{ children?: ReactNode; horizontal?: boolean }>(child))
+      return false
+    const type = child.type as { displayName?: string; name?: string }
+    const name = type.displayName || type.name || ''
+    if (
+      /^(?:VirtualizedList|FlatList|SectionList|FlashList|FastList|(?:Sheet)?ScrollView)$/.test(
+        name
+      )
+    )
+      return !child.props.horizontal
+    return ownsVerticalScroll(child.props.children)
+  })
 }
 
 function MountedPresentation({
@@ -80,6 +101,7 @@ function MountedPresentation({
   const portalId = useId()
   const parent = useConfiguration()
   const overlayRoot = useRef<ThestralUIElement>(null)
+  const [intrinsicWidth, setIntrinsicWidth] = useState(0)
   const [measuredWidth, setMeasuredWidth] = useState(0)
   const [viewport, setViewport] = useState<{ width: number; height: number }>()
   const [measuredHeight, setMeasuredHeight] = useState<number>()
@@ -136,8 +158,21 @@ function MountedPresentation({
   // Host overlays next to the scroll view, inside the reparented React
   // body. They must neither contribute to fit height nor escape the window.
   const body =
-    android || kind === 'sheet' ? (
+    android ||
+    (kind === 'sheet' && !snapPoints?.some((point) => point.type === 'fit')) ? (
       children
+    ) : ownsVerticalScroll(children) ? (
+      <View
+        flex={1}
+        padding={kind === 'dialog' ? 20 : undefined}
+        onLayout={(event) => {
+          const { width, height } = event.nativeEvent.layout
+          setMeasuredWidth(width)
+          setMeasuredHeight(height)
+        }}
+      >
+        {children}
+      </View>
     ) : (
       <ScrollView
         keyboardShouldPersistTaps="handled"
@@ -149,7 +184,17 @@ function MountedPresentation({
           setMeasuredHeight(nextHeight)
         }}
       >
-        {children}
+        {kind === 'popover' ? (
+          <View
+            alignSelf="flex-start"
+            maxWidth="100%"
+            onLayout={(event) => setIntrinsicWidth(event.nativeEvent.layout.width)}
+          >
+            {children}
+          </View>
+        ) : (
+          children
+        )}
       </ScrollView>
     )
   const contents = (
@@ -204,7 +249,7 @@ function MountedPresentation({
           prefersFormSheet={kind === 'dialog'}
           skipNextAnimation={kind === 'sheet' && open && !!entry?.skipNextAnimation}
           appearance={kind === 'dialog' ? scheme : undefined}
-          fitWidth={measuredWidth}
+          fitWidth={(kind === 'popover' && intrinsicWidth) || measuredWidth}
           showsGrabber={showsGrabber}
           dismissOnOverlayPress={dismissOnOverlayPress}
           open={open && !waitingForBody && (!needsAnchor || anchorTag !== undefined)}

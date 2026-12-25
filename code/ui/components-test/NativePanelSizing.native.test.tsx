@@ -74,3 +74,60 @@ test('a fitted native dialog waits for an actual body height before opening', as
   await act(async () => scroll()[0].props.onContentSizeChange(350, 210))
   expect(host().props).toMatchObject({ open: true, fitHeight: 210 })
 })
+
+test('a native popover measures intrinsic width independently from scroll extent', async () => {
+  await mount(
+    <SystemPresentation kind="popover" anchorID="save" open onOpenChange={vi.fn()}>
+      <View width={167} />
+    </SystemPresentation>
+  )
+  await act(async () => scroll()[0].props.onContentSizeChange(960, 240))
+  const natural = scroll()[0].find(
+    (n) =>
+      typeof n.type === 'string' &&
+      n.props.onLayout &&
+      Object.assign({}, ...[n.props.style].flat(Infinity)).alignSelf === 'flex-start'
+  )
+  await act(async () =>
+    natural.props.onLayout({ nativeEvent: { layout: { width: 167, height: 240 } } })
+  )
+  expect(host().props.fitWidth).toBe(167)
+})
+test('an existing virtualized list keeps ownership of native vertical scrolling', async () => {
+  function VirtualizedList() {
+    return <View testID="list" />
+  }
+  await mount(
+    <SystemPresentation kind="dialog" open onOpenChange={vi.fn()}>
+      <View>
+        <VirtualizedList />
+      </View>
+    </SystemPresentation>
+  )
+  expect(item('list')).toBeDefined()
+  expect(scroll()).toHaveLength(0)
+})
+test('fit sheets with static content provide a bounded vertical scroll viewport', async () => {
+  await mount(
+    <Sheet native open snapPointsMode="fit">
+      <Sheet.Container>
+        <View height={1800} testID="body" />
+      </Sheet.Container>
+    </Sheet>
+  )
+  expect(scroll()).toHaveLength(1)
+  expect(item('body')).toBeDefined()
+})
+test('a system popover does not pass app entry and exit transitions into its body', async () => {
+  await mount(
+    <Popover native open anchorID="save">
+      <Popover.Content testID="panel" transition="100ms" lazyMount>
+        <View />
+      </Popover.Content>
+    </Popover>
+  )
+  const panel = host().findAll((n) => n.props.testID === 'panel')
+  expect(panel.some((n) => n.props.transition === '100ms' || n.props.lazyMount)).toBe(
+    false
+  )
+})

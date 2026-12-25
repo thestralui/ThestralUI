@@ -595,6 +595,15 @@ export const PopoverContent = createStyledHOC(
         )
     }, [ignored])
 
+    if (!isWeb && context.native && !context.breakpointActive) {
+      // The system owns the presentation transition. Keep the inner frame
+      // fully visible through entry, dismissal and interactive cancellation.
+      for (const key of Object.keys(contentImplProps)) {
+        if (/^(?:transition|lazyMount|enterStyle|exitStyle)$|^(?:enter|exit):/.test(key))
+          Reflect.deleteProperty(contentImplProps, key)
+      }
+    }
+
     if (
       !isWeb &&
       context.native &&
