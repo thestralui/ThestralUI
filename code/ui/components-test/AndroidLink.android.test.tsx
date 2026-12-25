@@ -69,6 +69,8 @@ test('the Android reader opens a telephone link once and leaves other actions in
   const phone = () => page.getByTestId('phone').props
   expect(sheet.flatten(phone().style)).toMatchObject({
     minHeight: 48,
+    paddingTop: 14,
+    paddingBottom: 14,
     fontSize: 16,
     textDecorationLine: 'underline',
   })

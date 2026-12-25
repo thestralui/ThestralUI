@@ -15,7 +15,7 @@ export declare function useCountStyle(size: keyof typeof sizes): {
     readonly label: {
         readonly fontSize: number;
         readonly fontWeight: '500';
-        readonly lineHeight: number;
+        readonly lineHeight: `${number}px`;
         readonly includeFontPadding: false;
         readonly color: "#601410" | "#ffffff";
     };

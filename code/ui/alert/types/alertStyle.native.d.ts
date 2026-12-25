@@ -12,12 +12,12 @@ export declare function useAlertStyle(size: AlertSize, variant: AlertVariant): {
         readonly color: "#1c1c1e" | "#f2f2f7";
         readonly fontWeight: "500" | "600";
         readonly fontSize: number;
-        readonly lineHeight: number;
+        readonly lineHeight: `${number}px`;
     };
     readonly description: {
         readonly color: "#3a3a3c" | "#d1d1d6";
         readonly fontSize: number;
-        readonly lineHeight: number;
+        readonly lineHeight: `${number}px`;
     };
     readonly content: {
         readonly gap: 8;

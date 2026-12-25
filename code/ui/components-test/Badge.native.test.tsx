@@ -74,7 +74,11 @@ test('exposes the full native count and distinguishes named and decorative dots'
     minHeight: 18,
     backgroundColor: '#ff383c',
   })
-  expect(style(label('count'))).toMatchObject({ color: '#ffffff', fontSize: 13 })
+  expect(style(label('count'))).toMatchObject({
+    color: '#ffffff',
+    fontSize: 13,
+    lineHeight: 18,
+  })
   expect(label('count').children).toEqual(['99+'])
   expect(host('localized-count').props.accessibilityLabel).toBe('125')
   expect(label('localized-count').children).toEqual(['Plus de 99'])

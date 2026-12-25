@@ -26,7 +26,7 @@ export function useCountStyle(size: keyof typeof sizes) {
     label: {
       fontSize: (isAndroid ? 11 : 13) + sizes[size],
       fontWeight: '500',
-      lineHeight: diameter,
+      lineHeight: `${diameter}px`,
       includeFontPadding: false,
       color: isAndroid && dark ? '#601410' : '#ffffff',
     },

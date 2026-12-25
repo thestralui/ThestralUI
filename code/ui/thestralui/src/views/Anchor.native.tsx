@@ -23,9 +23,7 @@ const AnchorFrame = styled(SizableText, {
   ...nativeControlTarget.minimumFrame,
   size: Platform.OS === 'android' ? 16 : 17,
   textDecorationLine: 'underline',
-  ...(Platform.OS === 'android'
-    ? { textAlignVertical: 'center' }
-    : { paddingVertical: 12 }),
+  paddingVertical: Platform.OS === 'android' ? 14 : 12,
   className: 'tm-anchor',
   render: 'a',
   role: 'link',

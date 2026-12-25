@@ -5,7 +5,7 @@ const headings: Record<string, number> = { xs: 17, sm: 18, md: 20, lg: 22, xl: 2
 export function emptyTitle(size: ResolvedSizing) {
   const fontSize = headings[size.name]
   return fontSize
-    ? { fontSize, lineHeight: fontSize + 6 }
+    ? { fontSize, lineHeight: `${fontSize + 6}px` }
     : { fontSize: size.fontSize, lineHeight: size.lineHeight }
 }
 

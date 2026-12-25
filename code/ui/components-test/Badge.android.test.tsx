@@ -20,5 +20,6 @@ test('a dark count pairs a compact Material error surface with on-error ink', ()
   expect(Object.assign({}, ...[label.props.style].flat(Infinity))).toMatchObject({
     color: '#601410',
     fontSize: 11,
+    lineHeight: 16,
   })
 })

@@ -1,7 +1,7 @@
 import { type ResolvedSizing } from '@thestralui/core';
 export declare function emptyTitle(size: ResolvedSizing): {
     fontSize: number;
-    lineHeight: number;
+    lineHeight: string;
 } | {
     fontSize: string;
     lineHeight: string;
