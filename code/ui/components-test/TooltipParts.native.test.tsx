@@ -1,6 +1,6 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { Tooltip } from '@thestralui/tooltip'
+import { Tooltip } from '../tooltip/src/Tooltip.native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { ReactNode } from 'react'
