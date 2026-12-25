@@ -40,7 +40,7 @@ export declare const Input: import("@thestralui/core").ThestralUIComponent<impor
     }) => void;
     textContentType?: import("@thestralui/input").InputTextContentType;
 }, import("@thestralui/core").StackStyleBase & import("@thestralui/core").TextStylePropsBase, {
-    size?: "lg" | "md" | "sm" | "xl" | "xs" | boolean | undefined;
+    size?: InputSize | undefined;
 }, {
     readonly isInput: true;
 } & import("@thestralui/core").StaticConfigPublic>;
@@ -84,7 +84,7 @@ export declare const TextArea: import("@thestralui/core").ThestralUIComponent<im
     }) => void;
     textContentType?: import("@thestralui/input").InputTextContentType;
 }, import("@thestralui/core").StackStyleBase & import("@thestralui/core").TextStylePropsBase, {
-    size?: "lg" | "md" | "sm" | "xl" | "xs" | boolean | undefined;
+    size?: InputSize | undefined;
 }, {
     readonly isInput: true;
 } & import("@thestralui/core").StaticConfigPublic>;

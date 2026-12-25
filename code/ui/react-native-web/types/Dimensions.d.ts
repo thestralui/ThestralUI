@@ -10,13 +10,14 @@ type DimensionsValue = {
 };
 type DimensionKey = 'window' | 'screen';
 type DimensionEventListenerType = 'change';
+type Listener = (value: DimensionsValue) => void;
 export declare const Dimensions: {
-    get(dimension: DimensionKey): DisplayMetrics;
+    get(dimension: DimensionKey, owner?: Window | undefined): DisplayMetrics;
     set(initialDimensions: DimensionsValue | null): void;
-    addEventListener(type: DimensionEventListenerType, handler: (dimensionsValue: DimensionsValue) => void): {
+    addEventListener(type: DimensionEventListenerType, handler: Listener, owner?: Window | undefined): {
         remove: () => void;
     };
-    removeEventListener(type: DimensionEventListenerType, handler: (dimensionsValue: DimensionsValue) => void): void;
+    removeEventListener(_type: DimensionEventListenerType, handler: Listener, owner?: Window | undefined): void;
 };
 export {};
 //# sourceMappingURL=Dimensions.d.ts.map

@@ -49,8 +49,7 @@ type StaticCSS = {
     byKey: Map<string, string>;
 };
 export type GetCSSState = {
-    /** index into the sorted rule list that `sinceLastCall` slices from */
-    lastIndex: number;
+    emitted?: Set<string>;
     static: StaticCSS | null;
 };
 /**

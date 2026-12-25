@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-interface SlotProps {
+import type { ViewNonStyleProps } from './View.js';
+interface SlotProps extends ViewNonStyleProps {
     children: ReactNode;
 }
 export declare const Slot: import("react").NamedExoticComponent<SlotProps & import("@thestralui/compose-refs").RefProp<any>>;

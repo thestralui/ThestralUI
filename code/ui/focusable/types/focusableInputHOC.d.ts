@@ -1,4 +1,4 @@
-import type { MutableRefObject } from 'react';
+import React from 'react';
 type FocusableProps = {
     id?: string;
     onChangeText?: (val: string) => void;
@@ -8,7 +8,7 @@ type FocusableProps = {
 export declare function useFocusable({ isInput, props, ref, }: {
     isInput?: boolean;
     props: FocusableProps;
-    ref?: MutableRefObject<any>;
+    ref?: React.Ref<any>;
 }): {
     ref: (node: any) => void;
     onChangeText: (value: string) => void;

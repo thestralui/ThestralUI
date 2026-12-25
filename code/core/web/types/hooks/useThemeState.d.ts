@@ -3,6 +3,9 @@ import type { ThemeScope, ThemeState, UseThemeWithStateProps } from '../types.js
 export { forceUpdateThemes } from './themeRegistry.js';
 type ID = string;
 export declare const ThemeStateContext: import("react").Context<string | ThemeScope | ThemeState>;
+export declare const NativeRenderTheme: import("react").Context<{
+    snapshot?: ThemeState;
+} | null>;
 type WebThemeScope = ThemeScope & {
     subscribe?: (notify: () => void) => () => void;
 };

@@ -34,5 +34,5 @@ export declare function hasValidSelection(domEvent: any): boolean;
  * Events are only valid if the primary button was used without specific modifier keys.
  */
 export declare function isPrimaryPointerDown(domEvent: any): boolean;
-export declare function isSelectionValid(): boolean;
+export declare function isSelectionValid(doc?: Document): boolean;
 //# sourceMappingURL=utils.d.ts.map

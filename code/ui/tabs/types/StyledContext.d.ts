@@ -1,5 +1,6 @@
 import type { TabsProps } from './Tabs.js';
 export type TabsContextValue = {
+    rootScope?: string;
     baseId: string;
     native?: boolean;
     value?: string;

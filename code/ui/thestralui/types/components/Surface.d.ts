@@ -23,5 +23,5 @@ export declare const Surface: import("react").ForwardRefExoticComponent<Omit<imp
     level?: 1 | 2 | 3 | 4;
     /** add the default component radius without depending on config shorthands. */
     rounded?: boolean;
-} & import("react").RefAttributes<any>>;
+} & import("react").RefAttributes<import("@thestralui/core").ThestralUIElement>>;
 //# sourceMappingURL=Surface.d.ts.map

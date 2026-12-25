@@ -52,6 +52,7 @@ export declare const Tabs: import("@thestralui/core").Combined<import("@thestral
 }, import("@thestralui/core").StackStyleBase, {
     size?: TabsSize | undefined;
 }, import("@thestralui/core").StaticConfigPublic>, {
+    Frame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>;
     List: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeGroup" | keyof import("@thestralui/group").GroupExtraProps> & import("@thestralui/group").GroupExtraProps & {
         __scopeGroup?: import("@thestralui/create-context").Scope;
     }, "__scopeTabs" | "disabled" | "loop"> & {

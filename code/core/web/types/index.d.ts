@@ -11,7 +11,7 @@ export { formatDiagnostic } from './helpers/formatDiagnostic.js';
 export { getStyleStaticConfig, getSplitStyles, isValidStyleKey, } from './helpers/getSplitStyles.js';
 export { setNativeStyleEngine, getNativeStyleEngine, setNativeStyleEngineFlushListener, flushNativeStyleLinks, updateNativeStyleScope, removeNativeStyleScope, type NativeStyleEngine, type NativeStyleEngineSlots, type NativeViewStateUpdate, } from './helpers/nativeStyleEngine.js';
 export { autoVariables, getAutoVariableCSS, getMutatedAutoVariableCSS, mutatedAutoVariables, } from './helpers/registerCSSVariable.js';
-export { insertStyleRules } from './helpers/insertStyleRule.js';
+export { insertStyleRules, withCSSRequest } from './helpers/insertStyleRule.js';
 export { isThestralUIComponent } from './helpers/isThestralUIComponent.js';
 export { isThestralUIElement } from './helpers/isThestralUIElement.js';
 export { useHighContrast } from './hooks/useHighContrast.js';

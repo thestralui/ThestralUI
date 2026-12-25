@@ -1,11 +1,11 @@
 import type { DialogProps } from '@thestralui/dialog';
 import * as React from 'react';
 /**
- * With `native`, the dialog is the platform's own alert: the children are never
- * rendered, they are read for their title, description and buttons and handed
- * to `Alert.alert`, and only the trigger stays in the tree.
+ * Pass statically readable titles and buttons to Alert.alert. Opaque content
+ * falls through to a native dialog so React can render the translation.
  */
 export declare const useNativeAlertDialog: (props: DialogProps & {
     native?: boolean;
+    onOpenChange: (open: boolean) => void;
 }) => React.ReactElement | null;
 //# sourceMappingURL=useNativeAlertDialog.native.d.ts.map

@@ -14,10 +14,12 @@ export type LinearGradientPoint = {
 } | NativeLinearGradientPoint;
 export type LinearGradientProps = Omit<React.ComponentProps<typeof View>, 'start' | 'end'> & {
     colors: readonly string[];
+    initialWidth?: number;
+    initialHeight?: number;
     locations?: readonly number[] | null;
     start?: LinearGradientPoint | null;
     end?: LinearGradientPoint | null;
 };
-export declare function LinearGradient({ colors, locations, start, end, ...props }: LinearGradientProps): React.JSX.Element;
+export declare function LinearGradient({ colors, locations, start, end, initialWidth, initialHeight, ...props }: LinearGradientProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=linear-gradient.d.ts.map

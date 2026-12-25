@@ -4,4 +4,5 @@
  */
 export declare const useRepositionOnNative: (_update: () => void, _passThrough: boolean | undefined) => void;
 export { useFloating } from '@thestralui/floating';
+export declare const getAnchorPressProps: (_props: unknown, _select: () => void) => object | undefined;
 //# sourceMappingURL=useRepositionOnNative.d.ts.map

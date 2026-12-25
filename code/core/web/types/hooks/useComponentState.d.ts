@@ -27,6 +27,6 @@ type UseComponentStateResult = {
     platformPseudo: boolean;
     finalizeStyleFlags(hasEnterStyle: boolean, hasPlatformPseudo: boolean): any;
 };
-export declare const useComponentState: (props: ViewProps | TextProps | Record<string, any>, animationDriver: ComponentContextI['animationDriver'], staticConfig: StaticConfig, config: ThestralUIInternalConfig) => UseComponentStateResult;
+export declare const useComponentState: (props: ViewProps | TextProps | Record<string, any>, animationDriver: ComponentContextI['animationDriver'], staticConfig: StaticConfig, _config: ThestralUIInternalConfig, hasAnimationProp: boolean) => UseComponentStateResult;
 export {};
 //# sourceMappingURL=useComponentState.d.ts.map

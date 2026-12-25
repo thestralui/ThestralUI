@@ -1,22 +1,13 @@
 import type { CreateTokens, Variable } from './types.js';
 export declare function createTokens<T extends CreateTokens>(tokens: T): MakeTokens<T>;
-type NormalizeTokens<A, Type = A[keyof A]> = {
-    [Key in keyof A as Key extends number ? `${Key}` : Key]: Variable<Type>;
+type NormalizeTokens<A> = {
+    [Key in keyof A as Key extends number ? `${Key}` : Key]: A[Key] extends Variable ? A[Key] : Variable<A[Key] extends {
+        needsPx: boolean;
+        val: infer V;
+    } ? V : A[Key]>;
 };
-type MakeTokens<T extends CreateTokens> = T extends {
-    color?: infer E;
-    space?: infer F;
-    size?: infer G;
-    radius?: infer H;
-    zIndex?: infer J;
-} ? {
-    color: NormalizeTokens<E, string>;
-    space: NormalizeTokens<F, number>;
-    size: NormalizeTokens<G, number>;
-    radius: NormalizeTokens<H, number>;
-    zIndex: NormalizeTokens<J, number>;
-} & Omit<{
-    [key in keyof T]: NormalizeTokens<T[key]>;
-}, 'color' | 'space' | 'size' | 'radius' | 'zIndex'> : never;
+type MakeTokens<T extends CreateTokens> = {
+    [Key in keyof T]: NormalizeTokens<T[Key]>;
+};
 export {};
 //# sourceMappingURL=createTokens.d.ts.map
