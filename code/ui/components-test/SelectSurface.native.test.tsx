@@ -182,3 +182,26 @@ test('an adapted native list scrolls independently without floating card constra
     ).length
   ).toBeGreaterThan(0)
 })
+test('closing the adapted list restores screen-reader focus to its trigger', async () => {
+  const panel = (open: boolean) => (
+    <Select open={open}>
+      <Select.Trigger testID="toggle" />
+      <Adapt when>
+        <View>
+          <Adapt.Contents />
+        </View>
+      </Adapt>
+      <Select.Content>
+        <Select.Viewport>
+          <Select.Item value="a">One</Select.Item>
+        </Select.Viewport>
+      </Select.Content>
+    </Select>
+  )
+  await mount(panel(true))
+  await mount(panel(false))
+  expect(focus).toHaveBeenCalledWith(
+    expect.objectContaining({ testID: 'toggle' }),
+    'focus'
+  )
+})

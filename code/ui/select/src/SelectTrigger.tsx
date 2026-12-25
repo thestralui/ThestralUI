@@ -15,6 +15,7 @@ import * as React from 'react'
 
 import { useSelectContext, useSelectItemParentContext } from './context'
 import { isWeb } from './constants'
+import { useSelectFocusReturn } from './useSelectFocusReturn'
 import type { SelectOpenChangeDetails, SelectScopedProps } from './types'
 
 const TRIGGER_NAME = 'SelectTrigger'
@@ -42,8 +43,10 @@ export const SelectTrigger = createStyledHOC(
     const [button, setButton] = React.useState<React.ComponentRef<
       typeof SelectTriggerFrame
     > | null>(null)
+    const recovery = useSelectFocusReturn(context.open)
     const composedRefs = useComposedRefs(
       forwardedRef,
+      recovery,
       context.floatingContext?.refs.setReference as any,
       isWeb ? setButton : undefined
     )
