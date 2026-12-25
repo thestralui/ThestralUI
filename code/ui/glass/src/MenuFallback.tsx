@@ -106,6 +106,13 @@ function MenuFallbackContent({
       })}
       {enabled && open && button.menu && (
         <DrawnMenu
+          direction={
+            button.direction === 'rtl'
+              ? 'rtl'
+              : button.direction === 'ltr'
+                ? 'ltr'
+                : undefined
+          }
           anchorID={anchorID}
           label={button.accessibilityLabel ?? button['aria-label'] ?? button.title}
           items={button.menu}

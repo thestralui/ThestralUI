@@ -229,12 +229,14 @@ function DrawnMenuContent({
   onCommit,
   commitLabel,
   anchorID,
+  direction,
   label,
 }: Omit<MenuProps, 'onDismiss'> & {
   onDismiss: (selected: boolean) => void
   header?: ReactNode
   onCommit?: () => void
   commitLabel?: string
+  direction?: 'ltr' | 'rtl'
   anchorID: string
   label?: string
 }) {
@@ -272,6 +274,7 @@ function DrawnMenuContent({
       <Popover.Content aria-label={label} onAccessibilityEscape={() => dismiss()}>
         <ScrollView
           role="menu"
+          direction={direction}
           flexGrow={0}
           flexShrink={1}
           keyboardShouldPersistTaps="handled"

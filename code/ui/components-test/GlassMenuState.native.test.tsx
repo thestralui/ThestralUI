@@ -149,3 +149,28 @@ test('a reinserted submenu starts closed', async () => {
   await update({ menu })
   expect(item('sub').props.accessibilityState?.expanded).toBe(false)
 })
+
+test('the drawn menu inherits a trigger-specific RTL override', async () => {
+  const { find, style } = await drawn({ direction: 'rtl' })
+  const list = find('ScrollView').find((n) => n.props.role === 'menu')!
+  expect(style(list).direction ?? list.props.direction ?? list.props.dir).toBe('rtl')
+})
+
+test('inherited RTL is used to fit distinct logical glass corners', async () => {
+  scene = await loadSameStyle({}, 'light', 'regular', async (Glass) => {
+    const { DirectionProvider } = await import('@thestralui/use-direction')
+    return (
+      <DirectionProvider dir="rtl">
+        <Glass testID="corners" borderTopStartRadius={16} borderEndEndRadius={8} />
+      </DirectionProvider>
+    )
+  })
+  const host = item('corners')
+  await act(async () =>
+    host.props.onLayout({ nativeEvent: { layout: { width: 120, height: 60 } } })
+  )
+  expect(scene.style(host)).toMatchObject({
+    borderTopRightRadius: 16,
+    borderBottomLeftRadius: 8,
+  })
+})
