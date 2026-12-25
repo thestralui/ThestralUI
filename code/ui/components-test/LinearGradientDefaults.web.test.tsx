@@ -11,7 +11,9 @@ test('a gradient keeps the outline of a focused child outside its rounded fill',
   const page = render(
     <ThestralUIProvider config={config}>
       <LinearGradient data-testid="frame" borderRadius={12}>
-        <button style={{ outline: '2px solid', outlineOffset: 2 }}>Choose</button>
+        <button type="button" style={{ outline: '2px solid', outlineOffset: 2 }}>
+          Choose
+        </button>
       </LinearGradient>
     </ThestralUIProvider>
   )
