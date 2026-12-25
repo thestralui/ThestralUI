@@ -10,6 +10,7 @@ import {
   type ClauseIdentityHandler,
 } from '@thestralui/style-grammar/runtime'
 import { getSetting } from '../config'
+import { getAuthoredThemeScheme, copyAuthoredThemeScheme } from './themes'
 import { createVariable, isVariable } from '../createVariable'
 import { getConfigRevisionState, type ConfigRevisionState } from './grammarConfig'
 import { themeUpdateStateKey, type ThemeUpdateLayerInfo } from './themeUpdateState'
@@ -566,8 +567,12 @@ const addFlatValue = (
   }
 
   const { base, clauses } = parsed
+  // The grammar hands back text, including numeric payloads. A bare token
+  // reference retains lookup semantics outside a conditional expression.
+  const payloadValue = (value: string) =>
+    clauses && /^[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)$/.test(value) ? Number(value) : value
   if (base !== null) {
-    out.values[key] = base
+    out.values[key] = payloadValue(base)
   }
 
   if (!clauses) return
@@ -605,9 +610,9 @@ const addFlatValue = (
 
     if (!applies) continue
     if (themeName === undefined) {
-      out.values[key] = payload
+      out.values[key] = payloadValue(payload)
     } else {
-      ;((out.themes ||= {})[themeName] ||= {})[key] = payload
+      ;((out.themes ||= {})[themeName] ||= {})[key] = payloadValue(payload)
     }
   }
 }
@@ -707,7 +712,9 @@ export function getMergedInlineTheme(
 ): Record<string, Variable> {
   const generation = getConfigRevisionState(conf)
   const name = themeName || 'light'
-  const activeScheme = name === 'dark' || name.startsWith('dark_') ? 'dark' : 'light'
+  const activeScheme =
+    getAuthoredThemeScheme(parentTheme) ??
+    (name === 'dark' || name.startsWith('dark_') ? 'dark' : 'light')
 
   const bucketNames = getThemedBucketNames(inline.themes)
   let matched: string[] | undefined
@@ -796,8 +803,26 @@ export function getMergedInlineTheme(
     pairs: { ...existingInfo?.pairs },
   }
 
-  const merged: Record<string, Variable> = { ...parentTheme }
+  const merged: Record<string, Variable> = copyAuthoredThemeScheme(
+    { ...parentTheme },
+    parentTheme
+  )
   let didOverride = false
+
+  // An opposite-only patch still invalidates any optimized color pair
+  // inherited from the parent, even when the current value is unchanged.
+  for (const key of Object.keys(opposite)) {
+    if (
+      keySet.has(key) &&
+      !dropped?.has(key) &&
+      opposite[key] != null &&
+      effective[key] == null
+    ) {
+      didOverride = true
+      info.overridden.add(key)
+      delete info.pairs[key]
+    }
+  }
 
   for (const key of Object.keys(effective).sort()) {
     if (dropped?.has(key)) continue
@@ -825,6 +850,7 @@ export function getMergedInlineTheme(
     const isLiteral = (v: unknown) =>
       (typeof v === 'string' &&
         !(v in effective) &&
+        !(v in opposite) &&
         !(v in parentTheme) &&
         !findVariableToken(conf.tokensParsed, v)) ||
       typeof v === 'number'

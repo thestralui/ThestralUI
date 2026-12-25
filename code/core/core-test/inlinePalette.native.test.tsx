@@ -5,6 +5,7 @@ import {
   getMergedInlineTheme,
 } from '../web/src/helpers/variables'
 import { setAuthoredThemeScheme } from '../web/src/helpers/themes'
+import { themeUpdateStateKey } from '../web/src/helpers/themeUpdateState'
 const colors = { color: '#111', source: '#abb', width: 4 }
 const config = createThestralUI({
   tokens: { size: { '8': 80 } },
@@ -43,4 +44,19 @@ test('raw platform colors keep their identity and distinct cache keys', () => {
 test('a dropped key cannot shadow a configured token or create a cycle', () => {
   expect(apply({ width: '8', '8': 999 }).width.val).toBe(80)
   expect(apply({ color: 'unknown', unknown: 'color' }).color.val).toBe('unknown')
+})
+test('numeric payloads of conditional clauses remain native numbers', () => {
+  expect(apply({ width: '4 light:8 dark:9' }).width.val).toBe(8)
+  expect(apply({ width: '4 light:8 dark:9' }, 'dark').width.val).toBe(9)
+})
+test('an authored appearance wins over a conflicting name prefix', () => {
+  expect(apply({ color: 'light:#123 dark:#456' }, 'light_night').color.val).toBe('#456')
+})
+test('an opposite-only override cannot reuse an outer dynamic pair', () => {
+  const parent = apply({ color: 'light:#111 dark:#222' })
+  const next = apply({ color: 'dark:source' }, 'light', parent)
+  expect(next.color.val).toBe('#111')
+  expect((next as any)[themeUpdateStateKey]?.pairs.color).toBeUndefined()
+  const ref = apply({ color: 'light:#123 dark:source', source: 'dark:#abc' })
+  expect((ref as any)[themeUpdateStateKey]?.pairs.color).toBeUndefined()
 })
