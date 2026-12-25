@@ -56,7 +56,8 @@ export const useComponentState = (
   props: ViewProps | TextProps | Record<string, any>,
   animationDriver: ComponentContextI['animationDriver'],
   staticConfig: StaticConfig,
-  config: ThestralUIInternalConfig
+  config: ThestralUIInternalConfig,
+  hasAnimationProp: boolean
 ): UseComponentStateResult => {
   'use no memo'
 
@@ -77,11 +78,6 @@ export const useComponentState = (
     startedUnhydrated: needsHydration && !isHydrated,
     optimizeForFirstRender: isOptimizedForFirstRender(),
   })
-
-  const hasAnimationProp = Boolean(
-    (!isHOC && 'transition' in props) ||
-    (props.style && hasAnimatedStyleValue(props.style))
-  )
 
   const inputStyle = animationDriver?.inputStyle ?? 'css'
   const outputStyle = animationDriver?.outputStyle ?? 'css'
@@ -291,16 +287,6 @@ export const useComponentState = (
     },
   }
   return result
-}
-
-function hasAnimatedStyleValue(style: object) {
-  for (const k in style) {
-    const val = style[k]
-    if (val && typeof val === 'object' && '_animation' in val) {
-      return true
-    }
-  }
-  return false
 }
 
 const isDisabled = (props: any) => {

@@ -242,6 +242,16 @@ if (isWeb && typeof document !== 'undefined') {
   }
 }
 
+function hasAnimatedStyleValue(style: object) {
+  for (const k in style) {
+    const val = style[k]
+    if (val && typeof val === 'object' && '_animation' in val) {
+      return true
+    }
+  }
+  return false
+}
+
 const staticFrame = () => null
 const skipEffect = () => {}
 const useInspectorId =
@@ -298,9 +308,7 @@ export function createComponent<
 
   const { displayName } = staticConfig
 
-  const component = function StyledComponentRenderer(
-    propsInWithRef: ComponentPropTypes & { ref?: React.Ref<Ref> }
-  ) {
+  function useFrameInputs(propsInWithRef: ComponentPropTypes & { ref?: React.Ref<Ref> }) {
     'use no memo'
 
     // read the forwarded ref directly off the incoming props — do NOT clone the
@@ -339,8 +347,97 @@ export function createComponent<
       }
     }
     const styleStaticConfig = resolvedStyleStaticConfig!
-    const styledContextKeys = styleStaticConfig.styledContextKeys
 
+    // set variants through context
+    // order is after default props but before props
+    const { context } = staticConfig
+
+    const styledContextValue: GenericProps | undefined = context
+      ? React.use(context)
+      : undefined
+
+    const componentContext = React.useContext(ComponentContext)
+    // merge both default props and styled context props - ensure order is preserved
+    // merge styled context props over defaults, ensure order is preserved
+    const [nextProps, overrides] = mergeComponentProps(
+      resolvedDefaultProps,
+      styledContextValue,
+      propsIn
+    )
+
+    const props = nextProps as ViewProps | TextProps
+    // Get animation driver - either from animatedBy prop lookup or context/config fallback
+    const animationDriver: AnimationDriverLike | null = (() => {
+      if (props.animatedBy && config) {
+        // check animationDrivers for multi-driver config
+        if (config.animationDrivers) {
+          return (
+            props.animatedBy in config.animationDrivers
+              ? config.animationDrivers[props.animatedBy]
+              : config.animations
+          ) as AnimationDriverLike | null
+        }
+        // single driver config - only 'default' makes sense
+        return props.animatedBy === 'default'
+          ? (config.animations as AnimationDriverLike)
+          : null
+      }
+      return (componentContext.animationDriver ??
+        config?.animations ??
+        null) as AnimationDriverLike | null
+    })()
+
+    const hasAnimationProp = Boolean(
+      (!isHOC && 'transition' in props) ||
+      (props.style && hasAnimatedStyleValue(props.style))
+    )
+    return {
+      propsIn,
+      forwardedRef,
+      props,
+      overrides,
+      styleStaticConfig,
+      componentContext,
+      styledContextValue,
+      animationDriver,
+      hasAnimationProp,
+    }
+  }
+
+  // A driver owns its own hooks. Keep the frame for ordinary updates,
+  // including disabling a transition, and create a fresh hook list on the
+  // first animation or when switching hook implementations.
+  const component = function StyledComponentRenderer(
+    props: Parameters<typeof useFrameInputs>[0]
+  ) {
+    'use no memo'
+    const frame = useFrameInputs(props)
+    const driver = frame.animationDriver?.isStub ? null : frame.animationDriver
+    const presenceHook = driver?.usePresence
+    const animationHook =
+      !isHOC && frame.hasAnimationProp ? driver?.useAnimations : undefined
+    const [hooks, setHooks] = React.useState({ presenceHook, animationHook, key: 0 })
+    const nextHook = hooks.animationHook ? driver?.useAnimations : animationHook
+    if (hooks.presenceHook !== presenceHook || hooks.animationHook !== nextHook) {
+      setHooks({ presenceHook, animationHook: nextHook, key: hooks.key + 1 })
+    }
+    return <Frame key={hooks.key} frame={frame} />
+  }
+
+  function Frame({ frame }: { frame: ReturnType<typeof useFrameInputs> }) {
+    'use no memo'
+    const {
+      propsIn,
+      forwardedRef,
+      styleStaticConfig,
+      componentContext,
+      styledContextValue,
+      animationDriver,
+    } = frame
+    let props = frame.props
+    let overriddenContextProps: GenericProps | null = frame.overrides
+    const { context } = staticConfig
+    const debugProp = propsIn['debug'] as DebugProp
     const internalID = useInspectorId()
     const inspectorTypography = useInspectorTypographyOptions()
 
@@ -372,17 +469,6 @@ export function createComponent<
       }
     }
 
-    // set variants through context
-    // order is after default props but before props
-    const { context } = staticConfig
-    const debugProp = propsIn['debug'] as DebugProp
-
-    const styledContextValue: GenericProps | undefined = context
-      ? React.use(context)
-      : undefined
-    let overriddenContextProps: GenericProps | null = null
-
-    const componentContext = React.useContext(ComponentContext)
     const hasTextAncestor = !!(
       isText &&
       (isWeb
@@ -413,21 +499,6 @@ export function createComponent<
     }
     if (!isProd && process.env.NODE_ENV === 'development' && time)
       time`non-thestralui time (ignore)`
-
-    // React inserts default props after your props for some reason...
-    // order important so we do loops, you can't just spread because JS does weird things
-    let props: ViewProps | TextProps = propsIn
-
-    // merge both default props and styled context props - ensure order is preserved
-    // merge styled context props over defaults, ensure order is preserved
-    const [nextProps, overrides] = mergeComponentProps(
-      resolvedDefaultProps,
-      styledContextValue,
-      propsIn
-    )
-
-    props = nextProps as ViewProps | TextProps
-    overriddenContextProps = overrides
 
     useInspectorEffect(() => {
       if (process.env.NODE_ENV === 'development') {
@@ -500,27 +571,6 @@ export function createComponent<
 
     const groupContextParent = React.useContext(GroupContext)
 
-    // Get animation driver - either from animatedBy prop lookup or context/config fallback
-    const animationDriver: AnimationDriverLike | null = (() => {
-      if (props.animatedBy && config) {
-        // check animationDrivers for multi-driver config
-        if (config.animationDrivers) {
-          return (
-            props.animatedBy in config.animationDrivers
-              ? config.animationDrivers[props.animatedBy]
-              : config.animations
-          ) as AnimationDriverLike | null
-        }
-        // single driver config - only 'default' makes sense
-        return props.animatedBy === 'default'
-          ? (config.animations as AnimationDriverLike)
-          : null
-      }
-      return (componentContext.animationDriver ??
-        config?.animations ??
-        null) as AnimationDriverLike | null
-    })()
-
     const useAnimations = animationDriver?.isStub
       ? undefined
       : (animationDriver?.useAnimations as UseAnimationHook | undefined)
@@ -529,7 +579,8 @@ export function createComponent<
       props,
       animationDriver?.isStub ? null : animationDriver,
       staticConfig,
-      config!
+      config!,
+      frame.hasAnimationProp
     )
 
     const {
@@ -1440,8 +1491,7 @@ export function createComponent<
       }
     }
 
-    // once you set animation prop don't remove it, you can set to undefined/false
-    // reason is animations are heavy - no way around it, and must be run inline here (🙅 loading as a sub-component)
+    // Static frames skip the driver's hooks and animation input entirely.
     let animationStyles: any
     let animatedText =
       process.env.THESTRALUI_TARGET === 'native'
