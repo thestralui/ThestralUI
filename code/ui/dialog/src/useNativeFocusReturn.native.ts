@@ -56,7 +56,8 @@ export function useNativeFocusEnter(
     if (!open) return
     // The title is a separate accessible element. Grouping the entire
     // dialog to name it would make the actions unreachable in VoiceOver.
-    const target = title.current ?? content.current
+    const panel = content.current
+    const target = title.current ?? panel
     if (!target) return
     const event = createChangeEventDetails<'trigger-focus', Event>('trigger-focus')
     beforeFocus?.(event)
@@ -65,5 +66,21 @@ export function useNativeFocusEnter(
         target as React.ComponentRef<typeof View>,
         'focus'
       )
+    return () => blurPanelEditor(panel)
   }, [open, title, content, beforeFocus])
+}
+
+// A retained panel can be hidden without detaching its native editor.
+// Only release focus when the current editor still belongs to this panel.
+function blurPanelEditor(panel: unknown) {
+  if (!panel || !('TextInput' in ReactNative)) return
+  const editor = ReactNative.TextInput?.State?.currentlyFocusedInput?.()
+  let node: unknown = editor
+  while (node && typeof node === 'object') {
+    if (node === panel) {
+      editor?.blur()
+      return
+    }
+    node = 'parentElement' in node ? node.parentElement : null
+  }
 }

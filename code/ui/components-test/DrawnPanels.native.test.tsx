@@ -269,3 +269,37 @@ test('a drawn dialog limits its scrolling viewport to the space above the keyboa
   )
   expect(style(host('window')).paddingBottom).toBe(320)
 })
+test.each(['dialog', 'popover'])(
+  'a retained %s releases only editors belonging to its panel on close',
+  async (kind) => {
+    const ref = createRef<React.ComponentRef<typeof View>>()
+    const scene = (open: boolean) =>
+      kind === 'dialog' ? (
+        <Dialog open={open} keepChildrenMounted>
+          <Dialog.Portal>
+            <Dialog.Content ref={ref} testID="card">
+              <View />
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog>
+      ) : (
+        <Popover open={open} keepChildrenMounted>
+          <Popover.Content ref={ref} testID="card">
+            <View />
+          </Popover.Content>
+        </Popover>
+      )
+    await mount(scene(true))
+    expect(ref.current).toBeTruthy()
+    const blur = vi.fn()
+    focused.current = { id: 'editor', focus: vi.fn(), blur, parentElement: ref.current }
+    await mount(scene(false))
+    expect(blur).toHaveBeenCalledOnce()
+    focused.current = null
+    await mount(scene(true))
+    const outside = vi.fn()
+    focused.current = { id: 'external', focus: vi.fn(), blur: outside, parentElement: {} }
+    await mount(scene(false))
+    expect(outside).not.toHaveBeenCalled()
+  }
+)

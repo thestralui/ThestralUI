@@ -1,3 +1,4 @@
+import * as ReactNative from 'react-native'
 import { createChangeEventDetails, useEvent } from '@thestralui/core'
 import type { FocusScopeProps } from '@thestralui/focus-scope'
 import { useEffect, type RefObject } from 'react'
@@ -30,6 +31,24 @@ export function usePopoverFocus(
         target as React.ComponentRef<typeof View>,
         'focus'
       )
-    return restoreFocus
+    return () => {
+      blurPanelEditor(target)
+      restoreFocus()
+    }
   }, [open, target, beforeFocus, restoreFocus])
+}
+
+// A retained panel can be hidden without detaching its native editor.
+// Only release focus when the current editor still belongs to this panel.
+function blurPanelEditor(panel: unknown) {
+  if (!panel || !('TextInput' in ReactNative)) return
+  const editor = ReactNative.TextInput?.State?.currentlyFocusedInput?.()
+  let node: unknown = editor
+  while (node && typeof node === 'object') {
+    if (node === panel) {
+      editor?.blur()
+      return
+    }
+    node = 'parentElement' in node ? node.parentElement : null
+  }
 }
