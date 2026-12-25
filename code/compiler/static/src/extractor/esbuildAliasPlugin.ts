@@ -20,7 +20,7 @@ export const esbuildAliasPlugin = (config) => {
       if (!alias || !alias.length) {
         return
       }
-      const main = (k, _args) => {
+      const main = (k: string) => {
         const targetPath = config[k].replace(/\/$/, '')
         return {
           path: targetPath,
@@ -28,11 +28,11 @@ export const esbuildAliasPlugin = (config) => {
       }
 
       alias.forEach((k) => {
-        build.onResolve({ filter: new RegExp(`^.*${k}$`) }, (args) => {
-          return main(k, args)
+        build.onResolve({ filter: new RegExp(`^.*${k}$`) }, () => {
+          return main(k)
         })
-        build.onResolve({ filter: new RegExp(`^.*\\/${k}\\/.*$`) }, (args) => {
-          return main(k, args)
+        build.onResolve({ filter: new RegExp(`^.*\\/${k}\\/.*$`) }, () => {
+          return main(k)
         })
       })
     },

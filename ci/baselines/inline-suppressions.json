@@ -1,78 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "8fb11ee523030788659a7f8957158606fde5cb1923d7daa8c4d7b2a94895566d",
-      "path": "code/compiler/loader/src/loader.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `platform: 'web',`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b75d7e9e4db63f9f471b8f8bc89aa1a8cc3d761b3ec7835d6ff2a584cbbed662",
-      "path": "code/compiler/next-plugin/src/withThestralUI.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `if (typeof globalThis['__DEV__'] === 'undefined') {`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "984faf198f8752391e7bb24ac96e4ebad28efc8226df1cfebefca64dceb37539",
-      "path": "code/compiler/next-plugin/src/withThestralUI.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `globalThis['__DEV__'] = dev`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "94209b32b092a25df84da071391dfd2431221b8ee4d86dad650ca32f4d1ae35e",
-      "path": "code/compiler/next-plugin/src/withThestralUI.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `{`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "05af62ca1fdd8c12b52d9d3ff2d8b59ab1fbb41b86f72f1d2ebf134737f6de62",
-      "path": "code/compiler/next-plugin/src/withThestralUI.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `() => lazyPostCSS(dir, getSupportedBrowsers(dir, dev)),`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b7fc4be04c665d6cdcb543d23c8a173cdfba316f3171c947a258f590b6a9af8f",
-      "path": "code/compiler/static-tests/tests/lib/preTest.js",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `process.env.NODE_ENV = 'test'`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "551bcadaf1bfc7b79915f5d17bae3dcc12715cf3b26ed2aa2e9b238520239de4",
-      "path": "code/compiler/static/src/extractor/bundleConfig.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `import { Color, colorLog } from '@thestralui/cli-color'`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bc01a4827c5961ea74fcee4ae57535baf21a152a2dbcc58be9b82e1b8a0e0143",
-      "path": "code/compiler/static/src/extractor/loadThestralUI.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `import { Color, colorLog } from '@thestralui/cli-color'`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a90b45197e9a362fed28502665dd1f07cb4e03b981bd7318a438810089fc12f0",
-      "path": "code/compiler/static/src/helpers/memoize.ts",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The legacy memoization helper accepts several function signatures. Type its callers before removing the file-wide directive.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "8b7d918063bc55b6e8134b72a6eaba93b1f8cb3152fb378b6fff6adbbb0e972a",
       "path": "code/compiler/vite-plugin/test/types/consumer.ts",
       "rule": "@ts-expect-error",
@@ -625,14 +553,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "200ec26b185080d2986a7c37b5e5ff8f6fe534b06b505e4191ea300a2e82b41a",
-      "path": "code/packages/native-ci/src/ios-utils.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `require('@expo/cli/build/src/api/getVersions') as {`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "858024442786ebf7e91c10bce51057ed4889905bc22b61b7990b6ec3cdbb51a6",
       "path": "code/packages/react-native-web-lite/src/AccessibilityInfo/index.tsx",
       "rule": "@ts-ignore",
@@ -902,22 +822,6 @@
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `storeInfo.store = store`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "81f6109f96ae67daa1b108e2095c1d151e2678ca0e847e3e52bd025504d95194",
-      "path": "code/packages/vite-plugin-internal/src/getConfig.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `test: {`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5dd91641fe395263522df3449ded918248116592025ec7dcba0012cccf073ab1",
-      "path": "code/packages/vite-plugin-internal/src/test-setup.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `import * as matchers from 'vitest-axe/matchers'`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
     },
     {
@@ -1494,22 +1398,6 @@
       "rule": "@ts-expect-error",
       "owner": "thestral-ui",
       "reason": "The negative compile-time test intentionally rejects `<Tabs.Tab value=\"one\" activeStyle={{ opacity: 0.5 }} />`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f7d4b14522e97dbf6befb54371f6f2c3ce34e19b77af3cf7ffed706f38dae8ee",
-      "path": "scripts/spawnify.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `outStr.push('${out}')`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "02d186448a5be53d51e59d36a0fa63ba23c92d3fc8976667a31a52a28b5f9d67",
-      "path": "scripts/spawnify.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `errStr.push('${out}')`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
     }
   ]

@@ -16,7 +16,7 @@ import { testColor } from './constants'
 import { baseStyle, nestedStyle } from './extract-spec-constants'
 
 // intentionally non-static for compiler testing
-const nonStaticInt = eval(`10`)
+const nonStaticInt = Number.parseInt('10', 10)
 
 type TestProps = {
   conditional?: boolean

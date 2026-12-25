@@ -1,3 +1,4 @@
+import { compileFunction } from 'node:vm'
 import { transform } from 'esbuild'
 import * as ReactModule from 'react'
 import * as JSXRuntime from 'react/jsx-runtime'
@@ -164,12 +165,9 @@ async function executeCompiled(
     }
     throw new Error(`Unexpected compiled dependency: ${specifier}`)
   }
-  Function(
-    'require',
-    'module',
-    'exports',
-    transformed.code
-  )(localRequire, compiledModule, compiledModule.exports)
+  compileFunction(transformed.code, ['require', 'module', 'exports'], {
+    filename: 'themedFlatten.native.test.tsx.compiled.cjs',
+  })(localRequire, compiledModule, compiledModule.exports)
   return { exports: compiledModule.exports, code: output.code, stats: output.stats }
 }
 
@@ -893,7 +891,9 @@ test('a text with an expression child flattens and gives element children its me
         '@thestralui/core': Core,
         thestralui: Core,
       })[specifier]
-    Function('require', 'module', 'exports', cjs)(localRequire, mod, mod.exports)
+    compileFunction(cjs, ['require', 'module', 'exports'], {
+      filename: 'themedFlatten.native.test.tsx.compiled.cjs',
+    })(localRequire, mod, mod.exports)
     const Test = mod.exports.Test!
     let renderer: ReactTestRenderer
     await act(async () => {

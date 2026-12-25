@@ -1,3 +1,4 @@
+import { compileFunction } from 'node:vm'
 import { transform } from 'esbuild'
 import { createRequire } from 'node:module'
 import * as React from 'react'
@@ -36,11 +37,9 @@ describe('flatten-tests', () => {
     })
     const compiledModule = { exports: {} as Record<string, unknown> }
     const require = createRequire(import.meta.url)
-    new Function('require', 'module', 'exports', executable.code)(
-      require,
-      compiledModule,
-      compiledModule.exports
-    )
+    compileFunction(executable.code, ['require', 'module', 'exports'], {
+      filename: 'flatten.native.test.tsx.compiled.cjs',
+    })(require, compiledModule, compiledModule.exports)
     const Test = compiledModule.exports.Test as React.ComponentType<{
       revision: number
     }>

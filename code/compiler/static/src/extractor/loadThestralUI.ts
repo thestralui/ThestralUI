@@ -1,6 +1,6 @@
+import { compileFunction } from 'node:vm'
 import { basename, dirname, extname, join, relative, resolve } from 'node:path'
 import { createRequire } from 'node:module'
-// @ts-ignore why
 import { Color, colorLog } from '@thestralui/cli-color'
 import type {
   CLIResolvedOptions,
@@ -258,7 +258,9 @@ const esbuildBuildConfigLoader: BuildConfigLoader = async (absolutePath, root) =
 
   const module = { exports: {} as Record<string, unknown> }
   const projectRequire = createRequire(absolutePath)
-  const fn = new Function('module', 'exports', 'require', 'process', code)
+  const fn = compileFunction(code, ['module', 'exports', 'require', 'process'], {
+    filename: absolutePath,
+  })
   fn(module, module.exports, projectRequire, process)
 
   return {

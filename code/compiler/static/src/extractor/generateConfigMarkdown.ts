@@ -306,8 +306,8 @@ export function generateConfigMarkdown(
   }
 
   // color tokens (only if present and non-empty; summarized if large palette set)
-  let sampleColorBg = 'blue-500'
-  let sampleColorText = 'color'
+  let sampleColorBg: string
+  let sampleColorText: string
   if (tokens.color && Object.keys(tokens.color).length > 0) {
     sections.push('### Color Tokens\n\n')
     const colorKeys = Object.keys(tokens.color).sort()

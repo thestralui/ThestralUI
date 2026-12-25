@@ -140,7 +140,7 @@ export class ZeroCSSArtifact {
     const missing = this.missing()
     const css = this.css()
     mkdirSync(path.dirname(this.#cssPath), { recursive: true })
-    let existing: string | null = null
+    let existing: string | null
     try {
       existing = readFileSync(this.#cssPath, 'utf8')
     } catch {

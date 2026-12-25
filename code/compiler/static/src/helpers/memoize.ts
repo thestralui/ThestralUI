@@ -1,19 +1,22 @@
-// @ts-nocheck
-export function memoize(func?: Function, resolver?: any) {
+export function memoize(
+  func?: Function,
+  resolver?: any
+): { (...args: any[]): any; cache: Map<any, any> } {
   if (
     typeof func !== 'function' ||
     (resolver != null && typeof resolver !== 'function')
   ) {
     throw new TypeError('Expected a function')
   }
-  const memoized = function (...args) {
+  const invoke = func
+  const memoized = function (this: unknown, ...args: any[]): any {
     const key = resolver ? resolver.apply(this, args) : args[0]
     const cache = memoized.cache
 
     if (cache.has(key)) {
       return cache.get(key)
     }
-    const result = func.apply(this, args)
+    const result = invoke.apply(this, args)
     memoized.cache = cache.set(key, result) || cache
     return result
   }

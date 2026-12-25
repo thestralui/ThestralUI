@@ -157,7 +157,6 @@ export function getConfig(thestraluiPlugin: any) {
           },
     },
 
-    // @ts-ignore
     test: {
       // for compat with some jest libs (like @testing-library/jest-dom)
       globals: true,

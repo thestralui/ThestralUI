@@ -1315,8 +1315,8 @@ export function createThestralUICompilerHost(
   const isClauseObjectValue = (value: unknown): boolean => {
     if (!staticObject(value)) return false
     if ('default' in value) return true
-    for (const key in value) {
-      if (key.length === 0) return false
+    const key = Object.keys(value)[0]
+    if (key) {
       let start = 0
       for (let index = 0; index <= key.length; index++) {
         if (index !== key.length && key.charCodeAt(index) !== 58) continue

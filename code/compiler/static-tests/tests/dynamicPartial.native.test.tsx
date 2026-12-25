@@ -1,3 +1,4 @@
+import { compileFunction } from 'node:vm'
 import { parse } from '@babel/parser'
 import { transform } from 'esbuild'
 import { readFile } from 'node:fs/promises'
@@ -142,11 +143,9 @@ test('native opacity partial extraction preserves static and dynamic host styles
   })
   const compiledModule = { exports: {} as Record<string, unknown> }
   const require = createRequire(import.meta.url)
-  new Function('require', 'module', 'exports', executable.code)(
-    require,
-    compiledModule,
-    compiledModule.exports
-  )
+  compileFunction(executable.code, ['require', 'module', 'exports'], {
+    filename: 'dynamicPartial.native.test.tsx.compiled.cjs',
+  })(require, compiledModule, compiledModule.exports)
   const Corpus = compiledModule.exports
     .NativeDynamicCompilerCorpus as React.ComponentType<{
     revision: number

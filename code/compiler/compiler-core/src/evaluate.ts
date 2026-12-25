@@ -737,6 +737,7 @@ function templateBranchesNode(
       sourceId
     )
     if (!tree) return null
+    const branchPrefix = text
     return mapBranchLeaves(tree, (leaf) => {
       // an `&&` leaf carries `undefined` to mean "the falsy left operand", whose
       // string form is the operand itself and so is not known here
@@ -749,7 +750,7 @@ function templateBranchesNode(
         quasis,
         expressions,
         position + 1,
-        text + interpolated,
+        branchPrefix + interpolated,
         depth + 1,
         state,
         sourceId

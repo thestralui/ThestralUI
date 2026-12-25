@@ -235,11 +235,9 @@ async function installExpoGo(udid: string): Promise<void> {
   mkdirSync(tmpDir, { recursive: true })
 
   // get the download URL from expo's version API
-  const { getVersionsAsync } =
-    // @ts-ignore - no type declarations for internal expo module
-    require('@expo/cli/build/src/api/getVersions') as {
-      getVersionsAsync: () => Promise<any>
-    }
+  const { getVersionsAsync } = require('@expo/cli/build/src/api/getVersions') as {
+    getVersionsAsync: () => Promise<any>
+  }
   const versions = await getVersionsAsync()
 
   // find the latest SDK version that has an iOS client URL

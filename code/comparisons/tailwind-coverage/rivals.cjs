@@ -1,3 +1,4 @@
+const { compileFunction } = require('node:vm')
 // compiles every class in tailwind's registry through nativewind and uniwind for ios.
 // writes out/rivals.json: { registry, css: {class: cssProps}, cssText, nativewind, uniwind },
 // where each library maps a class to the { keys, vars, values } its runtime receives
@@ -71,7 +72,9 @@ const { compileNativeCSS } = require(harness)
     { platform: 'ios', themes: ['light', 'dark'], polyfills: {} },
     await build('@import "uniwind";')
   )
-  const uwOut = new Function('rt', `return ${uwJs}`)({
+  const uwOut = compileFunction(`return ${uwJs}`, ['rt'], {
+    filename: 'uniwind-native.js',
+  })({
     colorScheme: 'light',
     rem: 16,
     insets: { top: 0, left: 0, right: 0, bottom: 0 },

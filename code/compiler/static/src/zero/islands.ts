@@ -44,7 +44,7 @@ export interface IslandGenerationInput {
 
 function writeIfChanged(file: string, content: string) {
   mkdirSync(path.dirname(file), { recursive: true })
-  let existing: string | null = null
+  let existing: string | null
   try {
     existing = readFileSync(file, 'utf8')
   } catch {
