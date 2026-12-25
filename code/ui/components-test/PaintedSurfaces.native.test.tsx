@@ -382,3 +382,27 @@ if (!android)
       )
     }
   )
+
+test.each([' notacolor ', 'not_a_color', '$missing', '#badhex', 'bogus(1)'])(
+  'invalid native gradient stop %s resets both colors and positions',
+  async (stop) => {
+    const invalid = await gradient({ colors: [stop, 'tomato'], locations: [0.2, 0.8] })
+    const standard = await gradient({ colors: ['#000', '#fff'] })
+    expect(invalid.style).toEqual(standard.style)
+  }
+)
+
+test('valid names, transparent and alpha notation keep their native gradient stops', async () => {
+  const errors = vi.spyOn(console, 'error')
+  try {
+    const valid = await gradient({
+      colors: ['tomato', 'transparent', 'rgb(25 70 130 / 0.4)'],
+      locations: [0.1, 0.4, 0.9],
+    })
+    const standard = await gradient({ colors: ['#000', '#fff'] })
+    expect(valid.style).not.toEqual(standard.style)
+    expect(errors.mock.calls.flat().join(' ')).not.toContain('invalid color tokens')
+  } finally {
+    errors.mockRestore()
+  }
+})
