@@ -125,6 +125,27 @@ test.each([undefined, other] as const)(
   }
 )
 
+test('native popovers inset their content inside rounded corners and allow full-bleed artwork', async () => {
+  const scene = (fullBleed: boolean) => (
+    <Popover native defaultOpen anchorID="source">
+      <Popover.Content testID="body" {...(fullBleed && { padding: 0 })}>
+        <View testID="details" />
+      </Popover.Content>
+    </Popover>
+  )
+  const app = await mount(scene(false))
+  for (const inset of [android ? 24 : 20, 0]) {
+    if (!inset) await app.update(scene(true))
+    const style = Object.assign({}, ...[app.byId('body')[0].props.style].flat(Infinity))
+    expect(style).toMatchObject({
+      paddingTop: inset,
+      paddingBottom: inset,
+      paddingLeft: inset,
+      paddingRight: inset,
+    })
+  }
+})
+
 test('native non-modal requests warn and use the registered modal presentation', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
   onTestFinished(() => {

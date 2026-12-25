@@ -60,7 +60,7 @@ import type { YStackProps } from '@thestralui/stacks'
 import { YStack } from '@thestralui/stacks'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import * as React from 'react'
-import { ResponsivePopover } from './ResponsivePopover'
+import { popoverContentInset, ResponsivePopover } from './ResponsivePopover'
 import { useFloatingContext } from './useFloatingContext'
 
 // adapted from radix-ui popover
@@ -589,7 +589,7 @@ export const PopoverContent = createStyledHOC(
           dismissible={!context.disableDismissable}
         >
           {(open || !isFullyHidden || forceMount || context.keepChildrenMounted) && (
-            <YStack {...contentImplProps} ref={composedRefs} />
+            <YStack {...popoverContentInset} {...contentImplProps} ref={composedRefs} />
           )}
         </SystemPresentation>
       )
@@ -609,7 +609,7 @@ export const PopoverContent = createStyledHOC(
           label={props['aria-label']}
           keepMounted={Boolean(forceMount || context.keepChildrenMounted)}
         >
-          <YStack {...contentImplProps} ref={composedRefs} />
+          <YStack {...popoverContentInset} {...contentImplProps} ref={composedRefs} />
         </ResponsivePopover>
       )
     }

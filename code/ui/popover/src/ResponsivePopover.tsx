@@ -7,6 +7,8 @@ import { RemoveScroll } from '@thestralui/remove-scroll'
 import { useRef, useState, type CSSProperties } from 'react'
 import type { ResponsivePopoverProps } from './responsivePopoverTypes'
 
+export const popoverContentInset = {}
+
 const margin = 16
 const gap = 8
 const compactWidth = 640

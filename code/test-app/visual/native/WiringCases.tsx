@@ -155,7 +155,7 @@ function Field({ name }: { name: WiringCase }) {
     case 'NativePopover':
       return (
         <Popover native open>
-          <Popover.Content>
+          <Popover.Content padding={0}>
             <Body />
           </Popover.Content>
         </Popover>

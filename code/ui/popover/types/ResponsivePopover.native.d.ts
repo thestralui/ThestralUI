@@ -1,3 +1,6 @@
 import type { ResponsivePopoverProps } from './responsivePopoverTypes.js';
+export declare const popoverContentInset: {
+    padding: number;
+};
 export declare function ResponsivePopover({ open, onOpenChange, anchorID, anchorRef, anchorRect, label, dismissible, keepMounted, children, }: ResponsivePopoverProps): import("react").JSX.Element | null;
 //# sourceMappingURL=ResponsivePopover.native.d.ts.map
