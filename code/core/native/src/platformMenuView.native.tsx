@@ -109,7 +109,12 @@ export function platformMenuView(
           onCloseMenu?.()
         }}
       >
-        <PressBoundary style={{ maxWidth: width, direction: dir }}>
+        {/* Compose rounds its intrinsic RNHostView width down to whole pixels.
+            Give Android the measured slot so shaped titles can use the last
+            fractional pixel instead of wrapping in a one-line text frame. */}
+        <PressBoundary
+          style={{ maxWidth: width, width: ios ? undefined : width, direction: dir }}
+        >
           {children}
         </PressBoundary>
       </MenuView>

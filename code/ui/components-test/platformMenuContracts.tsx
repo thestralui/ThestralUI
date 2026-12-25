@@ -108,9 +108,10 @@ test('the native menu measures the slot in the inherited direction and bounds th
     maxWidth: '100%',
     alignItems: 'flex-start',
   })
-  for (const width of [80, 175]) {
+  for (const width of [80, 1280, 175]) {
     await act(async () => slot.props.onLayout({ nativeEvent: { layout: { width } } }))
     const trigger = tree.root.findByType(ExpoMenu).props.children
     expect(trigger.props.style).toMatchObject({ direction: 'rtl', maxWidth: width })
+    expect(trigger.props.style.width).toBe(android ? width : undefined)
   }
 })
