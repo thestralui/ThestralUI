@@ -40,15 +40,6 @@ const emptyObject = {}
 const emptyArray = []
 
 /**
- * Safari produces very large identifiers that would cause the `touchBank` array
- * length to be so large as to crash the browser, if not normalized like this.
- * In the future the `touchBank` should use an object/map instead.
- */
-function normalizeIdentifier(identifier) {
-  return identifier > 20 ? identifier % 20 : identifier
-}
-
-/**
  * Converts a native DOM event to a ResponderEvent.
  * Mouse events are transformed into fake touch events.
  */
@@ -66,12 +57,12 @@ export function createResponderEvent(
 
   const metaKey = domEvent.metaKey === true
   const shiftKey = domEvent.shiftKey === true
-  const force = domEventChangedTouches?.[0].force || 0
-  const identifier = normalizeIdentifier(domEventChangedTouches?.[0].identifier || 0)
-  const clientX = domEventChangedTouches?.[0].clientX || domEvent.clientX
-  const clientY = domEventChangedTouches?.[0].clientY || domEvent.clientY
-  const pageX = domEventChangedTouches?.[0].pageX || domEvent.pageX
-  const pageY = domEventChangedTouches?.[0].pageY || domEvent.pageY
+  const force = domEventChangedTouches?.[0]?.force ?? 0
+  const identifier = domEventChangedTouches?.[0]?.identifier ?? 0
+  const clientX = domEventChangedTouches?.[0]?.clientX ?? domEvent.clientX
+  const clientY = domEventChangedTouches?.[0]?.clientY ?? domEvent.clientY
+  const pageX = domEventChangedTouches?.[0]?.pageX ?? domEvent.pageX
+  const pageY = domEventChangedTouches?.[0]?.pageY ?? domEvent.pageY
   const preventDefault =
     typeof domEvent.preventDefault === 'function'
       ? domEvent.preventDefault.bind(domEvent)
@@ -82,7 +73,7 @@ export function createResponderEvent(
     return Array.prototype.slice.call(touches).map((touch) => {
       return {
         force: touch.force,
-        identifier: normalizeIdentifier(touch.identifier),
+        identifier: touch.identifier,
         get locationX() {
           return locationX(touch.clientX)
         },

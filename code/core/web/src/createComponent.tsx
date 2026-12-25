@@ -2176,6 +2176,10 @@ export function createComponent<
                 }
               }
               onPress?.(e)
+              if (isWeb && !onPress && !onClick && onLongPress && e.detail === 0) {
+                e.stopPropagation()
+                onLongPress(e)
+              }
             },
             onLongPress:
               isAndroid && componentContext.androidMenuHold && onLongPress

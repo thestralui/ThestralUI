@@ -8,6 +8,10 @@
 import type { Touch, TouchEvent } from './types'
 import { isEndish, isMoveish, isStartish } from './types'
 
+// Keep browser identifiers intact in public events. Map only the history to
+// bounded array slots, since Safari touch identifiers can be very large.
+const slots = new WeakMap<ResponderTouchHistoryStore, Map<number, number>>()
+
 export class ResponderTouchHistoryStore {
   _touchHistory = {
     touchBank: [], //Array<TouchRecord>
@@ -21,20 +25,36 @@ export class ResponderTouchHistoryStore {
 
   recordTouchTrack(topLevelType: string, nativeEvent: TouchEvent): void {
     const touchHistory = this._touchHistory
+    let indices = slots.get(this)
+    if (!indices) slots.set(this, (indices = new Map()))
+    const slot = (touch: Touch) => {
+      const id = touch.identifier
+      let index = indices.get(id)
+      if (index === undefined) {
+        index = id >= 0 && id < MAX_TOUCH_BANK ? id : 0
+        const occupied = new Set(indices.values())
+        while (occupied.has(index)) index++
+        indices.set(id, index)
+      }
+      return { ...touch, identifier: index }
+    }
     if (isMoveish(topLevelType)) {
       nativeEvent.changedTouches.forEach((touch) =>
-        updateTouch(touch, touchHistory, true)
+        updateTouch(slot(touch), touchHistory, true)
       )
     } else if (isStartish(topLevelType)) {
-      nativeEvent.changedTouches.forEach((touch) => recordTouchStart(touch, touchHistory))
+      nativeEvent.changedTouches.forEach((touch) =>
+        recordTouchStart(slot(touch), touchHistory)
+      )
       touchHistory.numberActiveTouches = nativeEvent.touches.length
       if (touchHistory.numberActiveTouches === 1) {
-        touchHistory.indexOfSingleActiveTouch = nativeEvent.touches[0].identifier
+        touchHistory.indexOfSingleActiveTouch = slot(nativeEvent.touches[0]).identifier
       }
     } else if (isEndish(topLevelType)) {
-      nativeEvent.changedTouches.forEach((touch) =>
-        updateTouch(touch, touchHistory, false)
-      )
+      nativeEvent.changedTouches.forEach((touch) => {
+        updateTouch(slot(touch), touchHistory, false)
+        indices.delete(touch.identifier)
+      })
       touchHistory.numberActiveTouches = nativeEvent.touches.length
       if (touchHistory.numberActiveTouches === 1) {
         const { touchBank } = touchHistory

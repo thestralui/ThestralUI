@@ -6,5 +6,5 @@ import type { SliderResponderProps } from './types.js';
  * react-native-web runs, used directly, so dragging behaves as it did when this
  * was a react-native `View`.
  */
-export declare const SliderResponder: ({ onResponderGrant, onResponderMove, onResponderRelease, children, }: SliderResponderProps) => React.JSX.Element;
+export declare const SliderResponder: ({ disabled, isLocked, onResponderGrant, onResponderMove, onResponderRelease, children, }: SliderResponderProps) => React.JSX.Element;
 //# sourceMappingURL=SliderResponder.d.ts.map

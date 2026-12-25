@@ -542,6 +542,7 @@
         "@thestralui/helpers": "workspace:*",
         "@thestralui/react-native-media-driver": "workspace:*",
         "@thestralui/react-native-use-pressable": "workspace:*",
+        "@thestralui/react-native-use-responder-events": "workspace:*",
         "@thestralui/use-element-layout": "workspace:*",
         "@thestralui/use-event": "workspace:*",
         "@thestralui/web": "workspace:*",

@@ -674,9 +674,7 @@ export function createNonNativeMenu() {
                   if (!disabled) {
                     if (
                       isWeb &&
-                      event instanceof PointerEvent &&
-                      event.button !== 0 &&
-                      event.ctrlKey === true
+                      ((event.button != null && event.button !== 0) || event.ctrlKey)
                     )
                       return
                     toggleSelf()

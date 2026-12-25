@@ -144,6 +144,7 @@ type MenuContentContextValue = {
   onItemLeave(event: React.PointerEvent): void
   onTriggerLeave(event: React.PointerEvent): void
   searchRef: React.RefObject<string>
+  drag: React.RefObject<{ pointerId: number; origin: EventTarget | null } | null>
   pointerGraceTimerRef: React.MutableRefObject<number>
   onPointerGraceIntentChange(intent: GraceIntent | null): void
 }
@@ -374,7 +375,7 @@ export interface MenuSubContentProps extends Omit<
 
 type Point = { x: number; y: number }
 type Polygon = Point[]
-type Side = 'left' | 'right'
+type Side = 'left' | 'right' | 'top' | 'bottom'
 type GraceIntent = { area: Polygon; side: Side }
 
 /* -------------------------------------------------------------------------------------------------
@@ -773,10 +774,27 @@ export function createBaseMenu() {
     )
     const timerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     const searchRef = React.useRef('')
+    const drag = React.useRef<MenuContentContextValue['drag']['current']>(null)
+    React.useEffect(() => {
+      if (!isWeb || !context.open) return
+      const doc = (contentRef.current as HTMLElement | null)?.ownerDocument
+      const reset = () => {
+        drag.current = null
+      }
+      doc?.addEventListener('pointerdown', reset, true)
+      doc?.addEventListener('pointercancel', reset, true)
+      doc?.addEventListener('pointerup', reset)
+      return () => {
+        reset()
+        doc?.removeEventListener('pointerdown', reset, true)
+        doc?.removeEventListener('pointercancel', reset, true)
+        doc?.removeEventListener('pointerup', reset)
+      }
+    }, [context.open])
     const pointerGraceTimerRef = React.useRef(0)
     const pointerGraceIntentRef = React.useRef<GraceIntent | null>(null)
     const pointerDirRef = React.useRef<Side>('right')
-    const lastPointerXRef = React.useRef(0)
+    const lastPointerRef = React.useRef({ x: 0, y: 0 })
 
     const handleTypeaheadSearch = (key: string) => {
       const search = searchRef.current + key
@@ -926,16 +944,24 @@ export function createBaseMenu() {
               onPointerMove: composeEventHandlers(props.onPointerMove, (event) => {
                 if (event.pointerType !== 'mouse') return
                 const target = event.target as HTMLElement
-                const pointerXHasChanged = lastPointerXRef.current !== event.clientX
-
-                // We don't use `event.movementX` for this check because Safari will
-                // always return `0` on a pointer event.
-                // @ts-ignore
-                if (event.currentTarget?.contains(target) && pointerXHasChanged) {
-                  const newDir =
-                    event.clientX > lastPointerXRef.current ? 'right' : 'left'
-                  pointerDirRef.current = newDir
-                  lastPointerXRef.current = event.clientX
+                // A drag can start on the trigger before this panel mounts.
+                if (event.isPrimary && event.buttons === 1 && !drag.current) {
+                  drag.current = { pointerId: event.pointerId, origin: null }
+                }
+                if (!(event.currentTarget as HTMLElement).contains(target)) return
+                const last = lastPointerRef.current
+                const dx = event.clientX - last.x
+                const dy = event.clientY - last.y
+                if (dx || dy) {
+                  pointerDirRef.current =
+                    Math.abs(dy) > Math.abs(dx)
+                      ? dy > 0
+                        ? 'bottom'
+                        : 'top'
+                      : dx > 0
+                        ? 'right'
+                        : 'left'
+                  lastPointerRef.current = { x: event.clientX, y: event.clientY }
                 }
               }),
             }
@@ -948,6 +974,7 @@ export function createBaseMenu() {
         scope={scope}
         onClose={rootContext.onClose}
         searchRef={searchRef}
+        drag={drag}
         onItemEnter={preventGraceExit}
         onItemLeave={React.useCallback(
           (event: React.PointerEvent) => {
@@ -1633,12 +1660,18 @@ export function createBaseMenu() {
       openTimerRef.current = null
     }, [])
 
-    React.useEffect(() => clearOpenTimer, [clearOpenTimer])
-
     React.useEffect(() => {
-      const pointerGraceTimer = pointerGraceTimerRef.current
+      if (isWeb && (props.disabled || !rootContext.open)) clearOpenTimer()
+      return clearOpenTimer
+    }, [clearOpenTimer, props.disabled, rootContext.open])
+
+    // A grace period belongs to the trigger that created it. An unrelated
+    // sibling may disappear while the pointer is crossing the panel.
+    const ownedGraceTimer = React.useRef<number | null>(null)
+    React.useEffect(() => {
       return () => {
-        window.clearTimeout(pointerGraceTimer)
+        if (ownedGraceTimer.current !== pointerGraceTimerRef.current) return
+        window.clearTimeout(pointerGraceTimerRef.current)
         onPointerGraceIntentChange(null)
       }
     }, [pointerGraceTimerRef, onPointerGraceIntentChange])
@@ -1704,6 +1737,15 @@ export function createBaseMenu() {
             // measured bounds when available and estimate them from the trigger
             // while the submenu is mounting.
             const content = context.content as HTMLElement | null
+            // A single pointer event can cross directly into the portal. The
+            // last move on the trigger then describes the approach to the
+            // trigger, not the direction in which the pointer just left it.
+            const destination = event.relatedTarget as Node | null
+            if (destination?.nodeType && content?.contains(destination)) {
+              contentContext.onPointerGraceIntentChange(null)
+              event.preventDefault()
+              return
+            }
             const rect = content?.getBoundingClientRect()
             let side: Side
             let near: number
@@ -1714,11 +1756,14 @@ export function createBaseMenu() {
               side = (content.dataset.side ||
                 content.querySelector<HTMLElement>('[data-side]')?.dataset.side ||
                 'right') as Side
-              const right = side === 'right'
-              near = right ? rect.left : rect.right
-              far = right ? rect.right : rect.left
-              top = rect.top
-              bottom = rect.bottom
+              const vertical = side === 'top' || side === 'bottom'
+              const forward = side === 'right' || side === 'bottom'
+              const start = vertical ? rect.top : rect.left
+              const end = vertical ? rect.bottom : rect.right
+              near = forward ? start : end
+              far = forward ? end : start
+              top = vertical ? rect.left : rect.top
+              bottom = vertical ? rect.right : rect.bottom
             } else if (isWeb && subContext.trigger) {
               const trigger = (
                 subContext.trigger as unknown as HTMLElement
@@ -1726,34 +1771,46 @@ export function createBaseMenu() {
               if (!trigger) return
               const placement = popperContext.placement?.split('-')[0]
               side =
-                placement === 'left' || placement === 'right'
+                placement === 'left' ||
+                placement === 'right' ||
+                placement === 'top' ||
+                placement === 'bottom'
                   ? placement
                   : rootContext.dir === 'rtl'
                     ? 'left'
                     : 'right'
-              const right = side === 'right'
-              near = right ? trigger.right + 4 : trigger.left - 4
-              far = near + (right ? 200 : -200)
-              top = trigger.top - 50
-              bottom = trigger.bottom + 50
+              const vertical = side === 'top' || side === 'bottom'
+              const forward = side === 'right' || side === 'bottom'
+              near = forward
+                ? (vertical ? trigger.bottom : trigger.right) + 4
+                : (vertical ? trigger.top : trigger.left) - 4
+              far = near + (forward ? 200 : -200)
+              top = (vertical ? trigger.left : trigger.top) - 50
+              bottom = (vertical ? trigger.right : trigger.bottom) + 50
             } else {
               contentContext.onTriggerLeave(event)
               if (!event.defaultPrevented) contentContext.onPointerGraceIntentChange(null)
               return
             }
 
+            const vertical = side === 'top' || side === 'bottom'
+            const point = (axis: number, cross: number) =>
+              vertical ? { x: cross, y: axis } : { x: axis, y: cross }
+            const origin =
+              (vertical ? event.clientY : event.clientX) +
+              (side === 'right' || side === 'bottom' ? -5 : 5)
             contentContext.onPointerGraceIntentChange({
               side,
               area: [
-                { x: event.clientX + (side === 'right' ? -5 : 5), y: event.clientY },
-                { x: near, y: top },
-                { x: far, y: top },
-                { x: far, y: bottom },
-                { x: near, y: bottom },
+                point(origin, vertical ? event.clientX : event.clientY),
+                point(near, top),
+                point(far, top),
+                point(far, bottom),
+                point(near, bottom),
               ],
             })
             window.clearTimeout(pointerGraceTimerRef.current)
-            pointerGraceTimerRef.current = window.setTimeout(
+            ownedGraceTimer.current = pointerGraceTimerRef.current = window.setTimeout(
               () => contentContext.onPointerGraceIntentChange(null),
               300
             )
@@ -1844,10 +1901,8 @@ export function createBaseMenu() {
         | 'top'
         | 'bottom'
         | undefined
-      // for submenus, we care about horizontal placement (left/right)
-      // default to 'right' for LTR, 'left' for RTL
       const dataSide: Side =
-        placementSide === 'left' || placementSide === 'right'
+        (isWeb && placementSide) || placementSide === 'left' || placementSide === 'right'
           ? placementSide
           : rootContext.dir === 'rtl'
             ? 'left'

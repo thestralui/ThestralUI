@@ -9,14 +9,22 @@ import type { ThestralUIComponentEvents } from './interfaces/ThestralUIComponent
 type EventKeys = keyof ThestralUIComponentEvents
 type EventLikeObject = { [key in EventKeys]?: any }
 
+const pendingMoves = new WeakMap<object, (point: MouseEvent | Touch) => void>()
+
 function hasNestedPressTarget(target: Element, currentTarget: Element) {
-  const owner = target !== currentTarget && target.closest?.(webPressTarget)
+  if (target === currentTarget) return false
+  // React portals share an event tree but not a hit target. Plain browser
+  // controls also own their click even if they aren't library pressables.
+  if (!currentTarget.contains(target)) return true
+  const owner = target.closest?.(
+    `${webPressTarget},button,a[href],input,select,textarea,summary,[contenteditable]:not([contenteditable=false]),[role=button],[role=link]`
+  )
   return owner && owner !== currentTarget && currentTarget.contains(owner)
 }
 
 export function getWebEvents<E extends EventLikeObject>(
   events: E,
-  instance: ThestralUIComponentStateRef,
+  instance: Pick<ThestralUIComponentStateRef, 'webPress'>,
   hostProps: Record<string, any>,
   webStyle = true
 ) {
@@ -49,10 +57,34 @@ export function getWebEvents<E extends EventLikeObject>(
     press.suppressClick = false
     press.onLongPress = events.onLongPress
     if (press.onLongPress) {
+      const host = e.currentTarget as HTMLElement
+      const { id } = host
+      const identity = host.getAttribute('data-testid')
+      const origin = touch ? e.changedTouches?.[0] : e
+      const startX = origin?.clientX
+      const startY = origin?.clientY
+      // React clears currentTarget once dispatch finishes. Preserve the
+      // original host without retaining it on the instance after release.
+      const held = Object.create(e, { currentTarget: { value: host } })
+      const moved = (point: MouseEvent | Touch) => {
+        if (Math.hypot(point.clientX - startX, point.clientY - startY) > 10) {
+          end(held, true)
+        }
+      }
+      pendingMoves.set(press, moved)
       press.timer = setTimeout(() => {
         press.timer = undefined
+        pendingMoves.delete(press)
+        if (
+          !host.isConnected ||
+          host.id !== id ||
+          host.getAttribute('data-testid') !== identity
+        ) {
+          end(held, true)
+          return
+        }
         press.suppressClick = true
-        press.onLongPress?.(e)
+        press.onLongPress?.(held)
       }, hostProps.delayLongPress ?? 500)
     }
     events.onPressIn?.(e)
@@ -60,6 +92,7 @@ export function getWebEvents<E extends EventLikeObject>(
   const end = (e: any, cancel: boolean) => {
     const press = instance.webPress
     if (!press?.active) return
+    pendingMoves.delete(press)
     press.active = false
     press.cancel = undefined
     clearTimeout(press.timer)
@@ -70,17 +103,41 @@ export function getWebEvents<E extends EventLikeObject>(
   return {
     ...handlers,
     [webStyle ? 'onClick' : 'onPress']: (e: any) => {
+      if (hasNestedPressTarget(e.target, e.currentTarget)) {
+        // An explicitly web-mapped slot delegates clicks from descendants.
+        // A portal shares the React tree but is outside the slotted host.
+        if (
+          (hostProps.asChild === 'web' || hostProps.asChild === 'except-style-web') &&
+          e.currentTarget.contains(e.target) &&
+          !e.defaultPrevented
+        ) {
+          events.onPress?.(e)
+        }
+        return
+      }
       if (instance.webPress?.suppressClick && e.detail !== 0) {
-        // Preserve the child's native action when the click reached it (e.g. a label).
-        if (!hasNestedPressTarget(e.target, e.currentTarget)) e.preventDefault()
+        e.preventDefault()
         e.stopPropagation()
         return
       }
       events.onPress?.(e)
     },
+    onPointerDown: (e: any) => {
+      // Compatibility mouse events after touch have no new mouse
+      // pointerdown. A physical mouse or pen starts a distinct gesture.
+      if (e.pointerType !== 'touch' && instance.webPress) {
+        instance.webPress.lastTouch = undefined
+      }
+      hostProps.onPointerDown?.(e)
+    },
     onMouseDown: (e: any) => {
       begin(e, false)
       hostProps.onMouseDown?.(e)
+    },
+    onMouseMove: (e: any) => {
+      const press = instance.webPress
+      if (press?.active && press.touchId == null) pendingMoves.get(press)?.(e)
+      hostProps.onMouseMove?.(e)
     },
     onMouseUp: (e: any) => {
       if (
@@ -103,6 +160,7 @@ export function getWebEvents<E extends EventLikeObject>(
       const touch = Array.from<Touch>(e.changedTouches ?? []).find(
         (item) => item.identifier === instance.webPress?.touchId
       )
+      if (touch && instance.webPress?.active) pendingMoves.get(instance.webPress)?.(touch)
       if (
         touch &&
         instance.webPress?.active &&
