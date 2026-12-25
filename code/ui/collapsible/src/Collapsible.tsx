@@ -16,7 +16,7 @@ import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
 import type { YStackProps } from '@thestralui/stacks'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import type { GetProps, ViewProps, ThestralUIElement } from '@thestralui/web'
-import { View, createStyledContext, styled } from '@thestralui/web'
+import { View, createStyledContext, isAndroid, styled } from '@thestralui/web'
 import * as React from 'react'
 
 /* -------------------------------------------------------------------------------------------------
@@ -194,6 +194,27 @@ const CollapsibleTrigger = createStyledHOC(
         data-state={getState(context.open)}
         data-disabled={context.disabled ? '' : undefined}
         {...(triggerProps as any)}
+        {...(isAndroid &&
+          !context.disabled &&
+          !triggerProps.disabled &&
+          triggerProps['aria-disabled'] !== true && {
+            accessibilityActions: [
+              ...(triggerProps.accessibilityActions ?? []).filter(
+                ({ name }) => name !== 'expand' && name !== 'collapse'
+              ),
+              { name: context.open ? 'collapse' : 'expand' },
+            ],
+            onAccessibilityAction: composeEventHandlers(
+              triggerProps.onAccessibilityAction,
+              (event) => {
+                if (
+                  event.nativeEvent.actionName === (context.open ? 'collapse' : 'expand')
+                ) {
+                  context.onOpenToggle()
+                }
+              }
+            ),
+          })}
         disabled={context.disabled || triggerProps.disabled}
         ref={triggerRef}
         onPress={
