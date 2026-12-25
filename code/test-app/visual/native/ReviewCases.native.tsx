@@ -6,7 +6,14 @@ import { Empty } from '@thestralui/empty'
 import { Kbd } from '@thestralui/kbd'
 import { Backpack, Check } from '@thestralui/local-icons'
 import { useState } from 'react'
-import { PixelRatio, Platform, Text, View, useWindowDimensions } from 'react-native'
+import {
+  DynamicColorIOS,
+  PixelRatio,
+  Platform,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   AlertDialog,
@@ -193,7 +200,7 @@ function Sample({ name }: { name: ReviewName }) {
     case 'ReviewChip':
       return (
         <AndroidCenter>
-          <View style={{ alignItems: 'center', gap: ios ? 30 : 18 }}>
+          <View style={{ alignItems: 'center', gap: ios ? 14 : 18 }}>
             <Chip native disclosure onPress={noop}>
               All trips
             </Chip>
@@ -216,7 +223,7 @@ function Sample({ name }: { name: ReviewName }) {
           native
           defaultChecked
           aria-label="Enable reminders"
-          nativeProps={{ style: { width: 61 } }}
+          nativeProps={{ style: { alignSelf: 'center', width: 61 } }}
         />
       )
     case 'ReviewRadioGroup':
@@ -281,7 +288,7 @@ function Sample({ name }: { name: ReviewName }) {
               <FixtureArtwork
                 kind="caption"
                 text="Regular glass"
-                ink={dark ? '#bedbff' : '#1447e6'}
+                ink={DynamicColorIOS({ light: '#1447e6', dark: '#bedbff' })}
                 style={{ flex: 1 }}
               />
             </Glass>

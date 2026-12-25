@@ -28,6 +28,7 @@ import {
   PixelRatio,
   Platform,
   ScrollView,
+  StyleSheet,
   Text,
   View,
   useColorScheme,
@@ -54,11 +55,7 @@ import type { navigationCases } from './roster'
 type Case = (typeof navigationCases)[number]
 type Props = { name: Case }
 type Review =
-  | 'ReviewScrollView'
-  | 'ReviewFastList'
-  | 'ReviewShapes'
-  | 'ReviewLabel'
-  | 'ReviewText'
+  'ReviewScrollView' | 'ReviewFastList' | 'ReviewShapes' | 'ReviewLabel' | 'ReviewText'
 const ReviewContext = createContext<Review | undefined>(undefined)
 const noop = () => {}
 const tabs: NavigationTab[] = [
@@ -165,7 +162,7 @@ function Library({ name }: Props) {
               text={title}
               selectable={false}
               size={17}
-              style={{ flex: 1, height: dp(23.2) }}
+              style={{ flex: 1, height: dp(23.2), top: -StyleSheet.hairlineWidth }}
             />
           ) : (
             <Text style={{ fontSize: 17, color: colors.text }}>{title}</Text>
@@ -459,6 +456,7 @@ function ReadingListLabel({
       <Line
         minHeight={0}
         fontSize={size}
+        lineHeight={Platform.OS === 'ios' && heading ? '29px' : undefined}
         style={{
           color,
           letterSpacing: 0,
@@ -468,7 +466,7 @@ function ReadingListLabel({
                 includeFontPadding: true,
                 textAlignVertical: 'center',
                 height: dp(heading ? 32.4 : 23.2),
-                paddingTop: dp(heading ? 2 : 1.5),
+                paddingTop: dp(heading ? 2.4 : 1.5),
               }
             : { fontFamily: 'System' }),
           fontWeight: heading && Platform.OS === 'ios' ? '600' : '400',
