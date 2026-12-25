@@ -12,10 +12,16 @@ export function dialogDetent(height: unknown) {
   if (value > 0 && value <= 100) return [{ type: 'percent' as const, value }]
 }
 
+// Material headlineSmall and UIKit body. Styled text accepts unitless
+// leading, so retain the ratio when a caller overrides just the font size.
+const headlineSmall = { family: 'sans-serif', size: 24, line: 32 } as const
+const body = { family: 'System', size: 17, line: 22 } as const
+const title = isAndroid ? headlineSmall : body
+
 export const dialogTitleStyle = {
-  fontFamily: 'body',
-  fontSize: isAndroid ? 24 : 17,
-  lineHeight: isAndroid ? 32 : 22,
+  fontFamily: title.family,
+  fontSize: title.size,
+  lineHeight: title.line / title.size,
   fontWeight: '400',
   letterSpacing: 0,
   ...(!isAndroid && { textAlign: 'center' as const }),

@@ -161,7 +161,9 @@ test('native dialogs use platform titles and resolve iOS percentage heights agai
     Object.assign({}, ...[app.byId(id)[0].props.style].flat(Infinity))
   expect(style('title')).toMatchObject({
     fontSize: android ? 24 : 17,
+    lineHeight: android ? 32 : 22,
     fontWeight: 400,
+    ...(!android && { fontFamily: 'System' }),
     ...(!android && { textAlign: 'center' }),
   })
   for (const value of [50, 75] as const) {

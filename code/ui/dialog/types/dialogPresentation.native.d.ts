@@ -8,9 +8,9 @@ export declare function dialogDetent(height: unknown): {
     value: number;
 }[] | undefined;
 export declare const dialogTitleStyle: {
-    readonly fontFamily: 'body';
+    readonly fontFamily: "System" | "sans-serif";
     readonly fontSize: 17 | 24;
-    readonly lineHeight: 22 | 32;
+    readonly lineHeight: number;
     readonly fontWeight: '400';
     readonly letterSpacing: 0;
     readonly textAlign?: "center" | undefined;
