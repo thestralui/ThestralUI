@@ -49,7 +49,9 @@ test('changing an offset retains the original slot below later siblings', () => 
 test('mounting a growing layer does not enumerate the live ranks on every allocation', () => {
   const values = vi.spyOn(Map.prototype, 'values')
   const views = Array.from({ length: 50 }, () => render(<Overlay />))
-  const scans = values.mock.contexts.filter((map) => map.size === views.length)
+  const scans = values.mock.contexts.filter(
+    (map) => map instanceof Map && map.size === views.length
+  )
   expect(scans).toHaveLength(0)
   expect(layers(views.at(-1)!.container)).toEqual([5050])
 })
