@@ -13,6 +13,7 @@ import {
 } from '@thestralui/core'
 import { useSwitch } from '@thestralui/switch-headless'
 import { useControllableState } from '@thestralui/use-controllable-state'
+import { useDirection } from '@thestralui/use-direction'
 import * as React from 'react'
 import type { LayoutChangeEvent } from '@thestralui/react-native-types'
 import { SwitchStyledContext } from './StyledContext'
@@ -71,7 +72,7 @@ export function createSwitch(createProps: {
       const [thumbWidth, setThumbWidth] = React.useState(
         typeof initialWidth === 'number' ? initialWidth : 0
       )
-      const distance = frameWidth - thumbWidth
+      const distance = (frameWidth - thumbWidth) * (styledContext.rtl ? -1 : 1)
       const x = initialChecked ? (active ? 0 : -distance) : active ? distance : 0
 
       return (
@@ -98,6 +99,7 @@ export function createSwitch(createProps: {
       const {
         native,
         nativeProps,
+        dir,
         checked: checkedProp,
         defaultChecked,
         onCheckedChange,
@@ -111,6 +113,7 @@ export function createSwitch(createProps: {
         onChange: onCheckedChange,
       })
       const styledContext = React.useContext(SwitchStyledContext.context)
+      const direction = useDirection(dir, null)
       const [frameWidth, setFrameInnerWidth] = React.useState(0)
       const { switchProps, bubbleInput, switchRef } = useSwitch(
         props as any,
@@ -166,6 +169,7 @@ export function createSwitch(createProps: {
             active={checked}
             disabled={disabled}
             frameWidth={frameWidth}
+            rtl={direction === 'rtl'}
           >
             <Frame
               ref={switchRef}
@@ -175,6 +179,7 @@ export function createSwitch(createProps: {
               // a null value so toggling never re-parents the frame.
               theme={checked ? (activeTheme ?? createProps.activeTheme ?? null) : null}
               {...(isWeb && { type: 'button' })}
+              direction={direction}
               size={size}
               {...props}
               {...(switchProps as any)}

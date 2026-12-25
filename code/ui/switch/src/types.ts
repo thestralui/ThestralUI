@@ -23,6 +23,7 @@ export type SwitchThumbActiveStyleProps = {
 }
 
 export type SwitchExtraProps = HeadlessSwitchExtraProps & {
+  dir?: 'ltr' | 'rtl'
   native?: NativeValue<'mobile' | 'ios' | 'android'>
   nativeProps?: NativeSwitchProps
 } & SwitchFrameActiveStyleProps
