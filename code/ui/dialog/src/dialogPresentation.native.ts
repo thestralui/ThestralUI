@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from 'react'
+import { Keyboard, useWindowDimensions } from 'react-native'
+import { useState, useEffect, useSyncExternalStore } from 'react'
 import { getSafeArea } from '@thestralui/native'
 import { getNativeCapabilities, isAndroid, isIos } from '@thestralui/constants'
 import { SystemLabel } from '@thestralui/core'
@@ -79,6 +80,22 @@ export const dialogTitleStyle = {
 } as const
 
 export function useDialogInsets() {
+  const { height } = useWindowDimensions()
+  const [keyboardTop, setKeyboardTop] = useState(() => Keyboard.metrics?.()?.screenY)
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', (event) =>
+      setKeyboardTop(event.endCoordinates.screenY)
+    )
+    const frame = Keyboard.addListener('keyboardDidChangeFrame', (event) =>
+      setKeyboardTop(event.endCoordinates.screenY)
+    )
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardTop(undefined))
+    return () => {
+      show.remove()
+      frame.remove()
+      hide.remove()
+    }
+  }, [])
   const area = getSafeArea()
   const { left, right, top, bottom } = useSyncExternalStore(
     area.subscribe,
@@ -89,6 +106,7 @@ export function useDialogInsets() {
     paddingLeft: left,
     paddingRight: right,
     paddingTop: top,
-    paddingBottom: bottom,
+    // Android resize can already have moved the bottom of the window.
+    paddingBottom: Math.max(bottom, height - (keyboardTop ?? height)),
   }
 }

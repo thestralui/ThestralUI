@@ -7,6 +7,9 @@ import { getSafeArea } from '@thestralui/native'
 import { createRef, type ReactNode } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
+const keyboard = vi.hoisted(() => ({
+  current: undefined as { screenY: number } | undefined,
+}))
 const { focus, focused } = vi.hoisted(() => ({
   focus: vi.fn(),
   focused: {
@@ -23,6 +26,8 @@ vi.mock('react-native', async (load) => {
   return {
     ...rn,
     Platform: { ...rn.Platform, OS: 'ios' },
+    useWindowDimensions: () => ({ width: 390, height: 840, scale: 2, fontScale: 1 }),
+    Keyboard: { ...rn.Keyboard, metrics: () => keyboard.current },
     AccessibilityInfo: { sendAccessibilityEvent: focus },
     TextInput: Object.assign(() => null, {
       State: { currentlyFocusedInput: () => focused.current },
@@ -56,6 +61,7 @@ afterEach(async () => {
   await act(async () => tree?.unmount())
   tree = undefined
   focused.current = null
+  keyboard.current = undefined
   focus.mockClear()
   safe.set(initial)
 })
@@ -248,4 +254,18 @@ test('opening a dialog from code restores the previously focused editor', async 
   focused.current = null
   await mount(scene(false))
   expect(focus).toHaveBeenLastCalledWith(previous, 'focus')
+})
+
+test('a drawn dialog limits its scrolling viewport to the space above the keyboard', async () => {
+  keyboard.current = { screenY: 520 }
+  await mount(
+    <Dialog open>
+      <Dialog.Portal testID="window">
+        <Dialog.Content>
+          <View />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog>
+  )
+  expect(style(host('window')).paddingBottom).toBe(320)
 })

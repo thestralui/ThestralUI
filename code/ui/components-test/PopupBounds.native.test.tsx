@@ -8,10 +8,17 @@ import { Popper, PopperContent, setupPopper, type PopperProps } from '@thestralu
 import { useDirection } from '@thestralui/use-direction'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
+const keyboard = vi.hoisted(() => ({
+  current: undefined as { screenY: number } | undefined,
+}))
 const device = vi.hoisted(() => ({ isRTL: false }))
 vi.mock('react-native', async (load) => ({
   ...(await load<typeof import('react-native')>()),
   I18nManager: device,
+  Keyboard: {
+    ...(await load<typeof import('react-native')>()).Keyboard,
+    metrics: () => keyboard.current,
+  },
 }))
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 let tree: ReactTestRenderer | undefined
@@ -63,6 +70,7 @@ function frame() {
 afterEach(async () => {
   await act(async () => tree?.unmount())
   tree = undefined
+  keyboard.current = undefined
   device.isRTL = false
   safe.set(original)
   setupPopper()
@@ -168,4 +176,36 @@ test('while an anchor scrolls, floating content is repositioned and stops tracki
   y = 64
   await tick()
   expect(update).not.toHaveBeenCalled()
+})
+
+test('a floating panel can shift above a visible keyboard without double-resizing', async () => {
+  keyboard.current = { screenY: 520 }
+  await show({ resize: true })
+  const state = {
+    x: 20,
+    y: 730,
+    initialPlacement: 'bottom',
+    placement: 'bottom',
+    strategy: 'absolute',
+    middlewareData: {},
+    elements,
+    rects: {
+      reference: { x: 0, y: 0, width: 70, height: 40 },
+      floating: { x: 0, y: 0, width: 60, height: 40 },
+    },
+    platform: {
+      detectOverflow,
+      getClippingRect: () => ({ x: 0, y: 0, width: 390, height: 840 }),
+      isElement: () => true,
+    },
+  }
+  expect(await middleware('shift').fn(state as never)).toMatchObject({ y: 470 })
+  for (const height of [840, 520]) {
+    const bounds = await middleware('viewportBounds').fn({
+      platform: { getClippingRect: () => ({ x: 0, y: 0, width: 390, height }) },
+      middlewareData: {},
+      elements,
+    } as never)
+    expect(bounds.data).toMatchObject({ maxHeight: 500 })
+  }
 })

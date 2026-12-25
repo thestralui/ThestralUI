@@ -30,6 +30,7 @@ export const useRepositionOnNative = (
         setKeyboardOpen(true)
       })
     })
+    const frameSubscription = Keyboard.addListener('keyboardDidChangeFrame', update)
     const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
       startTransition(() => {
         setKeyboardOpen(false)
@@ -39,6 +40,7 @@ export const useRepositionOnNative = (
     return () => {
       showSubscription.remove()
       hideSubscription.remove()
+      frameSubscription.remove()
     }
   }, [])
 
@@ -125,13 +127,21 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
               platform: {
                 ...state.platform,
                 async getClippingRect(args) {
-                  if (frame) return frame
+                  const top = Keyboard.metrics?.()?.screenY ?? Infinity
+                  if (frame)
+                    return {
+                      ...frame,
+                      height: Math.max(0, Math.min(frame.height, top - frame.y)),
+                    }
                   const window = await state.platform.getClippingRect(args)
                   return {
                     x: window.x + insets.left,
                     y: window.y + insets.top,
                     width: Math.max(0, window.width - insets.left - insets.right),
-                    height: Math.max(0, window.height - insets.top - insets.bottom),
+                    height: Math.max(
+                      0,
+                      Math.min(window.height - insets.bottom, top - window.y) - insets.top
+                    ),
                   }
                 },
               },
