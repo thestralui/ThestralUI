@@ -112,6 +112,18 @@ test('keydown preserves the native target and reported modifiers', async () => {
   expect(preventDefault).toHaveBeenCalledOnce()
 })
 
+test('the editable control receives its hint', async () => {
+  expect(await editor({ accessibilityHint: 'Enter your name' })).toMatchObject({
+    accessibilityHint: 'Enter your name',
+  })
+})
+
+test('Android keeps external label references and native ids', async () => {
+  expect(
+    await editor({ accessibilityLabelledBy: 'caption', nativeID: 'editor' })
+  ).toMatchObject({ accessibilityLabelledBy: 'caption', nativeID: 'editor' })
+})
+
 test('the decorated field follows the provider scheme', async () => {
   const props = await editor()
   expect(android ? props.configuration.dark : props.configuration.scheme).toBe(

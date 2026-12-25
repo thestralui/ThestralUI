@@ -491,6 +491,10 @@ export const Input = createStyledHOC(
         props.nextFocusForward != null ||
         inputAccessoryViewID != null ||
         inputAccessoryViewButtonLabel != null ||
+        props.accessibilityHint != null ||
+        props.accessibilityLabelledBy != null ||
+        props['aria-labelledby'] != null ||
+        props.nativeID != null ||
         props.asChild ||
         multiline ||
         returnKeyType != null ||
