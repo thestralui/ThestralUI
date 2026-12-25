@@ -30,6 +30,9 @@ public final class ThestralGlassModule: Module {
       Prop("measureInitialSize") { (view: GlassButtonView, pending: Bool) in
         view.measureInitialSize = pending
       }
+      Prop("usesIntrinsicHeight") { (view: GlassButtonView, enabled: Bool) in
+        view.usesIntrinsicHeight = enabled
+      }
       Prop("preferredWidthInLayout") { (view: GlassButtonView, width: Double?) in
         view.preferredWidthInLayout = width.map { CGFloat($0) }
         view.setNeedsLayout()
@@ -195,6 +198,7 @@ final class GlassButtonView: ExpoView {
   private var previousSymbol: SymbolState?
   var controlSize: String?
   var buttonVariant: String?
+  var usesIntrinsicHeight = false
   var compact = false
   var placement: String?
   var prominent = false
@@ -300,7 +304,7 @@ final class GlassButtonView: ExpoView {
   override func layoutSubviews() {
     super.layoutSubviews()
     let natural = button.sizeThatFits(CGSize(width: bounds.width, height: .greatestFiniteMagnitude))
-    let height = compact || filterChip ? min(bounds.height, natural.height) : bounds.height
+    let height = compact || filterChip || usesIntrinsicHeight ? min(bounds.height, natural.height) : bounds.height
     let width = shape == "circle" ? min(bounds.width, height) : bounds.width
     button.expandsHitTarget = height < bounds.height || width < bounds.width
     button.frame = CGRect(x: bounds.midX - width / 2, y: bounds.midY - height / 2, width: width,

@@ -292,6 +292,50 @@ test('a new titled control leaves room for UIKit to supply its first measured si
   }
 })
 
+test('a native Button uses UIKit height inside its touch target unless sized explicitly', async () => {
+  const { tree, find, style } = await loadGlass(
+    undefined,
+    'light',
+    'regular',
+    async () => {
+      const { Button } = await import('thestralui/button')
+      return (
+        <>
+          <Button native width="100%">
+            Save
+          </Button>
+          <Button native height={48}>
+            Continue
+          </Button>
+          <Button native circular>
+            Go
+          </Button>
+        </>
+      )
+    }
+  )
+  try {
+    const [natural, sized, circular] = find('GlassButtonView')
+    expect(natural.props.usesIntrinsicHeight).toBe(true)
+    expect(sized.props.usesIntrinsicHeight).toBe(false)
+    expect(circular.props.usesIntrinsicHeight).toBe(false)
+    for (const height of [34, 62]) {
+      await act(async () => {
+        for (const button of [natural, sized]) {
+          button.props.onIntrinsicSize({ nativeEvent: { width: 90, height } })
+        }
+      })
+      expect(style(natural)).toMatchObject({
+        width: '100%',
+        height: Math.max(44, height),
+      })
+      expect(style(sized).height).toBe(48)
+    }
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
+
 test('a compact capsule keeps the full host bounds for touches', async () => {
   const { tree, find, style } = await loadGlass(
     { NativeButton: 'GlassButtonView' },
