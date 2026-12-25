@@ -3,10 +3,10 @@ import {
   isWeb,
   html,
   styled,
-  View,
   type GetProps,
   type SpaceTokens,
 } from '@thestralui/core'
+import { View } from '@thestralui/web'
 
 const getSpacerSize = styled.dynamic<SpaceTokens | number | boolean>((size, env) => {
   if (size === false) return { width: 0, height: 0 }
