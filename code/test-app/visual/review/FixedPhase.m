@@ -18,6 +18,11 @@ static BOOL freezeLayer(CALayer *layer, Class control, BOOL inside) {
           animation.repeatCount <= 1 || animation.beginTime <= 0 ||
           !isfinite(animation.duration) || animation.duration <= 0) continue;
 
+      // The cursor also grows into place when the keyboard opens. Let that
+      // transition finish before pausing the layer's repeating blink.
+      CFTimeInterval now = [layer convertTime:CACurrentMediaTime() fromLayer:nil];
+      if (now < animation.beginTime + animation.duration) continue;
+
       // Sample halfway through the first of eight spokes, away from a keyframe
       // boundary. The insertion point is fully visible at this phase too.
       [CATransaction begin];
