@@ -17,7 +17,13 @@ function panel() {
   )
   return Object.assign({}, ...[page.getByTestId('panel').props.style].flat(Infinity))
 }
-test('an unfilled panel casts a rectangular shadow on iOS', () => {
-  const p = panel()
-  expect(p.boxShadow ?? p.backgroundColor).toBeTruthy()
-})
+if (process.env.TEST_NATIVE_PLATFORM === 'android') {
+  test('elevation casts a platform shadow on Android', () => {
+    expect(panel().boxShadow).toMatchObject([{ offsetX: 0, offsetY: 2, blurRadius: 8 }])
+  })
+} else {
+  test('an unfilled panel casts a rectangular shadow on iOS', () => {
+    const p = panel()
+    expect(p.boxShadow ?? p.backgroundColor).toBeTruthy()
+  })
+}
