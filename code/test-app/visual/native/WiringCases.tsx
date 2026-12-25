@@ -1,6 +1,6 @@
 import '@thestralui/native/setup-burnt'
 import { useEffect, useRef, useState } from 'react'
-import { Platform, View, type LayoutChangeEvent } from 'react-native'
+import { Platform, StyleSheet, View, type LayoutChangeEvent } from 'react-native'
 import {
   Adapt,
   Button,
@@ -141,7 +141,19 @@ function Field({ name }: { name: WiringCase }) {
         />
       )
     case 'NativeSpinner':
-      return <Spinner size="large" color="#426bf2" onLayout={checkBounds} />
+      return (
+        <Spinner
+          size="large"
+          color="#426bf2"
+          onLayout={checkBounds}
+          // FrameLayout floors the origin of the odd-pixel drawable.
+          style={
+            Platform.OS === 'android'
+              ? { marginBottom: StyleSheet.hairlineWidth }
+              : undefined
+          }
+        />
+      )
     case 'NativeDialog':
       return (
         <Dialog native open>

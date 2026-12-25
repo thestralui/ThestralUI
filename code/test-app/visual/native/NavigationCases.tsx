@@ -456,17 +456,19 @@ function ReadingListLabel({
       <Line
         minHeight={0}
         fontSize={size}
-        lineHeight={Platform.OS === 'ios' && heading ? '29px' : undefined}
+        lineHeight={Platform.OS === 'ios' && heading ? '28.6667px' : undefined}
         style={{
           color,
-          letterSpacing: 0,
+          // Android rounds the React Native font size to physical pixels.
+          // Keep Roboto body tracking close to the fractional TextView size.
           ...(Platform.OS === 'android'
             ? {
                 fontFamily: heading ? 'sans-serif-medium' : 'sans-serif',
+                letterSpacing: heading ? 0 : -0.2,
                 includeFontPadding: true,
                 textAlignVertical: 'center',
                 height: dp(heading ? 32.4 : 23.2),
-                paddingTop: dp(heading ? 2.4 : 1.5),
+                paddingTop: review === 'ReviewLabel' ? dp(heading ? 2.4 : 1.5) : 0,
               }
             : { fontFamily: 'System' }),
           fontWeight: heading && Platform.OS === 'ios' ? '600' : '400',

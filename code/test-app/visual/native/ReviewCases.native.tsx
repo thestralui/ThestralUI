@@ -10,6 +10,7 @@ import {
   DynamicColorIOS,
   PixelRatio,
   Platform,
+  StyleSheet,
   Text,
   View,
   useWindowDimensions,
@@ -217,13 +218,21 @@ function Sample({ name }: { name: ReviewName }) {
         </Group>
       )
     case 'ReviewSwitch':
-      // UIKit centers the switch by its 61pt alignment rectangle.
+      // UIKit floors the left inset of its 61pt alignment rectangle.
+      // Give Yoga an even number of pixels to avoid a half-pixel origin.
       return (
         <Switch
           native
           defaultChecked
           aria-label="Enable reminders"
-          nativeProps={{ style: { alignSelf: 'center', width: 61 } }}
+          nativeProps={{
+            style: {
+              alignSelf: 'center',
+              width:
+                61 -
+                (PixelRatio.getPixelSizeForLayoutSize(61) % 2) * StyleSheet.hairlineWidth,
+            },
+          }}
         />
       )
     case 'ReviewRadioGroup':
