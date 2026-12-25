@@ -174,3 +174,10 @@ test('inherited RTL is used to fit distinct logical glass corners', async () => 
     borderBottomLeftRadius: 8,
   })
 })
+
+test('single-choice drawn menu entries advertise radio semantics', async () => {
+  await drawn({ menuSelection: 'single' })
+  const row = item('save').props
+  expect(row.accessibilityRole ?? row.role).toBe('radio')
+  expect(row.accessibilityState?.checked ?? row['aria-checked']).toBe(true)
+})

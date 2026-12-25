@@ -1,11 +1,12 @@
 import { type ReactNode } from 'react';
 import type { MenuItem } from './menuModel.js';
 type MenuProps = {
+    single?: boolean;
     items: readonly MenuItem[];
     onDismiss: () => boolean;
 };
 export declare function DrawnMenu(props: Parameters<typeof DrawnMenuContent>[0]): import("react").JSX.Element | null;
-declare function DrawnMenuContent({ items, onDismiss, header, onCommit, commitLabel, anchorID, direction, label, }: Omit<MenuProps, 'onDismiss'> & {
+declare function DrawnMenuContent({ items, single, onDismiss, header, onCommit, commitLabel, anchorID, direction, label, }: Omit<MenuProps, 'onDismiss'> & {
     onDismiss: (selected: boolean) => void;
     header?: ReactNode;
     onCommit?: () => void;

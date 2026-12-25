@@ -115,6 +115,7 @@ function MenuFallbackContent({
           }
           anchorID={anchorID}
           label={button.accessibilityLabel ?? button['aria-label'] ?? button.title}
+          single={button.menuSelection === 'single'}
           items={button.menu}
           onDismiss={(selected) => {
             // The chosen action can immediately open another Material sheet.

@@ -19,12 +19,18 @@ import {
 import type { AccessibilityActionEvent } from 'react-native'
 import type { MenuItem } from './menuModel'
 
-type MenuProps = { items: readonly MenuItem[]; onDismiss: () => boolean }
+type MenuProps = {
+  single?: boolean
+  items: readonly MenuItem[]
+  onDismiss: () => boolean
+}
 
 function DeferredRows({
   item,
+  single,
   onDismiss,
 }: {
+  single?: boolean
   item: Extract<MenuItem, { type: 'deferred' }>
   onDismiss: () => boolean
 }) {
@@ -60,7 +66,7 @@ function DeferredRows({
       </Text>
     )
   return result.rows?.length ? (
-    <MenuRows items={result.rows} onDismiss={onDismiss} />
+    <MenuRows single={single} items={result.rows} onDismiss={onDismiss} />
   ) : (
     <Text padding="3" role="alert">
       {messages['menu.error']}
@@ -68,7 +74,7 @@ function DeferredRows({
   )
 }
 
-function MenuRows({ items, onDismiss }: MenuProps) {
+function MenuRows({ items, single, onDismiss }: MenuProps) {
   const row = useControlTypography('body')
   const mark = useMenuSymbolSize(row.token.size)
   // Once a single line fills a Material target, use the tighter vertical
@@ -101,7 +107,7 @@ function MenuRows({ items, onDismiss }: MenuProps) {
     const isCurrent = () =>
       active.current?.items[index] === item && (!isAndroid || active.current === revision)
     if (item.type === 'deferred')
-      return <DeferredRows key={key} item={item} onDismiss={onDismiss} />
+      return <DeferredRows single={single} key={key} item={item} onDismiss={onDismiss} />
     if ('items' in item) {
       const submenu = item.type === 'submenu'
       const isExpanded = expanded === item.id
@@ -160,7 +166,7 @@ function MenuRows({ items, onDismiss }: MenuProps) {
             </Text>
           ) : null}
           {(!submenu || isExpanded) && (
-            <MenuRows items={item.items} onDismiss={onDismiss} />
+            <MenuRows single={single} items={item.items} onDismiss={onDismiss} />
           )}
         </View>
       )
@@ -182,9 +188,13 @@ function MenuRows({ items, onDismiss }: MenuProps) {
         key={key}
         testID={item.id}
         role={
-          (process.env.THESTRALUI_TARGET === 'web' && item.state !== undefined
-            ? 'menuitemcheckbox'
-            : 'menuitem') as 'menuitem'
+          (single && item.state !== undefined
+            ? process.env.THESTRALUI_TARGET === 'web'
+              ? 'menuitemradio'
+              : 'radio'
+            : process.env.THESTRALUI_TARGET === 'web' && item.state !== undefined
+              ? 'menuitemcheckbox'
+              : 'menuitem') as 'menuitem'
         }
         aria-checked={item.state === undefined ? undefined : checked}
         aria-disabled={item.disabled}
@@ -224,6 +234,7 @@ export function DrawnMenu(props: Parameters<typeof DrawnMenuContent>[0]) {
 
 function DrawnMenuContent({
   items,
+  single,
   onDismiss,
   header,
   onCommit,
@@ -299,7 +310,7 @@ function DrawnMenuContent({
           ) : (
             header
           )}
-          <MenuRows items={items} onDismiss={() => dismiss(true)} />
+          <MenuRows single={single} items={items} onDismiss={() => dismiss(true)} />
         </ScrollView>
       </Popover.Content>
     </Popover>

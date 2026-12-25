@@ -124,7 +124,7 @@ function FallbackButtonContent({
   size: titleSize,
   menu,
   menuTrigger,
-  menuSelection: _selection,
+  menuSelection,
   onMenuOpenChange: _menuOpenChange,
   title,
   contentSizeCategory: _category,
@@ -405,7 +405,9 @@ function FallbackButtonContent({
     )
   }
   return menu?.length ? (
-    <MenuFallback button={{ ...props, title, menu, menuTrigger }}>{control}</MenuFallback>
+    <MenuFallback button={{ ...props, title, menu, menuTrigger, menuSelection }}>
+      {control}
+    </MenuFallback>
   ) : (
     control()
   )
