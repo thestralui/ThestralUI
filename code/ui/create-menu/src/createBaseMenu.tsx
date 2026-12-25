@@ -1065,7 +1065,13 @@ export function createBaseMenu() {
             Object.defineProperty(selection, 'target', { value: menuItem })
             onSelect?.(selection)
             isPointerDownRef.current = false
-            if (!selection.defaultPrevented && !preventCloseOnSelect) {
+            // A slotted disclosure owns its activation. Closing this root
+            // here would undo the nested trigger's open request in the same press.
+            if (
+              itemProps['aria-haspopup'] !== 'menu' &&
+              !selection.defaultPrevented &&
+              !preventCloseOnSelect
+            ) {
               rootContext.onClose()
             }
           }

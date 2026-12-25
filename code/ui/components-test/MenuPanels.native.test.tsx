@@ -408,3 +408,26 @@ test('the modal backdrop offers a cancellable outside press and nonmodal menus d
   await mount(panel(false))
   expect(backdrop()).toBeUndefined()
 })
+test('an outer menu item used as a child trigger opens its inner menu without closing its parent', async () => {
+  const child = vi.fn(),
+    parent = vi.fn()
+  await mount(
+    <Menu native={false} open onOpenChange={parent}>
+      <Menu.Content>
+        <Menu native={false} onOpenChange={child}>
+          <Menu.Trigger asChild>
+            <Menu.Item key="more" testID="nested">
+              More
+            </Menu.Item>
+          </Menu.Trigger>
+          <Menu.Content>
+            <Menu.Item key="edit">Edit</Menu.Item>
+          </Menu.Content>
+        </Menu>
+      </Menu.Content>
+    </Menu>
+  )
+  await press('nested')
+  expect(child.mock.calls).toEqual([[true]])
+  expect(parent).not.toHaveBeenCalled()
+})
