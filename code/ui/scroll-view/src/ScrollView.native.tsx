@@ -87,6 +87,10 @@ const ScrollViewNative = React.forwardRef<ScrollViewInstance, NativeScrollViewPr
             : pane
         owner[key] = style[key]
       }
+      // Keep the scroll pane bounded inside the region as well. A short
+      // menu must be able to opt out of the default growing scroll viewport.
+      if (style.flexGrow != null) pane.flexGrow = style.flexGrow
+      if (style.flexShrink != null) pane.flexShrink = style.flexShrink
       frame = layout
       scrollStyle = pane
     }
