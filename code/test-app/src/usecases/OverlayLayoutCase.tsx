@@ -15,7 +15,7 @@ function SelectExample() {
     <>
       <YStack width={80} testID="narrow">
         <Select native="web" size="xl" defaultValue="one">
-          <Select.Group testID="large-select">
+          <Select.Group testID="large-select" aria-label="Notification settings">
             <Select.Item value="one">
               <Select.ItemText>Notification preferences</Select.ItemText>
             </Select.Item>
@@ -23,19 +23,24 @@ function SelectExample() {
         </Select>
       </YStack>
       <Select multiple native="web" defaultValue={['one']}>
-        <Select.Group testID="multiple">
+        <Select.Group testID="multiple" aria-label="Available actions">
           <Select.Item value="one">
             <Select.ItemText>Save</Select.ItemText>
           </Select.Item>
         </Select.Group>
       </Select>
       <Select defaultValue="one" open>
-        <Select.Trigger testID="trigger">
+        <Select.Trigger testID="trigger" aria-label="Selected action">
           <Select.Value />
           <Select.Icon testID="chevron" />
         </Select.Trigger>
         <Select.Content>
-          <Select.Viewport size testID="viewport" minWidth={280}>
+          <Select.Viewport
+            size
+            testID="viewport"
+            aria-label="Choose an action"
+            minWidth={280}
+          >
             <Select.Group>
               <Select.Item value="one" testID="option">
                 <Select.ItemText>Save</Select.ItemText>
