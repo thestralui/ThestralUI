@@ -127,7 +127,10 @@ test('inline content and subcontent mount on demand or when explicitly retained'
 
 test('a submenu dispatches selection before opening and honors cancellation', async () => {
   const open = vi.fn(),
-    selected = vi.fn((e: Event) => e.preventDefault())
+    selected = vi.fn((e?: Event) => {
+      if (!e) throw new Error('missing event')
+      e.preventDefault()
+    })
   await rows(
     <Menu.Sub onOpenChange={open}>
       <Menu.SubTrigger key="open" testID="open" onSelect={selected}>
