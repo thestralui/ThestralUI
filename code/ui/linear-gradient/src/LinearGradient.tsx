@@ -52,7 +52,14 @@ export const LinearGradient = createStyledHOC(
     let stops = locations
     let colors =
       colorsProp?.map((c) => {
-        return (theme[c]?.get('web') as string) ?? getVariableValue(colorTokens[c]) ?? c
+        const token = theme[c]
+        return (
+          (typeof token?.get === 'function' ? token.get('web') : undefined) ??
+          (Object.hasOwn(colorTokens, c)
+            ? getVariableValue(colorTokens[c])
+            : undefined) ??
+          c
+        )
       }) || []
 
     if (process.env.NODE_ENV !== 'production') {
@@ -85,6 +92,7 @@ export const LinearGradient = createStyledHOC(
         {...(width && { width: width.size })}
       >
         <GradientBackground
+          pointerEvents="none"
           start={start}
           end={end}
           colors={colors}

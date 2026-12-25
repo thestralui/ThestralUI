@@ -162,3 +162,28 @@ if (!android)
     expect(frame.props).toMatchObject({ accessible: true, accessibilityLabel: 'Saving' })
     expect(graphic.props.accessible).toBe(false)
   })
+
+test('the root card part exports share the styled implementations', async () => {
+  expect(CardHeader).toBe(Card.Header)
+  expect(CardFooter).toBe(Card.Footer)
+})
+
+test('the card background stays behind body content even when inserted last', async () => {
+  const root = await mount(
+    <Card>
+      <Text>Caption</Text>
+      <Card.Background testID="paint" />
+    </Card>
+  )
+  expect(flat(host(root, 'paint')).zIndex).toBeLessThan(0)
+})
+
+test('prototype names cannot crash gradient token resolution', async () => {
+  const { paint } = await gradient({ colors: ['toString', '#ffffff'] })
+  expect(paint).toBeTruthy()
+})
+
+test('the private gradient paint ignores pointer events', async () => {
+  const { paint, style } = await gradient({ pointerEvents: 'box-none' })
+  expect(paint.props.pointerEvents ?? style.pointerEvents).toBe('none')
+})

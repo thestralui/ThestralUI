@@ -95,7 +95,7 @@ export const CardFooter = styled(CardHeader, {
 
 export const CardBackground = styled(YStack, {
   displayName: 'CardBackground',
-  zIndex: 0,
+  zIndex: -1,
   position: 'absolute',
   inset: 0,
   overflow: 'hidden',
