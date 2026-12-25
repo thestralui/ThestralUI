@@ -347,15 +347,23 @@ function SheetCase({ name }: Props) {
   const { height } = useSafeAreaFrame()
   const { top, bottom } = useSafeAreaInsets()
   const fit = name === 'SheetFit'
-  // Screens measures detents against the edge-to-edge dialog. The reference
-  // expands below the status bar and halves the area above the navigation bar.
-  // Calculate in physical pixels since Screens truncates its final height.
-  const pixels = PixelRatio.getPixelSizeForLayoutSize
-  const frame = pixels(height)
-  const stops =
-    Platform.OS === 'android' && frame > 0
-      ? [(100 * pixels(height - top)) / frame, (50 * pixels(height - bottom)) / frame]
-      : [100, 50]
+  let stops = [100, 50]
+  if (Platform.OS === 'android') {
+    if (name === 'SheetMedium') {
+      // Material maps the middle of three stops to STATE_HALF_EXPANDED.
+      // With two stops, the lower one is a collapsed peek instead.
+      stops = [100, 50, 25]
+    } else if (height > 0) {
+      // The large example expands below the status bar. Screens truncates
+      // detents against the dialog decor, so use physical pixels for insets.
+      const pixels = PixelRatio.getPixelSizeForLayoutSize
+      const frame = pixels(height)
+      stops = [
+        (100 * pixels(height - top)) / frame,
+        (50 * pixels(height - bottom)) / frame,
+      ]
+    }
+  }
   return (
     <>
       <Library name={name} />

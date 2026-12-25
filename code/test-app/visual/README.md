@@ -39,6 +39,8 @@ Both iOS variants run the same bundle on iPhone 17, iOS 26.2 (1206 × 2622). Eac
 
 The [public review routes](./native/ReviewCases.native.tsx) can also run against independent platform apps. Share only the example content. Both apps can import [BookDocument.tsx](./native/BookDocument.tsx) directly from React Native. Mount `LibraryDocument` as the tab page and behind the sheet, and `ReadingList` inside the sheet. This keeps the covers, row layout, typography and separators identical while each app supplies its own tabs and sheet.
 
+Open the Android sheet at the middle of three percentage stops with `snapPoints={[100, 50, 25]}` and `defaultPosition={1}`. This selects Material’s half-expanded state, just like `BottomSheetBehavior.STATE_HALF_EXPANDED`. With only two stops, the lower stop selects a collapsed peek. Compare only the visible half-expanded state. The collapsed and expanded stops differ between the two apps.
+
 For iOS Glass, mount [GlassArtwork](./native/GlassArtwork.tsx) inside the same 354 pt card in each app. Use `GlassCaption` for both labels. UIKit owns the regular and clear effects in the reference app. For AlertDialog, present the stock `UIAlertController` with `animated: true` and wait for the transition to settle before comparing frames.
 
 ### Run and review
