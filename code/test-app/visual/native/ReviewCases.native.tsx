@@ -69,7 +69,6 @@ const cardExamples = {
   ReviewTooltip: 'Tooltip',
 } as const
 const wiringExamples = {
-  ReviewButton: 'NativeButtons',
   ReviewSelect: 'NativeSelect',
   ReviewSlider: 'NativeSlider',
   ReviewToast: 'NativeToast',
@@ -85,6 +84,7 @@ const reviewNames = [
   'ReviewAvatar',
   'ReviewBadge',
   'ReviewBreadcrumbs',
+  'ReviewButton',
   'ReviewCard',
   'ReviewCheckbox',
   'ReviewChip',
@@ -318,16 +318,34 @@ function Sample({ name }: { name: ReviewName }) {
     )
   }
   switch (name) {
+    case 'ReviewButton':
+      return (
+        <Button native variant="filled" onPress={noop}>
+          Continue
+        </Button>
+      )
     case 'ReviewSpinner':
       return <Spinner size="large" />
     case 'ReviewSwitch':
       return <Switch native defaultChecked aria-label="Alerts" />
     case 'ReviewMenu':
-      return <TripMenu />
+      return (
+        <View>
+          <TripMenu />
+        </View>
+      )
     case 'ReviewCreateMenu':
-      return <FileActions />
+      return (
+        <View>
+          <FileActions />
+        </View>
+      )
     case 'ReviewContextMenu':
-      return <StationActions />
+      return (
+        <View>
+          <StationActions />
+        </View>
+      )
     case 'ReviewCollapsible':
       return (
         <View style={{ width: 160 }}>
@@ -362,7 +380,7 @@ function Sample({ name }: { name: ReviewName }) {
         <Group orientation="horizontal">
           {['Day', 'Week', 'Month'].map((period) => (
             <Group.Item key={period}>
-              <Button variant="outlined" onPress={noop}>
+              <Button native variant={ios ? undefined : 'outlined'} onPress={noop}>
                 {period}
               </Button>
             </Group.Item>
@@ -370,11 +388,10 @@ function Sample({ name }: { name: ReviewName }) {
         </Group>
       )
     case 'ReviewRadioGroup':
-      if (!ios) return <ComponentCard name="RadioGroup" />
       return (
         <RadioGroup
           native
-          width="100%"
+          width={ios ? '100%' : undefined}
           gap={0}
           defaultValue="Afternoon"
           aria-label="Time of day"
@@ -404,12 +421,14 @@ function Sample({ name }: { name: ReviewName }) {
           <Text>Trip details</Text>
         </Surface>
       ) : (
-        <Surface filled width={160} height={64} />
+        <Surface native filled>
+          <Text>Trip details</Text>
+        </Surface>
       )
     case 'ReviewImage':
       return (
         <Image
-          src={require('./live-landscape.jpg')}
+          src={ios ? require('./live-landscape.jpg') : 'asset:/live-landscape.jpg'}
           alt="Morning light"
           width="100%"
           height={260}
@@ -454,7 +473,7 @@ function Sample({ name }: { name: ReviewName }) {
       )
     case 'ReviewAnchor':
       return (
-        <YStack items="flex-start" gap={8}>
+        <YStack items="flex-start">
           <Anchor href="https://example.org/routes">View walking routes</Anchor>
           <Anchor href="https://example.org/access">Accessibility information</Anchor>
         </YStack>
@@ -507,14 +526,19 @@ function Sample({ name }: { name: ReviewName }) {
       ) : (
         <Empty size="lg">
           <Empty.Icon>
-            {ios ? <SystemSymbol name="backpack" size={48} /> : <Backpack size={48} />}
+            {ios ? <SystemSymbol name="backpack" size={56} /> : <Backpack size={48} />}
           </Empty.Icon>
           <Empty.Title>No saved trails</Empty.Title>
           <Empty.Description>
             Save a trail to find it here when you plan your next walk.
           </Empty.Description>
           <Empty.Actions>
-            <Button native onPress={() => setSaved(true)}>
+            <Button
+              native
+              variant={ios ? 'plain' : undefined}
+              size={ios ? 'sm' : undefined}
+              onPress={() => setSaved(true)}
+            >
               Save Cedar Loop
             </Button>
           </Empty.Actions>
@@ -539,7 +563,7 @@ function Sample({ name }: { name: ReviewName }) {
       return (
         <AspectRatio width={320} ratio={16 / 9}>
           <Image
-            src={require('./live-landscape.jpg')}
+            src={ios ? require('./live-landscape.jpg') : 'asset:/live-landscape.jpg'}
             alt="Morning light"
             width="100%"
             height="100%"
@@ -561,14 +585,12 @@ export function ReviewCases({ name }: { name: ReviewName }) {
   }
   const full =
     name === 'ReviewAlertDialog' ||
-    (ios &&
-      (name === 'ReviewDialog' || name === 'ReviewPopover' || name === 'ReviewCheckbox'))
+    (ios && (name === 'ReviewDialog' || name === 'ReviewPopover'))
   const card =
-    name in cardExamples ||
+    (name in cardExamples && (ios || name !== 'ReviewListItem')) ||
     name === 'ReviewCollapsible' ||
     name === 'ReviewCard' ||
-    name === 'ReviewSurface' ||
-    (!ios && (name === 'ReviewCheckbox' || name === 'ReviewRadioGroup'))
+    (!ios && name === 'ReviewCheckbox')
   const background =
     ios && (name === 'ReviewSurface' || name === 'ReviewCard')
       ? PlatformColor('systemGroupedBackgroundColor')
@@ -585,6 +607,13 @@ export function ReviewCases({ name }: { name: ReviewName }) {
           : dark
             ? '#141218'
             : '#fef7ff'
+  if (ios && name === 'ReviewBadge') {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: background }}>
+        <Sample name={name} />
+      </SafeAreaView>
+    )
+  }
   if (name === 'ReviewFastList' || name === 'ReviewScrollView') {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: background }}>
