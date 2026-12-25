@@ -40,7 +40,7 @@ function Scope({
 function ReadTheme({ name, onMount }: { name?: string; onMount?: () => void }) {
   const keys = useRef(null)
   const state = useThemeState(name ? { name } : {}, false, keys)
-  useEffect(() => onMount?.(), [])
+  useEffect(() => onMount?.(), [onMount])
   return <output>{JSON.stringify({ name: state.name, isNew: state.isNew })}</output>
 }
 

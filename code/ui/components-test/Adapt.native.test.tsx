@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react'
 import {
   Adapt,
   AdaptCapabilities,
@@ -75,7 +76,7 @@ describe('Adapt native live slot contents', () => {
         return () => {
           unmounts.push(label)
         }
-      }, [])
+      }, [label])
 
       return <>{label}</>
     }
@@ -127,7 +128,9 @@ describe('Adapt native live slot contents', () => {
 
     function Target() {
       const adapt = useAdaptTarget<{ label: string }>(targetScope)
-      latestTarget = adapt
+      useLayoutEffect(() => {
+        latestTarget = adapt
+      })
 
       React.useEffect(() => {
         mounts.push('target')

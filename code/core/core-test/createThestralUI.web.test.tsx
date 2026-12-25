@@ -117,7 +117,8 @@ describe('createThestralUI', () => {
         },
       },
     }
-    const { defaultFont: _, ...settingsWithoutDefaultFont } = baseConfig.settings
+    const settingsWithoutDefaultFont = { ...baseConfig.settings }
+    Reflect.deleteProperty(settingsWithoutDefaultFont, 'defaultFont')
     const withoutDefaultFont = createThestralUI({
       ...baseConfig,
       fonts,

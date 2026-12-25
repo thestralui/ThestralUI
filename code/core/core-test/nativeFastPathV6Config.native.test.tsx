@@ -16,7 +16,7 @@ import {
   type NativeViewStateUpdate,
 } from '@thestralui/core'
 import { act, render } from '@testing-library/react-native'
-import React, { useMemo, useState } from 'react'
+import React, { useLayoutEffect, useMemo, useState } from 'react'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 
 // bare v6 defaultConfig has level/inverse sub-themes only; add a blue pair
@@ -80,7 +80,9 @@ let setSub: (sub: string) => void
 
 function Harness() {
   const [sub, _setSub] = useState('red')
-  setSub = _setSub
+  useLayoutEffect(() => {
+    setSub = _setSub
+  }, [])
   const squares = useMemo(() => <Square testID="sq" />, [])
   return (
     <ThestralUIProvider config={config} defaultTheme="light">
@@ -97,7 +99,9 @@ let setOuter: (sub: string) => void
 
 function NestedHarness() {
   const [outer, _setOuter] = useState('red')
-  setOuter = _setOuter
+  useLayoutEffect(() => {
+    setOuter = _setOuter
+  }, [])
   const grid = useMemo(
     () => (
       <>

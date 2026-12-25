@@ -17,7 +17,7 @@
 process.env.THESTRALUI_TARGET = 'web'
 
 import { act, fireEvent, render } from '@testing-library/react'
-import { memo, useEffect, useState } from 'react'
+import { useLayoutEffect, memo, useEffect, useState } from 'react'
 import { beforeEach, describe, expect, test } from 'vitest'
 import config from '../config-default'
 import {
@@ -51,15 +51,24 @@ const ALL_OFF = {
   pointerCoarse: false,
 } as any
 
-type Counter = { rendered: number; committed: number }
-const counter = (): Counter => ({ rendered: 0, committed: 0 })
+class Counter {
+  rendered = 0
+  committed = 0
+  recordRender() {
+    this.rendered++
+  }
+  recordCommit() {
+    this.committed++
+  }
+}
+const counter = () => new Counter()
 
 // `rendered` counts render-function calls, `committed` counts commits. they are
 // different numbers and the assertions below never treat one as the other.
 function useCounted(c: Counter) {
-  c.rendered += 1
+  c.recordRender()
   useEffect(() => {
-    c.committed += 1
+    c.recordCommit()
   })
 }
 
@@ -256,7 +265,9 @@ describe('media subscriptions are keyed by the media key a component reads', () 
     const Switcher = memo(function Switcher() {
       useCounted(count)
       const [key, set] = useState<'sm' | 'md'>('sm')
-      setKey = set
+      useLayoutEffect(() => {
+        setKey = set
+      }, [])
       const media = useMedia()
       return <span data-testid="switch" data-active={String(media[key])} />
     })
@@ -291,7 +302,9 @@ describe('media subscriptions are keyed by the media key a component reads', () 
 
     function App() {
       const [shown, set] = useState(true)
-      setShown = set
+      useLayoutEffect(() => {
+        setShown = set
+      }, [])
       return (
         <ThestralUIProvider config={conf} defaultTheme="light">
           {shown ? <KeyReader count={sm} mediaKey="sm" testID="sm" /> : null}
@@ -359,7 +372,9 @@ describe('non-media updates never reach a media subscriber', () => {
 
     function App() {
       const [name, setN] = useState<'light' | 'dark'>('light')
-      setName = setN
+      useLayoutEffect(() => {
+        setName = setN
+      }, [])
       return (
         <ThestralUIProvider config={conf} defaultTheme="light">
           <Theme name={name}>

@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react'
 import {
   ThestralUIProvider,
   View,
@@ -66,8 +67,14 @@ describe('native opaque theme colors', () => {
       function Consumer() {
         const theme = useTheme()
         if (!theme.color) throw new Error('Expected the platform color token')
-        themeColor = theme.color.get('web')
-        nativeThemeColor = theme.color.get()
+        const observedThemeColor = theme.color.get('web')
+        useLayoutEffect(() => {
+          themeColor = observedThemeColor
+        })
+        const observedNativeThemeColor = theme.color.get()
+        useLayoutEffect(() => {
+          nativeThemeColor = observedNativeThemeColor
+        })
         return (
           <View backgroundColor="color">
             <Icon fill="color" stroke="color" />

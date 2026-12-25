@@ -12,7 +12,7 @@ import {
   useThemeName,
 } from '@thestralui/core'
 import { act, render } from '@testing-library/react'
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { describe, expect, test } from 'vitest'
 
 const conf = createThestralUI(getDefaultThestralUIConfig())
@@ -37,7 +37,9 @@ describe('passThrough Theme follows a live scheme switch', () => {
 
     function App() {
       const [scheme, set] = useState<'light' | 'dark'>('light')
-      setScheme = set
+      useLayoutEffect(() => {
+        setScheme = set
+      }, [])
       return (
         <Theme name={scheme}>
           <PassthroughTheme>

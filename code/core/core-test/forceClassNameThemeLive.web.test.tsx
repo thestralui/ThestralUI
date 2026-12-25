@@ -12,7 +12,7 @@ import {
   useThemeName,
 } from '@thestralui/core'
 import { act, render } from '@testing-library/react'
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { describe, expect, test } from 'vitest'
 
 const conf = createThestralUI(getDefaultThestralUIConfig())
@@ -29,7 +29,9 @@ describe('nameless forceClassName Theme follows a live scheme switch', () => {
     // content handed through a portal, so only the theme listener can update it
     function App({ children }: { children: any }) {
       const [scheme, set] = useState<'light' | 'dark'>('light')
-      setScheme = set
+      useLayoutEffect(() => {
+        setScheme = set
+      }, [])
       return (
         <Theme name={scheme} forceClassName>
           {children}

@@ -207,7 +207,8 @@ test('core and DOM bind inherited font channels and local sizes shadow them', ()
   })
   for (const fontSize of [20, 30]) {
     node.value = fontSize
-    act(() => renderer!.update(content()))
+    const tree = renderer!
+    act(() => tree.update(content()))
     expect(styleValue(findPrimitive(renderer!, 'Text', 'bound-core'), 'fontSize')).toBe(
       fontSize
     )
@@ -316,7 +317,7 @@ test('resolved inherited text styles cross view and component boundaries', () =>
   act(() => {
     renderer = create(content())
   })
-  let parent = findPrimitive(renderer!, 'View', 'context-parent')
+  findPrimitive(renderer!, 'View', 'context-parent')
   let child = findPrimitive(renderer!, 'Text', 'context-child')
   expect(styleValue(child, 'color')).toBe('red')
   expect(styleValue(child, 'fontSize')).toBe(16)
@@ -331,7 +332,7 @@ test('resolved inherited text styles cross view and component boundaries', () =>
   expect(styleValue(keywordChild, 'whiteSpace')).toBe('pre')
 
   act(() => findEvent(renderer!, 'context-parent', 'onMouseEnter')({}))
-  parent = findPrimitive(renderer!, 'View', 'context-parent')
+  findPrimitive(renderer!, 'View', 'context-parent')
   child = findPrimitive(renderer!, 'Text', 'context-child')
   expect(styleValue(child, 'color')).toBe('blue')
 

@@ -50,12 +50,11 @@ global.ResizeObserver = class ResizeObserver {
 
 describe('Button root text styling', () => {
   let rendered: RenderResult
-  let button: HTMLElement
   let buttonText: HTMLElement
 
   beforeEach(() => {
     rendered = render(<ButtonTest fontFamily="heading">Test</ButtonTest>)
-    button = rendered.getByRole(BUTTON_ROLE)
+    rendered.getByRole(BUTTON_ROLE)
     buttonText = rendered.getByText('Test')
   })
 
