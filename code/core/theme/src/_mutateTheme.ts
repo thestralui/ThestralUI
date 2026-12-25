@@ -31,7 +31,7 @@ export function mutateThemes({
   themes,
   batch,
   insertCSS = true,
-  avoidUpdate
+  avoidUpdate,
 }: Omit<MutateThemeOptions, 'mutationType'> & {
   themes: MutateOneThemeProps[] // if using batch, know that if you later on do addTheme/etc it will break things
   // batch is only useful if you know youre only ever going to change these themes using batch
