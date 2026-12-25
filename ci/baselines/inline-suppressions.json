@@ -313,46 +313,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "7e79e630821e5450f449d5079721c6cac4f6c4b514990f8f97a6594b0140f21f",
-      "path": "code/ui/accordion/src/Accordion.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `__scopeCollapsible={__scopeAccordion || ACCORDION_CONTEXT}`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "866474793b62f86dde268da7e9c753173de7b9f693e0b47166a60a943409a238",
-      "path": "code/ui/accordion/src/Accordion.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `__scopeCollapsible={__scopeAccordion || ACCORDION_CONTEXT}`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0ec8bdcdf520382e0310f24b3fb2f1e6ef15b44236f99bf5903f3ec0e760190f",
-      "path": "code/ui/alert-dialog/src/AlertDialog.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `contentRef.current?.getAttribute('aria-describedby')`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "06d944a29391964640699976e5aefa19a765a533f383d6eeea4cfdebca063946",
-      "path": "code/ui/collapsible/src/Collapsible.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `__scopeCollapsible,`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2d1000c89dd6dc56422308a1b3a0ecbd5f2363385b42be7810be220d301956f1",
-      "path": "code/ui/dismissable/src/Dismissable.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `ref={composedRefs}`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5b9b8dd40b3ce2bcb2c7599d2cf01e4add3b91eb282c4129036ea0f155caded3",
       "path": "code/ui/input/src/Input.native.tsx",
       "rule": "@ts-ignore",
@@ -366,14 +326,6 @@
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `htmlFor={htmlFor}`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4cbcd9cb8a37c13a36af5c911e17943192cdb66f79bb455e1581c5cd7946ec21",
-      "path": "code/ui/popover/src/Popover.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `ref={composedTriggerRef}`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
     },
     {
