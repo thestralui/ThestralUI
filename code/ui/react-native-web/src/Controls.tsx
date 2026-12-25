@@ -5,6 +5,7 @@ import type {
   InputHTMLAttributes,
   KeyboardEvent,
   RefAttributes,
+  ReactElement,
 } from 'react'
 import type {
   ImageProps,
@@ -47,7 +48,7 @@ type BrowserPressableProps = Omit<BrowserViewProps, 'style'> &
     | 'style'
   >
 
-export const Pressable: BrowserControl<BrowserPressableProps> = ({
+const PressableControl: BrowserControl<BrowserPressableProps> = ({
   accessibilityRole = 'button',
   disabled,
   accessibilityState,
@@ -84,7 +85,7 @@ type BrowserScrollProps = BrowserViewProps &
     | 'stickyHeaderIndices'
   >
 
-export const ScrollView: BrowserControl<BrowserScrollProps, ScrollHost> =
+const ScrollViewControl: BrowserControl<BrowserScrollProps, ScrollHost> =
   Browser.ScrollView
 
 type BrowserImageProps = Omit<BrowserViewProps, 'style'> &
@@ -97,8 +98,8 @@ type BrowserImageProps = Omit<BrowserViewProps, 'style'> &
     onError?: (event: { nativeEvent: { error: string } }) => void
   }
 
-export const Image: BrowserControl<BrowserImageProps> = Browser.Image
-export const ActivityIndicator: BrowserControl<
+const ImageControl: BrowserControl<BrowserImageProps> = Browser.Image
+const ActivityIndicatorControl: BrowserControl<
   BrowserViewProps & {
     animating?: boolean
     color?: string
@@ -130,7 +131,7 @@ type BrowserInputProps = Pick<
     onChangeText?: (text: string) => void
   }
 
-export const TextInput: BrowserControl<BrowserInputProps, InputHost> = ({
+const TextInputControl: BrowserControl<BrowserInputProps, InputHost> = ({
   editable,
   readOnly,
   disabled,
@@ -171,7 +172,7 @@ type BrowserSwitchProps = Pick<
 
 // The lite package has no Switch. Give its focusable press target a checked
 // state and a visible thumb. A switch also activates on Space.
-export const Switch: BrowserControl<BrowserSwitchProps> = ({
+const SwitchControl: BrowserControl<BrowserSwitchProps> = ({
   value = false,
   onChange,
   onValueChange,
@@ -226,3 +227,22 @@ export const Switch: BrowserControl<BrowserSwitchProps> = ({
     </Browser.Pressable>
   )
 }
+
+// Older browser builds also exposed these as zero-argument functions.
+// React supplies a props object even for <Switch />, so a direct legacy
+// call can keep its null result without affecting any mounted control.
+function browserControl<Props extends object>(Host: FunctionComponent<Props>) {
+  function Control(): null
+  function Control(props: Props): ReactElement
+  function Control(props?: Props) {
+    return props === undefined ? null : <Host {...props} />
+  }
+  return Control
+}
+
+export const Pressable = browserControl(PressableControl)
+export const ScrollView = browserControl(ScrollViewControl)
+export const Image = browserControl(ImageControl)
+export const ActivityIndicator = browserControl(ActivityIndicatorControl)
+export const TextInput = browserControl(TextInputControl)
+export const Switch = browserControl(SwitchControl)

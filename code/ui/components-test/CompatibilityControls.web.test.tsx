@@ -118,3 +118,28 @@ test('disabled browser controls reject presses, keyboard activation and edits', 
   }
   expect(change).not.toHaveBeenCalled()
 })
+
+test('legacy calls with no arguments stay empty while JSX with empty props mounts real controls', () => {
+  for (const control of [
+    Pressable,
+    ActivityIndicator,
+    Switch,
+    TextInput,
+    ScrollView,
+    Image,
+  ]) {
+    const empty: null = control()
+    expect(empty).toBeNull()
+  }
+  const view = render(
+    <>
+      <Pressable />
+      <TextInput />
+      <ActivityIndicator />
+      <Switch />
+    </>
+  )
+  for (const role of ['button', 'textbox', 'progressbar', 'switch']) {
+    expect(view.getByRole(role)).toBeTruthy()
+  }
+})
