@@ -298,7 +298,7 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
   const label = ariaLabel ?? accessibilityLabel
   const title = buttonVariant
     ? controlText(props.children) || authoredTitle || (!systemImage ? label : undefined)
-    : authoredTitle
+    : (authoredTitle ?? controlText(props.children))
   if (process.env.NODE_ENV !== 'production' && buttonVariant) {
     if (buttonVariant === 'glass' && !getNativeCapabilities().liquidGlassActive)
       console.warn(

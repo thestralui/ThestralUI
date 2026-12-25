@@ -1,0 +1,65 @@
+import { createElement } from 'react'
+import { act } from 'react-test-renderer'
+import { afterEach, expect, test, vi } from 'vitest'
+import { loadGlass, loadSameStyle, nativeBlur, a11y } from './glassNativeFixture'
+
+const android = process.env.TEST_NATIVE_PLATFORM === 'android'
+let scene: Awaited<ReturnType<typeof loadGlass>> | undefined
+afterEach(async () => {
+  await act(async () => scene?.tree.unmount())
+  scene = undefined
+  a11y.initial = false
+})
+async function button(props: Record<string, unknown> = {}, drawn = false) {
+  scene = await (drawn ? loadSameStyle : loadGlass)(
+    drawn ? {} : { NativeButton: 'AuditAction' },
+    'light',
+    'regular',
+    async () => {
+      const { GlassButton } = drawn
+        ? await import('@thestralui/glass/same-style')
+        : await import('@thestralui/glass/action')
+      return <GlassButton testID="target" {...props} />
+    }
+  )
+  const host = scene.tree.root.find(
+    (n) =>
+      typeof n.type === 'string' &&
+      (n.props.testID === 'target' ||
+        n.props.controlID === 'target' ||
+        n.props.configuration?.testID === 'target')
+  )
+  return {
+    host,
+    props: host.props,
+    config: host.props.configuration ?? host.props,
+    style: scene.style(host),
+    ...scene,
+  }
+}
+async function material(props: Record<string, unknown> = {}, drawn = false) {
+  scene = await (drawn ? loadSameStyle : loadGlass)(
+    drawn ? nativeBlur : { GlassView: 'GlassView' },
+    'light',
+    'regular',
+    (Glass) => <Glass testID="outer" {...props} />
+  )
+  const host = scene.tree.root.find(
+    (n) => typeof n.type === 'string' && n.props.testID === 'outer'
+  )
+  return { host, props: host.props, style: scene.style(host), ...scene }
+}
+
+test('drawn string button children are placed in a text host', async () => {
+  const { find } = await button({ children: 'Continue', filled: true }, true)
+  expect(find('Text').some((n) => n.children.includes('Continue'))).toBe(true)
+})
+
+test('a children-only native button keeps its title', async () => {
+  const { config } = await button({
+    title: 'Save',
+    title: undefined,
+    children: 'Continue',
+  })
+  expect(config).toMatchObject({ title: 'Continue' })
+})

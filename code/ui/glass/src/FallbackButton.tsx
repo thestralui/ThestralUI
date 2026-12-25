@@ -186,18 +186,24 @@ function FallbackButtonContent({
   const direction = props.flexDirection ?? (imagePlacement === 'top' ? 'column' : 'row')
   const compact =
     solid && title && shape !== 'circle' && compactHeight && compactHeight > 0
-  const content = children ?? (
-    <Text
-      {...typography.text}
-      color={color}
-      flexShrink={1}
-      minWidth={0}
-      overflowWrap="anywhere"
-      textAlign="center"
-    >
-      {title ?? props['aria-label'] ?? props.accessibilityLabel}
-    </Text>
-  )
+  const textChild = typeof children === 'string' || typeof children === 'number'
+  const content =
+    !textChild && children != null ? (
+      children
+    ) : (
+      <Text
+        {...typography.text}
+        color={color}
+        flexShrink={1}
+        minWidth={0}
+        overflowWrap="anywhere"
+        textAlign="center"
+      >
+        {textChild
+          ? children
+          : (title ?? props['aria-label'] ?? props.accessibilityLabel)}
+      </Text>
+    )
   const material = {
     tint: tint ?? ('background/86' as const),
     opaqueTint:
