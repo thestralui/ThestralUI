@@ -152,3 +152,18 @@ test('SwiftUI menu buttons host a configured local image alongside the title', a
   })
   expect(tree.root.findByType(image).props.uiImage).toBe('file:///icon.png')
 })
+test('a symbol retains authored weight, scale and hierarchical color', async () => {
+  const { Menu, render } = menu()
+  const symbol = {
+    name: 'star',
+    weight: 'bold',
+    scale: 'large',
+    hierarchicalColor: '#123456',
+  } as const
+  const { actions } = await render(
+    <Menu.Item key="star">
+      <Menu.ItemIcon ios={symbol} />
+    </Menu.Item>
+  )
+  expect(actions[0]).toMatchObject({ image: 'star', symbol })
+})

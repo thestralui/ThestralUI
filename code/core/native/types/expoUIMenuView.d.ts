@@ -17,6 +17,11 @@ type SwiftUIModule = {
 };
 type SwiftUIModifiersModule = {
 	disabled: (value: boolean) => unknown;
+	imageScale?: (scale: string) => unknown;
+	font?: (props: {
+		weight: string;
+	}) => unknown;
+	foregroundStyle?: (color: string) => unknown;
 	menuActionDismissBehavior?: (value: "disabled") => unknown;
 };
 export declare function createExpoUIMenuView({ swiftUI, modifiers }: {

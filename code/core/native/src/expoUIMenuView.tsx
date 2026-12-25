@@ -32,6 +32,9 @@ type SwiftUIModule = {
 
 type SwiftUIModifiersModule = {
   disabled: (value: boolean) => unknown
+  imageScale?: (scale: string) => unknown
+  font?: (props: { weight: string }) => unknown
+  foregroundStyle?: (color: string) => unknown
   menuActionDismissBehavior?: (value: 'disabled') => unknown
 }
 
@@ -61,7 +64,23 @@ export function createExpoUIMenuView({
       Image && typeof uri === 'string' && uri.startsWith('file://') ? (
         <Image uiImage={uri} />
       ) : undefined
-    const customLabel = icon && Label ? <Label title={title} icon={icon} /> : undefined
+    const symbol = action.symbol
+    const treatments: unknown[] = []
+    if (symbol?.scale && modifiers.imageScale)
+      treatments.push(modifiers.imageScale(symbol.scale))
+    if (symbol?.weight && modifiers.font)
+      treatments.push(modifiers.font({ weight: symbol.weight }))
+    const tint = symbol?.hierarchicalColor ?? symbol?.paletteColors?.[0]
+    if (tint && modifiers.foregroundStyle)
+      treatments.push(modifiers.foregroundStyle(tint))
+    const symbolIcon =
+      symbol && Image ? (
+        <Image systemName={symbol.name} modifiers={treatments} />
+      ) : undefined
+    const customLabel =
+      (icon || symbolIcon) && Label ? (
+        <Label title={title} icon={icon ?? symbolIcon} />
+      ) : undefined
     const effects: unknown[] = []
     if (attributes?.disabled) effects.push(modifiers.disabled(true))
     if (action.preventCloseOnSelect && modifiers.menuActionDismissBehavior)

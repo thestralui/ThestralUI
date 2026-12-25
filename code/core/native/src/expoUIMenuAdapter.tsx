@@ -8,6 +8,13 @@ export type ExpoMenuAction = {
   id: string
   title: string
   image?: unknown
+  symbol?: {
+    name: string
+    weight?: string
+    scale?: 'small' | 'medium' | 'large'
+    hierarchicalColor?: string
+    paletteColors?: string[]
+  }
   state?: 'on' | 'off' | 'mixed'
   preventCloseOnSelect?: boolean
   attributes?: {
@@ -199,6 +206,18 @@ export function createExpoUIMenuAdapter({
           : undefined
       }
 
+      function artwork(element: ReactElement<MarkerProps>) {
+        const image = actionImage(element)
+        const symbol = elementOfType(element.props.children, ItemIcon)?.props
+          .ios as ExpoMenuAction['symbol']
+        return !isAndroid &&
+          symbol &&
+          image === symbol.name &&
+          Object.keys(symbol).length > 1
+          ? { image, symbol }
+          : { image }
+      }
+
       function attributes(
         element: ReactElement<MarkerProps>
       ): ExpoMenuAction['attributes'] {
@@ -269,7 +288,7 @@ export function createExpoUIMenuAdapter({
             append({
               id: actionId(child),
               title: itemTitle(subTrigger),
-              image: actionImage(subTrigger),
+              ...artwork(subTrigger),
               attributes: attributes(subTrigger),
               subactions,
             })
@@ -308,7 +327,7 @@ export function createExpoUIMenuAdapter({
             append({
               id,
               title: itemTitle(child),
-              image: actionImage(child),
+              ...artwork(child),
               state,
               ...selection,
               attributes: attributes(child),
@@ -325,7 +344,7 @@ export function createExpoUIMenuAdapter({
             id,
             ...selection,
             title: itemTitle(child),
-            image: actionImage(child),
+            ...artwork(child),
             attributes: attributes(child),
           })
         }

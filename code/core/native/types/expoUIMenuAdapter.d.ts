@@ -4,6 +4,13 @@ export type ExpoMenuAction = {
 	id: string;
 	title: string;
 	image?: unknown;
+	symbol?: {
+		name: string;
+		weight?: string;
+		scale?: "small" | "medium" | "large";
+		hierarchicalColor?: string;
+		paletteColors?: string[];
+	};
 	state?: "on" | "off" | "mixed";
 	preventCloseOnSelect?: boolean;
 	attributes?: {
