@@ -1,6 +1,7 @@
 import {
   createStyledHOC,
   isWeb,
+  html,
   styled,
   View,
   type GetProps,
@@ -30,7 +31,6 @@ const getSpacerSize = styled.dynamic<SpaceTokens | number | boolean>((size, env)
 
 const SpacerFrame = styled(View, {
   displayName: 'Spacer',
-  render: 'span',
   flexShrink: 0,
 
   variants: {
@@ -54,6 +54,7 @@ export const Spacer = createStyledHOC(SpacerFrame, function Spacer(propsIn, ref)
   const props: GetProps<typeof SpacerFrame> = propsIn
   return (
     <SpacerFrame
+      render={isWeb ? <html.span /> : undefined}
       pointerEvents={props.children == null ? 'none' : isWeb ? 'auto' : 'box-none'}
       {...props}
       ref={ref}
