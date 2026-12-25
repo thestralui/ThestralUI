@@ -1,9 +1,14 @@
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { createAnimations } from '@thestralui/animations-css'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { PopupTriggerMap } from '@thestralui/floating'
 import {
+  FloatingOverrideContext,
+  PopupTriggerMap,
+  type Middleware,
+} from '@thestralui/floating'
+import {
+  Popper,
   PopperAnchor,
   PopperContent,
   PopperProviderFast,
@@ -64,4 +69,137 @@ test('a successfully measured origin enables popper position transitions', () =>
   const wrapper = view.getByTestId('body').parentElement!
   expect(wrapper.style.transition).toContain('140ms')
   expect(getComputedStyle(wrapper).opacity).not.toBe('0')
+})
+
+test('a scoped popper selects its first host, follows SVG focus and releases the detached anchor', async () => {
+  const reference = { current: null as Element | null }
+  const refs = {
+    reference,
+    setReference: (element: Element | null) => {
+      reference.current = element
+    },
+  }
+  const scene = (show: boolean) => (
+    <ThestralUIProvider config={config}>
+      <PopperProviderSlow scope="many" refs={refs as never} update={() => {}}>
+        <PopperAnchor scope="many" asChild>
+          <button>first</button>
+        </PopperAnchor>
+        {show && (
+          <PopperAnchor scope="many" asChild>
+            <svg data-testid="vector" tabIndex={0} />
+          </PopperAnchor>
+        )}
+      </PopperProviderSlow>
+    </ThestralUIProvider>
+  )
+  const view = render(scene(true))
+  expect(reference.current).toBe(view.getByRole('button'))
+  const svg = view.getByTestId('vector')
+  fireEvent.focus(svg)
+  expect(reference.current).toBe(svg)
+  view.rerender(scene(false))
+  await waitFor(() => expect(reference.current).toBeNull())
+})
+
+test.each([true, false])(
+  'a mouse hover calls each pointer and mouse handler once (interaction props %s)',
+  (withInteractions) => {
+    const onPointerEnter = vi.fn()
+    const onMouseEnter = vi.fn()
+    const onMouseLeave = vi.fn()
+    const view = render(
+      <ThestralUIProvider config={config}>
+        <PopperProviderSlow
+          scope="once"
+          refs={{ setReference: vi.fn() } as never}
+          update={() => {}}
+          getReferenceProps={withInteractions ? (props) => props : undefined}
+        >
+          <PopperAnchor
+            scope="once"
+            data-testid="anchor"
+            onPointerEnter={onPointerEnter}
+            onMouseEnter={onMouseEnter}
+            onMouseLeave={onMouseLeave}
+          />
+        </PopperProviderSlow>
+      </ThestralUIProvider>
+    )
+    const anchor = view.getByTestId('anchor')
+    fireEvent.pointerEnter(anchor)
+    fireEvent.mouseEnter(anchor)
+    fireEvent.mouseLeave(anchor)
+    expect(onPointerEnter).toHaveBeenCalledOnce()
+    expect(onMouseEnter).toHaveBeenCalledOnce()
+    expect(onMouseLeave).toHaveBeenCalledOnce()
+  }
+)
+
+test('clipped and missing web anchors hide content and release it when visible', () => {
+  const reference = document.createElement('button')
+  const refs = { floating: { current: null }, setFloating: vi.fn() }
+  const scene = (hidden: boolean, attached = true) => (
+    <ThestralUIProvider config={config}>
+      <PopperProviderFast
+        open
+        refs={refs as never}
+        isPositioned
+        x={24}
+        y={20}
+        elements={{ reference: attached ? reference : null } as never}
+        middlewareData={{ hide: { referenceHidden: hidden } }}
+      >
+        <PopperContent data-testid="floating" />
+      </PopperProviderFast>
+    </ThestralUIProvider>
+  )
+  const view = render(scene(false))
+  const opacity = () =>
+    getComputedStyle(view.getByTestId('floating').parentElement!).opacity
+  expect(opacity()).not.toBe('0')
+  view.rerender(scene(true))
+  expect(opacity()).toBe('0')
+  view.rerender(scene(false))
+  expect(opacity()).not.toBe('0')
+  view.rerender(scene(false, false))
+  expect(opacity()).toBe('0')
+})
+
+test('turning resize off removes size middleware constraints, including late writes', () => {
+  let middleware!: Middleware[]
+  const holder = document.createElement('div')
+  const frame = document.createElement('div')
+  frame.style.maxWidth = '350px'
+  holder.appendChild(frame)
+  const refs = { floating: { current: holder } }
+  const floating = {
+    refs,
+    middlewareData: {},
+    getFloatingProps: (props: unknown) => props,
+  }
+  const scene = (resize: boolean) => (
+    <ThestralUIProvider config={config}>
+      <FloatingOverrideContext.Provider
+        value={(props) => {
+          middleware = props?.middleware as Middleware[]
+          return floating as never
+        }}
+      >
+        <Popper open resize={resize} />
+      </FloatingOverrideContext.Provider>
+    </ThestralUIProvider>
+  )
+  const view = render(scene(true))
+  const size = middleware.find((item) => item.name === 'size')!
+  const apply = size.options[0].apply
+  const measure = () =>
+    apply({ availableHeight: 100, availableWidth: 200, elements: { floating: holder } })
+  measure()
+  expect(frame.style.maxHeight).toBe('100px')
+  view.rerender(scene(false))
+  measure()
+  expect(frame.style.maxWidth).toBe('350px')
+  expect(frame.style.maxHeight).toBe('')
+  expect(middleware.some((item) => item.name === 'hide')).toBe(true)
 })

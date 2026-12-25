@@ -1,5 +1,5 @@
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
-import { useConfiguration } from '@thestralui/core'
+import { useConfiguration, type ViewProps } from '@thestralui/core'
 import {
   useFloating as useBaseFloating,
   type Middleware,
@@ -51,8 +51,20 @@ export const useRepositionOnNative = (
 // bounds and the final position must be relative to its origin.
 export function useFloating(props: UseFloatingProps) {
   const { nativeOverlayRoot } = useConfiguration()
+  // Native Floating UI retains its last coordinates while a new asynchronous
+  // measurement is pending. Mark each result with its opening and actual nodes.
+  const opening = React.useMemo(() => Symbol(), [props.open])
   const middleware = React.useMemo(() => {
-    if (!nativeOverlayRoot) return props.middleware
+    const measurement: Middleware = {
+      name: 'measurement',
+      options: opening,
+      fn({ elements }) {
+        return {
+          data: { opening, reference: elements.reference, floating: elements.floating },
+        }
+      },
+    }
+    if (!nativeOverlayRoot) return [...(props.middleware ?? []), measurement]
     const measure: Middleware = {
       name: 'overlayFrame',
       async fn({ middlewareData }) {
@@ -93,7 +105,30 @@ export function useFloating(props: UseFloatingProps) {
           },
         })
       )
-    return [measure, ...bounded, local]
-  }, [props.middleware, nativeOverlayRoot])
-  return useBaseFloating({ ...props, middleware })
+    return [measure, ...bounded, local, measurement]
+  }, [props.middleware, nativeOverlayRoot, opening])
+  const result = useBaseFloating({ ...props, middleware })
+  const measurement = result.middlewareData.measurement
+  const isPositioned =
+    measurement?.opening === opening &&
+    measurement.reference === result.elements.reference &&
+    measurement.floating === result.elements.floating
+  // An older, slower measurement can resolve after the new result.
+  useIsomorphicLayoutEffect(() => {
+    if (props.open && measurement && !isPositioned) result.update()
+  }, [props.open, measurement, isPositioned, result.update])
+  return { ...result, isPositioned }
+}
+
+export function getAnchorPressProps(props: ViewProps, select: () => void): ViewProps {
+  return {
+    onPressIn(event) {
+      select()
+      props.onPressIn?.(event)
+    },
+    onPress(event) {
+      select()
+      props.onPress?.(event)
+    },
+  }
 }
