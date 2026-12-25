@@ -116,6 +116,14 @@ function TripMenu() {
   )
 }
 
+// Consume the title as a UILabel string. Raw React Native text must never
+// mount as a child of an Expo view.
+function PaneTitle({ children, ...props }: React.ComponentProps<typeof View>) {
+  return FixtureArtwork ? (
+    <FixtureArtwork {...props} kind="paneTitle" text={String(children)} />
+  ) : null
+}
+
 function Details({ name }: { name: ReviewName }) {
   const { height } = useWindowDimensions()
   const { top, bottom } = useSafeAreaInsets()
@@ -157,11 +165,7 @@ function Details({ name }: { name: ReviewName }) {
             <View style={{ height: 160, alignItems: 'center', justifyContent: 'center' }}>
               {/* UILabel participates in the sheet's automatic text vibrancy. */}
               <Dialog.Title
-                render={
-                  FixtureArtwork ? (
-                    <FixtureArtwork kind="paneTitle" text="Details" />
-                  ) : undefined
-                }
+                render={ios ? <PaneTitle /> : undefined}
                 {...(ios && { width: '100%', height: '100%' })}
               >
                 Details
