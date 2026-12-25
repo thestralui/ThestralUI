@@ -240,3 +240,12 @@ test('a deferred removal cannot delete a replacement in the same native host', a
   await act(async () => removals[0]())
   expect(count()).toBeGreaterThan(0)
 })
+
+test('clamps the native portal z-index at the lower signed boundary', async () => {
+  const tree = await renderNative(
+    <Portal zIndex={Number.MIN_SAFE_INTEGER}>
+      <View />
+    </Portal>
+  )
+  expect(zIndicesOf(tree)).toContain(-2147483648)
+})

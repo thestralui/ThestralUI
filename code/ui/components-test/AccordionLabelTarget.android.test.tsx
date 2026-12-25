@@ -50,3 +50,39 @@ test.each([false, true])(
     }
   }
 )
+
+import { vi } from 'vitest'
+test('native keyboard navigation follows the trigger collection and skips disabled rows', () => {
+  const first = { focus: vi.fn() },
+    last = { focus: vi.fn() },
+    middle = { focus: vi.fn() }
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Accordion type="single" testID="group">
+        {['first', 'middle', 'last'].map((value) => (
+          <Accordion.Item key={value} value={value} disabled={value === 'middle'}>
+            <Accordion.Trigger testID={value}>{value}</Accordion.Trigger>
+          </Accordion.Item>
+        ))}
+      </Accordion>
+    </ThestralUIProvider>,
+    {
+      createNodeMock: ({ props }) => {
+        const id = (props as { testID?: string }).testID
+        return id === 'first'
+          ? first
+          : id === 'last'
+            ? last
+            : id === 'middle'
+              ? middle
+              : {}
+      },
+    }
+  )
+  const keyDown = page.getByTestId('group').props.onKeyDown
+  const preventDefault = vi.fn()
+  keyDown?.({ target: first, nativeEvent: { key: 'ArrowDown' }, preventDefault })
+  expect(last.focus).toHaveBeenCalledOnce()
+  expect(middle.focus).not.toHaveBeenCalled()
+  expect(preventDefault).toHaveBeenCalledOnce()
+})

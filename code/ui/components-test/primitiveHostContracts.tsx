@@ -838,3 +838,22 @@ test('native AlertDialog flattens nested text, preserves cancel order and comple
   })
   expect(change).toHaveBeenCalledExactlyOnceWith(false)
 })
+
+if (!android) {
+  test('iOS editing preferences reach the active text editor', async () => {
+    const root = await mount(
+      <>
+        <Input native smartInsertDelete={false} />
+        <Input native disableKeyboardShortcuts />
+        <Input native />
+      </>
+    )
+    const editors = root.findAllByType('TextInput' as never)
+    expect(editors).toHaveLength(2)
+    expect(editors[0].props.smartInsertDelete).toBe(false)
+    expect(editors[1].props.disableKeyboardShortcuts).toBe(true)
+    expect(
+      root.findAllByType((android ? 'MaterialTextFieldView' : input) as never)
+    ).toHaveLength(1)
+  })
+}

@@ -26,6 +26,7 @@ import type { PortalProps } from './PortalProps'
 // Number.MAX_SAFE_INTEGER, which becomes -1 and renders the portal *behind*
 // app content. Clamp so "as high as possible" stays as high as possible.
 const MAX_INT32_Z_INDEX = 2147483647
+const MIN_INT32_Z_INDEX = -2147483648
 
 // Back is delivered to the enclosing Android Modal rather than BackHandler.
 // Keep the open descendants in presentation order, local to each window.
@@ -39,7 +40,7 @@ export const Portal = (propsIn: PortalProps) => {
     useContext(PortalRendererContext) ?? getPortal().state.type === 'teleport'
   const windowId = useId()
   const stackedZIndex = useStackedZIndex(getStackedZIndexProps(propsIn))
-  const zIndex = Math.min(stackedZIndex, MAX_INT32_Z_INDEX)
+  const zIndex = Math.max(MIN_INT32_Z_INDEX, Math.min(stackedZIndex, MAX_INT32_Z_INDEX))
   const {
     children,
     passThrough,

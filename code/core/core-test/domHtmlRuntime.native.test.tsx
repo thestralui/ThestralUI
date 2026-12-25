@@ -392,3 +392,13 @@ describe('what the tables say native cannot do', () => {
     )
   })
 })
+
+test.each([
+  [3, true],
+  [0, true],
+  [-1, false],
+] as const)('tabIndex %i sets native focusability to %s', (tabIndex, expected) => {
+  const tree = show(<html.div data-testid="tab" tabIndex={tabIndex} />)
+  expect(find(tree, 'View', 'tab').props.focusable).toBe(expected)
+  act(() => tree.unmount())
+})

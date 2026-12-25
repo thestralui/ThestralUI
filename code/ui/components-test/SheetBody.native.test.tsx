@@ -84,3 +84,33 @@ test('native sheets report unsupported inline and background scrolling requests'
   )
   expect(warn.mock.calls.flat().join(' ')).toMatch(/modal.*disableRemoveScroll/)
 })
+
+test('a partial detent bounds the accessible body and restores the full frame on expansion', async () => {
+  const scene = (position: number) => (
+    <Sheet open modal={false} snapPoints={[80, 30]} position={position}>
+      <Sheet.Container testID="body">
+        <Sheet.ScrollView testID="scroll">
+          <View accessibilityRole="button" accessibilityLabel="End" />
+        </Sheet.ScrollView>
+      </Sheet.Container>
+    </Sheet>
+  )
+  await mount(scene(1))
+  await act(async () => {
+    for (const node of tree!.root.findAll(
+      (n) => typeof n.type === 'string' && typeof n.props.onLayout === 'function'
+    )) {
+      node.props.onLayout({
+        nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 640 } },
+      })
+    }
+  })
+  expect(style('body').maxHeight).toBe(240)
+  expect(hostBody().props.removeClippedSubviews).toBe(true)
+  await mount(scene(0))
+  expect(style('body').maxHeight).toBe('100%')
+  expect(hostBody().props.removeClippedSubviews).not.toBe(true)
+  function hostBody() {
+    return tree!.root.find((n) => typeof n.type === 'string' && n.props.testID === 'body')
+  }
+})

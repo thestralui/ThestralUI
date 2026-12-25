@@ -10,7 +10,7 @@ import {
 import { Collapsible } from '@thestralui/collapsible'
 import { createCollection } from '@thestralui/collection'
 import { useComposedRefs } from '@thestralui/compose-refs'
-import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
+import { isAndroid, isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import type { GetProps, GetRef, ThestralUIElement } from '@thestralui/core'
 import { View, createStyledContext, styled } from '@thestralui/core'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
@@ -29,7 +29,10 @@ type Direction = 'ltr' | 'rtl'
 const ACCORDION_NAME = 'Accordion'
 const ACCORDION_KEYS = ['Home', 'End', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight']
 
-const [Collection, useCollection] = createCollection<AccordionTrigger>(ACCORDION_NAME)
+const [Collection, useCollection] = createCollection<
+  AccordionTrigger,
+  { disabled?: boolean }
+>(ACCORDION_NAME)
 
 type ScopedProps<P> = P & { __scopeAccordion?: string }
 
@@ -298,11 +301,12 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
       )
     }
     const handleKeyDown = composeEventHandlers(props.onKeyDown, (event) => {
-      if (!ACCORDION_KEYS.includes(event.key)) return
+      const key = event.key ?? event.nativeEvent.key
+      if (!ACCORDION_KEYS.includes(key)) return
       const target = event.target as HTMLElement
       const triggerCollection = getItems().filter((item) => {
         const el = item.ref.current as { disabled?: boolean } | null
-        return !el?.disabled
+        return !!el && !item.disabled && !el.disabled
       })
       const triggerIndex = triggerCollection.findIndex(
         (item) => item.ref.current === target
@@ -316,7 +320,7 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
 
       let nextIndex = triggerIndex
 
-      switch (event.key) {
+      switch (key) {
         case 'Home':
           nextIndex = 0
           break
@@ -326,14 +330,14 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
         case 'ArrowRight':
         case 'ArrowLeft':
           if (orientation === 'horizontal') {
-            const forward = event.key === (isDirectionLTR ? 'ArrowRight' : 'ArrowLeft')
+            const forward = key === (isDirectionLTR ? 'ArrowRight' : 'ArrowLeft')
             nextIndex += forward ? 1 : -1
           }
           break
         case 'ArrowDown':
         case 'ArrowUp':
           if (orientation === 'vertical') {
-            nextIndex += event.key === 'ArrowDown' ? 1 : -1
+            nextIndex += key === 'ArrowDown' ? 1 : -1
           }
           break
       }
@@ -359,7 +363,7 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
             data-orientation={orientation}
             ref={composedRef}
             {...accordionProps}
-            {...(isWeb && {
+            {...((isWeb || isAndroid) && {
               onKeyDown: handleKeyDown,
             })}
           />
@@ -550,7 +554,10 @@ const AccordionTrigger = createStyledHOC(
     }, [labelId, setLabelId])
 
     return (
-      <Collection.ItemSlot scope={__scopeAccordion || ACCORDION_CONTEXT}>
+      <Collection.ItemSlot
+        scope={__scopeAccordion || ACCORDION_CONTEXT}
+        disabled={!!itemContext.disabled || !!triggerProps.disabled}
+      >
         <AccordionTriggerFrame
           //   @ts-ignore
           __scopeCollapsible={__scopeAccordion || ACCORDION_CONTEXT}

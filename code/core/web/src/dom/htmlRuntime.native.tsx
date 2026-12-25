@@ -101,7 +101,7 @@ function resolveDOMProps(
       continue
     }
     if (name === 'tabIndex') {
-      next.focusable = value === 0
+      next.focusable = value != null && value >= 0
       continue
     }
     if (name === 'readOnly') {

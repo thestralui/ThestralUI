@@ -249,3 +249,57 @@ test('a fitted modal closed before its first layout unmounts and can reopen', as
   view.rerender(scene(true))
   expect(view.getByTestId('venue-hours')).toBeTruthy()
 })
+
+test('a row below a partial sheet cannot receive focus until it comes into view', () => {
+  let report!: (entries: Partial<IntersectionObserverEntry>[]) => void
+  const rows = new Set<Element>()
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: typeof report) {
+        report = callback
+      }
+      observe(node: Element) {
+        rows.add(node)
+      }
+      unobserve(node: Element) {
+        rows.delete(node)
+      }
+      disconnect() {
+        rows.clear()
+      }
+    }
+  )
+  function Layout() {
+    const { setFrameSize } = useSheetContext()
+    useLayoutEffect(() => {
+      setFrameSize(640)
+    }, [setFrameSize])
+    return <button type="button">End</button>
+  }
+  const scene = (position: number) => (
+    <ThestralUIProvider config={config}>
+      <Sheet open modal={false} position={position} snapPoints={[80, 30]}>
+        <Sheet.Container>
+          <Layout />
+        </Sheet.Container>
+      </Sheet>
+    </ThestralUIProvider>
+  )
+  const view = render(scene(1))
+  const end = view.getByRole('button', { name: 'End' })
+  expect(rows.has(end)).toBe(true)
+  const hidden = {
+    target: end,
+    isIntersecting: false,
+    boundingClientRect: DOMRect.fromRect({ y: 430, width: 40, height: 40 }),
+    rootBounds: DOMRect.fromRect({ width: 280, height: 240 }),
+  }
+  report([hidden])
+  expect(end.hasAttribute('inert')).toBe(true)
+  report([{ ...hidden, isIntersecting: true }])
+  expect(end.hasAttribute('inert')).toBe(false)
+  report([hidden])
+  view.rerender(scene(0))
+  expect(end.hasAttribute('inert')).toBe(false)
+})
