@@ -1,0 +1,209 @@
+import { defaultConfig } from '@thestralui/config/v6'
+import {
+  createThestralUI,
+  ThestralUIProvider,
+  Theme,
+  View,
+  useTheme,
+} from '@thestralui/core'
+import { createThemeUpdateState } from '@thestralui/web/theme-update'
+import { Portal, PortalHost, PortalItem, PortalProvider } from '@thestralui/portal'
+import { Dialog } from '@thestralui/dialog'
+import { getPortal } from '@thestralui/native'
+import { useStackedZIndex } from '@thestralui/z-index-stack'
+import { type ReactNode, useEffect } from 'react'
+import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+import { afterEach, expect, test, vi } from 'vitest'
+const config = createThestralUI(defaultConfig)
+const initial = { ...getPortal().state }
+let tree: ReactTestRenderer | undefined
+async function mount(children: ReactNode) {
+  const scene = (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <PortalProvider rootHostName="app-window">{children}</PortalProvider>
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    if (tree) tree.update(scene)
+    else tree = create(scene)
+  })
+}
+function host(id: string) {
+  return tree!.root.find((n) => typeof n.type === 'string' && n.props.testID === id)
+}
+afterEach(async () => {
+  await act(async () => tree?.unmount())
+  tree = undefined
+  getPortal().set(initial)
+})
+test('a custom app window owns the default portal destination', async () => {
+  await mount(
+    <Portal>
+      <View testID="inner" />
+    </Portal>
+  )
+  expect(host('inner')).toBeDefined()
+})
+test('a mounted provider keeps its renderer when a native portal module loads later', async () => {
+  await mount(<View />)
+  getPortal().set({ type: 'teleport', enabled: true })
+  await mount(
+    <Portal>
+      <View testID="late" />
+    </Portal>
+  )
+  expect(host('late')).toBeDefined()
+})
+test('hosts forward props through the theme wrappers without replacing content', async () => {
+  await mount(
+    <>
+      <PortalHost name="side" forwardProps={{ testID: 'forwarded' }} />
+      <PortalItem hostName="side">
+        <View testID="original" />
+      </PortalItem>
+    </>
+  )
+  expect(host('forwarded')).toBeDefined()
+})
+test('the native fallback carries local theme updates across a portal', async () => {
+  function Read() {
+    return (
+      <View
+        testID="theme-color"
+        accessibilityLabel={String(useTheme().background?.val)}
+      />
+    )
+  }
+  const layer = createThemeUpdateState({
+    values: { background: '#0b2545' },
+  }) as React.ComponentProps<typeof Theme>['_themeUpdate']
+  await mount(
+    <Theme _themeUpdate={layer}>
+      <Portal>
+        <Read />
+      </Portal>
+    </Theme>
+  )
+  expect(host('theme-color').props.accessibilityLabel).toBe('#0b2545')
+})
+test('a floating child stacks above the resolved parent portal level', async () => {
+  function Read() {
+    return (
+      <View
+        testID="stack-level"
+        accessibilityLabel={String(useStackedZIndex({ stackZIndex: true }))}
+      />
+    )
+  }
+  await mount(
+    <Portal zIndex={11000}>
+      <Read />
+    </Portal>
+  )
+  expect(Number(host('stack-level').props.accessibilityLabel)).toBeGreaterThan(11000)
+})
+test('an independent dialog above a sheet uses a higher portal level', async () => {
+  await mount(
+    <Portal zIndex={11000}>
+      <Dialog open>
+        <Dialog.Portal>
+          <Dialog.Content testID="inner">
+            <View />
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog>
+    </Portal>
+  )
+  let parent = host('inner').parent,
+    highest = 0
+  while (parent) {
+    if (typeof parent.type === 'string')
+      highest = Math.max(
+        highest,
+        Object.assign({}, ...[parent.props.style].flat(Infinity)).zIndex || 0
+      )
+    parent = parent.parent
+  }
+  expect(highest).toBeGreaterThan(11000)
+})
+test('teleport hosts retain imperative items, lifecycle callbacks and render props', async () => {
+  const mountItem = vi.fn((commit: () => void) => commit())
+  const removeItem = vi.fn((commit: () => void) => commit())
+  vi.stubGlobal('__thestralui_teleport', {
+    PortalHost: () => null,
+    Portal: ({ children }: { children: ReactNode }) => children,
+  })
+  getPortal().set({ enabled: true, type: 'teleport' })
+  const { usePortal } = await import('@thestralui/portal')
+  function Imperative() {
+    const { addPortal, removePortal } = usePortal('side')
+    useEffect(() => {
+      addPortal('imperative', <View testID="added" />)
+      return () => removePortal('imperative')
+    }, [addPortal, removePortal])
+    return null
+  }
+  const scene = (open: boolean) => (
+    <>
+      <PortalHost
+        name="side"
+        render={(children) => <View testID="side">{children}</View>}
+      />
+      <Imperative />
+      {open && (
+        <PortalItem
+          hostName="side"
+          handleOnMount={mountItem}
+          handleOnUnmount={removeItem}
+        >
+          <View testID="item" />
+        </PortalItem>
+      )}
+    </>
+  )
+  try {
+    await mount(scene(true))
+    expect(mountItem).toHaveBeenCalledOnce()
+    expect(
+      host('side').findAll(
+        (n) => typeof n.type === 'string' && ['item', 'added'].includes(n.props.testID)
+      )
+    ).toHaveLength(2)
+    await mount(scene(false))
+    expect(removeItem).toHaveBeenCalledOnce()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+test('an iOS modal portal isolates the entire teleport destination from app siblings', async () => {
+  vi.stubGlobal('__thestralui_teleport', {
+    PortalHost: 'TeleportHost',
+    Portal: ({ children }: { children: ReactNode }) => children,
+  })
+  getPortal().set({ enabled: true, type: 'teleport' })
+  const scene = (open: boolean) => (
+    <>
+      <View testID="app" />
+      <Portal accessibilityViewIsModal={open} open={open}>
+        <View testID="panel" />
+      </Portal>
+    </>
+  )
+  function isolated() {
+    let node = tree!.root.find((n) => String(n.type) === 'TeleportHost').parent
+    while (node) {
+      if (typeof node.type === 'string' && node.props.accessibilityViewIsModal)
+        return true
+      node = node.parent
+    }
+    return false
+  }
+  try {
+    await mount(scene(true))
+    expect(isolated()).toBe(true)
+    await mount(scene(false))
+    expect(isolated()).toBe(false)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

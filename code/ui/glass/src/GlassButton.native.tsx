@@ -69,7 +69,16 @@ const SystemButton = styled(
     // Group.Item supplies a pair of square corners on each shared edge.
     // The system button can only round all four corners together. Let the
     // host draw this frame and keep the native control for touch and focus.
-    const buttonVariant = joined ? 'plain' : props.buttonVariant
+    const buttonVariant = joined
+      ? 'plain'
+      : (props.buttonVariant ??
+        (isAndroid && !props.filterChip
+          ? props.filled
+            ? 'filled'
+            : props.prominent
+              ? 'tinted'
+              : undefined
+          : undefined))
     if (joined) {
       Object.assign(frame, {
         overflow: 'hidden',
@@ -107,6 +116,10 @@ const SystemButton = styled(
           testID={props.controlID}
           nativeID={props.nativeID}
           accessible={false}
+          importantForAccessibility={
+            props.importantForAccessibility ??
+            (props['aria-hidden'] ? 'no-hide-descendants' : undefined)
+          }
           configuration={{
             title: props.title,
             buttonVariant,
@@ -138,6 +151,7 @@ const SystemButton = styled(
               onMenuOpenChange?.(true)
             },
             onMenuDismiss: () => {
+              nativeMenu.onMenuDismiss()
               setMenuOpen(false)
               onMenuOpenChange?.(false)
             },
@@ -186,7 +200,10 @@ const SystemButton = styled(
             nativeMenu.onMenuDisplay(event)
             onMenuOpenChange?.(true)
           },
-          onMenuDismiss: onMenuOpenChange && (() => onMenuOpenChange(false)),
+          onMenuDismiss: () => {
+            nativeMenu.onMenuDismiss()
+            onMenuOpenChange?.(false)
+          },
         })}
         accessible={false}
         measureInitialSize={measureInitialSize}
@@ -313,7 +330,7 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
   const label = ariaLabel ?? accessibilityLabel
   const title = buttonVariant
     ? controlText(props.children) || authoredTitle || (!systemImage ? label : undefined)
-    : authoredTitle
+    : (authoredTitle ?? (controlText(props.children) || undefined))
   if (process.env.NODE_ENV !== 'production' && buttonVariant) {
     if (buttonVariant === 'glass' && !getNativeCapabilities().liquidGlassActive)
       console.warn(
@@ -371,9 +388,7 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
   return (
     <SystemButton
       key={
-        isAndroid && menu?.length
-          ? JSON.stringify([testID, rest.nativeID, enabled])
-          : testID
+        menu?.length ? JSON.stringify([testID, rest.nativeID, rest.id, enabled]) : testID
       }
       {...rest}
       ref={ref}
@@ -416,16 +431,17 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
       }
       controlLabel={
         label ??
-        (!isAndroid && props.accessible !== false && props.tabIndex !== -1
+        (!isAndroid && props.accessible !== false && Number(props.tabIndex) !== -1
           ? title
           : undefined)
       }
-      controlAccessible={props.accessible ?? props.tabIndex !== -1}
-      controlFocusable={props.tabIndex !== -1}
+      controlAccessible={props.accessible ?? Number(props.tabIndex) !== -1}
+      controlFocusable={Number(props.tabIndex) !== -1}
       controlID={testID}
       controlHint={accessibilityHint}
       controlSelected={selected}
       controlExpanded={expanded ?? accessibilityState?.expanded}
+      disabled={!enabled}
       controlDisabled={!enabled}
     />
   )

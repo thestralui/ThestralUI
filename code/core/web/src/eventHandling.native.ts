@@ -39,15 +39,36 @@ const getIsNativeDesktop = () => {
   return isNativeDesktopCache
 }
 
-type MenuPointer = { id: number; absoluteX: number; absoluteY: number }
+type MenuPointer = {
+  id: number
+  absoluteX: number
+  absoluteY: number
+  x?: number
+  y?: number
+}
 type MenuTouch = { numberOfTouches: number; changedTouches?: MenuPointer[] }
 
 // Registration must not read the current gesture or start a hold during render.
 class MenuPressObserver {
-  begin!: () => void
+  begin!: (event?: unknown) => void
   end!: (event?: unknown, fire?: boolean) => void
 
   private origin?: MenuPointer
+
+  private pressEvent(event: MenuTouch) {
+    const point = event?.changedTouches?.[0] ?? this.origin
+    if (!point) return
+    return {
+      nativeEvent: {
+        identifier: point.id,
+        pageX: point.absoluteX,
+        pageY: point.absoluteY,
+        locationX: point.x,
+        locationY: point.y,
+        timestamp: Date.now(),
+      },
+    }
+  }
 
   // This observer never activates, so it does not receive a tap recognizer's
   // movement or pointer checks. Use Android's 10 dp hold limit in window
@@ -68,7 +89,7 @@ class MenuPressObserver {
     this.cancel()
     if (event?.numberOfTouches > 1) return
     this.origin = event?.changedTouches?.[0]
-    this.begin()
+    this.begin(this.pressEvent(event))
   }
 
   move = (event: MenuTouch) => {
@@ -78,8 +99,9 @@ class MenuPressObserver {
   up = (event: MenuTouch) => {
     // Android reports how many contacts remain after this release.
     const fire = !event?.numberOfTouches && this.accepts(event)
+    const release = this.pressEvent(event)
     this.origin = undefined
-    this.end(undefined, fire)
+    this.end(release, fire)
   }
 
   cancel = () => {

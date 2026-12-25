@@ -16,6 +16,13 @@ const isProd = process.env.NODE_ENV === 'production'
 
 export type StyleCompat = 'legacy' | 'react-native' | 'web'
 
+const shared: typeof globalThis & {
+  __thestraluiConfig?: ThestralUIInternalConfig
+  __thestraluiEvaluationConfig?: ThestralUIInternalConfig
+  __thestraluiHasWarnedGlobalFallback?: boolean
+  __thestraluiPendingCheck?: boolean
+} = globalThis
+
 let conf: ThestralUIInternalConfig | null
 let setConfigCalledByThisInstance = false
 
@@ -26,31 +33,28 @@ Haven't called createThestralUI yet. ${MISSING_THEME_MESSAGE}
 `
     : `❌ Error 001`
 
-// helper to get config from module-scoped variable or globalthis fallback
-// this handles vite ssr bundling where multiple copies of thestralui may exist
+// Bundlers can load multiple copies. Read the most recently published config
+// even when this copy has already initialized its own local config.
 const getConfigFromGlobalOrLocal = (): ThestralUIInternalConfig | null => {
-  if (conf) {
-    return conf
-  }
+  if (conf) return shared.__thestraluiConfig ?? conf
 
-  // fall back to globalthis (for vite ssr bundling scenarios)
-  if (globalThis.__thestraluiConfig) {
+  if (shared.__thestraluiConfig) {
     // defer warning - if createThestralUI runs in THIS instance, it's HMR (safe)
     // if it never runs, it's a true duplicate (warn)
     if (
       !isProd &&
       process.env.NODE_ENV === 'development' &&
-      globalThis.__thestraluiEvaluationConfig !== globalThis.__thestraluiConfig &&
-      !globalThis.__thestraluiHasWarnedGlobalFallback &&
-      !globalThis.__thestraluiPendingCheck
+      shared.__thestraluiEvaluationConfig !== shared.__thestraluiConfig &&
+      !shared.__thestraluiHasWarnedGlobalFallback &&
+      !shared.__thestraluiPendingCheck
     ) {
-      globalThis.__thestraluiPendingCheck = true
+      shared.__thestraluiPendingCheck = true
       setTimeout(() => {
         if (
           !setConfigCalledByThisInstance &&
-          !globalThis.__thestraluiHasWarnedGlobalFallback
+          !shared.__thestraluiHasWarnedGlobalFallback
         ) {
-          globalThis.__thestraluiHasWarnedGlobalFallback = true
+          shared.__thestraluiHasWarnedGlobalFallback = true
           console.warn(
             `⚠️⚠️⚠️⚠️⚠️
 
@@ -59,10 +63,10 @@ ThestralUI: Using global config fallback. This may indicate duplicate thestralui
 ⚠️⚠️⚠️⚠️⚠️`
           )
         }
-        globalThis.__thestraluiPendingCheck = false
+        shared.__thestraluiPendingCheck = false
       }, 500)
     }
-    return globalThis.__thestraluiConfig
+    return shared.__thestraluiConfig
   }
 
   return null
@@ -86,13 +90,13 @@ export function getStyleCompat(): StyleCompat {
 export const setConfig = (next: ThestralUIInternalConfig) => {
   setConfigCalledByThisInstance = true
   const previous = conf
-  const previousGlobal = globalThis.__thestraluiConfig
+  const previousGlobal = shared.__thestraluiConfig
   prepareConfigRevision(next)
-  if (conf !== previous || globalThis.__thestraluiConfig !== previousGlobal) return
+  if (conf !== previous || shared.__thestraluiConfig !== previousGlobal) return
   conf = next
-  globalThis.__thestraluiConfig = next
+  shared.__thestraluiConfig = next
   if (process.env.THESTRALUI_ENVIRONMENT === 'thestralui') {
-    globalThis.__thestraluiEvaluationConfig = next
+    shared.__thestraluiEvaluationConfig = next
   }
 }
 

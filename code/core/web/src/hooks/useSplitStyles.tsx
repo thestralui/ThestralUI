@@ -1,6 +1,11 @@
 import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import React from 'react'
-import { getSplitStyles, type StyleSplitter } from '../helpers/getSplitStyles'
+import { useWindowStyles, useLocalInsets } from './useWindowStyles'
+import {
+  getSplitStyles,
+  windowDependentStyles,
+  type StyleSplitter,
+} from '../helpers/getSplitStyles'
 import { insertStyleRules } from '../helpers/insertStyleRule'
 import { useNativePressSemantics } from './useNativePressSemantics'
 
@@ -28,8 +33,15 @@ export const useSplitStyles: StyleSplitter = (
 ) => {
   'use no memo'
 
-  const res = getSplitStyles(a, b, c, d, e, f, g, h, i, j, k, l, m, n)
-
+  // React.use reads the nearest context only if a safe declaration actually
+  // requests it. Replaying the split would also replay getters and variants.
+  const context =
+    process.env.THESTRALUI_TARGET === 'native' && h && !h.insets
+      ? Object.create(h, { insets: { get: useLocalInsets } })
+      : h
+  const res = getSplitStyles(a, b, c, d, e, f, g, context, i, j, k, l, m, n)
+  if (res?.usesSafeArea && context?.insets) res.usesSafeArea = undefined
+  useWindowStyles(!!res && windowDependentStyles.has(res))
   useNativePressSemantics(res?.viewProps, b, e.disabled)
 
   if (process.env.THESTRALUI_TARGET === 'native' && res) {

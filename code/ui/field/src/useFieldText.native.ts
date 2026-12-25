@@ -1,5 +1,6 @@
+import { AccessibilityInfo } from 'react-native'
 import type { RNTextProps } from '@thestralui/core'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 // Translation components can produce words that are absent from their authored
 // children. React Native reports the rendered text, including locale changes.
@@ -29,4 +30,10 @@ export function useFieldText(
         ? onTextLayout
         : collect,
   }
+}
+
+export function useErrorAnnouncement(message?: string) {
+  useEffect(() => {
+    if (message) AccessibilityInfo?.announceForAccessibility?.(message)
+  }, [message])
 }

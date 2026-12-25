@@ -14,7 +14,11 @@ export type RadioGroupSize = ComponentSize | boolean
 // a radio reads as a control next to its label, so it matches the checkbox
 // square and the switch track height rather than the icon square
 const getRadioSize = styled.dynamic<RadioGroupSize>((val, env) => {
-  const sizing = resolveSizing(val, env)
+  if (val === false) return
+  // Older callers can still pass pixel lengths or token strings at runtime.
+  if (typeof val === 'number' && Number.isFinite(val) && val > 0)
+    return { width: val, height: val }
+  const sizing = resolveSizing(val, env) ?? resolveSizing(true, env)
   if (!sizing) return
   return {
     width: sizing.square,
@@ -36,7 +40,7 @@ const RadioItemControl = nativeControlTarget.host
     ))
   : RadioGroupBehavior.Item
 
-export const RadioGroupItem = styled(RadioItemControl, {
+const DrawnRadioItem = styled(RadioItemControl, {
   displayName: 'RadioGroupItem',
   // Adjacent desktop radios need space for their expanded hit areas.
   ...(process.env.THESTRALUI_TARGET === 'web' && { minWidth: 24, minHeight: 24 }),
@@ -47,8 +51,7 @@ export const RadioGroupItem = styled(RadioItemControl, {
   justifyContent: 'center',
   backgroundColor:
     'background hover:background-hover press:background-press disabled:background/45',
-  borderColor:
-    'border-color hover:border-color-hover press:border-color-press disabled:border-color-disabled',
+  borderColor: 'color-10 hover:color-10 press:color-10 disabled:border-color-disabled',
   borderRadius: 1000,
   borderWidth: 1,
   outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
@@ -67,6 +70,17 @@ export const RadioGroupItem = styled(RadioItemControl, {
     size: 'md',
   },
 })
+
+// The platform owns the radio mark. Only caller layout belongs on its host.
+export const RadioGroupItem = nativeControlTarget.host
+  ? createStyledHOC(
+      DrawnRadioItem,
+      (props, ref) => (
+        <DrawnRadioItem {...props} {...{ _nativeLayout: props }} ref={ref} />
+      ),
+      { disableTheme: true }
+    )
+  : DrawnRadioItem
 
 export const RadioGroupIndicator = styled(RadioGroupBehavior.Indicator, {
   displayName: 'RadioGroupIndicator',

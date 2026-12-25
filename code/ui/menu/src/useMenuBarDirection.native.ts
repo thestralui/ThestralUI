@@ -6,5 +6,6 @@ export function useMenuBarDirection(
   localDir: 'ltr' | 'rtl' | undefined,
   ref?: Ref<ThestralUIElement>
 ) {
-  return { dir: useDirection(localDir), frameProps: { ref } }
+  const dir = useDirection(localDir)
+  return { dir, frameProps: { ref, direction: dir } }
 }

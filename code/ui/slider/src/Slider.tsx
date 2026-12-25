@@ -248,7 +248,10 @@ const SliderHorizontal = createRefComponent<View, SliderHorizontalProps>(
           dir={direction}
           {...sliderProps}
           orientation="horizontal"
-          onLayout={measure}
+          onLayout={(event) => {
+            measure()
+            sliderProps.onLayout?.(event)
+          }}
           {...useSlideHandlers(
             props,
             sliderRef,
@@ -303,7 +306,10 @@ const SliderVertical = createRefComponent<View, SliderVerticalProps>(
           ref={composeRefs(forwardedRef, sliderRef) as any}
           {...sliderProps}
           orientation="vertical"
-          onLayout={measure}
+          onLayout={(event) => {
+            measure()
+            sliderProps.onLayout?.(event)
+          }}
           {...useSlideHandlers(props, sliderRef, state, 'vertical', [max, min])}
           onStepKeyDown={(event) => {
             const isBackKey = BACK_KEYS.ltr.includes(event.key)
@@ -619,15 +625,16 @@ const SliderThumb = createStyledHOC(
       !isWeb && value !== undefined && !thumbProps.disabled && !context.disabled
     const androidDrag = isAndroid ? context.androidDrag : undefined
     const present = value !== undefined
-    useNativeBinding(() => {
-      if (!androidDrag || !present) return
-      if (thumbProps.disabled) androidDrag.locked.add(index)
+    const lockedThumbs = context.lockedThumbs
+    React.useInsertionEffect(() => {
+      if (!present) return
+      if (thumbProps.disabled) lockedThumbs.add(index)
       return () => {
-        androidDrag.locked.delete(index)
+        lockedThumbs.delete(index)
         // Re-enabling or replacing an endpoint cannot resume its old drag.
-        if (androidDrag.index === index) androidDrag.index = null
+        if (androidDrag?.index === index) androidDrag.index = null
       }
-    }, [androidDrag, present, thumbProps.disabled, index])
+    }, [androidDrag, lockedThumbs, present, thumbProps.disabled, index])
     useNativeBinding(() => {
       if (!adjustable) return
       activeIndex.current = index
@@ -701,19 +708,23 @@ const SliderThumb = createStyledHOC(
         aria-valuenow={value}
         aria-valuemax={context.max}
         aria-orientation={context.orientation}
-        disabled={context.disabled}
         data-orientation={context.orientation}
-        data-disabled={context.disabled ? '' : undefined}
-        tabIndex={context.disabled ? undefined : 0}
+        data-disabled={context.disabled || thumbProps.disabled ? '' : undefined}
         {...positionalStyles}
         {...{
           [orientation.startEdge]: `${percent}%`,
         }}
         circular={circular}
         {...thumbProps}
+        disabled={context.disabled || thumbProps.disabled}
+        aria-disabled={context.disabled || thumbProps.disabled || undefined}
+        tabIndex={
+          context.disabled || thumbProps.disabled ? undefined : (thumbProps.tabIndex ?? 0)
+        }
         aria-label={props['aria-label'] || props.accessibilityLabel || label}
         aria-valuetext={valueText}
         onLayout={(e) => {
+          thumbProps.onLayout?.(e)
           const { layout } = e.nativeEvent
           const main = layout[orientation.sizeProp]
           // With a compact skin, layout is the mark inside the larger
@@ -772,12 +783,12 @@ const SliderComponent = createRefComponent(
     const composedRefs = useComposedRefs(sliderRef, forwardedRef)
     const thumbRefs = React.useRef<SliderContextValue['thumbs']>(new Map())
     // Reader adjustments and focus events must never retarget an active drag.
+    const lockedThumbs = React.useRef(new Set<number>()).current
     const dragRef = React.useRef<SliderContextValue['androidDrag']>(undefined)
     if (isAndroid && !dragRef.current) {
-      dragRef.current = { index: 0, locked: new Set() }
+      dragRef.current = { index: 0, locked: lockedThumbs }
     }
     const androidDrag = isAndroid ? dragRef.current : undefined
-    const lockedThumbs = androidDrag?.locked
     const valueIndexToChangeRef = React.useRef<number>(0)
     const isHorizontal = orientation === 'horizontal'
     const direction = useDirection(sliderProps.dir)
@@ -786,6 +797,7 @@ const SliderComponent = createRefComponent(
     //   sliderRef.current instanceof HTMLElement ? Boolean(sliderRef.current.closest('form')) : true
 
     const [values = [], setValues] = useControllableState({
+      notifyOnEdit: true,
       prop: value,
       defaultProp: defaultValue,
       transition: true,
@@ -876,7 +888,7 @@ const SliderComponent = createRefComponent(
 
     function handleSlideMove(value: number, event: GestureReponderEvent) {
       const index = androidDrag ? androidDrag.index : valueIndexToChangeRef.current
-      if (index == null) return
+      if (index == null || lockedThumbs.has(index)) return
       updateValues(value, index)
       onSlideMove?.(event, value)
     }
@@ -970,8 +982,9 @@ const SliderComponent = createRefComponent(
         label={iosRange ? undefined : (props['aria-label'] ?? props.accessibilityLabel)}
         valueIndexToChangeRef={valueIndexToChangeRef}
         thumbs={thumbRefs.current}
+        lockedThumbs={lockedThumbs}
         {...(isAndroid && { androidDrag })}
-        {...(iosRange && { iosRange, onRangeLayout: sliderProps.onLayout })}
+        {...(iosRange && { iosRange })}
         values={values}
         stepThumb={stepThumb}
         orientation={orientation}
@@ -1022,6 +1035,7 @@ const SliderComponent = createRefComponent(
                     androidDrag.index = androidDrag.locked.has(index) ? null : index
                     if (androidDrag.index === null) return
                   }
+                  if (lockedThumbs.has(index)) return
                   // A track press moves immediately. A thumb waits for movement.
                   if (target !== 'thumb') updateValues(value, index)
                   onSlideStart?.(event, value, target)

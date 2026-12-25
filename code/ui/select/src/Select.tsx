@@ -16,7 +16,6 @@ import {
   View,
 } from '@thestralui/core'
 import { FocusScopeController } from '@thestralui/focus-scope'
-import { registerFocusable } from '@thestralui/focusable'
 import { withStaticProperties } from '@thestralui/helpers'
 import { LabelFrame } from '@thestralui/label'
 import { useControllableState } from '@thestralui/use-controllable-state'
@@ -32,6 +31,7 @@ import {
 } from './context'
 import { SelectContent } from './SelectContent'
 import { NativeSelectValue, SelectInlineImpl, useNativeSelectLabel } from './SelectImpl'
+import { collectiblePart } from './nativeSelectParts'
 import { NativeSelectPicker } from './NativeSelectPicker'
 import { SelectItem, useSelectItemContext } from './SelectItem'
 import { SelectItemText } from './SelectItemText'
@@ -452,14 +452,14 @@ export const Select = withStaticProperties(SelectRoot, {
   Content: SelectContent,
   Group: SelectGroup,
   Icon: SelectIcon,
-  Item: SelectItem,
+  Item: collectiblePart(SelectItem),
   ItemIndicator: SelectItemIndicator,
   ItemText: SelectItemText,
   Label: SelectLabel,
   ScrollDownButton: SelectScrollDownButton,
   ScrollUpButton: SelectScrollUpButton,
   Separator: SelectSeparator,
-  Trigger: SelectTrigger,
+  Trigger: collectiblePart(SelectTrigger),
   Value: SelectValue,
   Viewport: SelectViewport,
   Indicator: SelectIndicator,
@@ -476,28 +476,6 @@ function createEmitter<Value>() {
     }
   }
   return { emit, subscribe }
-}
-
-// Browser focus goes through the trigger element, without the native registry.
-const usePlatformFocus =
-  process.env.THESTRALUI_TARGET === 'native' ? useNativeFocus : () => {}
-function useNativeFocus(
-  id: string | undefined,
-  requestOpenChange: ControllableStateSetter<boolean, SelectOpenChangeDetails>
-) {
-  React.useEffect(() => {
-    if (!id) return
-
-    return registerFocusable(id, {
-      focusAndSelect: () => {
-        requestOpenChange(
-          (current) => !current,
-          createChangeEventDetails('trigger-press') as SelectOpenChangeDetails
-        )
-      },
-      focus: () => {},
-    })
-  }, [id, requestOpenChange])
 }
 
 function SelectInner(
@@ -560,9 +538,6 @@ function SelectInner(
   React.useInsertionEffect(() => {
     pendingSelection.current = selectedValues
   })
-
-  const fieldsetDisabled = useConfiguration().fieldsetDisabled
-  usePlatformFocus(fieldsetDisabled ? undefined : id, requestOpenChange)
 
   // the active index is a ref plus an emitter, never React state: hover and
   // arrow keys must not re-render the list. an item that has to react (focus,

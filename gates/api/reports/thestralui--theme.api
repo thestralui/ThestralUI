@@ -14,7 +14,7 @@ addTheme = export declare function addTheme(props: {
     theme: ThemeParsed;
     cssRules: string[];
 } | undefined;
-mutateThemes = export declare function mutateThemes({ themes, batch, insertCSS, ...props }: Omit<MutateThemeOptions, 'mutationType'> & {
+mutateThemes = export declare function mutateThemes({ themes, batch, insertCSS, avoidUpdate, }: Omit<MutateThemeOptions, 'mutationType'> & {
     themes: MutateOneThemeProps[];
     batch?: Batch;
 }): {

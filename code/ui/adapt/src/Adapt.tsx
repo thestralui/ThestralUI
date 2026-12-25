@@ -8,6 +8,7 @@ import type { AllPlatforms, MediaQueryKey, StyledContext } from '@thestralui/cor
 import { createStyledContext, useMedia, useIsTouchDevice } from '@thestralui/core'
 import { withStaticProperties } from '@thestralui/helpers'
 import { StackZIndexContext } from '@thestralui/z-index-stack'
+import { useAdaptContent } from './useAdaptContent'
 import React, { createContext, useContext, useId } from 'react'
 
 type AdaptSlotStore = {
@@ -165,6 +166,7 @@ const AdaptCapabilitiesContext = createContext<AdaptCapabilitiesValue>({})
 
 const LastAdaptContextScope = createContext('')
 const AdaptTargetScope = createContext<string | null>(null)
+const SelectedTarget = createContext<AdaptProps | null>(null)
 
 export const useAdaptTargetScope = () => useContext(AdaptTargetScope)
 
@@ -222,28 +224,29 @@ type AdaptParentProps = {
 // false, so `{cond && <Adapt />}` still reads. an <Adapt /> that a userland
 // component renders is not in this tree, so it reports itself from its effect
 // instead and still costs that extra commit.
-function findAdaptConfig(children: React.ReactNode, scope: string): AdaptConfig | null {
+function findAdaptConfigs(children: React.ReactNode, scope: string): AdaptProps[] {
+  const targets: AdaptProps[] = []
   for (const child of React.Children.toArray(children)) {
     if (!React.isValidElement(child)) continue
 
     if (child.type === React.Fragment) {
-      const found = findAdaptConfig(
+      const found = findAdaptConfigs(
         (child.props as { children?: React.ReactNode }).children,
         scope
       )
-      if (found) return found
+      targets.push(...found)
       continue
     }
 
     if (child.type === Adapt) {
       const childProps = child.props as AdaptProps
       if (childProps.scope == null || childProps.scope === scope) {
-        return childProps
+        targets.push(childProps)
       }
     }
   }
 
-  return null
+  return targets
 }
 
 function createRegistrations(scope: string) {
@@ -318,13 +321,22 @@ export const AdaptParent = ({
 
   const [slot] = React.useState(createAdaptSlotStore)
 
-  const staticConfig = React.useMemo(
-    () => findAdaptConfig(adaptChildren, scope) ?? findAdaptConfig(children, scope),
-    [adaptChildren, children, scope]
-  )
+  const targets = React.useMemo(() => {
+    const direct = findAdaptConfigs(adaptChildren, scope)
+    return direct.length ? direct : findAdaptConfigs(children, scope)
+  }, [adaptChildren, children, scope])
+  const matches = useAdaptMatcher()
+  const matchingIndex = targets.findIndex(matches)
+  const [previousIndex, setPreviousIndex] = React.useState(0)
+  useIsomorphicLayoutEffect(() => {
+    if (matchingIndex >= 0) setPreviousIndex(matchingIndex)
+  }, [matchingIndex])
+  // Keep the exiting target until it reports that its close has finished.
+  const staticConfig =
+    targets[matchingIndex < 0 ? previousIndex : matchingIndex] ?? targets[0]
   const [publishedConfig, setPublishedConfig] = React.useState<AdaptConfig | null>(null)
   const config = staticConfig ?? publishedConfig
-  const rawActive = useAdaptIsActiveGiven(config)
+  const rawActive = matches(config)
 
   // written during render because a child's layout effect calls setAdaptConfig
   // before this component's own effects run
@@ -413,7 +425,9 @@ export const AdaptParent = ({
         targetFullyHidden={targetFullyHidden}
         {...registrations}
       >
-        {children}
+        <SelectedTarget value={targets.length > 1 ? staticConfig : null}>
+          {children}
+        </SelectedTarget>
       </ProvideAdaptContext>
     </LastAdaptContextScope>
   )
@@ -462,7 +476,8 @@ export const Adapt = withStaticProperties(
   function Adapt(props: AdaptProps) {
     const { children, platform, scope, when } = props
     const context = useAdaptContext(scope)
-    const enabled = context.active
+    const selected = useContext(SelectedTarget)
+    const enabled = context.active && (!selected || selected === props)
     const isRenderCallback = typeof children === 'function'
 
     // only reaches the parent when it could not read this element off its own
@@ -479,8 +494,7 @@ export const Adapt = withStaticProperties(
     let output: React.ReactNode
 
     if (isRenderCallback) {
-      const Component = context?.Contents
-      output = children(Component ? <Component scope={context.scopeName} /> : null, {
+      output = children(<AdaptContents scope={context.scopeName} />, {
         active: enabled,
         ...adaptTarget(context),
       })
@@ -512,7 +526,12 @@ export const AdaptPortalContents = (props: {
   scope?: string
 }) => {
   const { children, scope } = props
-  const { active: isActive, slot } = useAdaptContext(scope)
+  const { active: isActive, slot, portalName, Contents } = useAdaptContext(scope)
+  const { inline, destination } = useAdaptContent(
+    children,
+    Contents === AdaptSlotContents ? portalName : undefined,
+    isActive
+  )
   const publishedRef = React.useRef<{
     isActive: boolean
     element: React.ReactNode
@@ -526,14 +545,14 @@ export const AdaptPortalContents = (props: {
     if (!slot) return
 
     const published = publishedRef.current
-    if (published?.isActive === isActive && published.element === children) {
+    if (published?.isActive === isActive && published.element === destination) {
       return
     }
 
-    publishedRef.current = { isActive, element: children }
+    publishedRef.current = { isActive, element: destination }
 
     if (isActive) {
-      slot.publish(children)
+      slot.publish(destination)
     } else {
       slot.clear()
     }
@@ -551,22 +570,24 @@ export const AdaptPortalContents = (props: {
     }
   }, [slot])
 
-  return <>{isActive ? null : children}</>
+  return <>{inline}</>
 }
 
 const emptySubscribe = () => ignoreRegistration
 const emptySnapshot = () => 0
 
-const useAdaptIsActiveGiven = (config: AdaptConfig | null) => {
+function useAdaptMatcher() {
   const media = useMedia()
-  const when = config?.when
-  const platform = config?.platform
   const touchDevice = useIsTouchDevice()
   const touch = isWeb ? touchDevice : isTouchable
-  if (platform && !(platform === 'touch' ? touch : platformMatches(platform)))
-    return false
-  if (typeof when === 'string' && when) return media[when]
-  return when === true || !!platform
+  return (config: AdaptConfig | null) => {
+    const when = config?.when
+    const platform = config?.platform
+    if (platform && !(platform === 'touch' ? touch : platformMatches(platform)))
+      return false
+    if (typeof when === 'string' && when) return media[when]
+    return when === true || !!platform
+  }
 }
 
 export const useAdaptIsActive = (scope?: string) => {

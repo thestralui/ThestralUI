@@ -48,7 +48,6 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
       ...sliderProps
     } = props
     const context = useSliderContext(__scopeSlider)
-    const androidDrag = isWeb ? undefined : context.androidDrag
 
     const handleResponderGrant = React.useCallback(
       (event: any) => {
@@ -90,20 +89,32 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
       [onSlideEnd, props.onResponderRelease]
     )
 
+    // Slot the authored frame itself. The responder only owns its contents.
+    const rail =
+      sliderProps.asChild &&
+      React.isValidElement<{ children?: React.ReactNode }>(children)
+        ? children
+        : undefined
+    const responder = (
+      <SliderResponder
+        disabled={context.disabled}
+        isLocked={() => context.lockedThumbs.size === context.values.length}
+        onResponderGrant={handleResponderGrant}
+        onResponderMove={handleResponderMove}
+        onResponderRelease={handleResponderRelease}
+      >
+        {rail ? rail.props.children : children}
+      </SliderResponder>
+    )
     return (
       <SliderFrame
         ref={forwardedRef as any}
         {...sliderProps}
-        {...(!isWeb &&
-          context.onRangeLayout && {
-            onLayout: (event) => {
-              sliderProps.onLayout?.(event)
-              context.onRangeLayout?.(event)
-            },
-          })}
         data-orientation={sliderProps.orientation}
         {...(isWeb && {
           onKeyDown: (event) => {
+            sliderProps.onKeyDown?.(event)
+            if (event.defaultPrevented) return
             if (event.key === 'Home') {
               onHomeKeyDown(event)
               // Prevent scrolling to page start
@@ -120,17 +131,7 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
           },
         })}
       >
-        <SliderResponder
-          disabled={context.disabled}
-          {...(androidDrag && {
-            isLocked: () => androidDrag.locked.size === context.values.length,
-          })}
-          onResponderGrant={handleResponderGrant}
-          onResponderMove={handleResponderMove}
-          onResponderRelease={handleResponderRelease}
-        >
-          {children}
-        </SliderResponder>
+        {rail ? React.cloneElement(rail, undefined, responder) : responder}
       </SliderFrame>
     )
   }

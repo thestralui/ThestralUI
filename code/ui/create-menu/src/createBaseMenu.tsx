@@ -18,13 +18,15 @@ import { needsPortalRepropagation, Portal as PortalPrimitive } from '@thestralui
 import { RemoveScroll } from '@thestralui/remove-scroll'
 import type { RovingFocusGroupProps } from '@thestralui/roving-focus'
 import { RovingFocusGroup } from '@thestralui/roving-focus'
+import { wrapChildrenInText } from '@thestralui/text'
 import { useCallbackRef } from '@thestralui/use-callback-ref'
-import { useDirection } from '@thestralui/use-direction'
+import { DirectionProvider, useDirection } from '@thestralui/use-direction'
 import type { ThestralUIElement, TextProps } from '@thestralui/web'
 import {
   type GetRef,
   type ViewProps,
   composeEventHandlers,
+  createChangeEventDetails,
   composeRefs,
   createStyledContext,
   isAndroid,
@@ -116,7 +118,11 @@ interface MenuAnchorProps extends PopperAnchorProps {}
  * MenuPortal
  * -----------------------------------------------------------------------------------------------*/
 
-type PortalContextValue = { forceMount?: boolean }
+type PortalContextValue = {
+  forceMount?: boolean
+  portaled?: boolean
+  outside?: React.RefObject<(() => void) | null>
+}
 
 interface MenuPortalProps {
   children?: React.ReactNode
@@ -133,6 +139,7 @@ interface MenuPortalProps {
  * -----------------------------------------------------------------------------------------------*/
 
 type MenuContentContextValue = {
+  onClose(): void
   onItemEnter(event: React.PointerEvent): void
   onItemLeave(event: React.PointerEvent): void
   onTriggerLeave(event: React.PointerEvent): void
@@ -237,6 +244,7 @@ interface MenuItemProps extends Omit<MenuItemImplProps, 'onSelect'> {
 type MenuItemImplElement = ThestralUIElement
 
 interface MenuItemImplProps extends ViewProps {
+  hidden?: boolean
   destructive?: boolean
   disabled?: boolean
   textValue?: string
@@ -394,7 +402,7 @@ export function createBaseMenu() {
   const MenuComp = (props: ScopedProps<MenuBaseProps>) => {
     const direction = useDirection(props.dir)
     // default placement: bottom-start for LTR, bottom-end for RTL
-    const defaultPlacement = direction === 'rtl' ? 'bottom-end' : 'bottom-start'
+    const defaultPlacement = isWeb && direction === 'rtl' ? 'bottom-end' : 'bottom-start'
     const {
       scope = MENU_CONTEXT,
       open = false,
@@ -440,36 +448,41 @@ export function createBaseMenu() {
     }
 
     return (
-      <PopperPrimitive.Popper
-        scope={scope}
-        open={open}
-        placement={placement}
-        allowFlip={allowFlip}
-        stayInFrame={stayInFrame}
-        resize={resize}
-        offset={offset}
-        {...rest}
-      >
-        <MenuProvider
+      <DirectionProvider dir={direction}>
+        <PopperPrimitive.Popper
           scope={scope}
           open={open}
-          onOpenChange={handleOpenChange}
-          content={content}
-          onContentChange={setContent}
+          placement={placement}
+          allowFlip={allowFlip}
+          stayInFrame={stayInFrame}
+          resize={resize}
+          offset={offset}
+          {...rest}
         >
-          <MenuRootProvider
+          <MenuProvider
             scope={scope}
             open={open}
-            onClose={React.useCallback(() => handleOpenChange(false), [handleOpenChange])}
-            isUsingKeyboardRef={isUsingKeyboardRef}
-            dir={direction}
-            modal={modal}
+            onOpenChange={handleOpenChange}
+            content={content}
+            onContentChange={setContent}
           >
-            {/** this provider is just to avoid crashing when using useSubMenuContext() inside MenuPortal */}
-            <MenuSubProvider scope={scope}>{children}</MenuSubProvider>
-          </MenuRootProvider>
-        </MenuProvider>
-      </PopperPrimitive.Popper>
+            <MenuRootProvider
+              scope={scope}
+              open={open}
+              onClose={React.useCallback(
+                () => handleOpenChange(false),
+                [handleOpenChange]
+              )}
+              isUsingKeyboardRef={isUsingKeyboardRef}
+              dir={direction}
+              modal={modal}
+            >
+              {/** this provider is just to avoid crashing when using useSubMenuContext() inside MenuPortal */}
+              <MenuSubProvider scope={scope}>{children}</MenuSubProvider>
+            </MenuRootProvider>
+          </MenuProvider>
+        </PopperPrimitive.Popper>
+      </DirectionProvider>
     )
   }
 
@@ -566,6 +579,7 @@ export function createBaseMenu() {
     const popperContext = PopperPrimitive.usePopperContext(scope)
     const menuSubContext = useMenuSubContext(scope)
     const themeName = useThemeName()
+    const outside = React.useRef<(() => void) | null>(null)
 
     const themedChildren = (
       <Theme forceClassName name={themeName}>
@@ -594,10 +608,30 @@ export function createBaseMenu() {
     return (
       <Animate type="presence" present={isPresent}>
         <MenuPortalHost scope={scope}>
-          <PortalProvider scope={scope} forceMount={forceMount}>
-            <View zIndex={zIndex || 100} inset={0} position="absolute">
-              {!!menuContext.open && !isWeb && (
-                <MenuDismissLayer onDismiss={() => menuContext.onOpenChange(false)} />
+          <PortalProvider
+            scope={scope}
+            forceMount={forceMount}
+            portaled
+            outside={outside}
+          >
+            <View
+              zIndex={zIndex || 100}
+              inset={0}
+              position="absolute"
+              {...(!isWeb && {
+                pointerEvents:
+                  rootContext.open && menuContext.open
+                    ? ('box-none' as const)
+                    : ('none' as const),
+              })}
+            >
+              {rootContext.modal && rootContext.open && menuContext.open && !isWeb && (
+                <MenuDismissLayer
+                  onDismiss={() => {
+                    if (outside.current) outside.current()
+                    else menuContext.onOpenChange(false)
+                  }}
+                />
               )}
               {content}
             </View>
@@ -629,15 +663,14 @@ export function createBaseMenu() {
       const portalContext = usePortalContext(scope)
       const { forceMount = portalContext.forceMount, ...contentProps } = props
       const rootContext = useMenuRootContext(scope)
+      // The portal owns the exit lifecycle when present. Inline panels own
+      // their own lifetime and only stay mounted when explicitly requested.
+      if (!rootContext.open && !forceMount && !portalContext.portaled) return null
 
       return (
         <Collection.Provider scope={scope}>
           <Collection.Slot scope={scope}>
-            {rootContext.modal ? (
-              <MenuRootContentModal {...contentProps} ref={forwardedRef} />
-            ) : (
-              <MenuRootContentNonModal {...contentProps} ref={forwardedRef} />
-            )}
+            <MenuRootContent {...contentProps} ref={forwardedRef} />
           </Collection.Slot>
         </Collection.Provider>
       )
@@ -646,12 +679,13 @@ export function createBaseMenu() {
 
   /* ---------------------------------------------------------------------------------------------- */
 
-  const MenuRootContentModal = createRefComponent<
+  const MenuRootContent = createRefComponent<
     MenuRootContentTypeElement,
     ScopedProps<MenuRootContentTypeProps>
   >((props, forwardedRef) => {
     const scope = props.scope || MENU_CONTEXT
     const context = useMenuContext(scope)
+    const { modal } = useMenuRootContext(scope)
     const ref = React.useRef<MenuRootContentTypeElement>(null)
     const composedRefs = useComposedRefs(forwardedRef, ref)
 
@@ -662,37 +696,20 @@ export function createBaseMenu() {
         ref={composedRefs}
         // we make sure we're not trapping once it's been closed
         // (closed !== unmounted when animating out)
-        trapFocus={context.open}
+        trapFocus={modal && context.open}
         // make sure to only disable pointer events when open
         // this avoids blocking interactions while animating out
-        disableOutsidePointerEvents={context.open}
+        disableOutsidePointerEvents={modal && context.open}
         disableOutsideScroll={false}
         // When focus is trapped, a `focusout` event may still happen.
         // We make sure we don't trigger our `onDismiss` in such case.
         onFocusOutside={composeEventHandlers(
           props.onFocusOutside,
-          (event) => event.cancel(),
+          (event) => {
+            if (modal) event.cancel()
+          },
           { checkDefaultPrevented: false }
         )}
-        onDismiss={() => context.onOpenChange(false)}
-      />
-    )
-  })
-
-  const MenuRootContentNonModal = createRefComponent<
-    MenuRootContentTypeElement,
-    ScopedProps<MenuRootContentTypeProps>
-  >((props, forwardedRef) => {
-    const scope = props.scope || MENU_CONTEXT
-    const context = useMenuContext(scope)
-    return (
-      <MenuContentImpl
-        {...props}
-        scope={scope}
-        ref={forwardedRef}
-        trapFocus={false}
-        disableOutsidePointerEvents={false}
-        disableOutsideScroll={false}
         onDismiss={() => context.onOpenChange(false)}
       />
     )
@@ -720,6 +737,24 @@ export function createBaseMenu() {
       ...contentProps
     } = props
 
+    const { outside } = usePortalContext(scope)
+    React.useLayoutEffect(() => {
+      if (isWeb || !outside) return
+      const dispatch = () => {
+        const details = createChangeEventDetails<
+          'outside-press',
+          PointerEvent,
+          { interaction: 'pointer' }
+        >('outside-press', undefined, undefined, { interaction: 'pointer' })
+        onPointerDownOutside?.(details)
+        onInteractOutside?.(details)
+        if (!details.isCanceled) onDismiss?.(details)
+      }
+      outside.current = dispatch
+      return () => {
+        if (outside.current === dispatch) outside.current = null
+      }
+    }, [outside, onPointerDownOutside, onInteractOutside, onDismiss])
     const context = useMenuContext(scope)
     const rootContext = useMenuRootContext(scope)
     const popperContext = PopperPrimitive.usePopperContext(scope)
@@ -736,7 +771,7 @@ export function createBaseMenu() {
       contentRef,
       context.onContentChange
     )
-    const timerRef = React.useRef<NodeJS.Timeout>(0 as unknown as NodeJS.Timeout)
+    const timerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     const searchRef = React.useRef('')
     const pointerGraceTimerRef = React.useRef(0)
     const pointerGraceIntentRef = React.useRef<GraceIntent | null>(null)
@@ -842,6 +877,12 @@ export function createBaseMenu() {
         dir={rootContext.dir}
         scope={scope || MENU_CONTEXT}
         {...contentProps}
+        {...(!isWeb &&
+          !(context.open && rootContext.open) && {
+            pointerEvents: 'none' as const,
+            'aria-hidden': true,
+            display: 'none' as const,
+          })}
         ref={composedRefs}
         {...(isWeb
           ? {
@@ -905,10 +946,11 @@ export function createBaseMenu() {
     return (
       <MenuContentProvider
         scope={scope}
+        onClose={rootContext.onClose}
         searchRef={searchRef}
         onItemEnter={preventGraceExit}
         onItemLeave={React.useCallback(
-          (event) => {
+          (event: React.PointerEvent) => {
             if (isPointerMovingToSubmenu(event)) return
             if (isWeb) contentRef.current?.focus()
             setCurrentItemId(null)
@@ -917,7 +959,7 @@ export function createBaseMenu() {
         )}
         onTriggerLeave={preventGraceExit}
         pointerGraceTimerRef={pointerGraceTimerRef}
-        onPointerGraceIntentChange={React.useCallback((intent) => {
+        onPointerGraceIntentChange={React.useCallback((intent: GraceIntent | null) => {
           pointerGraceIntentRef.current = intent
         }, [])}
       >
@@ -975,6 +1017,7 @@ export function createBaseMenu() {
    * MenuItem
    * -----------------------------------------------------------------------------------------------*/
 
+  const DestructiveItem = React.createContext(false)
   const ITEM_NAME = 'MenuItem'
   const ITEM_SELECT = 'menu.itemSelect'
 
@@ -988,9 +1031,7 @@ export function createBaseMenu() {
         children,
         scope = MENU_CONTEXT,
         // filter out native-only props that shouldn't reach the DOM
-        // @ts-ignore
         destructive,
-        // @ts-ignore
         hidden,
         // @ts-ignore
         androidIconName,
@@ -1002,6 +1043,9 @@ export function createBaseMenu() {
       const composedRefs = useComposedRefs(forwardedRef, ref)
       const isPointerDownRef = React.useRef(false)
 
+      // An outer panel item can be slotted into a second menu's trigger.
+      // Only a selection in this root's own panel may dismiss this root.
+      const ownsItem = !contentContext || contentContext.onClose === rootContext.onClose
       const handleSelect = () => {
         const menuItem = ref.current
         if (!disabled && menuItem) {
@@ -1016,7 +1060,7 @@ export function createBaseMenu() {
             })
             dispatchDiscreteCustomEvent(menuItemEl, itemSelectEvent)
             // close the menu unless preventCloseOnSelect is set or event.preventDefault() was called
-            if (itemSelectEvent.defaultPrevented || preventCloseOnSelect) {
+            if (!ownsItem || itemSelectEvent.defaultPrevented || preventCloseOnSelect) {
               isPointerDownRef.current = false
             } else {
               rootContext.onClose()
@@ -1026,14 +1070,23 @@ export function createBaseMenu() {
             Object.defineProperty(selection, 'target', { value: menuItem })
             onSelect?.(selection)
             isPointerDownRef.current = false
-            if (!selection.defaultPrevented && !preventCloseOnSelect) {
+            if (ownsItem && !selection.defaultPrevented && !preventCloseOnSelect) {
               rootContext.onClose()
             }
           }
         }
       }
 
-      const content = typeof children === 'string' ? <Text>{children}</Text> : children
+      if (hidden) return null
+      const content = isWeb ? (
+        typeof children === 'string' ? (
+          <Text>{children}</Text>
+        ) : (
+          children
+        )
+      ) : (
+        wrapChildrenInText(MenuItemTitle, { children })
+      )
 
       return (
         <MenuItemImpl
@@ -1076,7 +1129,11 @@ export function createBaseMenu() {
               }
             : {})}
         >
-          {content}
+          {!isWeb && destructive ? (
+            <DestructiveItem.Provider value>{content}</DestructiveItem.Provider>
+          ) : (
+            content
+          )}
         </MenuItemImpl>
       )
     }
@@ -1095,6 +1152,7 @@ export function createBaseMenu() {
     } = props
     // Submenu triggers enter here without passing through MenuItem.
     delete itemProps.destructive
+    delete itemProps.hidden
     const contentContext = useMenuContentContext(scope)
     const ref = React.useRef<ThestralUIElement>(null)
     const composedRefs = useComposedRefs(forwardedRef, ref)
@@ -1112,6 +1170,7 @@ export function createBaseMenu() {
       }, [itemProps.children])
     }
 
+    if (props.hidden) return null
     return (
       <Collection.ItemSlot
         scope={scope}
@@ -1126,6 +1185,9 @@ export function createBaseMenu() {
           <View
             className={`is_${ITEM_NAME} ${className || ''}`.trim()}
             role="menuitem"
+            {...(!isWeb &&
+              textValue &&
+              !itemProps.accessibilityLabel && { 'aria-label': textValue })}
             minHeight={menuTarget}
             minWidth={menuTarget}
             justifyContent="center"
@@ -1181,7 +1243,18 @@ export function createBaseMenu() {
   const MenuItemTitle = createStyledHOC(
     Text,
     (props: MenuItemTitleProps, forwardedRef) => {
-      return <Text {...props} ref={forwardedRef} />
+      const destructive = React.useContext(DestructiveItem)
+      return (
+        <Text
+          {...(!isWeb && {
+            flexShrink: 1,
+            minWidth: 0,
+            color: destructive ? 'red11' : 'color',
+          })}
+          {...props}
+          ref={forwardedRef}
+        />
+      )
     }
   )
 
@@ -1195,7 +1268,13 @@ export function createBaseMenu() {
   const MenuItemSubTitle = createStyledHOC(
     Text,
     (props: MenuItemSubTitleProps, forwardedRef) => {
-      return <Text {...props} ref={forwardedRef} />
+      return (
+        <Text
+          {...(!isWeb && { flexShrink: 1, minWidth: 0, color: 'color' })}
+          {...props}
+          ref={forwardedRef}
+        />
+      )
     }
   )
 
@@ -1273,7 +1352,7 @@ export function createBaseMenu() {
         <ItemIndicatorProvider scope={scope} checked={checked}>
           <MenuItem
             className={`is_${CHECKBOX_ITEM_NAME} ${className || ''}`.trim()}
-            role={(isWeb ? 'menuitemcheckbox' : 'menuitem') as 'menuitem'}
+            role={isWeb ? 'menuitemcheckbox' : 'checkbox'}
             aria-checked={isIndeterminate(checked) ? 'mixed' : checked}
             {...checkboxItemProps}
             scope={scope}
@@ -1345,7 +1424,7 @@ export function createBaseMenu() {
             scope={scope}
             aria-checked={checked}
             ref={forwardedRef}
-            role={(isWeb ? 'menuitemradio' : 'menuitem') as 'menuitem'}
+            role={isWeb ? 'menuitemradio' : 'radio'}
             data-state={getCheckedState(checked)}
             onSelect={composeEventHandlers(
               radioItemProps.onSelect,
@@ -1482,9 +1561,8 @@ export function createBaseMenu() {
 
     // Prevent the parent menu from reopening with open submenus.
     React.useEffect(() => {
-      if (parentMenuContext.open === false) handleOpenChange(false)
-      return () => handleOpenChange(false)
-    }, [parentMenuContext.open, handleOpenChange])
+      if (!parentMenuContext.open && open) handleOpenChange(false)
+    }, [parentMenuContext.open, open, handleOpenChange])
 
     return (
       <PopperPrimitive.Popper
@@ -1535,6 +1613,16 @@ export function createBaseMenu() {
     const popperContext = PopperPrimitive.usePopperContext(scope)
     const openTimerRef = React.useRef<number | null>(null)
     const { pointerGraceTimerRef, onPointerGraceIntentChange } = contentContext
+    const { onSelect, ...triggerProps } = props as typeof props & {
+      onSelect?: (event: Event) => void
+    }
+    function select() {
+      if (!onSelect) return true
+      const event = new Event(ITEM_SELECT, { cancelable: true })
+      Object.defineProperty(event, 'target', { value: subContext.trigger })
+      onSelect(event)
+      return !event.defaultPrevented
+    }
 
     // keyboard navigation follows text direction, not placement side
     // ArrowRight always opens, ArrowLeft always closes (flipped only for RTL)
@@ -1567,13 +1655,18 @@ export function createBaseMenu() {
           aria-expanded={context.open}
           aria-controls={subContext.contentId}
           data-state={getOpenState(context.open)}
-          {...props}
+          {...triggerProps}
+          {...(!isWeb && {
+            children: wrapChildrenInText(MenuItemTitle, {
+              children: triggerProps.children,
+            }),
+          })}
           ref={composeRefs(forwardedRef, subContext.onTriggerChange)}
           // This is redundant for mouse users but we cannot determine pointer type from
           // click event and we cannot use pointerup event (see git history for reasons why)
           onPress={(event) => {
             props.onPress?.(event)
-            if (props.disabled || event.defaultPrevented) return
+            if (props.disabled || event.defaultPrevented || !select()) return
             /**
              * We manually focus because iOS Safari doesn't always focus on click (e.g. buttons)
              * and we rely heavily on `onFocusOutside` for submenus to close when switching
@@ -1674,6 +1767,7 @@ export function createBaseMenu() {
                   // (e.g., ArrowLeft opens a left-side submenu)
                   const willOpen = SUB_OPEN_KEYS[effectiveDir].includes(event.key)
                   if (willOpen) {
+                    if (!select()) return
                     // if submenu is already open (e.g., opened via hover), focus the first item
                     if (context.open && context.content) {
                       // find and focus the first focusable item in the submenu
@@ -1739,6 +1833,8 @@ export function createBaseMenu() {
       const popperContext = PopperPrimitive.usePopperContext(scope)
       const ref = React.useRef<MenuSubContentElement>(null)
       const composedRefs = useComposedRefs(forwardedRef, ref)
+      if (!(rootContext.open && context.open) && !forceMount && !portalContext.portaled)
+        return null
 
       // determine side from actual placement, not just RTL direction
       // placement like "left-start" or "right-end" - extract the side
@@ -1841,16 +1937,45 @@ export function createBaseMenu() {
   const Anchor = MenuAnchor
   const Portal = MenuPortal
   const Content = MenuContent
+  const GroupLabel = React.createContext<((name: string | undefined) => void) | null>(
+    null
+  )
   const Group = createStyledHOC(View, (props: MenuGroupProps, ref) => {
-    return <View role="group" {...props} ref={ref} />
+    const [label, setLabel] = React.useState<string>()
+    return (
+      <GroupLabel.Provider value={setLabel}>
+        <View
+          role="group"
+          {...(!isWeb && label && !props.accessibilityLabel && { 'aria-label': label })}
+          {...props}
+          ref={ref}
+        />
+      </GroupLabel.Provider>
+    )
   })
   Group.displayName = 'MenuGroup'
-  const Label = createStyledHOC(
-    Text,
-    ({ textValue: _nativeText, ...props }: MenuLabelProps, ref) => {
-      return <Text {...props} ref={ref} />
-    }
-  )
+  const Label = createStyledHOC(Text, ({ textValue, ...props }: MenuLabelProps, ref) => {
+    const publish = React.useContext(GroupLabel)
+    const label =
+      textValue ??
+      props['aria-label'] ??
+      props.accessibilityLabel ??
+      React.Children.toArray(props.children)
+        .filter((node) => typeof node === 'string' || typeof node === 'number')
+        .join('')
+    React.useLayoutEffect(() => {
+      if (isWeb || !publish || !label) return
+      publish(label)
+      return () => publish(undefined)
+    }, [publish, label])
+    return (
+      <Text
+        {...(!isWeb && { flexShrink: 1, minWidth: 0, color: 'color' })}
+        {...props}
+        ref={ref}
+      />
+    )
+  })
   Label.displayName = 'MenuLabel'
   const Item = MenuItem
   const CheckboxItem = MenuCheckboxItem

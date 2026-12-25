@@ -18,6 +18,7 @@ import type {
   ViewProps,
 } from '@thestralui/core'
 import {
+  createChangeEventDetails,
   createStyledHOC,
   createStyledContext,
   createRefComponent,
@@ -48,9 +49,11 @@ import { useControllableState } from '@thestralui/use-controllable-state'
 import { StackZIndexContext } from '@thestralui/z-index-stack'
 import * as React from 'react'
 import {
+  useDialogInsets,
   dialogContentInset,
   dialogDetent,
   dialogSystemTitle,
+  dialogTitleText,
   dialogTitleStyle,
   dialogViewport,
 } from './dialogPresentation'
@@ -218,6 +221,17 @@ export const DialogPortalFrame = styled(YStack, {
 
 const needsRepropagation = !isWeb && needsPortalRepropagation()
 
+// Android Modal routes Back through its window. A portaled dialog must
+// deliver that request to the same cancelable callback as Dismissable.
+const escapeHandlers = new WeakMap<
+  DialogContextValue['contentRef'],
+  NonNullable<DismissableProps['onEscapeKeyDown']>
+>()
+function requestEscape(content: DialogContextValue['contentRef'], dismiss: () => void) {
+  const event = createChangeEventDetails<'escape-key', React.KeyboardEvent>('escape-key')
+  escapeHandlers.get(content)?.(event)
+  if (!event.isCanceled) dismiss()
+}
 const DialogPortalItem = ({
   context,
   children,
@@ -245,12 +259,15 @@ const DialogPortalItem = ({
   // when adapted we publish to the Adapt live slot, otherwise we portal to root modal if needed
   return isAdapted ? (
     <AdaptPortalContents scope={context.adaptScope}>{content}</AdaptPortalContents>
-  ) : context.modal ? (
+  ) : context.modal || !isWeb ? (
     <Portal
-      accessibilityViewIsModal={!!context.open}
+      stackZIndex
+      open={!!context.open}
+      accessibilityViewIsModal={!!context.open && context.modal}
       accessibilityElementsHidden={!context.open}
       onRequestClose={() => {
-        if (context.cancelable !== false) context.onOpenChange(false)
+        if (context.cancelable !== false)
+          requestEscape(context.contentRef, () => context.onOpenChange(false))
       }}
     >
       {content}
@@ -265,6 +282,7 @@ const DialogPortal = createRefComponent<ThestralUIElement, DialogPortalProps>(
     const { scope, forceMount, children, ...frameProps } = props
 
     const context = useDialogContext(scope)
+    const insets = useDialogInsets()
     const portalContext = forceMount ? { ...context, forceMount: true } : context
     const keepMounted = forceMount || context.keepChildrenMounted
     const isAdapted = useAdaptIsActive(context.adaptScope)
@@ -289,7 +307,16 @@ const DialogPortal = createRefComponent<ThestralUIElement, DialogPortalProps>(
             // plain positioning wrapper: show() never used the top layer, so
             // a div paints and hit-tests identically without exposing a
             // second dialog. the inner Content carries role and aria-modal.
-            pointerEvents={context.open && context.modal ? 'auto' : 'none'}
+            pointerEvents={
+              context.open
+                ? context.modal
+                  ? 'auto'
+                  : isWeb
+                    ? 'none'
+                    : 'box-none'
+                : 'none'
+            }
+            {...(!isAdapted && insets)}
             {...frameProps}
             className={`_no_backdrop ` + (frameProps.className || '')}
           >
@@ -480,6 +507,15 @@ const DialogOverlay = createStyledHOC(
           // clause releases the full-screen overlay during that frozen frame.
           pointerEvents={context.open && context.modal ? 'auto exit:none' : 'none'}
           {...overlayProps}
+          {...(!isWeb &&
+            context.open &&
+            context.modal &&
+            context.cancelable !== false && {
+              accessible: false,
+              onPress: composeEventHandlers(overlayProps.onPress, () =>
+                context.onOpenChange(false)
+              ),
+            })}
           ref={forwardedRef}
         />
       </Animate>
@@ -560,6 +596,17 @@ const systemOwnedContentProps = [
   'exitStyle',
 ] as const satisfies readonly (keyof DialogContentInput)[]
 
+function nativeDialogName(children: React.ReactNode): string | undefined {
+  for (const child of React.Children.toArray(children)) {
+    if (!React.isValidElement<{ children?: React.ReactNode }>(child)) continue
+    if (child.type === DialogTitle)
+      return dialogTitleText(child.props.children) || undefined
+    if (child.type === Dialog) continue
+    const nested = nativeDialogName(child.props.children)
+    if (nested) return nested
+  }
+}
+
 const DialogContent = createStyledHOC(
   DialogContentFrame,
   function DialogContent(propsIn: DialogContentExtraProps, forwardedRef) {
@@ -567,6 +614,17 @@ const DialogContent = createStyledHOC(
     const context = useDialogContext(scope)
     const isAdapted = useAdaptIsActive(context.adaptScope)
     const reporter = useDialogAnimationReporter(context)
+    useIsomorphicLayoutEffect(() => {
+      if (isWeb || !context.open || !props.onEscapeKeyDown) return
+      escapeHandlers.set(context.contentRef, props.onEscapeKeyDown)
+      return () => {
+        escapeHandlers.delete(context.contentRef)
+      }
+    }, [context.contentRef, context.open, props.onEscapeKeyDown])
+    useIsomorphicLayoutEffect(() => {
+      if (context.open && (isAdapted || (!context.native && !props.transition)))
+        reporter.onEnterComplete()
+    }, [context.open, context.native, isAdapted, props.transition, reporter])
     const onTransitionProp = props.onTransition
     const onTransition = React.useCallback<OnTransition>(
       (event) => {
@@ -577,13 +635,9 @@ const DialogContent = createStyledHOC(
       },
       [reporter.onEnterComplete, onTransitionProp]
     )
-    const presence = useDialogPartPresence(
-      context,
-      isAdapted && !context.native,
-      context.forceMount
-    )
+    const presence = useDialogPartPresence(context, isAdapted, context.forceMount)
     const ignored =
-      process.env.NODE_ENV !== 'production' && context.native
+      process.env.NODE_ENV !== 'production' && context.native && !isAdapted
         ? systemOwnedContentProps.filter((key) => props[key] != null).join(', ')
         : ''
     React.useEffect(() => {
@@ -593,7 +647,7 @@ const DialogContent = createStyledHOC(
         )
     }, [ignored])
 
-    if (!isWeb && context.native) {
+    if (!isWeb && context.native && !isAdapted) {
       if (!presence.shouldRender) return null
       const { theme, ...frame } = props
       delete frame.forceUnmount
@@ -611,7 +665,11 @@ const DialogContent = createStyledHOC(
             dismissOnOverlayPress={context.cancelable}
             onDismiss={presence.onExitComplete}
             onAppear={reporter.onEnterComplete}
-            label={props['aria-label'] ?? props.accessibilityLabel}
+            label={
+              props['aria-label'] ??
+              props.accessibilityLabel ??
+              nativeDialogName(frame.children)
+            }
           >
             <YStack
               maxWidth="100%"
@@ -631,8 +689,10 @@ const DialogContent = createStyledHOC(
         </Theme>
       )
     }
+    // Adapt only publishes the body. The selected target owns its renderer.
     if (
       !isWeb &&
+      !isAdapted &&
       !guardDrawnControl(
         'Dialog',
         'same-style Dialog',
@@ -1072,7 +1132,10 @@ const DialogClose = createStyledHOC(
     return (
       <DialogCloseFrame
         // visible words name the close; only an icon or a bare symbol needs the label
-        {...getPressLabelProps(closeProps.children, messages['dialog.close'])}
+        {...(!closeProps.accessibilityLabel &&
+          !closeProps.accessibilityLabelledBy &&
+          !closeProps['aria-labelledby'] &&
+          getPressLabelProps(closeProps.children, messages['dialog.close']))}
         render={isInsideButton ? 'span' : 'button'}
         {...closeProps}
         ref={forwardedRef}
@@ -1228,12 +1291,17 @@ const Dialog = withStaticProperties(
         )
       }
     }, [systemModal, modal])
-    useDialogBack(!!open && modal && !systemModal, setOpen, cancelable)
-    useNativeFocusReturn(!!open || presentPartCount > 0, triggerRef)
+    const requestBack = useEvent(() => requestEscape(contentRef, () => setOpen(false)))
+    useDialogBack(!!open && modal && !systemModal, requestBack, cancelable)
+    const requestTriggerFocus = useNativeFocusReturn(
+      !!open || presentPartCount > 0,
+      triggerRef
+    )
 
     const onOpenToggle = React.useCallback(() => {
+      if (!open) requestTriggerFocus()
       setOpen((prevOpen) => !prevOpen)
-    }, [setOpen])
+    }, [open, requestTriggerFocus, setOpen])
 
     const adaptScope = `DialogAdapt${scope}`
 
@@ -1274,8 +1342,18 @@ const Dialog = withStaticProperties(
         scope={adaptScope}
         adaptChildren={children}
         open={open}
-        onOpenChange={setOpen}
-        state={context}
+        onOpenChange={(next) => {
+          if (next || cancelable) setOpen(next)
+        }}
+        state={{
+          ...context,
+          overlay: {
+            panel: DialogContent,
+            children,
+            labelledBy: context.titlePresent ? titleId : undefined,
+            describedBy: context.descriptionPresent ? descriptionId : undefined,
+          },
+        }}
       >
         <DialogProvider scope={scope} {...context}>
           {children}

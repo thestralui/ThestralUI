@@ -44,7 +44,7 @@ export type ThestralUIComponentState = {
     group?: Record<string, ChildGroupState>;
     hasDynGroupChildren?: boolean;
 };
-export type Role = 'alert' | 'alertdialog' | 'application' | 'article' | 'banner' | 'button' | 'cell' | 'checkbox' | 'columnheader' | 'combobox' | 'complementary' | 'contentinfo' | 'definition' | 'dialog' | 'directory' | 'document' | 'feed' | 'figure' | 'form' | 'grid' | 'group' | 'heading' | 'img' | 'link' | 'list' | 'listitem' | 'log' | 'main' | 'marquee' | 'math' | 'menu' | 'menubar' | 'menuitem' | 'menuitemcheckbox' | 'meter' | 'navigation' | 'none' | 'note' | 'option' | 'presentation' | 'progressbar' | 'radio' | 'radiogroup' | 'region' | 'row' | 'rowgroup' | 'rowheader' | 'scrollbar' | 'searchbox' | 'separator' | 'slider' | 'spinbutton' | 'status' | 'summary' | 'switch' | 'tab' | 'table' | 'tablist' | 'tabpanel' | 'term' | 'timer' | 'toolbar' | 'tooltip' | 'tree' | 'treegrid' | 'treeitem';
+export type Role = 'alert' | 'alertdialog' | 'application' | 'article' | 'banner' | 'button' | 'cell' | 'checkbox' | 'columnheader' | 'combobox' | 'complementary' | 'contentinfo' | 'definition' | 'dialog' | 'directory' | 'document' | 'feed' | 'figure' | 'form' | 'grid' | 'group' | 'heading' | 'img' | 'link' | 'list' | 'listitem' | 'log' | 'main' | 'marquee' | 'math' | 'menu' | 'menubar' | 'menuitem' | 'menuitemcheckbox' | 'menuitemradio' | 'meter' | 'navigation' | 'none' | 'note' | 'option' | 'presentation' | 'progressbar' | 'radio' | 'radiogroup' | 'region' | 'row' | 'rowgroup' | 'rowheader' | 'scrollbar' | 'searchbox' | 'separator' | 'slider' | 'spinbutton' | 'status' | 'summary' | 'switch' | 'tab' | 'table' | 'tablist' | 'tabpanel' | 'term' | 'timer' | 'toolbar' | 'tooltip' | 'tree' | 'treegrid' | 'treeitem';
 export type ThestralUIComponentPropsBaseBase = {
     target?: string;
     htmlFor?: string;
@@ -362,6 +362,7 @@ export type ThestralUIComponentStateRef = {
     attachedForwardedRef?: React.Ref<ThestralUIElement>;
     willHydrate?: boolean;
     hasMeasured?: boolean;
+    containerLayout?: WidthHeight;
     hasAnimated?: boolean;
     shouldRegisterPresence?: boolean;
     didFinalizeInitialStyleFrame?: boolean;
@@ -1874,16 +1875,20 @@ export type StaticComponentObject<Props, Ref, NonStyledProps, BaseStyles extends
 export type ThestralUIComponentExpectingVariants<Props = {}, Variants extends object = {}> = ThestralUIComponent<Props, any, any, any, Variants>;
 export type ThestralUIProviderProps = Omit<ThemeProviderProps, 'children' | 'defaultTheme'> & {
     defaultTheme?: ThemeProviderProps['defaultTheme'];
-    config: ThestralUIInternalConfig;
     disableInjectCSS?: boolean;
-    children?: ReactNode;
     insets?: {
         top: number;
         right: number;
         bottom: number;
         left: number;
     };
-};
+} & ({
+    config: ThestralUIInternalConfig;
+    children?: ReactNode;
+} | {
+    config?: undefined;
+    children: ReactNode;
+});
 export type PropMappedValue = [string, any, any?, string?][] | undefined;
 export type GetStyleState = {
     style: TextStyle | null;

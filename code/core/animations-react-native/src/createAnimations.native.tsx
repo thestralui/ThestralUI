@@ -921,10 +921,10 @@ export function createAnimations<A extends AnimationsConfig>(
 
       useIsomorphicLayoutEffect(() => {
         const lifetime = handles.current
+        // Starting a replacement stops its predecessor synchronously. Only
+        // the last committed run is allowed to release the exiting view.
+        const cycleId = isExiting ? ++exitCycleIdRef.current : exitCycleIdRef.current
         const completions = res.runners.map((run) => run())
-
-        // capture current cycle id
-        const cycleId = exitCycleIdRef.current
 
         const cause: 'enter' | 'exit' | 'update' = isExiting
           ? 'exit'
@@ -1035,7 +1035,7 @@ export function createAnimations<A extends AnimationsConfig>(
         pseudoActive?: boolean,
         nextMetrics?: NativeTextMetrics
       ) => {
-        if (!handles.current) return
+        if (!handles.current || wasExitingRef.current) return
         pseudoActiveRef.current = pseudoActive === true
         const runners: Function[] = []
         const seenAnimateKeys = new Set<string>()

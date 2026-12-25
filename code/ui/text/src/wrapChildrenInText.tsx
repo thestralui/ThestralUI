@@ -13,6 +13,8 @@ export function wrapChildrenInText(
   propsIn: Props & {},
   extraProps?: Record<string, any>
 ): React.ReactNode[] {
+  // Fragments split text runs but still belong to the same caption.
+  let attached = false
   const { children, textProps, noTextWrap } = propsIn
 
   if (noTextWrap || children == null || typeof children === 'boolean') {
@@ -39,47 +41,47 @@ export function wrapChildrenInText(
   // to the whole string, and assistive tech (plus native test matchers) sees fragments
   // rather than one label. Numbers count as text too — leaving them unwrapped throws
   // "Text strings must be rendered within a <Text>" on native.
-  const out: React.ReactNode[] = []
-  let run: (string | number)[] = []
-  let runKey = 0
+  function wrap(children: React.ReactNode): React.ReactNode[] {
+    const out: React.ReactNode[] = []
+    let run: (string | number)[] = []
+    let runKey = 0
 
-  const flushRun = () => {
-    if (!run.length) return
-    out.push(
-      // data-disable-theme keeps wrapped text from adding another theme boundary
-      <TextComponent key={`text-${runKey++}`} {...props} {...textProps}>
-        {run.length === 1 ? run[0] : run.join('')}
-      </TextComponent>
-    )
-    run = []
-  }
-
-  React.Children.toArray(children).forEach((child) => {
-    if (typeof child === 'string' || typeof child === 'number') {
-      run.push(child)
-      return
-    }
-    flushRun()
-    if (
-      React.isValidElement<{ children?: React.ReactNode }>(child) &&
-      child.type === React.Fragment
-    ) {
+    const flushRun = () => {
+      if (!run.length) return
+      const runProps: Record<string, unknown> = { ...props, ...textProps }
+      if (attached) {
+        delete runProps.id
+        delete runProps.nativeID
+        delete runProps.testID
+        delete runProps.ref
+      }
+      attached = true
       out.push(
-        React.cloneElement(
-          child,
-          undefined,
-          wrapChildrenInText(
-            TextComponent,
-            { children: child.props.children, textProps },
-            props
-          )
-        )
+        <TextComponent key={`text-${runKey++}`} {...runProps}>
+          {run.length === 1 ? run[0] : run.join('')}
+        </TextComponent>
       )
-    } else {
-      out.push(child)
+      run = []
     }
-  })
-  flushRun()
 
-  return out
+    React.Children.toArray(children).forEach((child) => {
+      if (typeof child === 'string' || typeof child === 'number') {
+        run.push(child)
+        return
+      }
+      flushRun()
+      if (
+        React.isValidElement<{ children?: React.ReactNode }>(child) &&
+        child.type === React.Fragment
+      ) {
+        out.push(React.cloneElement(child, undefined, wrap(child.props.children)))
+      } else {
+        out.push(child)
+      }
+    })
+    flushRun()
+
+    return out
+  }
+  return wrap(children)
 }

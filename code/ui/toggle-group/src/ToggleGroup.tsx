@@ -1,5 +1,5 @@
 import { createRefComponent } from '@thestralui/compose-refs'
-import { isWeb } from '@thestralui/constants'
+import { isWeb, isAndroid } from '@thestralui/constants'
 import { registerFocusable } from '@thestralui/focusable'
 import { withStaticProperties } from '@thestralui/helpers'
 import { RovingFocusGroup } from '@thestralui/roving-focus'
@@ -13,6 +13,7 @@ import type {
 } from '@thestralui/web'
 import {
   createStyledHOC,
+  useComposedRefs,
   createStyledContext,
   isThestralUIElement,
   shouldRenderNativePlatform,
@@ -142,19 +143,24 @@ const ToggleGroup = withStaticProperties(
   createRefComponent<ThestralUIElement, ScopedProps<ToggleGroupProps>>(
     (props, forwardedRef) => {
       const { type, ...toggleGroupProps } = props
+      if (props['aria-disabled'] === true || props.accessibilityState?.disabled) {
+        toggleGroupProps.disabled = true
+      }
 
+      const frame = React.useRef<ThestralUIElement>(null)
+      const ref = useComposedRefs(forwardedRef, frame)
       if (!isWeb) {
         React.useEffect(() => {
-          if (!props.id) return
+          if (!props.id || toggleGroupProps.disabled) return
           return registerFocusable(props.id, {
-            focus: () => {},
+            focus: () => frame.current?.focus?.(),
           })
-        }, [props.id])
+        }, [props.id, toggleGroupProps.disabled])
       }
 
       if (type === 'single') {
         const singleProps = toggleGroupProps as ToggleGroupImplSingleProps
-        return <ToggleGroupImplSingle {...singleProps} ref={forwardedRef} />
+        return <ToggleGroupImplSingle {...singleProps} ref={ref} />
       }
 
       if (type === 'multiple') {
@@ -167,7 +173,7 @@ const ToggleGroup = withStaticProperties(
             defaultValue={
               typeof defaultValue === 'string' ? [defaultValue] : defaultValue
             }
-            ref={forwardedRef}
+            ref={ref}
           />
         )
       }
@@ -219,15 +225,16 @@ const ToggleGroupImplSingle = createRefComponent<
     ...toggleGroupSingleProps
   } = props
 
-  const [value, setValue] = useControllableState({
+  const [value, setValue] = useControllableState<string | null>({
+    notifyOnEdit: true,
     prop: valueProp,
-    defaultProp: defaultValue!,
-    onChange: onValueChange,
+    defaultProp: defaultValue ?? null,
+    onChange: (next) => onValueChange?.(next ?? ''),
   })
 
   const toggle = React.useCallback(
     (item: string) =>
-      setValue((previous) => (previous === item && !disableDeactivation ? '' : item)),
+      setValue((previous) => (previous === item && !disableDeactivation ? null : item)),
     [setValue, disableDeactivation]
   )
   if (!isWeb && shouldRenderNativePlatform(native)) {
@@ -246,7 +253,7 @@ const ToggleGroupImplSingle = createRefComponent<
     <ToggleGroupValueProvider
       scope={props.__scopeToggleGroup}
       type="single"
-      value={value ? [value] : []}
+      value={value !== null ? [value] : []}
       toggle={toggle}
     >
       <ToggleGroupImpl {...toggleGroupSingleProps} ref={forwardedRef} />
@@ -278,19 +285,33 @@ const ToggleGroupImplMultiple = createRefComponent<
   } = props
 
   const [value = [], setValue] = useControllableState({
+    notifyOnEdit: true,
     prop: valueProp,
     defaultProp: defaultValue!,
     onChange: onValueChange,
   })
 
+  const pending = React.useRef<string[] | undefined>(undefined)
+  React.useLayoutEffect(() => {
+    pending.current = undefined
+  })
   const toggle = React.useCallback(
-    (item: string) =>
-      setValue((previous = []) =>
+    (item: string) => {
+      const edit = (previous: string[] = []) =>
         previous.includes(item)
           ? previous.filter((value) => value !== item)
           : [...previous, item]
-      ),
-    [setValue]
+      if (valueProp === undefined) return setValue(edit)
+      // Combine edits from the same event. Once the owner has had a chance
+      // to commit, its selection wins even if it rejected every edit.
+      const next = edit(pending.current ?? valueProp)
+      pending.current = next
+      queueMicrotask(() => {
+        if (pending.current === next) pending.current = undefined
+      })
+      setValue(next)
+    },
+    [setValue, valueProp]
   )
 
   if (!isWeb && shouldRenderNativePlatform(native)) {
@@ -363,14 +384,36 @@ const ToggleGroupImpl = createStyledHOC(
       ...toggleGroupProps
     } = props
     const direction = useDirection(dir)
+    const [measuredWidth, setMeasuredWidth] = React.useState<number>()
+    const width =
+      typeof toggleGroupProps.width === 'number' ? toggleGroupProps.width : measuredWidth
+    const count = React.Children.toArray(toggleGroupProps.children).length
+    const gap = typeof toggleGroupProps.gap === 'number' ? toggleGroupProps.gap : 0
+    const minimum = isWeb ? 24 : isAndroid ? 48 : 44
+    const constrained =
+      orientation === 'horizontal' &&
+      width != null &&
+      width < count * minimum + Math.max(0, count - 1) * gap
 
     const content = (
       <ToggleGroupFrame
         role="group"
+        {...(!isWeb && { focusable: !!toggleGroupProps.id && !disabled })}
+        {...(dir && (isWeb ? { dir } : { direction: dir }))}
         ref={forwardedRef}
         data-disabled={disabled ? '' : undefined}
         orientation={orientation}
+        {...(constrained && { flexWrap: 'wrap' })}
         {...toggleGroupProps}
+        {...{
+          onLayout: (event: Parameters<NonNullable<RNViewProps['onLayout']>>[0]) => {
+            toggleGroupProps.onLayout?.(event)
+            const width = event.nativeEvent.layout.width
+            if (width > 0) setMeasuredWidth(width)
+          },
+        }}
+        disabled={disabled}
+        aria-disabled={disabled || undefined}
       />
     )
 

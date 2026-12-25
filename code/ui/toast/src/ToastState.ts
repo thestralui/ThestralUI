@@ -91,24 +91,11 @@ class Observer {
     }
   }
 
-  /**
-   * Publish a toast to all subscribers
-   */
-  publish = (data: ToastT) => {
-    this.subscribers.forEach((subscriber) => subscriber(data))
+  private nextId = () => {
+    while (this.toasts.some((item) => item.id === toastsCounter)) toastsCounter++
+    return toastsCounter++
   }
 
-  /**
-   * Add a new toast to the internal array and publish to subscribers
-   */
-  addToast = (data: ToastT) => {
-    this.publish(data)
-    this.toasts = [...this.toasts, data]
-  }
-
-  /**
-   * Create or update a toast
-   */
   create = (
     data: ExternalToast & {
       title?: TitleT
@@ -117,72 +104,67 @@ class Observer {
       jsx?: React.ReactElement
     }
   ) => {
-    const { title, ...rest } = data
-    const id =
-      typeof data?.id === 'number' || (typeof data?.id === 'string' && data.id.length > 0)
-        ? data.id
-        : toastsCounter++
-
-    const alreadyExists = this.toasts.find((toast) => toast.id === id)
-    const dismissible = data.dismissible ?? true
-
-    // if this toast was previously dismissed, clear that
-    if (this.dismissedToasts.has(id)) {
-      this.dismissedToasts.delete(id)
+    const id = data.id == null || data.id === '' ? this.nextId() : data.id.valueOf()
+    const index = this.toasts.findIndex((item) => item.id === id)
+    const prior = this.toasts[index]
+    const dismissed = this.dismissedToasts.delete(id)
+    const moved =
+      prior && (dismissed || 'toasterId' in data) && data.toasterId !== prior.toasterId
+    const previous = moved || dismissed ? undefined : prior
+    const next: ToastT = {
+      ...previous,
+      ...data,
+      id,
+      title: data.title,
+      dismissible: data.dismissible ?? previous?.dismissible ?? true,
     }
-
-    if (alreadyExists) {
-      // update existing toast
-      this.toasts = this.toasts.map((toast) => {
-        if (toast.id === id) {
-          // A move is a new notification in another channel. Do not carry
-          // commands, private content, or lifecycle callbacks across channels.
-          const previous =
-            'toasterId' in data && data.toasterId !== toast.toasterId ? undefined : toast
-          // Android dismisses by global ID and Burnt closes the current
-          // window. All old queues must release their commands *before* a
-          // destination mounts the replacement, regardless of subscriber order.
-          if (!previous) {
-            this.subscribers.forEach((subscriber) => subscriber({ id, move: true }))
-          }
-          const next = { ...previous, ...data, id, title, dismissible }
-          // A new explicit duration belongs to this update. In particular,
-          // Infinity is no longer inherited from a promise's loading state.
-          if (toast.promise && !data.promise && data.duration != null) delete next.promise
-          this.publish({ ...next })
-          return next
-        }
-        return toast
-      })
-    } else {
-      this.addToast({ title, ...rest, dismissible, id } as ToastT)
+    if (previous?.promise && !data.promise) {
+      delete next.promise
+      if (data.duration == null) delete next.duration
     }
+    if (!data.jsx) delete next.jsx
 
+    // Commit before notifying. A subscriber may synchronously replace this
+    // same ID, and that newer publication must win for every later subscriber.
+    if (index < 0) this.toasts.push(next)
+    else this.toasts[index] = next
+    if (moved) {
+      for (const subscriber of this.subscribers.slice()) subscriber({ id, move: true })
+    }
+    for (const subscriber of this.subscribers.slice()) {
+      if (!this.toasts.includes(next) || this.dismissedToasts.has(id)) break
+      subscriber(next)
+    }
     return id
   }
 
-  /**
-   * Dismiss a toast by id, or all toasts if no id provided
-   */
-  dismiss = (id?: string | number) => {
-    if (id !== undefined) {
-      this.dismissedToasts.add(id)
-      // use requestAnimationFrame to batch updates. a create() for the same id
-      // before the frame re-shows the toast and cancels this dismiss, otherwise
-      // the late dismiss would hide the toast that was just shown.
-      requestAnimationFrame(() => {
-        if (!this.dismissedToasts.has(id)) return
-        this.subscribers.forEach((subscriber) => subscriber({ id, dismiss: true }))
-      })
-    } else {
-      // dismiss all
-      this.toasts.forEach((toast) => {
-        this.subscribers.forEach((subscriber) =>
-          subscriber({ id: toast.id, dismiss: true })
-        )
-      })
-    }
+  // Completion belongs to a particular presentation, never to a later
+  // notification that happens to reuse its public ID.
+  retire = (toast: ToastT) => {
+    if (!this.toasts.includes(toast) || this.dismissedToasts.has(toast.id)) return false
+    this.dismissedToasts.add(toast.id)
+    return true
+  }
 
+  dismiss = (id?: string | number) => {
+    // Object.assign attaches unwrap to a boxed numeric promise handle.
+    id = id?.valueOf()
+    const targets =
+      id === undefined
+        ? this.getActiveToasts()
+        : this.toasts.filter((item) => item.id === id)
+    for (const item of targets) {
+      if (!this.retire(item)) continue
+      const notify = () => {
+        for (const subscriber of this.subscribers.slice()) {
+          if (!this.dismissedToasts.has(item.id) || !this.toasts.includes(item)) return
+          subscriber({ id: item.id, dismiss: true })
+        }
+        item.onDismiss?.(item)
+      }
+      if (id === undefined) notify()
+      else requestAnimationFrame(notify)
+    }
     return id
   }
 
@@ -232,103 +214,70 @@ class Observer {
    * Show a toast for a promise, automatically transitioning through
    * loading -> success/error states
    */
-  promise = <ToastData>(promise: PromiseT<ToastData>, data?: PromiseData<ToastData>) => {
-    if (!data) {
-      return
+  promise = <ToastData>(
+    promise: PromiseT<ToastData>,
+    data?: PromiseData<ToastData>
+  ):
+    | { unwrap: () => Promise<ToastData> }
+    | (string & { unwrap: () => Promise<ToastData> })
+    | (number & { unwrap: () => Promise<ToastData> })
+    | undefined => {
+    const options = data ?? {}
+    const id =
+      options.loading === undefined
+        ? undefined
+        : this.create({
+            promise,
+            type: 'loading',
+            title: options.loading,
+            description:
+              typeof options.description !== 'function' ? options.description : undefined,
+            duration: Infinity,
+          })
+
+    let operation: Promise<ToastData>
+    try {
+      operation = Promise.resolve(typeof promise === 'function' ? promise() : promise)
+    } catch (error) {
+      operation = Promise.reject(error)
     }
 
-    let id: string | number | undefined = undefined
-
-    // show loading state if provided
-    if (data.loading !== undefined) {
-      id = this.create({
-        promise,
-        type: 'loading',
-        title: data.loading,
-        description:
-          typeof data.description !== 'function' ? data.description : undefined,
-        // loading toasts shouldn't auto-dismiss
-        duration: Number.POSITIVE_INFINITY,
-      })
-    }
-
-    const p = Promise.resolve(promise instanceof Function ? promise() : promise)
-
-    // Moving the ID strips the promise from its new owner. Check again
-    // after async formatters, which can outlive the original channel.
     const ownsNotice = () =>
       id === undefined ||
-      this.toasts.some((toast) => toast.id === id && toast.promise === promise)
-    let shouldDismiss = id !== undefined
-    let result: ['resolve', ToastData] | ['reject', unknown]
+      (!this.dismissedToasts.has(id) &&
+        this.toasts.some((item) => item.id === id && item.promise === promise))
 
-    const originalPromise = p
-      .then(async (response) => {
-        result = ['resolve', response]
-        if (!ownsNotice()) return
+    const present = async (type: 'success' | 'error', value: any) => {
+      if (!ownsNotice()) return
+      const format = options[type]
+      if (format === undefined) return
+      const title = typeof format === 'function' ? await format(value) : format
+      const description =
+        typeof options.description === 'function'
+          ? await options.description(value)
+          : options.description
+      if (ownsNotice()) this.create({ id, type, title, description })
+    }
 
-        // check if response is an HTTP error
-        if (isHttpResponse(response) && !response.ok) {
-          shouldDismiss = false
-          const errorMsg =
-            typeof data.error === 'function'
-              ? await data.error(`HTTP error! status: ${response.status}`)
-              : data.error
-          const description =
-            typeof data.description === 'function'
-              ? await data.description(`HTTP error! status: ${response.status}`)
-              : data.description
-
-          if (ownsNotice())
-            this.create({ id, type: 'error', title: errorMsg, description })
-        } else if (data.success !== undefined) {
-          shouldDismiss = false
-          const successMsg =
-            typeof data.success === 'function'
-              ? await data.success(response)
-              : data.success
-          const description =
-            typeof data.description === 'function'
-              ? await data.description(response)
-              : data.description
-
-          if (ownsNotice())
-            this.create({ id, type: 'success', title: successMsg, description })
-        }
-      })
-      .catch(async (error) => {
-        result = ['reject', error]
-        if (!ownsNotice()) return
-
-        if (data.error !== undefined) {
-          shouldDismiss = false
-          const errorMsg =
-            typeof data.error === 'function' ? await data.error(error) : data.error
-          const description =
-            typeof data.description === 'function'
-              ? await data.description(error)
-              : data.description
-
-          if (ownsNotice())
-            this.create({ id, type: 'error', title: errorMsg, description })
-        }
+    // A presentation failure cannot change the result of the user's task.
+    // Wait for the UI to settle before unwrapping that original result.
+    const settled = operation
+      .then(
+        (value) =>
+          isHttpResponse(value) && !value.ok
+            ? present('error', `HTTP error! status: ${value.status}`)
+            : present('success', value),
+        (error) => present('error', error)
+      )
+      .catch((error) => {
+        if (process.env.NODE_ENV !== 'production')
+          console.warn('[ThestralUI] Toast formatter failed', error)
       })
       .finally(() => {
-        if (shouldDismiss && ownsNotice()) {
-          // toast is still in load state, dismiss it
-          this.dismiss(id)
-          id = undefined
-        }
-        data.finally?.()
+        if (id !== undefined && ownsNotice()) this.dismiss(id)
+        options.finally?.()
       })
-
-    // return a promise that can be unwrapped
-    const unwrap = () =>
-      new Promise<ToastData>((resolve, reject) =>
-        originalPromise
-          .then(() => (result[0] === 'reject' ? reject(result[1]) : resolve(result[1])))
-          .catch(reject)
-      )
+    const unwrap = () => settled.then(() => operation)
 
     if (typeof id !== 'string' && typeof id !== 'number') {
       return { unwrap }
@@ -341,7 +290,7 @@ class Observer {
    * Show a custom JSX toast
    */
   custom = (jsx: (id: string | number) => React.ReactElement, data?: ExternalToast) => {
-    const id = data?.id ?? toastsCounter++
+    const id = data?.id ?? this.nextId()
     this.create({ jsx: jsx(id), ...data, id })
     return id
   }
@@ -356,8 +305,8 @@ class Observer {
   /**
    * Get full toast history
    */
-  getHistory = () => {
-    return this.toasts
+  getHistory = (): ToastT[] => {
+    return this.toasts.map((item) => ({ ...item }))
   }
 }
 
@@ -377,7 +326,7 @@ export const ToastState = new Observer()
 
 // basic toast function
 const toastFunction = (title: TitleT, data?: ExternalToast) => {
-  return ToastState.create({ ...data, title })
+  return ToastState.message(title, data)
 }
 
 // getters

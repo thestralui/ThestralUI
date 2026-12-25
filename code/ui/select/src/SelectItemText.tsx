@@ -8,7 +8,6 @@ import {
 import * as React from 'react'
 
 import { useSelectItemParentContext } from './context'
-import { getSelectLabelText } from './selectionController'
 import { useSelectItemContext } from './SelectItem'
 import type { SelectScopedProps } from './types'
 
@@ -41,17 +40,18 @@ export const SelectItemText = createStyledHOC(
     // when activeIndex changes on hover
     const itemParentContext = useSelectItemParentContext(scope)
     const itemContext = useSelectItemContext(scope)
-    const label = React.useRef(props.children)
-    label.current = props.children
-    const labelText = getSelectLabelText(props.children)
-
     useIsomorphicLayoutEffect(() => {
       return itemParentContext.registry.registerLabel(
         itemContext.value,
-        label.current,
+        props.children,
         itemContext.textValue
       )
-    }, [itemContext.textValue, itemContext.value, itemParentContext.registry, labelText])
+    }, [
+      itemContext.textValue,
+      itemContext.value,
+      itemParentContext.registry,
+      props.children,
+    ])
 
     if (itemParentContext.shouldRenderWebNative) {
       return props.children

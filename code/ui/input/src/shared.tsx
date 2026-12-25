@@ -29,28 +29,73 @@ export const resolveTextAreaSize = (
     fonts: Record<string, { size: Record<string, any>; lineHeight?: Record<string, any> }>
   }
 ) => {
-  const font = props.fontFamily ? env.fonts[props.fontFamily] : env.font
+  if (
+    props.multiline === false ||
+    props.secureTextEntry ||
+    props.type?.toLowerCase() === 'password'
+  )
+    return
+  const token = (value: unknown) =>
+    typeof value === 'string' ? value.replace(/^\$/, '') : undefined
+  const font = env.fonts[token(props.fontFamily) ?? ''] ?? env.font
   const defaultKey = font && 'sm' in font.size ? 'sm' : '4'
   const fontSize = props.fontSize ?? defaultKey
-  const lineHeight = props.lineHeight ?? font?.lineHeight?.[defaultKey]
-  const configuredSize = typeof fontSize === 'string' ? font?.size[fontSize] : undefined
+  const sizeKey = token(fontSize) ?? ''
+  const configuredSize = font?.size[sizeKey]
+  const size = Number.parseFloat(String(getVariableValue(configuredSize ?? fontSize)))
+  const leadingKey = token(props.lineHeight)
   const configuredLeading =
-    typeof lineHeight === 'string' ? font?.lineHeight?.[lineHeight] : undefined
-  const metrics: Record<string, unknown> = {
-    fontSize: Number.parseFloat(String(getVariableValue(configuredSize ?? fontSize))),
+    props.lineHeight == null
+      ? (font?.lineHeight?.[sizeKey] ??
+        (props.fontSize == null ? font?.lineHeight?.[defaultKey] : undefined))
+      : leadingKey
+        ? font?.lineHeight?.[leadingKey]
+        : undefined
+  const metrics: Record<string, unknown> = { fontSize: size }
+  const leading = getVariableValue(configuredLeading ?? props.lineHeight)
+  if (configuredLeading != null && typeof leading === 'number') {
+    resolveTextMetrics(metrics, leading + 'px')
+  } else if (
+    typeof leading === 'string' &&
+    /^(?:\d+\.?\d*|\.\d+)(?:em|%)$/.test(leading)
+  ) {
+    resolveTextMetrics(
+      metrics,
+      Number.parseFloat(leading) / (leading.endsWith('%') ? 100 : 1)
+    )
+  } else {
+    // A literal size outside the type scale uses the font's default leading ratio.
+    const fallbackSize = Number.parseFloat(
+      String(getVariableValue(font?.size[defaultKey]))
+    )
+    const fallbackHeight = Number.parseFloat(
+      String(getVariableValue(font?.lineHeight?.[defaultKey]))
+    )
+    resolveTextMetrics(
+      metrics,
+      leading ?? (fallbackSize > 0 ? fallbackHeight / fallbackSize : undefined)
+    )
   }
-  const leading = configuredLeading ?? lineHeight
-  resolveTextMetrics(
-    metrics,
-    (props.lineHeight == null || configuredLeading !== undefined) &&
-      typeof leading === 'number'
-      ? `${leading}px`
-      : leading
-  )
   const lines = props.rows ?? props.numberOfLines
+  const length = (raw: unknown) => {
+    const value = getVariableValue(raw)
+    if (typeof value === 'number') return value
+    if (typeof value === 'string' && /^\d+(?:\.\d+)?px$/.test(value))
+      return Number.parseFloat(value)
+    return 0
+  }
+  const block =
+    props.paddingBlock ?? props.paddingVertical ?? props.py ?? props.padding ?? props.p
+  const border = props.borderBlockWidth ?? props.borderWidth ?? props.bw
+  const insets =
+    length(props.paddingTop ?? props.paddingBlockStart ?? props.pt ?? block) +
+    length(props.paddingBottom ?? props.paddingBlockEnd ?? props.pb ?? block) +
+    length(props.borderTopWidth ?? props.borderBlockStartWidth ?? props.btw ?? border) +
+    length(props.borderBottomWidth ?? props.borderBlockEndWidth ?? props.bbw ?? border)
+
   const height =
     typeof lines === 'number' && typeof metrics.lineHeight === 'number'
-      ? lines * metrics.lineHeight
+      ? lines * metrics.lineHeight + insets
       : undefined
   return {
     height,

@@ -84,14 +84,20 @@ export function fitTabPages(
   if (
     measured(pixelRatio) &&
     minimum.length > 2 &&
-    minimum.every((size) => size === available)
+    Array.from(minimum).every(
+      (size, index) =>
+        measured(size) &&
+        size <= available &&
+        (!index || (minimum[index - 1] ?? 0) + gap + size > available)
+    )
   ) {
     const extra = ((gap * pixelRatio) % 1) / pixelRatio
     if (extra > 0) {
-      const step = viewport - gap + extra
+      const firstPixels = Math.round(viewport * pixelRatio)
+      const stepPixels = firstPixels - Math.floor(gap * pixelRatio)
       return minimum.map((_, i) => ({
         width: available,
-        offset: i === 0 ? 0 : viewport + (i - 1) * step,
+        offset: i === 0 ? 0 : (firstPixels + (i - 1) * stepPixels) / pixelRatio,
         ...(i > 0 && i + 1 < minimum.length && { gapAfter: gap + extra }),
       }))
     }

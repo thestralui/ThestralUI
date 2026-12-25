@@ -2,7 +2,7 @@
 
 [. types] types/index.d.ts
 Form = Form: import("@thestralui/helpers").Combined<FormComponentType, {
-    Trigger: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof FormTriggerProps> & FormTriggerProps, import("@thestralui/core").StackStyleBase, Omit<{}, keyof FormTriggerProps>, import("@thestralui/core").StaticConfigPublic>;
+    Trigger: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof FormTriggerProps> & FormTriggerProps, import("@thestralui/core").StackStyleBase, Omit<{}, keyof FormTriggerProps>, import("@thestralui/core").StaticConfigPublic>;
 }>
 export declare namespace Form {
     type Actions = FormActions;
@@ -29,7 +29,7 @@ FormFieldRegistration = export type FormFieldRegistration = {
         };
     };
 };
-FormFrame = FormFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>
+FormFrame = FormFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>
 FormProps = export type FormProps<FormValue extends FormValues = FormValues> = Omit<ViewProps, 'onSubmit'> & FormExtraProps<FormValue>;
 FormProvider = FormProvider: React.Provider<FormTriggerContextValue> & React.ProviderExoticComponent<Partial<FormTriggerContextValue> & {
     children?: React.ReactNode;
@@ -37,7 +37,7 @@ FormProvider = FormProvider: React.Provider<FormTriggerContextValue> & React.Pro
 }>
 FormRegistryContext = FormRegistryContext: React.Context<FormRegistryContextValue>
 FormSubmitEventDetails = export type FormSubmitEventDetails = ThestralUIEventDetails<'submit' | 'trigger-press', unknown>;
-FormTrigger = FormTrigger: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof FormTriggerProps> & FormTriggerProps, import("@thestralui/core").StackStyleBase, Omit<{}, keyof FormTriggerProps>, import("@thestralui/core").StaticConfigPublic>
+FormTrigger = FormTrigger: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof FormTriggerProps> & FormTriggerProps, import("@thestralui/core").StackStyleBase, Omit<{}, keyof FormTriggerProps>, import("@thestralui/core").StaticConfigPublic>
 FormTriggerProps = export interface FormTriggerProps extends ViewProps {
     scope?: string;
 }

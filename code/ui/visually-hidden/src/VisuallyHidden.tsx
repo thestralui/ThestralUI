@@ -1,12 +1,22 @@
 'use client'
 
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useState,
+  type ReactNode,
+  type FocusEvent,
+} from 'react'
 import { isAndroid, isWeb } from '@thestralui/constants'
 import {
   createStyledHOC,
+  isThestralUIElement,
   type TamaDefer,
   type ThestralUIComponent,
   type ThestralUITextElement,
   Text,
+  View,
   type TextNonStyleProps,
   type TextStylePropsBase,
   styled,
@@ -44,7 +54,14 @@ const VisuallyHiddenFrame = styled(Text, {
 
   variants: {
     preserveDimensions: {
+      false: {
+        position: 'absolute',
+        width: 1,
+        height: 1,
+        margin: -1,
+      },
       true: {
+        margin: 0,
         position: 'relative',
         width: 'auto',
         height: 'auto',
@@ -102,10 +119,60 @@ export const VisuallyHidden: ThestralUIComponent<
   }
 > = createStyledHOC(VisuallyHiddenFrame, function VisuallyHidden(props, forwardedRef) {
   const { visible, ...rest } = props as any
+  // asChild omits a styled component's defaults. Rendering the supplied
+  // element instead keeps the hiding rules and merges the same host props.
+  if (rest.asChild && isValidElement<{ children?: ReactNode }>(rest.children)) {
+    rest.render = rest.children
+    rest.children = rest.children.props.children
+    delete rest.asChild
+  }
 
+  const [focused, setFocused] = useState(false)
+  if (isWeb) {
+    const { onFocus, onBlur } = rest
+    rest.onFocus = (event: FocusEvent) => {
+      setFocused(true)
+      onFocus?.(event)
+    }
+    rest.onBlur = (event: FocusEvent) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+      onBlur?.(event)
+    }
+  }
   // When `visible` is true the user opted out of hiding entirely — pass through.
-  if (visible === true) {
+  if (visible === true || focused) {
     return <VisuallyHiddenFrame ref={forwardedRef} {...rest} visible />
+  }
+
+  if (!isWeb && !rest.render) {
+    const targets = Children.toArray(rest.children)
+    if (
+      targets.length > 1 &&
+      targets.every(
+        (child) =>
+          isValidElement<Record<string, unknown>>(child) &&
+          (child.props.accessible ||
+            child.props.accessibilityLabel ||
+            child.props['aria-label'] ||
+            child.props.role)
+      )
+    ) {
+      // A native Text combines its descendant runs into one accessible label.
+      // A grouping View lets individually named children own separate stops.
+      rest.render = <View />
+      rest.accessible = false
+      // The grouping View cannot hide ink by inheriting a transparent text
+      // color. Mask each paragraph's runs without hiding its accessible host.
+      rest.children = targets.map((child) =>
+        isThestralUIElement(child) && child.type.staticConfig.isText
+          ? cloneElement(
+              child,
+              undefined,
+              <HiddenRun visible={visible}>{child.props.children}</HiddenRun>
+            )
+          : child
+      )
+    }
   }
 
   // a11y semantics: visually hidden but still announced.
@@ -119,7 +186,19 @@ export const VisuallyHidden: ThestralUIComponent<
         ...(isAndroid && { importantForAccessibility: 'yes' as const }),
       } as any)
 
-  if (!isWeb && rest.preserveDimensions) {
+  if (!isWeb && !rest.preserveDimensions) {
+    rest.minWidth = 0
+    rest.minHeight = 0
+    rest.backgroundColor = 'transparent'
+    rest.borderWidth = 0
+    rest.color = 'transparent'
+  }
+  if (isAndroid) rest.focusable = false
+  if (
+    !isWeb &&
+    (!rest.render ||
+      (isThestralUIElement(rest.render) && rest.render.type.staticConfig.isText))
+  ) {
     rest.children = <HiddenRun visible={visible}>{rest.children}</HiddenRun>
   }
   return (

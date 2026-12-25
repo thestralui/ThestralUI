@@ -40,7 +40,7 @@ export interface CreateNativeToastOptions {
      */
     duration?: BurntToastOptions['duration'];
     /**
-     * Options for the burnt package if you're using native toasts on mobile
+     * Options for the Burnt adapter on iOS. Android uses system Toast or Material Snackbar.
      */
     burntOptions?: Omit<BurntToastOptions, 'title' | 'message' | 'duration'>;
     /**
@@ -56,6 +56,6 @@ export interface NativeToastRef {
 }
 export type CreateNativeToastsFn = (title: string, options: CreateNativeToastOptions) => {
     nativeToastRef?: NativeToastRef;
-} | boolean;
+} | boolean | Promise<void>;
 export {};
 //# sourceMappingURL=types.d.ts.map

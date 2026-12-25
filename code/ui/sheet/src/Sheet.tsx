@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from './useSafeAreaInsets'
 import {
   AdaptCapabilities,
   useAdaptContext,
@@ -6,6 +7,7 @@ import {
 import { getNativeCapabilities, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import {
   useComposedRefs,
+  createChangeEventDetails,
   composeEventHandlers,
   withStaticProperties,
   useDidFinishSSR,
@@ -33,6 +35,7 @@ import {
   SHEET_OVERLAY_MARKER,
   SHEET_OVERLAY_NAME,
 } from './constants'
+import { useAdaptedOverlay } from './useAdaptedOverlay'
 import { getNativeSheet } from './nativeSheet'
 import {
   SheetOverlayLayerContext,
@@ -146,7 +149,10 @@ export const SheetHandle = createStyledHOC(
       <SheetHandleFrame
         ref={composedRef}
         role={isWeb ? undefined : 'button'}
-        {...getPressLabelProps(props.children, messages['sheet.handle'])}
+        {...(!props.accessibilityLabel &&
+          !props.accessibilityLabelledBy &&
+          !props['aria-labelledby'] &&
+          getPressLabelProps(props.children, messages['sheet.handle']))}
         onPressIn={() => {
           wasDraggingRef.current = false
         }}
@@ -170,6 +176,7 @@ export const SheetOverlay = createStyledHOC(
   (propsIn: SheetScopedProps<{}>, ref) => {
     const { scope, ...props }: SheetViewProps = propsIn
     const context = useSheetContext(scope)
+    const adapted = useAdaptedOverlay()
     const registerOverlay = useContext(SheetOverlayLayerContext)
     const messages = useMessages()
     const didWarn = useRef(false)
@@ -204,8 +211,16 @@ export const SheetOverlay = createStyledHOC(
         onPress={composeEventHandlers(
           props.onPress,
           context.dismissOnOverlayPress
-            ? () => {
-                context.setOpen(false)
+            ? (event) => {
+                const details = createChangeEventDetails(
+                  'outside-press',
+                  event,
+                  event.target,
+                  { interaction: 'pointer' as const }
+                )
+                adapted?.onPointerDownOutside?.(details)
+                adapted?.onInteractOutside?.(details)
+                if (!details.isCanceled) context.setOpen(false)
               }
             : undefined
         )}
@@ -244,7 +259,9 @@ export const SheetContainer = createStyledHOC(
       }
     }, [open, frameSize])
 
+    const insets = useSafeAreaInsets()
     const onlyContainer = !isWeb && context.onlyShowContainer
+    const bottomInset = !isWeb && !onlyContainer && context.modal ? insets?.bottom : 0
     const height = onlyContainer
       ? undefined
       : hasFit
@@ -263,7 +280,9 @@ export const SheetContainer = createStyledHOC(
           maxHeight={onlyContainer && hasFit ? undefined : '100%'}
           height={height}
           pointerEvents={open ? 'auto' : 'none'}
-          {...(props.asChild && adjust && { paddingBottom: offscreenSize })}
+          {...(!!bottomInset && { paddingBottom: bottomInset })}
+          {...(props.asChild &&
+            adjust && { paddingBottom: offscreenSize + (bottomInset ?? 0) })}
           data-state={open ? 'open' : 'closed'}
           {...props}
           {...(onlyContainer && {
@@ -320,7 +339,9 @@ export const SheetBackground = createStyledHOC(
       <SheetBackgroundFrame
         ref={forwardedRef}
         data-sheet-background=""
-        bottom={disableHideBottomOverflow ? 0 : -bottomOverflow}
+        bottom={
+          disableHideBottomOverflow || (!isWeb && !context.modal) ? 0 : -bottomOverflow
+        }
         {...props}
       />
     )

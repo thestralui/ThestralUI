@@ -10,6 +10,9 @@ import {
 import { PortalProvider } from '@thestralui/portal'
 import { ScrollView } from '@thestralui/scroll-view'
 import {
+  Children,
+  isValidElement,
+  type ReactNode,
   useContext,
   useEffect,
   useId,
@@ -18,7 +21,13 @@ import {
   useRef,
   useState,
 } from 'react'
-import { findNodeHandle, useWindowDimensions, useColorScheme } from 'react-native'
+import * as ReactNative from 'react-native'
+import {
+  findNodeHandle,
+  Platform,
+  useWindowDimensions,
+  useColorScheme,
+} from 'react-native'
 import { SheetNativeSystemContext } from './SheetContext'
 import type { SystemPresentationProps } from './system-presentation'
 
@@ -42,9 +51,41 @@ export function SystemPresentation(props: SystemPresentationProps) {
   return <MountedPresentation {...props} />
 }
 
+// A vertical list needs the bounded native viewport. A surrounding
+// ScrollView would give its virtualized rows an unbounded layout instead.
+function ownsVerticalScroll(children: ReactNode): boolean {
+  return Children.toArray(children).some((child) => {
+    if (!isValidElement<{ children?: ReactNode; horizontal?: boolean }>(child))
+      return false
+    // Production builds may rename component functions. Match the actual
+    // React Native exports and unwrap memo without executing user components.
+    type ListType = {
+      $$typeof?: symbol
+      type?: ListType
+      displayName?: string
+      name?: string
+    }
+    let type = child.type as ListType
+    while (type.$$typeof === Symbol.for('react.memo') && type.type) type = type.type
+    if (
+      type === ScrollView ||
+      ('FlatList' in ReactNative && type === ReactNative.FlatList) ||
+      ('SectionList' in ReactNative && type === ReactNative.SectionList) ||
+      ('VirtualizedList' in ReactNative && type === ReactNative.VirtualizedList) ||
+      ('ScrollView' in ReactNative && type === ReactNative.ScrollView) ||
+      /^(?:VirtualizedList|FlatList|SectionList|FlashList|FastList|(?:Sheet)?ScrollView)$/.test(
+        type.displayName || type.name || ''
+      )
+    )
+      return !child.props.horizontal
+    return ownsVerticalScroll(child.props.children)
+  })
+}
+
 function MountedPresentation({
   kind,
   showsGrabber,
+  appearance,
   dismissOnOverlayPress: overlayPress,
   label,
   onAppear,
@@ -74,15 +115,28 @@ function MountedPresentation({
   const dismissOnOverlayPress = overlayPress ?? (kind === 'sheet' || dismissible)
   const deviceScheme = useColorScheme()
   const scheme = useThemeScheme() ?? deviceScheme
-  // Dialogs and anchored popups both reparent their body into an Android window.
-  const dialogWindow = kind === 'dialog' || (android && kind === 'popover')
-  const dark = (dialogWindow ? scheme : deviceScheme) === 'dark'
+  const dark = scheme === 'dark'
   const portalId = useId()
   const parent = useConfiguration()
   const overlayRoot = useRef<ThestralUIElement>(null)
+  // Only the iPad popover needs an intrinsic width. The iPhone presentation
+  // fills the sheet and its children align relative to that full width.
+  const fitPopoverWidth = kind === 'popover' && Platform.OS === 'ios' && Platform.isPad
+  const [intrinsicWidth, setIntrinsicWidth] = useState(0)
   const [measuredWidth, setMeasuredWidth] = useState(0)
   const [viewport, setViewport] = useState<{ width: number; height: number }>()
-  const [measuredHeight, setMeasuredHeight] = useState(0)
+  const [measuredHeight, setMeasuredHeight] = useState<number>()
+  // A standalone presentation can wait for its first fit measurement.
+  // A dialog with a dismissal owner must register the open request now:
+  // UIKit acknowledges a cancelled pre-layout request through onRemoved,
+  // which releases the retained body and returns focus to its trigger.
+  const waitingForBody =
+    kind === 'dialog' &&
+    !onDismiss &&
+    children != null &&
+    (!snapPoints || snapPoints[position]?.type === 'fit') &&
+    fitHeight == null &&
+    measuredHeight == null
   const [revision, acknowledge] = useReducer((value: number) => value + 1, 0)
   const [anchorTag, setAnchorTag] = useState<number | null>()
   const needsAnchor = !anchorID && !anchorRect && !!anchorRef
@@ -128,8 +182,21 @@ function MountedPresentation({
   // Host overlays next to the scroll view, inside the reparented React
   // body. They must neither contribute to fit height nor escape the window.
   const body =
-    android || kind === 'sheet' ? (
+    android ||
+    (kind === 'sheet' && !snapPoints?.some((point) => point.type === 'fit')) ? (
       children
+    ) : ownsVerticalScroll(children) ? (
+      <View
+        flex={1}
+        padding={kind === 'dialog' ? 20 : undefined}
+        onLayout={(event) => {
+          const { width, height } = event.nativeEvent.layout
+          setMeasuredWidth(width)
+          setMeasuredHeight(height)
+        }}
+      >
+        {children}
+      </View>
     ) : (
       <ScrollView
         keyboardShouldPersistTaps="handled"
@@ -141,7 +208,17 @@ function MountedPresentation({
           setMeasuredHeight(nextHeight)
         }}
       >
-        {children}
+        {fitPopoverWidth ? (
+          <View
+            alignSelf="flex-start"
+            maxWidth="100%"
+            onLayout={(event) => setIntrinsicWidth(event.nativeEvent.layout.width)}
+          >
+            {children}
+          </View>
+        ) : (
+          children
+        )}
       </ScrollView>
     )
   const contents = (
@@ -195,15 +272,15 @@ function MountedPresentation({
           kind={kind === 'dialog' ? 'sheet' : kind}
           prefersFormSheet={kind === 'dialog'}
           skipNextAnimation={kind === 'sheet' && open && !!entry?.skipNextAnimation}
-          appearance={kind === 'dialog' ? scheme : undefined}
-          fitWidth={measuredWidth}
+          appearance={kind === 'dialog' ? scheme : (appearance ?? undefined)}
+          fitWidth={(fitPopoverWidth && intrinsicWidth) || measuredWidth}
           showsGrabber={showsGrabber}
           dismissOnOverlayPress={dismissOnOverlayPress}
-          open={open && (!needsAnchor || anchorTag !== undefined)}
+          open={open && !waitingForBody && (!needsAnchor || anchorTag !== undefined)}
           revision={revision}
           snapPoints={snapPoints ?? (kind === 'dialog' ? [{ type: 'fit' }] : undefined)}
           position={Math.max(0, position)}
-          fitHeight={fitHeight ?? measuredHeight}
+          fitHeight={fitHeight ?? measuredHeight ?? (kind === 'dialog' ? undefined : 0)}
           dismissible={dismissible}
           disableDrag={disableDrag}
           anchorID={anchorID}

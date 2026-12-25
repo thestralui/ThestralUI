@@ -1,5 +1,5 @@
 import * as React from 'react';
-import type { PressableProps, ViewInstance, ViewProps } from '@thestralui/react-native-types';
+import type { GestureResponderEvent, PressableProps, ViewInstance, ViewProps } from '@thestralui/react-native-types';
 type SwitchBaseProps = ViewProps & Pick<PressableProps, 'onPress'>;
 export type SwitchExtraProps = {
     labeledBy?: string;
@@ -16,15 +16,41 @@ export type SwitchState = boolean;
 export declare function useSwitch<View extends ViewInstance | HTMLButtonElement, P extends SwitchProps>(props: P, [checked, setChecked]: [SwitchState, React.Dispatch<React.SetStateAction<SwitchState>>], ref: React.Ref<View>): {
     switchProps: {
         role: import("@thestralui/react-native-types").Role;
+        accessibilityState: {
+            selected?: boolean | undefined;
+            busy?: boolean | undefined;
+            expanded?: boolean | undefined;
+            checked: boolean;
+            disabled: boolean;
+        };
+        accessibilityHint: string | undefined;
+        accessibilityActions: readonly Readonly<{
+            name: import("@thestralui/react-native-types").AccessibilityActionName | string;
+            label?: string | undefined;
+        }>[] | undefined;
+        onAccessibilityAction: ((event: import("@thestralui/react-native-types").AccessibilityActionEvent) => unknown) | undefined;
+        accessibilityValue: Readonly<{
+            min?: number | undefined;
+            max?: number | undefined;
+            now?: number | undefined;
+            text?: string | undefined;
+        }> | undefined;
+        accessibilityLabelledBy: string | string[] | undefined;
         accessibilityLabel: string | undefined;
         'aria-checked': boolean;
         'aria-disabled': boolean;
-        onPress(): void;
+        onPress(event?: GestureResponderEvent): void;
     };
     switchRef: React.Ref<View>;
     bubbleInput: null;
 } | {
     switchProps: {
+        accessibilityState?: undefined;
+        accessibilityHint?: undefined;
+        accessibilityActions?: undefined;
+        onAccessibilityAction?: undefined;
+        accessibilityValue?: undefined;
+        accessibilityLabelledBy?: undefined;
         accessibilityLabel?: undefined;
         'aria-disabled'?: undefined;
         role: "switch";

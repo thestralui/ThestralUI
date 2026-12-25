@@ -138,19 +138,23 @@ const AccordionImplSingle = createRefComponent<
     ...accordionSingleProps
   } = props
 
-  const [value, setValue] = useControllableState({
+  const [value, setValue] = useControllableState<string | null>({
     prop: valueProp,
-    defaultProp: defaultValue || '',
-    onChange: onValueChange,
+    defaultProp: defaultValue ?? null,
+    onChange(next) {
+      onValueChange?.(next ?? '')
+      control?.(next !== null ? [next] : [])
+    },
   })
 
   return (
     <AccordionValueProvider
       scope={props.__scopeAccordion}
-      value={value ? [value] : []}
+      value={value !== null ? [value] : []}
       onItemOpen={setValue}
       onItemClose={React.useCallback(
-        () => collapsible && setValue(''),
+        (item: string) =>
+          collapsible && setValue((current) => (current === item ? null : current)),
         [setValue, collapsible]
       )}
     >
@@ -190,13 +194,17 @@ const AccordionImplMultiple = createRefComponent<
     value: valueProp,
     defaultValue,
     onValueChange,
+    control,
     ...accordionMultipleProps
   } = props
 
   const [value, setValue] = useControllableState({
     prop: valueProp,
     defaultProp: defaultValue || [],
-    onChange: onValueChange,
+    onChange(next) {
+      onValueChange?.(next)
+      control?.(next)
+    },
   })
 
   const handleItemOpen = React.useCallback(
@@ -346,6 +354,8 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
       >
         <Collection.Slot scope={__scopeAccordion || ACCORDION_CONTEXT}>
           <YStack
+            {...(orientation === 'horizontal' && { flexDirection: 'row' })}
+            {...(dir && (isWeb ? { dir } : { direction: dir }))}
             data-orientation={orientation}
             ref={composedRef}
             {...accordionProps}
@@ -369,6 +379,8 @@ type AccordionItemContextValue = {
   open?: boolean
   disabled?: boolean
   triggerId: string
+  labelId: string
+  setLabelId: (id: string | undefined) => void
 }
 const { Provider: AccordionItemProvider, useStyledContext: useAccordionItemContext } =
   createStyledContext<AccordionItemContextValue>(undefined, ITEM_NAME)
@@ -402,7 +414,8 @@ const AccordionItem = createRefComponent<
   const accordionContext = useAccordionContext(__scopeAccordion)
   const valueContext = useAccordionValueContext(__scopeAccordion)
   const triggerId = React.useId()
-  const open = (value && valueContext.value.includes(value)) || false
+  const [labelId, setLabelId] = React.useState<string>()
+  const open = valueContext.value.includes(value)
   const disabled = accordionContext.disabled || props.disabled
 
   return (
@@ -411,6 +424,8 @@ const AccordionItem = createRefComponent<
       open={open}
       disabled={disabled}
       triggerId={triggerId}
+      labelId={labelId ?? triggerId}
+      setLabelId={setLabelId}
     >
       <Collapsible
         __disclosureComponent="Accordion"
@@ -513,6 +528,21 @@ const AccordionTrigger = createStyledHOC(
     const accordionContext = useAccordionContext(__scopeAccordion)
     const itemContext = useAccordionItemContext(__scopeAccordion)
     const collapsibleContext = useAccordionCollapsibleContext(__scopeAccordion)
+    // Android resolves the panel name by the ID of the rendered trigger.
+    // A slotted child owns its ID. Keep the animation key independent of it.
+    const slot =
+      !isWeb &&
+      triggerProps.asChild &&
+      React.isValidElement<{ id?: string; nativeID?: string }>(triggerProps.children)
+        ? triggerProps.children.props
+        : undefined
+    const labelId = slot?.id ?? slot?.nativeID ?? triggerProps.id ?? triggerProps.nativeID
+    const { setLabelId } = itemContext
+    useIsomorphicLayoutEffect(() => {
+      if (isWeb || labelId == null) return
+      setLabelId(labelId)
+      return () => setLabelId(undefined)
+    }, [labelId, setLabelId])
 
     return (
       <Collection.ItemSlot scope={__scopeAccordion || ACCORDION_CONTEXT}>
@@ -523,8 +553,12 @@ const AccordionTrigger = createStyledHOC(
             (itemContext.open && !collapsibleContext.collapsible) || undefined
           }
           data-orientation={accordionContext.orientation}
-          id={itemContext.triggerId}
           {...triggerProps}
+          id={
+            isWeb
+              ? (triggerProps.id ?? itemContext.triggerId)
+              : (labelId ?? itemContext.triggerId)
+          }
           ref={forwardedRef}
         />
       </Collection.ItemSlot>
@@ -585,7 +619,7 @@ const AccordionContent = createStyledHOC(
     return (
       <AccordionContentFrame
         role="region"
-        aria-labelledby={itemContext.triggerId}
+        aria-labelledby={itemContext.labelId}
         data-orientation={accordionContext.orientation}
         // @ts-ignore
         __scopeCollapsible={__scopeAccordion || ACCORDION_CONTEXT}
@@ -712,16 +746,20 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
       position="relative"
       {...rest}
       transition={fixed && contentPresent ? transition : undefined}
-      height="auto"
+      // Clamp only the block axis during transitions. Keeping the inner
+      // view in flow lets it contribute its intrinsic width while measuring.
+      height={fixed && contentPresent && canAnimate ? 0 : 'auto'}
       minHeight={minHeight}
-      overflow="hidden"
+      overflow={!open || (fixed && canAnimate) ? 'hidden' : rest.overflow}
       {...(!open &&
         !contentPresent &&
         (isWeb
           ? { visibility: 'hidden', padding: 0, borderWidth: 0, borderStyle: 'none' }
           : { display: 'none' }))}
       {...(!open && { pointerEvents: 'none', 'aria-hidden': true })}
-      onLayout={({ nativeEvent }) => {
+      onLayout={(event) => {
+        props.onLayout?.(event)
+        const { nativeEvent } = event
         const outerHeight = nativeEvent.layout.height
         lastOuterHeightRef.current = outerHeight
         if (!open && contentPresent && outerHeight < 1) {
@@ -739,6 +777,7 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
         }
       }}
       onTransition={(event) => {
+        props.onTransition?.(event)
         if (event.cause !== 'update' || prevOpenRef.current || pinned) return
         closeRunning.current = event.phase === 'start'
         if (event.phase === 'end') {
@@ -755,10 +794,8 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
     >
       <View
         ref={innerRef}
-        position={fixed ? 'absolute' : 'relative'}
-        top={fixed ? 0 : undefined}
-        left={fixed ? 0 : undefined}
-        right={fixed ? 0 : undefined}
+        position="relative"
+        flexShrink={0}
         onLayout={({ nativeEvent }) => recordContentHeight(nativeEvent.layout.height)}
       >
         <AccordionHeightAnimatorContext.Provider

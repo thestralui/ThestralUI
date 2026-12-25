@@ -126,6 +126,7 @@ export const SelectViewport = createStyledHOC(
       return (
         <AdaptPortalContents scope={context.adaptScope}>
           <SelectViewportFrame
+            dir={context.dir}
             aria-labelledby={listboxLabel}
             {...getSheetFrameProps(viewportProps)}
             id={listboxId}
@@ -156,6 +157,7 @@ export const SelectViewport = createStyledHOC(
         <AnimatePresence presenceAffectsLayout={false}>
           {context.open ? (
             <SelectViewportFrame
+              dir={context.dir}
               key="select-viewport"
               data-select-viewport=""
               data-state="open"

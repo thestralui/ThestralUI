@@ -1,35 +1,112 @@
-import { Children, useState } from 'react'
+import { View } from '@thestralui/core'
+import {
+  Children,
+  Fragment,
+  cloneElement,
+  isValidElement,
+  useState,
+  type ReactNode,
+} from 'react'
+import { StyleSheet, View as NativeView, type ViewProps } from 'react-native'
 import type { ResponsiveGridProps } from './gridProps'
 import { YStack } from './Stacks'
 
-export function ResponsiveGrid({
-  minColumnWidth = 220,
-  gap = 16,
+function tracks(children: ReactNode, width: number | '100%'): ReactNode {
+  return Children.map(children, (child) => {
+    if (!isValidElement<Record<string, unknown>>(child)) return child
+    const props = child.props
+    if (child.type === Fragment)
+      return cloneElement(child, undefined, tracks(props.children as ReactNode, width))
+    const inline = Object.assign({}, ...[props.style].flat(Infinity))
+    const position = props.position ?? inline.position
+    if (position === 'absolute' || (props.display ?? inline.display) === 'none')
+      return child
+    // A pressable must own its track. Nesting it in another native view
+    // clips hitSlop to that view's bounds and changes pointer targeting.
+    if (
+      position ||
+      props.hitSlop != null ||
+      props.onPress ||
+      props.onLongPress ||
+      props.pointerEvents ||
+      inline.pointerEvents
+    ) {
+      return cloneElement(child, { style: [{ width }, props.style] })
+    }
+    return (
+      <YStack width={width} position="static" pointerEvents="box-none">
+        {child}
+      </YStack>
+    )
+  })
+}
+
+// Read the same style Yoga receives, after the frame has resolved responsive
+// values, token lengths, shorthands and inline style precedence.
+function GridFrame({
+  minimum,
+  hostRender,
   children,
   onLayout,
   ...props
-}: ResponsiveGridProps) {
+}: ViewProps & {
+  minimum: number
+  hostRender?: ResponsiveGridProps['render']
+}) {
   const [width, setWidth] = useState(0)
-  const minimum = Math.max(1, minColumnWidth)
-  const spacing = Math.max(0, gap)
-  const columns = Math.max(1, Math.floor((width + spacing) / (minimum + spacing)))
-  const cellWidth = width ? (width - spacing * (columns - 1)) / columns : '100%'
+  const layout = StyleSheet.flatten(props.style) ?? {}
+  const number = (value: unknown) => {
+    if (typeof value === 'number' && Number.isFinite(value)) return value
+    if (typeof value === 'string' && value.endsWith('%')) {
+      const percent = Number(value.slice(0, -1))
+      if (Number.isFinite(percent)) return (percent * width) / 100
+    }
+    return 0
+  }
+  const spacing = Math.max(0, number(layout.columnGap ?? layout.gap))
+  const padding = layout.paddingHorizontal ?? layout.paddingInline ?? layout.padding
+  const insets =
+    number(layout.paddingStart ?? layout.paddingLeft ?? padding) +
+    number(layout.paddingEnd ?? layout.paddingRight ?? padding) +
+    number(layout.borderStartWidth ?? layout.borderLeftWidth ?? layout.borderWidth) +
+    number(layout.borderEndWidth ?? layout.borderRightWidth ?? layout.borderWidth)
+  const available = Math.max(0, width - insets)
+  const columns = Math.max(1, Math.floor((available + spacing) / (minimum + spacing)))
+  const cellWidth = width ? (available - spacing * (columns - 1)) / columns : '100%'
+  const Host: React.ElementType = hostRender ? View : NativeView
   return (
-    <YStack
+    <Host
       {...props}
-      flexDirection="row"
-      flexWrap="wrap"
-      gap={spacing}
-      onLayout={(event) => {
+      {...(hostRender && { render: hostRender })}
+      onLayout={(event: Parameters<NonNullable<ViewProps['onLayout']>>[0]) => {
         setWidth(event.nativeEvent.layout.width)
         onLayout?.(event)
       }}
     >
-      {props.asChild
-        ? children
-        : Children.map(children, (child) =>
-            child == null ? null : <YStack width={cellWidth}>{child}</YStack>
-          )}
-    </YStack>
+      {tracks(children, cellWidth)}
+    </Host>
+  )
+}
+
+export function ResponsiveGrid({
+  minColumnWidth = 220,
+  gap = 16,
+  render,
+  ...props
+}: ResponsiveGridProps) {
+  return (
+    <YStack
+      flexDirection="row"
+      flexWrap="wrap"
+      gap={Math.max(0, gap)}
+      {...props}
+      render={
+        props.asChild || props.passThrough ? (
+          render
+        ) : (
+          <GridFrame minimum={Math.max(1, minColumnWidth)} hostRender={render} />
+        )
+      }
+    />
   )
 }

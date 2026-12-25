@@ -1,10 +1,13 @@
-import { createStyledHOC, getTokenValue, styled, View, Text } from '@thestralui/web'
+import { createStyledHOC, styled, stylePropsView, View, Text } from '@thestralui/web'
+import { isAndroid } from '@thestralui/constants'
 import { wrapChildrenInText } from '@thestralui/text'
 import type { ComponentType } from 'react'
 import type { ImageResizeMode } from '@thestralui/react-native-types'
-import type { ImageProps, ImageType } from './types'
+import type { ImageProps, ImageStatics } from './types'
 import { resolveSourceSet } from './resolveSourceSet'
-import { fitImage, isNativeImage } from './fitImage'
+import { fitImage, isNativeImage, IntrinsicImage } from './fitImage'
+
+const imageStyles = { ...stylePropsView, objectFit: true, objectPosition: true }
 
 type GetProps<T> = T extends ComponentType<infer P> ? P : never
 
@@ -48,9 +51,9 @@ const defaultObjectFitMap = (objectFit: string): ImageResizeMode => {
     case 'fill':
       return 'stretch'
     case 'none':
-      return 'center'
+      return 'none'
     case 'scale-down':
-      return 'contain'
+      return 'center'
     case 'contain':
       return 'contain'
     default:
@@ -65,17 +68,18 @@ const defaultTransformSource = (props: {
   height?: any
 }) => {
   const { src, source } = props
-  if (typeof src === 'string') {
-    return {
-      uri: src,
-    }
-  }
-  if (source !== undefined && source !== null) return source
-  if (src !== undefined && src !== null) return src
-  return {
-    uri: src,
-  }
+  return typeof src === 'string' ? { uri: src } : (src ?? source)
 }
+
+type ImageAdapterProps<P> = Omit<ImageProps, 'source'> &
+  Omit<P, keyof ImageProps> & {
+    source?: ImageProps['source'] | ('source' extends keyof P ? P['source'] : never)
+  }
+
+type ImageAdapter<C extends ComponentType<any>> = React.FC<
+  ImageAdapterProps<GetProps<C>>
+> &
+  Pick<C, Extract<keyof C, keyof ImageStatics>>
 
 /**
  * Create a custom Image component with a pluggable underlying implementation.
@@ -102,10 +106,10 @@ const defaultTransformSource = (props: {
  */
 export function createImage<C extends ComponentType<any>>(
   options: CreateImageOptions<C>
-) {
+): ImageAdapter<C> {
   const {
     Component,
-    mapObjectFitToResizeMode = defaultObjectFitMap,
+    mapObjectFitToResizeMode,
     resizeModePropName = 'resizeMode',
     objectPositionPropName,
     transformSource = defaultTransformSource,
@@ -113,6 +117,7 @@ export function createImage<C extends ComponentType<any>>(
 
   // Props that should pass directly to the underlying component without ThestralUI processing
   const inlinePropsSet = new Set([
+    'src',
     'source',
     'placeholder',
     'transition',
@@ -131,181 +136,178 @@ export function createImage<C extends ComponentType<any>>(
     'onLoadEnd',
   ])
 
-  const StyledImage = styled(
-    Component as ComponentType<any>,
-    {
-      displayName: 'Image',
-    },
-    {
-      inlineProps: inlinePropsSet,
-    }
-  )
-
-  // Combined props: ImageProps (ThestralUI) + Component's native props
-  type CombinedProps = ImageProps & Omit<GetProps<C>, keyof ImageProps>
-
-  const ImageComponent = createStyledHOC(
-    StyledImage,
-    (incomingProps: CombinedProps, ref) => {
-      const props = incomingProps as any
-      const {
-        src,
-        source,
-        width,
-        height,
-        borderRadius,
-        objectFit,
-        objectPosition,
-        // web only props - filter out on native
-        decoding,
-        elementTiming,
-        fetchPriority,
-        fetchpriority,
-        isMap,
-        loading,
-        sizes,
-        useMap,
-        onLoad,
-        onError,
-        ...rest
-      } = props
-
-      const resolvedWidth =
-        typeof width === 'string' ? (getTokenValue(width as any, 'size') ?? width) : width
-      const resolvedHeight =
-        typeof height === 'string'
-          ? (getTokenValue(height as any, 'size') ?? height)
-          : height
-
-      const finalSource = transformSource({
-        src,
-        source,
-        width: resolvedWidth,
-        height: resolvedHeight,
-      })
-
-      const incomingStyle = Array.isArray(rest.style)
-        ? Object.assign({}, ...rest.style.flat())
-        : rest.style
-
-      const resolvedBorderRadius =
-        typeof borderRadius === 'string'
-          ? (getTokenValue(borderRadius as any, 'radius') ?? borderRadius)
-          : borderRadius
-
-      const finalProps: any = {
+  // Resolve the style exactly once, in the styled frame. The adapter receives
+  // the same dimensions as the host, after variants, tokens and style pieces.
+  function imageAdapter(Host: ComponentType<any>) {
+    return function ImageHost({ src, source, style, ...rest }: Record<string, any>) {
+      const frame = Array.isArray(style) ? Object.assign({}, ...style) : { ...style }
+      const finalProps: Record<string, any> = {
         ...rest,
-        source: finalSource,
-        ...(process.env.THESTRALUI_TARGET === 'web' &&
-          fetchPriority != null && { fetchPriority }),
-        style: {
-          ...incomingStyle,
-          ...(resolvedBorderRadius !== undefined && {
-            borderRadius: resolvedBorderRadius,
-          }),
-          ...(resolvedWidth !== undefined && { width: resolvedWidth }),
-          ...(resolvedHeight !== undefined && { height: resolvedHeight }),
-          // RN 0.76+ reads objectFit from style natively on Image; harmless on older.
-          // Also forwarded to the resize-mode prop below for back-compat / non-RN components.
-          ...(objectFit !== undefined && { objectFit }),
-          // RN doesn't currently read objectPosition from style; expo-image uses
-          // contentPosition (handled via objectPositionPropName below). Forwarding
-          // through style is a no-op there but matches CSS shape and is forward-compatible.
-          ...(objectPosition !== undefined && { objectPosition }),
-        },
+        source: transformSource({
+          src,
+          source,
+          width: frame.width,
+          height: frame.height,
+        }),
+        style: frame,
       }
-
-      if (finalProps.srcSet) resolveSourceSet?.(Component, finalProps)
-
-      // Set resize mode / content fit
-      if (objectFit) {
-        finalProps[resizeModePropName] = mapObjectFitToResizeMode(objectFit)
+      // Native style expansion lowers CSS fit to RN resizeMode. Convert back
+      // for adapters that take CSS values instead of a native resize mode.
+      const mode = frame.resizeMode
+      const fit =
+        frame.objectFit ??
+        (mode === 'stretch' ? 'fill' : mode === 'center' ? 'scale-down' : mode)
+      if (fit) {
+        finalProps[resizeModePropName] = mapObjectFitToResizeMode
+          ? mapObjectFitToResizeMode(fit)
+          : resizeModePropName === 'contentFit'
+            ? fit
+            : (mode ?? defaultObjectFitMap(fit))
       }
-
-      // Add object position if supported (e.g. expo-image's contentPosition)
-      if (objectPositionPropName && objectPosition) {
-        finalProps[objectPositionPropName] = objectPosition
+      if (objectPositionPropName && frame.objectPosition != null) {
+        finalProps[objectPositionPropName] = frame.objectPosition
       }
-
-      // Overlay the browser fields without copying or mutating the native
-      // synthetic event. Keep its payload, currentTarget and event methods.
-      // Custom hosts may call either callback without an event.
-      const normalizedEvent = (event: any, type: string, target?: object) =>
-        Object.create(event && typeof event === 'object' ? event : null, {
-          type: { value: type, enumerable: true },
-          ...(target && { target: { value: target, enumerable: true } }),
-        })
-
-      if (onLoad) {
-        finalProps.onLoad = (e: any) => {
-          const source = e?.nativeEvent?.source || e?.source || {}
-          onLoad(
-            normalizedEvent(e, 'load', {
-              naturalHeight: source?.height,
-              naturalWidth: source?.width,
-            })
+      if (process.env.THESTRALUI_TARGET === 'native') {
+        delete frame.resizeMode
+        delete frame.objectPosition
+      }
+      if (rest.srcSet) resolveSourceSet?.(Component, finalProps)
+      fitImage?.(Component, finalProps)
+      if (isNativeImage?.(Component)) {
+        // React Native treats every non-null alt, even an empty string, as
+        // an instruction to make the image accessible.
+        const label =
+          finalProps['aria-label'] ?? finalProps.accessibilityLabel ?? finalProps.alt
+        if (finalProps.alt === '') {
+          delete finalProps.alt
+          if (!label) finalProps.accessible ??= false
+        }
+        if (label) {
+          finalProps.accessibilityLabel = label
+          finalProps.accessibilityRole ??= 'image'
+          finalProps.accessible ??= true
+        }
+        const { children, style, ...loader } = finalProps
+        const Loader =
+          isAndroid &&
+          IntrinsicImage &&
+          (loader.resizeMode ?? style.resizeMode) === 'none'
+            ? IntrinsicImage
+            : Host
+        if (Loader === IntrinsicImage) loader.imageHost = Host
+        if (children != null && typeof children !== 'boolean') {
+          const {
+            width,
+            height,
+            objectFit,
+            objectPosition,
+            tintColor,
+            resizeMode,
+            ...container
+          } = style
+          return (
+            <View width={width} height={height} style={container}>
+              <Loader
+                {...loader}
+                style={{
+                  objectFit,
+                  objectPosition,
+                  tintColor,
+                  resizeMode,
+                  borderRadius: container.borderRadius,
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  height: '100%',
+                }}
+              />
+              {wrapChildrenInText(Text, { children })}
+            </View>
           )
         }
+        return <Loader {...loader} style={style} />
       }
+      return <Host {...finalProps} />
+    }
+  }
+  const ImageHost = Object.assign(imageAdapter(Component), {
+    createAnimatedHost(wrap: (host: ComponentType<any>) => ComponentType<any>) {
+      return imageAdapter(wrap(Component))
+    },
+  })
 
-      if (onError) {
-        finalProps.onError = (event: unknown) => onError(normalizedEvent(event, 'error'))
-      }
+  const StyledImage = styled(
+    ImageHost,
+    { displayName: 'Image' },
+    { inlineProps: inlinePropsSet, validStyles: imageStyles }
+  )
 
-      fitImage?.(Component, finalProps)
-      // RN Image is a leaf. Keep custom loaders in control of their own
-      // children, and resolve the source against the actual frame first.
-      if (
-        isNativeImage?.(Component) &&
-        finalProps.children != null &&
-        typeof finalProps.children !== 'boolean'
-      ) {
-        const { children, style, w, h, ...loader } = finalProps
-        const {
-          width,
-          height,
-          objectFit,
-          objectPosition,
-          tintColor,
-          resizeMode,
-          ...frame
-        } = style
-        return (
-          <View width={width ?? w} height={height ?? h} style={frame}>
-            <StyledImage
-              {...loader}
-              ref={ref}
-              style={{
-                objectFit,
-                objectPosition,
-                tintColor,
-                resizeMode,
-                borderRadius: frame.borderRadius,
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: '100%',
-                height: '100%',
-              }}
-            />
-            {wrapChildrenInText(Text, { children })}
-          </View>
+  const ImageComponent = createStyledHOC(StyledImage, (props: ImageProps, ref) => {
+    const {
+      style,
+      objectFit,
+      objectPosition,
+      tintColor,
+      fetchPriority,
+      onLoad,
+      onError,
+      ...rest
+    } = props as any
+    delete rest.decoding
+    delete rest.elementTiming
+    delete rest.fetchpriority
+    delete rest.isMap
+    delete rest.loading
+    delete rest.sizes
+    delete rest.useMap
+    const finalProps: any = {
+      ...rest,
+      ...(process.env.THESTRALUI_TARGET === 'web' &&
+        fetchPriority != null && { fetchPriority }),
+      style: [{ objectFit, objectPosition, tintColor }, style],
+    }
+
+    // Overlay the browser fields without copying or mutating the native
+    // synthetic event. Keep its payload, currentTarget and event methods.
+    // Custom hosts may call either callback without an event.
+    const normalizedEvent = (event: any, type: string, target?: object) =>
+      Object.create(event && typeof event === 'object' ? event : null, {
+        type: { value: type, enumerable: true },
+        ...(target && { target: { value: target, enumerable: true } }),
+      })
+
+    if (onLoad) {
+      finalProps.onLoad = (e: any) => {
+        const source = e?.nativeEvent?.source ?? e?.source ?? e?.nativeEvent ?? e
+        onLoad(
+          normalizedEvent(e, 'load', {
+            naturalHeight: source?.height,
+            naturalWidth: source?.width,
+          })
         )
       }
-      if (typeof finalProps.children === 'boolean' && isNativeImage?.(Component))
-        delete finalProps.children
-      return <StyledImage ref={ref} {...finalProps} />
     }
-  ) as unknown as ImageType & React.FC<CombinedProps>
 
-  // Add static methods if the component has them
-  const comp = Component as any
-  ImageComponent.getSize = comp.getSize || (() => {})
-  ImageComponent.getSizeWithHeaders = comp.getSizeWithHeaders || (() => {})
-  ImageComponent.prefetch = comp.prefetch || (() => {})
-  ImageComponent.prefetchWithMetadata = comp.prefetchWithMetadata || (() => {})
-  ImageComponent.abortPrefetch = comp.abortPrefetch || (() => {})
-  ImageComponent.queryCache = comp.queryCache || (() => {})
+    if (onError) {
+      finalProps.onError = (event: unknown) => onError(normalizedEvent(event, 'error'))
+    }
 
-  return ImageComponent
+    return <StyledImage ref={ref} {...finalProps} />
+  })
+
+  for (const method of [
+    'getSize',
+    'getSizeWithHeaders',
+    'prefetch',
+    'prefetchWithMetadata',
+    'abortPrefetch',
+    'queryCache',
+  ] as const) {
+    const implementation = (Component as Partial<ImageStatics>)[method]
+    if (typeof implementation === 'function') {
+      Object.assign(ImageComponent, { [method]: implementation.bind(Component) })
+    }
+  }
+  return ImageComponent as unknown as ImageAdapter<C>
 }

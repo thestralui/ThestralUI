@@ -76,48 +76,52 @@ if (process.env.TEST_NATIVE_PLATFORM !== 'android') {
   })
 }
 
-test('Escape targets the current popup, respects cancellation and leaves the dialog open', async () => {
-  const parent = vi.fn()
-  const child = vi.fn()
-  const before = vi.fn((event: { cancel(): void }) => event.cancel())
-  const scene = (open: boolean, cancel: boolean) => (
-    <ThestralUIProvider config={config}>
-      <PortalProvider>
-        <Dialog open onOpenChange={parent}>
-          <Dialog.Portal>
-            <Dialog.Content>
-              <Popover scope="popup" native={false} open={open} onOpenChange={child}>
-                <Popover.Trigger scope="popup" />
-                <Popover.Content
-                  scope="popup"
-                  onEscapeKeyDown={cancel ? before : undefined}
-                >
-                  <View />
-                </Popover.Content>
-              </Popover>
-            </Dialog.Content>
-          </Dialog.Portal>
-        </Dialog>
-      </PortalProvider>
-    </ThestralUIProvider>
-  )
-  await act(async () => {
-    tree = create(scene(true, true))
-  })
-  const active = () => scopes().filter((scope) => scope.props.commands.length)
-  expect(active()).toHaveLength(2)
-  await act(async () => escape(active().at(-1)!))
-  expect(before).toHaveBeenCalledOnce()
-  expect(child).not.toHaveBeenCalled()
-  await act(async () => tree.update(scene(true, false)))
-  await act(async () => escape(active().at(-1)!))
-  expect(child).toHaveBeenCalledExactlyOnceWith(false, 'press')
-  expect(parent).not.toHaveBeenCalled()
-  await act(async () => tree.update(scene(false, false)))
-  expect(active()).toHaveLength(1)
-  await act(async () => escape(active()[0]!))
-  expect(parent).toHaveBeenCalledExactlyOnceWith(false)
-})
+test.each([false, true])(
+  'Escape targets the current popup, respects cancellation and leaves the dialog open (asChild=%s)',
+  async (asChild) => {
+    const parent = vi.fn()
+    const child = vi.fn()
+    const before = vi.fn((event: { cancel(): void }) => event.cancel())
+    const scene = (open: boolean, cancel: boolean) => (
+      <ThestralUIProvider config={config}>
+        <PortalProvider>
+          <Dialog open onOpenChange={parent}>
+            <Dialog.Portal>
+              <Dialog.Content>
+                <Popover scope="popup" native={false} open={open} onOpenChange={child}>
+                  <Popover.Trigger scope="popup" />
+                  <Popover.Content
+                    asChild={asChild}
+                    scope="popup"
+                    onEscapeKeyDown={cancel ? before : undefined}
+                  >
+                    <View />
+                  </Popover.Content>
+                </Popover>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog>
+        </PortalProvider>
+      </ThestralUIProvider>
+    )
+    await act(async () => {
+      tree = create(scene(true, true))
+    })
+    const active = () => scopes().filter((scope) => scope.props.commands.length)
+    expect(active()).toHaveLength(2)
+    await act(async () => escape(active().at(-1)!))
+    expect(before).toHaveBeenCalledOnce()
+    expect(child).not.toHaveBeenCalled()
+    await act(async () => tree.update(scene(true, false)))
+    await act(async () => escape(active().at(-1)!))
+    expect(child).toHaveBeenCalledExactlyOnceWith(false, 'press')
+    expect(parent).not.toHaveBeenCalled()
+    await act(async () => tree.update(scene(false, false)))
+    expect(active()).toHaveLength(1)
+    await act(async () => escape(active()[0]!))
+    expect(parent).toHaveBeenCalledExactlyOnceWith(false)
+  }
+)
 
 test('an inline Dismissable cancels only Escape and retires the command when closed', async () => {
   const dismiss = vi.fn()

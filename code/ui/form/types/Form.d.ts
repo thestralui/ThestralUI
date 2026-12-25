@@ -1,4 +1,4 @@
-import type { ThestralUIEventDetails, ViewProps } from '@thestralui/core';
+import type { ThestralUIElement, ThestralUIEventDetails, ViewProps } from '@thestralui/core';
 import * as React from 'react';
 export type FormValidationMode = 'onSubmit' | 'onBlur' | 'onChange';
 export type FormErrors = Record<string, string | string[]>;
@@ -34,11 +34,11 @@ export declare const useFormContext: (scope?: string) => FormTriggerContextValue
     children?: React.ReactNode;
     scope?: string;
 }>;
-export declare const FormFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>;
+export declare const FormFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>;
 export interface FormTriggerProps extends ViewProps {
     scope?: string;
 }
-export declare const FormTrigger: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof FormTriggerProps> & FormTriggerProps, import("@thestralui/core").StackStyleBase, Omit<{}, keyof FormTriggerProps>, import("@thestralui/core").StaticConfigPublic>;
+export declare const FormTrigger: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof FormTriggerProps> & FormTriggerProps, import("@thestralui/core").StackStyleBase, Omit<{}, keyof FormTriggerProps>, import("@thestralui/core").StaticConfigPublic>;
 export type FormSubmitEventDetails = ThestralUIEventDetails<'submit' | 'trigger-press', unknown>;
 export interface FormActions {
     validate: (fieldName?: string) => void;
@@ -55,7 +55,7 @@ type FormComponentType = <FormValue extends FormValues = FormValues>(props: Form
     ref?: React.Ref<any>;
 }) => React.ReactElement;
 export declare const Form: import("@thestralui/helpers").Combined<FormComponentType, {
-    Trigger: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof FormTriggerProps> & FormTriggerProps, import("@thestralui/core").StackStyleBase, Omit<{}, keyof FormTriggerProps>, import("@thestralui/core").StaticConfigPublic>;
+    Trigger: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof FormTriggerProps> & FormTriggerProps, import("@thestralui/core").StackStyleBase, Omit<{}, keyof FormTriggerProps>, import("@thestralui/core").StaticConfigPublic>;
 }>;
 export declare namespace Form {
     type Actions = FormActions;

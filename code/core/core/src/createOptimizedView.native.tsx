@@ -108,7 +108,7 @@ export function createOptimizedView(
 
   if (ariaHidden != null) viewProps.accessibilityElementsHidden = ariaHidden
   if (ariaLabelledBy != null) {
-    viewProps.accessibilityLabelledBy = ariaLabelledBy.split(/\s*,\s*/g)
+    viewProps.accessibilityLabelledBy = ariaLabelledBy.split(/[\s,]+/).filter(Boolean)
   }
 
   // isInText is significantly faster than just providing it each time

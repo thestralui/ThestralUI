@@ -132,10 +132,15 @@ function VerticalUISlider({
   )
   return (
     <View
+      {...Object.fromEntries(
+        Object.entries(frame).filter(([key]) =>
+          /^(alignSelf|flex|position|margin|inset|left|right|top|bottom)/.test(key)
+        )
+      )}
       width={frame.width ?? 44}
       height={frame.height ?? 160}
       minWidth={44}
-      maxWidth="100%"
+      maxWidth={frame.maxWidth ?? '100%'}
       justifyContent="center"
       style={frame.style}
       onLayout={(event) => {
@@ -195,7 +200,6 @@ export function renderSystemSlider({
   const range = values.length > 1
   const names = range ? thumbNames(sliderProps.children, SliderThumb) : undefined
   const { name, value, orientation = 'horizontal' } = sliderProps
-  const { width, height, style } = sliderProps
   // Coalesce samples at the same step within this binding. The owner's
   // rendered value can lag the drag, including when the thumb returns to it.
   let proposed: number | undefined
@@ -206,12 +210,10 @@ export function renderSystemSlider({
       label={sliderProps['aria-label'] ?? sliderProps.accessibilityLabel ?? name}
       testID={sliderProps.testID}
       onLayout={sliderProps.onLayout}
-      style={[
-        width != null && { width },
-        height != null && { height },
-        style,
-        { maxWidth: '100%' },
-      ]}
+      layoutProps={
+        platform === 'ios' && orientation === 'vertical' ? undefined : sliderProps
+      }
+      style={sliderProps.style}
       disabled={disabled}
       value={range ? JSON.stringify(values) : (values[0] ?? min)}
       min={min}

@@ -11,6 +11,7 @@ import {
   View,
   getTokenValue,
   isAndroid,
+  isWeb,
   useTheme,
   type Token,
 } from '@thestralui/core'
@@ -48,13 +49,43 @@ function CompactContent({
         aria-hidden
         pointerEvents="none"
         position="absolute"
-        top={0}
-        right={0}
-        bottom={0}
-        left={0}
+        top={
+          button.paddingTop ??
+          button.paddingVertical ??
+          button.paddingBlock ??
+          button.padding ??
+          0
+        }
+        right={
+          button.paddingRight ??
+          button.paddingHorizontal ??
+          button.paddingInline ??
+          button.padding ??
+          0
+        }
+        bottom={
+          button.paddingBottom ??
+          button.paddingVertical ??
+          button.paddingBlock ??
+          button.padding ??
+          0
+        }
+        left={
+          button.paddingLeft ??
+          button.paddingHorizontal ??
+          button.paddingInline ??
+          button.padding ??
+          0
+        }
         justifyContent="center"
       >
         <View
+          {...(button.compactWidth &&
+            button.compactWidth > 0 && {
+              width: button.compactWidth,
+              maxWidth: '100%',
+              alignSelf: 'center',
+            })}
           height={Math.max(height, contentHeight)}
           maxHeight="100%"
           backgroundColor={fill}
@@ -94,7 +125,7 @@ function FallbackButtonContent({
   size: titleSize,
   menu,
   menuTrigger,
-  menuSelection: _selection,
+  menuSelection,
   onMenuOpenChange: _menuOpenChange,
   title,
   contentSizeCategory: _category,
@@ -186,18 +217,24 @@ function FallbackButtonContent({
   const direction = props.flexDirection ?? (imagePlacement === 'top' ? 'column' : 'row')
   const compact =
     solid && title && shape !== 'circle' && compactHeight && compactHeight > 0
-  const content = children ?? (
-    <Text
-      {...typography.text}
-      color={color}
-      flexShrink={1}
-      minWidth={0}
-      overflowWrap="anywhere"
-      textAlign="center"
-    >
-      {title ?? props['aria-label'] ?? props.accessibilityLabel}
-    </Text>
-  )
+  const textChild = typeof children === 'string' || typeof children === 'number'
+  const content =
+    !textChild && children != null ? (
+      children
+    ) : (
+      <Text
+        {...typography.text}
+        color={color}
+        flexShrink={1}
+        minWidth={0}
+        overflowWrap="anywhere"
+        textAlign="center"
+      >
+        {textChild
+          ? children
+          : (title ?? props['aria-label'] ?? props.accessibilityLabel)}
+      </Text>
+    )
   const material = {
     tint: tint ?? ('background/86' as const),
     opaqueTint:
@@ -207,14 +244,23 @@ function FallbackButtonContent({
     surface,
   }
   const layout = {
-    role: 'button',
+    ...(title &&
+      children != null &&
+      props['aria-label'] == null &&
+      props.accessibilityLabel == null && { accessibilityLabel: title }),
+    role: props.accessibilityRole == null ? 'button' : undefined,
     ...(fadeMaterial && { needsOffscreenAlphaCompositing: true }),
     cursor: 'pointer',
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: direction,
     borderRadius: radius,
-    minWidth: minimumControlSize,
+    minWidth:
+      typeof props.width === 'number'
+        ? Math.min(props.width, minimumControlSize)
+        : minimumControlSize,
+    maxWidth: '100%',
+    flexShrink: 1,
     minHeight: minimumControlSize,
   } as const
   const interaction = {
@@ -298,7 +344,7 @@ function FallbackButtonContent({
         events.alignSelf = 'stretch'
       }
       return (
-        <View {...layout} opacity={interaction.opacity} {...events} {...feedback}>
+        <View {...layout} {...interaction} {...events} {...feedback}>
           <MaterialIconFrame
             pressedInk={iconFeedback && pressed ? (systemImageColor ?? color) : undefined}
             {...paint}
@@ -318,7 +364,7 @@ function FallbackButtonContent({
         </View>
       )
     }
-    if (solid) {
+    if (solid || (!isWeb && title && children == null)) {
       const FilledFrame = filledFrame ?? View
       return (
         <FilledFrame
@@ -327,16 +373,32 @@ function FallbackButtonContent({
           {...events}
           {...feedback}
           backgroundColor={
-            compact ? 'transparent' : (contact ?? events.backgroundColor ?? fill)
+            compact
+              ? 'transparent'
+              : (contact ??
+                events.backgroundColor ??
+                (solid
+                  ? fill
+                  : (surface ?? (isAndroid && theme.surface ? 'surface' : 'background'))))
           }
           {...(compact && { borderWidth: 0 })}
         >
+          {!solid && (
+            <Glass
+              {...paint}
+              position="absolute"
+              inset={0}
+              pointerEvents="none"
+              accessible={false}
+              borderRadius={radius}
+            />
+          )}
           {compact ? (
             <CompactContent
               height={compactHeight}
               fill={contact ?? fill}
               radius={radius}
-              button={{ ...props, flexDirection: direction }}
+              button={{ ...props, compactWidth, flexDirection: direction }}
             >
               {content}
             </CompactContent>
@@ -360,7 +422,9 @@ function FallbackButtonContent({
     )
   }
   return menu?.length ? (
-    <MenuFallback button={{ ...props, title, menu, menuTrigger }}>{control}</MenuFallback>
+    <MenuFallback button={{ ...props, title, menu, menuTrigger, menuSelection }}>
+      {control}
+    </MenuFallback>
   ) : (
     control()
   )

@@ -1,3 +1,5 @@
+'use client'
+
 // Facets — the composable Surface chrome + interaction variants, shipped in the
 // copied layer beside the skins (registry item `facets`). Imported by Surface and
 // any skin that wants them; forkable like every copy. Core contributes only the
@@ -22,6 +24,8 @@
 //
 // Nothing is on by default: every facet is opt-in at the use site.
 
+import { isWeb } from '@thestralui/core'
+
 // chrome facets — one property family each, static styles only.
 
 export const filled = {
@@ -42,6 +46,9 @@ export const elevated = {
     shadowColor: 'shadow-color',
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
+    // Keep the public shadow parameters available for custom variants.
+    // Paint only the outline shadow on native, even on transparent panels.
+    ...(!isWeb && ({ shadowOpacity: 0, boxShadow: '0 2px 8px shadow-color' } as const)),
   },
 } as const
 

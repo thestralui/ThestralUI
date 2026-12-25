@@ -120,7 +120,16 @@ export function renderPlatformRadio(
     }
     return null
   }
-  const label = frameAttrs['aria-label'] ?? props.accessibilityLabel ?? value
+  const labelledBy = frameAttrs['aria-labelledby']
+  const label =
+    frameAttrs['aria-label'] ??
+    props.accessibilityLabel ??
+    (labelledBy ? undefined : value)
+  const caption =
+    props.id &&
+    frameAttrs['aria-label'] &&
+    !props['aria-label'] &&
+    !props.accessibilityLabel
   const android = getNativeCapabilities().platform === 'android'
   return (
     <ControlInput
@@ -128,12 +137,24 @@ export function renderPlatformRadio(
       ref={frameAttrs.ref}
       testID={props.testID}
       onLayout={props.onLayout}
-      label={android ? '' : label}
+      hostProps={Object.fromEntries(
+        Object.entries({ ...props }).filter(([key]) =>
+          /^(onFocus|onBlur|accessibilityHint|accessibilityState|accessibilityLanguage|accessibilityLabelledBy|aria-required|aria-labelledby|aria-describedby|focusable)$/.test(
+            key
+          )
+        )
+      )}
+      labelledBy={labelledBy}
+      label={android || labelledBy || caption ? '' : label}
       // The inline iOS control normally stretches across a column. In a
       // horizontal group, share the main axis between the labels instead.
-      style={
-        !android && orientation === 'horizontal' ? { flex: 1, minWidth: 44 } : undefined
-      }
+      layoutProps={props}
+      style={[
+        !android &&
+          orientation === 'horizontal' &&
+          props.flex == null && { flex: 1, minWidth: 44 },
+        props.style,
+      ]}
       accessibilityLabel={label}
       value={checked}
       disabled={frameAttrs.disabled}

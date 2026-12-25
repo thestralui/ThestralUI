@@ -1,11 +1,10 @@
 import type { ColorTokens, ThemeTokens } from '@thestralui/core'
 import {
   createStyledHOC,
-  getTokens,
+  Slottable,
+  getConfig,
   useDidFinishSSR,
   useReducedMotion,
-  useTheme,
-  variableToString,
 } from '@thestralui/core'
 import type { YStackProps } from '@thestralui/stacks'
 import { YStack } from '@thestralui/stacks'
@@ -31,14 +30,13 @@ export type SpinnerProps = Omit<YStackProps, keyof SpinnerExtraProps> & SpinnerE
  */
 export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   const { size = 'small', color: colorProp, ...stackProps } = props
-  const theme = useTheme()
-  // svg's default stroke is `none`, so an unset color has to land on something.
-  // react-native-web's ActivityIndicator picks this same blue
-  let color = (colorProp as string) || '#1976D2'
-  // svg attributes skip the style resolver, so theme keys and palette tokens resolve here
-  const token = theme[color] ?? getTokens().color[color]
-  if (token) {
-    color = variableToString(token)
+  const aliases: Readonly<Record<string, string>> = getConfig().shorthands
+  let color = colorProp
+  for (const key in stackProps) {
+    if (aliases[key] === 'color') {
+      color ??= Reflect.get(stackProps, key)
+      Reflect.deleteProperty(stackProps, key)
+    }
   }
 
   const hydrated = useDidFinishSSR()
@@ -60,10 +58,34 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   return (
     <YStack
       ref={ref}
-      role="progressbar"
+      role={
+        stackProps.accessibilityRole == null
+          ? stackProps.onPress
+            ? 'button'
+            : 'progressbar'
+          : undefined
+      }
+      color={color ?? '#1976D2'}
       alignItems="center"
       justifyContent="center"
       {...stackProps}
+      {...(stackProps.onPress && {
+        tabIndex: stackProps.disabled ? -1 : (stackProps.tabIndex ?? 0),
+        onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
+          stackProps.onKeyDown?.(event)
+          if (
+            event.defaultPrevented ||
+            stackProps.disabled ||
+            event.repeat ||
+            event.target !== event.currentTarget
+          )
+            return
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            event.currentTarget.click()
+          }
+        },
+      })}
     >
       <svg ref={svg} width={px} height={px} viewBox="0 0 32 32">
         <circle
@@ -72,7 +94,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
           r="14"
           fill="none"
           strokeWidth="4"
-          stroke={color}
+          stroke="currentColor"
           opacity={0.2}
         />
         <circle
@@ -81,12 +103,12 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
           r="14"
           fill="none"
           strokeWidth="4"
-          stroke={color}
+          stroke="currentColor"
           strokeDasharray={80}
           strokeDashoffset={60}
         />
       </svg>
-      {props.children}
+      {stackProps.asChild ? <Slottable>{props.children}</Slottable> : props.children}
     </YStack>
   )
 })

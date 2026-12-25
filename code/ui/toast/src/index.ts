@@ -4,7 +4,7 @@
 //
 // The old imperative surface (ToastProvider/ToastViewport/useToastController/
 // useToastState) was removed in v3; see the upgrade guide. Native OS toasts are
-// optional — install `burnt` and pass `native` only if you want them.
+// optional. Pass `native` to opt in and install `burnt` only on iOS.
 
 // composable component API
 export { Toast, useToasts, useToastItem } from './ToastComposable'

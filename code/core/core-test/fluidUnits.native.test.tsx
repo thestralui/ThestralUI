@@ -131,9 +131,8 @@ describe('resolveSingleUnit & resolveClamp', () => {
     expect(resolveClamp('clamp(16px, calc(2cqi + 10px), 32px)', ctx)).toBe(22)
   })
 
-  test('handles swapped min and max bounds in clamp()', () => {
-    // If min > max (e.g. clamp(32px, 22px, 16px)), correctly clamps between 16 and 32
-    expect(resolveClamp('clamp(32px, 2cqi + 10px, 16px)', ctx)).toBe(22)
+  test('the minimum takes precedence over a smaller maximum in clamp()', () => {
+    expect(resolveClamp('clamp(32px, 2cqi + 10px, 16px)', ctx)).toBe(32)
   })
 })
 

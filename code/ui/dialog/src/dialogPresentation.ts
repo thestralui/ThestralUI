@@ -11,3 +11,9 @@ export const dialogSystemTitle: typeof import('./dialogPresentation.native').dia
 
 export const dialogViewport: typeof import('./dialogPresentation.native').dialogViewport =
   (children) => children
+
+export function useDialogInsets() {
+  return {}
+}
+
+export const dialogTitleText = (_children: React.ReactNode): string => ''

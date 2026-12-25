@@ -37,8 +37,10 @@
     "@thestralui/constants": "workspace:*",
     "@thestralui/core": "workspace:*",
     "@thestralui/floating": "workspace:*",
+    "@thestralui/native": "workspace:*",
     "@thestralui/start-transition": "workspace:*",
-    "@thestralui/use-controllable-state": "workspace:*"
+    "@thestralui/use-controllable-state": "workspace:*",
+    "@thestralui/use-direction": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

@@ -1,3 +1,7 @@
+export { controlText as dialogTitleText } from '@thestralui/native'
+import { Keyboard, useWindowDimensions } from 'react-native'
+import { useState, useEffect, useSyncExternalStore } from 'react'
+import { getSafeArea } from '@thestralui/native'
 import { getNativeCapabilities, isAndroid, isIos } from '@thestralui/constants'
 import { SystemLabel } from '@thestralui/core'
 import { createElement, type ReactElement } from 'react'
@@ -75,3 +79,35 @@ export const dialogTitleStyle = {
   letterSpacing: 0,
   ...(isIos && iosTitle()),
 } as const
+
+export function useDialogInsets() {
+  const { height } = useWindowDimensions()
+  const [keyboardTop, setKeyboardTop] = useState(() => Keyboard.metrics?.()?.screenY)
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', (event) =>
+      setKeyboardTop(event.endCoordinates.screenY)
+    )
+    const frame = Keyboard.addListener('keyboardDidChangeFrame', (event) =>
+      setKeyboardTop(event.endCoordinates.screenY)
+    )
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardTop(undefined))
+    return () => {
+      show.remove()
+      frame.remove()
+      hide.remove()
+    }
+  }, [])
+  const area = getSafeArea()
+  const { left, right, top, bottom } = useSyncExternalStore(
+    area.subscribe,
+    area.getInsets,
+    area.getInsets
+  )
+  return {
+    paddingLeft: left,
+    paddingRight: right,
+    paddingTop: top,
+    // Android resize can already have moved the bottom of the window.
+    paddingBottom: Math.max(bottom, height - (keyboardTop ?? height)),
+  }
+}

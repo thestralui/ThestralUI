@@ -11,45 +11,55 @@ import { warnIfOpaqueGlassTint } from './warnIfOpaqueGlassTint'
 import { isAndroid, resolveControl, guardDrawnControl } from '@thestralui/constants'
 import { MaterialSurface } from './MaterialSurface.native'
 import { materialFrame } from './materialFrame.native'
-import { hasGlassAction, isGlassEnabled } from './material'
+import { hasGlassAction, isGlassEnabled, withPressFeedback } from './material'
 import { loadGlassModules } from './nativeModules'
 import { nativeGlassLayout, useMaterialColor } from './nativeAppearance'
+import { useReduceTransparency } from './materialTransparency.native'
 import type { GlassComponent, GlassGroupProps, GlassProps } from './types'
 
-const { GlassView, GlassContainer } = loadGlassModules()
+const hosts = loadGlassModules()
+const { GlassView, GlassContainer } = hosts
 const Frame = styled(YStack, { displayName: 'Glass' })
 const Group = styled(YStack, { displayName: 'GlassGroup' })
 
 const LiquidFrame = materialFrame(
-  function Liquid({ materialColor, opaqueTint, materialAppearance, ...props }) {
-    const tintColor = useMaterialColor(materialColor)
-    if (process.env.NODE_ENV !== 'production')
+  function Liquid({
+    materialColor,
+    solidColor,
+    opaqueTint,
+    materialAppearance,
+    nativePressFeedback: _nativePressFeedback,
+    ...props
+  }) {
+    const reduced = useReduceTransparency(solidColor != null)
+    const tintColor = useMaterialColor(
+      reduced && solidColor != null ? solidColor : materialColor
+    )
+    if (process.env.NODE_ENV !== 'production' && !reduced)
       warnIfOpaqueGlassTint(materialColor, tintColor, opaqueTint)
     return <GlassView {...props} tintColor={tintColor} colorScheme={materialAppearance} />
   },
   [
     'materialColor',
+    'solidColor',
     'materialAppearance',
     'opaqueTint',
     'glassEffectStyle',
     'isInteractive',
+    'nativePressFeedback',
   ],
   false,
   true
 )
 
-const LiquidGroup = styled(
-  function NativeGlassGroup({ style, ...props }: any) {
-    return (
-      <GlassContainer
-        {...props}
-        style={nativeGlassLayout(StyleSheet.flatten(style) ?? {})}
-      />
-    )
-  },
-  { displayName: 'GlassGroup' },
-  { inlineProps: new Set(['spacing']) }
-)
+function NativeGlassGroup({ style, ...props }: any) {
+  return (
+    <GlassContainer
+      {...props}
+      style={nativeGlassLayout(StyleSheet.flatten(style) ?? {})}
+    />
+  )
+}
 
 function MaterialGroup(props: React.ComponentProps<typeof Group>) {
   const entry = resolveControl('GlassGroup')
@@ -62,13 +72,17 @@ const GlassGroup = createStyledHOC(Group, ({ spacing, ...rest }: GlassGroupProps
   isAndroid ? (
     <MaterialGroup {...rest} ref={ref as any} />
   ) : (
-    <LiquidGroup
+    <Group
       {...rest}
-      ref={ref}
-      spacing={
-        typeof spacing === 'string'
-          ? getTokenValue(spacing as Token, 'space')
-          : (spacing ?? 0)
+      ref={ref as any}
+      render={
+        <NativeGlassGroup
+          spacing={
+            typeof spacing === 'string'
+              ? getTokenValue(spacing as Token, 'space')
+              : (spacing ?? 0)
+          }
+        />
       }
     />
   )
@@ -80,21 +94,23 @@ export const Glass: GlassComponent = withStaticProperties(
     const {
       glassStyle = 'regular',
       tint,
+      surface,
       opaqueTint,
       interactive = false,
       children,
       ...rest
     } = props
-    delete rest.surface
+    const responds = interactive && hasGlassAction(rest, children) && isGlassEnabled(rest)
+    const systemMaterial = hosts.usesSystemMaterial
     return (
       <LiquidFrame
-        {...rest}
+        {...withPressFeedback(rest, responds && systemMaterial)}
         ref={ref}
         glassEffectStyle={glassStyle}
-        isInteractive={
-          interactive && hasGlassAction(rest, children) && isGlassEnabled(rest)
-        }
+        isInteractive={responds}
+        nativePressFeedback={responds && !systemMaterial}
         materialColor={tint}
+        solidColor={surface}
         opaqueTint={opaqueTint}
       >
         {children}

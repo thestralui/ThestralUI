@@ -6,6 +6,9 @@ TabPressEvent = export type TabPressEvent = {
     nativeEvent?: unknown;
     button?: number;
     ctrlKey?: boolean;
+    defaultPrevented?: boolean;
+    isDefaultPrevented?: () => boolean;
+    isCanceled?: boolean;
 };
 TabsActivationMode = export type TabsActivationMode = 'automatic' | 'manual';
 TabsOrientation = export type TabsOrientation = 'horizontal' | 'vertical';
@@ -78,7 +81,7 @@ useTab = export declare function useTab(props: UseTabProps): {
         onKeyDown?: ((event: React.KeyboardEvent | {
             nativeEvent: unknown;
         }) => void) | undefined;
-        onFocus?: (() => void) | undefined;
+        onFocus?: ((event?: unknown) => void) | undefined;
     };
 };
 useTabContent = export declare function useTabContent(props: UseTabContentProps): {
@@ -115,6 +118,7 @@ useTabsList = export declare function useTabsList(props: UseTabsListProps): {
         'aria-orientation': TabsOrientation;
         'aria-disabled': true | undefined;
         'data-orientation': TabsOrientation;
+        pointerEvents?: "none" | undefined;
         'data-disabled': "" | undefined;
     };
 };

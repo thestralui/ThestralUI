@@ -23,7 +23,7 @@ export const unregisterFocusable = (id: string) => {
   InputsMap.delete(id)
 }
 
-export const focusFocusable = (id: string, select = false) => {
+export const focusFocusable = (id: string, select?: boolean) => {
   const entries = InputsMap.get(id)
   // A global ID alone cannot disambiguate two mounted windows.
   const input = entries?.size === 1 ? entries.values().next().value : undefined
@@ -33,9 +33,10 @@ export const focusFocusable = (id: string, select = false) => {
     }
     return
   }
-  if (select || !input.focusAndSelect) {
-    input.focus()
-  } else {
-    input.focusAndSelect()
-  }
+  // An omitted argument is a label activation. Explicit false always
+  // focuses without toggling, including first-invalid form navigation.
+  if (select === undefined && 'activate' in input && typeof input.activate === 'function')
+    input.activate()
+  else if (select && input.focusAndSelect) input.focusAndSelect()
+  else input.focus()
 }

@@ -5,6 +5,7 @@ export interface UnitContext {
     remBaseFontSize: number;
     containerWidth: number;
     containerHeight: number;
+    percentageBase?: number;
     elementFontSize: number;
     isFontSizeProp: boolean;
 }

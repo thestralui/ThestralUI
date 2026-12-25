@@ -122,6 +122,7 @@ const selectRow = {
 export const SelectTrigger = styled(SelectBehavior.Trigger, {
   displayName: 'SelectTrigger',
   ...selectRow,
+  ...(!isWeb && { flexShrink: 1, minWidth: 0 }),
   backgroundColor:
     'background hover:background-hover press:background-press disabled:background/45',
   borderColor: 'border-color hover:border-color-hover disabled:border-color-disabled',

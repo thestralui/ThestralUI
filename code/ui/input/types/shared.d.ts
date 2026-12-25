@@ -20,7 +20,7 @@ export declare const resolveTextAreaSize: (props: Record<string, any>, env: {
     }>;
 }) => {
     height: number | undefined;
-};
+} | undefined;
 export declare const resolveMultilineInputSize: (props: Record<string, any>, env: Parameters<typeof resolveTextAreaSize>[1]) => {
     height: number | undefined;
 } | undefined;

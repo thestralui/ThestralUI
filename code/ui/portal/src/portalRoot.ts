@@ -20,3 +20,13 @@ function useNativeHostName(name = 'root') {
 
 export const usePortalHostName =
   process.env.THESTRALUI_TARGET === 'web' ? (name = 'root') => name : useNativeHostName
+
+// The installed renderer belongs to a mounted provider. Late setup affects
+// the next app root without moving items away from this root's live host.
+export const PortalRendererContext = createContext<boolean | undefined>(undefined)
+export const ManagedHostsContext = createContext<{
+  names: ReadonlySet<string>
+  modalCounts: ReadonlyMap<string, number>
+  markModal(name: string): () => void
+  register(name: string): () => void
+} | null>(null)

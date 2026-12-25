@@ -4,6 +4,9 @@ import { bundleNative } from '@thestralui/native-bundle'
 
 // The app supplies the device hosts used by Glass and Sheet.
 const external = [
+  // Consumers may import a provider from this bundle and a child directly
+  // from its workspace package. Both must resolve the same context owners.
+  /^@thestralui\/(core|web|portal|z-index-stack)(?:\/|$)/,
   '@thestralui/native-registry',
   'expo-modules-core',
   'expo-glass-effect',

@@ -10,6 +10,7 @@ import {
   type ClauseIdentityHandler,
 } from '@thestralui/style-grammar/runtime'
 import { getSetting } from '../config'
+import { getAuthoredThemeScheme, copyAuthoredThemeScheme } from './themes'
 import { createVariable, isVariable } from '../createVariable'
 import { getConfigRevisionState, type ConfigRevisionState } from './grammarConfig'
 import { themeUpdateStateKey, type ThemeUpdateLayerInfo } from './themeUpdateState'
@@ -199,7 +200,10 @@ const warnOnUnknownThemeBucket = (name: string, conf: ThestralUIInternalConfig) 
 // web and native stay identical regardless of the active theme. buckets can
 // only co-occur when their names form a prefix chain (blue, blue_surface1),
 // plus at most one scheme bucket, so those are exactly the maps checked.
-const getCycleDroppedKeys = (props: InlineValues): Set<string> | null => {
+const getCycleDroppedKeys = (
+  props: InlineValues,
+  allowed?: Set<string>
+): Set<string> | null => {
   const values = props.values as Record<string, VariableValIn> | undefined
   const themes = props.themes as
     | Record<string, Record<string, VariableValIn> | undefined>
@@ -211,6 +215,7 @@ const getCycleDroppedKeys = (props: InlineValues): Set<string> | null => {
 
   const check = (map: Record<string, VariableValIn>) => {
     for (const key in map) {
+      if (allowed && !allowed.has(key)) continue
       const path: string[] = []
       const pathSet = new Set<string>()
       let current = key
@@ -227,7 +232,7 @@ const getCycleDroppedKeys = (props: InlineValues): Set<string> | null => {
         const value = map[current]
         if (typeof value !== 'string') break
         const next = value
-        if (!(next in map)) break
+        if (!(next in map) || (allowed && !allowed.has(next))) break
         current = next
       }
     }
@@ -385,7 +390,7 @@ export function getVariablesCSSRules(
 // overridden key set, and literal light/dark pairs for the iOS fast-scheme path
 const serializeInlineValue = (value: VariableValIn): string =>
   value && typeof value === 'object'
-    ? `object:px${value.val}`
+    ? `object:${JSON.stringify(value)}`
     : `${typeof value}:${String(value)}`
 
 const serializeBucket = (bucket: InlineValues['values']): string => {
@@ -562,8 +567,12 @@ const addFlatValue = (
   }
 
   const { base, clauses } = parsed
+  // The grammar hands back text, including numeric payloads. A bare token
+  // reference retains lookup semantics outside a conditional expression.
+  const payloadValue = (value: string) =>
+    clauses && /^[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)$/.test(value) ? Number(value) : value
   if (base !== null) {
-    out.values[key] = base
+    out.values[key] = payloadValue(base)
   }
 
   if (!clauses) return
@@ -601,9 +610,9 @@ const addFlatValue = (
 
     if (!applies) continue
     if (themeName === undefined) {
-      out.values[key] = payload
+      out.values[key] = payloadValue(payload)
     } else {
-      ;((out.themes ||= {})[themeName] ||= {})[key] = payload
+      ;((out.themes ||= {})[themeName] ||= {})[key] = payloadValue(payload)
     }
   }
 }
@@ -703,12 +712,16 @@ export function getMergedInlineTheme(
 ): Record<string, Variable> {
   const generation = getConfigRevisionState(conf)
   const name = themeName || 'light'
-  const activeScheme = name === 'dark' || name.startsWith('dark_') ? 'dark' : 'light'
+  const activeScheme =
+    getAuthoredThemeScheme(parentTheme) ??
+    (name === 'dark' || name.startsWith('dark_') ? 'dark' : 'light')
 
   const bucketNames = getThemedBucketNames(inline.themes)
   let matched: string[] | undefined
   if (bucketNames.length) {
-    const baseName = name.replace(schemePrefix, '')
+    const baseName = name
+      .replace(/^([^_]+)_highContrast(?=_|$)/, '$1')
+      .replace(schemePrefix, '')
     for (const bucketName of bucketNames) {
       if (!isProd && process.env.NODE_ENV === 'development') {
         warnOnUnknownThemeBucket(bucketName, conf)
@@ -750,8 +763,8 @@ export function getMergedInlineTheme(
   }
   const effective = { ...base, ...(activeScheme === 'dark' ? dark : light) }
   const opposite = { ...base, ...(activeScheme === 'dark' ? light : dark) }
-  const dropped = getCycleDroppedKeys(inline)
   const keySet = getThemeKeySet(conf)
+  const dropped = getCycleDroppedKeys(inline, keySet)
 
   // resolve one key within an effective map to a raw value (fixed-point over
   // sibling refs, then parent theme, then tokens); undefined = drop
@@ -760,7 +773,7 @@ export function getMergedInlineTheme(
     let value: VariableValIn | undefined = map[key]
     while (typeof value === 'string') {
       const name = value
-      if (name in map && !dropped?.has(name)) {
+      if (keySet.has(name) && Object.hasOwn(map, name) && !dropped?.has(name)) {
         key = name
         value = map[name]
         continue
@@ -774,7 +787,8 @@ export function getMergedInlineTheme(
       return value
     }
     if (value && typeof value === 'object') {
-      return (value as { val: number }).val
+      if (process.env.THESTRALUI_TARGET === 'native' && !('val' in value)) return value
+      return value.val
     }
     return value
   }
@@ -789,8 +803,26 @@ export function getMergedInlineTheme(
     pairs: { ...existingInfo?.pairs },
   }
 
-  const merged: Record<string, Variable> = { ...parentTheme }
+  const merged: Record<string, Variable> = copyAuthoredThemeScheme(
+    { ...parentTheme },
+    parentTheme
+  )
   let didOverride = false
+
+  // An opposite-only patch still invalidates any optimized color pair
+  // inherited from the parent, even when the current value is unchanged.
+  for (const key of Object.keys(opposite)) {
+    if (
+      keySet.has(key) &&
+      !dropped?.has(key) &&
+      opposite[key] != null &&
+      effective[key] == null
+    ) {
+      didOverride = true
+      info.overridden.add(key)
+      delete info.pairs[key]
+    }
+  }
 
   for (const key of Object.keys(effective).sort()) {
     if (dropped?.has(key)) continue
@@ -818,6 +850,7 @@ export function getMergedInlineTheme(
     const isLiteral = (v: unknown) =>
       (typeof v === 'string' &&
         !(v in effective) &&
+        !(v in opposite) &&
         !(v in parentTheme) &&
         !findVariableToken(conf.tokensParsed, v)) ||
       typeof v === 'number'

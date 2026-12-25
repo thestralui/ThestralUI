@@ -1,17 +1,21 @@
+'use client'
+
+import * as React from 'react'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
-import { controlTextSize } from '@thestralui/helpers-thestralui/controlTextSize'
 import {
   type ComponentSize,
   createStyledContext,
-  defaultSizing,
+  isThestralUIElement,
+  resolveSizing,
   createStyledHOC,
   Text,
   style,
+  stylePieceSymbol,
   styled,
   withStaticProperties,
 } from '@thestralui/core'
-import { wrapChildrenInText } from '@thestralui/text'
-import { Tabs as TabsBehavior } from '@thestralui/tabs'
+import { wrapChildrenInText, textParentInlineProps } from '@thestralui/text'
+import { Tabs as TabsBehavior, useTabsContext } from '@thestralui/tabs'
 
 export type TabsSize = ComponentSize | boolean
 
@@ -20,24 +24,36 @@ const TabsContext = createStyledContext<{ size?: TabsSize; color?: string }>({
   color: undefined,
 })
 
-type SizeName = keyof typeof defaultSizing.sizes
-type Rung = (typeof defaultSizing.sizes)[SizeName]
-function tabSize({ paddingInline, paddingBlock, gap }: Rung) {
-  return { paddingInline, paddingBlock, gap }
-}
-const tabsTabSize = {} as Record<SizeName | 'true', ReturnType<typeof tabSize>>
-for (const key of Object.keys(defaultSizing.sizes) as SizeName[]) {
-  tabsTabSize[key] = tabSize(defaultSizing.sizes[key])
-}
-tabsTabSize.true = tabsTabSize.md
-
 export const TabsFrame = styled(TabsBehavior, {
   displayName: 'Tabs',
   context: TabsContext,
 })
 
-export const TabsList = styled(TabsBehavior.List, {
+const ListState = createStyledContext({ disabled: false, narrow: false })
+
+const TabsListFrame = styled(TabsBehavior.List, {
   displayName: 'TabsList',
+})
+
+export const TabsList = createStyledHOC(TabsListFrame, function TabsList(props, ref) {
+  const [narrow, setNarrow] = React.useState(false)
+  return (
+    <ListState.Provider disabled={props.disabled === true} narrow={narrow}>
+      <TabsListFrame
+        {...props}
+        ref={ref}
+        onLayout={
+          process.env.THESTRALUI_TARGET === 'native'
+            ? (event) => {
+                const { width } = event.nativeEvent.layout
+                setNarrow(width > 0 && width < nativeControlTarget.minimum)
+                props.onLayout?.(event)
+              }
+            : props.onLayout
+        }
+      />
+    </ListState.Provider>
+  )
 })
 
 const TabsTabFrame = styled(TabsBehavior.Tab, {
@@ -56,7 +72,7 @@ const TabsTabFrame = styled(TabsBehavior.Tab, {
         borderWidth: 0,
         cursor: 'pointer',
         flexDirection: 'row',
-        flexWrap: 'nowrap',
+        flexWrap: 'wrap',
         userSelect: 'none',
         outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
         outlineStyle: 'focus-visible:solid',
@@ -65,7 +81,12 @@ const TabsTabFrame = styled(TabsBehavior.Tab, {
       },
     },
 
-    size: tabsTabSize,
+    size: styled.dynamic<TabsSize>((value, env) => {
+      const sizing = resolveSizing(value, env)
+      if (!sizing) return
+      const { paddingInline, paddingBlock, gap } = sizing
+      return { paddingInline, paddingBlock, gap }
+    }),
 
     disabled: {
       true: {
@@ -88,7 +109,11 @@ const TabsTabText = styled(Text, {
   flexShrink: 1,
   overflowWrap: 'anywhere',
   variants: {
-    size: controlTextSize,
+    size: styled.dynamic<TabsSize>((value, env) => {
+      const sizing = resolveSizing(value, env)
+      if (!sizing) return
+      return { fontSize: sizing.fontSize, lineHeight: sizing.lineHeight }
+    }),
   },
   defaultVariants: {
     size: 'md',
@@ -97,30 +122,81 @@ const TabsTabText = styled(Text, {
 
 // The behavior resolves activeStyle inside activeTheme, after the skin's
 // resting palette. Native colors must be resolved there alongside the label.
+const selectedIndicator = style({ borderBottomWidth: 2, borderBottomColor: 'color' })
 const activeSurface =
   process.env.THESTRALUI_TARGET === 'native'
     ? style({ backgroundColor: 'background' })
     : undefined
 
-export const TabsTab = createStyledHOC(TabsTabFrame, function TabsTab(props, ref) {
-  const { children, ...frameProps } = props
-  return (
-    <TabsTabFrame
-      activeStyle={props.activeTheme && !props.unstyled ? activeSurface : undefined}
-      {...frameProps}
-      ref={ref}
-    >
-      {wrapChildrenInText(
-        TabsTabText,
-        { children },
-        process.env.THESTRALUI_TARGET === 'native' &&
-          (frameProps['aria-label'] || frameProps.accessibilityLabel)
-          ? { 'aria-hidden': true }
-          : undefined
-      )}
-    </TabsTabFrame>
-  )
-})
+function fitTabLabel(child: React.ReactNode): React.ReactNode {
+  if (
+    React.isValidElement<{ children?: React.ReactNode }>(child) &&
+    child.type === React.Fragment
+  ) {
+    return React.cloneElement(
+      child,
+      undefined,
+      React.Children.map(child.props.children, fitTabLabel)
+    )
+  }
+  if (!isThestralUIElement(child) || !child.type.staticConfig.isText) return child
+  return React.cloneElement(child, {
+    flexShrink: child.props.flexShrink ?? 1,
+    maxWidth: child.props.maxWidth ?? '100%',
+  })
+}
+
+export const TabsTab = createStyledHOC(
+  TabsTabFrame,
+  function TabsTab(props, ref) {
+    const { children, ...frameProps } = props
+    const { value } = useTabsContext(props.__scopeTabs)
+    const activeText =
+      value === props.value
+        ? props.activeStyle?.[stylePieceSymbol]?.styleObject
+        : undefined
+    const text = Object.fromEntries(
+      Object.entries({ ...frameProps, ...activeText }).filter(([key]) =>
+        textParentInlineProps.has(key)
+      )
+    )
+    const { disabled: listDisabled, narrow } = ListState.useStyledContext()
+    return (
+      <TabsTabFrame
+        activeStyle={
+          props.unstyled
+            ? undefined
+            : props.activeTheme
+              ? activeSurface
+              : selectedIndicator
+        }
+        {...(narrow && !props.unstyled && { minWidth: 0, paddingInline: 0 })}
+        {...frameProps}
+        disabled={listDisabled || frameProps.disabled}
+        ref={ref}
+      >
+        {wrapChildrenInText(
+          TabsTabText,
+          {
+            ...text,
+            size: frameProps.size,
+            children:
+              process.env.THESTRALUI_TARGET === 'native' &&
+              !frameProps.asChild &&
+              !props.unstyled
+                ? React.Children.map(children, fitTabLabel)
+                : children,
+          },
+          process.env.THESTRALUI_TARGET === 'native' &&
+            (frameProps['aria-label'] || frameProps.accessibilityLabel)
+            ? { 'aria-hidden': true }
+            : undefined
+        )}
+      </TabsTabFrame>
+    )
+  },
+  { staticConfig: { inlineProps: textParentInlineProps } }
+)
 
 export const TabsContent = styled(TabsBehavior.Content, {
   displayName: 'TabsContent',

@@ -1,6 +1,7 @@
 import {
   shouldRenderNativePlatform,
   useConfiguration,
+  useTheme,
   type NativeValue,
 } from '@thestralui/core'
 import { useGetThemedIcon } from '@thestralui/helpers-thestralui'
@@ -26,6 +27,7 @@ export const ButtonFrame = styled(View, {
   alignItems: 'center',
   flexDirection: 'row',
   flexWrap: 'nowrap',
+  flexShrink: 1,
   justifyContent: 'center',
 
   variants: {
@@ -75,8 +77,9 @@ function ThemedIcon({
   scaleIcon = 1,
   size,
 }: Omit<ButtonIconProps, 'children'> & { children: ReactNode | ButtonIconInput }) {
+  const theme = useTheme()
   const getThemedIcon = useGetThemedIcon({
-    color,
+    color: (color && theme[color]?.get?.()) || color,
     size: size === undefined ? undefined : size * scaleIcon,
   })
 
@@ -244,7 +247,14 @@ export function useButton<Props extends ButtonBehaviorProps>(
     child &&
     (process.env.THESTRALUI_TARGET === 'native' || typeof child !== 'string') && (
       <ThemedIcon
-        color={iconColor}
+        color={
+          iconColor ??
+          (typeof propsIn.color === 'string'
+            ? propsIn.color
+            : disabled
+              ? 'placeholder-color'
+              : undefined)
+        }
         size={iconSize ?? iconSizeOption}
         scaleIcon={scaleIcon}
       >
@@ -317,6 +327,14 @@ export function useButton<Props extends ButtonBehaviorProps>(
       </ButtonNestingContext.Provider>
     )
   const resolvedProps = {
+    ...(process.env.THESTRALUI_TARGET === 'native' &&
+      children == null &&
+      (icon || iconAfter || systemImage) &&
+      propsIn.title &&
+      !host.accessibilityLabel &&
+      !host['aria-label'] &&
+      !host.accessibilityLabelledBy &&
+      !host['aria-labelledby'] && { accessibilityLabel: propsIn.title }),
     ...(process.env.THESTRALUI_TARGET === 'native' &&
       disabled &&
       !isNested && { accessible: true }),

@@ -4,5 +4,5 @@ export const manifest = {
   description:
     'v2-look Separator: theme line color over the unstyled @thestralui/ui Separator behavior (orientation + layout + the collapsed 1px rule, transparent by default). Supports the vertical variant.',
   categories: ['layout'],
-  tokens: ['background-focus'],
+  tokens: ['color-10'],
 } satisfies SkinManifest

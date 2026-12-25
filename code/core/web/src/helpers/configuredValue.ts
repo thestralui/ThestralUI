@@ -6,6 +6,7 @@ import { isVariable, resolveVariableValue } from './resolveVariableValue'
 import { getStyleFonts } from './styleFonts'
 import { THEME_REF_PREFIX } from './themeRef'
 import { warnOnce } from './warnOnce'
+import { qualifiedToken } from './variableValue'
 
 const isProd = process.env.NODE_ENV === 'production'
 type ValueMaps = { direct: Map<string, any>; embedded?: Map<string, any> }
@@ -93,7 +94,14 @@ export function createConfiguredValueResolver(grammar: ConfigRevisionState) {
     let name = raw
     let opacity: number | undefined
     const slash = raw.lastIndexOf('/')
-    if (slash > 0) {
+    // A slash belongs to a dimension key such as size.1/2. Only paint
+    // properties and compound colors accept an opacity suffix.
+    if (
+      slash > 0 &&
+      (grammar.tokenCategory(property) === 'color' ||
+        shadowRecipeProperties.has(property) ||
+        property === 'backgroundImage')
+    ) {
       const amount = +raw.slice(slash + 1)
       if (amount % 1 === 0 && amount >= 0 && amount <= 100) {
         name = raw.slice(0, slash)
@@ -101,7 +109,12 @@ export function createConfiguredValueResolver(grammar: ConfigRevisionState) {
       }
     }
 
-    const safeArea = grammar.safeAreaVariable(name)
+    const safeArea =
+      process.env.THESTRALUI_TARGET === 'native' && name.startsWith('safe-area-')
+        ? (state.context?.insets?.[
+            name.slice(10) as 'top' | 'bottom' | 'left' | 'right'
+          ] ?? grammar.safeAreaVariable(name))
+        : grammar.safeAreaVariable(name)
     if (safeArea !== undefined) {
       state.flatUsesSafeArea = true
       return safeArea
@@ -143,7 +156,12 @@ export function createConfiguredValueResolver(grammar: ConfigRevisionState) {
       fontProperty && state.context?.language
         ? getStyleFonts(state)
         : state.conf.fontsParsed
-    if (property === 'fontFamily') {
+    const explicit = qualifiedToken(tokens, lookupName)
+    if (explicit) {
+      // Explicit scale references also occur inside gradients and shadows.
+      // Keep the recipe's property from changing their category.
+      value = explicit
+    } else if (property === 'fontFamily') {
       value = fonts[lookupName]?.family
     } else {
       const fontKey =

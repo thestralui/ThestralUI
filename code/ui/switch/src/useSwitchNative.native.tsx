@@ -4,13 +4,75 @@ import {
   shouldRenderNativePlatform,
   View,
   useComposedRefs,
+  useEvent,
   resolveControl,
+  stylePropsView,
+  getVariableValue,
 } from '@thestralui/core'
 import { registerFocusable } from '@thestralui/focusable'
 import * as React from 'react'
-import { findNodeHandle, Switch as NativeSwitch } from 'react-native'
-import type { LayoutRectangle } from '@thestralui/react-native-types'
+import { findNodeHandle, StyleSheet, Switch as NativeSwitch } from 'react-native'
+import type {
+  LayoutRectangle,
+  SwitchChangeEvent,
+  ViewProps,
+  ViewStyle,
+} from '@thestralui/react-native-types'
 import type { UseSwitchNativeProps } from './types'
+
+// The Material bridge and label activations supply a value without an RN
+// Switch event. Give each dispatch its own event and cancellation state.
+function changeEvent(target: number, value: boolean): SwitchChangeEvent {
+  let prevented = false
+  let stopped = false
+  return {
+    nativeEvent: { target, value },
+    target,
+    currentTarget: target,
+    timeStamp: Date.now(),
+    type: 'change',
+    dispatchConfig: { registrationName: 'onChange' },
+    eventPhase: 2,
+    bubbles: false,
+    cancelable: true,
+    isTrusted: false,
+    get defaultPrevented() {
+      return prevented
+    },
+    preventDefault() {
+      prevented = true
+    },
+    isDefaultPrevented: () => prevented,
+    stopPropagation() {
+      stopped = true
+    },
+    isPropagationStopped: () => stopped,
+    persist() {},
+  }
+}
+
+function nativePointerEvents(value: unknown): ViewProps['pointerEvents'] {
+  if (
+    value === 'none' ||
+    value === 'box-none' ||
+    value === 'box-only' ||
+    value === 'auto'
+  )
+    return value
+}
+
+function hostAttributes(props: object) {
+  const host: Record<string, unknown> = {}
+  for (const [name, value] of Object.entries(props)) {
+    if (
+      /^(accessibility|aria-|importantForAccessibility|accessible$|role$|focusable$|tabIndex$|nextFocus|nativeID$|on(Accessibility|MagicTap|Focus|Blur|Responder|StartShouldSetResponder|MoveShouldSetResponder|Touch|Pointer))/.test(
+        name
+      )
+    )
+      host[name] = value
+  }
+  return host as ViewProps
+}
 
 /**
  * native version - handles registerFocusable and renders NativeSwitch when appropriate
@@ -35,21 +97,43 @@ export function useSwitchNative(
 
   const composedRef = useComposedRefs(switchRef, props.ref)
 
+  const activate = useEvent((next: boolean) => {
+    if (disabled) return
+    if (nativeProps?.onChange) {
+      const target = findNodeHandle(switchRef.current)
+      if (target != null) nativeProps.onChange(changeEvent(target, next))
+    }
+    setChecked(next)
+    nativeProps?.onValueChange?.(next)
+  })
+  const activateLabel = useEvent(() => {
+    if (renderNative) activate(!checked)
+    else setChecked((value) => !value)
+  })
+
   React.useEffect(() => {
     if (!id) return
-    if (disabled) return
+    if (disabled || (renderNative && !switchRef.current)) return
 
-    return registerFocusable(id, {
-      focusAndSelect: () => {
-        setChecked((value) => !value)
-      },
-      focus: () => {},
-    })
-  }, [id, disabled, setChecked])
+    const control = {
+      activate: activateLabel,
+      focus: () => switchRef.current?.focus?.(),
+    }
+    return registerFocusable(id, control)
+  }, [id, disabled, renderNative, activateLabel])
 
   if (renderNative === 'android' || renderNative === 'ios') {
+    const root = props.rootProps
+    const layoutStyle: Record<string, unknown> = {}
+    for (const [name, value] of Object.entries(root ?? {})) {
+      if (name in stylePropsView && name !== 'pointerEvents')
+        layoutStyle[name] = getVariableValue(value)
+    }
     const { hitSlop, onLayout, ...switchProps } = {
+      ...hostAttributes(root ?? {}),
+      pointerEvents: nativePointerEvents(root?.pointerEvents),
       ...nativeProps,
+      style: [layoutStyle, root?.style, nativeProps?.style] as ViewStyle[],
       disabled,
       value: checked,
       onValueChange(next: boolean) {
@@ -85,15 +169,25 @@ export function useSwitchNative(
       setFrame(event.nativeEvent.layout)
       onLayout?.(event)
     }
+    const { transform, transformOrigin, pointerEvents } =
+      StyleSheet.flatten(switchProps.style) ?? {}
+    const events = switchProps.pointerEvents ?? pointerEvents
+    const acceptsTouches = events !== 'none' && events !== 'box-none'
     return (
       <>
-        {frame && !disabled && (!systemToggle || hitSlop != null) && (
+        {frame && acceptsTouches && !disabled && (!systemToggle || hitSlop != null) && (
           <View
             position="absolute"
             left={0}
             top={0}
-            x={frame.x - origin.x}
-            y={frame.y - origin.y}
+            style={{
+              transformOrigin,
+              transform: [
+                { translateX: frame.x - origin.x },
+                { translateY: frame.y - origin.y },
+                ...(Array.isArray(transform) ? transform : []),
+              ],
+            }}
             width={frame.width}
             height={frame.height}
             hitSlop={hitSlop}
@@ -105,22 +199,15 @@ export function useSwitchNative(
               const { x, y } = event.nativeEvent.layout
               if (origin.x !== x || origin.y !== y) setOrigin({ x, y })
             }}
-            onPress={(event) => {
-              const next = !switchProps.value
-              if (switchProps.onChange) {
-                const target = findNodeHandle(switchRef.current)
-                if (target != null) {
-                  switchProps.onChange({ ...event, nativeEvent: { target, value: next } })
-                }
-              }
-              switchProps.onValueChange?.(next)
-            }}
+            onPress={() => activate(!switchProps.value)}
           />
         )}
         {systemToggle ? (
           <ControlInput
             key={id}
             component="Switch"
+            hostProps={hostAttributes(switchProps)}
+            pointerEvents={switchProps.pointerEvents}
             ref={composedRef}
             disabled={disabled}
             value={!!switchProps.value}
@@ -129,15 +216,7 @@ export function useSwitchNative(
             label={switchProps['aria-label'] ?? switchProps.accessibilityLabel}
             testID={switchProps.testID}
             style={switchProps.style}
-            onChange={(value) => {
-              const next = value === true || value === 'true'
-              if (switchProps.onChange) {
-                const target = findNodeHandle(switchRef.current)
-                if (target != null)
-                  switchProps.onChange({ nativeEvent: { target, value: next } } as any)
-              }
-              switchProps.onValueChange?.(next)
-            }}
+            onChange={(value) => activate(value === true || value === 'true')}
           />
         ) : (
           <NativeSwitch

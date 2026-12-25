@@ -64,7 +64,7 @@ npm install @thestralui/native
 | [Keyboard Controller](#keyboard-controller)   | `react-native-keyboard-controller`  | Sheets that track the keyboard frame by frame            |
 | [Safe Area](#safe-area)                       | `react-native-safe-area-context`    | The `safe` style value and safe area aware sheets        |
 | [Menus](#menus)                               | `@expo/ui` or `zeego`               | Platform menus and context menus                         |
-| [Toast](#toast)                               | `burnt`                             | System toasts and indicators                             |
+| [Toast](#toast)                               | `burnt` (iOS only)                             | System toasts and indicators                             |
 
 A typical entry file with several integrations looks like this:
 
@@ -253,8 +253,12 @@ See [Menu](/docs/components/menu) and [ContextMenu](/docs/components/context-men
 
 ### Toast
 
-With `burnt`, toasts use the system UI: SPIndicator on iOS, `ToastAndroid` on
-Android, and the Notification API on web.
+On Android, a title alone uses a system Toast. An action, description or loading
+state uses a Material Snackbar. Android does not require Burnt. Web uses the
+Notification API.
+
+On iOS, install and configure `burnt` for transient notices. A system alert
+presents messages with actions.
 
 ```bash
 npm install burnt
@@ -265,7 +269,7 @@ import '@thestralui/native/setup-burnt'
 ```
 
 ```tsx
-<Toast.Provider native>{/* your app */}</Toast.Provider>
+<Toast native>{/* your app */}</Toast>
 ```
 
 See [Toast](/docs/components/toast).

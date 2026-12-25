@@ -8,3 +8,6 @@ export function useFieldText(
 ) {
   return { text: label ?? authored, onTextLayout }
 }
+
+// Web uses the Field.Error live region.
+export function useErrorAnnouncement(_message?: string) {}

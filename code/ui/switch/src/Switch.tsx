@@ -51,11 +51,17 @@ export function createSwitch(createProps: {
    */
   activeTheme?: ThemeProps['name']
 }) {
-  const Frame = (createProps.Frame ?? SwitchFrame) as typeof SwitchFrame
-  const Thumb = (createProps.Thumb ?? SwitchThumbFrame) as typeof SwitchThumbFrame
-
-  if (Frame.staticConfig) Frame.staticConfig.context = SwitchStyledContext
-  if (Thumb.staticConfig) Thumb.staticConfig.context = SwitchStyledContext
+  const frame = (createProps.Frame ?? SwitchFrame) as typeof SwitchFrame
+  const thumb = (createProps.Thumb ?? SwitchThumbFrame) as typeof SwitchThumbFrame
+  // A custom styled component may also be used outside this switch.
+  const Frame =
+    frame.staticConfig && frame.staticConfig.context !== SwitchStyledContext
+      ? styled(frame, { context: SwitchStyledContext })
+      : frame
+  const Thumb =
+    thumb.staticConfig && thumb.staticConfig.context !== SwitchStyledContext
+      ? styled(thumb, { context: SwitchStyledContext })
+      : thumb
 
   const SwitchThumbComponent = createStyledHOC(
     Thumb.staticConfig ? Thumb : SwitchThumbFrame,
@@ -76,7 +82,7 @@ export function createSwitch(createProps: {
       const [thumbWidth, setThumbWidth] = React.useState(
         typeof initialWidth === 'number' ? initialWidth : 0
       )
-      const distance = (frameWidth - thumbWidth) * (styledContext.rtl ? -1 : 1)
+      const distance = Math.max(0, frameWidth - thumbWidth) * (styledContext.rtl ? -1 : 1)
       const x = initialChecked ? (active ? 0 : -distance) : active ? distance : 0
 
       return (
@@ -103,7 +109,8 @@ export function createSwitch(createProps: {
   const SwitchComponent = createStyledHOC(
     Frame.staticConfig ? Frame : SwitchFrame,
     function Switch(propsIn: SwitchExtraProps & SwitchSharedProps, forwardedRef) {
-      const _props: SwitchProps = propsIn
+      const _props: SwitchProps & { onLayout?: (event: LayoutChangeEvent) => void } =
+        propsIn
       const {
         native,
         nativeProps,
@@ -112,7 +119,7 @@ export function createSwitch(createProps: {
         defaultChecked,
         onCheckedChange,
         activeStyle,
-        activeTheme,
+        activeTheme = createProps.activeTheme,
         ...props
       } = _props
       const disabled =
@@ -121,6 +128,7 @@ export function createSwitch(createProps: {
         props.accessibilityState?.disabled ||
         props['aria-disabled'] === true
       const [checked, setChecked] = useControllableState({
+        notifyOnEdit: true,
         prop: checkedProp,
         defaultProp: defaultChecked || false,
         onChange: onCheckedChange,
@@ -140,6 +148,7 @@ export function createSwitch(createProps: {
         forwardedRef
       )
       const nativeOptions = {
+        rootProps: props,
         ref: forwardedRef,
         id: props.id,
         hasNativeOverrides: nativeProps != null,
@@ -157,6 +166,9 @@ export function createSwitch(createProps: {
                   props['aria-labelledby'] ?? props.accessibilityLabelledBy,
                 hitSlop: props.hitSlop ?? undefined,
                 ...nativeProps,
+                onLayout: composeEventHandlers(props.onLayout, nativeProps?.onLayout, {
+                  checkDefaultPrevented: false,
+                }),
               }
             : nativeProps,
         checked,
@@ -202,7 +214,7 @@ export function createSwitch(createProps: {
               // the track and the thumb swap onto one theme while checked, so
               // the fill and the knob move together. the key stays present with
               // a null value so toggling never re-parents the frame.
-              theme={checked ? (activeTheme ?? createProps.activeTheme ?? null) : null}
+              theme={checked ? (activeTheme ?? null) : null}
               {...(isWeb && { type: 'button' })}
               direction={direction}
               size={size}
@@ -211,9 +223,18 @@ export function createSwitch(createProps: {
               disabled={disabled}
               {...(checked && activeStyle)}
             >
-              <View ref={measureRef} alignSelf="stretch" flex={1} onLayout={handleLayout}>
-                {props.children}
-              </View>
+              {props.asChild ? (
+                props.children
+              ) : (
+                <View
+                  ref={measureRef}
+                  alignSelf="stretch"
+                  flex={1}
+                  onLayout={handleLayout}
+                >
+                  {props.children}
+                </View>
+              )}
             </Frame>
           </SwitchStyledContext.Provider>
 

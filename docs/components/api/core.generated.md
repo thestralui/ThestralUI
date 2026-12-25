@@ -5,12 +5,15 @@
 | Property | Type |
 | --- | --- |
 | `accessibilityLabel?` | `string \| undefined` |
+| `accessibilityValue?` | `string \| undefined` |
 | `allowDeselect?` | `boolean \| undefined` |
 | `direction?` | `"ltr" \| "rtl" \| undefined` |
 | `disabled?` | `boolean \| undefined` |
 | `fullWidth?` | `boolean \| undefined` |
+| `hostProps?` | `ViewProps \| undefined` |
 | `label?` | `string \| undefined` |
 | `labelledBy?` | `string \| undefined` |
+| `layoutProps?` | `object \| undefined` |
 | `max?` | `number \| undefined` |
 | `min?` | `number \| undefined` |
 | `minStepsBetweenThumbs?` | `number \| undefined` |
@@ -20,7 +23,7 @@
 | `options?` | `readonly InputOption[] \| undefined` |
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
 | `placeholder?` | `string \| undefined` |
-| `pointerEvents?` | `"none" \| undefined` |
+| `pointerEvents?` | `"none" \| "auto" \| "box-none" \| "box-only" \| undefined` |
 | `ref?` | `Ref<any> \| undefined` |
 | `step?` | `number \| undefined` |
 | `style?` | `unknown` |

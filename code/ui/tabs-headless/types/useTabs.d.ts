@@ -51,14 +51,18 @@ export declare function useTabsList(props: UseTabsListProps): {
         'aria-orientation': TabsOrientation;
         'aria-disabled': true | undefined;
         'data-orientation': TabsOrientation;
+        pointerEvents?: "none" | undefined;
         'data-disabled': "" | undefined;
     };
 };
-/** the fields the primary-pointer check reads off a web press event */
+/** Pointer and cancellation fields used by headless tab handlers. */
 export type TabPressEvent = {
     nativeEvent?: unknown;
     button?: number;
     ctrlKey?: boolean;
+    defaultPrevented?: boolean;
+    isDefaultPrevented?: () => boolean;
+    isCanceled?: boolean;
 };
 export interface UseTabProps {
     baseId: string;
@@ -91,7 +95,7 @@ export declare function useTab(props: UseTabProps): {
         onKeyDown?: ((event: React.KeyboardEvent | {
             nativeEvent: unknown;
         }) => void) | undefined;
-        onFocus?: (() => void) | undefined;
+        onFocus?: ((event?: unknown) => void) | undefined;
     };
 };
 export interface UseTabContentProps {

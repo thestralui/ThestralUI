@@ -29,6 +29,7 @@ export const LabelFrame = /* @__PURE__ */ styled(SizableText, {
   render: 'label',
   backgroundColor: 'transparent',
   display: 'flex',
+  ...(!isWeb && { minWidth: 0, flexShrink: 1 }),
   alignItems: 'center',
   userSelect: 'none',
   cursor: 'default',
@@ -39,12 +40,39 @@ export type LabelProps = GetProps<typeof LabelFrame> & {
 }
 
 export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, outerRef) {
-  const { htmlFor, id: idProp, ...labelProps } = props
+  const { htmlFor: explicitTarget, id: idProp, ...labelProps } = props
   const controlRef = React.useRef<HTMLElement | null>(null)
   const ref = React.useRef<any>(null)
   const composedRefs = useComposedRefs(outerRef, ref)
   const backupId = React.useId()
-  const id = idProp ?? backupId
+  const externalId = idProp ?? (!isWeb ? props.nativeID : undefined)
+  const id = externalId ?? backupId
+  let htmlFor = explicitTarget
+  // Native hosts do not associate a label with its nested control.
+  // Only the first labelable child owns the implicit association.
+  if (!isWeb && !htmlFor && typeof props.children === 'object') {
+    const visit = (children: React.ReactNode): React.ReactNode =>
+      React.Children.map(children, (child) => {
+        if (
+          htmlFor ||
+          !React.isValidElement<{ id?: string; children?: React.ReactNode }>(child)
+        )
+          return child
+        if (child.type === React.Fragment)
+          return React.cloneElement(child, {}, visit(child.props.children))
+        const type = child.type as { staticConfig?: { displayName?: string } }
+        const name = type.staticConfig?.displayName
+        if (
+          !name ||
+          !['Checkbox', 'Switch', 'Input', 'TextArea', 'RadioGroupItem'].includes(name)
+        )
+          return child
+        htmlFor = child.props.id ?? backupId + '-control'
+        return child.props.id ? child : React.cloneElement(child, { id: htmlFor })
+      })
+    const children = visit(props.children)
+    if (htmlFor) labelProps.children = children
+  }
   const [rendered, setRendered] = React.useState<{
     children: React.ReactNode
     text: string
@@ -60,6 +88,10 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
   useIsomorphicLayoutEffect(() => {
     if (!isWeb && htmlFor && caption) return registerNativeControlLabel(htmlFor, caption)
   }, [htmlFor, caption])
+  useIsomorphicLayoutEffect(() => {
+    if (!isWeb && externalId && caption)
+      return registerNativeControlLabel('aria-labelledby:' + externalId, caption)
+  }, [externalId, caption])
 
   useIsomorphicLayoutEffect(() => {
     if (!isWeb || !htmlFor) return
@@ -106,12 +138,13 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
   return (
     <LabelProvider id={id} controlRef={controlRef}>
       <LabelFrame
+        key={isWeb ? undefined : htmlFor}
         id={id}
         // @ts-ignore
         htmlFor={htmlFor}
         {...labelProps}
         {...(!isWeb &&
-          htmlFor &&
+          (htmlFor || externalId) &&
           typeof props.children !== 'string' &&
           typeof props.children !== 'number' && {
             onTextLayout: (event) => {
@@ -128,32 +161,40 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
             },
           })}
         ref={composedRefs as any}
-        onMouseDown={(event) => {
-          props.onMouseDown?.(event)
-          // prevent text selection when double clicking label
-          if (!event.defaultPrevented && event.detail > 1) {
-            event.preventDefault()
-          }
-        }}
-        onPress={(event) => {
-          props.onPress?.(event)
+        onMouseDown={
+          isWeb
+            ? (event) => {
+                props.onMouseDown?.(event)
+                // prevent text selection when double clicking label
+                if (!event.defaultPrevented && event.detail > 1) {
+                  event.preventDefault()
+                }
+              }
+            : props.onMouseDown
+        }
+        onPress={
+          isWeb || htmlFor || props.onPress
+            ? (event) => {
+                props.onPress?.(event)
 
-          if (isWeb) {
-            const control = controlRef.current
-            if (
-              control?.isConnected &&
-              !htmlFor &&
-              !event.defaultPrevented &&
-              event.isTrusted === true &&
-              !control.contains(event.target as unknown as Node)
-            ) {
-              control.click()
-              control.focus()
-            }
-          } else if (htmlFor && !event.defaultPrevented) {
-            focusFocusable(htmlFor)
-          }
-        }}
+                if (isWeb) {
+                  const control = controlRef.current
+                  if (
+                    control?.isConnected &&
+                    !htmlFor &&
+                    !event.defaultPrevented &&
+                    event.isTrusted === true &&
+                    !control.contains(event.target as unknown as Node)
+                  ) {
+                    control.click()
+                    control.focus()
+                  }
+                } else if (htmlFor && !event.defaultPrevented) {
+                  focusFocusable(htmlFor)
+                }
+              }
+            : undefined
+        }
       />
     </LabelProvider>
   )

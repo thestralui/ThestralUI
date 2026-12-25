@@ -1,19 +1,9 @@
-import { createElement, memo, type ComponentType, type ReactNode } from 'react'
+import { createElement, memo, type ComponentType } from 'react'
 import * as Native from 'react-native'
 
 export * from '@thestralui/react-native-use-responder-events'
-export { usePressEvents } from '@thestralui/react-native-use-pressable'
-import {
-  Text as BaseText,
-  View as BaseView,
-  type TextProps,
-  type ViewProps,
-  type ThestralUIComponent,
-  type TextNonStyleProps,
-  type TextStylePropsBase,
-  type StackNonStyleProps,
-  type StackStyleBase,
-} from '@thestralui/web'
+import { getResponderConfigIfDefined } from '@thestralui/react-native-use-responder-events'
+export { View, Text } from './Hosts'
 export {
   Animated,
   Dimensions,
@@ -24,24 +14,6 @@ export {
 } from 'react-native'
 export type { DisplayMetrics } from './Dimensions'
 
-type WithChildren<Props> = Omit<Props, 'children'> & { children?: ReactNode }
-
-export type View = BaseView
-export const View: ThestralUIComponent<
-  WithChildren<ViewProps>,
-  View,
-  WithChildren<StackNonStyleProps>,
-  StackStyleBase
-> = BaseView
-
-export type Text = BaseText
-export const Text: ThestralUIComponent<
-  WithChildren<TextProps>,
-  Text,
-  WithChildren<TextNonStyleProps>,
-  TextStylePropsBase
-> = BaseText
-
 export type PressResponderConfig = Pick<
   Native.PressabilityConfig,
   'cancelable' | 'disabled' | 'delayLongPress' | 'onLongPress' | 'onPress' | 'onPressMove'
@@ -51,6 +23,45 @@ export type PressResponderConfig = Pick<
   onPressStart?: Native.PressabilityConfig['onPressIn']
   onPressEnd?: Native.PressabilityConfig['onPressOut']
   onPressChange?: (active: boolean) => void
+}
+
+// React Native registers responder callbacks on the host during commit.
+// Return the host props instead of installing browser document listeners.
+export function useResponderEvents(
+  _hostRef: unknown,
+  config: Native.GestureResponderHandlers = {}
+) {
+  return getResponderConfigIfDefined(
+    config as Parameters<typeof getResponderConfigIfDefined>[0]
+  ) as Native.GestureResponderHandlers
+}
+
+export function usePressEvents(_hostRef: unknown, config: PressResponderConfig = {}) {
+  const {
+    delayPressStart,
+    delayPressEnd,
+    onPressStart,
+    onPressEnd,
+    onPressChange,
+    ...rest
+  } = config
+  const usePressability: typeof Native.usePressability =
+    Native.usePressability ??
+    (Native as { default?: typeof Native }).default?.usePressability ??
+    require('react-native/Libraries/Pressability/usePressability').default
+  return usePressability({
+    ...rest,
+    delayPressIn: delayPressStart,
+    delayPressOut: delayPressEnd,
+    onPressIn(event) {
+      onPressStart?.(event)
+      onPressChange?.(true)
+    },
+    onPressOut(event) {
+      onPressEnd?.(event)
+      onPressChange?.(false)
+    },
+  })
 }
 
 // Preserve the callable compatibility export. Only the gesture factory

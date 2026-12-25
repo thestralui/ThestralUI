@@ -32,6 +32,7 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
+    "@thestralui/core": "workspace:*",
     "@thestralui/web": "workspace:*"
   },
   "devDependencies": {

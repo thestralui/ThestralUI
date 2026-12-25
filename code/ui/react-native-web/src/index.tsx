@@ -1,7 +1,24 @@
 export * from '@thestralui/react-native-use-responder-events'
-export * from '@thestralui/react-native-use-pressable'
-export { View, Text } from '@thestralui/web'
-import { View, Text } from '@thestralui/web'
+export { usePressEvents } from '@thestralui/react-native-use-pressable'
+export { View, Text } from './Hosts'
+import { View, Text } from './Hosts'
+import type { SyntheticEvent } from 'react'
+
+type PressHandler = (event: SyntheticEvent<HTMLElement>) => void
+
+export type PressResponderConfig = {
+  cancelable?: boolean | null
+  disabled?: boolean | null
+  delayLongPress?: number | null
+  delayPressStart?: number | null
+  delayPressEnd?: number | null
+  onPress?: PressHandler
+  onLongPress?: PressHandler
+  onPressMove?: PressHandler
+  onPressStart?: PressHandler
+  onPressEnd?: PressHandler
+  onPressChange?: (active: boolean) => void
+}
 
 export * from './Dimensions'
 

@@ -80,6 +80,21 @@ test('a fixed rectangle paints its diagonal before the first Android layout', as
       colors={['red', 'blue']}
     />
   )
+  expect(paint()).toContain('135deg')
+})
+
+test('a fixed rectangle paints its diagonal before the first Android layout from an explicit corner', async () => {
+  const { paint } = nativeGradient()
+  await mount(
+    <LinearGradient
+      key="fixed"
+      width={200}
+      height={100}
+      start={[0, 0]}
+      end={[1, 1]}
+      colors={['red', 'blue']}
+    />
+  )
   expect(paint()).toContain('116.565')
 })
 

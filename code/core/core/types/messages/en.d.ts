@@ -1,8 +1,11 @@
 declare const _default: {
     'menu.open': string;
+    'menu.loading': string;
+    'menu.error': string;
     'menu.copy': string;
     'menu.label': string;
     'menu.close': string;
+    'anchor.error': string;
     'dialog.close': string;
     'alertDialog.action': string;
     'alertDialog.destructive': string;
@@ -18,6 +21,9 @@ declare const _default: {
     'skeleton.loading': string;
     'toast.shortcut': string;
     'toast.alt': string;
+    'checkbox.checked': string;
+    'checkbox.unchecked': string;
+    'checkbox.mixed': string;
     'select.valueSeparator': string;
     'popover.close': string;
     'sheet.close': string;

@@ -1,0 +1,1 @@
+import './TypeScale.native.test'

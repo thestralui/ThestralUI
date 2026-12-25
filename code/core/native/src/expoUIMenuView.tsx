@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react'
 import React from 'react'
+import { resolveMenuAsset } from './resolveMenuAsset'
 
 import type { ExpoMenuAction, ExpoMenuViewProps } from './expoUIMenuAdapter'
 
@@ -16,9 +17,12 @@ import type { ExpoMenuAction, ExpoMenuViewProps } from './expoUIMenuAdapter'
 
 type SwiftUIModule = {
   Button: ComponentType<any>
+  Image?: ComponentType<any>
+  Label?: ComponentType<any>
   ContextMenu: ComponentType<any> & {
     Trigger: ComponentType<any>
     Items: ComponentType<any>
+    Preview?: ComponentType<any>
   }
   Host: ComponentType<any>
   Menu: ComponentType<any>
@@ -29,6 +33,11 @@ type SwiftUIModule = {
 
 type SwiftUIModifiersModule = {
   disabled: (value: boolean) => unknown
+  accessibilityHidden?: (hidden: boolean) => unknown
+  imageScale?: (scale: string) => unknown
+  font?: (props: { weight: string }) => unknown
+  foregroundStyle?: (color: string) => unknown
+  menuActionDismissBehavior?: (value: 'disabled') => unknown
 }
 
 export function createExpoUIMenuView({
@@ -48,7 +57,44 @@ export function createExpoUIMenuView({
     const { subactions, displayInline, state, attributes, image, title } = action
     const systemImage = typeof image === 'string' ? image : undefined
 
-    const itemModifiers = attributes?.disabled ? [modifiers.disabled(true)] : undefined
+    const { Image: SwiftUIImage, Label } = swiftUI
+    // SwiftUI.Label provides the spoken title. Do not read its icon twice.
+    const decoration =
+      title && modifiers.accessibilityHidden ? [modifiers.accessibilityHidden(true)] : []
+    const source = typeof image === 'number' ? resolveMenuAsset(image) : image
+    const uri =
+      source && typeof source === 'object' && 'uri' in source ? source.uri : undefined
+    // SwiftUI.Image.uiImage synchronously reads a local file. Never send
+    // a network URL to that loader.
+    const icon =
+      SwiftUIImage && typeof uri === 'string' && uri.startsWith('file://') ? (
+        <SwiftUIImage uiImage={uri} modifiers={decoration} />
+      ) : undefined
+    const symbol = action.symbol
+    const treatments: unknown[] = []
+    if (symbol?.scale && modifiers.imageScale)
+      treatments.push(modifiers.imageScale(symbol.scale))
+    if (symbol?.weight && modifiers.font)
+      treatments.push(modifiers.font({ weight: symbol.weight }))
+    const tint = symbol?.hierarchicalColor ?? symbol?.paletteColors?.[0]
+    if (tint && modifiers.foregroundStyle)
+      treatments.push(modifiers.foregroundStyle(tint))
+    const symbolIcon =
+      symbol && SwiftUIImage ? (
+        <SwiftUIImage
+          systemName={symbol.name}
+          modifiers={[...decoration, ...treatments]}
+        />
+      ) : undefined
+    const customLabel =
+      (icon || symbolIcon) && Label ? (
+        <Label title={title} icon={icon ?? symbolIcon} />
+      ) : undefined
+    const effects: unknown[] = []
+    if (attributes?.disabled) effects.push(modifiers.disabled(true))
+    if (action.preventCloseOnSelect && modifiers.menuActionDismissBehavior)
+      effects.push(modifiers.menuActionDismissBehavior('disabled'))
+    const itemModifiers = effects.length ? effects : undefined
     if (subactions && subactions.length > 0) {
       const children = subactions.map((sub) => renderAction(sub, onPressAction))
       if (displayInline) {
@@ -61,7 +107,7 @@ export function createExpoUIMenuView({
       return (
         <Menu
           key={action.id}
-          label={title}
+          label={customLabel ?? title}
           systemImage={systemImage}
           modifiers={itemModifiers}
         >
@@ -72,36 +118,44 @@ export function createExpoUIMenuView({
 
     const fire = () => onPressAction?.({ nativeEvent: { event: action.id } })
 
-    if (state === 'on' || state === 'off') {
+    if (!attributes?.destructive && (state === 'on' || state === 'off')) {
       return (
         <Toggle
           key={action.id}
-          label={title}
+          label={customLabel ? undefined : title}
           systemImage={systemImage}
           isOn={state === 'on'}
           onIsOnChange={fire}
           modifiers={itemModifiers}
-        />
+        >
+          {customLabel}
+        </Toggle>
       )
     }
 
     return (
       <Button
         key={action.id}
-        label={title}
-        systemImage={systemImage}
+        label={customLabel ? undefined : title}
+        systemImage={
+          state === 'mixed' ? 'minus' : state === 'on' ? 'checkmark' : systemImage
+        }
         role={attributes?.destructive ? 'destructive' : undefined}
         modifiers={itemModifiers}
         onPress={fire}
-      />
+      >
+        {customLabel}
+      </Button>
     )
   }
 
   return function ExpoUIMenuView({
+    colorScheme,
     actions,
     onPressAction,
     shouldOpenOnLongPress,
     title,
+    preview,
     children,
   }: ExpoMenuViewProps) {
     const items = actions.map((action) => renderAction(action, onPressAction))
@@ -114,11 +168,18 @@ export function createExpoUIMenuView({
       </RNHostView>
     )
     return (
-      <Host ignoreSafeArea="all">
+      <Host ignoreSafeArea="all" colorScheme={colorScheme}>
         {shouldOpenOnLongPress ? (
           <ContextMenu>
             <ContextMenu.Trigger>{trigger}</ContextMenu.Trigger>
             <ContextMenu.Items>{body}</ContextMenu.Items>
+            {preview && ContextMenu.Preview && (
+              <ContextMenu.Preview>
+                <RNHostView matchContents>
+                  <>{preview}</>
+                </RNHostView>
+              </ContextMenu.Preview>
+            )}
           </ContextMenu>
         ) : (
           <Menu label={trigger}>{body}</Menu>

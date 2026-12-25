@@ -25,10 +25,13 @@ const Host = nativeControlView('Tooltip')
 function Content(_props: Parts) {
   return null
 }
+function Decoration() {
+  return null
+}
 function Trigger({ scope, children, 'aria-label': label, testID }: Parts) {
   const { hint, mode } = Hint.useStyledContext(scope)
   const native = mode === 'native'
-  const text = (native && hint) || label || hint
+  const text = hint || label
   if (process.env.NODE_ENV !== 'production' && native && !text) {
     console.warn(
       '[ThestralUI] Tooltip native needs text content or an aria-label. Keeping the trigger without a popup.'
@@ -38,13 +41,39 @@ function Trigger({ scope, children, 'aria-label': label, testID }: Parts) {
     return Children.map(content, (child) => {
       if (typeof child === 'string' || typeof child === 'number')
         return <Text accessibilityHint={text || undefined}>{child}</Text>
-      if (!isValidElement<{ children?: ReactNode; accessibilityHint?: string }>(child))
+      if (
+        !isValidElement<{
+          children?: ReactNode
+          accessibilityHint?: string
+          accessibilityLabel?: string
+          'aria-label'?: string
+        }>(child)
+      )
         return child
-      if (child.type === Fragment)
+      const props = child.props as {
+        accessible?: boolean
+        role?: string
+        accessibilityRole?: string
+        onPress?: unknown
+      }
+      if (
+        child.type === Fragment ||
+        (child.props.children &&
+          !props.accessible &&
+          !props.role &&
+          !props.accessibilityRole &&
+          !props.onPress &&
+          !child.props['aria-label'] &&
+          !child.props.accessibilityLabel &&
+          Children.toArray(child.props.children).every((part) => isValidElement(part)))
+      )
         return cloneElement(child, undefined, withHint(child.props.children))
       return text
         ? cloneElement(child, {
             accessibilityHint: child.props.accessibilityHint ?? text,
+            ...(label &&
+              !child.props['aria-label'] &&
+              !child.props.accessibilityLabel && { 'aria-label': label }),
           })
         : child
     })
@@ -100,7 +129,14 @@ function Root(props: TooltipProps & { contentProps?: object; size?: number }) {
           !text ||
           Object.keys(child.props).some((name) => name !== 'children' && name !== 'scope')
         hint = text ?? controlText(child.props.children)
-      }
+      } else if (
+        child.type !== Root &&
+        child.type !== Trigger &&
+        child.type !== Content &&
+        child.type !== Decoration &&
+        child.props.children
+      )
+        read(child.props.children)
     })
   }
   read(children)
@@ -141,6 +177,6 @@ export const Tooltip = withStaticProperties(Root, {
   Anchor: TooltipGroup,
   Trigger,
   Content,
-  Arrow: Content,
-  Close: Content,
+  Arrow: Decoration,
+  Close: Decoration,
 })

@@ -1,0 +1,4 @@
+import type { ThestralUIInternalConfig } from '../types.js';
+export declare const ThemeConfigContext: import("react").Context<ThestralUIInternalConfig | null>;
+export declare function useThemeConfig(): ThestralUIInternalConfig;
+//# sourceMappingURL=ThemeConfigContext.d.ts.map

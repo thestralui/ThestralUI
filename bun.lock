@@ -1346,6 +1346,7 @@
       "devDependencies": {
         "@thestralui/build": "workspace:*",
         "react": "19.3.0",
+        "react-native": "0.88.0",
       },
       "peerDependencies": {
         "react": ">=19",
@@ -2722,6 +2723,7 @@
         "@thestralui/focus-scope": "workspace:*",
         "@thestralui/get-font-sized": "workspace:*",
         "@thestralui/helpers": "workspace:*",
+        "@thestralui/native": "workspace:*",
         "@thestralui/polyfill-dev": "workspace:*",
         "@thestralui/portal": "workspace:*",
         "@thestralui/remove-scroll": "workspace:*",
@@ -2950,6 +2952,7 @@
         "@thestralui/native": "workspace:*",
         "@thestralui/stacks": "workspace:*",
         "@thestralui/use-controllable-state": "workspace:*",
+        "@thestralui/use-direction": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -3201,8 +3204,10 @@
         "@thestralui/constants": "workspace:*",
         "@thestralui/core": "workspace:*",
         "@thestralui/floating": "workspace:*",
+        "@thestralui/native": "workspace:*",
         "@thestralui/start-transition": "workspace:*",
         "@thestralui/use-controllable-state": "workspace:*",
+        "@thestralui/use-direction": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -3355,6 +3360,7 @@
       "name": "@thestralui/scroll-view",
       "version": "4.0.0",
       "dependencies": {
+        "@thestralui/native": "workspace:*",
         "@thestralui/react-native-types": "workspace:*",
         "@thestralui/web": "workspace:*",
       },
@@ -3388,6 +3394,7 @@
         "@thestralui/native": "workspace:*",
         "@thestralui/portal": "workspace:*",
         "@thestralui/remove-scroll": "workspace:*",
+        "@thestralui/scroll-view": "workspace:*",
         "@thestralui/separator": "workspace:*",
         "@thestralui/sheet": "workspace:*",
         "@thestralui/stacks": "workspace:*",
@@ -3528,6 +3535,7 @@
       "name": "@thestralui/spacer",
       "version": "4.0.0",
       "dependencies": {
+        "@thestralui/core": "workspace:*",
         "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
@@ -3625,6 +3633,7 @@
         "@thestralui/react-native-types": "workspace:*",
         "@thestralui/roving-focus": "workspace:*",
         "@thestralui/tabs-headless": "workspace:*",
+        "@thestralui/text": "workspace:*",
         "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
@@ -3728,6 +3737,7 @@
         "@thestralui/radio-group": "workspace:*",
         "@thestralui/react-native-media-driver": "workspace:*",
         "@thestralui/react-native-types": "workspace:*",
+        "@thestralui/react-native-web": "workspace:*",
         "@thestralui/roving-focus": "workspace:*",
         "@thestralui/scroll-view": "workspace:*",
         "@thestralui/select": "workspace:*",
@@ -3786,6 +3796,7 @@
         "@thestralui/helpers-thestralui": "workspace:*",
         "@thestralui/native": "workspace:*",
         "@thestralui/portal": "workspace:*",
+        "@thestralui/scroll-view": "workspace:*",
         "@thestralui/stacks": "workspace:*",
         "@thestralui/text": "workspace:*",
       },

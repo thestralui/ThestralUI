@@ -14,9 +14,11 @@ import {
   themeUpdateStateKey,
   type ThemeUpdateLayerInfo,
 } from '../helpers/themeUpdateState'
-import { getConfig, getSetting } from '../config'
+import { getConfig } from '../config'
+import { ThemeConfigContext } from '../contexts/ThemeConfigContext'
 import { MISSING_THEME_MESSAGE } from '../constants/constants'
 import type {
+  ThestralUIInternalConfig,
   ThemeParsed,
   ThemeScope,
   ThemeState,
@@ -43,6 +45,10 @@ export { forceUpdateThemes } from './themeRegistry'
 const isProd = process.env.NODE_ENV === 'production'
 
 type ID = string
+
+type RuntimeSnapshot = ThemeState & { deopt?: boolean; config?: ThestralUIInternalConfig }
+export const isThemeDeoptimized = (state?: ThemeState) =>
+  !!(state as RuntimeSnapshot | undefined)?.deopt
 
 export const ThemeStateContext = createContext<ID | ThemeScope | ThemeState>('')
 // Compiled native hosts have no theme subscription. When React renders new
@@ -83,7 +89,10 @@ export const useThemeState = (
   'use no memo'
 
   const { disable } = props
-  const parentScope = useContext(ThemeStateContext)
+  const scopedConfig = useContext(ThemeConfigContext)
+  const config = scopedConfig ?? (isRoot && props.passThrough ? undefined : getConfig())
+  const outerScope = useContext(ThemeStateContext)
+  const parentScope = isRoot ? '' : outerScope
   const parentId = typeof parentScope === 'string' ? parentScope : parentScope.id
 
   if (!parentId && !isRoot) {
@@ -95,7 +104,7 @@ export const useThemeState = (
   }
 
   const id = useId()
-  const propsKey = `${props.passThrough ? '/' : ''}${props._outerTheme ? props._outerTheme + '/' : ''}${props.name || ''}${props.forceClassName || ''}${props._themeUpdate?.key || ''}`
+  const propsKey = `${props.deopt ? '!' : ''}${props.passThrough ? '/' : ''}${props._outerTheme ? props._outerTheme + '/' : ''}${props.name || ''}${props.forceClassName || ''}${props._themeUpdate?.key || ''}`
 
   const providesTheme = !disable && (cascadeOnChange || !!props.name)
   const ref = useRef<ThemeStateRef>(null as any)
@@ -114,7 +123,8 @@ export const useThemeState = (
   draft.isRoot = isRoot
   draft.keys = keys
   if (process.env.THESTRALUI_TARGET === 'native') draft.schemeKeys = schemeKeys
-  if (draft.parentId !== parentId) draft.state = undefined
+  if (draft.parentId !== parentId || draft.config !== config) draft.state = undefined
+  draft.config = config
   draft.parentId = parentId
   draft.parentScope = parentScope
   draft.providesTheme = providesTheme
@@ -158,7 +168,6 @@ export const useThemeState = (
             if (
               process.env.THESTRALUI_TARGET === 'native' &&
               !forced &&
-              !r.props.name &&
               r.props.nativeUpdate?.(next)
             ) {
               return
@@ -211,9 +220,14 @@ export const useThemeState = (
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useIsomorphicLayoutEffect(() => {
       if (disable) return
-      if (r.committedKey !== undefined && r.committedKey !== propsKey) scheduleUpdate(id)
+      if (
+        r.committedKey !== undefined &&
+        (r.committedKey !== propsKey || r.committedConfig !== config)
+      )
+        scheduleUpdate(id)
       r.committedKey = propsKey
-    }, [disable, id, r, propsKey])
+      r.committedConfig = config
+    }, [disable, id, r, propsKey, config])
   }
 
   if (disable) {
@@ -221,7 +235,7 @@ export const useThemeState = (
       getThemeProviderScope(parentScope)?.current || {
         id: '',
         name: 'light',
-        theme: getConfig().themes.light,
+        theme: config?.themes.light ?? {},
       }
     )
   }
@@ -236,6 +250,8 @@ export const useThemeState = (
 }
 
 type SnapshotRef = {
+  config?: ThestralUIInternalConfig
+  committedConfig?: ThestralUIInternalConfig
   scope?: ThemeScope
   providesTheme: boolean
   parentScope: ID | ThemeScope | ThemeState
@@ -244,7 +260,7 @@ type SnapshotRef = {
   committedKey?: string
   id: string
   parentId: string
-  props: UseThemeWithStateProps
+  props: UseThemeWithStateProps & { _needsStyleUpdate?: () => boolean }
   propsKey: string
   isRoot: boolean
   keys: MutableRefObject<Set<string> | null>
@@ -269,7 +285,8 @@ const shouldSubscribeToTheme = (r: ThemeStateRef, cascadeOnChange: boolean): boo
     cascadeOnChange ||
     hasThemeUpdatingProps(r.props) ||
     r.keys.current?.size ||
-    r.props.needsUpdate?.()
+    r.props.needsUpdate ||
+    r.props._needsStyleUpdate?.()
   )
 
 function cleanupThemeState(r: ThemeStateRef) {
@@ -288,10 +305,12 @@ const getSnapshotImpl = (r: SnapshotRef, pendingUpdate?: true | 'force'): ThemeS
   // useId values repeat across server renders; each hook owns its snapshot.
   let local = r.state
   const parentState = getThemeProviderScope(r.parentScope)?.current
+  const deopt = !!props.deopt || isThemeDeoptimized(parentState)
 
   if (local && !pendingUpdate) {
     if (
       parentState &&
+      isThemeDeoptimized(local) === deopt &&
       r.parentTheme === parentState.theme &&
       local.parentName === parentState.name &&
       local.rootScheme === parentState.rootScheme &&
@@ -306,9 +325,10 @@ const getSnapshotImpl = (r: SnapshotRef, pendingUpdate?: true | 'force'): ThemeS
     !optimizeForFirstRender &&
     process.env.THESTRALUI_TARGET === 'native' &&
     supportsDynamicColorIOS &&
-    getSetting('fastSchemeChange') &&
     local &&
     parentState &&
+    !deopt &&
+    r.config?.settings.fastSchemeChange &&
     local.scheme !== parentState.scheme &&
     getThemeBaseName(local.name) === getThemeBaseName(parentState.name)
 
@@ -329,28 +349,67 @@ const getSnapshotImpl = (r: SnapshotRef, pendingUpdate?: true | 'force'): ThemeS
       props.name === 'dark' ||
       props.name === null ||
       r.committedKey === undefined ||
-      (!canSkipForSchemeChange && (!!keys.current?.size || props.needsUpdate?.())))
+      (!canSkipForSchemeChange && (!!keys.current?.size || props._needsStyleUpdate?.())))
 
-  const [rerender, nextRaw] = getNextState(r, parentState, needsUpdate, pendingUpdate)
+  // Public subscription decisions must run even when another reason to
+  // render (tracked keys, an authored name, or first-render mode) is present.
+  // Style listeners are additive and forced refreshes always reconnect.
+  const requested = pendingUpdate === true ? props.needsUpdate?.() : undefined
+  const [rerender, nextRaw] = getNextState(
+    r,
+    parentState,
+    requested ?? needsUpdate,
+    pendingUpdate
+  )
 
   let next = nextRaw
   if (props._themeUpdate && nextRaw?.theme) {
     const parentTheme = parentState?.theme || nextRaw.theme
-    const merged = props._themeUpdate.getTheme(parentTheme, nextRaw.name, getConfig())
+    const merged = props._themeUpdate.getTheme(
+      parentTheme,
+      nextRaw.name,
+      r.config ?? getConfig()
+    )
     if (merged !== nextRaw.theme) {
       next = { ...nextRaw, theme: merged as ThemeParsed }
     }
   }
 
+  // A new inline layer can have a different identity but unchanged values
+  // for this reader. Keep the subscription snapshot current in that case.
+  const unchangedRead =
+    pendingUpdate === true &&
+    local &&
+    !optimizeForFirstRender &&
+    !r.providesTheme &&
+    !props.needsUpdate &&
+    !props._needsStyleUpdate &&
+    keys.current?.size &&
+    local.name === next.name &&
+    local.scheme === next.scheme &&
+    isThemeDeoptimized(local) === deopt &&
+    (next.theme?.[themeUpdateStateKey] || local.theme?.[themeUpdateStateKey]) &&
+    Array.from(keys.current).every(
+      (key) =>
+        Object.is(local!.theme[key]?.val, next.theme[key]?.val) &&
+        !schemeKeys?.current?.has(key)
+    )
+
   // The previous provider snapshot may still be visible through scope.current.
   // Publish a fresh object even when only its parent or layer changed.
-  if (!local || rerender || (!pendingUpdate && r.scope?.current === local)) {
+  if (
+    !local ||
+    (rerender && requested !== false && !unchangedRead) ||
+    (!pendingUpdate && r.scope?.current === local)
+  ) {
     local = { ...next }
     r.state = local
   } else if (next !== local) {
     Object.assign(local, next)
   }
   if (nextRaw === parentState && !props.passThrough) local.isNew = false
+  ;(local as RuntimeSnapshot).deopt = deopt
+  ;(local as RuntimeSnapshot).config = r.config
   local.id = id
   local.parentId = parentId
   r.parentTheme = parentState?.theme
@@ -389,10 +448,11 @@ const getNextState = (
     return [false, parentState || lastState || ({ name: '' } as any)]
   }
 
-  const themes = getConfig().themes
+  const themes = (r.config ?? getConfig()).themes
 
   const outer = props._outerTheme
-  const outerName = outer && getNewThemeName(parentState?.name, { name: outer }, true)
+  const outerName =
+    outer && getNewThemeName(parentState?.name, { name: outer }, true, themes)
   // explicit schemes pin even when resolution reuses the parent's theme name.
   const authoredName = props.name
   const name =
@@ -400,7 +460,8 @@ const getNextState = (
     getNewThemeName(
       outerName || parentState?.name,
       props,
-      pendingUpdate === 'force' || !!needsUpdate
+      pendingUpdate === 'force' || !!needsUpdate,
+      themes
     )
   const parentSchemeAuthored = !!parentState?.schemeAuthored
   const schemeAuthored = isRoot
@@ -429,6 +490,7 @@ const getNextState = (
     sameAsLast &&
     parentState &&
     resolvedName === parentState.name &&
+    isThemeDeoptimized(lastState) === isThemeDeoptimized(parentState) &&
     lastState.theme === parentState.theme &&
     lastState.rootScheme === parentState.rootScheme &&
     (process.env.THESTRALUI_TARGET === 'web' ||
@@ -446,11 +508,12 @@ const getNextState = (
   }
 
   if (!resolvedName) {
+    const first = Object.keys(themes)[0] ?? 'light'
     const next = lastState ??
       parentState ?? {
         id,
-        name: 'light',
-        theme: getConfig().themes.light,
+        name: first,
+        theme: themes[first] ?? {},
       }
 
     return [shouldRerender, (shouldRerender && parentState) || next]
@@ -515,11 +578,11 @@ function inheritThemeOverrides(
 export function getNewThemeName(
   parentName = '',
   props: UseThemeWithStateProps,
-  forceUpdate = false
+  forceUpdate = false,
+  themes: ThestralUIInternalConfig['themes'] = getConfig().themes
 ): string | null {
   const { name } = props
 
-  const themes = getConfig().themes
   if (themes !== cachedThemes) {
     themeNameCache.clear()
     cachedThemes = themes
@@ -548,7 +611,9 @@ export function resolveThemeName(
   let found: string | null = null
   if (!getScheme(name)) {
     let base = parentName
+    let scheme: 'light' | 'dark' | undefined
     while (base) {
+      if (themes[base]) scheme ??= getAuthoredThemeScheme(themes[base])
       const candidate = `${base}_${name}`
       if (candidate in themes) {
         found = candidate
@@ -556,6 +621,7 @@ export function resolveThemeName(
       }
       base = base.substring(0, base.lastIndexOf('_'))
     }
+    if (!found && scheme && scheme + '_' + name in themes) found = scheme + '_' + name
   }
   if (!found && name in themes) {
     const variant =

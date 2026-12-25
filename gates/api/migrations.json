@@ -11226,5 +11226,54 @@
     "to": "4.0.0",
     "change": "Narrowed type ./unstyled types TooltipContentProps",
     "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "@thestralui/image",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types createImage",
+    "note": "Pass every required prop of the component supplied to createImage, including any adapter-specific authentication or cache props. Derive wrapper props from React.ComponentProps<typeof AdaptedImage>. Only call static methods such as prefetch when the supplied component implements them. Use the standard Image export for its built-in loading methods."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types createImage",
+    "note": "Pass every required prop of the component supplied to createImage, including any adapter-specific authentication or cache props. Derive wrapper props from React.ComponentProps<typeof AdaptedImage>. Only call static methods such as prefetch when the supplied component implements them. Use the standard Image export for its built-in loading methods."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types createImage",
+    "note": "Pass every required prop of the component supplied to createImage, including any adapter-specific authentication or cache props. Derive wrapper props from React.ComponentProps<typeof AdaptedImage>. Only call static methods such as prefetch when the supplied component implements them. Use the standard Image export for its built-in loading methods."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./web types createImage",
+    "note": "Pass every required prop of the component supplied to createImage, including any adapter-specific authentication or cache props. Derive wrapper props from React.ComponentProps<typeof AdaptedImage>. Only call static methods such as prefetch when the supplied component implements them. Use the standard Image export for its built-in loading methods."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./native types createImage",
+    "note": "Pass every required prop of the component supplied to createImage, including any adapter-specific authentication or cache props. Derive wrapper props from React.ComponentProps<typeof AdaptedImage>. Only call static methods such as prefetch when the supplied component implements them. Use the standard Image export for its built-in loading methods."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./native-test types createImage",
+    "note": "Pass every required prop of the component supplied to createImage, including any adapter-specific authentication or cache props. Derive wrapper props from React.ComponentProps<typeof AdaptedImage>. Only call static methods such as prefetch when the supplied component implements them. Use the standard Image export for its built-in loading methods."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./unstyled types createImage",
+    "note": "Pass every required prop of the component supplied to createImage, including any adapter-specific authentication or cache props. Derive wrapper props from React.ComponentProps<typeof AdaptedImage>. Only call static methods such as prefetch when the supplied component implements them. Use the standard Image export for its built-in loading methods."
   }
 ]

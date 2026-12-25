@@ -1,6 +1,7 @@
 import { controlHost, nativeControlView } from '@thestralui/native'
 import { PortalProvider } from '@thestralui/portal'
 import {
+  View,
   getNativeCapabilities,
   resolveControl,
   nativeControlFailure,
@@ -190,6 +191,9 @@ export function MaterialSheet({
       nativeDismissal.current = null
     }
   }, [open, frameState, notifyDismiss])
+  const mixedFit =
+    snapPoints.length > 1 && snapPoints.some((point) => point.type === 'fit')
+  const [naturalHeight, setNaturalHeight] = useState<number>()
   const detents = useMemo(() => {
     if (snapPoints.length === 1 && snapPoints[0].type === 'fit')
       return 'fitToContents' as const
@@ -203,7 +207,9 @@ export function MaterialSheet({
           ? point.value / 100
           : point.type === 'height'
             ? point.value / Math.max(1, dialogHeight)
-            : 1
+            : naturalHeight === undefined
+              ? 1
+              : (naturalHeight + dragHandleHeight) / Math.max(1, dialogHeight)
       const value = Math.min(1, Math.max(0.01, fraction))
       if (index === position || !stops.has(value)) stops.set(value, index)
     })
@@ -227,7 +233,7 @@ export function MaterialSheet({
       sorted.splice(1, 1)
     }
     return sorted
-  }, [snapPoints, dialogHeight, position])
+  }, [snapPoints, dialogHeight, position, naturalHeight, dragHandleHeight])
   const fit = detents === 'fitToContents'
   // A fractional detent positions a window over the maximum Yoga frame. Bound
   // React content to the current detent, including the native grabber and bars,
@@ -250,7 +256,7 @@ export function MaterialSheet({
   // Screens hosts the editor in its own dialog. Its keyboard
   // can cover the content even when the activity did not resize. The native
   // measurement starts below the grabber and ends at the keyboard edge.
-  const avoidKeyboard = !fit && !!moveOnKeyboardChange
+  const avoidKeyboard = !!moveOnKeyboardChange
   const visibleContentHeight =
     avoidKeyboard && keyboardViewport > 0
       ? Math.min(detentHeight, keyboardViewport)
@@ -323,7 +329,10 @@ export function MaterialSheet({
             ? {
                 width: initialWidth,
                 paddingBottom: dragHandleHeight,
-                maxHeight: maxFitHeight,
+                maxHeight:
+                  avoidKeyboard && keyboardViewport > 0
+                    ? Math.min(maxFitHeight, keyboardViewport + dragHandleHeight)
+                    : maxFitHeight,
               }
             : // With no measured parent, a flex child gets zero height. Start at
               // the actual peek, then follow the host as the user drags it.
@@ -364,7 +373,18 @@ export function MaterialSheet({
           }
           style={{ position: 'absolute', width: 0, height: 0 }}
         />
-        <PortalProvider rootHostName={`sheet-${portalId}`}>{children}</PortalProvider>
+        <PortalProvider rootHostName={`sheet-${portalId}`}>
+          {mixedFit ? (
+            <View
+              flexShrink={0}
+              onLayout={(event) => setNaturalHeight(event.nativeEvent.layout.height)}
+            >
+              {children}
+            </View>
+          ) : (
+            children
+          )}
+        </PortalProvider>
       </SheetFrame>
     </Host>
   )

@@ -104,6 +104,7 @@ import { isThestralUIElement } from './isThestralUIElement'
 import { parseNativeStyle } from './parseNativeStyle'
 import { parseNativeTransform } from './parseNativeTransform'
 import { isRemValue, resolveRem } from './resolveRem'
+import { containsAction } from './getPressLabel'
 import { resolveNativeUnits } from './resolveNativeUnits'
 import { resolveVariableValue } from './resolveVariableValue'
 import { HOC_CLASSNAME_MARKER, skipProps } from './skipProps'
@@ -265,7 +266,7 @@ function contributeProp(
     flags,
     debug,
     ,
-    defaultProps,
+    ,
     driverAnimations,
     driverOutputStyle,
     elementType,
@@ -523,6 +524,14 @@ function contributeProp(
         const key = disableExpandShorthands
           ? authoredKey
           : shorthands[authoredKey] || authoredKey
+        if (
+          process.env.THESTRALUI_TARGET === 'native' &&
+          isText &&
+          (key === 'textOverflow' || key === 'userSelect')
+        ) {
+          contributeProp(pass, key, value)
+          continue
+        }
         const nativeFontSource =
           process.env.THESTRALUI_TARGET === 'native' && key === 'fontFamily'
             ? styleOriginalValues.get(style)?.fontFamily
@@ -573,15 +582,6 @@ function contributeProp(
     return
   }
 
-  // when asChild, skip default props - they shouldn't be passed down to children
-  if (defaultProps) {
-    // check both original key and expanded key (after shorthand expansion)
-    const defaultVal = defaultProps[keyOg] ?? defaultProps[keyInit]
-    if (defaultVal !== undefined && valInit === defaultVal) {
-      return
-    }
-  }
-
   if (!isProd && process.env.NODE_ENV === 'development') {
     if (
       !isValidStyleKey(keyInit, validStyles) &&
@@ -607,6 +607,21 @@ function contributeProp(
     }
   }
 
+  if (process.env.THESTRALUI_TARGET === 'native' && isText && keyInit === 'dir') {
+    if (valInit === 'ltr' || valInit === 'rtl' || valInit === 'auto')
+      contributeValue(styleState, 'writingDirection', valInit)
+    return
+  }
+  if (
+    process.env.THESTRALUI_TARGET === 'native' &&
+    isText &&
+    !isInput &&
+    keyInit === 'selectionColor'
+  ) {
+    if (!asChildExceptStyleLike && valInit != null)
+      viewProps.selectionColor = resolveValue(styleState, 'color', valInit)
+    return
+  }
   const isNativeInputColor =
     process.env.THESTRALUI_TARGET === 'native' &&
     isInput &&
@@ -665,34 +680,43 @@ function contributeProp(
       viewProps.accessibilityLiveRegion = valInit === 'off' ? 'none' : valInit
       return
     }
-    // These styles project to host props before the normal style cascade.
-    // Apply the same slot and condition filters here.
-    if (keyInit === 'userSelect' || keyInit === 'textOverflow') {
+    // Project text-only style clauses through the same active condition
+    // selection as native variants, including object-form conditions.
+    if (
+      isText &&
+      (keyInit === 'textOverflow' ||
+        keyInit === 'userSelect' ||
+        keyInit === 'numberOfLines')
+    ) {
+      if (asChildExceptStyleLike) return
       const parent = pass[passParentCursor] as Condition | null
-      if (
-        asChildExceptStyleLike ||
-        (parent &&
-          (!(parent[conditionValue] & conditionResolvedFlag) ||
-            !(parent[conditionValue] & 1)))
-      )
-        return
-    }
-    // only text has the native selectable prop. consume the authoring name on
-    // either host so a view never receives a text-only host attribute.
-    if (keyInit === 'userSelect') {
-      if (isText && valInit != null) viewProps.selectable = valInit !== 'none'
+      let active: unknown
+      let priority = -1
+      const choose = (value: unknown, cursor: unknown) => {
+        const score = cursor ? (cursor as Condition)[conditionValue] : 0
+        if (cursor && (!(score & conditionResolvedFlag) || !(score & 1))) return
+        if (score >= priority) {
+          active = value
+          priority = score
+        }
+      }
+      if (!walkConditionalValue(styleState, keyInit, valInit, parent, choose))
+        choose(valInit, parent)
+      if (active == null) return
+      if (keyInit === 'userSelect') {
+        viewProps.selectable = active !== 'none'
+      } else if (keyInit === 'numberOfLines') {
+        const limit = Number(active)
+        if (Number.isInteger(limit) && limit >= 0) viewProps.numberOfLines = limit
+      } else if (active === 'ellipsis') {
+        viewProps.numberOfLines ??= 1
+        viewProps.ellipsizeMode ??= 'tail'
+      }
       return
     }
+    if (keyInit === 'userSelect') return
     if (!isValidStyleKeyInit) {
-      if (keyInit === 'textOverflow') {
-        // map textOverflow="ellipsis" on Text to numberOfLines + ellipsizeMode.
-        // any other value (e.g. "clip") is a no-op on native (default behavior).
-        if (isText && valInit === 'ellipsis') {
-          viewProps.numberOfLines ??= 1
-          viewProps.ellipsizeMode ??= 'tail'
-        }
-        return
-      } else if (keyInit.startsWith('data-')) {
+      if (keyInit === 'textOverflow' || keyInit.startsWith('data-')) {
         return
       }
     }
@@ -941,7 +965,11 @@ function contributeProp(
     (process.env.THESTRALUI_TARGET === 'native' && isAndroid && keyInit === 'elevation')
   if (isHostStyleKey || isStyledContextProp) {
     if (process.env.THESTRALUI_TARGET === 'native' && valInit === 'unset') {
-      const expanded = expandStyle(keyInit, valInit, conf.settings.styleCompat || 'web')
+      const expanded = expandStyle(
+        keyInit,
+        valInit,
+        conf.settings.styleCompat || 'react-native'
+      )
       clearDirectStyle(styleState, keyInit)
       if (expanded) {
         for (let index = 0; index < expanded.length; index++) {
@@ -1160,7 +1188,6 @@ export const getSplitStyles: StyleSplitter = (
   const parentVariants = isHOC
     ? staticConfig.Component?.staticConfig?.variants
     : undefined
-  const defaultProps = asChild ? styleStaticConfig.defaultProps : undefined
   const asChildExceptStyleLike =
     asChild === 'except-style' || asChild === 'except-style-web'
   const stylePassFlags =
@@ -1190,7 +1217,7 @@ export const getSplitStyles: StyleSplitter = (
     stylePassFlags,
     debug,
     !isProd && process.env.NODE_ENV === 'development' ? parentStaticConfig : undefined,
-    defaultProps,
+    undefined,
     driverAnimations,
     driverOutputStyle,
     elementType,
@@ -1213,11 +1240,14 @@ export const getSplitStyles: StyleSplitter = (
     // position (so a later styled override of its outputs still wins), but the
     // caller's value becomes authoritative for that variant key: any DEFAULT
     // variant's nested re-assignment of it is suppressed in emitVariantStyle
+    const authored = (styleProps as SplitStyleProps & { authoredProps?: object })
+      .authoredProps
     let callerKeys: Set<string> | undefined
     for (const key in baseVariantProps) {
       if (
         Object.hasOwn(processedProps, key) &&
-        processedProps[key] !== baseVariantProps[key]
+        (processedProps[key] !== baseVariantProps[key] ||
+          (authored && Object.hasOwn(authored, key)))
       ) {
         ;(callerKeys ||= new Set()).add(key)
       }
@@ -1244,6 +1274,18 @@ export const getSplitStyles: StyleSplitter = (
       ) {
         styleState.fontFamily = baseValue
       }
+      // Font-aware variants run before the call-site style pass. Resolve
+      // their metrics against the authored family from the outset.
+      if (
+        process.env.THESTRALUI_TARGET === 'native' &&
+        isText &&
+        baseVariantProps &&
+        Object.hasOwn(baseVariantProps, key) &&
+        typeof processedProps.fontFamily === 'string'
+      ) {
+        const family = processedProps.fontFamily.replace(/^\$/, '')
+        if (Object.hasOwn(conf.fontsParsed, family)) styleState.fontFamily = family
+      }
       const piece = styleStaticConfig.baseStylePieces?.[key]
       if (piece && canGenerateCSS && styleState.flatShouldDoClasses) {
         if (!appliedBaseStylePieces?.has(piece)) {
@@ -1257,6 +1299,14 @@ export const getSplitStyles: StyleSplitter = (
     }
   }
   pass[passSourceLayer] = sourceLayerProps
+  if (
+    process.env.THESTRALUI_TARGET === 'native' &&
+    isText &&
+    typeof processedProps.fontFamily === 'string'
+  ) {
+    const family = processedProps.fontFamily.replace(/^\$/, '')
+    if (Object.hasOwn(conf.fontsParsed, family)) styleState.fontFamily = family
+  }
   for (const key in processedProps) {
     if (appliesBaseStyle && baseVariantProps && Object.hasOwn(baseVariantProps, key)) {
       continue
@@ -1442,8 +1492,43 @@ export const getSplitStyles: StyleSplitter = (
   let nativeSystemFont = false
   // native: swap out the right family based on weight/style
   if (process.env.THESTRALUI_TARGET === 'native') {
-    // set accessible when tabIndex is 0 (issue #3350)
-    if (viewProps.tabIndex === 0) {
+    if (
+      isText &&
+      (processedProps['aria-valuemin'] != null ||
+        processedProps['aria-valuemax'] != null ||
+        processedProps['aria-valuenow'] != null ||
+        processedProps['aria-valuetext'] != null)
+    ) {
+      const value = { ...viewProps.accessibilityValue }
+      for (const key of ['min', 'max', 'now', 'text'] as const) {
+        const attribute = 'aria-value' + key
+        if (processedProps[attribute] != null) value[key] = processedProps[attribute]
+        delete viewProps[attribute]
+      }
+      viewProps.accessibilityValue = value
+    }
+    // Resolve visibility once, after precedence. Lowering hidden earlier
+    // loses the original opacity and pointer policy on a visible override.
+    const visibility = styleState.style?.visibility
+    if (visibility !== undefined && styleState.style) {
+      delete styleState.style.visibility
+      if (visibility === 'hidden') {
+        styleState.style.opacity = 0
+        styleState.style.pointerEvents = 'none'
+        viewProps.accessible = false
+        viewProps.accessibilityElementsHidden = true
+        viewProps.importantForAccessibility = 'no-hide-descendants'
+        viewProps.tabIndex = -1
+      }
+    }
+    // Focus navigation and accessibility grouping are separate. A labeled
+    // graphic is a leaf, while a keyboard container can hold other actions.
+    const role = viewProps.role ?? viewProps.accessibilityRole
+    if (
+      (viewProps.tabIndex === 0 && !containsAction(viewProps.children)) ||
+      ((role === 'img' || role === 'image') &&
+        (viewProps['aria-label'] || viewProps.accessibilityLabel))
+    ) {
       viewProps.accessible ??= true
     }
 
@@ -1468,7 +1553,8 @@ export const getSplitStyles: StyleSplitter = (
         componentContext,
         styleProps.isStatic,
         !staticConfig.isDOM &&
-          !(processedProps.asChild && isThestralUIElement(processedProps.children))
+          !(processedProps.asChild && isThestralUIElement(processedProps.children)) &&
+          !isThestralUIElement(processedProps.render)
       )
       if (staticConfig.isDOM) viewProps.__textMetrics = nativeTextMetrics
       // resolveTextMetrics writes fontSize/lineHeight after the inline merge
@@ -1488,6 +1574,7 @@ export const getSplitStyles: StyleSplitter = (
       }
     }
     const style = styleState.style
+    if (style?.fontFamily === 'inherit') delete style.fontFamily
     if (style?.fontFamily) {
       const fonts = styleState.context?.language
         ? getDynamicEnv(styleState).fonts
@@ -1496,7 +1583,9 @@ export const getSplitStyles: StyleSplitter = (
       const faceInfo = (font ?? getFont(style.fontFamily as string))?.face
       const weight = style.fontWeight as FontWeightValues
       const faceStyle = (style.fontStyle || 'normal') as 'normal' | 'italic'
-      const overrideFace = getVariableValue(faceInfo?.[weight]?.[faceStyle])
+      const faceWeight =
+        weight === 'bold' ? '700' : !weight || weight === 'normal' ? '400' : weight
+      const overrideFace = getVariableValue(faceInfo?.[faceWeight]?.[faceStyle])
       if (
         styleProps.isStatic &&
         font &&
@@ -1648,6 +1737,7 @@ export const getSplitStyles: StyleSplitter = (
   if (effectiveTransition != null) result.effectiveTransition = effectiveTransition
   if (conditionalStates) result.programStates = conditionalStates
   if (usesSafeArea) result.usesSafeArea = true
+  if ((styleState as DirectState).flatUsesWindow) windowDependentStyles.add(result)
   if ((styleState as DirectState).flatDynamicThemeAccess) result.dynamicThemeAccess = true
 
   if (styleState.flatEnterKeys || styleState.flatExitKeys) {
@@ -1866,7 +1956,7 @@ function resolveStylePiece(styleState: GetStyleState, piece: StylePiece): TextSt
   const cached = themeCache.get(theme)
   if (cached) return cached
   const resolved = resolveStyleObject(styleState, definition)
-  themeCache.set(theme, resolved)
+  if (!styleState.flatUsesSafeArea) themeCache.set(theme, resolved)
   return resolved
 }
 
@@ -2030,6 +2120,17 @@ function mergeStyle(
         styleState.conf
       )
     }
+    if (process.env.THESTRALUI_TARGET === 'native' && typeof out === 'string') {
+      if (/\d(?:[dls]?v[wh]|vmin|vmax|rem)\b/i.test(out)) {
+        ;(styleState as DirectState).flatUsesWindow = true
+      }
+      // Leading is resolved after the font size, but its container dependency
+      // must be registered here alongside the other native lengths.
+      if (/cq[iwhb]/i.test(out) || (out.includes('%') && /(?:calc|clamp)\(/i.test(out))) {
+        ;(styleState.flatGroupKeys ||= new Set()).add('@')
+        ;(styleState.flatGroupMedia ||= new Set()).add('@')
+      }
+    }
     if (process.env.THESTRALUI_TARGET === 'native' && key === 'lineHeight') {
       // resolved variant records retain the font Variable as their original value.
       styleState.nativeLineHeight =
@@ -2039,10 +2140,6 @@ function mergeStyle(
           ? `${out}px`
           : out
     } else if (process.env.THESTRALUI_TARGET === 'native' && typeof out === 'string') {
-      if (out.includes('cqi') || out.includes('cqw')) {
-        ;(styleState.flatGroupKeys ||= new Set()).add('@')
-        ;(styleState.flatGroupMedia ||= new Set()).add('@')
-      }
       out = resolveNativeUnits(key, out, styleState)
     }
     if (
@@ -2148,6 +2245,12 @@ const resolveStyleObject = (
     contributeValue(childState, key, value)
   }
   completeResolvedStyles(childState, mergeAccepted)
+  // Conditions in an inline fragment still belong to the rendering frame.
+  styleState.flatMediaKeys ??= childState.flatMediaKeys
+  styleState.flatStateKeys ??= childState.flatStateKeys
+  styleState.flatGroupKeys ??= childState.flatGroupKeys
+  styleState.flatGroupMedia ??= childState.flatGroupMedia
+  if (childState.flatUsesSafeArea) styleState.flatUsesSafeArea = true
   if (childState.transformAccumulator) {
     styleOut.transform = finalizeTransformAccumulator(childState.transformAccumulator)
   }
@@ -2173,7 +2276,10 @@ type HOCClassNames = [
   slots: Map<string, AtomicSlotEntry[]> | undefined,
 ]
 
+export const windowDependentStyles = new WeakSet<GetStyleResult>()
+
 type DirectState = GetStyleState & {
+  flatUsesWindow?: boolean
   // set while a plain style prop value contributes, so its record stays inline
   flatInlineStyleProp?: boolean
   flatConditions?: Map<string, Condition>
@@ -2562,17 +2668,24 @@ function emitProperty(
   if (!ownsSourceLayer(state, property, cursor !== null)) return
   const direct = state as DirectState
   const condition = cursor ? cursor[conditionValue] : 0
+  const theme = cursor ? cursor[conditionTheme] : ''
+  // A compound clause still depends on its non-scheme conditions. Aggregate
+  // only standalone scheme clauses and let the normal cascade handle others.
+  const dynamic =
+    process.env.THESTRALUI_TARGET === 'native' &&
+    theme &&
+    supportsDynamicColorIOS &&
+    cursor![conditionKey] === theme &&
+    (state.styleProps as SplitStyleProps & { followsSystemScheme?: boolean })
+      .followsSystemScheme !== false &&
+    getSetting('fastSchemeChange') &&
+    isColorStyleKey(property)
+  if (process.env.THESTRALUI_TARGET === 'native' && theme && !dynamic)
+    direct.flatDynamicThemeAccess = true
   if (
     condition &&
     (!(condition & 2) ||
-      (!(condition & 1) &&
-        !(canGenerateCSS && state.flatShouldDoClasses) &&
-        !(
-          process.env.THESTRALUI_TARGET === 'native' &&
-          cursor![conditionTheme] &&
-          supportsDynamicColorIOS &&
-          isColorStyleKey(property)
-        )))
+      (!(condition & 1) && !(canGenerateCSS && state.flatShouldDoClasses) && !dynamic))
   ) {
     return
   }
@@ -2599,35 +2712,31 @@ function emitProperty(
   if (condition & 4) (state.flatEnterKeys ||= new Set()).add(property)
   if (condition & conditionExitFlag) (state.flatExitKeys ||= new Set()).add(property)
 
-  const theme = cursor ? cursor[conditionTheme] : ''
-  if (process.env.THESTRALUI_TARGET === 'native' && theme) {
-    if (supportsDynamicColorIOS && isColorStyleKey(property)) {
-      const colors = (direct.flatDynamicColors ||= {})
-      let schemes = colors[property]
-      if (!schemes) {
-        schemes = colors[property] = {}
-        const base = direct.flatSlots?.get(property)?.find((entry) => !entry[2])?.[1]
-        if (base !== undefined) {
-          schemes.light = extractValueFromDynamic(base, 'light')
-          schemes.dark = extractValueFromDynamic(base, 'dark')
-        }
+  if (dynamic) {
+    const colors = (direct.flatDynamicColors ||= {})
+    let schemes = colors[property]
+    if (!schemes) {
+      schemes = colors[property] = {}
+      const base = direct.flatSlots?.get(property)?.find((entry) => !entry[2])?.[1]
+      if (base !== undefined) {
+        schemes.light = extractValueFromDynamic(base, 'light')
+        schemes.dark = extractValueFromDynamic(base, 'dark')
       }
-      schemes[theme] = extractValueFromDynamic(value, theme)
-      streamWriteInline(
-        state,
-        property,
-        { dynamic: { ...schemes } },
-        cursor,
-        originalValue,
-        true,
-        // a DynamicColorIOS aggregate applies on every scheme: force the
-        // active bit by addition — the packed condition exceeds Int32, so a
-        // bitwise write would corrupt it
-        condition & 1 ? condition : condition + 1
-      )
-      return
     }
-    direct.flatDynamicThemeAccess = true
+    schemes[theme] = extractValueFromDynamic(value, theme)
+    streamWriteInline(
+      state,
+      property,
+      { dynamic: { ...schemes } },
+      cursor,
+      originalValue,
+      true,
+      // a DynamicColorIOS aggregate applies on every scheme: force the
+      // active bit by addition — the packed condition exceeds Int32, so a
+      // bitwise write would corrupt it
+      condition & 1 ? condition : condition + 1
+    )
+    return
   }
 
   if (contextOnly) {
@@ -2761,7 +2870,13 @@ function emitTextDecoration(
   originalValue: any,
   contextOnly: boolean
 ) {
-  for (const part of splitComponents(raw)) {
+  const parts = splitComponents(raw)
+  const combined =
+    process.env.THESTRALUI_TARGET === 'native' &&
+    parts.includes('underline') &&
+    parts.includes('line-through')
+  for (const part of parts) {
+    if (combined && (part === 'line-through' || part === 'underline')) continue
     const property =
       part === 'solid' ||
       part === 'double' ||
@@ -2777,6 +2892,15 @@ function emitTextDecoration(
           : 'textDecorationColor'
     emitResolved(state, property, part, cursor, originalValue, contextOnly)
   }
+  if (combined)
+    emitResolved(
+      state,
+      'textDecorationLine',
+      'underline line-through',
+      cursor,
+      originalValue,
+      contextOnly
+    )
 }
 
 function emitResolved(
@@ -2855,6 +2979,21 @@ function emitValue(
 ) {
   const condition = cursor ? cursor[conditionValue] : 0
   const grammar = getConfigRevisionState(state.conf)
+
+  if (raw === 'safe') {
+    const expanded = grammar.expandSafeArea(
+      property,
+      state.props.direction ?? state.style?.direction,
+      state.context?.insets
+    )
+    if (expanded) {
+      state.flatUsesSafeArea = true
+      for (const [key, inset] of expanded) {
+        emitValue(state, key, inset, cursor, originalValue, contextOnly)
+      }
+      return
+    }
+  }
 
   if (process.env.THESTRALUI_TARGET === 'web') {
     property = webStyleProperty(property)
@@ -3170,7 +3309,7 @@ function emitValue(
 
   const expanded =
     process.env.THESTRALUI_TARGET === 'native' && !state.styleProps.noExpand
-      ? expandStyle(property, value, state.conf.settings.styleCompat || 'web')
+      ? expandStyle(property, value, state.conf.settings.styleCompat || 'react-native')
       : null
   if (!expanded) {
     emitProperty(state, property, value, cursor, originalValue, contextOnly)
@@ -3577,16 +3716,6 @@ function contributeValue(
       warnOnce(`conditional "${property}" needs its composite property; dropping it`)
     }
     return true
-  }
-  if (value === 'safe') {
-    const expanded = getConfigRevisionState(state.conf).expandSafeArea(property)
-    if (expanded) {
-      state.flatUsesSafeArea = true
-      for (const [key, resolved] of expanded) {
-        emitAtParentCondition(state, key, resolved, originalValue ?? value, contextOnly)
-      }
-      return true
-    }
   }
   const parent =
     ((state as DirectState).flatPass?.[passParentCursor] as Condition) || null

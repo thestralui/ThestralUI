@@ -68,7 +68,7 @@ export { Checkbox, CheckboxFrame, CheckboxIndicator, type CheckboxSize, } from '
 export { RadioGroup, RadioGroupFrame, RadioGroupIndicator, RadioGroupItem, type RadioGroupSize, } from './components/RadioGroup.js';
 export { Tabs, TabsContent, TabsFrame, TabsList, type TabsSize, TabsTab, } from './components/Tabs.js';
 export { ListItem, type ListItemProps, type ListItemSize } from './components/ListItem.js';
-export { Card, CardFrame, type CardProps, type CardSize } from './components/Card.js';
+export { Card, CardFrame, CardHeader, CardFooter, type CardProps, type CardSize, } from './components/Card.js';
 export { Progress, ProgressIndicator, type ProgressProps } from './components/Progress.js';
 export { Label, type LabelProps } from './components/Label.js';
 export { Separator, type SeparatorProps } from './components/Separator.js';

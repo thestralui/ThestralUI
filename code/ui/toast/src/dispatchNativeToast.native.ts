@@ -6,7 +6,7 @@ import {
   validateNativeControls,
 } from '@thestralui/constants'
 import { controlText, getBurnt } from '@thestralui/native'
-import type { ToastT } from './ToastState'
+import { ToastState, type ToastT } from './ToastState'
 import type { NativeToastQueue } from './dispatchNativeToast'
 import { createNativeToast } from './createNativeToast'
 
@@ -16,6 +16,18 @@ type ActiveToast = {
   toast: ToastT
   timer?: ReturnType<typeof setTimeout>
   close?: () => void
+}
+
+// Burnt presents one window for the whole application, across Toast roots.
+let burntOwner: ActiveToast | undefined
+
+function bridgeId(id: ToastT['id']) {
+  // Preserve ordinary string and number IDs. Escape string representations
+  // of numbers and the escape prefix itself so the mapping is injective.
+  if (typeof id === 'string' && (id.startsWith('#') || String(Number(id)) === id)) {
+    return '#' + id
+  }
+  return String(id)
 }
 
 export function createNativeToastQueue(): NativeToastQueue {
@@ -43,6 +55,7 @@ export function createNativeToastQueue(): NativeToastQueue {
     active.delete(id)
     clearTimeout(current.timer)
     current.close?.()
+    ToastState.retire(current.toast)
     if (notify) current.toast.onDismiss?.(current.toast)
   }
   return {
@@ -53,22 +66,52 @@ export function createNativeToastQueue(): NativeToastQueue {
     dispatch(toast, options) {
       const { id, action, cancel, type } = toast
       dismiss(id, false)
-      if (ios && type === 'loading') return true
       const title = controlText(
         typeof toast.title === 'function' ? toast.title() : toast.title
       )
       const description = controlText(
         typeof toast.description === 'function' ? toast.description() : toast.description
       )
-      const duration = toast.duration ?? options.duration
+      const message = title.trim() ? title : controlText(toast.jsx)
+      if (!message.trim() && !description.trim()) {
+        ToastState.retire(toast)
+        nativeControlFailure(
+          'Toast',
+          'A native toast needs displayable text in its title or description.'
+        )
+        return true
+      }
+      const duration =
+        toast.duration ?? (type === 'loading' ? Infinity : options.duration)
       const current: ActiveToast = { toast }
       const complete = (selected?: typeof action) => {
         if (active.get(id) !== current) return
+        if (selected?.onClick) {
+          let prevented = false
+          selected.onClick({
+            nativeEvent: {},
+            get defaultPrevented() {
+              return prevented
+            },
+            preventDefault() {
+              prevented = true
+            },
+            isDefaultPrevented: () => prevented,
+          } as React.MouseEvent)
+          // Native controls close before notifying JS. Restore a vetoed
+          // action only if the callback did not dismiss or replace it.
+          if (active.get(id) !== current || ToastState.dismissedToasts.has(id)) return
+          if (prevented) {
+            active.delete(id)
+            this.dispatch(toast, options)
+            return
+          }
+        }
         active.delete(id)
-        if (selected) {
-          selected.onClick?.({ nativeEvent: {} } as React.MouseEvent)
-          toast.onDismiss?.(toast)
-        } else toast.onAutoClose?.(toast)
+        if (burntOwner === current) burntOwner = undefined
+        if (!toast.promise || selected) ToastState.retire(toast)
+        if (selected) toast.onDismiss?.(toast)
+        else toast.onAutoClose?.(toast)
       }
       if (ios) {
         // Burnt owns one transient alert window. Never dismiss a replacement
@@ -79,6 +122,7 @@ export function createNativeToastQueue(): NativeToastQueue {
           const presenter = getNativeCapabilities().modules.ThestralPresentation
           if (!presenter?.alert || !presenter.dismissAlert) {
             active.delete(id)
+            ToastState.retire(toast)
             nativeControlFailure(
               'Toast',
               'Action toasts require ThestralPresentation.alert and dismissAlert. Rebuild the app.'
@@ -94,7 +138,12 @@ export function createNativeToastQueue(): NativeToastQueue {
             actions.push({ id: 'cancel', title: cancelTitle, role: 'cancel' })
           if (action) actions.push({ id: 'action', title: action.label })
           void presenter
-            .alert({ id: token, title, message: description || undefined, actions })
+            .alert({
+              id: token,
+              title: message,
+              message: description || undefined,
+              actions,
+            })
             .then(
               (result: { action: string | null }) =>
                 complete(
@@ -107,36 +156,64 @@ export function createNativeToastQueue(): NativeToastQueue {
               () => complete()
             )
         } else {
-          createNativeToast(title, {
-            message: description || undefined,
-            duration,
-            burntOptions: {
-              preset: type === 'error' ? 'error' : type === 'success' ? 'done' : 'none',
-              haptic:
-                type === 'error' || type === 'success' || type === 'warning'
-                  ? type
-                  : 'none',
-              shouldDismissByDrag: toast.dismissible,
-              ...options.burntOptions,
-              ...toast.burntOptions,
-            },
-          })
-          current.close = () => getBurnt().state.dismissAllAlerts?.()
-          if (Number.isFinite(duration)) current.timer = setTimeout(complete, duration)
+          const present = () =>
+            createNativeToast(message, {
+              message: description || undefined,
+              // Burnt accepts a finite number of seconds. Keep a loading
+              // notice until explicitly dismissed or replaced by its result.
+              duration: Number.isFinite(duration) ? duration : 2_147_483_647,
+              burntOptions: {
+                preset: type === 'error' ? 'error' : type === 'success' ? 'done' : 'none',
+                haptic:
+                  type === 'error' || type === 'success' || type === 'warning'
+                    ? type
+                    : 'none',
+                ...options.burntOptions,
+                ...toast.burntOptions,
+                shouldDismissByDrag:
+                  toast.dismissible === false
+                    ? false
+                    : (toast.burntOptions?.shouldDismissByDrag ??
+                      options.burntOptions?.shouldDismissByDrag ??
+                      toast.dismissible),
+              },
+            })
+          burntOwner = current
+          current.close = () => {
+            if (burntOwner !== current) return
+            burntOwner = undefined
+            getBurnt().state.dismissAllAlerts?.()
+          }
+          const shown = () => {
+            if (active.get(id) === current && Number.isFinite(duration)) {
+              current.timer = setTimeout(complete, duration)
+            }
+          }
+          const failed = (error: unknown) => {
+            if (active.get(id) !== current) return
+            active.delete(id)
+            if (burntOwner === current) burntOwner = undefined
+            ToastState.retire(toast)
+            // A rejection arrives outside the caller's stack. Report it
+            // without throwing a second, unhandled promise rejection.
+            if (process.env.NODE_ENV !== 'production') {
+              console.error('[ThestralUI] Toast presentation failed', error)
+            } else nativeControlFailure('Toast', String(error))
+          }
+          try {
+            const result = present()
+            if (result instanceof Promise) result.then(shown, failed)
+            else if (result === false) failed('Burnt could not present the notification.')
+            else shown()
+          } catch (error) {
+            failed(error)
+          }
         }
       } else if (material?.showToast && material.dismissToast) {
-        const message = title.trim() ? title : controlText(toast.jsx)
         if (process.env.NODE_ENV !== 'production' && toast.jsx) {
           console.warn(
             '[ThestralUI] Android displays only the text of a custom toast. Omit native for custom views.'
           )
-        }
-        if (!message.trim() && !description.trim()) {
-          nativeControlFailure(
-            'Toast',
-            'A native toast needs displayable text in its title or description.'
-          )
-          return true
         }
         active.set(id, current)
         if (process.env.NODE_ENV !== 'production' && action && cancel) {
@@ -145,35 +222,27 @@ export function createNativeToastQueue(): NativeToastQueue {
           )
         }
         const selected = action ?? cancel
-        // ToastState merges a promise result into its loading record, including
-        // the indefinite loading duration. The result uses the root timeout.
-        const requestedDuration =
-          type !== 'loading' && toast.promise && toast.duration === Infinity
-            ? undefined
-            : toast.duration
-        const snackbarDuration =
-          requestedDuration ?? (type === 'loading' ? Infinity : options.duration)
         if (
           process.env.NODE_ENV !== 'production' &&
           type !== 'loading' &&
           !description.trim() &&
           !selected?.label?.trim() &&
-          (requestedDuration != null || !options.usesDefaultDuration) &&
-          snackbarDuration !== 2000 &&
-          snackbarDuration !== 3500
+          (toast.duration != null || !options.usesDefaultDuration) &&
+          duration !== 2000 &&
+          duration !== 3500
         ) {
           console.warn(
             '[ThestralUI] Android Toast supports only short (about 2000 ms) and long (about 3500 ms) durations. Add a description or action to use a Snackbar with a custom duration.'
           )
         }
-        current.close = () => material.dismissToast(String(id))
+        current.close = () => material.dismissToast(bridgeId(id))
         material
           .showToast({
-            id: String(id),
+            id: bridgeId(id),
             title: message,
             description: description || undefined,
             // Snackbar.LENGTH_INDEFINITE. Infinity cannot cross an integer bridge.
-            duration: Number.isFinite(snackbarDuration) ? snackbarDuration : -2,
+            duration: Number.isFinite(duration) ? duration : -2,
             ...(type === 'loading' && { loading: true }),
             action: selected?.label,
           })
@@ -182,6 +251,7 @@ export function createNativeToastQueue(): NativeToastQueue {
             (error: unknown) => {
               if (active.get(id) !== current) return
               active.delete(id)
+              ToastState.retire(toast)
               nativeControlFailure('Toast', String(error))
             }
           )

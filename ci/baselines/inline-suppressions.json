@@ -2097,22 +2097,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3f4ccc7e5e0147a23bdb32596e55bbe4de239666ffae725f90dfadc3f4de1300",
-      "path": "code/ui/avatar/src/Avatar.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `ref={forwardedRef}`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "857ac4e5938dd90cde4f6f570604be1aac7e7a81d31083d2ceb3c9b33a1646e8",
-      "path": "code/ui/avatar/src/Avatar.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `src={resolvedSrc}`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "b7e5950b8af855990fc4278672b0f2a330ca4fe00147386d2538ebb3eb46113d",
       "path": "code/ui/button/src/Button.tsx",
       "rule": "@ts-ignore",
@@ -2166,22 +2150,6 @@
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `if (event.currentTarget?.contains(target) && pointerXHasChanged) {`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a2a3dd167724637c76a438a3a9adca0aceb0459466a502d5353462d5e41ca332",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `destructive,`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "341ddc7c09e1fafd9fe4866262acab3bfa1f0027af510c0917475355ed1871d2",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `hidden,`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
     },
     {
@@ -2374,14 +2342,6 @@
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `ref={composedRefs}`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8015b637aaf039b80217476c4f4a2908c1418a326a0638c1f46e375d24548b66",
-      "path": "code/ui/input/src/Input.native.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `dirname,`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
     },
     {

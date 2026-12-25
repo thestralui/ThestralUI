@@ -10,7 +10,7 @@ type ComposeMenuProps = ExpoMenuViewProps & {
 		show(): void;
 	}>;
 };
-export declare function createComposeMenu(compose: typeof import("@expo/ui/jetpack-compose"), systemColors: (dark: boolean) => MenuColors): React.ComponentType<ComposeMenuProps>;
+export declare function createComposeMenu(compose: typeof import("@expo/ui/jetpack-compose"), systemColors: (dark: boolean) => MenuColors, modifiers?: Pick<typeof import("@expo/ui/jetpack-compose/modifiers"), "toggleable" | "selectableGroup">): React.ComponentType<ComposeMenuProps>;
 export {};
 
 //# sourceMappingURL=expoComposeMenu.native.d.ts.map

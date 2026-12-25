@@ -26,9 +26,11 @@ type NativeBounds = { offsetWidth?: number; offsetHeight?: number }
 type MaterialProps = GetProps<typeof View> &
   RefProp<ThestralUIElement> & {
     materialColor?: GlassProps['tint']
+    solidColor?: GlassProps['surface']
     opaqueTint?: string
     glassEffectStyle?: GlassProps['glassStyle']
     isInteractive?: boolean
+    nativePressFeedback?: boolean
     tint?: string
     blurMethod?: string
     blurTarget?: { current: NativeView }
@@ -64,7 +66,8 @@ export function materialFrame(
   Host: ComponentType<any>,
   inlineProps: string[],
   trackSquare = false,
-  liquid = false
+  liquid = false,
+  defaultOverflow?: 'visible' | 'hidden'
 ) {
   // Expo BlurView only exposes its inner effect. Its outer frame may acquire a radius later.
   function Surface({
@@ -155,7 +158,13 @@ export function materialFrame(
           corners,
           // UIKit clips the content to its glass corner configuration. Clipping
           // the host as well cuts away the effect's exterior shadow.
-          { overflow: liquid ? 'visible' : 'hidden' },
+          {
+            overflow: defaultOverflow
+              ? (nativeStyle.overflow ?? defaultOverflow)
+              : liquid
+                ? 'visible'
+                : 'hidden',
+          },
         ]}
       >
         {renderInsetTitle
@@ -169,7 +178,7 @@ export function materialFrame(
     { displayName: 'Glass' },
     {
       ownsNativeRadius: true,
-      ...(liquid && { ownsNativePress: 'isInteractive' }),
+      ...(liquid && { ownsNativePress: 'nativePressFeedback' }),
       inlineProps: new Set([...inlineProps, 'minimumTitleInset', 'renderInsetTitle']),
     }
   )

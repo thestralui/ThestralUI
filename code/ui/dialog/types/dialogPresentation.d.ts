@@ -6,4 +6,6 @@ export declare const dialogTitleStyle: {};
 export declare const dialogContentInset: {};
 export declare const dialogSystemTitle: typeof import('./dialogPresentation.native.js').dialogSystemTitle;
 export declare const dialogViewport: typeof import('./dialogPresentation.native.js').dialogViewport;
+export declare function useDialogInsets(): {};
+export declare const dialogTitleText: (_children: React.ReactNode) => string;
 //# sourceMappingURL=dialogPresentation.d.ts.map

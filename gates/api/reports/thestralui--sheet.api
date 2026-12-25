@@ -394,6 +394,7 @@ KeyboardAvoidingViewProps = export type KeyboardAvoidingViewProps = GetProps<typ
 SystemPresentation = export declare function SystemPresentation(_props: SystemPresentationProps): null;
 SystemPresentationProps = export type SystemPresentationProps = {
     kind: 'sheet' | 'popover' | 'dialog';
+    appearance?: 'dark' | 'light' | null;
     showsGrabber?: boolean;
     dismissOnOverlayPress?: boolean;
     label?: string;

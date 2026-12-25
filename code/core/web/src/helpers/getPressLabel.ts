@@ -50,3 +50,27 @@ export function getPressLabel(
       inline || node.type === hosts?.Text || config?.isText
     )
 }
+
+// A parent may infer a name from a caption, but must leave independent
+// actions in the accessibility tree. Do not evaluate opaque child components.
+export function containsAction(node: ReactNode): boolean {
+  if (Array.isArray(node)) return node.some(containsAction)
+  if (!isValidElement<Record<string, any>>(node)) return false
+  const props = node.props
+  if (
+    props.accessibilityElementsHidden ||
+    props['aria-hidden'] ||
+    props.display === 'none'
+  )
+    return false
+  return !!(
+    props.onPress ||
+    props.onLongPress ||
+    props.onValueChange ||
+    props.tabIndex === 0 ||
+    /^(button|checkbox|switch|tab|radio|combobox|link|slider)$/.test(
+      props.role ?? props.accessibilityRole
+    ) ||
+    containsAction(props.children)
+  )
+}

@@ -15,6 +15,7 @@ export declare function isValidStyleKey(key: string, validStyles: Record<string,
 export declare const getSplitStyles: StyleSplitter;
 export declare function resolveStylePieceForTheme(piece: StylePiece, theme: ThemeParsed, themeName: string): TextStyle & NativeTextStyle;
 export type MergeStyle = (state: GetStyleState, key: string, value: any, disableNormalize?: boolean, originalValue?: any) => void;
+export declare const windowDependentStyles: WeakSet<GetStyleResult>;
 type ConditionalValueSink = (payload: any, condition: unknown, source: any) => void;
 export declare function walkConditionalValue(state: GetStyleState, property: string, value: any, parent: unknown, sink: ConditionalValueSink | null, warnMode?: number, contextOnly?: boolean): boolean;
 export declare function emitVariantStyle(state: GetStyleState, key: string, value: any, original: any, condition: unknown, disabled: boolean): void;

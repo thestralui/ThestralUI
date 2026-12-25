@@ -8,7 +8,7 @@ import { useSheetController } from './useSheetController'
 
 export const useSheetOpenState = (
   props: SheetProps,
-  strategy: 'prop-wins' | 'most-recent-wins' = 'most-recent-wins'
+  strategy: 'prop-wins' | 'most-recent-wins' = 'prop-wins'
 ) => {
   const adaptTargetScope = useAdaptTargetScope()
   const adapt = useAdaptTarget(adaptTargetScope ?? undefined)

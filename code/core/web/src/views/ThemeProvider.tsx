@@ -2,15 +2,17 @@ import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { useId } from 'react'
 import { highContrastName } from '../helpers/themes'
 import { useHighContrast } from '../hooks/useHighContrast'
-import { getConfig, getSetting } from '../config'
+import { getSetting } from '../config'
+import { useThemeConfig } from '../contexts/ThemeConfigContext'
 import { THEME_CLASSNAME_PREFIX } from '../constants/constants'
 import type { ThemeProviderProps } from '../types'
 import { Theme } from './Theme'
 
 function useNativeTheme(name: ThemeProviderProps['defaultTheme']) {
+  const config = useThemeConfig()
   const high = useHighContrast()
   const variant = high && name && highContrastName(name)
-  return variant && variant in getConfig().themes ? variant : name
+  return variant && variant in config.themes ? variant : name
 }
 
 const usePlatformTheme: typeof useNativeTheme =

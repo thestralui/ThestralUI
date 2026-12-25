@@ -1,3 +1,4 @@
+import { I18nManager } from 'react-native'
 // safe-area value resolution (native).
 //
 // reads insets from the global state set up by @thestralui/native/setup-safe-area
@@ -80,15 +81,25 @@ function getInsetForEdge(edge: Edge): number {
   return 0
 }
 
-export function expandSafeAreaValue(key: string): Array<[string, number]> | undefined {
+export function expandSafeAreaValue(
+  key: string,
+  direction?: unknown,
+  insets?: Record<Edge, number> | null
+): Array<[string, number]> | undefined {
+  const inset = (edge: Edge) => insets?.[edge] ?? getInsetForEdge(edge)
   const edges = propEdges[key]
   if (!edges) return undefined
   if (typeof edges === 'string') {
-    return [[key, getInsetForEdge(edges)]]
+    const flip =
+      /(?:start|end)$/i.test(key) &&
+      (direction === 'rtl' || (direction !== 'ltr' && I18nManager?.isRTL))
+    const edge =
+      flip && edges === 'left' ? 'right' : flip && edges === 'right' ? 'left' : edges
+    return [[key, inset(edge)]]
   }
   const base = baseKeyForExpansion[key]
   if (base === '') {
-    return edges.map((e) => [e, getInsetForEdge(e)])
+    return edges.map((e) => [e, inset(e)])
   }
-  return edges.map((e) => [`${base}${edgeToPascal[e]}`, getInsetForEdge(e)])
+  return edges.map((e) => [`${base}${edgeToPascal[e]}`, inset(e)])
 }

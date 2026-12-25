@@ -161,7 +161,14 @@ export {
   TabsTab,
 } from './components/Tabs'
 export { ListItem, type ListItemProps, type ListItemSize } from './components/ListItem'
-export { Card, CardFrame, type CardProps, type CardSize } from './components/Card'
+export {
+  Card,
+  CardFrame,
+  CardHeader,
+  CardFooter,
+  type CardProps,
+  type CardSize,
+} from './components/Card'
 export { Progress, ProgressIndicator, type ProgressProps } from './components/Progress'
 export { Label, type LabelProps } from './components/Label'
 export { Separator, type SeparatorProps } from './components/Separator'

@@ -141,7 +141,34 @@ const RadioGroupComponent = createStyledHOC(
       ? renderPlatformRadioList(props, providerValue)
       : null
     const frame = (
-      <RadioGroupFrame orientation={orientation} {...frameAttrs} ref={ref} {...rest}>
+      <RadioGroupFrame
+        orientation={orientation}
+        {...frameAttrs}
+        ref={ref}
+        {...(isWeb ? { tabIndex: -1 } : { focusable: !disabled })}
+        {...rest}
+        {...(isWeb && {
+          onFocus: (event) => {
+            rest.onFocus?.(event)
+            if (
+              disabled ||
+              event.defaultPrevented ||
+              event.target !== event.currentTarget
+            )
+              return
+            const frame = event.currentTarget
+            if (!(frame instanceof HTMLElement)) return
+            const choices = frame.querySelectorAll<HTMLElement>(
+              '[role="radio"]:not([aria-disabled="true"]):not(:disabled),input[type="radio"]:not(:disabled)'
+            )
+            const selected = Array.from(choices).find(
+              (item) =>
+                item.getAttribute('aria-checked') === 'true' || item.matches(':checked')
+            )
+            ;(selected ?? choices[0])?.focus()
+          },
+        })}
+      >
         {list ?? rest.children}
       </RadioGroupFrame>
     )
@@ -164,8 +191,9 @@ const RadioGroupComponent = createStyledHOC(
 const RadioGroupItem = createStyledHOC(
   RadioGroupItemFrame,
   (propsIn: RadioGroupItemExtraProps, ref) => {
-    const props: RadioGroupItemProps = propsIn
+    const props: RadioGroupItemProps & { _nativeLayout?: RadioGroupItemProps } = propsIn
     const {
+      _nativeLayout,
       value,
       labelledBy,
       onPress,
@@ -204,7 +232,11 @@ const RadioGroupItem = createStyledHOC(
     } = item
 
     if (native) {
-      const control = renderPlatformRadio(props, item, RADIO_GROUP_INDICATOR_NAME)
+      const control = renderPlatformRadio(
+        _nativeLayout ?? props,
+        item,
+        RADIO_GROUP_INDICATOR_NAME
+      )
       if (control) return control
     }
     const mobile = !isWeb && native

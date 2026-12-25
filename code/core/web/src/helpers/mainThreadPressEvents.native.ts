@@ -77,7 +77,10 @@ export function useMainThreadPressEvents(
   const [initialized, setInitialized] = useState(active)
   if (active && !initialized) setInitialized(true)
   const contact = useRef<GestureResponderEvent | 'cancelled' | null>(null)
-  const pressActive = useRef(false)
+  const pressActive = useRef<{
+    event: GestureResponderEvent
+    release?: (event: GestureResponderEvent) => void
+  } | null>(null)
   const hold = useRef<{
     down: GestureResponderEvent
     deadline: number
@@ -85,9 +88,10 @@ export function useMainThreadPressEvents(
   } | null>(null)
 
   function endPress(e: GestureResponderEvent) {
-    if (!pressActive.current) return
-    pressActive.current = false
-    events?.onPressOut?.(e)
+    const press = pressActive.current
+    if (!press) return
+    pressActive.current = null
+    press.release?.(e)
   }
 
   // Android can queue DOWN and UP during one busy JS turn. Pressability
@@ -143,7 +147,7 @@ export function useMainThreadPressEvents(
           onPressIn: active
             ? (e: GestureResponderEvent) => {
                 endPress(e)
-                pressActive.current = true
+                pressActive.current = { event: e, release: events.onPressOut }
                 events.onPressIn?.(e)
               }
             : undefined,
@@ -163,7 +167,9 @@ export function useMainThreadPressEvents(
     if (active && !grant) return
     contact.current = null
     hold.current = null
-    if (!active || events?.disabled) pressActive.current = false
+    if (pressActive.current && (!active || events?.disabled || grant)) {
+      endPress(pressActive.current.event)
+    }
     if (grant && grant !== 'cancelled') handlers?.onResponderTerminate(grant)
   }, [active, events?.disabled, handlers, pressTarget, nativeID, pressActions])
   if (!active || !handlers) return
@@ -330,7 +336,17 @@ export function useMainThreadPressEvents(
 
   responderProps.onClick = (e: GestureResponderEvent) => {
     userClick?.(e)
-    if (!unstable_hasExternalPressOwnership()) handlers.onClick(e)
+    if (unstable_hasExternalPressOwnership()) return
+    // An accessibility activation or hardware click has no timed contact.
+    // Keep a short touchscreen tap inert on long-press-only actions.
+    if (
+      events.androidPressActions === 2 &&
+      events.onLongPress &&
+      e.target === e.currentTarget &&
+      !('pointerType' in e.nativeEvent)
+    ) {
+      events.onLongPress(e)
+    } else handlers.onClick(e)
   }
   return responderProps
 }

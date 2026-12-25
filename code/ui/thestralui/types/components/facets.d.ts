@@ -17,6 +17,8 @@ export declare const elevated: {
             readonly width: 0;
             readonly height: 2;
         };
+        readonly shadowOpacity?: 0 | undefined;
+        readonly boxShadow?: "0 2px 8px shadow-color" | undefined;
     };
 };
 export declare const rounded: {
@@ -54,6 +56,8 @@ export declare const facets: {
                 readonly width: 0;
                 readonly height: 2;
             };
+            readonly shadowOpacity?: 0 | undefined;
+            readonly boxShadow?: "0 2px 8px shadow-color" | undefined;
         };
     };
     readonly rounded: {

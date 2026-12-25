@@ -1,3 +1,4 @@
+import { cloneElement, isValidElement, type ReactNode } from 'react'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { Checkbox as CheckboxBehavior, CheckboxStyledContext } from '@thestralui/checkbox'
@@ -25,23 +26,52 @@ const getCheckboxSize = styled.dynamic<CheckboxSize>((val, env) => {
   }
 })
 
+// Only the standard, single-glyph indicator inherits a size. Preserve
+// explicit icon sizes and arbitrary custom indicator content.
+function sizeIndicator(children: ReactNode, width: unknown) {
+  if (
+    typeof width !== 'number' ||
+    !isValidElement<{ children?: ReactNode }>(children) ||
+    children.type !== CheckboxIndicator
+  )
+    return children
+  const icon = children.props.children
+  if (
+    !isValidElement<{ size?: number }>(icon) ||
+    typeof icon.type === 'string' ||
+    icon.props.size != null
+  )
+    return children
+  return cloneElement(
+    children,
+    undefined,
+    cloneElement(icon, { size: Math.max(1, Math.floor(width * 0.75)) })
+  )
+}
+
 const CheckboxControl = nativeControlTarget.host
   ? createStyledHOC(CheckboxBehavior, function CheckboxControl(props, ref) {
       const context = CheckboxStyledContext.useStyledContext()
+      const frame: GetProps<typeof CheckboxBehavior> = props
+      const layers: unknown[] = [frame.style]
+      const width = frame.width ?? Object.assign({}, ...layers.flat(Infinity)).width
       // Keep the behavior mounted when the native mode or indicator changes.
       return (
         <CheckboxStyledContext.Provider {...context} Indicator={ControlSymbol}>
           <CheckboxBehavior
+            backgroundColor="background press:background-press disabled:background/45"
             {...(!props.asChild && nativeControlTarget.host)}
             {...props}
             ref={ref}
-          />
+          >
+            {sizeIndicator(frame.children, width)}
+          </CheckboxBehavior>
         </CheckboxStyledContext.Provider>
       )
     })
   : CheckboxBehavior
 
-export const CheckboxFrame = styled(CheckboxControl, {
+const DrawnCheckbox = styled(CheckboxControl, {
   displayName: 'Checkbox',
   // checked swaps the whole frame onto the brand theme, so the fill, the border
   // and the check glyph (icons read theme.color, they do not inherit CSS color)
@@ -49,7 +79,11 @@ export const CheckboxFrame = styled(CheckboxControl, {
   activeTheme: 'brand',
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'background press:background-press disabled:background/45',
+  // On mobile resolve the token inside the behavior, after its checked
+  // theme is active. The compact host itself has the parent surface theme.
+  ...(!nativeControlTarget.host && {
+    backgroundColor: 'background press:background-press disabled:background/45',
+  }),
   borderColor:
     'border-color hover:border-color-hover press:border-color-press disabled:border-color-disabled',
   borderWidth: 1,
@@ -69,6 +103,18 @@ export const CheckboxFrame = styled(CheckboxControl, {
     size: 'md',
   },
 })
+
+// Preserve the authored frame before styled() adds the compact glyph skin.
+// Both render paths keep the same behavior instance and uncontrolled state.
+export const CheckboxFrame = nativeControlTarget.host
+  ? createStyledHOC(
+      DrawnCheckbox,
+      (props, ref) => (
+        <DrawnCheckbox {...props} {...{ _nativeLayout: props }} ref={ref} />
+      ),
+      { disableTheme: true }
+    )
+  : DrawnCheckbox
 
 export const CheckboxIndicator = styled(CheckboxBehavior.Indicator, {
   displayName: 'CheckboxIndicator',

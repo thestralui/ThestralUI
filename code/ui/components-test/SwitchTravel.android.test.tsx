@@ -1,0 +1,1 @@
+import './SwitchTravel.native.test'

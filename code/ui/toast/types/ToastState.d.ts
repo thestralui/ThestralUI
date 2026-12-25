@@ -62,26 +62,14 @@ declare class Observer {
      * Returns an unsubscribe function.
      */
     subscribe: (subscriber: (toast: ToastUpdate) => void) => () => void;
-    /**
-     * Publish a toast to all subscribers
-     */
-    publish: (data: ToastT) => void;
-    /**
-     * Add a new toast to the internal array and publish to subscribers
-     */
-    addToast: (data: ToastT) => void;
-    /**
-     * Create or update a toast
-     */
+    private nextId;
     create: (data: ExternalToast & {
         title?: TitleT;
         type?: ToastType;
         promise?: PromiseT;
         jsx?: React.ReactElement;
     }) => string | number;
-    /**
-     * Dismiss a toast by id, or all toasts if no id provided
-     */
+    retire: (toast: ToastT) => boolean;
     dismiss: (id?: string | number) => string | number | undefined;
     /**
      * Show a basic toast message

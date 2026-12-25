@@ -1473,14 +1473,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "63a5e0e4ec898b1032f60820534e1e214665ac8af7bb8fc2c9fca4ca605c8132",
-      "path": "docs/reference/components/button/3.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: API reference.size.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "67a917a2018322f786bc5aeedb0871d3a119cc9aa81dff4e1571f2c46c7b407e",
       "path": "docs/reference/components/button/3.0.0.mdx",
       "rule": "S-39-site-type",
@@ -4737,14 +4729,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "eef1006b835bf5a46326a35cf6ab24636eb459bc3e4b30a0e60d950ce4fb541d",
-      "path": "docs/reference/components/image/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Image.objectFit.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "310b96ef1fb0b5e5ec373895276e482974758c5e1046f5a6d5a0e51591e2e747",
       "path": "docs/reference/components/image/2.0.0.mdx",
       "rule": "S-39-site-type",
@@ -5014,14 +4998,6 @@
       "rule": "T-06-missing-test",
       "owner": "thestral-ui",
       "reason": "No existing component suite or launched test-app case imports and uses this packed binding: @thestralui/linear-gradient:LinearGradient.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "59a567848910158bfe1ca0725d2c39ef1ee376b7eaace8b6dbc37c57fc1bf25e",
-      "path": "docs/reference/components/linear-gradient/3.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Alternative: backgroundImage style prop.colors.",
       "expires": "2027-03-01"
     },
     {

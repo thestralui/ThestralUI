@@ -90,7 +90,7 @@ export type SliderContextValue = {
   valueIndexToChangeRef: React.MutableRefObject<number>
   thumbs: Map<ThestralUIElement, number>
   iosRange?: boolean
-  onRangeLayout?: SliderProps['onLayout']
+  lockedThumbs: Set<number>
   androidDrag?: { index: number | null; locked: Set<number> }
   orientation: SliderProps['orientation']
 }

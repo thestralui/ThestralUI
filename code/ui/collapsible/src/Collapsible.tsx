@@ -2,6 +2,7 @@ import {
   controlLabel,
   createStyledHOC,
   createRefComponent,
+  useComposedRefs,
   guardDrawnControl,
   type NativeValue,
   shouldRenderNativePlatform,
@@ -15,7 +16,7 @@ import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
 import type { YStackProps } from '@thestralui/stacks'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import type { GetProps, ViewProps, ThestralUIElement } from '@thestralui/web'
-import { View, createStyledContext, styled } from '@thestralui/web'
+import { View, createStyledContext, isAndroid, styled } from '@thestralui/web'
 import * as React from 'react'
 
 /* -------------------------------------------------------------------------------------------------
@@ -28,6 +29,7 @@ type ScopedProps<P> = P & { __scopeCollapsible?: string }
 
 type CollapsibleContextValue = {
   contentId: string
+  triggerRef: React.RefObject<ThestralUIElement | null>
   disclosure?: 'Accordion' | 'Collapsible'
   direction?: 'ltr' | 'rtl'
   disabled?: boolean
@@ -70,6 +72,7 @@ const _Collapsible = createRefComponent<
 
   const platform = shouldRenderNativePlatform(native)
   const contentId = React.useId()
+  const triggerRef = React.useRef<ThestralUIElement>(null)
   const onOpenToggle = React.useCallback(
     () => setOpen((prevOpen) => !prevOpen),
     [setOpen]
@@ -87,6 +90,7 @@ const _Collapsible = createRefComponent<
       direction={collapsibleProps.dir}
       disabled={disabled}
       contentId={contentId}
+      triggerRef={triggerRef}
       open={open}
       onOpenToggle={onOpenToggle}
     >
@@ -106,16 +110,22 @@ _Collapsible.displayName = COLLAPSIBLE_NAME
  * CollapsibleTrigger
  * -----------------------------------------------------------------------------------------------*/
 
-function nativeContent(children: React.ReactNode): React.ReactNode {
+function nativeContent(children: React.ReactNode, trigger = false): React.ReactNode {
   if (process.env.THESTRALUI_TARGET !== 'native') return children
   if (typeof children === 'string' || typeof children === 'number')
-    return <Text>{children}</Text>
+    return <Text {...(trigger && { flexShrink: 1, minWidth: 0 })}>{children}</Text>
   if (
     React.isValidElement<{ children?: React.ReactNode }>(children) &&
     children.type === React.Fragment
   )
-    return React.cloneElement(children, undefined, nativeContent(children.props.children))
-  return Array.isArray(children) ? React.Children.map(children, nativeContent) : children
+    return React.cloneElement(
+      children,
+      undefined,
+      nativeContent(children.props.children, trigger)
+    )
+  return Array.isArray(children)
+    ? React.Children.map(children, (child) => nativeContent(child, trigger))
+    : children
 }
 
 const TRIGGER_NAME = 'CollapsibleTrigger'
@@ -134,6 +144,7 @@ const CollapsibleTrigger = createStyledHOC(
   (props: ScopedProps<CollapsibleTriggerProps>, forwardedRef) => {
     const { __scopeCollapsible, children, ...triggerProps } = props
     const context = useCollapsibleContext(__scopeCollapsible)
+    const triggerRef = useComposedRefs(forwardedRef, context.triggerRef)
     const content =
       typeof children === 'function' ? children({ open: context.open }) : children
     if (context.disclosure) {
@@ -148,7 +159,7 @@ const CollapsibleTrigger = createStyledHOC(
           ...frame
         } = triggerProps
         return (
-          <View alignSelf="stretch" {...frame} asChild ref={forwardedRef}>
+          <View alignSelf="stretch" {...frame} asChild ref={triggerRef}>
             <SystemControlFrame>
               <SystemDisclosure
                 component={context.disclosure}
@@ -183,15 +194,36 @@ const CollapsibleTrigger = createStyledHOC(
         data-state={getState(context.open)}
         data-disabled={context.disabled ? '' : undefined}
         {...(triggerProps as any)}
+        {...(isAndroid &&
+          !context.disabled &&
+          !triggerProps.disabled &&
+          triggerProps['aria-disabled'] !== true && {
+            accessibilityActions: [
+              ...(triggerProps.accessibilityActions ?? []).filter(
+                ({ name }) => name !== 'expand' && name !== 'collapse'
+              ),
+              { name: context.open ? 'collapse' : 'expand' },
+            ],
+            onAccessibilityAction: composeEventHandlers(
+              triggerProps.onAccessibilityAction,
+              (event) => {
+                if (
+                  event.nativeEvent.actionName === (context.open ? 'collapse' : 'expand')
+                ) {
+                  context.onOpenToggle()
+                }
+              }
+            ),
+          })}
         disabled={context.disabled || triggerProps.disabled}
-        ref={forwardedRef}
+        ref={triggerRef}
         onPress={
           context.disabled || triggerProps.disabled
             ? undefined
             : composeEventHandlers(props.onPress, context.onOpenToggle)
         }
       >
-        {nativeContent(content)}
+        {nativeContent(content, true)}
       </CollapsibleTriggerFrame>
     )
   }
@@ -236,6 +268,13 @@ const CollapsibleContent = createStyledHOC(
     } = props
     const context = useCollapsibleContext(__scopeCollapsible)
 
+    const focused = React.useRef(false)
+    React.useLayoutEffect(() => {
+      if (context.open || !focused.current) return
+      focused.current = false
+      context.triggerRef.current?.focus?.()
+    }, [context.open, context.triggerRef])
+
     return (
       <AnimatePresence
         mode={mode}
@@ -250,8 +289,20 @@ const CollapsibleContent = createStyledHOC(
             id={context.contentId}
             ref={forwardedRef}
             {...contentProps}
+            onFocus={(event) => {
+              focused.current = true
+              contentProps.onFocus?.(event)
+            }}
+            onBlur={(event) => {
+              focused.current = false
+              contentProps.onBlur?.(event)
+            }}
           >
-            <ResetPresence>{nativeContent(children)}</ResetPresence>
+            {contentProps.asChild ? (
+              nativeContent(children)
+            ) : (
+              <ResetPresence>{nativeContent(children)}</ResetPresence>
+            )}
           </CollapsibleContentFrame>
         ) : null}
       </AnimatePresence>

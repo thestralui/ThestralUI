@@ -70,7 +70,7 @@ test('registers Android hardware clicks on enabled actions and delivers each act
   }
 })
 
-test('shows Android input focus on just the owning action and clears it on blur', async () => {
+test('shows native input focus on just the owning action and clears it on blur', async () => {
   const onFocus = vi.fn()
   const onPress = vi.fn()
   let tree!: TestRenderer.ReactTestRenderer
@@ -108,15 +108,11 @@ test('shows Android input focus on just the owning action and clears it on blur'
     await act(async () => host().onBlur(child))
     await act(async () => host().onFocus(focus))
     expect(onFocus).toHaveBeenCalledWith(focus)
-    if (isAndroid) {
-      expect(style()).toMatchObject({
-        outlineWidth: 2,
-        outlineStyle: 'solid',
-        outlineOffset: -2,
-      })
-    } else {
-      expect(style().outlineWidth).toBeUndefined()
-    }
+    expect(style()).toMatchObject({
+      outlineWidth: 2,
+      outlineStyle: 'solid',
+      outlineOffset: -2,
+    })
     await act(async () => host().onBlur(focus))
     expect(style().outlineWidth).toBeUndefined()
     expect(onPress).toHaveBeenCalledTimes(1)

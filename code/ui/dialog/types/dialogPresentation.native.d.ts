@@ -1,3 +1,4 @@
+export { controlText as dialogTitleText } from '@thestralui/native';
 import { type ReactElement } from 'react';
 export declare function dialogViewport(children: ReactElement, open: boolean): ReactElement;
 export declare const dialogContentInset: {
@@ -18,5 +19,11 @@ export declare const dialogTitleStyle: {
     readonly lineHeight: number;
     readonly fontWeight: '400';
     readonly letterSpacing: 0;
+};
+export declare function useDialogInsets(): {
+    paddingLeft: number;
+    paddingRight: number;
+    paddingTop: number;
+    paddingBottom: number;
 };
 //# sourceMappingURL=dialogPresentation.native.d.ts.map

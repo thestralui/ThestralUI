@@ -23,6 +23,8 @@ import {
   useCreateShallowSetState,
   useEvent,
   useMessages,
+  useThemeScheme,
+  getPressLabelProps,
   View,
 } from '@thestralui/core'
 import {
@@ -238,6 +240,7 @@ export function usePopoverTriggerSetup(open: boolean) {
   const registerTrigger = useEvent(
     (id: string, setOpenState: PopoverTriggerStateSetter) => {
       triggerStateSettersRef.current.set(id, setOpenState)
+      if (open && !activeTriggerIdRef.current) activeTriggerIdRef.current = id
       setOpenState(activeTriggerIdRef.current === id && open)
     }
   )
@@ -254,8 +257,10 @@ export function usePopoverTriggerSetup(open: boolean) {
       setActiveTrigger(null)
       return
     }
-    const activeId = activeTriggerIdRef.current
+    const activeId =
+      activeTriggerIdRef.current ?? triggerStateSettersRef.current.keys().next().value
     if (activeId) {
+      activeTriggerIdRef.current = activeId
       triggerStateSettersRef.current.get(activeId)?.(true)
     }
   }, [open, setActiveTrigger])
@@ -411,6 +416,7 @@ const PopoverTriggerComponent = createRefComponent<
 >(function PopoverTrigger(props, forwardedRef) {
   const { scope, disablePressTrigger, ...rest } = props
   const triggerContext = usePopoverTriggerContext(scope)
+  const { hoverable } = usePopoverContext(scope)
   const popperContext = usePopperContextSlow(scope)
   const triggerId = React.useId()
   const [open, setOpen] = React.useState(false)
@@ -477,7 +483,7 @@ const PopoverTriggerComponent = createRefComponent<
       // @ts-ignore
       ref={composedTriggerRef}
       onPress={composeEventHandlers(rest.onPress as any, () => {
-        if (disablePressTrigger) return
+        if (disablePressTrigger && (isWeb || !hoverable)) return
         activateSelf()
         triggerContext.onOpenToggle()
       })}
@@ -555,6 +561,7 @@ export const PopoverContent = createStyledHOC(
       ...contentImplProps
     } = props
 
+    const appearance = useThemeScheme()
     const context = usePopoverContext(scope)
     const adaptContext = useAdaptContext(context.adaptScope)
     const zIndexFromContext = React.useContext(PopoverZIndexContext)
@@ -577,7 +584,10 @@ export const PopoverContent = createStyledHOC(
     }, [open, isFullyHidden])
 
     const ignored =
-      process.env.NODE_ENV !== 'production' && !isWeb && context.native
+      process.env.NODE_ENV !== 'production' &&
+      !isWeb &&
+      context.native &&
+      !context.breakpointActive
         ? systemOwnedContentProps.filter((key) => props[key] != null).join(', ')
         : ''
     React.useEffect(() => {
@@ -587,10 +597,25 @@ export const PopoverContent = createStyledHOC(
         )
     }, [ignored])
 
-    if (!isWeb && context.native && hasSystemPresentation('Popover')) {
+    if (!isWeb && context.native && !context.breakpointActive) {
+      // The system owns the presentation transition. Keep the inner frame
+      // fully visible through entry, dismissal and interactive cancellation.
+      for (const key of Object.keys(contentImplProps)) {
+        if (/^(?:transition|lazyMount|enterStyle|exitStyle)$|^(?:enter|exit):/.test(key))
+          Reflect.deleteProperty(contentImplProps, key)
+      }
+    }
+
+    if (
+      !isWeb &&
+      context.native &&
+      !context.breakpointActive &&
+      hasSystemPresentation('Popover')
+    ) {
       return (
         <SystemPresentation
           kind="popover"
+          appearance={appearance}
           open={open}
           onOpenChange={(next) => context.onOpenChange(next, 'press')}
           onDismiss={() => setIsFullyHidden(true)}
@@ -608,7 +633,7 @@ export const PopoverContent = createStyledHOC(
       )
     }
 
-    if (context.native && (!isWeb || !context.breakpointActive)) {
+    if (context.native && !context.breakpointActive) {
       return (
         <ResponsivePopover
           open={open}
@@ -627,8 +652,10 @@ export const PopoverContent = createStyledHOC(
       )
     }
 
+    // Adapt only publishes the body. The selected target owns its renderer.
     if (
       !isWeb &&
+      !context.breakpointActive &&
       !guardDrawnControl(
         'Popover',
         'same-style Popover',
@@ -814,6 +841,8 @@ function PopoverPortal({
     )
   }
 
+  if (!isWeb && passThrough) return content
+
   return (
     <Portal
       passThrough={passThrough}
@@ -831,7 +860,7 @@ function PopoverPortal({
     >
       {/* forceClassName avoids forced re-mount renders for some reason... see the HeadMenu as you change tints a few times */}
       {/* without this you'll see the site menu re-rendering. It must be something in wrapping children in Theme */}
-      {!!open && !context.breakpointActive && !context.hoverable && (
+      {!!open && !context.breakpointActive && (!isWeb || !context.hoverable) && (
         <YStack
           position="absolute"
           inset={0}
@@ -999,23 +1028,45 @@ const PopoverContentImpl = createRefComponent<
         )
       }
     }
-    if (!alwaysDisable || !alwaysDisable.dismiss) {
-      contents = (
-        <Dismissable
-          branches={context.branches}
-          forceUnmount={disableDismissable || (forceUnmount ?? !open)}
-          onEscapeKeyDown={onEscapeKeyDown}
-          onPointerDownOutside={onPointerDownOutside}
-          onFocusOutside={onFocusOutside}
-          onInteractOutside={onInteractOutside}
-          onDismiss={handleDismiss}
-        >
-          {contents}
-        </Dismissable>
-      )
-    }
   }
 
+  const directSlot = contentProps.asChild && !context.breakpointActive
+  const dismissSlot = !isWeb && directSlot
+  const wrapDismissable = (child: React.ReactElement) =>
+    context.breakpointActive || alwaysDisable?.dismiss ? (
+      child
+    ) : (
+      <Dismissable
+        branches={context.branches}
+        forceUnmount={disableDismissable || (forceUnmount ?? !open)}
+        onEscapeKeyDown={onEscapeKeyDown}
+        onPointerDownOutside={onPointerDownOutside}
+        onFocusOutside={onFocusOutside}
+        onInteractOutside={onInteractOutside}
+        onDismiss={handleDismiss}
+      >
+        {child}
+      </Dismissable>
+    )
+  // A slotted panel needs its own child as the host. Keep the native
+  // Escape scope outside that panel so the child still receives its ref.
+  const panel = (
+    <PopperContent
+      scope={scope}
+      key={context.contentId}
+      data-state={getState(open)}
+      id={context.contentId}
+      ref={isWeb ? forwardedRef : nativeRef}
+      passThrough={context.breakpointActive}
+      {...contentProps}
+    >
+      {directSlot ? (
+        children
+      ) : (
+        <PortalAdaptSafe context={context}>{wrapDismissable(contents)}</PortalAdaptSafe>
+      )}
+    </PopperContent>
+  )
   return (
     <Animate
       type="presence"
@@ -1025,17 +1076,7 @@ const PopoverContentImpl = createRefComponent<
       lazyMount={lazyMount}
       passThrough={context.breakpointActive}
     >
-      <PopperContent
-        scope={scope}
-        key={context.contentId}
-        data-state={getState(open)}
-        id={context.contentId}
-        ref={isWeb ? forwardedRef : nativeRef}
-        passThrough={context.breakpointActive}
-        {...contentProps}
-      >
-        <PortalAdaptSafe context={context}>{contents}</PortalAdaptSafe>
-      </PopperContent>
+      {dismissSlot ? wrapDismissable(panel) : panel}
     </Animate>
   )
 })
@@ -1050,8 +1091,14 @@ export const PopoverClose = createRefComponent<ThestralUIElement, PopoverClosePr
   function PopoverClose(props: ScopedPopoverProps<PopoverCloseProps>, forwardedRef) {
     const { scope, className, ...rest } = props
     const context = usePopoverContext(scope)
+    const messages = useMessages()
     return (
       <YStack
+        {...(!rest.accessibilityLabel &&
+          !rest['aria-label'] &&
+          !rest.accessibilityLabelledBy &&
+          !rest['aria-labelledby'] &&
+          getPressLabelProps(rest.children, messages['popover.close']))}
         {...rest}
         ref={forwardedRef}
         className={`is_PopoverClose ${className || ''}`.trim()}
@@ -1176,8 +1223,11 @@ export const Popover = withStaticProperties(
       <AdaptParent
         scope={adaptScope}
         adaptChildren={props.children}
+        state={{ overlay: { panel: PopoverContent, children: props.children } }}
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(next) => {
+          if (next || !props.disableDismissable) handleOpenChange(next, 'press')
+        }}
       >
         <PopoverInner
           adaptScope={adaptScope}
@@ -1304,7 +1354,14 @@ const PopoverInner = createRefComponent<
   const onCustomAnchorRemove = React.useCallback(() => setHasCustomAnchor(false), [])
 
   const contents = (
-    <Popper open={open} passThrough={isAdapted} scope={scope} stayInFrame {...restProps}>
+    <Popper
+      open={open}
+      passThrough={isAdapted}
+      scope={scope}
+      stayInFrame
+      resize={!isWeb}
+      {...restProps}
+    >
       <PopoverContextProvider
         scope={scope}
         open={open}

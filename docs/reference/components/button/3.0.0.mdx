@@ -330,8 +330,8 @@ Button extends View, inheriting all the
     {
       name: 'size',
       required: false,
-      type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
-      description: `A named size ("xs" to "xl", default "md") is a rung in the sizing ladder: padding, border radius, font size, and icon size, never a height. Published to Button.Text and Button.Icon through the Button context.`,
+      type: 'FlatStyleValue<ButtonSize>',
+      description: 'Sets padding, corner radius, text size and icon size. Use a preset ("xs", "sm", "md", "lg", "xl"), a custom configured size, or a conditional value such as "sm md:lg". The default is "md". True selects the configured default and false opts out of size styles.',
     },
     {
       name: 'native',

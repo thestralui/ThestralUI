@@ -1,4 +1,8 @@
-import type { ThestralUIEventDetails, ViewProps } from '@thestralui/core'
+import type {
+  ThestralUIElement,
+  ThestralUIEventDetails,
+  ViewProps,
+} from '@thestralui/core'
 import {
   createStyledContext,
   createStyledHOC,
@@ -91,7 +95,7 @@ export const FormTrigger = createStyledHOC(
 
     return (
       <FormTriggerFrame
-        role="button"
+        role={triggerProps.accessibilityRole == null ? 'button' : undefined}
         {...(isWeb && !triggerProps.asChild && { minWidth: 24, minHeight: 24 })}
         {...triggerProps}
         ref={forwardedRef}
@@ -130,11 +134,21 @@ export type FormProps<FormValue extends FormValues = FormValues> = Omit<
   FormExtraProps<FormValue>
 
 function hasError(errors: FormErrors, name?: string) {
-  if (!name || !(name in errors)) {
+  if (!name || !Object.hasOwn(errors, name)) {
     return false
   }
   const error = errors[name]
-  return Array.isArray(error) ? error.length > 0 : Boolean(error)
+  return Array.isArray(error) ? error.some((message) => message.trim()) : !!error?.trim()
+}
+
+function sameMessages(a: FormErrors[string] | undefined, b: FormErrors[string]) {
+  return (
+    a === b ||
+    (Array.isArray(a) &&
+      Array.isArray(b) &&
+      a.length === b.length &&
+      a.every((message, index) => message === b[index]))
+  )
 }
 
 const FormComponent = createStyledHOC(
@@ -152,7 +166,27 @@ const FormComponent = createStyledHOC(
   ) {
     const registryRef = React.useRef(new Map<string, FormFieldRegistration>())
     const formElementRef = React.useRef<HTMLFormElement | null>(null)
-    const submittedRef = React.useRef(false)
+    const composedRef = React.useMemo(() => {
+      // Styled hosts report detach as null. Forward a React 19 callback's
+      // disposer instead of calling that callback again with a null host.
+      let dispose: (() => void) | undefined
+      return (node: ThestralUIElement | null) => {
+        formElementRef.current = isWeb && node instanceof HTMLFormElement ? node : null
+        if (typeof forwardedRef === 'function') {
+          if (node === null && dispose) {
+            const cleanup = dispose
+            dispose = undefined
+            cleanup()
+          } else {
+            const result = forwardedRef(node)
+            dispose = typeof result === 'function' ? result : undefined
+          }
+        } else if (forwardedRef) forwardedRef.current = node
+      }
+    }, [forwardedRef])
+    const submittedRef = React.useRef<number | null>(null)
+    const [settled, setSettled] = React.useState(0)
+    const [failure, setFailure] = React.useState<{ reason: unknown }>()
     const submitAttemptedRef = React.useRef(false)
     const pendingSubmitDetailsRef = React.useRef<FormSubmitEventDetails | null>(null)
     const onSubmitRef = React.useRef(onSubmit)
@@ -162,8 +196,21 @@ const FormComponent = createStyledHOC(
     const errorsRef = React.useRef(errors)
     errorsRef.current = errors
 
+    const previousErrors = React.useRef(externalErrors)
     React.useEffect(() => {
-      const next = externalErrors ?? EMPTY_ERRORS
+      const previous = previousErrors.current
+      previousErrors.current = externalErrors
+      const next = { ...externalErrors }
+      // A new submission can reject the next answer with the same message.
+      // Only ignore duplicate props outside a pending server response.
+      for (const name of Object.keys(next)) {
+        if (
+          submittedRef.current === null &&
+          !Object.hasOwn(errorsRef.current, name) &&
+          sameMessages(previous?.[name], next[name])
+        )
+          delete next[name]
+      }
       errorsRef.current = next
       setErrors(next)
     }, [externalErrors])
@@ -181,13 +228,20 @@ const FormComponent = createStyledHOC(
     )
 
     const getValues = React.useCallback(() => {
-      const values: FormValues = {}
+      const groups = new Map<string, unknown[]>()
       for (const field of registryRef.current.values()) {
-        if (field.name) {
-          values[field.name] = field.getValue()
-        }
+        const name = field.name
+        if (!name) continue
+        const values = groups.get(name)
+        if (values) values.push(field.getValue())
+        else groups.set(name, [field.getValue()])
       }
-      return values
+      return Object.fromEntries(
+        Array.from(groups, ([name, values]) => [
+          name,
+          values.length === 1 ? values[0] : values,
+        ])
+      )
     }, [])
 
     const clearErrors = React.useCallback((name?: string) => {
@@ -200,13 +254,13 @@ const FormComponent = createStyledHOC(
       setErrors(next)
     }, [])
 
-    const focusFirstInvalid = React.useCallback(() => {
+    const focusFirstInvalid = React.useCallback((serverOnly = false) => {
       let hasInvalid = false
 
       for (const field of registryRef.current.values()) {
         if (
           !hasError(errorsRef.current, field.name) &&
-          field.validityData.state.valid !== false
+          (serverOnly || field.validityData.state.valid !== false)
         ) {
           continue
         }
@@ -218,9 +272,9 @@ const FormComponent = createStyledHOC(
           tagName?: string
         } | null
 
-        if (isWeb && control?.focus) {
+        if (control?.focus) {
           control.focus()
-          if (control.tagName === 'INPUT' || control.tagName === 'TEXTAREA') {
+          if (isWeb && (control.tagName === 'INPUT' || control.tagName === 'TEXTAREA')) {
             control.select?.()
           }
           return true
@@ -228,12 +282,7 @@ const FormComponent = createStyledHOC(
 
         if (!isWeb && field.controlId) {
           // Request focus only. The default label action can toggle a control.
-          focusFocusable(field.controlId, true)
-          return true
-        }
-
-        if (control?.focus) {
-          control.focus()
+          focusFocusable(field.controlId, false)
           return true
         }
       }
@@ -253,6 +302,7 @@ const FormComponent = createStyledHOC(
       (details: FormSubmitEventDetails) => {
         submitAttemptedRef.current = true
 
+        submittedRef.current = null
         const sequence = ++submitSequence.current
         const pending: Promise<unknown>[] = []
         for (const field of registryRef.current.values()) {
@@ -264,8 +314,18 @@ const FormComponent = createStyledHOC(
 
         function finish() {
           if (sequence !== submitSequence.current || focusFirstInvalid()) return
-          submittedRef.current = true
-          void onSubmitRef.current?.(getValues(), details)
+          submittedRef.current = sequence
+          const result = onSubmitRef.current?.(getValues(), details)
+          const complete = () => {
+            if (sequence === submitSequence.current) setSettled(sequence)
+          }
+          if (result) {
+            void Promise.resolve(result).then(complete, (reason: unknown) => {
+              if (sequence !== submitSequence.current) return
+              submittedRef.current = null
+              setFailure({ reason })
+            })
+          } else complete()
         }
 
         if (!pending.length) finish()
@@ -298,29 +358,19 @@ const FormComponent = createStyledHOC(
     )
 
     React.useEffect(() => {
-      if (!submittedRef.current) {
-        return
-      }
-      submittedRef.current = false
-      focusFirstInvalid()
-    }, [errors, focusFirstInvalid])
+      const pending = submittedRef.current
+      if (pending === null) return
+      // An empty intermediate response carries no focus target. Stop watching
+      // once the matching callback settles or a server error takes focus.
+      if (focusFirstInvalid(true) || pending === settled) submittedRef.current = null
+    }, [externalErrors, focusFirstInvalid, settled])
 
     React.useImperativeHandle(
       actionsRef,
       () => ({
         validate(fieldName?: string) {
-          if (fieldName) {
-            for (const field of registryRef.current.values()) {
-              if (field.name === fieldName) {
-                field.validate()
-                return
-              }
-            }
-            return
-          }
-
           for (const field of registryRef.current.values()) {
-            field.validate()
+            if (!fieldName || field.name === fieldName) field.validate()
           }
         },
       }),
@@ -340,19 +390,16 @@ const FormComponent = createStyledHOC(
       [clearErrors, errors, getValues, registerField, validationMode]
     )
 
+    // Deliver rejected requests to the nearest error boundary, just like a
+    // rendering failure, without leaving a detached rejection in the host.
+    if (failure) throw failure.reason
+
     return (
       <FormRegistryContext.Provider value={registryContext}>
         <FormProvider scope={scope} onSubmit={requestSubmit}>
           <FormFrame
             {...(props as any)}
-            ref={(element: any) => {
-              formElementRef.current = element
-              if (typeof forwardedRef === 'function') {
-                forwardedRef(element)
-              } else if (forwardedRef) {
-                forwardedRef.current = element
-              }
-            }}
+            ref={composedRef}
             noValidate
             onSubmit={(event: any) => {
               event.preventDefault()

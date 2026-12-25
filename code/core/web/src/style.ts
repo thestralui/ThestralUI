@@ -46,7 +46,13 @@ function canCacheByTheme(definition: StaticShapeStyle) {
   for (const key in definition) {
     const value = definition[key]
     if (
-      (typeof value === 'string' && flatClausePattern.test(value)) ||
+      (typeof value === 'string' &&
+        (flatClausePattern.test(value) ||
+          (process.env.THESTRALUI_TARGET === 'native' &&
+            (key === 'fontSize' ||
+              key === 'fontWeight' ||
+              key === 'lineHeight' ||
+              key === 'letterSpacing')))) ||
       (value && typeof value === 'object')
     ) {
       return false

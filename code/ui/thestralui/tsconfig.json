@@ -129,6 +129,9 @@
       "path": "../radio-group"
     },
     {
+      "path": "../react-native-web"
+    },
+    {
       "path": "../scroll-view"
     },
     {

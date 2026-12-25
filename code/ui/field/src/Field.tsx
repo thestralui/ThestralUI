@@ -8,12 +8,13 @@ import {
   styled,
   Text,
   useIsomorphicLayoutEffect,
+  useEvent,
   useMessages,
   useConfiguration,
   View,
   withStaticProperties,
 } from '@thestralui/core'
-import { useFieldText } from './useFieldText'
+import { useFieldText, useErrorAnnouncement } from './useFieldText'
 import type { FormFieldRegistration } from '@thestralui/form'
 import { useFormRegistryContext } from '@thestralui/form'
 import { focusFocusable } from '@thestralui/focusable'
@@ -108,6 +109,7 @@ const validityKeys: Array<Exclude<keyof FieldValidityState, 'valid'>> = [
 type AssociationContextValue = {
   declaredIds?: Set<string>
   controlId: string
+  defaultControlId: string
   labelId?: string
   labelText?: string
   messageIds: string[]
@@ -117,7 +119,8 @@ type AssociationContextValue = {
   registerEditor: () => () => void
   embeddedLabel?: string
   horizontal: boolean
-  registerMessage: (id: string, text?: string) => () => void
+  registerMessage: (id: string, text: React.RefObject<string | undefined>) => () => void
+  refreshMessage: () => void
 }
 
 const AssociationContext = React.createContext<AssociationContextValue | null>(null)
@@ -128,34 +131,36 @@ type FieldRootContextValue = {
   state: FieldState
   validityData: FieldValidityData
   name?: string
-  rootDisabled: boolean
-  registerControl: (
-    registration: FieldControlRegistration,
-    controlDisabled?: () => boolean
-  ) => () => void
+  registerControl: (registration: FieldControlRegistration) => () => void
+  focusControl: (id: string) => void
   onFocus: (id: string) => void
   onBlur: (id: string, value?: unknown) => void
   onChange: (id: string, value: unknown) => void
-  onDisabledChange: (disabled: boolean) => void
+  onDisabledChange: () => void
+}
+
+function useFieldChildren(children: React.ReactNode) {
+  // A generator can be consumed only once. Give both accessibility extraction
+  // and React the same materialized children even when registration rerenders.
+  return React.useMemo(() => {
+    if (
+      children &&
+      typeof children === 'object' &&
+      !Array.isArray(children) &&
+      Symbol.iterator in children
+    )
+      return Array.from(children)
+    return children
+  }, [children])
 }
 
 function getText(children: React.ReactNode): string | undefined {
-  const text: string[] = []
-
-  React.Children.forEach(children, (child) => {
-    if (typeof child === 'string' || typeof child === 'number') {
-      text.push(String(child))
-      return
-    }
-    if (React.isValidElement<{ children?: React.ReactNode }>(child)) {
-      const nested = getText(child.props.children)
-      if (nested) {
-        text.push(nested)
-      }
-    }
-  })
-
-  return text.join(' ').trim() || undefined
+  if (typeof children === 'string' || typeof children === 'number')
+    return String(children).trim() || undefined
+  if (React.isValidElement<{ children?: React.ReactNode }>(children))
+    return getText(children.props.children)
+  if (Array.isArray(children))
+    return children.map(getText).filter(Boolean).join(' ') || undefined
 }
 
 function useAssociation(
@@ -170,7 +175,7 @@ function useAssociation(
   )
   const [editors] = React.useState(() => new Map<symbol, boolean>())
   const [descriptions] = React.useState(
-    () => new Map<symbol, { id: string; text?: string }>()
+    () => new Map<symbol, { id: string; text: React.RefObject<string | undefined> }>()
   )
   const [, update] = React.useReducer((value) => value + 1, 0)
 
@@ -194,24 +199,35 @@ function useAssociation(
   )
   const registerEditor = React.useCallback(() => register(editors, true), [editors])
   const registerMessage = React.useCallback(
-    (id: string, text?: string) => register(descriptions, { id, text }),
+    (id: string, text: React.RefObject<string | undefined>) =>
+      register(descriptions, { id, text }),
     [descriptions]
   )
 
   const controlId = Array.from(controls.values()).at(-1) ?? defaultControlId
-  const label = Array.from(labels.values()).at(-1)
+  const captions = Array.from(labels.values())
+  const label = captions[0]
   const messages = Array.from(descriptions.values())
 
   return {
     controlId,
-    labelId: [parent?.labelId, label?.id].filter(Boolean).join(' ') || undefined,
-    labelText: [parent?.labelText, label?.text].filter(Boolean).join(' ') || undefined,
+    defaultControlId,
+    labelId:
+      [parent?.labelId, ...captions.map((caption) => caption.id)]
+        .filter(Boolean)
+        .join(' ') || undefined,
+    labelText:
+      [parent?.labelText, ...captions.map((caption) => caption.text)]
+        .filter(Boolean)
+        .join(' ') || undefined,
     messageIds: Array.from(
       new Set([...(parent?.messageIds ?? []), ...messages.map((message) => message.id)])
     ),
     messageTexts: [
       ...(parent?.messageTexts ?? []),
-      ...messages.flatMap((message) => (message.text ? [message.text] : [])),
+      ...messages.flatMap((message) =>
+        message.text.current ? [message.text.current] : []
+      ),
     ],
     registerControlId,
     registerLabel,
@@ -220,7 +236,27 @@ function useAssociation(
     embeddedLabel:
       editors.size === 1 && labels.size === 1 && label?.plain ? label.text : undefined,
     registerMessage,
+    refreshMessage: update,
   } satisfies AssociationContextValue
+}
+
+function useMessage(
+  association: AssociationContextValue,
+  id: string,
+  text: string | undefined,
+  visible = true
+) {
+  const { registerMessage, refreshMessage } = association
+  const value = React.useRef(text)
+  const declared = association.declaredIds?.has(id)
+  useIsomorphicLayoutEffect(() => {
+    if (visible && !declared) return registerMessage(id, value)
+  }, [registerMessage, declared, id, visible])
+  useIsomorphicLayoutEffect(() => {
+    if (value.current === text) return
+    value.current = text
+    if (visible && !declared) refreshMessage()
+  }, [declared, refreshMessage, text, visible])
 }
 
 // Give declarative parts stable IDs before effects register them. Nested
@@ -265,6 +301,7 @@ function associateParts(
         description ||
         match === true ||
         (!disabled &&
+          match !== false &&
           (typeof match === 'string' ? state.validity[match] : state.valid === false))
       ) {
         if (!association.messageIds.includes(id)) association.messageIds.push(id)
@@ -314,37 +351,47 @@ function useControlContext(
   root: FieldRootContextValue,
   association: AssociationContextValue,
   itemDisabled = false,
-  isItem = false
+  setItemDisabled?: (disabled: boolean) => void
 ) {
   const { registerControlId } = association
   const { registerControl: registerWithRoot } = root
   const disabled = root.state.disabled || itemDisabled
-  const controlIdRef = React.useRef(association.controlId)
-  const registrationDisabledRef = React.useRef(root.rootDisabled || itemDisabled)
-  controlIdRef.current = association.controlId
-  registrationDisabledRef.current = root.rootDisabled || itemDisabled
+  const { defaultControlId } = association
+  const reportedDisabled = React.useRef(false)
+  const registrationDisabledRef = React.useRef(itemDisabled)
+  const { onDisabledChange } = root
+  useIsomorphicLayoutEffect(() => {
+    if (registrationDisabledRef.current !== itemDisabled) {
+      registrationDisabledRef.current = itemDisabled
+      onDisabledChange()
+    }
+  }, [itemDisabled, onDisabledChange])
   const registerControl = React.useCallback(
     (registration: FieldControlRegistration) => {
-      const id = registration.id ?? controlIdRef.current
+      const id = registration.id ?? defaultControlId
       const unregisterId = registerControlId(id)
       const nextRegistration = {
         ...registration,
         id,
+        get required() {
+          return registration.required
+        },
         get disabled() {
-          return registrationDisabledRef.current || registration.disabled
+          return (
+            registrationDisabledRef.current ||
+            reportedDisabled.current ||
+            registration.disabled
+          )
         },
       }
-      const unregisterControl = registerWithRoot(
-        nextRegistration,
-        isItem ? undefined : () => !!registration.disabled
-      )
+      const unregisterControl = registerWithRoot(nextRegistration)
 
       return () => {
         unregisterControl()
         unregisterId()
       }
     },
-    [registerControlId, registerWithRoot, isItem]
+    [defaultControlId, registerControlId, registerWithRoot]
   )
 
   return React.useMemo<FieldControlContextValue>(
@@ -353,11 +400,11 @@ function useControlContext(
       disabled,
       ariaProps: {
         id: association.controlId,
+        'aria-invalid': !disabled && root.state.valid === false ? true : undefined,
         ...(isWeb
           ? {
               'aria-labelledby': association.labelId,
               'aria-describedby': association.messageIds.join(' ') || undefined,
-              'aria-invalid': root.state.valid === false ? true : undefined,
             }
           : {
               accessibilityLabel: association.labelText,
@@ -369,7 +416,11 @@ function useControlContext(
       onFocus: () => root.onFocus(association.controlId),
       onBlur: (value) => root.onBlur(association.controlId, value),
       onChange: (value) => root.onChange(association.controlId, value),
-      onDisabledChange: isItem ? () => {} : root.onDisabledChange,
+      onDisabledChange: (nextDisabled) => {
+        reportedDisabled.current = nextDisabled
+        setItemDisabled?.(nextDisabled)
+        onDisabledChange()
+      },
       registerControl,
     }),
     [
@@ -379,7 +430,8 @@ function useControlContext(
       association.messageIds,
       association.messageTexts,
       disabled,
-      isItem,
+      setItemDisabled,
+      onDisabledChange,
       registerControl,
       root,
     ]
@@ -444,8 +496,14 @@ function hasValidityError(state: FieldValidityState) {
   return state.valid === false
 }
 
-function hasError(errors: string | string[] | undefined) {
-  return Array.isArray(errors) ? errors.length > 0 : Boolean(errors)
+function sameValue(a: unknown, b: unknown) {
+  return (
+    Object.is(a, b) ||
+    (Array.isArray(a) &&
+      Array.isArray(b) &&
+      a.length === b.length &&
+      a.every((value, index) => Object.is(value, b[index])))
+  )
 }
 
 type FieldExtraProps = {
@@ -494,14 +552,10 @@ const FieldComponent = createStyledHOC(
     )
     const fieldId = `field-${reactId}`
     const controlsRef = React.useRef(new Map<symbol, FieldControlRegistration>())
-    const reportsDisabledRef = React.useRef(
-      new WeakMap<FieldControlRegistration, () => boolean>()
-    )
-    const activeControlRef = React.useRef<FieldControlRegistration | undefined>(undefined)
     const activeValidationControlRef = React.useRef<FieldControlRegistration | undefined>(
       undefined
     )
-    const formControlRef = React.useRef<any>(null)
+    const emptyControlRef = React.useRef(null)
     const formValidityDataRef = React.useRef({
       state: {
         valid: null as boolean | null,
@@ -512,7 +566,7 @@ const FieldComponent = createStyledHOC(
     const valueRef = React.useRef<unknown>(undefined)
     const focusedId = React.useRef<string | null>(null)
     const drafts = React.useRef(new Map<string, unknown>())
-    const dirtyRef = React.useRef(false)
+    const editedRef = React.useRef(false)
     const debounceRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     const [registeredName, setRegisteredName] = React.useState<string>()
     const [controlDisabled, setControlDisabled] = React.useState(false)
@@ -538,22 +592,31 @@ const FieldComponent = createStyledHOC(
     disabledRef.current = disabled
     const validationMode = validationModeProp ?? formValidationMode
     const externalError =
-      effectiveName && effectiveName in formErrors ? formErrors[effectiveName] : undefined
-    const externalErrors = Array.isArray(externalError)
-      ? externalError
-      : externalError
-        ? [externalError]
-        : []
-    const externallyInvalid = invalid || hasError(externalError)
-    const externallyInvalidRef = React.useRef(externallyInvalid)
-    externallyInvalidRef.current = externallyInvalid
-    const valid = externallyInvalid ? false : disabled ? null : validityData.state.valid
+      effectiveName && Object.hasOwn(formErrors, effectiveName)
+        ? formErrors[effectiveName]
+        : undefined
+    const externalErrors = React.useMemo(
+      () =>
+        (Array.isArray(externalError) ? externalError : [externalError]).filter(
+          (message): message is string => !!message?.trim()
+        ),
+      [externalError]
+    )
+    const externallyInvalid = invalid || externalErrors.length > 0
+    const invalidRef = React.useRef(invalid)
+    invalidRef.current = invalid
+    const valid = disabled ? null : externallyInvalid ? false : validityData.state.valid
+    // Form reads the current server errors itself, including same-event edits.
     formValidityDataRef.current.state.valid = disabled
       ? null
-      : externallyInvalid
+      : invalid
         ? false
         : validityData.state.valid
-    const errors = externalErrors.length ? externalErrors : validityData.errors
+    const errors = React.useMemo(
+      () =>
+        disabled ? [] : externalErrors.length ? externalErrors : validityData.errors,
+      [disabled, externalErrors, validityData.errors]
+    )
     const error = errors[0] ?? ''
 
     const state = React.useMemo<FieldState>(
@@ -562,7 +625,9 @@ const FieldComponent = createStyledHOC(
         value: currentValue,
         error,
         errors,
-        validity: validityData.state,
+        validity: disabled
+          ? createDefaultValidityState()
+          : { ...validityData.state, valid },
         valid,
         touched,
         dirty,
@@ -627,16 +692,6 @@ const FieldComponent = createStyledHOC(
       return values.length > 1 ? values : values[0]
     }, [formElementRef, readControl])
 
-    const syncControlDisabled = React.useCallback(() => {
-      let nextDisabled = false
-      for (const registration of controlsRef.current.values()) {
-        // Never feed the inherited disabled state back into the parent.
-        const ownDisabled = reportsDisabledRef.current.get(registration)
-        if (ownDisabled) nextDisabled = ownDisabled()
-      }
-      setControlDisabled(nextDisabled)
-    }, [])
-
     const getRepresentativeControl = React.useCallback(() => {
       let fallback: FieldControlRegistration | undefined
 
@@ -691,11 +746,11 @@ const FieldComponent = createStyledHOC(
         }
         formValidityDataRef.current.state.valid = disabledRef.current
           ? null
-          : externallyInvalidRef.current
+          : invalidRef.current
             ? false
             : data.state.valid
         validityDataRef.current = data
-        setCurrentValue(data.value)
+        setCurrentValue(() => data.value)
         setValidityData(data)
       },
       [clearCustomValidity, setCustomValidity]
@@ -704,12 +759,13 @@ const FieldComponent = createStyledHOC(
 
     const validateValue = React.useCallback(
       (value: unknown, submit = false, fromChange = false) => {
+        if (disabledRef.current) return
         if (debounceRef.current) {
           clearTimeout(debounceRef.current)
           debounceRef.current = undefined
         }
 
-        const showValueMissing = dirtyRef.current || submit || submitAttemptedRef.current
+        const showValueMissing = editedRef.current || submit || submitAttemptedRef.current
 
         if (fromChange) {
           clearCustomValidity()
@@ -717,7 +773,6 @@ const FieldComponent = createStyledHOC(
 
         const representative = getRepresentativeControl()
         activeValidationControlRef.current = representative
-        formControlRef.current = representative?.controlRef.current ?? null
         const input = representative && getInput(representative)
         let nativeState = createDefaultValidityState(true)
         let nativeMessage = ''
@@ -737,6 +792,11 @@ const FieldComponent = createStyledHOC(
           nativeMessage = messages['field.required']
         }
 
+        const missingSuppressed =
+          !showValueMissing &&
+          (canValidateInput(input)
+            ? input.validity.valueMissing && nativeState.valid
+            : representative?.required && !isFilled(readControl(representative)))
         const initialValue = initialValueRef.current
         const makeValidityData = (customErrors: string[]): FieldValidityData => {
           if (customErrors.length) {
@@ -764,7 +824,7 @@ const FieldComponent = createStyledHOC(
           }
 
           return {
-            state: createDefaultValidityState(true),
+            state: createDefaultValidityState(missingSuppressed ? null : true),
             error: '',
             errors: [],
             value,
@@ -783,7 +843,11 @@ const FieldComponent = createStyledHOC(
 
         if (result instanceof Promise) {
           const pending = validationCommitterRef.current!.run(
-            result.then(makeValidityData)
+            result.then(makeValidityData, (reason: unknown) => {
+              const message =
+                reason instanceof Error ? reason.message : String(reason ?? '')
+              return makeValidityData([message])
+            })
           )
           // An edit, unmount or newer validation can supersede a pending submit.
           return Promise.resolve(pending).then((data) => validityDataRef.current === data)
@@ -802,32 +866,37 @@ const FieldComponent = createStyledHOC(
       ]
     )
 
+    const cancelValidation = React.useCallback(() => {
+      validationCommitterRef.current?.invalidate()
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current)
+        debounceRef.current = undefined
+      }
+    }, [])
+
+    const syncControls = React.useCallback(() => {
+      cancelValidation()
+      activeValidationControlRef.current = undefined
+      const active = getActiveControl()
+      const value = active ? readControl(active) : undefined
+      valueRef.current = value
+      setCurrentValue(() => value)
+      setFilled(isFilled(value))
+      if (!nameProp) setRegisteredName(active?.name)
+      if (active && !hasInitialValueRef.current) {
+        hasInitialValueRef.current = true
+        initialValueRef.current = value
+        validityDataRef.current = { ...validityDataRef.current, initialValue: value }
+        setValidityData(validityDataRef.current)
+      }
+      setControlDisabled(controlsRef.current.size > 0 && !active)
+    }, [cancelValidation, getActiveControl, nameProp, readControl])
+
     const registerControl = React.useCallback(
-      (registration: FieldControlRegistration, controlDisabled?: () => boolean) => {
+      (registration: FieldControlRegistration) => {
         const source = Symbol()
         controlsRef.current.set(source, registration)
-        if (controlDisabled) reportsDisabledRef.current.set(registration, controlDisabled)
-        activeControlRef.current = getActiveControl()
-        formControlRef.current = activeControlRef.current?.controlRef.current ?? null
-        const value = getRegistrationValue(registration)
-        valueRef.current = value
-        setCurrentValue(value)
-
-        if (!hasInitialValueRef.current) {
-          hasInitialValueRef.current = true
-          initialValueRef.current = value
-          validityDataRef.current = {
-            ...validityDataRef.current,
-            initialValue: value,
-          }
-          setValidityData(validityDataRef.current)
-        }
-
-        if (!nameProp && registration.name) {
-          setRegisteredName(registration.name)
-        }
-        setFilled(isFilled(value))
-        syncControlDisabled()
+        syncControls()
 
         return () => {
           controlsRef.current.delete(source)
@@ -836,24 +905,10 @@ const FieldComponent = createStyledHOC(
             focusedId.current = null
             setFocused(false)
           }
-          activeControlRef.current = getActiveControl()
-          activeValidationControlRef.current = undefined
-          formControlRef.current = activeControlRef.current?.controlRef.current ?? null
-          const next = activeControlRef.current
-          const nextValue =
-            next?.id && drafts.current.has(next.id)
-              ? drafts.current.get(next.id)
-              : getRegistrationValue(next)
-          valueRef.current = nextValue
-          setCurrentValue(nextValue)
-          setFilled(isFilled(nextValue))
-          if (!nameProp) {
-            setRegisteredName(next?.name)
-          }
-          syncControlDisabled()
+          syncControls()
         }
       },
-      [getActiveControl, nameProp, syncControlDisabled]
+      [syncControls]
     )
 
     // Controlled adapters can publish a new getter value in a passive effect.
@@ -866,7 +921,7 @@ const FieldComponent = createStyledHOC(
       if (active.id) drafts.current.delete(active.id)
       if (Object.is(value, valueRef.current)) return
       valueRef.current = value
-      setCurrentValue(value)
+      setCurrentValue(() => value)
       setFilled(isFilled(value))
     }, [children, getActiveControl])
 
@@ -875,36 +930,47 @@ const FieldComponent = createStyledHOC(
       setFocused(true)
     }, [])
 
+    const commitEdit = React.useCallback(
+      (id: string, value: unknown) => {
+        drafts.current.set(id, value)
+        valueRef.current = value
+        setCurrentValue(() => value)
+        editedRef.current = true
+        cancelValidation()
+        setDirty(!sameValue(value, initialValueRef.current))
+        setFilled(isFilled(value))
+        clearFormErrors(effectiveNameRef.current)
+        if (stateRef.current.valid !== null) {
+          clearCustomValidity()
+          publishValidity({
+            state: createDefaultValidityState(),
+            error: '',
+            errors: [],
+            value,
+            initialValue: initialValueRef.current,
+          })
+        }
+      },
+      [cancelValidation, clearFormErrors, clearCustomValidity, publishValidity]
+    )
+
     const onBlur = React.useCallback(
       (id: string, value = valueRef.current) => {
         if (focusedId.current && focusedId.current !== id) return
         focusedId.current = null
-        valueRef.current = value
-        setCurrentValue(value)
+        if (!sameValue(value, valueRef.current)) commitEdit(id, value)
         setTouched(true)
         setFocused(false)
         if (validationMode === 'onBlur') {
           validateValue(value)
         }
       },
-      [validateValue, validationMode]
+      [commitEdit, validateValue, validationMode]
     )
 
     const onChange = React.useCallback(
       (id: string, value: unknown) => {
-        drafts.current.set(id, value)
-        valueRef.current = value
-        setCurrentValue(value)
-        validationCommitterRef.current!.invalidate()
-        if (debounceRef.current) {
-          clearTimeout(debounceRef.current)
-          debounceRef.current = undefined
-        }
-        const nextDirty = !Object.is(value, initialValueRef.current)
-        dirtyRef.current = nextDirty
-        setDirty(nextDirty)
-        setFilled(isFilled(value))
-        clearFormErrors(effectiveNameRef.current)
+        commitEdit(id, value)
 
         const validateOnChange = shouldValidateOnChange(
           validationMode,
@@ -925,33 +991,9 @@ const FieldComponent = createStyledHOC(
           }
           return
         }
-
-        if (stateRef.current.valid === false) {
-          const required = Array.from(controlsRef.current.values()).some(
-            (registration) =>
-              registration.required &&
-              isEligibleRegistration(registration, formElementRef.current)
-          )
-          if (required && !isFilled(value) && dirtyRef.current) {
-            validateValue(value)
-            return
-          }
-
-          clearCustomValidity()
-          publishValidity({
-            state: createDefaultValidityState(true),
-            error: '',
-            errors: [],
-            value,
-            initialValue: initialValueRef.current,
-          })
-        }
       },
       [
-        clearFormErrors,
-        clearCustomValidity,
-        formElementRef,
-        publishValidity,
+        commitEdit,
         submitAttemptedRef,
         validateValue,
         validationDebounceTime,
@@ -959,60 +1001,107 @@ const FieldComponent = createStyledHOC(
       ]
     )
 
-    const onDisabledChange = React.useCallback((nextDisabled: boolean) => {
-      setControlDisabled(nextDisabled)
-    }, [])
+    const onDisabledChange = syncControls
 
-    React.useEffect(() => {
-      return () => {
-        validationCommitterRef.current?.invalidate()
-        if (debounceRef.current) {
-          clearTimeout(debounceRef.current)
-        }
-      }
-    }, [])
+    useIsomorphicLayoutEffect(
+      () => cancelValidation,
+      [
+        cancelValidation,
+        disabled,
+        nameProp,
+        validate,
+        validationMode,
+        validationDebounceTime,
+      ]
+    )
 
+    const recordName = React.useRef(nameProp)
+    useIsomorphicLayoutEffect(() => {
+      if (recordName.current === nameProp) return
+      recordName.current = nameProp
+      drafts.current.clear()
+      editedRef.current = false
+      const value = getRegistrationValue(getActiveControl())
+      initialValueRef.current = value
+      hasInitialValueRef.current = controlsRef.current.size > 0
+      valueRef.current = value
+      setCurrentValue(() => value)
+      setFilled(isFilled(value))
+      setDirty(false)
+      setTouched(false)
+      publishValidity({
+        state: createDefaultValidityState(),
+        value,
+        initialValue: value,
+        errors: [],
+        error: '',
+      })
+    }, [getActiveControl, nameProp, publishValidity])
+
+    const focusTarget = React.useCallback(() => {
+      const target = activeValidationControlRef.current
+      return target && isEligibleRegistration(target, formElementRef.current)
+        ? target
+        : getRepresentativeControl()
+    }, [formElementRef, getRepresentativeControl])
+
+    // Keep the position in Form's ordered registry when the validator changes.
+    const validateField = useEvent(() => {
+      if (!disabledRef.current) return validateValue(readField(), true)
+    })
     const formRegistration = React.useMemo<FormFieldRegistration>(
       () => ({
-        controlRef: formControlRef,
+        get controlRef() {
+          return focusTarget()?.controlRef ?? emptyControlRef
+        },
         validityData: formValidityDataRef.current,
         get name() {
           return stateRef.current.disabled ? undefined : effectiveNameRef.current
         },
         get controlId() {
-          return (
-            activeValidationControlRef.current?.id ??
-            getRepresentativeControl()?.id ??
-            association.controlId
-          )
+          return focusTarget()?.id ?? association.controlId
         },
         getValue: readField,
-        validate() {
-          if (!disabledRef.current) return validateValue(readField(), true)
-        },
+        validate: validateField,
       }),
-      [association.controlId, readField, getRepresentativeControl, validateValue]
+      [association.controlId, readField, focusTarget, validateField]
     )
 
-    React.useEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       return registerFormField(fieldId, formRegistration)
     }, [fieldId, formRegistration, registerFormField])
+
+    const focusControl = React.useCallback(
+      (id: string) => {
+        if (disabledRef.current) return
+        for (const control of controlsRef.current.values()) {
+          if (control.id !== id) continue
+          if (!isEligibleRegistration(control, formElementRef.current)) return
+          if (control.controlRef.current?.focus) {
+            control.controlRef.current.focus()
+            return
+          }
+        }
+        focusFocusable(id)
+      },
+      [formElementRef]
+    )
 
     const rootContext = React.useMemo<FieldRootContextValue>(
       () => ({
         state,
         validityData,
         name: effectiveName,
-        rootDisabled: disabledProp,
         registerControl,
+        focusControl,
         onFocus,
         onBlur,
         onChange,
         onDisabledChange,
       }),
       [
-        disabledProp,
         effectiveName,
+        focusControl,
         onBlur,
         onChange,
         onDisabledChange,
@@ -1028,22 +1117,24 @@ const FieldComponent = createStyledHOC(
 
     return (
       <FieldStateContext.Provider value={state}>
-        <FieldRootContext.Provider value={rootContext}>
-          <AssociationContext.Provider value={association}>
-            <FieldControlContext.Provider value={controlContext}>
-              <FieldStyledContext.Provider {...styleState}>
-                <FieldFrame
-                  {...fieldProps}
-                  {...controlContext.dataProps}
-                  disabled={disabled}
-                  ref={forwardedRef}
-                >
-                  {linkedChildren}
-                </FieldFrame>
-              </FieldStyledContext.Provider>
-            </FieldControlContext.Provider>
-          </AssociationContext.Provider>
-        </FieldRootContext.Provider>
+        <FieldItemContext.Provider value={false}>
+          <FieldRootContext.Provider value={rootContext}>
+            <AssociationContext.Provider value={association}>
+              <FieldControlContext.Provider value={controlContext}>
+                <FieldStyledContext.Provider {...styleState}>
+                  <FieldFrame
+                    {...fieldProps}
+                    {...controlContext.dataProps}
+                    disabled={disabled}
+                    ref={forwardedRef}
+                  >
+                    {linkedChildren}
+                  </FieldFrame>
+                </FieldStyledContext.Provider>
+              </FieldControlContext.Provider>
+            </AssociationContext.Provider>
+          </FieldRootContext.Provider>
+        </FieldItemContext.Provider>
       </FieldStateContext.Provider>
     )
   }
@@ -1066,10 +1157,17 @@ export type FieldLabelProps = GetProps<typeof FieldLabelFrame>
 const FieldLabel = createStyledHOC(
   FieldLabelFrame,
   function FieldLabel(
-    { id: idProp, children, onPress, onMouseDown, ...labelProps }: FieldLabelProps,
+    {
+      id: idProp,
+      children: content,
+      onPress,
+      onMouseDown,
+      ...labelProps
+    }: FieldLabelProps,
     forwardedRef
   ) {
     const { root, association, itemDisabled } = usePartContexts()
+    const children = useFieldChildren(content)
     const generatedId = React.useId().replace(/:/g, '')
     const id = idProp ?? `field-label-${generatedId}`
     const { text, onTextLayout } = useFieldText(
@@ -1109,7 +1207,7 @@ const FieldLabel = createStyledHOC(
           accessibilityState={{ disabled }}
           hitSlop={{ top: 12, bottom: 12 }}
           onPress={() => {
-            if (!disabled) focusFocusable(association.controlId)
+            if (!disabled) root.focusControl(association.controlId)
           }}
         >
           <SystemLabel text={children} accessible={false} />
@@ -1135,8 +1233,8 @@ const FieldLabel = createStyledHOC(
         }}
         onPress={(event: any) => {
           onPress?.(event)
-          if (!isWeb && !event?.defaultPrevented) {
-            focusFocusable(association.controlId)
+          if (!isWeb && !disabled && !event?.defaultPrevented) {
+            root.focusControl(association.controlId)
           }
         }}
       >
@@ -1151,10 +1249,11 @@ export type FieldDescriptionProps = GetProps<typeof FieldDescriptionFrame>
 const FieldDescription = createStyledHOC(
   FieldDescriptionFrame,
   function FieldDescription(
-    { id: idProp, children, ...descriptionProps }: FieldDescriptionProps,
+    { id: idProp, children: content, ...descriptionProps }: FieldDescriptionProps,
     forwardedRef
   ) {
     const { root, association, itemDisabled } = usePartContexts()
+    const children = useFieldChildren(content)
     const generatedId = React.useId().replace(/:/g, '')
     const id = idProp ?? `field-description-${generatedId}`
     const { text, onTextLayout } = useFieldText(
@@ -1165,10 +1264,7 @@ const FieldDescription = createStyledHOC(
     )
     const disabled = root.state.disabled || itemDisabled
 
-    const declared = association.declaredIds?.has(id)
-    useIsomorphicLayoutEffect(() => {
-      if (!declared) return association.registerMessage(id, text)
-    }, [association.registerMessage, declared, id, text])
+    useMessage(association, id, text)
 
     return (
       <FieldDescriptionFrame
@@ -1191,18 +1287,20 @@ export type FieldErrorProps = GetProps<typeof FieldErrorFrame> & {
 const FieldError = createStyledHOC(
   FieldErrorFrame,
   function FieldError(
-    { id: idProp, children, match, ...errorProps }: FieldErrorProps,
+    { id: idProp, children: content, match, ...errorProps }: FieldErrorProps,
     forwardedRef
   ) {
     const { root, association, itemDisabled } = usePartContexts()
+    const children = useFieldChildren(content)
     const generatedId = React.useId().replace(/:/g, '')
     const id = idProp ?? `field-error-${generatedId}`
     const disabled = root.state.disabled || itemDisabled
     const rendered =
       match === true ||
       (!disabled &&
+        match !== false &&
         (typeof match === 'string'
-          ? Boolean(root.validityData.state[match])
+          ? Boolean(root.state.validity[match])
           : root.state.valid === false))
     const message = children ?? root.state.errors.join('\n')
     const { text, onTextLayout } = useFieldText(
@@ -1212,10 +1310,8 @@ const FieldError = createStyledHOC(
       errorProps.onTextLayout
     )
 
-    const declared = association.declaredIds?.has(id)
-    useIsomorphicLayoutEffect(() => {
-      if (rendered && !declared) return association.registerMessage(id, text)
-    }, [association.registerMessage, declared, id, rendered, text])
+    useMessage(association, id, text, rendered)
+    useErrorAnnouncement(rendered ? text : undefined)
 
     if (!rendered) {
       return null
@@ -1223,6 +1319,7 @@ const FieldError = createStyledHOC(
 
     return (
       <FieldErrorFrame
+        {...(isWeb && { 'aria-live': 'polite' as const })}
         {...errorProps}
         onTextLayout={onTextLayout}
         {...getDataProps(root.state, disabled)}
@@ -1247,6 +1344,7 @@ const FieldItem = createStyledHOC(
   ) {
     const root = React.useContext(FieldRootContext)
     const parentAssociation = React.useContext(AssociationContext)
+    const parentDisabled = React.useContext(FieldItemContext)
     const reactId = React.useId().replace(/:/g, '')
     const association = useAssociation(
       `field-item-${reactId}`,
@@ -1258,7 +1356,9 @@ const FieldItem = createStyledHOC(
       throw new Error('Field.Item must be rendered inside <Field>.')
     }
 
-    const disabled = root.state.disabled || disabledProp
+    const [reportedDisabled, setReportedDisabled] = React.useState(false)
+    const itemDisabled = parentDisabled || disabledProp || reportedDisabled
+    const disabled = root.state.disabled || itemDisabled
     const linkedChildren = associateParts(
       children,
       `field-item-${reactId}`,
@@ -1266,11 +1366,16 @@ const FieldItem = createStyledHOC(
       root.state,
       disabled
     )
-    const controlContext = useControlContext(root, association, disabledProp, true)
+    const controlContext = useControlContext(
+      root,
+      association,
+      itemDisabled,
+      setReportedDisabled
+    )
     const styleState = getStyleState(root.state, disabled)
 
     return (
-      <FieldItemContext.Provider value={disabledProp}>
+      <FieldItemContext.Provider value={itemDisabled}>
         <AssociationContext.Provider value={association}>
           <FieldControlContext.Provider value={controlContext}>
             <FieldStyledContext.Provider {...styleState}>

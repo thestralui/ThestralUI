@@ -127,6 +127,7 @@ The public package installs its platform implementation in `@thestralui/glass-ru
 
 ### Updating wrappers and renderers
 
+- For a custom `createImage` adapter, infer the wrapper props with `React.ComponentProps<typeof AdaptedImage>` and pass the adapter's required props. The returned component exposes only the loading methods its underlying component provides. For example, call `Image.prefetch(url)` when your adapter has no `prefetch` method.
 - Remove `freezeContentsWhenHidden` from Popover and Tooltip content. Use the root mount policy or conditionally mount the content. Remove `handleDisableScroll` from Sheet and native sheet renderers. Configure the scrolling child directly and use `disableDrag` for sheet gestures.
 - In `NativeMenuComponents`, supply a source to the image slot. Its optional iOS settings are `style` and `lazy`. Supply SF Symbol names to the icon slot.
 - `createTokens` preserves individual scale values. Narrow relative lengths before arithmetic and check that an optional category exists before indexing it.

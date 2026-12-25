@@ -1,0 +1,18 @@
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { test, expect } from 'vitest'
+import { Progress } from '@thestralui/progress'
+import { render } from '@testing-library/react-native'
+const config = createThestralUI(getDefaultThestralUIConfig('native'))
+const mount = (children: React.ReactNode) =>
+  render(<ThestralUIProvider config={config}>{children}</ThestralUIProvider>)
+
+test('large Android progress values use a bounded integer scale and preserve the percentage', () => {
+  const page = mount(<Progress value={3e10} max={4e10} testID="reading" />)
+  const props = page.getByTestId('reading').props
+  const max = props.accessibilityValue?.max ?? props['aria-valuemax']
+  const now = props.accessibilityValue?.now ?? props['aria-valuenow']
+  expect(max).toBeLessThanOrEqual(2147483647)
+  expect(now / max).toBe(0.75)
+  expect(props.accessibilityValue?.text ?? props['aria-valuetext']).toBe('75%')
+})

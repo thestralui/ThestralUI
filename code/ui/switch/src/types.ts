@@ -40,6 +40,7 @@ export type SwitchComponent = (props: any) => any
 export type SwitchThumbComponent = (props: any) => any
 
 export type UseSwitchNativeProps = {
+  rootProps?: SwitchBaseProps
   id?: string
   hasNativeOverrides?: boolean
   disabled?: boolean

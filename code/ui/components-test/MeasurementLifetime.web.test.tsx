@@ -74,6 +74,27 @@ test('inline rectangular gradients keep paragraph ancestry and initial geometry 
   )
   expect(box.querySelectorAll('p')).toHaveLength(1)
   const fill = box.querySelector<HTMLElement>('p > span > span')
+  expect(fill?.style.backgroundImage).toContain('135deg')
+})
+
+test('inline rectangular gradients keep paragraph ancestry and initial geometry on the server from an explicit corner', () => {
+  const box = document.createElement('div')
+  box.innerHTML = renderToString(
+    <ThestralUIProvider config={config} disableInjectCSS>
+      <p>
+        <LinearGradient
+          render="span"
+          width={200}
+          height={100}
+          colors={['red', 'blue']}
+          start={[0, 0]}
+          end={[1, 1]}
+        />
+      </p>
+    </ThestralUIProvider>
+  )
+  expect(box.querySelectorAll('p')).toHaveLength(1)
+  const fill = box.querySelector<HTMLElement>('p > span > span')
   expect(fill?.style.backgroundImage).toContain('116.565')
 })
 test('changing gradient colors updates one inline paint and invalid colors discard stale stops', () => {

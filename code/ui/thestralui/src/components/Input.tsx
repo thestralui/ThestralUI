@@ -79,6 +79,16 @@ const InputFrame = styled(UiInput, {
   className: 'is_Input',
   ...inputSkin,
 }).resolve((props, env) => {
+  // A narrow explicit width opts out of the preferred touch width. Keep
+  // padding small enough that the editor still has room for text.
+  if (
+    !isWeb &&
+    typeof props.width === 'number' &&
+    props.width >= 0 &&
+    props.width < nativeControlTarget.minimum
+  ) {
+    return { minWidth: 0, paddingInline: props.width / 8 }
+  }
   // Some system fonts reserve a taller line than the compact preset requests.
   // An authored width can set the block axis under inherited vertical writing.
   if (

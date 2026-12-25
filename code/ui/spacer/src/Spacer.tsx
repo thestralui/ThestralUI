@@ -1,22 +1,36 @@
-import { styled, View, type SpaceTokens } from '@thestralui/web'
+import {
+  createStyledHOC,
+  isWeb,
+  html,
+  styled,
+  type GetProps,
+  type SpaceTokens,
+} from '@thestralui/core'
+import { View } from '@thestralui/web'
 
 const getSpacerSize = styled.dynamic<SpaceTokens | number | boolean>((size, env) => {
   if (size === false) return { width: 0, height: 0 }
-  // a number is px. `true` is the default gap, else a space token key.
+  // Parsed token variables carry the value. Raw lengths already express
+  // their unit and must reach the platform resolver without a token lookup.
   const sizePx =
-    typeof size === 'number'
+    typeof size === 'object' || typeof size === 'number'
       ? size
-      : env.tokens.space[size === true ? '4' : String(size).replace(/^\$/, '')]
+      : size === true
+        ? env.tokens.space['4']
+        : (env.tokens.space[String(size).replace(/^\$/, '')] ??
+          (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:%|px|rem|em|[dls]?v[hw]|cq[whib])$|^(?:calc|clamp)\(/.test(
+            String(size)
+          )
+            ? size
+            : undefined))
   return {
     width: sizePx,
     height: sizePx,
   }
 })
 
-export const Spacer = styled(View, {
+const SpacerFrame = styled(View, {
   displayName: 'Spacer',
-  pointerEvents: 'none',
-  render: 'span',
   flexShrink: 0,
 
   variants: {
@@ -34,4 +48,16 @@ export const Spacer = styled(View, {
   defaultVariants: {
     size: true,
   },
+})
+
+export const Spacer = createStyledHOC(SpacerFrame, function Spacer(propsIn, ref) {
+  const props: GetProps<typeof SpacerFrame> = propsIn
+  return (
+    <SpacerFrame
+      render={isWeb ? <html.span /> : undefined}
+      pointerEvents={props.children == null ? 'none' : isWeb ? 'auto' : 'box-none'}
+      {...props}
+      ref={ref}
+    />
+  )
 })

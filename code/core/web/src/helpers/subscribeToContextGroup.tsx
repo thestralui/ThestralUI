@@ -109,8 +109,12 @@ const createGroupListener = (
           }
         }
         if (layout.width !== undefined) {
-          const prevWidth = group.layout?.width
-          if (prevWidth === undefined || Math.abs(prevWidth - layout.width) >= 0.5) {
+          const last = group.layout
+          if (
+            !last ||
+            Math.abs(last.width - layout.width) >= 0.5 ||
+            Math.abs(last.height - layout.height) >= 0.5
+          ) {
             group.layout = layout
             didChange = true
           }

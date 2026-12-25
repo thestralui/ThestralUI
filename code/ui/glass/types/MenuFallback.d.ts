@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 import type { GlassButtonProps } from './types.js';
 type TriggerProps = {
+    testID?: string;
     id?: string;
     nativeID?: string;
     'aria-haspopup': 'menu';

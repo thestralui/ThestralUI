@@ -11,12 +11,18 @@ export type Direction = 'ltr' | 'rtl'
 
 // the skinned Tabs and any headless consumer must derive the same ids, or
 // aria-controls / aria-labelledby stop pointing at each other
+// Native label references split on commas and whitespace. Encode percent
+// signs too, so an authored "%2C" cannot alias an actual comma.
+function tabIdPart(value: string) {
+  return web ? value : value.replace(/[%,\s]/g, encodeURIComponent)
+}
+
 export function makeTriggerId(baseId: string, value: string) {
-  return `${baseId}-trigger-${value}`
+  return `${baseId}-trigger-${tabIdPart(value)}`
 }
 
 export function makeContentId(baseId: string, value: string) {
-  return `${baseId}-content-${value}`
+  return `${baseId}-content-${tabIdPart(value)}`
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -112,6 +118,7 @@ export function useTabsList(props: UseTabsListProps) {
       'aria-orientation': orientation,
       'aria-disabled': disabled || undefined,
       'data-orientation': orientation,
+      ...(!web && disabled && { pointerEvents: 'none' as const }),
       'data-disabled': disabled ? ('' as const) : undefined,
     },
   }
@@ -121,11 +128,14 @@ export function useTabsList(props: UseTabsListProps) {
 // useTab - an individual trigger
 // -------------------------------------------------------------------------------------------------
 
-/** the fields the primary-pointer check reads off a web press event */
+/** Pointer and cancellation fields used by headless tab handlers. */
 export type TabPressEvent = {
   nativeEvent?: unknown
   button?: number
   ctrlKey?: boolean
+  defaultPrevented?: boolean
+  isDefaultPrevented?: () => boolean
+  isCanceled?: boolean
 }
 
 export interface UseTabProps {
@@ -140,6 +150,17 @@ export interface UseTabProps {
   /** Disable when an enclosing roving focus group owns keyboard navigation. */
   keyboardNavigation?: boolean
   dir?: Direction
+}
+
+function ignoreActivation(event: unknown) {
+  const press = event as TabPressEvent | undefined
+  if (press?.defaultPrevented || press?.isCanceled || press?.isDefaultPrevented?.()) {
+    return true
+  }
+  const target = (event as { currentTarget?: Element } | undefined)?.currentTarget
+  return (
+    web && target?.closest?.('[role="tablist"]')?.getAttribute('aria-disabled') === 'true'
+  )
 }
 
 function enabledTabs(list: Element) {
@@ -228,7 +249,7 @@ export function useTab(props: UseTabProps) {
         // ignore secondary and ctrl-clicks on web; native has no such notion
         const isPrimaryPointer =
           !web || ((event?.button ?? 0) === 0 && event?.ctrlKey !== true)
-        if (canSelect && isPrimaryPointer) {
+        if (canSelect && isPrimaryPointer && !ignoreActivation(event)) {
           requestSelection()
         }
       },
@@ -238,15 +259,15 @@ export function useTab(props: UseTabProps) {
           ref: (node: unknown) => syncTabStop(node as HTMLElement | null),
         }),
         onKeyDown: (event: React.KeyboardEvent | { nativeEvent: unknown }) => {
-          if (!('key' in event)) return
+          if (!('key' in event) || ignoreActivation(event)) return
           if (!disabled && keyboardNavigation) moveFocus(event, dir)
           if (!disabled && [' ', 'Enter'].includes(event.key)) {
             requestSelection()
             event.preventDefault()
           }
         },
-        onFocus: () => {
-          if (canSelect && activationMode !== 'manual') {
+        onFocus: (event?: unknown) => {
+          if (canSelect && activationMode !== 'manual' && !ignoreActivation(event)) {
             requestSelection()
           }
         },
@@ -285,7 +306,7 @@ export function useTabContent(props: UseTabContentProps) {
       'aria-labelledby': makeTriggerId(baseId, value),
       'data-state': isSelected ? ('active' as const) : ('inactive' as const),
       'data-orientation': orientation,
-      hidden: !shouldMount,
+      hidden: !isSelected,
       // A focusable native panel groups its children into one accessibility element.
       tabIndex: web ? 0 : -1,
     },

@@ -18,7 +18,7 @@ export type GroupItemProps = {
      */
     forcePlacement?: 'first' | 'center' | 'last';
 };
-declare function GroupItem(props: ScopedProps<GroupItemProps & Record<string, any>>): any;
+declare function GroupItem(props: ScopedProps<GroupItemProps & Record<string, any>>): React.ReactNode;
 export declare const useGroupItem: (childrenProps: {
     disabled?: boolean;
 }, forcePlacement?: GroupItemProps['forcePlacement'], __scopeGroup?: Scope) => {
@@ -28,6 +28,13 @@ export declare const useGroupItem: (childrenProps: {
     borderTopWidth?: number | undefined;
     borderBottomLeftRadius?: number | undefined;
     borderBottomRightRadius?: number | undefined;
+} | {
+    disabled: boolean | undefined;
+    borderTopRightRadius?: number | undefined;
+    borderBottomRightRadius?: number | undefined;
+    borderRightWidth?: number | undefined;
+    borderTopLeftRadius?: number | undefined;
+    borderBottomLeftRadius?: number | undefined;
 } | {
     disabled: boolean | undefined;
     borderTopLeftRadius?: number | undefined;

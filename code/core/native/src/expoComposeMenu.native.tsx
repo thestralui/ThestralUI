@@ -1,4 +1,10 @@
-import React, { useImperativeHandle, useMemo, useRef, useState } from 'react'
+import React, {
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useColorScheme, usePressability, type ImageSourcePropType } from 'react-native'
 import { PressBoundary } from './PressBoundary'
 import type { ExpoMenuAction, ExpoMenuViewProps } from './expoUIMenuAdapter'
@@ -19,9 +25,14 @@ type ComposeMenuProps = ExpoMenuViewProps & { ref?: React.Ref<{ show(): void }> 
 // and DropdownMenuItem's labelLarge typography, including in nested menus.
 export function createComposeMenu(
   compose: typeof import('@expo/ui/jetpack-compose'),
-  systemColors: (dark: boolean) => MenuColors
+  systemColors: (dark: boolean) => MenuColors,
+  modifiers?: Pick<
+    typeof import('@expo/ui/jetpack-compose/modifiers'),
+    'toggleable' | 'selectableGroup'
+  >
 ): React.ComponentType<ComposeMenuProps> {
   const {
+    Column,
     DropdownMenu,
     DropdownMenuItem,
     HorizontalDivider,
@@ -32,6 +43,22 @@ export function createComposeMenu(
     useMaterialColors,
   } = compose
 
+  function rows(
+    actions: ExpoMenuAction[],
+    colors: MenuColors & { error: string },
+    select: (id: string, keepOpen?: boolean) => void
+  ) {
+    const visible = actions.filter((action) => !action.attributes?.hidden)
+    return visible.map((action, index) => (
+      <React.Fragment key={action.id}>
+        {index > 0 && (action.displayInline || visible[index - 1].displayInline) && (
+          <HorizontalDivider />
+        )}
+        <Item action={action} colors={colors} select={select} />
+      </React.Fragment>
+    ))
+  }
+
   function Item({
     action,
     colors,
@@ -39,29 +66,38 @@ export function createComposeMenu(
   }: {
     action: ExpoMenuAction
     colors: MenuColors & { error: string }
-    select: (id: string) => void
+    select: (id: string, keepOpen?: boolean) => void
   }) {
     const [expanded, setExpanded] = useState(false)
     const { attributes, image, subactions, state } = action
     if (attributes?.hidden) return null
-    function selectChild(id: string) {
-      setExpanded(false)
-      select(id)
+    function selectChild(id: string, keepOpen?: boolean) {
+      if (!keepOpen) setExpanded(false)
+      select(id, keepOpen)
     }
-    const children = subactions?.map((child) => (
-      <Item key={child.id} action={child} colors={colors} select={selectChild} />
-    ))
+    const children = subactions && rows(subactions, colors, selectChild)
     if (children?.length && action.displayInline) {
-      return (
+      const content = (
         <>
-          <HorizontalDivider />
+          {action.title && (
+            <Text style={{ typography: 'labelMedium' }}>{action.title}</Text>
+          )}
           {children}
-          <HorizontalDivider />
         </>
+      )
+      return modifiers && subactions?.some((child) => child.radio) ? (
+        <Column modifiers={[modifiers.selectableGroup()]}>{content}</Column>
+      ) : (
+        content
       )
     }
     // Material 3 uses onSurface at 38% opacity for disabled menu content.
     const disabled = colors.systemLabel + '61'
+    function activate() {
+      if (attributes?.disabled) return
+      if (children?.length) setExpanded(true)
+      else select(action.id, action.preventCloseOnSelect)
+    }
     const row = (
       <DropdownMenuItem
         enabled={!attributes?.disabled}
@@ -75,11 +111,16 @@ export function createComposeMenu(
           disabledLeadingIconColor: disabled,
           disabledTrailingIconColor: disabled,
         }}
-        onClick={() => {
-          if (attributes?.disabled) return
-          if (children?.length) setExpanded(true)
-          else select(action.id)
-        }}
+        onClick={activate}
+        modifiers={
+          state && modifiers && !attributes?.disabled
+            ? [
+                modifiers.toggleable(state === 'on', activate, {
+                  role: action.radio ? 'radioButton' : 'checkbox',
+                }),
+              ]
+            : undefined
+        }
       >
         <DropdownMenuItem.Text>
           <Text style={{ typography: 'labelLarge' }}>{action.title}</Text>
@@ -89,9 +130,11 @@ export function createComposeMenu(
             <Icon source={image as ImageSourcePropType} size={24} />
           </DropdownMenuItem.LeadingIcon>
         )}
-        {state === 'on' && (
+        {(state === 'on' || state === 'mixed') && (
           <DropdownMenuItem.TrailingIcon>
-            <Text style={{ typography: 'labelLarge' }}>✓</Text>
+            <Text style={{ typography: 'labelLarge' }}>
+              {state === 'mixed' ? '−' : '✓'}
+            </Text>
           </DropdownMenuItem.TrailingIcon>
         )}
       </DropdownMenuItem>
@@ -111,8 +154,10 @@ export function createComposeMenu(
   }
 
   return function ComposeMenu({
+    colorScheme,
     ref,
     actions,
+    title,
     children,
     onOpenMenu,
     onCloseMenu,
@@ -121,7 +166,21 @@ export function createComposeMenu(
   }) {
     const [expanded, setExpanded] = useState(false)
     const visible = useRef(false)
-    const dark = useColorScheme() === 'dark'
+    const close = useRef(onCloseMenu)
+    useLayoutEffect(() => {
+      close.current = onCloseMenu
+    }, [onCloseMenu])
+    useLayoutEffect(
+      () => () => {
+        if (visible.current) {
+          visible.current = false
+          close.current?.()
+        }
+      },
+      []
+    )
+    const deviceScheme = useColorScheme()
+    const dark = (colorScheme ?? deviceScheme) === 'dark'
     const { error } = useMaterialColors()
     const colors = useMemo(() => ({ ...systemColors(dark), error }), [dark, error])
     function show() {
@@ -136,9 +195,9 @@ export function createComposeMenu(
       setExpanded(false)
       onCloseMenu?.()
     }
-    function select(event: string) {
+    function select(event: string, keepOpen?: boolean) {
       onPressAction?.({ nativeEvent: { event } })
-      dismiss()
+      if (!keepOpen) dismiss()
     }
     useImperativeHandle(ref, () => ({ show }))
     const handlers = usePressability({
@@ -147,7 +206,7 @@ export function createComposeMenu(
       android_disableSound: true,
     })
     return (
-      <Host matchContents>
+      <Host matchContents colorScheme={colorScheme}>
         <DropdownMenu
           expanded={expanded}
           onDismissRequest={dismiss}
@@ -167,9 +226,8 @@ export function createComposeMenu(
             </RNHostView>
           </DropdownMenu.Trigger>
           <DropdownMenu.Items>
-            {actions.map((action) => (
-              <Item key={action.id} action={action} colors={colors} select={select} />
-            ))}
+            {title && <Text style={{ typography: 'labelMedium' }}>{title}</Text>}
+            {rows(actions, colors, select)}
           </DropdownMenu.Items>
         </DropdownMenu>
       </Host>

@@ -102,6 +102,15 @@ export function expandStyle(
   }
 
   if (process.env.THESTRALUI_TARGET === 'native') {
+    if (key === 'flex' && styleCompat !== 'react-native') {
+      const expanded = expandFlex(value, styleCompat)
+      // Keep the numeric shorthand visible to native control hosts. Yoga
+      // gives the configured longhands priority over its flex defaults.
+      if (typeof value === 'number' && expanded && expanded[0][0] !== 'flex') {
+        return [['flex', value], ...expanded]
+      }
+      return expanded
+    }
     // native-only value transforms
     switch (key) {
       case 'objectFit': {
@@ -140,18 +149,6 @@ export function expandStyle(
           return [['position', 'absolute']]
         }
         return
-      }
-      case 'visibility': {
-        // native has no visibility; map hidden -> opacity:0 + pointerEvents:none
-        // visible/collapse are dropped (collapse is web-only via CSS)
-        if (value === 'hidden') {
-          return [
-            ['opacity', 0],
-            ['pointerEvents', 'none'],
-          ]
-        }
-        // strip the prop entirely on native (returning [] iterates 0 times in normalizeStyle)
-        return []
       }
       case 'backgroundImage': {
         // RN 0.76+ uses experimental_backgroundImage. a STRING stays on the
@@ -206,8 +203,8 @@ export function expandStyle(
 // native value transforms
 const resizeModeMap: Record<string, string> = {
   fill: 'stretch',
-  none: 'center',
-  'scale-down': 'contain',
+  none: 'none',
+  'scale-down': 'center',
   contain: 'contain',
   cover: 'cover',
 }
@@ -334,10 +331,10 @@ const nativeInlineExpansions: Record<string, string[]> = {
   borderInlineEndWidth: ['borderEndWidth'],
   borderInlineStartStyle: ['borderStartStyle'],
   borderInlineEndStyle: ['borderEndStyle'],
-  marginInline: ['marginEnd', 'marginStart'],
+  marginInline: ['marginStart', 'marginEnd'],
   marginInlineStart: ['marginStart'],
   marginInlineEnd: ['marginEnd'],
-  paddingInline: ['paddingEnd', 'paddingStart'],
+  paddingInline: ['paddingStart', 'paddingEnd'],
   paddingInlineStart: ['paddingStart'],
   paddingInlineEnd: ['paddingEnd'],
   insetInlineStart: ['start'],

@@ -1,5 +1,5 @@
 import { RenderTheme } from './RenderTheme'
-import { createRefComponent } from '@thestralui/compose-refs'
+import { createRefComponent, useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { getThemeClassNames, reservedThemeProps } from '@thestralui/helpers'
 import React, { Children, Fragment, cloneElement, isValidElement } from 'react'
@@ -22,16 +22,25 @@ export const Theme = createRefComponent(function Theme(
   props: ThemeComponentPropsOnly,
   ref
 ) {
-  return props.disable ? props.children : <ActiveTheme {...props} ref={ref} />
+  // Keep the provider and its descendants mounted while bypassing the override.
+  return (
+    <ActiveTheme
+      {...(props.disable
+        ? { disable: true, passThrough: true, children: props.children }
+        : props)}
+      ref={ref}
+    />
+  )
 })
 
 const useNativeThemeScope =
   process.env.THESTRALUI_TARGET === 'native'
-    ? function useNativeThemeScope({ id, name, theme }: ThemeState) {
+    ? function useNativeThemeScope({ id, name, theme }: ThemeState, disabled?: boolean) {
         useIsomorphicLayoutEffect(() => {
+          if (disabled) return
           updateNativeStyleScope(id, name, theme)
           return () => removeNativeStyleScope(id)
-        }, [id, name, theme])
+        }, [id, name, theme, disabled])
       }
     : () => {}
 
@@ -63,22 +72,48 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
   // under this id and need to be notified when our propsKey changes.
   const [, themeState] = useThemeWithState(props, isRoot, true)
 
-  useNativeThemeScope(themeState)
+  useNativeThemeScope(themeState, props.disable)
 
   const disableDirectChildTheme = props['disable-child-theme']
 
-  let finalChildren = disableDirectChildTheme
-    ? Children.map(props.children, (child) =>
-        passThrough ? child : disableChildTheme(child)
-      )
-    : props.children
-
-  if (ref && isValidElement(finalChildren)) {
-    finalChildren = cloneElement(finalChildren, { ref } as any)
-  }
-
   const { shallow, forceClassName } = props
-  let children = finalChildren
+  const directChild = isValidElement<{
+    ref?: React.Ref<unknown>
+    children?: React.ReactNode
+  }>(props.children)
+    ? props.children
+    : null
+  const mergedRef = useComposedRefs(ref, directChild?.props.ref)
+  const outer = React.useContext(ThemeStateContext)
+  const scope = getThemeProviderScope(themeState)!
+  function prepareChild(child: React.ReactNode) {
+    let next = disableDirectChildTheme && !passThrough ? disableChildTheme(child) : child
+    if (
+      isValidElement<{ ref?: React.Ref<unknown>; children?: React.ReactNode }>(next) &&
+      next.type !== Fragment
+    ) {
+      if (ref && directChild) next = cloneElement(next, { ref: mergedRef })
+      if (
+        shallow !== undefined &&
+        isValidElement<{ children?: React.ReactNode }>(next) &&
+        (React.isValidElement(next.props.children) || Array.isArray(next.props.children))
+      ) {
+        next = cloneElement(
+          next,
+          undefined,
+          <ThemeStateContext.Provider value={shallow && !passThrough ? outer : scope}>
+            {next.props.children}
+          </ThemeStateContext.Provider>
+        )
+      }
+    }
+    return next
+  }
+  let children = directChild
+    ? prepareChild(directChild)
+    : disableDirectChildTheme || shallow !== undefined
+      ? Children.map(props.children, prepareChild)
+      : props.children
 
   if (!isProd && process.env.NODE_ENV === 'development' && props.debug === 'visualize') {
     children = (
@@ -86,11 +121,6 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
         {children}
       </ThemeDebug>
     )
-  }
-
-  // each children of these children wont get the theme
-  if (shallow && themeState.parentId && !passThrough) {
-    children = <Theme name={themeState.name}>{children}</Theme>
   }
 
   if (process.env.THESTRALUI_TARGET === 'native') {

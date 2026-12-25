@@ -15,13 +15,13 @@ export const createNativeToast: CreateNativeToastsFn = (
     return false
   }
 
-  burnt.state.toast({
+  const result: unknown = burnt.state.toast({
     title,
     message,
     duration: duration ? duration / 1000 : undefined,
     ...burntOptions,
   })
-  return true
+  return result instanceof Promise ? result : true
 }
 
 export async function requestNotificationPermission(): Promise<null> {

@@ -4,7 +4,16 @@ export type ExpoMenuAction = {
 	id: string;
 	title: string;
 	image?: unknown;
-	state?: "on" | "off";
+	symbol?: {
+		name: string;
+		weight?: string;
+		scale?: "small" | "medium" | "large";
+		hierarchicalColor?: string;
+		paletteColors?: string[];
+	};
+	radio?: boolean;
+	state?: "on" | "off" | "mixed";
+	preventCloseOnSelect?: boolean;
 	attributes?: {
 		destructive?: boolean;
 		disabled?: boolean;
@@ -18,8 +27,11 @@ export type ExpoMenuViewProps = {
 	open?: boolean;
 	defaultOpen?: boolean;
 	dir?: "ltr" | "rtl";
+	colorScheme?: "light" | "dark";
 	title?: string;
 	shouldOpenOnLongPress?: boolean;
+	preview?: ReactNode;
+	triggerStyle?: import("react-native").ViewProps["style"];
 	onPressAction?: (event: {
 		nativeEvent: {
 			event: string;

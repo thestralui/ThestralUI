@@ -2,7 +2,7 @@ import type { TextParentStyles } from '@thestralui/text';
 import { textParentProps } from '@thestralui/text';
 import type { ColorTokens, GetProps, NativeValue, SystemListItem } from '@thestralui/web';
 import { View } from '@thestralui/web';
-import type { FunctionComponent, JSX, ReactNode } from 'react';
+import type { ElementType, FunctionComponent, JSX, ReactNode } from 'react';
 export declare const ListItemAccessoryContext: import("react").Context<boolean>;
 type IconProp = JSX.Element | FunctionComponent<{
     color?: any;
@@ -70,11 +70,15 @@ export type ListItemBehaviorProps = TextParentStyles & ListItemConsumedProps & {
  * Spelled out rather than cast, so a skin that spreads the result onto a frame
  * is type-checked on exactly what it will receive.
  */
-export type UseListItemProps<Props extends ListItemBehaviorProps> = Omit<Omit<Props, keyof TextParentStyles | keyof typeof textParentProps>, keyof ListItemConsumedProps> & {
+export type UseListItemProps<Props extends ListItemBehaviorProps> = Omit<Omit<Props, keyof TextParentStyles | keyof typeof textParentProps>, keyof ListItemConsumedProps> & Partial<Pick<ListItemFrameProps, 'role' | 'tabIndex' | 'onKeyDown' | 'aria-checked' | 'aria-labelledby' | 'id' | 'accessibilityState'>> & {
     children: ReactNode;
     color?: Props['color'];
 };
-export declare function useListItem<Props extends ListItemBehaviorProps>(propsIn: Props): {
+export declare function useListItem<Props extends ListItemBehaviorProps>(propsIn: Props, { Title, Subtitle, Text, }?: {
+    Title?: ElementType;
+    Subtitle?: ElementType;
+    Text?: ElementType;
+}): {
     props: UseListItemProps<Props>;
     nativeProps?: React.ComponentProps<typeof SystemListItem> & {
         frame: GetProps<typeof View>;

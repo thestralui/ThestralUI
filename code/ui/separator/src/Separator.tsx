@@ -24,6 +24,7 @@ export const Separator = styled(
     }),
     borderColor: 'transparent',
     flexShrink: 0,
+    alignSelf: 'stretch',
     borderWidth: 0,
     flex: 1,
     height: 0,

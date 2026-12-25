@@ -11,7 +11,9 @@ import {
   type ReactElement,
 } from 'react'
 import { useColorScheme } from 'react-native'
+import { useThemeScheme } from './hooks/useThemeName'
 import type { InputProps, InputValue } from './controlInput'
+import { getVariableValue } from './createVariable'
 
 type HostProps = Pick<
   InputProps,
@@ -63,12 +65,15 @@ export function ControlInput({
   ref,
   onLayout,
   style,
+  layoutProps,
+  hostProps,
   pointerEvents,
   onChange: listener,
   onPress,
   ...props
 }: InputProps): ReactElement | null {
-  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light'
+  const deviceScheme = useColorScheme()
+  const scheme = useThemeScheme() ?? deviceScheme ?? undefined
   const Host = inputHosts[component]
   const android = getNativeCapabilities().platform === 'android'
   const { disabled, testID, options } = props
@@ -169,7 +174,8 @@ export function ControlInput({
   }[component]
   const configuration = {
     ...props,
-    ...(android && { dark: scheme === 'dark', scheme }),
+    scheme,
+    ...(android && { dark: scheme === 'dark' }),
     kind,
     revision,
     stepContext: token,
@@ -208,8 +214,20 @@ export function ControlInput({
     alignSelf: stretch ? 'stretch' : 'auto',
     maxWidth: '100%',
   }
+  const layout: Record<string, unknown> = {}
+  for (const [name, entry] of Object.entries(layoutProps ?? {})) {
+    if (
+      entry != null &&
+      /^(alignSelf|aspectRatio|display|flex|flexBasis|flexGrow|flexShrink|position|left|right|top|bottom|start|end|zIndex|transform|transformOrigin|width|height|minWidth|maxWidth|minHeight|maxHeight|margin[A-Za-z]*|inset[A-Za-z]*)$/.test(
+        name
+      )
+    ) {
+      layout[name] = getVariableValue(entry)
+    }
+  }
   return (
     <Host
+      {...hostProps}
       ref={ref}
       testID={
         !android && (radio || checkbox || component === 'Switch') ? undefined : testID
@@ -217,7 +235,7 @@ export function ControlInput({
       onLayout={onLayout}
       pointerEvents={pointerEvents}
       configuration={configuration}
-      style={[frame, style]}
+      style={layoutProps ? [frame, layout, style] : [frame, style]}
       onInputSize={({ nativeEvent: { width, height } }) => {
         if (height > 0)
           setSize((prev) =>

@@ -1,5 +1,5 @@
 import type { ReactElement, Ref } from 'react';
-import type { GestureResponderEvent } from '@thestralui/react-native-types';
+import type { GestureResponderEvent, ViewProps } from '@thestralui/react-native-types';
 type InputOption = {
     value: string;
     label: string;
@@ -12,6 +12,7 @@ export type InputValue = string | number | boolean;
 export type InputProps = {
     component: 'Select' | 'Slider' | 'SliderRange' | 'ToggleGroup' | 'ToggleGroupMultiple' | 'Switch' | 'Checkbox' | 'RadioGroup';
     accessibilityLabel?: string;
+    accessibilityValue?: string;
     label?: string;
     labelledBy?: string;
     placeholder?: string;
@@ -34,7 +35,11 @@ export type InputProps = {
     ref?: Ref<any>;
     onLayout?: (event: any) => void;
     style?: unknown;
-    pointerEvents?: 'none';
+    /** Public frame constraints. Never include these in the native configuration. */
+    layoutProps?: object;
+    /** Host-only accessibility and responder props must stay out of the serialized configuration. */
+    hostProps?: ViewProps;
+    pointerEvents?: ViewProps['pointerEvents'];
 };
 export declare function ControlInput(_props: InputProps): ReactElement | null;
 export {};

@@ -21,14 +21,20 @@ export function useFocusable({
   ref?: React.Ref<any>
 }) {
   const { id, onChangeText, value, defaultValue } = props
-  const inputValue = React.useRef(value || defaultValue || '')
+  const binding = React.useRef({ id, text: defaultValue ?? '' })
+  React.useLayoutEffect(() => {
+    if (binding.current.id !== id) binding.current = { id, text: defaultValue ?? '' }
+  }, [id, defaultValue])
+  const controlled = React.useRef(value)
+  React.useLayoutEffect(() => {
+    controlled.current = value
+  }, [value])
   const unregisterFocusable = React.useRef<() => void | undefined>(undefined)
 
   const focusAndSelect = React.useCallback((input: any) => {
+    if (typeof input.focusAndSelect === 'function') return input.focusAndSelect()
     input.focus()
-    if (input.setSelection && typeof inputValue.current === 'string') {
-      input.setSelection(0, inputValue.current.length)
-    }
+    input.setSelection?.(0, (controlled.current ?? binding.current.text).length)
   }, [])
 
   const inputRef = React.useCallback(
@@ -48,7 +54,7 @@ export function useFocusable({
   )
 
   const handleChangeText = useEvent((value: string) => {
-    inputValue.current = value
+    if (controlled.current === undefined) binding.current.text = value
     onChangeText?.(value)
   })
 

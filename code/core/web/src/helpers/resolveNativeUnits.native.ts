@@ -7,6 +7,7 @@ export interface UnitContext {
   remBaseFontSize: number
   containerWidth: number
   containerHeight: number
+  percentageBase?: number
   elementFontSize: number
   isFontSizeProp: boolean
 }
@@ -38,10 +39,20 @@ function getUnitContext(key: string, styleState?: any): UnitContext {
       : 1
   const remBaseFontSize = styleState?.conf?.settings?.remBaseFontSize ?? 16
   const isFontSizeProp = key === 'fontSize'
-  const elementFontSize =
-    typeof styleState?.style?.fontSize === 'number'
-      ? styleState.style.fontSize
-      : remBaseFontSize
+  // A dependent length may precede fontSize in the prop list. Resolve the
+  // local size first. An em on fontSize itself refers to the parent.
+  const parentSize = styleState?.context?.parentFontSize ?? remBaseFontSize
+  const declared = styleState?.props?.fontSize
+  const resolved = styleState?.style?.fontSize
+  const elementFontSize = isFontSizeProp
+    ? parentSize
+    : typeof declared === 'number'
+      ? declared
+      : typeof resolved === 'number'
+        ? resolved
+        : typeof declared === 'string' && isDynamicUnitValue(declared)
+          ? resolveNativeUnits('fontSize', declared, styleState)
+          : parentSize
 
   // Look up container layout from group context or component state
   const groupContext = styleState?.flatGroupContext
@@ -53,7 +64,7 @@ function getUnitContext(key: string, styleState?: any): UnitContext {
   let containerHeight = groupLayout?.height
 
   // First-frame seed if unmeasured
-  if (containerWidth === undefined || containerWidth === 0) {
+  if (!Number.isFinite(containerWidth)) {
     const maxWidth =
       typeof styleState?.style?.maxWidth === 'number'
         ? styleState.style.maxWidth
@@ -61,7 +72,7 @@ function getUnitContext(key: string, styleState?: any): UnitContext {
     containerWidth = Math.min(window.width, maxWidth ?? Infinity)
   }
 
-  if (containerHeight === undefined || containerHeight === 0) {
+  if (!Number.isFinite(containerHeight)) {
     containerHeight = window.height
   }
 
@@ -72,6 +83,9 @@ function getUnitContext(key: string, styleState?: any): UnitContext {
     remBaseFontSize,
     containerWidth,
     containerHeight,
+    percentageBase: /^(?:height|minHeight|maxHeight|top|bottom|translateY)$/.test(key)
+      ? containerHeight
+      : containerWidth,
     elementFontSize,
     isFontSizeProp,
   }
@@ -79,6 +93,9 @@ function getUnitContext(key: string, styleState?: any): UnitContext {
 
 export function resolveSingleUnit(val: string, ctx: UnitContext): number {
   const trimmed = val.replace(/\s+/g, '')
+  if (/^[+-]?(?:\d+\.?\d*|\.\d+)%$/.test(trimmed)) {
+    return (Number.parseFloat(trimmed) / 100) * (ctx.percentageBase ?? ctx.containerWidth)
+  }
   const match = UNIT_RE.exec(trimmed)
   if (!match) return Number(trimmed) || 0
 
@@ -168,6 +185,7 @@ function evaluateCalc(expr: string, ctx: UnitContext): number {
   }
 
   function parsePrimary(): number {
+    if (peek()?.toLowerCase() === 'calc' && tokens[pos + 1] === '(') consume()
     if (peek() === '(') {
       consume()
       const val = parseExpression()
@@ -191,13 +209,13 @@ export function resolveClamp(val: string, ctx: UnitContext): number {
   const args = splitClampArgs(inner)
   if (args.length < 3) return 0
 
-  const min = resolveSingleUnit(args[0], ctx)
-  const max = resolveSingleUnit(args[2], ctx)
+  const min = evaluateCalc(args[0], ctx)
+  const max = evaluateCalc(args[2], ctx)
   const pref = evaluateCalc(args[1], ctx)
 
-  const lower = Math.min(min, max)
-  const upper = Math.max(min, max)
-  return Math.min(Math.max(pref, lower), upper)
+  // CSS clamp(MIN, VAL, MAX) gives the minimum precedence when the
+  // constraints conflict, even if the maximum is the smaller value.
+  return Math.max(min, Math.min(pref, max))
 }
 
 function splitClampArgs(inner: string): string[] {

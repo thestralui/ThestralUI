@@ -4,6 +4,7 @@ import {
   isAndroid,
   styled,
   resolveControl,
+  useMessages,
   useThemeScheme,
   View,
 } from '@thestralui/core'
@@ -11,7 +12,7 @@ import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import type { SizableTextProps } from '@thestralui/text'
 import { SizableText } from '@thestralui/text'
 import { plainSystemLabel, useInlineText } from '@thestralui/text/internal-runtime'
-import { Linking, type AccessibilityActionEvent } from 'react-native'
+import { Alert, Linking, type AccessibilityActionEvent } from 'react-native'
 
 export interface AnchorExtraProps {
   href?: string
@@ -36,6 +37,7 @@ export const Anchor = createStyledHOC(
   AnchorFrame,
   ({ href, target: _target, rel: _rel, ...props }: AnchorProps, ref) => {
     const inline = useInlineText()
+    const messages = useMessages()
     const dark = useThemeScheme() === 'dark'
     const linkColor = isAndroid
       ? (getNativeCapabilities().modules.ThestralMaterialControls?.systemColors?.(dark)
@@ -49,18 +51,20 @@ export const Anchor = createStyledHOC(
         !event?.defaultPrevented &&
         resolveControl('Anchor').kind === 'native'
       )
-        void Linking.openURL(href).catch(() => {})
+        void Linking.openURL(href).catch(() => {
+          Alert.alert(messages['anchor.error'])
+        })
     }
     // React Native announces links on Android without adding ACTION_CLICK
     // to a text host. Leave an explicit activation handler in control.
     const actions = props.accessibilityActions ?? []
-    const reader =
+    const interactive =
       isAndroid &&
       !props.disabled &&
       !props.accessibilityState?.disabled &&
       !props['aria-disabled'] &&
-      (href !== undefined || props.onPress) &&
-      !actions.some((action) => action.name === 'activate')
+      (href !== undefined || !!props.onPress)
+    const reader = interactive && !actions.some((action) => action.name === 'activate')
     const link =
       href &&
       !inline &&
@@ -73,6 +77,7 @@ export const Anchor = createStyledHOC(
       return (
         <View
           role="link"
+          {...(isAndroid && { focusable: true })}
           accessible={props.accessible}
           accessibilityLabel={props.accessibilityLabel ?? String(props.children)}
           testID={props.testID}
@@ -87,6 +92,7 @@ export const Anchor = createStyledHOC(
     return (
       <AnchorFrame
         color={linkColor}
+        {...(isAndroid && { focusable: interactive })}
         {...props}
         onPress={activate}
         {...(reader && {

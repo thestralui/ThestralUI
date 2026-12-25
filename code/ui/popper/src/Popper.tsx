@@ -39,6 +39,7 @@ import {
 } from '@thestralui/floating'
 import { startTransition } from '@thestralui/start-transition'
 import * as React from 'react'
+import { useDirection } from '@thestralui/use-direction'
 
 import {
   getAnchorPressProps,
@@ -315,7 +316,7 @@ export function Popper(props: PopperProps) {
     children,
     strategy = 'absolute',
     placement = 'bottom',
-    stayInFrame,
+    stayInFrame = !isWeb,
     allowFlip,
     offset,
     disableRTL,
@@ -385,6 +386,27 @@ export function Popper(props: PopperProps) {
             })
           : (null as any),
         arrowEl ? arrow({ element: arrowEl }) : (null as any),
+        !isWeb && resize
+          ? {
+              name: 'viewportBounds',
+              async fn({ platform, elements }: Parameters<Middleware['fn']>[0]) {
+                const rect = await platform.getClippingRect({
+                  element: elements.floating,
+                  boundary: 'clippingAncestors',
+                  rootBoundary: 'viewport',
+                  strategy: 'absolute',
+                })
+                const padding = typeof resize === 'object' ? resize.padding : undefined
+                const amount = typeof padding === 'number' ? padding : 10
+                return {
+                  data: {
+                    maxWidth: Math.max(0, rect.width - amount * 2),
+                    maxHeight: Math.max(0, rect.height - amount * 2),
+                  },
+                }
+              },
+            }
+          : null,
         checkFloating,
         isWeb ? hideMiddleware() : null,
         process.env.THESTRALUI_TARGET !== 'native' && resize
@@ -424,10 +446,20 @@ export function Popper(props: PopperProps) {
   )
   if (isOpen && middleware !== closedMiddleware) setClosedMiddleware(middleware)
 
+  // The native Floating UI platform has no isRTL hook. Resolve logical
+  // alignment here, leaving vertical start/end on side placements unchanged.
+  const direction = useDirection()
+  const mirror = !isWeb && direction === 'rtl' && !(disableRTL ?? setupOptions.disableRTL)
+  const physicalPlacement =
+    mirror && /^(bottom|top)-/.test(placement)
+      ? (placement.replace(/(start|end)$/, (side) =>
+          side === 'start' ? 'end' : 'start'
+        ) as Placement)
+      : placement
   const floating = useFloating({
     open: isOpen,
     strategy,
-    placement,
+    placement: physicalPlacement,
     sameScrollView: false, // this only takes effect on native
     whileElementsMounted: !isOpen ? undefined : thestraluiAutoUpdate,
     platform:
@@ -674,6 +706,9 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
     const isAnimatePosControlled = 'animatePosition' in props
 
     const { scope, animatePosition, children, passThrough, ...rest } = props
+    const contentDirection = useDirection(
+      rest.direction === 'rtl' ? 'rtl' : rest.direction === 'ltr' ? 'ltr' : undefined
+    )
     const animatePos = animatePosition
     const context = usePopperContext(scope)
 
@@ -799,14 +834,31 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
       ? {} // omit x/y when hiding - prevents motion driver from animating from origin
       : { x: effectiveX || 0, y: effectiveY || 0 }
 
+    // Native Floating UI measures a new host only once. A lazy child can
+    // change the frame without replacing its host or moving the anchor.
+    const measured = React.useRef<{ width: number; height: number } | null>(null)
+    const onFrameLayout = useEvent(
+      (event: { nativeEvent: { layout: { width: number; height: number } } }) => {
+        const { width, height } = event.nativeEvent.layout
+        const previous = measured.current
+        if (previous && previous.width === width && previous.height === height) return
+        measured.current = { width, height }
+        update?.()
+      }
+    )
+
     const frameProps = {
       ref: safeSetFloating,
+      ...(!isWeb && context.open && { onLayout: onFrameLayout }),
       ...positionProps,
       top: 0,
-      left: 0,
+      ...(isWeb ? { left: 0 } : { start: 0, direction: 'ltr' as const }),
       position: strategy,
       opacity: hide ? 0 : 1,
-      ...(hide && { pointerEvents: 'none' as const }),
+      ...(hide && {
+        pointerEvents: 'none' as const,
+        ...(!isWeb && { 'aria-hidden': true }),
+      }),
       // when animatePosition is controlled by the user, always emit these keys with
       // safe no-op values (transition: 'none') so the inner View's hook count
       // stays stable across animatePos toggles. animatePresence must always be
@@ -852,6 +904,8 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
               'data-strategy': strategy,
               ...style,
               ...transformOriginStyle,
+              ...(!isWeb && context.middlewareData?.viewportBounds),
+              ...(!isWeb && { direction: contentDirection }),
               ...rest,
             })}
           >

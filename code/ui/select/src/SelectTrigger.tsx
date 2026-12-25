@@ -1,3 +1,4 @@
+import { registerFocusable } from '@thestralui/focusable'
 import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import {
@@ -15,6 +16,7 @@ import * as React from 'react'
 
 import { useSelectContext, useSelectItemParentContext } from './context'
 import { isWeb } from './constants'
+import { useSelectFocusReturn } from './useSelectFocusReturn'
 import type { SelectOpenChangeDetails, SelectScopedProps } from './types'
 
 const TRIGGER_NAME = 'SelectTrigger'
@@ -42,8 +44,27 @@ export const SelectTrigger = createStyledHOC(
     const [button, setButton] = React.useState<React.ComponentRef<
       typeof SelectTriggerFrame
     > | null>(null)
+    const recovery = useSelectFocusReturn(context.open)
+    const trigger = React.useRef<React.ComponentRef<typeof SelectTriggerFrame>>(null)
+    const { id, requestOpenChange } = itemParentContext
+    React.useEffect(() => {
+      if (isWeb || !id || disabled) return
+      // A native picker never mounts the drawn trigger, so a label must
+      // not toggle a second, invisible popup state on its behalf.
+      const control = {
+        focus: () => trigger.current?.focus(),
+        activate: () =>
+          requestOpenChange(
+            !context.open,
+            createChangeEventDetails('trigger-press') as SelectOpenChangeDetails
+          ),
+      }
+      return registerFocusable(id, control)
+    }, [id, disabled, context.open, requestOpenChange])
     const composedRefs = useComposedRefs(
       forwardedRef,
+      recovery,
+      trigger,
       context.floatingContext?.refs.setReference as any,
       isWeb ? setButton : undefined
     )
@@ -180,7 +201,7 @@ export const SelectTrigger = createStyledHOC(
           'data-state': context.open ? 'open' : 'closed',
         })}
         aria-autocomplete="none"
-        dir={context.dir}
+        {...(isWeb ? { dir: context.dir } : { direction: context.dir })}
         disabled={disabled}
         data-disabled={disabled ? '' : undefined}
         {...interactionProps}

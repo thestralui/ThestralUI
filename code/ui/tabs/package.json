@@ -42,6 +42,7 @@
     "@thestralui/react-native-types": "workspace:*",
     "@thestralui/roving-focus": "workspace:*",
     "@thestralui/tabs-headless": "workspace:*",
+    "@thestralui/text": "workspace:*",
     "@thestralui/web": "workspace:*"
   },
   "devDependencies": {

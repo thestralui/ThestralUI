@@ -1,0 +1,1 @@
+import './DrawnMenuGroup.native.test'

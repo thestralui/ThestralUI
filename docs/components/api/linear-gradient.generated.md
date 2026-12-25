@@ -6,7 +6,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
-| `colors?` | `((string & {}) \| Color)[] \| undefined` |
+| `colors?` | `((string & {}) \| Color \| { dynamic: { light: string; dark: string; }; })[] \| undefined` |
 | `end?` | `LinearGradientPoint \| null \| undefined` |
 | `locations?` | `number[] \| null \| undefined` |
 | `start?` | `LinearGradientPoint \| null \| undefined` |

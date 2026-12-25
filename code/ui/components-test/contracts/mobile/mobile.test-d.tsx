@@ -4,7 +4,7 @@ import { Input as StyledInput, TextArea as StyledTextArea } from 'thestralui'
 import { Input as DirectInput } from 'thestralui/input'
 import { ScrollView, type ScrollViewRef } from '@thestralui/scroll-view'
 import { useTab } from '@thestralui/tabs-headless'
-import { Pressable, type ScrollViewInstance } from 'react-native'
+import { Pressable, type ScrollViewInstance, type TextInputProps } from 'react-native'
 
 const scrollRef = createRef<ScrollViewRef>()
 const nativeScrollRef: React.RefObject<ScrollViewInstance | null> = scrollRef
@@ -65,3 +65,15 @@ export function usePressableTab() {
   const { tabProps } = useTab({ baseId: 'tabs', value: 'a', onChange() {} })
   return <Pressable {...tabProps} />
 }
+
+declare const handlers: Pick<
+  TextInputProps,
+  'onFocus' | 'onBlur' | 'onScroll' | 'onKeyPress'
+>
+;<Input
+  onKeyPress={handlers.onKeyPress}
+  onScroll={handlers.onScroll}
+  onFocus={handlers.onFocus}
+  onBlur={handlers.onBlur}
+/>
+;<TextArea onScroll={(event) => event.nativeEvent.contentOffset.y} />

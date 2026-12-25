@@ -10,11 +10,15 @@ import {
   View,
 } from '@thestralui/core'
 import { getPortal, nativeControlView, NativePortal } from '@thestralui/native'
-import { useStackedZIndex } from '@thestralui/z-index-stack'
+import { useStackedZIndex, ZIndexHardcodedContext } from '@thestralui/z-index-stack'
 import { GorhomPortalItem } from './GorhomPortalItem'
 import { PortalProvider } from './GorhomPortal'
 import { getStackedZIndexProps } from './helpers'
-import { usePortalHostName } from './portalRoot'
+import {
+  ManagedHostsContext,
+  PortalRendererContext,
+  usePortalHostName,
+} from './portalRoot'
 import type { PortalProps } from './PortalProps'
 
 // react-native parses zIndex as a 32-bit int (RawValue casts number props to
@@ -31,6 +35,8 @@ const LayerScope = nativeControlView('CommandScope')
 
 export const Portal = (propsIn: PortalProps) => {
   const hostName = usePortalHostName()
+  const teleport =
+    useContext(PortalRendererContext) ?? getPortal().state.type === 'teleport'
   const windowId = useId()
   const stackedZIndex = useStackedZIndex(getStackedZIndexProps(propsIn))
   const zIndex = Math.min(stackedZIndex, MAX_INT32_Z_INDEX)
@@ -41,6 +47,13 @@ export const Portal = (propsIn: PortalProps) => {
     accessibilityViewIsModal,
   } = propsIn
 
+  const visible = !hidden && !passThrough && propsIn.open !== false
+  const markModal = useContext(ManagedHostsContext)?.markModal
+  const isolateHost = teleport && accessibilityViewIsModal && visible
+  useLayoutEffect(() => {
+    if (isolateHost) return markModal?.(hostName)
+  }, [markModal, hostName, isolateHost])
+
   const messages = useMessages()
   const parent = useContext(ParentRequests)
   const [handlers] = useState(() => new Set<CloseRequest>())
@@ -50,7 +63,6 @@ export const Portal = (propsIn: PortalProps) => {
     if (child) child()
     else propsIn.onRequestClose?.()
   })
-  const visible = !hidden && !passThrough && propsIn.open !== false
   const active = visible && !!propsIn.onRequestClose
   useLayoutEffect(() => {
     if (!parent || !active) return
@@ -61,7 +73,9 @@ export const Portal = (propsIn: PortalProps) => {
   }, [active, dismiss, parent])
 
   const content = (
-    <ParentRequests.Provider value={requests}>{children}</ParentRequests.Provider>
+    <ZIndexHardcodedContext.Provider value={zIndex}>
+      <ParentRequests.Provider value={requests}>{children}</ParentRequests.Provider>
+    </ZIndexHardcodedContext.Provider>
   )
   const contents = (
     <View
@@ -118,10 +132,9 @@ export const Portal = (propsIn: PortalProps) => {
       </ReactNative.Modal>
     ) : null
   }
-  const portalState = getPortal().state
 
   // use teleport if available (best option - preserves context)
-  if (portalState.type === 'teleport') {
+  if (teleport) {
     return <NativePortal hostName={hostName}>{contents}</NativePortal>
   }
 

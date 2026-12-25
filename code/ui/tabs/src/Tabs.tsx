@@ -8,6 +8,7 @@ import {
   styled,
   SystemControlFrame,
   SystemTabs,
+  Text,
   View,
 } from '@thestralui/core'
 import { Group, useGroupItem } from '@thestralui/group'
@@ -20,6 +21,7 @@ import {
   useTabs,
   useTabsList,
 } from '@thestralui/tabs-headless'
+import { wrapChildrenInText } from '@thestralui/text'
 import type { GetProps, StylePiece, ThestralUIElement } from '@thestralui/web'
 import { isEqualShallow, useEvent } from '@thestralui/web'
 import * as React from 'react'
@@ -131,8 +133,64 @@ type TabsContentExtraProps = TabsScopeProps & {
 
 export type TabsContentProps = GetProps<typeof TabsContentFrame> & TabsContentExtraProps
 
+type Choice = { value: string; disabled: boolean; labelId?: string }
+const RegisterChoices = React.createContext<
+  ((choices: Choice[]) => () => void) | undefined
+>(undefined)
+const NativeChoices = React.createContext<Choice[]>([])
+
+// A native strip owns all of its choices. A drawn strip may compose them
+// through arbitrary children, so register those as individual mounted tabs.
+function useChoices(
+  selected: string | undefined,
+  controlled: boolean,
+  select: (value: string) => void
+) {
+  const [mounted, setMounted] = React.useState<Choice[]>([])
+  const register = React.useCallback((choices: Choice[]) => {
+    setMounted((current) => [...current, ...choices])
+    return () =>
+      setMounted((current) => current.filter((item) => !choices.includes(item)))
+  }, [])
+  const previous = React.useRef<string | undefined>(undefined)
+  React.useLayoutEffect(() => {
+    if (controlled || selected === undefined) {
+      previous.current = undefined
+    } else if (mounted.some((item) => item.value === selected)) {
+      previous.current = selected
+    } else if (previous.current === selected) {
+      const next = mounted.find((item) => !item.disabled)
+      if (next) {
+        previous.current = undefined
+        select(next.value)
+      }
+    }
+  }, [mounted, selected, controlled, select])
+  return { register, mounted }
+}
+
+// Native onLayout is local to the immediate parent and excludes transforms.
+// Fabric exposes both hosts in one transformed coordinate system.
+function nativeTabBounds(
+  tab: ThestralUIElement | null,
+  list: ThestralUIElement | null | undefined
+): TabLayout | undefined {
+  if (
+    !tab ||
+    !list ||
+    !('getBoundingClientRect' in tab) ||
+    !('getBoundingClientRect' in list)
+  )
+    return
+  const origin = list.getBoundingClientRect()
+  const { x, y, width, height } = tab.getBoundingClientRect()
+  if (!origin.width || !origin.height || !width || !height) return
+  return { x: x - origin.x, y: y - origin.y, width, height }
+}
+
 const TabsListContext = React.createContext<{
   disabled: boolean
+  listRef?: React.RefObject<ThestralUIElement | null>
   groupScope?: Parameters<typeof useGroupItem>[2]
 }>({ disabled: false })
 
@@ -162,6 +220,9 @@ function tabOptions(children: React.ReactNode) {
         !label ||
         props.asChild ||
         props.onInteraction ||
+        props.onFocus ||
+        props.onBlur ||
+        props.onKeyDown ||
         props.onLayout ||
         props.onPress ||
         props.onPressIn ||
@@ -177,7 +238,10 @@ function tabOptions(children: React.ReactNode) {
       options.push({
         value: props.value,
         label,
-        disabled: props.disabled === true || props['aria-disabled'] === true,
+        disabled:
+          props.disabled === true ||
+          props['aria-disabled'] === true ||
+          props.accessibilityState?.disabled === true,
         testID: props.testID,
       })
     })
@@ -192,23 +256,41 @@ export const TabsList = createStyledHOC(
     const props: TabsListProps = propsIn
     const { __scopeTabs, loop = true, disabled = false, ...listProps } = props
     const context = useTabsContext(__scopeTabs)
+    const listRef = React.useRef<ThestralUIElement | null>(null)
+    const composedListRef = useComposedRefs(forwardedRef, listRef)
+    const orientation = listProps.orientation ?? context.orientation
     const { listProps: headlessListProps } = useTabsList({
-      orientation: context.orientation,
+      orientation,
       disabled,
     })
 
+    const register = React.useContext(RegisterChoices)
+    const options = React.useMemo(
+      () =>
+        !isWeb &&
+        context.native &&
+        orientation !== 'vertical' &&
+        !listProps.asChild &&
+        !listProps.render
+          ? tabOptions(listProps.children)
+          : null,
+      [
+        context.native,
+        orientation,
+        listProps.asChild,
+        listProps.render,
+        listProps.children,
+      ]
+    )
+    React.useLayoutEffect(() => {
+      if (options)
+        return register?.(
+          disabled ? options.map((item) => ({ ...item, disabled: true })) : options
+        )
+    }, [register, options, disabled])
+
     if (!isWeb && context.native) {
-      const {
-        children,
-        testID,
-        'aria-label': ariaLabel,
-        accessibilityLabel,
-        ...frame
-      } = listProps
-      const options =
-        context.orientation !== 'vertical' && !listProps.asChild
-          ? tabOptions(children)
-          : null
+      const { testID, 'aria-label': ariaLabel, accessibilityLabel, ...frame } = listProps
       if (options) {
         // UIKit extends one point beyond the alignment rectangle.
         return (
@@ -240,23 +322,30 @@ export const TabsList = createStyledHOC(
       }
     }
 
+    // Keep Group above the replacement host so its descendant triggers
+    // still receive edge placement and disabled state.
+    const { render, children, ...frameProps } = listProps
+    const customHost = render && !frameProps.asChild
     return (
       <TabsListContext.Provider
-        value={{ disabled, groupScope: (listProps as any).__scopeGroup }}
+        value={{ disabled, listRef, groupScope: (listProps as any).__scopeGroup }}
       >
         <RovingFocusGroup
           __scopeRovingFocusGroup={context.rootScope || TABS_CONTEXT}
-          orientation={context.orientation}
+          orientation={orientation}
           dir={context.dir}
           loop={loop}
           asChild
         >
           <TabsListFrame
             {...headlessListProps}
-            orientation={context.orientation}
-            ref={forwardedRef}
-            {...listProps}
-          />
+            orientation={orientation}
+            ref={isWeb ? forwardedRef : composedListRef}
+            {...frameProps}
+            asChild={customHost ? true : frameProps.asChild}
+          >
+            {customHost ? <View render={render}>{children}</View> : children}
+          </TabsListFrame>
         </RovingFocusGroup>
       </TabsListContext.Provider>
     )
@@ -284,10 +373,18 @@ export const TabsTab = createStyledHOC(
       ...triggerProps
     } = props
     const context = useTabsContext(__scopeTabs)
-    const { disabled: listDisabled, groupScope } = React.useContext(TabsListContext)
+    const {
+      disabled: listDisabled,
+      groupScope,
+      listRef,
+    } = React.useContext(TabsListContext)
     // interaction logic needs one boolean; a conditional flat value (clause
     // string or object) can't drive focus/activation, so only literal true counts
-    const disabled = listDisabled || disabledProp === true
+    const disabled =
+      listDisabled ||
+      disabledProp === true ||
+      props['aria-disabled'] === true ||
+      props.accessibilityState?.disabled === true
     // the list is a Group, so this drops the connecting border and the interior
     // corners on every tab but the first
     const groupItemProps = useGroupItem({ disabled }, undefined, groupScope)
@@ -300,8 +397,43 @@ export const TabsTab = createStyledHOC(
     })
     const [layout, setLayout] = React.useState<TabLayout | null>(null)
     const [host, setHost] = React.useState<ThestralUIElement | null>(null)
-    const triggerRef = useComposedRefs(forwardedRef, isWeb ? setHost : undefined)
+    const nativeTrigger = React.useRef<ThestralUIElement | null>(null)
+    const triggerRef = useComposedRefs(forwardedRef, isWeb ? setHost : nativeTrigger)
+    const subscribed = !!onInteraction
     const emitInteraction = useEvent(onInteraction)
+    // A transform or wrapper can move without firing another trigger onLayout.
+    React.useLayoutEffect(() => {
+      if (isWeb || !layout || !subscribed) return
+      const next = nativeTabBounds(nativeTrigger.current, listRef?.current)
+      if (next && !isEqualShallow(layout, next)) setLayout(next)
+    }, [layout, subscribed, listRef, props, context])
+    // Focus can arrive before the first layout, and a removed host need not
+    // send blur or mouseleave. Keep each interaction until its own end.
+    const active = React.useRef({ focus: false, hover: false })
+    React.useLayoutEffect(() => {
+      if (!layout || !subscribed) return
+      if (active.current.focus) emitInteraction('focus', layout)
+      if (active.current.hover) emitInteraction('hover', layout)
+    }, [layout, subscribed, emitInteraction])
+    React.useLayoutEffect(() => {
+      const current = active.current
+      return () => {
+        if (current.focus) emitInteraction('focus', null)
+        if (current.hover) emitInteraction('hover', null)
+      }
+    }, [emitInteraction])
+
+    const register = React.useContext(RegisterChoices)
+    // Several lists can mirror one selection. Each drawn native tab needs
+    // its own label target even when it controls the same panel.
+    const instanceId = React.useId()
+    const labelId = isWeb
+      ? undefined
+      : (triggerProps.id ?? triggerProps.nativeID ?? makeTriggerId(instanceId, value))
+    React.useLayoutEffect(
+      () => register?.([{ value, disabled, labelId }]),
+      [register, value, disabled, labelId]
+    )
 
     const { registerTrigger, unregisterTrigger } = context
     React.useEffect(() => {
@@ -353,10 +485,10 @@ export const TabsTab = createStyledHOC(
     }, [isSelected, emitInteraction])
 
     React.useEffect(() => {
-      if (isSelected && layout) {
+      if (isSelected && layout && subscribed) {
         emitInteraction('select', layout)
       }
-    }, [emitInteraction, isSelected, layout])
+    }, [emitInteraction, isSelected, layout, subscribed])
 
     return (
       <RovingFocusGroup.Item
@@ -370,42 +502,52 @@ export const TabsTab = createStyledHOC(
             isWeb
               ? onLayout
               : composeEventHandlers(onLayout, (event) => {
-                  setLayout(event.nativeEvent.layout)
+                  setLayout(
+                    nativeTabBounds(nativeTrigger.current, listRef?.current) ??
+                      event.nativeEvent.layout
+                  )
                 })
           }
           onMouseEnter={composeEventHandlers(onMouseEnter, () => {
+            active.current.hover = true
             if (layout) {
               emitInteraction('hover', layout)
             }
           })}
           onMouseLeave={composeEventHandlers(onMouseLeave, () => {
+            active.current.hover = false
             emitInteraction('hover', null)
           })}
           {...tabProps}
           theme={isSelected ? (activeTheme ?? null) : null}
           {...groupItemProps}
           {...triggerProps}
+          {...(!isWeb && { id: labelId })}
           // after triggerProps so active styles beat base styles from styled() skins
           style={[triggerProps.style, isSelected && activeStyle]}
           ref={triggerRef}
           onPress={composeEventHandlers(onPress, tabProps.onPress as any)}
-          {...(isWeb && {
-            onKeyDown: composeEventHandlers(onKeyDown, tabProps.onKeyDown),
-            // emit the focus interaction before activating, matching the order
-            // the indicator animations were built against
-            onFocus: composeEventHandlers(
-              onFocus,
-              composeEventHandlers(() => {
-                if (layout) {
-                  emitInteraction('focus', layout)
-                }
-              }, tabProps.onFocus)
-            ),
-            onBlur: composeEventHandlers(onBlur, () => {
-              emitInteraction('focus', null)
-            }),
+          onKeyDown={composeEventHandlers(onKeyDown, tabProps.onKeyDown)}
+          // emit the focus interaction before activating, matching the order
+          // the indicator animations were built against
+          onFocus={composeEventHandlers(
+            onFocus,
+            composeEventHandlers(() => {
+              active.current.focus = true
+              if (layout) {
+                emitInteraction('focus', layout)
+              }
+            }, tabProps.onFocus)
+          )}
+          onBlur={composeEventHandlers(onBlur, () => {
+            active.current.focus = false
+            emitInteraction('focus', null)
           })}
-        />
+        >
+          {isWeb || triggerProps.asChild
+            ? triggerProps.children
+            : wrapChildrenInText(Text, { children: triggerProps.children })}
+        </TabsTabFrame>
       </RovingFocusGroup.Item>
     )
   }
@@ -417,7 +559,15 @@ export const TabsContent = createStyledHOC(
     const props: TabsContentProps = propsIn
     const { __scopeTabs, value, forceMount, ...contentProps } = props
     const context = useTabsContext(__scopeTabs)
-    const { shouldMount, contentProps: headlessContentProps } = useTabContent({
+    const choices = React.useContext(NativeChoices)
+    const labelId = choices.find(
+      (choice) => choice.value === value && choice.labelId
+    )?.labelId
+    const {
+      isSelected,
+      shouldMount,
+      contentProps: headlessContentProps,
+    } = useTabContent({
       ...context,
       value,
       selectedValue: context.value,
@@ -427,12 +577,12 @@ export const TabsContent = createStyledHOC(
     const restoreFocus = React.useRef<Document | null>(null)
     React.useLayoutEffect(() => {
       const doc = restoreFocus.current
-      if (!doc || shouldMount) return
+      if (!doc || isSelected) return
       restoreFocus.current = null
       if (doc.activeElement === doc.body && context.value) {
         doc.getElementById(makeTriggerId(context.baseId, context.value))?.focus()
       }
-    }, [shouldMount, context.value, context.baseId])
+    }, [isSelected, context.value, context.baseId])
     if (!shouldMount) {
       return null
     }
@@ -442,7 +592,9 @@ export const TabsContent = createStyledHOC(
         key={value}
         // @ts-ignore hidden is a web-only accessibility attribute
         {...headlessContentProps}
+        {...(labelId && { 'aria-labelledby': labelId })}
         {...contentProps}
+        {...(!isSelected && { display: 'none' as const, 'aria-hidden': true })}
         {...(isWeb && {
           onFocusCapture: (event: React.SyntheticEvent | { currentTarget: unknown }) => {
             restoreFocus.current = (event.currentTarget as HTMLElement).ownerDocument
@@ -454,7 +606,11 @@ export const TabsContent = createStyledHOC(
           },
         })}
         ref={forwardedRef}
-      />
+      >
+        {isWeb || contentProps.asChild
+          ? contentProps.children
+          : wrapChildrenInText(Text, { children: contentProps.children })}
+      </TabsContentFrame>
     )
   }
 )
@@ -482,9 +638,18 @@ const TabsComponent = createStyledHOC(
       ...context
     } = useTabs({ value, onValueChange, defaultValue, orientation, dir, activationMode })
 
+    const { register, mounted } = useChoices(context.value, value !== undefined, setValue)
     const platform = !isWeb && shouldRenderNativePlatform(native)
     const nativeTabs = platform === 'ios' || platform === 'android'
     const tabDirection = nativeTabs ? directionOverride : direction
+    const frame = (
+      <TabsFrame
+        direction={tabDirection}
+        {...headlessTabsProps}
+        {...tabsProps}
+        ref={forwardedRef}
+      />
+    )
     return (
       <TabsProvider
         scope={__scopeTabs}
@@ -494,12 +659,13 @@ const TabsComponent = createStyledHOC(
         onChange={setValue}
         dir={tabDirection}
       >
-        <TabsFrame
-          direction={tabDirection}
-          {...headlessTabsProps}
-          {...tabsProps}
-          ref={forwardedRef}
-        />
+        <RegisterChoices.Provider value={register}>
+          {isWeb ? (
+            frame
+          ) : (
+            <NativeChoices.Provider value={mounted}>{frame}</NativeChoices.Provider>
+          )}
+        </RegisterChoices.Provider>
       </TabsProvider>
     )
   }

@@ -7,7 +7,7 @@ import type { ScopedProps } from './types'
 const FOCUS_SCOPE_CONTROLLER_NAME = 'FocusScopeController'
 
 const [createFocusScopeControllerContext, createFocusScopeControllerScope] =
-  createContextScope(FOCUS_SCOPE_CONTROLLER_NAME)
+  createContextScope('FocusScope')
 
 type FocusScopeControllerContextValue = Omit<FocusScopeProps, 'children'>
 

@@ -1,6 +1,7 @@
 import { createVariable, isVariable } from '../createVariable'
 import type { GenericVariables, TokensParsed, Variable } from '../types'
 import { findVariableToken, isUnitlessVariableKey } from './variableValue'
+import { getAuthoredThemeScheme } from './themes'
 import { warnOnce } from './warnOnce'
 
 export function mergeConfigVariablesIntoTheme(
@@ -9,7 +10,8 @@ export function mergeConfigVariablesIntoTheme(
   variables: GenericVariables,
   tokensParsed: TokensParsed
 ) {
-  const scheme = themeName.startsWith('dark') ? 'dark' : 'light'
+  const scheme =
+    getAuthoredThemeScheme(theme) ?? (themeName.startsWith('dark') ? 'dark' : 'light')
   const resolving = new Set<string>()
 
   const resolveRawValue = (key: string, value: unknown): unknown => {

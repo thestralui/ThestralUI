@@ -16,12 +16,13 @@ import {
   getConfig,
   isAndroid as runtimeIsAndroid,
   isThestralUIElement,
+  useTheme,
   resolveSizing,
   splitStyleProps,
   styled,
   View,
 } from '@thestralui/web'
-import type { FunctionComponent, JSX, ReactNode } from 'react'
+import type { ElementType, FunctionComponent, JSX, ReactNode } from 'react'
 import { Children, cloneElement, createContext, isValidElement, useId } from 'react'
 
 import { accessoryRow, getNativeListItemProps, useChoiceFrame } from './nativeListItem'
@@ -139,10 +140,22 @@ export type ListItemBehaviorProps = TextParentStyles &
 export type UseListItemProps<Props extends ListItemBehaviorProps> = Omit<
   Omit<Props, keyof TextParentStyles | keyof typeof textParentProps>,
   keyof ListItemConsumedProps
-> & {
-  children: ReactNode
-  color?: Props['color']
-}
+> &
+  Partial<
+    Pick<
+      ListItemFrameProps,
+      | 'role'
+      | 'tabIndex'
+      | 'onKeyDown'
+      | 'aria-checked'
+      | 'aria-labelledby'
+      | 'id'
+      | 'accessibilityState'
+    >
+  > & {
+    children: ReactNode
+    color?: Props['color']
+  }
 
 /**
  * ListItem behavior: theming the icon props and assembling title, subtitle, and
@@ -162,8 +175,30 @@ const toIconFontKey = (size: IconSizeInput): IconSizeInput => {
   return resolveSizing(size as ComponentSize)?.fontSize ?? size
 }
 
+function RowIcon({
+  icon,
+  color,
+  size,
+}: {
+  icon: IconProp
+  color?: string
+  size: number
+}) {
+  const theme = useTheme()
+  const getIcon = useGetThemedIcon({
+    size,
+    color: color ? (theme[color]?.get?.() ?? color) : theme.color?.val,
+  })
+  return getIcon(icon)
+}
+
 export function useListItem<Props extends ListItemBehaviorProps>(
-  propsIn: Props
+  propsIn: Props,
+  {
+    Title = ListItemTitle,
+    Subtitle = ListItemSubtitle,
+    Text = ListItemText,
+  }: { Title?: ElementType; Subtitle?: ElementType; Text?: ElementType } = {}
 ): {
   props: UseListItemProps<Props>
   nativeProps?: React.ComponentProps<typeof SystemListItem> & {
@@ -192,8 +227,23 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   } = listItemProps
   const { noTextWrap, textProps, ...textStyleProps } = wrappedTextProps
   const host: GetProps<typeof ListItemFrame> = frameProps
+  // Native accessibility groups the descendants of an accessible row.
+  // Put the checkbox on the label when an accessory needs its own focus
+  // target. A passive value should not disable or dim the surrounding row.
+  const readOnly =
+    !host.onPress &&
+    !host.onClick &&
+    !host.onLongPress &&
+    !host.onAccessibilityTap &&
+    !host.onAccessibilityAction &&
+    !host.asChild
+  const separateChoice =
+    process.env.THESTRALUI_TARGET === 'native' &&
+    checked !== undefined &&
+    host.accessible !== false &&
+    (readOnly || !!icon || !!iconAfter)
   const choiceFrame = useChoiceFrame(
-    checked !== undefined && !!(icon || iconAfter),
+    checked !== undefined,
     host,
     propsIn,
     !textProps?.ellipsis && !textProps?.numberOfLines
@@ -202,7 +252,13 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     checked !== undefined &&
     !icon &&
     !iconAfter &&
-    (children == null || (!title && !subTitle && Children.count(children) === 1))
+    (children == null ||
+      (title == null &&
+        subTitle == null &&
+        (Children.count(children) === 1 ||
+          Children.toArray(children).every(
+            (child) => typeof child === 'string' || typeof child === 'number'
+          ))))
   const webAction =
     process.env.THESTRALUI_TARGET === 'web' &&
     (host.onPress || host.onClick) &&
@@ -244,39 +300,70 @@ export function useListItem<Props extends ListItemBehaviorProps>(
         ...textStyleProps,
       }
     : textStyleProps
-  const getThemedIcon = useGetThemedIcon({
-    size: getThemedIconSize(
-      toIconFontKey(iconSize ?? propsIn.size ?? context.size ?? true),
-      scaleIcon
-    ),
-    color: propsIn.color ?? context.color,
-  })
+  const resolvedIconSize = getThemedIconSize(
+    toIconFontKey(iconSize ?? propsIn.size ?? context.size ?? true),
+    scaleIcon
+  )
 
   // A badge owns its named sizes and paired foreground and fill. Cloning it
   // with a glyph's numeric size and tint loses that distinction at the slot.
   const rowIcon = (element: IconProp) =>
-    isThestralUIElement(element) && element.type.staticConfig.displayName === 'Badge'
-      ? element
-      : getThemedIcon(element)
+    isThestralUIElement(element) && element.type.staticConfig.displayName === 'Badge' ? (
+      element
+    ) : (
+      <RowIcon
+        icon={element}
+        size={resolvedIconSize}
+        color={propsIn.color ?? context.color}
+      />
+    )
 
   // Slot needs the authored host. Place the row's decorations inside it.
   const target =
     host.asChild && isValidElement<{ children?: ReactNode }>(children) ? children : null
   const wrappedChildren = wrapChildrenInText(
-    ListItemText,
+    Text,
     { children: target ? target.props.children : children, noTextWrap, textProps },
     titleStyle
   )
 
   const labels =
-    title != null || subTitle != null || labelChoice ? (
-      <YStack flexGrow={1} flexShrink={1} minWidth={0}>
-        {wrapChildrenInText(ListItemTitle, { children: title, textProps }, titleStyle)}
-        {wrapChildrenInText(
-          ListItemSubtitle,
-          { children: subTitle, textProps },
-          textStyleProps
-        )}
+    title != null ||
+    subTitle != null ||
+    labelChoice ||
+    separateChoice ||
+    Children.toArray(children).some(isValidElement) ? (
+      <YStack
+        flexGrow={1}
+        flexShrink={1}
+        minWidth={0}
+        {...(separateChoice && {
+          accessible: true,
+          role: host.role ?? (host.accessibilityRole ? undefined : ('checkbox' as const)),
+          accessibilityRole: host.accessibilityRole,
+          accessibilityLabel: host.accessibilityLabel ?? host['aria-label'],
+          accessibilityLabelledBy:
+            host.accessibilityLabelledBy ?? host['aria-labelledby'],
+          accessibilityHint: host.accessibilityHint,
+          accessibilityState: {
+            ...host.accessibilityState,
+            checked,
+            disabled:
+              readOnly ||
+              !!host.disabled ||
+              !!host.accessibilityState?.disabled ||
+              host['aria-disabled'] === true,
+          },
+          accessibilityActions: host.accessibilityActions,
+          onAccessibilityAction: host.onAccessibilityAction,
+          onAccessibilityTap: host.onAccessibilityTap,
+          onPress: host.onPress,
+          onLongPress: host.onLongPress,
+          onClick: host.onClick,
+        })}
+      >
+        {wrapChildrenInText(Title, { children: title, textProps }, titleStyle)}
+        {wrapChildrenInText(Subtitle, { children: subTitle, textProps }, textStyleProps)}
         {wrappedChildren}
       </YStack>
     ) : (
@@ -356,11 +443,16 @@ export function useListItem<Props extends ListItemBehaviorProps>(
         (host.onPress || host.onLongPress) && {
           role: 'button',
         }),
-      ...(checked !== undefined && {
-        ...(!host.role && !host.accessibilityRole && { role: 'checkbox' as const }),
-        'aria-checked': checked,
-        accessibilityState: { ...host.accessibilityState, checked },
+      ...(separateChoice && {
+        accessible: false,
+        importantForAccessibility: 'no' as const,
       }),
+      ...(checked !== undefined &&
+        !separateChoice && {
+          ...(!host.role && !host.accessibilityRole && { role: 'checkbox' as const }),
+          'aria-checked': checked,
+          accessibilityState: { ...host.accessibilityState, checked },
+        }),
       ...(webAction && {
         ...(checked === undefined &&
           !host.role &&

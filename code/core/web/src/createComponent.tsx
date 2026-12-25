@@ -6,6 +6,7 @@ import {
   isClient,
   isNativeDesktop,
   isServer,
+  supportsDynamicColorIOS,
   useIsomorphicLayoutEffect,
 } from '@thestralui/constants'
 import { NativeMenuContext } from '@thestralui/native'
@@ -20,7 +21,7 @@ import { didGetVariableValue, setDidGetVariableValue } from './createVariable'
 import { defaultComponentStateMounted } from './defaultComponentState'
 import { getWebEvents, useEvents, wrapWithGestureDetector } from './eventHandling'
 import { componentDisplayName } from './helpers/componentDisplayName'
-import { getPressLabel } from './helpers/getPressLabel'
+import { containsAction, getPressLabel } from './helpers/getPressLabel'
 import { getSplitStyles } from './helpers/getSplitStyles'
 import { fitNativeBorder, needsNativeRadiusLayout } from './helpers/nativeRadii'
 import { applyNativePressTarget } from './helpers/pressTarget'
@@ -77,7 +78,12 @@ import type {
   UseThemeWithStateProps,
 } from './types'
 import { Slot } from './views/Slot'
-import { getThemeProviderScope, ThemeStateContext } from './hooks/useThemeState'
+import {
+  getThemeProviderScope,
+  isThemeDeoptimized,
+  ThemeStateContext,
+} from './hooks/useThemeState'
+import { doesRootSchemeMatchSystem } from './hooks/doesRootSchemeMatchSystem'
 import { ThemeDebug } from './views/ThemeDebug'
 import { themeClassName, getThemedChildren } from './views/Theme'
 import type { ViewProps } from './views/View'
@@ -325,15 +331,19 @@ export function createComponent<
       // it would beat the frame's authored position (an absolute background
       // collapsing to relative)
       if (
-        isWeb &&
+        (isWeb
+          ? config.settings.defaultPosition === 'relative'
+          : config.settings.defaultPosition === 'static') &&
         !staticConfig.isText &&
         !staticConfig.isStyledHOC &&
-        config.settings.defaultPosition === 'relative' &&
         nextStyleStaticConfig.baseStyle?.position === undefined
       ) {
         resolvedStyleStaticConfig = {
           ...nextStyleStaticConfig,
-          baseStyle: { position: 'relative', ...nextStyleStaticConfig.baseStyle },
+          baseStyle: {
+            position: config.settings.defaultPosition,
+            ...nextStyleStaticConfig.baseStyle,
+          },
         }
       }
     }
@@ -365,7 +375,7 @@ export function createComponent<
     // merge both default props and styled context props - ensure order is preserved
     // merge styled context props over defaults, ensure order is preserved
     const [nextProps, overrides] = mergeComponentProps(
-      resolvedDefaultProps,
+      propsIn.asChild ? undefined : resolvedDefaultProps,
       styledContextValue,
       propsIn
     )
@@ -704,7 +714,18 @@ export function createComponent<
         // editor. Create the animated host once per driver and component.
         let host = animatedHosts?.get(animationDriver)
         if (!host && animationDriver.createAnimatedComponent) {
-          host = animationDriver.createAnimatedComponent(Component)
+          // A style adapter needs the driver on its inner host. Animating the
+          // adapter itself would replace the native ref and image methods.
+          const adapter = Component as {
+            createAnimatedHost?: (
+              wrap: NonNullable<AnimationDriverLike['createAnimatedComponent']>
+            ) => React.ComponentType<any>
+          }
+          host = adapter.createAnimatedHost
+            ? adapter.createAnimatedHost((view) =>
+                animationDriver.createAnimatedComponent!(view)
+              )
+            : animationDriver.createAnimatedComponent(Component)
           ;(animatedHosts ||= new WeakMap()).set(animationDriver, host)
         }
         elementType = host ?? Component
@@ -737,7 +758,9 @@ export function createComponent<
 
     if (!isProd && process.env.NODE_ENV === 'development' && time) time`theme-props`
 
-    const themeStateProps: UseThemeWithStateProps = {
+    const themeStateProps: UseThemeWithStateProps & {
+      _needsStyleUpdate?: () => boolean
+    } = {
       disable: disableTheme,
       shallow: props.themeShallow,
       debug: debugProp,
@@ -752,7 +775,7 @@ export function createComponent<
       // this ensures components with dark/light theme clauses re-render on
       // theme change even when using raw colors (not tokens), since
       // isListeningToTheme is set after useSplitStyles.
-      themeStateProps.needsUpdate =
+      themeStateProps._needsStyleUpdate =
         stateRef.current.themeNeedsUpdate ||
         (stateRef.current.themeNeedsUpdate = () => !!stateRef.current.isListeningToTheme)
     }
@@ -865,6 +888,17 @@ export function createComponent<
       canPlatformPseudo: componentState.platformPseudo,
       displayName,
       styledContext: styledContextValue,
+      authoredProps: propsIn,
+      // Use the same system match and inversion checks as token reads.
+      // An authored root name can still follow the current appearance.
+      followsSystemScheme:
+        process.env.THESTRALUI_TARGET === 'native' &&
+        supportsDynamicColorIOS &&
+        !!themeState?.scheme &&
+        !willBeAnimated &&
+        !themeState.inverses &&
+        !isThemeDeoptimized(themeState) &&
+        doesRootSchemeMatchSystem(themeState.rootScheme),
       hasTextAncestor,
       prevStyle: isWeb ? undefined : stateRef.current.prevStyle,
     } as const
@@ -946,6 +980,7 @@ export function createComponent<
       const entry: SingleGroupContext = {
         state: {
           pseudo: defaultComponentStateMounted,
+          layout: isContainer ? stateRef.current.containerLayout : undefined,
         },
         subscribe: (listener) => {
           const dispose = stateRef.current.group?.subscribe(listener)
@@ -993,6 +1028,10 @@ export function createComponent<
       const nativeEngine = getNativeStyleEngine()
       const canNativeUpdate =
         !!nativeEngine &&
+        // A named container also publishes the child's render palette.
+        // A direct write to the host alone cannot update that context.
+        !(themeStateProps.name && props.children != null) &&
+        !props.asChild &&
         !isPassthrough &&
         !isHOC &&
         !willBeAnimated &&
@@ -1397,6 +1436,16 @@ export function createComponent<
           splitStyles.viewProps.style = splitStyles.style
         }
         splitStyles.style.opacity = 0
+        if (!isWeb) {
+          splitStyles.style.pointerEvents = 'none'
+          Object.assign(splitStyles.viewProps, {
+            accessible: false,
+            accessibilityElementsHidden: true,
+            importantForAccessibility: 'no-hide-descendants',
+            tabIndex: -1,
+            pointerEvents: 'none',
+          })
+        }
       }
     }
 
@@ -1488,6 +1537,22 @@ export function createComponent<
       // below the wrapper (e.g. ToggleGroup.Item asChild -> XGroup.Item -> Button).
       if (typeof asChild !== 'undefined') {
         viewProps.asChild = asChild
+        if (asChild && process.env.THESTRALUI_TARGET === 'native') {
+          Object.assign(viewProps, {
+            onPress,
+            onPressIn,
+            onPressOut,
+            onLongPress,
+            onFocus,
+            onBlur,
+            onHoverIn,
+            onHoverOut,
+            onMouseEnter,
+            onMouseLeave,
+            onMouseDown,
+            onMouseUp,
+          })
+        }
       }
       // an HOC layer doesn't animate itself (shouldUseAnimation is false for
       // isHOC); forward the animation lifecycle callback to the inner component
@@ -1590,7 +1655,12 @@ export function createComponent<
         animatedRef = animations.ref
       }
 
-      if (isHydrated && animations) {
+      if (
+        isHydrated &&
+        animations &&
+        asChild !== 'except-style' &&
+        asChild !== 'except-style-web'
+      ) {
         animationStyles = animations.style
         viewProps.style = animationStyles
         if (animations.className) {
@@ -1612,8 +1682,9 @@ export function createComponent<
       viewProps.className = `t_ssr_enter ${viewProps.className || ''}`
     }
 
-    if (isWeb && isExiting) {
+    if (isExiting && isWeb) {
       viewProps.className = `t_exiting ${viewProps.className || ''}`
+      viewProps.inert = true
     }
 
     if (
@@ -1642,11 +1713,21 @@ export function createComponent<
             stateRef.current.layoutDisconnected
           )
             return
-          const layout = e.nativeEvent.layout
+          const layout =
+            isContainer && !isWeb
+              ? containerContentSize(e.nativeEvent.layout, splitStyles.style)
+              : e.nativeEvent.layout
+          if (isContainer) stateRef.current.containerLayout = layout
           groupContext.state.layout = layout
           stateRef.current.group?.emit({
             layout,
           })
+          if (
+            !isWeb &&
+            props.untilMeasured === 'hide' &&
+            !(layout.width > 0 && layout.height > 0)
+          )
+            return
           // force re-render if measure strategy is hide
           if (!stateRef.current.hasMeasured && props.untilMeasured === 'hide') {
             setState((prev) => ({ ...prev }))
@@ -1675,11 +1756,17 @@ export function createComponent<
     if (!stateRef.current.composedRef) {
       stateRef.current.composedRef = composeRefs<ThestralUIElement>(
         (x) => {
+          const previousHost = stateRef.current.host
           stateRef.current.host = x as ThestralUIElement
           if (process.env.THESTRALUI_TARGET === 'native') {
             updateNativeStyleLink(stateRef.current, x)
           }
-          const current = stateRef.current.composedForwardedRef
+          // During a host replacement the next ref has already rendered.
+          // Detach from the ref that actually received the previous host.
+          const current =
+            x || !previousHost
+              ? stateRef.current.composedForwardedRef
+              : stateRef.current.attachedForwardedRef
           stateRef.current.attachedForwardedRef = x ? current : undefined
           setRef<ThestralUIElement>(current, x as ThestralUIElement)
         },
@@ -1726,6 +1813,14 @@ export function createComponent<
 
     // handle pointer events (native: maps to touch events, web: no-op)
     usePointerEvents(props, viewProps)
+
+    if (isExiting && !isWeb) {
+      viewProps.pointerEvents = 'none'
+      viewProps.focusable = false
+      viewProps.accessible = false
+      viewProps.accessibilityElementsHidden = true
+      viewProps.importantForAccessibility = 'no-hide-descendants'
+    }
 
     if (!isProd && process.env.NODE_ENV === 'development') {
       if (!isText && isWeb && !isHOC) {
@@ -1829,9 +1924,9 @@ export function createComponent<
       }
 
       if (!pseudoGroups && !mediaGroups) return disposeSafeArea
-      if (!allGroupContexts) return disposeSafeArea
+      if (!groupContextParent) return disposeSafeArea
       const disposeGroup = subscribeToContextGroup({
-        groupContext: allGroupContexts,
+        groupContext: groupContextParent,
         setStateShallow,
         mediaGroups,
         pseudoGroups,
@@ -1841,7 +1936,7 @@ export function createComponent<
         disposeSafeArea()
         disposeGroup?.()
       }
-    }, [allGroupContexts, splitStyles?.usesSafeArea, groupSetRevision])
+    }, [groupContextParent, splitStyles?.usesSafeArea, groupSetRevision])
 
     const groupEmitter = stateRef.current.group
     useIsomorphicLayoutEffect(() => {
@@ -1882,7 +1977,9 @@ export function createComponent<
     // Track tap and hold independently. Either action can disappear or
     // become available while the other keeps the same responder attached.
     const androidPressActions = !isWeb ? (onPress ? 1 : 0) | (onLongPress ? 2 : 0) : 0
-    const androidPressTarget = androidPressActions ? viewProps.testID : undefined
+    const androidPressTarget = androidPressActions
+      ? JSON.stringify([viewProps.testID, props.id])
+      : undefined
     const androidNativeID = !isWeb && pressAction ? viewProps.nativeID : undefined
     const hasRealPressEvents = Boolean(pressAction || onPressOut || onPressIn)
     const needsPressState = Boolean(hasDynamicGroupChildren || runtimePressStyle)
@@ -1904,8 +2001,9 @@ export function createComponent<
     // check presence rather than value to prevent reparenting bugs
     // allows for onPress={x ? function : undefined} without re-ordering dom
     const shouldAttach =
+      !isExiting &&
       !disabled &&
-      !asChild &&
+      (!asChild || !isWeb) &&
       (attachFocus || attachPress || attachHover || runtimeHoverStyle)
 
     if (!isProd && process.env.NODE_ENV === 'development' && time) time`events-setup`
@@ -1935,13 +2033,20 @@ export function createComponent<
 
     if (pressTarget) {
       if (process.env.THESTRALUI_TARGET === 'native') {
-        applyNativePressTarget(viewProps, splitStyles?.style, stateRef.current)
+        applyNativePressTarget(
+          viewProps,
+          splitStyles?.style,
+          stateRef.current,
+          undefined,
+          componentContext.pressAxis,
+          componentContext.pressGap
+        )
         // Android maps "accessible" to keyboard focus. Setting it implicitly on
         // a skipped target can scroll a hidden carousel copy into view on mount.
         // Keep the reading label and respect an explicit accessibility choice.
         const skipFocus =
           isAndroid && viewProps.tabIndex === -1 && viewProps.accessible == null
-        viewProps.accessible ??= !skipFocus
+        viewProps.accessible ??= !skipFocus && (!!asChild || !containsAction(children))
         if (skipFocus) viewProps.importantForAccessibility ??= 'yes'
         if (
           (viewProps.accessible || skipFocus) &&
@@ -2080,11 +2185,11 @@ export function createComponent<
                 // Android actions receive input focus from keys or explicit
                 // focus requests. Taps use the responder path. Focus bubbles
                 // from children, so only outline the action that owns it.
-                next.focusVisible = isAndroid
-                  ? !!pressTarget &&
+                next.focusVisible = isWeb
+                  ? lastInteractionWasKeyboard
+                  : (!!pressTarget || viewProps.tabIndex === 0) &&
                     !staticConfig.isInput &&
                     e?.target === e?.currentTarget
-                  : lastInteractionWasKeyboard
               }
               setStateShallow(next)
               onFocus?.(e)
@@ -2164,14 +2269,35 @@ export function createComponent<
         androidPressTarget,
         observePressOnly: !hasRealPressEvents,
         androidMenuHold: isAndroid ? componentContext.androidMenuHold : undefined,
-        cancelable: !viewProps.rejectResponderTermination,
+        cancelable:
+          (props as Partial<ThestralUIComponentEvents>).cancelable ??
+          !viewProps.rejectResponderTermination,
         disabled: disabled,
         hitSlop: viewProps.hitSlop,
         delayLongPress: viewProps.delayLongPress,
         delayPressIn: viewProps.delayPressIn,
         delayPressOut: viewProps.delayPressOut,
-        minPressDuration: 0,
+        minPressDuration:
+          (props as Partial<ThestralUIComponentEvents>).minPressDuration ?? 0,
       })
+    }
+
+    if (disabled && !isExiting) {
+      // Disabling activation must not swallow passive focus and hover events.
+      if (onFocus) viewProps.onFocus = onFocus
+      if (onBlur) viewProps.onBlur = onBlur
+      const enter = onMouseEnter ?? props.onMouseEnter
+      const leave = onMouseLeave ?? props.onMouseLeave
+      if (onHoverIn || enter)
+        viewProps.onMouseEnter = (event: React.MouseEvent<HTMLDivElement>) => {
+          onHoverIn?.(event)
+          enter?.(event)
+        }
+      if (onHoverOut || leave)
+        viewProps.onMouseLeave = (event: React.MouseEvent<HTMLDivElement>) => {
+          onHoverOut?.(event)
+          leave?.(event)
+        }
     }
 
     if (process.env.THESTRALUI_TARGET === 'web' && events) {
@@ -2206,7 +2332,7 @@ export function createComponent<
         : pressDebugDetail || null
     }
     const pressGesture = useEvents(
-      events,
+      asChild ? null : events,
       viewProps,
       stateRef,
       staticConfig,
@@ -2229,7 +2355,23 @@ export function createComponent<
           getWebEvents(viewPropsIn, stateRef.current, viewPropsIn, webStyleEvents)
         )
       } else {
-        Object.assign(viewProps, { onPress, onLongPress })
+        // An interactive material owns its platform feedback. Forward
+        // callbacks without painting a second press effect above it.
+        const ownsFeedback =
+          React.isValidElement<{ interactive?: boolean }>(children) &&
+          children.props.interactive
+        Object.assign(viewProps, {
+          onPress,
+          onLongPress,
+          onPressIn: ownsFeedback ? onPressIn : (events?.onPressIn ?? onPressIn),
+          onPressOut: ownsFeedback ? onPressOut : (events?.onPressOut ?? onPressOut),
+          onFocus: events?.onFocus ?? onFocus,
+          onBlur: events?.onBlur ?? onBlur,
+          onHoverIn,
+          onHoverOut,
+          onMouseEnter,
+          onMouseLeave,
+        })
       }
     }
 
@@ -2255,11 +2397,34 @@ export function createComponent<
           : themeState
         : (themeState.parentScope ?? themeState.parentId!)
     const plainHost =
+      !propsIn.asChild &&
       !asChild &&
       (isWeb
         ? typeof elementType === 'string'
         : !Component && !renderProp && !isAnimatedCustomComponent)
     let rawChildren = isPassthrough ? propsIn.children : children
+    // Slot clones its child. Keep the matching animated host on native
+    // primitives without replacing composite children or adding a wrapper.
+    if (
+      process.env.THESTRALUI_TARGET === 'native' &&
+      asChild === true &&
+      !isHOC &&
+      !isPassthrough &&
+      isAnimatedCustomComponent &&
+      React.isValidElement<Record<string, unknown>>(rawChildren)
+    ) {
+      const host =
+        rawChildren.type === baseViews?.View
+          ? animationDriver.View
+          : rawChildren.type === baseViews?.Text
+            ? animationDriver.Text
+            : undefined
+      if (host)
+        rawChildren = React.createElement(host, {
+          ...rawChildren.props,
+          key: rawChildren.key,
+        })
+    }
     if (staticConfig.isZStack && !isPassthrough && !asChild) {
       // Keep the first layer in normal flow to give an unsized stack its
       // intrinsic height. Later layers fill it without claiming empty space.
@@ -2308,7 +2473,9 @@ export function createComponent<
       isPassthrough
     )
 
-    if (isPassthrough) {
+    if (isPassthrough && propsIn.asChild) {
+      content = <Slot>{rawChildren}</Slot>
+    } else if (isPassthrough) {
       content =
         childrenFromHooks ||
         React.createElement(BaseComponent, passthroughProps, hostChildren)
@@ -2461,10 +2628,28 @@ export function createComponent<
           textMetrics.lineHeight !== componentContext.parentLineHeight ||
           animatedText !== componentContext.animatedText)
       const provideFocus = conditionalStates?.has('focus-within')
-      if (provideText || provideFocus) {
+      const siblings = Array.isArray(children) && children.length > 1
+      const adjacentActions = siblings && children.filter(containsAction).length > 1
+      const pressAxis = adjacentActions
+        ? splitStyles?.style?.flexDirection?.startsWith('row')
+          ? 'row'
+          : 'column'
+        : undefined
+      const pressGap =
+        pressAxis &&
+        (splitStyles?.style?.[pressAxis === 'row' ? 'columnGap' : 'rowGap'] ??
+          splitStyles?.style?.gap)
+      if (
+        provideText ||
+        provideFocus ||
+        adjacentActions ||
+        (componentContext.pressAxis && typeof children === 'object')
+      ) {
         content = (
           <ComponentContext.Provider
             {...componentContext}
+            pressAxis={pressAxis}
+            pressGap={typeof pressGap === 'number' ? pressGap : undefined}
             inText={provideText || componentContext.inText}
             parentFontSize={textMetrics?.fontSize ?? componentContext.parentFontSize}
             parentLineHeight={
@@ -2737,6 +2922,43 @@ export function createComponent<
   return res
 }
 
+function containerContentSize(
+  layout: LayoutEvent['nativeEvent']['layout'],
+  style: Record<string, any> | null | undefined
+) {
+  if (!style) return layout
+  const edge = (
+    side: 'Left' | 'Right' | 'Top' | 'Bottom',
+    axis: 'Horizontal' | 'Vertical',
+    logical?: 'Start' | 'End'
+  ) => {
+    const padding =
+      (logical && style['padding' + logical]) ??
+      style['padding' + side] ??
+      style['padding' + axis] ??
+      style.padding
+    const border =
+      (logical && style['border' + logical + 'Width']) ??
+      style['border' + side + 'Width'] ??
+      style.borderWidth
+    return (Number(padding) || 0) + (Number(border) || 0)
+  }
+  const rtl = style.direction === 'rtl'
+  return {
+    ...layout,
+    width: Math.max(
+      0,
+      layout.width -
+        edge('Left', 'Horizontal', rtl ? 'End' : 'Start') -
+        edge('Right', 'Horizontal', rtl ? 'Start' : 'End')
+    ),
+    height: Math.max(
+      0,
+      layout.height - edge('Top', 'Vertical') - edge('Bottom', 'Vertical')
+    ),
+  }
+}
+
 const fromPx = (val?: any): number => {
   if (typeof val === 'number') return val
   if (typeof val === 'string') return +val.replace('px', '')
@@ -2758,7 +2980,7 @@ const getCustomRender = (
   // Handle render prop variants: function, JSX element, or string
   if (typeof renderProp === 'function') {
     // Render function: full control with props and state
-    const out = renderProp(viewProps, state)
+    const out = renderProp(viewProps, { ...state, ...state.state })
     renderProp = getRenderElementForPlatform(out)
   }
 

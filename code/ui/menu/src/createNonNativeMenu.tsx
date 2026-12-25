@@ -1,4 +1,4 @@
-import { createStyledHOC, createRefComponent } from '@thestralui/core'
+import { createStyledHOC, isThestralUIElement } from '@thestralui/core'
 import type * as BaseMenuTypes from '@thestralui/create-menu'
 import {
   type MenuArrowProps as BaseMenuArrowProps,
@@ -25,7 +25,6 @@ import {
   composeRefs,
   createStyledContext,
   isWeb,
-  Slot,
   styled,
   type ThestralUIElement,
   useComposedRefs,
@@ -65,7 +64,7 @@ type TriggerGroupContextValue = {
   dir: Direction
   tabStopId: string | null
   register(entry: TriggerGroupEntry): () => void
-  activate(entry: TriggerGroupEntry): void
+  activate(entry: TriggerGroupEntry): boolean
   isOpen(): boolean
   isActive(openRef: React.RefObject<boolean>): boolean
   contains(target: EventTarget | null): boolean
@@ -79,6 +78,7 @@ const TriggerGroupContext = React.createContext<TriggerGroupContextValue | null>
 
 const MenuBarFrame = View.resolve((_, { largeText }) => ({
   flexWrap: largeText ? 'wrap' : 'nowrap',
+  ...(!isWeb && { minWidth: 0, maxWidth: '100%', flexShrink: 1 }),
 }))
 
 const MenuTriggerGroup = createStyledHOC(
@@ -87,6 +87,7 @@ const MenuTriggerGroup = createStyledHOC(
     const { dir, frameProps } = useMenuBarDirection(dirProp, forwardedRef)
     const entries = React.useRef(new Map<string, TriggerGroupEntry>())
     const active = React.useRef<TriggerGroupEntry | null>(null)
+    const [handoff, setHandoff] = React.useState<TriggerGroupEntry | null>(null)
     const [tabStopId, setTabStopId] = React.useState<string | null>(null)
     const register = useEvent((entry: TriggerGroupEntry) => {
       entries.current.set(entry.id, entry)
@@ -103,13 +104,35 @@ const MenuTriggerGroup = createStyledHOC(
     })
     const activate = useEvent((entry: TriggerGroupEntry) => {
       const previous = active.current
+      if (!isWeb) {
+        const owner = previous?.openRef.current
+          ? previous
+          : [...entries.current.values()].find((item) => item.openRef.current)
+        if (owner && owner.openRef !== entry.openRef) {
+          // A controlled owner can reject a close. Check its committed state
+          // before transferring the anchor or requesting the next panel.
+          setHandoff(entry)
+          owner.onOpenChange(false)
+          return false
+        }
+      }
       active.current = entry
       setTabStopId(entry.id)
       if (previous && previous.openRef !== entry.openRef && previous.openRef.current) {
         previous.onOpenChange(false)
       }
       entry.activate()
+      return true
     })
+    React.useLayoutEffect(() => {
+      if (!handoff) return
+      setHandoff(null)
+      if (handoff.disabled || !entries.current.has(handoff.id)) return
+      for (const item of entries.current.values()) {
+        if (item.openRef.current) return
+      }
+      if (activate(handoff)) handoff.onOpenChange(true)
+    }, [activate, handoff])
     const isOpen = useEvent(() => Boolean(active.current?.openRef.current))
     const isActive = useEvent(
       (openRef: React.RefObject<boolean>) => active.current?.openRef === openRef
@@ -157,7 +180,20 @@ const MenuTriggerGroup = createStyledHOC(
     return (
       <TriggerGroupContext.Provider value={value}>
         <MenuBarFrame flexDirection="row" role="menubar" {...props} {...frameProps}>
-          {children}
+          {isWeb
+            ? children
+            : React.Children.map(children, (child) => {
+                if (
+                  !React.isValidElement<ViewProps>(child) ||
+                  !isThestralUIElement(child)
+                )
+                  return child
+                return React.cloneElement(child, {
+                  flexShrink: child.props.flexShrink ?? 1,
+                  minWidth: child.props.minWidth ?? 0,
+                  maxWidth: child.props.maxWidth ?? '100%',
+                })
+              })}
         </MenuBarFrame>
       </TriggerGroupContext.Provider>
     )
@@ -237,6 +273,7 @@ function useMenuTriggerSetup(open: boolean, onOpenChange: (open: boolean) => voi
       group: TriggerGroupContextValue | null
     ) => {
       triggers.current.set(id, { setOpen: setOpenState, group })
+      if (open && activeTriggerIdRef.current === null) setActiveTrigger(id)
       setOpenState(activeTriggerIdRef.current === id && open)
       return () => {
         triggers.current.delete(id)
@@ -253,6 +290,8 @@ function useMenuTriggerSetup(open: boolean, onOpenChange: (open: boolean) => voi
     const activeId = activeTriggerIdRef.current
     if (activeId) {
       triggers.current.get(activeId)?.setOpen(true)
+    } else {
+      setActiveTrigger(triggers.current.keys().next().value ?? null)
     }
   }, [open, setActiveTrigger])
 
@@ -435,7 +474,8 @@ export function createNonNativeMenu() {
         doc.removeEventListener('pointerdown', dismiss)
       }
     }, [open, setOpen, triggers.activeGroupRef])
-    const effectiveModal = outerGroup || activeGroup ? false : modal
+    const effectiveModal =
+      outerGroup || activeGroup ? !isWeb && props.modal === true : modal
 
     return (
       <MenuProvider
@@ -494,7 +534,6 @@ export function createNonNativeMenu() {
       const context = useMenuContext(scope)
       const group = React.useContext(TriggerGroupContext)
       const popperCtx = usePopperContextSlow(scope || DROPDOWN_MENU_CONTEXT)
-      const Comp = asChild ? Slot : View
       const isTouchDevice = useIsTouchDevice()
       const triggerElRef = React.useRef<ThestralUIElement>(null)
 
@@ -547,13 +586,13 @@ export function createNonNativeMenu() {
       const registerGroup = group?.register
       React.useEffect(() => registerGroup?.(entry.current), [registerGroup])
       const openSelf = () => {
-        if (group) group.activate(entry.current)
-        else activateSelf()
+        if (group) return group.activate(entry.current)
+        activateSelf()
+        return true
       }
 
       const toggleSelf = () => {
-        if (context.openRef.current) context.setActiveTrigger(null)
-        else openSelf()
+        if (!context.openRef.current && !openSelf()) return
         context.onOpenToggle()
       }
 
@@ -573,7 +612,8 @@ export function createNonNativeMenu() {
           className={`is_${TRIGGER_NAME}`}
           scope={scope || DROPDOWN_MENU_CONTEXT}
         >
-          <Comp
+          <View
+            asChild={asChild}
             {...(group && { minWidth: 0, maxWidth: '100%', flexShrink: 1 })}
             role={group ? 'menuitem' : 'button'}
             tabIndex={group ? (group.tabStopId === triggerId ? 0 : -1) : undefined}
@@ -666,7 +706,7 @@ export function createNonNativeMenu() {
             })}
           >
             {children}
-          </Comp>
+          </View>
         </MenuTriggerFrame>
       )
     }
@@ -773,10 +813,16 @@ export function createNonNativeMenu() {
             const isRightClick = originalEvent.button === 2 || ctrlLeftClick
             if (!context.modal || isRightClick) hasInteractedOutsideRef.current = true
           })}
-          style={
-            isWeb ? { ...(props.style as object), ...menuContentVariables } : props.style
-          }
-        />
+          style={isWeb ? [props.style, menuContentVariables] : props.style}
+        >
+          {isWeb ? (
+            contentProps.children
+          ) : (
+            <TriggerGroupContext.Provider value={null}>
+              {contentProps.children}
+            </TriggerGroupContext.Provider>
+          )}
+        </Menu.Content>
       )
     }
   )
@@ -827,7 +873,7 @@ export function createNonNativeMenu() {
           scope={scope || DROPDOWN_MENU_CONTEXT}
           {...subContentProps}
           ref={forwardedRef}
-          style={isWeb ? { ...(props.style as object), ...menuContentVariables } : null}
+          style={isWeb ? [props.style, menuContentVariables] : props.style}
         />
       )
     }

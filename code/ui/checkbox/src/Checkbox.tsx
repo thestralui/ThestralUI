@@ -15,6 +15,7 @@ import {
   isWeb,
   shouldRenderNativePlatform,
   useConfiguration,
+  useMessages,
   styled,
   View,
   withStaticProperties,
@@ -96,8 +97,9 @@ const CheckboxComponent = createStyledHOC(
     extraProps: CheckboxExtraProps & CheckboxFrameActiveStyleProps,
     forwardedRef
   ) {
-    const propsIn: CheckboxProps = extraProps
+    const propsIn: CheckboxProps & { _nativeLayout?: CheckboxProps } = extraProps
     const {
+      _nativeLayout,
       checked: checkedProp,
       children,
       defaultChecked,
@@ -110,6 +112,7 @@ const CheckboxComponent = createStyledHOC(
     if (useConfiguration().fieldsetDisabled) props.disabled = true
 
     const [checked = false, setChecked] = useControllableState({
+      notifyOnEdit: true,
       prop: checkedProp,
       defaultProp: defaultChecked!,
       onChange: onCheckedChange,
@@ -120,6 +123,7 @@ const CheckboxComponent = createStyledHOC(
       [checked, setChecked],
       forwardedRef
     )
+    const messages = useMessages()
     const platform = shouldRenderNativePlatform(native)
     const mobile = platform === 'ios' || platform === 'android'
 
@@ -127,13 +131,14 @@ const CheckboxComponent = createStyledHOC(
       if (process.env.THESTRALUI_TARGET !== 'native' || !props.id || props.disabled)
         return
 
-      return registerFocusable(props.id, {
-        focusAndSelect: () => {
-          setChecked((value) => (mobile && isIndeterminate(value) ? true : !value))
+      const control = {
+        activate: () => {
+          setChecked((value) => (isIndeterminate(value) ? true : !value))
         },
         focus: () => {},
-      })
-    }, [props.id, props.disabled, setChecked, mobile])
+      }
+      return registerFocusable(props.id, control)
+    }, [props.id, props.disabled, setChecked])
 
     const memoizedContext = useMemo(
       () => ({
@@ -164,13 +169,36 @@ const CheckboxComponent = createStyledHOC(
       )
     }
     if (mobile && !custom) {
+      const state = isIndeterminate(checked)
+        ? 'checkbox.mixed'
+        : checked
+          ? 'checkbox.checked'
+          : 'checkbox.unchecked'
       return (
         <ControlInput
           component="Checkbox"
           ref={checkboxRef}
           testID={props.testID}
           onLayout={props.onLayout}
+          hostProps={Object.fromEntries(
+            Object.entries({ ...props, 'aria-required': props.required }).filter(
+              ([key]) =>
+                /^(onFocus|onBlur|accessibilityHint|accessibilityState|accessibilityLanguage|accessibilityLabelledBy|aria-required|aria-labelledby|aria-describedby|focusable)$/.test(
+                  key
+                )
+            )
+          )}
+          labelledBy={checkboxProps['aria-labelledby']}
+          layoutProps={_nativeLayout ?? props}
+          style={(_nativeLayout ?? props).style}
           label={props['aria-label'] ?? checkboxProps.accessibilityLabel}
+          accessibilityValue={
+            platform === 'ios'
+              ? (props['aria-valuetext'] ??
+                props.accessibilityValue?.text ??
+                messages[state])
+              : undefined
+          }
           disabled={props.disabled}
           value={isIndeterminate(checked) ? 'mixed' : checked === true}
           onPress={props.onPress}

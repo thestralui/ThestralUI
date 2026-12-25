@@ -1,0 +1,29 @@
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { test, expect, vi } from 'vitest'
+import { Checkbox } from '@thestralui/checkbox'
+import { render } from '@testing-library/react-native'
+const config = createThestralUI(getDefaultThestralUIConfig('native'))
+const mount = (children: React.ReactNode) =>
+  render(<ThestralUIProvider config={config}>{children}</ThestralUIProvider>)
+
+test('a system checkbox reports focus and blur and forwards host accessibility details', () => {
+  const onFocus = vi.fn(),
+    onBlur = vi.fn()
+  const page = mount(
+    <Checkbox
+      native
+      required
+      accessibilityHint="Pick a plan"
+      accessibilityState={{ busy: true }}
+      onFocus={onFocus}
+      onBlur={onBlur}
+    />
+  )
+  const host = page.UNSAFE_root.findByType('SystemInputView' as never)
+  expect(host.props.onFocus).toBe(onFocus)
+  expect(host.props.onBlur).toBe(onBlur)
+  expect(host.props.accessibilityHint).toBe('Pick a plan')
+  expect(host.props.accessibilityState.busy).toBe(true)
+  expect(host.props['aria-required']).toBe(true)
+})

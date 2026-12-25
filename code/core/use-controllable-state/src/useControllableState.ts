@@ -30,6 +30,7 @@ export function useControllableState<
   onChange,
   strategy = 'prop-wins',
   preventUpdate,
+  notifyOnEdit,
   transition,
 }: {
   prop?: T | undefined
@@ -37,6 +38,8 @@ export function useControllableState<
   onChange?: ChangeCb<T, Details>
   strategy?: 'prop-wins' | 'most-recent-wins'
   preventUpdate?: boolean
+  /** Notify during an accepted edit even when this commit removes the control. */
+  notifyOnEdit?: boolean
   transition?: boolean
 }): [T, ControllableStateSetter<T, Details>] {
   const [state, setState] = React.useState(prop ?? defaultProp)
@@ -82,8 +85,9 @@ export function useControllableState<
   const setter = useEvent((next, details?: Details) => {
     if (preventUpdate || details?.isCanceled) return
 
-    if (details || propWins) {
+    if (details || propWins || notifyOnEdit) {
       next = typeof next === 'function' ? next(previous.current) : next
+      if (!details && !propWins && Object.is(next, previous.current)) return
       if (details) {
         onChangeCb(next, details)
         if (details.isCanceled) return

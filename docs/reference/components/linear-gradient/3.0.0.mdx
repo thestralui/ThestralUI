@@ -83,8 +83,8 @@ LinearGradient extends YStack, inheriting `View` props and therefore the [Thestr
     {
       name: 'colors',
       required: false,
-      type: 'string[]',
-      description: `Two or more colors. Falls back to black and white if omitted.`,
+      type: '((string & {}) | Color | { dynamic: { light: string; dark: string; }; })[]',
+      description: `Two or more color stops. A dynamic stop can supply separate light and dark colors. Omitting colors uses black and white.`,
     },
     {
       name: 'locations',

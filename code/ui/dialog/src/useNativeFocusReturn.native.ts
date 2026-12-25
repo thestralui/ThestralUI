@@ -1,23 +1,59 @@
-import { createChangeEventDetails, useEvent } from '@thestralui/core'
+import {
+  createChangeEventDetails,
+  getNativeCapabilities,
+  useEvent,
+} from '@thestralui/core'
 import type { FocusScopeProps } from '@thestralui/focus-scope'
 import type { ThestralUIElement } from '@thestralui/core'
-import { useEffect, useRef } from 'react'
+import { useEffect, useReducer, useRef } from 'react'
 import { AccessibilityInfo, type View } from 'react-native'
+import * as ReactNative from 'react-native'
 
 export function useNativeFocusReturn(
   open: boolean | undefined,
   trigger: React.RefObject<ThestralUIElement | null>
 ) {
-  const wasOpen = useRef(open)
+  const wasOpen = useRef(false)
+  // A mounted trigger need not have opened the dialog. Associate a press
+  // with its commit so a refused request cannot claim a later opening.
+  const [request, requestTriggerFocus] = useReducer((n: number) => n + 1, 0)
+  const previousRequest = useRef(request)
+  const previous = useRef<React.ComponentRef<typeof View> | null>(null)
   useEffect(() => {
-    if (wasOpen.current && !open && trigger.current) {
-      AccessibilityInfo?.sendAccessibilityEvent?.(
-        trigger.current as React.ComponentRef<typeof View>,
-        'focus'
-      )
+    const triggerRequested = request !== previousRequest.current
+    previousRequest.current = request
+    if (!wasOpen.current && open) {
+      previous.current =
+        !triggerRequested && 'TextInput' in ReactNative
+          ? ((ReactNative.TextInput?.State?.currentlyFocusedInput?.() as React.ComponentRef<
+              typeof View
+            >) ?? null)
+          : null
     }
-    wasOpen.current = open
-  }, [open, trigger])
+    if (wasOpen.current && !open) {
+      const editor = previous.current
+      const connected =
+        editor && (!('isConnected' in editor) || editor.isConnected !== false)
+      const target = connected ? editor : trigger.current
+      previous.current = null
+      if (connected) editor.focus?.()
+      if (target) {
+        const { platform, modules } = getNativeCapabilities()
+        const material = platform === 'android' && modules.ThestralMaterial
+        const node = target as React.ComponentRef<typeof View>
+        const tag = material?.requestReaderFocus ? ReactNative.findNodeHandle(node) : null
+        if (tag != null) {
+          // The Material bridge moves TalkBack's cursor. Plain focus events
+          // only move the Android keyboard target.
+          void material.requestReaderFocus(tag).catch(() => {})
+        } else {
+          AccessibilityInfo?.sendAccessibilityEvent?.(node, 'focus')
+        }
+      }
+    }
+    wasOpen.current = !!open
+  }, [open, trigger, request])
+  return requestTriggerFocus
 }
 
 export function useNativeFocusEnter(
@@ -31,7 +67,8 @@ export function useNativeFocusEnter(
     if (!open) return
     // The title is a separate accessible element. Grouping the entire
     // dialog to name it would make the actions unreachable in VoiceOver.
-    const target = title.current ?? content.current
+    const panel = content.current
+    const target = title.current ?? panel
     if (!target) return
     const event = createChangeEventDetails<'trigger-focus', Event>('trigger-focus')
     beforeFocus?.(event)
@@ -40,5 +77,21 @@ export function useNativeFocusEnter(
         target as React.ComponentRef<typeof View>,
         'focus'
       )
+    return () => blurPanelEditor(panel)
   }, [open, title, content, beforeFocus])
+}
+
+// A retained panel can be hidden without detaching its native editor.
+// Only release focus when the current editor still belongs to this panel.
+function blurPanelEditor(panel: unknown) {
+  if (!panel || !('TextInput' in ReactNative)) return
+  const editor = ReactNative.TextInput?.State?.currentlyFocusedInput?.()
+  let node: unknown = editor
+  while (node && typeof node === 'object') {
+    if (node === panel) {
+      editor?.blur()
+      return
+    }
+    node = 'parentElement' in node ? node.parentElement : null
+  }
 }

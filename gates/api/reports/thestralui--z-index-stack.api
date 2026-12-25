@@ -11,7 +11,4 @@ StackZIndexRoot = export declare function StackZIndexRoot({ children }: {
 }): import("react").JSX.Element;
 ZIndexHardcodedContext = ZIndexHardcodedContext: import("react").Context<number | undefined>
 ZIndexStackContext = ZIndexStackContext: import("react").Context<number>
-useStackedZIndex = useStackedZIndex: (props: {
-    zIndex?: number;
-    stackZIndex?: StackZIndexProp;
-}) => number
+useStackedZIndex = export declare function useStackedZIndex(props: StackingProps): number;
