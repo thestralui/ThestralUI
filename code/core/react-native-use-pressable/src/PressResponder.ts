@@ -59,7 +59,9 @@ const Transitions = Object.freeze({
 const isActiveSignal = (signal) =>
   signal === RESPONDER_ACTIVE_PRESS_START || signal === RESPONDER_ACTIVE_LONG_PRESS_START
 
-const isButtonRole = (element) => element?.getAttribute?.('role') === 'button'
+const isButtonRole = (
+  element: { getAttribute?(name: string): string | null } | null | undefined
+) => element?.getAttribute?.('role') === 'button'
 
 const isPressStartSignal = (signal) =>
   signal === RESPONDER_INACTIVE_PRESS_START ||

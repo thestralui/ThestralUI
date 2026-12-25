@@ -2913,14 +2913,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2761c336a516e0bb7be054fa9f96cbb6e631a2369e8d40dbd6ba5e6075c1b9ef",
-      "path": "code/core/react-native-use-pressable/src/PressResponder.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'element' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "294abfc230b5bac494d820996103f76d573f1f5ece1cd41af041ff83323b20f9",
       "path": "code/core/react-native-use-pressable/src/PressResponder.ts",
       "rule": "TS7006",
