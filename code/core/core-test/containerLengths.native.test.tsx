@@ -79,3 +79,17 @@ test('height-only resizes update query lengths', () => {
     )
   }
 })
+test('query lengths use the content box after padding and borders', () => {
+  const screen = render(
+    <ThestralUIProvider config={config}>
+      <View container testID="panel" paddingHorizontal={12} borderWidth={2}>
+        <View testID="card" width="100cqi" />
+      </View>
+    </ThestralUIProvider>
+  )
+  const host = (id: string) => screen.root.findAllByProps({ testID: id }).at(-1)!
+  fireEvent(host('panel'), 'layout', {
+    nativeEvent: { layout: { x: 0, y: 0, width: 240, height: 80 } },
+  })
+  expect(Object.assign({}, ...[host('card').props.style].flat(Infinity)).width).toBe(212)
+})

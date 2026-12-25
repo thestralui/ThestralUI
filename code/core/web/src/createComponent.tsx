@@ -1644,7 +1644,10 @@ export function createComponent<
             stateRef.current.layoutDisconnected
           )
             return
-          const layout = e.nativeEvent.layout
+          const layout =
+            isContainer && !isWeb
+              ? containerContentSize(e.nativeEvent.layout, splitStyles.style)
+              : e.nativeEvent.layout
           if (isContainer) stateRef.current.containerLayout = layout
           groupContext.state.layout = layout
           stateRef.current.group?.emit({
@@ -2747,6 +2750,43 @@ export function createComponent<
   }
 
   return res
+}
+
+function containerContentSize(
+  layout: LayoutEvent['nativeEvent']['layout'],
+  style: Record<string, any> | null | undefined
+) {
+  if (!style) return layout
+  const edge = (
+    side: 'Left' | 'Right' | 'Top' | 'Bottom',
+    axis: 'Horizontal' | 'Vertical',
+    logical?: 'Start' | 'End'
+  ) => {
+    const padding =
+      (logical && style['padding' + logical]) ??
+      style['padding' + side] ??
+      style['padding' + axis] ??
+      style.padding
+    const border =
+      (logical && style['border' + logical + 'Width']) ??
+      style['border' + side + 'Width'] ??
+      style.borderWidth
+    return (Number(padding) || 0) + (Number(border) || 0)
+  }
+  const rtl = style.direction === 'rtl'
+  return {
+    ...layout,
+    width: Math.max(
+      0,
+      layout.width -
+        edge('Left', 'Horizontal', rtl ? 'End' : 'Start') -
+        edge('Right', 'Horizontal', rtl ? 'Start' : 'End')
+    ),
+    height: Math.max(
+      0,
+      layout.height - edge('Top', 'Vertical') - edge('Bottom', 'Vertical')
+    ),
+  }
 }
 
 const fromPx = (val?: any): number => {
