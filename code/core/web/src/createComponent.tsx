@@ -21,6 +21,7 @@ import { didGetVariableValue, setDidGetVariableValue } from './createVariable'
 import { defaultComponentStateMounted } from './defaultComponentState'
 import { getWebEvents, useEvents, wrapWithGestureDetector } from './eventHandling'
 import { componentDisplayName } from './helpers/componentDisplayName'
+import { observeClippedText } from './helpers/clippedText'
 import { containsAction, getPressLabel } from './helpers/getPressLabel'
 import { getSplitStyles } from './helpers/getSplitStyles'
 import { fitNativeBorder, needsNativeRadiusLayout } from './helpers/nativeRadii'
@@ -302,6 +303,9 @@ export function createComponent<
   let animatedHosts: WeakMap<AnimationDriverLike, React.ComponentType<any>> | undefined
 
   const { Component, isText, isHOC } = staticConfig
+  // Select once per component type so ordinary views never allocate a text effect.
+  const useTextClippingEffect =
+    isWeb && isText && !isHOC ? useIsomorphicLayoutEffect : skipEffect
 
   type ComponentType = ThestralUIComponent<
     ComponentPropTypes,
@@ -1776,6 +1780,13 @@ export function createComponent<
     }
 
     viewProps.ref = stateRef.current.composedRef
+
+    const textProps = props as TextProps
+    const clamped = isText && Boolean(textProps.numberOfLines ?? textProps.ellipsis)
+    useTextClippingEffect(() => {
+      const host = stateRef.current.host as HTMLElement | null
+      if (clamped && host?.childElementCount) return observeClippedText(host)
+    }, [clamped, elementType, props.children])
 
     if (
       process.env.THESTRALUI_TARGET === 'native' &&

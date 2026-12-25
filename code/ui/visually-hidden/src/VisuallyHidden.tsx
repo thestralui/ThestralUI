@@ -65,6 +65,10 @@ const VisuallyHiddenFrame = styled(Text, {
         position: 'relative',
         width: 'auto',
         height: 'auto',
+        ...(isWeb && {
+          whiteSpace: 'pre-wrap' as const,
+          wordWrap: 'break-word' as const,
+        }),
         ...(!isWeb && { color: 'transparent' }),
         // Android draws an explicitly colored span over its parent's ink.
         // Filter the painted paragraph while keeping the accessible host opaque.
@@ -90,6 +94,7 @@ const VisuallyHiddenFrame = styled(Text, {
           clip: 'auto' as any,
           clipPath: 'none' as any,
           whiteSpace: 'normal' as any,
+          wordWrap: 'break-word' as const,
         }),
       },
     },

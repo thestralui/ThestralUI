@@ -777,6 +777,34 @@ function contributeProp(
         }
       }
 
+      // Ellipsis is the one-line shorthand. An explicit line limit owns
+      // wrapping and clipping in both prop orders, as on native Text.
+      if (isText && keyInit === 'ellipsis' && props.numberOfLines != null) return
+      if (!isHOC && keyInit === 'nativeID') {
+        viewProps.id ??= valInit
+        return
+      }
+      if (!isHOC && keyInit === 'accessible') return
+      if (!isHOC && keyInit === 'accessibilityHint') {
+        // A hint is plain text. aria-describedby is reserved for ID references.
+        viewProps['aria-description'] ??= valInit
+        return
+      }
+      if (!isHOC && keyInit === 'accessibilityValue') {
+        for (const part of ['min', 'max', 'now', 'text'] as const) {
+          if (valInit?.[part] != null) viewProps['aria-value' + part] ??= valInit[part]
+        }
+        return
+      }
+      if (
+        !isHOC &&
+        (keyInit === 'accessibilityElementsHidden' ||
+          keyInit === 'importantForAccessibility')
+      ) {
+        if (valInit === true || valInit === 'no-hide-descendants')
+          viewProps['aria-hidden'] ??= true
+        return
+      }
       if (!isHOC && keyInit === 'accessibilityLabel') {
         viewProps['aria-label'] ??= valInit
         return
