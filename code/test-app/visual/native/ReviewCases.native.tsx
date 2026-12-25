@@ -179,7 +179,13 @@ function Sample({ name }: { name: ReviewName }) {
     case 'ReviewMenu':
     case 'ReviewCreateMenu':
       // Menu is the public compound component built by createNativeMenu.
-      return <TripMenu />
+      return ios ? (
+        <View style={{ alignItems: 'center' }}>
+          <TripMenu />
+        </View>
+      ) : (
+        <TripMenu />
+      )
     case 'ReviewAlertDialog':
     case 'ReviewDialog':
     case 'ReviewPopover':

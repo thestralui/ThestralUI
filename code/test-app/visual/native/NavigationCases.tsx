@@ -160,7 +160,16 @@ function Library({ name }: Props) {
             rounded={dp(5)}
             style={{ backgroundColor: colors.books[index % colors.books.length] }}
           />
-          <Text style={{ fontSize: 17, color: colors.text }}>{title}</Text>
+          {MaterialLabel ? (
+            <MaterialLabel
+              text={title}
+              selectable={false}
+              size={17}
+              style={{ flex: 1, height: dp(23.2) }}
+            />
+          ) : (
+            <Text style={{ fontSize: 17, color: colors.text }}>{title}</Text>
+          )}
           <View
             style={{
               position: 'absolute',
@@ -459,6 +468,7 @@ function ReadingListLabel({
                 includeFontPadding: true,
                 textAlignVertical: 'center',
                 height: dp(heading ? 32.4 : 23.2),
+                paddingTop: dp(heading ? 2 : 1.5),
               }
             : { fontFamily: 'System' }),
           fontWeight: heading && Platform.OS === 'ios' ? '600' : '400',
