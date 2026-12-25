@@ -102,8 +102,15 @@ export function expandStyle(
   }
 
   if (process.env.THESTRALUI_TARGET === 'native') {
-    if (key === 'flex' && styleCompat !== 'react-native')
-      return expandFlex(value, styleCompat)
+    if (key === 'flex' && styleCompat !== 'react-native') {
+      const expanded = expandFlex(value, styleCompat)
+      // Keep the numeric shorthand visible to native control hosts. Yoga
+      // gives the configured longhands priority over its flex defaults.
+      if (typeof value === 'number' && expanded && expanded[0][0] !== 'flex') {
+        return [['flex', value], ...expanded]
+      }
+      return expanded
+    }
     // native-only value transforms
     switch (key) {
       case 'objectFit': {
