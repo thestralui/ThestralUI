@@ -1,6 +1,9 @@
 import { createStyledHOC, createRefComponent } from '@thestralui/core'
 import { Animate } from '@thestralui/animate'
-import { AnimatePresence as Presence } from '@thestralui/animate-presence'
+import {
+  AnimatePresence as Presence,
+  PresenceContext,
+} from '@thestralui/animate-presence'
 import { createCollection } from '@thestralui/collection'
 import {
   Dismissable as DismissableLayer,
@@ -521,6 +524,17 @@ export function createBaseMenu() {
   const { Provider: PortalProvider, useStyledContext: usePortalContext } =
     createStyledContext<PortalContextValue>({}, 'Portal')
 
+  // Gorhom renders children in another tree. Read presence inside Animate so
+  // its frozen exit child still carries each change to the destination.
+  function MenuPortalHost({ children }: { children: React.ReactNode }) {
+    const presence = React.useContext(PresenceContext)
+    return (
+      <PortalPrimitive stackZIndex>
+        <PresenceContext.Provider value={presence}>{children}</PresenceContext.Provider>
+      </PortalPrimitive>
+    )
+  }
+
   const MenuPortal = (props: ScopedProps<MenuPortalProps>) => {
     const { scope = MENU_CONTEXT, forceMount, zIndex, children } = props
     const menuContext = useMenuContext(scope)
@@ -555,22 +569,20 @@ export function createBaseMenu() {
 
     return (
       <Animate type="presence" present={isPresent}>
-        <PortalPrimitive stackZIndex>
-          <>
-            <PortalProvider scope={scope} forceMount={forceMount}>
-              <View zIndex={zIndex || 100} inset={0} position="absolute">
-                {!!menuContext.open && !isWeb && (
-                  <View
-                    inset={0}
-                    position="absolute"
-                    onPress={() => menuContext.onOpenChange(!menuContext.open)}
-                  />
-                )}
-                {content}
-              </View>
-            </PortalProvider>
-          </>
-        </PortalPrimitive>
+        <MenuPortalHost>
+          <PortalProvider scope={scope} forceMount={forceMount}>
+            <View zIndex={zIndex || 100} inset={0} position="absolute">
+              {!!menuContext.open && !isWeb && (
+                <View
+                  inset={0}
+                  position="absolute"
+                  onPress={() => menuContext.onOpenChange(!menuContext.open)}
+                />
+              )}
+              {content}
+            </View>
+          </PortalProvider>
+        </MenuPortalHost>
       </Animate>
     )
   }
@@ -813,7 +825,6 @@ export function createBaseMenu() {
         scope={scope || MENU_CONTEXT}
         {...contentProps}
         ref={composedRefs}
-        className={contentProps.transition ? undefined : contentProps.className}
         {...(isWeb
           ? {
               onKeyDown: composeEventHandlers(contentProps.onKeyDown, (event) => {

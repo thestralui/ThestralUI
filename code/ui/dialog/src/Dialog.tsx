@@ -330,7 +330,9 @@ const PassthroughTheme = ({
   )
 }
 
-function useDialogAnimationReporter(context: DialogContextValue) {
+function useDialogAnimationReporter(
+  context: Pick<DialogContextValue, 'open' | 'onAnimationComplete'>
+) {
   const onAnimationComplete = useEvent(context.onAnimationComplete)
 
   const openRef = React.useRef(context.open)
@@ -359,8 +361,7 @@ function useDialogAnimationReporter(context: DialogContextValue) {
 function useDialogPartPresence(
   context: DialogContextValue,
   disabled: boolean,
-  forceMount?: boolean,
-  reportExit?: () => void
+  forceMount?: boolean
 ) {
   const [isFullyHidden, setIsFullyHidden] = React.useState(!context.open)
   const partPresenceId = React.useId()
@@ -384,8 +385,7 @@ function useDialogPartPresence(
 
   const onExitComplete = React.useCallback(() => {
     setIsFullyHidden(true)
-    reportExit?.()
-  }, [reportExit])
+  }, [])
 
   return {
     keepMounted,
@@ -559,8 +559,7 @@ const DialogContent = createStyledHOC(
     const presence = useDialogPartPresence(
       context,
       isAdapted && !context.native,
-      context.forceMount,
-      reporter.onExitComplete
+      context.forceMount
     )
     const ignored =
       process.env.NODE_ENV !== 'production' && context.native
@@ -1148,6 +1147,13 @@ const Dialog = withStaticProperties(
       defaultProp: defaultOpen,
       onChange: onOpenChange,
     })
+
+    // The enclosing portal stays live until every registered part has exited.
+    // Content and Overlay may have different durations or finish out of order.
+    const animations = useDialogAnimationReporter({ open, onAnimationComplete })
+    useIsomorphicLayoutEffect(() => {
+      if (!open && !presentPartCount) animations.onExitComplete()
+    }, [open, presentPartCount, animations])
 
     const systemModal = !isWeb && !!shouldRenderNativePlatform(native)
     React.useEffect(() => {

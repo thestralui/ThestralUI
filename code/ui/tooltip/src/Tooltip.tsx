@@ -75,10 +75,15 @@ const TooltipContent = createStyledHOC(
         borderRadius="2"
         {...(zIndexFromContext !== undefined && { zIndex: zIndexFromContext })}
         {...props}
-        {...((preventAnimation || isInstant) && {
-          transition: null,
-          'data-instant': '',
-        })}
+        {...(preventAnimation &&
+          (isInstant
+            ? { transition: null, 'data-instant': '' }
+            : props.transition && {
+                transition:
+                  typeof props.transition === 'object'
+                    ? { ...props.transition, exit: 'none' }
+                    : { enter: props.transition, exit: 'none' },
+              }))}
         ref={ref}
       />
     )
