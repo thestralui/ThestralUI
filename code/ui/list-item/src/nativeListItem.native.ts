@@ -4,11 +4,30 @@ import { ScrollView } from '@thestralui/scroll-view'
 import {
   getNativeCapabilities,
   isAndroid,
+  isIos,
   useConfiguration,
   shouldRenderNativePlatform,
   type GetProps,
 } from '@thestralui/web'
 import type { ListItemBehaviorProps, ListItemFrame, useListItem } from './ListItem'
+
+// A custom accessory cannot be hosted by UIListContentConfiguration. Keep
+// the system body line and vertical content insets when React owns the row.
+const body = { family: 'System', size: 17, line: 22 } as const
+export const accessoryRow = isIos
+  ? {
+      frame: { minHeight: 44, paddingBlock: 15 },
+      title: {
+        fontFamily: body.family,
+        fontSize: body.size,
+        lineHeight: body.line / body.size,
+      },
+      labelColor:
+        (require('react-native') as typeof import('react-native')).PlatformColor?.(
+          'labelColor'
+        ) ?? 'color',
+    }
+  : undefined
 
 export function getNativeListItemProps(
   props: ListItemBehaviorProps,

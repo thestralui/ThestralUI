@@ -103,6 +103,51 @@ function findWrappedText(rendered: TestRenderer.ReactTestRenderer) {
 }
 
 describe('ListItem native composition', () => {
+  test('iOS custom accessories keep the system title and row insets unless authored', async () => {
+    if (process.env.TEST_NATIVE_PLATFORM === 'android') return
+    const rendered = await renderListItem(
+      <>
+        <ListItem testID="trailing" title="Saved" iconAfter={<View width={16} />} />
+        <ListItem
+          testID="leading"
+          icon={<View width={16} />}
+          title="Unread"
+          fontSize={19}
+          paddingBlock={8}
+          minHeight={60}
+        />
+        <ListItem testID="compact" size="sm" title="Notes" iconAfter={<View />} />
+      </>
+    )
+    try {
+      const row = (id: string) =>
+        rendered.root.find(
+          (node) => typeof node.type === 'string' && node.props.testID === id
+        )
+      const title = (id: string) =>
+        flattenStyle(row(id).find((node) => isNativeHost(node, 'Text')).props.style)
+      expect(flattenStyle(row('trailing').props.style)).toMatchObject({
+        minHeight: 44,
+        paddingTop: 15,
+        paddingBottom: 15,
+      })
+      expect(title('trailing')).toMatchObject({
+        fontFamily: 'System',
+        fontSize: 17,
+        lineHeight: 22,
+      })
+      expect(flattenStyle(row('leading').props.style)).toMatchObject({
+        minHeight: 60,
+        paddingTop: 8,
+        paddingBottom: 8,
+      })
+      expect(title('leading').fontSize).toBe(19)
+      expect(title('compact').fontSize).not.toBe(17)
+    } finally {
+      await act(async () => rendered.unmount())
+    }
+  })
+
   test('passes root text styles and shorthands to wrapped text', async () => {
     const rendered = await renderListItem(
       <ListItem fow="700" fontStyle="italic">

@@ -23,7 +23,7 @@ import {
 import type { FunctionComponent, JSX, ReactNode } from 'react'
 import { Children, createContext, useId } from 'react'
 
-import { getNativeListItemProps, useChoiceFrame } from './nativeListItem'
+import { accessoryRow, getNativeListItemProps, useChoiceFrame } from './nativeListItem'
 
 const isAndroid = process.env.THESTRALUI_TARGET !== 'web' && runtimeIsAndroid
 
@@ -219,6 +219,30 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   // the frame publishes size and color to every part below it, but an `icon`
   // prop is themed here, before the frame renders, so it reads them itself
   const context = ListItemContext.useStyledContext()
+  const row =
+    (icon || iconAfter) &&
+    (typeof title === 'string' || typeof children === 'string') &&
+    propsIn.size == null &&
+    context.size == null &&
+    host.height == null &&
+    host.maxHeight == null &&
+    context.variant == null &&
+    !('variant' in host && host.variant) &&
+    !host.asChild
+      ? accessoryRow
+      : undefined
+  const titleStyle = row
+    ? {
+        ...row.title,
+        ...(!host.disabled &&
+          !context.color &&
+          !propsIn.color &&
+          row.labelColor && {
+            color: row.labelColor,
+          }),
+        ...textStyleProps,
+      }
+    : textStyleProps
   const getThemedIcon = useGetThemedIcon({
     size: getThemedIconSize(
       toIconFontKey(iconSize ?? propsIn.size ?? context.size ?? true),
@@ -230,14 +254,14 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   const wrappedChildren = wrapChildrenInText(
     ListItemText,
     { children, noTextWrap, textProps },
-    textStyleProps
+    titleStyle
   )
 
   const labels =
     title || subTitle || labelChoice ? (
       <YStack flexGrow={1} flexShrink={1} minWidth={0}>
         {typeof title === 'string' ? (
-          <ListItemTitle {...textStyleProps} {...textProps}>
+          <ListItemTitle {...titleStyle} {...textProps}>
             {title}
           </ListItemTitle>
         ) : (
@@ -277,6 +301,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
             host
           ),
     props: {
+      ...row?.frame,
       ...(labelChoice && {
         flexDirection: 'row' as const,
         alignItems: 'center' as const,
