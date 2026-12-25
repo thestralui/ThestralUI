@@ -26,7 +26,7 @@ import type {
   SwitchThumbComponent as SwitchThumbFrameComponent,
   SwitchThumbProps,
 } from './types'
-import { useSwitchNative } from './useSwitchNative'
+import { useSwitchNative, useThumbDirection } from './useSwitchNative'
 
 export const SwitchThumbFrame = styled(View, {
   displayName: 'SwitchThumb',
@@ -113,7 +113,10 @@ export function createSwitch(createProps: {
         onChange: onCheckedChange,
       })
       const styledContext = React.useContext(SwitchStyledContext.context)
-      const direction = useDirection(dir, null)
+      const localDirection =
+        props.direction === 'ltr' ? 'ltr' : props.direction === 'rtl' ? 'rtl' : dir
+      const direction = useDirection(localDirection, null)
+      const { rtl, trackRef } = useThumbDirection(direction)
       const [frameWidth, setFrameInnerWidth] = React.useState(0)
       const { switchProps, bubbleInput, switchRef } = useSwitch(
         props as any,
@@ -169,7 +172,7 @@ export function createSwitch(createProps: {
             active={checked}
             disabled={disabled}
             frameWidth={frameWidth}
-            rtl={direction === 'rtl'}
+            rtl={rtl}
           >
             <Frame
               ref={switchRef}
@@ -186,7 +189,7 @@ export function createSwitch(createProps: {
               disabled={disabled}
               {...(checked && activeStyle)}
             >
-              <View alignSelf="stretch" flex={1} onLayout={handleLayout}>
+              <View ref={trackRef} alignSelf="stretch" flex={1} onLayout={handleLayout}>
                 {props.children}
               </View>
             </Frame>

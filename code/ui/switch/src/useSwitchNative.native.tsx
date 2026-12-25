@@ -119,3 +119,7 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
 
   return null
 }
+
+export function useThumbDirection(direction: 'ltr' | 'rtl' | undefined) {
+  return { rtl: direction === 'rtl', trackRef: undefined }
+}

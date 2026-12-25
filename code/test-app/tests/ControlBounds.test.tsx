@@ -32,7 +32,7 @@ test('Tab reaches a plain ListItem and Enter and Space activate it once each', a
 })
 
 test('a controlled RTL switch moves left inside the track and back', async ({ page }) => {
-  const track = (await page.getByRole('switch').boundingBox())!
+  const track = (await page.getByRole('switch', { name: 'Enabled' }).boundingBox())!
   const knob = page.locator('#knob')
   const before = (await knob.boundingBox())!
   await page.getByRole('button', { name: 'Change switch' }).click()
@@ -40,6 +40,22 @@ test('a controlled RTL switch moves left inside the track and back', async ({ pa
   expect((await knob.boundingBox())!.x).toBeGreaterThanOrEqual(track.x)
   await page.getByRole('button', { name: 'Change switch' }).click()
   await expect.poll(async () => (await knob.boundingBox())!.x).toBe(before.x)
+})
+
+test('a switch inherits HTML direction and honors an explicit override', async ({
+  page,
+}) => {
+  const inherited = page.locator('#inherited-knob')
+  const overridden = page.locator('#overridden-knob')
+  const initialRight = (await inherited.boundingBox())!.x
+  const initialLeft = (await overridden.boundingBox())!.x
+  await page.getByRole('button', { name: 'Change switch' }).click()
+  await expect
+    .poll(async () => (await inherited.boundingBox())!.x)
+    .toBeLessThan(initialRight)
+  await expect
+    .poll(async () => (await overridden.boundingBox())!.x)
+    .toBeGreaterThan(initialLeft)
 })
 
 test('the default slider reserves room for its thumb', async ({ page }) => {

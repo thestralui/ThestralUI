@@ -42,6 +42,14 @@ export function ControlBoundsCase() {
           </Switch>
         </div>
       </DirectionProvider>
+      <div dir="rtl">
+        <Switch checked={checked} aria-label="Inherited">
+          <Switch.Thumb id="inherited-knob" />
+        </Switch>
+        <Switch checked={checked} aria-label="Overridden" dir="ltr">
+          <Switch.Thumb id="overridden-knob" />
+        </Switch>
+      </div>
       <YStack id="rail" width={80}>
         <Slider defaultValue={[50]}>
           <Slider.Track>
