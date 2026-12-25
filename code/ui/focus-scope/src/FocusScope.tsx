@@ -165,6 +165,14 @@ function setupFocusTrap(
  * useFocusScope
  * -----------------------------------------------------------------------------------------------*/
 
+function getScopeProps({
+  children: _children,
+  asChild: _asChild,
+  ...props
+}: FocusScopeProps) {
+  return props
+}
+
 export function useFocusScope(
   props: FocusScopeProps,
   forwardedRef?: React.Ref<FocusScopeElement>
@@ -178,10 +186,8 @@ export function useFocusScope(
     onUnmountAutoFocus: onUnmountAutoFocusProp,
     forceUnmount,
     focusOnIdle = true,
-    children: _children,
-    asChild: _asChild,
     ...scopeProps
-  } = props
+  } = getScopeProps(props)
   // noFocus is a "zero focus" mode that takes precedence over trapping
   const trapped = noFocus ? false : trappedProp
   const [container, setContainer] = React.useState<HTMLElement | null>(null)
