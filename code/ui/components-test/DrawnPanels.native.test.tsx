@@ -230,3 +230,22 @@ test('a slotted popover attaches the panel ref and props to the supplied view', 
     'Panel'
   )
 })
+test('opening a dialog from code restores the previously focused editor', async () => {
+  const previous = { id: 'prior', focus: vi.fn(), blur: vi.fn() }
+  focused.current = previous
+  const scene = (open: boolean) => (
+    <Dialog open={open}>
+      <Dialog.Trigger testID="unrelated" />
+      <Dialog.Portal>
+        <Dialog.Content>
+          <View />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog>
+  )
+  await mount(scene(false))
+  await mount(scene(true))
+  focused.current = null
+  await mount(scene(false))
+  expect(focus).toHaveBeenLastCalledWith(previous, 'focus')
+})

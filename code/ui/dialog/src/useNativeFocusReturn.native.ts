@@ -3,20 +3,33 @@ import type { FocusScopeProps } from '@thestralui/focus-scope'
 import type { ThestralUIElement } from '@thestralui/core'
 import { useEffect, useRef } from 'react'
 import { AccessibilityInfo, type View } from 'react-native'
+import * as ReactNative from 'react-native'
 
 export function useNativeFocusReturn(
   open: boolean | undefined,
   trigger: React.RefObject<ThestralUIElement | null>
 ) {
-  const wasOpen = useRef(open)
+  const wasOpen = useRef(false)
+  const previous = useRef<React.ComponentRef<typeof View> | null>(null)
   useEffect(() => {
-    if (wasOpen.current && !open && trigger.current) {
-      AccessibilityInfo?.sendAccessibilityEvent?.(
-        trigger.current as React.ComponentRef<typeof View>,
-        'focus'
-      )
+    if (!wasOpen.current && open) {
+      previous.current =
+        'TextInput' in ReactNative
+          ? ((ReactNative.TextInput?.State?.currentlyFocusedInput?.() as React.ComponentRef<
+              typeof View
+            >) ?? null)
+          : null
     }
-    wasOpen.current = open
+    if (wasOpen.current && !open) {
+      const target = previous.current ?? trigger.current
+      previous.current = null
+      if (target)
+        AccessibilityInfo?.sendAccessibilityEvent?.(
+          target as React.ComponentRef<typeof View>,
+          'focus'
+        )
+    }
+    wasOpen.current = !!open
   }, [open, trigger])
 }
 
