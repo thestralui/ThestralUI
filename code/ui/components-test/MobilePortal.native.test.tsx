@@ -184,9 +184,7 @@ test('an iOS modal portal isolates the entire teleport destination from app sibl
     </>
   )
   function isolated() {
-    let node = tree!.root.find(
-      (n) => typeof n.type === 'string' && n.type === 'TeleportHost'
-    ).parent
+    let node = tree!.root.find((n) => String(n.type) === 'TeleportHost').parent
     while (node) {
       if (typeof node.type === 'string' && node.props.accessibilityViewIsModal)
         return true
