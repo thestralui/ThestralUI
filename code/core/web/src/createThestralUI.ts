@@ -277,6 +277,9 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
         }
         const parsed = getThemesDeduped(sources, tokensParsed, configIn.variables)
         const expanded = proxyThemesToParents(parsed, Object.keys(sources))
+        if (process.env.THESTRALUI_TARGET === 'native' && configIn.highContrastThemes) {
+          addHighContrastThemes(expanded, configIn.highContrastThemes)
+        }
         const raw: Record<string, ThemeParsed> = {}
         for (const group of parsed) {
           for (const name of group.names) if (names.has(name)) raw[name] = group.theme

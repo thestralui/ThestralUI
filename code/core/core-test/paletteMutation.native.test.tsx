@@ -15,6 +15,13 @@ beforeEach(() => {
   })
 })
 const palettes = () => getConfig().themes
+test('existing and newly added high contrast variants use current parent values', () => {
+  expect(palettes().light_highContrast.color?.val).toBe('#111')
+  updateTheme({ name: 'light', theme: { contrast: '#222' } })
+  expect(palettes().light_highContrast.color?.val).toBe('#222')
+  addTheme({ name: 'light_blue', theme: { contrast: '#333' } })
+  expect(palettes().light_highContrast_blue.color?.val).toBe('#333')
+})
 test('subthemes added after a parent edit inherit the latest source', () => {
   updateTheme({ name: 'light', theme: { fresh: '#ff0' } })
   addTheme({ name: 'light_menu', theme: { border: '#ccc' } })
