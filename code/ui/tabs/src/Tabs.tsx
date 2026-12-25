@@ -131,6 +131,41 @@ type TabsContentExtraProps = TabsScopeProps & {
 
 export type TabsContentProps = GetProps<typeof TabsContentFrame> & TabsContentExtraProps
 
+type Choice = { value: string; disabled: boolean }
+const RegisterChoices = React.createContext<
+  ((choices: Choice[]) => () => void) | undefined
+>(undefined)
+
+// A native strip owns all of its choices. A drawn strip may compose them
+// through arbitrary children, so register those as individual mounted tabs.
+function useChoices(
+  selected: string | undefined,
+  controlled: boolean,
+  select: (value: string) => void
+) {
+  const [mounted, setMounted] = React.useState<Choice[]>([])
+  const register = React.useCallback((choices: Choice[]) => {
+    setMounted((current) => [...current, ...choices])
+    return () =>
+      setMounted((current) => current.filter((item) => !choices.includes(item)))
+  }, [])
+  const previous = React.useRef<string | undefined>(undefined)
+  React.useLayoutEffect(() => {
+    if (controlled || selected === undefined) {
+      previous.current = undefined
+    } else if (mounted.some((item) => item.value === selected)) {
+      previous.current = selected
+    } else if (previous.current === selected) {
+      const next = mounted.find((item) => !item.disabled)
+      if (next) {
+        previous.current = undefined
+        select(next.value)
+      }
+    }
+  }, [mounted, selected, controlled, select])
+  return register
+}
+
 const TabsListContext = React.createContext<{
   disabled: boolean
   groupScope?: Parameters<typeof useGroupItem>[2]
@@ -201,6 +236,31 @@ export const TabsList = createStyledHOC(
       disabled,
     })
 
+    const register = React.useContext(RegisterChoices)
+    const options = React.useMemo(
+      () =>
+        !isWeb &&
+        context.native &&
+        orientation !== 'vertical' &&
+        !listProps.asChild &&
+        !listProps.render
+          ? tabOptions(listProps.children)
+          : null,
+      [
+        context.native,
+        orientation,
+        listProps.asChild,
+        listProps.render,
+        listProps.children,
+      ]
+    )
+    React.useLayoutEffect(() => {
+      if (options)
+        return register?.(
+          disabled ? options.map((item) => ({ ...item, disabled: true })) : options
+        )
+    }, [register, options, disabled])
+
     if (!isWeb && context.native) {
       const {
         children,
@@ -209,10 +269,6 @@ export const TabsList = createStyledHOC(
         accessibilityLabel,
         ...frame
       } = listProps
-      const options =
-        orientation !== 'vertical' && !listProps.asChild && !listProps.render
-          ? tabOptions(children)
-          : null
       if (options) {
         // UIKit extends one point beyond the alignment rectangle.
         return (
@@ -317,6 +373,12 @@ export const TabsTab = createStyledHOC(
     const [host, setHost] = React.useState<ThestralUIElement | null>(null)
     const triggerRef = useComposedRefs(forwardedRef, isWeb ? setHost : undefined)
     const emitInteraction = useEvent(onInteraction)
+
+    const register = React.useContext(RegisterChoices)
+    React.useLayoutEffect(
+      () => register?.([{ value, disabled }]),
+      [register, value, disabled]
+    )
 
     const { registerTrigger, unregisterTrigger } = context
     React.useEffect(() => {
@@ -502,6 +564,7 @@ const TabsComponent = createStyledHOC(
       ...context
     } = useTabs({ value, onValueChange, defaultValue, orientation, dir, activationMode })
 
+    const register = useChoices(context.value, value !== undefined, setValue)
     const platform = !isWeb && shouldRenderNativePlatform(native)
     const nativeTabs = platform === 'ios' || platform === 'android'
     const tabDirection = nativeTabs ? directionOverride : direction
@@ -514,12 +577,14 @@ const TabsComponent = createStyledHOC(
         onChange={setValue}
         dir={tabDirection}
       >
-        <TabsFrame
-          direction={tabDirection}
-          {...headlessTabsProps}
-          {...tabsProps}
-          ref={forwardedRef}
-        />
+        <RegisterChoices.Provider value={register}>
+          <TabsFrame
+            direction={tabDirection}
+            {...headlessTabsProps}
+            {...tabsProps}
+            ref={forwardedRef}
+          />
+        </RegisterChoices.Provider>
       </TabsProvider>
     )
   }
