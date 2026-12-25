@@ -43,6 +43,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
         : 20
   const progress = {
     circular,
+    label: stackProps.accessibilityLabel ?? stackProps['aria-label'],
     value: null,
     tint: color,
     style: {
@@ -57,6 +58,13 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   return (
     <YStack
       ref={ref}
+      accessible={
+        !!(
+          stackProps.accessibilityLabel ??
+          stackProps['aria-label'] ??
+          stackProps.onPress
+        )
+      }
       role={stackProps.accessibilityRole == null ? 'progressbar' : undefined}
       {...stackProps}
     >
@@ -64,6 +72,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
         <SystemProgress {...progress} />
       ) : (
         <ActivityIndicator
+          accessible={false}
           size={size}
           color={color ?? null}
           style={{ maxWidth: '100%', maxHeight: '100%', flexShrink: 1 }}

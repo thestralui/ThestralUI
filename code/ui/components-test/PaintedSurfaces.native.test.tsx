@@ -109,3 +109,10 @@ test('large circular progress respects narrow native bounds', async () => {
   )
   expect(style).toMatchObject({ maxWidth: '100%', maxHeight: '100%' })
 })
+
+if (!android)
+  test('VoiceOver can reach the spinner name on its accessible wrapper', async () => {
+    const { frame, graphic } = await spinner({ accessibilityLabel: 'Saving' })
+    expect(frame.props).toMatchObject({ accessible: true, accessibilityLabel: 'Saving' })
+    expect(graphic.props.accessible).toBe(false)
+  })
