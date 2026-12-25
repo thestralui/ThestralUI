@@ -125,6 +125,35 @@ final class PresentationBridgeTests: XCTestCase {
     await waitFor { root.presentedViewController == nil }
   }
 
+  @MainActor func testOpenPopoverTracksNewAnchorRectsAndIdentifiersWithoutReplacingTheController() async throws {
+    let (window, root) = makeWindow()
+    defer { window.isHidden = true }
+    let owner = PresentationContentView(appContext: nil)
+    let button = UIButton(frame: CGRect(x: 30, y: 80, width: 90, height: 44))
+    button.accessibilityIdentifier = "destination"
+    root.view.addSubview(button)
+    owner.isPopover = true
+    owner.anchorRect = CGRect(x: 10, y: 40, width: 44, height: 44)
+    owner.skipNextAnimation = true
+    owner.wantsOpen = true
+    root.view.addSubview(owner)
+    owner.commitProps()
+    await waitFor { root.presentedViewController?.viewIfLoaded?.window != nil }
+    let popover = try XCTUnwrap(root.presentedViewController?.popoverPresentationController)
+    let moved = CGRect(x: 120, y: 110, width: 72, height: 48)
+    owner.anchorRect = moved
+    owner.commitProps()
+    await waitFor { popover.sourceView === window && popover.sourceRect == moved }
+    owner.anchorRect = nil
+    owner.anchorID = "destination"
+    owner.commitProps()
+    await waitFor { popover.sourceView === button && popover.sourceRect == button.bounds }
+    XCTAssertTrue(root.presentedViewController?.popoverPresentationController === popover)
+    owner.wantsOpen = false
+    owner.commitProps()
+    await waitFor { root.presentedViewController == nil }
+  }
+
   @MainActor func testEachRequestedSidePointsItsArrowBackAtTheTrigger() {
     XCTAssertEqual(SystemPresentations.arrow(for: "top"), .down)
     XCTAssertEqual(SystemPresentations.arrow(for: "bottom"), .up)

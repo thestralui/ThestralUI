@@ -17,6 +17,7 @@ vi.mock('react-native', async (original) => {
   return {
     ...native,
     Platform: { ...native.Platform, OS: 'ios' },
+    findNodeHandle: (source: { tag: number }) => source.tag,
     useWindowDimensions: () => ({ width: 393, height: 852, scale: 3, fontScale: 1 }),
   }
 })
@@ -137,5 +138,42 @@ test('the RTL UIKit host matches its viewport, mounts one native scroll view and
     vi.unstubAllGlobals()
     if (previous) require.cache[path] = previous
     else delete require.cache[path]
+  }
+})
+
+test('an open UIKit popover follows a replaced anchor and updated window rectangles', async () => {
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  const anchor = { current: { tag: 4 } }
+  let tree!: ReturnType<typeof create>
+  const scene = (x?: number) => (
+    <ThestralUIProvider config={config}>
+      <SystemPresentation
+        kind="popover"
+        open
+        anchorRef={anchor}
+        anchorRect={x == null ? undefined : { x, y: 42, width: 50, height: 44 }}
+        onOpenChange={vi.fn()}
+      >
+        <View />
+      </SystemPresentation>
+    </ThestralUIProvider>
+  )
+  try {
+    await act(async () => {
+      tree = create(scene())
+    })
+    const host = tree.root.find((node) => isNativeHost(node, 'PresentationContentView'))
+    expect(host.props.anchorTag).toBe(4)
+    anchor.current = { tag: 11 }
+    await act(async () => tree.update(scene()))
+    expect(host.props.anchorTag).toBe(11)
+    for (const x of [1, 120]) {
+      await act(async () => tree.update(scene(x)))
+      expect(host.props.anchorRect).toEqual({ x, y: 42, width: 50, height: 44 })
+      expect(host.props.anchorTag).toBeUndefined()
+      expect(host.props.open).toBe(true)
+    }
+  } finally {
+    await act(async () => tree?.unmount())
   }
 })

@@ -422,17 +422,9 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     )
     content.popoverPresentationController?.delegate = self
     if let popover = content.popoverPresentationController {
-      popover.permittedArrowDirections = SystemPresentations.arrow(for: placement)
-      let tagView = anchorTag.flatMap { appContext?.findView(withTag: $0, ofType: UIView.self) }
-      if let rect = anchorRect, let window {
-        popover.sourceView = window
-        popover.sourceRect = rect
-      } else if anchorID == nil, let source = tagView, source.window === window {
-        popover.sourceView = source
-        popover.sourceRect = source.bounds
-      } else {
-        SystemPresentations.anchor(popover, to: anchorID, in: presenter.view)
-      }
+      updateAnchor(popover, in: presenter.view)
+      // Only the opener receives focus on dismissal, even if the app later
+      // moves the popover to a different control.
       origin = popover.sourceView
     }
     content.prepareBackground(dialog: prefersFormSheet, popover: isPopover)
@@ -445,6 +437,20 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     }
   }
 
+  private func updateAnchor(_ popover: UIPopoverPresentationController, in host: UIView) {
+    popover.permittedArrowDirections = SystemPresentations.arrow(for: placement)
+    if let rect = anchorRect, let window {
+      popover.sourceView = window
+      popover.sourceRect = rect
+    } else if anchorID == nil, let tag = anchorTag,
+              let source = appContext?.findView(withTag: tag, ofType: UIView.self), source.window === window {
+      popover.sourceView = source
+      popover.sourceRect = source.bounds
+    } else {
+      SystemPresentations.anchor(popover, to: anchorID, in: host)
+    }
+  }
+
   private func configure() {
     if isPopover, let window {
       let available = window.bounds.inset(by: window.safeAreaInsets).size
@@ -452,8 +458,8 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
       let width = fitWidth > 0 ? fitWidth : fitting.width
       let measured = fitHeight ?? .zero
       let height = measured > 0 ? measured : fitting.height
-      if let popover = content.popoverPresentationController, !popover.permittedArrowDirections.isEmpty {
-        popover.permittedArrowDirections = SystemPresentations.arrow(for: placement)
+      if let popover = content.popoverPresentationController, let presenter = content.presentingViewController {
+        updateAnchor(popover, in: presenter.view)
       }
       if width > 0 && height > 0 {
         content.preferredContentSize = CGSize(width: min(available.width, width), height: min(available.height, height))

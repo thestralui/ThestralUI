@@ -146,6 +146,8 @@ function MountedPresentation({
   const [revision, acknowledge] = useReducer((value: number) => value + 1, 0)
   const [anchorTag, setAnchorTag] = useState<number | null>()
   const needsAnchor = !anchorID && !anchorRect && !!anchorRef
+  // Refs can point to a replacement trigger after any React commit without
+  // changing identity. Read the mounted native tag after refs are attached.
   useLayoutEffect(() => {
     if (open && needsAnchor) {
       const source = anchorRef.current as Parameters<typeof findNodeHandle>[0]
@@ -153,7 +155,7 @@ function MountedPresentation({
     } else {
       setAnchorTag(undefined)
     }
-  }, [anchorRef, needsAnchor, open])
+  })
   const removed = useRef(false)
   const closed = useRef(false)
   useLayoutEffect(() => {
