@@ -2,6 +2,7 @@
 
 import {
   Children,
+  cloneElement,
   isValidElement,
   useState,
   type ReactNode,
@@ -10,6 +11,7 @@ import {
 import { isAndroid, isWeb } from '@thestralui/constants'
 import {
   createStyledHOC,
+  isThestralUIElement,
   type TamaDefer,
   type ThestralUIComponent,
   type ThestralUITextElement,
@@ -159,6 +161,17 @@ export const VisuallyHidden: ThestralUIComponent<
       // A grouping View lets individually named children own separate stops.
       rest.render = <View />
       rest.accessible = false
+      // The grouping View cannot hide ink by inheriting a transparent text
+      // color. Mask each paragraph's runs without hiding its accessible host.
+      rest.children = targets.map((child) =>
+        isThestralUIElement(child) && child.type.staticConfig.isText
+          ? cloneElement(
+              child,
+              undefined,
+              <HiddenRun visible={visible}>{child.props.children}</HiddenRun>
+            )
+          : child
+      )
     }
   }
 
@@ -181,7 +194,11 @@ export const VisuallyHidden: ThestralUIComponent<
     rest.color = 'transparent'
   }
   if (isAndroid) rest.focusable = false
-  if (!isWeb && !rest.render) {
+  if (
+    !isWeb &&
+    (!rest.render ||
+      (isThestralUIElement(rest.render) && rest.render.type.staticConfig.isText))
+  ) {
     rest.children = <HiddenRun visible={visible}>{rest.children}</HiddenRun>
   }
   return (

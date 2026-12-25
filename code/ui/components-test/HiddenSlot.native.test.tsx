@@ -20,3 +20,21 @@ test('slotted hidden native text is clipped without losing its text host', () =>
     width: 1,
   })
 })
+
+test('a slotted caption can reserve space without showing its colored text', () => {
+  const page = mount(
+    <VisuallyHidden asChild preserveDimensions>
+      <Text accessible testID="caption" color="red">
+        Private
+      </Text>
+    </VisuallyHidden>
+  )
+  const target = page.getByTestId('caption')
+  expect(target.props.accessible).toBe(true)
+  expect(target.props.style?.opacity).not.toBe(0)
+  expect(
+    target.findAll(
+      (node) => typeof node.type === 'string' && node.props.style?.opacity === 0
+    )
+  ).toHaveLength(1)
+})

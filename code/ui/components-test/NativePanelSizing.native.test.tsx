@@ -6,7 +6,8 @@ import { PortalProvider } from '@thestralui/portal'
 import { Sheet } from '@thestralui/sheet'
 import { SystemPresentation } from '@thestralui/sheet/system-presentation'
 import { isNativeHost } from './nativeRendererHost'
-import type { ReactNode } from 'react'
+import { memo, type ReactNode } from 'react'
+import { FlatList } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 vi.mock('react-native', async (load) => ({
@@ -106,6 +107,24 @@ test('an existing virtualized list keeps ownership of native vertical scrolling'
   )
   expect(item('list')).toBeDefined()
   expect(scroll()).toHaveLength(0)
+})
+test('a memoized native list owns only its own scroll axis', async () => {
+  const List = memo(FlatList)
+  const panel = (horizontal: boolean) => (
+    <SystemPresentation kind="popover" anchorID="list-opener" open onOpenChange={vi.fn()}>
+      <List
+        testID="recommendations"
+        data={[]}
+        renderItem={() => null}
+        horizontal={horizontal}
+      />
+    </SystemPresentation>
+  )
+  await mount(panel(false))
+  expect(item('recommendations')).toBeDefined()
+  expect(scroll()).toHaveLength(0)
+  await mount(panel(true))
+  expect(scroll()).toHaveLength(1)
 })
 test('fit sheets with static content provide a bounded vertical scroll viewport', async () => {
   await mount(

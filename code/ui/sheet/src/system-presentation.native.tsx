@@ -21,6 +21,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import * as ReactNative from 'react-native'
 import {
   findNodeHandle,
   Platform,
@@ -56,11 +57,24 @@ function ownsVerticalScroll(children: ReactNode): boolean {
   return Children.toArray(children).some((child) => {
     if (!isValidElement<{ children?: ReactNode; horizontal?: boolean }>(child))
       return false
-    const type = child.type as { displayName?: string; name?: string }
-    const name = type.displayName || type.name || ''
+    // Production builds may rename component functions. Match the actual
+    // React Native exports and unwrap memo without executing user components.
+    type ListType = {
+      $$typeof?: symbol
+      type?: ListType
+      displayName?: string
+      name?: string
+    }
+    let type = child.type as ListType
+    while (type.$$typeof === Symbol.for('react.memo') && type.type) type = type.type
     if (
+      type === ScrollView ||
+      ('FlatList' in ReactNative && type === ReactNative.FlatList) ||
+      ('SectionList' in ReactNative && type === ReactNative.SectionList) ||
+      ('VirtualizedList' in ReactNative && type === ReactNative.VirtualizedList) ||
+      ('ScrollView' in ReactNative && type === ReactNative.ScrollView) ||
       /^(?:VirtualizedList|FlatList|SectionList|FlashList|FastList|(?:Sheet)?ScrollView)$/.test(
-        name
+        type.displayName || type.name || ''
       )
     )
       return !child.props.horizontal

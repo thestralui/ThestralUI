@@ -23,3 +23,26 @@ test('independently named children keep separate native accessibility nodes', ()
   expect(page.getByTestId('one').props.accessible).toBe(true)
   expect(page.getByTestId('two').props.accessible).toBe(true)
 })
+
+test('reserving space for separately named text still hides its ink', () => {
+  const page = mount(
+    <VisuallyHidden preserveDimensions testID="group">
+      <Text accessible accessibilityLabel="Status" testID="one" color="red">
+        Open
+      </Text>
+      <Text accessible accessibilityLabel="Date" testID="two" color="blue">
+        Today
+      </Text>
+    </VisuallyHidden>
+  )
+  expect(page.getByTestId('group').props.accessible).toBe(false)
+  for (const id of ['one', 'two']) {
+    const target = page.getByTestId(id)
+    expect(target.props.accessible).toBe(true)
+    expect(target.props.style?.opacity).not.toBe(0)
+    const hiddenInk = target.findAll(
+      (node) => typeof node.type === 'string' && node.props.style?.opacity === 0
+    )
+    expect(hiddenInk).toHaveLength(1)
+  }
+})

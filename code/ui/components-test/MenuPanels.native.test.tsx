@@ -182,13 +182,18 @@ test('primitive label segments never reach a native view as bare strings', async
 test('dark-surface titles and section labels inherit the foreground', async () => {
   await rows(
     <>
+      <Text testID="foreground" color="color">
+        Reference
+      </Text>
       <Menu.Label testID="group">File</Menu.Label>
       <Menu.Item key="item">
         <Menu.ItemTitle testID="title">Share</Menu.ItemTitle>
       </Menu.Item>
     </>
   )
-  for (const id of ['title', 'group']) expect(style(id).color).toBeTruthy()
+  expect(style('foreground').color).toBeTruthy()
+  for (const id of ['title', 'group'])
+    expect(style(id).color).toEqual(style('foreground').color)
 })
 
 test('action labels can shrink alongside an indicator', async () => {
@@ -430,4 +435,19 @@ test('an outer menu item used as a child trigger opens its inner menu without cl
   await press('nested')
   expect(child.mock.calls).toEqual([[true]])
   expect(parent).not.toHaveBeenCalled()
+})
+
+test('an ordinary menu item still closes its owning panel when it describes a popup', async () => {
+  const change = vi.fn()
+  await mount(
+    <Menu native={false} open onOpenChange={change}>
+      <Menu.Content>
+        <Menu.Item key="more" testID="more" aria-haspopup="menu">
+          More
+        </Menu.Item>
+      </Menu.Content>
+    </Menu>
+  )
+  await press('more')
+  expect(change.mock.calls).toEqual([[false]])
 })

@@ -139,6 +139,7 @@ interface MenuPortalProps {
  * -----------------------------------------------------------------------------------------------*/
 
 type MenuContentContextValue = {
+  onClose(): void
   onItemEnter(event: React.PointerEvent): void
   onItemLeave(event: React.PointerEvent): void
   onTriggerLeave(event: React.PointerEvent): void
@@ -945,6 +946,7 @@ export function createBaseMenu() {
     return (
       <MenuContentProvider
         scope={scope}
+        onClose={rootContext.onClose}
         searchRef={searchRef}
         onItemEnter={preventGraceExit}
         onItemLeave={React.useCallback(
@@ -1041,6 +1043,9 @@ export function createBaseMenu() {
       const composedRefs = useComposedRefs(forwardedRef, ref)
       const isPointerDownRef = React.useRef(false)
 
+      // An outer panel item can be slotted into a second menu's trigger.
+      // Only a selection in this root's own panel may dismiss this root.
+      const ownsItem = !contentContext || contentContext.onClose === rootContext.onClose
       const handleSelect = () => {
         const menuItem = ref.current
         if (!disabled && menuItem) {
@@ -1055,7 +1060,7 @@ export function createBaseMenu() {
             })
             dispatchDiscreteCustomEvent(menuItemEl, itemSelectEvent)
             // close the menu unless preventCloseOnSelect is set or event.preventDefault() was called
-            if (itemSelectEvent.defaultPrevented || preventCloseOnSelect) {
+            if (!ownsItem || itemSelectEvent.defaultPrevented || preventCloseOnSelect) {
               isPointerDownRef.current = false
             } else {
               rootContext.onClose()
@@ -1065,14 +1070,7 @@ export function createBaseMenu() {
             Object.defineProperty(selection, 'target', { value: menuItem })
             onSelect?.(selection)
             isPointerDownRef.current = false
-            // A slotted disclosure owns its activation. Closing this root
-            // here would undo the nested trigger's open request in the same press.
-            if (
-              (!('aria-haspopup' in itemProps) ||
-                itemProps['aria-haspopup'] !== 'menu') &&
-              !selection.defaultPrevented &&
-              !preventCloseOnSelect
-            ) {
+            if (ownsItem && !selection.defaultPrevented && !preventCloseOnSelect) {
               rootContext.onClose()
             }
           }
