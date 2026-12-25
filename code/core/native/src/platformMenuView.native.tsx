@@ -1,4 +1,4 @@
-import { getNativeCapabilities } from '@thestralui/constants'
+import { getNativeCapabilities, nativeControlFailure } from '@thestralui/constants'
 import React, { type ComponentType, useLayoutEffect, useRef, useState } from 'react'
 import { PressBoundary } from './PressBoundary'
 import type { ExpoMenuAction, ExpoMenuViewProps } from './expoUIMenuAdapter'
@@ -76,6 +76,31 @@ function CommandMenu({
 }
 
 type MenuHandle = { show(): void }
+
+// Material commands do not require the Compose runtime. Resolve the optional
+// Expo host only when a menu actually needs it, e.g. on a long press.
+export function androidMenuView(
+  load: () => ComponentType<ExpoMenuViewProps>
+): ComponentType<ExpoMenuViewProps> {
+  const { modules } = getNativeCapabilities()
+  if (modules.ThestralMaterialControls?.commandMenus !== true) return load()
+  let Host: ComponentType<ExpoMenuViewProps> | undefined
+  return function ExpoFallback(props: ExpoMenuViewProps) {
+    try {
+      Host ??= load()
+    } catch {
+      // The registration is shared by both controls. Report the one rendered.
+    }
+    if (!Host) {
+      nativeControlFailure(
+        props.shouldOpenOnLongPress ? 'ContextMenuRoot' : 'Menu',
+        'Missing native module NativeMenuAdapter. Link the configured @expo/ui peer and rebuild the app.'
+      )
+      return null
+    }
+    return <Host {...props} />
+  }
+}
 
 export function platformMenuView(
   MenuView: ComponentType<ExpoMenuViewProps & { ref?: React.Ref<MenuHandle> }>

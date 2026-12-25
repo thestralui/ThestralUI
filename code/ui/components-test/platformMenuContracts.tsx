@@ -7,7 +7,10 @@ import { View } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, onTestFinished, test, vi } from 'vitest'
 import type { ExpoMenuViewProps } from '../../core/native/src/expoUIMenuAdapter'
-import { platformMenuView } from '../../core/native/src/platformMenuView.native'
+import {
+  androidMenuView,
+  platformMenuView,
+} from '../../core/native/src/platformMenuView.native'
 
 vi.mock('../../core/native/src/nativeControlView', () => ({
   nativeControlView: () => 'InteractionMenuView',
@@ -24,7 +27,8 @@ test('platform commands keep authored order, symbols and selection on the native
       material.commandMenus = previous
     })
   }
-  const MenuView = platformMenuView(ExpoMenu)
+  const load = vi.fn(() => ExpoMenu)
+  const MenuView = platformMenuView(android ? androidMenuView(load) : ExpoMenu)
   registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView }))
   const { Menu } = createNativeMenu('Menu')
   const changed = vi.fn()
@@ -68,6 +72,7 @@ test('platform commands keep authored order, symbols and selection on the native
     { id: 'delete', title: 'Delete', systemImage: 'trash', destructive: true },
   ])
   expect(host().menuOpen).toBe(true)
+  expect(load).not.toHaveBeenCalled()
   await act(async () => host().onMenuAction({ nativeEvent: { id: 'pinned' } }))
   expect(checked).toHaveBeenCalledExactlyOnceWith(false)
   await act(async () => host().onMenuDismiss())
