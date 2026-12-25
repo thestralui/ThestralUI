@@ -60,7 +60,8 @@ export const TabsPartsTypeTest = () => (
   </Tabs>
 )
 
-export const TabsRejectsPlainActiveStyle = () => (
-  // @ts-expect-error activeStyle accepts only a style() piece
-  <Tabs.Tab value="one" activeStyle={{ opacity: 0.5 }} />
-)
+type ActiveStyle = React.ComponentProps<typeof Tabs.Tab>['activeStyle']
+type MustBeFalse<T extends false> = T
+export type TabsRejectsPlainActiveStyle = MustBeFalse<
+  { opacity: 0.5 } extends ActiveStyle ? true : false
+>
