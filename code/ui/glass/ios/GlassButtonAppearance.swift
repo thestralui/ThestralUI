@@ -17,7 +17,7 @@ extension UIView {
   // Auto Layout places an intrinsic control on the display's pixel grid. A
   // manually centered face can otherwise fall halfway between two pixels
   // when its size and the surrounding touch target have different parity.
-  func centeredControlFrame(_ size: CGSize) -> CGRect {
+  func centeredControlFrame(_ size: CGSize, intrinsicWidth: CGFloat? = nil) -> CGRect {
     let scale = traitCollection.displayScale
     // Yoga stores dimensions as Float. UIKit can move the title by a pixel
     // if an integral pixel width comes back as a slightly smaller fraction.
@@ -37,8 +37,11 @@ extension UIView {
       // point first can turn an exact half-pixel tie into a value below it.
       return (midpoint * scale - length * scale / 2).rounded() / scale
     }
-    return CGRect(origin: CGPoint(x: origin(bounds.midX, size.width),
-                                  y: origin(bounds.midY, size.height)), size: size)
+    // A stretched button has a manually sized face within its touch target.
+    // Keep their centers coincident even when the face is an odd pixel tall.
+    let stretched = intrinsicWidth.map { size.width > $0 + precision } ?? false
+    let y = stretched ? bounds.midY - size.height / 2 : origin(bounds.midY, size.height)
+    return CGRect(origin: CGPoint(x: origin(bounds.midX, size.width), y: y), size: size)
   }
 
   // A navigation bar can clamp its own trait to Large. A text role follows the window

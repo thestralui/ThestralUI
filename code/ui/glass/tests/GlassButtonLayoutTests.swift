@@ -123,6 +123,14 @@ struct GlassButtonLayoutTests {
     action.frame = bridge.centeredControlFrame(CGSize(width: yogaWidth, height: stock.intrinsicContentSize.height))
     action.layoutIfNeeded()
     precondition(action.bounds.size == stock.bounds.size && titleOrigin(action) == titleOrigin(stock))
+    bridge.bounds.size.width = 320
+    let stretched = bridge.centeredControlFrame(
+      CGSize(width: bridge.bounds.width, height: 34 + 1 / scale),
+      intrinsicWidth: stock.intrinsicContentSize.width)
+    precondition(stretched.midY == bridge.bounds.midY && stretched.width == bridge.bounds.width)
+    let intrinsic = host.centeredControlFrame(stock.intrinsicContentSize,
+                                             intrinsicWidth: stock.intrinsicContentSize.width)
+    precondition(intrinsic == centered)
     bridge.removeFromSuperview()
     stock.removeFromSuperview()
     host.addSubview(bookmark)

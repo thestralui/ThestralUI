@@ -322,7 +322,8 @@ final class GlassButtonView: ExpoView {
     let width = shape == "circle" ? min(bounds.width, height) : bounds.width
     button.expandsHitTarget = height < bounds.height || width < bounds.width
     if usesIntrinsicHeight {
-      button.frame = centeredControlFrame(CGSize(width: width, height: height))
+      button.frame = centeredControlFrame(CGSize(width: width, height: height),
+                                         intrinsicWidth: button.intrinsicContentSize.width)
     } else {
       button.frame = CGRect(x: bounds.midX - width / 2, y: bounds.midY - height / 2, width: width,
                             height: shape == "circle" ? width : height)
