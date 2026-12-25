@@ -128,7 +128,7 @@ const CheckboxComponent = createStyledHOC(
         return
 
       return registerFocusable(props.id, {
-        focusAndSelect: () => {
+        activate: () => {
           setChecked((value) => (mobile && isIndeterminate(value) ? true : !value))
         },
         focus: () => {},

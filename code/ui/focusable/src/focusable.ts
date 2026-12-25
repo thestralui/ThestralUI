@@ -1,1 +1,5 @@
-export type Focusable = { focus: Function; focusAndSelect?: Function }
+export type Focusable = {
+  focus: Function
+  focusAndSelect?: Function
+  activate?: () => void
+}

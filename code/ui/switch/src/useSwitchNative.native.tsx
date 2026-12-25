@@ -116,7 +116,7 @@ export function useSwitchNative(
     if (disabled || (renderNative && !switchRef.current)) return
 
     return registerFocusable(id, {
-      focusAndSelect: activateLabel,
+      activate: activateLabel,
       focus: () => switchRef.current?.focus?.(),
     })
   }, [id, disabled, renderNative, activateLabel])

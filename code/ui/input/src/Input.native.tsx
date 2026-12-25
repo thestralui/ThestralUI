@@ -363,8 +363,13 @@ export const Input = createStyledHOC(
     React.useEffect(() => {
       if (!id || disabled || hidden) return
       const focus = () => ref.current?.focus?.()
-      return registerFocusable(id, { focusAndSelect: focus, focus })
-    }, [id, disabled, hidden, ref])
+      const focusAndSelect = () => {
+        focus()
+        const text = rest.value ?? draft.text ?? rest.defaultValue ?? ''
+        ref.current?.setSelection?.(0, String(text).length)
+      }
+      return registerFocusable(id, { focusAndSelect, focus })
+    }, [id, disabled, hidden, ref, rest.value, rest.defaultValue, draft])
 
     // Some keyboards report a key press and a submit for the same Enter.
     // Keep the decision only for this editor and its next submit.

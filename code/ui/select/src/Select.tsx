@@ -490,7 +490,7 @@ function useNativeFocus(
     if (!id) return
 
     return registerFocusable(id, {
-      focusAndSelect: () => {
+      activate: () => {
         requestOpenChange(
           (current) => !current,
           createChangeEventDetails('trigger-press') as SelectOpenChangeDetails
