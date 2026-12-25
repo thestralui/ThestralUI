@@ -1,6 +1,6 @@
 'use client'
 
-import { isValidElement, type ReactNode } from 'react'
+import { isValidElement, useState, type ReactNode, type FocusEvent } from 'react'
 import { isAndroid, isWeb } from '@thestralui/constants'
 import {
   createStyledHOC,
@@ -118,8 +118,20 @@ export const VisuallyHidden: ThestralUIComponent<
     delete rest.asChild
   }
 
+  const [focused, setFocused] = useState(false)
+  if (isWeb) {
+    const { onFocus, onBlur } = rest
+    rest.onFocus = (event: FocusEvent) => {
+      setFocused(true)
+      onFocus?.(event)
+    }
+    rest.onBlur = (event: FocusEvent) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+      onBlur?.(event)
+    }
+  }
   // When `visible` is true the user opted out of hiding entirely — pass through.
-  if (visible === true) {
+  if (visible === true || focused) {
     return <VisuallyHiddenFrame ref={forwardedRef} {...rest} visible />
   }
 
@@ -134,6 +146,7 @@ export const VisuallyHidden: ThestralUIComponent<
         ...(isAndroid && { importantForAccessibility: 'yes' as const }),
       } as any)
 
+  if (isAndroid) rest.focusable = false
   if (!isWeb && rest.preserveDimensions) {
     rest.children = <HiddenRun visible={visible}>{rest.children}</HiddenRun>
   }
