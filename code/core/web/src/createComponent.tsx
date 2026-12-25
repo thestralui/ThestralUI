@@ -1979,7 +1979,9 @@ export function createComponent<
     const runtimeFocusVisibleStyle = conditionalStates?.has('focus-visible')
 
     const parentFocus = componentContext.setParentFocusState
+    const hasDynamicGroupChildren = Boolean(groupName && state.hasDynGroupChildren)
     const attachFocus = Boolean(
+      (isWeb && (hasDynamicGroupChildren || conditionalStates?.has('focus-within'))) ||
       runtimePressStyle ||
       runtimeFocusStyle ||
       runtimeFocusVisibleStyle ||
@@ -1987,8 +1989,6 @@ export function createComponent<
       onBlur ||
       parentFocus
     )
-
-    const hasDynamicGroupChildren = Boolean(groupName && state.hasDynGroupChildren)
 
     const pressAction =
       onPress || onLongPress || (process.env.THESTRALUI_TARGET === 'web' && onClick)
@@ -2216,13 +2216,17 @@ export function createComponent<
                 parentFocus({ focusWithin: true })
                 next.focusWithin = true
               }
-              next.focus = true
+              // React bubbles focus from editors and nested actions. Keep that
+              // event for focus-within and listeners, but only style its owner.
+              const ownsFocus = !isWeb || e?.target === e?.currentTarget
+              if (isWeb) next.focusWithin = true
+              next.focus = ownsFocus
               if (runtimeFocusVisibleStyle) {
                 // Android actions receive input focus from keys or explicit
                 // focus requests. Taps use the responder path. Focus bubbles
                 // from children, so only outline the action that owns it.
                 next.focusVisible = isWeb
-                  ? lastInteractionWasKeyboard
+                  ? ownsFocus && lastInteractionWasKeyboard
                   : (!!pressTarget || viewProps.tabIndex === 0) &&
                     !staticConfig.isInput &&
                     e?.target === e?.currentTarget
