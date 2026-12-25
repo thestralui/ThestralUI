@@ -29,6 +29,27 @@ describe('components/ImageBackground', () => {
     expect(container.querySelector('img')?.getAttribute('alt')).toBe('')
   })
 
+  test.each([undefined, 'Other label'])(
+    'preserves accessibilityLabel when aria-label is %s',
+    (ariaLabel) => {
+      const { container } = render(
+        <ImageBackground
+          defaultSource="/cover.jpg"
+          accessibilityLabel="Book cover"
+          aria-label={ariaLabel}
+        />
+      )
+      expect(container.querySelector('img')?.getAttribute('alt')).toBe('Book cover')
+    }
+  )
+
+  test('uses the web label when accessibilityLabel is absent', () => {
+    const { container } = render(
+      <ImageBackground defaultSource="/cover.jpg" aria-label="Book cover" />
+    )
+    expect(container.querySelector('img')?.getAttribute('alt')).toBe('Book cover')
+  })
+
   describe('prop "children"', () => {
     test('render child content', () => {
       const { getByText } = render(

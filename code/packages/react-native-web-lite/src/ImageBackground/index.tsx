@@ -29,20 +29,13 @@ const emptyObject = {}
  */
 const ImageBackground = forwardRef<React.ElementRef<typeof View>, ImageBackgroundProps>(
   (props, forwardedRef) => {
-    const {
-      accessibilityLabel,
-      children,
-      style = emptyObject,
-      imageStyle,
-      imageRef,
-      ...rest
-    } = props
+    const { children, style = emptyObject, imageStyle, imageRef, ...rest } = props
     const { height, width } = StyleSheet.flatten(style)
 
     return (
       <View ref={forwardedRef} style={style}>
         <Image
-          aria-label={accessibilityLabel ?? undefined}
+          aria-label={props.accessibilityLabel ?? undefined}
           {...rest}
           ref={imageRef}
           style={[
