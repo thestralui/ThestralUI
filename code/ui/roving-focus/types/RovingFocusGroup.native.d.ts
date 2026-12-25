@@ -14,6 +14,6 @@ declare const RovingFocusGroup: import("@thestralui/helpers").Combined<import("r
     };
 }>;
 declare const createRovingFocusGroupScope: () => () => {};
-export { RovingFocusGroup, createRovingFocusGroupScope };
+export { RovingFocusGroup, RovingFocusGroupItem, createRovingFocusGroupScope };
 export type { RovingFocusGroupProps, RovingFocusItemProps };
 //# sourceMappingURL=RovingFocusGroup.native.d.ts.map

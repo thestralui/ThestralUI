@@ -30,5 +30,5 @@ RovingFocusGroup.displayName = GROUP_NAME
 
 const createRovingFocusGroupScope = () => () => ({})
 
-export { RovingFocusGroup, createRovingFocusGroupScope }
+export { RovingFocusGroup, RovingFocusGroupItem, createRovingFocusGroupScope }
 export type { RovingFocusGroupProps, RovingFocusItemProps }

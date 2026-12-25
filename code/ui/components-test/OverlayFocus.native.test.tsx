@@ -1,3 +1,4 @@
+import { RovingFocusGroup, RovingFocusGroupItem } from '@thestralui/roving-focus'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
 import {
@@ -86,4 +87,8 @@ test('native select captions never request the hidden drawn menu', async () => {
   )
   await act(async () => focusFocusable('city'))
   expect(change).not.toHaveBeenCalled()
+})
+test('the named roving choice export is the compound item on mobile', () => {
+  expect(typeof RovingFocusGroupItem).not.toBe('undefined')
+  expect(RovingFocusGroupItem).toBe(RovingFocusGroup.Item)
 })
