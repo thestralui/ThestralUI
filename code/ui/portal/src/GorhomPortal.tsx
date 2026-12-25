@@ -1,3 +1,4 @@
+import { View } from '@thestralui/core'
 // from https://github.com/gorhom/react-native-portal
 // MIT License Copyright (c) 2020 Mo Gorhom
 // fixing SSR issue
@@ -214,7 +215,24 @@ const PortalProviderComponent = ({
         return next
       })
   }, [])
-  const managed = useMemo(() => ({ names, register }), [names, register])
+  const [modalCounts, setModalCounts] = useState<ReadonlyMap<string, number>>(
+    () => new Map()
+  )
+  const markModal = useCallback((name: string) => {
+    setModalCounts((prev) => new Map(prev).set(name, (prev.get(name) ?? 0) + 1))
+    return () =>
+      setModalCounts((prev) => {
+        const next = new Map(prev)
+        const remaining = (next.get(name) ?? 1) - 1
+        if (remaining) next.set(name, remaining)
+        else next.delete(name)
+        return next
+      })
+  }, [])
+  const managed = useMemo(
+    () => ({ names, register, modalCounts, markModal }),
+    [names, register, modalCounts, markModal]
+  )
 
   const body = (
     <PortalRendererContext.Provider value={teleport}>
@@ -303,7 +321,8 @@ export const PortalHost = memo(function PortalHost(props: PortalHostProps) {
 function PortalHostNative(props: PortalHostProps) {
   const teleport =
     useContext(PortalRendererContext) ?? getPortal().state.type === 'teleport'
-  const register = useContext(ManagedHostsContext)?.register
+  const hosts = useContext(ManagedHostsContext)
+  const register = hosts?.register
   const managed = !!props.render || !!props.forwardProps
   React.useLayoutEffect(() => {
     if (teleport && managed) return register?.(props.name)
@@ -312,7 +331,19 @@ function PortalHostNative(props: PortalHostProps) {
   // them a destination even when ordinary children use native teleport.
   return (
     <>
-      {teleport && <NativePortalHost name={props.name} />}
+      {teleport && (
+        // VoiceOver excludes siblings of the modal element. The destination
+        // is a sibling of the app, whereas a teleported child is not.
+        <View
+          position="absolute"
+          inset={0}
+          pointerEvents="box-none"
+          collapsable={false}
+          accessibilityViewIsModal={hosts?.modalCounts.has(props.name)}
+        >
+          <NativePortalHost name={props.name} />
+        </View>
+      )}
       <PortalHostNonNative {...props} />
     </>
   )

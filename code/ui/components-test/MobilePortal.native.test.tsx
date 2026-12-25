@@ -68,7 +68,7 @@ test('hosts forward props through the theme wrappers without replacing content',
 test('the native fallback carries local theme updates across a portal', async () => {
   let color: unknown
   function Read() {
-    color = useTheme().background.val
+    color = useTheme().background?.val
     return null
   }
   const layer = createThemeUpdateState({
@@ -165,6 +165,40 @@ test('teleport hosts retain imperative items, lifecycle callbacks and render pro
     ).toHaveLength(2)
     await mount(scene(false))
     expect(removeItem).toHaveBeenCalledOnce()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+test('an iOS modal portal isolates the entire teleport destination from app siblings', async () => {
+  vi.stubGlobal('__thestralui_teleport', {
+    PortalHost: 'TeleportHost',
+    Portal: ({ children }: { children: ReactNode }) => children,
+  })
+  getPortal().set({ enabled: true, type: 'teleport' })
+  const scene = (open: boolean) => (
+    <>
+      <View testID="app" />
+      <Portal accessibilityViewIsModal={open} open={open}>
+        <View testID="panel" />
+      </Portal>
+    </>
+  )
+  function isolated() {
+    let node = tree!.root.find(
+      (n) => typeof n.type === 'string' && n.type === 'TeleportHost'
+    ).parent
+    while (node) {
+      if (typeof node.type === 'string' && node.props.accessibilityViewIsModal)
+        return true
+      node = node.parent
+    }
+    return false
+  }
+  try {
+    await mount(scene(true))
+    expect(isolated()).toBe(true)
+    await mount(scene(false))
+    expect(isolated()).toBe(false)
   } finally {
     vi.unstubAllGlobals()
   }

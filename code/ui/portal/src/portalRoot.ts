@@ -26,5 +26,7 @@ export const usePortalHostName =
 export const PortalRendererContext = createContext<boolean | undefined>(undefined)
 export const ManagedHostsContext = createContext<{
   names: ReadonlySet<string>
+  modalCounts: ReadonlyMap<string, number>
+  markModal(name: string): () => void
   register(name: string): () => void
 } | null>(null)

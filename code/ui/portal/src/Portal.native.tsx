@@ -13,7 +13,11 @@ import { useStackedZIndex, ZIndexHardcodedContext } from '@thestralui/z-index-st
 import { GorhomPortalItem } from './GorhomPortalItem'
 import { PortalProvider } from './GorhomPortal'
 import { getStackedZIndexProps } from './helpers'
-import { PortalRendererContext, usePortalHostName } from './portalRoot'
+import {
+  ManagedHostsContext,
+  PortalRendererContext,
+  usePortalHostName,
+} from './portalRoot'
 import type { PortalProps } from './PortalProps'
 
 // react-native parses zIndex as a 32-bit int (RawValue casts number props to
@@ -40,6 +44,17 @@ export const Portal = (propsIn: PortalProps) => {
     accessibilityElementsHidden: hidden,
     accessibilityViewIsModal,
   } = propsIn
+
+  const markModal = useContext(ManagedHostsContext)?.markModal
+  const isolateHost =
+    teleport &&
+    accessibilityViewIsModal &&
+    !hidden &&
+    !passThrough &&
+    propsIn.open !== false
+  useLayoutEffect(() => {
+    if (isolateHost) return markModal?.(hostName)
+  }, [markModal, hostName, isolateHost])
 
   const parent = useContext(ParentRequests)
   const [requests] = useState(() => new Set<CloseRequest>())

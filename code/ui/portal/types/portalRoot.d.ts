@@ -9,6 +9,8 @@ export declare const usePortalHostName: typeof useNativeHostName;
 export declare const PortalRendererContext: import("react").Context<boolean | undefined>;
 export declare const ManagedHostsContext: import("react").Context<{
     names: ReadonlySet<string>;
+    modalCounts: ReadonlyMap<string, number>;
+    markModal(name: string): () => void;
     register(name: string): () => void;
 } | null>;
 export {};
