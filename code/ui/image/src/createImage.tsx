@@ -138,91 +138,104 @@ export function createImage<C extends ComponentType<any>>(
 
   // Resolve the style exactly once, in the styled frame. The adapter receives
   // the same dimensions as the host, after variants, tokens and style pieces.
-  const Host = Component as ComponentType<any>
-  function ImageHost({ src, source, style, ...rest }: Record<string, any>) {
-    const frame = Array.isArray(style) ? Object.assign({}, ...style) : { ...style }
-    const finalProps: Record<string, any> = {
-      ...rest,
-      source: transformSource({ src, source, width: frame.width, height: frame.height }),
-      style: frame,
-    }
-    // Native style expansion lowers CSS fit to RN resizeMode. Convert back
-    // for adapters that take CSS values instead of a native resize mode.
-    const mode = frame.resizeMode
-    const fit =
-      frame.objectFit ??
-      (mode === 'stretch' ? 'fill' : mode === 'center' ? 'scale-down' : mode)
-    if (fit) {
-      finalProps[resizeModePropName] = mapObjectFitToResizeMode
-        ? mapObjectFitToResizeMode(fit)
-        : resizeModePropName === 'contentFit'
-          ? fit
-          : (mode ?? defaultObjectFitMap(fit))
-    }
-    if (objectPositionPropName && frame.objectPosition != null) {
-      finalProps[objectPositionPropName] = frame.objectPosition
-    }
-    if (process.env.THESTRALUI_TARGET === 'native') {
-      delete frame.resizeMode
-      delete frame.objectPosition
-    }
-    if (rest.srcSet) resolveSourceSet?.(Component, finalProps)
-    fitImage?.(Component, finalProps)
-    if (isNativeImage?.(Component)) {
-      // React Native treats every non-null alt, even an empty string, as
-      // an instruction to make the image accessible.
-      const label =
-        finalProps['aria-label'] ?? finalProps.accessibilityLabel ?? finalProps.alt
-      if (finalProps.alt === '') {
-        delete finalProps.alt
-        if (!label) finalProps.accessible ??= false
+  function imageAdapter(Host: ComponentType<any>) {
+    return function ImageHost({ src, source, style, ...rest }: Record<string, any>) {
+      const frame = Array.isArray(style) ? Object.assign({}, ...style) : { ...style }
+      const finalProps: Record<string, any> = {
+        ...rest,
+        source: transformSource({
+          src,
+          source,
+          width: frame.width,
+          height: frame.height,
+        }),
+        style: frame,
       }
-      if (label) {
-        finalProps.accessibilityLabel = label
-        finalProps.accessibilityRole ??= 'image'
-        finalProps.accessible ??= true
+      // Native style expansion lowers CSS fit to RN resizeMode. Convert back
+      // for adapters that take CSS values instead of a native resize mode.
+      const mode = frame.resizeMode
+      const fit =
+        frame.objectFit ??
+        (mode === 'stretch' ? 'fill' : mode === 'center' ? 'scale-down' : mode)
+      if (fit) {
+        finalProps[resizeModePropName] = mapObjectFitToResizeMode
+          ? mapObjectFitToResizeMode(fit)
+          : resizeModePropName === 'contentFit'
+            ? fit
+            : (mode ?? defaultObjectFitMap(fit))
       }
-      const { children, style, ...loader } = finalProps
-      const Loader =
-        isAndroid && IntrinsicImage && (loader.resizeMode ?? style.resizeMode) === 'none'
-          ? IntrinsicImage
-          : Host
-      if (Loader === IntrinsicImage) loader.imageHost = Host
-      if (children != null && typeof children !== 'boolean') {
-        const {
-          width,
-          height,
-          objectFit,
-          objectPosition,
-          tintColor,
-          resizeMode,
-          ...container
-        } = style
-        return (
-          <View width={width} height={height} style={container}>
-            <Loader
-              {...loader}
-              style={{
-                objectFit,
-                objectPosition,
-                tintColor,
-                resizeMode,
-                borderRadius: container.borderRadius,
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: '100%',
-                height: '100%',
-              }}
-            />
-            {wrapChildrenInText(Text, { children })}
-          </View>
-        )
+      if (objectPositionPropName && frame.objectPosition != null) {
+        finalProps[objectPositionPropName] = frame.objectPosition
       }
-      return <Loader {...loader} style={style} />
+      if (process.env.THESTRALUI_TARGET === 'native') {
+        delete frame.resizeMode
+        delete frame.objectPosition
+      }
+      if (rest.srcSet) resolveSourceSet?.(Component, finalProps)
+      fitImage?.(Component, finalProps)
+      if (isNativeImage?.(Component)) {
+        // React Native treats every non-null alt, even an empty string, as
+        // an instruction to make the image accessible.
+        const label =
+          finalProps['aria-label'] ?? finalProps.accessibilityLabel ?? finalProps.alt
+        if (finalProps.alt === '') {
+          delete finalProps.alt
+          if (!label) finalProps.accessible ??= false
+        }
+        if (label) {
+          finalProps.accessibilityLabel = label
+          finalProps.accessibilityRole ??= 'image'
+          finalProps.accessible ??= true
+        }
+        const { children, style, ...loader } = finalProps
+        const Loader =
+          isAndroid &&
+          IntrinsicImage &&
+          (loader.resizeMode ?? style.resizeMode) === 'none'
+            ? IntrinsicImage
+            : Host
+        if (Loader === IntrinsicImage) loader.imageHost = Host
+        if (children != null && typeof children !== 'boolean') {
+          const {
+            width,
+            height,
+            objectFit,
+            objectPosition,
+            tintColor,
+            resizeMode,
+            ...container
+          } = style
+          return (
+            <View width={width} height={height} style={container}>
+              <Loader
+                {...loader}
+                style={{
+                  objectFit,
+                  objectPosition,
+                  tintColor,
+                  resizeMode,
+                  borderRadius: container.borderRadius,
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  height: '100%',
+                }}
+              />
+              {wrapChildrenInText(Text, { children })}
+            </View>
+          )
+        }
+        return <Loader {...loader} style={style} />
+      }
+      return <Host {...finalProps} />
     }
-    return <Host {...finalProps} />
   }
+  const ImageHost = Object.assign(imageAdapter(Component), {
+    createAnimatedHost(wrap: (host: ComponentType<any>) => ComponentType<any>) {
+      return imageAdapter(wrap(Component))
+    },
+  })
 
   const StyledImage = styled(
     ImageHost,
