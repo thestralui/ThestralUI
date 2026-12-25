@@ -40,10 +40,14 @@ Omit `native` to keep the authored buttons. Web keeps the authored buttons in bo
 modes. You can also scope the opt-in to `"ios"`, `"android"` or `['mobile']`.
 
 ```tsx
-<ToggleGroup native type="single" defaultValue="day" aria-label="Period">
-  <ToggleGroup.Item value="day">Day</ToggleGroup.Item>
-  <ToggleGroup.Item value="week">Week</ToggleGroup.Item>
-</ToggleGroup>
+import { Text, ToggleGroup } from 'thestralui'
+
+export const Period = () => (
+  <ToggleGroup native type="single" defaultValue="day" aria-label="Period">
+    <ToggleGroup.Item value="day"><Text>Day</Text></ToggleGroup.Item>
+    <ToggleGroup.Item value="week"><Text>Week</Text></ToggleGroup.Item>
+  </ToggleGroup>
+)
 ```
 
 Use `value` or `defaultValue` with `onValueChange`. A single selection is a
@@ -60,10 +64,10 @@ setting `disableDeactivation={false}` there produces a development warning.
 
 ## Usage
 
-ToggleGroup handles the toggle state logic. For visual grouping with border radius, compose with `XGroup` or `YGroup`. Use `activeStyle` to customize the active state appearance:
+ToggleGroup handles the toggle state logic. Wrap labels in `Text` inside drawn buttons on mobile. Styled items use `sizing.default` when you omit `size`. For visual grouping with border radius, compose with `XGroup` or `YGroup`. Use `activeStyle` to customize the active state appearance:
 
 ```tsx
-import { ToggleGroup, XGroup, style } from 'thestralui'
+import { Text, ToggleGroup, XGroup, style } from 'thestralui'
 
 const activeItemStyle = style({ backgroundColor: 'color-5' })
 
@@ -77,7 +81,7 @@ export default () => {
             borderRadius="4"
             activeStyle={activeItemStyle}
           >
-            Foo
+            <Text>Foo</Text>
           </ToggleGroup.Item>
         </XGroup.Item>
         <XGroup.Item>
@@ -86,7 +90,7 @@ export default () => {
             borderRadius="4"
             activeStyle={activeItemStyle}
           >
-            Bar
+            <Text>Bar</Text>
           </ToggleGroup.Item>
         </XGroup.Item>
       </XGroup>
@@ -102,12 +106,12 @@ For vertical layouts, use `YGroup`:
   <YGroup>
     <YGroup.Item>
       <ToggleGroup.Item value="top" borderRadius="4">
-        Top
+        <Text>Top</Text>
       </ToggleGroup.Item>
     </YGroup.Item>
     <YGroup.Item>
       <ToggleGroup.Item value="bottom" borderRadius="4">
-        Bottom
+        <Text>Bottom</Text>
       </ToggleGroup.Item>
     </YGroup.Item>
   </YGroup>
@@ -257,10 +261,13 @@ const greenActiveStyle = style({
   backgroundColor: 'green-500',
 })
 
-// Usage on ToggleGroup.Item
-<ToggleGroup.Item value="left" activeStyle={greenActiveStyle}>
-  Left
-</ToggleGroup.Item>
+export const Alignment = () => (
+  <ToggleGroup type="single">
+    <ToggleGroup.Item value="left" activeStyle={greenActiveStyle}>
+      <Text>Left</Text>
+    </ToggleGroup.Item>
+  </ToggleGroup>
+)
 
 // Or via styled()
 const GreenItem = styled(ToggleGroup.Item, {
@@ -271,9 +278,11 @@ const GreenItem = styled(ToggleGroup.Item, {
 You can also use `activeTheme` to apply a theme when active:
 
 ```tsx
-<ToggleGroup.Item value="option1" activeTheme="green">
-  Option 1
-</ToggleGroup.Item>
+<ToggleGroup type="single">
+  <ToggleGroup.Item value="option1" activeTheme="green">
+    <Text>Option 1</Text>
+  </ToggleGroup.Item>
+</ToggleGroup>
 ```
 
 ### useToggleGroupItem
@@ -282,14 +291,18 @@ For custom components inside `ToggleGroup.Item` that need to know the active sta
 
 ```tsx
 import { useToggleGroupItem, ToggleGroup } from '@thestralui/toggle-group'
+import { Text } from 'thestralui'
 
-function CustomLabel({ children }) {
-  const { active, color } = useToggleGroupItem()
-  return <html.span color={active ? 'green-10' : 'color'}>{children}</html.span>
+function CustomLabel({ children }: { children: string }) {
+  const { active } = useToggleGroupItem()
+  return <Text color={active ? 'green-10' : 'color'}>{children}</Text>
 }
 
-// Usage
-;<ToggleGroup.Item value="option1">
-  <CustomLabel>Option 1</CustomLabel>
-</ToggleGroup.Item>
+export default () => (
+  <ToggleGroup type="single">
+    <ToggleGroup.Item value="option1">
+      <CustomLabel>Option 1</CustomLabel>
+    </ToggleGroup.Item>
+  </ToggleGroup>
+)
 ```

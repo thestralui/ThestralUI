@@ -1,9 +1,12 @@
 import * as React from 'react'
+import { useEvent } from '@thestralui/use-event'
 import type { Delay, FloatingInteractionContext } from './types'
 
 type DelayGroupContextValue = {
   currentId: string | null | undefined
   setCurrentId: (id: string | null | undefined) => void
+  isGrouped?: boolean
+  releaseId?: (id: string) => void
   delay: Delay
   timeoutMs: number
   initialDelay: Delay
@@ -11,6 +14,7 @@ type DelayGroupContextValue = {
 
 const DelayGroupContext = React.createContext<DelayGroupContextValue>({
   currentId: null,
+  isGrouped: false,
   setCurrentId: () => {},
   delay: 0,
   timeoutMs: 0,
@@ -55,15 +59,22 @@ export function FloatingDelayGroup({
     return () => clearTimeout(timeoutRef.current)
   }, [])
 
+  // A departing member must not clear a successor selected in the same commit.
+  const releaseId = React.useCallback((id: string) => {
+    setCurrentIdRaw((current) => (current === id ? null : current))
+  }, [])
+
   const value = React.useMemo(
     () => ({
       currentId,
+      isGrouped: true,
+      releaseId,
       setCurrentId,
       delay,
       timeoutMs,
       initialDelay: delay,
     }),
-    [currentId, setCurrentId, delay, timeoutMs]
+    [currentId, releaseId, setCurrentId, delay, timeoutMs]
   )
 
   return React.createElement(DelayGroupContext.Provider, { value }, children)
@@ -78,20 +89,26 @@ export function useDelayGroup(
   const { id } = options
   const groupContext = React.useContext(DelayGroupContext)
 
-  // when this tooltip closes, start the timeout to clear the group
+  const { open } = context
+  const onOpenChange = useEvent(context.onOpenChange)
+  const previousId = React.useRef(id)
+  const { currentId, releaseId, setCurrentId } = groupContext
   React.useEffect(() => {
-    if (!context.open && groupContext.currentId === id) {
-      groupContext.setCurrentId(null)
-    }
-  }, [context.open, id])
+    if (id == null || !releaseId) return
+    return () => releaseId(id)
+  }, [id, releaseId])
 
-  // when another tooltip in the group opens (currentId changed to someone else),
-  // close this one so only one tooltip is visible at a time
   React.useEffect(() => {
-    if (groupContext.currentId != null && groupContext.currentId !== id && context.open) {
-      context.onOpenChange(false)
+    const previous = previousId.current
+    previousId.current = id
+    if (id == null) return
+    if (!open) {
+      if (currentId === id) setCurrentId(null)
+    } else if (currentId != null && currentId !== id) {
+      if (currentId === previous) setCurrentId(id)
+      else onOpenChange(false)
     }
-  }, [groupContext.currentId, id, context.open])
+  }, [currentId, id, open, setCurrentId, onOpenChange])
 
   // if another tooltip is currently open (currentId is set and not us),
   // use instant delay for opening

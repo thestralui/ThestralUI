@@ -15,7 +15,6 @@ import {
   isSelectionChange,
   isStartish,
 } from './types'
-import { canUseDOM } from './utils'
 import {
   getLowestCommonAncestor,
   getResponderPaths,
@@ -95,23 +94,30 @@ const shouldSetResponderEvents = {
 }
 
 const emptyResponder = { id: null, idPath: null, node: null }
-const responderListenersMap = new Map()
-
-let isEmulatingMouseEvents = false
-let trackedTouchCount = 0
-let currentResponder: ResponderInstance = {
-  id: null,
-  node: null,
-  idPath: null,
-}
-let responderTouchHistoryStore = new ResponderTouchHistoryStore()
-
-function changeCurrentResponder(responder: ResponderInstance) {
-  currentResponder = responder
+class ResponderState {
+  readonly responderListenersMap = new Map<ResponderId, ResponderConfig>()
+  isEmulatingMouseEvents = false
+  trackedTouchCount = 0
+  currentResponder: ResponderInstance = emptyResponder
+  responderTouchHistoryStore = new ResponderTouchHistoryStore()
 }
 
-function getResponderConfig(id: ResponderId): ResponderConfig | any {
-  const config = responderListenersMap.get(id)
+const systems = new WeakMap<Document, ResponderState>()
+
+function systemFor(doc: Document) {
+  let state = systems.get(doc)
+  if (!state) {
+    state = new ResponderState()
+    systems.set(doc, state)
+  }
+  return state
+}
+
+function getResponderConfig(
+  state: ResponderState,
+  id: ResponderId
+): ResponderConfig | any {
+  const config = state.responderListenersMap.get(id)
   return config != null ? config : emptyObject
 }
 
@@ -139,6 +145,9 @@ function dispatchDirect(
  * callbacks.
  */
 function eventListener(domEvent: any) {
+  // Blur also arrives on the owning window.
+  const doc = domEvent.currentTarget.document ?? domEvent.currentTarget
+  const state = systemFor(doc)
   const eventType = domEvent.type
   const eventTarget = domEvent.target
 
@@ -151,26 +160,26 @@ function eventListener(domEvent: any) {
 
   // Flag when browser may produce emulated events
   if (eventType === 'touchstart') {
-    isEmulatingMouseEvents = true
+    state.isEmulatingMouseEvents = true
   }
   // Remove flag when browser will not produce emulated events
-  if (eventType === 'touchmove' || trackedTouchCount > 1) {
-    isEmulatingMouseEvents = false
+  if (eventType === 'touchmove' || state.trackedTouchCount > 1) {
+    state.isEmulatingMouseEvents = false
   }
   // Ignore various events in particular circumstances
   if (
     // Ignore browser emulated mouse events
-    (eventType === 'mousedown' && isEmulatingMouseEvents) ||
-    (eventType === 'mousemove' && isEmulatingMouseEvents) ||
+    (eventType === 'mousedown' && state.isEmulatingMouseEvents) ||
+    (eventType === 'mousemove' && state.isEmulatingMouseEvents) ||
     // Ignore mousemove if a mousedown didn't occur first
-    (eventType === 'mousemove' && trackedTouchCount < 1)
+    (eventType === 'mousemove' && state.trackedTouchCount < 1)
   ) {
     return
   }
   // Remove flag after emulated events are finished
-  if (isEmulatingMouseEvents && eventType === 'mouseup') {
-    if (trackedTouchCount === 0) {
-      isEmulatingMouseEvents = false
+  if (state.isEmulatingMouseEvents && eventType === 'mouseup') {
+    if (state.trackedTouchCount === 0) {
+      state.isEmulatingMouseEvents = false
     }
     return
   }
@@ -180,7 +189,7 @@ function eventListener(domEvent: any) {
   const isEndEvent = isEndish(eventType)
   const isScrollEvent = isScroll(eventType)
   const isSelectionChangeEvent = isSelectionChange(eventType)
-  const responderEvent = createResponderEvent(domEvent, responderTouchHistoryStore)
+  const responderEvent = createResponderEvent(domEvent, state.responderTouchHistoryStore)
 
   /**
    * Record the state of active pointers
@@ -188,15 +197,15 @@ function eventListener(domEvent: any) {
 
   if (isStartEvent || isMoveEvent || isEndEvent) {
     if (domEvent.touches) {
-      trackedTouchCount = domEvent.touches.length
+      state.trackedTouchCount = domEvent.touches.length
     } else {
       if (isStartEvent) {
-        trackedTouchCount = 1
+        state.trackedTouchCount = 1
       } else if (isEndEvent) {
-        trackedTouchCount = 0
+        state.trackedTouchCount = 0
       }
     }
-    responderTouchHistoryStore.recordTouchTrack(
+    state.responderTouchHistoryStore.recordTouchTrack(
       eventType,
       responderEvent.nativeEvent as any
     )
@@ -211,10 +220,10 @@ function eventListener(domEvent: any) {
   let wantsResponder
 
   // If an event occured that might change the current responder...
-  if (isStartEvent || isMoveEvent || (isScrollEvent && trackedTouchCount > 0)) {
+  if (isStartEvent || isMoveEvent || (isScrollEvent && state.trackedTouchCount > 0)) {
     // If there is already a responder, prune the event paths to the lowest common ancestor
     // of the existing responder and deepest target of the event.
-    const currentResponderIdPath = currentResponder.idPath
+    const currentResponderIdPath = state.currentResponder.idPath
     const eventIdPath = eventPaths.idPath
 
     if (currentResponderIdPath != null && eventIdPath != null) {
@@ -227,7 +236,7 @@ function eventListener(domEvent: any) {
         // Skip the current responder so it doesn't receive unexpected "shouldSet" events.
         const index =
           indexOfLowestCommonAncestor +
-          (lowestCommonAncestor === currentResponder.id ? 1 : 0)
+          (lowestCommonAncestor === state.currentResponder.id ? 1 : 0)
         eventPaths = {
           idPath: eventIdPath.slice(index),
           nodePath: eventPaths.nodePath.slice(index),
@@ -239,19 +248,19 @@ function eventListener(domEvent: any) {
 
     if (eventPaths != null) {
       // If a node wants to become the responder, attempt to transfer.
-      wantsResponder = findWantsResponder(eventPaths, domEvent, responderEvent)
+      wantsResponder = findWantsResponder(state, eventPaths, domEvent, responderEvent)
       if (wantsResponder != null) {
         // Sets responder if none exists, or negotates with existing responder.
-        attemptTransfer(responderEvent, wantsResponder)
+        attemptTransfer(state, responderEvent, wantsResponder)
         wasNegotiated = true
       }
     }
   }
 
   // If there is now a responder, invoke its callbacks for the lifecycle of the gesture.
-  if (currentResponder.id != null && currentResponder.node != null) {
-    const { id, node } = currentResponder
-    const config = getResponderConfig(id)
+  if (state.currentResponder.id != null && state.currentResponder.node != null) {
+    const { id, node } = state.currentResponder
+    const config = getResponderConfig(state, id)
 
     responderEvent.bubbles = false
     responderEvent.cancelable = false
@@ -270,13 +279,13 @@ function eventListener(domEvent: any) {
         // native context menu
         eventType === 'contextmenu' ||
         // window blur
-        (eventType === 'blur' && eventTarget === window) ||
+        (eventType === 'blur' && eventTarget === doc.defaultView) ||
         // responder (or ancestors) blur
         (eventType === 'blur' &&
           eventTarget.contains(node) &&
           domEvent.relatedTarget !== node) ||
         // native scroll without using a pointer
-        (isScrollEvent && trackedTouchCount === 0) ||
+        (isScrollEvent && state.trackedTouchCount === 0) ||
         // native scroll on node that is parent of the responder (allow siblings to scroll)
         (isScrollEvent && eventTarget.contains(node) && eventTarget !== node) ||
         // native select/selectionchange on node
@@ -292,7 +301,7 @@ function eventListener(domEvent: any) {
       // Release
       if (isReleaseEvent) {
         dispatchDirect(config, 'onResponderRelease', responderEvent)
-        changeCurrentResponder(emptyResponder)
+        state.currentResponder = emptyResponder
       }
       // Terminate
       if (isTerminateEvent) {
@@ -316,9 +325,9 @@ function eventListener(domEvent: any) {
 
         if (shouldTerminate) {
           dispatchDirect(config, 'onResponderTerminate', responderEvent)
-          changeCurrentResponder(emptyResponder)
-          isEmulatingMouseEvents = false
-          trackedTouchCount = 0
+          state.currentResponder = emptyResponder
+          state.isEmulatingMouseEvents = false
+          state.trackedTouchCount = 0
         }
       }
     }
@@ -330,7 +339,12 @@ function eventListener(domEvent: any) {
  * relevant "shouldSet" functions for the given event type. If any of those functions
  * call "stopPropagation" on the event, stop searching for a responder.
  */
-function findWantsResponder(eventPaths, domEvent, responderEvent) {
+function findWantsResponder(
+  state: ResponderState,
+  eventPaths: ReturnType<typeof getResponderPaths>,
+  domEvent: Event,
+  responderEvent: ResponderEvent
+) {
   const shouldSetCallbacks = shouldSetResponderEvents[domEvent.type as any] // for Flow
 
   if (shouldSetCallbacks != null) {
@@ -341,7 +355,7 @@ function findWantsResponder(eventPaths, domEvent, responderEvent) {
     const { bubbles } = shouldSetCallbacks[2]
 
     const check = (id, node, callbackName) => {
-      const config = getResponderConfig(id)
+      const config = getResponderConfig(state, id)
       const shouldSetCallback = config[callbackName]
       if (shouldSetCallback != null) {
         responderEvent.currentTarget = node
@@ -394,19 +408,20 @@ function findWantsResponder(eventPaths, domEvent, responderEvent) {
  * Attempt to transfer the responder.
  */
 function attemptTransfer(
+  state: ResponderState,
   responderEvent: ResponderEvent,
   wantsResponder: ActiveResponderInstance
 ) {
-  const { id: currentId, node: currentNode } = currentResponder
+  const { id: currentId, node: currentNode } = state.currentResponder
   const { id, node } = wantsResponder
 
-  const requested = getResponderConfig(id)
+  const requested = getResponderConfig(state, id)
   responderEvent.bubbles = false
   responderEvent.cancelable = false
   responderEvent.currentTarget = node
 
   if (currentId != null) {
-    const current = getResponderConfig(currentId)
+    const current = getResponderConfig(state, currentId)
     if (
       dispatchDirect(
         current,
@@ -421,7 +436,7 @@ function attemptTransfer(
     dispatchDirect(current, 'onResponderTerminate', responderEvent, currentNode)
   }
   dispatchDirect(requested, 'onResponderGrant', responderEvent, node)
-  changeCurrentResponder(wantsResponder)
+  state.currentResponder = wantsResponder
 }
 
 /* ------------ PUBLIC API ------------ */
@@ -450,32 +465,40 @@ const documentEventsBubblePhase = [
   'selectionchange',
 ]
 
-function listen(method: 'addEventListener' | 'removeEventListener') {
-  if (!canUseDOM) return
-  window[method]('blur', eventListener)
-  for (const type of documentEventsBubblePhase) document[method](type, eventListener)
-  for (const type of documentEventsCapturePhase)
-    document[method](type, eventListener, true)
+function listen(doc: Document, method: 'addEventListener' | 'removeEventListener') {
+  doc.defaultView?.[method]('blur', eventListener)
+  for (const type of documentEventsBubblePhase) doc[method](type, eventListener)
+  for (const type of documentEventsCapturePhase) doc[method](type, eventListener, true)
+}
+
+function defaultDocument() {
+  return typeof document !== 'undefined' ? document : undefined
 }
 
 /**
  * Register a node or update its handlers without interrupting a gesture.
  */
 export function addNode(id: ResponderId, node: any, config: ResponderConfig) {
-  if (responderListenersMap.size === 0) listen('addEventListener')
+  const doc = node.ownerDocument ?? defaultDocument()
+  if (!doc) return
+  const state = systemFor(doc)
+  if (state.responderListenersMap.size === 0) listen(doc, 'addEventListener')
   setResponderId(node, id)
-  responderListenersMap.set(id, config)
+  state.responderListenersMap.set(id, config)
 }
 
 export function removeNode(id: ResponderId, node: any) {
-  if (currentResponder.id === id || responderListenersMap.size === 1) {
-    terminateResponder()
+  const doc = node.ownerDocument ?? defaultDocument()
+  if (!doc) return
+  const state = systemFor(doc)
+  if (state.currentResponder.id === id || state.responderListenersMap.size === 1) {
+    terminateResponder(doc)
   }
   setResponderId(node, null, id)
-  responderListenersMap.delete(id)
-  if (responderListenersMap.size === 0) {
-    listen('removeEventListener')
-    responderTouchHistoryStore = new ResponderTouchHistoryStore()
+  state.responderListenersMap.delete(id)
+  if (state.responderListenersMap.size === 0) {
+    listen(doc, 'removeEventListener')
+    state.responderTouchHistoryStore = new ResponderTouchHistoryStore()
   }
 }
 
@@ -484,25 +507,29 @@ export function removeNode(id: ResponderId, node: any) {
  * more complex requirements, such as use with other React libraries for working
  * with scroll views, input views, etc.
  */
-export function terminateResponder() {
-  const { id, node } = currentResponder
+export function terminateResponder(doc?: Document) {
+  doc ??= defaultDocument()
+  if (!doc) return
+  const state = systemFor(doc)
+  const { id, node } = state.currentResponder
   if (id != null && node != null) {
-    const { onResponderTerminate } = getResponderConfig(id)
+    const { onResponderTerminate } = getResponderConfig(state, id)
     if (onResponderTerminate != null) {
-      const event = createResponderEvent({}, responderTouchHistoryStore)
+      const event = createResponderEvent({}, state.responderTouchHistoryStore)
       event.currentTarget = node
       onResponderTerminate(event)
     }
-    changeCurrentResponder(emptyResponder)
+    state.currentResponder = emptyResponder
   }
-  isEmulatingMouseEvents = false
-  trackedTouchCount = 0
+  state.isEmulatingMouseEvents = false
+  state.trackedTouchCount = 0
 }
 
 /**
  * Allow unit tests to inspect the current responder in the system.
  * FOR TESTING ONLY.
  */
-export function getResponderNode(): any {
-  return currentResponder.node
+export function getResponderNode(doc?: Document): any {
+  doc ??= defaultDocument()
+  return doc ? systemFor(doc).currentResponder.node : null
 }

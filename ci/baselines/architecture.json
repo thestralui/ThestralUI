@@ -257,14 +257,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e0dbbf90080749353bddcfcc10d79ff565a3cce576df0c02b7839317071e6b70",
-      "path": "code/core/floating/src/interactions/utils.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The floating package re-exports browser interactions and middleware alongside the native positioning adapter. Separate the public native exports while preserving popper and select behavior. Site: native DOM access: value instanceof Element",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "d17ff637ea1a0a55fda4d9ba989c89eea81aab9b83fa0cec17b6c1018d1de4bc",
       "path": "code/core/floating/src/middleware/inner.ts",
       "rule": "S-11",
@@ -278,70 +270,6 @@
       "rule": "S-11",
       "owner": "thestral-ui",
       "reason": "The floating package re-exports browser interactions and middleware alongside the native positioning adapter. Separate the public native exports while preserving popper and select behavior. Site: native imports @floating-ui/react-dom",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "29af36ac2682de11e0e79d5863fe0be9368bf8b82bec6c6f7bf3e9931c0af31c",
-      "path": "code/core/react-native-use-pressable/src/PressResponder.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: document.addEventListener",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "aca1d3e9b98a199d8c91ec3a171703ae587facfad64920826961d997de1cbf29",
-      "path": "code/core/react-native-use-pressable/src/PressResponder.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: document.removeEventListener",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cd401021f90bbd919ea10953788325c823b5ee321aedc7f1883e74e20acb62e2",
-      "path": "code/core/react-native-use-responder-events/src/ResponderSystem.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: eventTarget === window",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "395b7f528fe28cf2730748995f26cb903f07aeb347e4a888ddb203cc6e83bd44",
-      "path": "code/core/react-native-use-responder-events/src/utils.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: window.getSelection",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4d997e568805241cacfe7d000f3480e4947f43a0294b9de42dce7cc66165f57c",
-      "path": "code/core/react-native-use-responder-events/src/utils.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: document.body",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "91073e55f96a0045cc3f5cde617cd15b1f822b9bf37d22f313a903755f9ecf00",
-      "path": "code/core/react-native-use-responder-events/src/utils.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: window.Node",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a8edd15058bfdd521a34679f153d17cafd9352b146556bf821fa845e7213a28c",
-      "path": "code/core/react-native-use-responder-events/src/utils.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: window.Node",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f3a5f0ba4d31ed404fd6c4203397bc5a0a2df50e9c062aafe719083329ca9af1",
-      "path": "code/core/react-native-use-responder-events/src/utils.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: window.getSelection",
       "expires": "2027-03-01"
     },
     {
@@ -494,22 +422,6 @@
       "rule": "S-11",
       "owner": "thestral-ui",
       "reason": "The shared component inspector uses DOM overlays in its browser debugging path. Isolate the debugger callback while retaining inspection behavior. Site: native DOM access: document.createElement",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "03458758577ba1d72a680910d335c88278543d445fe79887d62e9963ac72404b",
-      "path": "code/core/web/src/helpers/insertStyleRule.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared runtime maintains browser stylesheets and computed CSS on the web path. Isolate stylesheet access while retaining theme injection and class resolution. Site: native DOM access: document.body",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ce2a5e467c27bb7863f41a9d4b42a0a04816a04f7ae0bac7c10542758557a7fd",
-      "path": "code/core/web/src/helpers/insertStyleRule.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared runtime maintains browser stylesheets and computed CSS on the web path. Isolate stylesheet access while retaining theme injection and class resolution. Site: native DOM access: getComputedStyle(document.body)",
       "expires": "2027-03-01"
     },
     {
@@ -769,35 +681,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "31cf3ec43ae676b641977c49377e7fa86ef3439376865fe8298ae2936ce5f099",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared popper module contains browser-only anchoring, repositioning and synchronous ReactDOM updates. Split these paths without changing focus, hover or native positioning. Site: native DOM access: reference instanceof HTMLElement",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "406eeaf37f05a3b934789f35c921ecd0dbd24db346ec2ca7ff44a0c593aebf77",
       "path": "code/ui/popper/src/Popper.tsx",
       "rule": "S-11",
       "owner": "thestral-ui",
       "reason": "The shared popper module contains browser-only anchoring, repositioning and synchronous ReactDOM updates. Split these paths without changing focus, hover or native positioning. Site: native DOM access: window.removeEventListener",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "460bfef6e8a898313604a1c6408c19c80153677c2dfb9228b733b8a5953604f2",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared popper module contains browser-only anchoring, repositioning and synchronous ReactDOM updates. Split these paths without changing focus, hover or native positioning. Site: native DOM access: reference instanceof Element",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "624d24b60c5f008348e1ec05456238c2160a2cdd120218b21f2905b3a0918fe6",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared popper module contains browser-only anchoring, repositioning and synchronous ReactDOM updates. Split these paths without changing focus, hover or native positioning. Site: native DOM access: ref.current instanceof Element",
       "expires": "2027-03-01"
     },
     {
@@ -1769,14 +1657,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "5a197c28a954064fbba8bc4b9043c7852741a0d0af04fc4a628f46b82ede71dc",
-      "path": "code/ui/group/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/group entry reaches useIndexedChildren in code/ui/group/src/Group.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "0e97416e57f2ba81b154e512842b57431109ed44ff30eef0963235f27987e1ad",
       "path": "code/ui/image/src/index.ts",
       "rule": "S-17",
@@ -2182,14 +2062,6 @@
       "rule": "S-17",
       "owner": "thestral-ui",
       "reason": "The public @thestralui/ui entry reaches useRef in code/core/use-debounce/src/index.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d5b17255c4b9307b6d5eff794908ec127c94fde8a4bc8e5dc541f5fac6321f34",
-      "path": "code/ui/z-index-stack/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/z-index-stack entry reaches useContext in code/ui/z-index-stack/src/StackZIndex.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
       "expires": "2027-03-01"
     }
   ]

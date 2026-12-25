@@ -34,8 +34,7 @@ type InternalHooks = {
   setElementProps?: (node?: any) => void
 
   // native-only. reads TextAncestor context, so createComponent must call it
-  // unconditionally every render — including passthrough renders, where the
-  // implementation returns early right after its hook
+  // unconditionally, including passthrough renders which preserve the host.
   useChildren?: (
     elementType: any,
     children: any,

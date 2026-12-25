@@ -3,7 +3,7 @@ import { Button, Dialog } from 'thestralui'
 export const summary =
   'Open a modal dialog to lock scrolling behind it for the lifetime of the dialog.'
 export const variants =
-  'A modal Dialog enables RemoveScroll while open. Its disableRemoveScroll prop opts out when a parent already owns scroll locking.'
+  'On web a modal Dialog enables RemoveScroll while open. Its disableRemoveScroll prop opts out when a parent already owns scroll locking.'
 export const accessibility =
   'Provide a dialog title and a reachable close action so keyboard users can return to the page.'
 

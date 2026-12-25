@@ -68,7 +68,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `enableRemoveScroll?` | `boolean \| undefined` |
 | `forceMount?` | `boolean \| undefined` |
 | `forceUnmount?` | `boolean \| undefined` |
-| `freezeContentsWhenHidden?` | `boolean \| undefined` |
 | `lazyMount?` | `boolean \| undefined` |
 | `onBlurCapture?` | `any` |
 | `onCloseAutoFocus?` | `false \| ((details: ThestralUIChangeEventDetails<"focus-out", Event>) => void) \| undefined` |

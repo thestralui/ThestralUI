@@ -10750,5 +10750,481 @@
     "to": "4.0.0",
     "change": "Narrowed type arguments ./static-resolve types createThestralUI",
     "note": "Derive createThestralUI and any stored configuration or callback types from the same installed release as the renderer. Its component role union includes 'menuitemcheckbox'. Handle that member in exhaustive role switches and in adapters that previously accepted only the 3.3.3 union."
+  },
+  {
+    "package": "@thestralui/core",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types createTokens",
+    "note": "Infer each scale from its supplied keys. Narrow a relative length before using number arithmetic, and supply a category before accessing it. Existing variables retain their value types."
+  },
+  {
+    "package": "@thestralui/core",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./native types createTokens",
+    "note": "Infer each scale from its supplied keys. Narrow a relative length before using number arithmetic, and supply a category before accessing it. Existing variables retain their value types."
+  },
+  {
+    "package": "@thestralui/core",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./native-test types createTokens",
+    "note": "Infer each scale from its supplied keys. Narrow a relative length before using number arithmetic, and supply a category before accessing it. Existing variables retain their value types."
+  },
+  {
+    "package": "@thestralui/create-menu",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types NativeMenuComponents",
+    "note": "Implement the Image slot with source and optional ios.style or ios.lazy. Keep SF Symbol names on the Icon slot, since images no longer require a symbol alongside the image source."
+  },
+  {
+    "package": "@thestralui/popover",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types PopoverContentTypeProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "@thestralui/popover",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types PopoverContentProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "@thestralui/popover",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types PopoverContentImplProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "@thestralui/sheet",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types SheetRoot",
+    "note": "Remove handleDisableScroll from the root. It was ignored. Use the documented disableDrag option to disable dragging or configure scrolling on Sheet.ScrollView."
+  },
+  {
+    "package": "@thestralui/sheet",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types SheetProps",
+    "note": "Remove the unused handleDisableScroll option. Configure scrollEnabled on the scrolling child and use disableDrag when the sheet must stay fixed."
+  },
+  {
+    "package": "@thestralui/sheet",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types NativeSheetRendererProps",
+    "note": "Drop handleDisableScroll from renderer inputs. Read disableDrag for sheet gestures and configure scrolling on the scrolling child."
+  },
+  {
+    "package": "@thestralui/switch-headless",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types useSwitch",
+    "note": "Use a ref for the actual host. Pass an HTMLButtonElement ref on web or a ViewInstance ref on native. The returned ref retains the selected host type."
+  },
+  {
+    "package": "@thestralui/tooltip",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types TooltipContentProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types createTokens",
+    "note": "Infer each scale from its supplied keys. Narrow a relative length before using number arithmetic, and supply a category before accessing it. Existing variables retain their value types."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types NativeMenuComponents",
+    "note": "Implement the Image slot with source and optional ios.style or ios.lazy. Keep SF Symbol names on the Icon slot, since images no longer require a symbol alongside the image source."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types PopoverContentTypeProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types PopoverContentProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types PopoverContentImplProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types SheetRoot",
+    "note": "Remove handleDisableScroll from the root. It was ignored. Use the documented disableDrag option to disable dragging or configure scrolling on Sheet.ScrollView."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types SheetProps",
+    "note": "Remove the unused handleDisableScroll option. Configure scrollEnabled on the scrolling child and use disableDrag when the sheet must stay fixed."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types NativeSheetRendererProps",
+    "note": "Drop handleDisableScroll from renderer inputs. Read disableDrag for sheet gestures and configure scrolling on the scrolling child."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types TooltipContentProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "@thestralui/web",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types createTokens",
+    "note": "Infer each scale from its supplied keys. Narrow a relative length before using number arithmetic, and supply a category before accessing it. Existing variables retain their value types."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types SheetRoot",
+    "note": "Remove handleDisableScroll from the root. It was ignored. Use the documented disableDrag option to disable dragging or configure scrolling on Sheet.ScrollView."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types createTokens",
+    "note": "Infer each scale from its supplied keys. Narrow a relative length before using number arithmetic, and supply a category before accessing it. Existing variables retain their value types."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types NativeMenuComponents",
+    "note": "Implement the Image slot with source and optional ios.style or ios.lazy. Keep SF Symbol names on the Icon slot, since images no longer require a symbol alongside the image source."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types PopoverContentTypeProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types PopoverContentProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types PopoverContentImplProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types SheetProps",
+    "note": "Remove the unused handleDisableScroll option. Configure scrollEnabled on the scrolling child and use disableDrag when the sheet must stay fixed."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types NativeSheetRendererProps",
+    "note": "Drop handleDisableScroll from renderer inputs. Read disableDrag for sheet gestures and configure scrolling on the scrolling child."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types TooltipContentProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./web types SheetRoot",
+    "note": "Remove handleDisableScroll from the root. It was ignored. Use the documented disableDrag option to disable dragging or configure scrolling on Sheet.ScrollView."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./web types createTokens",
+    "note": "Infer each scale from its supplied keys. Narrow a relative length before using number arithmetic, and supply a category before accessing it. Existing variables retain their value types."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./web types NativeMenuComponents",
+    "note": "Implement the Image slot with source and optional ios.style or ios.lazy. Keep SF Symbol names on the Icon slot, since images no longer require a symbol alongside the image source."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./web types PopoverContentTypeProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./web types PopoverContentProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./web types PopoverContentImplProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./web types SheetProps",
+    "note": "Remove the unused handleDisableScroll option. Configure scrollEnabled on the scrolling child and use disableDrag when the sheet must stay fixed."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./web types NativeSheetRendererProps",
+    "note": "Drop handleDisableScroll from renderer inputs. Read disableDrag for sheet gestures and configure scrolling on the scrolling child."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./web types TooltipContentProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./native types SheetRoot",
+    "note": "Remove handleDisableScroll from the root. It was ignored. Use the documented disableDrag option to disable dragging or configure scrolling on Sheet.ScrollView."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./native types createTokens",
+    "note": "Infer each scale from its supplied keys. Narrow a relative length before using number arithmetic, and supply a category before accessing it. Existing variables retain their value types."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native types NativeMenuComponents",
+    "note": "Implement the Image slot with source and optional ios.style or ios.lazy. Keep SF Symbol names on the Icon slot, since images no longer require a symbol alongside the image source."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native types PopoverContentTypeProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native types PopoverContentProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native types PopoverContentImplProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native types SheetProps",
+    "note": "Remove the unused handleDisableScroll option. Configure scrollEnabled on the scrolling child and use disableDrag when the sheet must stay fixed."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native types NativeSheetRendererProps",
+    "note": "Drop handleDisableScroll from renderer inputs. Read disableDrag for sheet gestures and configure scrolling on the scrolling child."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native types TooltipContentProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./native-test types SheetRoot",
+    "note": "Remove handleDisableScroll from the root. It was ignored. Use the documented disableDrag option to disable dragging or configure scrolling on Sheet.ScrollView."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./native-test types createTokens",
+    "note": "Infer each scale from its supplied keys. Narrow a relative length before using number arithmetic, and supply a category before accessing it. Existing variables retain their value types."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native-test types NativeMenuComponents",
+    "note": "Implement the Image slot with source and optional ios.style or ios.lazy. Keep SF Symbol names on the Icon slot, since images no longer require a symbol alongside the image source."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native-test types PopoverContentTypeProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native-test types PopoverContentProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native-test types PopoverContentImplProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native-test types SheetProps",
+    "note": "Remove the unused handleDisableScroll option. Configure scrollEnabled on the scrolling child and use disableDrag when the sheet must stay fixed."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native-test types NativeSheetRendererProps",
+    "note": "Drop handleDisableScroll from renderer inputs. Read disableDrag for sheet gestures and configure scrolling on the scrolling child."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native-test types TooltipContentProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./sheet types SheetRoot",
+    "note": "Remove handleDisableScroll from the root. It was ignored. Use the documented disableDrag option to disable dragging or configure scrolling on Sheet.ScrollView."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./unstyled types createTokens",
+    "note": "Infer each scale from its supplied keys. Narrow a relative length before using number arithmetic, and supply a category before accessing it. Existing variables retain their value types."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./unstyled types NativeMenuComponents",
+    "note": "Implement the Image slot with source and optional ios.style or ios.lazy. Keep SF Symbol names on the Icon slot, since images no longer require a symbol alongside the image source."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./unstyled types PopoverContentTypeProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./unstyled types PopoverContentProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./unstyled types PopoverContentImplProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./unstyled types SheetRoot",
+    "note": "Remove handleDisableScroll from the root. It was ignored. Use the documented disableDrag option to disable dragging or configure scrolling on Sheet.ScrollView."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./unstyled types SheetProps",
+    "note": "Remove the unused handleDisableScroll option. Configure scrollEnabled on the scrolling child and use disableDrag when the sheet must stay fixed."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./unstyled types NativeSheetRendererProps",
+    "note": "Drop handleDisableScroll from renderer inputs. Read disableDrag for sheet gestures and configure scrolling on the scrolling child."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./unstyled types TooltipContentProps",
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
   }
 ]

@@ -67,14 +67,14 @@ const selectNativeSizing = selectSizing((rung) => {
   const { fontSize } = rung
   // Cap the decorative inset relative to the available inline size. Two
   // unbounded xl insets and the chevron alone used to require 86px.
-  const padding = `min(${Number(rung.paddingInline) * 4}px, 15%)`
+  const padding = `min(${Number(rung.paddingInline) * 4}px, 15%)` as const
 
   return {
     ...frameSize(rung),
     fontSize,
     lineHeight: fontSize,
     paddingInlineStart: padding,
-    paddingInlineEnd: `calc(${padding} + 20px)`,
+    paddingInlineEnd: `calc(${padding} + 20px)` as const,
     backgroundPosition: `calc(100% - ${padding} - 7.75px) 50%, calc(100% - ${padding} - 3.25px) 50%`,
   }
 })
@@ -105,7 +105,7 @@ const SelectNativeMultiple = styled(SelectNative, {
     ...frameSize(rung),
     fontSize: rung.fontSize,
     lineHeight: rung.fontSize,
-    paddingInline: `min(${Number(rung.paddingInline) * 4}px, 15%)`,
+    paddingInline: `min(${Number(rung.paddingInline) * 4}px, 15%)` as const,
   })),
 })
 

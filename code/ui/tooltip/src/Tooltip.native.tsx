@@ -1,29 +1,29 @@
 import { shouldRenderNativePlatform, withStaticProperties } from '@thestralui/helpers'
-import { controlLabel, resolveControl } from '@thestralui/core'
+import { controlLabel, createStyledContext, resolveControl } from '@thestralui/core'
 import { nativeControlView, controlText } from '@thestralui/native'
-import {
-  Children,
-  cloneElement,
-  createContext,
-  Fragment,
-  isValidElement,
-  useContext,
-  type ReactNode,
-} from 'react'
+import { Children, cloneElement, Fragment, isValidElement, type ReactNode } from 'react'
 import type { TooltipProps } from './Tooltip'
 
-const Hint = createContext<{ hint: string; mode: 'default' | 'native' | 'hint' }>({
-  hint: '',
-  mode: 'default',
-})
-type Parts = { children?: ReactNode; 'aria-label'?: string; testID?: string }
+const Hint = createStyledContext<{ hint: string; mode: 'default' | 'native' | 'hint' }>(
+  {
+    hint: '',
+    mode: 'default',
+  },
+  'Tooltip__'
+)
+type Parts = {
+  scope?: string
+  children?: ReactNode
+  'aria-label'?: string
+  testID?: string
+}
 const Host = nativeControlView('Tooltip')
 
 function Content(_props: Parts) {
   return null
 }
-function Trigger({ children, 'aria-label': label, testID }: Parts) {
-  const { hint, mode } = useContext(Hint)
+function Trigger({ scope, children, 'aria-label': label, testID }: Parts) {
+  const { hint, mode } = Hint.useStyledContext(scope)
   const native = mode === 'native'
   const text = (native && hint) || label || hint
   if (process.env.NODE_ENV !== 'production' && native && !text) {
@@ -76,10 +76,14 @@ function Root(props: TooltipProps & { contentProps?: object; size?: number }) {
     Children.forEach(parts, (child) => {
       if (!isValidElement<Parts>(child)) return
       if (child.type === Fragment) read(child.props.children)
-      else if (child.type === Content) {
+      else if (
+        child.type === Content &&
+        (!child.props.scope || child.props.scope === props.scope)
+      ) {
         const text = requested && !custom ? controlLabel(child.props.children) : undefined
         customContent =
-          !text || Object.keys(child.props).some((name) => name !== 'children')
+          !text ||
+          Object.keys(child.props).some((name) => name !== 'children' && name !== 'scope')
         hint = text ?? controlText(child.props.children)
       }
     })
@@ -98,7 +102,11 @@ function Root(props: TooltipProps & { contentProps?: object; size?: number }) {
       : requested && !custom && !customContent
         ? 'native'
         : 'hint'
-  return <Hint.Provider value={{ hint, mode }}>{children}</Hint.Provider>
+  return (
+    <Hint.Provider scope={props.scope} hint={hint} mode={mode}>
+      {children}
+    </Hint.Provider>
+  )
 }
 export function TooltipGroup({ children }: Parts) {
   return <>{children}</>

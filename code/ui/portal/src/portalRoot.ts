@@ -1,4 +1,13 @@
 import { createContext, useContext } from 'react'
+import { allPortalHosts, portalListeners } from './constants'
+
+// Standalone hosts keep the public registry. Each provider with a root host
+// owns a separate namespace so mounting a second app cannot steal its items.
+export const WebPortalContext = /* @__PURE__ */ createContext({
+  allPortalHosts,
+  portalListeners,
+  rootHostName: 'root',
+})
 
 // Each native modal has its own window. Teleport resolves names globally,
 // so a second host named "root" would also capture the presenting screen.

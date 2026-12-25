@@ -36,6 +36,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `mode?` | `"wait" \| "sync" \| undefined` |
 | `onExitComplete?` | `(() => void) \| undefined` |
 | `presenceAffectsLayout?` | `boolean \| undefined` |
+| `present?` | `boolean \| undefined` |
 
 ## `@thestralui/collapsible:CollapsibleContentFrame`, `@thestralui/collapsible:CollapsibleTriggerFrame`, `@thestralui/ui:CollapsibleContentFrame`, `@thestralui/ui:CollapsibleTriggerFrame`, `thestralui:CollapsibleContentFrame`, `thestralui:CollapsibleTriggerFrame`
 

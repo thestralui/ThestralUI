@@ -105,26 +105,13 @@ Contains every component for the tooltip.
       name: 'open',
       type: 'boolean',
       required: false,
-      description: `The controlled open state of the tooltip.`,
-    },
-    {
-      name: 'defaultOpen',
-      type: 'boolean',
-      required: false,
-      description: `The open state when initially rendered.`,
+      description: `Controls web visibility. Uncontrolled tooltips start closed. Use open with onOpenChange for an initially visible web tooltip.`,
     },
     {
       name: 'onOpenChange',
       type: '(open: boolean) => void',
       required: false,
       description: `Event handler called when the open state changes.`,
-    },
-    {
-      name: 'modal',
-      type: 'boolean',
-      default: 'true',
-      required: false,
-      description: `Renders into root of app instead of inline.`,
     },
     {
       name: 'stayInFrame',
@@ -178,10 +165,10 @@ See the [Floating UI docs](https://floating-ui.com/docs/floatingdelaygroup) for 
   data={[
     {
       name: 'delay',
-      type: 'number | { open?: number; close?: number }',
+      type: 'Delay',
       default: 0,
       required: false,
-      description: `The delay to use for the group.`,
+      description: `A delay in milliseconds or an object with separate open and close delays.`,
     },
     {
       name: 'timeoutMs',

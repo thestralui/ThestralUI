@@ -22,7 +22,7 @@ import {
   getSurfaceFill,
   type SurfaceCardProps,
 } from '@thestralui/card/surface'
-import { type GetProps, styled, Theme } from '@thestralui/core'
+import { type GetProps, type GetRef, styled, Theme } from '@thestralui/core'
 import { BodyTextProvider } from '@thestralui/text/internal-runtime'
 import { YStack } from '@thestralui/stacks'
 import { forwardRef } from 'react'
@@ -53,24 +53,32 @@ export type SurfaceProps = Omit<
   native?: SurfaceCardProps['native']
 }
 
-export const Surface = forwardRef<any, SurfaceProps>(function Surface(
-  { level, rounded, native, ...props },
-  ref
-) {
-  const fill = getSurfaceFill({ ...props, native, rounded })
-  const card = native && getSurfaceCardProps({ ...props, native, rounded })
-  const frame = card ? (
-    <CardFrame {...card} ref={ref} />
-  ) : (
-    <SurfaceFrame
-      ref={ref}
-      roundedFacet={rounded}
-      {...(fill && { backgroundColor: fill })}
-      {...props}
-    />
-  )
-  if (!level || level === 1) {
-    return fill ? <BodyTextProvider surface>{frame}</BodyTextProvider> : frame
+export const Surface = forwardRef<GetRef<typeof SurfaceFrame>, SurfaceProps>(
+  function Surface({ level, rounded, native, ...props }, ref) {
+    const fill = getSurfaceFill({ ...props, native, rounded })
+    const card = native && getSurfaceCardProps({ ...props, native, rounded })
+    const frame = card ? (
+      <CardFrame {...card} ref={ref} />
+    ) : (
+      <SurfaceFrame
+        ref={ref}
+        roundedFacet={rounded}
+        // Keep the Material fill and its body together for native pixel alignment.
+        {...(fill && { backgroundColor: fill, collapsable: false })}
+        {...props}
+      />
+    )
+    const raised = level && level !== 1 ? (`level${level}` as const) : undefined
+    return (
+      <Theme name={raised} passThrough={!raised}>
+        {fill ? (
+          <BodyTextProvider surface passThrough={!!raised}>
+            {frame}
+          </BodyTextProvider>
+        ) : (
+          frame
+        )}
+      </Theme>
+    )
   }
-  return <Theme name={`level${level}` as 'level2' | 'level3' | 'level4'}>{frame}</Theme>
-})
+)

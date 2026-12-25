@@ -5,6 +5,7 @@ export function BodyTextProvider({
 }: {
   children?: ReactNode
   surface?: boolean
+  passThrough?: boolean
 }) {
   return children
 }

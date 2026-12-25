@@ -65,14 +65,17 @@ const chevronStops =
 // Text, padding and borders set the intrinsic height and let larger text reflow.
 const selectNativeSizing = selectSizing((rung) => {
   const { fontSize } = rung
-  const padding = Number(rung.paddingInline) * 4
+  // Cap the decorative inset relative to the available inline size. Two
+  // unbounded xl insets and the chevron alone used to require 86px.
+  const padding = `min(${Number(rung.paddingInline) * 4}px, 15%)` as const
 
   return {
     ...frameSize(rung),
     fontSize,
     lineHeight: fontSize,
-    paddingRight: padding + 20,
-    backgroundPosition: `calc(100% - ${padding + 7.75}px) 50%, calc(100% - ${padding + 3.25}px) 50%`,
+    paddingInlineStart: padding,
+    paddingInlineEnd: `calc(${padding} + 20px)` as const,
+    backgroundPosition: `calc(100% - ${padding} - 7.75px) 50%, calc(100% - ${padding} - 3.25px) 50%`,
   }
 })
 
@@ -84,10 +87,26 @@ const SelectNative = styled(SizableText, {
   borderWidth: 1,
   color: 'color disabled:placeholder-color',
   userSelect: 'none',
+})
+
+const SelectNativeSingle = styled(SelectNative, {
+  displayName: 'SelectNativeSingle',
   backgroundImage: `linear-gradient(45deg, ${chevronStops}), linear-gradient(-45deg, ${chevronStops})`,
   backgroundRepeat: 'no-repeat',
   backgroundSize: '5px 5px',
   ...selectNativeSizing,
+})
+
+// A multiple select is a listbox. It has no collapsed disclosure arrow.
+const SelectNativeMultiple = styled(SelectNative, {
+  displayName: 'SelectNativeMultiple',
+  backgroundImage: 'none',
+  ...selectSizing((rung) => ({
+    ...frameSize(rung),
+    fontSize: rung.fontSize,
+    lineHeight: rung.fontSize,
+    paddingInline: `min(${Number(rung.paddingInline) * 4}px, 15%)` as const,
+  })),
 })
 
 const selectRow = {
@@ -123,7 +142,7 @@ export const SelectIcon = styled(SelectBehavior.Icon, {
   context: SelectContext,
   displayName: 'SelectIcon',
   ...(isWeb && { lineHeight: 1 }),
-  marginLeft: 'auto',
+  marginInlineStart: 'auto',
   children: downChevron,
 })
 
@@ -172,7 +191,7 @@ export const SelectItemIndicator = styled(SelectBehavior.ItemIndicator, {
   displayName: 'SelectItemIndicator',
   alignItems: 'center',
   justifyContent: 'center',
-  marginLeft: 'auto',
+  marginInlineStart: 'auto',
   children: <ControlSymbol name="check" size={14} />,
 })
 
@@ -231,7 +250,9 @@ export function SelectRoot<
   Multiple extends boolean | undefined = false,
 >({ size = true, ...props }: SelectRootProps<Value, Multiple>) {
   return (
-    <SelectNativeComponentContext.Provider value={SelectNative}>
+    <SelectNativeComponentContext.Provider
+      value={props.multiple ? SelectNativeMultiple : SelectNativeSingle}
+    >
       <SelectContext.Provider size={size}>
         <SelectBehavior.Root<Value, Multiple> size={size} {...props} />
       </SelectContext.Provider>

@@ -23,7 +23,7 @@ package: card
 
 ## Installation
 
-Card is already installed in `thestralui`, or you can install it independently:
+Import `Card` from `thestralui` for the themed background and shared `size` prop. The standalone `@thestralui/card` package supplies the structural parts without that sizing recipe.
 
 ```bash
 npm install @thestralui/card
@@ -32,10 +32,10 @@ npm install @thestralui/card
 ## Anatomy
 
 ```tsx
-import { Card } from 'thestralui' // or '@thestralui/card'
+import { Card } from 'thestralui'
 
 export default () => (
-  <Card>
+  <Card size="md">
     <Card.Header />
     <Card.Footer />
     {/* any other components */}
@@ -96,12 +96,6 @@ Frame of the card, extends [YStack](/docs/components/stacks), adding:
       required: false,
       description: `Drives the frame's border radius and the Header/Footer padding, and is published to the parts through context.`,
     },
-    {
-      name: 'unstyled',
-      required: false,
-      type: `boolean`,
-      description: `Removes all default ThestralUI styles.`,
-    },
   ]}
 />
 
@@ -126,12 +120,6 @@ Extends [YStack](/docs/components/stacks), adding:
       required: false,
       type: 'MouseEventHandler<HTMLDivElement>',
       description: 'Runs when the pointer leaves the component.',
-    },
-    {
-      name: 'unstyled',
-      required: false,
-      type: `boolean`,
-      description: `Removes all default ThestralUI styles.`,
     },
   ]}
 />
@@ -158,12 +146,6 @@ Extends [YStack](/docs/components/stacks), adding:
       type: 'MouseEventHandler<HTMLDivElement>',
       description: 'Runs when the pointer leaves the component.',
     },
-    {
-      name: 'unstyled',
-      required: false,
-      type: `boolean`,
-      description: `Removes all default ThestralUI styles.`,
-    },
   ]}
 />
 
@@ -171,29 +153,4 @@ Extends [YStack](/docs/components/stacks), adding:
 
 Extends [YStack](/docs/components/stacks), set to `position="absolute"` and `inset={0}` with `zIndex` below Header/Footer.
 
-<PropsTable
-  data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
-    {
-      name: 'unstyled',
-      required: false,
-      type: `boolean`,
-      description: `Removes all default ThestralUI styles.`,
-    },
-  ]}
-/>
+The background uses `pointerEvents="none"`. Attach hover and press handlers to `Card` or an interactive child.

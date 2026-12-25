@@ -1,4 +1,5 @@
 import {
+  createStyledHOC,
   resolveNativeRadii,
   styled,
   useComposedRefs,
@@ -163,14 +164,23 @@ export function materialFrame(
       </Host>
     )
   }
-  return styled(
+  const Frame = styled(
     View as ComponentType<MaterialProps>,
-    { displayName: 'Glass', render: <Surface /> },
+    { displayName: 'Glass' },
     {
       ownsNativeRadius: true,
       ...(liquid && { ownsNativePress: 'isInteractive' }),
       inlineProps: new Set([...inlineProps, 'minimumTitleInset', 'renderInsetTitle']),
     }
+  )
+  // The material, radius and native press behavior all belong to this
+  // surface. Keep the render slot internal even for animated frames.
+  return createStyledHOC(
+    Frame,
+    (props, ref) => (
+      <Frame {...props} ref={ref as React.Ref<ThestralUIElement>} render={<Surface />} />
+    ),
+    { disableTheme: true }
   )
 }
 

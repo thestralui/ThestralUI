@@ -8,6 +8,9 @@
  * reconnecting the regular root barrel.
  */
 import type { FunctionComponent } from 'react'
+import { styleNonce } from './helpers/insertStyleRule'
+
+export const getStyleNonce = (): string => styleNonce
 import { stylePropsUnitless } from '@thestralui/helpers'
 import type { TagName } from '@thestralui/dom'
 import { createComponent } from './createComponent'

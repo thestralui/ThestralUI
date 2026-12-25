@@ -32,6 +32,7 @@ export const conditionWrappers = 5
 const conditionAtoms = 6
 const conditionRanks = 7
 
+export const conditionExitFlag = 8
 export const conditionResolvedFlag = 16
 export const conditionPlatformPseudoFlag = 32
 
@@ -189,7 +190,7 @@ function resolveConditionModifier(
     } else if (rank === 6) {
       condition[conditionValue] |= 4
     } else if (rank === 7) {
-      condition[conditionValue] |= 8
+      condition[conditionValue] |= conditionExitFlag
     }
     if (buildCSS) {
       condition[conditionSelector] +=

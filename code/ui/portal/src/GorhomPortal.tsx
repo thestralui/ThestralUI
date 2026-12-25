@@ -4,6 +4,7 @@
 
 import { getPortal, NativePortalHost, NativePortalProvider } from '@thestralui/native'
 import { startTransition } from '@thestralui/start-transition'
+import { StackZIndexRoot } from '@thestralui/z-index-stack'
 import type { ReactNode } from 'react'
 import React, {
   createContext,
@@ -13,8 +14,7 @@ import React, {
   useMemo,
   useState,
 } from 'react'
-import { allPortalHosts, portalListeners } from './constants'
-import { PortalRootContext, usePortalHostName } from './portalRoot'
+import { PortalRootContext, usePortalHostName, WebPortalContext } from './portalRoot'
 
 interface PortalType {
   name: string
@@ -196,7 +196,7 @@ const PortalProviderComponent = ({
 
   const portalState = getPortal().state
 
-  const content = (
+  const body = (
     <PortalDispatchContext.Provider value={transitionDispatch}>
       <PortalStateContext.Provider value={state}>
         {children}
@@ -204,6 +204,12 @@ const PortalProviderComponent = ({
       </PortalStateContext.Provider>
     </PortalDispatchContext.Provider>
   )
+
+  const content = shouldAddRootHost ? <StackZIndexRoot>{body}</StackZIndexRoot> : body
+
+  if (process.env.THESTRALUI_TARGET === 'web' && shouldAddRootHost) {
+    return <WebPortalProvider rootHostName={rootHostName}>{content}</WebPortalProvider>
+  }
 
   // The native host registry is global. Shadow the default destination
   // inside each OS window without replacing the app's Teleport provider.
@@ -222,6 +228,23 @@ const PortalProviderComponent = ({
   }
 
   return scoped
+}
+
+function WebPortalProvider({
+  rootHostName,
+  children,
+}: Required<Pick<PortalProviderProps, 'rootHostName' | 'children'>>) {
+  const registry = useMemo(
+    () => ({
+      allPortalHosts: new Map<string, HTMLElement>(),
+      portalListeners: Object.create(null),
+      rootHostName,
+    }),
+    [rootHostName]
+  )
+  return (
+    <WebPortalContext.Provider value={registry}>{children}</WebPortalContext.Provider>
+  )
 }
 
 export const PortalProvider = memo(PortalProviderComponent)
@@ -261,6 +284,7 @@ export const PortalHost = memo(function PortalHost(props: PortalHostProps) {
 })
 
 function PortalHostWeb(props: PortalHostProps) {
+  const { allPortalHosts, portalListeners } = useContext(WebPortalContext)
   const hostRef = useCallback(
     (node: HTMLDivElement | null) => {
       if (!node) return
@@ -272,7 +296,7 @@ function PortalHostWeb(props: PortalHostProps) {
         portalListeners[props.name]?.forEach((listener) => listener(null))
       }
     },
-    [props.name]
+    [props.name, allPortalHosts, portalListeners]
   )
   return <div style={{ display: 'contents' }} ref={hostRef} />
 }

@@ -1,14 +1,10 @@
+import { cache } from 'react'
+import type { GetCSSState } from './createDesignSystem'
 import { StyleObjectIdentifier, StyleObjectRules } from '@thestralui/helpers'
 import { createVariable } from '../createVariable'
 import { formatDiagnostic } from './formatDiagnostic'
 import { setAuthoredThemeScheme, themeSchemeSelectorPrefix } from './themes'
-import type {
-  DedupedTheme,
-  DedupedThemes,
-  RulesToInsert,
-  ThemeParsed,
-  TokensParsed,
-} from '../types'
+import type { DedupedThemes, RulesToInsert, ThemeParsed, TokensParsed } from '../types'
 
 const isProd = process.env.NODE_ENV === 'production'
 
@@ -17,19 +13,109 @@ const isProd = process.env.NODE_ENV === 'production'
 const scannedCache = new WeakMap<CSSStyleSheet, string>()
 const totalSelectorsInserted: Record<string, number> = Object.create(null)
 const allSelectors: Record<string, string> = {}
-const ruleSets: Record<string, [text: string, rules: string[]]> = {}
+type RuleStore = {
+  rules: Record<string, [text: string, rules: string[]]>
+  sorted?: string[]
+  cursors?: WeakMap<GetCSSState, GetCSSState>
+  owner?: number
+}
+const createStore = (): RuleStore => ({ rules: Object.create(null) })
+const persistent = createStore()
+const server =
+  process.env.THESTRALUI_TARGET === 'web' &&
+  typeof document === 'undefined' &&
+  (!process.env.IS_STATIC || process.env.IS_STATIC === 'false')
+const createRequest = (): RuleStore => ({ ...createStore(), cursors: new WeakMap() })
+const requestStore = server ? cache(createRequest) : undefined
+const asyncHooks =
+  server && typeof process !== 'undefined'
+    ? process.getBuiltinModule?.('node:async_hooks')
+    : undefined
+const requests = asyncHooks && new asyncHooks.AsyncLocalStorage<RuleStore>()
+let synchronousRequest: RuleStore | undefined
+
+/**
+ * Run one server render and all its CSS extractions together. Classic React
+ * DOM streams schedule work in child tasks, so establish the request before
+ * calling the renderer. Asynchronous callbacks require Node async context.
+ */
+export function withCSSRequest<T>(render: () => T): T {
+  if (!server) return render()
+  if (requests) return requests.run(createRequest(), render)
+  const previous = synchronousRequest
+  synchronousRequest = createRequest()
+  try {
+    return render()
+  } finally {
+    synchronousRequest = previous
+  }
+}
+
+function currentRequest(write = false) {
+  const local = (requests && requests.getStore()) || synchronousRequest
+  if (local?.cursors) return local
+  if (!requestStore) return
+  if (local && (!write || (asyncHooks && local.owner === asyncHooks.executionAsyncId())))
+    return local
+  // React.cache returns a fresh result on each call outside a request.
+  const fromReact = requestStore()
+  return fromReact === requestStore() ? fromReact : undefined
+}
+
+export function getCSSState(session: GetCSSState): GetCSSState {
+  if (!server) return session
+  const cursors = currentRequest()?.cursors
+  // Unscoped callers must not consume another response's cursor.
+  if (!cursors) return { static: null }
+  let state = cursors.get(session)
+  if (!state) {
+    state = { static: null }
+    cursors.set(session, state)
+  }
+  return state
+}
+
+// Legacy synchronous renderers can extract immediately without a wrapper.
+// Never keep their abandoned rules in a process-wide stylesheet.
+let transient: RuleStore | undefined
+function ruleStore(write = false) {
+  if (!server) return persistent
+  const request = currentRequest(write)
+  if (request) return request
+  if (requests && asyncHooks) {
+    if (!write) return persistent
+    // A child render can inherit a startup buffer. Fork on its first write
+    // and release implicit buffers after this turn, even on a long-lived host.
+    const local = createStore()
+    local.owner = asyncHooks.executionAsyncId()
+    requests.enterWith(local)
+    setTimeout(() => {
+      local.rules = Object.create(null)
+      local.sorted = undefined
+      local.owner = undefined
+    }, 0)
+    return local
+  }
+  if (!transient) {
+    transient = createStore()
+    queueMicrotask(() => {
+      transient = undefined
+    })
+  }
+  return transient
+}
 
 export const getAllSelectors = () => allSelectors
-export const getRulesForIdentifier = (identifier: string) => ruleSets[identifier]?.[1]
+export const getRulesForIdentifier = (identifier: string) =>
+  ruleStore().rules[identifier]?.[1]
 
-// Keep a stable SSR snapshot until a rule changes.
-let sortedRules: string[] | undefined
-export const getAllRules = () =>
-  process.env.THESTRALUI_RUNTIME === 'island'
-    ? []
-    : (sortedRules ??= Object.keys(ruleSets)
-        .sort()
-        .map((key) => ruleSets[key][0]))
+export function getAllRules() {
+  if (process.env.THESTRALUI_RUNTIME === 'island') return []
+  const store = ruleStore()
+  return (store.sorted ??= Object.keys(store.rules)
+    .sort()
+    .map((key) => store.rules[key][0]))
+}
 
 export function wrapStyleRules(css: string): string {
   const layer = process.env.THESTRALUI_CSS_LAYER
@@ -55,11 +141,17 @@ export function scanAllSheets(
   // runtime components still emit styles alongside the config CSS artifact.
   // an island only scans when rebuilding empty client themes from that artifact
   if (process.env.THESTRALUI_RUNTIME !== 'island' || collectThemes) {
-    if (!isProd && process.env.NODE_ENV === 'test') return
     if (process.env.THESTRALUI_TARGET !== 'web') return
     if (typeof document === 'undefined') return
 
-    let themes: DedupedThemes | undefined
+    const palettes = new Map<string, PaletteDeclarations>()
+    let first: string | undefined
+    // A new scan may follow a CSS swap, or a different token configuration.
+    rootComputedStyle = null
+    colorVarToVal = {}
+    for (const token of Object.values(tokens?.color ?? {})) {
+      colorVarToVal[token.name] = token.val
+    }
 
     const sheets = document.styleSheets || []
     const prev = lastScannedSheets
@@ -67,9 +159,27 @@ export function scanAllSheets(
 
     for (const sheet of current) {
       if (sheet) {
-        const out = updateSheetStyles(sheet, false, collectThemes, tokens)
-        if (out) {
-          themes = out
+        const out = updateSheetStyles(sheet, false, collectThemes)
+        for (const { names, values, metadata, scheme } of out ?? []) {
+          if (metadata.first) first = metadata.first
+          for (const name of names) {
+            let target = palettes.get(name)
+            if (!target) {
+              target = { values: Object.create(null), metadata: {} }
+              palettes.set(name, target)
+            }
+            // A bundler may split metadata and declarations across rules or
+            // stylesheets. Cascade by CSS name before restoring authored keys.
+            Object.assign(target.values, values)
+            if (metadata.keys)
+              Object.assign((target.metadata.keys ??= Object.create(null)), metadata.keys)
+            if (metadata.numbers)
+              Object.assign(
+                (target.metadata.numbers ??= Object.create(null)),
+                metadata.numbers
+              )
+            if (scheme) target.scheme = scheme
+          }
         }
       }
     }
@@ -84,6 +194,33 @@ export function scanAllSheets(
       }
     }
 
+    if (!palettes.size) return
+    first ??= 'light'
+    const themes: DedupedThemes = []
+    for (const [name, { values, metadata, scheme }] of palettes) {
+      const theme = Object.create(null) as ThemeParsed
+      for (const key in tokens?.color) {
+        theme[key] = createVariable({ key, name: key, val: tokens.color[key].val }) as any
+      }
+      for (const cssName in values) {
+        const authored = metadata.keys?.[cssName]
+        const key = typeof authored === 'string' ? authored : cssName
+        const value = values[cssName]
+        const numeric = metadata.numbers?.[cssName]
+        // Use the winning declaration for numeric overrides. Keep the encoded
+        // number as a fallback for unresolved generated variable references.
+        let val: string | number = value
+        if (typeof numeric === 'number') {
+          if (value !== '' && Number.isFinite(Number(value))) val = Number(value)
+          else if (value.startsWith('var(')) val = numeric
+        }
+        theme[key] = createVariable({ key, name: cssName, val }, true) as any
+      }
+      if (scheme) setAuthoredThemeScheme(theme, scheme)
+      const entry = { names: [name], theme }
+      if (name === first) themes.unshift(entry)
+      else themes.push(entry)
+    }
     return themes
   }
 }
@@ -95,9 +232,8 @@ const bailAfter = /* @__PURE__ */ Number(
 function updateSheetStyles(
   sheet: CSSStyleSheet,
   remove = false,
-  collectThemes = false,
-  tokens?: TokensParsed
-): DedupedThemes | undefined {
+  collectThemes = false
+): HydratedTheme[] | undefined {
   // avoid errors on cross origin sheets
   // https://stackoverflow.com/questions/49993633/uncaught-domexception-failed-to-read-the-cssrules-property
   let rules: CSSRule[]
@@ -117,7 +253,7 @@ function updateSheetStyles(
 
   if (!remove) {
     // avoid re-scanning
-    if (lastScanned === cacheKey) {
+    if (!collectThemes && lastScanned === cacheKey) {
       return
     }
   }
@@ -125,12 +261,7 @@ function updateSheetStyles(
   const len = rules.length
   let fails = 0
 
-  let dedupedThemes: DedupedThemes | undefined
-
-  // because end-users can add their own css like .t_dark { --something: #000 }
-  // and this actually entirely breaks scanning, we need to ensure we can handle multiple
-  // themes, so track that here. also, css processing utils could cause this too
-  const nameToTheme: Record<string, ThemeParsed> = {}
+  let dedupedThemes: HydratedTheme[] | undefined
 
   for (let i = 0; i < len; i++) {
     const rule = rules[i]
@@ -143,26 +274,18 @@ function updateSheetStyles(
       fails = 0
     } else {
       fails++
-      if (fails > bailAfter) {
+      if (!collectThemes && fails > bailAfter) {
         // conservatively bail out of non-thestralui sheets
         return
       }
       continue
     }
 
-    const [identifier, cssRule, isTheme] = response
+    const [, cssRule, isTheme] = response
 
     if (isTheme) {
-      const deduped = addThemesFromCSS(cssRule, tokens)
+      const deduped = addThemesFromCSS(cssRule)
       if (deduped) {
-        for (const name of deduped.names) {
-          if (nameToTheme[name]) {
-            Object.apply(nameToTheme[name], deduped.theme as any)
-            deduped.names = deduped.names.filter((x) => x !== name)
-          } else {
-            nameToTheme[name] = deduped.theme
-          }
-        }
         dedupedThemes ||= []
         dedupedThemes.push(deduped)
       }
@@ -193,65 +316,49 @@ function flattenCSSRules(rules: CSSRuleList, output: CSSRule[] = []): CSSRule[] 
 let colorVarToVal: Record<string, string>
 let rootComputedStyle: CSSStyleDeclaration | null = null
 
-function addThemesFromCSS(cssStyleRule: CSSStyleRule, tokens?: TokensParsed) {
+type PaletteDeclarations = {
+  values: Record<string, string>
+  scheme?: 'light' | 'dark'
+  metadata: {
+    first?: string
+    keys?: Record<string, string>
+    numbers?: Record<string, number>
+  }
+}
+type HydratedTheme = PaletteDeclarations & { names: string[] }
+
+function addThemesFromCSS(cssStyleRule: CSSStyleRule): HydratedTheme | undefined {
   const selectors = cssStyleRule.selectorText.split(',')
-  if (!selectors.length) return
-
-  if (tokens?.color && !colorVarToVal) {
-    colorVarToVal = {}
-    for (const key in tokens.color) {
-      const token = tokens.color[key]
-      if (token) {
-        colorVarToVal[token.name] = token.val
-      }
+  const style = cssStyleRule.style
+  const values: Record<string, string> = Object.create(null)
+  let metadata: PaletteDeclarations['metadata'] = {}
+  let scheme: PaletteDeclarations['scheme']
+  const encoded = style.getPropertyValue('--_tm_meta').trim()
+  if (encoded) {
+    try {
+      metadata = JSON.parse(decodeURIComponent(encoded.slice(1, -1))) ?? {}
+    } catch {
+      // An older stylesheet can still be read by its CSS names.
     }
   }
-
-  // Read the rule's own declarations. Nested preference queries hold overrides.
-  const rules = cssStyleRule.style.cssText.split(';')
-
-  // get theme object parsed. color token aliases no theme overrides live in a
-  // shared root rule, so every theme starts from the token defaults
-  const values: ThemeParsed = {}
-  for (const key in tokens?.color) {
-    values[key] = createVariable(
-      { key, name: key, val: tokens.color[key].val },
-      true
-    ) as any
-  }
-  // build values first
-  for (const rule of rules) {
-    const sepI = rule.indexOf(':')
-    if (sepI === -1) continue
-    const varIndex = rule.indexOf('--')
-    let key = rule.slice(varIndex === -1 ? 0 : varIndex + 2, sepI)
-    if (process.env.THESTRALUI_CSS_VARIABLE_PREFIX) {
-      key = key.replace(process.env.THESTRALUI_CSS_VARIABLE_PREFIX, '')
+  const prefix = '--' + (process.env.THESTRALUI_CSS_VARIABLE_PREFIX || '')
+  for (let index = 0; index < style.length; index++) {
+    const property = style.item(index)
+    if (!property.startsWith(prefix) || property === '--_tm_meta') continue
+    const name = property.slice(prefix.length)
+    let value = style.getPropertyValue(property).trim()
+    const alias = /^var\(--([^,)]+)\)$/.exec(value)?.[1]
+    if (
+      alias &&
+      typeof document !== 'undefined' &&
+      typeof getComputedStyle === 'function'
+    ) {
+      rootComputedStyle ||= getComputedStyle(document.documentElement)
+      value =
+        colorVarToVal[alias] ??
+        (rootComputedStyle.getPropertyValue('--' + alias).trim() || value)
     }
-    const val = rule.slice(sepI + 2)
-    let value: string
-    if (val[0] === 'v' && val.startsWith('var(')) {
-      // var()
-      const varName = val.slice(6, -1)
-      const tokenVal = colorVarToVal?.[varName]
-      // either hydrate it from tokens directly or from computed style on body if no token
-      if (tokenVal) {
-        value = tokenVal
-      } else {
-        rootComputedStyle ||= getComputedStyle(document.body)
-        value = rootComputedStyle.getPropertyValue('--' + varName)
-      }
-    } else {
-      value = val
-    }
-    values[key] = createVariable(
-      {
-        key,
-        name: key,
-        val: value,
-      },
-      true
-    ) as any
+    values[name] = value
   }
 
   const names = new Set<string>()
@@ -260,8 +367,8 @@ function addThemesFromCSS(cssStyleRule: CSSStyleRule, tokens?: TokensParsed) {
   for (const selector of selectors) {
     const marker = selector.trim()
     if (marker.startsWith(themeSchemeSelectorPrefix)) {
-      const scheme = marker.slice(themeSchemeSelectorPrefix.length)
-      if (scheme === 'light' || scheme === 'dark') setAuthoredThemeScheme(values, scheme)
+      const authored = marker.slice(themeSchemeSelectorPrefix.length)
+      if (authored === 'light' || authored === 'dark') scheme = authored
       continue
     }
     const themeName = getThemeNameFromSelector(selector)
@@ -273,8 +380,10 @@ function addThemesFromCSS(cssStyleRule: CSSStyleRule, tokens?: TokensParsed) {
 
   return {
     names: [...names],
-    theme: values,
-  } satisfies DedupedTheme
+    values,
+    metadata,
+    scheme,
+  }
 }
 
 export function getThemeNameFromSelector(selector: string): string | undefined {
@@ -285,11 +394,14 @@ export function getThemeNameFromSelector(selector: string): string | undefined {
   // A selector may qualify the class for specificity, for example
   // `.t_light_blue:not(#t_theme_full_name)`. Only the class identifier is a
   // theme name; retaining the pseudo-class would double the client theme set.
-  const name = selector.slice(lastThemeSelectorIndex + 3).match(/^[\w-]+/)?.[0]
+  const name = selector
+    .slice(lastThemeSelectorIndex + 3)
+    .match(/^[\w\u0080-\uFFFF-]+/)?.[0]
   if (!name) return
 
-  const schemeChar = selector[lastThemeSelectorIndex - 5]
-  const scheme = schemeChar === 'd' ? 'dark' : schemeChar === 'i' ? 'light' : ''
+  const scheme = /\.t_(dark|light)\s+$/.exec(
+    selector.slice(0, lastThemeSelectorIndex)
+  )?.[1]
   const themeName = scheme && scheme !== name ? `${scheme}_${name}` : name
   if (themeName === 'light_dark' || themeName === 'dark_light') return
   return themeName
@@ -304,8 +416,7 @@ function getThestralUISelector(
   if (rule instanceof CSSStyleRule) {
     const text = rule.selectorText
 
-    // only matches t_ starting selector chains
-    if (text[0] === ':' && text[1] === 'r' && thestraluiSelectorRegex.test(text)) {
+    if (thestraluiSelectorRegex.test(text)) {
       const id = getIdentifierFromThestralUISelector(
         // next.js minifies it so its in front
         text.replace(thestraluiSelectorRegex, '')
@@ -339,8 +450,9 @@ export function stopAccumulatingRules() {
 
 export function updateRules(identifier: string, rules: string[]) {
   if (process.env.THESTRALUI_RUNTIME !== 'island' && !mountedProviders) {
-    ruleSets[identifier] = [rules.join(' '), rules]
-    sortedRules = undefined
+    const store = ruleStore(true)
+    store.rules[identifier] = [rules.join(' '), rules]
+    store.sorted = undefined
   }
   return true
 }

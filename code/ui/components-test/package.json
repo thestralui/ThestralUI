@@ -7,7 +7,7 @@
   "sideEffects": false,
   "module": "dist/esm",
   "scripts": {
-    "check:types": "tsc --noEmit --pretty false -p tsconfig.json --tsBuildInfoFile ./dist/fixtures.tsbuildinfo",
+    "check:types": "tsc --noEmit --pretty false -p tsconfig.json --tsBuildInfoFile ./dist/fixtures.tsbuildinfo && tsc -p contracts/tsconfig.json && tsc -p contracts/mobile/tsconfig.json",
     "test:integrity": "DISABLE_REACT_NATIVE=1 TEST_ENVIRONMENT=jsdom THESTRALUI_TARGET=web vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts RendererIntegrity.web.test.tsx",
     "test:web": "DISABLE_REACT_NATIVE=1 TEST_ENVIRONMENT=jsdom THESTRALUI_TARGET=web vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts *.web.test.tsx",
     "test:native-glass": "THESTRALUI_TARGET=native vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts Glass.native.test.tsx GlassButton.native.test.tsx",

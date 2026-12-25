@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, test } from 'vitest'
 import { createThestralUI } from '../createThestralUI'
+import { scanAllSheets } from './insertStyleRule'
 import { getAuthoredThemeScheme } from './themes'
 
 const schemeKey = Symbol.for('thestralui.theme.scheme')
@@ -16,6 +17,37 @@ afterEach(() => {
   process.env.NODE_ENV = originalEnv
   process.env.THESTRALUI_TARGET = originalTarget
   document.head.innerHTML = ''
+})
+
+test('split palette overrides keep authored names and numeric types across stylesheets', () => {
+  process.env.THESTRALUI_TARGET = 'web'
+  const key = 'theme key with spaces and a very long name that must be hashed'
+  const server = createThestralUI({
+    tokens: { color: {} },
+    themes: { light: { [key]: 7 }, dark: { [key]: 9 } },
+  })
+  const cssName = server.themes.light[key].name
+  const original = document.createElement('style')
+  original.textContent = server.getCSS()
+  const override = document.createElement('style')
+  override.textContent = `.tm_xxt, :root .t_light { --${cssName}: 12 }`
+  document.head.append(original, override)
+
+  const palettes = scanAllSheets(true)!
+  const light = palettes.find(({ names }) => names.includes('light'))!.theme
+  const dark = palettes.find(({ names }) => names.includes('dark'))!.theme
+  expect(light[key].val).toBe(12)
+  expect(light[key].name).toBe(cssName)
+  expect(light[cssName]).toBeUndefined()
+  expect(dark[key].val).toBe(9)
+
+  // An optimizer can also put the declaration in a block before its metadata.
+  original.textContent = `.tm_xxt, :root .t_light { --${cssName}: 7 }`
+  const metadata = encodeURIComponent(
+    JSON.stringify({ keys: { [cssName]: key }, numbers: { [cssName]: 7 } })
+  )
+  override.textContent = `.tm_xxt, :root .t_light { --_tm_meta: "${metadata}" }`
+  expect(scanAllSheets(true)?.[0].theme[key].val).toBe(7)
 })
 
 test('themes rebuilt from the generated css keep the scheme each theme was authored with', () => {

@@ -265,7 +265,7 @@ Contains the field state and validation behavior. It accepts
       name: 'invalid',
       type: 'boolean',
       default: 'false',
-      description: `Marks the field invalid without running its validator. Useful for errors known before validation runs.`,
+      description: `Forces the reported state to invalid. Explicit validation still runs the validator. Omit validate while an external error should suppress validation.`,
     },
     {
       name: 'validate',

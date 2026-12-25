@@ -63,10 +63,11 @@ export function addFont(props: {
         language = 'default',
       } = fontDeclaration[fontFamilyNameIn]
       const fontSelector = `.font_${name}`
-      const langSelector = `:root .t_lang-${name}-${language} ${fontSelector}`
-      const selectors =
-        language === 'default' ? ` ${fontSelector}, ${langSelector}` : langSelector
-      const cssRuleSets = declarationsToRuleSet(declarations, selectors)
+      const base =
+        language === 'default'
+          ? declarationsToRuleSet(declarations, ` ${fontSelector}`)
+          : ''
+      const cssRuleSets = `${base}@scope (.t_lang-${name}-${language}) { :scope ${fontSelector} {${declarations.join(';')}} }`
 
       const id = `t_font_style_${fontFamilyNameIn}`
       const existing = document.querySelector(`#${id}`)

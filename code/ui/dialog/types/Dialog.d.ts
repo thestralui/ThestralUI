@@ -171,7 +171,7 @@ declare const DialogWarningProvider: (props: {
 } & {
     children: React.ReactNode;
 }) => React.JSX.Element;
-declare const Dialog: import("@thestralui/helpers").Combined<import("@thestralui/compose-refs").RefComponent<ThestralUIElement, DialogProps>, {
+declare const Dialog: import("@thestralui/helpers").Combined<(props: DialogProps) => React.JSX.Element, {
     Trigger: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & {
         scope?: DialogScopes;
     }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope">, import("@thestralui/core").StaticConfigPublic>;

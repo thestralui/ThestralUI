@@ -6,7 +6,7 @@
  * Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)
  */
 
-import { View, normalizeColor } from '@thestralui/core'
+import { html, View, normalizeColor, isWeb } from '@thestralui/core'
 import * as React from 'react'
 import { platformGradient } from './platformGradient'
 
@@ -20,37 +20,24 @@ export type LinearGradientProps = Omit<
   'start' | 'end'
 > & {
   colors: readonly string[]
+  initialWidth?: number
+  initialHeight?: number
   locations?: readonly number[] | null
   start?: LinearGradientPoint | null
   end?: LinearGradientPoint | null
 }
 
-// CSS and React Native background images remain the fallback for hosts
-// without an endpoint-based brush.
-const GradientView = View as React.ComponentType<any>
-
-// check if start/end points require dimension-aware angle calculation
-function needsDimensionAwareAngle(
-  start?: NativeLinearGradientPoint | null,
-  end?: NativeLinearGradientPoint | null
-): boolean {
-  // default is top-to-bottom: start [0.5, 0] to end [0.5, 1]
-  // for this case (and any case where x values are equal), width doesn't matter
-  // we only need onLayout when x values differ AND could create non-standard angles
-  if (!start && !end) return false
-
-  const startX = start?.[0] ?? 0.5
-  const endX = end?.[0] ?? 0.5
-
-  // if x coordinates are different, angle depends on aspect ratio
-  return startX !== endX
-}
+// The absolutely positioned fill can live inside an inline gradient on the
+// web. Use a phrasing host there and View for the native drawing layer.
+const GradientView = (isWeb ? html.span : View) as React.ComponentType<any>
 
 export function LinearGradient({
   colors,
   locations,
   start,
   end,
+  initialWidth,
+  initialHeight,
   ...props
 }: LinearGradientProps) {
   const normalizedStart = start
@@ -60,15 +47,11 @@ export function LinearGradient({
     : undefined
   const normalizedEnd = end ? (Array.isArray(end) ? end : [end.x, end.y]) : undefined
 
-  const needsLayout = needsDimensionAwareAngle(
-    normalizedStart as NativeLinearGradientPoint,
-    normalizedEnd as NativeLinearGradientPoint
-  )
-
-  const [{ height, width }, setLayout] = React.useState({
-    height: 1,
-    width: 1,
-  })
+  // Keep measuring even during an axis-aligned phase. A later diagonal
+  // can reuse the same host without receiving another layout event.
+  const [layout, setLayout] = React.useState<{ width: number; height: number }>()
+  const height = layout?.height || initialHeight || 1
+  const width = layout?.width || initialWidth || 1
 
   const linearGradientBackgroundImage = React.useMemo(() => {
     return getLinearGradientBackgroundImage(
@@ -84,21 +67,20 @@ export function LinearGradient({
   const brush = platformGradient(props, colors, locations, normalizedStart, normalizedEnd)
   if (brush) return brush
 
-  // if we don't need dimension-aware angles, skip the onLayout overhead
-  if (!needsLayout) {
-    return <GradientView {...props} backgroundImage={linearGradientBackgroundImage} />
-  }
-
   return (
     <GradientView
       {...props}
-      backgroundImage={linearGradientBackgroundImage}
+      {...(isWeb
+        ? {
+            style: [props.style, { backgroundImage: linearGradientBackgroundImage }],
+          }
+        : { backgroundImage: linearGradientBackgroundImage })}
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout
 
         setLayout((oldLayout) => {
           // don't set new layout state unless the layout has actually changed
-          if (width !== oldLayout.width || height !== oldLayout.height) {
+          if (width !== oldLayout?.width || height !== oldLayout?.height) {
             return { height, width }
           }
 

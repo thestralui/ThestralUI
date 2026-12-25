@@ -75,10 +75,15 @@ const TooltipContent = createStyledHOC(
         borderRadius="2"
         {...(zIndexFromContext !== undefined && { zIndex: zIndexFromContext })}
         {...props}
-        {...((preventAnimation || isInstant) && {
-          transition: null,
-          'data-instant': '',
-        })}
+        {...(preventAnimation &&
+          (isInstant
+            ? { transition: null, 'data-instant': '' }
+            : props.transition && {
+                transition:
+                  typeof props.transition === 'object'
+                    ? { ...props.transition, exit: 'none' }
+                    : { enter: props.transition, exit: 'none' },
+              }))}
         ref={ref}
       />
     )
@@ -134,12 +139,12 @@ const TooltipZIndexContext = React.createContext<number | undefined>(undefined)
 
 export const TooltipGroup = ({
   children,
-  delay,
+  delay = 0,
   preventAnimation = false,
   timeoutMs,
 }: {
   children?: any
-  delay: Delay
+  delay?: Delay
   preventAnimation?: boolean
   timeoutMs?: number
 }) => {
@@ -161,11 +166,7 @@ export const closeOpenTooltips = () => {
   setOpens.forEach((x) => x(false))
 }
 
-const TooltipComponent = createRefComponent(function Tooltip(
-  props: TooltipProps,
-  // no real ref here but React complaining need to see why see SandboxCustomStyledAnimatedTooltip.ts
-  ref
-) {
+function TooltipComponent(props: TooltipProps) {
   // hooks inside useFloatingFn confuse the React Compiler
   'use no memo'
 
@@ -201,11 +202,7 @@ const TooltipComponent = createRefComponent(function Tooltip(
 
   const [isInstant, setIsInstant] = React.useState(false)
 
-  React.useEffect(() => {
-    if (!open) {
-      setIsInstant(false)
-    }
-  }, [open])
+  if (!open && isInstant) setIsInstant(false)
 
   const onOpenChange = useEvent((openVal: boolean) => {
     if (openVal) {
@@ -294,7 +291,7 @@ const TooltipComponent = createRefComponent(function Tooltip(
   }
 
   return wrappedContent
-})
+}
 
 const TooltipTrigger = createRefComponent(function TooltipTrigger(
   props: ScopedProps<PopoverTriggerProps>,

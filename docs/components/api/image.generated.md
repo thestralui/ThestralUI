@@ -284,6 +284,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `spellCheck?` | `Booleanish \| undefined` |
 | `src?` | `string \| number \| undefined` |
 | `srcSet?` | `string \| undefined` |
+| `style?` | `false \| void \| "" \| ViewStyle \| StylePiece \| CSSProperties \| (CSSProperties & ViewStyle) \| RegisteredStyle<LooseCombinedObjects<CSSProperties, ViewStyle>> \| readonly StyleProp<LooseCombinedObjects<CSSProperties, ViewStyle>>[] \| Readonly<Partial<ImageStyle>> \| readonly StyleProp<Readonly<Partial<ImageStyle>>>[] \| null \| undefined` |
 | `suppressContentEditableWarning?` | `boolean \| undefined` |
 | `suppressHydrationWarning?` | `boolean \| undefined` |
 | `tabIndex?` | `number \| undefined` |

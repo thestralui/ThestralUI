@@ -1,28 +1,14 @@
-import { formatDiagnostic, ThestralUIRoot, useThemeName } from '@thestralui/web'
-import { useCallback, useSyncExternalStore } from 'react'
+import { ThestralUIRoot, useThemeName } from '@thestralui/web'
+import { useCallback, useContext, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
-import { allPortalHosts, portalListeners } from './constants'
+import { WebPortalContext } from './portalRoot'
 import type { PortalItemProps } from './types'
 
 export const GorhomPortalItem = (props: PortalItemProps) => {
   const theme = useThemeName()
 
-  if (process.env.NODE_ENV === 'development') {
-    if (!props.hostName && !props.passThrough) {
-      console.warn(
-        formatDiagnostic(
-          'THESTRALUI_PORTAL_HOST',
-          'GorhomPortalItem',
-          'hostName is required when passThrough is false',
-          'Set hostName or enable passThrough',
-          'hostName,passThrough',
-          { hostName: props.hostName, passThrough: props.passThrough }
-        )
-      )
-    }
-  }
-
-  const hostName = props.passThrough ? undefined : props.hostName
+  const { allPortalHosts, portalListeners, rootHostName } = useContext(WebPortalContext)
+  const hostName = props.passThrough ? undefined : (props.hostName ?? rootHostName)
   const subscribe = useCallback(
     (listener: () => void) => {
       if (!hostName) return () => {}
@@ -33,11 +19,11 @@ export const GorhomPortalItem = (props: PortalItemProps) => {
         if (!listeners.size) delete portalListeners[hostName]
       }
     },
-    [hostName]
+    [hostName, portalListeners]
   )
   const getHost = useCallback(
     () => (hostName ? allPortalHosts.get(hostName) : undefined),
-    [hostName]
+    [hostName, allPortalHosts]
   )
   const node = useSyncExternalStore(subscribe, getHost, () => undefined)
 

@@ -12,13 +12,13 @@ import {
   type GetProps,
   type NativeValue,
   type ThestralUIElement,
+  useMessages,
 } from '@thestralui/core'
 import { CloseMark } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { RovingFocusGroup } from '@thestralui/roving-focus'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import * as React from 'react'
 import { getFilter } from './Filter'
-import { english } from './messages/en'
 import { TagGroupContext } from './TagGroup'
 
 export type ChipProps = Omit<GetProps<typeof View>, 'size' | 'dir'> & {
@@ -29,7 +29,10 @@ export type ChipProps = Omit<GetProps<typeof View>, 'size' | 'dir'> & {
   onSelectedChange?: (selected: boolean) => void
   onRemove?: () => void
   /** Localized name formatter and visible mark for the remove action. */
-  messages?: Partial<typeof english> & { removeMark?: React.ReactNode }
+  messages?: {
+    removeLabel?: (name?: string | number) => string
+    removeMark?: React.ReactNode
+  }
   removeLabel?: string
   /** Use the system filter for a text chip without a separate remove action. */
   native?: NativeValue<'mobile' | 'ios' | 'android'>
@@ -183,8 +186,13 @@ export const Chip = createRefComponent<ThestralUIElement, ChipProps>(
     const label =
       primaryName ??
       (typeof children === 'string' || typeof children === 'number' ? children : value)
+    const catalog = useMessages()
     const removeName =
-      removeLabel ?? (messages?.removeLabel ?? english.removeLabel)(label)
+      removeLabel ??
+      messages?.removeLabel?.(label) ??
+      (label == null
+        ? catalog['chip.removeTag']
+        : catalog['chip.remove'].replaceAll('{label}', () => String(label)))
     const buttonProps = {
       disabled,
       'aria-disabled': disabled,

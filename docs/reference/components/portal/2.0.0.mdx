@@ -125,22 +125,34 @@ elements.
 
 ### Manual context re-propagation
 
-Wrap portal children with the necessary providers:
+Import `Theme` and `useThemeName` from `thestralui`. Capture the current name and your context value in the component that renders the sheet.
 
 ```tsx
-const theme = useTheme()
-const myValue = useContext(MyContext)
+import { createContext, useContext } from 'react'
+import { Sheet, Text, Theme, useThemeName } from 'thestralui'
 
-<Sheet>
-  <Sheet.Container>
-    <Sheet.Background />
-    <ThemeProvider theme={theme}>
-      <MyContext.Provider value={myValue}>
-        {/* content that needs context */}
-      </MyContext.Provider>
-    </ThemeProvider>
-  </Sheet.Container>
-</Sheet>
+const UserContext = createContext('Guest')
+
+export function ProfileSheet() {
+  const themeName = useThemeName()
+  const user = useContext(UserContext)
+  return (
+    <Sheet>
+      <Sheet.Container>
+        <Sheet.Background />
+        <Theme name={themeName}>
+          <UserContext.Provider value={user}>
+            <Profile />
+          </UserContext.Provider>
+        </Theme>
+      </Sheet.Container>
+    </Sheet>
+  )
+}
+
+function Profile() {
+  return <Text>{useContext(UserContext)}</Text>
+}
 ```
 
 This is more verbose and error-prone as you need to remember to re-propagate
@@ -196,6 +208,8 @@ components. If you open a Popover from within a Dialog, the Popover will automat
 higher z-index than the Dialog without any configuration needed.
 
 ### PortalProvider
+
+On web, `PortalItem` uses the nearest root host by default. A provider that mounts a root host keeps its named hosts separate from other providers. On iOS the portal draws a view inside the host window. Android can use a separate modal window for an accessible root modal.
 
 <PropsTable
   data={[

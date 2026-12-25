@@ -23,27 +23,14 @@ function validateNoTrueTokenKeys(tokens: CreateTokens) {
   }
 }
 
-type NormalizeTokens<A, Type = A[keyof A]> = {
-  [Key in keyof A as Key extends number ? `${Key}` : Key]: Variable<Type>
+// Preserve the value of each key, including relative lengths on numeric scales.
+// Existing variables pass through and px() wrappers are unwrapped by createVariables.
+type NormalizeTokens<A> = {
+  [Key in keyof A as Key extends number ? `${Key}` : Key]: A[Key] extends Variable
+    ? A[Key]
+    : Variable<A[Key] extends { needsPx: boolean; val: infer V } ? V : A[Key]>
 }
 
-type MakeTokens<T extends CreateTokens> = T extends {
-  color?: infer E
-  space?: infer F
-  size?: infer G
-  radius?: infer H
-  zIndex?: infer J
+type MakeTokens<T extends CreateTokens> = {
+  [Key in keyof T]: NormalizeTokens<T[Key]>
 }
-  ? {
-      color: NormalizeTokens<E, string>
-      space: NormalizeTokens<F, number>
-      size: NormalizeTokens<G, number>
-      radius: NormalizeTokens<H, number>
-      zIndex: NormalizeTokens<J, number>
-    } & Omit<
-      {
-        [key in keyof T]: NormalizeTokens<T[key]>
-      },
-      'color' | 'space' | 'size' | 'radius' | 'zIndex'
-    >
-  : never

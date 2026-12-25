@@ -2,6 +2,7 @@ import { expectPresentationColors } from './presentationColorFixture'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { GlassButton, PopUpButton } from '@thestralui/glass/action'
+import { StrictMode, useCallback, useState } from 'react'
 import { fireEvent, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 
@@ -82,3 +83,43 @@ test.each(['light', 'dark'])(
     expectPresentationColors(action, page.getByText('Save'), theme)
   }
 )
+
+test('only the live deferred request starts when an effect replays or a menu disappears', async () => {
+  const requests = vi.fn()
+  function Menu() {
+    const [attempts, setAttempts] = useState(0)
+    const load = useCallback(async () => {
+      requests()
+      setAttempts((value) => value + 1)
+      return [{ id: 'ready', title: 'Loaded', onPress: vi.fn() }]
+    }, [])
+    return (
+      <GlassButton
+        title={`Requests ${attempts}`}
+        menu={[{ type: 'deferred', id: 'remote', load }]}
+      />
+    )
+  }
+  const mount = () =>
+    render(
+      <StrictMode>
+        <ThestralUIProvider config={config}>
+          <Menu />
+        </ThestralUIProvider>
+      </StrictMode>
+    )
+  const first = mount()
+  fireEvent.click(first.getByRole('button', { name: 'Requests 0' }))
+  first.unmount()
+  await Promise.resolve()
+  expect(requests).not.toHaveBeenCalled()
+  const second = mount()
+  try {
+    fireEvent.click(second.getByRole('button', { name: 'Requests 0' }))
+    expect(await second.findByText('Loaded')).toBeTruthy()
+    expect(requests).toHaveBeenCalledOnce()
+    expect(second.getByRole('button', { name: 'Requests 1' })).toBeTruthy()
+  } finally {
+    second.unmount()
+  }
+})

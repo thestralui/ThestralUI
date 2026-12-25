@@ -9,6 +9,11 @@ const state = createGlobalState<SafeAreaState>(`safe_area`, {
   initialMetrics: null,
 })
 
+const setupSubscriptions = createGlobalState('safe_area_setup_subscriptions', {
+  enabled: true,
+  listeners: new Set<() => void>(),
+})
+
 const subscriptions = createGlobalState(`safe_area_subscriptions`, {
   enabled: true,
   listeners: new Set<() => void>(),
@@ -22,6 +27,7 @@ export interface SafeAreaAccessor {
   readonly isEnabled: boolean
   readonly state: SafeAreaState
   set(updates: Partial<SafeAreaState>): void
+  subscribeSetup?(listener: () => void): () => void
   subscribe(listener: () => void): () => void
   /** get the current insets snapshot */
   getInsets(): SafeAreaInsets
@@ -42,12 +48,30 @@ const safeArea: SafeAreaAccessor = {
   set(updates) {
     const current = state.get()
     const previousMetrics = current.initialMetrics
+    const previousHook = current.useSafeAreaInsets
+    const enabled = current.enabled
+    const didSetup = current.didSetup
     Object.assign(current, updates)
     if (
-      updates.initialMetrics !== undefined &&
+      current.useSafeAreaInsets !== previousHook ||
+      enabled !== current.enabled ||
+      didSetup !== current.didSetup
+    ) {
+      setupSubscriptions.get().listeners.forEach((listener) => listener())
+    }
+    if (
+      enabled !== current.enabled ||
+      didSetup !== current.didSetup ||
       current.initialMetrics !== previousMetrics
     ) {
       subscriptions.get().listeners.forEach((listener) => listener())
+    }
+  },
+  subscribeSetup(listener) {
+    const listeners = setupSubscriptions.get().listeners
+    listeners.add(listener)
+    return () => {
+      listeners.delete(listener)
     }
   },
   subscribe(listener) {

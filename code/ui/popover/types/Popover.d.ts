@@ -187,7 +187,6 @@ export type PopoverContentImplProps = PopperContentProps & Omit<DismissableProps
      */
     onCloseAutoFocus?: FocusScopeProps['onUnmountAutoFocus'] | false;
     enableRemoveScroll?: boolean;
-    freezeContentsWhenHidden?: boolean;
     /**
      * Performance - if never going to use feature can permanently disable
      */

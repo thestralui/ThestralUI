@@ -71,6 +71,8 @@ export interface AnimatePresenceProps {
      * @internal
      */
     presenceAffectsLayout?: boolean;
+    /** @internal Remain mounted with an absent presence value after exit. */
+    present?: boolean;
     passThrough?: boolean;
 }
 //# sourceMappingURL=types.d.ts.map

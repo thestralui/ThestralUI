@@ -36,7 +36,7 @@ export {
   getMutatedAutoVariableCSS,
   mutatedAutoVariables,
 } from './helpers/registerCSSVariable'
-export { insertStyleRules } from './helpers/insertStyleRule'
+export { insertStyleRules, withCSSRequest } from './helpers/insertStyleRule'
 export { isThestralUIComponent } from './helpers/isThestralUIComponent'
 export { isThestralUIElement } from './helpers/isThestralUIElement'
 export { useHighContrast } from './hooks/useHighContrast'

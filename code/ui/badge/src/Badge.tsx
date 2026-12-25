@@ -7,9 +7,9 @@ import {
   Text,
   View,
   type GetProps,
+  useMessages,
 } from '@thestralui/core'
 import { useCountStyle } from './countStyle'
-import english from './messages/en'
 import { swiftUIBadge } from './swiftUIBadge'
 
 const BadgeFrame = styled(View, {
@@ -74,7 +74,7 @@ export const Badge = createStyledHOC(
       variant = 'solid',
       size: requestedSize,
       count,
-      overflowLabel = english['badge.overflow'],
+      overflowLabel,
       dot = false,
       children,
       'aria-label': ariaLabel,
@@ -85,6 +85,7 @@ export const Badge = createStyledHOC(
     }: BadgeProps,
     ref
   ) => {
+    const messages = useMessages()
     // Icon slots supply a numeric glyph size. Badge owns a distinct set of
     // named sizes, so an inherited pixel size must not index this table.
     const size = typeof requestedSize === 'string' ? requestedSize : 'medium'
@@ -111,7 +112,12 @@ export const Badge = createStyledHOC(
     const labelledBy = ariaLabelledBy ?? accessibilityLabelledBy
     const decorative = dot && !label && !labelledBy?.length
     const live = !decorative && (dot || count != null)
-    const content = count == null ? children : count > 99 ? overflowLabel : count
+    const content =
+      count == null
+        ? children
+        : count > 99
+          ? (overflowLabel ?? messages['badge.overflow'])
+          : count
 
     if (
       props.asChild === true &&

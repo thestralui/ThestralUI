@@ -33,11 +33,11 @@ export declare function removeNode(id: ResponderId, node: any): void;
  * more complex requirements, such as use with other React libraries for working
  * with scroll views, input views, etc.
  */
-export declare function terminateResponder(): void;
+export declare function terminateResponder(doc?: Document): void;
 /**
  * Allow unit tests to inspect the current responder in the system.
  * FOR TESTING ONLY.
  */
-export declare function getResponderNode(): any;
+export declare function getResponderNode(doc?: Document): any;
 export {};
 //# sourceMappingURL=ResponderSystem.d.ts.map

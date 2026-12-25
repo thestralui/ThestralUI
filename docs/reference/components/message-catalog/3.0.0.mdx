@@ -15,18 +15,28 @@ package: core
 ## Usage
 
 ```tsx
-import { Dialog, MessageProvider } from 'thestralui'
+import { Button, Dialog, MessageProvider } from 'thestralui'
 
 export function FrenchCloseButton() {
   return (
     <MessageProvider messages={{ 'dialog.close': 'Fermer' }}>
-      <Dialog.Close>×</Dialog.Close>
+      <Dialog>
+        <Dialog.Trigger asChild>
+          <Button>Ouvrir</Button>
+        </Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Content>
+            <Dialog.Title>Paramètres</Dialog.Title>
+            <Dialog.Close />
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog>
     </MessageProvider>
   )
 }
 ```
 
-Use the close button inside a Dialog. The English catalog supplies any messages the enclosing providers omit.
+The close control reads its label from the nearest message provider. The English catalog supplies any messages the enclosing providers omit.
 
 Import `useMessages` from `@thestralui/core` to read the current subtree’s
 `Readonly<MessageCatalog>`. Both `thestralui` and `@thestralui/core` export the

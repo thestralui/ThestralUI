@@ -2,6 +2,8 @@ import {
   controlLabel,
   createStyledHOC,
   createRefComponent,
+  getConfig,
+  useConfiguration,
   shouldRenderNativePlatform,
   type NativeValue,
 } from '@thestralui/core'
@@ -198,7 +200,10 @@ const AccordionImplMultiple = createRefComponent<
   })
 
   const handleItemOpen = React.useCallback(
-    (itemValue: string) => setValue((prevValue = []) => [...prevValue, itemValue]),
+    (itemValue: string) =>
+      setValue((prevValue = []) =>
+        prevValue.includes(itemValue) ? prevValue : [...prevValue, itemValue]
+      ),
     [setValue]
   )
 
@@ -366,7 +371,7 @@ type AccordionItemContextValue = {
   triggerId: string
 }
 const { Provider: AccordionItemProvider, useStyledContext: useAccordionItemContext } =
-  createStyledContext<AccordionItemContextValue>()
+  createStyledContext<AccordionItemContextValue>(undefined, ITEM_NAME)
 type AccordionItemElement = GetRef<typeof Collapsible>
 type CollapsibleProps = React.ComponentPropsWithoutRef<typeof Collapsible>
 interface AccordionItemProps extends Omit<
@@ -389,45 +394,46 @@ interface AccordionItemProps extends Omit<
  * `AccordionItem` contains all of the parts of a collapsible section inside of an `Accordion`.
  */
 
-const AccordionItem = createRefComponent<AccordionItemElement, AccordionItemProps>(
-  (props: ScopedProps<AccordionItemProps>, forwardedRef) => {
-    const { __scopeAccordion, value, ...accordionItemProps } = props
-    const accordionContext = useAccordionContext(__scopeAccordion)
-    const valueContext = useAccordionValueContext(__scopeAccordion)
-    const triggerId = React.useId()
-    const open = (value && valueContext.value.includes(value)) || false
-    const disabled = accordionContext.disabled || props.disabled
+const AccordionItem = createRefComponent<
+  AccordionItemElement,
+  ScopedProps<AccordionItemProps>
+>((props: ScopedProps<AccordionItemProps>, forwardedRef) => {
+  const { __scopeAccordion, value, ...accordionItemProps } = props
+  const accordionContext = useAccordionContext(__scopeAccordion)
+  const valueContext = useAccordionValueContext(__scopeAccordion)
+  const triggerId = React.useId()
+  const open = (value && valueContext.value.includes(value)) || false
+  const disabled = accordionContext.disabled || props.disabled
 
-    return (
-      <AccordionItemProvider
-        scope={__scopeAccordion}
-        open={open}
+  return (
+    <AccordionItemProvider
+      scope={__scopeAccordion}
+      open={open}
+      disabled={disabled}
+      triggerId={triggerId}
+    >
+      <Collapsible
+        __disclosureComponent="Accordion"
+        native={accordionContext.native}
+        {...(accordionContext.native && { dir: accordionContext.direction })}
+        data-orientation={accordionContext.orientation}
+        data-state={open ? 'open' : 'closed'}
+        {...accordionItemProps}
+        __scopeCollapsible={__scopeAccordion || ACCORDION_CONTEXT}
+        ref={forwardedRef}
         disabled={disabled}
-        triggerId={triggerId}
-      >
-        <Collapsible
-          __disclosureComponent="Accordion"
-          native={accordionContext.native}
-          {...(accordionContext.native && { dir: accordionContext.direction })}
-          data-orientation={accordionContext.orientation}
-          data-state={open ? 'open' : 'closed'}
-          __scopeCollapsible={__scopeAccordion || ACCORDION_CONTEXT}
-          {...accordionItemProps}
-          ref={forwardedRef}
-          disabled={disabled}
-          open={open}
-          onOpenChange={(open) => {
-            if (open) {
-              valueContext.onItemOpen(value)
-            } else {
-              valueContext.onItemClose(value)
-            }
-          }}
-        />
-      </AccordionItemProvider>
-    )
-  }
-)
+        open={open}
+        onOpenChange={(open) => {
+          if (open) {
+            valueContext.onItemOpen(value)
+          } else {
+            valueContext.onItemClose(value)
+          }
+        }}
+      />
+    </AccordionItemProvider>
+  )
+})
 
 AccordionItem.displayName = ITEM_NAME
 
@@ -561,7 +567,7 @@ const AccordionContentFrame = styled(Collapsible.Content, {
 
 type AccordionContentProps = GetProps<typeof AccordionContentFrame>
 
-const AccordionHeightAnimatorContext = React.createContext(false)
+const AccordionHeightAnimatorContext = React.createContext<string | null>(null)
 
 /**
  * `AccordionContent` contains the collapsible content for an `AccordionItem`.
@@ -572,7 +578,8 @@ const AccordionContent = createStyledHOC(
     const { __scopeAccordion, forceMount, ...contentProps } = props
     const accordionContext = useAccordionContext(__scopeAccordion)
     const itemContext = useAccordionItemContext(__scopeAccordion)
-    const heightAnimatorPresent = React.useContext(AccordionHeightAnimatorContext)
+    const heightAnimatorPresent =
+      React.useContext(AccordionHeightAnimatorContext) === itemContext.triggerId
     return (
       <AccordionContentFrame
         role="region"
@@ -589,14 +596,22 @@ const AccordionContent = createStyledHOC(
 )
 
 function measuredHeight(element: ThestralUIElement | null) {
-  const host = element as { getBoundingClientRect?: () => { height: number } } | null
-  return host?.getBoundingClientRect?.().height
+  const host = element as {
+    offsetHeight?: number
+    getBoundingClientRect?: () => { height: number }
+  } | null
+  return host?.offsetHeight ?? host?.getBoundingClientRect?.().height
 }
 
 const HeightAnimator = createStyledHOC(View, (props, ref) => {
   const itemContext = useAccordionItemContext()
   const { children, transition, ...rest } = props
   const open = !!itemContext.open
+  const { animationDriver } = useConfiguration()
+  const driver =
+    (rest.animatedBy && getConfig().animationDrivers?.[rest.animatedBy]) ||
+    animationDriver
+  const canAnimate = transition && transition !== 'none' && driver && !driver.isStub
 
   // height stays auto so open content remains in normal flow at rest. minHeight
   // carries the numeric animation target and remains committed while open, so
@@ -615,13 +630,14 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
     undefined
   )
   const prevOpenRef = React.useRef(open)
+  const closeRunning = React.useRef(false)
 
   if (prevOpenRef.current !== open) {
     prevOpenRef.current = open
     clearTimeout(settleTimerRef.current)
     if (open) {
       setContentPresent(true)
-    } else if (lastOuterHeightRef.current < 1) {
+    } else if (!canAnimate || lastOuterHeightRef.current < 1) {
       setContentPresent(false)
     }
     if (!fixed) {
@@ -673,8 +689,18 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
   useIsomorphicLayoutEffect(() => {
     if (!fixed || !open) return
     const naturalHeight = measuredHeight(innerRef.current)
-    if (naturalHeight && naturalHeight > 0) recordContentHeight(naturalHeight)
+    if (naturalHeight != null && naturalHeight >= 0) recordContentHeight(naturalHeight)
   })
+
+  // Native drivers report update starts in their child layout effects. A
+  // transition can be present but have no matching property to animate.
+  useIsomorphicLayoutEffect(() => {
+    if (open || !contentPresent || pinned) {
+      closeRunning.current = false
+      return
+    }
+    if (!canAnimate || (!isWeb && !closeRunning.current)) setContentPresent(false)
+  }, [open, contentPresent, pinned, canAnimate])
 
   const minHeight = pinnedHeight ?? (open ? contentHeight : 0)
 
@@ -683,14 +709,20 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
       ref={composedRef}
       position="relative"
       {...rest}
-      transition={fixed ? transition : undefined}
+      transition={fixed && contentPresent ? transition : undefined}
       height="auto"
       minHeight={minHeight}
       overflow="hidden"
+      {...(!open &&
+        !contentPresent &&
+        (isWeb
+          ? { visibility: 'hidden', padding: 0, borderWidth: 0, borderStyle: 'none' }
+          : { display: 'none' }))}
+      {...(!open && { pointerEvents: 'none', 'aria-hidden': true })}
       onLayout={({ nativeEvent }) => {
         const outerHeight = nativeEvent.layout.height
         lastOuterHeightRef.current = outerHeight
-        if (isWeb && !open && contentPresent && outerHeight < 1) {
+        if (!open && contentPresent && outerHeight < 1) {
           setContentPresent(false)
         }
         // release to auto shortly after the animated outer stays at the open
@@ -705,16 +737,17 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
         }
       }}
       onTransition={(event) => {
-        // the close transition is an in-place minHeight update; drop the
-        // content only once it fully finished so the collapse stays animated
-        if (
-          event.phase === 'end' &&
-          event.cause === 'update' &&
-          event.finished &&
-          !prevOpenRef.current &&
-          !pinned
-        ) {
-          setContentPresent(false)
+        if (event.cause !== 'update' || prevOpenRef.current || pinned) return
+        closeRunning.current = event.phase === 'start'
+        if (event.phase === 'end') {
+          if (event.finished) setContentPresent(false)
+          else if (!isWeb) {
+            // A superseded update ends immediately before its replacement
+            // starts. Retain the body if that replacement owns the close.
+            queueMicrotask(() => {
+              if (!prevOpenRef.current && !closeRunning.current) setContentPresent(false)
+            })
+          }
         }
       }}
     >
@@ -726,7 +759,9 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
         right={fixed ? 0 : undefined}
         onLayout={({ nativeEvent }) => recordContentHeight(nativeEvent.layout.height)}
       >
-        <AccordionHeightAnimatorContext.Provider value={contentPresent}>
+        <AccordionHeightAnimatorContext.Provider
+          value={contentPresent ? itemContext.triggerId : null}
+        >
           {children}
         </AccordionHeightAnimatorContext.Provider>
       </View>

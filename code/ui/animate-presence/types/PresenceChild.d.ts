@@ -7,7 +7,8 @@ interface PresenceChildProps {
     initial?: false | VariantLabels;
     custom?: any;
     presenceAffectsLayout?: boolean;
+    passThrough?: boolean;
 }
-export declare const PresenceChild: React.MemoExoticComponent<({ children, initial, isPresent, onExitComplete, presenceAffectsLayout, custom, }: PresenceChildProps) => React.JSX.Element>;
+export declare const PresenceChild: React.MemoExoticComponent<({ children, initial, isPresent, onExitComplete, presenceAffectsLayout, custom, passThrough, }: PresenceChildProps) => React.JSX.Element>;
 export {};
 //# sourceMappingURL=PresenceChild.d.ts.map

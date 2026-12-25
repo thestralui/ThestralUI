@@ -92,7 +92,7 @@ export interface NativeMenuItemCommonProps {
     androidIconName?: string;
 }
 export type NativeMenuItemIconProps = NativeMenuItemCommonProps;
-export type NativeMenuItemImageProps = NativeMenuItemCommonProps & {
+export type NativeMenuItemImageProps = Omit<NativeMenuItemCommonProps, 'ios'> & {
     /**
      * `source={require('path/to/image')}`
      */

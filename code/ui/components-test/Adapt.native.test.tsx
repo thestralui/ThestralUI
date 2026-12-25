@@ -281,3 +281,48 @@ describe('Adapt native live slot contents', () => {
     expect(await render({})).toBe(null)
   })
 })
+
+test('removing Adapt while open releases the slot without waiting for a missing target', async () => {
+  const scene = (show: boolean) => (
+    <AdaptParent scope="removed" open>
+      {show && (
+        <Adapt when>
+          <Adapt.Contents />
+        </Adapt>
+      )}
+      <AdaptPortalContents>body</AdaptPortalContents>
+    </AdaptParent>
+  )
+  let tree!: TestRenderer.ReactTestRenderer
+  await act(async () => {
+    tree = TestRenderer.create(scene(true))
+  })
+  try {
+    expect(tree.toJSON()).toBe('body')
+    await act(async () => tree.update(scene(false)))
+    expect(tree.toJSON()).toBe('body')
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
+
+test('an explicit callback scope publishes the originating parent slot', async () => {
+  let tree!: TestRenderer.ReactTestRenderer
+  await act(async () => {
+    tree = TestRenderer.create(
+      <AdaptParent scope="outer" open>
+        <AdaptParent scope="inner">
+          <Adapt scope="outer" when>
+            {(contents) => contents}
+          </Adapt>
+        </AdaptParent>
+        <AdaptPortalContents scope="outer">outer body</AdaptPortalContents>
+      </AdaptParent>
+    )
+  })
+  try {
+    expect(tree.toJSON()).toBe('outer body')
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})

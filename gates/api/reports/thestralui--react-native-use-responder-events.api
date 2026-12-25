@@ -60,6 +60,6 @@ getResponderPaths = export declare function getResponderPaths(domEvent: any): {
 hasTargetTouches = export declare function hasTargetTouches(target: any, touches: any): boolean;
 hasValidSelection = export declare function hasValidSelection(domEvent: any): boolean;
 isPrimaryPointerDown = export declare function isPrimaryPointerDown(domEvent: any): boolean;
-isSelectionValid = export declare function isSelectionValid(): boolean;
+isSelectionValid = export declare function isSelectionValid(doc?: Document): boolean;
 setResponderId = export declare function setResponderId(node: any, id: any, previousId?: any): void;
 useResponderEvents = export declare function useResponderEvents(hostRef: any, configIn?: ResponderSystem.ResponderConfig): void;

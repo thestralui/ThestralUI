@@ -159,14 +159,14 @@ export function useMainThreadPressEvents(
   // Losing a hold handler after it fired must also terminate the grant.
   // Otherwise Pressability can send a second action to the remaining tap.
   useLayoutEffect(() => {
-    if (!isAndroid) return
+    if (!isAndroid && active && !events?.disabled) return
     const grant = contact.current
     if (active && !grant) return
     contact.current = null
     hold.current = null
-    if (!active) pressActive.current = false
+    if (!active || events?.disabled) pressActive.current = false
     if (grant && grant !== 'cancelled') handlers?.onResponderTerminate(grant)
-  }, [active, handlers, pressTarget, nativeID, pressActions])
+  }, [active, events?.disabled, handlers, pressTarget, nativeID, pressActions])
   if (!active || !handlers) return
 
   const userStartShouldSet = viewProps.onStartShouldSetResponder

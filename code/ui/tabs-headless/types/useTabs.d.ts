@@ -56,6 +56,7 @@ export declare function useTabsList(props: UseTabsListProps): {
 };
 /** the fields the primary-pointer check reads off a web press event */
 export type TabPressEvent = {
+    nativeEvent?: unknown;
     button?: number;
     ctrlKey?: boolean;
 };
@@ -68,6 +69,9 @@ export interface UseTabProps {
     disabled?: boolean;
     activationMode?: TabsActivationMode;
     onChange: (value: string) => void;
+    /** Disable when an enclosing roving focus group owns keyboard navigation. */
+    keyboardNavigation?: boolean;
+    dir?: Direction;
 }
 export declare function useTab(props: UseTabProps): {
     isSelected: boolean;
@@ -82,7 +86,11 @@ export declare function useTab(props: UseTabProps): {
         'data-disabled': "" | undefined;
         disabled: boolean;
         onPress: (event?: TabPressEvent) => void;
-        onKeyDown?: ((event: React.KeyboardEvent) => void) | undefined;
+        tabIndex?: -1 | 0 | undefined;
+        ref?: ((node: unknown) => void) | undefined;
+        onKeyDown?: ((event: React.KeyboardEvent | {
+            nativeEvent: unknown;
+        }) => void) | undefined;
         onFocus?: (() => void) | undefined;
     };
 };

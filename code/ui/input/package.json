@@ -16,9 +16,15 @@
   "exports": {
     "./package.json": "./package.json",
     ".": {
+      "browser": {
+        "types": "./types/index.d.ts",
+        "default": "./dist/esm/index.mjs"
+      },
+      "react-native": {
+        "types": "./types/index.native.d.ts",
+        "default": "./dist/esm/index.native.js"
+      },
       "types": "./types/index.d.ts",
-      "react-native": "./dist/esm/index.native.js",
-      "browser": "./dist/esm/index.mjs",
       "module": "./dist/esm/index.mjs",
       "import": "./dist/esm/index.mjs",
       "require": "./dist/cjs/index.cjs",

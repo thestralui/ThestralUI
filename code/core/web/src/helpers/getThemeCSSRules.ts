@@ -55,6 +55,7 @@ type ThemeCSSProps = {
   useMutatedVariables?: boolean
   // theme keys declared by the shared root rule instead of this theme's rule
   sharedKeys?: Set<string>
+  defaultName?: string
 }
 
 export function getThemeCSSRules(props: ThemeCSSProps): string[] {
@@ -66,6 +67,8 @@ export function getThemeCSSRules(props: ThemeCSSProps): string[] {
     ? getOrCreateMutatedVariable
     : getOrCreateVariable
 
+  const keys: Record<string, string> = Object.create(null)
+  const numbers: Record<string, number> = Object.create(null)
   for (const themeKey in theme) {
     if (props.sharedKeys?.has(themeKey)) continue
     const variable = theme[themeKey] as Variable
@@ -75,7 +78,18 @@ export function getThemeCSSRules(props: ThemeCSSProps): string[] {
       variable.needsPx ? `${variable.val}px` : variable.val
     ).variable
     // Hash themeKey in case it has invalid chars too
+    const name = simpleHash(themeKey, 40)
+    if (name !== themeKey) keys[name] = themeKey
+    if (!variable.needsPx && typeof variable.val === 'number')
+      numbers[name] = variable.val
     vars += `${themeVarName(themeKey)}:${value};`
+  }
+
+  // CSSOM loses declaration order, authored keys and primitive types.
+  // Only serialize information the normal CSS declarations cannot carry.
+  if (props.defaultName || Object.keys(numbers).length || Object.keys(keys).length) {
+    const data = { first: props.defaultName, keys, numbers }
+    vars += `--_tm_meta:"${encodeURIComponent(JSON.stringify(data))}";`
   }
 
   const contrastRules: string[] = []

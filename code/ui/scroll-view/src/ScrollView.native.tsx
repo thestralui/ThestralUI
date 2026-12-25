@@ -1,5 +1,19 @@
-import type { GetProps, GetRef, StylePiece } from '@thestralui/web'
-import { hooks, isThestralUIComponent, styled, useStyle } from '@thestralui/web'
+import type {
+  GetProps,
+  GetRef,
+  StylePiece,
+  StackStyleBase,
+  TamaDefer,
+  ThestralUIComponent,
+  ThestralUIComponentPropsBaseBase,
+} from '@thestralui/web'
+import {
+  hooks,
+  isThestralUIComponent,
+  styled,
+  stylePieceSymbol,
+  useStyle,
+} from '@thestralui/web'
 import React from 'react'
 import {
   Platform,
@@ -10,7 +24,7 @@ import {
 } from 'react-native'
 
 type NativeScrollViewProps = Omit<ReactNativeScrollViewProps, 'contentContainerStyle'> & {
-  contentContainerStyle?: StylePiece
+  contentContainerStyle?: StylePiece | ReactNativeScrollViewProps['contentContainerStyle']
 }
 
 // Fabric can flatten a scroll row into the content container. A native
@@ -41,28 +55,48 @@ function retainLabelRow(row: React.ReactNode) {
 }
 
 const ScrollViewNative = React.forwardRef<ScrollViewInstance, NativeScrollViewProps>(
-  ({ contentContainerStyle, children, ...props }, ref) => (
-    <ReactNativeScrollView
-      {...props}
-      // Android's edge stretch can intercept successive taps on a form even
-      // after its scroll offset has settled. Honor the same opt-out as iOS.
-      overScrollMode={
-        props.overScrollMode ??
-        (Platform.OS === 'android' && props.bounces === false ? 'never' : undefined)
-      }
-      ref={ref}
-      contentContainerStyle={
-        useStyle(
-          contentContainerStyle
-        ) as ReactNativeScrollViewProps['contentContainerStyle']
-      }
-    >
-      {Array.isArray(children) ? children.map(retainLabelRow) : retainLabelRow(children)}
-    </ReactNativeScrollView>
-  )
+  ({ contentContainerStyle, children, ...props }, ref) => {
+    const piece =
+      contentContainerStyle &&
+      typeof contentContainerStyle === 'object' &&
+      stylePieceSymbol in contentContainerStyle
+        ? (contentContainerStyle as StylePiece)
+        : undefined
+    const resolved = useStyle(piece)
+    return (
+      <ReactNativeScrollView
+        {...props}
+        // Android's edge stretch can intercept successive taps on a form even
+        // after its scroll offset has settled. Honor the same opt-out as iOS.
+        overScrollMode={
+          props.overScrollMode ??
+          (Platform.OS === 'android' && props.bounces === false ? 'never' : undefined)
+        }
+        ref={ref}
+        contentContainerStyle={
+          (piece
+            ? resolved
+            : contentContainerStyle) as ReactNativeScrollViewProps['contentContainerStyle']
+        }
+      >
+        {Array.isArray(children)
+          ? children.map(retainLabelRow)
+          : retainLabelRow(children)}
+      </ReactNativeScrollView>
+    )
+  }
 )
 
-export const ScrollView = styled(
+export const ScrollView: ThestralUIComponent<
+  TamaDefer,
+  ScrollViewInstance,
+  Omit<ThestralUIComponentPropsBaseBase, 'children'> &
+    NativeScrollViewProps &
+    React.RefAttributes<ScrollViewInstance>,
+  StackStyleBase,
+  {},
+  { neverFlatten: true }
+> = styled(
   ScrollViewNative,
   {
     displayName: 'ScrollView',
@@ -79,5 +113,5 @@ export type ScrollViewProps = Omit<
   GetProps<typeof ScrollView>,
   'contentContainerStyle'
 > & {
-  contentContainerStyle?: StylePiece
+  contentContainerStyle?: StylePiece | ReactNativeScrollViewProps['contentContainerStyle']
 }

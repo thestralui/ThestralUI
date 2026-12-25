@@ -2,7 +2,11 @@ import { createStyledHOC, styled } from '@thestralui/core'
 import type { SizableTextProps } from '@thestralui/text'
 import { SizableText } from '@thestralui/text'
 
-export interface AnchorExtraProps {
+export interface AnchorExtraProps extends Pick<
+  React.AnchorHTMLAttributes<HTMLAnchorElement>,
+  'hrefLang' | 'referrerPolicy' | 'type'
+> {
+  download?: boolean | string
   href?: string
   target?: string
   rel?: string

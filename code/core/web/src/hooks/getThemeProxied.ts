@@ -53,46 +53,21 @@ type ThemeGettable<Val> = Val & {
           : unknown)
 }
 
-// only proxy each theme one time, after that we know that renders are sync,
-// so we can just change the focus of the proxied theme and it can be re-used.
-// WeakMap so dynamically created ThemeUpdate theme objects
-// don't retain their proxies after the layer is gone
-const trackingCache: WeakMap<ThemeParsed, ThemeProxied> = new WeakMap()
-const untrackedCache: WeakMap<ThemeParsed, ThemeProxied> = new WeakMap()
-
-let curKeys: MutableRefObject<Set<string> | null>
-let curSchemeKeys: MutableRefObject<Set<string> | null>
-// Accessors are shared per palette. Keep only the fields used by their getters.
-let curDebug: UseThemeWithStateProps['debug']
-let curDeopt: UseThemeWithStateProps['deopt']
-let curInverses: ThemeState['inverses']
-let curName: ThemeState['name']
-let curScheme: ThemeState['scheme']
-let curRootScheme: ThemeState['scheme']
-let curLayer: ThemeUpdateLayerInfo | undefined
-
+// Variable access may be deferred beyond a sibling's render. Cache by
+// reader, never by palette alone, and capture that reader in its accessors.
+const readers = new WeakMap<
+  object,
+  {
+    palette: ThemeParsed
+    proxy: ThemeProxied
+    name: string
+    rootScheme: ThemeState['rootScheme']
+    inverses: ThemeState['inverses']
+    deopt: UseThemeWithStateProps['deopt']
+    untracked: boolean
+  }
+>()
 const emptyObject = {}
-
-function track(key: string, schemeOptimized = false) {
-  if (!curKeys) return
-  if (!curKeys.current) {
-    curKeys.current = new Set()
-  }
-  curKeys.current.add(key)
-
-  // track scheme-optimized keys separately so we know if a scheme-only
-  // change can skip re-render (when all accessed keys use DynamicColorIOS)
-  if (process.env.THESTRALUI_TARGET === 'native' && schemeOptimized && curSchemeKeys) {
-    if (!curSchemeKeys.current) {
-      curSchemeKeys.current = new Set()
-    }
-    curSchemeKeys.current.add(key)
-  }
-
-  if (!isProd && process.env.NODE_ENV === 'development' && curDebug) {
-    console.info(` 🎨 useTheme() tracking key: ${key} schemeOptimized=${schemeOptimized}`)
-  }
-}
 
 export function getThemeProxied(
   // underscore to prevent accidental usage below
@@ -106,28 +81,52 @@ export function getThemeProxied(
     return emptyObject
   }
 
-  if (!optimizeForFirstRender) {
-    curKeys = _keys
-    if (process.env.THESTRALUI_TARGET === 'native') curSchemeKeys = _schemeKeys!
+  const cached = readers.get(_keys)
+  if (
+    cached &&
+    cached.palette === _state.theme &&
+    cached.name === _state.name &&
+    cached.rootScheme === _state.rootScheme &&
+    cached.inverses === _state.inverses &&
+    cached.deopt === _props.deopt &&
+    cached.untracked === optimizeForFirstRender
+  ) {
+    return cached.proxy
   }
-  if (process.env.NODE_ENV === 'development') curDebug = _props.debug
-  if (process.env.THESTRALUI_TARGET === 'native') {
-    curDeopt = _props.deopt
-    curName = _state.name
-    curScheme = _state.scheme
-    curRootScheme = _state.rootScheme
-    curInverses = _state.inverses
-    curLayer = (_state.theme as any)[themeUpdateStateKey]
-  }
+  const curKeys = _keys
+  const curSchemeKeys = _schemeKeys
+  const curDebug = _props.debug
+  const curDeopt = _props.deopt
+  const curName = _state.name
+  const curScheme = _state.scheme
+  const curRootScheme = _state.rootScheme
+  const curInverses = _state.inverses
+  const curLayer: ThemeUpdateLayerInfo | undefined = (_state.theme as any)[
+    themeUpdateStateKey
+  ]
 
-  const cache = optimizeForFirstRender ? untrackedCache : trackingCache
-  if (cache.has(_state.theme)) {
-    const proxied = cache.get(_state.theme)!
-    return proxied
-  }
+  function track(key: string, schemeOptimized = false) {
+    if (!curKeys) return
+    if (!curKeys.current) {
+      curKeys.current = new Set()
+    }
+    curKeys.current.add(key)
 
-  // first time running on this theme, create:
-  // from here on only use current*
+    // track scheme-optimized keys separately so we know if a scheme-only
+    // change can skip re-render (when all accessed keys use DynamicColorIOS)
+    if (process.env.THESTRALUI_TARGET === 'native' && schemeOptimized && curSchemeKeys) {
+      if (!curSchemeKeys.current) {
+        curSchemeKeys.current = new Set()
+      }
+      curSchemeKeys.current.add(key)
+    }
+
+    if (!isProd && process.env.NODE_ENV === 'development' && curDebug) {
+      console.info(
+        ` 🎨 useTheme() tracking key: ${key} schemeOptimized=${schemeOptimized}`
+      )
+    }
+  }
 
   const config = getConfig()
 
@@ -260,7 +259,15 @@ export function getThemeProxied(
     })
   ) as ThemeProxied
 
-  cache.set(_state.theme, proxied)
+  readers.set(_keys, {
+    palette: _state.theme,
+    proxy: proxied,
+    name: curName,
+    rootScheme: curRootScheme,
+    inverses: curInverses,
+    deopt: curDeopt,
+    untracked: optimizeForFirstRender,
+  })
 
   return proxied
 }

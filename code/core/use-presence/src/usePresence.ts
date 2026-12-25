@@ -13,31 +13,31 @@ export function usePresence(registration?: PresenceRegistration): UsePresenceRes
   // the style pass completes later in the same render, so the registration
   // decision is read in a passive effect: every component calls this hook in a
   // fixed position while only frames that animate join presence bookkeeping.
-  // Registration is sticky — it happens once and unregisters only at unmount,
-  // never between commits (a mid-exit unregister completes the exit instantly
-  // and the exit animation never plays). A public caller with no registration
-  // handle keeps the always-register contract.
-  const unregister = React.useRef<undefined | void | (() => void)>(undefined)
+  // Keep the registration across ordinary renders, including the exit frame.
+  // Each consumer has its own ticket even when several share a PresenceChild.
+  const id = React.useId()
+  const owner = React.useRef<{ id: string; unregister: () => void } | null>(null)
   React.useEffect(() => {
-    if (
-      !unregister.current &&
-      context &&
-      (registration ? registration.shouldRegisterPresence : true)
-    ) {
-      unregister.current = context.register(context.id)
+    const enabled = context && (!registration || registration.shouldRegisterPresence)
+    if (owner.current && (!enabled || owner.current.id !== context?.id)) {
+      owner.current.unregister()
+      owner.current = null
+    }
+    if (context && enabled && !owner.current) {
+      owner.current = { id: context.id, unregister: context.register(id) }
     }
   })
   React.useEffect(
     () => () => {
-      if (typeof unregister.current === 'function') unregister.current()
-      unregister.current = undefined
+      owner.current?.unregister()
+      owner.current = null
     },
     []
   )
 
   if (!context) return [true, null, context]
 
-  const { id, isPresent, onExitComplete } = context
+  const { isPresent, onExitComplete } = context
 
   const safeToRemove = () => onExitComplete?.(id)
 

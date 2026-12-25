@@ -8,3 +8,8 @@ export const useRepositionOnNative = (
 ) => {}
 
 export { useFloating } from '@thestralui/floating'
+
+export const getAnchorPressProps = (
+  _props: unknown,
+  _select: () => void
+): object | undefined => undefined

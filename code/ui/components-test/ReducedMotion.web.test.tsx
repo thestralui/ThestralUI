@@ -97,3 +97,46 @@ test('a mounted view can start observing reduced motion when it gains a transiti
     act(() => preference(true))
   }
 })
+
+import { renderToString } from 'react-dom/server'
+import { hydrateRoot } from 'react-dom/client'
+
+test('hydration honors reduced motion before any spin and replacement SVGs start once', async () => {
+  const cancel = vi.fn()
+  const animate = vi.fn(() => ({ cancel }))
+  const original = SVGElement.prototype.animate
+  Object.defineProperty(SVGElement.prototype, 'animate', {
+    value: animate,
+    configurable: true,
+  })
+  const scene = (tag: 'div' | 'span') => (
+    <ThestralUIProvider config={config} disableInjectCSS>
+      <Spinner render={tag} />
+    </ThestralUIProvider>
+  )
+  const container = document.createElement('div')
+  let root: ReturnType<typeof hydrateRoot> | undefined
+  try {
+    act(() => preference(true))
+    container.innerHTML = renderToString(scene('div'))
+    await act(async () => {
+      root = hydrateRoot(container, scene('div'))
+    })
+    expect(animate).not.toHaveBeenCalled()
+    act(() => preference(false))
+    const old = container.querySelector('svg')
+    expect(animate).toHaveBeenCalledOnce()
+    act(() => root!.render(scene('span')))
+    expect(container.querySelector('svg')).not.toBe(old)
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(animate).toHaveBeenCalledTimes(2)
+    expect(animate.mock.contexts[1]).toBe(container.querySelector('svg'))
+  } finally {
+    act(() => root?.unmount())
+    act(() => preference(true))
+    Object.defineProperty(SVGElement.prototype, 'animate', {
+      value: original,
+      configurable: true,
+    })
+  }
+})

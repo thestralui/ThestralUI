@@ -46,6 +46,7 @@ test('Image resolves ThestralUI styles and preserves native image props', async 
         <Image
           source={source}
           objectFit="contain"
+          fetchPriority="high"
           position="absolute"
           t={1}
           l={2}
@@ -79,6 +80,7 @@ test('Image resolves ThestralUI styles and preserves native image props', async 
   expect(style.borderTopRightRadius).toBe(style.borderTopLeftRadius)
   expect(style.borderBottomLeftRadius).toBe(style.borderTopLeftRadius)
   expect(style.borderBottomRightRadius).toBe(style.borderTopLeftRadius)
+  expect(hostImage.props).not.toHaveProperty('fetchPriority')
   expect(hostImage.props.source).toEqual(source)
   expect(hostImage.props.resizeMode).toBe('contain')
   expect(hostImage.props.accessibilityLabel).toBe('test image')

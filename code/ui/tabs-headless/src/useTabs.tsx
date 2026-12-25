@@ -123,6 +123,7 @@ export function useTabsList(props: UseTabsListProps) {
 
 /** the fields the primary-pointer check reads off a web press event */
 export type TabPressEvent = {
+  nativeEvent?: unknown
   button?: number
   ctrlKey?: boolean
 }
@@ -136,6 +137,50 @@ export interface UseTabProps {
   disabled?: boolean
   activationMode?: TabsActivationMode
   onChange: (value: string) => void
+  /** Disable when an enclosing roving focus group owns keyboard navigation. */
+  keyboardNavigation?: boolean
+  dir?: Direction
+}
+
+function enabledTabs(list: Element) {
+  return Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]')).filter(
+    (tab) =>
+      tab.closest('[role="tablist"]') === list &&
+      !tab.matches(':disabled,[aria-disabled="true"],[hidden]')
+  )
+}
+
+function syncTabStop(tab: HTMLElement | null) {
+  const list = tab?.closest('[role="tablist"]')
+  if (!list) return
+  const tabs = enabledTabs(list)
+  const active =
+    tabs.find((item) => item.getAttribute('aria-selected') === 'true') ?? tabs[0]
+  for (const item of tabs) item.tabIndex = item === active ? 0 : -1
+}
+
+function moveFocus(event: React.KeyboardEvent, dir?: Direction) {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+  const list = event.currentTarget.closest('[role="tablist"]')
+  if (!list) return
+  const vertical = list.getAttribute('aria-orientation') === 'vertical'
+  const { key } = event
+  const next = vertical ? 'ArrowDown' : 'ArrowRight'
+  const previous = vertical ? 'ArrowUp' : 'ArrowLeft'
+  if (key !== next && key !== previous && key !== 'Home' && key !== 'End') return
+  const tabs = enabledTabs(list)
+  const index = tabs.findIndex((tab) => tab === event.currentTarget)
+  if (index < 0) return
+  const rtl = (dir ?? list.closest('[dir]')?.getAttribute('dir')) === 'rtl'
+  const delta = (key === next ? 1 : -1) * (!vertical && rtl ? -1 : 1)
+  const target =
+    key === 'Home'
+      ? 0
+      : key === 'End'
+        ? tabs.length - 1
+        : (index + delta + tabs.length) % tabs.length
+  event.preventDefault()
+  tabs[target].focus()
 }
 
 export function useTab(props: UseTabProps) {
@@ -146,10 +191,24 @@ export function useTab(props: UseTabProps) {
     disabled = false,
     activationMode = 'automatic',
     onChange,
+    keyboardNavigation = true,
+    dir,
   } = props
 
   const isSelected = value === selectedValue
   const canSelect = !disabled && !isSelected
+  const requested = React.useRef(false)
+  React.useLayoutEffect(() => {
+    requested.current = false
+  })
+  function requestSelection() {
+    if (!canSelect || requested.current) return
+    requested.current = true
+    queueMicrotask(() => {
+      requested.current = false
+    })
+    onChange(value)
+  }
   const triggerId = makeTriggerId(baseId, value)
   const contentId = makeContentId(baseId, value)
 
@@ -170,19 +229,25 @@ export function useTab(props: UseTabProps) {
         const isPrimaryPointer =
           !web || ((event?.button ?? 0) === 0 && event?.ctrlKey !== true)
         if (canSelect && isPrimaryPointer) {
-          onChange(value)
+          requestSelection()
         }
       },
       ...(web && {
-        onKeyDown: (event: React.KeyboardEvent) => {
+        ...(keyboardNavigation && {
+          tabIndex: !disabled && isSelected ? (0 as const) : (-1 as const),
+          ref: (node: unknown) => syncTabStop(node as HTMLElement | null),
+        }),
+        onKeyDown: (event: React.KeyboardEvent | { nativeEvent: unknown }) => {
+          if (!('key' in event)) return
+          if (!disabled && keyboardNavigation) moveFocus(event, dir)
           if (!disabled && [' ', 'Enter'].includes(event.key)) {
-            onChange(value)
+            requestSelection()
             event.preventDefault()
           }
         },
         onFocus: () => {
           if (canSelect && activationMode !== 'manual') {
-            onChange(value)
+            requestSelection()
           }
         },
       }),

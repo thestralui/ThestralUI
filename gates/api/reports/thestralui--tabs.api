@@ -63,6 +63,7 @@ TabsContent = TabsContent: import("@thestralui/web").ThestralUIComponent<import(
 TabsContentFrame = TabsContentFrame: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/web").StackStyleBase, {}, import("@thestralui/web").StaticConfigPublic>
 TabsContentProps = export type TabsContentProps = GetProps<typeof TabsContentFrame> & TabsContentExtraProps;
 TabsContextValue = export type TabsContextValue = {
+    rootScope?: string;
     baseId: string;
     native?: boolean;
     value?: string;

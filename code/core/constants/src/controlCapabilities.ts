@@ -606,7 +606,11 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
     web,
   },
   Anchor: { ios: rn('Linking'), android: rn('Linking'), web },
-  Portal: { ios: rn('Modal'), android: rn('Modal'), web },
+  Portal: {
+    ios: drawn(rn('View'), 'iOS renders portal content inside the existing host window.'),
+    android: rn('Modal'),
+    web,
+  },
   PresentationPortal: {
     ios: native('ThestralPresentation', 'PresentationContentView'),
     android: material('MaterialPresentationWindow'),

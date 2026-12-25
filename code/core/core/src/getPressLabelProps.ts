@@ -46,7 +46,7 @@ export function getPressLabelProps(
   if (kind === Content.Glyph) return { 'aria-label': fallback }
   if (kind === Content.Opaque) {
     return process.env.THESTRALUI_TARGET === 'native'
-      ? { accessibilityHint: fallback }
+      ? { 'aria-label': fallback }
       : { title: fallback }
   }
   return {}

@@ -7,6 +7,12 @@
 | `zIndex?` | `number \| undefined` |
 | `children` | `ReactNode` |
 
+## `@thestralui/z-index-stack:StackZIndexRoot`
+
+| Property | Type |
+| --- | --- |
+| `children` | `ReactNode` |
+
 ## `@thestralui/z-index-stack:ZIndexHardcodedContext`, `@thestralui/z-index-stack:ZIndexHardcodedContext.Provider`
 
 | Property | Type |

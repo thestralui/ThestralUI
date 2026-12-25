@@ -1793,27 +1793,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f93d46e6a88ef43b87af861c2209737de05efd3a7c081656302ce4faf41e0e6e",
-      "path": "docs/reference/components/card/3.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Card.unstyled.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "96d073a207e42c72d40eabb1378558ea53e85780d9afe0e9211e42268150481c",
       "path": "docs/reference/components/card/3.0.0.mdx",
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
       "reason": "The curated website table omits properties exposed by the packed declaration: Card KhtmlBoxAlign,.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c6e052c5a50c4690d442a060cbfe2798844cfe1d4276d7cfb36e21fd1d6a24fe",
-      "path": "docs/reference/components/card/3.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Card.Header.unstyled.",
       "expires": "2027-03-01"
     },
     {
@@ -1825,35 +1809,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "01a65f51635d81ebebef9ca7fc32559c4158c25e607505c55290e0c2ca8145f5",
-      "path": "docs/reference/components/card/3.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Card.Footer.unstyled.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "1bcd928fda53151c542f55e94e0bae6d2098c16f59bf3e9eb418725968a4fba0",
       "path": "docs/reference/components/card/3.0.0.mdx",
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
       "reason": "The curated website table omits properties exposed by the packed declaration: Card.Footer KhtmlBoxAlign,.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "257d4bbd00af41f633c2386990182efcd5ad68b4aad743594ce51fcf68df454d",
-      "path": "docs/reference/components/card/3.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Card.Background.unstyled.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "503550625511debd5531c88a982c88b792d63aedb273d53a6122fa5483362431",
-      "path": "docs/reference/components/card/3.0.0.mdx",
-      "rule": "S-39-site-missing",
-      "owner": "thestral-ui",
-      "reason": "The curated website table omits properties exposed by the packed declaration: Card.Background KhtmlBoxAlign,.",
       "expires": "2027-03-01"
     },
     {
@@ -2537,38 +2497,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "ced63d19d39c8496ebc4e15bf5d33afacae678fe751fc59608647f5e2b0dec3e",
-      "path": "docs/reference/components/context-menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: ContextMenu.Content.onCloseAutoFocus.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9e7e038953476fd5e93395af2fe4e622411d7a05b9cd83ec8d9db16519797b53",
-      "path": "docs/reference/components/context-menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: ContextMenu.Content.onEscapeKeyDown.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f5328474646e3060616902905633440b047ed9b3c958de70d3b4f1b4ce99d9cf",
-      "path": "docs/reference/components/context-menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: ContextMenu.Content.onPointerDownOutside.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d111b01d0ad0957301885297524c539f619e680c28b446be6da723baf4ce1933",
-      "path": "docs/reference/components/context-menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: ContextMenu.Content.onInteractOutside.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "251659932c09faae0196a1f32fbad54e16a86f33a2b0d3205686b87a191b6278",
       "path": "docs/reference/components/context-menu/2.0.0.mdx",
       "rule": "S-39-site-missing",
@@ -2641,15 +2569,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "750e4f4239f064de8cf270fd49db6d0c294b6eaf165e9e4451f4de74b3a92672",
-      "path": "docs/reference/components/context-menu/2.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: ContextMenu.ItemIcon.android.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c9c0ac7d65972c1e4e2d1d2cde5f9b2e861c315a7bd07fb424ecc001d1fc04b4",
+      "fingerprint": "72c0b5bb8e3050c004a4ce4c523230e7a1f8eff1224286d207d00f4789e213c2",
       "path": "docs/reference/components/context-menu/2.0.0.mdx",
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
@@ -3561,14 +3481,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "7558563663315ce921437003b26322d062dbee8b0627e3cc80f0a9feaf3e881f",
-      "path": "docs/reference/components/dialog/3.0.0.mdx",
-      "rule": "S-39-site-missing",
-      "owner": "thestral-ui",
-      "reason": "The curated website table omits properties exposed by the packed declaration: Dialog ref.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "95cdedcf41e3db4f7cd0962c5a9802986c8e767b5562aab0f4373a1704d08daf",
       "path": "docs/reference/components/dialog/3.0.0.mdx",
       "rule": "S-39-site-extra",
@@ -3585,35 +3497,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "fe4dd5f951a0d5e1bd1c6b3d8be3ef441e912e5059ae8d7249dccd1d768dffd6",
-      "path": "docs/reference/components/dialog/3.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Dialog.Content.forceMount.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "4acd4e0243a853c01b86cf9ea12f3caa8f32a58dedcb612e36e8cd8c7c192880",
       "path": "docs/reference/components/dialog/3.0.0.mdx",
       "rule": "S-39-site-extra",
       "owner": "thestral-ui",
       "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Dialog.Content.unstyled.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "847e422483b31fd8875b1b73e5ca907298f311ec68914dd26a32f01bcf1f95f5",
-      "path": "docs/reference/components/dialog/3.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Dialog.Content.onEscapeKeyDown.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dcb7bafb952ae9325bd6e36a256e37e7f95fd0fa10ff6264a8e61e746c751356",
-      "path": "docs/reference/components/dialog/3.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Dialog.Content.onInteractOutside.",
       "expires": "2027-03-01"
     },
     {
@@ -4377,22 +4265,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f2b930ff5f93e76c9302c996e2b5f96faeb698f61f1209024312383ddba4d22a",
-      "path": "docs/reference/components/focus-scope/3.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: FocusScope props.onMountAutoFocus.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "804aec33e67049aa3ad18763f1ab2f761566a43a76c6743a4778a63fe334b3b3",
-      "path": "docs/reference/components/focus-scope/3.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: FocusScope props.onUnmountAutoFocus.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "4af8c72c2fb1267c36e9c89c3659f3ee3bc0d2df5ef91996c97f7c0c0d7d5cc1",
       "path": "docs/reference/components/focus-scope/3.0.0.mdx",
       "rule": "S-39-site-type",
@@ -4841,14 +4713,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "9c719d3e751a43dab52c718055b28f702b4ea8b0c3eb74cd8e6ad7d3edeacf0f",
-      "path": "docs/reference/components/group/2.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Group.unstyled.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f098d72f2d737bb76786a49f42c0a5d0405cb197679a1ba2a5c36cd976d5edd1",
       "path": "docs/reference/components/group/2.0.0.mdx",
       "rule": "S-39-site-missing",
@@ -5086,14 +4950,6 @@
       "rule": "T-06-missing-test",
       "owner": "thestral-ui",
       "reason": "No existing component suite or launched test-app case imports and uses this packed binding: thestralui:LabelFrame.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6106e101116caefdcf623cdd3e62509ce584f3b69fda2b16df6f70660d0ed105",
-      "path": "docs/reference/components/label/2.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Label.unstyled.",
       "expires": "2027-03-01"
     },
     {
@@ -5465,22 +5321,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "09134491c2c43c12e1346dd51d397250442358756efd6b19587f8d7f4e866481",
-      "path": "docs/reference/components/list-item/3.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: ListItem.icon.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f70e90cf580546fc7f7e2351a94c3546ff9a272a0fff64491f8cdb0e10df988f",
-      "path": "docs/reference/components/list-item/3.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: ListItem.iconAfter.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "653558030946e9ace487565e471202a0e8d95f7cc7ee21d2b245a9d716726417",
       "path": "docs/reference/components/list-item/3.0.0.mdx",
       "rule": "S-39-site-type",
@@ -5705,38 +5545,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "9fca08196ebc38deb6c1311dfd3ce195ee2bbfe3cd1473cead6ee32e8917e5d6",
-      "path": "docs/reference/components/menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Menu.Content.onCloseAutoFocus.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f5b02b5e7306bf540b967117d64c4160d5b4acae91e4257813dbf38b694fe3bc",
-      "path": "docs/reference/components/menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Menu.Content.onEscapeKeyDown.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "27d5497539ca0956c09e97475ea3f15a030cceba30637a8870840f5b5b7c121e",
-      "path": "docs/reference/components/menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Menu.Content.onPointerDownOutside.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c2f7c60812d3dbaa2c784accd8872d1fff68bfaf296af6f1a5e9d19148b3a216",
-      "path": "docs/reference/components/menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Menu.Content.onInteractOutside.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "594885c09527106a5c3faafde54d5ff6059dfa2eba495d63280fcfc7058a59ca",
       "path": "docs/reference/components/menu/2.0.0.mdx",
       "rule": "S-39-site-missing",
@@ -5809,15 +5617,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "6fc658ba62b282020c73a86f4414786dac798e22c9fc1e06f597ac8883a05722",
-      "path": "docs/reference/components/menu/2.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Menu.ItemIcon.android.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b4cf5c7811d32c0e364861ca6460a9727b8d61b757cc74be4e32af8515119daf",
+      "fingerprint": "89d8fde005c8867680ddaa3de1de6feb153fb59e630e0894f6f027a63267edc9",
       "path": "docs/reference/components/menu/2.0.0.mdx",
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
@@ -5942,14 +5742,6 @@
       "rule": "S-39-site-extra",
       "owner": "thestral-ui",
       "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Menu.RadioItem.key.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "082a0c6c30222e95b3011dd2f5cde46708d21889fe05660584ef934b4713f0c2",
-      "path": "docs/reference/components/menu/2.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Menu.RadioItem.hidden.",
       "expires": "2027-03-01"
     },
     {
@@ -6633,7 +6425,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4c3d19ee9be907f3cbca7a164797946b1153810c0e6ecc71a8cf80cd101a3ed9",
+      "fingerprint": "f60cba9d42943e4cf1ae0683d0297c5f8fcefac50f186abe9de9f06db829650c",
       "path": "docs/reference/components/popover/3.0.0.mdx",
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
@@ -7545,27 +7337,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f9136fe53855d9d436b928fa3c716ec1c9cbb500ce65ad67db1e28b4f9e9be29",
-      "path": "docs/reference/components/progress/3.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Progress.unstyled.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "a043b0bf5d0cc5c4519b6f388112f09c75d4f69abca37801b5a7b8e7791cc048",
       "path": "docs/reference/components/progress/3.0.0.mdx",
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
       "reason": "The curated website table omits properties exposed by the packed declaration: Progress KhtmlBoxAlign,.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "58ec2d45236ad382cf195d18fd6d10e4fbd1b1a8e6e6770bd719e881c6824cbd",
-      "path": "docs/reference/components/progress/3.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Progress.Indicator.unstyled.",
       "expires": "2027-03-01"
     },
     {
@@ -10265,7 +10041,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3744d5e5d78a583326d15b481dab05f9a5cb20bc6b5cc3132f1ce1407fd36675",
+      "fingerprint": "63124e347740eb102ae0aa87a35d0c066472aa1a139ab2af3b082094b1e821e8",
       "path": "docs/reference/components/shapes/2.0.0.mdx",
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
@@ -10838,14 +10614,6 @@
       "rule": "S-39-site-type",
       "owner": "thestral-ui",
       "reason": "The hand-authored website type differs from the packed declaration: Sheet.onTransition.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "00b85a7553ef030a5f90172448fdfe902b346ff3dcf564eccece1cad03fa7ae3",
-      "path": "docs/reference/components/sheet/3.0.0.mdx",
-      "rule": "S-39-site-missing",
-      "owner": "thestral-ui",
-      "reason": "The curated website table omits properties exposed by the packed declaration: Sheet aria-label,.",
       "expires": "2027-03-01"
     },
     {
@@ -12521,14 +12289,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "5f7e1c41fe418ae95618f5a38f6d55591bb95e64dd249b69bc363ef9b63729f3",
-      "path": "docs/reference/components/tabs/3.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Tabs.loop.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "d5bd30bbd335f93dd075e80f5222d203d3d344d28d4a9c59be63dd0567bd8d20",
       "path": "docs/reference/components/tabs/3.0.0.mdx",
       "rule": "S-39-site-missing",
@@ -13425,27 +13185,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d86c28713a28605a040a11ed5e37f91ea20e858a95820b2dd2a65d1847c198b2",
-      "path": "docs/reference/components/tooltip/3.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Tooltip.defaultOpen.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "d9afaf20e5d3f250608c9c249b5e84ff86c14c73f83dcc39c02e4b51f988bcf6",
       "path": "docs/reference/components/tooltip/3.0.0.mdx",
       "rule": "S-39-site-type",
       "owner": "thestral-ui",
       "reason": "The hand-authored website type differs from the packed declaration: Tooltip.onOpenChange.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "71cf74ba0f570462a2365e8f577f160c7afe7338b024d19520d9f7e91f3dc884",
-      "path": "docs/reference/components/tooltip/3.0.0.mdx",
-      "rule": "S-39-site-extra",
-      "owner": "thestral-ui",
-      "reason": "The existing website PropsTable names a prop absent from the corresponding packed signature: Tooltip.modal.",
       "expires": "2027-03-01"
     },
     {
@@ -13465,19 +13209,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0e6b15c7de21ceeaa1f5f119964617ed821d98eff974a224a7e1de036580b2ce",
+      "fingerprint": "3569b802677fd3a21c06a935483a1cbbce15a071dcfab363607ef1f0a15099b2",
       "path": "docs/reference/components/tooltip/3.0.0.mdx",
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
       "reason": "The curated website table omits properties exposed by the packed declaration: Tooltip disableAutoCloseOnScroll,.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "25f4530c965edb3db011a5df30f47afea193232a0659ca59de834723afd3c559",
-      "path": "docs/reference/components/tooltip/3.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: TooltipGroup.delay.",
       "expires": "2027-03-01"
     },
     {
@@ -13590,22 +13326,6 @@
       "rule": "T-06-missing-test",
       "owner": "thestral-ui",
       "reason": "No existing component suite or launched test-app case imports and uses this packed binding: @thestralui/z-index-stack:ZIndexStackContext.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fa9c8d041fa2f38203341216a337e3d4ff923fbd111131805aee5d26e1e3a8a1",
-      "path": "docs/components/inventory.json",
-      "rule": "S-38-site-doc",
-      "owner": "thestral-ui",
-      "reason": "The ThestralUI website has no dedicated component usage page for this family: z-index-stack.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "63a2ee41e19da903c78b964ee931521d1ffb5b7c0df7e456d31c9165a941b633",
-      "path": "docs/components/z-index-stack.md",
-      "rule": "T-53-state-scenario",
-      "owner": "thestral-ui",
-      "reason": "No existing scenario title exercising this family can populate the states matrix: z-index-stack.",
       "expires": "2027-03-01"
     }
   ]

@@ -13,7 +13,7 @@ import {
   getCSS as getCSSHelper,
   type GetCSSState,
 } from './helpers/createDesignSystem'
-import { scanAllSheets } from './helpers/insertStyleRule'
+import { scanAllSheets, getCSSState } from './helpers/insertStyleRule'
 import { proxyThemesToParents } from './helpers/proxyThemeToParents'
 import {
   addHighContrastThemes,
@@ -271,10 +271,9 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
   // Merge built-in shorthands with user shorthands (user takes precedence)
   const shorthands = { ...builtinShorthands, ...userShorthands }
 
-  const cssState: GetCSSState = { lastIndex: -1, static: null }
-
+  const session: GetCSSState = { static: null }
   const getCSS: GetCSS = (opts = {}) => {
-    return getCSSHelper(themeConfig, opts, cssState)
+    return getCSSHelper(themeConfig, opts, getCSSState(session))
   }
 
   const getNewCSS: GetCSS = (opts) => getCSS({ ...opts, sinceLastCall: true })

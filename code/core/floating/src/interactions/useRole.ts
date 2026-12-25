@@ -10,8 +10,6 @@ const componentRoleToAriaRoleMap = new Map<RoleValue, RoleValue | false>([
   ['label', false],
 ])
 
-let idCounter = 0
-
 // sets ARIA attributes based on role
 export function useRole(
   context: FloatingInteractionContext,
@@ -23,7 +21,7 @@ export function useRole(
   const defaultReferenceId = React.useId()
   const referenceId = elements.domReference?.id || defaultReferenceId
 
-  const defaultFloatingId = React.useMemo(() => `floating-${idCounter++}`, [])
+  const defaultFloatingId = `floating-${React.useId()}`
   const floatingId = React.useMemo(
     () => elements.floating?.id || defaultFloatingId,
     [elements.floating, defaultFloatingId]

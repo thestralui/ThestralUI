@@ -53,12 +53,12 @@ import { ChevronRight } from './components/icons' // Example icon (generate your
 
 export default () => (
   <YGroup
+    role="list"
     self="center"
     borderWidth={1}
     borderColor="border-color"
     rounded="4"
     width={240}
-    size="md"
   >
     <YGroup.Item>
       <ListItem title="Star" icon={ChevronRight} />
@@ -75,8 +75,8 @@ export default () => (
 
 ## Sizing
 
-The `size` prop adjusts padding, minimum height, and the default size for the text
-and icons inside. It accepts theme size tokens (e.g., `"3"`, `"4"`).
+Use a named size such as `"sm"`, `"md"` or `"lg"` for padding, gap, text and icons.
+Numeric token keys do not select a sizing recipe. Set `minHeight` separately to enforce a minimum row height.
 
 ```tsx
 import { ListItem } from 'thestralui'
@@ -344,14 +344,14 @@ ListItem extends View, inheriting all the
     {
       name: 'icon',
       required: false,
-      type: 'JSX.Element | React.ComponentType<{ size?: number; color?: any }>',
+      type: 'Element | FunctionComponent<{ color?: any; size?: any; }> | null',
       description:
         'Icon element or component displayed before the main content. Receives `size` and `color` if a component.',
     },
     {
       name: 'iconAfter',
       required: false,
-      type: 'JSX.Element | React.ComponentType<{ size?: number; color?: any }>',
+      type: 'Element | FunctionComponent<{ color?: any; size?: any; }> | null',
       description:
         'Icon element or component displayed after the main content. Receives `size` and `color` if a component.',
     },
@@ -373,13 +373,13 @@ ListItem extends View, inheriting all the
       name: 'disabled',
       required: false,
       type: 'boolean',
-      description: 'If true, reduces opacity and disables pointer events.',
+      description: 'Disables pointer events and applies disabled text, border and background colors.',
     },
     {
       name: '// Styling Text',
       type: '---',
       description:
-        'Text style props are not forwarded from the frame. Style `ListItem.Title`, `ListItem.Subtitle`, or `ListItem.Text` directly, or pass JSX to `title` and `subTitle`.',
+        'Generated labels inherit supported text style props from the frame. Pass JSX to `title` or `subTitle` to style a label separately.',
     },
   ]}
 />

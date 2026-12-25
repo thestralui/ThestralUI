@@ -20,12 +20,16 @@ export const getBoundingClientRect = (node: HTMLElement | null): void | DOMRect 
   }
 }
 
+function selectionDocument(domEvent: any): Document {
+  // selectionchange also bubbles from input and textarea elements.
+  return domEvent.target.ownerDocument ?? domEvent.target
+}
+
 function getEventPath(domEvent: any): Array<any> {
-  // The 'selectionchange' event always has the 'document' as the target.
   // Use the anchor node as the initial target to reconstruct a path.
   // (We actually only need the first "responder" node in practice.)
   if (domEvent.type === 'selectionchange') {
-    const target = window.getSelection()?.anchorNode
+    const target = selectionDocument(domEvent).getSelection()?.anchorNode
     return composedPathFallback(target)
   }
   const path =
@@ -37,7 +41,8 @@ function getEventPath(domEvent: any): Array<any> {
 
 function composedPathFallback(target: any): Array<any> {
   const path: any[] = []
-  while (target != null && target !== document.body) {
+  const body = target?.ownerDocument?.body
+  while (target != null && target !== body) {
     path.push(target)
     target = target.parentNode
   }
@@ -158,7 +163,7 @@ export function hasTargetTouches(target: any, touches: any): boolean {
  */
 export function hasValidSelection(domEvent: any): boolean {
   if (domEvent.type === 'selectionchange') {
-    return isSelectionValid()
+    return isSelectionValid(selectionDocument(domEvent))
   }
   return domEvent.type === 'select'
 }
@@ -183,14 +188,14 @@ export function isPrimaryPointerDown(domEvent: any): boolean {
   return false
 }
 
-export function isSelectionValid(): boolean {
-  const selection = window.getSelection()
+export function isSelectionValid(doc?: Document): boolean {
+  const owner = doc ?? (typeof document !== 'undefined' ? document : undefined)
+  const selection = owner?.getSelection()
   if (!selection) return false
   const string = selection.toString()
   const anchorNode = selection.anchorNode
   const focusNode = selection.focusNode
   const isTextNode =
-    (anchorNode && anchorNode.nodeType === window.Node.TEXT_NODE) ||
-    (focusNode && focusNode.nodeType === window.Node.TEXT_NODE)
+    (anchorNode && anchorNode.nodeType === 3) || (focusNode && focusNode.nodeType === 3)
   return string.length >= 1 && string !== '\n' && !!isTextNode
 }

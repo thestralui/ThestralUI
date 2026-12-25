@@ -4,6 +4,7 @@ export interface SafeAreaAccessor {
 	readonly isEnabled: boolean;
 	readonly state: SafeAreaState;
 	set(updates: Partial<SafeAreaState>): void;
+	subscribeSetup?(listener: () => void): () => void;
 	subscribe(listener: () => void): () => void;
 	/** get the current insets snapshot */
 	getInsets(): SafeAreaInsets;

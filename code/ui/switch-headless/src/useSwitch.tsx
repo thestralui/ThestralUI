@@ -7,7 +7,7 @@ import * as React from 'react'
 import type {
   GestureResponderEvent,
   PressableProps,
-  ViewInstance as View,
+  ViewInstance,
   ViewProps,
 } from '@thestralui/react-native-types'
 
@@ -81,10 +81,13 @@ const BubbleInput = (props: BubbleInputProps) => {
   )
 }
 
-export function useSwitch<R extends View, P extends SwitchProps>(
+export function useSwitch<
+  View extends ViewInstance | HTMLButtonElement,
+  P extends SwitchProps,
+>(
   props: P,
   [checked, setChecked]: [SwitchState, React.Dispatch<React.SetStateAction<SwitchState>>],
-  ref: React.Ref<R>
+  ref: React.Ref<View>
 ) {
   if (process.env.THESTRALUI_TARGET === 'native') {
     return {

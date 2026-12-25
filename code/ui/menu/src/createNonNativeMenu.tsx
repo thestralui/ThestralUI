@@ -28,6 +28,7 @@ import {
   Slot,
   styled,
   type ThestralUIElement,
+  useComposedRefs,
   useEvent,
   useIsTouchDevice,
   View,
@@ -173,6 +174,7 @@ type MenuContextValue = {
   triggerId: string
   triggerRef: React.RefObject<ThestralUIElement | null>
   restoreFocusRef: React.RefObject<MenuFocusTarget | null>
+  contentRef: React.RefObject<ThestralUIElement | null>
   contentId: string
   openRef: React.RefObject<boolean>
   onOpenChange(open: boolean): void
@@ -188,7 +190,7 @@ type MenuContextValue = {
   activeGroupRef: React.RefObject<TriggerGroupContextValue | null>
 }
 
-function useMenuTriggerSetup(open: boolean) {
+function useMenuTriggerSetup(open: boolean, onOpenChange: (open: boolean) => void) {
   const triggers = React.useRef(
     new Map<
       string,
@@ -214,6 +216,20 @@ function useMenuTriggerSetup(open: boolean) {
     if (open) next?.setOpen(true)
   })
 
+  // A StrictMode replay or a group change can immediately re-register the
+  // trigger. Only close if it is still missing and owns this open menu.
+  const releaseTrigger = useEvent((id: string) => {
+    if (activeTriggerIdRef.current !== id || triggers.current.has(id)) return
+    setActiveTrigger(null)
+    if (open) onOpenChange(false)
+  })
+  React.useEffect(
+    () => () => {
+      activeTriggerIdRef.current = null
+    },
+    []
+  )
+
   const registerTrigger = useEvent(
     (
       id: string,
@@ -224,7 +240,7 @@ function useMenuTriggerSetup(open: boolean) {
       setOpenState(activeTriggerIdRef.current === id && open)
       return () => {
         triggers.current.delete(id)
-        if (activeTriggerIdRef.current === id) setActiveTrigger(null)
+        if (activeTriggerIdRef.current === id) queueMicrotask(() => releaseTrigger(id))
       }
     }
   )
@@ -391,7 +407,34 @@ export function createNonNativeMenu() {
     })
     const openRef = React.useRef(open)
     openRef.current = open
-    const { activeGroup, ...triggers } = useMenuTriggerSetup(open)
+    const { activeGroup, ...triggers } = useMenuTriggerSetup(open, setOpen)
+    const contentRef = React.useRef<ThestralUIElement>(null)
+
+    // Cover the gap while asynchronous content has no dismissable layer.
+    React.useEffect(() => {
+      if (!isWeb || !open) return
+      const trigger = () =>
+        (restoreFocusRef.current?.trigger.current ?? triggerRef.current) as Element | null
+      const doc = trigger()?.ownerDocument ?? document
+      function dismiss(event: KeyboardEvent | PointerEvent) {
+        if (contentRef.current || event.defaultPrevented) return
+        if ('key' in event) {
+          if (event.key !== 'Escape') return
+        } else if (
+          trigger()?.contains(event.target as Node) ||
+          triggers.activeGroupRef.current?.contains(event.target)
+        ) {
+          return
+        }
+        setOpen(false)
+      }
+      doc.addEventListener('keydown', dismiss)
+      doc.addEventListener('pointerdown', dismiss)
+      return () => {
+        doc.removeEventListener('keydown', dismiss)
+        doc.removeEventListener('pointerdown', dismiss)
+      }
+    }, [open, setOpen, triggers.activeGroupRef])
     const effectiveModal = outerGroup || activeGroup ? false : modal
 
     return (
@@ -400,6 +443,7 @@ export function createNonNativeMenu() {
         triggerId={useId()}
         triggerRef={triggerRef}
         restoreFocusRef={restoreFocusRef}
+        contentRef={contentRef}
         contentId={useId()}
         openRef={openRef}
         onOpenChange={setOpen}
@@ -474,7 +518,7 @@ export function createNonNativeMenu() {
         const el = triggerElRef.current
         if (el) {
           context.restoreFocusRef.current = { trigger: triggerElRef, group }
-          if (isWeb && el instanceof HTMLElement) {
+          if (isWeb && el instanceof Element) {
             popperCtx.refs?.setReference(el)
             requestAnimationFrame(() => popperCtx.update?.())
           }
@@ -676,7 +720,7 @@ export function createNonNativeMenu() {
           aria-labelledby={context.triggerId}
           scope={scope || DROPDOWN_MENU_CONTEXT}
           {...contentProps}
-          ref={forwardedRef}
+          ref={useComposedRefs(forwardedRef, context.contentRef)}
           onKeyDown={composeEventHandlers(props.onKeyDown, (event) => {
             const group = context.activeGroupRef.current
             if (!group || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return
@@ -701,7 +745,7 @@ export function createNonNativeMenu() {
               // A sibling may take ownership before this frame, even after it has closed.
               requestAnimationFrame(() => {
                 if (
-                  context.openRef.current ||
+                  (context.openRef.current && context.contentRef.current) ||
                   target !== context.restoreFocusRef.current ||
                   (target?.group && !target.group.isActive(context.openRef))
                 )

@@ -45,6 +45,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `activeStyle?` | `any` |
 | `activeTheme?` | `any` |
 | `defaultActiveStyle?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
-| `size?` | `FlatStyleValue<NonNullable<boolean \| "xs" \| "sm" \| "md" \| "lg" \| "xl" \| undefined>> \| undefined` |
+| `size?` | `FlatStyleValue<NonNullable<ToggleGroupSize \| undefined>> \| undefined` |
 | `value` | `string` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |

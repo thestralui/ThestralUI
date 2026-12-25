@@ -70,12 +70,19 @@ export const Input = createStyledHOC(
     const { onChangeText, onSubmitEditing, onSelectionChange, selection, ...hostProps } =
       props
     const { autoCapitalize, autoCorrect } = hostProps
+    const multiline = props.multiline ?? (props.rows ?? props.numberOfLines ?? 1) > 1
+    if (multiline && hostProps.render == null) {
+      hostProps.render = 'textarea'
+      hostProps.rows ??= props.numberOfLines
+    }
 
     for (const key in hostProps) {
       if (nativeProps.has(key)) delete hostProps[key as keyof typeof hostProps]
     }
 
-    const { ref, composedRef } = useWebRef<HTMLInputElement>(_forwardedRef)
+    const { ref, composedRef } = useWebRef<HTMLInputElement | HTMLTextAreaElement>(
+      _forwardedRef
+    )
     // convert native-style values to web equivalents
     if (typeof autoCorrect === 'boolean')
       hostProps.autoCorrect = autoCorrect ? 'on' : 'off'
@@ -102,14 +109,16 @@ export const Input = createStyledHOC(
 
       node.addEventListener('select', handleSelectionChange)
       return () => node.removeEventListener('select', handleSelectionChange)
-    }, [onSelectionChange])
+    }, [onSelectionChange, ref, hostProps.render])
 
     // Sync selection prop
+    const start = selection?.start
+    const end = selection?.end ?? start
     React.useEffect(() => {
-      if (selection && ref.current) {
-        ref.current.setSelectionRange(selection.start, selection.end ?? selection.start)
+      if (start !== undefined && end !== undefined) {
+        ref.current?.setSelectionRange(start, end)
       }
-    }, [selection?.start, selection?.end])
+    }, [ref, start, end, hostProps.render])
 
     if (onSubmitEditing) {
       hostProps.onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {

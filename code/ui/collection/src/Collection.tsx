@@ -71,10 +71,14 @@ function createCollection<ItemElement extends ThestralUIElement, ItemData = {}>(
     CollectionElement | undefined,
     ScopedCollectionProps<CollectionProps>
   >((props, forwardedRef) => {
-    const { scope, children } = props
+    const { scope, children, ...slotProps } = props
     const context = useCollectionContext(scope)
     const composedRefs = useComposedRefs(forwardedRef, context.collectionRef)
-    return <Slot ref={composedRefs}>{children}</Slot>
+    return (
+      <Slot {...slotProps} ref={composedRefs}>
+        {children}
+      </Slot>
+    )
   })
 
   CollectionSlot.displayName = COLLECTION_SLOT_NAME

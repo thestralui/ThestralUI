@@ -17,7 +17,9 @@ export declare const Accordion: import("@thestralui/core").Combined<import("@the
     __scopeAccordion?: string;
 }) & import("@thestralui/core").RefProp<ThestralUIElement>>, {
     Header: import("@thestralui/core").RefComponent<import("@thestralui/core").ThestralUITextElement, import("@thestralui/accordion").AccordionHeaderProps>;
-    Item: import("@thestralui/core").RefComponent<import("@thestralui/react-native-types").ViewInstance | (HTMLElement & import("@thestralui/core").ThestralUIElementMethods), import("@thestralui/accordion").AccordionItemProps>;
+    Item: import("@thestralui/core").RefComponent<import("@thestralui/react-native-types").ViewInstance | (HTMLElement & import("@thestralui/core").ThestralUIElementMethods), import("@thestralui/accordion").AccordionItemProps & {
+        __scopeAccordion?: string;
+    }>;
     HeightAnimator: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, {}>;
     Trigger: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<Omit<Omit<import("@thestralui/core").StackNonStyleProps, "__scopeCollapsible" | "onLayout" | keyof import("@thestralui/core").StackNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & import("@thestralui/core").StackNonStyleProps & import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, never>> & import("@thestralui/core").WithFlatVariantValues<{}> & import("@thestralui/core").WithShorthands<import("@thestralui/core").WithThemeValues<import("@thestralui/core").StackStyleBase>> & Pick<import("@thestralui/core").GetFinalProps<import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}>, "onLayout"> & {
         __scopeCollapsible?: string;

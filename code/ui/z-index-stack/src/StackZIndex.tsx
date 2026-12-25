@@ -1,5 +1,19 @@
-import { useContext } from 'react'
+import { useContext, useState } from 'react'
 import { ZIndexHardcodedContext, ZIndexStackContext } from './context'
+import { ZIndexRegistryContext } from './scopedZIndices'
+
+export function StackZIndexRoot({ children }: { children: React.ReactNode }) {
+  const [registry] = useState(() => ({}))
+  return (
+    <ZIndexRegistryContext.Provider value={registry}>
+      <ZIndexStackContext.Provider value={1}>
+        <ZIndexHardcodedContext.Provider value={undefined}>
+          {children}
+        </ZIndexHardcodedContext.Provider>
+      </ZIndexStackContext.Provider>
+    </ZIndexRegistryContext.Provider>
+  )
+}
 
 export const StackZIndexContext = ({
   children,

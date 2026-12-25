@@ -8,6 +8,7 @@
  * reconnecting the regular root barrel.
  */
 import type { FunctionComponent } from 'react';
+export declare const getStyleNonce: () => string;
 import type { TagName } from '@thestralui/dom';
 import type { FrontendComponent, StyleFrontend } from './helpers/styleFrontend.js';
 export { mergeFrontendCondition, regularStyleFrontend } from './helpers/styleFrontend.js';

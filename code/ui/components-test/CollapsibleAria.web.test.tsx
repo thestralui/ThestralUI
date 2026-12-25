@@ -4,7 +4,7 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { Accordion } from '@thestralui/accordion'
 import { Collapsible } from '@thestralui/collapsible'
-import { fireEvent, render } from '@testing-library/react'
+import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
@@ -55,6 +55,173 @@ describe('Collapsible aria-controls', () => {
     expect(rendered.container.querySelectorAll('[aria-controls]')).toHaveLength(1)
     expectControlsResolve(rendered.container)
   })
+})
+
+test('scoped HeightAnimator belongs to its own item and does not mount a nested closed panel', () => {
+  const scoped = { __scopeAccordion: 'details' }
+  const scene = (open: boolean) => (
+    <ThestralUIProvider config={config} disableInjectCSS>
+      <Accordion type="single" value={open ? 'a' : ''} {...scoped}>
+        <Accordion.Item value="a" {...scoped} __scopeCollapsible="unrelated">
+          <Accordion.Trigger {...scoped}>Open details</Accordion.Trigger>
+          <Accordion.HeightAnimator
+            data-testid="panel"
+            padding={10}
+            borderWidth={2}
+            disableClassName
+          >
+            <Accordion.Content {...scoped}>
+              <Accordion type="single">
+                <Accordion.Item value="b">
+                  <Accordion.Content>inner body</Accordion.Content>
+                </Accordion.Item>
+              </Accordion>
+            </Accordion.Content>
+          </Accordion.HeightAnimator>
+        </Accordion.Item>
+      </Accordion>
+    </ThestralUIProvider>
+  )
+  const page = render(scene(true))
+  expect(page.getByText('Open details')).toHaveAttribute('aria-expanded', 'true')
+  expect(page.queryByText('inner body')).toBeNull()
+  page.rerender(scene(false))
+  expect(page.getByTestId('panel')).not.toBeVisible()
+  const collapsed = getComputedStyle(page.getByTestId('panel'))
+  expect(collapsed.paddingTop).toBe('0px')
+  expect(collapsed.borderTopWidth).toBe('0px')
+  expect(page.container.querySelector('[role="region"]')).toBeNull()
+})
+
+test('an animator inherits its named item without a second scope prop', () => {
+  const scope = { __scopeAccordion: 'named' }
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Accordion type="single" defaultValue="a" {...scope}>
+        <Accordion.Item value="a" {...scope}>
+          <Accordion.HeightAnimator data-testid="named-panel">
+            <Accordion.Content {...scope}>Scoped details</Accordion.Content>
+          </Accordion.HeightAnimator>
+        </Accordion.Item>
+      </Accordion>
+    </ThestralUIProvider>
+  )
+  expect(page.getByTestId('named-panel')).toBeVisible()
+  expect(page.getByText('Scoped details')).toBeVisible()
+})
+
+test('a forwarded Collapsible scope cannot disconnect an accordion trigger', () => {
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Accordion type="single">
+        <Accordion.Item value="a" __scopeCollapsible="unrelated">
+          <Accordion.Trigger>Toggle A</Accordion.Trigger>
+          <Accordion.Content>Body A</Accordion.Content>
+        </Accordion.Item>
+      </Accordion>
+    </ThestralUIProvider>
+  )
+  fireEvent.click(page.getByText('Toggle A'))
+  expect(page.getByText('Toggle A')).toHaveAttribute('aria-expanded', 'true')
+  expect(page.getByText('Body A')).toBeVisible()
+})
+
+test('an unscoped animator retains only its own open content', () => {
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Accordion type="single" defaultValue="outer">
+        <Accordion.Item value="outer">
+          <Accordion.HeightAnimator>
+            <Accordion.Content>
+              Outer panel
+              <Accordion type="single">
+                <Accordion.Item value="inner">
+                  <Accordion.Content>Unopened panel</Accordion.Content>
+                </Accordion.Item>
+              </Accordion>
+            </Accordion.Content>
+          </Accordion.HeightAnimator>
+        </Accordion.Item>
+      </Accordion>
+    </ThestralUIProvider>
+  )
+  expect(page.getByText('Outer panel')).toBeInTheDocument()
+  expect(page.queryByText('Unopened panel')).toBeNull()
+})
+
+test('an initially closed animator does not reserve its padding or border', async () => {
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Accordion type="single">
+        <Accordion.Item value="closed">
+          <Accordion.HeightAnimator
+            data-testid="decorated"
+            padding={10}
+            borderWidth={2}
+            disableClassName
+          >
+            <Accordion.Content>Closed body</Accordion.Content>
+          </Accordion.HeightAnimator>
+        </Accordion.Item>
+      </Accordion>
+    </ThestralUIProvider>
+  )
+  const panel = page.getByTestId('decorated')
+  await waitFor(() => expect(panel.style.minHeight).toBe('0px'))
+  expect(getComputedStyle(panel).paddingTop).toBe('0px')
+  expect(getComputedStyle(panel).borderTopWidth).toBe('0px')
+  expect(panel).not.toBeVisible()
+})
+
+test('opening a panel uses its unscaled layout height', async () => {
+  const original = HTMLElement.prototype.getBoundingClientRect
+  const previous = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')!
+  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+    configurable: true,
+    get: () => 124,
+  })
+  HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 100, 62)
+  try {
+    const page = render(
+      <ThestralUIProvider config={config} disableInjectCSS>
+        <Accordion type="single">
+          <Accordion.Item value="item">
+            <Accordion.Trigger>Open height test</Accordion.Trigger>
+            <Accordion.HeightAnimator data-testid="measure" disableClassName>
+              <Accordion.Content>measured</Accordion.Content>
+            </Accordion.HeightAnimator>
+          </Accordion.Item>
+        </Accordion>
+      </ThestralUIProvider>
+    )
+    // disableClassName switches to inline styles after the initial paint.
+    // Exercise the click against that committed, closed panel.
+    await waitFor(() => expect(page.getByTestId('measure').style.minHeight).toBe('0px'))
+    fireEvent.click(page.getByText('Open height test'))
+    expect(getComputedStyle(page.getByTestId('measure')).minHeight).toBe('124px')
+  } finally {
+    HTMLElement.prototype.getBoundingClientRect = original
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', previous)
+  }
+})
+
+test('two opens in the same batch keep one multiple-selection value', () => {
+  const change = vi.fn()
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Accordion type="multiple" onValueChange={change}>
+        <Accordion.Item value="twice">
+          <Accordion.Trigger>Open twice</Accordion.Trigger>
+        </Accordion.Item>
+      </Accordion>
+    </ThestralUIProvider>
+  )
+  const trigger = page.getByText('Open twice')
+  act(() => {
+    trigger.click()
+    trigger.click()
+  })
+  expect(change.mock.calls.at(-1)?.[0]).toEqual(['twice'])
 })
 
 test('disclosures keep presence options off their DOM content frames', () => {

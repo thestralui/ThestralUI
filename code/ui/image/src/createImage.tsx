@@ -158,6 +158,7 @@ export function createImage<C extends ComponentType<any>>(
         // web only props - filter out on native
         decoding,
         elementTiming,
+        fetchPriority,
         fetchpriority,
         isMap,
         loading,
@@ -194,6 +195,8 @@ export function createImage<C extends ComponentType<any>>(
       const finalProps: any = {
         ...rest,
         source: finalSource,
+        ...(process.env.THESTRALUI_TARGET === 'web' &&
+          fetchPriority != null && { fetchPriority }),
         style: {
           ...incomingStyle,
           ...(resolvedBorderRadius !== undefined && {

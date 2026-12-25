@@ -4,9 +4,10 @@ import type { Slider } from './Slider.js';
 import type { Direction, SliderProps } from './types.js';
 export declare const iosRangeThumbSize = 28;
 export declare function useSliderPlatform(props: SliderProps, count: number): import("@thestralui/core").ExplicitNativePlatform | null;
-export declare function IOSRangeParts({ scope, count, parts: { Track: SliderTrack, TrackActive: SliderActive, Thumb: SliderThumb }, }: {
+export declare function IOSRangeParts({ scope, count, children, parts: { Track: SliderTrack, TrackActive: SliderActive, Thumb: SliderThumb }, }: {
     scope?: string;
     count: number;
+    children?: React.ReactNode;
     parts: typeof Slider;
 }): React.ReactElement | null;
 export declare function renderSystemSlider({ sliderProps, composedRefs, values, disabled, min, lastTick, step, minStepsBetweenThumbs, direction, platform, snappedValue, updateValues, setValues, }: {

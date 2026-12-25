@@ -5,6 +5,7 @@ import {
   portalListeners,
   PortalHost,
   PortalItem,
+  PortalProvider,
 } from '@thestralui/portal'
 import { cleanup, render } from '@testing-library/react'
 import { Activity, useLayoutEffect } from 'react'
@@ -12,6 +13,40 @@ import { afterEach, expect, test } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 afterEach(cleanup)
+
+test('an unnamed PortalItem targets the root host and detaches in pass-through mode', () => {
+  const content = (passThrough = false) => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <PortalHost name="root" />
+      <PortalItem passThrough={passThrough}>Announcement</PortalItem>
+    </ThestralUIProvider>
+  )
+  const view = render(content())
+  expect(allPortalHosts.get('root')?.textContent).toBe('Announcement')
+  view.rerender(content(true))
+  expect(allPortalHosts.get('root')?.textContent).toBe('')
+  expect(view.getByText('Announcement')).toBeTruthy()
+})
+
+test('separate providers resolve their own root and named hosts', () => {
+  const screen = (label: string, rootHostName?: string) => (
+    <ThestralUIProvider config={config}>
+      <PortalProvider rootHostName={rootHostName}>
+        <PortalItem>{label}</PortalItem>
+        <PortalHost name="toolbar" />
+        <PortalItem hostName="toolbar">{label} tools</PortalItem>
+      </PortalProvider>
+    </ThestralUIProvider>
+  )
+  const first = render(screen('First'))
+  const second = render(screen('Second'))
+  const third = render(screen('Third', 'custom'))
+  expect(first.container.textContent).toBe('First toolsFirst')
+  expect(second.container.textContent).toBe('Second toolsSecond')
+  expect(third.container.textContent).toBe('Third toolsThird')
+  second.unmount()
+  expect(first.container.textContent).toBe('First toolsFirst')
+})
 
 test('releases the final listener bucket and host across 50 route lifetimes', () => {
   const initialHosts = allPortalHosts.size

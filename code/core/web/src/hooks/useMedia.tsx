@@ -1,5 +1,5 @@
 import { isServer, isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
-import { useEffect, useReducer, useRef } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import { getSetting } from '../config'
 import { formatDiagnostic } from '../helpers/formatDiagnostic'
 import { isOptimizedForFirstRender } from './isOptimizedForFirstRender'
@@ -31,14 +31,19 @@ const dispose = new Set<Function>()
 let mediaVersion = 0
 
 export const configureMedia = (config: ThestralUIInternalConfig) => {
-  const { media } = config
+  const media = config.media ?? {}
   const mediaQueryDefaultActive = getSetting('mediaQueryDefaultActive')
-  if (!media) return
   mediaVersion++
   // touch-tracker getter object depends on the current media key set
   resetMediaTouchTracker()
   // a replaced key set invalidates the diff baseline
   publishedState = null
+  for (const key of mediaKeys) {
+    delete mediaQueryConfig[key]
+    delete cachedMediaKeyToQuery[key]
+  }
+  mediaKeys.clear()
+  setMediaState({} as MediaQueryState)
   for (const key in media) {
     getMedia()[key] = mediaQueryDefaultActive?.[key] || false
     mediaKeys.add(key)
@@ -46,6 +51,15 @@ export const configureMedia = (config: ThestralUIInternalConfig) => {
   Object.assign(mediaQueryConfig, media)
   initState = { ...getMedia() }
   setupMediaListeners()
+  // Object.keys() and an initially empty spread read no getter. They
+  // still depend on the configured key set, independently of matches.
+  for (const cb of configListeners) cb(getMedia())
+  // A new default can already equal the live query. In that case setup
+  // installs a listener but its initial update doesn't publish anything.
+  publishedState = null
+  updateMediaListeners()
+  // The first explicit publish may follow an intervening render-only update.
+  publishedState = null
 }
 
 function unlisten() {
@@ -114,6 +128,7 @@ type MediaListener = (state: MediaQueryState) => void
 // getter tracking, so its snapshot compares by identity and any publish counts.
 const listenersByKey = new Map<string, Set<MediaListener>>()
 const globalListeners = new Set<MediaListener>()
+const configListeners = new Set<MediaListener>()
 
 // last state published to subscribers, so a publish can wake only the buckets
 // whose key value actually changed. null means "no baseline": configureMedia
@@ -140,7 +155,7 @@ export function updateMediaListeners() {
   if (listenersByKey.size) {
     // dedupe: one subscriber can sit in several key buckets
     const woken = new Set<MediaListener>()
-    for (const key of mediaKeys) {
+    for (const key of listenersByKey.keys()) {
       if (prev !== null && media[key] === prev[key]) continue
       const bucket = listenersByKey.get(key)
       if (bucket) {
@@ -239,6 +254,7 @@ type MediaRef = {
   lastState: MediaQueryState
   pendingState?: MediaQueryState
   renderVersion: number
+  configVersion: number
   // the callback registered in the buckets, stable for the life of the hook
   onChange?: MediaListener
   // which buckets `onChange` currently sits in. a Set is a copy of the touched
@@ -251,7 +267,6 @@ type MediaRef = {
   // by mutating `proxyTarget` and re-reading it in the get trap.
   proxyTarget: MediaQueryState
   proxy: UseMediaState
-  getSnapshot: (inRender?: boolean) => MediaQueryState
   emitter?: MediaEmitter
   uid?: object
   debug?: DebugProp
@@ -281,6 +296,7 @@ function indexMediaListener(ref: MediaRef) {
     return
   }
 
+  if (!keys.size && !ref.uid) configListeners.add(cb)
   ref.listeningTo = new Set(keys)
   for (const key of keys) {
     let bucket = listenersByKey.get(key)
@@ -303,6 +319,7 @@ function unindexMediaListener(ref: MediaRef) {
     return
   }
 
+  if (!keys.size) configListeners.delete(cb)
   for (const key of keys) {
     const bucket = listenersByKey.get(key)
     if (!bucket) continue
@@ -330,8 +347,8 @@ export function useMedia(
 ): UseMediaState {
   'use no memo'
 
-  const internalRef = useRef<MediaRef | null>(null)
-  if (!internalRef.current) {
+  const [, forceUpdate] = useReducer(incReducer, 0)
+  const [subscription] = useState(() => {
     // SSR contract (see settings.disableSSR docs): every first WEB render uses
     // mediaQueryDefaultActive so hydration matches the server — including
     // lazily-hydrated boundaries that mount long after the initial pass.
@@ -346,15 +363,15 @@ export function useMedia(
       keys: optimizeForFirstRender ? null : new Set<string>(),
       lastState: initial,
       renderVersion: 0,
+      configVersion: mediaVersion,
       proxyTarget: initial,
       proxy: undefined as unknown as UseMediaState,
-      getSnapshot: undefined as unknown as () => MediaQueryState,
       emitter,
       uid,
       debug,
       optimizeForFirstRender,
     }
-    if (optimizeForFirstRender) {
+    if (optimizeForFirstRender || !uid) {
       r.proxy = initial as UseMediaState
     } else {
       // proxy → Object.create(getterProto) with a Symbol slot. Per-key get is a
@@ -366,57 +383,108 @@ export function useMedia(
       } as MediaRefSlot
       r.proxy = tracker as UseMediaState
     }
-    r.getSnapshot = (inRender) => {
-      const { lastState } = r
-      const curKeys = mediaListenKeys(r)
-      const ms = getMedia()
-      if (curKeys) {
-        let changed = false
-        for (const key of curKeys) {
-          if (ms[key] !== (r.pendingState || lastState)[key]) {
-            if (!isProd && process.env.NODE_ENV === 'development' && r.debug) {
-              console.warn(`useMedia() ✍️`, key, lastState[key], '=>', ms[key])
-            }
-            changed = true
-            break
-          }
-        }
-        if (!changed) return lastState
-      } else if (ms === lastState) {
-        return lastState
-      }
+    r.onChange = () => syncMediaSnapshot(r, forceUpdate, true)
+    return r
+  })
 
-      // render-time emits update siblings through setState, so defer those
-      // until render finishes; effect and subscription emits stay synchronous.
-      const mediaEmit = r.emitter?.mediaEmit
-      if (mediaEmit) {
-        if (inRender) queueMicrotask(() => mediaEmit(ms))
-        else mediaEmit(ms)
-        r.pendingState = ms
-        return lastState
-      }
-      r.lastState = ms
-      return ms
+  const snapshot = readMediaSnapshot(subscription, emitter, debug, uid)
+
+  // correct the defaults-first render to real matchMedia values before paint
+  useIsomorphicLayoutEffect(() => {
+    syncMediaSnapshot(subscription, forceUpdate, false)
+  }, [subscription])
+
+  useEffect(() => {
+    const shouldSubscribe =
+      subscription.optimizeForFirstRender ||
+      !subscription.uid ||
+      !!States.get(subscription.uid)?.enabled
+
+    if (shouldSubscribe) {
+      // re-index every commit: the touched-key set is rebuilt each render, so a
+      // component that starts or stops reading a breakpoint changes buckets
+      indexMediaListener(subscription)
+    } else {
+      unindexMediaListener(subscription)
     }
-    internalRef.current = r
-  } else {
-    // refresh per-render inputs the closures read through the ref
-    internalRef.current.emitter = emitter
-    internalRef.current.uid = uid
-    internalRef.current.debug = debug
+  })
+
+  // A suspended render can advance renderVersion without reconnecting
+  // this effect. Only the lifetime of the committed subscriber owns cleanup.
+  useEffect(() => () => unindexMediaListener(subscription), [subscription])
+
+  return snapshot
+}
+
+function syncMediaSnapshot(ref: MediaRef, forceUpdate: () => void, allowNative: boolean) {
+  const next = getLatestMediaState(ref)
+  if (next === ref.proxyTarget) return
+  // Update the mirror first so a later render observes the same snapshot
+  // even when the native fast path commits directly to the host.
+  ref.proxyTarget = next
+  if (!ref.optimizeForFirstRender && ref.uid) {
+    ;(ref.proxy as any)[refSlot].proxyTarget = next
+  }
+  if (
+    allowNative &&
+    process.env.THESTRALUI_TARGET === 'native' &&
+    (ref.uid as any)?.nativeMediaUpdate?.(forceUpdate)
+  )
+    return
+  forceUpdate()
+}
+
+function getLatestMediaState(r: MediaRef, inRender = false) {
+  const { lastState } = r
+  const curKeys = mediaListenKeys(r)
+  const ms = getMedia()
+  if (curKeys && r.configVersion === mediaVersion) {
+    let changed = false
+    for (const key of curKeys) {
+      if (ms[key] !== (r.pendingState || lastState)[key]) {
+        if (!isProd && process.env.NODE_ENV === 'development' && r.debug) {
+          console.warn(`useMedia() ✍️`, key, lastState[key], '=>', ms[key])
+        }
+        changed = true
+        break
+      }
+    }
+    if (!changed) return lastState
+  } else if (ms === lastState) {
+    return lastState
   }
 
-  const ref = internalRef.current
-  ref.renderVersion++
+  r.configVersion = mediaVersion
+  // render-time emits update siblings through setState, so defer those
+  // until render finishes; effect and subscription emits stay synchronous.
+  const mediaEmit = r.emitter?.mediaEmit
+  if (mediaEmit) {
+    if (inRender) queueMicrotask(() => mediaEmit(ms))
+    else mediaEmit(ms)
+    r.pendingState = ms
+    return lastState
+  }
+  r.lastState = ms
+  return ms
+}
 
-  // reset on next render
+function readMediaSnapshot(
+  ref: MediaRef,
+  emitter?: MediaEmitter,
+  debug?: DebugProp,
+  uid?: object
+) {
+  ref.emitter = emitter
+  ref.debug = debug
+  ref.uid = uid
+  ref.renderVersion++
   if (ref.pendingState) {
     ref.lastState = ref.pendingState
     ref.pendingState = undefined
   }
 
   // clear each render to track only rendered touched keys
-  if (ref.keys?.size) {
+  if (ref.keys?.size && (uid || ref.proxyTarget !== getMedia())) {
     ref.keys.clear()
   }
 
@@ -425,71 +493,34 @@ export function useMedia(
   // change never reaches a component that doesn't read it, and getSnapshot
   // returns the same MediaQueryState ref for anything that slips through.
   // fewer React-internal hook slots on Hermes than useSyncExternalStore.
-  const [, forceUpdate] = useReducer(incReducer, 0)
   const state = isServer
     ? initState
-    : ref.optimizeForFirstRender && ref.renderVersion === 1
+    : ref.renderVersion === 1 && !emitter
       ? ref.lastState
-      : ref.getSnapshot(true)
+      : !emitter && ref.renderVersion > 1
+        ? (ref.lastState = getMedia())
+        : getLatestMediaState(ref, true)
+  if (!emitter) ref.configVersion = mediaVersion
   ref.proxyTarget = state
-  if (!ref.optimizeForFirstRender) {
+  if (!ref.optimizeForFirstRender && !uid) {
+    // Public snapshots must support spread, Object.values and memo dependencies.
+    // Keep the cheap inherited getters for internal component reads.
+    if (ref.renderVersion === 1 || (ref.proxy as any)[refSlot]?.proxyTarget !== state) {
+      ref.keys!.clear()
+      ref.proxy = Object.defineProperties(
+        Object.create(null),
+        Object.getOwnPropertyDescriptors(getTouchTrackerProto())
+      )
+      Object.defineProperty(ref.proxy, refSlot, {
+        value: { proxyTarget: state, keys: ref.keys },
+      })
+    }
+  } else if (!ref.optimizeForFirstRender) {
+    if (Object.getPrototypeOf(ref.proxy) !== getTouchTrackerProto()) {
+      Object.setPrototypeOf(ref.proxy, getTouchTrackerProto())
+    }
     ;(ref.proxy as any)[refSlot].proxyTarget = state
   }
-
-  // correct the defaults-first render to real matchMedia values before paint
-  useIsomorphicLayoutEffect(() => {
-    const synced = ref.getSnapshot()
-    if (synced !== ref.proxyTarget) {
-      ref.proxyTarget = synced
-      if (!ref.optimizeForFirstRender) {
-        ;(ref.proxy as any)[refSlot].proxyTarget = synced
-      }
-      forceUpdate()
-    }
-  }, [])
-
-  useEffect(() => {
-    const renderVersion = ref.renderVersion
-    const shouldSubscribe =
-      ref.optimizeForFirstRender || !ref.uid || !!States.get(ref.uid)?.enabled
-
-    if (shouldSubscribe) {
-      ref.onChange ||= () => {
-        const next = ref.getSnapshot()
-        if (next !== ref.proxyTarget) {
-          // mirrors update first either way, so a later natural render
-          // resolves the same media values the fast path committed
-          ref.proxyTarget = next
-          if (!ref.optimizeForFirstRender) {
-            ;(ref.proxy as any)[refSlot].proxyTarget = next
-          }
-          // native fast path (experimental): uid is createComponent's
-          // stateRef.current; when the component can commit the media-driven
-          // style change straight to the native tree, skip the re-render
-          if (
-            process.env.THESTRALUI_TARGET === 'native' &&
-            (ref.uid as any)?.nativeMediaUpdate?.(forceUpdate)
-          )
-            return
-          forceUpdate()
-        }
-      }
-      // re-index every commit: the touched-key set is rebuilt each render, so a
-      // component that starts or stops reading a breakpoint changes buckets
-      indexMediaListener(ref)
-    } else {
-      unindexMediaListener(ref)
-    }
-
-    return () => {
-      // react runs passive cleanup before the next effect as well as on unmount.
-      // a newer render bumps renderVersion before that cleanup, so equality here
-      // means this is the final unmount cleanup.
-      if (ref.renderVersion === renderVersion) {
-        unindexMediaListener(ref)
-      }
-    }
-  })
 
   return ref.optimizeForFirstRender ? (state as UseMediaState) : ref.proxy
 }

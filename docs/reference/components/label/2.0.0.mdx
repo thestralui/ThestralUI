@@ -23,7 +23,7 @@ package: label
 
 ## Installation
 
-Label is already installed in `thestralui`, or you can install it independently:
+The example uses `Input` and `Label` from `thestralui`. To use the standalone label with your own control, install `@thestralui/label` and import `Label` from that package.
 
 ```bash
 npm install @thestralui/label
@@ -32,7 +32,7 @@ npm install @thestralui/label
 ## Usage
 
 ```tsx
-import { Label } from 'thestralui'
+import { Input, Label } from 'thestralui'
 
 export default () => (
   <>
@@ -46,12 +46,12 @@ export default () => (
 
 Use with Input or other form elements to automatically get correct labelling by id and aria-labelledby. You can also use the provided `useLabelContext` hook to build your own controls.
 
-Label supports all standard ARIA attributes for form accessibility. These work on both web and React Native. See the [React Native Accessibility docs](https://reactnative.dev/docs/accessibility) for native behavior.
+On web, put required and invalid state on the control itself. On React Native, `aria-required` and `aria-invalid` on the label do not announce the control’s state. Include that information in the visible label and the control’s accessible name. The following examples target web.
 
 ### Required fields
 
 ```tsx
-<Label htmlFor="email" aria-required>
+<Label htmlFor="email">
   Email
 </Label>
 <Input id="email" aria-required />
@@ -60,7 +60,7 @@ Label supports all standard ARIA attributes for form accessibility. These work o
 ### Invalid state
 
 ```tsx
-<Label htmlFor="email" aria-invalid={hasError}>
+<Label htmlFor="email">
   Email
 </Label>
 <Input id="email" aria-invalid={hasError} aria-errormessage="email-error" />
@@ -85,6 +85,8 @@ Labels extend SizableText inheriting all the [ThestralUI standard props](/docs/c
 
 <PropsTable
   data={[
+    { name: 'onLayout', type: 'OnLayout', description: 'Runs when the text first lays out or its position or size changes.' },
+    { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
@@ -103,24 +105,20 @@ Labels extend SizableText inheriting all the [ThestralUI standard props](/docs/c
     {
       name: 'htmlFor',
       type: 'string',
-      required: true,
-      description: `Matches the \`id\` of a form element to associate with.`,
-    },
-    {
-      name: 'unstyled',
       required: false,
-      type: `boolean`,
-      description: `Removes all default ThestralUI styles.`,
+      description: `Optional for a nested control. Otherwise matches the \`id\` of a form element to associate with.`,
     },
   ]}
 />
 
 ### Accessibility props
 
-Label passes through all ARIA attributes. These are the most commonly used for form labeling:
+These web attributes describe a form control and its relationships. Set state attributes on the input.
 
 <PropsTable
   data={[
+    { name: 'onLayout', type: 'OnLayout', description: 'Runs when the text first lays out or its position or size changes.' },
+    { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
@@ -169,6 +167,4 @@ Label passes through all ARIA attributes. These are the most commonly used for f
   ]}
 />
 
-These props work cross-platform. On web they render as standard ARIA attributes. On
-React Native they map to the native accessibility system. See the [React Native
-Accessibility docs](https://reactnative.dev/docs/accessibility) for details.
+See the [React Native accessibility guide](https://reactnative.dev/docs/accessibility) for supported native properties.

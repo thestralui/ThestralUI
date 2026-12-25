@@ -54,24 +54,27 @@ npm install @thestralui/checkbox-headless
 ```
 
 ```tsx
-import { useCheckbox } from '@thestralui/checkbox-headless'
-import { useState } from 'react'
+import { useCheckbox, type CheckedState } from '@thestralui/checkbox-headless'
+import { useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
 
-function MyCheckbox({ defaultChecked, onCheckedChange, ...props }) {
-  const [checked, setChecked] = useState(defaultChecked || false)
+function MyCheckbox({ defaultChecked = false, ...props }: { defaultChecked?: CheckedState }) {
+  const [checked, setChecked] = useState<CheckedState>(defaultChecked)
+  const ref = useRef<React.ComponentRef<typeof Pressable>>(null)
 
   const { checkboxProps, checkboxRef, bubbleInput } = useCheckbox(
     props,
     [checked, setChecked],
-    null
+    ref
   )
+  // The keyboard handler belongs to a DOM button. Native Pressable handles activation.
+  const { onKeyDown: webKeyDown, ...nativeProps } = checkboxProps
 
   return (
     <>
       <Pressable
         ref={checkboxRef}
-        {...checkboxProps}
+        {...nativeProps}
         style={{
           width: 24,
           height: 24,
@@ -236,7 +239,7 @@ The `useCheckbox` hook accepts three arguments:
 ```tsx
 const { checkboxProps, checkboxRef, bubbleInput } = useCheckbox(
   props, // CheckboxProps
-  state, // [checked: CheckedState, setChecked: (checked: CheckedState) => void]
+  state, // [checked: CheckedState, setChecked: React.Dispatch<React.SetStateAction<CheckedState>>]
   ref // React.Ref
 )
 ```
@@ -316,7 +319,7 @@ The checkbox supports three states:
 A tuple of `[checked, setChecked]` where:
 
 - `checked`: Current state (`boolean | 'indeterminate'`)
-- `setChecked`: React state setter function
+- `setChecked`: React state setter that accepts an updater such as `previous => !previous`
 
 #### Return value
 

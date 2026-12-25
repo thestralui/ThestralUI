@@ -182,7 +182,12 @@ function PresentationSurfaceContent({ presentation }: { presentation: Presentati
                       </Text>
                     )
                   )}
-                  {shareOptions(presentation.request).map((option) => (
+                  {shareOptions({
+                    ...presentation.request,
+                    shareLabel:
+                      presentation.request.shareLabel ?? messages['presentation.share'],
+                    copyLabel: presentation.request.copyLabel ?? messages['menu.copy'],
+                  }).map((option) => (
                     <ActionButton
                       key={option.id}
                       disabled={busy}

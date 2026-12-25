@@ -88,6 +88,7 @@ MenuRadioGroupProps = interface MenuRadioGroupProps extends MenuGroupProps {
     onValueChange?: (value: string) => void;
 }
 MenuRadioItemProps = interface MenuRadioItemProps extends MenuItemProps {
+    hidden?: boolean;
     value: string;
 }
 MenuSeparatorProps = interface MenuSeparatorProps extends ViewProps {
@@ -220,7 +221,7 @@ NativeMenuItemCommonProps = export interface NativeMenuItemCommonProps {
     androidIconName?: string;
 }
 NativeMenuItemIconProps = export type NativeMenuItemIconProps = NativeMenuItemCommonProps;
-NativeMenuItemImageProps = export type NativeMenuItemImageProps = NativeMenuItemCommonProps & {
+NativeMenuItemImageProps = export type NativeMenuItemImageProps = Omit<NativeMenuItemCommonProps, 'ios'> & {
     /**
      * `source={require('path/to/image')}`
      */

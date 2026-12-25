@@ -1,5 +1,5 @@
 import * as React from 'react';
-import type { PressableProps, ViewInstance as View, ViewProps } from '@thestralui/react-native-types';
+import type { PressableProps, ViewInstance, ViewProps } from '@thestralui/react-native-types';
 type SwitchBaseProps = ViewProps & Pick<PressableProps, 'onPress'>;
 export type SwitchExtraProps = {
     labeledBy?: string;
@@ -13,13 +13,13 @@ export type SwitchExtraProps = {
 };
 export type SwitchProps = SwitchBaseProps & SwitchExtraProps;
 export type SwitchState = boolean;
-export declare function useSwitch<R extends View, P extends SwitchProps>(props: P, [checked, setChecked]: [SwitchState, React.Dispatch<React.SetStateAction<SwitchState>>], ref: React.Ref<R>): {
+export declare function useSwitch<View extends ViewInstance | HTMLButtonElement, P extends SwitchProps>(props: P, [checked, setChecked]: [SwitchState, React.Dispatch<React.SetStateAction<SwitchState>>], ref: React.Ref<View>): {
     switchProps: {
         role: import("@thestralui/react-native-types").Role;
         'aria-checked': boolean;
         onPress(): void;
     };
-    switchRef: React.Ref<R>;
+    switchRef: React.Ref<View>;
     bubbleInput: null;
 } | {
     switchProps: {

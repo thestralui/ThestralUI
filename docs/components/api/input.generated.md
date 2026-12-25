@@ -706,7 +706,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `selectionColor?` | `Color \| undefined` |
 | `selectionHandleColor?` | `(string & {}) \| Color \| undefined` |
 | `showSoftInputOnFocus?` | `boolean \| undefined` |
-| `size?` | `FlatStyleValue<NonNullable<boolean \| "xs" \| "sm" \| "md" \| "lg" \| "xl" \| undefined>> \| undefined` |
+| `size?` | `FlatStyleValue<NonNullable<InputSize \| undefined>> \| undefined` |
 | `slot?` | `string \| undefined` |
 | `smartInsertDelete?` | `boolean \| undefined` |
 | `spellCheck?` | `boolean \| undefined` |

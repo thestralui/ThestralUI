@@ -67,7 +67,6 @@ export type SheetProps = SheetScopedProps<{
      * Pass if you're using the CSS animation driver
      */
     transition?: TransitionProp;
-    handleDisableScroll?: boolean;
     disableDrag?: boolean;
     modal?: boolean;
     /**

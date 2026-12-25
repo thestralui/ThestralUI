@@ -127,6 +127,7 @@ export const TabsContent = styled(TabsBehavior.Content, {
 })
 
 export const Tabs = withStaticProperties(TabsFrame, {
+  Frame: TabsBehavior.Frame,
   List: TabsList,
   Tab: TabsTab,
   Content: TabsContent,

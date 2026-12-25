@@ -242,6 +242,16 @@ if (isWeb && typeof document !== 'undefined') {
   }
 }
 
+function hasAnimatedStyleValue(style: object) {
+  for (const k in style) {
+    const val: unknown = (style as Record<string, unknown>)[k]
+    if (val && typeof val === 'object' && '_animation' in val) {
+      return true
+    }
+  }
+  return false
+}
+
 const staticFrame = () => null
 const skipEffect = () => {}
 const useInspectorId =
@@ -298,19 +308,7 @@ export function createComponent<
 
   const { displayName } = staticConfig
 
-  const component = function StyledComponentRenderer(
-    propsInWithRef: ComponentPropTypes & { ref?: React.Ref<Ref> }
-  ) {
-    'use no memo'
-
-    // read the forwarded ref directly off the incoming props — do NOT clone the
-    // whole object every render just to strip `ref`. the original props object is
-    // passed straight through; `ref` is skipped in the getSplitStyles pass (so it
-    // never forwards onto the host) and the composed ref is assigned explicitly
-    // onto viewProps below.
-    const forwardedRef = propsInWithRef.ref
-    const propsIn = propsInWithRef as Omit<typeof propsInWithRef, 'ref'>
-
+  function resolveStyleConfig() {
     config = config || getConfig()
 
     const styleRevision = getConfigRevisionState(config).revision
@@ -338,9 +336,96 @@ export function createComponent<
         }
       }
     }
-    const styleStaticConfig = resolvedStyleStaticConfig!
-    const styledContextKeys = styleStaticConfig.styledContextKeys
+  }
 
+  function useFrameInputs(propsInWithRef: ComponentPropTypes & { ref?: React.Ref<Ref> }) {
+    'use no memo'
+
+    // read the forwarded ref directly off the incoming props — do NOT clone the
+    // whole object every render just to strip `ref`. the original props object is
+    // passed straight through; `ref` is skipped in the getSplitStyles pass (so it
+    // never forwards onto the host) and the composed ref is assigned explicitly
+    // onto viewProps below.
+    const forwardedRef = propsInWithRef.ref
+    const propsIn = propsInWithRef as Omit<typeof propsInWithRef, 'ref'>
+
+    resolveStyleConfig()
+    const styleStaticConfig = resolvedStyleStaticConfig!
+
+    // set variants through context
+    // order is after default props but before props
+    const { context } = staticConfig
+
+    const styledContextValue: GenericProps | undefined = context
+      ? React.use(context)
+      : undefined
+
+    const componentContext = React.useContext(ComponentContext)
+    // merge both default props and styled context props - ensure order is preserved
+    // merge styled context props over defaults, ensure order is preserved
+    const [nextProps, overrides] = mergeComponentProps(
+      resolvedDefaultProps,
+      styledContextValue,
+      propsIn
+    )
+
+    const props = nextProps as ViewProps | TextProps
+    // Get animation driver - either from animatedBy prop lookup or context/config fallback
+    const animationDriver: AnimationDriverLike | null = (() => {
+      if (props.animatedBy && config) {
+        // check animationDrivers for multi-driver config
+        if (config.animationDrivers) {
+          return (
+            props.animatedBy in config.animationDrivers
+              ? config.animationDrivers[props.animatedBy]
+              : config.animations
+          ) as AnimationDriverLike | null
+        }
+        // single driver config - only 'default' makes sense
+        return props.animatedBy === 'default'
+          ? (config.animations as AnimationDriverLike)
+          : null
+      }
+      return (componentContext.animationDriver ??
+        config?.animations ??
+        null) as AnimationDriverLike | null
+    })()
+
+    const hasAnimationProp = Boolean(
+      (!isHOC && 'transition' in props) ||
+      (props.style && hasAnimatedStyleValue(props.style))
+    )
+    return {
+      propsIn,
+      forwardedRef,
+      props,
+      overrides,
+      styleStaticConfig,
+      componentContext,
+      styledContextValue,
+      animationDriver,
+      hasAnimationProp,
+    }
+  }
+
+  const component = function StyledComponentRenderer({
+    frame,
+  }: {
+    frame: ReturnType<typeof useFrameInputs>
+  }) {
+    'use no memo'
+    const {
+      propsIn,
+      forwardedRef,
+      styleStaticConfig,
+      componentContext,
+      styledContextValue,
+      animationDriver,
+    } = frame
+    let props = frame.props
+    let overriddenContextProps: GenericProps | null = frame.overrides
+    const { context } = staticConfig
+    const debugProp = propsIn['debug'] as DebugProp
     const internalID = useInspectorId()
     const inspectorTypography = useInspectorTypographyOptions()
 
@@ -372,18 +457,12 @@ export function createComponent<
       }
     }
 
-    // set variants through context
-    // order is after default props but before props
-    const { context } = staticConfig
-    const debugProp = propsIn['debug'] as DebugProp
-
-    const styledContextValue: GenericProps | undefined = context
-      ? React.use(context)
-      : undefined
-    let overriddenContextProps: GenericProps | null = null
-
-    const componentContext = React.useContext(ComponentContext)
-    const hasTextAncestor = !!(isWeb && isText ? componentContext.inText : false)
+    const hasTextAncestor = !!(
+      isText &&
+      (isWeb
+        ? componentContext.inText
+        : isAndroid && baseViews?.TextAncestor && React.use(baseViews.TextAncestor))
+    )
 
     // on Android, skip RNGH GestureDetector inside native menus and use direct
     // press events instead. GestureDetector consumes touches before they reach the
@@ -408,21 +487,6 @@ export function createComponent<
     }
     if (!isProd && process.env.NODE_ENV === 'development' && time)
       time`non-thestralui time (ignore)`
-
-    // React inserts default props after your props for some reason...
-    // order important so we do loops, you can't just spread because JS does weird things
-    let props: ViewProps | TextProps = propsIn
-
-    // merge both default props and styled context props - ensure order is preserved
-    // merge styled context props over defaults, ensure order is preserved
-    const [nextProps, overrides] = mergeComponentProps(
-      resolvedDefaultProps,
-      styledContextValue,
-      propsIn
-    )
-
-    props = nextProps as ViewProps | TextProps
-    overriddenContextProps = overrides
 
     useInspectorEffect(() => {
       if (process.env.NODE_ENV === 'development') {
@@ -495,27 +559,6 @@ export function createComponent<
 
     const groupContextParent = React.useContext(GroupContext)
 
-    // Get animation driver - either from animatedBy prop lookup or context/config fallback
-    const animationDriver: AnimationDriverLike | null = (() => {
-      if (props.animatedBy && config) {
-        // check animationDrivers for multi-driver config
-        if (config.animationDrivers) {
-          return (
-            props.animatedBy in config.animationDrivers
-              ? config.animationDrivers[props.animatedBy]
-              : config.animations
-          ) as AnimationDriverLike | null
-        }
-        // single driver config - only 'default' makes sense
-        return props.animatedBy === 'default'
-          ? (config.animations as AnimationDriverLike)
-          : null
-      }
-      return (componentContext.animationDriver ??
-        config?.animations ??
-        null) as AnimationDriverLike | null
-    })()
-
     const useAnimations = animationDriver?.isStub
       ? undefined
       : (animationDriver?.useAnimations as UseAnimationHook | undefined)
@@ -524,7 +567,8 @@ export function createComponent<
       props,
       animationDriver?.isStub ? null : animationDriver,
       staticConfig,
-      config!
+      config!,
+      frame.hasAnimationProp
     )
 
     const {
@@ -797,11 +841,14 @@ export function createComponent<
       noClass,
       resolveValues,
       isExiting,
+      exitVariants:
+        isExiting && isAnimated && isHydrated ? presenceState?.custom : undefined,
       isAnimated,
       willBeAnimated,
       canPlatformPseudo: componentState.platformPseudo,
       displayName,
       styledContext: styledContextValue,
+      hasTextAncestor,
       prevStyle: isWeb ? undefined : stateRef.current.prevStyle,
     } as const
 
@@ -1322,11 +1369,15 @@ export function createComponent<
     // hide strategy will set this opacity = 0 until measured
     if (splitStyles) {
       if (
-        props.group &&
+        !isPassthrough &&
+        groupContext &&
         props.untilMeasured === 'hide' &&
         !stateRef.current.hasMeasured
       ) {
-        splitStyles.style = splitStyles.style || {}
+        if (!splitStyles.style) {
+          splitStyles.style = {}
+          splitStyles.viewProps.style = splitStyles.style
+        }
         splitStyles.style.opacity = 0
       }
     }
@@ -1430,8 +1481,7 @@ export function createComponent<
       }
     }
 
-    // once you set animation prop don't remove it, you can set to undefined/false
-    // reason is animations are heavy - no way around it, and must be run inline here (🙅 loading as a sub-component)
+    // Static frames skip the driver's hooks and animation input entirely.
     let animationStyles: any
     let animatedText =
       process.env.THESTRALUI_TARGET === 'native'
@@ -1534,6 +1584,16 @@ export function createComponent<
     if (shouldUseAnimation && !isProd && process.env.NODE_ENV === 'development' && time)
       void time`animations`
 
+    if (
+      isWeb &&
+      !isHydrated &&
+      hasAnimationProp &&
+      state.unmounted === 'should-enter' &&
+      splitStyles?.programLifecycleStyleKeys?.enter?.has('opacity')
+    ) {
+      viewProps.className = `t_ssr_enter ${viewProps.className || ''}`
+    }
+
     if (isWeb && isExiting) {
       viewProps.className = `t_exiting ${viewProps.className || ''}`
     }
@@ -1542,10 +1602,10 @@ export function createComponent<
       !isProd &&
       process.env.NODE_ENV === 'development' &&
       props.untilMeasured &&
-      !isContainer
+      !groupContext
     ) {
       console.warn(
-        `You set untilMeasured without establishing a container. Set it on the parent with container or container="name", not on the child using a container clause.`
+        `Set untilMeasured on a group or query container so it can receive layout measurements.`
       )
     }
 
@@ -1553,8 +1613,8 @@ export function createComponent<
 
     if (
       !isPassthrough &&
-      groupContext && // avoids onLayout if we don't need it
-      isContainer
+      groupContext &&
+      (isContainer || props.untilMeasured === 'hide')
     ) {
       nonThestralUIProps.onLayout = composeEventHandlers(
         nonThestralUIProps.onLayout,
@@ -1750,8 +1810,6 @@ export function createComponent<
         }
       }
 
-      if (disabled) return disposeSafeArea
-
       if (!pseudoGroups && !mediaGroups) return disposeSafeArea
       if (!allGroupContexts) return disposeSafeArea
       const disposeGroup = subscribeToContextGroup({
@@ -1765,7 +1823,7 @@ export function createComponent<
         disposeSafeArea()
         disposeGroup?.()
       }
-    }, [allGroupContexts, disabled, splitStyles?.usesSafeArea, groupSetRevision])
+    }, [allGroupContexts, splitStyles?.usesSafeArea, groupSetRevision])
 
     const groupEmitter = stateRef.current.group
     useIsomorphicLayoutEffect(() => {
@@ -2038,7 +2096,14 @@ export function createComponent<
       if (current.webPress && (disabled || !onLongPress)) {
         clearTimeout(current.webPress.timer)
         current.webPress.timer = undefined
-        if (disabled) current.webPress = undefined
+        if (disabled) {
+          // The browser can still send this contact's click after re-enabling.
+          // Drop the grant and its callbacks, retaining only the click guard
+          // until the next physical press. Keyboard clicks remain independent.
+          const { active, suppressClick, lastTouch } = current.webPress
+          current.webPress =
+            active || suppressClick ? { suppressClick: true, lastTouch } : undefined
+        }
       }
       // A press clause can keep the observer attached when the actual
       // action goes away. A new action must start with a fresh contact.
@@ -2184,25 +2249,20 @@ export function createComponent<
         rawChildren
       )
 
-    // ONLY native: useChildren reads TextAncestor context (a hook), so it must
-    // run on every render — passthrough included — or toggling passThrough
-    // (Adapt/Popover flip it per breakpoint) would change the hook count
-    // mid-lifecycle. it returns undefined for passthrough.
-    const childrenFromHooks = hooks.useChildren
-      ? hooks.useChildren(elementType, hostChildren, viewProps, isPassthrough)
-      : undefined
+    // Keep the optimized native host when layout switches to passThrough.
+    // useChildren also reads TextAncestor, so it must run every render.
+    const passthroughProps = isPassthrough ? { style: { display: 'contents' } } : null
+    const childrenFromHooks = hooks.useChildren?.(
+      isPassthrough ? BaseComponent : elementType,
+      hostChildren,
+      passthroughProps ?? viewProps,
+      isPassthrough
+    )
 
     if (isPassthrough) {
-      // avoid re-parenting but avoid layout changes
-      content = React.createElement(
-        BaseComponent,
-        {
-          style: {
-            display: 'contents',
-          },
-        },
-        hostChildren
-      )
+      content =
+        childrenFromHooks ||
+        React.createElement(BaseComponent, passthroughProps, hostChildren)
     } else {
       const isRenderPropString = typeof renderProp === 'string'
 
@@ -2560,7 +2620,31 @@ export function createComponent<
 
   // let hasLogged = false
 
-  res = component as any
+  // A driver owns its own hooks. Keep the frame for ordinary updates,
+  // including disabling a transition, and create a fresh hook list on the
+  // first animation or when switching hook implementations.
+  const renderFrame = function FrameBoundary(
+    props: Parameters<typeof useFrameInputs>[0]
+  ) {
+    'use no memo'
+    const frame = useFrameInputs(props)
+    const driver = frame.animationDriver?.isStub ? null : frame.animationDriver
+    const presenceHook = driver?.usePresence
+    const animationHook =
+      !isHOC && frame.hasAnimationProp ? driver?.useAnimations : undefined
+    const [hooks, setHooks] = React.useState({ presenceHook, animationHook, key: 0 })
+    // Only an existing frame remembers a removed transition. A replacement
+    // starts static if its new driver and the removal arrive in the same update.
+    const animationChanged = hooks.animationHook
+      ? hooks.animationHook !== driver?.useAnimations
+      : !!animationHook
+    if (hooks.presenceHook !== presenceHook || animationChanged) {
+      setHooks({ presenceHook, animationHook, key: hooks.key + 1 })
+    }
+    return React.createElement(component, { key: hooks.key, frame })
+  }
+
+  res = renderFrame as any
   // Keep native host selection outside the hookful renderer. Switching the
   // prop can then mount or unmount it safely. Web uses the plain renderer.
   if (process.env.THESTRALUI_TARGET === 'native' && staticConfig.renderNative) {
@@ -2570,7 +2654,7 @@ export function createComponent<
         const host = renderNative(props)
         if (host) return host
       }
-      return React.createElement(component, props)
+      return React.createElement(renderFrame, props)
     } as any
   }
 

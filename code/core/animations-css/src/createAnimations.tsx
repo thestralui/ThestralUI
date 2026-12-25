@@ -1,6 +1,7 @@
 import {
   entryToCSS,
   forAnimationState,
+  getMaxDurationMs,
   hasTransition,
   resolveTransition,
   toCSSTransition,
@@ -17,29 +18,61 @@ import React from 'react'
 const hasRAF = typeof requestAnimationFrame !== 'undefined'
 
 // CSS transitions register after style recalc. A rejected animation may have a replacement.
-function waitForAnimations(node: HTMLElement, onFinish: (finished: boolean) => void) {
+function waitForAnimations(
+  node: HTMLElement,
+  onFinish: (finished: boolean) => void,
+  exitDurationMs?: number
+) {
   let wait: { node: HTMLElement; onFinish: typeof onFinish } | undefined = {
     node,
     onFinish,
   }
   let frame: number | undefined
+  let deadline: Promise<void> | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
   const finish = (value: boolean) => {
+    clearTimeout(timer)
     const callback = wait?.onFinish
     wait = undefined
     callback?.(value)
   }
+  const shouldWait = (animation: Animation) => {
+    if (exitDurationMs === undefined || 'transitionProperty' in animation) return true
+    // A host can run an independent keyframe loop alongside its exit.
+    // Honor finite effects only when they fit the authored transition.
+    const end = animation.effect?.getComputedTiming().endTime
+    return (
+      animation.playState === 'running' &&
+      typeof end === 'number' &&
+      Number.isFinite(end) &&
+      end / Math.abs(animation.playbackRate) <= exitDurationMs
+    )
+  }
+  const completion = (animation: Animation) => {
+    if (exitDurationMs === undefined || 'transitionProperty' in animation)
+      return animation.finished
+    // A previously running WAAPI animation can pause or slow down at any time.
+    deadline ??= new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, exitDurationMs)
+    })
+    return Promise.race([animation.finished, deadline])
+  }
   const check = () => {
     frame = undefined
-    const animations = wait?.node.getAnimations()
+    const animations = wait?.node.getAnimations().filter(shouldWait)
     if (!animations?.length) return finish(true)
-    Promise.all(animations.map((animation) => animation.finished)).then(
+    Promise.all(animations.map(completion)).then(
       () => finish(true),
       () => {
         if (!wait) return
         if (
           wait.node
             .getAnimations()
-            .some((animation) => animation.playState === 'running' || animation.pending)
+            .some(
+              (animation) =>
+                shouldWait(animation) &&
+                (animation.playState === 'running' || animation.pending)
+            )
         )
           check()
         else finish(false)
@@ -50,6 +83,7 @@ function waitForAnimations(node: HTMLElement, onFinish: (finished: boolean) => v
   else if (hasRAF) frame = requestAnimationFrame(check)
   else queueMicrotask(check)
   return () => {
+    clearTimeout(timer)
     if (frame !== undefined) cancelAnimationFrame(frame)
     frame = undefined
     wait = undefined
@@ -287,13 +321,18 @@ export function createAnimations<A extends AnimationsConfig>(
         // The first mounted layout effect can run while an enter clause is still
         // active. Capture again after that concrete transition settles so a later
         // exit restarts from the mounted value, not the enter value.
-        if (justFinishedEntering) {
+        // A child with initial={false} can still inherit an ancestor's enter
+        // selector. Its own entering flag won't change when that class clears.
+        if (
+          justFinishedEntering ||
+          (!isEntering && node.parentElement?.closest('.t_unmounted'))
+        ) {
           waits.capture?.()
           waits.capture = waitForAnimations(node, capture)
         } else {
           capture()
         }
-      }, [isExiting, justFinishedEntering, exitCSSPropertiesSignature])
+      }, [isExiting, isEntering, justFinishedEntering, exitCSSPropertiesSignature])
 
       // use effectiveTransition computed by createComponent (single source of truth)
       const effectiveTransition = styleState?.effectiveTransition ?? props.transition
@@ -400,10 +439,13 @@ export function createAnimations<A extends AnimationsConfig>(
           })
         }
 
-        // wait for the browser's concrete animations. this covers `all`,
-        // transform aliases, delays, and concurrent WAAPI animations without
-        // guessing property names or maintaining a duration timer.
-        const cancelWait = waitForAnimations(node, completeExit)
+        // Browser transitions own their completion. Only concurrent effects
+        // are limited to the configured exit duration.
+        const cancelWait = waitForAnimations(
+          node,
+          completeExit,
+          getMaxDurationMs(resolved)
+        )
 
         return () => {
           cancelWait()

@@ -15,7 +15,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
 | `value?` | `string \| undefined` |
 
-## `@thestralui/tabs:Tabs.Frame`, `@thestralui/tabs:TabsContentFrame`, `@thestralui/tabs:TabsFrame`, `@thestralui/ui:Tabs.Frame`, `@thestralui/ui:TabsContentFrame`, `@thestralui/ui:TabsFrame`, `thestralui:TabsContentFrame`
+## `@thestralui/tabs:Tabs.Frame`, `@thestralui/tabs:TabsContentFrame`, `@thestralui/tabs:TabsFrame`, `@thestralui/ui:Tabs.Frame`, `@thestralui/ui:TabsContentFrame`, `@thestralui/ui:TabsFrame`, `thestralui:Tabs.Frame`, `thestralui:TabsContentFrame`
 
 Inherits [thestralui:View](base-view.generated.md).
 
@@ -75,6 +75,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `onChange?` | `((value: string) => void) \| undefined` |
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
 | `registerTrigger?` | `(() => void) \| undefined` |
+| `rootScope?` | `string \| undefined` |
 | `scope?` | `string \| undefined` |
 | `triggersCount?` | `number \| undefined` |
 | `unregisterTrigger?` | `(() => void) \| undefined` |

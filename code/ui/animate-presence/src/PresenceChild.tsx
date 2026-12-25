@@ -2,7 +2,6 @@ import { useConstant } from '@thestralui/use-constant'
 import { PresenceContext } from '@thestralui/use-presence'
 import type { PresenceContextProps } from '@thestralui/web'
 import * as React from 'react'
-import { useId } from 'react'
 
 import type { VariantLabels } from './types'
 
@@ -13,69 +12,86 @@ interface PresenceChildProps {
   initial?: false | VariantLabels
   custom?: any
   presenceAffectsLayout?: boolean
+  passThrough?: boolean
 }
 
-// this memo seems to help PopoverContent from continuously re-rendering when open
-export const PresenceChild = React.memo(
-  ({
-    children,
-    initial,
-    isPresent,
-    onExitComplete,
-    presenceAffectsLayout,
-    custom,
-  }: PresenceChildProps) => {
-    const presenceChildren = useConstant(newChildrenMap)
-    const id = useId() || ''
+export const PresenceChild = React.memo(function PresenceChild({
+  children,
+  initial,
+  isPresent,
+  onExitComplete,
+  presenceAffectsLayout,
+  custom,
+  passThrough,
+}: PresenceChildProps) {
+  const parent = React.useContext(PresenceContext)
+  const id = React.useId()
+  const participants = useConstant(() => new Map<string, boolean>())
+  const cycle = React.useMemo(
+    () => ({ isPresent, passThrough }),
+    [isPresent, passThrough]
+  )
+  const pending = React.useRef<{
+    cycle: typeof cycle
+    notify: PresenceChildProps['onExitComplete']
+  } | null>(null)
 
-    const context = React.useMemo(
-      (): PresenceContextProps => {
-        return {
-          id,
-          initial,
-          isPresent,
-          custom,
-          onExitComplete: () => {
-            presenceChildren.set(id, true)
-            for (const isComplete of presenceChildren.values()) {
-              if (!isComplete) {
-                return // can stop searching when any is incomplete
-              }
-            }
-            onExitComplete?.()
-          },
-          register: () => {
-            presenceChildren.set(id, false)
-            return () => presenceChildren.delete(id)
-          },
-        }
+  const finish = React.useCallback(() => {
+    if (!pending.current) return
+    for (const complete of participants.values()) {
+      if (!complete) return
+    }
+    const { notify } = pending.current
+    pending.current = null
+    notify?.()
+  }, [participants])
+
+  const register = React.useCallback(
+    (key: string) => {
+      participants.set(key, false)
+      return () => {
+        if (participants.delete(key)) finish()
+      }
+    },
+    [finish, participants]
+  )
+
+  // Install the new cycle before the drivers can synchronously finish in layout.
+  React.useInsertionEffect(() => {
+    participants.forEach((_, key) => participants.set(key, false))
+    pending.current =
+      !cycle.isPresent && !cycle.passThrough ? { cycle, notify: onExitComplete } : null
+    return () => {
+      pending.current = null
+    }
+  }, [cycle])
+  React.useInsertionEffect(() => {
+    if (pending.current) pending.current.notify = onExitComplete
+  })
+  React.useEffect(finish, [finish, isPresent, passThrough])
+
+  const context = React.useMemo(
+    (): PresenceContextProps => ({
+      id,
+      initial,
+      isPresent,
+      custom,
+      register,
+      onExitComplete(key) {
+        // A driver can settle after re-entry and a second exit of the same key.
+        if (pending.current?.cycle !== cycle || !participants.has(key)) return
+        participants.set(key, true)
+        finish()
       },
-      /**
-       * If the presence of a child affects the layout of the components around it,
-       * we want to make a new context value to ensure they get re-rendered
-       * so they can detect that layout change.
-       */
+    }),
+    [id, initial, isPresent, custom, register, participants, finish, cycle]
+  )
 
-      // @ts-expect-error its ok
-      presenceAffectsLayout ? undefined : [isPresent, custom]
-    )
-
-    React.useMemo(() => {
-      presenceChildren.forEach((_, key) => presenceChildren.set(key, false))
-    }, [isPresent])
-
-    /**
-     * If there's no animated components to fire exit animations, we want to remove this
-     * component immediately.
-     */
-    React.useEffect(() => {
-      !isPresent && !presenceChildren.size && onExitComplete?.()
-    }, [isPresent])
-
-    return <PresenceContext.Provider value={context}>{children}</PresenceContext.Provider>
-  }
-)
-
-function newChildrenMap(): Map<string, boolean> {
-  return new Map()
-}
+  return (
+    <PresenceContext.Provider
+      value={passThrough ? parent : presenceAffectsLayout ? { ...context } : context}
+    >
+      {children}
+    </PresenceContext.Provider>
+  )
+})

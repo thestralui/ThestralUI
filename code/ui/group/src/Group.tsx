@@ -10,6 +10,8 @@ import { buttonGroupGap } from './buttonGroupGap'
 import { useIndex, useIndexedChildren } from './useIndexedChildren'
 
 interface GroupContextValue {
+  depth: number
+  separated: boolean
   vertical: boolean
   disabled?: boolean
 }
@@ -44,16 +46,27 @@ function createGroup(verticalDefault: boolean) {
       } = props
 
       const vertical = orientation === 'vertical'
+      const depth = useIndex()?.indexPath.length ?? 0
       const children = React.Children.toArray(childrenProp)
       const indexedChildren = useIndexedChildren(children)
       const materialGap = buttonGroupGap(children, GroupItem)
+      // Material spaces native buttons apart. Only connected controls
+      // should lose corners and borders on the edges they share.
+      const axisGap = vertical ? props.rowGap : props.columnGap
+      const separated = materialGap != null && !!(axisGap ?? props.gap ?? materialGap)
       const actions =
         !vertical && !props.asChild && props.gap == null && props.columnGap == null
           ? controlGroupActions(children, GroupItem, disabled)
           : undefined
 
       return (
-        <GroupProvider vertical={vertical} disabled={disabled} scope={__scopeGroup}>
+        <GroupProvider
+          depth={depth}
+          separated={separated}
+          vertical={vertical}
+          disabled={disabled}
+          scope={__scopeGroup}
+        >
           <GroupFrame
             ref={ref}
             flexDirection={vertical ? 'column' : 'row'}
@@ -96,13 +109,17 @@ function GroupItem(props: ScopedProps<GroupItemProps & Record<string, any>>) {
   }
 
   const isFirst =
-    forcePlacement === 'first' || (forcePlacement !== 'last' && treeIndex.index === 0)
+    forcePlacement === 'first' ||
+    (!forcePlacement && treeIndex.indexPath[context.depth] === 0)
   const isLast =
     forcePlacement === 'last' ||
-    (forcePlacement !== 'first' && treeIndex.index === treeIndex.maxIndex)
+    (!forcePlacement &&
+      treeIndex.indexPath[context.depth] === treeIndex.maxIndexPath[context.depth])
 
   // zero out border radius on connecting sides
-  const radiusStyles = getZeroedRadius(isFirst, isLast, context.vertical)
+  const radiusStyles = context.separated
+    ? {}
+    : getZeroedRadius(isFirst, isLast, context.vertical)
 
   // start with forwarded props (from parent Slot via asChild)
   // then merge in group-specific props (radius styles, disabled)
@@ -135,12 +152,16 @@ export const useGroupItem = (
   }
 
   const isFirst =
-    forcePlacement === 'first' || (forcePlacement !== 'last' && treeIndex.index === 0)
+    forcePlacement === 'first' ||
+    (!forcePlacement && treeIndex.indexPath[context.depth] === 0)
   const isLast =
     forcePlacement === 'last' ||
-    (forcePlacement !== 'first' && treeIndex.index === treeIndex.maxIndex)
+    (!forcePlacement &&
+      treeIndex.indexPath[context.depth] === treeIndex.maxIndexPath[context.depth])
 
-  const radiusStyles = getZeroedRadius(isFirst, isLast, context.vertical)
+  const radiusStyles = context.separated
+    ? {}
+    : getZeroedRadius(isFirst, isLast, context.vertical)
 
   return {
     disabled: childrenProps.disabled ?? context.disabled,

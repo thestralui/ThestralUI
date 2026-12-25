@@ -9,7 +9,6 @@ import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   type ComponentSize,
   createRefComponent,
-  type defaultSizing,
   type GetProps,
   resolveSizing,
   style,
@@ -47,7 +46,7 @@ export const ToggleGroupItem = styled(UiToggleGroup.Item, {
   outlineStyle: 'focus-visible:solid',
   zIndex: 'focus-visible:10',
   variants: {
-    size: styled.dynamic<keyof typeof defaultSizing.sizes | boolean>((value, env) => {
+    size: styled.dynamic<ToggleGroupSize>((value, env) => {
       const sizing = resolveSizing(value, env)
       if (!sizing) return
       const dimension = Math.max(nativeControlTarget.minimum, sizing.height + 2)
@@ -63,7 +62,7 @@ export const ToggleGroupItem = styled(UiToggleGroup.Item, {
     }),
   } as const,
   defaultVariants: {
-    size: 'md',
+    size: true,
   },
 })
 

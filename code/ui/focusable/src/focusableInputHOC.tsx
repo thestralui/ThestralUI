@@ -1,6 +1,5 @@
 import { composeRefs } from '@thestralui/compose-refs'
 import { useEvent } from '@thestralui/web'
-import type { MutableRefObject } from 'react'
 import React from 'react'
 
 import { registerFocusable } from './registerFocusable'
@@ -19,7 +18,7 @@ export function useFocusable({
 }: {
   isInput?: boolean
   props: FocusableProps
-  ref?: MutableRefObject<any>
+  ref?: React.Ref<any>
 }) {
   const { id, onChangeText, value, defaultValue } = props
   const inputValue = React.useRef(value || defaultValue || '')

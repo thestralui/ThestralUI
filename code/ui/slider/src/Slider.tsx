@@ -689,7 +689,6 @@ const SliderThumb = createStyledHOC(
               },
             }
           : { role: 'slider' as const })}
-        aria-label={props['aria-label'] || label}
         aria-valuemin={context.min}
         aria-valuenow={value}
         aria-valuemax={context.max}
@@ -704,6 +703,7 @@ const SliderThumb = createStyledHOC(
         }}
         circular={circular}
         {...thumbProps}
+        aria-label={props['aria-label'] || props.accessibilityLabel || label}
         aria-valuetext={valueText}
         onLayout={(e) => {
           const { layout } = e.nativeEvent
@@ -979,7 +979,9 @@ const SliderComponent = createRefComponent(
                 parts={Slider}
                 scope={props.__scopeSlider}
                 count={values.length}
-              />
+              >
+                {sliderProps.children}
+              </IOSRangeParts>
             ),
           })}
           dir={isHorizontal ? direction : sliderProps.dir}

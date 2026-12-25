@@ -8,6 +8,7 @@ type ThemeCSSProps = {
     hasDarkLight?: boolean;
     useMutatedVariables?: boolean;
     sharedKeys?: Set<string>;
+    defaultName?: string;
 };
 export declare function getThemeCSSRules(props: ThemeCSSProps): string[];
 export {};

@@ -7,5 +7,6 @@ import type * as React from 'react'
  * where the work happens.
  */
 export const useNativeAlertDialog = (
-  _props: DialogProps & { native?: boolean }
+  _props: DialogProps & { native?: boolean },
+  _portal: React.ElementType
 ): React.ReactElement | null => null

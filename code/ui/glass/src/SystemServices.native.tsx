@@ -1,7 +1,8 @@
 import { controlHost, nativeControlView } from '@thestralui/native'
 import { getNativeCapabilities, isAndroid } from '@thestralui/constants'
 import { settleApplePayment } from './applePayment'
-import { View, useThemeScheme } from '@thestralui/core'
+import { View, useMessages, useThemeScheme } from '@thestralui/core'
+import { formatControlMessage } from './formatControlMessage'
 import type { ApplePaymentRequest, ApplePaymentAuthorization } from './systemServiceTypes'
 import { useState } from 'react'
 import { StyleSheet, type NativeSyntheticEvent } from 'react-native'
@@ -45,7 +46,14 @@ export function SystemServiceButton({
 export function Map(props: MapProps) {
   const scheme = useThemeScheme()
   const [counts, setCounts] = useState<number[]>([])
-  const clusterLabel = props.labels?.cluster
+  const messages = useMessages()
+  const clusterLabel =
+    props.labels?.cluster ??
+    ((count: number) =>
+      formatControlMessage(messages['map.cluster'], {
+        label: props.label,
+        count: props.labels?.count?.(count) ?? count,
+      }))
   return (
     <MapHost
       {...(isAndroid && { dark: scheme === 'dark' })}
@@ -54,8 +62,11 @@ export function Map(props: MapProps) {
       zoomOnCluster={props.zoomOnCluster}
       showsPointsOfInterest={props.showsPointsOfInterest}
       clusterLabels={
-        clusterLabel &&
-        Object.fromEntries(counts.map((count) => [String(count), clusterLabel(count)]))
+        counts.length > 0
+          ? Object.fromEntries(
+              counts.map((count) => [String(count), clusterLabel(count)])
+            )
+          : undefined
       }
       onClusterCounts={({ nativeEvent }: NativeSyntheticEvent<{ counts: number[] }>) =>
         setCounts(nativeEvent.counts)

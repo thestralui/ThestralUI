@@ -1,14 +1,28 @@
 import { getSafeArea } from '@thestralui/native'
 import * as React from 'react'
-import { SafeAreaInsetsContext as RNSafeAreaInsetsContext } from 'react-native-safe-area-context'
 
 import type { SafeAreaInsets } from './useSafeAreaInsets'
 
-// the real react-native-safe-area-context insets context, re-typed to the local
-// shape so consumers don't depend on the package's types. exported so the Sheet
-// can re-propagate it across the portal.
+type SafeAreaFrame = { x: number; y: number; width: number; height: number }
+
+// Metro treats a require inside try as optional. The barrel also loads Sheet
+// for consumers that have no safe-area peer installed.
+function loadContexts() {
+  try {
+    return require('react-native-safe-area-context') as {
+      SafeAreaInsetsContext: React.Context<SafeAreaInsets | null>
+      SafeAreaFrameContext: React.Context<SafeAreaFrame | null>
+    }
+  } catch {
+    return undefined
+  }
+}
+const contexts = loadContexts()
+
 export const SafeAreaInsetsContext =
-  RNSafeAreaInsetsContext as unknown as React.Context<SafeAreaInsets | null>
+  contexts?.SafeAreaInsetsContext ?? React.createContext<SafeAreaInsets | null>(null)
+export const SafeAreaFrameContext =
+  contexts?.SafeAreaFrameContext ?? React.createContext<SafeAreaFrame | null>(null)
 
 const safeArea = getSafeArea()
 

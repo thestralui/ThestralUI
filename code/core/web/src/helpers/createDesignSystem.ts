@@ -145,11 +145,22 @@ export function buildCSSRuleSets(
       const { name, declarations, language = 'default' } = fontDeclarations[key]
       const fontSelector = `.font_${name}`
       fontSelectors.push(fontSelector)
-      const langSelector = `:root .t_lang-${name}-${language} ${fontSelector}`
-      const selectors =
-        language === 'default' ? ` ${fontSelector}, ${langSelector}` : langSelector
-      const specificRuleSet = declarationsToRuleSet(declarations, selectors)
-      cssRuleSets.push(specificRuleSet)
+      const localized =
+        language !== 'default' ||
+        sortedFontDeclarationKeys.some((key) => key.startsWith(`${name}_`))
+      if (language === 'default') {
+        const selector = localized
+          ? ` ${fontSelector}`
+          : ` ${fontSelector}, :root .t_lang-${name}-default ${fontSelector}`
+        cssRuleSets.push(declarationsToRuleSet(declarations, selector))
+      }
+      // At equal specificity the nearest language boundary wins, including
+      // a reset to the default face inside another language.
+      if (localized) {
+        cssRuleSets.push(
+          `@scope (.t_lang-${name}-${language}) { :scope ${fontSelector} {${declarations.join(';')}} }`
+        )
+      }
     }
 
     // shared rule: all font_* classes + is_View apply font properties
@@ -199,6 +210,7 @@ export function createThemeCSS(
       const sharedRule = getSharedThemeCSSRule(colorTokens, sharedKeys)
       if (sharedRule) themeRuleSets.push(sharedRule)
 
+      const first = Object.keys(configIn.themes ?? {})[0]
       for (const { names, theme } of dedupedThemes) {
         const nextRules = getThemeCSSRules({
           config: configIn,
@@ -206,6 +218,9 @@ export function createThemeCSS(
           names,
           theme,
           sharedKeys,
+          // Light is the implicit default of legacy two-scheme CSS. Only
+          // other authored defaults need an explicit ordering marker.
+          defaultName: first !== 'light' && names.includes(first) ? first : undefined,
         })
         themeRuleSets = [...themeRuleSets, ...nextRules]
       }
@@ -234,8 +249,7 @@ type StaticCSS = {
 }
 
 export type GetCSSState = {
-  /** index into the sorted rule list that `sinceLastCall` slices from */
-  lastIndex: number
+  emitted?: Set<string>
   static: StaticCSS | null
 }
 
@@ -366,14 +380,13 @@ export function getCSS(
   if (!process.env.THESTRALUI_DID_OUTPUT_CSS && process.env.THESTRALUI_TARGET === 'web') {
     const { separator = '\n', sinceLastCall, exclude } = opts
 
-    if (sinceLastCall && state.lastIndex >= 0) {
-      const rules = getAllRules()
-      const newRules = rules.slice(state.lastIndex)
-      state.lastIndex = rules.length
+    if (sinceLastCall && state.emitted) {
+      const emitted = state.emitted
+      const newRules = getAllRules().filter((rule) => !emitted.has(rule))
+      for (const rule of newRules) emitted.add(rule)
       return wrapStyleRules(newRules.join(separator))
     }
-
-    state.lastIndex = 0
+    state.emitted = new Set(sinceLastCall ? getAllRules() : [])
 
     const runtimeStyles = getAllRules().join(separator)
 

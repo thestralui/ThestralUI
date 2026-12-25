@@ -2,6 +2,7 @@ import { defaultConfig } from '@thestralui/config/v6'
 import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
 import { getSafeArea } from '@thestralui/native'
 import { KeyboardAvoidingView as SheetKeyboardAvoidingView } from '@thestralui/sheet/keyboard-avoiding-view'
+import { useKeyboardFrame } from '@thestralui/web/keyboard-frame'
 import { useKeyboardVisible } from '@thestralui/use-keyboard-visible'
 import {
   act,
@@ -19,6 +20,10 @@ vi.mock('react-native', async (importOriginal) => {
   const native = await importOriginal<typeof import('react-native')>()
   return {
     ...native,
+    Dimensions: {
+      ...native.Dimensions,
+      get: () => ({ width: 390, height: 800, scale: 1, fontScale: 1 }),
+    },
     DeviceInfo: { getConstants: () => ({ isEdgeToEdge: platform.edgeToEdge }) },
     StatusBar: { currentHeight: 24 },
     StyleSheet: {
@@ -243,4 +248,21 @@ test('a delayed measurement cannot restore the inset after dismissal', () => {
   emit('keyboardWillHide', 800)
   act(() => pending.reverse().forEach((measure) => measure()))
   expect(form.bottomInset()).toBe(0)
+})
+
+test('keyboard frames clear on offscreen movement and resubscribe when timing changes', () => {
+  const hook = renderHook((before: boolean) => useKeyboardFrame(before), {
+    initialProps: true,
+  })
+  emit('keyboardWillChangeFrame', 500)
+  expect(hook.result.current?.screenY).toBe(500)
+  emit('keyboardWillChangeFrame', 800, { height: 300 })
+  expect(hook.result.current).toBeUndefined()
+  const previous = [...vi.mocked(Keyboard.addListener).mock.results]
+  hook.rerender(false)
+  for (const result of previous) expect(result.value.remove).toHaveBeenCalledOnce()
+  emit('keyboardWillShow', 500)
+  expect(hook.result.current).toBeUndefined()
+  emit('keyboardDidShow', 500)
+  expect(hook.result.current?.screenY).toBe(500)
 })

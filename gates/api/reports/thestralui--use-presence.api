@@ -4,6 +4,7 @@
 PresenceContext = PresenceContext: React.Context<PresenceContextProps | null>
 ResetPresence = ResetPresence: (props: {
 	children?: React.ReactNode;
+	disabled?: boolean;
 	disable?: boolean;
 }) => React.ReactNode
 isPresent = export declare function isPresent(context: PresenceContextProps | null): boolean;

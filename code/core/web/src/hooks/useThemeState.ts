@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useInsertionEffect,
   useReducer,
   useRef,
   type MutableRefObject,
@@ -40,6 +41,9 @@ const isProd = process.env.NODE_ENV === 'production'
 type ID = string
 
 export const ThemeStateContext = createContext<ID | ThemeScope | ThemeState>('')
+// Compiled native hosts have no theme subscription. When React renders new
+// children concurrently, they need the rendering tree's own palette.
+export const NativeRenderTheme = createContext<{ snapshot?: ThemeState } | null>(null)
 
 type WebThemeScope = ThemeScope & {
   subscribe?: (notify: () => void) => () => void
@@ -96,15 +100,20 @@ export const useThemeState = (
     optimizeForFirstRender,
     checkedAt: themeRevision,
   } as ThemeStateRef)
-  r.props = props
-  r.propsKey = propsKey
-  r.isRoot = isRoot
-  r.keys = keys
-  if (process.env.THESTRALUI_TARGET === 'native') r.schemeKeys = schemeKeys
-  if (r.parentId !== parentId) r.state = undefined
-  r.parentId = parentId
-  r.parentScope = parentScope
-  r.providesTheme = providesTheme
+  // A suspended provider still has a live subscription. Shadow its render
+  // inputs until commit so notifications continue to use the visible tree.
+  // Only own properties are copied back, leaving subscription lifetime alone.
+  const draft: ThemeStateRef =
+    r.lastSnap && (r.providesTheme || providesTheme) ? Object.create(r) : r
+  draft.props = props
+  draft.propsKey = propsKey
+  draft.isRoot = isRoot
+  draft.keys = keys
+  if (process.env.THESTRALUI_TARGET === 'native') draft.schemeKeys = schemeKeys
+  if (draft.parentId !== parentId) draft.state = undefined
+  draft.parentId = parentId
+  draft.parentScope = parentScope
+  draft.providesTheme = providesTheme
 
   const [, forceUpdate] = useReducer(incReducer, 0)
   useEffect(() => {
@@ -183,6 +192,17 @@ export const useThemeState = (
     return () => cleanupThemeState(instance)
   }, [disable])
 
+  // Publish only committed renders. Keeping the context object stable allows
+  // consumers that read no theme keys to skip palette changes.
+  let rendered: ThemeState | undefined
+  useInsertionEffect(() => {
+    if (draft !== r) Object.assign(r, draft)
+    if (providesTheme && rendered && r.scope) {
+      r.scope.current = rendered
+      r.scope.layer = props._themeUpdate
+    }
+  })
+
   if (cascadeOnChange) {
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useIsomorphicLayoutEffect(() => {
@@ -203,12 +223,12 @@ export const useThemeState = (
   }
 
   if (r.disconnected && r.lastSnap) {
-    r.deferred = true
+    draft.deferred = true
     return r.lastSnap
   }
-  const state = getSnapshotImpl(r)
-  r.lastSnap = state
-  return state
+  rendered = getSnapshotImpl(draft)
+  draft.lastSnap = rendered
+  return rendered
 }
 
 type SnapshotRef = {
@@ -316,7 +336,9 @@ const getSnapshotImpl = (r: SnapshotRef, pendingUpdate?: true | 'force'): ThemeS
     }
   }
 
-  if (!local || rerender) {
+  // The previous provider snapshot may still be visible through scope.current.
+  // Publish a fresh object even when only its parent or layer changed.
+  if (!local || rerender || (!pendingUpdate && r.scope?.current === local)) {
     local = { ...next }
     r.state = local
   } else if (next !== local) {
@@ -336,8 +358,10 @@ const getSnapshotImpl = (r: SnapshotRef, pendingUpdate?: true | 'force'): ThemeS
       scope.subscribe ??= (notify) =>
         subscribeTheme(id, 'style-' + nextStyleSubscriber++, notify)
     }
-    scope.current = local
-    scope.layer = props._themeUpdate
+    if (pendingUpdate || scope.current === local) {
+      scope.current = local
+      scope.layer = props._themeUpdate
+    }
     scopeBySnapshot.set(local, scope)
   }
   local.rootScheme = isRoot ? local.scheme : parentState?.rootScheme
@@ -391,6 +415,21 @@ const getNextState = (
         !!lastState?.schemeAuthored !== schemeAuthored))
   )
 
+  // A portal can republish its outer scope followed by the very same
+  // palette from its named wrapper. Do not wake a reader twice for it.
+  if (
+    pendingUpdate === true &&
+    sameAsLast &&
+    parentState &&
+    resolvedName === parentState.name &&
+    lastState.theme === parentState.theme &&
+    lastState.rootScheme === parentState.rootScheme &&
+    (process.env.THESTRALUI_TARGET === 'web' ||
+      lastState.inverses === parentState.inverses) &&
+    !props._themeUpdate
+  ) {
+    return [false, lastState]
+  }
   if (
     parentState &&
     resolvedName === parentState.name &&

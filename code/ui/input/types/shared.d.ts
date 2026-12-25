@@ -2,6 +2,13 @@ export declare const defaultStyles: {
     readonly tabIndex: 0;
     readonly minWidth: 0;
 };
+export declare const textAreaDefaults: {
+    readonly tabIndex: 0;
+    readonly minWidth: 0;
+    readonly displayName: 'TextArea';
+    readonly height: 'auto';
+    readonly rows: 3;
+};
 export declare const resolveTextAreaSize: (props: Record<string, any>, env: {
     font?: {
         size: Record<string, any>;

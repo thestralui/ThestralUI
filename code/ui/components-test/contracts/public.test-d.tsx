@@ -1,0 +1,80 @@
+import { createRef, type ComponentProps } from 'react'
+import { Anchor, Surface, Tabs, Dialog as StyledDialog } from 'thestralui'
+import {
+  ThestralUIProvider,
+  Slot,
+  createTokens,
+  type ThestralUIElement,
+} from '@thestralui/core'
+import { Dialog } from '@thestralui/dialog'
+import { focusFocusable, useFocusable } from '@thestralui/focusable'
+import { Image } from '@thestralui/image'
+import { Menu } from '@thestralui/menu'
+import { Input } from '@thestralui/input'
+import { Popover } from '@thestralui/popover'
+import { Sheet } from '@thestralui/sheet'
+import { Spacer } from '@thestralui/spacer'
+import { Spinner } from '@thestralui/spinner'
+import { useSwitch } from '@thestralui/switch-headless'
+import { SizableText, Paragraph } from '@thestralui/text'
+import { Tooltip, TooltipGroup } from '@thestralui/tooltip'
+
+const host = createRef<ThestralUIElement>()
+const wrongHost = createRef<{ unrelated: string }>()
+;<Surface ref={host} />
+;<Anchor href="/guide" download="guide.txt" />
+;<Anchor href="/guide" hrefLang="en" referrerPolicy="origin" download type="text/plain" />
+;<Tabs.Frame />
+;<Slot onPress={() => {}} accessibilityLabel="Add" style={{ opacity: 0.5 }}>
+  <button type="button" />
+</Slot>
+;<Image style={{ tintColor: 'red', resizeMode: 'cover', overlayColor: 'black' }} />
+;<Menu.ItemImage source={{ uri: 'file:///icon.png' }} ios={{ lazy: true }} />
+;<Menu.RadioItem value="x" hidden>
+  Choice
+</Menu.RadioItem>
+;<Input onCopy={() => {}} onPaste={() => {}} onCut={() => {}} />
+;<Spacer size={true} />
+;<Spinner>
+  <span>Fetching</span>
+</Spinner>
+;<SizableText
+  onLayout={(e) => e.nativeEvent.layout.width}
+  onTextLayout={(e) => e.nativeEvent.lines}
+/>
+;<Paragraph
+  onLayout={(e) => e.nativeEvent.layout.height}
+  onTextLayout={(e) => e.nativeEvent.lines}
+/>
+;<TooltipGroup />
+type Reject<T extends false> = T
+type Includes<T, K extends PropertyKey> = K extends keyof T ? true : false
+
+export type InvalidPublicBindings = [
+  Reject<number extends ComponentProps<typeof Anchor>['download'] ? true : false>,
+  Reject<typeof wrongHost extends ComponentProps<typeof Surface>['ref'] ? true : false>,
+  Reject<Includes<ComponentProps<typeof Dialog>, 'ref'>>,
+  Reject<Includes<ComponentProps<typeof StyledDialog>, 'ref'>>,
+  Reject<Includes<ComponentProps<typeof Tooltip>, 'ref'>>,
+  Reject<{} extends ComponentProps<typeof ThestralUIProvider> ? true : false>,
+  Reject<Includes<ComponentProps<typeof Sheet>, 'handleDisableScroll'>>,
+  Reject<Includes<ComponentProps<typeof Popover.Content>, 'freezeContentsWhenHidden'>>,
+]
+
+export function useControlBindings() {
+  focusFocusable('search', true)
+  useFocusable({ props: {}, ref: () => {} })
+  const buttonRef = createRef<HTMLButtonElement>()
+  const { switchRef } = useSwitch({}, [false, () => {}], buttonRef)
+  return <button type="button" ref={switchRef} />
+}
+
+const tokens = createTokens({
+  size: { sm: '2rem', md: 16 },
+  space: { 1: '10%' },
+  custom: { x: 1, y: 'y' },
+})
+export const relative: string = tokens.size.sm.val
+export const absolute: number = tokens.size.md.val
+export const gap: string = tokens.space['1'].val
+export const custom: number = tokens.custom.x.val

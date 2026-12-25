@@ -1,4 +1,5 @@
-import { createStyledHOC, styled, useThemeScheme } from '@thestralui/core'
+import { createStyledHOC, styled, useTheme, useThemeScheme, View } from '@thestralui/core'
+import { SystemSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { YStack } from '@thestralui/stacks'
 import { useState } from 'react'
 import { StyleSheet, type NativeSyntheticEvent } from 'react-native'
@@ -25,6 +26,7 @@ const SystemButton = styled(
   function SystemControl({
     style,
     materialAppearance,
+    joined,
     materialColor,
     labelColor,
     symbolColor,
@@ -53,13 +55,43 @@ const SystemButton = styled(
     const foregroundColor = useMaterialColor(labelColor)
     const systemImageColor = useMaterialColor(symbolColor)
     const scheme = useThemeScheme()
+    const theme = useTheme()
     const [size, setSize] = useState<Size>()
     const resolved = StyleSheet.flatten(style) ?? {}
     const frame = nativeGlassLayout(resolved, true)
+    // Group.Item supplies a pair of square corners on each shared edge.
+    // The system button can only round all four corners together. Let the
+    // host draw this frame and keep the native control for touch and focus.
+    const buttonVariant = joined ? 'plain' : props.buttonVariant
+    if (joined) {
+      Object.assign(frame, {
+        overflow: 'hidden',
+        borderRadius: props.controlShape === 'roundedRectangle' ? 12 : 9999,
+        ...(props.buttonVariant === 'bordered' && {
+          borderWidth: 1,
+          borderColor: controlTint ?? theme['border-color']?.val ?? theme.color?.val,
+        }),
+        backgroundColor:
+          resolved.backgroundColor ??
+          (props.buttonVariant !== 'bordered' && props.buttonVariant !== 'plain'
+            ? (controlTint ?? theme['background-hover']?.val ?? theme.background?.val)
+            : undefined),
+      })
+      for (const key of Object.keys(resolved)) {
+        if (key.startsWith('border'))
+          Object.assign(frame, { [key]: resolved[key as keyof typeof resolved] })
+      }
+    }
+
     const measureInitialSize =
       !!props.title && !size && frame.width == null && frame.height == null
     if (isAndroid) {
-      return (
+      // MaterialButton has a single image slot. Chips already handle two
+      // symbols, while single-selection menus suppress the action icon.
+      const leading = !props.filterChip && props.leadingSystemImage
+      const accessory = leading && (props.systemImage || props.menuSelection === 'single')
+      const dimensions = size ?? { width: 48, height: 48 }
+      const action = (
         <Host
           ref={props.ref}
           testID={props.controlID}
@@ -67,12 +99,13 @@ const SystemButton = styled(
           accessible={false}
           configuration={{
             title: props.title,
-            buttonVariant: props.buttonVariant,
+            buttonVariant,
             controlSize: props.buttonVariant ? props.controlSize : undefined,
             systemImageSize: props.buttonVariant ? props.systemImageSize : undefined,
-            systemImage: props.systemImage,
-            leadingSystemImage: props.leadingSystemImage,
-            imagePlacement: props.imagePlacement,
+            systemImage: props.systemImage ?? (leading || undefined),
+            leadingSystemImage: props.filterChip ? props.leadingSystemImage : undefined,
+            imagePlacement:
+              leading && !props.systemImage ? 'leading' : props.imagePlacement,
             dark: (materialAppearance ?? scheme) === 'dark',
             label: props.controlLabel,
             accessible: props.controlAccessible,
@@ -92,17 +125,40 @@ const SystemButton = styled(
           onAccessibilityAction={onAccessibilityAction}
           onActivate={props.onActivate}
           onLayout={props.onLayout}
-          style={[size ?? { width: 48, height: 48 }, frame]}
+          style={accessory ? { width: '100%', height: '100%' } : [dimensions, frame]}
           onIntrinsicSize={({ nativeEvent }: NativeSyntheticEvent<Size>) =>
             setSize({ width: nativeEvent.width, height: nativeEvent.height })
           }
         />
+      )
+      if (!accessory) return action
+      const pointSize =
+        Number.isFinite(props.systemImageSize) && props.systemImageSize > 0
+          ? props.systemImageSize
+          : 18
+      // Reserve equal room on both sides of the centered native title.
+      const width = dimensions.width + 2 * (pointSize + 8)
+      return (
+        <View
+          accessible={false}
+          style={[{ width, height: dimensions.height, justifyContent: 'center' }, frame]}
+        >
+          {action}
+          <View pointerEvents="none" style={{ position: 'absolute', start: 8 }}>
+            <SystemSymbol
+              name={leading}
+              size={pointSize}
+              color={systemImageColor ?? foregroundColor ?? theme.color?.val}
+            />
+          </View>
+        </View>
       )
     }
     // UIKit supplies the intrinsic content size. Authored Yoga dimensions retain precedence.
     return (
       <Host
         {...props}
+        buttonVariant={buttonVariant}
         {...(menu?.length && {
           ...nativeMenu,
           onMenuDisplay: (event: Parameters<typeof nativeMenu.onMenuDisplay>[0]) => {
@@ -157,6 +213,7 @@ const SystemButton = styled(
     inlineProps: new Set([
       'title',
       'buttonVariant',
+      'joined',
       'typography',
       'contentSizeCategory',
       'systemImage',
@@ -297,6 +354,12 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
       {...rest}
       ref={ref}
       buttonVariant={buttonVariant}
+      // Check before style expansion. A standalone borderRadius={0} also
+      // resolves to four zero corners but keeps its system appearance.
+      joined={
+        (rest.borderTopLeftRadius === 0 || rest.borderBottomRightRadius === 0) &&
+        (rest.borderTopRightRadius === 0 || rest.borderBottomLeftRadius === 0)
+      }
       title={title}
       controlSize={props.size}
       typography={props.typographyRole ? typography.token : undefined}

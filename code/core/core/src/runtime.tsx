@@ -138,7 +138,7 @@ setupHooks({
 
   // attempt at properly fixing RN input, but <Pressable><TextInput /> just doesnt work on RN
   ...(process.env.THESTRALUI_TARGET === 'native' && {
-    useChildren(elementType, children, viewProps, isPassthrough) {
+    useChildren(elementType, children, viewProps) {
       // hook: read TextAncestor before ANY per-render branch — elementType and
       // isPassthrough change between renders (Adapt/Popover toggle passThrough)
       // and must not change the hook count. baseViews resolves once at module
@@ -152,10 +152,6 @@ setupHooks({
 
       if (process.env.NODE_ENV === 'test') {
         // test mode - just use regular views since optimizations cause weirdness
-        return
-      }
-
-      if (isPassthrough) {
         return
       }
 

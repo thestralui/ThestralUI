@@ -1,6 +1,7 @@
 import { guardDrawnControl } from '@thestralui/core'
 import type { GetProps } from '@thestralui/core'
 import {
+  useComposedRefs,
   composeEventHandlers,
   createStyledHOC,
   getVariableValue,
@@ -52,11 +53,11 @@ export function createSwitch(createProps: {
   const Frame = (createProps.Frame ?? SwitchFrame) as typeof SwitchFrame
   const Thumb = (createProps.Thumb ?? SwitchThumbFrame) as typeof SwitchThumbFrame
 
-  Frame.staticConfig.context = SwitchStyledContext
-  Thumb.staticConfig.context = SwitchStyledContext
+  if (Frame.staticConfig) Frame.staticConfig.context = SwitchStyledContext
+  if (Thumb.staticConfig) Thumb.staticConfig.context = SwitchStyledContext
 
   const SwitchThumbComponent = createStyledHOC(
-    Thumb,
+    Thumb.staticConfig ? Thumb : SwitchThumbFrame,
     function SwitchThumb(
       propsIn: SwitchSharedProps & SwitchThumbActiveStyleProps,
       forwardedRef
@@ -67,6 +68,8 @@ export function createSwitch(createProps: {
       const styledContext = SwitchStyledContext.useStyledContext()
       const { size: sizeContext, active, disabled, frameWidth = 0 } = styledContext
       const size = sizeProp ?? sizeContext ?? true
+      const thumb = React.useRef<any>(null)
+      const thumbRef = useComposedRefs(forwardedRef, thumb)
       const initialChecked = React.useRef(active).current
       const initialWidth = getVariableValue(props.width, 'size')
       const [thumbWidth, setThumbWidth] = React.useState(
@@ -77,15 +80,19 @@ export function createSwitch(createProps: {
 
       return (
         <Thumb
-          ref={forwardedRef}
+          ref={thumbRef}
           size={size}
           alignSelf={initialChecked ? 'flex-end' : 'flex-start'}
           x={x}
-          onLayout={composeEventHandlers(props.onLayout, (event) => {
-            setThumbWidth(event.nativeEvent.layout.width)
-          })}
           disabled={disabled}
           {...thumbProps}
+          onLayout={composeEventHandlers(props.onLayout, (event) => {
+            setThumbWidth(
+              isWeb
+                ? (thumb.current?.offsetWidth ?? event.nativeEvent.layout.width)
+                : event.nativeEvent.layout.width
+            )
+          })}
           {...(active && activeStyle)}
         />
       )
@@ -93,7 +100,7 @@ export function createSwitch(createProps: {
   )
 
   const SwitchComponent = createStyledHOC(
-    Frame,
+    Frame.staticConfig ? Frame : SwitchFrame,
     function Switch(propsIn: SwitchExtraProps & SwitchSharedProps, forwardedRef) {
       const _props: SwitchProps = propsIn
       const {
@@ -113,10 +120,12 @@ export function createSwitch(createProps: {
         onChange: onCheckedChange,
       })
       const styledContext = React.useContext(SwitchStyledContext.context)
+      const frame = React.useRef<any>(null)
       const localDirection =
         props.direction === 'ltr' ? 'ltr' : props.direction === 'rtl' ? 'rtl' : dir
       const direction = useDirection(localDirection, null)
       const { rtl, trackRef } = useThumbDirection(direction)
+      const measureRef = useComposedRefs(frame, trackRef)
       const [frameWidth, setFrameInnerWidth] = React.useState(0)
       const { switchProps, bubbleInput, switchRef } = useSwitch(
         props as any,
@@ -160,7 +169,9 @@ export function createSwitch(createProps: {
       const size = styledContext.size ?? props.size ?? true
 
       const handleLayout = (event: LayoutChangeEvent) => {
-        const next = event.nativeEvent.layout.width
+        const next = isWeb
+          ? (frame.current?.offsetWidth ?? event.nativeEvent.layout.width)
+          : event.nativeEvent.layout.width
         if (next !== frameWidth) {
           setFrameInnerWidth(next)
         }
@@ -190,7 +201,7 @@ export function createSwitch(createProps: {
               disabled={disabled}
               {...(checked && activeStyle)}
             >
-              <View ref={trackRef} alignSelf="stretch" flex={1} onLayout={handleLayout}>
+              <View ref={measureRef} alignSelf="stretch" flex={1} onLayout={handleLayout}>
                 {props.children}
               </View>
             </Frame>

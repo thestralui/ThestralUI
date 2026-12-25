@@ -79,5 +79,7 @@ export interface AnimatePresenceProps {
    */
   presenceAffectsLayout?: boolean
 
+  /** @internal Remain mounted with an absent presence value after exit. */
+  present?: boolean
   passThrough?: boolean
 }

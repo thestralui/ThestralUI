@@ -661,8 +661,13 @@ export const NextThestralUIProvider = ({ children }: { children: ReactNode }) =>
 }
 ```
 
-The `getNewCSS` helper in ThestralUI will keep track of the last call and only return new
-styles generated since the last usage.
+Within a React request cache, `getNewCSS()` returns styles added since the previous
+call for that response. If you run React DOM directly on Node, wrap the render and
+all CSS reads in `withCSSRequest` from `@thestralui/web`. Start the wrapper before
+calling the renderer so that suspended work shares the same stylesheet. Async callbacks
+need Node's `process.getBuiltinModule` and `AsyncLocalStorage`. Without a request
+scope, extract immediately after a synchronous render. Repeated reads can include
+the same rules.
 
 Then add it to your `app/layout.tsx`:
 

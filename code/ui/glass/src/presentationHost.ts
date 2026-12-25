@@ -39,12 +39,14 @@ function localImage(uri: string, name: string) {
   return new File([bytes], name, { type: match[1] })
 }
 
-export function shareOptions(request: ShareRequest): ShareOption[] {
+export function shareOptions(
+  request: ShareRequest & Required<Pick<ShareRequest, 'shareLabel' | 'copyLabel'>>
+): ShareOption[] {
   const options: ShareOption[] = []
   if (typeof navigator.share === 'function')
     options.push({
       id: 'share-items',
-      label: request.shareLabel ?? 'Share',
+      label: request.shareLabel,
       async run() {
         const data: ShareData = { title: request.title }
         const text: string[] = []
@@ -75,7 +77,7 @@ export function shareOptions(request: ShareRequest): ShareOption[] {
   )
     options.push({
       id: 'copy-items',
-      label: request.copyLabel ?? 'Copy',
+      label: request.copyLabel,
       async run() {
         await navigator.clipboard.writeText(
           request.items.map((item) => item.value).join('\n')

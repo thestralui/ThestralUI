@@ -2,7 +2,7 @@
 
 import type { Focusable } from './focusable'
 
-const InputsMap = new Map<string, Focusable>()
+const InputsMap = new Map<string, Set<Focusable>>()
 
 export const registerFocusable = (id: string, input: Focusable) => {
   if (process.env.NODE_ENV === 'development') {
@@ -10,9 +10,12 @@ export const registerFocusable = (id: string, input: Focusable) => {
       console.warn(`Warning, duplicate ID for input: ${id}`)
     }
   }
-  InputsMap.set(id, input)
+  const entries = InputsMap.get(id) ?? new Set<Focusable>()
+  entries.add(input)
+  InputsMap.set(id, entries)
   return () => {
-    InputsMap.delete(id)
+    entries.delete(input)
+    if (!entries.size && InputsMap.get(id) === entries) InputsMap.delete(id)
   }
 }
 
@@ -21,7 +24,9 @@ export const unregisterFocusable = (id: string) => {
 }
 
 export const focusFocusable = (id: string, select = false) => {
-  const input = InputsMap.get(id)
+  const entries = InputsMap.get(id)
+  // A global ID alone cannot disambiguate two mounted windows.
+  const input = entries?.size === 1 ? entries.values().next().value : undefined
   if (!input) {
     if (process.env.NODE_ENV === 'development') {
       console.warn('No input found for id', id)

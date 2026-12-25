@@ -877,8 +877,6 @@ export type PopoverContentImplProps = PopperContentProps &
 
     enableRemoveScroll?: boolean
 
-    freezeContentsWhenHidden?: boolean
-
     /**
      * Performance - if never going to use feature can permanently disable
      */
@@ -912,7 +910,6 @@ const PopoverContentImpl = createRefComponent<
     onInteractOutside,
     children,
     enableRemoveScroll,
-    freezeContentsWhenHidden,
     setIsFullyHidden,
     lazyMount,
     forceUnmount,

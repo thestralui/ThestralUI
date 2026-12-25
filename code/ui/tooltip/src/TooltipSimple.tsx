@@ -1,3 +1,4 @@
+import { useDelayGroupContext } from '@thestralui/floating'
 import { createRefComponent } from '@thestralui/core'
 import type { YStackProps } from '@thestralui/stacks'
 import { Paragraph } from '@thestralui/text'
@@ -19,6 +20,7 @@ export const TooltipSimple: React.FC<TooltipSimpleProps> = createRefComponent(
   ({ label, children, contentProps, disabled, size = 7, ...tooltipProps }, ref) => {
     'use no memo'
 
+    const { isGrouped } = useDelayGroupContext()
     const child = React.Children.only(children)
 
     if (!label) {
@@ -29,14 +31,14 @@ export const TooltipSimple: React.FC<TooltipSimpleProps> = createRefComponent(
       <Tooltip
         disableRTL
         offset={15}
-        restMs={40}
-        delay={40}
+        delay={isGrouped ? undefined : 40}
         // ensure tooltips appear above dialogs and other portaled content
         zIndex={1_000_000}
         {...tooltipProps}
         {...(disabled ? { open: false } : null)}
       >
         <Tooltip.Trigger
+          scope={tooltipProps.scope}
           {...(typeof label === 'string' && {
             'aria-label': label,
           })}
@@ -48,6 +50,7 @@ export const TooltipSimple: React.FC<TooltipSimpleProps> = createRefComponent(
         </Tooltip.Trigger>
 
         <Tooltip.Content
+          scope={tooltipProps.scope}
           theme="brand"
           y="enter:-4px exit:-4px"
           scale="1 enter:0.96 exit:0.96"
@@ -65,6 +68,7 @@ export const TooltipSimple: React.FC<TooltipSimpleProps> = createRefComponent(
           {...contentProps}
         >
           <Tooltip.Arrow
+            scope={tooltipProps.scope}
             size={size}
             backgroundColor="background"
             borderColor="border-color"

@@ -28,5 +28,5 @@ export declare const Surface: import("react").ForwardRefExoticComponent<Omit<imp
     rounded?: boolean;
     /** Use platform styling for a filled mobile panel. Rounded panels use the card shape. */
     native?: SurfaceCardProps['native'];
-} & import("react").RefAttributes<any>>;
+} & import("react").RefAttributes<import("@thestralui/core").ThestralUIElement>>;
 //# sourceMappingURL=Surface.d.ts.map

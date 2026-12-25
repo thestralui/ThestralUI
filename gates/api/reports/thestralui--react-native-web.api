@@ -7,12 +7,12 @@ Animated = Animated: {
     Text: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TextProps, import("@thestralui/web").ThestralUITextElement, import("@thestralui/web").TextNonStyleProps, import("@thestralui/web").TextStylePropsBase, {}, {}>;
 }
 Dimensions = Dimensions: {
-    get(dimension: DimensionKey): DisplayMetrics;
+    get(dimension: DimensionKey, owner?: Window | undefined): DisplayMetrics;
     set(initialDimensions: DimensionsValue | null): void;
-    addEventListener(type: DimensionEventListenerType, handler: (dimensionsValue: DimensionsValue) => void): {
+    addEventListener(type: DimensionEventListenerType, handler: Listener, owner?: Window | undefined): {
         remove: () => void;
     };
-    removeEventListener(type: DimensionEventListenerType, handler: (dimensionsValue: DimensionsValue) => void): void;
+    removeEventListener(_type: DimensionEventListenerType, handler: Listener, owner?: Window | undefined): void;
 }
 DisplayMetrics = export type DisplayMetrics = {
     fontScale: number;
@@ -99,7 +99,7 @@ getResponderPaths = export declare function getResponderPaths(domEvent: any): {
 hasTargetTouches = export declare function hasTargetTouches(target: any, touches: any): boolean;
 hasValidSelection = export declare function hasValidSelection(domEvent: any): boolean;
 isPrimaryPointerDown = export declare function isPrimaryPointerDown(domEvent: any): boolean;
-isSelectionValid = export declare function isSelectionValid(): boolean;
+isSelectionValid = export declare function isSelectionValid(doc?: Document): boolean;
 setResponderId = export declare function setResponderId(node: any, id: any, previousId?: any): void;
 usePressEvents = export declare function usePressEvents(_: any, config?: any): any;
 useResponderEvents = export declare function useResponderEvents(hostRef: any, configIn?: ResponderSystem.ResponderConfig): void;

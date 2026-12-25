@@ -16,13 +16,13 @@
 
 ## Purpose
 
-Public StackZIndexContext bindings for @thestralui/z-index-stack.
+`StackZIndexRoot` isolates automatic layer assignment. Use `StackZIndexContext` inside it to set the level for nested overlays.
 
 ## Slots
 
 | Slot | Requirement | Omission |
 | --- | --- | --- |
-| Children | Optional | Required by `@thestralui/z-index-stack:StackZIndexContext`. Other bindings accept an empty child list. |
+| Children | Optional | Required by `StackZIndexRoot` and `StackZIndexContext`. Other bindings accept an empty child list. |
 | `Consumer` | Optional | Compose this part when its element is needed. Omission supplies no caller-owned Consumer element. |
 | `Provider` | Optional | Compose this part when its element is needed. Omission supplies no caller-owned Provider element. |
 
@@ -30,8 +30,7 @@ Public StackZIndexContext bindings for @thestralui/z-index-stack.
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| StackZIndexRoot isolates sibling overlays from a second root | [ScopedZIndex.web.test.tsx](../../code/ui/components-test/ScopedZIndex.web.test.tsx) |
 
 ## Tokens
 
@@ -43,4 +42,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## Evidence
 
-The inventory records the outstanding demo and test coverage.
+- Fixture — [StackZIndexRootFixture.tsx](../../code/test-app/src/families/StackZIndexRootFixture.tsx)
+- Test — [ScopedZIndex.web.test.tsx](../../code/ui/components-test/ScopedZIndex.web.test.tsx)

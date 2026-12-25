@@ -1,3 +1,14 @@
-export declare const ZIndicesByContext: Record<number, Map<string, number>>;
-export declare function registerScopedZIndex(layer: number, id: string, value: number): () => void;
+type Layer = {
+    ranks: Map<symbol, number>;
+    highest: number | undefined;
+};
+type Registry = Record<number, Layer>;
+export declare const ZIndicesByContext: Registry;
+export declare const ZIndexRegistryContext: import("react").Context<Registry>;
+export declare function registerScopedZIndex(registry: Registry, depth: number, onAllocate: (slot: number) => void): {
+    slot: number;
+    update(value: number): void;
+    remove(): void;
+};
+export {};
 //# sourceMappingURL=scopedZIndices.d.ts.map

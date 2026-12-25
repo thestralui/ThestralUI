@@ -6,7 +6,6 @@ import { PortalProvider } from '@thestralui/portal'
 import { Sheet, setupNativeSheet, useSheetContext } from '@thestralui/sheet'
 import { getNativeCapabilities } from '@thestralui/constants'
 import { Text as NativeText } from 'react-native'
-import { SafeAreaFrameContext } from 'react-native-safe-area-context'
 import { SheetProvider } from '../sheet/src/SheetContext'
 import { SheetScrollView } from '../sheet/src/SheetScrollView'
 import { SafeAreaInsetsContext } from '../sheet/src/useSafeAreaInsets.native'
@@ -16,6 +15,10 @@ import { act, create, type ReactTestInstance } from 'react-test-renderer'
 import type { FormSheetProps } from 'react-native-screens/experimental'
 import { expect, test, vi } from 'vitest'
 import { MaterialSheet } from '../sheet/src/materialSheet.native'
+// The native test harness provides separate ESM and CommonJS context objects.
+// Mount the same optional peer instance that Metro resolves for MaterialSheet.
+const { SafeAreaFrameContext } =
+  require('react-native-safe-area-context') as typeof import('react-native-safe-area-context')
 const androidWindow = vi.hoisted(() => ({ isEdgeToEdge: false }))
 vi.mock('react-native', async (load) => {
   const native = await load<typeof import('react-native')>()

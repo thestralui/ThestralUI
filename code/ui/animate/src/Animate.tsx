@@ -1,5 +1,5 @@
 import type { AnimatePresenceProps } from '@thestralui/animate-presence'
-import { AnimatePresence, PresenceChild } from '@thestralui/animate-presence'
+import { AnimatePresence } from '@thestralui/animate-presence'
 import { startTransition, useEffect, useState } from 'react'
 
 type BaseProps = {
@@ -25,7 +25,7 @@ export type AnimateProps = BaseProps & PresenceProps
  * Note that this does avoid reconciling the children even when present={false}
  * so no extra cost to perf over AnimatePresence.
  *
- * type: 'presence' with keepChildrenMounted true *always* render the children so you pay
+ * type: 'presence' with keepChildrenMounted renders even closed children (after a lazy mount), so you pay
  * the cost up-front to mount them, but then you avoid the mount cost at the start
  * of the animation.
  *
@@ -43,46 +43,24 @@ export function Animate({
   passThrough,
   ...props
 }: AnimateProps): React.ReactNode {
-  const [lazyMounted, setLazyMounted] = useState(lazyMount ? false : present)
-
+  const { keepChildrenMounted, ...presenceProps } = props
+  const [mounted, setMounted] = useState(!lazyMount || !!passThrough)
+  // A visible subtree must stay mounted when lazy mounting is enabled later.
+  // Pass-through already rendered it, so switching back needs no deferred work.
+  if (!mounted && (!lazyMount || passThrough)) setMounted(true)
   useEffect(() => {
-    if (passThrough) return
-    if (!lazyMount) return
-    if (!present) return
-    startTransition(() => {
-      setLazyMounted(present)
-    })
-  }, [lazyMount, present])
+    if (!mounted && present) startTransition(() => setMounted(true))
+  }, [mounted, present])
 
-  // always immediately unmount
-  const mounted = !present ? false : lazyMount ? lazyMounted : present
-
-  if (type === 'presence') {
-    if (props.keepChildrenMounted) {
-      return (
-        <PresenceChild
-          isPresent
-          {...(!passThrough && {
-            initial: props.initial ? undefined : false,
-            onExitComplete: props.onExitComplete,
-            // BUGFIX: this causes continous re-renders if keepChildrenMounted is true, see HeaderMenu
-            // but since we always re-render this component on open changes this should be fine to leave off?
-            presenceAffectsLayout: false,
-            isPresent: present,
-            custom: props.custom,
-          })}
-        >
-          {children as any}
-        </PresenceChild>
-      )
-    }
-
-    return (
-      <AnimatePresence passThrough={passThrough} {...props}>
-        {mounted || passThrough ? children : null}
-      </AnimatePresence>
-    )
-  }
-
-  return <>{children}</>
+  if (type !== 'presence') return <>{children}</>
+  return (
+    <AnimatePresence
+      {...presenceProps}
+      passThrough={passThrough}
+      present={!keepChildrenMounted || present}
+      presenceAffectsLayout={props.presenceAffectsLayout ?? !keepChildrenMounted}
+    >
+      {passThrough || (mounted && (present || keepChildrenMounted)) ? children : null}
+    </AnimatePresence>
+  )
 }

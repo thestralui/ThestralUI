@@ -40,7 +40,7 @@ import type {
 export type { AnimatedTextChannel, NativeTextMetrics } from './helpers/nativeTextMetrics'
 import type { StyleFrontend } from './helpers/styleFrontend'
 import type { CSSColorNames } from './interfaces/CSSColorNames'
-import type { RNOnlyProps } from './interfaces/RNExclusiveTypes'
+import type { RNOnlyProps, RNTextProps } from './interfaces/RNExclusiveTypes'
 
 export type SizeKeys =
   | 'width'
@@ -3028,6 +3028,7 @@ export type StackStyle = WithThemeAndShorthands<StackStyleBase>
 
 export interface TextNonStyleProps
   extends
+    Pick<RNTextProps, 'onLayout' | 'onTextLayout'>,
     Omit<
       ReactTextProps,
       | 'children'
@@ -3225,7 +3226,7 @@ export type ThestralUIProviderProps = Omit<
   'children' | 'defaultTheme'
 > & {
   defaultTheme?: ThemeProviderProps['defaultTheme']
-  config?: ThestralUIInternalConfig
+  config: ThestralUIInternalConfig
   disableInjectCSS?: boolean
   children?: ReactNode
   insets?: { top: number; right: number; bottom: number; left: number }
@@ -3653,6 +3654,8 @@ export type SplitStyleProps = {
   canPlatformPseudo?: boolean
   isAnimated: boolean
   isExiting?: boolean
+  /** Frozen presence data used only when resolving a variant's exit clauses. */
+  exitVariants?: Record<string, unknown>
   // native style stability: previous render's resolved style object, used to
   // return the same reference when the resolved values haven't changed (avoids
   // React Native's diffNestedProperty + cloneNodeWithNewProps on every re-render)

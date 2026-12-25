@@ -58,13 +58,18 @@ export function useNativeMenu(items: readonly MenuItem[] = empty, onCommit?: () 
           // UIKit still needs its completion when the loader fails.
         }
       }
-      const modules = getNativeCapabilities().modules
-      if (getNativeCapabilities().platform === 'android')
-        await modules.ThestralMaterialControls.resolveMenuItems(
-          request,
-          JSON.stringify(children)
-        )
-      else await modules?.ThestralGlass?.resolveMenuItems(request, children)
+      try {
+        const modules = getNativeCapabilities().modules
+        if (getNativeCapabilities().platform === 'android')
+          await modules.ThestralMaterialControls.resolveMenuItems(
+            request,
+            JSON.stringify(children)
+          )
+        else await modules?.ThestralGlass?.resolveMenuItems(request, children)
+      } catch {
+        // The presenter may have dismissed and retired this completion.
+        // Native events have no caller to handle a rejected promise.
+      }
     },
   }
 }

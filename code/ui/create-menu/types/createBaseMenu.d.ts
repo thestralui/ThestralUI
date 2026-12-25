@@ -118,6 +118,7 @@ interface MenuRadioGroupProps extends MenuGroupProps {
     onValueChange?: (value: string) => void;
 }
 interface MenuRadioItemProps extends MenuItemProps {
+    hidden?: boolean;
     value: string;
 }
 type PrimitiveSpanProps = React.ComponentPropsWithoutRef<typeof View>;

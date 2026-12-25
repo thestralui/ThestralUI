@@ -1076,3 +1076,17 @@ test('Glass warns when an authored dynamic theme tint hides the material only in
     warn.mockRestore()
   }
 })
+
+test('a native render override cannot displace the Glass material host', async () => {
+  const { tree, find } = await loadGlass(full, 'light', 'regular', (Glass, View) => (
+    <Glass render={<View testID="replacement" />} transition="160ms">
+      <View testID="content" />
+    </Glass>
+  ))
+  try {
+    expect(find('GlassView')).toHaveLength(1)
+    expect(find('GlassView')[0].findByProps({ testID: 'content' })).toBeTruthy()
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})

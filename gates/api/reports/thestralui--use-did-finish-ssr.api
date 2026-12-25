@@ -7,5 +7,5 @@ ClientOnly = ClientOnly: ({ children, enabled }: {
 }) => React.ReactNode
 ClientOnlyContext = ClientOnlyContext: React.Context<boolean>
 useClientValue = export declare function useClientValue<Value>(value?: Value): FunctionOrValue<Value> | undefined;
-useDidFinishSSR = export declare function useDidFinishSSR(): boolean;
+useDidFinishSSR = useDidFinishSSR: () => boolean
 useIsClientOnly = useIsClientOnly: () => boolean

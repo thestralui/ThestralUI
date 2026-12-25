@@ -11,6 +11,7 @@ import {
   createStyledContext,
   registerLayoutNode,
   styled,
+  useEvent,
 } from '@thestralui/core'
 import type { PopupTriggerMap } from '@thestralui/floating'
 import { FloatingOverrideContext } from '@thestralui/floating'
@@ -30,6 +31,7 @@ import {
   arrow,
   flip,
   getOverflowAncestors,
+  hide as hideMiddleware,
   offset as offsetFn,
   platform,
   shift,
@@ -38,11 +40,28 @@ import {
 import { startTransition } from '@thestralui/start-transition'
 import * as React from 'react'
 
-import { useFloating, useRepositionOnNative } from './useRepositionOnNative'
+import {
+  getAnchorPressProps,
+  useFloating,
+  useRepositionOnNative,
+} from './useRepositionOnNative'
 
 const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||
   (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
+
+// A portaled trigger and its floating content may belong to different windows.
+function isDomElement(node: unknown): node is Element {
+  if (!isWeb || typeof Element === 'undefined') return false
+  const owner = (node as Node | null)?.ownerDocument?.defaultView
+  return node instanceof (owner?.Element ?? Element)
+}
+
+function isHtmlElement(node: unknown): node is HTMLElement {
+  if (!isWeb || typeof HTMLElement === 'undefined') return false
+  const owner = (node as Node | null)?.ownerDocument?.defaultView
+  return node instanceof (owner?.HTMLElement ?? HTMLElement)
+}
 
 type ShiftProps = typeof shift extends (options: infer Opts) => void ? Opts : never
 type FlipProps = typeof flip extends (options: infer Opts) => void ? Opts : never
@@ -253,8 +272,9 @@ function thestraluiAutoUpdate(
   })
 
   // Positioning moves the floating node, so only observe the reference's position.
-  const releaseReference =
-    reference instanceof HTMLElement ? registerLayoutNode(reference, update) : undefined
+  const releaseReference = isHtmlElement(reference)
+    ? registerLayoutNode(reference, update)
+    : undefined
 
   // watch the floating element's SIZE (not position). when content changes
   // while open (e.g. a shared tooltip swapping labels), the floating rect
@@ -276,7 +296,7 @@ function thestraluiAutoUpdate(
     sizeObserver.observe(floating)
   }
 
-  const refAncestors = reference instanceof Element ? getOverflowAncestors(reference) : []
+  const refAncestors = isDomElement(reference) ? getOverflowAncestors(reference) : []
   const ancestors = new Set([...refAncestors, ...getOverflowAncestors(floating)])
   for (const node of ancestors) node.addEventListener('scroll', update, { passive: true })
   window.addEventListener('resize', update)
@@ -308,80 +328,103 @@ export function Popper(props: PopperProps) {
   const [arrowEl, setArrow] = React.useState<any>(null)
   const [arrowSize, setArrowSize] = React.useState(0)
   const offsetOptions = offset ?? arrowSize
-  const floatingStyle = React.useRef({})
+  const resizeState = React.useRef<{
+    frame: HTMLElement
+    maxHeight: string
+    maxWidth: string
+  } | null>(null)
+  const resizeEnabled = React.useRef(false)
+  useIsomorphicLayoutEffect(() => {
+    resizeEnabled.current = !!resize && !passThrough
+    return () => {
+      resizeEnabled.current = false
+      const previous = resizeState.current
+      if (!previous) return
+      const { frame, maxHeight, maxWidth } = previous
+      Object.assign(frame.style, { maxHeight, maxWidth })
+      resizeState.current = null
+    }
+  }, [!!resize, passThrough])
+  const applyResize = useEvent<NonNullable<SizeOptions['apply']>>(
+    ({ availableHeight, availableWidth, elements }) => {
+      if (!resizeEnabled.current) return
+      const frame = elements.floating.firstChild
+      if (!isHtmlElement(frame)) return
+      if (resizeState.current?.frame !== frame) {
+        const { maxHeight, maxWidth } = frame.style
+        resizeState.current = { frame, maxHeight, maxWidth }
+      }
+      Object.assign(frame.style, {
+        maxHeight: `${availableHeight}px`,
+        maxWidth: `${availableWidth}px`,
+      })
+    }
+  )
   const isOpen = passThrough ? false : (open ?? true)
 
   // freeze middleware reference when closed so floating-ui's deepEqual trivially
   // passes (same object) and skips computePosition on re-renders while closed.
   // unlike swapping to [], this retains the last good middleware so cached
   // position data (offset, arrow, transformOrigin) stays correct for reopen.
-  const middlewareRef = React.useRef<any[]>([])
-  if (isOpen) {
-    middlewareRef.current = [
-      // order matters: offset first, then flip, then shift, then arrow
-      offsetFn(offsetOptions),
-      allowFlip ? flip(typeof allowFlip === 'boolean' ? {} : allowFlip) : (null as any),
-      // NOTE: shift's axis terminology is reversed vs flip/offset:
-      // for top/bottom placements: mainAxis = horizontal, crossAxis = vertical
-      // for left/right placements: mainAxis = vertical, crossAxis = horizontal
-      // Even after flipping, neither side may fit a viewport-wide reference.
-      stayInFrame
-        ? shift({
-            padding: 10,
-            mainAxis: true,
-            crossAxis: true,
-            ...(typeof stayInFrame === 'object' ? stayInFrame : null),
-          })
-        : (null as any),
-      arrowEl ? arrow({ element: arrowEl }) : (null as any),
-      checkFloating,
-      process.env.THESTRALUI_TARGET !== 'native' && resize
-        ? sizeMiddleware({
-            padding: typeof stayInFrame === 'object' ? stayInFrame.padding : 10,
-            apply({ availableHeight, availableWidth }) {
-              if (passThrough) {
-                return
-              }
+  const middleware = React.useMemo(
+    () =>
+      [
+        // order matters: offset first, then flip, then shift, then arrow
+        offsetFn(offsetOptions),
+        allowFlip ? flip(typeof allowFlip === 'boolean' ? {} : allowFlip) : (null as any),
+        // NOTE: shift's axis terminology is reversed vs flip/offset:
+        // for top/bottom placements: mainAxis = horizontal, crossAxis = vertical
+        // for left/right placements: mainAxis = vertical, crossAxis = horizontal
+        // Even after flipping, neither side may fit a viewport-wide reference.
+        stayInFrame
+          ? shift({
+              padding: 10,
+              mainAxis: true,
+              crossAxis: true,
+              ...(typeof stayInFrame === 'object' ? stayInFrame : null),
+            })
+          : (null as any),
+        arrowEl ? arrow({ element: arrowEl }) : (null as any),
+        checkFloating,
+        isWeb ? hideMiddleware() : null,
+        process.env.THESTRALUI_TARGET !== 'native' && resize
+          ? sizeMiddleware({
+              padding: typeof stayInFrame === 'object' ? stayInFrame.padding : 10,
+              apply: applyResize,
+              ...(typeof resize === 'object' && resize),
+            })
+          : (null as any),
+        // Add size middleware for CSS custom properties (web only)
+        process.env.THESTRALUI_TARGET !== 'native'
+          ? sizeMiddleware({
+              apply({ elements, rects, availableWidth, availableHeight }) {
+                const { width: anchorWidth, height: anchorHeight } = rects.reference
+                function setSize(name: string, value: number) {
+                  elements.floating.style.setProperty(
+                    `--thestralui-popper-${name}`,
+                    `${value}px`
+                  )
+                }
+                setSize('available-width', availableWidth)
+                setSize('available-height', availableHeight)
+                setSize('anchor-width', anchorWidth)
+                setSize('anchor-height', anchorHeight)
+              },
+            })
+          : (null as any),
+        // Transform origin middleware (web only)
+        process.env.THESTRALUI_TARGET !== 'native'
+          ? transformOriginMiddleware(arrowSize)
+          : (null as any),
+      ].filter(Boolean),
+    [offsetOptions, allowFlip, stayInFrame, arrowEl, arrowSize, resize, applyResize]
+  )
+  const [closedMiddleware, setClosedMiddleware] = React.useState<Middleware[]>(
+    isOpen ? middleware : []
+  )
+  if (isOpen && middleware !== closedMiddleware) setClosedMiddleware(middleware)
 
-              Object.assign(floatingStyle.current, {
-                maxHeight: `${availableHeight}px`,
-                maxWidth: `${availableWidth}px`,
-              })
-              // we wrap PopperContent with one container stack so we need to account for it
-              const floatingChild = floating.refs.floating.current?.firstChild
-              if (floatingChild && floatingChild instanceof HTMLElement) {
-                Object.assign(floatingChild.style, floatingStyle.current)
-              }
-            },
-            ...(typeof resize === 'object' && resize),
-          })
-        : (null as any),
-      // Add size middleware for CSS custom properties (web only)
-      process.env.THESTRALUI_TARGET !== 'native'
-        ? sizeMiddleware({
-            apply({ elements, rects, availableWidth, availableHeight }) {
-              const { width: anchorWidth, height: anchorHeight } = rects.reference
-              function setSize(name: string, value: number) {
-                elements.floating.style.setProperty(
-                  `--thestralui-popper-${name}`,
-                  `${value}px`
-                )
-              }
-              setSize('available-width', availableWidth)
-              setSize('available-height', availableHeight)
-              setSize('anchor-width', anchorWidth)
-              setSize('anchor-height', anchorHeight)
-            },
-          })
-        : (null as any),
-      // Transform origin middleware (web only)
-      process.env.THESTRALUI_TARGET !== 'native'
-        ? transformOriginMiddleware(arrowSize)
-        : (null as any),
-    ].filter(Boolean)
-  }
-
-  let floating = useFloating({
+  const floating = useFloating({
     open: isOpen,
     strategy,
     placement,
@@ -396,27 +439,8 @@ export function Popper(props: PopperProps) {
             },
           }
         : platform,
-    middleware: middlewareRef.current,
+    middleware: isOpen ? middleware : closedMiddleware,
   })
-
-  if (process.env.THESTRALUI_TARGET !== 'native') {
-    // add our size middleware here
-    floating = React.useMemo(() => {
-      const og = floating.getFloatingProps
-      if (resize && og) {
-        floating.getFloatingProps = (props) => {
-          return og({
-            ...props,
-            style: {
-              ...props.style,
-              ...floatingStyle.current,
-            },
-          })
-        }
-      }
-      return floating
-    }, [floating, resize ? JSON.stringify(resize) : null])
-  }
 
   const { middlewareData } = floating
 
@@ -432,7 +456,7 @@ export function Popper(props: PopperProps) {
       transformOrigin={
         middlewareData.transformOrigin as PopperContextValue['transformOrigin']
       }
-      open={!!open}
+      open={isOpen}
       {...floating}
     >
       {/* reset FloatingOverrideContext so it doesn't leak into nested Poppers —
@@ -470,17 +494,16 @@ export const PopperAnchor = createStyledHOC(
     const ref = React.useRef<PopperAnchorRef>(null)
     const triggerId = React.useId()
 
-    // register this trigger element with the shared trigger map
-    // so useHover can detect cursor moves between sibling triggers
-    React.useEffect(() => {
-      if (!scope || !context.triggerElements || !ref.current) return
-      if (!(ref.current instanceof Element)) return
-      const el = ref.current as Element
-      context.triggerElements.add(triggerId, el)
-      return () => {
-        context.triggerElements?.delete(triggerId)
-      }
-    }, [scope, triggerId, context.triggerElements])
+    // Track the actual host lifetime, including an asChild replacement
+    // that does not remount PopperAnchor.
+    const registerTrigger = React.useCallback(
+      (node: PopperAnchorRef | null) => {
+        if (!isWeb || !scope || !context.triggerElements) return
+        if (isDomElement(node)) context.triggerElements.add(triggerId, node)
+        else context.triggerElements.delete(triggerId)
+      },
+      [scope, triggerId, context.triggerElements]
+    )
 
     React.useEffect(() => {
       if (virtualRef) {
@@ -509,26 +532,36 @@ export const PopperAnchor = createStyledHOC(
       [refs]
     )
 
-    // A trigger can remount while it is the reference (its first theme change re-parents
-    // it), leaving floating-ui measuring a detached node at 0,0. Follow this anchor's live node.
+    // Select the first scoped anchor before any interaction. Hold its
+    // identity through ref cycling, but release a genuinely removed host.
     const lastNodeRef = React.useRef<unknown>(null)
     const followRemount = React.useCallback(
       (node: unknown) => {
-        // a remount detaches with null first; keep the last live node until the new one lands
-        if (!node) return
         const previous = lastNodeRef.current
+        if (!refs.reference || virtualRef) return
+        if (!node) {
+          queueMicrotask(() => {
+            if (!ref.current && previous && refs.reference.current === previous) {
+              refs.setReference(null)
+            }
+          })
+          return
+        }
         lastNodeRef.current = node
-        if (previous && previous !== node && refs.reference.current === previous) {
+        if (
+          !refs.reference.current ||
+          (previous && previous !== node && refs.reference.current === previous)
+        ) {
           refs.setReference(node as Element)
           update()
         }
       },
-      [refs, update]
+      [refs, update, virtualRef]
     )
 
     function positionAnchor(currentTarget: EventTarget | null, sync: boolean) {
       const node = currentTarget ?? ref.current
-      if (!isWeb || !(node instanceof HTMLElement)) return false
+      if (!isDomElement(node)) return false
       if (sync) flushSync(() => refs.setReference(node))
       else refs.setReference(node)
       update()
@@ -536,11 +569,12 @@ export const PopperAnchor = createStyledHOC(
     }
 
     const isScopedWeb = isWeb && scope
+    const pointerEntry = React.useRef<{ defaultPrevented?: boolean } | null>(null)
     const composedRefs = useComposedRefs(
       forwardedRef,
       ref,
-      // scoped web anchors select their reference on hover or focus.
-      isScopedWeb ? followRemount : safeSetReference
+      registerTrigger,
+      scope ? followRemount : safeSetReference
     )
 
     return (
@@ -548,7 +582,16 @@ export const PopperAnchor = createStyledHOC(
         {...rest}
         {...refProps}
         ref={composedRefs}
+        {...(scope &&
+          !virtualRef &&
+          getAnchorPressProps(interactionProps, () => {
+            if (ref.current) refs.setReference(ref.current as Element)
+          }))}
         {...(isScopedWeb && {
+          onPointerEnter: (e) => {
+            pointerEntry.current = e
+            interactionProps.onPointerEnter?.(e)
+          },
           onFocus: (e) => {
             interactionProps.onFocus?.(e)
             if (isAnchorEventPrevented(e)) return
@@ -568,26 +611,33 @@ export const PopperAnchor = createStyledHOC(
           // flushSync forces synchronous commit so update() below reads
           // the correct reference element immediately.
           onMouseEnter: (e) => {
+            const pointer = pointerEntry.current
+            pointerEntry.current = null
+            interactionProps.onMouseEnter?.(e)
+            if (isAnchorEventPrevented(e) || (pointer && isAnchorEventPrevented(pointer)))
+              return
             const anchorProps = rest as ViewProps
             // asChild consumers (including Menu.Trigger) put their guard on
             // the child rather than on the anchor's interaction props.
             if (
+              !pointer &&
               anchorProps.asChild &&
               React.isValidElement<ViewProps>(anchorProps.children)
             ) {
               anchorProps.children.props.onPointerEnter?.(e as any)
               if (isAnchorEventPrevented(e)) return
             }
-            interactionProps.onPointerEnter?.(e)
-            if (isAnchorEventPrevented(e)) return
+            if (!pointer) interactionProps.onPointerEnter?.(e)
+            if (isAnchorEventPrevented(e) || virtualRef) return
 
             if (positionAnchor(e.currentTarget, true) && refProps) {
               context.onHoverReference?.(e.nativeEvent)
             }
           },
           onMouseLeave: (e) => {
+            pointerEntry.current = null
             context.onLeaveReference?.()
-            refProps?.onMouseLeave?.(e)
+            interactionProps.onMouseLeave?.(e)
           },
         })}
       />
@@ -654,12 +704,13 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
     // for same-node cycling (transition prop change without remount), refs.setFloating
     // is a no-op in floating-ui (same-node guard), so we call update() to force recompute.
     const lastNodeRef = React.useRef<any>(null)
+    const { floating: floatingRef, setFloating } = refs
     const safeSetFloating = React.useCallback(
       (node: any) => {
         const isNewNode = node !== lastNodeRef.current
         if (node) {
           lastNodeRef.current = node
-          refs.setFloating(node)
+          setFloating(node)
           if (!isNewNode) {
             // same node re-appeared (prop cycling without remount):
             // refs.setFloating is a no-op, so force position recompute
@@ -669,7 +720,7 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
         // null calls are blocked: cycling nulls are transient, genuine unmount
         // is handled by the useEffect cleanup below
       },
-      [refs.setFloating]
+      [setFloating]
     )
 
     // clear floating-ui's reference when the component genuinely unmounts.
@@ -678,25 +729,23 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
     // BEFORE this cleanup runs. without the guard, we'd null out the ref that
     // the new instance just set, causing all subsequent update() calls to
     // early-return (the "stuck tooltip" bug).
-    React.useEffect(() => {
-      return () => {
-        const ourNode = lastNodeRef.current
-        // only clear if floating-ui still points to OUR node — if a new
-        // instance already set a different node, don't touch it
-        if (ourNode && refs.floating.current === ourNode) {
-          refs.setFloating(null)
-        }
-        lastNodeRef.current = null
-      }
-    }, [])
+    const releaseFloating = React.useCallback(() => {
+      const ourNode = lastNodeRef.current
+      if (ourNode && floatingRef.current === ourNode) setFloating(null)
+      lastNodeRef.current = null
+    }, [floatingRef, setFloating])
+    React.useEffect(() => releaseFloating, [releaseFloating])
 
+    // React Native Floating UI has no isPositioned flag. Its measurement
+    // middleware supplies readiness, independently of the coordinates.
+    const positioned = isPositioned ?? context.hasFloating
     const [needsMeasure, setNeedsMeasure] = React.useState(animatePos)
 
     useIsomorphicLayoutEffect(() => {
-      if (needsMeasure && x && y) {
+      if (needsMeasure && positioned) {
         setNeedsMeasure(false)
       }
-    }, [needsMeasure, animatePos, x, y])
+    }, [needsMeasure, positioned])
 
     // track whether we've ever been positioned. floating-ui resets isPositioned
     // to false when open changes to false (e.g. hoverable safePolygon briefly
@@ -704,12 +753,12 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
     // position jumps when the popover reopens at the new trigger.
     const hasBeenPositioned = React.useRef(false)
     const lastGoodPosition = React.useRef({ x: 0, y: 0 })
-    if (x !== 0 || y !== 0) {
+    if (positioned || x !== 0 || y !== 0) {
       // always track the latest computed position so that when a new reference
       // is set while closed (e.g. content → gap → different trigger), the
       // effectiveX/Y fallback uses the fresh position, not the stale one
       lastGoodPosition.current = { x, y }
-      if (isPositioned) {
+      if (positioned) {
         hasBeenPositioned.current = true
       }
     }
@@ -720,18 +769,23 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
     // 2. trigger switch: reference element changes, floating-ui briefly
     //    provides x=0,y=0 while isPositioned is still true, causing the
     //    animation driver to animate toward (0,0) for 2-3 frames
-    const brieflyZero = hasBeenPositioned.current && x === 0 && y === 0
+    const brieflyZero = !positioned && hasBeenPositioned.current && x === 0 && y === 0
     const effectiveX = brieflyZero ? lastGoodPosition.current.x : x
     const effectiveY = brieflyZero ? lastGoodPosition.current.y : y
 
-    // only hide before the very first positioning
-    const hide = !hasBeenPositioned.current && effectiveX === 0 && effectiveY === 0
+    const hide =
+      (!hasBeenPositioned.current && effectiveX === 0 && effectiveY === 0) ||
+      (context.open && !isWeb && !positioned) ||
+      (context.open &&
+        isWeb &&
+        (context.middlewareData?.hide?.referenceHidden ||
+          context.elements?.reference === null))
 
     const disableAnimationProp =
       // if they want to animate also when re-positioning allow it
       animatePos === 'even-when-repositioning'
         ? needsMeasure
-        : (!hasBeenPositioned.current && !isPositioned) || needsMeasure
+        : (!hasBeenPositioned.current && !positioned) || needsMeasure
 
     const [disableAnimation, setDisableAnimation] = React.useState(disableAnimationProp)
 
@@ -752,6 +806,7 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
       left: 0,
       position: strategy,
       opacity: hide ? 0 : 1,
+      ...(hide && { pointerEvents: 'none' as const }),
       // when animatePosition is controlled by the user, always emit these keys with
       // safe no-op values (transition: 'none') so the inner View's hook count
       // stays stable across animatePos toggles. animatePresence must always be
@@ -854,7 +909,7 @@ export const PopperArrow = createRefComponent<ThestralUIElement, PopperArrowProp
     // see PopperContent for why we detect controlled animatePosition before destructuring
     const isAnimatePosControlled = 'animatePosition' in propsIn
     const { scope, animatePosition, transition, ...rest } = propsIn
-    const { offset, size: sizeProp, borderWidth = 0, ...arrowProps } = rest
+    const { offset = 0, size: sizeProp, borderWidth = 0, ...arrowProps } = rest
 
     const context = usePopperContext(scope)
 
@@ -887,7 +942,7 @@ export const PopperArrow = createRefComponent<ThestralUIElement, PopperArrowProp
       y,
       width: vertical ? size * 2 : depth,
       height: vertical ? depth : size * 2,
-      [edge]: -size,
+      [edge]: -size - offset,
       [vertical ? 'left' : 'top']: 0,
     }
     const innerArrowStyle: ViewProps = {

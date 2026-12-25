@@ -10,13 +10,7 @@
 // ThemeableStack) live on the unstyled DialogContent frame, so
 // `<Dialog.Content elevate bordered>` keeps working; this skin only adds the
 // static background/border/padding/radius.
-import {
-  createRefComponent,
-  createStyledHOC,
-  styled,
-  type ThestralUIElement,
-  withStaticProperties,
-} from '@thestralui/core'
+import { createStyledHOC, styled, withStaticProperties } from '@thestralui/core'
 import { Dialog as UiDialog, useDialogContext } from '@thestralui/dialog'
 import type * as React from 'react'
 
@@ -65,12 +59,9 @@ export const DialogContent =
 // Dialog.Overlay/.Content for every consumer of the unstyled package — the styled
 // layer would leak into the unstyled one. Compose onto a fresh root and carry the
 // behavior parts this skin does not restyle.
-const DialogRoot = createRefComponent<
-  ThestralUIElement,
-  React.ComponentProps<typeof UiDialog>
->(function Dialog(props, ref) {
-  return <UiDialog {...props} ref={ref} />
-})
+function DialogRoot(props: React.ComponentProps<typeof UiDialog>) {
+  return <UiDialog {...props} />
+}
 
 export const Dialog = withStaticProperties(DialogRoot, {
   Trigger: UiDialog.Trigger,

@@ -92,6 +92,7 @@ export declare class PressResponder {
     _touchState: string;
     _config: any;
     _eventHandlers: any;
+    private removeKeyUp?;
     constructor(config: any);
     configure(config: any): void;
     /**

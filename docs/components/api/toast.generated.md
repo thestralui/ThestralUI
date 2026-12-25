@@ -58,7 +58,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 | Property | Type |
 | --- | --- |
 | `size?` | `FlatStyleValue<NonNullable<GetFontSizedInput \| undefined>> \| undefined` |
-| Excluded inherited properties | `dir`, `onLayout`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onTextLayout` |
+| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
 
 ## `@thestralui/toast:Toast.Close`, `@thestralui/toast:Toast.Action`, `@thestralui/ui:Toast.Close`, `@thestralui/ui:Toast.Action`, `thestralui:Toast.Close`, `thestralui:Toast.Action`, `thestralui:ToastAction`, `thestralui:ToastClose`
 

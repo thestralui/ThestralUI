@@ -79,12 +79,9 @@ value, prefer `getToken` or `getTokenValue`.
 ;(name: Token, group?: keyof Tokens) => any
 ```
 
-Given the specific name of a token or a name + group, will return the value as
-either a variable on the web, or raw value on native. So if you define a size
-token with key `small` and value of `14`:
+Pass the key and token group separately. A single argument is a literal key searched across groups, including any dots in the key. For a size token named `small` with a value of `14`, the result is a CSS variable on web and a number on native.
 
 ```tsx
-getToken('size.small') // returns on web var(--size-small), native 14
 getToken('small', 'size') // returns on web var(--size-small), native 14
 ```
 
@@ -98,7 +95,6 @@ Similar to getToken, but always returns the raw value rather than the variable
 name. If you define a size token with key `small` and value of `14`:
 
 ```tsx
-getTokenValue('size.small') // returns 14
 getTokenValue('small', 'size') // returns 14
 ```
 
@@ -112,7 +108,7 @@ Accepts a `Variable` from a parsed theme or token (returned by
 `createThestralUI`, `useTheme`, or `getTokens`).
 
 Calling `getVariable(useTheme().color)` returns `var(--color)` on web, and
-`#fff` on other platforms.
+the color value on native. Native numeric values are returned as strings. Use `getVariableValue` when you need a number for arithmetic.
 
 ### splitStyleProps
 

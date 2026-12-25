@@ -35,7 +35,9 @@ const getListItemFrameSize = styled.dynamic<ListItemSize>((val, env) => {
   const sizing = resolveSizing(val, env)
   if (!sizing) return
   return {
-    paddingInline: sizing.paddingInline,
+    // At accessibility scales the icon and labels stack. Give the enlarged
+    // labels the width previously reserved for the leading and trailing insets.
+    paddingInline: env.largeText ? '1' : sizing.paddingInline,
     paddingBlock: sizing.paddingBlock,
     gap: sizing.gap,
   }

@@ -80,20 +80,10 @@ export const createStyledContext = (<VariantProps extends Record<string, any>>(
     VariantProps,
     StyledContextKey<VariantProps>
   >
-  const scopedContexts = new Map<string, Context<VariantProps | undefined>>()
-  const LastScopeInNamespace = React.createContext<string>(namespace)
-
-  function getOrCreateScopedContext(scope: string) {
-    let ScopedContext = scopedContexts.get(scope)
-    if (!ScopedContext) {
-      ScopedContext = React.createContext<VariantProps | undefined>(defaultValues)
-      scopedContexts.set(scope, ScopedContext)
-    }
-    return ScopedContext!
-  }
-
-  const getNamespacedScope = (scope: string) =>
-    namespace ? `${namespace}--${scope}` : scope
+  // Each provider owns its scope. Unmounted and abandoned trees release
+  // their names along with the React context values.
+  type Binding = { scope: string; value: VariantProps; parent: Binding | null }
+  const Bindings = React.createContext<Binding | null>(null)
 
   const Provider = ({
     children,
@@ -101,7 +91,8 @@ export const createStyledContext = (<VariantProps extends Record<string, any>>(
     __disableMergeDefaultValues,
     ...values
   }: VariantProps & { children?: ReactNode; scope: string }) => {
-    const scope = getNamespacedScope(scopeIn)
+    const parent = React.useContext(Bindings)
+    const scope = scopeIn || ''
     const [previous, setPrevious] = React.useState(values)
     const keys = Object.keys(values)
     const previousKeys = Object.keys(previous)
@@ -122,23 +113,23 @@ export const createStyledContext = (<VariantProps extends Record<string, any>>(
       [previous, __disableMergeDefaultValues]
     )
 
-    const ScopedProvider = scope ? getOrCreateScopedContext(scope).Provider : OGProvider
+    const binding = React.useMemo(
+      () => ({ scope, value: next as VariantProps, parent }),
+      [scope, next, parent]
+    )
     return (
-      <LastScopeInNamespace value={scope}>
-        <ScopedProvider value={next as VariantProps}>{children}</ScopedProvider>
-      </LastScopeInNamespace>
+      <Bindings.Provider value={binding}>
+        <OGProvider value={next as VariantProps}>{children}</OGProvider>
+      </Bindings.Provider>
     )
   }
 
   const useStyledContext = (scopeIn = '') => {
-    const lastScopeInNamespace = React.useContext(LastScopeInNamespace)
-    const scope = namespace
-      ? scopeIn
-        ? getNamespacedScope(scopeIn)
-        : lastScopeInNamespace
-      : scopeIn
-    const context = scope ? getOrCreateScopedContext(scope) : OGContext
-    return React.useContext(context) as VariantProps
+    let binding = React.useContext(Bindings)
+    if (scopeIn || !namespace) {
+      while (binding && binding.scope !== scopeIn) binding = binding.parent
+    }
+    return (binding ? binding.value : defaultValues) as VariantProps
   }
 
   // @ts-expect-error we are overriding default provider

@@ -64,26 +64,53 @@ To use headless tabs without `@thestralui/core`, install `@thestralui/tabs-headl
 npm install @thestralui/tabs-headless
 ```
 
-The `useTabs` hook provides all the state and accessibility props needed to build custom tabs with any styling solution:
+Use `useTabs` for selection, `useTabsList` for the list and a separate pair of hooks for each trigger and panel. Register each mounted trigger once so `triggersCount` follows the list as items come and go. On a DOM button, connect `onPress` to `onClick`.
 
 ```tsx
-import { useTabs } from '@thestralui/tabs-headless'
+import { useEffect } from 'react'
+import { useTab, useTabContent, useTabs, useTabsList } from '@thestralui/tabs-headless'
 
-function MyTabs() {
-  const { tabsProps, listProps, getTabProps, getContentProps, value } = useTabs({
-    defaultValue: 'tab1',
-    orientation: 'horizontal',
+type Item = { tabs: ReturnType<typeof useTabs>, value: string }
+
+function Trigger({ tabs, value }: Item) {
+  const { registerTrigger, unregisterTrigger } = tabs
+  useEffect(() => {
+    registerTrigger()
+    return unregisterTrigger
+  }, [registerTrigger, unregisterTrigger])
+
+  const { tabProps } = useTab({
+    baseId: tabs.baseId,
+    value,
+    selectedValue: tabs.value,
+    activationMode: tabs.activationMode,
+    onChange: tabs.setValue,
   })
+  const { onPress, ...button } = tabProps
+  return <button type="button" {...button} onClick={onPress}>{value}</button>
+}
 
+function Panel({ tabs, value }: Item) {
+  const { contentProps, shouldMount } = useTabContent({
+    baseId: tabs.baseId,
+    value,
+    selectedValue: tabs.value,
+    orientation: tabs.orientation,
+  })
+  return <div {...contentProps}>{shouldMount && <p>{value} details</p>}</div>
+}
+
+export function MyTabs() {
+  const tabs = useTabs({ defaultValue: 'Profile' })
+  const { listProps } = useTabsList({ orientation: tabs.orientation })
   return (
-    <div {...tabsProps}>
-      <div {...listProps}>
-        <button {...getTabProps('tab1')}>Tab 1</button>
-        <button {...getTabProps('tab2')}>Tab 2</button>
+    <div {...tabs.tabsProps}>
+      <div {...listProps} aria-label="Account">
+        <Trigger tabs={tabs} value="Profile" />
+        <Trigger tabs={tabs} value="Security" />
       </div>
-
-      <div {...getContentProps('tab1')}>{value === 'tab1' && <p>Content 1</p>}</div>
-      <div {...getContentProps('tab2')}>{value === 'tab2' && <p>Content 2</p>}</div>
+      <Panel tabs={tabs} value="Profile" />
+      <Panel tabs={tabs} value="Security" />
     </div>
   )
 }
@@ -163,12 +190,6 @@ Root tabs component. Extends View. Passing the `size` prop to this component wil
       type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
       default: 'md',
       description: `Sets the size of the tab triggers. Passed down via context to all Tabs.Tab children.`,
-    },
-    {
-      name: 'loop',
-      type: 'boolean',
-      default: 'true',
-      description: `Whether keyboard navigation should loop from last to first and vice versa.`,
     },
   ]}
 />
@@ -251,7 +272,7 @@ Extends [YStack](/docs/components/stacks), adding:
     {
       name: 'unstyled',
       type: `boolean`,
-      description: `When true, removes all default ThestralUI styling.`,
+      description: `Skips the default trigger appearance. Size padding, gap and generated caption styles still apply.`,
     },
     {
       name: 'activeStyle',
@@ -312,35 +333,20 @@ Where each tab's content will be shown. Extends [YStack](/docs/components/stacks
 | `setValue`        | `(value: string) => void`                       | Function to change the selected tab   |
 | `direction`       | `'ltr' \| 'rtl'`                                | The resolved text direction           |
 | `tabsProps`       | `object`                                        | Props to spread on the tabs container |
-| `listProps`       | `object`                                        | Props to spread on the tab list       |
-| `getTabProps`     | `(value: string, disabled?: boolean) => object` | Get props for a tab trigger           |
-| `getContentProps` | `(value: string) => object`                     | Get props for a tab content panel     |
-| `contextValue`    | `TabsContextValue`                              | Context value for component-based API |
+| `baseId` | `string` | Shared identifier for triggers and panels |
+| `orientation` | `'horizontal' \| 'vertical'` | Pass to the list and panels |
+| `activationMode` | `'automatic' \| 'manual'` | Pass to each trigger |
+| `triggersCount` | `number` | Number of registered triggers |
+| `registerTrigger` | `() => void` | Call in each trigger’s mount effect |
+| `unregisterTrigger` | `() => void` | Return from that effect for cleanup |
 
 ### useTab
 
-Hook for individual tab triggers when using the component-based API.
-
-```tsx
-const { isSelected, tabProps } = useTab({
-  value: 'tab1',
-  disabled: false,
-  onPress: () => {},
-  onKeyDown: () => {},
-  onFocus: () => {},
-})
-```
+Pass the controller’s `baseId`, `value` as `selectedValue`, and `setValue` as `onChange`. The trigger’s own `value` identifies its panel. See the [complete example](#headless-usage) for registration and DOM event bindings.
 
 ### useTabContent
 
-Hook for tab content panels when using the component-based API.
-
-```tsx
-const { isSelected, shouldMount, contentProps } = useTabContent({
-  value: 'tab1',
-  forceMount: false,
-})
-```
+Use the same `baseId`, `selectedValue` and item `value` as the corresponding trigger. Spread `contentProps` onto the panel and check `shouldMount` before rendering its contents.
 
 ## Examples
 

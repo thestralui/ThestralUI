@@ -56,7 +56,8 @@ export const useComponentState = (
   props: ViewProps | TextProps | Record<string, any>,
   animationDriver: ComponentContextI['animationDriver'],
   staticConfig: StaticConfig,
-  config: ThestralUIInternalConfig
+  _config: ThestralUIInternalConfig,
+  hasAnimationProp: boolean
 ): UseComponentStateResult => {
   'use no memo'
 
@@ -77,11 +78,6 @@ export const useComponentState = (
     startedUnhydrated: needsHydration && !isHydrated,
     optimizeForFirstRender: isOptimizedForFirstRender(),
   })
-
-  const hasAnimationProp = Boolean(
-    (!isHOC && 'transition' in props) ||
-    (props.style && hasAnimatedStyleValue(props.style))
-  )
 
   const inputStyle = animationDriver?.inputStyle ?? 'css'
   const outputStyle = animationDriver?.outputStyle ?? 'css'
@@ -113,11 +109,7 @@ export const useComponentState = (
 
   const animatePresenceOptIn =
     willBeAnimated && !isHOC && props['animatePresence'] !== false
-  if (animatePresenceOptIn) {
-    curStateRef.shouldRegisterPresence = true
-  } else {
-    curStateRef.shouldRegisterPresence ??= false
-  }
+  curStateRef.shouldRegisterPresence = animatePresenceOptIn
 
   const presenceResult = animationDriver?.usePresence?.(curStateRef) || null
   const presence = animatePresenceOptIn ? presenceResult : null
@@ -144,7 +136,7 @@ export const useComponentState = (
       ? { ...componentState }
       : componentState
   if (!curStateRef.didFinalizeInitialStyleFrame && !isHOC) {
-    state.unmounted = true
+    state.unmounted = presenceState?.initial !== false
   }
   if (initialStyleFrameUnmounted !== undefined) {
     state.unmounted = initialStyleFrameUnmounted
@@ -196,7 +188,15 @@ export const useComponentState = (
   if (presenceState && isAnimated && isHydrated && staticConfig.variants) {
     const { custom } = presenceState
     if (isObj(custom)) {
-      outProps = { ...props, ...custom }
+      // Presence supplies defaults for declared variants only. It must not
+      // replace authored values or leak arbitrary props onto every frame.
+      let defaults: Record<string, unknown> | undefined
+      for (const key of Object.keys(custom)) {
+        if (key in props || !Object.hasOwn(staticConfig.variants, key)) continue
+        defaults ??= {}
+        defaults[key] = custom[key]
+      }
+      if (defaults) outProps = { ...props, ...defaults }
     }
   }
 
@@ -261,6 +261,7 @@ export const useComponentState = (
         curStateRef.didFinalizeInitialStyleFrame = true
         const shouldEnter =
           !isHOC &&
+          presenceState?.initial !== false &&
           (hasEnterStyle ||
             isEntering ||
             hasAnimationThatNeedsHydrate ||
@@ -288,16 +289,6 @@ export const useComponentState = (
     },
   }
   return result
-}
-
-function hasAnimatedStyleValue(style: object) {
-  for (const k in style) {
-    const val = style[k]
-    if (val && typeof val === 'object' && '_animation' in val) {
-      return true
-    }
-  }
-  return false
 }
 
 const isDisabled = (props: any) => {

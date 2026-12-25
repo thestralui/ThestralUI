@@ -1,12 +1,13 @@
 import { type ReactNode } from 'react';
 import type { TooltipProps } from './Tooltip.js';
 type Parts = {
+    scope?: string;
     children?: ReactNode;
     'aria-label'?: string;
     testID?: string;
 };
 declare function Content(_props: Parts): null;
-declare function Trigger({ children, 'aria-label': label, testID }: Parts): import("react").JSX.Element;
+declare function Trigger({ scope, children, 'aria-label': label, testID }: Parts): import("react").JSX.Element;
 declare function Root(props: TooltipProps & {
     contentProps?: object;
     size?: number;

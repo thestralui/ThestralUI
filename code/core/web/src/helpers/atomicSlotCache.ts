@@ -80,6 +80,7 @@ export function createAtomicSlotCache() {
     }
 
     const rules: string[] = []
+    let startingOpacity = ''
     let lastValue: any
     const layered = sharedProperty(entries) === undefined
     for (const entry of entries) {
@@ -98,6 +99,23 @@ export function createAtomicSlotCache() {
         )
       )
       rules.push(...entryRules)
+      if (entry[0] === 'opacity' && entry[2] & 4) {
+        // The browser releases a starting style even if hydration never runs.
+        // Match the animated host itself, never every child of a provider.
+        for (const rule of entryRules) {
+          const initial = rule.replace(
+            ':where(.t_unmounted, .t_unmounted *)',
+            '.t_ssr_enter'
+          )
+          if (initial !== rule) startingOpacity += initial
+        }
+      }
+    }
+    if (startingOpacity) {
+      // A keyboard user reaching the host before hydration must immediately
+      // see the focused control, even during a long delay or fade.
+      rules.push(`.${identifier}.t_ssr_enter:focus-within{transition:none!important}`)
+      rules.push(`@starting-style {${startingOpacity}}`)
     }
 
     const built: SlotIdentity = [identifier, rules, lastValue]

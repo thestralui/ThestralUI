@@ -8,9 +8,11 @@ import {
   styled,
   Text,
   useIsomorphicLayoutEffect,
+  useMessages,
   View,
   withStaticProperties,
 } from '@thestralui/core'
+import { useFieldText } from './useFieldText'
 import type { FormFieldRegistration } from '@thestralui/form'
 import { useFormRegistryContext } from '@thestralui/form'
 import { focusFocusable } from '@thestralui/focusable'
@@ -103,6 +105,7 @@ const validityKeys: Array<Exclude<keyof FieldValidityState, 'valid'>> = [
 ]
 
 type AssociationContextValue = {
+  declaredIds?: Set<string>
   controlId: string
   labelId?: string
   labelText?: string
@@ -129,9 +132,9 @@ type FieldRootContextValue = {
     registration: FieldControlRegistration,
     reportDisabled?: boolean
   ) => () => void
-  onFocus: () => void
-  onBlur: (value?: unknown) => void
-  onChange: (value: unknown) => void
+  onFocus: (id: string) => void
+  onBlur: (id: string, value?: unknown) => void
+  onChange: (id: string, value: unknown) => void
   onDisabledChange: (disabled: boolean) => void
 }
 
@@ -217,6 +220,58 @@ function useAssociation(
       editors.size === 1 && labels.size === 1 && label?.plain ? label.text : undefined,
     registerMessage,
   } satisfies AssociationContextValue
+}
+
+// Give declarative parts stable IDs before effects register them. Nested
+// items own a separate association and inherit the enclosing descriptions.
+function associateParts(
+  children: React.ReactNode,
+  prefix: string,
+  association: AssociationContextValue,
+  state: FieldState,
+  disabled = state.disabled
+) {
+  if (!isWeb) return children
+  let index = 0
+  function visit(nodes: React.ReactNode): React.ReactNode {
+    return React.Children.map(nodes, (child) => {
+      if (
+        !React.isValidElement<{
+          id?: string
+          children?: React.ReactNode
+          match?: FieldErrorProps['match']
+        }>(child)
+      )
+        return child
+      if (child.type === React.Fragment)
+        return React.cloneElement(child, {}, visit(child.props.children))
+      const type = child.type as { staticConfig?: { displayName?: string } }
+      const name = type.staticConfig?.displayName
+      const label = child.type === FieldLabel || name === 'FieldLabel'
+      const description = child.type === FieldDescription || name === 'FieldDescription'
+      const error = child.type === FieldError || name === 'FieldError'
+      if (!label && !description && !error) return child
+      const id = child.props.id ?? `${prefix}-part-${index++}`
+      // Direct web parts already have an ordered association. Registering
+      // them again after commit would prepend the last label on the client.
+      ;(association.declaredIds ??= new Set()).add(id)
+      const match = child.props.match
+      if (label) {
+        association.labelId = Array.from(
+          new Set([...(association.labelId?.split(' ') ?? []), id])
+        ).join(' ')
+      } else if (
+        description ||
+        match === true ||
+        (!disabled &&
+          (typeof match === 'string' ? state.validity[match] : state.valid === false))
+      ) {
+        if (!association.messageIds.includes(id)) association.messageIds.push(id)
+      }
+      return React.cloneElement(child, { id })
+    })
+  }
+  return visit(children)
 }
 
 // A native editor can own the label only when the association is unambiguous.
@@ -307,9 +362,9 @@ function useControlContext(
             }),
       },
       dataProps: getDataProps(root.state, disabled),
-      onFocus: root.onFocus,
-      onBlur: root.onBlur,
-      onChange: root.onChange,
+      onFocus: () => root.onFocus(association.controlId),
+      onBlur: (value) => root.onBlur(association.controlId, value),
+      onChange: (value) => root.onChange(association.controlId, value),
       onDisabledChange: isItem ? () => {} : root.onDisabledChange,
       registerControl,
     }),
@@ -322,12 +377,7 @@ function useControlContext(
       disabled,
       isItem,
       registerControl,
-      root.name,
-      root.onBlur,
-      root.onChange,
-      root.onDisabledChange,
-      root.onFocus,
-      root.state,
+      root,
     ]
   )
 }
@@ -421,6 +471,7 @@ const FieldComponent = createStyledHOC(
     }: FieldProps,
     forwardedRef
   ) {
+    const messages = useMessages()
     const form = useFormRegistryContext()
     const {
       clearErrors: clearFormErrors,
@@ -454,6 +505,8 @@ const FieldComponent = createStyledHOC(
     const initialValueRef = React.useRef<unknown>(undefined)
     const hasInitialValueRef = React.useRef(false)
     const valueRef = React.useRef<unknown>(undefined)
+    const focusedId = React.useRef<string | null>(null)
+    const drafts = React.useRef(new Map<string, unknown>())
     const dirtyRef = React.useRef(false)
     const debounceRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     const [registeredName, setRegisteredName] = React.useState<string>()
@@ -655,7 +708,7 @@ const FieldComponent = createStyledHOC(
               ...createDefaultValidityState(false),
               valueMissing: true,
             }
-            nativeMessage = 'Please fill out this field.'
+            nativeMessage = messages['field.required']
           }
         }
 
@@ -716,6 +769,7 @@ const FieldComponent = createStyledHOC(
         formElementRef,
         getFormValues,
         getRepresentativeControl,
+        messages,
         submitAttemptedRef,
         validate,
       ]
@@ -750,11 +804,19 @@ const FieldComponent = createStyledHOC(
 
         return () => {
           controlsRef.current.delete(source)
+          if (registration.id) drafts.current.delete(registration.id)
+          if (focusedId.current === registration.id) {
+            focusedId.current = null
+            setFocused(false)
+          }
           activeControlRef.current = getActiveControl()
           activeValidationControlRef.current = undefined
           formControlRef.current = activeControlRef.current?.controlRef.current ?? null
           const next = activeControlRef.current
-          const nextValue = getRegistrationValue(next)
+          const nextValue =
+            next?.id && drafts.current.has(next.id)
+              ? drafts.current.get(next.id)
+              : getRegistrationValue(next)
           valueRef.current = nextValue
           setCurrentValue(nextValue)
           setFilled(isFilled(nextValue))
@@ -767,12 +829,29 @@ const FieldComponent = createStyledHOC(
       [getActiveControl, nameProp, syncControlDisabled]
     )
 
-    const onFocus = React.useCallback(() => {
+    // Controlled adapters can publish a new getter value in a passive effect.
+    // Read after their effects, once per owner update. Rereading after our own
+    // state change would loop for getters that return a fresh array.
+    React.useEffect(() => {
+      const active = getActiveControl()
+      if (!active?.getValue) return
+      const value = active.getValue()
+      if (active.id) drafts.current.delete(active.id)
+      if (Object.is(value, valueRef.current)) return
+      valueRef.current = value
+      setCurrentValue(value)
+      setFilled(isFilled(value))
+    }, [children, getActiveControl])
+
+    const onFocus = React.useCallback((id: string) => {
+      focusedId.current = id
       setFocused(true)
     }, [])
 
     const onBlur = React.useCallback(
-      (value = valueRef.current) => {
+      (id: string, value = valueRef.current) => {
+        if (focusedId.current && focusedId.current !== id) return
+        focusedId.current = null
         valueRef.current = value
         setCurrentValue(value)
         setTouched(true)
@@ -785,7 +864,8 @@ const FieldComponent = createStyledHOC(
     )
 
     const onChange = React.useCallback(
-      (value: unknown) => {
+      (id: string, value: unknown) => {
+        drafts.current.set(id, value)
         valueRef.current = value
         setCurrentValue(value)
         validationCommitterRef.current!.invalidate()
@@ -920,6 +1000,7 @@ const FieldComponent = createStyledHOC(
         validityData,
       ]
     )
+    const linkedChildren = associateParts(children, fieldId, association, state)
     const controlContext = useControlContext(rootContext, association)
     const styleState = getStyleState(state)
 
@@ -935,7 +1016,7 @@ const FieldComponent = createStyledHOC(
                   disabled={disabled}
                   ref={forwardedRef}
                 >
-                  {children}
+                  {linkedChildren}
                 </FieldFrame>
               </FieldStyledContext.Provider>
             </FieldControlContext.Provider>
@@ -969,7 +1050,12 @@ const FieldLabel = createStyledHOC(
     const { root, association, itemDisabled } = usePartContexts()
     const generatedId = React.useId().replace(/:/g, '')
     const id = idProp ?? `field-label-${generatedId}`
-    const text = getText(children)
+    const { text, onTextLayout } = useFieldText(
+      children,
+      labelProps['aria-label'] ?? labelProps.accessibilityLabel,
+      getText(children),
+      labelProps.onTextLayout
+    )
     const disabled = root.state.disabled || itemDisabled
 
     const plain =
@@ -980,9 +1066,10 @@ const FieldLabel = createStyledHOC(
       !onMouseDown &&
       // The styled wrapper passes this marker even for an unstyled label.
       Object.keys(labelProps).every((key) => key === 'data-disable-theme')
+    const declared = association.declaredIds?.has(id)
     useIsomorphicLayoutEffect(() => {
-      return association.registerLabel(id, text, plain)
-    }, [association.registerLabel, id, text, plain])
+      if (!declared) return association.registerLabel(id, text, plain)
+    }, [association.registerLabel, declared, id, text, plain])
 
     if (floatsLabel && plain && association.embeddedLabel) return null
     if (
@@ -1012,6 +1099,7 @@ const FieldLabel = createStyledHOC(
       <FieldLabelFrame
         {...(association.horizontal && association.embeddedLabel && inlineLabelStyle)}
         {...labelProps}
+        onTextLayout={onTextLayout}
         {...getDataProps(root.state, disabled)}
         id={id}
         ref={forwardedRef}
@@ -1047,16 +1135,23 @@ const FieldDescription = createStyledHOC(
     const { root, association, itemDisabled } = usePartContexts()
     const generatedId = React.useId().replace(/:/g, '')
     const id = idProp ?? `field-description-${generatedId}`
-    const text = getText(children)
+    const { text, onTextLayout } = useFieldText(
+      children,
+      descriptionProps['aria-label'] ?? descriptionProps.accessibilityLabel,
+      getText(children),
+      descriptionProps.onTextLayout
+    )
     const disabled = root.state.disabled || itemDisabled
 
+    const declared = association.declaredIds?.has(id)
     useIsomorphicLayoutEffect(() => {
-      return association.registerMessage(id, text)
-    }, [association.registerMessage, id, text])
+      if (!declared) return association.registerMessage(id, text)
+    }, [association.registerMessage, declared, id, text])
 
     return (
       <FieldDescriptionFrame
         {...descriptionProps}
+        onTextLayout={onTextLayout}
         {...getDataProps(root.state, disabled)}
         id={id}
         ref={forwardedRef}
@@ -1088,14 +1183,17 @@ const FieldError = createStyledHOC(
           ? Boolean(root.validityData.state[match])
           : root.state.valid === false))
     const message = children ?? root.state.errors.join('\n')
-    const text = getText(message)
+    const { text, onTextLayout } = useFieldText(
+      message,
+      errorProps['aria-label'] ?? errorProps.accessibilityLabel,
+      getText(message),
+      errorProps.onTextLayout
+    )
 
+    const declared = association.declaredIds?.has(id)
     useIsomorphicLayoutEffect(() => {
-      if (!rendered) {
-        return
-      }
-      return association.registerMessage(id, text)
-    }, [association.registerMessage, id, rendered, text])
+      if (rendered && !declared) return association.registerMessage(id, text)
+    }, [association.registerMessage, declared, id, rendered, text])
 
     if (!rendered) {
       return null
@@ -1104,6 +1202,7 @@ const FieldError = createStyledHOC(
     return (
       <FieldErrorFrame
         {...errorProps}
+        onTextLayout={onTextLayout}
         {...getDataProps(root.state, disabled)}
         id={id}
         ref={forwardedRef}
@@ -1138,6 +1237,13 @@ const FieldItem = createStyledHOC(
     }
 
     const disabled = root.state.disabled || disabledProp
+    const linkedChildren = associateParts(
+      children,
+      `field-item-${reactId}`,
+      association,
+      root.state,
+      disabled
+    )
     const controlContext = useControlContext(root, association, disabledProp, true)
     const styleState = getStyleState(root.state, disabled)
 
@@ -1152,7 +1258,7 @@ const FieldItem = createStyledHOC(
                 disabled={disabled}
                 ref={forwardedRef}
               >
-                {children}
+                {linkedChildren}
               </FieldItemFrame>
             </FieldStyledContext.Provider>
           </FieldControlContext.Provider>

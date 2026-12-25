@@ -7,6 +7,7 @@ import {
   isWeb,
   styled,
   useConfiguration,
+  useMessages,
   useReducedMotion,
   View,
   type GetProps,
@@ -94,7 +95,6 @@ export const Skeleton = createStyledHOC(
   ) => {
     const size = explicitSize ?? '4'
     const dark = useThemeScheme() === 'dark'
-    const label = ariaLabel ?? accessibilityLabel ?? 'Loading'
     const redacted =
       !isWeb &&
       shape === 'text' &&
@@ -118,6 +118,8 @@ export const Skeleton = createStyledHOC(
       return () => clearInterval(timer)
     }, [moving])
 
+    const messages = useMessages()
+    const label = ariaLabel ?? accessibilityLabel ?? messages['skeleton.loading']
     const accessibility = isWeb
       ? ({
           dir: direction,
@@ -136,7 +138,9 @@ export const Skeleton = createStyledHOC(
     if (redacted) {
       return (
         <View ref={ref} width="100%" height={22} {...props} {...accessibility} asChild>
-          <SystemTextPlaceholder configuration={{ label: label || 'Loading', dark }} />
+          <SystemTextPlaceholder
+            configuration={{ label: label || messages['skeleton.loading'], dark }}
+          />
         </View>
       )
     }

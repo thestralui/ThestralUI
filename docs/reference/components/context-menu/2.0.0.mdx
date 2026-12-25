@@ -338,27 +338,27 @@ Contains the content of the ContextMenu.
     },
     {
       name: 'onCloseAutoFocus',
-      type: '(event: Event) => void',
+      type: '((details: ThestralUIChangeEventDetails<"focus-out", Event>) => void)',
       required: false,
-      description: 'Called when focus returns to the trigger after closing.',
+      description: 'Call details.cancel() to skip focus restoration on close.',
     },
     {
       name: 'onEscapeKeyDown',
-      type: '(event: KeyboardEvent) => void',
+      type: '((details: ThestralUIChangeEventDetails<"escape-key", KeyboardEvent<Element>>) => void)',
       required: false,
-      description: 'Called when the escape key is pressed. Can be prevented.',
+      description: 'Called on Escape. Call details.cancel() to keep the menu open.',
     },
     {
       name: 'onPointerDownOutside',
-      type: '(event: PointerEvent) => void',
+      type: '((details: PointerDownOutsideDetails) => void)',
       required: false,
-      description: 'Called when a pointer event occurs outside the content.',
+      description: 'Call details.cancel() to stop dismissal on an outside pointer press.',
     },
     {
       name: 'onInteractOutside',
-      type: '(event: Event) => void',
+      type: '((details: InteractOutsideDetails) => void)',
       required: false,
-      description: 'Called when any interaction occurs outside the content.',
+      description: 'Call details.cancel() to stop dismissal after an outside interaction.',
     },
   ]}
 />
@@ -447,6 +447,8 @@ Renders the title of the menu item.
 
 <PropsTable
   data={[
+    { name: 'onLayout', type: 'OnLayout', description: 'Runs when the text first lays out or its position or size changes.' },
+    { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
@@ -518,8 +520,8 @@ On iOS, it renders the native
         'SF Symbol configuration: name, weight, scale, hierarchicalColor, paletteColors.',
     },
     {
-      name: 'android',
-      type: 'object',
+      name: 'androidIconName',
+      type: 'string',
       required: false,
       platform: 'android',
       description: 'Android resource drawable name.',
@@ -527,29 +529,12 @@ On iOS, it renders the native
   ]}
 />
 
-```tsx line=1
-<ContextMenu.ItemIcon
-  ios={{
-    name: '0.circle.fill', // required
-    pointSize: 5,
-    weight: 'semibold',
-    scale: 'medium',
-    // can also be a color string. Requires iOS 15+
-    hierarchicalColor: {
-      dark: 'blue',
-      light: 'green',
-    },
-    // alternative to hierarchical color. Requires iOS 15+
-    paletteColors: [
-      {
-        dark: 'blue',
-        light: 'green',
-      },
-    ],
-  }}
->
-  <CircleIcon />
-</ContextMenu.ItemIcon>
+```tsx
+import { ContextMenu } from 'thestralui'
+
+export const FavoriteIcon = () => (
+  <ContextMenu.ItemIcon ios={{ name: 'star.fill' }} />
+)
 ```
 
 ### ContextMenu.ItemImage
@@ -559,11 +544,12 @@ takes the same properties as `@thestralui/image`.
 
 ### ContextMenu.ItemSubtitle
 
-A component to render a subtitle for the menu item. For native menus, it only
-works on iOS.
+Renders secondary text in drawn menus. The Expo UI adapter omits item subtitles, including on iOS, and warns in development. Keep essential information in the title.
 
 <PropsTable
   data={[
+    { name: 'onLayout', type: 'OnLayout', description: 'Runs when the text first lays out or its position or size changes.' },
+    { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
@@ -768,6 +754,8 @@ label is supported per menu and submenu.
 
 <PropsTable
   data={[
+    { name: 'onLayout', type: 'OnLayout', description: 'Runs when the text first lays out or its position or size changes.' },
+    { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },

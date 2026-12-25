@@ -1,12 +1,10 @@
-import { controlText } from '@thestralui/native'
 import {
   getNativeCapabilities,
   resolveControl,
   useIsomorphicLayoutEffect,
 } from '@thestralui/constants'
-import { isThestralUIElement, useThemeScheme } from '@thestralui/core'
+import { isThestralUIElement, useMessages, useThemeScheme } from '@thestralui/core'
 import type { DialogProps } from '@thestralui/dialog'
-import { useControllableState } from '@thestralui/use-controllable-state'
 import * as React from 'react'
 import { Alert } from 'react-native'
 
@@ -14,23 +12,29 @@ import type { AlertDialogPartStaticConfig } from './alertDialogPart'
 import { ALERT_DIALOG_PART } from './alertDialogPart'
 
 /**
- * With `native`, the dialog is the platform's own alert: the children are never
- * rendered, they are read for their title, description and buttons and handed
- * to the platform presenter, and only the trigger stays in the tree.
+ * Pass statically readable titles and buttons to the platform presenter. Opaque content
+ * falls through to a native dialog so React can render the translation.
  */
 export const useNativeAlertDialog = (
-  props: DialogProps & { native?: boolean }
+  props: DialogProps & { native?: boolean; onOpenChange: (open: boolean) => void },
+  portal: React.ElementType
 ): React.ReactElement | null => {
-  const { native } = props
+  const { native, open, onOpenChange: setOpen } = props
+  const messages = useMessages()
+  // Alert has no programmatic dismiss API. Keep ownership until the operating
+  // system finishes the alert, even when the requested renderer changes.
+  const active = React.useRef(false)
+  const [presenting, setPresenting] = React.useState(false)
+  const mounted = React.useRef(false)
+  useIsomorphicLayoutEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
   const dark = useThemeScheme() === 'dark'
 
-  const [open, setOpen] = useControllableState({
-    prop: props.open,
-    defaultProp: props.defaultOpen || false,
-    onChange: props.onOpenChange,
-    transition: true,
-  })
-
+  let opaque = false
   let triggerElement: any = null
   let title = ''
   let description = ''
@@ -40,17 +44,36 @@ export const useNativeAlertDialog = (
     style?: 'default' | 'cancel' | 'destructive'
   }[] = []
 
-  function textFor(child: React.ReactElement, part: string) {
-    const attrs = child.props as { accessibilityLabel?: string; 'aria-label'?: string }
-    const text =
-      controlText(child) || attrs['aria-label'] || attrs.accessibilityLabel || ''
-    if (native && !text && process.env.NODE_ENV !== 'production')
-      console.warn(
-        'AlertDialog.' +
-          part +
-          ' needs text or an accessibility label to appear in a native alert.'
-      )
-    return text
+  function textFor(child: React.ReactElement) {
+    const attrs = child.props as {
+      children?: React.ReactNode
+      accessibilityLabel?: string
+      'aria-label'?: string
+    }
+    // A translation can consume an authored key or sit next to literal text.
+    // Only transparent wrappers are safe to flatten without rendering them.
+    let text = ''
+    let needsRender = false
+    function collect(node: React.ReactNode) {
+      React.Children.forEach(node, (part) => {
+        if (typeof part === 'string' || typeof part === 'number') text += part
+        else if (React.isValidElement<{ children?: React.ReactNode }>(part)) {
+          if (
+            part.type === React.Fragment ||
+            typeof part.type === 'string' ||
+            isThestralUIElement(part)
+          ) {
+            collect(part.props.children)
+          } else {
+            needsRender = true
+          }
+        }
+      })
+    }
+    collect(attrs.children)
+    const explicit = attrs['aria-label'] || attrs.accessibilityLabel
+    if (needsRender && !explicit) opaque = true
+    return (needsRender ? explicit : text || explicit) || ''
   }
   forEachChildDeep(React.Children.toArray(props.children), (child) => {
     if (!React.isValidElement(child)) return false
@@ -65,11 +88,11 @@ export const useNativeAlertDialog = (
         return false
       }
       case 'title': {
-        title = textFor(child, part)
+        title = textFor(child)
         return false
       }
       case 'description': {
-        description = textFor(child, part)
+        description = textFor(child)
         return false
       }
       case 'action':
@@ -81,8 +104,7 @@ export const useNativeAlertDialog = (
             : part === 'destructive'
               ? 'destructive'
               : 'cancel'
-        const text = textFor(child, part)
-        if (!text) return false
+        const text = textFor(child) || messages[`alertDialog.${part}`]
         const onPress = () => {
           const childProps = child.props as any
           childProps?.onPress?.({ native: true })
@@ -96,35 +118,44 @@ export const useNativeAlertDialog = (
         return false
       }
       default: {
+        // A wrapper can turn its children into an entire title or action.
+        // Only traverse known containers without first rendering them.
+        if (
+          !isThestralUIElement(child) &&
+          typeof child.type !== 'string' &&
+          child.type !== React.Fragment &&
+          child.type !== portal
+        ) {
+          opaque = true
+          return false
+        }
         return true
       }
     }
   })
 
-  const valid = !!(title || description)
+  const valid = !!(title || description) && !opaque
   useIsomorphicLayoutEffect(() => {
-    if (!open || !native) return
-    if (!valid) {
-      setOpen(false)
-      return
-    }
+    if (!open || !native || !valid || active.current) return
     const control = resolveControl('AlertDialog')
     if (control.kind !== 'native') return
+    active.current = true
+    setPresenting(true)
     let completed = false
-    const finish = () => {
-      if (completed) return
+    const complete = (action: () => void) => {
+      if (completed || !mounted.current) return
       completed = true
-      setOpen(false)
+      active.current = false
+      setPresenting(false)
+      action()
     }
+    const finish = () => complete(() => setOpen(false))
     const actions = buttons.map((button) => ({
       ...button,
-      onPress: () => {
-        if (completed) return
-        completed = true
-        button.onPress()
-      },
+      onPress: () => complete(button.onPress),
     }))
-    if (!actions.length) actions.push({ text: 'OK', onPress: finish })
+    if (!actions.length)
+      actions.push({ text: messages['alertDialog.ok'], onPress: finish })
     const cancelable = props.cancelable !== false
     const { modules, platform } = getNativeCapabilities()
     // Present from the current UIKit controller so the alert dims the
@@ -157,9 +188,7 @@ export const useNativeAlertDialog = (
             console.warn('AlertDialog could not present a native alert in this window.')
         }
       )
-      return () => {
-        completed = true
-      }
+      return
     }
     if (platform === 'android' && actions.length > 1) {
       // RN maps the last button to positive and the penultimate to negative.
@@ -175,7 +204,7 @@ export const useNativeAlertDialog = (
     })
   }, [native, open, valid])
 
-  if (native) {
+  if ((native && valid) || presenting) {
     return triggerElement ? (
       React.cloneElement(triggerElement, {
         __onPress: () => {
