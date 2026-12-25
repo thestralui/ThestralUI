@@ -94,13 +94,12 @@ export const Skeleton = createStyledHOC(
   ) => {
     const size = explicitSize ?? '4'
     const dark = useThemeScheme() === 'dark'
-    const text = ariaLabel ?? accessibilityLabel
+    const label = ariaLabel ?? accessibilityLabel ?? 'Loading'
     const redacted =
       !isWeb &&
       shape === 'text' &&
       lines === 1 &&
       explicitSize == null &&
-      !!text &&
       getNativeCapabilities().modules.ThestralComponents?.textRedaction
     const dimension =
       typeof size === 'string' && Object.hasOwn(sizeTokens, size)
@@ -119,7 +118,6 @@ export const Skeleton = createStyledHOC(
       return () => clearInterval(timer)
     }, [moving])
 
-    const label = ariaLabel ?? accessibilityLabel ?? 'Loading'
     const accessibility = isWeb
       ? ({
           dir: direction,
@@ -138,7 +136,7 @@ export const Skeleton = createStyledHOC(
     if (redacted) {
       return (
         <View ref={ref} width="100%" height={22} {...props} {...accessibility} asChild>
-          <SystemTextPlaceholder configuration={{ label: text, dark }} />
+          <SystemTextPlaceholder configuration={{ label: label || 'Loading', dark }} />
         </View>
       )
     }

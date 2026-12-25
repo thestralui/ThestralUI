@@ -50,16 +50,22 @@ test('single line text placeholders keep their accessible label and respect cust
     <ThestralUIProvider config={config} defaultTheme="light">
       <View>
         <Skeleton shape="text" aria-label="Fetching orders" width={148} />
+        <Skeleton shape="text" width={148} />
         <Skeleton shape="text" aria-label="Larger" size={32} />
         <Skeleton shape="text" aria-label="More" lines={3} />
       </View>
     </ThestralUIProvider>
   )
   const placeholders = app.root.findAllByType('SystemTextPlaceholderView' as never)
-  expect(placeholders).toHaveLength(1)
+  expect(placeholders).toHaveLength(2)
   expect(placeholders[0].props).toMatchObject({
     configuration: { label: 'Fetching orders', dark: false },
     accessibilityLabel: 'Fetching orders',
+    accessibilityState: { busy: true },
+  })
+  expect(placeholders[1].props).toMatchObject({
+    configuration: { label: 'Loading', dark: false },
+    accessibilityLabel: 'Loading',
     accessibilityState: { busy: true },
   })
 })
