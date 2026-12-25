@@ -153,7 +153,7 @@ const AccordionImplSingle = createRefComponent<
       value={value !== null ? [value] : []}
       onItemOpen={setValue}
       onItemClose={React.useCallback(
-        (item) =>
+        (item: string) =>
           collapsible && setValue((current) => (current === item ? null : current)),
         [setValue, collapsible]
       )}
