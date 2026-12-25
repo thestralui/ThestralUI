@@ -1,6 +1,6 @@
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { useAdaptIsActive } from '@thestralui/adapt'
-import { useIsomorphicLayoutEffect } from '@thestralui/constants'
+import { isAndroid, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import {
   createChangeEventDetails,
   createStyledHOC,
@@ -346,11 +346,13 @@ export const SelectItem = createStyledHOC(
             tabIndex={
               disabled
                 ? undefined
-                : isWeb &&
-                    isAdapted &&
-                    (isActive || (activeIndexRef?.current == null && isSelected))
+                : isAndroid
                   ? 0
-                  : -1
+                  : isWeb &&
+                      isAdapted &&
+                      (isActive || (activeIndexRef?.current == null && isSelected))
+                    ? 0
+                    : -1
             }
             zIndex={100}
             {...getSelectItemProps()}
