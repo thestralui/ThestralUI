@@ -59,7 +59,8 @@ test('iOS queues each prefetch before reporting the ID and aborts only that requ
   const bridge = getNativeCapabilities().modules.ThestralBehaviours
   const pending = new Map<number, (ok: boolean) => void>()
   const prefetchImage = vi.fn(
-    (_url: string, id: number) => new Promise<boolean>((resolve) => pending.set(id, resolve))
+    (_url: string, id: number) =>
+      new Promise<boolean>((resolve) => pending.set(id, resolve))
   )
   const abortImagePrefetch = vi.fn((id: number) => pending.get(id)?.(false))
   Object.assign(bridge, { prefetchImage, abortImagePrefetch })
