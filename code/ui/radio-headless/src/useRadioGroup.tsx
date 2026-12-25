@@ -9,7 +9,7 @@ import { useLabelContext } from '@thestralui/label'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import type { ViewProps } from '@thestralui/web'
 import type { ReactElement } from 'react'
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type {
   GestureResponderEvent,
   PressableProps,
@@ -127,7 +127,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
   } = useContext(radioGroupContext)
 
   const [button, setButton] = useState<HTMLButtonElement | null>(null)
-  const hasConsumerStoppedPropagationRef = useRef(false)
+  const [bubbles, setBubbles] = useState(true)
   const composedRefs = useComposedRefs<any>(refProp, setButton)
   const isArrowKeyPressedRef = useRef(false)
 
@@ -181,6 +181,18 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
     return registerFocusable(id, control)
   }, [id, value, isDisabled, onChange, checked])
 
+  const handleFocus = useCallback<
+    import('@thestralui/helpers').EventHandler<RadioEvent<'onFocus'>>
+  >(
+    (event: RadioEvent<'onFocus'>) => {
+      if ('relatedTarget' in event) onFocus?.(event)
+      if (event.defaultPrevented || ('isCanceled' in event && event.isCanceled)) return
+      // Roving focus moves on arrows. Click to fire the usual radio change event.
+      if (isArrowKeyPressedRef.current) button?.click()
+    },
+    [button, onFocus]
+  )
+
   const selectItem = () => {
     if (!checked) onChange?.(value)
   }
@@ -195,7 +207,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
     bubbleInput: (
       <BubbleInput
         isHidden={!native}
-        bubbles={!hasConsumerStoppedPropagationRef.current}
+        bubbles={bubbles}
         name={name}
         value={value}
         checked={checked}
@@ -226,11 +238,12 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
         selectItem()
 
         if (isFormControl) {
-          hasConsumerStoppedPropagationRef.current = event.isPropagationStopped()
+          const stopped = event.isPropagationStopped()
+          setBubbles(!stopped)
           // if radio is in a form, stop propagation from the button so that we only propagate
           // one click event (from the input). We propagate changes from an input so that native
           // form validation works and form events reflect radio updates.
-          if (!hasConsumerStoppedPropagationRef.current) event.stopPropagation()
+          if (!stopped) event.stopPropagation()
         }
       }),
 
@@ -247,21 +260,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
             if (key === 'Enter' || key === ' ') selectItem()
           }
         ),
-        onFocus: composeEventHandlers(
-          (event: RadioEvent<'onFocus'>) => {
-            if ('relatedTarget' in event) onFocus?.(event)
-          },
-          () => {
-            /**
-             * Our `RovingFocusGroup` will focus the radio when navigating with arrow keys
-             * and we need to "check" it in that case. We click it to "check" it (instead
-             * of updating `context.value`) so that the radio change event fires.
-             */
-            if (isArrowKeyPressedRef.current) {
-              button?.click()
-            }
-          }
-        ),
+        onFocus: handleFocus,
       }),
       ...(!isWeb && { onKeyDown, onFocus }),
     },

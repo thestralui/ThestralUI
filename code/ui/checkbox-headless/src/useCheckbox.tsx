@@ -59,7 +59,7 @@ export function useCheckbox<R, P extends CheckboxBehaviorProps>(
   } = props
   const [button, setButton] = React.useState<HTMLButtonElement | null>(null)
   const composedRefs = useComposedRefs(ref, setButton as any)
-  const hasConsumerStoppedPropagationRef = React.useRef(false)
+  const [bubbles, setBubbles] = React.useState(true)
   // We set this to true by default so that events bubble to forms without JS (SSR)
   const isFormControl = isWeb ? (button ? Boolean(button.closest('form')) : true) : false
 
@@ -93,11 +93,12 @@ export function useCheckbox<R, P extends CheckboxBehaviorProps>(
         setChecked((previous) => (isIndeterminate(previous) ? true : !previous))
       }
       if (isFormControl && 'isPropagationStopped' in event) {
-        hasConsumerStoppedPropagationRef.current = event.isPropagationStopped()
+        const stopped = event.isPropagationStopped()
+        setBubbles(!stopped)
         // if checkbox is in a form, stop propagation from the button so that we only propagate
         // one click event (from the input). We propagate changes from an input so that native
         // form validation works and form events reflect checkbox updates.
-        if (!hasConsumerStoppedPropagationRef.current) event.stopPropagation()
+        if (!stopped) event.stopPropagation()
       }
     },
     [isFormControl, setChecked, onCheckedChange]
@@ -117,7 +118,7 @@ export function useCheckbox<R, P extends CheckboxBehaviorProps>(
         <BubbleInput
           isHidden
           control={button}
-          bubbles={!hasConsumerStoppedPropagationRef.current}
+          bubbles={bubbles}
           name={name}
           value={value}
           checked={checked}

@@ -32,17 +32,16 @@ function getState(checked: SwitchState) {
   return checked ? 'checked' : 'unchecked'
 }
 
-type InputProps = React.HTMLProps<'input'>
+type InputProps = React.ComponentProps<'input'>
 
 interface BubbleInputProps extends Omit<InputProps, 'checked'> {
   checked: boolean
-  control: HTMLElement | null
   bubbles: boolean
 }
 
 // TODO make this native friendly
 const BubbleInput = (props: BubbleInputProps) => {
-  const { control, checked, bubbles = true, ...inputProps } = props
+  const { checked, bubbles = true, ...inputProps } = props
   const ref = React.useRef<HTMLInputElement>(null)
   const prevChecked = usePrevious(checked)
 
@@ -63,7 +62,6 @@ const BubbleInput = (props: BubbleInputProps) => {
   }, [prevChecked, checked, bubbles])
 
   return (
-    // @ts-ignore
     <input
       type="checkbox"
       aria-hidden
@@ -91,6 +89,9 @@ export function useSwitch<
   ref: React.Ref<View>
 ) {
   const [bubbles, setBubbles] = React.useState(true)
+  const [button, setButton] = React.useState<HTMLButtonElement | null>(null)
+  const composedRefs = useComposedRefs<View>(ref, setButton as any)
+  const labelId = useLabelContext(button)
   const caption = useNativeControlLabel(props.id)
   const disabled =
     props.disabled ||
@@ -121,8 +122,6 @@ export function useSwitch<
     }
   } else {
     const { name, value, required } = props
-    const [button, setButton] = React.useState<HTMLButtonElement | null>(null)
-    const composedRefs = useComposedRefs<View>(ref, setButton as any)
     // We set this to true by default so that events bubble to forms without JS (SSR)
     const isFormControl = isWeb
       ? button
@@ -130,7 +129,6 @@ export function useSwitch<
         : true
       : false
 
-    const labelId = useLabelContext(button)
     const ariaLabelledBy = props['aria-labelledby'] || props.labeledBy || labelId
     return {
       switchProps: {
@@ -167,7 +165,6 @@ export function useSwitch<
       bubbleInput:
         isWeb && isFormControl ? (
           <BubbleInput
-            control={button}
             bubbles={bubbles}
             name={name}
             value={value}

@@ -149,8 +149,8 @@ function createSwitch(createProps: SwitchFactoryProps) {
       const { switchProps, bubbleInput, switchRef } = useSwitch(
         { ...props, disabled } as any,
         [checked, setChecked],
-        // @ts-ignore TODO thestralui react 19 type error
-        forwardedRef
+        // The headless web frame below renders a button. Native forwards the ref unchanged.
+        forwardedRef as React.Ref<HTMLButtonElement>
       )
       const nativeOptions = {
         rootProps: props,

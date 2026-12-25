@@ -12,11 +12,15 @@ export interface BubbleInputProps extends Omit<React.ComponentProps<'input'>, 'c
   isHidden?: boolean
 }
 
-export const BubbleInput = (props: BubbleInputProps) => {
-  const { checked, bubbles = true, control, isHidden, ...inputProps } = props
+export const BubbleInput: (props: BubbleInputProps) => React.JSX.Element = ({
+  checked,
+  bubbles = true,
+  control: _control,
+  isHidden,
+  ...inputProps
+}) => {
   const ref = React.useRef<HTMLInputElement>(null)
   const prevChecked = usePrevious(checked)
-  //   const controlSize = useSize(control)
   // Bubble checked change to parents (e.g form change event)
   React.useEffect(() => {
     const input = ref.current!
@@ -46,7 +50,6 @@ export const BubbleInput = (props: BubbleInputProps) => {
       style={{
         ...(isHidden
           ? {
-              // ...controlSize,
               position: 'absolute',
               pointerEvents: 'none',
               opacity: 0,
@@ -57,7 +60,7 @@ export const BubbleInput = (props: BubbleInputProps) => {
               accentColor: 'var(--color-6)',
             }),
 
-        ...props.style,
+        ...inputProps.style,
       }}
     />
   )
