@@ -161,78 +161,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "310e71f52234a2e1bf15589ae89d2524b493bc9d9b2579cd8c2adb3aff1b5f63",
-      "path": "code/core/react-native-web-internals/src/StyleSheet/compiler/createReactDOMStyle.tsx",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fa7a9c8a79e02cf5cb33063b98fb2b40db9fe8ce7f3904b64995bb21d2b9ff06",
-      "path": "code/core/react-native-web-internals/src/StyleSheet/compiler/index.tsx",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b93308e04cc96ad20372b3030c14ac63e5194464ec89b31f4759a2d4d8ffae18",
-      "path": "code/core/react-native-web-internals/src/StyleSheet/compiler/index.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `const originalValues = Array.isArray(originalValue)`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cee2cc4963ee3f9b7fd14c72bf492dd6967c7e3a2d8c47575031c61218888b2f",
-      "path": "code/core/react-native-web-internals/src/StyleSheet/compiler/resolveShadowValue.tsx",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5af63ea2ce4714eb2b2860f6cf2bff783c22b698172b38663979dd7aa917e2e4",
-      "path": "code/core/react-native-web-internals/src/StyleSheet/dom/createCSSStyleSheet.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `export function createCSSStyleSheet(`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9433d49452685f88be239be80b9463a4f8713bcde02a7d0def30476068317f17",
-      "path": "code/core/react-native-web-internals/src/StyleSheet/dom/createCSSStyleSheet.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `return element.sheet`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2e0c2633b6a1982049fdcc6e6bf738053ef5e07ec9339a7a47824b90b8910fc9",
-      "path": "code/core/react-native-web-internals/src/StyleSheet/dom/createOrderedCSSStyleSheet.tsx",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "603a247b0cda6c377bd7e392fb29633ad4ef01b402b21b0019b58fa4ecf13824",
-      "path": "code/core/react-native-web-internals/src/StyleSheet/dom/createOrderedCSSStyleSheet.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `root.insertRule(cssText, position)`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "eec6e01ad9e26bc3e7c3352728f3d79bf3cc3184e54b843c8574928fb5bb2eb5",
-      "path": "code/core/react-native-web-internals/src/StyleSheet/dom/index.tsx",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "3de3e54414452e771d487959ebd2bd0e1dcd315f54bdd2711c8506a3e868951a",
       "path": "code/core/react-native-web-internals/src/StyleSheet/index.tsx",
       "rule": "@ts-nocheck",
@@ -249,22 +177,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3be68d8e4487662f350c62ff348d1a3fcebb47b680d22033ee0b18c60710acde",
-      "path": "code/core/react-native-web-internals/src/modules/AccessibilityUtil/propsToAccessibilityComponent.tsx",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0a7a33f62b460aa770adf77ae03614b834f3b94df3fe476e8af87399b9c5b5be",
-      "path": "code/core/react-native-web-internals/src/modules/ImageLoader/index.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `image.onerror = onError`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "95213e0ce7feed5f49a3356552ca44b8107136cec5d4f62934b86b2324869e92",
       "path": "code/core/react-native-web-internals/src/modules/UIManager/index.tsx",
       "rule": "@ts-nocheck",
@@ -273,59 +185,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e24b42f59314b0e4d2efefd77a852ba0009bb5af3a93348397e08ccf2f4df468",
-      "path": "code/core/react-native-web-internals/src/modules/createEventHandle/index.tsx",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c27aa97415f7ca4fbb946a85a4ab864075a32b90f2ce32184e3a63a318659e07",
-      "path": "code/core/react-native-web-internals/src/modules/mergeRefs/index.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `ref.current = node`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6ae1f6caed2587ad17ecc89e4bc51aaa4dfc72e5f29eb5b177a9a7d45a60613f",
-      "path": "code/core/react-native-web-internals/src/modules/modality/index.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `listener(value)`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "dd64fd91e00f7a738aa7d093796a94bbb093554fd23032eb5f020d927187b1db",
       "path": "code/core/react-native-web-internals/src/modules/processColor/index.tsx",
       "rule": "@ts-nocheck",
       "owner": "thestral-ui",
       "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6a884561d014c02143ba095d56e86436e1b3b0481eab83b7ae6e1a7b1543fe67",
-      "path": "code/core/react-native-web-internals/src/modules/useLocale/isLocaleRTL.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `if (Intl.Locale) {`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1210241f1f15edac3a9dae5097f32756a3f4f2d5b6fcd6639e43669fd76028a1",
-      "path": "code/core/react-native-web-internals/src/modules/useLocale/isLocaleRTL.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `const script = new Intl.Locale(locale).maximize().script`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e1544742219aa4325f240b32cc74658a44e3681ad829256cd81bf4d4cda80126",
-      "path": "code/core/react-native-web-internals/src/modules/useStable/index.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `return ref.current`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
     },
     {
