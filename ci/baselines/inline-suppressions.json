@@ -2009,14 +2009,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "b7e5950b8af855990fc4278672b0f2a330ca4fe00147386d2538ebb3eb46113d",
-      "path": "code/ui/button/src/Button.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `'aria-disabled': false,`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ba437b8b6550cb4f4fd9ffbd1add8b570e654498d0935fa48f0d603c98cfc245",
       "path": "code/ui/checkbox/test/Checkbox.test-d.tsx",
       "rule": "@ts-expect-error",
