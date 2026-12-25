@@ -4,6 +4,7 @@ import { DirectionProvider } from '@thestralui/use-direction'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import {
   Card,
+  Field,
   Input,
   ListItem,
   Progress,
@@ -288,6 +289,27 @@ test('Surface delegates a complete rounded panel to the requested platform card'
   expect(flattenStyle(host('excluded').props.style).borderCurve).toBeUndefined()
   const custom = flattenStyle(host('custom').props.style)
   expect(custom.borderWidth ?? custom.borderLeftWidth).toBe(1)
+})
+
+test('the dark field uses its theme foreground on each native text host', async () => {
+  const root = await mount(
+    <Field name="trip">
+      <Field.Label testID="title">Trip title</Field.Label>
+      <Input native placeholder="Trip title" />
+      <Field.Description testID="hint">Name your itinerary</Field.Description>
+    </Field>
+  )
+  for (const id of ['title', 'hint']) {
+    const host = root.find(
+      (node) => typeof node.type === 'string' && node.props.testID === id
+    )
+    const color = flattenStyle(host.props.style).color as
+      | string
+      | { dynamic: { dark: string } }
+    expect(typeof color === 'string' ? color : color.dynamic.dark).toBe(
+      config.themes.dark.color.val
+    )
+  }
 })
 
 test('the iOS inset-grouped section and drawn Card render the selected variant', async () => {
