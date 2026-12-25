@@ -73,3 +73,25 @@ test.each([false, true])(
     expect(calls).toEqual(accept ? ['closedtrue'] : [])
   }
 )
+
+test('an independent menu inside a drawn panel does not close the enclosing menubar', async () => {
+  const outer = vi.fn()
+  const inner = vi.fn()
+  await mount(
+    <Menu.TriggerGroup>
+      <Menu native={false} onOpenChange={outer}>
+        <Menu.Trigger testID="a" />
+        <Menu.Content>
+          <Menu native={false} onOpenChange={inner}>
+            <Menu.Trigger testID="b" />
+            <Menu.Content />
+          </Menu>
+        </Menu.Content>
+      </Menu>
+    </Menu.TriggerGroup>
+  )
+  await press('a')
+  await press('b')
+  expect(inner).toHaveBeenCalledExactlyOnceWith(true)
+  expect(outer).toHaveBeenCalledExactlyOnceWith(true)
+})

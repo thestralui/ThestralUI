@@ -813,7 +813,15 @@ export function createNonNativeMenu() {
             if (!context.modal || isRightClick) hasInteractedOutsideRef.current = true
           })}
           style={isWeb ? [props.style, menuContentVariables] : props.style}
-        />
+        >
+          {isWeb ? (
+            contentProps.children
+          ) : (
+            <TriggerGroupContext.Provider value={null}>
+              {contentProps.children}
+            </TriggerGroupContext.Provider>
+          )}
+        </Menu.Content>
       )
     }
   )
