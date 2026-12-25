@@ -148,7 +148,10 @@ export const SheetHandle = createStyledHOC(
       <SheetHandleFrame
         ref={composedRef}
         role={isWeb ? undefined : 'button'}
-        {...getPressLabelProps(props.children, messages['sheet.handle'])}
+        {...(!props.accessibilityLabel &&
+          !props.accessibilityLabelledBy &&
+          !props['aria-labelledby'] &&
+          getPressLabelProps(props.children, messages['sheet.handle']))}
         onPressIn={() => {
           wasDraggingRef.current = false
         }}

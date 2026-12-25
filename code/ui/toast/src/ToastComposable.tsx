@@ -1347,7 +1347,10 @@ const ToastClose = createStyledHOC(ToastCloseFrame, function ToastClose(props, r
   return (
     <ToastCloseFrame
       ref={ref}
-      {...getPressLabelProps(props.children, messages['toast.close'])}
+      {...(!props.accessibilityLabel &&
+        !props.accessibilityLabelledBy &&
+        !props['aria-labelledby'] &&
+        getPressLabelProps(props.children, messages['toast.close']))}
       {...props}
       onPress={(event) => {
         props.onPress?.(event)
