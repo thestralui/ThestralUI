@@ -112,6 +112,48 @@ test('keydown preserves the native target and reported modifiers', async () => {
   expect(preventDefault).toHaveBeenCalledOnce()
 })
 
+test('invalid constraints prevent native submissions and report invalidity', async () => {
+  for (const [constraints, text] of [
+    [{ min: 10, type: 'number' }, '9'],
+    [{ max: 10, type: 'number' }, '11'],
+    [{ pattern: '[A-Z]+' }, 'abc'],
+    [{ minLength: 4 }, 'abc'],
+  ] as const) {
+    const onSubmitEditing = vi.fn(),
+      onInvalid = vi.fn()
+    const input = await editor({ ...constraints, onSubmitEditing, onInvalid })
+    input.onSubmitEditing({ nativeEvent: { text } })
+    expect(onSubmitEditing).not.toHaveBeenCalled()
+    expect(onInvalid).toHaveBeenCalledOnce()
+  }
+})
+
+test('explicit capitalization reaches the editor', async () => {
+  expect(await editor({ autoCapitalize: 'none' })).toMatchObject({
+    autoCapitalize: 'none',
+  })
+})
+
+test('the editor honors the context menu opt-out', async () => {
+  expect(await editor({ contextMenuHidden: true })).toMatchObject({
+    contextMenuHidden: true,
+  })
+})
+
+if (!android)
+  test('iOS honors clearing on focus and the clear button', async () => {
+    expect(
+      await editor({ clearButtonMode: 'while-editing', clearTextOnFocus: true })
+    ).toMatchObject({ clearButtonMode: 'while-editing', clearTextOnFocus: true })
+  })
+
+if (android)
+  test('Android exposes the requested live region', async () => {
+    expect(await editor({ accessibilityLiveRegion: 'polite' })).toMatchObject({
+      accessibilityLiveRegion: 'polite',
+    })
+  })
+
 test('the editable control receives its hint', async () => {
   expect(await editor({ accessibilityHint: 'Enter your name' })).toMatchObject({
     accessibilityHint: 'Enter your name',

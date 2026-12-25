@@ -49,6 +49,7 @@ export type InputExtraProps = Omit<
   | 'onChange'
   | 'onInput'
   | 'onKeyDown'
+  | 'onInvalid'
   | 'onScroll'
   | 'onKeyPress'
   | 'onFocus'
@@ -56,6 +57,10 @@ export type InputExtraProps = Omit<
 > &
   Pick<RNTextInputProps, 'onScroll' | 'onKeyPress' | 'onFocus' | 'onBlur'> & {
     children?: React.ReactNode
+    onInvalid?: (event: {
+      type: 'invalid'
+      target: { value: string; validity: ReturnType<typeof editorValidity> }
+    }) => void
     onChange?: (event: { target: { value: string }; type: 'change' }) => void
     onInput?: (event: { target: { value: string }; type: 'input' }) => void
     onKeyDown?: (
@@ -68,6 +73,52 @@ export type InputExtraProps = Omit<
         }
     ) => void
   }
+
+function editorValidity(
+  value: string,
+  {
+    type,
+    min,
+    max,
+    minLength,
+    pattern,
+    required,
+  }: Pick<
+    SharedInputExtraProps,
+    'type' | 'min' | 'max' | 'minLength' | 'pattern' | 'required'
+  >
+) {
+  const numeric = type?.toLowerCase() === 'number' && value !== ''
+  const number = Number(value)
+  const badInput = numeric && !Number.isFinite(number)
+  const rangeUnderflow = numeric && min != null && min !== '' && number < Number(min)
+  const rangeOverflow = numeric && max != null && max !== '' && number > Number(max)
+  const valueMissing = !!required && !value
+  const tooShort = !!value && minLength != null && value.length < minLength
+  let patternMismatch = false
+  if (value && pattern != null) {
+    // Invalid expressions do not create a constraint, matching HTML inputs.
+    try {
+      patternMismatch = !new RegExp('^(?:' + pattern + ')$', 'u').test(value)
+    } catch {}
+  }
+  return {
+    valueMissing,
+    badInput,
+    rangeUnderflow,
+    rangeOverflow,
+    tooShort,
+    patternMismatch,
+    valid: !(
+      valueMissing ||
+      badInput ||
+      rangeUnderflow ||
+      rangeOverflow ||
+      tooShort ||
+      patternMismatch
+    ),
+  }
+}
 
 const Field = nativeControlView('Input')
 
@@ -109,6 +160,7 @@ export const Input = createStyledHOC(
 
       // Callbacks
       onChange,
+      onInvalid,
       onInput,
       onKeyDown,
       onChangeText,
@@ -358,10 +410,21 @@ export const Input = createStyledHOC(
       if (key === 'Enter') pendingEnter.current = canceled
     }
 
+    const hasConstraints =
+      required || min != null || max != null || minLength != null || pattern != null
     const handleSubmitEditing = (e: any) => {
       const canceled = pendingEnter.current
       pendingEnter.current = undefined
       if (disabled || e.defaultPrevented || (canceled ?? dispatchKey(e, 'Enter'))) return
+      if (hasConstraints && !readOnly) {
+        const value = e.nativeEvent.text
+        const validity = editorValidity(value, props)
+        if (!validity.valid) {
+          e.preventDefault?.()
+          onInvalid?.({ type: 'invalid', target: { value, validity } })
+          return
+        }
+      }
       onSubmitEditing?.(e)
     }
 
@@ -394,7 +457,8 @@ export const Input = createStyledHOC(
       // callbacks
       onChangeText: handleChangeText,
       onKeyPress: onKeyPressProp || onKeyDown ? handleKeyPress : undefined,
-      onSubmitEditing: onKeyDown || onSubmitEditing ? handleSubmitEditing : undefined,
+      onSubmitEditing:
+        hasConstraints || onKeyDown || onSubmitEditing ? handleSubmitEditing : undefined,
       onSelectionChange: onSelectionChange ? handleSelectionChange : undefined,
       onEndEditing,
       onContentSizeChange,
@@ -509,6 +573,12 @@ export const Input = createStyledHOC(
         props.color != null ||
         props.letterSpacing != null ||
         props.lineHeight != null ||
+        hasConstraints ||
+        autoCapitalize != null ||
+        contextMenuHidden != null ||
+        clearButtonMode != null ||
+        clearTextOnFocus != null ||
+        props.accessibilityLiveRegion != null ||
         props.asChild ||
         multiline ||
         returnKeyType != null ||
