@@ -100,6 +100,13 @@ export function useSwitch<
     return {
       switchProps: {
         role: props.role ?? 'switch',
+        accessibilityState: { ...props.accessibilityState, checked, disabled },
+        accessibilityHint: props.accessibilityHint,
+        accessibilityActions: props.accessibilityActions,
+        onAccessibilityAction: props.onAccessibilityAction,
+        accessibilityValue: props.accessibilityValue,
+        accessibilityLabelledBy:
+          props['aria-labelledby'] ?? props.accessibilityLabelledBy,
         accessibilityLabel: props['aria-label'] ?? props.accessibilityLabel ?? caption,
         'aria-checked': checked,
         'aria-disabled': disabled,

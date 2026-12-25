@@ -123,3 +123,22 @@ test('a supplemental switch activation dispatches a complete native change event
   event.persist()
   expect(onValueChange).toHaveBeenCalledExactlyOnceWith(true)
 })
+
+test('headless switch bindings retain semantic state, actions and values', async () => {
+  const semantics = {
+    accessibilityState: { busy: true },
+    accessibilityActions: [{ name: 'info' }],
+    accessibilityValue: { text: 'yes' },
+  }
+  const read = vi.fn()
+  function Headless() {
+    const { switchProps } = useSwitch(semantics, [true, vi.fn()], null)
+    read(switchProps)
+    return null
+  }
+  await mount(<Headless />)
+  expect(read.mock.calls[0][0]).toMatchObject({
+    ...semantics,
+    accessibilityState: { busy: true, checked: true },
+  })
+})
