@@ -24,7 +24,10 @@ export const SelectViewportFrame = styled(View, {
 // the element props carry over and the items fill the sheet. a styled() skin
 // hands its styles to this HOC as class names (web) or a style (native)
 const getSheetFrameProps = (props: Record<string, any>) => {
-  const { className, style, 'data-thestralui-hoc-class': _hocClassNames, ...rest } = props
+  const rest = { ...props }
+  delete rest.className
+  delete rest.style
+  delete rest['data-thestralui-hoc-class']
   return splitStyleProps(rest)[1]
 }
 
@@ -97,7 +100,6 @@ export const SelectViewport = createStyledHOC(
     ])
 
     const composedRefs = useComposedRefs(
-      // @ts-ignore react 19 ref type mismatch
       forwardedRef,
       viewportRef,
       context.floatingContext?.refs.setFloating as any
@@ -116,7 +118,7 @@ export const SelectViewport = createStyledHOC(
         const frame = requestAnimationFrame(context.update)
         return () => cancelAnimationFrame(frame)
       }
-    }, [context.open, registeredItemCount])
+    }, [context.lazyMount, context.open, context.update, registeredItemCount])
 
     if (itemContext.shouldRenderWebNative) {
       return <YStack position="relative">{children}</YStack>
