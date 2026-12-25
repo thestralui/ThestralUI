@@ -8,6 +8,7 @@ import type { AllPlatforms, MediaQueryKey, StyledContext } from '@thestralui/cor
 import { createStyledContext, useMedia, useIsTouchDevice } from '@thestralui/core'
 import { withStaticProperties } from '@thestralui/helpers'
 import { StackZIndexContext } from '@thestralui/z-index-stack'
+import { useAdaptContent } from './useAdaptContent'
 import React, { createContext, useContext, useId } from 'react'
 
 type AdaptSlotStore = {
@@ -525,7 +526,12 @@ export const AdaptPortalContents = (props: {
   scope?: string
 }) => {
   const { children, scope } = props
-  const { active: isActive, slot } = useAdaptContext(scope)
+  const { active: isActive, slot, portalName, Contents } = useAdaptContext(scope)
+  const { inline, destination } = useAdaptContent(
+    children,
+    Contents === AdaptSlotContents ? portalName : undefined,
+    isActive
+  )
   const publishedRef = React.useRef<{
     isActive: boolean
     element: React.ReactNode
@@ -539,14 +545,14 @@ export const AdaptPortalContents = (props: {
     if (!slot) return
 
     const published = publishedRef.current
-    if (published?.isActive === isActive && published.element === children) {
+    if (published?.isActive === isActive && published.element === destination) {
       return
     }
 
-    publishedRef.current = { isActive, element: children }
+    publishedRef.current = { isActive, element: destination }
 
     if (isActive) {
-      slot.publish(children)
+      slot.publish(destination)
     } else {
       slot.clear()
     }
@@ -564,7 +570,7 @@ export const AdaptPortalContents = (props: {
     }
   }, [slot])
 
-  return <>{isActive ? null : children}</>
+  return <>{inline}</>
 }
 
 const emptySubscribe = () => ignoreRegistration
