@@ -70,6 +70,7 @@ const InputFrame = styled(UiInput, {
   if (
     !isWeb ||
     (props.size === true ? env.sizing.default : props.size) !== 'xs' ||
+    !env.sizing.sizes.xs ||
     props.multiline ||
     (props.rows ?? 0) > 1 ||
     (props.numberOfLines ?? 0) > 1 ||

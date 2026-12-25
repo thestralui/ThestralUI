@@ -10,7 +10,6 @@ const config = createThestralUI({
   sizing: {
     default: 'wide',
     sizes: {
-      ...defaultSizing.sizes,
       md: { ...defaultSizing.sizes.md, paddingInline: '7' },
       wide: { ...defaultSizing.sizes.lg, paddingInline: '9', radius: 'xl' },
     },
@@ -25,6 +24,7 @@ test('fields honor custom sizes, recipe overrides and the configured default', (
       <Input aria-label="Configured" size />
       <Input aria-label="Override" size="md" />
       <TextArea aria-label="Custom" size="wide" />
+      <Input aria-label="Omitted preset" size="xs" />
     </ThestralUIProvider>
   )
   const padding = (name: string) =>
@@ -32,6 +32,7 @@ test('fields honor custom sizes, recipe overrides and the configured default', (
       getComputedStyle(view.getByLabelText(name)).paddingInline,
       config.tokensParsed.space
     )
+  expect(getComputedStyle(view.getByLabelText('Omitted preset')).maxBlockSize).toBe('')
   expect(padding('Custom')).toBe(36)
   expect(padding('Default')).toBe(36)
   expect(padding('Configured')).toBe(36)
