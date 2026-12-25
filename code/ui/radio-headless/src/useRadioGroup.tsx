@@ -166,19 +166,17 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
     }
   }, [])
 
-  if (process.env.THESTRALUI_TARGET === 'native') {
-    useEffect(() => {
-      if (!id || isDisabled) return
+  useEffect(() => {
+    if (process.env.THESTRALUI_TARGET !== 'native' || !id || isDisabled) return
 
-      const control = {
-        activate: () => {
-          onChange?.(value)
-        },
-        focus: () => {},
-      }
-      return registerFocusable(id, control)
-    }, [id, value, isDisabled, onChange])
-  }
+    const control = {
+      activate: () => {
+        onChange?.(value)
+      },
+      focus: () => {},
+    }
+    return registerFocusable(id, control)
+  }, [id, value, isDisabled, onChange])
 
   const selectItem = () => {
     if (!checked) onChange?.(value)

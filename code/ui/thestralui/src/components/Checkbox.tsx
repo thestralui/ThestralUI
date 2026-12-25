@@ -62,9 +62,10 @@ const CheckboxControl = nativeControlTarget.host
             backgroundColor="background press:background-press disabled:background/45"
             {...(!props.asChild && nativeControlTarget.host)}
             {...props}
-            children={sizeIndicator(frame.children, width)}
             ref={ref}
-          />
+          >
+            {sizeIndicator(frame.children, width)}
+          </CheckboxBehavior>
         </CheckboxStyledContext.Provider>
       )
     })
