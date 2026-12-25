@@ -56,7 +56,7 @@ test.each(['fontSize', 'zoom'] as const)(
           for (const frame of [trip, view.getByTestId('footer'), actions]) {
             expect(getComputedStyle(frame).flexDirection).toBe(direction)
           }
-          expect(getComputedStyle(tabs).flexWrap === 'wrap').toBe(enlarged)
+          expect(getComputedStyle(tabs).flexWrap).toBe('wrap')
           expect(getComputedStyle(toggles).flexWrap === 'wrap').toBe(enlarged)
           for (const label of [
             within(trip).getByText(title),

@@ -50,3 +50,37 @@ test('actions and every line of text fit an 80px container', async ({ page }) =>
     expect.soft(overflow.excess, id).toBeLessThanOrEqual(1)
   }
 })
+
+test('tabs wrap at the available width and return to one row without losing selection', async ({
+  page,
+}) => {
+  await setupPage(page, { type: 'useCase', name: 'NarrowControlLabels' })
+  const controls = page.getByTestId('narrow-controls')
+  const tabs = controls.getByTestId('tabs')
+  const actions = tabs.getByRole('tab')
+  await expect(actions).toHaveCount(2)
+  await actions.last().click()
+  for (const [width, expectedRows] of [
+    [80, 2],
+    [320, 1],
+    [80, 2],
+  ] as const) {
+    await controls.evaluate((node, width) => {
+      node.style.width = width + 'px'
+    }, width)
+    await expect(tabs).toHaveCSS('width', width + 'px')
+    const boxes = await actions.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const rect = node.getBoundingClientRect()
+        const row = node.closest('[role=tablist]')!.getBoundingClientRect()
+        return { top: rect.top, offset: rect.left - row.left, end: rect.right - row.left }
+      })
+    )
+    expect(new Set(boxes.map((box) => box.top)).size).toBe(expectedRows)
+    for (const box of boxes) {
+      expect(box.offset).toBeGreaterThanOrEqual(0)
+      expect(box.end).toBeLessThanOrEqual(width + 1)
+    }
+    await expect(actions.last()).toHaveAttribute('aria-selected', 'true')
+  }
+})
