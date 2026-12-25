@@ -66,7 +66,8 @@ export function ensureBootedSimulator(): void {
     console.info('Simulator booted.')
   } catch (err) {
     throw new Error(
-      `Failed to boot iOS simulator: ${err instanceof Error ? err.message : err}`
+      `Failed to boot iOS simulator: ${err instanceof Error ? err.message : err}`,
+      { cause: err }
     )
   }
 }
@@ -310,7 +311,7 @@ export async function ensureIOSFolder(): Promise<void> {
       console.info('iOS folder generated!')
     } catch (error) {
       const err = error as Error
-      throw new Error(`Failed to generate ios folder: ${err.message}`)
+      throw new Error(`Failed to generate ios folder: ${err.message}`, { cause: error })
     }
   } else {
     console.info('iOS folder already exists (Podfile found)')

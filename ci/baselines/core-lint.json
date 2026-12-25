@@ -249,22 +249,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "15d75d5e59b2157007020de78a851e77cdcc0a164201f62f7405292d2a3813b7",
-      "path": "code/comparisons/shared/benchmarkLock.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error( — Add cause propagation together with coverage for the caller’s error formatting.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "63f3c53c45e63725318196fac664fe1acf9a620e58a8577a18717a13efd79591",
-      "path": "code/comparisons/shared/benchmarkLock.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error( — Add cause propagation together with coverage for the caller’s error formatting.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "9b11a65aedb833bfc27503b153995a48d61c4857ecd3be3420fa9a7467f2a59b",
       "path": "code/comparisons/tailwind-coverage/rivals.cjs",
       "rule": "eslint(no-empty)",
@@ -1337,22 +1321,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4013e6aa0b399ee0e211c778b25caf41f9c72e27e8b12eece83769c127ca493e",
-      "path": "code/core/cli/src/preview-theme.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error(`Failed to read theme file ${filePath}: ${err.message}`) — Add cause propagation together with coverage for the caller’s error formatting.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "66349de9faa206150cee400791e326639456d09cb575be2740ede247b5d9b9e1",
-      "path": "code/core/cli/src/preview-theme.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error(`Invalid JSON provided for --theme: ${err.message}`) — Add cause propagation together with coverage for the caller’s error formatting.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "425f8b0bbba565dab664e5891750d4667783bd454636e7b0eebee66c3549094f",
       "path": "code/core/cli/src/upgrade.ts",
       "rule": "eslint(no-unused-vars)",
@@ -1361,27 +1329,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "699a03639c6320cd1bda0066eceb017330a6d601192e67d8c3a613a380b491cf",
-      "path": "code/core/cli/src/upgrade.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "} catch (err) { — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "85f5ea2f1a95aa77ee4627fd1d923dfe0ff5246b382f8e5eb4df27c899958354",
       "path": "code/core/cli/src/upgrade.ts",
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "import { join } from 'node:path' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "39cd920c05b21a398fed948c5ea6946e0d1a25006313cd3e2b458d7a079c36f4",
-      "path": "code/core/cli/src/upgrade.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error('Failed to fetch latest thestralui version from npm') — Add cause propagation together with coverage for the caller’s error formatting.",
       "expires": "2027-03-01"
     },
     {
@@ -5033,70 +4985,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "46bc3e2dfd1caad0db1bb868ca748367332fbdfb97e9921d754b212041cdf67c",
-      "path": "code/packages/native-ci/src/android-utils.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error(`Failed to wait for Android device: ${err.message}`) — Add cause propagation together with coverage for the caller’s error formatting.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "82327091754e9662061d4ab1f3adea6525247b943fffcd68727d6fd20227c484",
-      "path": "code/packages/native-ci/src/android-utils.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error(`No Android device available: ${err.message}`) — Add cause propagation together with coverage for the caller’s error formatting.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8c92d9cedf51ebd7dbaef4908017a461e7d4d6b5d5d8c15066ab38133b514779",
-      "path": "code/packages/native-ci/src/android-utils.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error( — Add cause propagation together with coverage for the caller’s error formatting.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d96555625b109fce4022477a70a23ca435095bbc74eedb35fdfaf485417fb90e",
-      "path": "code/packages/native-ci/src/android-utils.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error(`Failed to generate android folder: ${err.message}`) — Add cause propagation together with coverage for the caller’s error formatting.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4831efa23843dd21c0cd6bbd0caa8e0da116c059123650f6ad7fbc1fefc27707",
-      "path": "code/packages/native-ci/src/cache.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error(`Network error connecting to KV store: ${(error as Error).message}`) — Add cause propagation together with coverage for the caller’s error formatting.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6adc15339653d93e5977ac8c26c75dc7b0d7304a712beb6ef359a22cecc064b9",
-      "path": "code/packages/native-ci/src/cache.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error(`Failed to save fingerprint to KV: ${(error as Error).message}`) — Add cause propagation together with coverage for the caller’s error formatting.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b04a05a8426475e9d3d1881af19f34bacde49a3579260a65876cf0981cf59f1a",
-      "path": "code/packages/native-ci/src/cache.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error(`Network error connecting to KV store: ${(error as Error).message}`) — Add cause propagation together with coverage for the caller’s error formatting.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ff788d06d574d1b4ce8dde59e73b9ebb647b5742763a2af9a44558c02b0a5f6c",
-      "path": "code/packages/native-ci/src/cache.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error(`Failed to get fingerprint from KV: ${(error as Error).message}`) — Add cause propagation together with coverage for the caller’s error formatting.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "8a31cb920878d20dac0fb6308e98bff7d5588f7b3e888d3c5c8703dd80d21a76",
       "path": "code/packages/native-ci/src/cli.ts",
       "rule": "eslint(no-unused-vars)",
@@ -5118,14 +5006,6 @@
       "rule": "eslint(no-control-regex)",
       "owner": "thestral-ui",
       "reason": "const ANSI_PATTERN = /\\x1b\\[[0-9;]*m/g — This expression matches a control byte for terminal escape handling; validate terminal output before replacing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f0bc8a7857f5e0d586783f284c98bf69c4fd3f4f45e7de2649d3f1a5800e2132",
-      "path": "code/packages/native-ci/src/fingerprint.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error( — Add cause propagation together with coverage for the caller’s error formatting.",
       "expires": "2027-03-01"
     },
     {
@@ -5161,35 +5041,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "8b0b2fbb4400668381da71f362c9e4b0082ae69a684bde77ab71b2991ba14cdb",
-      "path": "code/packages/native-ci/src/ios-utils.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error( — Add cause propagation together with coverage for the caller’s error formatting.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "afbf1e036fa5ac454648272427a2ccfc1252e873954404e5e9db458ce9558049",
-      "path": "code/packages/native-ci/src/ios-utils.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error(`Failed to generate ios folder: ${err.message}`) — Add cause propagation together with coverage for the caller’s error formatting.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "3789d599ed4d6fe79e38e8a46db8642933411af9506728abad59fdacdf53ce46",
       "path": "code/packages/native-ci/src/metro.ts",
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "} catch (error) { — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9f45bb616caf538f0487dc6313fda90d9ecd5181744cb278e8ab1e53c40acd2e",
-      "path": "code/packages/native-ci/src/runner.ts",
-      "rule": "eslint(preserve-caught-error)",
-      "owner": "thestral-ui",
-      "reason": "throw new Error(`Build failed: ${err.message}${err.stderr ? `\\n${err.stderr}` : ''}`) — Add cause propagation together with coverage for the caller’s error formatting.",
       "expires": "2027-03-01"
     },
     {

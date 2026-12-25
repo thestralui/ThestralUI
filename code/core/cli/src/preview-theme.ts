@@ -19,7 +19,9 @@ export async function previewTheme(options: PreviewThemeOptions) {
       try {
         themeData = JSON.parse(themeInput)
       } catch (err: any) {
-        throw new Error(`Invalid JSON provided for --theme: ${err.message}`)
+        throw new Error(`Invalid JSON provided for --theme: ${err.message}`, {
+          cause: err,
+        })
       }
     } else {
       const filePath = path.resolve(process.cwd(), themeInput)
@@ -30,7 +32,9 @@ export async function previewTheme(options: PreviewThemeOptions) {
         const fileContent = fs.readFileSync(filePath, 'utf-8')
         themeData = JSON.parse(fileContent)
       } catch (err: any) {
-        throw new Error(`Failed to read theme file ${filePath}: ${err.message}`)
+        throw new Error(`Failed to read theme file ${filePath}: ${err.message}`, {
+          cause: err,
+        })
       }
     }
   }

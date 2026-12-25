@@ -125,7 +125,7 @@ async function getLatestVersion(): Promise<string> {
     })
     return result.trim()
   } catch (err) {
-    throw new Error('Failed to fetch latest thestralui version from npm')
+    throw new Error('Failed to fetch latest thestralui version from npm', { cause: err })
   }
 }
 

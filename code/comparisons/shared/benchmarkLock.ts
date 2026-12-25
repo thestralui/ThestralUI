@@ -60,12 +60,14 @@ export function acquireBenchmarkLock(purpose: string) {
       const currentOwner = readOwner()
       if (!currentOwner) {
         throw new Error(
-          `${lockDirectory} exists without valid HOLD metadata; refusing to reclaim because owner liveness cannot be established`
+          `${lockDirectory} exists without valid HOLD metadata; refusing to reclaim because owner liveness cannot be established`,
+          { cause: error }
         )
       }
       if (processIsRunning(currentOwner.pid)) {
         throw new Error(
-          `benchmark lock held by ${currentOwner.sessionId} (pid ${currentOwner.pid}) for ${currentOwner.purpose} since ${currentOwner.acquiredAt}`
+          `benchmark lock held by ${currentOwner.sessionId} (pid ${currentOwner.pid}) for ${currentOwner.purpose} since ${currentOwner.acquiredAt}`,
+          { cause: error }
         )
       }
 
