@@ -19,7 +19,7 @@ test('a disabled headless list prevents keyboard activation through its tab', ()
     } = useTab({ baseId: 'set', value: 'b', onChange: change })
     return (
       <div {...useTabsList({ disabled: true }).listProps}>
-        <button {...props} onClick={onPress}>
+        <button type="button" {...props} onClick={onPress}>
           B
         </button>
       </div>
