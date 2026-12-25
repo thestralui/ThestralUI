@@ -742,7 +742,7 @@ const SliderComponent = createRefComponent(
   (props: ScopedProps<SliderProps>, forwardedRef) => {
     const {
       name,
-      native: _native,
+      native,
       min = 0,
       max = 100,
       step = 1,
@@ -788,6 +788,8 @@ const SliderComponent = createRefComponent(
       },
     })
 
+    // The platform hook consumes this option. Keep it off the drawn host.
+    void native
     const platform = useSliderPlatform(props, values.length)
     const iosRange = !isWeb && platform === 'ios' && values.length > 1
 
