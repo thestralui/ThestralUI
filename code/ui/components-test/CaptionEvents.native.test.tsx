@@ -157,3 +157,33 @@ test('a wrapped checkbox activates when the caption is pressed', async () => {
   })
   expect(onCheckedChange).toHaveBeenCalledWith(true)
 })
+if (android)
+  test('linked captions and links keep their minimum Android target', async () => {
+    await mount(
+      <>
+        <Label testID="label" htmlFor="name">
+          Name
+        </Label>
+        <Anchor testID="link" href="#a">
+          A
+        </Anchor>
+      </>
+    )
+    for (const id of ['label', 'link'])
+      expect(flat(id)).toMatchObject({ minWidth: 48, minHeight: 48 })
+  })
+if (android)
+  test('inline links retain the reader action and accessible name', async () => {
+    await mount(
+      <Paragraph>
+        See{' '}
+        <Anchor testID="target" href="https://example.org">
+          Guide
+        </Anchor>
+      </Paragraph>
+    )
+    const p = host().props
+    expect(p.accessibilityActions).toContainEqual({ name: 'activate' })
+    expect(p.accessibilityLabel ?? p['aria-label']).toBe('Guide')
+    expect(flat()).toMatchObject({ minWidth: 48, minHeight: 48 })
+  })
