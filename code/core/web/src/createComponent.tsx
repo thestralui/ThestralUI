@@ -2892,7 +2892,7 @@ const getCustomRender = (
   // Handle render prop variants: function, JSX element, or string
   if (typeof renderProp === 'function') {
     // Render function: full control with props and state
-    const out = renderProp(viewProps, state)
+    const out = renderProp(viewProps, { ...state, ...state.state })
     renderProp = getRenderElementForPlatform(out)
   }
 
