@@ -26,6 +26,7 @@ import * as React from 'react'
 import type { SwipeDirection } from './types'
 import type { ExternalToast, ToastT, ToastUpdate } from './ToastState'
 import { ToastInsetObserver } from './ToastInsetObserver'
+import { ToastOverflow } from './ToastOverflow'
 import { ToastState } from './ToastState'
 import type { BurntToastOptions } from './types'
 import { createNativeToastQueue } from './dispatchNativeToast'
@@ -122,6 +123,7 @@ interface ToastItemContextValue {
   handleClose: () => void
 }
 
+const ScrollableToastContext = React.createContext(false)
 const ToastItemContext = React.createContext<ToastItemContextValue | null>(null)
 
 export function useToastItem() {
@@ -301,6 +303,21 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
         return next
       })
     }, [])
+
+    // A measured card may move into a scroll container. Preserve its height
+    // across that remount, releasing measurements when it leaves the queue.
+    React.useLayoutEffect(() => {
+      const active = new Set(toasts.map((item) => toastKey(item.id)))
+      setHeights((current) => {
+        let next = current
+        for (const key of Object.keys(current)) {
+          if (key.startsWith('manual:') || active.has(key)) continue
+          if (next === current) next = { ...current }
+          delete next[key]
+        }
+        return next
+      })
+    }, [toasts])
 
     // Cooldown after dismiss - prevents collapse while stack rebalances
     const dismissCooldownUntil = React.useRef(0)
@@ -515,6 +532,14 @@ const ToastViewport = createStyledHOC(
 
     const ctx = useToastContext('Toast.Viewport')
     const [screenBottom, setScreenBottom] = React.useState<number>()
+    const [viewportHeight, setViewportHeight] = React.useState(0)
+    React.useEffect(() => {
+      if (!isWeb || !ctx.expanded) return
+      const resize = () => setViewportHeight(window.innerHeight)
+      resize()
+      window.addEventListener('resize', resize)
+      return () => window.removeEventListener('resize', resize)
+    }, [ctx.expanded])
     const listRef = React.useRef<ThestralUIElement>(null)
     const viewportRef = useComposedRefs(ref, listRef, ctx.rootRef)
     const hoverTimeoutRef = React.useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -541,6 +566,20 @@ const ToastViewport = createStyledHOC(
       typeof offset === 'number' ? offset : (offset[edge] ?? VIEWPORT_OFFSET)
     const marginLeft = edgeOffset('left')
     const marginRight = edgeOffset('right')
+    const available = isWeb
+      ? viewportHeight - edgeOffset('top') - edgeOffset('bottom')
+      : viewportHeight
+    let stackHeight = 0
+    if (ctx.expanded) {
+      const count = Math.min(ctx.toasts.length, ctx.visibleToasts)
+      for (let i = 0; i < count; i++) {
+        const measured = ctx.heights[toastKey(ctx.toasts[i].id)]
+        const height =
+          isWeb || ctx.accessibleLayout ? measured || ctx.toastHeight : ctx.toastHeight
+        stackHeight += height + (i ? ctx.gap : 0)
+      }
+    }
+    const overflow = available > 0 && stackHeight > available
 
     // a number sets all four sides — on native left/right define the width,
     // so carrying a safe-area top in a number squeezes the toast into a
@@ -686,8 +725,26 @@ const ToastViewport = createStyledHOC(
           onBlur: onFocusChange(false),
         })}
         {...rest}
+        {...(!isWeb && {
+          onLayout: (event) => {
+            rest.onLayout?.(event)
+            setViewportHeight(event.nativeEvent.layout.height)
+          },
+        })}
       >
-        {children}
+        {overflow ? (
+          <ToastOverflow
+            height={stackHeight}
+            available={available}
+            bottom={yPosition === 'bottom'}
+          >
+            <ScrollableToastContext.Provider value>
+              {children}
+            </ScrollableToastContext.Provider>
+          </ToastOverflow>
+        ) : (
+          children
+        )}
       </ToastViewportFrame>
     )
 
@@ -884,6 +941,7 @@ function DragWrapper({
   dragRef,
   children,
 }: DragWrapperProps) {
+  const scrolling = React.useContext(ScrollableToastContext)
   if (isWeb) {
     return (
       <div
@@ -894,7 +952,7 @@ function DragWrapper({
           flexDirection: 'column',
           userSelect: 'none',
           WebkitUserSelect: 'none',
-          touchAction: 'none',
+          touchAction: scrolling ? 'pan-y' : 'none',
           cursor: 'default',
         }}
         {...gestureHandlers}
@@ -975,7 +1033,8 @@ const ToastItemInner = createStyledHOC(
     const measureExpanded = manual || isWeb || ctx.accessibleLayout
     let expandedOffset = 0
     if (measureExpanded) {
-      for (let i = 0; i < index && (manual || i < ctx.toasts.length); i++) {
+      const preceding = manual ? index : Math.min(index, ctx.toasts.length)
+      for (let i = 0; i < preceding; i++) {
         const height = ctx.heights[manual ? `manual:${i}` : toastKey(ctx.toasts[i].id)]
         if (height !== 0) expandedOffset += (height ?? ctx.toastHeight) + ctx.gap
       }
@@ -1075,10 +1134,11 @@ const ToastItemInner = createStyledHOC(
       reducedMotion: ctx.reducedMotion,
     })
 
+    const scrolling = React.useContext(ScrollableToastContext)
     const { isDragging, gestureHandlers, gesture } = useAnimatedDragGesture({
       direction: ctx.swipeDirection,
       threshold: ctx.swipeThreshold,
-      disabled: !dismissible || toastType === 'loading',
+      disabled: scrolling || !dismissible || toastType === 'loading',
       expanded: ctx.expanded,
       onDragStart: pauseTimer,
       onDragMove: setDragOffset,
@@ -1110,10 +1170,9 @@ const ToastItemInner = createStyledHOC(
       [heightKey, setToastHeight, index, expanded, measureExpanded, removed, onLayout]
     )
 
-    // remove height on unmount
     React.useEffect(() => {
-      return () => removeToastHeight(heightKey)
-    }, [heightKey, removeToastHeight])
+      if (manual) return () => removeToastHeight(heightKey)
+    }, [manual, heightKey, removeToastHeight])
 
     const handleClose = useEvent(() => {
       if (!dismissible || removed) return
