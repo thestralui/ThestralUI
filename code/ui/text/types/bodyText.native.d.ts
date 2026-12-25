@@ -1,4 +1,4 @@
-export declare function getBodyTextColor(dark: boolean): string;
+export declare function getBodyTextColor(): string;
 export declare const labelText: {
     readonly fontFamily: "sans-serif";
     readonly fontSize: 14;

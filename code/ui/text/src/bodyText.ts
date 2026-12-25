@@ -1,4 +1,4 @@
-export function getBodyTextColor(_dark: boolean): string {
+export function getBodyTextColor(): string {
   return 'color'
 }
 export const labelText = {}
