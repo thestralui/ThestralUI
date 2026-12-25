@@ -57,7 +57,7 @@ export function flattenChildren(
     .flatMap((elem) => {
       if (isValidElement(elem)) {
         if (
-          typeof (elem as any)?.type == 'function' &&
+          typeof (elem as any)?.type === 'function' &&
           displayNamesToIgnore?.some((skipDisplayName) =>
             (elem.type as any).displayName.includes(skipDisplayName)
           )
@@ -124,7 +124,7 @@ export const isInstanceOfComponent = (
 ) => {
   const matches =
     (element as any)?.type === targetElement ||
-    (typeof (element as any)?.type == 'function' &&
+    (typeof (element as any)?.type === 'function' &&
       ((element as any)?.type?.displayName === (targetElement as any).displayName ||
         (element as any)?.type?.displayName ===
           (targetElement as any).displayName + 'Wrapper'))

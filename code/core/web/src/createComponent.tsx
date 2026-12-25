@@ -872,7 +872,7 @@ export function createComponent<
     const resolveValues =
       // if HOC + mounted + has animation prop, resolve as value so it passes non-variable to child
       (isAnimated && inputStyle !== 'css') ||
-      (isHOC && state.unmounted == false && hasAnimationProp)
+      (isHOC && state.unmounted === false && hasAnimationProp)
         ? 'value'
         : 'auto'
 

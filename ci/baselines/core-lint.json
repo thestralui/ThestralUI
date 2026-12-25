@@ -2985,14 +2985,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c016315191e890d99f537462358cb171a10a9c64b13476785e2ab6d8ac15c6e1",
-      "path": "code/core/theme/src/_mutateTheme.ts",
-      "rule": "eslint(eqeqeq)",
-      "owner": "thestral-ui",
-      "reason": "const id = typeof batch == 'string' ? batch : simpleHash(Object.keys(themes).join('')) — Verify the values accepted by this existing call site before switching comparison semantics.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "8a61ec50351f68d2abbec2b6825265eec09b1d16ceb921e84219cd3237120118",
       "path": "code/core/theme/src/addTheme.ts",
       "rule": "eslint(no-unused-vars)",
@@ -3182,14 +3174,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "import type { StackStyle } from '../types' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "836b5d44befefce11592e49fe4748fea80df3dec8d03f26fc87dc11d4e597d09",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "eslint(eqeqeq)",
-      "owner": "thestral-ui",
-      "reason": "(isHOC && state.unmounted == false && hasAnimationProp) — Verify the values accepted by this existing call site before switching comparison semantics.",
       "expires": "2027-03-01"
     },
     {
@@ -4673,22 +4657,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2283161c05381896e1a2652373a36817c76800a58613c82daa29b4d5363a07a2",
-      "path": "code/packages/babel-plugin-fully-specified/permanent/cjs/commonjs.mjs",
-      "rule": "eslint(eqeqeq)",
-      "owner": "thestral-ui",
-      "reason": "if ((from && typeof from == 'object') || typeof from == 'function') — Verify the values accepted by this existing call site before switching comparison semantics.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "eaae42668f40912929ec4b2cc148599f9186696fa71bb5aa51b06029efd1b21d",
-      "path": "code/packages/babel-plugin-fully-specified/permanent/cjs/commonjs.mjs",
-      "rule": "eslint(eqeqeq)",
-      "owner": "thestral-ui",
-      "reason": "if ((from && typeof from == 'object') || typeof from == 'function') — Verify the values accepted by this existing call site before switching comparison semantics.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "117253d5dbd589fa82643399dc8722f850d18da861eba88fbcc07c55b7865b8f",
       "path": "code/packages/babel-plugin-fully-specified/permanent/cjs/commonjs.mjs",
       "rule": "eslint(no-unused-expressions)",
@@ -4710,22 +4678,6 @@
       "rule": "eslint(no-unused-expressions)",
       "owner": "thestral-ui",
       "reason": ";((newModuleSpecifier += cjsExtension), — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "51ce9ed900f0d2744870c1eb8096ee9e7723deab43213f6e651d79d63fad9b08",
-      "path": "code/packages/babel-plugin-fully-specified/permanent/cjs/index.mjs",
-      "rule": "eslint(eqeqeq)",
-      "owner": "thestral-ui",
-      "reason": "if ((from && typeof from == 'object') || typeof from == 'function') — Verify the values accepted by this existing call site before switching comparison semantics.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5754b53f9b6ad828413d1186bc892fbbf71eee952f69a9e839a0920c4d35a63e",
-      "path": "code/packages/babel-plugin-fully-specified/permanent/cjs/index.mjs",
-      "rule": "eslint(eqeqeq)",
-      "owner": "thestral-ui",
-      "reason": "if ((from && typeof from == 'object') || typeof from == 'function') — Verify the values accepted by this existing call site before switching comparison semantics.",
       "expires": "2027-03-01"
     },
     {
@@ -6353,22 +6305,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3527deadb527cecba653af410907dfcdfa70f6676e29c5e94116ff1af931e966",
-      "path": "code/ui/create-menu/src/createNativeMenu/utils.tsx",
-      "rule": "eslint(eqeqeq)",
-      "owner": "thestral-ui",
-      "reason": "typeof (elem as any)?.type == 'function' && — Verify the values accepted by this existing call site before switching comparison semantics.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f1713ac5600e3f4cf5e63f22f12c12f44c21b6dac84c8809138cb087ac99f69d",
-      "path": "code/ui/create-menu/src/createNativeMenu/utils.tsx",
-      "rule": "eslint(eqeqeq)",
-      "owner": "thestral-ui",
-      "reason": "(typeof (element as any)?.type == 'function' && — Verify the values accepted by this existing call site before switching comparison semantics.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "76de228c4426bd0319cc3dcbfd92609a8ab6030f85cf6685f7db1dcc4800ec94",
       "path": "code/ui/dialog/src/Dialog.tsx",
       "rule": "react-hooks(exhaustive-deps)",
@@ -6438,22 +6374,6 @@
       "rule": "react(set-state-in-effect)",
       "owner": "thestral-ui",
       "reason": "setCount(globalLayers.size) — This effect synchronizes React state. Test the initial and subsequent render sequence before removing the extra update.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "65f5d8ddcc72d8dab5eeb41b846d477656bee37b501b866f7d911f0b6c96b71f",
-      "path": "code/ui/focus-scope/src/FocusScope.tsx",
-      "rule": "eslint(eqeqeq)",
-      "owner": "thestral-ui",
-      "reason": "min: typeof focusOnIdle == 'number' ? focusOnIdle : 16, — Verify the values accepted by this existing call site before switching comparison semantics.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bb925fa3a3c5bb667fc0b02bdf239bd9dd575cd53a12ca574caf5e477ff8d23b",
-      "path": "code/ui/focus-scope/src/FocusScope.tsx",
-      "rule": "eslint(eqeqeq)",
-      "owner": "thestral-ui",
-      "reason": "typeof focusOnIdle == 'object' — Verify the values accepted by this existing call site before switching comparison semantics.",
       "expires": "2027-03-01"
     },
     {

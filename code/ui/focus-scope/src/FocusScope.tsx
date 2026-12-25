@@ -279,12 +279,12 @@ export function useFocusScope(
       if (focusOnIdle) {
         await idle(
           signal,
-          typeof focusOnIdle == 'object'
+          typeof focusOnIdle === 'object'
             ? focusOnIdle
             : {
                 // we can't wait too long or else user can take an action and then we focus
                 max: 200,
-                min: typeof focusOnIdle == 'number' ? focusOnIdle : 16,
+                min: typeof focusOnIdle === 'number' ? focusOnIdle : 16,
               }
         )
       }
