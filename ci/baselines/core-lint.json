@@ -2505,14 +2505,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "88309ae799d5529bf834ab2933b5e56ec2e9560a9bd78de46b28197c1eaea310",
-      "path": "code/core/generate-themes/src/generate-themes.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "for (const [key, value] of Object.entries(theme)) { — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "2ecbb6ae83bb406ad26f1551652f45f8b310595b27a2c31ddf91f34edb5b9993",
       "path": "code/core/helpers-icon/src/IconProps.ts",
       "rule": "eslint(no-unused-vars)",
@@ -3070,30 +3062,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "import type { ThemeDefinition, ThemeParsed } from '@thestralui/web' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "83c59f717cc39447e3cf03dbb069c40856fde643f72f42ea1eab26841fdbb7d8",
-      "path": "code/core/themes/tests/themes.test-d.ts",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "themes.light_blue — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "acb11d90e19d538dbe8e6a1aac06672d6a94916230167e53617bdb1c29ab8226",
-      "path": "code/core/themes/tests/themes.test-d.ts",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "themes.light_Button — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e2df9ba8a71096da485d133d68905ef02340e612cf64b1ac5edd335f64e37761",
-      "path": "code/core/themes/tests/themes.test-d.ts",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "themes.light['color-12'] — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
       "expires": "2027-03-01"
     },
     {

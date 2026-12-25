@@ -489,22 +489,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "bbff1bac2b262d51adb7e6ff0f8f0d3ef9fed82d626194890e5a251a6d04f092",
-      "path": "code/core/generate-themes/src/generate-themes.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `if (mod && (mod = require.cache[mod]) !== undefined) {`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e4e68953483385ca5c374511bc90cc7aeaf0f090490520e347d334854e71750e",
-      "path": "code/core/generate-themes/src/generate-themes.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `mod.children.forEach((child) => {`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "d6555ad8f9c0538eb1fa05e71786351a9a7f28141694e0f8670cb50099eb857f",
       "path": "code/core/helpers-thestralui/src/getIcon.tsx",
       "rule": "@ts-expect-error",
@@ -790,54 +774,6 @@
       "rule": "@ts-expect-error",
       "owner": "thestral-ui",
       "reason": "The negative compile-time test intentionally rejects `Child({ padding: 4 })`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d30442ff6247139231a2afd43b7d2483906e72c957850e5b9a2bce38ac5f4b92",
-      "path": "code/core/themes/src/generated-v5-subtle.ts",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The theme generator emits this unchecked type table. Update the generator and verify the generated declarations together.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c5fe3bc5734987b5da1471f9ec9082bb84dee6f257ef1c541c9639887b9b67f6",
-      "path": "code/core/themes/src/generated-v5.ts",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The theme generator emits this unchecked type table. Update the generator and verify the generated declarations together.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8b1be77776c5686f4f786386db5b0691548bb17b8f90667a046534e2e568d4f5",
-      "path": "code/core/themes/src/generated.ts",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The theme generator emits this unchecked type table. Update the generator and verify the generated declarations together.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b86b546e9b8880647129b0f6696477e65fc0f505c8ccfdd0c86629cbcb32500f",
-      "path": "code/core/themes/tests/themes.test-d.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `themes.light_blue`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7a5887bc1b90a8f55a2232df50e446a183603644f13f7bb18538d63c1afb292b",
-      "path": "code/core/themes/tests/themes.test-d.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `themes.light['color-12']`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "04953e75cb0ca8057b89bfb225da3873b303c8de0498d8c5c96181a956e94667",
-      "path": "code/core/themes/tests/themes.test-d.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The negative compile-time test intentionally rejects `themes.light_Button`.",
       "expires": "2027-03-01"
     },
     {
