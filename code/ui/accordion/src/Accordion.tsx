@@ -355,6 +355,7 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
         <Collection.Slot scope={__scopeAccordion || ACCORDION_CONTEXT}>
           <YStack
             {...(orientation === 'horizontal' && { flexDirection: 'row' })}
+            {...(dir && (isWeb ? { dir } : { direction: dir }))}
             data-orientation={orientation}
             ref={composedRef}
             {...accordionProps}
