@@ -9,7 +9,6 @@ import {
   supportsDynamicColorIOS,
   useIsomorphicLayoutEffect,
 } from '@thestralui/constants'
-import { NativeMenuContext } from '@thestralui/native'
 import { composeEventHandlers } from '@thestralui/helpers'
 import { isEqualShallow } from '@thestralui/is-equal-shallow'
 import React, { ReactElement, ReactNode, useMemo } from 'react'
@@ -51,6 +50,7 @@ import {
 import { getStyleTags } from './helpers/wrapStyleTags'
 import { getReducedMotion } from './hooks/useReducedMotion'
 import { useComponentState } from './hooks/useComponentState'
+import { useInsideNativeMenu } from './hooks/useNativePressSemantics'
 import { useSplitStyles } from './hooks/useSplitStyles'
 import { setMediaShouldUpdate, useMedia } from './hooks/useMedia'
 import { useThemeWithState } from './hooks/useTheme'
@@ -475,17 +475,8 @@ export function createComponent<
         : isAndroid && baseViews?.TextAncestor && React.use(baseViews.TextAncestor))
     )
 
-    // on Android, skip RNGH GestureDetector inside native menus and use direct
-    // press events instead. GestureDetector consumes touches before they reach the
-    // native menu handler, preventing the menu from opening. NativeMenuContext only
-    // affects Android RNGH press arbitration inside native menus (see
-    // eventHandling.native.ts:182). isAndroid is constant for the whole app run,
-    // so on iOS we skip this context read for every component. the branch
-    // never flips at runtime, so hook order stays stable (rules-of-hooks safe).
-    const isInsideNativeMenu =
-      process.env.THESTRALUI_TARGET === 'native' && isAndroid
-        ? React.use(NativeMenuContext)
-        : false
+    // Android native menus must receive direct press events before RNGH.
+    const isInsideNativeMenu = useInsideNativeMenu()
 
     // pick up globalThis.time if set externally (e.g. by a profiling harness)
     if (
@@ -520,7 +511,7 @@ export function createComponent<
 
           if (show) {
             if (overlay) return
-            overlay = document.createElement('span')
+            overlay = node.ownerDocument.createElement('span')
             overlay.style.inset = '0px'
             overlay.style.zIndex = '1000000'
             overlay.style.position = 'absolute'
@@ -531,7 +522,7 @@ export function createComponent<
             const dataAt = node.getAttribute('data-at') || ''
             const dataIn = node.getAttribute('data-in') || ''
 
-            const tooltip = document.createElement('span')
+            const tooltip = node.ownerDocument.createElement('span')
             tooltip.style.position = 'absolute'
             tooltip.style.top = '0px'
             tooltip.style.left = '0px'

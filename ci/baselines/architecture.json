@@ -113,22 +113,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "175201172fc2dcbe62a71fb0abb150478932197fb7418eae4f2c50e445925d46",
-      "path": "code/core/core/src/inject-styles.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The exported stylesheet injector uses the browser DOM even under the native export condition. The compiler invokes this entry; agree on its native behavior before changing the public contract. Site: native DOM access: document.head",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "aeaf0e5bcd56e9b001cf7720b1290843a62191f383a295449a9a722c72282b70",
-      "path": "code/core/core/src/inject-styles.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The exported stylesheet injector uses the browser DOM even under the native export condition. The compiler invokes this entry; agree on its native behavior before changing the public contract. Site: native DOM access: document.createElement",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "55d66ce9c443494143a3f912e90a6aafd6e6844ad8c0717372d3e56619f393e2",
       "path": "code/core/floating/src/interactions/safePolygon.ts",
       "rule": "S-11",
@@ -374,70 +358,6 @@
       "rule": "S-11",
       "owner": "thestral-ui",
       "reason": "The shared runtime maintains browser stylesheets and computed CSS on the web path. Isolate stylesheet access while retaining theme injection and class resolution. Site: native DOM access: document.head",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "768db1e3ccf6354ed4f3077438d9ec6c913c9830fc32f8f1987c40136d99257f",
-      "path": "code/core/use-element-layout/src/index.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The browser layout implementation expects measured DOM nodes and observer support; the package also exports a native condition. Preserve the existing measurement contract while splitting the entry. Site: native DOM access: new IntersectionObserver((entries) => { io.disconnect() res(entries[0].boundingClientRect) })",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "80722ec3e10c823cb53d07c99d5d78f4df4dc69e35e90c8d0cacd2a70dc61c95",
-      "path": "code/core/use-element-layout/src/index.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The browser layout implementation expects measured DOM nodes and observer support; the package also exports a native condition. Preserve the existing measurement contract while splitting the entry. Site: native DOM access: relativeNode instanceof HTMLElement",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "756bac7d846b8baab3653c2ef37b41690fb636494256341a18a31847acc4e797",
-      "path": "code/core/use-escape-keydown/src/index.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The exported escape-key hook requires an owner document; its default captures the browser document. Define the native hook contract before changing listener setup. Site: native DOM access: ownerDocument: Document = globalThis?.document",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "051dc97618fa6565769d344f11a077b41dc940e790ddc309342d51c134848b1e",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared component inspector uses DOM overlays in its browser debugging path. Isolate the debugger callback while retaining inspection behavior. Site: native DOM access: document.createElement",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0c07d0f699bca98e219b3b5bafc3952c2454bd1145a34affde969be2ac67236e",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared component consults the optional native adapter registry, whose web condition exports accessors as well. Separate registry access from native setup without changing registration behavior. Site: web imports @thestralui/native",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d70a09bb7e26a0aca9aee46c5d3b9ecced2fdc94d1c5e5f49203debc87ba7861",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared component inspector uses DOM overlays in its browser debugging path. Isolate the debugger callback while retaining inspection behavior. Site: native DOM access: document.createElement",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ac87ed372176462b70fa0beb1953bf22f8f868b806f520017740d0b950b56f5d",
-      "path": "code/core/web/src/inject-styles.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The exported stylesheet injector uses the browser DOM even under the native export condition. The compiler invokes this entry; agree on its native behavior before changing the public contract. Site: native DOM access: document.createElement",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "db1207299c0d89a4a4ba796cec41456f01135c6725188fa622501bc57f5890ff",
-      "path": "code/core/web/src/inject-styles.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The exported stylesheet injector uses the browser DOM even under the native export condition. The compiler invokes this entry; agree on its native behavior before changing the public contract. Site: native DOM access: document.head",
       "expires": "2027-03-01"
     },
     {
@@ -1089,14 +1009,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "8449ca59fbe1254b186bffa8f5a08330f7892f632a3d9d1e2b16b430882a87cd",
-      "path": "code/core/core/src/inject-styles.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/core/inject-styles entry reaches document in code/core/core/src/inject-styles.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "27119b87506ad873820aaa55268f7cc4a8293952048e06c2224ce260ef0a2a0e",
       "path": "code/core/core/src/internal-runtime.tsx",
       "rule": "S-17",
@@ -1302,14 +1214,6 @@
       "rule": "S-17",
       "owner": "thestral-ui",
       "reason": "The public @thestralui/web entry reaches useContext in code/core/use-did-finish-ssr/src/index.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0b64990a43e333b8bf189f68591062af4e02c80cef44d4681b578dfda9d07155",
-      "path": "code/core/web/src/inject-styles.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/web/inject-styles entry reaches document in code/core/web/src/inject-styles.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
       "expires": "2027-03-01"
     },
     {

@@ -9,25 +9,28 @@ import React from 'react'
  */
 export function useEscapeKeydown(
   onEscapeKeyDownProp?: React.KeyboardEventHandler,
-  ownerDocument: Document = globalThis?.document
+  ownerDocument?: Document
 ): void {
   const onEscapeKeyDown = useCallbackRef(onEscapeKeyDownProp)
 
   React.useEffect(() => {
+    const target =
+      ownerDocument ?? (typeof document === 'undefined' ? undefined : document)
+    if (!target) return
     const handleKeyDown = (event: React.KeyboardEvent) => {
       if (event.key === 'Escape') {
         onEscapeKeyDown(event)
       }
     }
 
-    ownerDocument.addEventListener(
+    target.addEventListener(
       'keydown',
       // @ts-expect-error
       handleKeyDown
     )
 
     return () => {
-      ownerDocument.removeEventListener(
+      target.removeEventListener(
         'keydown',
         // @ts-expect-error
         handleKeyDown
