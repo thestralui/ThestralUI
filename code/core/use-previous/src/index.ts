@@ -1,3 +1,5 @@
+'use client'
+
 // via radix-ui
 
 import * as React from 'react'

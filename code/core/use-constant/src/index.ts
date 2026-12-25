@@ -1,18 +1,15 @@
+'use client'
+
 import * as React from 'react'
 
-type ResultBox<T> = { v: T }
+// StrictMode can invoke the same state initializer twice. Preserve one
+// initialization per mount, including for undefined or function values.
+function initializeOnce<T>(fn: () => T) {
+  let result: { value: T } | undefined
+  return () => (result ??= { value: fn() }).value
+}
 
 export function useConstant<T>(fn: () => T): T {
-  // RSC compat
-  if (typeof document === 'undefined') {
-    return React.useMemo(() => fn(), [])
-  }
-
-  const ref = React.useRef<ResultBox<T>>(undefined)
-
-  if (!ref.current) {
-    ref.current = { v: fn() }
-  }
-
-  return ref.current.v
+  const [value] = React.useState<T>(initializeOnce(fn))
+  return value
 }

@@ -1,3 +1,5 @@
+'use client'
+
 // via radix-ui
 import { useCallbackRef } from '@thestralui/use-callback-ref'
 import React from 'react'
