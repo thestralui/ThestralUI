@@ -7,7 +7,7 @@ export type ScopedProps<P, K extends string> = P & { [Key in `__scope${K}`]?: Sc
 
 function useContextValue<T extends object>(context: T): T {
   const [previous, setPrevious] = React.useState(context)
-  const keys = Object.keys(context)
+  const keys = Object.keys(context) as Array<keyof T>
   if (
     keys.length === Object.keys(previous).length &&
     keys.every(
