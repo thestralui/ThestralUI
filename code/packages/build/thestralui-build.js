@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-/* eslint-disable no-console */
 
 /**
  * thestralui-build - build tool for thestralui packages
@@ -176,7 +175,7 @@ function getPackageSideEffects(packageName) {
     return packageSideEffectsCache.get(packageName)
   }
 
-  let found = null
+  let found
 
   try {
     const packageJsonPath = require.resolve(`${packageName}/package.json`, {

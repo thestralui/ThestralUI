@@ -49,46 +49,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "89fbb1d823aff5cb2e3353ac226526921b62d00a9035c15c1a0122868532e1cf",
-      "path": "code/compiler/static/src/check-dep-versions.ts",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line complexity` applies at `function recordDependencyVersionsForPackageJson(`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dcaa36292f3407f0ba3aa0f96413c927908cb09d742a0189e61f6590a82d058a",
-      "path": "code/compiler/static/src/check-dep-versions.ts",
-      "rule": "eslint-disable-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-line unicorn/no-array-method-this-argument,unicorn/no-array-callback-reference -- false positive` applies at `!Package.some(packages, (package_) => package_.name === ignoredPackage)`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "20dfefeb67ae396a0e8be1747a041848502bedbc5e613a0b446b612b2745d9a6",
-      "path": "code/compiler/static/src/check-dep-versions.ts",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line unicorn/no-array-method-this-argument,unicorn/no-array-callback-reference -- false positive` applies at `!Package.some(packages, (package_) => ignoredPackagePattern.test(package_.name))`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ce8756fe3efe6a67b974a87f17a69e7f98b61db2b650ff3bd98b919fd073f9d9",
-      "path": "code/compiler/static/src/check-dep-versions.ts",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line unicorn/no-array-method-this-argument,unicorn/no-array-callback-reference -- false positive` applies at `!Package.some(packages, (package_) => package_.pathRelative.includes(ignoredPath))`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "94d45623372b80f68de64eb20b9a865f19fafddb94e56f371634d31072dbc956",
-      "path": "code/compiler/static/src/check-dep-versions.ts",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line unicorn/no-array-method-this-argument,unicorn/no-array-callback-reference -- false positive` applies at `!Package.some(packages, (package_) =>`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "551bcadaf1bfc7b79915f5d17bae3dcc12715cf3b26ed2aa2e9b238520239de4",
       "path": "code/compiler/static/src/extractor/bundleConfig.ts",
       "rule": "@ts-ignore",
@@ -278,22 +238,6 @@
       "rule": "@ts-expect-error",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `...el.props,`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6b13dff718d4839367fff5f35b5a865a7cc964ffa98639c137a513f043b42a91",
-      "path": "code/core/react-native-types/src/generated-legacy.d.ts",
-      "rule": "oxlint-disable",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `oxlint-disable typescript/no-misused-new` applies at `import type * as React from 'react'`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f57e958a0cc8570ecfd62c491cb2d11b191073c69964f434f497b2554a9a0935",
-      "path": "code/core/react-native-types/src/generated.d.ts",
-      "rule": "oxlint-disable",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `oxlint-disable typescript/no-misused-new` applies at `import type * as React from 'react'`. Recheck this code under the enabled rules before removal.",
       "expires": "2027-03-01"
     },
     {
@@ -681,54 +625,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "692a34307e83ce2bbcceb8dc979279677b2be1fafb870ea074ccf8c55d517892",
-      "path": "code/packages/build/__tests__/fixtures/simple-package/src/index.ts",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line @typescript-eslint/no-require-imports` applies at `export const loadCommon = () => require('./common')`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4a49610cd2edd905cf1421029383e514831064a1fbd44e051fd8c381ff2f5c9a",
-      "path": "code/packages/build/__tests__/fixtures/simple-package/src/index.ts",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line @typescript-eslint/no-require-imports` applies at `return require('lodash.debounce').NativeRequireMarker`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c8aa6af7dc43c75e2c5830fffb784f448c60db57c608dfde253960875d440387",
-      "path": "code/packages/build/pretty-print-errors.js",
-      "rule": "eslint-disable",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable no-console` applies at `/**`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "71ef23c042e9ededfc3e7cc43bfae243899565dfb1cf0bce2b394b2b776e8a2c",
-      "path": "code/packages/build/thestralui-build-workspace.js",
-      "rule": "eslint-disable",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable no-console` applies at `const { spawn } = require('node:child_process')`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f52ba410c87702c490176d44f76afe93d9b6bbe0674e11284b66f531b89dc132",
-      "path": "code/packages/build/thestralui-build.js",
-      "rule": "eslint-disable",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable no-console` applies at `/**`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fe358a9da27a99a64dac7e03ffea40fee44aec1035eda69209883808a90f8bc3",
-      "path": "code/packages/local-icons/src/all.ts",
-      "rule": "eslint-disable",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable no-shadow-restricted-names` applies at `import type { IconProps } from '@thestralui/helpers-icon'`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "200ec26b185080d2986a7c37b5e5ff8f6fe534b06b505e4191ea300a2e82b41a",
       "path": "code/packages/native-ci/src/ios-utils.ts",
       "rule": "@ts-ignore",
@@ -974,70 +870,6 @@
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `supportedProps.ref = useMergeRefs(forwardedRef, hostRef, element.ref)`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5cff90d366bb44c7bae3e7ee94668fc3f220ae370740407cc48c8e9240a6c431",
-      "path": "code/packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedColor.js",
-      "rule": "eslint",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint no-bitwise: 0` applies at `function processColor(color) {`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6d8a48f4dee2ecc00e01a7625c615e27efe05f3683bc275616082eea85d35500",
-      "path": "code/packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedInterpolation.jsx",
-      "rule": "eslint",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint no-bitwise: 0` applies at `'use strict'`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "97263f5f10152b41f3f894289ccda207ffadd34c821c5befb4f6f303b7c96555",
-      "path": "code/packages/react-native-web-lite/src/vendor/react-native/Animated/useAnimatedProps.js",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line dot-notation` applies at `return instance?.['_internalInstanceHandle']?.stateNode?.canonical != null`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d5cea1d88c03cda9365a1b02f6cc5d4847c08e9cc96f780d22561089f76e8da2",
-      "path": "code/packages/react-native-web-lite/src/vendor/react-native/PooledClass/index.js",
-      "rule": "eslint-disable",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable` applies at `/**`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8525041117e377136e4c53bfb615643d50b7de5327ba757c960c3bbdd03d343c",
-      "path": "code/packages/react-native-web-lite/src/vendor/react-native/TurboModule/RCTExport.js",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line no-unused-vars` applies at `export const RCTExport = {`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e57d8d491c87972d4a3e9ddaa7bc73c57e19b4b4c3a41e96a5d781771cb9e787",
-      "path": "code/packages/react-native-web-lite/src/vendor/react-native/TurboModule/RCTExport.js",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line lint/react-native-modules` applies at `export const TurboModule = {`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "94859ec2ed22f808c578c99f8bbc8dd61046254490fa09de41eec08161b56e24",
-      "path": "code/packages/react-native-web-lite/src/vendor/react-native/Utilities/useMergeRefs.js",
-      "rule": "eslint-disable-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-line react-hooks/exhaustive-deps` applies at `[...refs]`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d677ff3a215898962c3590c201b092106b776fc4048ebc2736db1ece31289403",
-      "path": "code/packages/react-native-web-lite/src/vendor/react-native/VirtualizeUtils/index.js",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line no-bitwise` applies at `const mid = left + ((right - left) >>> 1)`. Recheck this code under the enabled rules before removal.",
       "expires": "2027-03-01"
     },
     {

@@ -7,8 +7,6 @@
  * @format
  */
 
-/* eslint no-bitwise: 0 */
-
 'use strict'
 
 import { AnimatedWithChildren } from './AnimatedWithChildren'

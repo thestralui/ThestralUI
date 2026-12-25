@@ -589,10 +589,6 @@ const header = (count: number) => `/**
  * root's react-native override and re-run \`bun run generate\` in this package.
  */
 
-// react-native declares mixin bases as \`interface X { new (): Y }\`, which is
-// the shape this rule objects to. Copied verbatim on purpose.
-/* oxlint-disable typescript/no-misused-new */
-
 import type * as React from 'react'
 `
 
