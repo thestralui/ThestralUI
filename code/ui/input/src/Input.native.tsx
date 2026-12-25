@@ -502,6 +502,13 @@ export const Input = createStyledHOC(
         props.importantForAccessibility != null ||
         props['aria-hidden'] != null ||
         props.accessible != null ||
+        props.fontSize != null ||
+        props.fontFamily != null ||
+        props.fontWeight != null ||
+        props.fontStyle != null ||
+        props.color != null ||
+        props.letterSpacing != null ||
+        props.lineHeight != null ||
         props.asChild ||
         multiline ||
         returnKeyType != null ||

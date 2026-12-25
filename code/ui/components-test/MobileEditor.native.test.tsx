@@ -150,6 +150,11 @@ test('the editor can be hidden from assistive technology', async () => {
   })
 })
 
+test('native text accepts font and foreground customizations', async () => {
+  const input = await editor({ fontSize: 22, color: '#125577' })
+  expect(flat(input)).toMatchObject({ fontSize: 22, color: '#125577' })
+})
+
 test('the decorated field follows the provider scheme', async () => {
   const props = await editor()
   expect(android ? props.configuration.dark : props.configuration.scheme).toBe(
