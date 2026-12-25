@@ -2,6 +2,8 @@ import {
   controlLabel,
   createStyledHOC,
   createRefComponent,
+  getConfig,
+  useConfiguration,
   shouldRenderNativePlatform,
   type NativeValue,
 } from '@thestralui/core'
@@ -605,6 +607,11 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
   const itemContext = useAccordionItemContext()
   const { children, transition, ...rest } = props
   const open = !!itemContext.open
+  const { animationDriver } = useConfiguration()
+  const driver =
+    (rest.animatedBy && getConfig().animationDrivers?.[rest.animatedBy]) ||
+    animationDriver
+  const canAnimate = transition && transition !== 'none' && driver && !driver.isStub
 
   // height stays auto so open content remains in normal flow at rest. minHeight
   // carries the numeric animation target and remains committed while open, so
@@ -629,7 +636,7 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
     clearTimeout(settleTimerRef.current)
     if (open) {
       setContentPresent(true)
-    } else if (!transition || transition === 'none' || lastOuterHeightRef.current < 1) {
+    } else if (!canAnimate || lastOuterHeightRef.current < 1) {
       setContentPresent(false)
     }
     if (!fixed) {
@@ -689,10 +696,10 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
   useIsomorphicLayoutEffect(() => {
     if (open || !contentPresent || pinned) return
     const host = outerRef.current as HTMLElement | null
-    if (isWeb && host && getComputedStyle(host).minHeight === '0px') {
+    if (!canAnimate || (isWeb && host && getComputedStyle(host).minHeight === '0px')) {
       setContentPresent(false)
     }
-  }, [open, contentPresent, pinned])
+  }, [open, contentPresent, pinned, canAnimate])
 
   const minHeight = pinnedHeight ?? (open ? contentHeight : 0)
 
