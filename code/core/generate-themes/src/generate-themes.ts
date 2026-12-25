@@ -72,27 +72,15 @@ function themeIdentity(theme: Record<string, any>) {
 }
 
 function generatedThemesToTypescript(themes: Record<string, any>) {
-  // value -> name of variable. per invocation: a process-wide map would emit
+  // Keep tokens local to this invocation. A process-wide set would emit
   // the previous run's colors into this run's `colors` array.
-  const dedupedTokens = new Map<string, string>()
+  const dedupedTokens = new Set<string>()
   const dedupedThemes = new Map<string, Record<string, string>>()
   const dedupedThemeToNames = new Map<string, string[]>()
 
-  let i = 0
   for (const name in themes) {
-    i++
-
     const theme: Record<string, string> = themes[name]
-
-    // go through all tokens in current theme and add the new values to dedupedTokens map
-    let j = 0
-    for (const [key, value] of Object.entries(theme)) {
-      i++
-      const uniqueKey = `t${i}${j}`
-      if (!dedupedTokens.has(value)) {
-        dedupedTokens.set(value, uniqueKey)
-      }
-    }
+    for (const value of Object.values(theme)) dedupedTokens.add(value)
 
     const key = themeIdentity(theme)
     if (dedupedThemes.has(key)) {
@@ -142,7 +130,7 @@ function t(a: ${uniformKeys ? 'number[]' : '[number, number][]'}, scheme?: 'ligh
   out += `export const colors = [\n`
   let index = 0
   const valueToIndex: Record<string, number> = Object.create(null)
-  dedupedTokens.forEach((name, value) => {
+  dedupedTokens.forEach((value) => {
     valueToIndex[value] = index
     index++
     out += `  '${value}',\n`
@@ -222,28 +210,19 @@ function purgeCache(moduleName) {
  * files of the specified module name
  */
 function searchCache(moduleName, callback) {
-  // Resolve the module identified by the specified name
-  let mod = require.resolve(moduleName)
-
-  // Check if the module has been resolved and found within
-  // the cache
-  // @ts-ignore
-  if (mod && (mod = require.cache[mod]) !== undefined) {
+  const root = require.cache[require.resolve(moduleName)]
+  if (root) {
     // Recursively go over the results
     ;(function traverse(mod, depth = 0) {
       // avoid recursing too much
       if (depth > 10) return
 
-      // Go over each of the module's children and
-      // traverse them
-      // @ts-ignore
-      mod.children.forEach((child) => {
-        traverse(child, depth + 1)
-      })
+      const children: NodeModule[] = mod.children
+      for (const child of children) traverse(child, depth + 1)
 
       // Call the specified callback providing the
       // found cached module
       callback(mod)
-    })(mod)
+    })(root)
   }
 }

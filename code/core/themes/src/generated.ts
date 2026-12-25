@@ -1,4 +1,3 @@
-// @ts-nocheck
 export type Theme = {
   'color-1': string
   'color-2': string

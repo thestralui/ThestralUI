@@ -1,4 +1,3 @@
-// @ts-nocheck
 export type Theme = {
   accentBackground: string
   accentColor: string
@@ -7294,13 +7293,8 @@ export type ThemeNames =
 
 export type Themes = Record<ThemeNames, Theme>
 
-export const themes: Record<
-  Exclude<ThemeNames, 'light_white' | 'dark_white'>,
-  Required<Theme>
-> & {
-  light_white: Theme
-  dark_white: Theme
-} = {
+// The frozen packs include component aliases alongside the public theme names.
+const allThemes = {
   light: n1,
   dark: n2,
   light_accent: n3,
@@ -7692,3 +7686,11 @@ export const themes: Record<
   dark_neutral_ProgressIndicator: n124,
   dark_neutral_SliderActive: n124,
 }
+
+export const themes: Record<
+  Exclude<ThemeNames, 'light_white' | 'dark_white'>,
+  Required<Theme>
+> & {
+  light_white: Theme
+  dark_white: Theme
+} = allThemes

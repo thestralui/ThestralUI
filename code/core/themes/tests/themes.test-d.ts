@@ -22,12 +22,9 @@ describe('v6 theme types', () => {
     expectTypeOf(themes.light_red_level2.background).toEqualTypeOf<string>()
     expectTypeOf(authoredThemes.dark_inverse_level2['color-11']).toEqualTypeOf<string>()
 
-    // @ts-expect-error unknown theme names are rejected
-    themes.light_blue
-    // @ts-expect-error the v6 ramp has eleven values
-    themes.light['color-12']
-    // @ts-expect-error component themes are not generated
-    themes.light_Button
+    expectTypeOf(themes).not.toHaveProperty('light_blue')
+    expectTypeOf(themes.light).not.toHaveProperty('color-12')
+    expectTypeOf(themes).not.toHaveProperty('light_Button')
   })
 })
 
