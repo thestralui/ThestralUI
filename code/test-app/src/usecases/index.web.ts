@@ -281,6 +281,7 @@ const loaders: Record<string, () => ComponentType<any>> = {
   OnLayoutScaleCase: () => require('./OnLayoutScaleCase').OnLayoutScaleCase,
   OnLayoutStressCase: () => require('./OnLayoutStressCase').OnLayoutStressCase,
   NewInputEvents: () => require('./NewInputEvents').NewInputEvents,
+  OverlayLayoutCase: () => require('./OverlayLayoutCase').OverlayLayoutCase,
   OverlayStyled: () => require('./OverlayStyled').OverlayStyled,
   PlaceholderTextColor: () => require('./PlaceholderTextColor').PlaceholderTextColor,
   PointerEventsCase: () => require('./PointerEventsCase').PointerEventsCase,

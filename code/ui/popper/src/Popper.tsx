@@ -155,9 +155,9 @@ export type PopperProps = {
   placement?: Placement
 
   /**
-   * Shifts content horizontally to stay within viewport.
+   * Shifts content along either axis to stay within the viewport.
    * Pass an object to override shift options (mainAxis, crossAxis, padding, etc).
-   * Defaults: { mainAxis: true, crossAxis: false, padding: 10 }
+   * Defaults: { mainAxis: true, crossAxis: true, padding: 10 }
    * @see https://floating-ui.com/docs/shift
    */
   stayInFrame?: ShiftProps | boolean
@@ -268,8 +268,9 @@ function thestraluiAutoUpdate(
     sizeObserver = new ResizeObserver((entries) => {
       const size = entries.at(-1)?.contentRect
       if (!size) return
+      // Lazy content may have been hidden during both initial measurements.
       const changed =
-        lastSize && (size.width !== lastSize.width || size.height !== lastSize.height)
+        !lastSize || size.width !== lastSize.width || size.height !== lastSize.height
       lastSize = size
       if (changed) update()
     })
@@ -324,12 +325,12 @@ export function Popper(props: PopperProps) {
       // NOTE: shift's axis terminology is reversed vs flip/offset:
       // for top/bottom placements: mainAxis = horizontal, crossAxis = vertical
       // for left/right placements: mainAxis = vertical, crossAxis = horizontal
-      // default to horizontal shift only (mainAxis: true, crossAxis: false)
+      // Even after flipping, neither side may fit a viewport-wide reference.
       stayInFrame
         ? shift({
             padding: 10,
             mainAxis: true,
-            crossAxis: false,
+            crossAxis: true,
             ...(typeof stayInFrame === 'object' ? stayInFrame : null),
           })
         : (null as any),

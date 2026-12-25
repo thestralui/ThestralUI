@@ -1,0 +1,84 @@
+import { expect, test, type Page } from '@playwright/test'
+import { setupPage } from './test-utils'
+
+async function open(page: Page, mode: string) {
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      if (new URLSearchParams(location.search).get('mode') !== 'edge') {
+        document.documentElement.dir = 'rtl'
+      }
+    })
+  })
+  await setupPage(page, {
+    name: 'OverlayLayoutCase',
+    type: 'useCase',
+    searchParams: { mode },
+  })
+}
+
+test('an inherited RTL menubar contains its trigger and separates adjacent actions', async ({
+  page,
+}) => {
+  await open(page, 'menu')
+  const bar = page.getByTestId('bar')
+  await expect(bar).toHaveCSS('direction', 'rtl')
+  const parent = (await bar.boundingBox())!
+  const command = (await page.getByTestId('command').boundingBox())!
+  expect(command.x).toBeGreaterThanOrEqual(parent.x - 0.5)
+  expect(command.x + command.width).toBeLessThanOrEqual(parent.x + parent.width + 0.5)
+  const first = (await page.getByTestId('first').boundingBox())!
+  const next = (await page.getByTestId('next').boundingBox())!
+  expect(first.height).toBeGreaterThanOrEqual(24)
+  expect(next.y).toBeGreaterThanOrEqual(first.y + 24)
+  expect(next.height).toBeGreaterThanOrEqual(24)
+})
+
+test('Select keeps RTL end adornments, symmetric multiple insets and a compact native field', async ({
+  page,
+}) => {
+  await open(page, 'select')
+  await expect(page.getByTestId('viewport')).toBeVisible()
+  await expect(page.getByTestId('viewport')).not.toHaveAttribute('size')
+  for (const [id, icon] of [
+    ['trigger', 'chevron'],
+    ['option', 'check'],
+  ]) {
+    const row = (await page.getByTestId(id).boundingBox())!
+    const mark = (await page.getByTestId(icon).boundingBox())!
+    expect(mark.x - row.x).toBeGreaterThanOrEqual(0)
+    expect(mark.x - row.x).toBeLessThanOrEqual(20)
+  }
+  const padding = await page.getByTestId('multiple').evaluate((el) => {
+    const style = getComputedStyle(el)
+    return [style.paddingLeft, style.paddingRight]
+  })
+  expect(padding[0]).toEqual(padding[1])
+  expect(
+    (await page.getByTestId('large-select').boundingBox())!.width
+  ).toBeLessThanOrEqual(80)
+})
+
+for (const mode of ['edge', 'lazy']) {
+  test(`keeps the ${mode} overlay and its actions on screen`, async ({ page }) => {
+    await open(page, mode)
+    const content = page.getByTestId('surface')
+    await expect(content).toBeVisible()
+    await expect
+      .poll(() =>
+        content.evaluate((element) => {
+          const bounds = element.getBoundingClientRect()
+          return Math.min(
+            bounds.left,
+            bounds.top,
+            innerWidth - bounds.right,
+            innerHeight - bounds.bottom
+          )
+        })
+      )
+      .toBeGreaterThanOrEqual(-0.5)
+    if (mode === 'lazy')
+      await expect(page.getByRole('button', { name: 'Close' })).toBeInViewport({
+        ratio: 1,
+      })
+  })
+}
