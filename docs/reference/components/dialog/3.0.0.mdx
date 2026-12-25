@@ -151,7 +151,7 @@ By default, dialogs can be dismissed by:
 ### Modal vs non-modal dialogs
 
 - **Modal dialogs** (`modal={true}`, which is the default):
-  - In v1, have `disableOutsidePointerEvents` set to `true` by default
+  - Trap focus and block outside pointer events while open
   - Still dismiss on outside click, but prevent interaction with elements behind the dialog
   - Prevent right-click dismissal (right-clicks on the overlay are ignored)
 - **Non-modal dialogs** (`modal={false}`):
@@ -159,6 +159,8 @@ By default, dialogs can be dismissed by:
   - Dismiss on any outside click
   - Do not trap focus
   - Do not enable RemoveScroll while open in v3
+
+The root `modal` option determines both focus trapping and outside pointer behavior. Setting `trapFocus` or `disableOutsidePointerEvents` on `Dialog.Content` cannot override that policy. Use `forceMount` on `Dialog.Portal` to keep the content mounted.
 
 In v3, Dialog parts own their presence lifecycle. Overlay and content can finish
 exit animations before unmounting, and `onTransition` reports completion from
@@ -170,8 +172,8 @@ To prevent a dialog from closing when clicking outside:
 
 ```tsx
 <Dialog.Content
-  onPointerDownOutside={(event) => {
-    event.preventDefault()
+  onPointerDownOutside={(details) => {
+    details.cancel()
   }}
 >
   {/* Dialog contents */}
@@ -329,34 +331,22 @@ Beyond [ThestralUI Props](/docs/core/style-props), adds:
       description: 'Runs when the pointer leaves the component.',
     },
     {
-      name: 'forceMount',
-      type: 'boolean',
-      required: false,
-      description: `Used to force mounting when more control is needed. Useful when controlling animation with React animation libraries.`,
-    },
-    {
       name: 'unstyled',
       required: false,
       type: `boolean`,
       description: `Removes all default ThestralUI styles.`,
     },
     {
-      name: 'disableOutsidePointerEvents',
-      type: 'boolean',
-      required: false,
-      description: `When true, hover/focus/click interactions will be disabled on elements outside the Dialog. Users will need to click twice on outside elements to interact with them: once to close the Dialog, and again to trigger the element. Note: In v1, modal dialogs have this set to true by default.`,
-    },
-    {
       name: 'onEscapeKeyDown',
-      type: '(event: KeyboardEvent) => void',
+      type: '(details: ThestralUIChangeEventDetails) => void',
       required: false,
       description: `Called when Escape is pressed while the content is active.`,
     },
     {
       name: 'onInteractOutside',
-      type: '(event: Event) => void',
+      type: '(details: ThestralUIChangeEventDetails) => void',
       required: false,
-      description: `Called when pointer or focus interaction happens outside the content. Prevent default to stop dismissal.`,
+      description: `Called when pointer or focus interaction happens outside the content. Call details.cancel() to stop dismissal.`,
     },
   ]}
 />

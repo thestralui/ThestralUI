@@ -38,11 +38,9 @@ export default () => (
 )
 ```
 
-Values use the same flat grammar as style props. `<ThemeUpdate>` applies its values
-to a whole subtree, so it supports modifiers that describe a subtree:
+Theme updates accept flat values and subtree modifiers. Apply opacity suffixes such as `background/50` on the consuming style prop. Inside `ThemeUpdate`, use a color with an explicit alpha channel such as `#00000080`.
 
-- **Theme:** `dark:`, `light:`, or any configured theme name. `blue:` applies
-  under `dark_blue`, `light_blue`, or a theme named `blue`.
+- Use `dark:`, `light:` or a single theme name without underscores. For example, `blue:` applies under `dark_blue`, `light_blue` and `blue`. To target a composed name such as `dark_blue`, nest the update inside that theme.
 - **Platform:** `ios:`, `android:`, `web:`, and `native:`.
 
 Interaction states such as `hover:` and `press:`, and media queries such as

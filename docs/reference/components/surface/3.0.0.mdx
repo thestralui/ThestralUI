@@ -93,7 +93,7 @@ Surface is generated from a single definition. The `level` wrapper and the facet
 set are all it is:
 
 ```tsx
-import { type GetProps, styled, Theme } from '@thestralui/core'
+import { type GetProps, type GetRef, styled, Theme } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 import { forwardRef } from 'react'
 
@@ -121,7 +121,7 @@ export type SurfaceProps = Omit<
   rounded?: boolean
 }
 
-export const Surface = forwardRef<any, SurfaceProps>(function Surface(
+export const Surface = forwardRef<GetRef<typeof SurfaceFrame>, SurfaceProps>(function Surface(
   { level, rounded, ...props },
   ref
 ) {
@@ -129,6 +129,21 @@ export const Surface = forwardRef<any, SurfaceProps>(function Surface(
   if (!level || level === 1) return frame
   return <Theme name={`level${level}` as 'level2' | 'level3' | 'level4'}>{frame}</Theme>
 })
+```
+
+### Reusing facets
+
+The default `rounded` shorthand maps to `borderRadius`. When reusing the exported facet set, give the boolean variant a different name so the shorthand cannot intercept it.
+
+```tsx
+import { facets, styled, YStack } from 'thestralui'
+
+const { rounded, ...otherFacets } = facets
+const Panel = styled(YStack, {
+  variants: { ...otherFacets, roundedFacet: rounded },
+})
+
+export default () => <Panel filled roundedFacet />
 ```
 
 The facets live in a sibling `facets.tsx` so any skin can compose the same chrome:

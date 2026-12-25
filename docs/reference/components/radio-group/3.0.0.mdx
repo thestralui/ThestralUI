@@ -68,7 +68,7 @@ import {
   RadioGroupContextValue,
   RadioGroupItemContextValue,
 } from '@thestralui/radio-headless'
-import { createContext, useContext } from 'react'
+import { createContext, type ComponentProps, type ReactNode } from 'react'
 
 // Create contexts for the group and item
 const RadioGroupContext = createContext<RadioGroupContextValue>({})
@@ -76,7 +76,11 @@ const RadioGroupItemContext = createContext<RadioGroupItemContextValue>({
   checked: false,
 })
 
-function RadioGroup({ children, ...props }) {
+function RadioGroup({ children, ...props }: {
+  children: ReactNode
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+}) {
   const { providerValue, frameAttrs } = useRadioGroup({
     orientation: 'vertical',
     ...props,
@@ -91,16 +95,20 @@ function RadioGroup({ children, ...props }) {
   )
 }
 
-function RadioItem({ value, children }) {
+function RadioItem({ value, children }: { value: string, children: ReactNode }) {
   const { checked, providerValue, frameAttrs, bubbleInput } = useRadioGroupItem({
     radioGroupContext: RadioGroupContext,
     value,
   })
 
+  // A DOM button calls onClick. Its React event supplies the propagation
+  // methods used by the headless press handler.
+  const { onPress, ...attrs } = frameAttrs
+  const buttonProps = { ...attrs, type: 'button', onClick: onPress } as unknown as ComponentProps<'button'>
   return (
     <RadioGroupItemContext.Provider value={providerValue}>
       <button
-        {...frameAttrs}
+        {...buttonProps}
         style={{
           display: 'flex',
           alignItems: 'center',

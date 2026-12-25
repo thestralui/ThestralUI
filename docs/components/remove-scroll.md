@@ -5,7 +5,6 @@
   "since": "3.3.3",
   "owner": "thestral-ui",
   "platforms": [
-    "native",
     "web"
   ],
   "rendering": "client-only"
@@ -16,7 +15,7 @@
 
 ## Purpose
 
-Public RemoveScroll bindings for @thestralui/remove-scroll.
+On web, `RemoveScroll` from `@thestralui/remove-scroll` locks body scrolling while `enabled` is true. On iOS and Android it renders its children unchanged. Control scrolling on the native scroll view itself.
 
 ## Slots
 

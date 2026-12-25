@@ -38,7 +38,7 @@ Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select 
 
 ## Usage
 
-Separator uses the `borderWidth` and `borderColor` attributes for its style, so override those when extending it.
+To change the drawn line’s thickness, set `borderBottomWidth` on horizontal separators or `borderRightWidth` on vertical ones. Set `borderColor` for the line color. A general `borderWidth` paints all four edges.
 
 ```tsx
 export default () => (

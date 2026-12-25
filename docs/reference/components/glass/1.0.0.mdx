@@ -123,21 +123,20 @@ Glass picks the first material the platform can draw.
 | --- | --- | --- |
 | iOS 26 and later | `expo-glass-effect` installed and Liquid Glass available | Liquid Glass (`GlassView`). `Glass.Group` becomes `GlassContainer`. |
 | iOS before 26 | `expo-blur` installed | A native blur with the authored tint. |
-| Android 12 and later | Expo Blur with a sibling `GlassBackdrop` sampling target | Hardware-accelerated blur of the underlying content, with a themed tint. |
-| Android | No sampling target, unsupported device or reduced transparency | A tonal surface. The `surface` token sets its color. |
+| Android | Default Material renderer | An opaque Material card that follows the selected appearance. |
 | iOS 26 with missing native modules | Native host unavailable in the installed binary | Glass retains its content. GlassButton offers a plain platform action when the button module is unavailable. |
-| Older iOS and Android | Blur module unavailable | The solid `surface` token. |
+| Older iOS | Blur module unavailable | The solid `surface` token. |
 | Web | The browser supports `backdrop-filter` | Saturated backdrop blur with a translucent tint and a subtle themed edge. |
 | Web | No `backdrop-filter` support | The solid `surface` token. |
 | iOS 26 | Reduce Transparency or Increase Contrast | UIKit adapts the native material. |
 | Older iOS or web | Reduce Transparency or `prefers-reduced-transparency: reduce` | The solid `surface` token. |
 
-### Sampling media on Android
+### Media behind Android controls
 
 Import `GlassBackdrop` from `@thestralui/glass/native`. Pass the photo or video as
-`content` and position the controls over it as children. Expo Blur samples the
-media independently of the foreground controls. Multiple controls can share
-one target. On iOS and web, the system and browser sample the backdrop directly.
+`content` and position the controls over it as children. The default Android
+`Glass` card does not sample or blur this backdrop. The backdrop and the card
+render as separate layers.
 
 ### Carousel page selection
 

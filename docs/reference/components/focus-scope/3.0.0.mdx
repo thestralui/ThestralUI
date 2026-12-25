@@ -220,13 +220,13 @@ export default () => {
     },
     {
       name: 'onMountAutoFocus',
-      type: '(event: Event) => void',
-      description: 'Event handler called when auto-focusing on mount. Can be prevented',
+      type: '(details: ThestralUIChangeEventDetails) => void',
+      description: 'Call details.cancel() to skip automatic focus on mount.',
     },
     {
       name: 'onUnmountAutoFocus',
-      type: '(event: Event) => void',
-      description: 'Event handler called when auto-focusing on unmount. Can be prevented',
+      type: '(details: ThestralUIChangeEventDetails) => void',
+      description: 'Call details.cancel() to skip focus restoration on unmount.',
     },
     {
       name: 'forceUnmount',

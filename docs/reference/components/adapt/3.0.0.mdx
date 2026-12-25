@@ -259,9 +259,7 @@ instead of on a timer.
 
 ### Adapt.Contents
 
-Marks where the adapted contents render inside the new container. Exactly one
-should be rendered while an adaptation is active; in development, zero targets
-or more than one logs an error.
+Marks where the adapted contents render inside the new container. Render one marker while an adaptation is active. Multiple `Adapt.Contents` markers render duplicate copies without a diagnostic. Development builds report a missing target when no marker, target hook or render callback consumes the adaptation.
 
 <PropsTable
   data={[

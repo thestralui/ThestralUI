@@ -76,6 +76,12 @@ Square extends View inheriting all the [ThestralUI standard props](/docs/core/st
       description: `A number is px, a string is a size token key.`,
     },
     {
+      name: 'transparent',
+      required: false,
+      type: 'boolean',
+      description: 'Uses a transparent background on both Square and Circle.',
+    },
+    {
       name: 'circular',
       required: false,
       type: 'boolean',
@@ -86,4 +92,4 @@ Square extends View inheriting all the [ThestralUI standard props](/docs/core/st
 
 ### Circle
 
-Circle extends [Square](#square), setting `circular` to `true`.
+Circle extends [Square](#square) with a large default `borderRadius`. Setting `circular={false}` leaves that radius in place. Use `Square` for straight corners or pass an explicit radius.

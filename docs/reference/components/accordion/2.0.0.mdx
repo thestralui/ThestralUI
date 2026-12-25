@@ -34,15 +34,15 @@ npm install @thestralui/accordion
 Import all parts and piece them together.
 
 ```tsx
-import { Accordion } from 'thestralui' // or '@thestralui/accordion'
+import { Accordion, Text } from 'thestralui'
 
 export default () => (
-  <Accordion>
-    <Accordion.Item>
+  <Accordion type="single" collapsible>
+    <Accordion.Item value="shipping">
       <Accordion.Header>
-        <Accordion.Trigger />
+        <Accordion.Trigger><Text>Shipping</Text></Accordion.Trigger>
       </Accordion.Header>
-      <Accordion.Content />
+      <Accordion.Content><Text>Ships in two business days.</Text></Accordion.Content>
     </Accordion.Item>
   </Accordion>
 )

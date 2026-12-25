@@ -56,15 +56,15 @@ To use the headless switch without `@thestralui/core`, install `@thestralui/swit
 npm install @thestralui/switch-headless
 ```
 
-The `useSwitch` hook provides all the state and accessibility props needed to build a custom switch with any styling solution:
+The `useSwitch` hook reads the checked state and setter from its second argument. Passing `checked`, `defaultChecked` or `onCheckedChange` in the first argument does not control the hook. Initialize the tuple in your component or pass a controlled value and a setter that handles functional updates.
 
 ```tsx
 import { useSwitch } from '@thestralui/switch-headless'
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 
-function MySwitch({ defaultChecked, onCheckedChange, ...props }) {
-  const [checked, setChecked] = useState(defaultChecked || false)
+function MySwitch({ defaultChecked = false, ...props }: { defaultChecked?: boolean }) {
+  const [checked, setChecked] = useState(defaultChecked)
 
   const { switchProps, switchRef, bubbleInput } = useSwitch(
     props,
@@ -245,7 +245,7 @@ The `useSwitch` hook accepts three arguments:
 ```tsx
 const { switchProps, switchRef, bubbleInput } = useSwitch(
   props, // SwitchProps
-  state, // [checked: boolean, setChecked: (checked: boolean) => void]
+  state, // [checked: boolean, setChecked: React.Dispatch<React.SetStateAction<boolean>>]
   ref // React.Ref
 )
 ```

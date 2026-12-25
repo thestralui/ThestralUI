@@ -86,7 +86,7 @@ Add separators manually between items:
 import { ListItem, Separator, YGroup } from 'thestralui'
 
 export default () => (
-  <YGroup>
+  <YGroup role="list">
     <YGroup.Item>
       <ListItem title="First" />
     </YGroup.Item>
@@ -104,7 +104,18 @@ export default () => (
 
 ## Disabled
 
-The `disabled` property will pass to children.
+Wrap each control in `Group.Item` to pass along the group’s disabled state. A child with its own `disabled` value takes precedence.
+
+```tsx
+import { Button, XGroup } from 'thestralui'
+
+export default () => (
+  <XGroup disabled>
+    <XGroup.Item><Button>Save</Button></XGroup.Item>
+    <XGroup.Item><Button>Discard</Button></XGroup.Item>
+  </XGroup>
+)
+```
 
 ## Custom components & nested items
 
@@ -138,12 +149,15 @@ export default () => (
 For full control, use the `useGroupItem` hook directly in your custom component:
 
 ```tsx
-import { useGroupItem } from '@thestralui/group'
+import { cloneElement, type ReactElement } from 'react'
+import { useGroupItem, type GroupItemProps } from '@thestralui/group'
 
-function MyItem({ children, forcePlacement }) {
-  const groupItemProps = useGroupItem({ disabled: false }, forcePlacement)
-
-  return React.cloneElement(children, groupItemProps)
+function MyItem({ children, forcePlacement }: {
+  children: ReactElement<{ disabled?: boolean }>
+  forcePlacement?: GroupItemProps['forcePlacement']
+}) {
+  const groupItemProps = useGroupItem(children.props, forcePlacement)
+  return cloneElement(children, groupItemProps)
 }
 ```
 
@@ -202,13 +216,7 @@ export default () => (
       name: 'disabled',
       required: false,
       type: 'boolean',
-      description: `Passes disabled state down to children.`,
-    },
-    {
-      name: 'unstyled',
-      required: false,
-      type: `boolean`,
-      description: `Removes all default ThestralUI styles.`,
+      description: `Sets the default disabled state for controls wrapped in Group.Item.`,
     },
   ]}
 />

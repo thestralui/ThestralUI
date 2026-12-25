@@ -21,7 +21,7 @@ package: text
   ]}
 />
 
-The base `Text` component is already included in `@thestralui/core` (and `thestralui`). This
+The base `Text` component is included in `@thestralui/core`. This
 package is optional and adds `SizableText` and `Paragraph`, which extend `Text` with the
 `size` prop and theme-aware defaults.
 
@@ -36,6 +36,8 @@ npm install @thestralui/text
 ## Usage
 
 ```tsx
+import { Text, SizableText, Paragraph } from 'thestralui'
+
 export default () => (
   <>
     <Text>Text</Text>
@@ -49,10 +51,10 @@ export default () => (
 
 Text in ThestralUI matches Text in react-native-web, with the added [ThestralUI props](/docs/core/style-props).
 
-It explicitly does not inherit your theme color or other font properties, as it is meant to be plain and used for extension. Below, we show `SizableText` which extends Text, and `Paragraph` which extends SizableText. Generally, Paragraph is the useful component as it uses theme values, while you can extend Text if you want to derive your own design system.
+Import `Text` from `@thestralui/core` for a plain base. The `thestralui` export adds the current theme’s text color. Use `SizableText` or `Paragraph` for configured typography.
 
 ```tsx
-import { Text, XStack, YStack } from 'thestralui'
+import { Text } from '@thestralui/core'
 
 export default () => (
   <>

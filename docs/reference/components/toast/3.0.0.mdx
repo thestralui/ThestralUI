@@ -270,17 +270,17 @@ Individual toast wrapper with stacking and drag support. Extends View.
   ]}
 />
 
-Supports render prop for custom content:
+Pass elements as children of `Toast.Item`. Put the render function on `Toast.List` with its `renderItem` prop. `Toast.Close` reads the current item from context.
 
 ```tsx
-<Toast.Item toast={t} index={i}>
-  {({ toast, handleClose }) => (
-    <YStack>
+<Toast.List
+  renderItem={({ toast, index }) => (
+    <Toast.Item key={toast.id} toast={toast} index={index}>
       <Toast.Title>{toast.title}</Toast.Title>
-      <Button onPress={handleClose}>Close</Button>
-    </YStack>
+      <Toast.Close />
+    </Toast.Item>
   )}
-</Toast.Item>
+/>
 ```
 
 ### Toast.Title
