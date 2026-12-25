@@ -35,9 +35,11 @@
     "check-circular-deps": "npx madge --circular ./src/index.ts"
   },
   "dependencies": {
+    "@thestralui/react-native-types": "workspace:*",
     "@thestralui/react-native-use-pressable": "workspace:*",
     "@thestralui/react-native-use-responder-events": "workspace:*",
-    "@thestralui/web": "workspace:*"
+    "@thestralui/web": "workspace:*",
+    "react-native-web": "~0.21.4"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",
