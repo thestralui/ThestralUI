@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { AsyncResource } from 'node:async_hooks'
+import { setTimeout as delay } from 'node:timers/promises'
 import { expect, test } from 'vitest'
 import { createThestralUI, withCSSRequest } from '../web/src'
 import { getAllRules, updateRules } from '../web/src/helpers/insertStyleRule'
@@ -98,6 +99,6 @@ test('unscoped writes inherited from startup cannot join sibling buffers or accu
     expect(getAllRules()).toEqual(['.b {}'])
   })
   expect(getAllRules()).toEqual(['.startup {}'])
-  await new Promise((resolve) => setTimeout(resolve, 5))
+  await delay(0)
   expect(getAllRules()).toEqual([])
 })
