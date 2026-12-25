@@ -95,6 +95,26 @@ struct GlassButtonLayoutTests {
     precondition(scale > 0 && centered.size == stock.frame.size &&
                  pixelOrigin(centered) == pixelOrigin(stock.frame),
                  "Centered button \(centered) differs from UIKit \(stock.frame)")
+    // A React Native layout round trip stores even an integral pixel width
+    // in a single-precision point value. Compare the actual UIKit title too.
+    let bridgedWidth = CGFloat(Float(stock.intrinsicContentSize.width))
+    let bridge = UIView(frame: CGRect(x: 0, y: 0, width: bridgedWidth, height: 44))
+    host.addSubview(bridge)
+    let action = GlassControlButton(type: .system)
+    bridge.addSubview(action)
+    var filled = UIButton.Configuration.filled()
+    filled.title = "Continue"
+    action.setGlassConfiguration(filled)
+    action.frame = bridge.centeredControlFrame(
+      CGSize(width: bridge.bounds.width, height: stock.intrinsicContentSize.height))
+    action.layoutIfNeeded()
+    precondition(action.bounds.size == stock.bounds.size)
+    func titleOrigin(_ button: UIButton) -> CGPoint {
+      let label = button.titleLabel!
+      return pixelOrigin(label.convert(label.bounds, to: button))
+    }
+    precondition(titleOrigin(action) == titleOrigin(stock))
+    bridge.removeFromSuperview()
     stock.removeFromSuperview()
     host.addSubview(bookmark)
     for symbol in ["bookmark", "chevron.right", "phone", "arrow.triangle.turn.up.right.diamond"] {

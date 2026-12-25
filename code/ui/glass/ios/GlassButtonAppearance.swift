@@ -19,6 +19,15 @@ extension UIView {
   // when its size and the surrounding touch target have different parity.
   func centeredControlFrame(_ size: CGSize) -> CGRect {
     let scale = traitCollection.displayScale
+    // Yoga stores dimensions as Float. UIKit can move the title by a pixel
+    // if an integral pixel width comes back as a slightly smaller fraction.
+    // Restore only dimensions indistinguishable in Yoga's representation.
+    func dimension(_ value: CGFloat) -> CGFloat {
+      guard scale > 0 else { return value }
+      let snapped = (value * scale).rounded() / scale
+      return Float(snapped) == Float(value) ? snapped : value
+    }
+    let size = CGSize(width: dimension(size.width), height: dimension(size.height))
     func origin(_ midpoint: CGFloat, _ length: CGFloat) -> CGFloat {
       guard scale > 0 else { return midpoint - length / 2 }
       // Convert the measurements separately. Subtracting a third of a
