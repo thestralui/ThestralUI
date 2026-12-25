@@ -28,13 +28,14 @@ import {
   type GetProps,
   type GetRef,
   getSetting,
+  Slot,
   styled,
   Theme,
   useHighContrast,
 } from '@thestralui/core'
 import { BodyTextProvider } from '@thestralui/text/internal-runtime'
 import { YStack } from '@thestralui/stacks'
-import { forwardRef } from 'react'
+import { forwardRef, cloneElement, isValidElement, type ReactNode } from 'react'
 
 import { elevated, filled, interactive, outlined, rounded } from './facets'
 
@@ -71,6 +72,39 @@ export type SurfaceProps = Omit<
   native?: SurfaceCardProps['native']
 }
 
+// A hostless frame resolves both flags with the normal condition engine.
+// Its two unitless fields encode only 0 or 1, independent of theme colors.
+// Discard that style and pass the selected booleans to the visible frame.
+const SurfaceConditions = styled(
+  YStack,
+  {
+    variants: {
+      filled: { true: { opacity: 1 }, false: { opacity: 0 } },
+      interactive: { true: { zIndex: 1 }, false: { zIndex: 0 } },
+    } as const,
+  },
+  { acceptsClassName: false }
+)
+
+function ResolvedSurface({
+  style,
+  children,
+  ...events
+}: {
+  style?: { opacity?: number; zIndex?: number }
+  children?: ReactNode
+}) {
+  if (!isValidElement<GetProps<typeof SurfaceFrame>>(children)) return null
+  return (
+    <Slot {...events}>
+      {cloneElement(children, {
+        filled: style?.opacity === 1,
+        interactive: style?.zIndex === 1,
+      })}
+    </Slot>
+  )
+}
+
 export const Surface = forwardRef<GetRef<typeof SurfaceFrame>, SurfaceProps>(
   function Surface({ level, rounded, native, ...props }, ref) {
     const highContrast = useHighContrast()
@@ -99,15 +133,31 @@ export const Surface = forwardRef<GetRef<typeof SurfaceFrame>, SurfaceProps>(
         {...props}
       />
     )
+    const painted =
+      !card &&
+      props.filled &&
+      props.interactive &&
+      (typeof props.filled !== 'boolean' || typeof props.interactive !== 'boolean') ? (
+        <SurfaceConditions
+          filled={props.filled}
+          interactive={props.interactive}
+          forceStyle={props.forceStyle}
+          render={<ResolvedSurface />}
+        >
+          {frame}
+        </SurfaceConditions>
+      ) : (
+        frame
+      )
     const raised = level && level !== 1 ? (`level${level}` as const) : undefined
     return (
       <Theme name={raised} passThrough={!raised}>
         {fill ? (
           <BodyTextProvider surface passThrough={!!raised}>
-            {frame}
+            {painted}
           </BodyTextProvider>
         ) : (
-          frame
+          painted
         )}
       </Theme>
     )
