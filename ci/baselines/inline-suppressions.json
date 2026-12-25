@@ -745,30 +745,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1b4aeb16f1ac07a51424accdfb7c05a39d16ffd3d4657add1f3318654638b68d",
-      "path": "code/ui/slider/src/Slider.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `const node = sliderRef.current as HTMLElement`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "96d44216829de0a1a66d9a924bafa28c6905c998958cac4c57a7edf12b6ccd15",
-      "path": "code/ui/switch-headless/src/useSwitch.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `<input`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f20d5a709fd106662cc2c731c7952dfa7f4bbddc3b016efe06295bf43850292b",
-      "path": "code/ui/switch/src/Switch.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `forwardedRef`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "322893c24ccceb89ca2bc71618d5482d5bc1cbfe0a5eeeb02f3a33c1d2055ac7",
       "path": "code/ui/tabs/src/Tabs.tsx",
       "rule": "@ts-ignore",

@@ -1985,30 +1985,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "571e235ef6e1eeec97b9d0ff31f3f59727e126d5e32b967ea1bb98debc0185b2",
-      "path": "code/ui/checkbox-headless/src/BubbleInput.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { checked, bubbles = true, control, isHidden, ...inputProps } = props — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7f6beab366b413f0dd2f9d201bdb3835024f2cb7cfe3207210defdf279331b53",
-      "path": "code/ui/checkbox-headless/src/useCheckbox.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "bubbles={!hasConsumerStoppedPropagationRef.current} — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bad4ff78a08cb9f1deb3c2f44c085c22a0fc7ad0e7383876549b58a8b283a58f",
-      "path": "code/ui/checkbox-headless/src/useCheckbox.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "bubbles={!hasConsumerStoppedPropagationRef.current} — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "82226920afebbc0f40ba426b09b40bef252c9c9566456247a3d7d755d2a9b1cb",
       "path": "code/ui/collection/src/Collection.tsx",
       "rule": "react(refs)",
@@ -2473,38 +2449,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "efc294abb2b33a43ea2780c674fdb721e25a1606baf374fb79759a10f86780e3",
-      "path": "code/ui/radio-headless/src/useRadioGroup.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "onPress: composeEventHandlers(onPress, (event: GestureResponderEvent) => { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b77a35057533961541461eccb9486b6a4b1711285f13c0a65c44f018b0789dd0",
-      "path": "code/ui/radio-headless/src/useRadioGroup.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "() => { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ba801cc91b681c7cd79672f05c7643d018e147b2a5daa3342453dcf24f97c364",
-      "path": "code/ui/radio-headless/src/useRadioGroup.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "bubbles={!hasConsumerStoppedPropagationRef.current} — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ed69eded0deefdc12fe6dbd988f66e8e7fdd6d33352a4141f43d3ddcd5f95cbc",
-      "path": "code/ui/radio-headless/src/useRadioGroup.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "bubbles={!hasConsumerStoppedPropagationRef.current} — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "28bc70db5a343cdf490efa84295a000275697223fdce4a13af114890cab5055b",
       "path": "code/ui/scroll-view/src/WebScrollView.tsx",
       "rule": "react-hooks(exhaustive-deps)",
@@ -2878,62 +2822,6 @@
       "rule": "react(use-memo)",
       "owner": "thestral-ui",
       "reason": "[JSON.stringify(snapPointsProp), props.dismissOnSnapToBottom] — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "10d9764c4831ce5c4bf3605886434154118946f2258c96b9d98623ddf7b5b699",
-      "path": "code/ui/slider/src/SliderImpl.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "props.onResponderMove?.(event) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "28673c666739eba2d04524a4290792feb291eaec5ec43ae3a1db5a551b2073a7",
-      "path": "code/ui/slider/src/SliderImpl.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "props.onResponderGrant?.(event) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "94898613fca3917346bc6c029660bd6dd27df101e14e2b30be49715dc65764db",
-      "path": "code/ui/slider/src/SliderImpl.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "props.onResponderRelease?.(event) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f4449c581657f392e79a9973e8d068c1a07838a018d2e78a103b7f5374a3406d",
-      "path": "code/ui/switch-headless/src/useSwitch.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { control, checked, bubbles = true, ...inputProps } = props — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6ae13c3e12d9222afdee3d46090d1f63aebe5682e14218a573e7cf8e80d65cbf",
-      "path": "code/ui/switch-headless/src/useSwitch.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const [button, setButton] = React.useState<HTMLButtonElement | null>(null) — The web implementation wires form and label hooks. The native build follows its platform path.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "174b718236718dda98a362158402fbfc58f4e4fea2e8179d8efba38899da3ea6",
-      "path": "code/ui/switch-headless/src/useSwitch.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const labelId = useLabelContext(button) — The web implementation wires form and label hooks. The native build follows its platform path.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8a892f8140a05d06476fa3054944db596333d9001877dba65b12a7be1276669d",
-      "path": "code/ui/switch-headless/src/useSwitch.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const composedRefs = useComposedRefs<View>(ref, setButton as any) — The web implementation wires form and label hooks. The native build follows its platform path.",
       "expires": "2027-03-01"
     },
     {
