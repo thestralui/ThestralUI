@@ -3,6 +3,8 @@ import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { isIos } from '@thestralui/constants'
 import {
   splitStyleProps,
+  resolveSizing,
+  type ComponentSize,
   ControlInput,
   Text,
   useConfiguration,
@@ -41,6 +43,7 @@ type Content = {
   'aria-labelledby'?: string
   accessibilityLabelledBy?: string
   placeholder?: ReactNode
+  size?: string | boolean
   style?: unknown
   onLayout?: (event: unknown) => void
   textValue?: string
@@ -108,6 +111,7 @@ export function NativeSelectPicker({
   onChoose,
   id,
   dir,
+  size,
 }: NativeSelectPickerProps) {
   const messages = useMessages()
   const caption = useNativeControlLabel(id)
@@ -164,6 +168,7 @@ export function NativeSelectPicker({
         return
       }
       if (name === 'SelectTrigger') {
+        size = props.size ?? size
         label = accessibleName
         labelledBy = props['aria-labelledby'] ?? props.accessibilityLabelledBy
         onLayout = props.onLayout
@@ -243,6 +248,12 @@ export function NativeSelectPicker({
     })
   }
   read(children)
+  // Keep the native tap target at the default rung. Add the extra space
+  // requested by larger presets without clipping a multiline system title.
+  const rung = typeof size === 'string' && resolveSizing(size as ComponentSize)
+  const base = rung && resolveSizing(true)
+  const extra = rung && base ? Math.max(0, rung.height - base.height) : 0
+  if (extra) triggerStyle = [{ minHeight: (isIos ? 44 : 48) + extra }, triggerStyle]
   const referenced = useNativeControlLabel(
     labelledBy ? 'aria-labelledby:' + labelledBy : undefined
   )
@@ -273,7 +284,7 @@ export function NativeSelectPicker({
               flexDirection="row"
               alignItems="center"
               maxWidth="100%"
-              minHeight={48}
+              minHeight={48 + extra}
             >
               <ControlInput
                 component="Checkbox"

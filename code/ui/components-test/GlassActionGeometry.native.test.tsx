@@ -149,6 +149,20 @@ test('a spaced Material group keeps each outlined button’s native contour', as
   }
 })
 
+test('Android standalone glass actions use the requested symbol size without a variant', async () => {
+  mockGlassPlatform('android')
+  vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
+  const { tree, find } = await loadGlass(undefined, 'light', undefined, async () => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return <GlassButton title="Pin" systemImage="star.fill" systemImageSize={25} />
+  })
+  try {
+    expect(find('MaterialActionView')[0].props.configuration.systemImageSize).toBe(25)
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
+
 test('an extra large UIKit action uses a larger title without overriding explicit roles', async () => {
   mockGlassPlatform('ios')
   vi.stubGlobal('expo', { modules: { ThestralGlass: {} } })

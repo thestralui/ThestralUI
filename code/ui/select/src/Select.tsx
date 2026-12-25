@@ -691,6 +691,7 @@ function SelectInner(
     return (
       <NativeSelectPicker
         id={id}
+        size={sizeProp}
         dir={dir}
         selected={selectedValues}
         multiple={multiple}

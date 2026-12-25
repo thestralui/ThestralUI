@@ -1,0 +1,56 @@
+import { render } from '@testing-library/react-native'
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import {
+  createThestralUI,
+  defaultSizing,
+  ThestralUIProvider,
+  Text,
+} from '@thestralui/core'
+import { wrapChildrenInText } from '@thestralui/text'
+import { ListItem } from 'thestralui'
+import { expect, test } from 'vitest'
+
+const config = createThestralUI({
+  ...getDefaultThestralUIConfig('native'),
+  sizing: { ...defaultSizing, default: 'xl' },
+})
+const mount = (children: React.ReactNode) =>
+  render(<ThestralUIProvider config={config}>{children}</ThestralUIProvider>)
+const flat = (node: { props: Record<string, unknown> }) =>
+  Object.assign({}, ...[node.props.style].flat(Infinity))
+
+test('an unsized list item and its generated title use the configured default', () => {
+  const view = mount(
+    <>
+      <ListItem testID="automatic" title="Automatic" />
+      <ListItem testID="large" size="xl" title="Large" />
+      <ListItem testID="medium" size="md" title="Medium" />
+    </>
+  )
+  const padding = (name: string) => flat(view.getByTestId(name)).paddingStart
+  expect(padding('large')).toBeGreaterThan(padding('medium'))
+  expect(padding('automatic')).toBe(padding('large'))
+  expect(flat(view.getByText('Automatic')).fontSize).toBe(
+    flat(view.getByText('Large')).fontSize
+  )
+})
+
+test('standalone list item text parts honor a numeric font size', () => {
+  const view = mount(
+    <>
+      <ListItem.Title size={27}>Title</ListItem.Title>
+      <ListItem.Text size={26}>Text</ListItem.Text>
+      <ListItem.Subtitle size={25}>Subtitle</ListItem.Subtitle>
+    </>
+  )
+  expect(
+    ['Title', 'Text', 'Subtitle'].map((name) => flat(view.getByText(name)).fontSize)
+  ).toEqual([27, 26, 25])
+})
+
+test('empty translated text creates no flex item and keeps zero as text', () => {
+  const wrapped = wrapChildrenInText(Text, { children: ['', <>{''}</>, 0] })
+  const view = mount(<>{wrapped}</>)
+  expect(view.UNSAFE_root.findAll((node) => String(node.type) === 'Text')).toHaveLength(1)
+  expect(view.getByText('0')).toBeTruthy()
+})

@@ -6,6 +6,7 @@ export type NativeSelectPickerProps = {
     multiple: boolean;
     onChoose: (choice: string) => void;
     id?: string;
+    size?: string | boolean;
     dir?: SelectDirection;
 };
 export declare function NativeSelectPicker(_props: NativeSelectPickerProps): null;

@@ -124,7 +124,7 @@ const SystemButton = styled(
             title: props.title,
             buttonVariant,
             controlSize: props.buttonVariant ? props.controlSize : undefined,
-            systemImageSize: props.buttonVariant ? props.systemImageSize : undefined,
+            systemImageSize: props.systemImageSize,
             systemImage: props.systemImage ?? (leading || undefined),
             leadingSystemImage: props.filterChip ? props.leadingSystemImage : undefined,
             imagePlacement:

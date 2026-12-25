@@ -85,6 +85,24 @@ test('native sheets report unsupported inline and background scrolling requests'
   expect(warn.mock.calls.flat().join(' ')).toMatch(/modal.*disableRemoveScroll/)
 })
 
+test('a styled sheet clips custom content to its top corners', async () => {
+  const { Sheet: StyledSheet } = await import('thestralui')
+  await mount(
+    <StyledSheet open modal={false}>
+      <StyledSheet.Background testID="paint" />
+      <StyledSheet.Container testID="body">
+        <View backgroundColor="#ffffff" />
+      </StyledSheet.Container>
+    </StyledSheet>
+  )
+  expect(style('paint').borderTopLeftRadius).toBeGreaterThan(0)
+  expect(style('body')).toMatchObject({
+    overflow: 'hidden',
+    borderTopLeftRadius: style('paint').borderTopLeftRadius,
+    borderTopRightRadius: style('paint').borderTopRightRadius,
+  })
+})
+
 test('a partial detent bounds the accessible body and restores the full frame on expansion', async () => {
   const scene = (position: number) => (
     <Sheet open modal={false} snapPoints={[80, 30]} position={position}>

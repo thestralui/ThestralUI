@@ -341,3 +341,11 @@ test('a square card does not crop the elevation of its child card', async () => 
   )
   expect(flat(host(root, 'outer')).overflow ?? 'visible').toBe('visible')
 })
+
+test('a spinner centers its glyph in a tall frame unless the caller overrides it', async () => {
+  expect(flat((await spinner({ height: 120 })).frame).justifyContent).toBe('center')
+  expect(
+    flat((await spinner({ height: 120, justifyContent: 'flex-end' })).frame)
+      .justifyContent
+  ).toBe('flex-end')
+})

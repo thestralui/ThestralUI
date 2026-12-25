@@ -91,7 +91,18 @@ export const PopperContextFast = createStyledContext<PopperContextValue>(
   'Popper__'
 )
 
-export const PopperPositionContext = createStyledContext
+// The original export was callable. Keep those factory overloads on a
+// separate function so the shared context creator stays untouched.
+export const PopperPositionContext: typeof createStyledContext &
+  Pick<
+    typeof PopperContextFast,
+    'context' | 'Provider' | 'Consumer' | 'useStyledContext'
+  > = Object.assign(createStyledContext.bind(null), {
+  context: PopperContextFast.context,
+  Provider: PopperContextFast.Provider,
+  Consumer: PopperContextFast.Consumer,
+  useStyledContext: PopperContextFast.useStyledContext,
+})
 
 export const { useStyledContext: usePopperContext, Provider: PopperProviderFast } =
   PopperContextFast

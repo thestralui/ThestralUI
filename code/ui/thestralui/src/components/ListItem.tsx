@@ -48,6 +48,7 @@ const getListItemFrameSize = styled.dynamic<ListItemSize>((val, env) => {
 })
 
 const getListItemTextSize = styled.dynamic<ListItemSize>((val, env) => {
+  if (typeof val === 'number') return { fontSize: val, lineHeight: 'normal' }
   const sizing = resolveSizing(val, env)
   if (!sizing) return
   return {
@@ -59,6 +60,7 @@ const getListItemTextSize = styled.dynamic<ListItemSize>((val, env) => {
 // the subtitle sits one step below the title: the previous rung's font key,
 // or the rung's own at the bottom of the ladder
 const getListItemSubtitleSize = styled.dynamic<ListItemSize>((val, env) => {
+  if (typeof val === 'number') return { fontSize: val, lineHeight: 'normal' }
   const sizing = resolveSizing(val, env)
   if (!sizing) return
   const names = Object.keys(env.sizing.sizes)
@@ -112,7 +114,7 @@ export const ListItemFrame = styled(ListItemBehaviorFrame, {
     },
   } as const,
   defaultVariants: {
-    size: 'md',
+    size: true,
   },
 }).resolve((props) => {
   if (props.role === 'presentation' || props.role === 'none') return
@@ -134,7 +136,7 @@ export const ListItemText = styled(ListItemBehaviorText, {
     size: getListItemTextSize,
   } as const,
   defaultVariants: {
-    size: 'md',
+    size: true,
   },
 })
 
@@ -145,7 +147,7 @@ export const ListItemTitle = styled(ListItemBehaviorTitle, {
     size: getListItemTextSize,
   } as const,
   defaultVariants: {
-    size: 'md',
+    size: true,
   },
 })
 
@@ -156,7 +158,7 @@ export const ListItemSubtitle = styled(ListItemBehaviorSubtitle, {
     size: getListItemSubtitleSize,
   } as const,
   defaultVariants: {
-    size: 'md',
+    size: true,
   },
 })
 
@@ -183,7 +185,7 @@ const ListItemComponent = createStyledHOC(
     // the `icon` prop is themed here, before the frame renders, so the skin
     // resolves its px up front instead of reading them back off the context
     const contextSize = ListItemContext.useStyledContext()?.size
-    const size = useControlSize(props.size ?? contextSize)
+    const size = useControlSize(props.size ?? contextSize ?? true)
     const scaleIcon = props.scaleIcon ?? 1
     const iconSize = listItemIconPx(props.iconSize ?? size, scaleIcon)
     const { props: listItemProps, nativeProps } = useListItem(

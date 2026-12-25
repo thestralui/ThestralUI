@@ -174,3 +174,56 @@ test('a stable virtual ref follows point replacements without acquiring the real
     await act(async () => tree?.unmount())
   }
 })
+
+test('position context exposes live coordinates and handles a resized content frame', async () => {
+  const { PopperPositionContext } = await import('@thestralui/popper')
+  const observed = vi.fn()
+  function ObservePosition() {
+    const position = PopperPositionContext.useStyledContext()
+    useLayoutEffect(() => {
+      observed(position.x, position.y)
+    }, [position.x, position.y])
+    return null
+  }
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  const update = vi.fn()
+  const refs = { floating: { current: null }, setFloating: vi.fn() }
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <PopperProviderFast
+            open
+            hasFloating
+            refs={refs as never}
+            update={update}
+            x={22}
+            y={40}
+          >
+            <ObservePosition />
+            <PopperContent testID="dynamic" />
+          </PopperProviderFast>
+        </ThestralUIProvider>
+      )
+    })
+    const panel = tree.root.find(
+      (n) => typeof n.type === 'string' && n.props.testID === 'dynamic'
+    )
+    let frame = panel.parent
+    while (frame && typeof frame.type !== 'string') frame = frame.parent
+    update.mockClear()
+    for (const height of [30, 60, 60]) {
+      await act(async () =>
+        frame!.props.onLayout({ nativeEvent: { layout: { width: 120, height } } })
+      )
+    }
+    expect(update).toHaveBeenCalledTimes(2)
+    expect(observed).toHaveBeenLastCalledWith(22, 40)
+    const separate = PopperPositionContext({ x: 8 })
+    expect(separate.props).toEqual({ x: 8 })
+    expect(separate.context).not.toBe(PopperPositionContext.context)
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})

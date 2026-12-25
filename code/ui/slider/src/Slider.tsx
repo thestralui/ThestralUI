@@ -822,7 +822,7 @@ const SliderComponent = createRefComponent(
     // authored bounds for rendering and continuous gesture coordinates.
     const decimalCount = Math.max(getDecimalCount(min), getDecimalCount(step))
     const lastTick =
-      !isWeb && (isAndroid || platform) && max > min && step > 0
+      max > min && step > 0
         ? Math.min(
             max,
             roundValue(snapValueToStep(max, min, step, 'floor'), decimalCount)

@@ -48,4 +48,3 @@ Inherits [thestralui:View](base-view.generated.md).
 | `gap?` | `number \| undefined` |
 | `minColumnWidth?` | `number \| undefined` |
 | `rel?` | `string \| undefined` |
-| Excluded inherited properties | `ref` |

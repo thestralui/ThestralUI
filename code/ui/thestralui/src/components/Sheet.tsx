@@ -87,6 +87,9 @@ export const SheetOverlay = styled(SheetBehavior.Overlay, {
 
 export const SheetContainer = styled(SheetBehavior.Container, {
   displayName: 'SheetContainer',
+  borderTopLeftRadius: '6',
+  borderTopRightRadius: '6',
+  overflow: 'hidden',
   // no padding on the Container: the keyboard-avoidance measures this frame, and
   // in snapPointsMode="fit" any vertical padding here inflates the frame beyond
   // the preserved fit height, so the keyboard lift is off by exactly the padding

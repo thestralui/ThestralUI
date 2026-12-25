@@ -1,9 +1,10 @@
 import { createStyledHOC, Text, styled, useConfiguration, isWeb } from '@thestralui/core'
 
-// The containing box determines the available width. The web text run
-// provides an intrinsic contribution when the parent itself is auto-sized.
+// Keep the measurement span aligned to its container without reserving
+// another gap between visible flex children.
 const FlexMeasure = styled(Text, {
   'aria-hidden': true,
+  position: 'absolute',
   opacity: 0,
   lineHeight: 0,
   height: 0,

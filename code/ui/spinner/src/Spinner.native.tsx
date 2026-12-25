@@ -70,6 +70,8 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   return (
     <YStack
       ref={ref}
+      justifyContent="center"
+      alignItems="center"
       accessible={
         !!(
           stackProps.accessibilityLabel ??

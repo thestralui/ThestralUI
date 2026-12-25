@@ -245,3 +245,23 @@ test('a disabled iOS thumb remains an accessible, dimmed adjustable', () => {
     'aria-valuenow': 12,
   })
 })
+
+test('a drawn slider never emits a partial final interval', () => {
+  const change = vi.fn()
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Slider min={0} step={3} max={10} defaultValue={[6]} onValueChange={change}>
+        <Slider.Thumb testID="step" />
+      </Slider>
+    </ThestralUIProvider>
+  )
+  const next = () =>
+    act(() =>
+      page
+        .getByTestId('step')
+        .props.onAccessibilityAction({ nativeEvent: { actionName: 'increment' } })
+    )
+  next()
+  next()
+  expect(change.mock.calls).toEqual([[[9]]])
+})

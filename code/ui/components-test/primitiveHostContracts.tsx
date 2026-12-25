@@ -857,3 +857,21 @@ if (!android) {
     ).toHaveLength(1)
   })
 }
+
+if (android) {
+  test('Android inline artwork and spacing reach the text editor', async () => {
+    const root = await mount(
+      <>
+        <Input native inlineImageLeft="search_icon" inlineImagePadding={13} />
+        <Input native />
+      </>
+    )
+    const editors = root.findAllByType('TextInput' as never)
+    expect(editors).toHaveLength(1)
+    expect(editors[0].props.inlineImageLeft).toBe('search_icon')
+    expect(editors[0].props.inlineImagePadding).toBe(13)
+    expect(
+      root.findAllByType((android ? 'MaterialTextFieldView' : input) as never)
+    ).toHaveLength(1)
+  })
+}

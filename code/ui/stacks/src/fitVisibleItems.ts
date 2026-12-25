@@ -2,6 +2,12 @@ function measured(value: number | undefined): value is number {
   return !!value && value > 0 && Number.isFinite(value)
 }
 
+// Decimal layout values can land one representable number either side of
+// an exact fit. Account for arithmetic roundoff in the units of the row.
+function overflows(required: number, available: number) {
+  return required - available > Number.EPSILON * required
+}
+
 /**
  * Fit whole cells at the reading edge without shrinking any target or changing
  * scroll behavior. Add `extra` to each of the first `count` natural sizes.
@@ -18,7 +24,8 @@ export function fitVisibleItems(
 
   if (typeof minimum === 'number') {
     if (!measured(minimum)) return empty
-    const count = Math.floor((viewport + gap) / (minimum + gap))
+    const quotient = (viewport + gap) / (minimum + gap)
+    const count = Math.floor(quotient + Number.EPSILON * quotient)
     return count > 0
       ? { count, extra: Math.max(0, (viewport - (count - 1) * gap) / count - minimum) }
       : empty
@@ -29,8 +36,8 @@ export function fitVisibleItems(
     const size = minimum[index]
     if (!measured(size)) return empty
     const next = used + (index ? gap : 0) + size
-    if (next > viewport) {
-      return index ? { count: index, extra: (viewport - used) / index } : empty
+    if (overflows(next, viewport)) {
+      return index ? { count: index, extra: Math.max(0, viewport - used) / index } : empty
     }
     used = next
   }
@@ -48,7 +55,7 @@ export function fitItemEdge(
   gap: number,
   edge: 'start' | 'end'
 ): number {
-  if (!sizes.every(measured)) return 0
+  if (gap < 0 || !sizes.every(measured)) return 0
   const { count, extra } = fitVisibleItems(
     viewport,
     edge === 'start' ? sizes : sizes.slice().reverse(),
@@ -87,8 +94,8 @@ export function fitTabPages(
     Array.from(minimum).every(
       (size, index) =>
         measured(size) &&
-        size <= available &&
-        (!index || (minimum[index - 1] ?? 0) + gap + size > available)
+        !overflows(size, available) &&
+        (!index || overflows((minimum[index - 1] ?? 0) + gap + size, available))
     )
   ) {
     const extra = ((gap * pixelRatio) % 1) / pixelRatio
@@ -107,7 +114,7 @@ export function fitTabPages(
   let used = 0
   let offset = 0
   const finish = () => {
-    const extra = (available - used) / (cells.length - first)
+    const extra = Math.max(0, available - used) / (cells.length - first)
     for (let i = first; i < cells.length; i++) {
       cells[i].width += extra
       cells[i].offset = offset
@@ -117,8 +124,8 @@ export function fitTabPages(
     offset += offset === 0 ? viewport : viewport - gap
   }
   for (const size of minimum) {
-    if (!measured(size) || size > available) return
-    if (used && used + gap + size > available) finish()
+    if (!measured(size) || overflows(size, available)) return
+    if (used && overflows(used + gap + size, available)) finish()
     cells.push({ width: size, offset })
     used += (used ? gap : 0) + size
   }
@@ -127,7 +134,7 @@ export function fitTabPages(
   // A short last label should not span a tablet by itself.
   for (let i = first - 1; i >= 0; i--) {
     const advance = cells[i].width + gap
-    if (used + advance > available) break
+    if (overflows(used + advance, available)) break
     used += advance
     offset -= advance
   }

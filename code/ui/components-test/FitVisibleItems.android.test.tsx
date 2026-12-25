@@ -130,3 +130,18 @@ test('fractional Android separators keep adjacent full-page tabs outside the vis
   const mixed = [96, 96, 92, 92]
   expect(fitTabPages(300, mixed, gap, density)).toEqual(fitTabPages(300, mixed, gap))
 })
+
+test('an exactly fitting row of decimal measurements needs no second tab page', () => {
+  expect(fitTabPages(0.3, [0.1, 0.2], 0)).toBeUndefined()
+  expect(fitTabPages(0.299, [0.1, 0.2], 0)).toHaveLength(2)
+})
+
+test('both repeated and individually measured decimal sizes fit at the boundary', () => {
+  expect(fitVisibleItems(0.3, 0.1)).toEqual({ count: 3, extra: 0 })
+  expect(fitVisibleItems(0.3, [0.1, 0.1, 0.1, 0.1])).toEqual({ count: 3, extra: 0 })
+  expect(fitVisibleItems(0.299, 0.1).count).toBe(2)
+})
+
+test('a rejected negative gap cannot add space to a measured edge', () => {
+  expect(fitItemEdge(320, [100, 101], -4, 'start')).toBe(0)
+})
