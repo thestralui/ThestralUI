@@ -25,8 +25,7 @@ test('an exiting native subtree cannot receive input or screen reader focus', as
             transition="200ms"
             testID="region"
             opacity="1 exit:0"
-            focusable
-            accessible
+            {...{ focusable: true, accessible: true }}
           >
             <View />
           </View>

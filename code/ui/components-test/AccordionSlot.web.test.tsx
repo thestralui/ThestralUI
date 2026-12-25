@@ -1,5 +1,9 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import {
+  ThestralUIProvider,
+  createThestralUI,
+  type ThestralUIElement,
+} from '@thestralui/core'
 import { Accordion } from '@thestralui/accordion'
 import { createRef } from 'react'
 import { render } from '@testing-library/react'
@@ -8,7 +12,7 @@ import { expect, test } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig())
 
 test('a slotted panel retains its ref, region and label connection', () => {
-  const ref = createRef<HTMLElement>()
+  const ref = createRef<ThestralUIElement>()
   const page = render(
     <ThestralUIProvider config={config}>
       <Accordion type="single" defaultValue="section">

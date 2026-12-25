@@ -44,8 +44,22 @@ test('an interrupted exit waits for the replacement style animation', async () =
       props: { transition: 'quick' },
       style: { opacity },
       componentState: { unmounted: false },
-      presence: [false, complete],
-      stateRef: { current: {} },
+      presence: [
+        false,
+        complete,
+        {
+          id: 'frame',
+          isPresent: false,
+          initial: false,
+          register: () => () => {},
+          onExitComplete: complete,
+        },
+      ],
+      staticConfig: {},
+      styleProps: { isAnimated: true },
+      theme: {},
+      themeName: 'light',
+      stateRef: { current: { startedUnhydrated: false } },
     } as Parameters<NonNullable<typeof useAnimations>>[0])
     return null
   }
