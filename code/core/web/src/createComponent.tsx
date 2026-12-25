@@ -1937,7 +1937,9 @@ export function createComponent<
     // Track tap and hold independently. Either action can disappear or
     // become available while the other keeps the same responder attached.
     const androidPressActions = !isWeb ? (onPress ? 1 : 0) | (onLongPress ? 2 : 0) : 0
-    const androidPressTarget = androidPressActions ? viewProps.testID : undefined
+    const androidPressTarget = androidPressActions
+      ? JSON.stringify([viewProps.testID, props.id])
+      : undefined
     const androidNativeID = !isWeb && pressAction ? viewProps.nativeID : undefined
     const hasRealPressEvents = Boolean(pressAction || onPressOut || onPressIn)
     const needsPressState = Boolean(hasDynamicGroupChildren || runtimePressStyle)
@@ -2228,6 +2230,24 @@ export function createComponent<
         delayPressOut: viewProps.delayPressOut,
         minPressDuration: 0,
       })
+    }
+
+    if (disabled && !isExiting) {
+      // Disabling activation must not swallow passive focus and hover events.
+      if (onFocus) viewProps.onFocus = onFocus
+      if (onBlur) viewProps.onBlur = onBlur
+      const enter = onMouseEnter ?? props.onMouseEnter
+      const leave = onMouseLeave ?? props.onMouseLeave
+      if (onHoverIn || enter)
+        viewProps.onMouseEnter = (event: React.MouseEvent<HTMLDivElement>) => {
+          onHoverIn?.(event)
+          enter?.(event)
+        }
+      if (onHoverOut || leave)
+        viewProps.onMouseLeave = (event: React.MouseEvent<HTMLDivElement>) => {
+          onHoverOut?.(event)
+          leave?.(event)
+        }
     }
 
     if (process.env.THESTRALUI_TARGET === 'web' && events) {

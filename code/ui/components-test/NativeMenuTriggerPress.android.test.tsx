@@ -499,3 +499,46 @@ describe('press handlers inside an android native menu trigger (#4241)', () => {
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 })
+
+test('menu observers preserve down and release coordinates in native press callbacks', async () => {
+  const handlers: Record<string, (...args: any[]) => void> = {}
+  setGestureHandler({
+    enabled: true,
+    GestureDetector: ({ children }: any) => children,
+    Gesture: { Manual: () => createManualStub(handlers) },
+  })
+  const start = vi.fn(),
+    press = vi.fn(),
+    end = vi.fn()
+  let tree!: TestRenderer.ReactTestRenderer
+  await act(async () => {
+    tree = TestRenderer.create(
+      <ThestralUIProvider config={conf}>
+        <NativeMenuContext.Provider value>
+          <View onPressIn={start} onPress={press} onPressOut={end} />
+        </NativeMenuContext.Provider>
+      </ThestralUIProvider>
+    )
+  })
+  try {
+    const sample = (x: number) => [{ id: 3, absoluteX: x + 10, absoluteY: 50, x, y: 4 }]
+    await act(async () => {
+      handlers.onTouchesDown({ numberOfTouches: 1, changedTouches: sample(6) })
+      handlers.onTouchesUp({ numberOfTouches: 0, changedTouches: sample(8) })
+    })
+    expect(start.mock.calls[0][0].nativeEvent).toMatchObject({
+      pageX: 16,
+      pageY: 50,
+      locationX: 6,
+      locationY: 4,
+      identifier: 3,
+    })
+    for (const callback of [press, end])
+      expect(callback.mock.calls[0][0].nativeEvent).toMatchObject({
+        pageX: 18,
+        locationX: 8,
+      })
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
