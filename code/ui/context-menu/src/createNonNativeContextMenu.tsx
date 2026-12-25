@@ -260,12 +260,30 @@ export function createNonNativeContextMenu() {
         if (isWeb && (event instanceof MouseEvent || event instanceof PointerEvent)) {
           pointRef.current = { x: event.clientX, y: event.clientY }
         } else {
-          pointRef.current = {
-            x: (event as any).nativeEvent.pageX,
-            y: (event as any).nativeEvent.pageY,
-            locationX: (event as any).nativeEvent.locationX,
-            locationY: (event as any).nativeEvent.locationY,
+          const touch = event.nativeEvent as MouseEvent &
+            Pick<Point, 'locationX' | 'locationY'>
+          const point = {
+            x: touch.pageX,
+            y: touch.pageY,
+            locationX: touch.locationX,
+            locationY: touch.locationY,
           }
+          // Native locationX/Y are relative to the deepest touched child.
+          // Capture the offset in the trigger's coordinate system before it moves.
+          if (!isWeb && event.target && event.target !== event.currentTarget) {
+            context.triggerRef.current?.measure?.((_x, _y, width, height, left, top) => {
+              if (
+                width > 0 &&
+                height > 0 &&
+                Number.isFinite(left) &&
+                Number.isFinite(top)
+              ) {
+                point.locationX = point.x - left
+                point.locationY = point.y - top
+              }
+            })
+          }
+          pointRef.current = point
         }
         const openChangeEvent = createOpenChangeEvent()
         context.onOpenChange(true, openChangeEvent)
