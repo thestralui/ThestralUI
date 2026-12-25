@@ -8,7 +8,6 @@ import type {
   UseAnimatedNumbersStyle,
 } from '@thestralui/web'
 import React from 'react'
-import { batchUpdates } from './batchUpdates'
 
 /**
  * The optional animated-number leaf.
@@ -40,10 +39,9 @@ type CSSAnimatedNumber = UniversalAnimatedNumber<CSSAnimatedNumberInstance>
 
 function notifyAnimatedNumber(instance: CSSAnimatedNumberInstance, value: number) {
   instance.current = value
-  if (instance.listeners.size === 0) return
-  batchUpdates(() => {
-    for (const listener of instance.listeners) listener(value)
-  })
+  // React 19 batches these updates automatically. Keep this optional entry
+  // independent of both renderers and the rest of the animation driver.
+  for (const listener of instance.listeners) listener(value)
 }
 
 // Claim the transition host only for a committed style. Other styles follow live values.
