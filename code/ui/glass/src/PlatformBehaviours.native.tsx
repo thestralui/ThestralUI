@@ -221,7 +221,10 @@ export function useUndoHistory() {
   return useHistory(nativeHistory)
 }
 
-export function usePullToRefresh(reload?: () => Promise<void>) {
+export function usePullToRefresh(
+  reload?: () => Promise<void>,
+  onRefreshError?: (error: unknown) => void
+) {
   const running = useRef(false)
   const [refreshing, update] = useState(false)
   if (!reload) return undefined
@@ -235,7 +238,7 @@ export function usePullToRefresh(reload?: () => Promise<void>) {
         try {
           await reload()
         } catch (error) {
-          console.error('[ThestralUI] PullToRefresh failed', error)
+          onRefreshError?.(error)
         } finally {
           running.current = false
           update(false)

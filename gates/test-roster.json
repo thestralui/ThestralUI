@@ -13274,6 +13274,9 @@
         "styled Select reads nested groups and disabled items, accepts native edits and constrains the picker to 160",
         "the native primitive contracts ran in the iOS compatibility startup configuration"
       ],
+      "code/ui/components-test/PullToRefresh.native.test.tsx": [
+        "a failed refresh reports only to the app, clears the busy state and allows retry"
+      ],
       "code/ui/components-test/RadioGroup.web.test.tsx": [
         "RadioGroup indicator > does not forward theme interaction props to the DOM",
         "a quick RTL arrow press checks the newly focused radio in the form",

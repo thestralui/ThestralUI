@@ -567,7 +567,7 @@ const DialogContent = createStyledHOC(
         ? systemOwnedContentProps.filter((key) => props[key] != null).join(', ')
         : ''
     React.useEffect(() => {
-      if (ignored)
+      if (process.env.NODE_ENV !== 'production' && ignored)
         console.warn(
           `[ThestralUI] Dialog.Content ignores ${ignored} in a native presentation. Use cancelable and onOpenChange for dismissal, or omit native for custom focus, window shape and transitions.`
         )
