@@ -317,14 +317,17 @@ const RadioGroupItem = createStyledHOC(
       )
       if (control) {
         const index = positions?.items.get(value)
-        return positions && index != null
-          ? React.cloneElement(control, {
-              accentColor: positions.accentColor,
-              radioGroupID: positions.id,
-              radioIndex: index,
-              radioCount: positions.items.size,
-            })
-          : control
+        if (!positions) return control
+        // A child component can render an item absent from the static list.
+        // It still belongs to this group and inherits the same mark color.
+        return React.cloneElement(control, {
+          ...(!isWeb && { accentColor: positions.accentColor }),
+          ...(index != null && {
+            radioGroupID: positions.id,
+            radioIndex: index,
+            radioCount: positions.items.size,
+          }),
+        })
       }
     }
     const mobile = !isWeb && native

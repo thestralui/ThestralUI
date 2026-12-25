@@ -38,3 +38,20 @@ test.each([0, 8])('selected accent crosses the bridge and clears, gap %s', (gap)
   page.rerender(scene())
   for (const host of hosts()) expect(host.props.configuration.accentColor).toBeUndefined()
 })
+
+test('an item rendered by a child component inherits the group accent even without a static position', () => {
+  function Choice() {
+    return <RadioGroup.Item value="a" />
+  }
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <RadioGroup native value="a" accentColor="#df2222">
+        <Choice />
+      </RadioGroup>
+    </ThestralUIProvider>
+  )
+  const host = page.UNSAFE_root.findByType(
+    (android ? 'MaterialInputView' : 'SystemInputView') as never
+  )
+  expect(host.props.configuration.accentColor).toBe(android ? 0xffdf2222 | 0 : 0xffdf2222)
+})
