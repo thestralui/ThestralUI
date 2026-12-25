@@ -4,7 +4,6 @@ import React from 'react'
 import { nativeControlView } from '@thestralui/native'
 import {
   TextInput,
-  useColorScheme,
   useWindowDimensions,
   StyleSheet,
   type TextInputProps as RNTextInputProps,
@@ -12,6 +11,7 @@ import {
 import type { TextInputInstance } from '@thestralui/react-native-types'
 import {
   useConfiguration,
+  useThemeScheme,
   getNativeCapabilities,
   resolveControl,
   shouldRenderNativePlatform,
@@ -516,7 +516,7 @@ function SystemEditor({
   fontScale: number
   label?: string
 }) {
-  const scheme = useColorScheme()
+  const scheme = useThemeScheme()
   const binding = React.useId()
   const mounted = React.useRef(false)
   React.useLayoutEffect(() => {
@@ -572,7 +572,7 @@ function SystemEditor({
             props.importantForAutofill === 'noExcludeDescendants')
             ? 'off'
             : props.autoComplete,
-        ...(android && { dark: scheme === 'dark' }),
+        ...(android ? { dark: scheme === 'dark' } : { scheme }),
       }}
       onInputChange={({
         nativeEvent,

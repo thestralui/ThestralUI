@@ -70,6 +70,13 @@ test('a multiline editor resolves flat geometry and line height', async () => {
   expect(flat(input)).toMatchObject({ width: 120, height: 80 })
 })
 
+test('the decorated field follows the provider scheme', async () => {
+  const props = await editor()
+  expect(android ? props.configuration.dark : props.configuration.scheme).toBe(
+    android ? true : 'dark'
+  )
+})
+
 test('native onLayout reaches the application', async () => {
   const onLayout = vi.fn()
   const props = await editor({ onLayout })
