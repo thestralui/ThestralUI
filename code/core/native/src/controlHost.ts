@@ -6,3 +6,7 @@ export function controlHost<Props = any>(
 ): ComponentType<Props> | null {
   return null
 }
+
+export function selectTriggerHost<Props = any>(): ComponentType<Props> | null {
+  return null
+}

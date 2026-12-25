@@ -16,6 +16,7 @@ public final class ThestralGlassModule: Module {
     }.runOnQueue(.main)
 
     View(SystemMaterialGroupView.self) {}
+    View(SelectTriggerView.self) {}
     View(TooltipView.self) {
       Prop("text") { (view, text: String?) in view.text = text ?? "" }
     }
@@ -209,6 +210,16 @@ final class TooltipView: ExpoView, UIGestureRecognizerDelegate {
   private func dismiss() {
     callout?.removeFromSuperview()
     callout = nil
+  }
+}
+
+// Fabric maps the public combobox role to an empty trait set. Keep its
+// label, value, disabled and selected state, and expose the same node to
+// the VoiceOver Buttons rotor after every Fabric accessibility update.
+final class SelectTriggerView: ExpoView {
+  override var accessibilityTraits: UIAccessibilityTraits {
+    get { super.accessibilityTraits.union(.button) }
+    set { super.accessibilityTraits = newValue.union(.button) }
   }
 }
 

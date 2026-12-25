@@ -1,3 +1,5 @@
+import { isIos } from '@thestralui/constants'
+import { nativeControlView } from '@thestralui/native'
 import { registerFocusable } from '@thestralui/focusable'
 import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { useComposedRefs } from '@thestralui/compose-refs'
@@ -5,6 +7,7 @@ import {
   createChangeEventDetails,
   createStyledHOC,
   useConfiguration,
+  useMessages,
   styled,
   Text,
   View,
@@ -16,8 +19,41 @@ import * as React from 'react'
 
 import { useSelectContext, useSelectItemParentContext } from './context'
 import { isWeb } from './constants'
+import { getSelectLabelText, type SelectItemRegistry } from './selectionController'
 import { useSelectFocusReturn } from './useSelectFocusReturn'
 import type { SelectOpenChangeDetails, SelectScopedProps } from './types'
+
+const SelectHost = !isWeb && isIos ? nativeControlView('Select') : null
+
+// A named trigger needs a separate value. Watch the same item registry
+// as Select.Value so a label that mounts later replaces its raw value.
+function VoiceOverTrigger({
+  registry,
+  selection,
+  ...props
+}: {
+  registry: SelectItemRegistry
+  selection: readonly string[]
+}) {
+  const messages = useMessages()
+  const text = React.useSyncExternalStore(registry.subscribe, () =>
+    selection
+      .map((value) => {
+        const item = registry.getItem(value)
+        return item?.textValue || getSelectLabelText(item?.label) || value
+      })
+      .join(messages['select.valueSeparator'])
+  )
+  return (
+    SelectHost && (
+      <SelectHost
+        selectTrigger
+        {...(text && { accessibilityValue: { text } })}
+        {...props}
+      />
+    )
+  )
+}
 
 const TRIGGER_NAME = 'SelectTrigger'
 export const SelectTriggerFrame = styled(View, {
@@ -181,7 +217,16 @@ export const SelectTrigger = createStyledHOC(
             accessibilityRole: 'button' as const,
             accessibilityState: { expanded: context.open, disabled },
           })}
-        render="button"
+        render={
+          SelectHost && !triggerProps.asChild ? (
+            <VoiceOverTrigger
+              registry={itemParentContext.registry}
+              selection={context.selectedValues}
+            />
+          ) : (
+            'button'
+          )
+        }
         type="button"
         tabIndex={isWeb && disabled ? -1 : undefined}
         id={itemParentContext.id}

@@ -5,6 +5,20 @@ import XCTest
 #endif
 
 final class GlassActionBridgeTests: XCTestCase {
+  @MainActor func testSelectTriggerSurvivesFabricRoleAndStateWritesInTheButtonsRotor() {
+    let trigger = SelectTriggerView(appContext: nil)
+    trigger.isAccessibilityElement = true
+    trigger.accessibilityLabel = "City"
+    trigger.accessibilityValue = "Berlin"
+    for traits: UIAccessibilityTraits in [[], .notEnabled, .selected, []] {
+      trigger.accessibilityTraits = traits
+      XCTAssertEqual(trigger.accessibilityTraits, traits.union(.button))
+      XCTAssertTrue(trigger.isAccessibilityElement)
+      XCTAssertEqual(trigger.accessibilityLabel, "City")
+      XCTAssertEqual(trigger.accessibilityValue, "Berlin")
+    }
+  }
+
   @MainActor func testMaterialMasksOnlyTheEffectAndRefitsPhysicalCorners() throws {
     let host = SystemMaterialView(appContext: nil)
     let badge = UIView(frame: CGRect(x: -5, y: -5, width: 10, height: 10))

@@ -14,6 +14,19 @@ const hosts = new Map<string, HostResolution>()
 export function controlHost<Props = any>(
   name: NativeControl
 ): ComponentType<Props> | null {
+  return registeredHost<Props>(name)
+}
+
+// The drawn trigger and the system picker share Select's registration,
+// but only its trigger needs to preserve Fabric's button trait.
+export function selectTriggerHost<Props = any>(): ComponentType<Props> | null {
+  return registeredHost<Props>('Select', 'SelectTriggerView')
+}
+
+function registeredHost<Props>(
+  name: NativeControl,
+  companion?: 'SelectTriggerView'
+): ComponentType<Props> | null {
   // The compiler evaluates styled exports in Node, where there is no native
   // runtime. This is never a render path and must not populate the host cache.
   if (process.env.IS_STATIC === 'is_static') return null
@@ -23,7 +36,7 @@ export function controlHost<Props = any>(
     nativeControlFailure(name, 'No native view is registered for this control.')
     return null
   }
-  const view = entry.view
+  const view = companion ?? entry.view
   const key = entry.module + '.' + view
   const cached = hosts.get(key)
   let result = cached
