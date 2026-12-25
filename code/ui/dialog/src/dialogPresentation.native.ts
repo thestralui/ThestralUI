@@ -21,7 +21,7 @@ const title = isAndroid ? headlineSmall : body
 function iosTitle() {
   // The static evaluation host has no UIKit colour resolver.
   const { PlatformColor } = require('react-native') as typeof import('react-native')
-  return { textAlign: 'center' as const, color: PlatformColor('labelColor') }
+  return { textAlign: 'center' as const, color: PlatformColor?.('labelColor') ?? 'color' }
 }
 
 export const dialogTitleStyle = {
