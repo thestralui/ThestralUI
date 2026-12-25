@@ -18,6 +18,7 @@ import type {
   ViewProps,
 } from '@thestralui/core'
 import {
+  createChangeEventDetails,
   createStyledHOC,
   createStyledContext,
   createRefComponent,
@@ -219,6 +220,17 @@ export const DialogPortalFrame = styled(YStack, {
 
 const needsRepropagation = !isWeb && needsPortalRepropagation()
 
+// Android Modal routes Back through its window. A portaled dialog must
+// deliver that request to the same cancelable callback as Dismissable.
+const escapeHandlers = new WeakMap<
+  DialogContextValue['contentRef'],
+  NonNullable<DismissableProps['onEscapeKeyDown']>
+>()
+function requestEscape(content: DialogContextValue['contentRef'], dismiss: () => void) {
+  const event = createChangeEventDetails<'escape-key', React.KeyboardEvent>('escape-key')
+  escapeHandlers.get(content)?.(event)
+  if (!event.isCanceled) dismiss()
+}
 const DialogPortalItem = ({
   context,
   children,
@@ -253,7 +265,8 @@ const DialogPortalItem = ({
       accessibilityViewIsModal={!!context.open && context.modal}
       accessibilityElementsHidden={!context.open}
       onRequestClose={() => {
-        if (context.cancelable !== false) context.onOpenChange(false)
+        if (context.cancelable !== false)
+          requestEscape(context.contentRef, () => context.onOpenChange(false))
       }}
     >
       {content}
@@ -589,6 +602,13 @@ const DialogContent = createStyledHOC(
     const context = useDialogContext(scope)
     const isAdapted = useAdaptIsActive(context.adaptScope)
     const reporter = useDialogAnimationReporter(context)
+    useIsomorphicLayoutEffect(() => {
+      if (isWeb || !context.open || !props.onEscapeKeyDown) return
+      escapeHandlers.set(context.contentRef, props.onEscapeKeyDown)
+      return () => {
+        escapeHandlers.delete(context.contentRef)
+      }
+    }, [context.contentRef, context.open, props.onEscapeKeyDown])
     useIsomorphicLayoutEffect(() => {
       if (context.open && (isAdapted || (!context.native && !props.transition)))
         reporter.onEnterComplete()
@@ -1255,7 +1275,8 @@ const Dialog = withStaticProperties(
         )
       }
     }, [systemModal, modal])
-    useDialogBack(!!open && modal && !systemModal, setOpen, cancelable)
+    const requestBack = useEvent(() => requestEscape(contentRef, () => setOpen(false)))
+    useDialogBack(!!open && modal && !systemModal, requestBack, cancelable)
     useNativeFocusReturn(!!open || presentPartCount > 0, triggerRef)
 
     const onOpenToggle = React.useCallback(() => {
