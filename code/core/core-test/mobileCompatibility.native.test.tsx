@@ -1,4 +1,5 @@
 import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import { usePressEvents } from '@thestralui/react-native-use-pressable'
 import * as Compat from '@thestralui/react-native-web'
 import { useRef } from 'react'
 import * as RN from 'react-native'
@@ -53,6 +54,67 @@ test.each(['press', 'responder'])(
       if (mode === 'press') expect(change).toHaveBeenCalledWith(true)
     } finally {
       await act(async () => tree.unmount())
+    }
+  }
+)
+
+test.each(['standalone', 'platform'])(
+  'disabling a %s press ends the contact and cancels its hold',
+  async (mode) => {
+    vi.useFakeTimers()
+    const hold = vi.fn()
+    const tap = vi.fn()
+    const move = vi.fn()
+    const change = vi.fn()
+    const usePress =
+      mode === 'standalone'
+        ? usePressEvents
+        : (Compat as unknown as typeof Mobile).usePressEvents
+    function Child({ disabled = false }) {
+      const handlers = usePress(null, {
+        disabled,
+        delayPressStart: 0,
+        delayLongPress: 100,
+        onPress: tap,
+        onPressMove: move,
+        onLongPress: hold,
+        onPressChange: change,
+      })
+      return <RN.View {...handlers} />
+    }
+    let tree!: ReactTestRenderer
+    try {
+      await act(async () => {
+        tree = create(<Child />)
+      })
+      const host = () => tree.root.findByType(RN.View).props
+      act(() => {
+        host().onResponderGrant(pressEvent())
+      })
+      act(() => tree.update(<Child disabled />))
+      act(() => tree.update(<Child />))
+      act(() => {
+        vi.advanceTimersByTime(200)
+        host().onResponderMove(pressEvent(12, 10))
+        host().onResponderRelease(pressEvent())
+      })
+      expect(hold).not.toHaveBeenCalled()
+      expect(tap).not.toHaveBeenCalled()
+      expect(move).not.toHaveBeenCalled()
+      expect(change.mock.calls).toEqual([[true], [false]])
+      act(() => {
+        host().onResponderGrant(pressEvent())
+        host().onResponderMove(pressEvent(12, 10))
+        vi.advanceTimersByTime(200)
+        host().onResponderRelease(pressEvent())
+      })
+      expect(hold).toHaveBeenCalledOnce()
+      expect(move).toHaveBeenCalledOnce()
+      act(() => tree.update(<Child disabled />))
+      expect(host().onStartShouldSetResponder(pressEvent())).toBe(false)
+    } finally {
+      act(() => tree?.unmount())
+      vi.useRealTimers()
     }
   }
 )

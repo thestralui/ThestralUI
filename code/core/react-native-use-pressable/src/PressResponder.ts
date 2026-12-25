@@ -59,7 +59,7 @@ const Transitions = Object.freeze({
 const isActiveSignal = (signal) =>
   signal === RESPONDER_ACTIVE_PRESS_START || signal === RESPONDER_ACTIVE_LONG_PRESS_START
 
-const isButtonRole = (element) => element.getAttribute('role') === 'button'
+const isButtonRole = (element) => element?.getAttribute?.('role') === 'button'
 
 const isPressStartSignal = (signal) =>
   signal === RESPONDER_INACTIVE_PRESS_START ||
@@ -167,12 +167,20 @@ export class PressResponder {
   _config = null as any
   _eventHandlers = null as any
   private removeKeyUp?: () => void
+  private grant?: object
+  private cancelledContact = false
 
   constructor(config) {
     this.configure(config)
   }
 
   configure(config) {
+    if (config.disabled && this.grant) {
+      // End feedback with the handlers that owned the contact. A later enable
+      // must not revive the hold timer or its compatibility click.
+      this.cancelledContact = true
+      this._receiveSignal(RESPONDER_TERMINATED, this.grant)
+    }
     this._config = config
   }
   /**
@@ -181,6 +189,7 @@ export class PressResponder {
 
   reset() {
     this.removeKeyUp?.()
+    this.grant = undefined
     this._touchState = NOT_RESPONDER
     this._cancelLongPressDelayTimeout()
 
@@ -202,8 +211,11 @@ export class PressResponder {
 
   _createEventHandlers() {
     const start = (event, shouldDelay?: boolean) => {
+      if (this._config.disabled) return
       this.removeKeyUp?.()
       event.persist()
+      this.grant = event
+      this.cancelledContact = false
 
       this._cancelPressOutDelayTimeout()
 
@@ -314,6 +326,7 @@ export class PressResponder {
       },
       onResponderGrant: (event) => start(event),
       onResponderMove: (event) => {
+        if (!this.grant) return
         if (this._config.onPressMove != null) {
           this._config.onPressMove(event)
         }
@@ -378,7 +391,11 @@ export class PressResponder {
           // cancel the default click behavior.
           event.stopPropagation()
 
-          if (this._longPressDispatched || this._selectionTerminated) {
+          if (
+            this._longPressDispatched ||
+            this._selectionTerminated ||
+            (this.cancelledContact && event.detail !== 0)
+          ) {
             event.preventDefault()
           } else if (onPress != null && event.altKey === false) {
             onPress(event)
@@ -422,7 +439,7 @@ export class PressResponder {
       nextState = Transitions[prevState][signal]
     }
 
-    if (this._touchState === NOT_RESPONDER && signal === RESPONDER_RELEASE) {
+    if (this._touchState === NOT_RESPONDER && isTerminalSignal(signal)) {
       return
     }
 
@@ -443,6 +460,7 @@ export class PressResponder {
 
   _performTransitionSideEffects(prevState, nextState, signal, event) {
     if (isTerminalSignal(signal)) {
+      this.grant = undefined
       this.removeKeyUp?.()
       // Pressable suppression of contextmenu on windows.
       // On Windows, the contextmenu is displayed after pointerup.

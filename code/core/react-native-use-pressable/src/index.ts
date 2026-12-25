@@ -24,12 +24,11 @@ export function usePressEvents(_: unknown, config: PressResponderConfig = {}) {
 
   const pressResponder = pressResponderRef.current // Re-configure to use the current node and configuration.
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     pressResponder.configure(config)
-  }, [config, pressResponder]) // Reset the `pressResponder` when cleanup needs to occur. This is
-  // a separate effect because we do not want to rest the responder when `config` changes.
+  }, [config, pressResponder])
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     return () => {
       pressResponder.reset()
     }
