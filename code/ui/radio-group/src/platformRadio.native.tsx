@@ -10,8 +10,8 @@ import type {
 import { Children } from 'react'
 import type { RadioGroupItemProps, RadioGroupProps } from './RadioGroup'
 
-// A UIKit list hides the separators on both sides of its selected row. Keep
-// individual hosts for spaced items and items with their own refs or behavior.
+// Contiguous choices share a single-selection list and its trailing checkmark.
+// Keep individual hosts for spaced items and items with their own refs or behavior.
 export function renderPlatformRadioList(
   props: RadioGroupProps,
   group: RadioGroupContextValue

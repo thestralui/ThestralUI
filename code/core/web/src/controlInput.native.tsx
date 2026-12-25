@@ -174,7 +174,9 @@ export function ControlInput({
     value: android || checkbox ? String(value) : value,
     ...(radio &&
       !android && {
-        inlineIndicator: 'radio',
+        // A single-choice list marks just the chosen row. Keep the visible
+        // radio circle when each option owns a separate control.
+        inlineIndicator: options ? 'checkmark' : 'radio',
         // A whole inline list carries the group's string selection. A single
         // independently mounted radio exposes a boolean checked state.
         ...(!options && {

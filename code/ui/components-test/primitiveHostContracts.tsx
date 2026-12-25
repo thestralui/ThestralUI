@@ -552,7 +552,7 @@ test('native controls preserve mixed, selected, disabled and fractional state', 
     expect(controls).toHaveLength(2)
     expect(radios.props.configuration).toMatchObject({
       kind: 'inline',
-      inlineIndicator: 'radio',
+      inlineIndicator: 'checkmark',
       value: 'small',
       options: [
         { label: 'Small', value: 'small' },

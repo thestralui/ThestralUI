@@ -470,6 +470,7 @@ test('native checkbox and radio honor the platform selector, preserve mixed stat
   })
   expect(controls[1].props.configuration).toMatchObject({
     kind: android ? 'radio' : 'inline',
+    ...(!android && { inlineIndicator: 'radio' }),
     value: 'true',
     disabled: true,
     label: android ? '' : 'Large',
@@ -481,7 +482,7 @@ test('native checkbox and radio honor the platform selector, preserve mixed stat
   expect(changed).not.toHaveBeenCalled()
 })
 
-test('contiguous iOS radio rows share the UIKit list and its selection', async () => {
+test('contiguous iOS radio rows share one list with a trailing checkmark', async () => {
   const change = vi.fn()
   const root = await mount(
     <RadioGroup
@@ -510,7 +511,7 @@ test('contiguous iOS radio rows share the UIKit list and its selection', async (
   const [list] = controls
   expect(list.props.configuration).toMatchObject({
     kind: 'inline',
-    inlineIndicator: 'radio',
+    inlineIndicator: 'checkmark',
     value: 'pm',
     label: 'Time of day',
     options: [
