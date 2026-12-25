@@ -34,6 +34,13 @@ export function mergeHostProps(
   overlay: Record<string, any>,
   targetIsOverlay: boolean
 ): Record<string, any> {
+  if (
+    process.env.THESTRALUI_TARGET === 'native' &&
+    overlay.accessibilityRole != null &&
+    overlay.role == null
+  ) {
+    delete base.role
+  }
   for (const key in overlay) {
     const baseVal = base[key]
     const overlayVal = overlay[key]

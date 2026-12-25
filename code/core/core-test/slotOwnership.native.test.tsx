@@ -37,6 +37,10 @@ test('slot keeps independent accessibility state and range fields', () => {
   expect(merged.accessibilityState).toEqual({ busy: true, checked: true })
   expect(merged.accessibilityValue).toEqual({ max: 10, min: 0, now: 6 })
 })
+test('a concrete native role overrides an inherited role alias', () => {
+  const merged = mergeSlotStyleProps({ role: 'button' }, { accessibilityRole: 'link' })
+  expect(merged.role ?? merged.accessibilityRole).toBe('link')
+})
 test('a slotted style piece retains the other style layer', async () => {
   const target = await mount(
     <Slot style={{ width: 30 }}>
