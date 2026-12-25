@@ -77,11 +77,14 @@ test('provider resolves omitted config and initializes each selected driver', ()
   }
   try {
     Object.assign(config, { animations: main })
+    // Legacy JavaScript callers may omit the configuration after installing it.
+    const LegacyProvider = ThestralUIProvider as React.ComponentType<
+      Partial<React.ComponentProps<typeof ThestralUIProvider>>
+    >
     const view = render(
-      // @ts-expect-error Exercise legacy JavaScript callers after configuration.
-      <ThestralUIProvider>
+      <LegacyProvider>
         <Probe />
-      </ThestralUIProvider>
+      </LegacyProvider>
     )
     expect(seen.at(-1)).toBe(main)
     expect(main.onMount).toHaveBeenCalledOnce()

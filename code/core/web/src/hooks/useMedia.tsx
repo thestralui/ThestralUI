@@ -427,44 +427,8 @@ export function useMedia(
     ref.pendingState = undefined
   }
 
-  // clear each render to track only rendered touched keys
-  if (ref.keys?.size && (uid || ref.proxyTarget !== getMedia())) {
-    ref.keys.clear()
-  }
-
-  // manual subscription (same shape as useThemeStateSubscribed): the
-  // subscription is indexed by the keys this component reads, so a breakpoint
-  // change never reaches a component that doesn't read it, and getSnapshot
-  // returns the same MediaQueryState ref for anything that slips through.
-  // fewer React-internal hook slots on Hermes than useSyncExternalStore.
   const [, forceUpdate] = useReducer(incReducer, 0)
-  const state = isServer
-    ? initState
-    : ref.renderVersion === 1 && !emitter
-      ? ref.lastState
-      : !emitter && ref.renderVersion > 1
-        ? (ref.lastState = getMedia())
-        : ref.getSnapshot(true)
-  ref.proxyTarget = state
-  if (!ref.optimizeForFirstRender && !uid) {
-    // Public snapshots must support spread, Object.values and memo dependencies.
-    // Keep the cheap inherited getters for internal component reads.
-    if (ref.renderVersion === 1 || (ref.proxy as any)[refSlot]?.proxyTarget !== state) {
-      ref.keys!.clear()
-      ref.proxy = Object.defineProperties(
-        Object.create(null),
-        Object.getOwnPropertyDescriptors(getTouchTrackerProto())
-      )
-      Object.defineProperty(ref.proxy, refSlot, {
-        value: { proxyTarget: state, keys: ref.keys },
-      })
-    }
-  } else if (!ref.optimizeForFirstRender) {
-    if (Object.getPrototypeOf(ref.proxy) !== getTouchTrackerProto()) {
-      Object.setPrototypeOf(ref.proxy, getTouchTrackerProto())
-    }
-    ;(ref.proxy as any)[refSlot].proxyTarget = state
-  }
+  const state = readMediaSnapshot(ref, uid, emitter)
 
   // correct the defaults-first render to real matchMedia values before paint
   useIsomorphicLayoutEffect(() => {
@@ -522,6 +486,48 @@ export function useMedia(
   })
 
   return ref.optimizeForFirstRender ? (state as UseMediaState) : ref.proxy
+}
+
+function readMediaSnapshot(ref: MediaRef, uid?: object, emitter?: MediaEmitter) {
+  // clear each render to track only rendered touched keys
+  if (ref.keys?.size && (uid || ref.proxyTarget !== getMedia())) {
+    ref.keys.clear()
+  }
+
+  // manual subscription (same shape as useThemeStateSubscribed): the
+  // subscription is indexed by the keys this component reads, so a breakpoint
+  // change never reaches a component that doesn't read it, and getSnapshot
+  // returns the same MediaQueryState ref for anything that slips through.
+  // fewer React-internal hook slots on Hermes than useSyncExternalStore.
+  const state = isServer
+    ? initState
+    : ref.renderVersion === 1 && !emitter
+      ? ref.lastState
+      : !emitter && ref.renderVersion > 1
+        ? (ref.lastState = getMedia())
+        : ref.getSnapshot(true)
+  ref.proxyTarget = state
+  if (!ref.optimizeForFirstRender && !uid) {
+    // Public snapshots must support spread, Object.values and memo dependencies.
+    // Keep the cheap inherited getters for internal component reads.
+    if (ref.renderVersion === 1 || (ref.proxy as any)[refSlot]?.proxyTarget !== state) {
+      ref.keys!.clear()
+      ref.proxy = Object.defineProperties(
+        Object.create(null),
+        Object.getOwnPropertyDescriptors(getTouchTrackerProto())
+      )
+      Object.defineProperty(ref.proxy, refSlot, {
+        value: { proxyTarget: state, keys: ref.keys },
+      })
+    }
+  } else if (!ref.optimizeForFirstRender) {
+    if (Object.getPrototypeOf(ref.proxy) !== getTouchTrackerProto()) {
+      Object.setPrototypeOf(ref.proxy, getTouchTrackerProto())
+    }
+    ;(ref.proxy as any)[refSlot].proxyTarget = state
+  }
+
+  return state
 }
 
 const incReducer = (c: number): number => c + 1

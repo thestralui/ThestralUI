@@ -7,7 +7,7 @@ function getHook() {
 }
 
 export function SafeAreaTracker() {
-  const hook = useSyncExternalStore(getSafeArea().subscribe, getHook, getHook)
+  const hook = useSyncExternalStore(getSafeArea().subscribeSetup, getHook, getHook)
   return hook ? <TrackInsets useInsets={hook} /> : null
 }
 
