@@ -978,11 +978,7 @@ const FieldComponent = createStyledHOC(
         )
 
         if (validateOnChange) {
-          if (
-            validationMode === 'onChange' &&
-            validationDebounceTime > 0 &&
-            value !== ''
-          ) {
+          if (validationMode === 'onChange' && validationDebounceTime > 0) {
             debounceRef.current = setTimeout(() => {
               validateValue(value, false, true)
             }, validationDebounceTime)

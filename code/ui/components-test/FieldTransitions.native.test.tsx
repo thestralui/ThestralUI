@@ -842,3 +842,24 @@ test('native trigger honors an explicitly supplied accessibility role', async ()
   )
   expect(host.props.role ?? host.props.accessibilityRole).toBe('link')
 })
+
+test('clearing an editor respects the change debounce and supersedes its draft', async () => {
+  vi.useFakeTimers()
+  const validate = vi.fn(() => null)
+  await mount(
+    <Field validate={validate} validationMode="onChange" validationDebounceTime={30}>
+      <Editor value="first" />
+    </Field>
+  )
+  await act(async () => control().onChange('last'))
+  await act(async () => control().onChange(''))
+  await act(async () => {
+    vi.advanceTimersByTime(29)
+  })
+  expect(validate).not.toHaveBeenCalled()
+  await act(async () => {
+    vi.advanceTimersByTime(1)
+  })
+  expect(validate).toHaveBeenCalledOnce()
+  expect(validate.mock.calls[0]).toContain('')
+})
