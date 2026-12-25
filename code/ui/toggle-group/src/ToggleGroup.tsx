@@ -286,14 +286,27 @@ const ToggleGroupImplMultiple = createRefComponent<
     onChange: onValueChange,
   })
 
+  const pending = React.useRef<string[] | undefined>(undefined)
+  React.useLayoutEffect(() => {
+    pending.current = undefined
+  })
   const toggle = React.useCallback(
-    (item: string) =>
-      setValue((previous = []) =>
+    (item: string) => {
+      const edit = (previous: string[] = []) =>
         previous.includes(item)
           ? previous.filter((value) => value !== item)
           : [...previous, item]
-      ),
-    [setValue]
+      if (valueProp === undefined) return setValue(edit)
+      // Combine edits from the same event. Once the owner has had a chance
+      // to commit, its selection wins even if it rejected every edit.
+      const next = edit(pending.current ?? valueProp)
+      pending.current = next
+      queueMicrotask(() => {
+        if (pending.current === next) pending.current = undefined
+      })
+      setValue(next)
+    },
+    [setValue, valueProp]
   )
 
   if (!isWeb && shouldRenderNativePlatform(native)) {
