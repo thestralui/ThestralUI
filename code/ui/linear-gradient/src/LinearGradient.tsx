@@ -61,8 +61,8 @@ export const LinearGradient = createStyledHOC(
       }
     }
 
-    const height = androidMediaSize(stackProps.height)
-    const width = androidMediaSize(stackProps.width)
+    const height = androidMediaSize(stackProps.height, stackProps)
+    const width = androidMediaSize(stackProps.width, stackProps)
     return (
       <LinearGradientFrame
         ref={ref as any}

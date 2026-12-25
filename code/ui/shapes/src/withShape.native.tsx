@@ -1,7 +1,9 @@
 import {
   createStyledHOC,
   getNativeCapabilities,
+  getTokens,
   SystemShape,
+  useTheme,
   useThemeName,
 } from '@thestralui/web'
 import type { SquareFrame, SquareProps } from './Square'
@@ -14,9 +16,15 @@ export function withShape(Frame: typeof SquareFrame, circle: boolean) {
     Frame,
     (props: SquareProps, ref) => {
       const theme = useThemeName()
+      const palette = useTheme()
+      // Only the stock neutral foreground represents the platform's own fill.
+      // A custom light/dark palette or ThemeUpdate can change the color token.
+      const neutral = getTokens().color?.[theme === 'dark' ? 'mauve-50' : 'mauve-950']
       if (
         (theme === 'light' || theme === 'dark') &&
         props.backgroundColor === 'color' &&
+        neutral &&
+        palette.color?.val === neutral.val &&
         props.children == null &&
         !props.asChild &&
         !props.render &&

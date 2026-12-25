@@ -1,4 +1,4 @@
-export declare function androidMediaSize(_value: unknown): {
+export declare function androidMediaSize(_value: unknown, _frame: Record<string, unknown>): {
     size: number;
     origin: number;
 } | undefined;

@@ -51,8 +51,8 @@ export const AspectRatio = createStyledHOC(Frame, (propsIn: RatioProp, ref) => {
   // Compute the height from the measured width as Compose does, while
   // retaining Yoga's aspect ratio when the parent constrains that width.
   const width = typeof props.width === 'number' && props.height == null ? props.width : 0
-  const measuredWidth = androidMediaSize(width)?.size ?? width
-  const height = androidMediaSize(measuredWidth / value)
+  const measuredWidth = androidMediaSize(width, props)?.size ?? width
+  const height = androidMediaSize(measuredWidth / value, props)
   return (
     <Frame
       {...(height && props.bottom == null && { top: height.origin })}

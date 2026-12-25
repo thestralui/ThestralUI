@@ -7,8 +7,8 @@ export function fitImage(component: unknown, props: Record<string, any>) {
   if (!isAndroid || component !== Image) return
 
   const { style } = props
-  const width = androidMediaSize(style.width)
-  const height = androidMediaSize(style.height)
+  const width = androidMediaSize(style.width, props)
+  const height = androidMediaSize(style.height, props)
   if (width) {
     style.width = width.size
     if (

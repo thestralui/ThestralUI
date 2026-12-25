@@ -1,9 +1,10 @@
 import { cleanup, render } from '@testing-library/react-native'
 import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { createThestralUI, Theme, ThestralUIProvider } from '@thestralui/core'
+import { createThemeUpdateState } from '@thestralui/web/theme-update'
 import { Circle, Square } from '@thestralui/shapes'
 import { Skeleton } from '@thestralui/skeleton'
-import { View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { afterEach, expect, test, vi } from 'vitest'
 
 vi.hoisted(() => {
@@ -61,4 +62,43 @@ test('single line text placeholders keep their accessible label and respect cust
     accessibilityLabel: 'Fetching orders',
     accessibilityState: { busy: true },
   })
+})
+
+test('foreground shapes honor a live color override and a custom root palette', () => {
+  // The native test bundle owns its Theme context. Feed it the same layer
+  // that ThemeUpdate creates without mounting the second bundle's provider.
+  const layer = createThemeUpdateState({
+    values: { color: '#cc0033' },
+  }) as React.ComponentProps<typeof Theme>['_themeUpdate']
+  const patched = render(
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <Theme _themeUpdate={layer}>
+        <Circle testID="patched" backgroundColor="color" size={24} />
+      </Theme>
+    </ThestralUIProvider>
+  )
+  expect(patched.root.findAllByType('SystemShapeView' as never)).toHaveLength(0)
+  const patchedFill = StyleSheet.flatten(
+    patched.getByTestId('patched').props.style
+  ).backgroundColor
+  expect(patchedFill.dynamic?.light ?? patchedFill).toBe('#cc0033')
+  patched.unmount()
+
+  const branded = createThestralUI({
+    ...defaultConfig,
+    themes: {
+      light: { ...defaultConfig.themes.light, color: '#aa1144' },
+      dark: { ...defaultConfig.themes.dark, color: '#aa1144' },
+    },
+  })
+  const app = render(
+    <ThestralUIProvider config={branded} defaultTheme="dark">
+      <Square testID="brand" backgroundColor="color" size={24} />
+    </ThestralUIProvider>
+  )
+  expect(app.root.findAllByType('SystemShapeView' as never)).toHaveLength(0)
+  const brandFill = StyleSheet.flatten(
+    app.getByTestId('brand').props.style
+  ).backgroundColor
+  expect(brandFill.dynamic?.dark ?? brandFill).toBe('#aa1144')
 })
