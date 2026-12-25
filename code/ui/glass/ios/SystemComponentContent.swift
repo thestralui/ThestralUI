@@ -7,8 +7,20 @@ private extension UIView {
   }
 }
 
+// The line scales independently of its VoiceOver slot. Convert on demand
+// so a scrolling ancestor can move the slot without relaying out the bar.
+private final class SystemProgressBar: UIProgressView {
+  override var accessibilityFrame: CGRect {
+    get {
+      guard let slot = superview else { return super.accessibilityFrame }
+      return UIAccessibility.convertToScreenCoordinates(slot.bounds, in: slot)
+    }
+    set { super.accessibilityFrame = newValue }
+  }
+}
+
 final class SystemProgressContent: UIView {
-  let bar = UIProgressView(progressViewStyle: .default)
+  let bar: UIProgressView = SystemProgressBar(progressViewStyle: .default)
   private var trackThickness: CGFloat?
   private(set) var activity: UIActivityIndicatorView?
   // UIProgressView has no indeterminate mode. Move a second, filled system bar
@@ -95,7 +107,6 @@ final class SystemProgressContent: UIView {
       line.center = CGPoint(x: bounds.midX, y: bounds.midY)
       line.transform = CGAffineTransform(scaleX: 1, y: thickness > 0 ? height / thickness : 1)
     }
-    bar.accessibilityFrameInContainerSpace = bounds
     guard !segment.isHidden, window != nil, span > 0, !UIAccessibility.isReduceMotionEnabled else {
       segment.layer.removeAnimation(forKey: "sweep")
       return
