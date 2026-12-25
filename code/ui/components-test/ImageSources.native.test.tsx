@@ -69,7 +69,10 @@ test('iOS queues each prefetch before reporting the ID and aborts only that requ
   try {
     const ids: number[] = []
     const first = Image.prefetch('https://example.org/a', (id) => ids.push(id))
-    const second = Image.prefetch('https://example.org/b', (id) => {
+    // Both package entries can have requests outstanding on the same loader.
+    vi.resetModules()
+    const { Image: secondEntry } = await import('@thestralui/image')
+    const second = secondEntry.prefetch('https://example.org/b', (id) => {
       ids.push(id)
       Image.abortPrefetch(id)
     })
@@ -85,6 +88,7 @@ test('iOS queues each prefetch before reporting the ID and aborts only that requ
   } finally {
     delete bridge.prefetchImage
     delete bridge.abortImagePrefetch
+    vi.resetModules()
   }
 })
 
