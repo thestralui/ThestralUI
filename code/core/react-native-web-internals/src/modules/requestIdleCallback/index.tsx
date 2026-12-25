@@ -9,18 +9,17 @@
 import { getIdleCallbacks } from '../browserCapabilities'
 import { canUseDOM } from '../canUseDOM'
 
-const _requestIdleCallback: (cb: Function, options?: object) => NodeJS.Timeout =
-  function (cb, _options) {
-    return setTimeout(() => {
-      const start = Date.now()
-      cb({
-        didTimeout: false,
-        timeRemaining() {
-          return Math.max(0, 50 - (Date.now() - start))
-        },
-      })
-    }, 1)
-  }
+const _requestIdleCallback = function (cb: Function, _options?: object) {
+  return setTimeout(() => {
+    const start = Date.now()
+    cb({
+      didTimeout: false,
+      timeRemaining() {
+        return Math.max(0, 50 - (Date.now() - start))
+      },
+    })
+  }, 1)
+}
 
 const _cancelIdleCallback = function (id) {
   clearTimeout(id)
