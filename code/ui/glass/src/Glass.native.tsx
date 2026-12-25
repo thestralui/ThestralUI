@@ -29,7 +29,7 @@ const LiquidFrame = materialFrame(
     materialAppearance,
     ...props
   }) {
-    const reduced = useReduceTransparency()
+    const reduced = useReduceTransparency(solidColor != null)
     const tintColor = useMaterialColor(
       reduced && solidColor != null ? solidColor : materialColor
     )

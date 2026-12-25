@@ -74,9 +74,10 @@ function subscribe(listener: () => void) {
   }
 }
 
-export const useReduceTransparency = () =>
+const noSubscription = () => () => {}
+export const useReduceTransparency = (enabled = true) =>
   useSyncExternalStore(
-    subscribe,
+    enabled ? subscribe : noSubscription,
     () => reduced,
     () => reduced
   )
