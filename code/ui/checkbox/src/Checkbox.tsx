@@ -14,6 +14,7 @@ import {
   isThestralUIElement,
   isWeb,
   shouldRenderNativePlatform,
+  useComposedRefs,
   useConfiguration,
   useMessages,
   styled,
@@ -22,6 +23,7 @@ import {
 } from '@thestralui/core'
 import { registerFocusable } from '@thestralui/focusable'
 import { LabelFrame } from '@thestralui/label'
+import { useDirection } from '@thestralui/use-direction'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import React, { useMemo } from 'react'
 
@@ -118,24 +120,25 @@ const CheckboxComponent = createStyledHOC(
       onChange: onCheckedChange,
     })
 
+    const target = React.useRef<React.ComponentRef<typeof CheckboxFrame>>(null)
     const { checkboxProps, checkboxRef, bubbleInput } = useCheckbox(
       props,
       [checked, setChecked],
-      forwardedRef
+      useComposedRefs(forwardedRef, target)
     )
     const messages = useMessages()
     const platform = shouldRenderNativePlatform(native)
     const mobile = platform === 'ios' || platform === 'android'
 
     React.useEffect(() => {
-      if (process.env.THESTRALUI_TARGET !== 'native' || !props.id || props.disabled)
-        return
+      if (process.env.THESTRALUI_TARGET !== 'native' || !props.id) return
 
       const control = {
+        disabled: props.disabled,
         activate: () => {
           setChecked((value) => (isIndeterminate(value) ? true : !value))
         },
-        focus: () => {},
+        focus: () => target.current?.focus?.(),
       }
       return registerFocusable(props.id, control)
     }, [props.id, props.disabled, setChecked])
@@ -149,6 +152,10 @@ const CheckboxComponent = createStyledHOC(
     )
 
     const { Indicator } = CheckboxStyledContext.useStyledContext()
+    const direction = useDirection(
+      props.direction === 'rtl' ? 'rtl' : props.direction === 'ltr' ? 'ltr' : undefined,
+      null
+    )
     const generatedId = React.useId()
     const custom =
       mobile &&
@@ -186,6 +193,7 @@ const CheckboxComponent = createStyledHOC(
       return (
         <ControlInput
           component="Checkbox"
+          direction={direction}
           ref={checkboxRef}
           testID={props.testID}
           onLayout={props.onLayout}

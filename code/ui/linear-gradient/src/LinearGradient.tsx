@@ -1,3 +1,5 @@
+'use client'
+
 import { androidMediaSize } from '@thestralui/web/internal-runtime'
 import type { ColorTokens, GetProps, ThemeTokens } from '@thestralui/core'
 import {
@@ -13,6 +15,7 @@ import {
   useThemeScheme,
 } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
+import { normalizeCSSColor } from '@thestralui/normalize-css-color'
 import type { ViewStyle } from '@thestralui/react-native-types'
 
 import type { LinearGradientPoint } from './linear-gradient'
@@ -106,6 +109,47 @@ function gradientCorners(frame: GetProps<typeof LinearGradientFrame>) {
   return corners
 }
 
+// normalizeColor deliberately passes unknown strings through. A gradient
+// needs a paintable stop, including when a theme token resolves to a string.
+function isGradientColor(color: unknown) {
+  if (typeof color !== 'string' || !color.trim()) return false
+  if (!isWeb) {
+    // The native adapter translates slash-alpha rgb/hsl to RN notation.
+    // Native normalization also accepts a function embedded in other text.
+    if (color.includes('(') && !/^(?:rgba?|hsla?|hwb)\([^()]+\)$/.test(color))
+      return false
+    const normalized = normalizeColor(color)
+    return typeof normalized === 'string' && normalizeCSSColor(normalized) != null
+  }
+
+  // CSS-wide keywords like inherit are legal on color itself but cannot be
+  // used as stops. Ask the browser to validate both contexts.
+  if (typeof CSS !== 'undefined' && CSS.supports) {
+    return (
+      CSS.supports('color', color) &&
+      CSS.supports('background-image', `linear-gradient(${color}, transparent)`)
+    )
+  }
+  const value = color.trim().toLowerCase()
+  if (/^(?:inherit|initial|unset|revert|revert-layer)$/.test(value)) return false
+  if (typeof document !== 'undefined') {
+    const style = document.createElement('span').style
+    style.color = value
+    return !!style.color
+  }
+  // SSR has no browser parser. Preserve CSS functions and system colors that
+  // can only be evaluated against the consumer's document.
+  return (
+    normalizeCSSColor(value) != null ||
+    /^(?:currentcolor|accentcolor(?:text)?|activetext|button(?:border|face|text)|canvas(?:text)?|field(?:text)?|graytext|highlight(?:text)?|linktext|mark(?:text)?|selecteditem(?:text)?|visitedtext)$/.test(
+      value
+    ) ||
+    /^(?:var|env|color|color-mix|light-dark|rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(.+\)$/.test(
+      value
+    )
+  )
+}
+
 function GradientPaint({
   corners,
   colors: colorsProp,
@@ -145,7 +189,7 @@ function GradientPaint({
       }) || []
 
   if (process.env.NODE_ENV !== 'production') {
-    if (colors.some((color) => !normalizeColor(color))) {
+    if (colors.some((color) => !isGradientColor(color))) {
       console.error(
         `LinearGradient: "colors" prop contains invalid color tokens: ${colors} fallback to default colors: ["#000", "#fff"]`
       )

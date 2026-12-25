@@ -5,6 +5,7 @@ import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   type Combined,
   createRefComponent,
+  createStyledHOC,
   type GetProps,
   type GetRef,
   styled,
@@ -85,14 +86,34 @@ export const SheetOverlay = styled(SheetBehavior.Overlay, {
   opacity: 0.45,
 })
 
-export const SheetContainer = styled(SheetBehavior.Container, {
+const DrawnSheetContainer = styled(SheetBehavior.Container, {
   displayName: 'SheetContainer',
+  borderTopLeftRadius: '6',
+  borderTopRightRadius: '6',
+  overflow: 'hidden',
   // no padding on the Container: the keyboard-avoidance measures this frame, and
   // in snapPointsMode="fit" any vertical padding here inflates the frame beyond
   // the preserved fit height, so the keyboard lift is off by exactly the padding
   // (SheetWebKeyboard geometry). Content inset comes from the ScrollView skin +
   // the consumer's own content padding, matching the pre-skin baseline.
 })
+
+// The system presenter already clips its content. Follow the same renderer
+// choice as Sheet.Background so only drawn sheets add a second rounded edge.
+export const SheetContainer =
+  process.env.THESTRALUI_TARGET === 'web'
+    ? DrawnSheetContainer
+    : createStyledHOC(
+        SheetBehavior.Container,
+        function SheetContainer(props, ref) {
+          const { onlyShowContainer } = useSheetContext(props.scope)
+          const Container = onlyShowContainer
+            ? SheetBehavior.Container
+            : DrawnSheetContainer
+          return <Container {...props} ref={ref} />
+        },
+        { displayName: 'SheetContainer', staticConfig: { memo: true } }
+      )
 
 export const SheetBackground = styled(SheetBehavior.Background, {
   displayName: 'SheetBackground',

@@ -144,3 +144,44 @@ test('a plain Material link exposes one accessible press target and opens once',
     vi.mocked(Linking.openURL).mockClear()
   }
 })
+
+test('a pass-through link exposes no Android activation action', () => {
+  const press = vi.fn()
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Anchor testID="inert" href="https://example.org" passThrough onPress={press}>
+        Guide
+      </Anchor>
+    </ThestralUIProvider>
+  )
+  expect(page.getByText('Guide')).toBeTruthy()
+  const hosts = page.UNSAFE_root.findAll((node) => typeof node.type === 'string')
+  expect(hosts.length).toBeGreaterThan(0)
+  for (const host of hosts) {
+    expect(host.props.accessibilityActions ?? []).not.toContainEqual({ name: 'activate' })
+    expect(host.props.onAccessibilityAction).toBeUndefined()
+    expect(host.props.onResponderGrant).toBeUndefined()
+  }
+})
+
+test('a false ARIA string keeps Android reader activation available', () => {
+  const press = vi.fn()
+  const scene = (disabled: 'true' | 'false') => {
+    const attributes: Record<string, string> = { 'aria-disabled': disabled }
+    return (
+      <ThestralUIProvider config={config}>
+        <Anchor testID="reader" onPress={press} {...attributes}>
+          Details
+        </Anchor>
+      </ThestralUIProvider>
+    )
+  }
+  const page = render(scene('false'))
+  const host = () => page.getByTestId('reader').props
+  expect(host().accessibilityActions).toContainEqual({ name: 'activate' })
+  expect(host()['aria-disabled'] ?? host().accessibilityState?.disabled).toBe(false)
+  act(() => host().onAccessibilityAction({ nativeEvent: { actionName: 'activate' } }))
+  expect(press).toHaveBeenCalledOnce()
+  page.rerender(scene('true'))
+  expect(host().accessibilityActions ?? []).not.toContainEqual({ name: 'activate' })
+})

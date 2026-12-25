@@ -53,27 +53,7 @@ PopperContextSlowValue = export type PopperContextSlowValue = Pick<UseFloatingRe
     triggerElements?: PopupTriggerMap;
 };
 PopperContextValue = export type PopperContextValue = UseFloatingReturn & PopperContextShared;
-PopperPositionContext = PopperPositionContext: {
-    <VariantProps extends Record<string, any>, ConsumedKeys extends Extract<keyof VariantProps, string>>(defaultValues: VariantProps, namespaceOrOptions: import("@thestralui/core").StyledContextOptions<VariantProps, ConsumedKeys> & {
-        keys: readonly ConsumedKeys[];
-    }): import("@thestralui/core").StyledContext<VariantProps, ConsumedKeys>;
-    <VariantProps extends Record<string, any>>(defaultValues: {
-        [x: string]: never;
-        [x: number]: never;
-        [x: symbol]: never;
-    }, namespaceOrOptions?: string | {
-        namespace?: string;
-        keys?: never;
-    }): import("@thestralui/core").StyledContext<VariantProps, never>;
-    <VariantProps extends Record<string, any>>(defaultValues: VariantProps & ({ [Key in Exclude<keyof VariantProps, { [Key in keyof VariantProps]-?: {} extends Pick<VariantProps, Key> ? Key : never; }[keyof VariantProps]>]: VariantProps[Key]; } & { [Key in { [Key in keyof VariantProps]-?: {} extends Pick<VariantProps, Key> ? Key : never; }[keyof VariantProps]]: VariantProps[Key] | undefined; }), namespaceOrOptions?: string | {
-        namespace?: string;
-        keys?: never;
-    }): import("@thestralui/core").StyledContext<VariantProps, Extract<keyof VariantProps, string>>;
-    <VariantProps extends Record<string, any>, ConsumedKeys extends Extract<keyof VariantProps, string>>(defaultValues: undefined, namespaceOrOptions: import("@thestralui/core").StyledContextOptions<VariantProps, ConsumedKeys> & {
-        keys: readonly ConsumedKeys[];
-    }): import("@thestralui/core").StyledContext<VariantProps, ConsumedKeys>;
-    <VariantProps extends Record<string, any> = Record<string, any>>(defaultValues?: undefined, namespaceOrOptions?: string): import("@thestralui/core").StyledContext<VariantProps, never>;
-}
+PopperPositionContext = PopperPositionContext: typeof createStyledContext & Pick<typeof PopperContextFast, 'context' | 'Provider' | 'Consumer' | 'useStyledContext'>
 PopperProps = export type PopperProps = {
     /**
      * Popper is a component used by other components to create interfaces, so scope is required

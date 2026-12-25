@@ -42,6 +42,9 @@ export type ImageStatics = {
     getSizeWithHeaders: RNImageType['getSizeWithHeaders'];
     prefetch(url: string, onRequestId?: (requestId: number) => void): Promise<boolean>;
     prefetchWithMetadata: RNImageType['prefetchWithMetadata'];
+    /** Cancels the request reported by Android's prefetch callback.
+     * @platform android
+     */
     abortPrefetch: RNImageAndroid['abortPrefetch'];
     queryCache: RNImageType['queryCache'];
 };

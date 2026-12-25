@@ -366,3 +366,13 @@ test('polls cannot starve slower native measurement callbacks', () => {
     vi.useRealTimers()
   }
 })
+
+test('an empty horizontal intersection does not lift an action', () => {
+  const form = renderForm(0, 800, 0)
+  emit('keyboardWillShow', 500, { screenX: -10 })
+  expect(form.bottomInset()).toBe(0)
+  form.unmount()
+  const full = renderForm(0, 800)
+  emit('keyboardWillChangeFrame', 500, { screenX: 100, width: 0 })
+  expect(full.bottomInset()).toBe(0)
+})

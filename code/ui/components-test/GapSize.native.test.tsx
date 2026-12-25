@@ -22,3 +22,64 @@ test.each([
   const page = mount(<Spacer testID="empty" {...props} />)
   expect(page.getByTestId('empty').props.style.width).toBe(expected)
 })
+
+test('negative theme spaces never produce negative spacer dimensions', () => {
+  expect(getVariableValue(getTokens().space['-4'])).toBeLessThan(0)
+  const view = mount(<Spacer testID="gap" {...{ size: '-4' }} />)
+  expect(view.getByTestId('gap').props.style).toMatchObject({ width: 0, height: 0 })
+})
+
+test.each(['space.4', '$space.4'])(
+  'a qualified gap size %s resolves against the space scale',
+  (size) => {
+    const props: Record<string, unknown> = { size }
+    const view = mount(<Spacer testID="gap" {...props} />)
+    const expected = getVariableValue(getTokens().space['4'])
+    expect(view.getByTestId('gap').props.style).toMatchObject({
+      width: expected,
+      height: expected,
+    })
+  }
+)
+
+test('the implicit spacer uses the configured default without token 4', () => {
+  const base = getDefaultThestralUIConfig('native')
+  const own = createThestralUI({
+    ...base,
+    tokens: { ...base.tokens, space: { true: 17, small: 6 } },
+  })
+  const view = render(
+    <ThestralUIProvider config={own}>
+      <Spacer testID="gap" />
+    </ThestralUIProvider>
+  )
+  expect(view.getByTestId('gap').props.style).toMatchObject({ width: 17, height: 17 })
+})
+
+test('an implicit gap uses a positive relative token on a custom scale', () => {
+  const base = getDefaultThestralUIConfig('native')
+  const own = createThestralUI({
+    ...base,
+    tokens: { ...base.tokens, space: { overlap: '-0.5rem', zero: 0, gutter: '0.75rem' } },
+  })
+  const explicit: Record<string, unknown> = { size: 'space.gutter' }
+  const negative: Record<string, unknown> = { size: 'space.overlap' }
+  const view = render(
+    <ThestralUIProvider config={own}>
+      <Spacer testID="implicit" />
+      <Spacer testID="explicit" {...explicit} />
+      <Spacer testID="negative" {...negative} />
+    </ThestralUIProvider>
+  )
+  expect(view.getByTestId('explicit').props.style).toMatchObject({
+    width: 12,
+    height: 12,
+  })
+  expect.soft(view.getByTestId('implicit').props.style).toMatchObject({
+    width: 12,
+    height: 12,
+  })
+  expect
+    .soft(view.getByTestId('negative').props.style)
+    .toMatchObject({ width: 0, height: 0 })
+})

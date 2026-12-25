@@ -86,7 +86,7 @@ export declare const webPropsToSkip: {
     onMouseDown: number;
     onMouseUp: number;
     onWheel: number;
-    onKeyDown: number;
+    onKeyDown?: number | undefined;
     onKeyUp: number;
     onKeyPress: number;
     onPointerDown: number;

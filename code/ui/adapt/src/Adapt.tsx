@@ -256,11 +256,12 @@ function createRegistrations(scope: string) {
   }
 
   return {
+    isCallbackOnly: () => counts.render > 0 && counts.target === 0,
     isEmpty: () => counts.target === 0 && counts.contents === 0 && counts.render === 0,
     callbacks: {
       registerTarget() {
         counts.target += 1
-        if (counts.target > 1) {
+        if (process.env.NODE_ENV === 'development' && counts.target > 1) {
           console.error(
             `Adapt expected exactly one target in scope "${scope}", but ${counts.target} targets registered.`
           )
@@ -279,20 +280,14 @@ function createRegistrations(scope: string) {
   }
 }
 
-// Only development tracks registrations for the missing/duplicate target warnings.
-const useRegistrations =
-  process.env.NODE_ENV === 'development'
-    ? useDevelopmentRegistrations
-    : () => emptyRegistrations
-
-function useDevelopmentRegistrations(
+function useRegistrations(
   scope: string,
   active: boolean,
   rawActiveRef: React.RefObject<boolean>
 ) {
   const registrations = React.useMemo(() => createRegistrations(scope), [scope])
   React.useEffect(() => {
-    if (!active) return
+    if (process.env.NODE_ENV !== 'development' || !active) return
 
     const timer = setTimeout(() => {
       if (rawActiveRef.current && registrations.isEmpty()) {
@@ -304,7 +299,7 @@ function useDevelopmentRegistrations(
 
     return () => clearTimeout(timer)
   }, [active, rawActiveRef, registrations, scope])
-  return registrations.callbacks
+  return registrations
 }
 
 export const AdaptParent = ({
@@ -383,11 +378,13 @@ export const AdaptParent = ({
     else if (!active) setTargetFullyHidden(true)
   }, [active, config, exiting, open, rawActive, shouldStartExit, targetHidden])
 
+  const closing = React.useRef(false)
   const handoff = React.useMemo<AdaptTargetHandoff>(
     () => ({
       hidden: targetHidden,
       skipNextAnimation,
       onTransition(e) {
+        closing.current = e.cause === 'close' && e.phase === 'start'
         // only act on completed transitions; a started or interrupted
         // (finished === false) transition leaves the latch as-is.
         if (e.phase !== 'end' || e.finished === false) return
@@ -405,7 +402,19 @@ export const AdaptParent = ({
     [skipNextAnimation, targetHidden]
   )
 
-  const registrations = useRegistrations(scope, active, rawActiveRef)
+  const registry = useRegistrations(scope, active, rawActiveRef)
+  const registrations = registry.callbacks
+  // A plain render callback has no transition owner. After child effects
+  // run, finish immediately unless a target or a close animation took over.
+  React.useEffect(() => {
+    if (open && rawActive) {
+      closing.current = false
+      return
+    }
+    if (active && !closing.current && registry.isCallbackOnly()) {
+      handoff.onTransition({ phase: 'end', cause: 'close', finished: true })
+    }
+  }, [active, handoff, open, rawActive, registry])
 
   const FinalContents = Contents || AdaptSlotContents
 

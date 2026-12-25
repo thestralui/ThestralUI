@@ -76,19 +76,37 @@ export function useCheckbox<R, P extends CheckboxBehaviorProps>(
     [parentKeyDown]
   )
 
-  const handlePress = useMemo(
-    () =>
-      composeEventHandlers(props.onPress as any, (event: GestureReponderEvent) => {
-        setChecked((prevChecked) => (isIndeterminate(prevChecked) ? true : !prevChecked))
-        if (isFormControl && 'isPropagationStopped' in event) {
-          hasConsumerStoppedPropagationRef.current = event.isPropagationStopped()
-          // if checkbox is in a form, stop propagation from the button so that we only propagate
-          // one click event (from the input). We propagate changes from an input so that native
-          // form validation works and form events reflect checkbox updates.
-          if (!hasConsumerStoppedPropagationRef.current) event.stopPropagation()
-        }
-      }),
-    [isFormControl, props.onPress, setChecked]
+  const pending = React.useRef(checked)
+  React.useLayoutEffect(() => {
+    pending.current = checked
+  })
+  const toggle = React.useCallback(
+    (event: GestureReponderEvent) => {
+      if (onCheckedChange) {
+        const next = isIndeterminate(pending.current) ? true : !pending.current
+        pending.current = next
+        setChecked(next)
+        onCheckedChange(next)
+      } else {
+        setChecked((previous) => (isIndeterminate(previous) ? true : !previous))
+      }
+      if (isFormControl && 'isPropagationStopped' in event) {
+        hasConsumerStoppedPropagationRef.current = event.isPropagationStopped()
+        // if checkbox is in a form, stop propagation from the button so that we only propagate
+        // one click event (from the input). We propagate changes from an input so that native
+        // form validation works and form events reflect checkbox updates.
+        if (!hasConsumerStoppedPropagationRef.current) event.stopPropagation()
+      }
+    },
+    [isFormControl, setChecked, onCheckedChange]
+  )
+  const handlePress = React.useCallback<
+    import('@thestralui/helpers').EventHandler<GestureReponderEvent>
+  >(
+    (event: GestureReponderEvent) => {
+      composeEventHandlers(props.onPress, toggle)?.(event)
+    },
+    [props.onPress, toggle]
   )
 
   return {

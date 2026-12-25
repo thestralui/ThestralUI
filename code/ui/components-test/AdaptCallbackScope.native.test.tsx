@@ -30,3 +30,26 @@ test('sheets in render-callback contents do not register as the adapting target'
     await act(async () => tree?.unmount())
   }
 })
+
+test('a plain render callback releases closed content without a transition driver', async () => {
+  const { useAdaptContext } = await import('@thestralui/adapt')
+  function Status() {
+    return <>{useAdaptContext().targetFullyHidden ? 'hidden' : 'live'}</>
+  }
+  const scene = (open: boolean) => (
+    <AdaptParent scope="plain" open={open}>
+      <Adapt when>{() => <Status />}</Adapt>
+    </AdaptParent>
+  )
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(scene(true))
+    })
+    expect(tree.toJSON()).toBe('live')
+    await act(async () => tree.update(scene(false)))
+    expect(tree.toJSON()).toBe('hidden')
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})

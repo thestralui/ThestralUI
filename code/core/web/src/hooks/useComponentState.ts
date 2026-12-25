@@ -296,7 +296,8 @@ const isDisabled = (props: any) => {
     props.disabled ||
     props.passThrough ||
     props.accessibilityState?.disabled ||
-    props['aria-disabled'] ||
+    props['aria-disabled'] === true ||
+    props['aria-disabled'] === 'true' ||
     props.accessibilityDisabled ||
     false
   )

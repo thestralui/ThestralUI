@@ -1,0 +1,1 @@
+import './SurfaceContrast.native.test'

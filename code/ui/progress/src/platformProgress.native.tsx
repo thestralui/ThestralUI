@@ -58,18 +58,65 @@ export function renderSystemProgress(
       fill = color
     }
   }
+  const label = ariaLabel ?? accessibilityLabel
+  const valueLabel = value == null ? undefined : getValueLabel(value, max)
+  const hidden =
+    frame['aria-hidden'] === true ||
+    frame.accessibilityElementsHidden ||
+    frame.importantForAccessibility === 'no-hide-descendants'
+  // UIKit and Material expose an inner indicator. When the caller needs
+  // relationships or a hint, let the React Native frame be the sole reader
+  // element so those props and the spoken value belong to the same node.
+  const reader =
+    !hidden &&
+    !!(
+      frame.accessibilityHint ||
+      frame.accessibilityLabelledBy ||
+      frame['aria-labelledby']
+    )
+  const control = (
+    <NativeProgress
+      testID={testID}
+      label={label}
+      value={value == null ? null : value / max}
+      valueLabel={valueLabel}
+      tint={tintColor ?? fill}
+      track={trackColor}
+    />
+  )
   return (
-    <YStack alignSelf="stretch" width="100%" flexShrink={1} {...frame} asChild ref={ref}>
+    <YStack
+      alignSelf="stretch"
+      width="100%"
+      flexShrink={1}
+      {...(reader && {
+        accessible: true,
+        accessibilityRole: 'progressbar' as const,
+        accessibilityLabel: label,
+        accessibilityValue: value == null ? undefined : { text: valueLabel },
+        accessibilityState: { ...frame.accessibilityState, busy: value == null },
+      })}
+      {...frame}
+      {...(hidden && {
+        accessible: false,
+        accessibilityElementsHidden: true,
+        importantForAccessibility: 'no-hide-descendants' as const,
+      })}
+      asChild
+      ref={ref}
+    >
       {/* The platform owns the track, including its translucent gaps. */}
       <SystemControlFrame style={{ backgroundColor: 'transparent' }}>
-        <NativeProgress
-          testID={testID}
-          label={ariaLabel ?? accessibilityLabel}
-          value={value == null ? null : value / max}
-          valueLabel={value == null ? undefined : getValueLabel(value, max)}
-          tint={tintColor ?? fill}
-          track={trackColor}
-        />
+        {reader ? (
+          <YStack
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            {control}
+          </YStack>
+        ) : (
+          control
+        )}
       </SystemControlFrame>
     </YStack>
   )

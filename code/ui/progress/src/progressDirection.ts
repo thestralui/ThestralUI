@@ -1,9 +1,9 @@
 import { useComposedRefs, type ThestralUIElement } from '@thestralui/core'
 import { useCallback, useState, type Ref } from 'react'
 
-export function useProgressDirection(
+export function useProgressDirection<T>(
   direction: unknown,
-  _style: unknown,
+  style: T,
   forwardedRef: Ref<ThestralUIElement> | undefined
 ) {
   const [inherited, setInherited] = useState<'ltr' | 'rtl'>('ltr')
@@ -16,5 +16,5 @@ export function useProgressDirection(
   }, [])
   const explicit = direction === 'rtl' || direction === 'ltr'
   const trackRef = useComposedRefs(forwardedRef, explicit ? undefined : readDirection)
-  return { direction: explicit ? direction : inherited, trackRef }
+  return { direction: explicit ? direction : inherited, trackRef, style }
 }

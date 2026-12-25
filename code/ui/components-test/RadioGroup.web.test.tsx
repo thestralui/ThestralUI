@@ -97,3 +97,42 @@ test('a controlled native radio change does not feed clicks back into the owner'
   fireEvent.click(first)
   expect(change).toHaveBeenCalledExactlyOnceWith('one')
 })
+
+test.each(['group', 'item'])('the indicator inherits its %s disabled state', (source) => {
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <RadioGroup disabled={source === 'group'} value="a">
+        <RadioGroup.Item value="a" disabled={source === 'item'}>
+          <RadioGroup.Indicator data-testid="mark" />
+        </RadioGroup.Item>
+      </RadioGroup>
+    </ThestralUIProvider>
+  )
+  expect(page.getByTestId('mark')).toHaveAttribute('data-disabled', '')
+})
+
+test('responsive radio orientation drives arrow selection and the announced axis', async () => {
+  const scene = (orientation: 'horizontal hover:vertical' | 'vertical') => (
+    <ThestralUIProvider config={config}>
+      <RadioGroup orientation={orientation} defaultValue="one">
+        <RadioGroup.Item value="one" aria-label="One" />
+        <RadioGroup.Item value="two" aria-label="Two" />
+      </RadioGroup>
+    </ThestralUIProvider>
+  )
+  const page = render(scene('horizontal hover:vertical'))
+  expect(page.getByRole('radiogroup')).toHaveAttribute('aria-orientation', 'horizontal')
+  const first = page.getByRole('radio', { name: 'One' })
+  const second = page.getByRole('radio', { name: 'Two' })
+  act(() => first.focus())
+  fireEvent.keyDown(first, { key: 'ArrowRight' })
+  fireEvent.keyUp(first, { key: 'ArrowRight' })
+  await waitFor(() => expect(second).toBeChecked())
+  page.rerender(scene('vertical'))
+  expect(second).toBeChecked()
+  expect(second).toHaveFocus()
+  expect(page.getByRole('radiogroup')).toHaveAttribute('aria-orientation', 'vertical')
+  fireEvent.keyDown(second, { key: 'ArrowUp' })
+  fireEvent.keyUp(second, { key: 'ArrowUp' })
+  await waitFor(() => expect(first).toBeChecked())
+})

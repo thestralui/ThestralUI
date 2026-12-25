@@ -223,7 +223,8 @@ export function useMainThreadPressEvents(
     const cancel = viewProps.onTouchCancel
     responderProps.onTouchStart = (e) => {
       start?.(e)
-      if (!unstable_hasExternalPressOwnership()) events.onPressIn?.(e)
+      if (!events.observeUnclaimedPress && !unstable_hasExternalPressOwnership())
+        events.onPressIn?.(e)
     }
     responderProps.onTouchEnd = (e) => {
       end?.(e)
@@ -237,7 +238,13 @@ export function useMainThreadPressEvents(
   responderProps.onStartShouldSetResponder = (e: GestureResponderEvent) => {
     // Passive observers have no opinion about responder negotiation. Preserve
     // the host's explicit answer, including absence of a claim.
-    if (events.observePressOnly) return userStartShouldSet?.(e)
+    if (events.observePressOnly) {
+      // RN stops asking ancestors as soon as a descendant claims the
+      // responder. Raw touch-start events still bubble through all of them.
+      if (events.observeUnclaimedPress && !unstable_hasExternalPressOwnership())
+        events.onPressIn?.(e)
+      return userStartShouldSet?.(e)
+    }
     return (
       userStartShouldSet?.(e) ||
       (!unstable_hasExternalPressOwnership() && handlers.onStartShouldSetResponder())

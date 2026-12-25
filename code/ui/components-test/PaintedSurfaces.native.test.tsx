@@ -341,3 +341,68 @@ test('a square card does not crop the elevation of its child card', async () => 
   )
   expect(flat(host(root, 'outer')).overflow ?? 'visible').toBe('visible')
 })
+
+test('a spinner centers its glyph in a tall frame unless the caller overrides it', async () => {
+  expect(flat((await spinner({ height: 120 })).frame).justifyContent).toBe('center')
+  expect(
+    flat((await spinner({ height: 120, justifyContent: 'flex-end' })).frame)
+      .justifyContent
+  ).toBe('flex-end')
+})
+
+test('a nonempty invalid gradient name falls back to the default brush', async () => {
+  const errors = vi.spyOn(console, 'error')
+  try {
+    const invalid = await gradient({
+      colors: ['notacolor', 'tomato'],
+      locations: [0.2, 0.9],
+    })
+    const standard = await gradient({ colors: ['#000', '#fff'] })
+    expect(invalid.style).toEqual(standard.style)
+    expect(errors.mock.calls.flat().join(' ')).toContain('invalid color tokens')
+  } finally {
+    errors.mockRestore()
+  }
+})
+
+test('currentColor resolves to native theme ink for a spinner', async () => {
+  const { graphic } = await spinner({ color: 'currentColor' })
+  expect(graphic.props.color).toBe(config.themes.light.color.val)
+})
+
+if (!android)
+  test.each(['light', 'dark'] as const)(
+    'the default UIKit activity indicator uses contrasting %s theme ink',
+    async (scheme) => {
+      capabilities.circularProgress = true
+      const root = await mount(<Spinner size="large" />, scheme)
+      const host = root.findByType('SystemProgressView' as never)
+      expect(host.props.tint).toBe(
+        ReactNative.processColor(config.themes[scheme].color.val)
+      )
+    }
+  )
+
+test.each([' notacolor ', 'not_a_color', '$missing', '#badhex', 'bogus(1)'])(
+  'invalid native gradient stop %s resets both colors and positions',
+  async (stop) => {
+    const invalid = await gradient({ colors: [stop, 'tomato'], locations: [0.2, 0.8] })
+    const standard = await gradient({ colors: ['#000', '#fff'] })
+    expect(invalid.style).toEqual(standard.style)
+  }
+)
+
+test('valid names, transparent and alpha notation keep their native gradient stops', async () => {
+  const errors = vi.spyOn(console, 'error')
+  try {
+    const valid = await gradient({
+      colors: ['tomato', 'transparent', 'rgb(25 70 130 / 0.4)'],
+      locations: [0.1, 0.4, 0.9],
+    })
+    const standard = await gradient({ colors: ['#000', '#fff'] })
+    expect(valid.style).not.toEqual(standard.style)
+    expect(errors.mock.calls.flat().join(' ')).not.toContain('invalid color tokens')
+  } finally {
+    errors.mockRestore()
+  }
+})

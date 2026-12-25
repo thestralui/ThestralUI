@@ -149,3 +149,34 @@ test('core system hosts forward label, shape, placeholder and empty state config
     await act(async () => tree.unmount())
   }
 })
+
+import { ControlInput } from '@thestralui/core'
+test('a standalone iOS radio identifies its actionable cell instead of the list wrapper', async () => {
+  let tree!: ReactTestRenderer
+  await act(async () => {
+    tree = create(
+      <ThestralUIProvider config={config}>
+        <ControlInput
+          component="RadioGroup"
+          value={false}
+          testID="coffee"
+          label="Coffee"
+        />
+      </ThestralUIProvider>
+    )
+  })
+  try {
+    const { props } = tree.root.find(
+      (n) => typeof n.type === 'string' && n.props.configuration?.kind
+    )
+    if (process.env.TEST_NATIVE_PLATFORM === 'android') {
+      expect(props.configuration.testID).toBe('coffee')
+    } else {
+      expect(props.testID).toBeUndefined()
+      expect(props.configuration.testID).toBeUndefined()
+      expect(props.configuration.options[0].testID).toBe('coffee')
+    }
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})

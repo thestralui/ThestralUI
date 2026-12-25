@@ -47,3 +47,76 @@ test('a drawn menu in a fallback native portal finishes its registered exit befo
     portal.set(previous)
   }
 })
+
+test('a closing menu releases the dismissal surface before its exit finishes', async () => {
+  const changed = vi.fn()
+  function Panel() {
+    usePresence()
+    return <View testID="frozen" />
+  }
+  const scene = (open: boolean) => (
+    <ThestralUIProvider config={config}>
+      <PortalProvider>
+        <Menu open={open} onOpenChange={changed}>
+          <Menu.Portal>
+            <Panel />
+          </Menu.Portal>
+        </Menu>
+      </PortalProvider>
+    </ThestralUIProvider>
+  )
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(scene(true))
+    })
+    const catchers = () =>
+      tree.root.findAll(
+        (n) => n.props.position === 'absolute' && n.props.inset === 0 && !!n.props.onPress
+      )
+    expect(catchers().length).toBeGreaterThan(0)
+    const press = catchers().at(-1)!.props.onPress
+    await act(async () => tree.update(scene(false)))
+    expect(tree.root.findAllByProps({ testID: 'frozen' }).length).toBeGreaterThan(0)
+    expect(catchers()).toHaveLength(0)
+    await act(async () => press({}))
+    expect(changed).not.toHaveBeenCalled()
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})
+
+test('a portaled submenu uses its root dismissal surface', async () => {
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <PortalProvider>
+            <Menu open>
+              <Menu.Portal>
+                <View testID="parent" />
+              </Menu.Portal>
+              <Menu.Sub scope="MenuContext" open>
+                <Menu.Portal scope="MenuContext">
+                  <View testID="child" />
+                </Menu.Portal>
+              </Menu.Sub>
+            </Menu>
+          </PortalProvider>
+        </ThestralUIProvider>
+      )
+    })
+    expect(tree.root.findAllByProps({ testID: 'child' }).length).toBeGreaterThan(0)
+    expect(
+      tree.root.findAll(
+        (n) =>
+          typeof n.type === 'string' &&
+          n.props.accessibilityLabel &&
+          n.props.onResponderGrant
+      )
+    ).toHaveLength(1)
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})

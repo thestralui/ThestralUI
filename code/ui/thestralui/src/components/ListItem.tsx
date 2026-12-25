@@ -48,6 +48,7 @@ const getListItemFrameSize = styled.dynamic<ListItemSize>((val, env) => {
 })
 
 const getListItemTextSize = styled.dynamic<ListItemSize>((val, env) => {
+  if (typeof val === 'number') return { fontSize: val, lineHeight: 'normal' }
   const sizing = resolveSizing(val, env)
   if (!sizing) return
   return {
@@ -59,6 +60,7 @@ const getListItemTextSize = styled.dynamic<ListItemSize>((val, env) => {
 // the subtitle sits one step below the title: the previous rung's font key,
 // or the rung's own at the bottom of the ladder
 const getListItemSubtitleSize = styled.dynamic<ListItemSize>((val, env) => {
+  if (typeof val === 'number') return { fontSize: val, lineHeight: 'normal' }
   const sizing = resolveSizing(val, env)
   if (!sizing) return
   const names = Object.keys(env.sizing.sizes)
@@ -87,6 +89,23 @@ const outlined = {
   borderWidth: 1,
 } as const
 
+// Keep hover feedback under the same conditions as the active state.
+// A row without a matching branch uses normal inactive feedback.
+function rowFeedback(active: unknown) {
+  const color = (value: unknown) => (value ? 'background' : 'background-hover')
+  if (!active || typeof active !== 'object') {
+    return 'hover:' + color(active) + ' press:background-press'
+  }
+  const branches = active as Record<string, boolean>
+  let feedback = 'hover:' + color(branches.default)
+  for (const key in branches) {
+    if (key !== 'default' && branches[key] != null) {
+      feedback += ' ' + key + ':hover:' + color(branches[key])
+    }
+  }
+  return feedback + ' press:background-press'
+}
+
 export const ListItemFrame = styled(ListItemBehaviorFrame, {
   context: ListItemContext,
   displayName: 'ListItem',
@@ -102,7 +121,7 @@ export const ListItemFrame = styled(ListItemBehaviorFrame, {
       outlined,
     },
 
-    active: { true: {} },
+    active: styled.dynamic<boolean>(),
 
     disabled: {
       true: {
@@ -112,17 +131,16 @@ export const ListItemFrame = styled(ListItemBehaviorFrame, {
     },
   } as const,
   defaultVariants: {
-    size: 'md',
+    size: true,
   },
 }).resolve((props) => {
-  if (props.role === 'presentation' || props.role === 'none') return
+  if (props.disabled === true || props.role === 'presentation' || props.role === 'none')
+    return
   return {
     backgroundColor:
       props.variant === 'outlined'
         ? 'hover:transparent press:transparent'
-        : props.active
-          ? 'hover:background press:background-press'
-          : 'hover:background-hover press:background-press',
+        : rowFeedback(props.active),
     borderColor: 'hover:border-color-hover press:border-color-press',
   }
 })
@@ -134,7 +152,7 @@ export const ListItemText = styled(ListItemBehaviorText, {
     size: getListItemTextSize,
   } as const,
   defaultVariants: {
-    size: 'md',
+    size: true,
   },
 })
 
@@ -145,7 +163,7 @@ export const ListItemTitle = styled(ListItemBehaviorTitle, {
     size: getListItemTextSize,
   } as const,
   defaultVariants: {
-    size: 'md',
+    size: true,
   },
 })
 
@@ -156,7 +174,7 @@ export const ListItemSubtitle = styled(ListItemBehaviorSubtitle, {
     size: getListItemSubtitleSize,
   } as const,
   defaultVariants: {
-    size: 'md',
+    size: true,
   },
 })
 
@@ -183,7 +201,7 @@ const ListItemComponent = createStyledHOC(
     // the `icon` prop is themed here, before the frame renders, so the skin
     // resolves its px up front instead of reading them back off the context
     const contextSize = ListItemContext.useStyledContext()?.size
-    const size = useControlSize(props.size ?? contextSize)
+    const size = useControlSize(props.size ?? contextSize ?? true)
     const scaleIcon = props.scaleIcon ?? 1
     const iconSize = listItemIconPx(props.iconSize ?? size, scaleIcon)
     const { props: listItemProps, nativeProps } = useListItem(

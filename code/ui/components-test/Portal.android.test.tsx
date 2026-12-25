@@ -46,6 +46,28 @@ test('an Android modal applies its surface contrast after show and releases it o
   }
 })
 
+test('an Android modal portal extends behind both system bars', async () => {
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  let tree!: ReturnType<typeof create>
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <PortalProvider>
+            <Portal accessibilityViewIsModal open />
+          </PortalProvider>
+        </ThestralUIProvider>
+      )
+    })
+    expect(tree.root.findByType(Modal).props).toMatchObject({
+      statusBarTranslucent: true,
+      navigationBarTranslucent: true,
+    })
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})
+
 test('a retained Android sheet keeps one Fabric body while hidden, nested and reopened', async () => {
   const { getNativeCapabilities } = await import('@thestralui/core')
   const { useEffect } = await import('react')

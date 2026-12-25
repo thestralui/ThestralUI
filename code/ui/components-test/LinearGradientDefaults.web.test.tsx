@@ -39,3 +39,36 @@ test('omitting colors draws the documented black to white gradient', () => {
   expect(background('explicit')).toContain('linear-gradient(')
   expect(background('default')).toBe(background('explicit'))
 })
+
+test('unknown gradient names use the fallback without rejecting valid CSS colors', () => {
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <LinearGradient data-testid="invalid" colors={['notacolor', '#123456']} />
+      <LinearGradient data-testid="valid" colors={['tomato', 'currentColor']} />
+      <LinearGradient data-testid="fallback" />
+    </ThestralUIProvider>
+  )
+  const background = (id: string) =>
+    getComputedStyle(view.getByTestId(id).firstElementChild!).backgroundImage
+  expect(background('invalid')).toEqual(background('fallback'))
+  expect(background('valid')).not.toEqual(background('fallback'))
+})
+
+test.each([' notacolor ', 'not_a_color', '$missing', 'inherit', '#badhex', 'bogus(1)'])(
+  'invalid gradient stop %s resets both colors and positions',
+  (stop) => {
+    const view = render(
+      <ThestralUIProvider config={config}>
+        <LinearGradient
+          data-testid="invalid"
+          colors={[stop, '#123456']}
+          locations={[0.2, 0.8]}
+        />
+        <LinearGradient data-testid="fallback" />
+      </ThestralUIProvider>
+    )
+    const background = (id: string) =>
+      getComputedStyle(view.getByTestId(id).firstElementChild!).backgroundImage
+    expect(background('invalid')).toBe(background('fallback'))
+  }
+)

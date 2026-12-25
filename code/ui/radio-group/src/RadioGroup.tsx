@@ -1,10 +1,12 @@
 import type { GetProps, StylePiece } from '@thestralui/core'
+import { DirectionProvider } from '@thestralui/use-direction'
 import {
   createStyledHOC,
   guardDrawnControl,
   isWeb as runtimeIsWeb,
   shouldRenderNativePlatform,
   styled,
+  Slot,
   useConfiguration,
   View,
   withStaticProperties,
@@ -106,6 +108,30 @@ type RadioGroupExtraProps = {
 
 export type RadioGroupProps = GetProps<typeof RadioGroupFrame> & RadioGroupExtraProps
 
+// Let the style runtime choose the active orientation before deciding
+// how the host lays out its items or which arrow keys move between them.
+// This frame resolves just the variant and adds no view to the tree.
+const RadioAxis = styled(RadioGroupFrame, {}, { acceptsClassName: false })
+
+function ResolvedRadioAxis({
+  style,
+  children,
+  ...events
+}: {
+  style?: { flexDirection?: string }
+  children?: React.ReactNode
+}) {
+  const direction = style?.flexDirection
+  return (
+    <Slot {...events}>
+      {React.isValidElement<RadioGroupProps>(children) &&
+        React.cloneElement(children, {
+          orientation: direction === 'row' ? 'horizontal' : 'vertical',
+        })}
+    </Slot>
+  )
+}
+
 // Separate platform cells still form one logical group. Use the item values
 // so a React reorder updates positions without replacing the focused cell.
 const RadioPositions = React.createContext<{
@@ -130,6 +156,19 @@ const RadioGroupComponent = createStyledHOC(
   RadioGroupFrame,
   (propsIn: RadioGroupExtraProps, ref) => {
     const props: RadioGroupProps = propsIn
+    const { orientation, ...rest } = props
+    return (
+      <RadioAxis orientation={orientation} render={<ResolvedRadioAxis />}>
+        <RadioGroupInner {...rest} ref={ref} />
+      </RadioAxis>
+    )
+  }
+)
+
+const RadioGroupInner = createStyledHOC(
+  RadioGroupFrame,
+  (propsIn: RadioGroupExtraProps, ref) => {
+    const props: RadioGroupProps = propsIn
     const {
       value,
       defaultValue,
@@ -145,7 +184,6 @@ const RadioGroupComponent = createStyledHOC(
 
     const disabled = useConfiguration().fieldsetDisabled || ownDisabled
     const { providerValue, frameAttrs, rovingFocusGroupAttrs } = useRadioGroup({
-      // A conditional style value cannot drive keyboard navigation.
       orientation: orientation === 'horizontal' ? 'horizontal' : 'vertical',
       name,
       defaultValue,
@@ -215,6 +253,8 @@ const RadioGroupComponent = createStyledHOC(
           <RovingFocusGroup {...rovingFocusGroupAttrs} dir={props.dir}>
             {frame}
           </RovingFocusGroup>
+        ) : props.dir ? (
+          <DirectionProvider dir={props.dir}>{frame}</DirectionProvider>
         ) : (
           frame
         )}

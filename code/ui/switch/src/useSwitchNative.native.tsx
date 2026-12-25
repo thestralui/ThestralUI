@@ -79,6 +79,7 @@ function hostAttributes(props: object) {
  */
 export function useSwitchNative(
   props: UseSwitchNativeProps & {
+    direction?: 'rtl' | 'ltr'
     ref?: React.Ref<React.ComponentRef<typeof NativeSwitch>>
   }
 ): React.ReactNode | null {
@@ -113,9 +114,10 @@ export function useSwitchNative(
 
   React.useEffect(() => {
     if (!id) return
-    if (disabled || (renderNative && !switchRef.current)) return
+    if (!disabled && renderNative && !switchRef.current) return
 
     const control = {
+      disabled,
       activate: activateLabel,
       focus: () => switchRef.current?.focus?.(),
     }
@@ -146,21 +148,19 @@ export function useSwitchNative(
     const android = renderNative === 'android'
     const labelledBy =
       switchProps['aria-labelledby'] ?? switchProps.accessibilityLabelledBy
-    // Fabric adds two points to UISwitch's measured width and pins the
-    // switch to the leading edge. Let UIKit center the alignment rectangle.
-    // Keep RN for its custom colors, linked labels and native prop extensions.
+    // The RN Android switch is a different shape. Keep the same Material
+    // control when a caller adds, changes or removes colors.
     const systemToggle =
       android ||
       (!props.hasNativeOverrides &&
         !labelledBy &&
         getNativeCapabilities().modules.ThestralGlass?.alignedSwitch === true)
-    if (
-      android &&
-      process.env.NODE_ENV !== 'production' &&
-      (switchProps.thumbColor != null ||
-        switchProps.trackColor != null ||
-        switchProps.ios_backgroundColor != null)
-    ) {
+    const colors =
+      android && (switchProps.thumbColor != null || switchProps.trackColor != null)
+        ? { thumbColor: switchProps.thumbColor, trackColor: switchProps.trackColor }
+        : undefined
+    if (process.env.NODE_ENV !== 'production' && colors) {
+      // The current Material bridge ignores these configuration fields.
       console.warn(
         '[ThestralUI] Native Switch on Android uses Material track and thumb colors. Use the styled switch for custom colors.'
       )
@@ -205,6 +205,8 @@ export function useSwitchNative(
         {systemToggle ? (
           <ControlInput
             component="Switch"
+            {...colors}
+            direction={props.direction}
             hostProps={{ nativeID: id, ...hostAttributes(switchProps) }}
             pointerEvents={switchProps.pointerEvents}
             ref={composedRef}

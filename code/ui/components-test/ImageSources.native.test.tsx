@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react-native'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Image } from '@thestralui/image'
+import { createImage, Image } from '@thestralui/image'
 import { Image as Host, PixelRatio } from 'react-native'
 import { expect, test, vi } from 'vitest'
 
@@ -48,3 +48,21 @@ test.each(['onLoad', 'onError'] as const)(
     if (callback === 'onLoad') expect(received.target.naturalWidth).toBe(200)
   }
 )
+
+test('an empty src does not create an empty native URI', () => {
+  expect(mount({ src: '' }).source).toBeUndefined()
+  expect(mount({ src: '', source: { uri: 'backup' } }).source).toEqual({ uri: 'backup' })
+})
+
+test('iOS does not advertise unsupported prefetch cancellation', () => {
+  expect(Image.abortPrefetch).toBeUndefined()
+})
+
+test('image hosts with cancellation receive their prefetch request ID', () => {
+  const abortPrefetch = vi.fn()
+  const Renderer = createImage({
+    Component: Object.assign(() => null, { abortPrefetch }),
+  })
+  Renderer.abortPrefetch(42)
+  expect(abortPrefetch).toHaveBeenCalledExactlyOnceWith(42)
+})

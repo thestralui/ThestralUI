@@ -2,7 +2,7 @@ import { guardDrawnControl } from '@thestralui/core'
 import { Adapt, AdaptParent, useAdaptIsActive } from '@thestralui/adapt'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isIos, isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
-import type { GetProps } from '@thestralui/core'
+import type { GetProps, ThestralUIChangeEventDetails } from '@thestralui/core'
 import {
   createChangeEventDetails,
   shouldRenderNativePlatform,
@@ -415,13 +415,27 @@ export function SelectRoot<
   })
 
   const handleAdaptOpenChange = React.useCallback(
-    (nextOpen: boolean) => {
-      requestOpenChange(
-        nextOpen,
-        createChangeEventDetails(
-          nextOpen ? 'trigger-press' : 'outside-press'
-        ) as SelectOpenChangeDetails
-      )
+    (nextOpen: boolean, details?: ThestralUIChangeEventDetails) => {
+      switch (details?.reason) {
+        case 'escape-key':
+        case 'keyboard':
+        case 'outside-press':
+        case 'trigger-press':
+        case 'item-press':
+          requestOpenChange(nextOpen, details as SelectOpenChangeDetails)
+          break
+        default: {
+          // Keep Select's closed reason union. A sheet snap or system dismissal
+          // is the source event, so callers can inspect its exact cause.
+          const change = createChangeEventDetails(
+            nextOpen ? 'trigger-press' : 'outside-press',
+            details,
+            details?.trigger
+          )
+          requestOpenChange(nextOpen, change)
+          if (change.isCanceled) details?.cancel()
+        }
+      }
     },
     [requestOpenChange]
   )
@@ -429,7 +443,11 @@ export function SelectRoot<
   return (
     <AdaptParent
       scope={adaptScope}
-      adaptChildren={props.children}
+      // System pickers consume the option model directly. Their Adapt
+      // subtree is never mounted and cannot register a sheet target.
+      adaptChildren={
+        !isWeb && shouldRenderNativePlatform(props.native) ? undefined : props.children
+      }
       open={open}
       state={
         process.env.THESTRALUI_TARGET === 'native' && isIos ? selectAdaptState : undefined
@@ -574,6 +592,7 @@ function SelectInner(
       if (typeof index === 'number') {
         const item = registry.getItems()[index]
         if (item && details) {
+          if (!isWeb && details.reason === 'keyboard') listRef.current[index]?.focus?.()
           onActiveChange?.(item.value, details)
         }
       }
@@ -631,11 +650,12 @@ function SelectInner(
     (nextItemValue: string, details: SelectValueChangeDetails) => {
       const item = registry.getItem(nextItemValue)
       if (!item || item.disabled) return
-      const nextValue = toggleSelectedValue(mode, selectedValues, nextItemValue)
+      const previous = pendingSelection.current
+      const nextValue = toggleSelectedValue(mode, previous, nextItemValue)
       pendingSelection.current = selectedValuesFromSelection(nextValue)
       requestValueChange(nextValue, details)
       if (details.isCanceled) {
-        pendingSelection.current = selectedValues
+        pendingSelection.current = previous
         return
       }
       if (!multiple) {
@@ -672,11 +692,15 @@ function SelectInner(
     return (
       <NativeSelectPicker
         id={id}
+        size={sizeProp}
         dir={dir}
         selected={selectedValues}
         multiple={multiple}
         onChoose={(choice) =>
-          changeNativeValue(toggleSelectedValue(mode, selectedValues, choice), undefined)
+          changeNativeValue(
+            toggleSelectedValue(mode, pendingSelection.current, choice),
+            undefined
+          )
         }
       >
         {children}

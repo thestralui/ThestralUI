@@ -56,6 +56,7 @@ import {
 import { expandStyle, nativeShorthandLogicals } from './expandStyle'
 import {
   classifyBorderComponents,
+  nativeBorderComponents,
   splitComponents,
   startsValueFunction,
 } from './borderComponents'
@@ -674,6 +675,11 @@ function contributeProp(
   }
 
   if (process.env.THESTRALUI_TARGET === 'native') {
+    // React Native passes this directly to accessibilityState.disabled.
+    if (keyInit === 'aria-disabled' && typeof valInit === 'string') {
+      viewProps['aria-disabled'] = valInit === 'true'
+      return
+    }
     // React Native maps aria-live on View. Its Android Text host accepts only
     // accessibilityLiveRegion, so translate before the text reaches that host.
     if (isAndroid && isText && keyInit === 'aria-live') {
@@ -2828,7 +2834,11 @@ function emitBorder(
     }
     return
   }
-  let { width, style, color } = classifyBorderComponents(raw, property === 'outline')
+  const parts = classifyBorderComponents(raw, property === 'outline')
+  if (process.env.THESTRALUI_TARGET === 'native' && property !== 'outline') {
+    nativeBorderComponents(parts)
+  }
+  let { width, style, color } = parts
   if (style === 'none' && width === undefined) width = '0'
   if (process.env.THESTRALUI_TARGET === 'native' && width !== undefined) {
     // native width props want numbers; the CSS keywords map to their

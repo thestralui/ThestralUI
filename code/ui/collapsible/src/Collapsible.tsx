@@ -28,7 +28,8 @@ const COLLAPSIBLE_NAME = 'Collapsible'
 type ScopedProps<P> = P & { __scopeCollapsible?: string }
 
 type CollapsibleContextValue = {
-  contentId: string
+  contentId?: string
+  registerContent: (id: string) => () => void
   triggerRef: React.RefObject<ThestralUIElement | null>
   disclosure?: 'Accordion' | 'Collapsible'
   direction?: 'ltr' | 'rtl'
@@ -40,7 +41,7 @@ type CollapsibleContextValue = {
 const { Provider: CollapsibleProvider, useStyledContext: useCollapsibleContext } =
   createStyledContext<CollapsibleContextValue>()
 
-interface CollapsibleProps extends ViewProps {
+interface CollapsibleProps extends ViewProps, Pick<YStackProps, 'onLayout'> {
   dir?: 'ltr' | 'rtl'
   native?: NativeValue<'mobile' | 'ios' | 'android'>
   defaultOpen?: boolean
@@ -71,7 +72,11 @@ const _Collapsible = createRefComponent<
   })
 
   const platform = shouldRenderNativePlatform(native)
-  const contentId = React.useId()
+  const [panels, setPanels] = React.useState<string[]>([])
+  const registerContent = React.useCallback((id: string) => {
+    setPanels((current) => [...current, id])
+    return () => setPanels((current) => current.filter((panel) => panel !== id))
+  }, [])
   const triggerRef = React.useRef<ThestralUIElement>(null)
   const onOpenToggle = React.useCallback(
     () => setOpen((prevOpen) => !prevOpen),
@@ -89,7 +94,8 @@ const _Collapsible = createRefComponent<
       disclosure={platform === 'ios' || platform === 'android' ? component : undefined}
       direction={collapsibleProps.dir}
       disabled={disabled}
-      contentId={contentId}
+      contentId={panels.join(' ') || undefined}
+      registerContent={registerContent}
       triggerRef={triggerRef}
       open={open}
       onOpenToggle={onOpenToggle}
@@ -130,7 +136,10 @@ function nativeContent(children: React.ReactNode, trigger = false): React.ReactN
 
 const TRIGGER_NAME = 'CollapsibleTrigger'
 
-type CollapsibleTriggerProps = GetProps<typeof View> & Pick<YStackProps, 'onLayout'>
+type CollapsibleTriggerProps = Omit<GetProps<typeof View>, 'children'> &
+  Pick<YStackProps, 'onLayout'> & {
+    children?: React.ReactNode | ((state: { open: boolean }) => React.ReactNode)
+  }
 
 const CollapsibleTriggerFrame = styled(View, {
   displayName: TRIGGER_NAME,
@@ -268,6 +277,17 @@ const CollapsibleContent = createStyledHOC(
     } = props
     const context = useCollapsibleContext(__scopeCollapsible)
 
+    const defaultId = React.useId()
+    const slot =
+      contentProps.asChild &&
+      React.isValidElement<{ id?: string; nativeID?: string }>(children)
+        ? children.props
+        : undefined
+    const contentId =
+      slot?.id ?? slot?.nativeID ?? contentProps.id ?? contentProps.nativeID ?? defaultId
+    const { registerContent } = context
+    React.useLayoutEffect(() => registerContent(contentId), [contentId, registerContent])
+
     const focused = React.useRef(false)
     React.useLayoutEffect(() => {
       if (context.open || !focused.current) return
@@ -286,9 +306,9 @@ const CollapsibleContent = createStyledHOC(
       >
         {forceMount || context.open ? (
           <CollapsibleContentFrame
-            id={context.contentId}
             ref={forwardedRef}
             {...contentProps}
+            id={contentId}
             onFocus={(event) => {
               focused.current = true
               contentProps.onFocus?.(event)

@@ -149,6 +149,14 @@ describe('Web Alignment - Native Accessibility Mapping', () => {
       expect(result.viewProps['aria-disabled']).toBe(true)
     })
 
+    test.each(['false', 'true'])(
+      'native hosts receive a boolean for aria-disabled=%s',
+      (value) => {
+        const result = getSplitStylesFor({ 'aria-disabled': value })
+        expect(result.viewProps['aria-disabled']).toBe(value === 'true')
+      }
+    )
+
     test('aria-checked is passed through on native', () => {
       const result = getSplitStylesFor({
         'aria-checked': true,

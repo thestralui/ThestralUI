@@ -1,3 +1,5 @@
+import { DirectionProvider, useDirection } from '@thestralui/use-direction'
+import { ButtonNestingContext } from '@thestralui/stacks'
 // from https://github.com/gorhom/react-native-portal
 // MIT License Copyright (c) 2020 Mo Gorhom
 
@@ -10,14 +12,13 @@ import {
   cloneElement,
   isValidElement,
   useContext,
-  useEffect,
   useId,
   useState,
   useRef,
   type ReactNode,
 } from 'react'
 import { usePortal } from './GorhomPortal'
-import { hasPortalRelay, PortalRelay } from './PortalRelay'
+import { hasPortalRelay, PortalRelay, type PortalRelayProps } from './PortalRelay'
 import {
   ManagedHostsContext,
   PortalRendererContext,
@@ -40,12 +41,12 @@ export const GorhomPortalItem = (props: PortalItemProps) => {
   const teleport =
     useContext(PortalRendererContext) ?? getPortal().state.type === 'teleport'
   const hosts = useContext(ManagedHostsContext)
-  const managed = hosts?.names.has(hostName)
+  const managed = hosts?.owners.get(hostName)?.at(-1)?.managed
   if (!teleport && !hosts && hasPortalRelay()) {
     return (
-      <PortalRelay portalName={hostName} passThrough={passThrough}>
+      <RelaySource portalName={hostName} passThrough={passThrough}>
         {children}
-      </PortalRelay>
+      </RelaySource>
     )
   }
 
@@ -60,7 +61,13 @@ export const GorhomPortalItem = (props: PortalItemProps) => {
     if (passThrough) {
       return children
     }
-    return <NativePortal hostName={hostName}>{children}</NativePortal>
+    return (
+      <NativePortal hostName={hostName}>
+        <ButtonNestingContext.Provider value={false}>
+          {children}
+        </ButtonNestingContext.Provider>
+      </NativePortal>
+    )
   }
 
   // fall back to Gorhom portal system
@@ -92,11 +99,12 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
 
   const { addPortal: addUpdatePortal, removePortal } = usePortal(hostName)
   const id = useId()
-  const name = _providedName || id
+  const name = _providedName ? `${_providedName}:${id}` : id
 
   const { name: themeName, layers } = usePortalThemeState()
   const layerKey = JSON.stringify(layers.map((layer) => layer.key))
   const messages = useMessages()
+  const direction = useDirection()
   const relay = hasPortalRelay()
   const fill = hostName === usePortalHostName()
   const [forwarded, setForwarded] = useState<Record<string, unknown>>({})
@@ -104,7 +112,7 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
   const themedChildren = relay ? (
     <RelayDestination relay={relayProps} forward={setForwarded} />
   ) : (
-    <HostedItem payload={{ messages, themeName, layers, children }} />
+    <HostedItem payload={{ messages, themeName, layers, children, direction }} />
   )
   const disconnected = !!passThrough && !relay
 
@@ -136,7 +144,7 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
     }
   }, [name, disconnected, removePortal, publish, handlePublish, handleOnUnmount])
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!disconnected) handlePublish('update')
   }, [
     disconnected,
@@ -144,6 +152,7 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
     themeName,
     layerKey,
     messages,
+    direction,
     passThrough,
     name,
     addUpdatePortal,
@@ -155,9 +164,22 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
     const content = Children.map(children, (child) =>
       decorate && isValidElement(child) ? cloneElement(child, forwarded) : child
     )
-    return <PortalRelay {...relayProps}>{content}</PortalRelay>
+    return <RelaySource {...relayProps}>{content}</RelaySource>
   }
   return passThrough ? children : null
+}
+
+// A linked item keeps its React parent when it moves. Preserve the button
+// context only while inline, without remounting the child on either move.
+function RelaySource({ children, ...props }: PortalRelayProps) {
+  const nested = useContext(ButtonNestingContext)
+  return (
+    <PortalRelay {...props}>
+      <ButtonNestingContext.Provider value={!!props.passThrough && nested}>
+        {children}
+      </ButtonNestingContext.Provider>
+    </PortalRelay>
+  )
 }
 
 // The host still owns render hooks and forwarded props. Only a lightweight
@@ -194,30 +216,35 @@ function HostedItem({
   ...forwarded
 }: {
   payload: {
+    direction: ReturnType<typeof useDirection>
     messages: ReturnType<typeof useMessages>
     themeName: string
     layers: ReturnType<typeof usePortalThemeState>['layers']
     children: ReactNode
   }
 }) {
-  const { messages, themeName, layers, children } = payload
+  const { messages, themeName, layers, children, direction } = payload
   const content = Object.keys(forwarded).length
     ? Children.map(children, (child) =>
         isValidElement(child) ? cloneElement(child, forwarded) : child
       )
     : children
   return (
-    <MessageProvider messages={messages}>
-      <Theme name={themeName}>
-        {layers.reduceRight<ReactNode>(
-          (node, layer, index) => (
-            <Theme key={index} _themeUpdate={layer}>
-              {node}
-            </Theme>
-          ),
-          content
-        )}
-      </Theme>
-    </MessageProvider>
+    <DirectionProvider dir={direction}>
+      <MessageProvider messages={messages}>
+        <Theme name={themeName}>
+          {layers.reduceRight<ReactNode>(
+            (node, layer, index) => (
+              <Theme key={index} _themeUpdate={layer}>
+                {node}
+              </Theme>
+            ),
+            <ButtonNestingContext.Provider value={false}>
+              {content}
+            </ButtonNestingContext.Provider>
+          )}
+        </Theme>
+      </MessageProvider>
+    </DirectionProvider>
   )
 }

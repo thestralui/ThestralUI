@@ -84,3 +84,72 @@ test('a nested portal stays inside the Material sheet window', async () => {
       .findAll((n) => typeof n.type === 'string' && n.props.testID === 'inner')
   ).toHaveLength(1)
 })
+
+test('a locked Material sheet has no grabber and reports the three-stop limit', async () => {
+  const Host = ({ children }: FormSheetProps) => <>{children}</>
+  const warn = vi.spyOn(console, 'warn')
+  const change = vi.fn()
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <MaterialSheet
+            open
+            disableDrag
+            Host={Host}
+            position={1}
+            snapPoints={[100, 80, 60, 40].map((value) => ({
+              type: 'percent' as const,
+              value,
+            }))}
+            onDismiss={vi.fn()}
+            onOpenChange={vi.fn()}
+            onPositionChange={change}
+          >
+            <View />
+          </MaterialSheet>
+        </ThestralUIProvider>
+      )
+    })
+    expect.soft(tree.root.findByType(Host).props.prefersGrabberVisible).toBe(false)
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/three.*snap points/i))
+    const host = tree.root.findByType(Host)
+    expect(host.props.detents).toEqual([0.4, 0.8, 1])
+    expect(host.props.initialDetentIndex).toBe(1)
+    act(() => host.props.onDetentChanged({ nativeEvent: { index: 0 } }))
+    expect(change).toHaveBeenCalledExactlyOnceWith(3)
+  } finally {
+    warn.mockRestore()
+  }
+})
+
+test('a repeated Material stop does not count against the three distinct heights', async () => {
+  const Host = ({ children }: FormSheetProps) => <>{children}</>
+  const warn = vi.spyOn(console, 'warn')
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <MaterialSheet
+            open
+            Host={Host}
+            position={2}
+            snapPoints={[100, 80, 80, 40].map((value) => ({
+              type: 'percent' as const,
+              value,
+            }))}
+            onDismiss={vi.fn()}
+            onOpenChange={vi.fn()}
+            onPositionChange={vi.fn()}
+          >
+            <View />
+          </MaterialSheet>
+        </ThestralUIProvider>
+      )
+    })
+    expect(tree.root.findByType(Host).props.detents).toEqual([0.4, 0.8, 1])
+    expect(warn).not.toHaveBeenCalledWith(expect.stringMatching(/three.*snap points/i))
+  } finally {
+    warn.mockRestore()
+  }
+})

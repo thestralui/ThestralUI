@@ -7,4 +7,6 @@ export type BorderComponents = {
     color?: string;
 };
 export declare function classifyBorderComponents(raw: string, allowAuto?: boolean): BorderComponents;
+/** Native only supports three line styles. CSS hides omitted and hidden strokes. */
+export declare function nativeBorderComponents(parts: BorderComponents): BorderComponents;
 //# sourceMappingURL=borderComponents.d.ts.map

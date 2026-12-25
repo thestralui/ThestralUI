@@ -1,3 +1,5 @@
+import { useDirection } from '@thestralui/use-direction'
+import { ButtonNestingContext } from '@thestralui/stacks'
 import { createContext, useContext, useId, useLayoutEffect, useState } from 'react'
 import * as ReactNative from 'react-native'
 import { StatusBar, useColorScheme } from 'react-native'
@@ -13,6 +15,7 @@ import { getPortal, nativeControlView, NativePortal } from '@thestralui/native'
 import { useStackedZIndex, ZIndexHardcodedContext } from '@thestralui/z-index-stack'
 import { GorhomPortalItem } from './GorhomPortalItem'
 import { PortalProvider } from './GorhomPortal'
+import { hasPortalRelay } from './PortalRelay'
 import { getStackedZIndexProps } from './helpers'
 import {
   ManagedHostsContext,
@@ -26,6 +29,7 @@ import type { PortalProps } from './PortalProps'
 // Number.MAX_SAFE_INTEGER, which becomes -1 and renders the portal *behind*
 // app content. Clamp so "as high as possible" stays as high as possible.
 const MAX_INT32_Z_INDEX = 2147483647
+const MIN_INT32_Z_INDEX = -2147483648
 
 // Back is delivered to the enclosing Android Modal rather than BackHandler.
 // Keep the open descendants in presentation order, local to each window.
@@ -35,12 +39,13 @@ const LayerScope = nativeControlView('CommandScope')
 const RetainedWindow = nativeControlView('PresentationPortal')
 
 export const Portal = (propsIn: PortalProps) => {
+  const direction = useDirection(undefined, null)
   const hostName = usePortalHostName()
   const teleport =
     useContext(PortalRendererContext) ?? getPortal().state.type === 'teleport'
   const windowId = useId()
   const stackedZIndex = useStackedZIndex(getStackedZIndexProps(propsIn))
-  const zIndex = Math.min(stackedZIndex, MAX_INT32_Z_INDEX)
+  const zIndex = Math.max(MIN_INT32_Z_INDEX, Math.min(stackedZIndex, MAX_INT32_Z_INDEX))
   const {
     children,
     passThrough,
@@ -49,7 +54,8 @@ export const Portal = (propsIn: PortalProps) => {
   } = propsIn
 
   const visible = !hidden && !passThrough && propsIn.open !== false
-  const markModal = useContext(ManagedHostsContext)?.markModal
+  const hosts = useContext(ManagedHostsContext)
+  const markModal = hosts?.markModal
   const isolateHost = teleport && accessibilityViewIsModal && visible
   useLayoutEffect(() => {
     if (isolateHost) return markModal?.(hostName)
@@ -73,19 +79,26 @@ export const Portal = (propsIn: PortalProps) => {
     }
   }, [active, dismiss, parent])
 
+  const nested = useContext(ButtonNestingContext)
   const content = (
     <ZIndexHardcodedContext.Provider value={zIndex}>
-      <ParentRequests.Provider value={requests}>{children}</ParentRequests.Provider>
+      <ParentRequests.Provider value={requests}>
+        <ButtonNestingContext.Provider value={!!passThrough && nested}>
+          {children}
+        </ButtonNestingContext.Provider>
+      </ParentRequests.Provider>
     </ZIndexHardcodedContext.Provider>
   )
   const contents = (
     <View
       pointerEvents="box-none"
       position="absolute"
+      direction={direction}
       inset={0}
       maxWidth="100%"
       zIndex={zIndex}
       passThrough={passThrough}
+      style={propsIn.style as React.ComponentProps<typeof View>['style']}
       accessibilityViewIsModal={accessibilityViewIsModal}
       onAccessibilityEscape={active ? dismiss : undefined}
       accessibilityElementsHidden={hidden}
@@ -108,21 +121,21 @@ export const Portal = (propsIn: PortalProps) => {
     </View>
   )
 
-  const modal =
-    hostName === 'root' &&
-    accessibilityViewIsModal &&
+  const capability = getNativeCapabilities()
+  const androidRoot =
+    (hosts?.isRoot ?? hostName === 'root') &&
     !passThrough &&
+    capability.platform === 'android'
+  const modal =
+    androidRoot &&
+    accessibilityViewIsModal &&
     !hidden &&
-    getNativeCapabilities().platform === 'android' &&
     resolveControl('Portal').kind === 'native' &&
     'Modal' in ReactNative
-  const capability = getNativeCapabilities()
   // A nested sheet temporarily removes reader modality from its parent.
   // Keep the same owner and window while the child is using it.
   const retained =
-    hostName === 'root' &&
-    !passThrough &&
-    capability.platform === 'android' &&
+    androidRoot &&
     capability.modules.ThestralMaterial?.retainedPortals &&
     (accessibilityViewIsModal ||
       (accessibilityViewIsModal != null &&
@@ -135,6 +148,8 @@ export const Portal = (propsIn: PortalProps) => {
   const [viewport, setViewport] = useState<{ width: number; height: number }>()
   // A portal may stay mounted between presentations. Each window needs its own onShow.
   if (!open && shown) setShown(false)
+  // A linked relay moves its existing child inline. Teleport needs a bypass.
+  if (passThrough && (teleport || !hasPortalRelay())) return <>{children}</>
   if (retained) {
     return (
       <RetainedWindow
@@ -161,6 +176,8 @@ export const Portal = (propsIn: PortalProps) => {
     return open ? (
       <ReactNative.Modal
         transparent
+        statusBarTranslucent
+        navigationBarTranslucent
         visible
         onRequestClose={dismiss}
         onShow={() => setShown(true)}

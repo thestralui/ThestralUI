@@ -12,9 +12,9 @@
 //   1. Family ownership. Chrome facets (filled/outlined/elevated/rounded) set
 //      static styles only and never touch pseudos. The interaction facet only
 //      touches pseudos and never sets static styles. An interaction facet may
-//      state-shift ANY family's generic (borderColorPress) because the value is
-//      inert when that chrome is absent (no borderWidth -> borderColor does
-//      nothing). So `interactive + outlined` composes with zero coordination.
+//      shift a border color without creating a border. Surface coordinates
+//      background feedback with the filled variant since a color alone
+//      would otherwise create a fill.
 //   2. Generics-only. Facets read theme GENERICS (background, border-color,
 //      background-hover, ...) plus the opt-in size policy and literals for shape,
 //      never the color scale (colorN) and never
@@ -24,7 +24,7 @@
 //
 // Nothing is on by default: every facet is opt-in at the use site.
 
-import { isWeb } from '@thestralui/core'
+import { getSetting, isWeb } from '@thestralui/core'
 
 // chrome facets — one property family each, static styles only.
 
@@ -62,14 +62,30 @@ export const rounded = {
 // inert until the matching chrome facet turns its property family on.
 
 export const interactive = {
-  true: {
-    backgroundColor: 'hover:background-hover press:background-press',
-    borderColor:
-      'hover:border-color-hover press:border-color-press disabled:border-color-disabled',
-    scale: 'press:0.97',
-    outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
-    outlineWidth: 'focus-visible:2px',
-    outlineStyle: 'focus-visible:solid',
+  get true() {
+    return getSetting('styleValueSyntax') === 'object'
+      ? ({
+          borderColor: {
+            hover: 'border-color-hover',
+            press: 'border-color-press',
+            disabled: 'border-color-disabled',
+          },
+          scale: { press: 0.97 },
+          outlineColor: {
+            'focus-visible': 'outline-color',
+            disabled: 'border-color-disabled',
+          },
+          outlineWidth: { 'focus-visible': 2 },
+          outlineStyle: { 'focus-visible': 'solid' },
+        } as const)
+      : ({
+          borderColor:
+            'hover:border-color-hover press:border-color-press disabled:border-color-disabled',
+          scale: 'press:0.97',
+          outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
+          outlineWidth: 'focus-visible:2px',
+          outlineStyle: 'focus-visible:solid',
+        } as const)
   },
 } as const
 

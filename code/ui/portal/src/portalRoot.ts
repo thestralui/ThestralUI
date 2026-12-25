@@ -7,6 +7,7 @@ export const WebPortalContext = /* @__PURE__ */ createContext({
   allPortalHosts,
   portalListeners,
   rootHostName: 'root',
+  hostHistory: new Map<string, Set<HTMLElement>>(),
 })
 
 // Each native modal has its own window. Teleport resolves names globally,
@@ -25,8 +26,9 @@ export const usePortalHostName =
 // the next app root without moving items away from this root's live host.
 export const PortalRendererContext = createContext<boolean | undefined>(undefined)
 export const ManagedHostsContext = createContext<{
-  names: ReadonlySet<string>
+  owners: ReadonlyMap<string, readonly { id: string; managed: boolean }[]>
+  isRoot: boolean
   modalCounts: ReadonlyMap<string, number>
   markModal(name: string): () => void
-  register(name: string): () => void
+  register(name: string, id: string, managed: boolean): () => void
 } | null>(null)

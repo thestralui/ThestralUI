@@ -7329,22 +7329,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f6eb30c3a017d7bfb2e2608f8360480db70eba4aa4bd025506f90d076a5505ae",
-      "path": "code/ui/checkbox-headless/src/useCheckbox.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onCheckedChange, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6b37300018befd15470b334aea4f2440aeddc9ee556208acfa4d1d7a74dbc0a1",
-      "path": "code/ui/checkbox-headless/src/useCheckbox.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "composeEventHandlers(props.onPress as any, (event: GestureReponderEvent) => { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "7f6beab366b413f0dd2f9d201bdb3835024f2cb7cfe3207210defdf279331b53",
       "path": "code/ui/checkbox-headless/src/useCheckbox.tsx",
       "rule": "react(refs)",
@@ -8486,14 +8470,6 @@
       "rule": "react(immutability)",
       "owner": "thestral-ui",
       "reason": "scrollBridge.scrollStartY = -1 — This code mutates renderer or application state. Verify its ownership and update propagation before replacing the mutation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "536add3b4e93d3a613f0ccd161764562c1772d844e7bce7ebbfdd55ee7dc28c8",
-      "path": "code/ui/sheet/src/useSheetState.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "state.setOpen(false) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
       "expires": "2027-03-01"
     },
     {

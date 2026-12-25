@@ -1,5 +1,5 @@
 import React from 'react';
-import type { ThestralUIElement } from '@thestralui/core';
+import { type ThestralUIElement } from '@thestralui/core';
 import type { SheetProps } from './types.js';
 import type { SheetOpenState } from './useSheetOpenState.js';
 export declare function useSheetState(props: SheetProps, state: SheetOpenState): {

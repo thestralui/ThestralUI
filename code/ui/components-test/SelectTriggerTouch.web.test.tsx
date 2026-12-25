@@ -3,7 +3,7 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { MessageProvider, ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { Select } from '@thestralui/select'
 import { Sheet } from '@thestralui/sheet'
-import { fireEvent, render } from '@testing-library/react'
+import { fireEvent, render, waitFor } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, test } from 'vitest'
 
@@ -131,4 +131,46 @@ test('a disabled trigger is a disabled native button outside the tab order', () 
   const trigger = view.getByRole('combobox', { name: '都市' })
   expect(trigger).toBeDisabled()
   expect(trigger.tabIndex).toBe(-1)
+})
+
+test('an adapted list opens on ArrowDown and Home and End focus available options', async () => {
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Select>
+        <Select.Trigger aria-label="City" />
+        <Select.Adapt when>
+          <Sheet modal>
+            <Sheet.Container>
+              <Select.Adapt.Contents />
+            </Sheet.Container>
+          </Sheet>
+        </Select.Adapt>
+        <Select.Content>
+          <Select.Viewport>
+            <Select.Item disabled value="a">
+              A
+            </Select.Item>
+            <Select.Item value="b" testID="first">
+              B
+            </Select.Item>
+            <Select.Item value="c" testID="last">
+              C
+            </Select.Item>
+            <Select.Item disabled value="d">
+              D
+            </Select.Item>
+          </Select.Viewport>
+        </Select.Content>
+      </Select>
+    </ThestralUIProvider>
+  )
+  const trigger = page.getByRole('combobox')
+  fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+  expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  const first = page.getByTestId('first')
+  const last = page.getByTestId('last')
+  fireEvent.keyDown(first, { key: 'End' })
+  await waitFor(() => expect(last).toHaveFocus())
+  fireEvent.keyDown(last, { key: 'Home' })
+  await waitFor(() => expect(first).toHaveFocus())
 })

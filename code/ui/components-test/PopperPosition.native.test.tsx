@@ -7,6 +7,7 @@ import {
   PopperProviderFast,
   PopperProviderSlow,
 } from '@thestralui/popper'
+import { useLayoutEffect } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
@@ -146,3 +147,177 @@ test('native content waits for the current anchor measurement on switch and reop
     await act(async () => scene?.unmount())
   }
 })
+
+test('a stable virtual ref follows point replacements without acquiring the real host', async () => {
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  const virtual = { current: { x: 25 } }
+  const setReference = vi.fn()
+  const refs = { setReference }
+  const update = vi.fn()
+  const scene = () => (
+    <ThestralUIProvider config={config}>
+      <PopperProviderSlow refs={refs as never} update={update}>
+        <PopperAnchor virtualRef={virtual} />
+      </PopperProviderSlow>
+    </ThestralUIProvider>
+  )
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(scene(), { createNodeMock: () => ({ host: true }) })
+    })
+    expect(setReference).toHaveBeenLastCalledWith(virtual.current)
+    virtual.current = { x: 90 }
+    await act(async () => tree.update(scene()))
+    expect(setReference).toHaveBeenLastCalledWith(virtual.current)
+    expect(setReference).not.toHaveBeenCalledWith({ host: true })
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})
+
+test('position context exposes live coordinates and handles a resized content frame', async () => {
+  const { PopperPositionContext } = await import('@thestralui/popper')
+  const observed = vi.fn()
+  function ObservePosition() {
+    const position = PopperPositionContext.useStyledContext()
+    useLayoutEffect(() => {
+      observed(position.x, position.y)
+    }, [position.x, position.y])
+    return null
+  }
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  const update = vi.fn()
+  const refs = { floating: { current: null }, setFloating: vi.fn() }
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <PopperProviderFast
+            open
+            hasFloating
+            refs={refs as never}
+            update={update}
+            x={22}
+            y={40}
+          >
+            <ObservePosition />
+            <PopperContent testID="dynamic" />
+          </PopperProviderFast>
+        </ThestralUIProvider>
+      )
+    })
+    const panel = tree.root.find(
+      (n) => typeof n.type === 'string' && n.props.testID === 'dynamic'
+    )
+    let frame = panel.parent
+    while (frame && typeof frame.type !== 'string') frame = frame.parent
+    update.mockClear()
+    for (const height of [30, 60, 60]) {
+      await act(async () =>
+        frame!.props.onLayout({ nativeEvent: { layout: { width: 120, height } } })
+      )
+    }
+    expect(update).toHaveBeenCalledTimes(2)
+    expect(observed).toHaveBeenLastCalledWith(22, 40)
+    const separate = PopperPositionContext({ x: 8 })
+    expect(separate.props).toEqual({ x: 8 })
+    expect(separate.context).not.toBe(PopperPositionContext.context)
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})
+
+test('removing the last arrow resets the implicit gap', async () => {
+  const { PopperArrow } = await import('@thestralui/popper')
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  const size = vi.fn()
+  const scene = (shown: boolean) => (
+    <ThestralUIProvider config={config}>
+      <PopperProviderFast placement="bottom" onArrowSize={size}>
+        {shown && <PopperArrow size={11} />}
+      </PopperProviderFast>
+    </ThestralUIProvider>
+  )
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(scene(true))
+    })
+    expect(size).toHaveBeenLastCalledWith(11)
+    await act(async () => tree.update(scene(false)))
+    expect(size).toHaveBeenLastCalledWith(0)
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})
+
+test.each(['offset', 'allowFlip', 'stayInFrame', 'resize'] as const)(
+  'a replaced %s callback supplies the current geometry',
+  async (option) => {
+    const config = createThestralUI(getDefaultThestralUIConfig('native'))
+    const { useFloatingRaw } = await import('@thestralui/floating')
+    const seen = vi.fn()
+    const measure = (read: (x: number, y: number, w: number, h: number) => void) =>
+      read(30, 40, 80, 35)
+    const reference = { measure, measureInWindow: measure }
+    const floating = { measure, measureInWindow: measure }
+    let middleware!: Middleware[]
+    const dummy = {
+      x: 0,
+      y: 0,
+      middlewareData: {},
+      refs: {},
+      elements: {},
+      update: vi.fn(),
+    }
+    let current!: ReturnType<typeof useFloatingRaw>
+    function Driver() {
+      const driver = useFloatingRaw({ middleware })
+      useLayoutEffect(() => {
+        current = driver
+      }, [driver])
+      return null
+    }
+    const scene = (margin: number) => (
+      <ThestralUIProvider config={config}>
+        <FloatingOverrideContext.Provider
+          value={(options) => {
+            middleware = options?.middleware as Middleware[]
+            return dummy as never
+          }}
+        >
+          <Popper
+            open
+            {...{
+              [option]: () => {
+                seen(margin)
+                return option === 'offset' ? margin : { padding: margin }
+              },
+            }}
+          />
+        </FloatingOverrideContext.Provider>
+        <Driver />
+      </ThestralUIProvider>
+    )
+    let tree!: ReactTestRenderer
+    try {
+      await act(async () => {
+        tree = create(scene(6))
+      })
+      await act(async () => {
+        current.refs.setReference(reference as never)
+        current.refs.setFloating(floating as never)
+        current.update()
+      })
+      expect(seen).toHaveBeenCalledWith(6)
+      seen.mockClear()
+      await act(async () => tree.update(scene(19)))
+      await act(async () => current.update())
+      expect(seen).toHaveBeenLastCalledWith(19)
+    } finally {
+      await act(async () => tree?.unmount())
+    }
+  }
+)

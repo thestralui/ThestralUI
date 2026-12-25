@@ -577,5 +577,5 @@ hasValidSelection = export declare function hasValidSelection(domEvent: any): bo
 isPrimaryPointerDown = export declare function isPrimaryPointerDown(domEvent: any): boolean;
 isSelectionValid = export declare function isSelectionValid(doc?: Document): boolean;
 setResponderId = export declare function setResponderId(node: any, id: any, previousId?: any): void;
-usePressEvents = export declare function usePressEvents(_: any, config?: any): any;
+usePressEvents = export declare function usePressEvents(_: unknown, config?: PressResponderConfig): any;
 useResponderEvents = export declare function useResponderEvents(hostRef: any, configIn?: ResponderSystem.ResponderConfig): void;

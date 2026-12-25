@@ -30,9 +30,13 @@ export const RadioGroupFrame = styled(RadioGroupBehavior, {
   displayName: 'RadioGroup',
 })
 
+const surface =
+  'background hover:background-hover press:background-press disabled:background/45'
+
 const RadioItemControl = nativeControlTarget.host
   ? createStyledHOC(RadioGroupBehavior.Item, (props, ref) => (
       <RadioGroupBehavior.Item
+        backgroundColor={surface}
         {...(!props.asChild && nativeControlTarget.host)}
         {...props}
         ref={ref}
@@ -49,8 +53,9 @@ const DrawnRadioItem = styled(RadioItemControl, {
   activeTheme: 'brand',
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor:
-    'background hover:background-hover press:background-press disabled:background/45',
+  // Compact hosts resolve outside the checked theme. Resolve the surface
+  // alongside the indicator in the behavior instead.
+  ...(!nativeControlTarget.host && { backgroundColor: surface }),
   borderColor: 'color-10 hover:color-10 press:color-10 disabled:border-color-disabled',
   borderRadius: 1000,
   borderWidth: 1,

@@ -66,7 +66,7 @@ export function variableToString(vrble?: any, getValue = false) {
   if (!isWeb && vrble && typeof vrble === 'object') {
     return vrble
   }
-  return `${vrble || ''}`
+  return `${vrble ?? ''}`
 }
 
 export function getVariable(

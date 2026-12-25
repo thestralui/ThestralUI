@@ -106,3 +106,25 @@ describe('Select native content', () => {
     expect(visibleTextExists(rendered, 'apple')).toBe(false)
   })
 })
+
+test('an explicit picker size changes its native minimum height', async () => {
+  const measure = async (size: 'sm' | 'xl') => {
+    const page = await renderSelect(
+      <Select native size={size}>
+        <Select.Trigger />
+        <Select.Item value="tea">Tea</Select.Item>
+      </Select>
+    )
+    try {
+      const host = page.root.find(
+        (node) => typeof node.type === 'string' && node.props.configuration?.kind
+      )
+      const style = Object.assign({}, ...[host.props.style].flat(Infinity))
+      return style.minHeight ?? style.height
+    } finally {
+      await act(async () => page.unmount())
+    }
+  }
+  const sm = await measure('sm')
+  expect(await measure('xl')).toBeGreaterThan(sm)
+})

@@ -5,6 +5,8 @@ import { isWeb as runtimeIsWeb, useIsomorphicLayoutEffect } from '@thestralui/co
 import type { ThestralUIElement, ViewProps } from '@thestralui/core'
 import {
   createStyledHOC,
+  getTokenValue,
+  type Token,
   LayoutMeasurementController,
   View as ThestralUIView,
   createRefComponent,
@@ -19,6 +21,7 @@ import type {
   Alignment,
   Coords,
   Middleware,
+  MiddlewareState,
   OffsetOptions,
   Placement,
   ReferenceType,
@@ -91,7 +94,18 @@ export const PopperContextFast = createStyledContext<PopperContextValue>(
   'Popper__'
 )
 
-export const PopperPositionContext = createStyledContext
+// The original export was callable. Keep those factory overloads on a
+// separate function so the shared context creator stays untouched.
+export const PopperPositionContext: typeof createStyledContext &
+  Pick<
+    typeof PopperContextFast,
+    'context' | 'Provider' | 'Consumer' | 'useStyledContext'
+  > = Object.assign(createStyledContext.bind(null), {
+  context: PopperContextFast.context,
+  Provider: PopperContextFast.Provider,
+  Consumer: PopperContextFast.Consumer,
+  useStyledContext: PopperContextFast.useStyledContext,
+})
 
 export const { useStyledContext: usePopperContext, Provider: PopperProviderFast } =
   PopperContextFast
@@ -311,6 +325,13 @@ function thestraluiAutoUpdate(
   }
 }
 
+// Floating UI compares callbacks by source text. A new closure can have
+// identical source but capture different geometry, so include its identity
+// in the middleware dependencies when rebuilding a derived option.
+function derivedDependencies(value: unknown) {
+  return typeof value === 'function' ? [Symbol()] : undefined
+}
+
 export function Popper(props: PopperProps) {
   const {
     children,
@@ -320,12 +341,15 @@ export function Popper(props: PopperProps) {
     allowFlip,
     offset,
     disableRTL,
-    resize,
     passThrough,
     open,
     scope,
   } = props
 
+  // JavaScript callers may supply Floating UI's derivable size options.
+  const resize = props.resize as
+    | PopperProps['resize']
+    | ((state: MiddlewareState) => Omit<SizeOptions, 'apply'>)
   const [arrowEl, setArrow] = React.useState<any>(null)
   const [arrowSize, setArrowSize] = React.useState(0)
   const offsetOptions = offset ?? arrowSize
@@ -371,32 +395,54 @@ export function Popper(props: PopperProps) {
     () =>
       [
         // order matters: offset first, then flip, then shift, then arrow
-        offsetFn(offsetOptions),
-        allowFlip ? flip(typeof allowFlip === 'boolean' ? {} : allowFlip) : (null as any),
+        offsetFn(offsetOptions, derivedDependencies(offsetOptions)),
+        allowFlip
+          ? flip(
+              typeof allowFlip === 'boolean' ? {} : allowFlip,
+              derivedDependencies(allowFlip)
+            )
+          : (null as any),
         // NOTE: shift's axis terminology is reversed vs flip/offset:
         // for top/bottom placements: mainAxis = horizontal, crossAxis = vertical
         // for left/right placements: mainAxis = vertical, crossAxis = horizontal
         // Even after flipping, neither side may fit a viewport-wide reference.
         stayInFrame
-          ? shift({
-              padding: 10,
-              mainAxis: true,
-              crossAxis: true,
-              ...(typeof stayInFrame === 'object' ? stayInFrame : null),
-            })
+          ? shift(
+              typeof stayInFrame === 'function'
+                ? (state) => ({
+                    padding: 10,
+                    mainAxis: true,
+                    crossAxis: true,
+                    ...stayInFrame(state),
+                  })
+                : {
+                    padding: 10,
+                    mainAxis: true,
+                    crossAxis: true,
+                    ...(typeof stayInFrame === 'object' ? stayInFrame : null),
+                  },
+              derivedDependencies(stayInFrame)
+            )
           : (null as any),
         arrowEl ? arrow({ element: arrowEl }) : (null as any),
         !isWeb && resize
           ? {
               name: 'viewportBounds',
-              async fn({ platform, elements }: Parameters<Middleware['fn']>[0]) {
+              options: derivedDependencies(resize) ?? resize,
+              async fn(state: MiddlewareState) {
+                const { platform, elements } = state
                 const rect = await platform.getClippingRect({
                   element: elements.floating,
                   boundary: 'clippingAncestors',
                   rootBoundary: 'viewport',
                   strategy: 'absolute',
                 })
-                const padding = typeof resize === 'object' ? resize.padding : undefined
+                const padding =
+                  typeof resize === 'function'
+                    ? resize(state).padding
+                    : typeof resize === 'object'
+                      ? resize.padding
+                      : undefined
                 const amount = typeof padding === 'number' ? padding : 10
                 return {
                   data: {
@@ -410,11 +456,20 @@ export function Popper(props: PopperProps) {
         checkFloating,
         isWeb ? hideMiddleware() : null,
         process.env.THESTRALUI_TARGET !== 'native' && resize
-          ? sizeMiddleware({
-              padding: typeof stayInFrame === 'object' ? stayInFrame.padding : 10,
-              apply: applyResize,
-              ...(typeof resize === 'object' && resize),
-            })
+          ? sizeMiddleware(
+              typeof resize === 'function'
+                ? (state) => ({
+                    padding: typeof stayInFrame === 'object' ? stayInFrame.padding : 10,
+                    ...resize(state),
+                    apply: applyResize,
+                  })
+                : {
+                    padding: typeof stayInFrame === 'object' ? stayInFrame.padding : 10,
+                    ...(typeof resize === 'object' && resize),
+                    apply: applyResize,
+                  },
+              derivedDependencies(resize)
+            )
           : (null as any),
         // Add size middleware for CSS custom properties (web only)
         process.env.THESTRALUI_TARGET !== 'native'
@@ -537,13 +592,20 @@ export const PopperAnchor = createStyledHOC(
       [scope, triggerId, context.triggerElements]
     )
 
-    React.useEffect(() => {
-      if (virtualRef) {
-        refs.setReference(virtualRef.current)
-        // recompute position after setting virtual reference
-        update()
+    // Ref objects are stable even when callers replace their virtual point.
+    // Read after refs attach and never install a physical host over the point.
+    const lastVirtual = React.useRef<{ refs: typeof refs; node: unknown } | null>(null)
+    useIsomorphicLayoutEffect(() => {
+      if (!virtualRef) {
+        lastVirtual.current = null
+        return
       }
-    }, [virtualRef, refs, update])
+      const node = virtualRef.current
+      if (lastVirtual.current?.refs === refs && lastVirtual.current?.node === node) return
+      lastVirtual.current = { refs, node }
+      refs.setReference(node)
+      update()
+    })
 
     const refProps =
       getReferenceProps?.({
@@ -606,7 +668,7 @@ export const PopperAnchor = createStyledHOC(
       forwardedRef,
       ref,
       registerTrigger,
-      scope ? followRemount : safeSetReference
+      virtualRef ? undefined : scope ? followRemount : safeSetReference
     )
 
     return (
@@ -990,7 +1052,11 @@ export const PopperArrow = createRefComponent<ThestralUIElement, PopperArrowProp
     const vertical = side === 'top' || side === 'bottom'
     // The clip spans two arrow widths across the anchor. Extend its nearer
     // edge by the content border so the rotated square covers the seam.
-    const depth = size + (typeof borderWidth === 'number' ? borderWidth : 0)
+    const stroke =
+      typeof borderWidth === 'string'
+        ? getTokenValue(borderWidth as Token, 'space')
+        : borderWidth
+    const depth = size + (typeof stroke === 'number' ? stroke : 0)
     const arrowStyle: ViewProps = {
       x,
       y,
@@ -1009,6 +1075,7 @@ export const PopperArrow = createRefComponent<ThestralUIElement, PopperArrowProp
 
     useIsomorphicLayoutEffect(() => {
       context.onArrowSize?.(size)
+      return () => context.onArrowSize?.(0)
     }, [size, context.onArrowSize])
 
     // outer frame to cut off for ability to have nicer shadows/borders

@@ -119,3 +119,55 @@ test('hides content portaled to the document when the owning route hides', async
   view.rerender(content(true))
   expect(view.getByRole('button', { name: 'Hours' })).toBeTruthy()
 })
+
+test('a button in a portaled panel is independent of its trigger button', async () => {
+  const { Portal } = await import('@thestralui/portal')
+  const { Button } = await import('thestralui')
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <Button aria-label="Trigger">
+        <Portal open>
+          <Button aria-label="Confirm">Confirm</Button>
+        </Portal>
+      </Button>
+    </ThestralUIProvider>
+  )
+  expect(view.getByRole('button', { name: 'Confirm' })).toBeTruthy()
+})
+
+test('removing the latest same-name host restores the previous destination', () => {
+  const scene = (second: boolean) => (
+    <ThestralUIProvider config={config}>
+      <div data-testid="first">
+        <PortalHost name="detail" />
+      </div>
+      {second && (
+        <div data-testid="second">
+          <PortalHost name="detail" />
+        </div>
+      )}
+      <PortalItem hostName="detail">Hours</PortalItem>
+    </ThestralUIProvider>
+  )
+  const view = render(scene(false))
+  expect(view.getByTestId('first').textContent).toBe('Hours')
+  view.rerender(scene(true))
+  expect(view.getByTestId('second').textContent).toBe('Hours')
+  view.rerender(scene(false))
+  expect(view.getByTestId('first').textContent).toBe('Hours')
+})
+test('a body portal replays the local RTL direction on its host', async () => {
+  const { DirectionProvider } = await import('@thestralui/use-direction')
+  const { Portal } = await import('@thestralui/portal')
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <DirectionProvider dir="rtl">
+        <Portal open>
+          <span>Nested</span>
+        </Portal>
+      </DirectionProvider>
+    </ThestralUIProvider>
+  )
+  const target = view.getByText('Nested').closest('span[style*="fixed"]')
+  expect((target as HTMLElement).style.direction).toBe('rtl')
+})

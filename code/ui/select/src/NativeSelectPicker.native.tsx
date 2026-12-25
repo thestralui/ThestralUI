@@ -1,7 +1,11 @@
+import { Adapt } from '@thestralui/adapt'
+import { registerFocusable } from '@thestralui/focusable'
 import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { isIos } from '@thestralui/constants'
 import {
   splitStyleProps,
+  resolveSizing,
+  type ComponentSize,
   ControlInput,
   Text,
   useConfiguration,
@@ -14,6 +18,8 @@ import {
   Children,
   isValidElement,
   useState,
+  useEffect,
+  useRef,
   useSyncExternalStore,
   useCallback,
   type ReactElement,
@@ -35,12 +41,13 @@ type Content = {
   children?: ReactNode
   value?: string
   disabled?: boolean
-  'aria-disabled'?: boolean
+  'aria-disabled'?: boolean | 'true' | 'false'
   'aria-label'?: string
   accessibilityLabel?: string
   'aria-labelledby'?: string
   accessibilityLabelledBy?: string
   placeholder?: ReactNode
+  size?: string | boolean
   style?: unknown
   onLayout?: (event: unknown) => void
   textValue?: string
@@ -83,7 +90,18 @@ function itemLabel(children: ReactNode): string {
       label += getSelectLabelText(part)
       return
     }
-    if (partName(part) !== 'SelectItemIndicator') label += itemLabel(part.props.children)
+    const kind = partName(part)
+    if (kind === 'SelectItemIndicator') return
+    const text = itemLabel(part.props.children)
+    if (
+      kind === 'SelectItemText' &&
+      label &&
+      text &&
+      !/\s$/.test(label) &&
+      !/^\s/.test(text)
+    )
+      label += ' '
+    label += text
   })
   return label
 }
@@ -97,6 +115,7 @@ export function NativeSelectPicker({
   onChoose,
   id,
   dir,
+  size,
 }: NativeSelectPickerProps) {
   const messages = useMessages()
   const caption = useNativeControlLabel(id)
@@ -133,10 +152,13 @@ export function NativeSelectPicker({
   let groupID = 0
   function read(parts: ReactNode, group?: Group) {
     Children.forEach(parts, (part) => {
-      if (!isValidElement<Content>(part)) return
+      if (!isValidElement<Content>(part) || part.type === Adapt) return
       const { props } = part
       const name = partName(part)
-      const unavailable = props.disabled ?? props['aria-disabled']
+      const ariaDisabled = props['aria-disabled']
+      const unavailable =
+        props.disabled ??
+        (typeof ariaDisabled === 'string' ? ariaDisabled === 'true' : ariaDisabled)
       const accessibleName = props['aria-label'] ?? props.accessibilityLabel
       if (name === 'SelectGroup') {
         label ??= accessibleName
@@ -153,6 +175,7 @@ export function NativeSelectPicker({
         return
       }
       if (name === 'SelectTrigger') {
+        size = props.size ?? size
         label = accessibleName
         labelledBy = props['aria-labelledby'] ?? props.accessibilityLabelledBy
         onLayout = props.onLayout
@@ -232,6 +255,21 @@ export function NativeSelectPicker({
     })
   }
   read(children)
+  const firstEnabled = options.find((option) => !option.disabled)
+  const pickerDisabled = disabled || !firstEnabled
+  const target = useRef<{ focus?(): void }>(null)
+  useEffect(() => {
+    if (!id) return
+    // The picker owns focus. A caption must never open the unused drawn popup.
+    const control = { disabled: pickerDisabled, focus: () => target.current?.focus?.() }
+    return registerFocusable(id, control)
+  }, [id, pickerDisabled])
+  // Keep the native tap target at the default rung. Add the extra space
+  // requested by larger presets without clipping a multiline system title.
+  const rung = typeof size === 'string' && resolveSizing(size as ComponentSize)
+  const base = rung && resolveSizing(true)
+  const extra = rung && base ? Math.max(0, rung.height - base.height) : 0
+  if (extra) triggerStyle = [{ minHeight: (isIos ? 44 : 48) + extra }, triggerStyle]
   const referenced = useNativeControlLabel(
     labelledBy ? 'aria-labelledby:' + labelledBy : undefined
   )
@@ -262,10 +300,11 @@ export function NativeSelectPicker({
               flexDirection="row"
               alignItems="center"
               maxWidth="100%"
-              minHeight={48}
+              minHeight={48 + extra}
             >
               <ControlInput
                 component="Checkbox"
+                ref={option === firstEnabled ? target : undefined}
                 direction={dir}
                 label={
                   label
@@ -307,6 +346,10 @@ export function NativeSelectPicker({
   }
   // The placeholder can stand in for the visible title, but isn't an
   // authored field name. Never announce it alongside a selected option.
+  if (!selectedTitle?.trim() && !placeholder?.trim() && !label?.trim()) {
+    placeholder = messages['select.placeholder']
+    label = undefined
+  }
   const title = selectedTitle ?? placeholder
   const spoken =
     label?.trim() && title?.trim()
@@ -319,6 +362,7 @@ export function NativeSelectPicker({
       {sources}
       <ControlInput
         component="Select"
+        ref={target}
         onLayout={onLayout}
         style={triggerStyle}
         {...(!isIos && { accessibilityLabel: spoken })}
@@ -329,7 +373,7 @@ export function NativeSelectPicker({
         label={label ?? placeholder}
         placeholder={placeholder}
         testID={testID}
-        disabled={disabled || !options.some((option) => !option.disabled)}
+        disabled={pickerDisabled}
         onChange={(value) => onChoose(String(value))}
       />
     </>

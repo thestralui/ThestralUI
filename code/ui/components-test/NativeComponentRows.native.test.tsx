@@ -508,3 +508,42 @@ test('native Tabs inherit the app direction unless the row has an override', asy
     I18nManager.isRTL = previous
   }
 })
+
+test('native progress gives its reader hint and external label to one accessible host', async () => {
+  const root = await mount(
+    <Progress
+      native
+      value={25}
+      accessibilityHint="Wait for sync"
+      accessibilityLabelledBy="upload"
+    />
+  )
+  const reader = root.find(
+    (node) => typeof node.type === 'string' && node.props.accessible === true
+  )
+  expect(reader.props.accessibilityHint).toBe('Wait for sync')
+  expect(reader.props.accessibilityLabelledBy ?? reader.props['aria-labelledby']).toBe(
+    'upload'
+  )
+  expect(reader.props.accessibilityValue?.text ?? reader.props['aria-valuetext']).toBe(
+    '25%'
+  )
+  const hidden = reader.find(
+    (node) =>
+      typeof node.type === 'string' &&
+      node.props.importantForAccessibility === 'no-hide-descendants' &&
+      node.props.accessibilityElementsHidden
+  )
+  expect(hidden.findByType(progress as never)).toBeTruthy()
+})
+
+test('hidden native progress suppresses its inner reader on both platforms', async () => {
+  const root = await mount(<Progress native value={25} aria-hidden />)
+  const hidden = root.find(
+    (node) =>
+      typeof node.type === 'string' &&
+      node.props.importantForAccessibility === 'no-hide-descendants' &&
+      node.props.accessibilityElementsHidden
+  )
+  expect(hidden.findByType(progress as never)).toBeTruthy()
+})

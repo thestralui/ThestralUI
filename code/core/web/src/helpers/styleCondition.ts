@@ -1,6 +1,7 @@
 import type { GetStyleState } from '../types'
 import { getConfigRevisionState } from './configRevisionState'
 import { mediaKeyMatch } from './mediaState'
+import { webPressTarget } from './webPressTarget'
 import { warnOnce } from './warnOnce'
 
 const isProd = process.env.NODE_ENV === 'production'
@@ -199,6 +200,12 @@ function resolveConditionModifier(
     if (buildCSS) {
       condition[conditionSelector] +=
         `:where(${selector}${selector[0] === '.' ? `, ${selector} *` : ''})`
+      // Browsers propagate :active through ancestors, including a panel
+      // that did not receive the press. Keep the ownership check separate
+      // from the state selector and give it zero specificity as well.
+      if (name === 'press') {
+        condition[conditionSelector] += `:where(:not(:has(${webPressTarget}:active)))`
+      }
     }
     const component = state.componentState
     const active =

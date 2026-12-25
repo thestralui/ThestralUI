@@ -33,6 +33,9 @@ export const focusFocusable = (id: string, select?: boolean) => {
     }
     return
   }
+  // A disabled control still owns its ID. A label press must neither
+  // dispatch an edit nor fall through to another control with that ID.
+  if ('disabled' in input && input.disabled) return
   // An omitted argument is a label activation. Explicit false always
   // focuses without toggling, including first-invalid form navigation.
   if (select === undefined && 'activate' in input && typeof input.activate === 'function')

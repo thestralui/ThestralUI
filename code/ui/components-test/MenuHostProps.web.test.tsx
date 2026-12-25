@@ -74,3 +74,46 @@ test('menu metadata is consumed before the trigger, label, submenu and image rea
     /action prop|destructive|internal_analyticTag|resizeMultiplier|textValue/
   )
 })
+
+test('context menu states follow the disabled and open props on the trigger', () => {
+  const scene = (open: boolean) => (
+    <ThestralUIProvider config={config}>
+      <ContextMenu open={open}>
+        <ContextMenu.Trigger testID="state" disabled={!open}>
+          More
+        </ContextMenu.Trigger>
+      </ContextMenu>
+    </ThestralUIProvider>
+  )
+  const page = render(scene(false))
+  const states = () =>
+    ['aria-disabled', 'aria-haspopup', 'aria-expanded'].map((key) =>
+      page.getByTestId('state').getAttribute(key)
+    )
+  expect(states()).toEqual(['true', 'menu', 'false'])
+  page.rerender(scene(true))
+  expect(states()).toEqual([null, 'menu', 'true'])
+})
+
+test('a drawn context menu follows the actual trigger ID and honors an explicit content label', () => {
+  const scene = (id: string, label?: string) => (
+    <ThestralUIProvider config={config}>
+      <ContextMenu open>
+        <ContextMenu.Trigger id={id}>
+          More <span>secondary</span>
+        </ContextMenu.Trigger>
+        <ContextMenu.Content aria-label={label}>
+          <ContextMenu.Item>Edit</ContextMenu.Item>
+        </ContextMenu.Content>
+      </ContextMenu>
+    </ThestralUIProvider>
+  )
+  const page = render(scene('actual'))
+  expect(page.getByRole('menu').getAttribute('aria-labelledby')).toBe('actual')
+  page.rerender(scene('updated'))
+  expect(page.getByRole('menu').getAttribute('aria-labelledby')).toBe('updated')
+  page.rerender(scene('updated', 'Options'))
+  expect(
+    page.getByRole('menu', { name: 'Options' }).hasAttribute('aria-labelledby')
+  ).toBe(false)
+})

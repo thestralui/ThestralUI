@@ -1,4 +1,4 @@
-import { styled } from '@thestralui/core'
+import { styled, MessageProvider } from '@thestralui/core'
 import { Select as Styled } from 'thestralui/select'
 import { Adapt } from '@thestralui/adapt'
 import { View } from '@thestralui/core'
@@ -250,6 +250,74 @@ test('custom translated option labels are read from the mounted text', async () 
     probe.props.onTextLayout({ nativeEvent: { lines: [{ text: 'Athènes' }] } })
   )
   expect(input().props.configuration.options[0].label).toBe('Athènes')
+})
+
+test('two checkbox edits in one commit accumulate in a multiple select', async () => {
+  const change = vi.fn()
+  await mount(
+    <Select native multiple onValueChange={change}>
+      <Select.Item value="a">Alpha</Select.Item>
+      <Select.Item value="b">Beta</Select.Item>
+    </Select>
+  )
+  const choices = tree!.root.findAll(
+    (n) => typeof n.type === 'string' && n.props.configuration?.kind
+  )
+  await act(async () => {
+    choices[0].props.onInputChange({ nativeEvent: { value: 'true' } })
+    choices[1].props.onInputChange({ nativeEvent: { value: 'true' } })
+  })
+  expect(change.mock.calls.map((call) => call[0])).toEqual([['a'], ['a', 'b']])
+})
+
+test('separate text parts in a native choice stay separated while inline text stays joined', async () => {
+  await mount(
+    <Select native>
+      <Select.Item value="a">
+        <Select.ItemText>New{<>ark</>}</Select.ItemText>
+        <Select.ItemText>Airport</Select.ItemText>
+      </Select.Item>
+    </Select>
+  )
+  expect(input().props.configuration.options[0].label).toBe('Newark Airport')
+})
+
+test('an empty unnamed picker gets a localized visible and spoken prompt', async () => {
+  await mount(
+    <MessageProvider messages={{ 'select.placeholder': 'Elegir una opción' }}>
+      <Select native>
+        <Select.Trigger />
+        <Select.Item value="a">Alpha</Select.Item>
+      </Select>
+    </MessageProvider>
+  )
+  expect(input().props.configuration).toMatchObject({
+    label: 'Elegir una opción',
+    placeholder: 'Elegir una opción',
+  })
+})
+
+test('system options distinguish an absent disabled setting from explicit ARIA booleans', async () => {
+  // Attributes supplied by JavaScript callers can also be string-valued.
+  const attributes = (disabled: 'true' | 'false'): Record<string, string> => ({
+    'aria-disabled': disabled,
+  })
+  await mount(
+    <Select native>
+      <Select.Item value="default">Default</Select.Item>
+      <Select.Item value="allowed" {...attributes('false')}>
+        Allowed
+      </Select.Item>
+      <Select.Item value="blocked" {...attributes('true')}>
+        Blocked
+      </Select.Item>
+    </Select>
+  )
+  expect(
+    input().props.configuration.options.map(
+      (option: { disabled?: boolean }) => option.disabled
+    )
+  ).toEqual([undefined, false, true])
 })
 
 test('the iPhone combobox keeps its button host, name and current choice through state changes', async () => {

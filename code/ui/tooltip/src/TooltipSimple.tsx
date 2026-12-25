@@ -23,7 +23,7 @@ export const TooltipSimple: React.FC<TooltipSimpleProps> = createRefComponent(
     const { isGrouped } = useDelayGroupContext()
     const child = React.Children.only(children)
 
-    if (!label) {
+    if (label == null || label === false || label === '') {
       return children
     }
 
@@ -39,8 +39,8 @@ export const TooltipSimple: React.FC<TooltipSimpleProps> = createRefComponent(
       >
         <Tooltip.Trigger
           scope={tooltipProps.scope}
-          {...(typeof label === 'string' && {
-            'aria-label': label,
+          {...((typeof label === 'string' || typeof label === 'number') && {
+            'aria-label': String(label),
           })}
           asChild="except-style"
         >

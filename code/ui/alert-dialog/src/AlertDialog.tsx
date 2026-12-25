@@ -1,3 +1,4 @@
+import { wrapChildrenInText } from '@thestralui/text'
 import { guardDrawnControl } from '@thestralui/constants'
 import { createStyledHOC, getPressLabelProps, useMessages } from '@thestralui/core'
 import { useControllableState } from '@thestralui/use-controllable-state'
@@ -63,6 +64,13 @@ type AlertDialogProps = ScopedProps<DialogProps> & {
 
 const TRIGGER_NAME = 'AlertDialogTrigger'
 
+function controlChildren({
+  asChild,
+  children,
+}: Pick<DialogTriggerProps, 'asChild' | 'children'>) {
+  return isWeb || asChild ? children : wrapChildrenInText(Text, { children })
+}
+
 type AlertDialogTriggerProps = ScopedProps<DialogTriggerProps>
 
 const NativeAlertDialogTriggerFrame = styled(View, {
@@ -77,10 +85,14 @@ const AlertDialogTrigger = createStyledHOC(
       const { __native, onPress, __onPress, ...rest } = props as any
       return (
         <NativeAlertDialogTriggerFrame
+          role="button"
+          aria-haspopup="dialog"
           {...rest}
           ref={forwardedRef}
           onPress={composeEventHandlers(onPress, __onPress)}
-        />
+        >
+          {controlChildren(rest)}
+        </NativeAlertDialogTriggerFrame>
       )
     }
 
@@ -90,7 +102,9 @@ const AlertDialogTrigger = createStyledHOC(
         scope={getAlertDialogScope(scope)}
         {...triggerProps}
         ref={forwardedRef}
-      />
+      >
+        {controlChildren(triggerProps)}
+      </DialogTrigger>
     )
   }
 )
@@ -311,7 +325,9 @@ const AlertDialogAction = createStyledHOC(
         {...label}
         {...actionProps}
         ref={forwardedRef}
-      />
+      >
+        {controlChildren(actionProps)}
+      </DialogClose>
     )
   }
 )
@@ -343,7 +359,9 @@ const AlertDialogCancel = createStyledHOC(
         {...label}
         {...cancelProps}
         ref={ref}
-      />
+      >
+        {controlChildren(cancelProps)}
+      </DialogClose>
     )
   }
 )
@@ -375,7 +393,9 @@ const AlertDialogDestructive = createStyledHOC(
         {...label}
         {...destructiveProps}
         ref={ref}
-      />
+      >
+        {controlChildren(destructiveProps)}
+      </DialogClose>
     )
   }
 )

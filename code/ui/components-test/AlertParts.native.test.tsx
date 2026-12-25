@@ -138,3 +138,53 @@ test('a throwing action cannot strand an already dismissed alert in open state',
   })
   expect(onOpenChange).toHaveBeenCalledWith(false)
 })
+
+test('the native alert opener exposes its button role and expanded state', async () => {
+  await mount(
+    <>
+      <AlertUI.Trigger testID="opener">
+        <Text>Open</Text>
+      </AlertUI.Trigger>
+      <AlertUI.Title>Continue?</AlertUI.Title>
+    </>
+  )
+  const { role, accessibilityRole, accessibilityState } = host('opener').props
+  expect(role ?? accessibilityRole).toBe('button')
+  expect(accessibilityState?.expanded).toBe(true)
+})
+
+test('the dismissable layer and its child share the live host and native inspection is empty', async () => {
+  const { Dismissable, debugDismissableLayers } = await import('@thestralui/dismissable')
+  const layer = vi.fn()
+  const child = vi.fn()
+  await mount(
+    <Dismissable ref={layer}>
+      <View testID="layer" ref={child} />
+    </Dismissable>,
+    { native: false, defaultOpen: false }
+  )
+  expect(child).toHaveBeenCalledWith(expect.objectContaining({ id: 'layer' }))
+  expect(layer).toHaveBeenCalledWith(child.mock.calls[0][0])
+  expect(debugDismissableLayers()).toEqual([])
+})
+
+test('drawn alert controls host literal labels in native text', async () => {
+  await mount(
+    <>
+      <AlertUI.Trigger testID="open">Open</AlertUI.Trigger>
+      <AlertUI.Portal>
+        <AlertUI.Content>
+          <AlertUI.Title>Continue?</AlertUI.Title>
+          <AlertUI.Action testID="act">Save {2}</AlertUI.Action>
+          <AlertUI.Cancel testID="cancel">Cancel</AlertUI.Cancel>
+          <AlertUI.Destructive testID="remove">Delete</AlertUI.Destructive>
+        </AlertUI.Content>
+      </AlertUI.Portal>
+    </>,
+    { native: false }
+  )
+  for (const id of ['open', 'act', 'cancel', 'remove']) {
+    expect(host(id).children.some((child) => typeof child === 'string')).toBe(false)
+    expect(host(id).children.length).toBeGreaterThan(0)
+  }
+})

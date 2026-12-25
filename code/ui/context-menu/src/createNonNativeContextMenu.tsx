@@ -19,7 +19,7 @@ import {
 import React, { useId } from 'react'
 
 type Direction = 'ltr' | 'rtl'
-type Point = { x: number; y: number }
+type Point = { x: number; y: number; locationX?: number; locationY?: number }
 
 export const CONTEXTMENU_CONTEXT = 'ContextMenuContext'
 
@@ -38,6 +38,7 @@ type ContextMenuOpenChangeEvent = {
 
 type ContextMenuContextValue = {
   triggerId: string
+  setTriggerId: React.Dispatch<React.SetStateAction<string | undefined>>
   triggerRef: React.RefObject<ThestralUIElement | null>
   contentId: string
   open: boolean
@@ -110,12 +111,13 @@ export function createNonNativeContextMenu() {
       scope,
       children,
       onOpenChange,
+      onOpenWillChange,
       open: openProp,
       defaultOpen,
       dir,
       modal = true,
       ...rest
-    } = props
+    }: typeof props & { onOpenWillChange?: (open: boolean) => void } = props
     // onOpenChange carries an event a caller can cancel, so it is called from
     // handleOpenChange instead of through useControllableState's onChange
     const [open, setOpen] = useControllableState({
@@ -123,20 +125,24 @@ export function createNonNativeContextMenu() {
       defaultProp: defaultOpen ?? false,
     })
     const triggerRef = React.useRef<ThestralUIElement>(null)
+    const defaultTriggerId = useId()
+    const [triggerId, setTriggerId] = React.useState<string>()
 
     const handleOpenChange = React.useCallback(
       (open: boolean, event?: ContextMenuOpenChangeEvent) => {
+        onOpenWillChange?.(open)
         onOpenChange?.(open, event)
         if (event?.defaultPrevented) return
         setOpen(open)
       },
-      [onOpenChange, setOpen]
+      [onOpenWillChange, onOpenChange, setOpen]
     )
 
     return (
       <ContextMenuProvider
         scope={scope}
-        triggerId={useId()}
+        triggerId={triggerId ?? defaultTriggerId}
+        setTriggerId={setTriggerId}
         triggerRef={triggerRef}
         contentId={useId()}
         open={open}
@@ -179,6 +185,19 @@ export function createNonNativeContextMenu() {
       } = props
       delete triggerProps.action
       const context = useContextMenuContext(scope)
+      // A slotted child can own the ID that reaches the actual host.
+      const childId =
+        asChild && React.isValidElement<ViewProps>(children)
+          ? children.props.id
+          : undefined
+      const triggerId = childId ?? props.id
+      const { setTriggerId } = context
+      React.useLayoutEffect(() => {
+        if (triggerId == null) return
+        setTriggerId(triggerId)
+        return () =>
+          setTriggerId((current) => (current === triggerId ? undefined : current))
+      }, [triggerId, setTriggerId])
       const messages = useMessages()
       const pointRef = React.useRef<Point | null>(null)
       React.useLayoutEffect(() => {
@@ -187,10 +206,19 @@ export function createNonNativeContextMenu() {
       const measureAnchor = React.useCallback(
         (done: (x: number, y: number, width: number, height: number) => void) => {
           const point = pointRef.current
-          if (point) return done(point.x, point.y, 0, 0)
+          const trigger = context.triggerRef.current
+          if (point) {
+            // A rotation moves the trigger. Keep the original position within it.
+            const { locationX, locationY } = point
+            if (locationX != null && locationY != null && trigger?.measureInWindow) {
+              return trigger.measureInWindow((x, y) =>
+                done(x + locationX, y + locationY, 0, 0)
+              )
+            }
+            return done(point.x, point.y, 0, 0)
+          }
           // A controlled or default-open menu has no long-press coordinates.
           // Measure on demand so ancestor scrolling cannot stale the anchor.
-          const trigger = context.triggerRef.current
           if (trigger?.measureInWindow) return trigger.measureInWindow(done)
           done(0, 0, 0, 0)
         },
@@ -249,10 +277,30 @@ export function createNonNativeContextMenu() {
         if (isWeb && (event instanceof MouseEvent || event instanceof PointerEvent)) {
           pointRef.current = { x: event.clientX, y: event.clientY }
         } else {
-          pointRef.current = {
-            x: (event as any).nativeEvent.pageX,
-            y: (event as any).nativeEvent.pageY,
+          const touch = event.nativeEvent as MouseEvent &
+            Pick<Point, 'locationX' | 'locationY'>
+          const point = {
+            x: touch.pageX,
+            y: touch.pageY,
+            locationX: touch.locationX,
+            locationY: touch.locationY,
           }
+          // Native locationX/Y are relative to the deepest touched child.
+          // Capture the offset in the trigger's coordinate system before it moves.
+          if (!isWeb && event.target && event.target !== event.currentTarget) {
+            context.triggerRef.current?.measure?.((_x, _y, width, height, left, top) => {
+              if (
+                width > 0 &&
+                height > 0 &&
+                Number.isFinite(left) &&
+                Number.isFinite(top)
+              ) {
+                point.locationX = point.x - left
+                point.locationY = point.y - top
+              }
+            })
+          }
+          pointRef.current = point
         }
         const openChangeEvent = createOpenChangeEvent()
         context.onOpenChange(true, openChangeEvent)
@@ -268,8 +316,7 @@ export function createNonNativeContextMenu() {
       const Comp = asChild ? Slot : View
 
       return (
-        <>
-          <Menu.Anchor scope={scope || CONTEXTMENU_CONTEXT} virtualRef={virtualRef} />
+        <Menu.Anchor asChild scope={scope || CONTEXTMENU_CONTEXT} virtualRef={virtualRef}>
           <Comp
             render="span"
             className={`is_${TRIGGER_NAME} ${className || ''}`.trim()}
@@ -281,6 +328,9 @@ export function createNonNativeContextMenu() {
             ref={composeRefs(forwardedRef, context.triggerRef)}
             style={isWeb ? { WebkitTouchCallout: 'none', ...(style as object) } : style}
             {...(isWeb && {
+              'aria-haspopup': 'menu',
+              'aria-expanded': context.open,
+              'aria-disabled': disabled || props['aria-disabled'],
               onContextMenu: disabled
                 ? props.onContextMenu
                 : composeEventHandlers(props.onContextMenu, (event: any) => {
@@ -337,6 +387,11 @@ export function createNonNativeContextMenu() {
                 },
               })}
             {...(!isWeb && {
+              accessibilityState: {
+                ...props.accessibilityState,
+                disabled: disabled || props.accessibilityState?.disabled,
+                expanded: context.open,
+              },
               onLongPress: disabled
                 ? props.onLongPress
                 : composeEventHandlers(props.onLongPress, (event: any) => {
@@ -350,7 +405,7 @@ export function createNonNativeContextMenu() {
           >
             {children}
           </Comp>
-        </>
+        </Menu.Anchor>
       )
     }
   )
@@ -398,7 +453,13 @@ export function createNonNativeContextMenu() {
       return (
         <Menu.Content
           id={context.contentId}
-          aria-labelledby={context.triggerId}
+          aria-labelledby={
+            contentProps['aria-label'] != null ||
+            contentProps.accessibilityLabel != null ||
+            contentProps.accessibilityLabelledBy != null
+              ? undefined
+              : context.triggerId
+          }
           scope={scope || CONTEXTMENU_CONTEXT}
           {...contentProps}
           ref={forwardedRef}

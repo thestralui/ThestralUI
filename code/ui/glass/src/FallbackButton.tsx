@@ -128,6 +128,7 @@ function FallbackButtonContent({
   menuSelection,
   onMenuOpenChange: _menuOpenChange,
   title,
+  titleUnderline,
   contentSizeCategory: _category,
   materialAppearance: _appearance,
   highlightedTint,
@@ -224,6 +225,10 @@ function FallbackButtonContent({
     ) : (
       <Text
         {...typography.text}
+        {...(titleUnderline && {
+          textDecorationLine: 'underline',
+          textDecorationStyle: titleUnderline,
+        })}
         color={color}
         flexShrink={1}
         minWidth={0}

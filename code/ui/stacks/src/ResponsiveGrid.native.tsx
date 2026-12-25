@@ -1,13 +1,16 @@
-import { View } from '@thestralui/core'
+import { View, useComposedRefs, type ThestralUIElement } from '@thestralui/core'
 import {
   Children,
   Fragment,
   cloneElement,
   isValidElement,
   useState,
+  useLayoutEffect,
+  useRef,
   type ReactNode,
 } from 'react'
 import { StyleSheet, View as NativeView, type ViewProps } from 'react-native'
+import { fitVisibleItems } from './fitVisibleItems'
 import type { ResponsiveGridProps } from './gridProps'
 import { YStack } from './Stacks'
 
@@ -33,9 +36,18 @@ function tracks(children: ReactNode, width: number | '100%'): ReactNode {
     ) {
       return cloneElement(child, { style: [{ width }, props.style] })
     }
+    // Yoga stretches the wrapper to the row height. Let an unsized card
+    // fill that wrapper without replacing the caller's own dimensions.
+    const fill =
+      props.height == null &&
+      inline.height == null &&
+      props.flex == null &&
+      inline.flex == null &&
+      props.flexGrow == null &&
+      inline.flexGrow == null
     return (
       <YStack width={width} position="static" pointerEvents="box-none">
-        {child}
+        {fill ? cloneElement(child, { style: [{ flexGrow: 1 }, props.style] }) : child}
       </YStack>
     )
   })
@@ -46,15 +58,41 @@ function tracks(children: ReactNode, width: number | '100%'): ReactNode {
 function GridFrame({
   minimum,
   hostRender,
+  ref,
   children,
   onLayout,
   ...props
 }: ViewProps & {
   minimum: number
+  ref?: React.Ref<ThestralUIElement>
   hostRender?: ResponsiveGridProps['render']
 }) {
-  const [width, setWidth] = useState(0)
   const layout = StyleSheet.flatten(props.style) ?? {}
+  const host = useRef<ThestralUIElement>(null)
+  const composedRef = useComposedRefs(host, ref)
+  const [measurement, setMeasurement] = useState<{
+    width: number
+    basis: unknown
+    confirmed: boolean
+  }>()
+  const basis = layout.width
+  const current = measurement?.basis === basis ? measurement : undefined
+  const width = current?.width ?? (typeof basis === 'number' ? basis : 0)
+  const confirmed = current?.confirmed ?? typeof basis === 'number'
+  // Fabric rounds offsetWidth but excludes transforms. The rectangle can supply
+  // the missing fraction only if it agrees with that unscaled layout box.
+  useLayoutEffect(() => {
+    const node = host.current as {
+      offsetWidth?: number
+      getBoundingClientRect?: () => { width: number }
+    } | null
+    const rounded = node?.offsetWidth
+    if (rounded == null || !(rounded > 0)) return
+    if (confirmed && Math.round(width) === rounded) return
+    const rect = node?.getBoundingClientRect?.().width
+    const next = rect != null && Math.round(rect) === rounded ? rect : rounded
+    if (next !== width) setMeasurement({ width: next, basis, confirmed: false })
+  }, [basis, width, confirmed, props.style, children])
   const number = (value: unknown) => {
     if (typeof value === 'number' && Number.isFinite(value)) return value
     if (typeof value === 'string' && value.endsWith('%')) {
@@ -71,15 +109,18 @@ function GridFrame({
     number(layout.borderStartWidth ?? layout.borderLeftWidth ?? layout.borderWidth) +
     number(layout.borderEndWidth ?? layout.borderRightWidth ?? layout.borderWidth)
   const available = Math.max(0, width - insets)
-  const columns = Math.max(1, Math.floor((available + spacing) / (minimum + spacing)))
+  const columns = Math.max(1, fitVisibleItems(available, minimum, spacing).count)
   const cellWidth = width ? (available - spacing * (columns - 1)) / columns : '100%'
   const Host: React.ElementType = hostRender ? View : NativeView
   return (
     <Host
       {...props}
+      ref={composedRef}
       {...(hostRender && { render: hostRender })}
       onLayout={(event: Parameters<NonNullable<ViewProps['onLayout']>>[0]) => {
-        setWidth(event.nativeEvent.layout.width)
+        const next = event.nativeEvent.layout.width
+        if (!confirmed || next !== width)
+          setMeasurement({ width: next, basis, confirmed: true })
         onLayout?.(event)
       }}
     >

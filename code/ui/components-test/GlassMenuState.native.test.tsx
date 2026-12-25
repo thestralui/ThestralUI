@@ -243,3 +243,23 @@ test('the drawn menu caption yields room to its checkmark', async () => {
   )
   expect(style(label).flexShrink).toBe(1)
 })
+
+test('the drawn inline choice title preserves its dotted underline', async () => {
+  const { find, style } = await drawn({ titleUnderline: 'dotted' })
+  const label = find('Text').find((n) => n.children.includes('Choices'))!
+  expect(style(label)).toMatchObject({
+    textDecorationLine: 'underline',
+    textDecorationStyle: 'dotted',
+  })
+})
+
+test('a submenu points toward the reading edge when closed and down when expanded', async () => {
+  await drawn({
+    direction: 'rtl',
+    menu: [{ type: 'submenu', id: 'sub', title: 'Submenu', items: [action] }],
+  })
+  const mark = (name: string) => item('sub').findAll((n) => n.props.name === name)
+  expect(mark(android ? 'down' : 'left').length).toBeGreaterThan(0)
+  await pressControl(item('sub'))
+  expect(mark(android ? 'up' : 'down').length).toBeGreaterThan(0)
+})

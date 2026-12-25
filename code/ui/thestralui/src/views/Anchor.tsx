@@ -18,7 +18,6 @@ const AnchorFrame = styled(SizableText, {
   displayName: 'Anchor',
   className: 'tm-anchor',
   render: 'a',
-  role: 'link',
 })
 
 export const Anchor = createStyledHOC(
@@ -27,6 +26,13 @@ export const Anchor = createStyledHOC(
     // the frame renders an `a`, but `styled` types it from SizableText, which
     // does not carry the anchor attributes
     const anchorAttributes = { href, target, rel } as AnchorProps
-    return <AnchorFrame {...props} {...anchorAttributes} ref={ref as any} />
+    return (
+      <AnchorFrame
+        role={href !== undefined || props.onPress ? 'link' : undefined}
+        {...props}
+        {...anchorAttributes}
+        ref={ref as any}
+      />
+    )
   }
 )

@@ -2,7 +2,7 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { test, expect, vi } from 'vitest'
 import { Checkbox } from '@thestralui/checkbox'
-import { render } from '@testing-library/react-native'
+import { render, renderHook, act } from '@testing-library/react-native'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 const mount = (children: React.ReactNode) =>
   render(<ThestralUIProvider config={config}>{children}</ThestralUIProvider>)
@@ -26,4 +26,19 @@ test('a system checkbox reports focus and blur and forwards host accessibility d
   expect(host.props.accessibilityHint).toBe('Pick a plan')
   expect(host.props.accessibilityState.busy).toBe(true)
   expect(host.props['aria-required']).toBe(true)
+})
+
+import { useCheckbox, type CheckedState } from '@thestralui/checkbox-headless'
+import { useState } from 'react'
+
+test('headless checkbox notifies once per accepted press including the mixed transition', () => {
+  const change = vi.fn()
+  const { result } = renderHook(() => {
+    const state = useState<CheckedState>('indeterminate')
+    return useCheckbox({ onCheckedChange: change }, state, undefined)
+  })
+  const press = () => result.current.checkboxProps.onPress?.({} as never)
+  act(press)
+  act(press)
+  expect(change.mock.calls).toEqual([[true], [false]])
 })

@@ -54,7 +54,7 @@ test('native lowering applies defaults, authored styles, roles and prop mappings
     'importantForAccessibility={(true) ? "no-hide-descendants" : "auto"}'
   )
   expect(output.code).toContain('testID="root"')
-  expect(output.code).toContain('focusable={(0) === 0}')
+  expect(output.code).toContain('focusable={((0) ?? -1) >= 0}')
   expect(output.code).toContain('role={"list"}')
 })
 

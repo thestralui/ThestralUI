@@ -43,6 +43,15 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
     }
   }
   const { platform, modules } = getNativeCapabilities()
+  // UIKit's secondary gray can disappear against a light surface. Resolve
+  // theme ink inside the frame, preserving an explicit null system tint.
+  const tint =
+    color === 'currentColor' ||
+    (color === undefined &&
+      platform === 'ios' &&
+      modules.ThestralComponents?.circularProgress)
+      ? 'color'
+      : (color ?? undefined)
   const circular = size ?? 'small'
   // Material rounds its ring and each inset independently before layout.
   // Rounding their sum can leave a one-pixel overflow on fractional densities.
@@ -70,6 +79,8 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   return (
     <YStack
       ref={ref}
+      justifyContent="center"
+      alignItems="center"
       accessible={
         !!(
           stackProps.accessibilityLabel ??
@@ -87,7 +98,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
       {...stackProps}
     >
       <YStack
-        backgroundColor={color ?? undefined}
+        backgroundColor={tint}
         render={
           <SpinnerTint
             draw={(resolved) =>

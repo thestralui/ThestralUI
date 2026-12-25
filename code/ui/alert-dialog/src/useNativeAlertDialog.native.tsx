@@ -12,7 +12,12 @@ import type { AlertDialogPartStaticConfig } from './alertDialogPart'
 import { ALERT_DIALOG_PART } from './alertDialogPart'
 
 let nextAlert = 0
-type AlertSession = { revoked: boolean; close?: () => void; result?: Promise<unknown> }
+type AlertSession = {
+  content: string
+  revoked: boolean
+  close?: () => void
+  result?: Promise<unknown>
+}
 // Each native presenter has a single window. A keyed React replacement gets
 // a new ref before the outgoing window's dismissal callback has run.
 let departing: AlertSession | null = null
@@ -205,8 +210,23 @@ export const useNativeAlertDialog = (
   })
 
   const valid = !!(title || description) && !opaque
+  const content = JSON.stringify([
+    title,
+    description,
+    props.cancelable !== false,
+    messages['alertDialog.ok'],
+    buttons.map(({ text, style }) => [text, style]),
+  ])
+  const liveButtons = React.useRef(buttons)
   useIsomorphicLayoutEffect(() => {
-    if (!open) revoke(active.current)
+    liveButtons.current = buttons
+  })
+  useIsomorphicLayoutEffect(() => {
+    const current = active.current
+    // Native alerts are immutable. Replace a changed presentation only after
+    // dismissal is acknowledged, and reject events from the superseded one.
+    if (!open || (current?.close && (!valid || current.content !== content)))
+      revoke(current)
     if (!open || !native || !valid || active.current) return
     const control = resolveControl('AlertDialog')
     if (control.kind !== 'native') return
@@ -222,7 +242,7 @@ export const useNativeAlertDialog = (
         waiting = false
       }
     }
-    const session: AlertSession = { revoked: false }
+    const session: AlertSession = { revoked: false, content }
     active.current = session
     setPresenting(true)
     let completed = false
@@ -239,9 +259,16 @@ export const useNativeAlertDialog = (
       else action()
     }
     const finish = () => complete(() => setOpen(false))
-    const actions = buttons.map((button) => ({
+    const actions = buttons.map((button, index) => ({
       ...button,
-      onPress: () => complete(button.onPress),
+      onPress: () =>
+        complete(() => {
+          const live = liveButtons.current[index]
+          // RN's legacy Alert cannot be dismissed by the owner. A stale
+          // command must never invoke a different action in the same slot.
+          if (live?.style === button.style && live?.text === button.text) live.onPress()
+          else setOpen(false)
+        }),
     }))
     if (!actions.length)
       actions.push({ text: messages['alertDialog.ok'], onPress: finish })
@@ -296,7 +323,7 @@ export const useNativeAlertDialog = (
       cancelable,
       onDismiss: finish,
     })
-  }, [native, open, valid, retry])
+  }, [native, open, valid, retry, content])
 
   if ((native && valid) || presenting) {
     function keepLayout(children: React.ReactNode): React.ReactNode {
@@ -304,6 +331,7 @@ export const useNativeAlertDialog = (
         if (
           !React.isValidElement<{
             children?: React.ReactNode
+            accessibilityState?: { expanded?: boolean }
             __native?: boolean
             __onPress?: () => void
           }>(child)
@@ -315,6 +343,7 @@ export const useNativeAlertDialog = (
         if (part === 'trigger')
           return React.cloneElement(child, {
             __native: true,
+            accessibilityState: { ...child.props.accessibilityState, expanded: !!open },
             __onPress: () => {
               if (valid) setOpen(true)
             },

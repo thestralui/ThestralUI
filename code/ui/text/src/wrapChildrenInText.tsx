@@ -65,6 +65,7 @@ export function wrapChildrenInText(
     }
 
     React.Children.toArray(children).forEach((child) => {
+      if (child === '') return
       if (typeof child === 'string' || typeof child === 'number') {
         run.push(child)
         return

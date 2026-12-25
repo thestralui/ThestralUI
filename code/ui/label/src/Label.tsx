@@ -95,7 +95,7 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
 
   useIsomorphicLayoutEffect(() => {
     if (!isWeb || !htmlFor) return
-    const doc = ref.current?.ownerDocument ?? document
+    const doc: Document = ref.current?.ownerDocument ?? document
     let owned: HTMLElement | null = null
     function detach() {
       if (!owned) return
@@ -108,7 +108,10 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
       owned = null
     }
     function associate() {
-      const target = ref.current ? doc.getElementById(htmlFor!) : null
+      const owner = ref.current ? doc.getElementById(htmlFor!) : null
+      const target = owner?.hasAttribute('data-slider-root')
+        ? owner.querySelector<HTMLElement>('[role="slider"]:not([aria-disabled="true"])')
+        : owner
       if (target === controlRef.current && target?.isConnected) return
       detach()
       controlRef.current = target
@@ -126,7 +129,7 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['id'],
+      attributeFilter: ['id', 'aria-disabled'],
     })
     return () => {
       observer.disconnect()
@@ -180,6 +183,13 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
                 if (isWeb) {
                   const control = controlRef.current
                   if (
+                    htmlFor &&
+                    control?.isConnected &&
+                    control.getAttribute('role') === 'slider' &&
+                    !event.defaultPrevented
+                  ) {
+                    control.focus()
+                  } else if (
                     control?.isConnected &&
                     !htmlFor &&
                     !event.defaultPrevented &&

@@ -96,6 +96,9 @@ class Observer {
     return toastsCounter++
   }
 
+  private resolveId = (id: ExternalToast['id']) =>
+    id == null || id === '' ? this.nextId() : id.valueOf()
+
   create = (
     data: ExternalToast & {
       title?: TitleT
@@ -104,7 +107,7 @@ class Observer {
       jsx?: React.ReactElement
     }
   ) => {
-    const id = data.id == null || data.id === '' ? this.nextId() : data.id.valueOf()
+    const id = this.resolveId(data.id)
     const index = this.toasts.findIndex((item) => item.id === id)
     const prior = this.toasts[index]
     const dismissed = this.dismissedToasts.delete(id)
@@ -290,7 +293,7 @@ class Observer {
    * Show a custom JSX toast
    */
   custom = (jsx: (id: string | number) => React.ReactElement, data?: ExternalToast) => {
-    const id = data?.id ?? this.nextId()
+    const id = this.resolveId(data?.id)
     this.create({ jsx: jsx(id), ...data, id })
     return id
   }

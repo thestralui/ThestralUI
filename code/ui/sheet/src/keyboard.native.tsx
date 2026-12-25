@@ -184,6 +184,8 @@ const KeyboardViewport = forwardRef<
         const crossesKeyboard =
           keyboard &&
           (!('windowID' in keyboard) || keyboard.windowID === origin?.windowID) &&
+          width > 0 &&
+          keyboard.width > 0 &&
           keyboard.height > 0 &&
           screenX < keyboard.screenX + keyboard.width &&
           screenX + width > keyboard.screenX &&

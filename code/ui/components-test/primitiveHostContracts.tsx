@@ -1,3 +1,4 @@
+import { DirectionProvider } from '@thestralui/use-direction'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { getNativeCapabilities } from '@thestralui/constants'
 import { ThestralUIProvider, View, Text, createThestralUI } from '@thestralui/core'
@@ -838,3 +839,93 @@ test('native AlertDialog flattens nested text, preserves cancel order and comple
   })
   expect(change).toHaveBeenCalledExactlyOnceWith(false)
 })
+
+test('system choices inherit the subtree direction and honor group overrides', async () => {
+  const root = await mount(
+    <DirectionProvider dir="rtl">
+      <Checkbox native />
+      <RadioGroup native>
+        <RadioGroup.Item value="a" />
+        <RadioGroup.Item value="b" />
+      </RadioGroup>
+      <Switch native />
+      <RadioGroup native dir="ltr">
+        <RadioGroup.Item value="override" />
+      </RadioGroup>
+    </DirectionProvider>
+  )
+  expect(
+    root.findAllByType(input as never).map((host) => host.props.configuration.direction)
+  ).toEqual(android ? ['rtl', 'rtl', 'rtl', 'rtl', 'ltr'] : ['rtl', 'rtl', 'ltr'])
+})
+
+if (!android) {
+  test('iOS editing preferences reach the active text editor', async () => {
+    const root = await mount(
+      <>
+        <Input native smartInsertDelete={false} />
+        <Input native disableKeyboardShortcuts />
+        <Input native />
+      </>
+    )
+    const editors = root.findAllByType('TextInput' as never)
+    expect(editors).toHaveLength(2)
+    expect(editors[0].props.smartInsertDelete).toBe(false)
+    expect(editors[1].props.disableKeyboardShortcuts).toBe(true)
+    expect(
+      root.findAllByType((android ? 'MaterialTextFieldView' : input) as never)
+    ).toHaveLength(1)
+  })
+}
+
+if (android) {
+  test('Android inline artwork and spacing reach the text editor', async () => {
+    const root = await mount(
+      <>
+        <Input native inlineImageLeft="search_icon" inlineImagePadding={13} />
+        <Input native />
+      </>
+    )
+    const editors = root.findAllByType('TextInput' as never)
+    expect(editors).toHaveLength(1)
+    expect(editors[0].props.inlineImageLeft).toBe('search_icon')
+    expect(editors[0].props.inlineImagePadding).toBe(13)
+    expect(
+      root.findAllByType((android ? 'MaterialTextFieldView' : input) as never)
+    ).toHaveLength(1)
+  })
+}
+
+if (!android) {
+  test('hiding the iOS caret uses the editor with independent selection tint', async () => {
+    const root = await mount(
+      <>
+        <Input native caretHidden />
+        <Input native />
+      </>
+    )
+    const editors = root.findAllByType('TextInput' as never)
+    expect(editors).toHaveLength(1)
+    expect(editors[0].props.caretHidden).toBe(true)
+    expect(
+      root.findAllByType((android ? 'MaterialTextFieldView' : input) as never)
+    ).toHaveLength(1)
+  })
+}
+
+if (!android) {
+  test('the iOS editor applies the requested truncation mode', async () => {
+    const root = await mount(
+      <>
+        <Input native lineBreakModeIOS="middle" />
+        <Input native />
+      </>
+    )
+    const editors = root.findAllByType('TextInput' as never)
+    expect(editors).toHaveLength(1)
+    expect(editors[0].props.lineBreakModeIOS).toBe('middle')
+    expect(
+      root.findAllByType((android ? 'MaterialTextFieldView' : input) as never)
+    ).toHaveLength(1)
+  })
+}

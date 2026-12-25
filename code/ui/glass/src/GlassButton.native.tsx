@@ -473,7 +473,13 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
       }
       title={title}
       controlSize={props.size}
-      typography={props.typographyRole ? typography.token : undefined}
+      // UIKit maps both lg and xl to the large bezel. Use the title
+      // token to distinguish xl, leaving the other system fonts intact.
+      typography={
+        props.typographyRole || (!isAndroid && props.size === 'xl')
+          ? typography.token
+          : undefined
+      }
       systemImage={systemImage}
       leadingSystemImage={leadingSystemImage}
       titleUnderline={titleUnderline}

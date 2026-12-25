@@ -1,4 +1,5 @@
 import type { ThestralUIElement, ViewProps } from '@thestralui/core';
+import { createStyledContext } from '@thestralui/core';
 import type { PopupTriggerMap } from '@thestralui/floating';
 import type { Coords, OffsetOptions, Placement, SizeOptions, Strategy, UseFloatingReturn } from '@thestralui/floating';
 import { flip, shift } from '@thestralui/floating';
@@ -21,27 +22,7 @@ export type PopperContextShared = {
 };
 export type PopperContextValue = UseFloatingReturn & PopperContextShared;
 export declare const PopperContextFast: import("@thestralui/core").StyledContext<PopperContextValue, never>;
-export declare const PopperPositionContext: {
-    <VariantProps extends Record<string, any>, ConsumedKeys extends Extract<keyof VariantProps, string>>(defaultValues: VariantProps, namespaceOrOptions: import("@thestralui/core").StyledContextOptions<VariantProps, ConsumedKeys> & {
-        keys: readonly ConsumedKeys[];
-    }): import("@thestralui/core").StyledContext<VariantProps, ConsumedKeys>;
-    <VariantProps extends Record<string, any>>(defaultValues: {
-        [x: string]: never;
-        [x: number]: never;
-        [x: symbol]: never;
-    }, namespaceOrOptions?: string | {
-        namespace?: string;
-        keys?: never;
-    }): import("@thestralui/core").StyledContext<VariantProps, never>;
-    <VariantProps extends Record<string, any>>(defaultValues: VariantProps & ({ [Key in Exclude<keyof VariantProps, { [Key in keyof VariantProps]-?: {} extends Pick<VariantProps, Key> ? Key : never; }[keyof VariantProps]>]: VariantProps[Key]; } & { [Key in { [Key in keyof VariantProps]-?: {} extends Pick<VariantProps, Key> ? Key : never; }[keyof VariantProps]]: VariantProps[Key] | undefined; }), namespaceOrOptions?: string | {
-        namespace?: string;
-        keys?: never;
-    }): import("@thestralui/core").StyledContext<VariantProps, Extract<keyof VariantProps, string>>;
-    <VariantProps extends Record<string, any>, ConsumedKeys extends Extract<keyof VariantProps, string>>(defaultValues: undefined, namespaceOrOptions: import("@thestralui/core").StyledContextOptions<VariantProps, ConsumedKeys> & {
-        keys: readonly ConsumedKeys[];
-    }): import("@thestralui/core").StyledContext<VariantProps, ConsumedKeys>;
-    <VariantProps extends Record<string, any> = Record<string, any>>(defaultValues?: undefined, namespaceOrOptions?: string): import("@thestralui/core").StyledContext<VariantProps, never>;
-};
+export declare const PopperPositionContext: typeof createStyledContext & Pick<typeof PopperContextFast, 'context' | 'Provider' | 'Consumer' | 'useStyledContext'>;
 export declare const usePopperContext: (scope?: string) => PopperContextValue, PopperProviderFast: React.Provider<PopperContextValue> & React.ProviderExoticComponent<Partial<PopperContextValue> & {
     children?: React.ReactNode;
     scope?: string;

@@ -262,3 +262,28 @@ test('disclosures keep presence options off their DOM content frames', () => {
     log.mockRestore()
   }
 })
+
+test('additional triggers and panels share relationships without sharing IDs', () => {
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Accordion type="single" defaultValue="a">
+        <Accordion.Item value="a">
+          <Accordion.Trigger>Open</Accordion.Trigger>
+          <Accordion.Trigger>Toggle</Accordion.Trigger>
+          <Accordion.Content>First</Accordion.Content>
+          <Accordion.Content>Second</Accordion.Content>
+        </Accordion.Item>
+      </Accordion>
+    </ThestralUIProvider>
+  )
+  const triggers = page.getAllByRole('button'),
+    panels = page.getAllByRole('region')
+  const ids = [...triggers, ...panels].map((node) => node.id)
+  expect(new Set(ids).size).toBe(4)
+  for (const trigger of triggers)
+    expect(trigger.getAttribute('aria-controls')?.split(' ')).toEqual(
+      panels.map((node) => node.id)
+    )
+  for (const panel of panels)
+    expect(panel).toHaveAttribute('aria-labelledby', triggers[0].id)
+})

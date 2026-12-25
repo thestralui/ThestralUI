@@ -173,3 +173,71 @@ test('default Avatar and true-sized shapes have a nonempty square frame', () => 
     expect(style.height).toBe(style.width)
   }
 })
+
+test('equivalent source arrays keep a loaded avatar until a candidate changes', () => {
+  const scene = (uri: string) => (
+    <Avatar>
+      <Avatar.Image source={[{ uri, width: 40, height: 40 }]} />
+      <Avatar.Fallback testID="fallback" />
+    </Avatar>
+  )
+  const view = render(scene('photo'), { wrapper })
+  act(() => view.UNSAFE_getByType(Host).props.onLoad({}))
+  view.rerender(scene('photo'))
+  expect(view.queryByTestId('fallback')).toBeNull()
+  view.rerender(scene('next'))
+  expect(view.queryByTestId('fallback')).toBeTruthy()
+})
+
+test('legacy resizeMode replaces the default avatar crop', () => {
+  const view = render(
+    <Avatar>
+      <Avatar.Image src="photo" resizeMode="contain" />
+    </Avatar>,
+    { wrapper }
+  )
+  expect(view.UNSAFE_getByType(Host).props.resizeMode).toBe('contain')
+})
+
+test('removing a pending fallback delay exposes the fallback immediately', () => {
+  const scene = (delay?: number) => (
+    <Avatar>
+      <Avatar.Fallback delay={delay} testID="fallback" />
+    </Avatar>
+  )
+  const view = render(scene(60_000), { wrapper })
+  expect(view.queryByTestId('fallback')).toBeNull()
+  view.rerender(scene())
+  expect(view.queryByTestId('fallback')).toBeTruthy()
+})
+
+test('the fallback stays hidden while any mounted image is loaded', () => {
+  const scene = (first: boolean) => (
+    <Avatar>
+      {first && <Avatar.Image src="photo" />}
+      <Avatar.Image src="other" />
+      <Avatar.Fallback testID="fallback" />
+    </Avatar>
+  )
+  const view = render(scene(true), { wrapper })
+  const [first, second] = view.UNSAFE_getAllByType(Host)
+  act(() => first.props.onLoad({}))
+  act(() => second.props.onError({}))
+  expect(view.queryByTestId('fallback')).toBeNull()
+  view.rerender(scene(false))
+  expect(view.queryByTestId('fallback')).toBeTruthy()
+})
+
+test('each valid request reports loading before settlement', () => {
+  const change = vi.fn()
+  const scene = (src: string) => (
+    <Avatar>
+      <Avatar.Image src={src} onLoadingStatusChange={change} />
+    </Avatar>
+  )
+  const view = render(scene('first'), { wrapper })
+  act(() => view.UNSAFE_getByType(Host).props.onLoad({}))
+  view.rerender(scene('second'))
+  act(() => view.UNSAFE_getByType(Host).props.onError({}))
+  expect(change.mock.calls.flat()).toEqual(['loading', 'loaded', 'loading', 'error'])
+})

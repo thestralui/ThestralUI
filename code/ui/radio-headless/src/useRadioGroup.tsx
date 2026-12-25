@@ -80,8 +80,8 @@ interface UseRadioItemParams {
   disabled?: boolean
   ref?: any
   onPress?: ViewProps['onPress']
-  onKeyDown?: ViewProps['onKeyDown']
-  onFocus?: ViewProps['onFocus']
+  onKeyDown?(event: RadioEvent<'onKeyDown'>): void
+  onFocus?(event: RadioEvent<'onFocus'>): void
 }
 
 export type RadioGroupContextValue = {
@@ -167,16 +167,17 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
   }, [])
 
   useEffect(() => {
-    if (process.env.THESTRALUI_TARGET !== 'native' || !id || isDisabled) return
+    if (process.env.THESTRALUI_TARGET !== 'native' || !id) return
 
     const control = {
+      disabled: isDisabled,
       activate: () => {
-        onChange?.(value)
+        if (!checked) onChange?.(value)
       },
       focus: () => {},
     }
     return registerFocusable(id, control)
-  }, [id, value, isDisabled, onChange])
+  }, [id, value, isDisabled, onChange, checked])
 
   const selectItem = () => {
     if (!checked) onChange?.(value)
@@ -185,6 +186,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
   return {
     providerValue: {
       checked,
+      disabled: isDisabled,
     },
     checked,
     isFormControl,
@@ -229,6 +231,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
           if (!hasConsumerStoppedPropagationRef.current) event.stopPropagation()
         }
       }),
+
       ...(isWeb && {
         type: 'button',
         value,
@@ -258,6 +261,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
           }
         ),
       }),
+      ...(!isWeb && { onKeyDown, onFocus }),
     },
     rovingFocusGroupAttrs: {
       asChild: 'except-style' as const,
@@ -278,12 +282,12 @@ type UseRadioGroupItemIndicatorParams = {
 }
 export function useRadioGroupItemIndicator(params: UseRadioGroupItemIndicatorParams) {
   const { radioGroupItemContext, disabled, ...rest } = params
-  const { checked } = useContext(radioGroupItemContext)
+  const { checked, disabled: itemDisabled } = useContext(radioGroupItemContext)
 
   return {
     checked,
     'data-state': getState(checked),
-    'data-disabled': disabled ? '' : undefined,
+    'data-disabled': disabled || itemDisabled ? '' : undefined,
     ...rest,
   }
 }

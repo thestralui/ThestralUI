@@ -41,3 +41,10 @@ test('a circular indicator measures its ring and two insets in physical pixels',
     host.circularProgress = previous
   }
 })
+
+test('Spinner advertises its native host peer without requiring a web shim', () => {
+  const manifest = require('@thestralui/spinner/package.json')
+  expect(manifest.peerDependencies['react-native']).toBeTruthy()
+  expect(manifest.peerDependenciesMeta['react-native'].optional).toBe(true)
+  expect(manifest.peerDependencies['react-native-web']).toBeUndefined()
+})

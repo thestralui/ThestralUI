@@ -1,8 +1,12 @@
-import { render } from '@testing-library/react-native'
+import type { ThestralUIElement } from '@thestralui/core'
+import { Label } from '@thestralui/label'
+import { focusFocusable } from '@thestralui/focusable'
+import { createRef } from 'react'
+import { act, render } from '@testing-library/react-native'
 import { defaultConfig } from '@thestralui/config/v6'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { Slider } from '@thestralui/slider'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 const config = createThestralUI(defaultConfig)
 
@@ -23,4 +27,29 @@ test('the slider name follows the adjustable thumbs and preserves explicit label
   expect(label('min')).toContain('Price')
   expect(label('min')).not.toBe('Price')
   expect(label('max')).toBe('Offer ceiling')
+})
+
+test('caption activation and root focus reach the first available thumb', () => {
+  const ref = createRef<ThestralUIElement>()
+  const thumb = { focus: vi.fn() }
+  const rail = { focus: vi.fn() }
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Label htmlFor="price">Price</Label>
+      <Slider id="price" ref={ref} value={[5, 12]}>
+        <Slider.Thumb disabled index={0} testID="fixed" />
+        <Slider.Thumb index={1} testID="adjustable" />
+      </Slider>
+    </ThestralUIProvider>,
+    {
+      createNodeMock: ({ props }) =>
+        (props as { testID?: string }).testID === 'adjustable' ? thumb : rail,
+    }
+  )
+  act(() => focusFocusable('price'))
+  expect.soft(thumb.focus).toHaveBeenCalledOnce()
+  act(() => ref.current?.focus())
+  expect.soft(thumb.focus).toHaveBeenCalledTimes(2)
+  expect.soft(rail.focus).not.toHaveBeenCalled()
+  expect(page.getByTestId('adjustable').props['aria-label']).toContain('Price')
 })

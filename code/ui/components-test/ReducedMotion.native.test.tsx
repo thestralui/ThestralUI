@@ -62,6 +62,7 @@ test('a live preference change wins over the stale initial native response', asy
     tree = TestRenderer.create(<Preference />)
   })
   try {
+    expect(tree.toJSON()).toBe('true')
     await act(async () => motion.change(true))
     expect(tree.toJSON()).toBe('true')
     await act(async () => {

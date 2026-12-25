@@ -198,3 +198,26 @@ test('percent sheets keep the physical-pixel frame height when deriving snap pos
   const snap = setValueCalls.at(-1)!.value
   expect(snap + frame).toBeCloseTo(2400 / 2.625, 3)
 })
+
+test('an initially open sheet starts on a visible stop when the default is dismissal', async () => {
+  const read = vi.fn()
+  function Read() {
+    const { position } = useSheetContext()
+    useEffect(() => {
+      read(position)
+    }, [position])
+    return null
+  }
+  await act(async () => {
+    rendered = TestRenderer.create(
+      <ThestralUIProvider config={conf}>
+        <Sheet defaultOpen defaultPosition={1} snapPoints={[80]} dismissOnSnapToBottom>
+          <Sheet.Container>
+            <Read />
+          </Sheet.Container>
+        </Sheet>
+      </ThestralUIProvider>
+    )
+  })
+  expect(read).toHaveBeenLastCalledWith(0)
+})

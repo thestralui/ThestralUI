@@ -842,3 +842,77 @@ test('native trigger honors an explicitly supplied accessibility role', async ()
   )
   expect(host.props.role ?? host.props.accessibilityRole).toBe('link')
 })
+
+test('clearing an editor respects the change debounce and supersedes its draft', async () => {
+  vi.useFakeTimers()
+  const validate = vi.fn(() => null)
+  await mount(
+    <Field validate={validate} validationMode="onChange" validationDebounceTime={30}>
+      <Editor value="first" />
+    </Field>
+  )
+  await act(async () => control().onChange('last'))
+  await act(async () => control().onChange(''))
+  await act(async () => {
+    vi.advanceTimersByTime(29)
+  })
+  expect(validate).not.toHaveBeenCalled()
+  await act(async () => {
+    vi.advanceTimersByTime(1)
+  })
+  expect(validate).toHaveBeenCalledOnce()
+  expect(validate.mock.calls[0]).toContain('')
+})
+
+test('disabled field labels keep the supplied accessibility flags', async () => {
+  await mount(
+    <Field disabled>
+      <Field.Label testID="status" accessibilityState={{ busy: true, selected: true }}>
+        Team
+      </Field.Label>
+      <Editor />
+    </Field>
+  )
+  const label = tree!.root.find(
+    (node) => typeof node.type === 'string' && node.props.testID === 'status'
+  )
+  expect(label.props.accessibilityState).toMatchObject({
+    busy: true,
+    selected: true,
+    disabled: true,
+  })
+})
+
+test('native labels and help text include bigint values before measurement', async () => {
+  await mount(
+    <Field>
+      <Field.Label>{42n}</Field.Label>
+      <Field.Description>{0n}</Field.Description>
+      <Editor />
+    </Field>
+  )
+  expect(control().ariaProps).toMatchObject({
+    accessibilityLabel: '42',
+    accessibilityHint: '0',
+  })
+})
+
+test('native label fragments preserve words and authored whitespace before measurement', async () => {
+  await mount(
+    <Field>
+      <Field.Label>
+        Pass{<>word</>} {2}
+        {4}
+      </Field.Label>
+      <Field.Description>
+        Cost ${12}
+        {'.50'}
+      </Field.Description>
+      <Editor />
+    </Field>
+  )
+  expect(control().ariaProps).toMatchObject({
+    accessibilityLabel: 'Password 24',
+    accessibilityHint: 'Cost $12.50',
+  })
+})

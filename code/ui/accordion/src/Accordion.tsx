@@ -10,7 +10,7 @@ import {
 import { Collapsible } from '@thestralui/collapsible'
 import { createCollection } from '@thestralui/collection'
 import { useComposedRefs } from '@thestralui/compose-refs'
-import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
+import { isAndroid, isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import type { GetProps, GetRef, ThestralUIElement } from '@thestralui/core'
 import { View, createStyledContext, styled } from '@thestralui/core'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
@@ -27,9 +27,15 @@ type Direction = 'ltr' | 'rtl'
  * -----------------------------------------------------------------------------------------------*/
 
 const ACCORDION_NAME = 'Accordion'
-const ACCORDION_KEYS = ['Home', 'End', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight']
+const ACCORDION_KEYS = {
+  horizontal: ['Home', 'End', 'ArrowLeft', 'ArrowRight'],
+  vertical: ['Home', 'End', 'ArrowUp', 'ArrowDown'],
+}
 
-const [Collection, useCollection] = createCollection<AccordionTrigger>(ACCORDION_NAME)
+const [Collection, useCollection] = createCollection<
+  AccordionTrigger,
+  { disabled?: boolean }
+>(ACCORDION_NAME)
 
 type ScopedProps<P> = P & { __scopeAccordion?: string }
 
@@ -298,11 +304,19 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
       )
     }
     const handleKeyDown = composeEventHandlers(props.onKeyDown, (event) => {
-      if (!ACCORDION_KEYS.includes(event.key)) return
+      const { key, altKey, ctrlKey, metaKey, shiftKey } = event.nativeEvent ?? event
+      if (
+        altKey ||
+        ctrlKey ||
+        metaKey ||
+        shiftKey ||
+        !ACCORDION_KEYS[orientation].includes(key)
+      )
+        return
       const target = event.target as HTMLElement
       const triggerCollection = getItems().filter((item) => {
         const el = item.ref.current as { disabled?: boolean } | null
-        return !el?.disabled
+        return !!el && !item.disabled && !el.disabled
       })
       const triggerIndex = triggerCollection.findIndex(
         (item) => item.ref.current === target
@@ -316,7 +330,7 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
 
       let nextIndex = triggerIndex
 
-      switch (event.key) {
+      switch (key) {
         case 'Home':
           nextIndex = 0
           break
@@ -325,16 +339,11 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
           break
         case 'ArrowRight':
         case 'ArrowLeft':
-          if (orientation === 'horizontal') {
-            const forward = event.key === (isDirectionLTR ? 'ArrowRight' : 'ArrowLeft')
-            nextIndex += forward ? 1 : -1
-          }
+          nextIndex += key === (isDirectionLTR ? 'ArrowRight' : 'ArrowLeft') ? 1 : -1
           break
         case 'ArrowDown':
         case 'ArrowUp':
-          if (orientation === 'vertical') {
-            nextIndex += event.key === 'ArrowDown' ? 1 : -1
-          }
+          nextIndex += key === 'ArrowDown' ? 1 : -1
           break
       }
 
@@ -359,7 +368,7 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
             data-orientation={orientation}
             ref={composedRef}
             {...accordionProps}
-            {...(isWeb && {
+            {...((isWeb || isAndroid) && {
               onKeyDown: handleKeyDown,
             })}
           />
@@ -379,8 +388,8 @@ type AccordionItemContextValue = {
   open?: boolean
   disabled?: boolean
   triggerId: string
-  labelId: string
-  setLabelId: (id: string | undefined) => void
+  labelId?: string
+  registerLabel: (id: string) => () => void
 }
 const { Provider: AccordionItemProvider, useStyledContext: useAccordionItemContext } =
   createStyledContext<AccordionItemContextValue>(undefined, ITEM_NAME)
@@ -388,7 +397,12 @@ type AccordionItemElement = GetRef<typeof Collapsible>
 type CollapsibleProps = React.ComponentPropsWithoutRef<typeof Collapsible>
 interface AccordionItemProps extends Omit<
   CollapsibleProps,
-  'open' | 'defaultOpen' | 'onOpenChange' | 'native' | '__disclosureComponent'
+  | 'open'
+  | 'defaultOpen'
+  | 'onOpenChange'
+  | 'onLayout'
+  | 'native'
+  | '__disclosureComponent'
 > {
   /**
    * Whether or not an accordion item is disabled from user interaction.
@@ -414,7 +428,11 @@ const AccordionItem = createRefComponent<
   const accordionContext = useAccordionContext(__scopeAccordion)
   const valueContext = useAccordionValueContext(__scopeAccordion)
   const triggerId = React.useId()
-  const [labelId, setLabelId] = React.useState<string>()
+  const [labels, setLabels] = React.useState<string[]>([])
+  const registerLabel = React.useCallback((id: string) => {
+    setLabels((current) => [...current, id])
+    return () => setLabels((current) => current.filter((label) => label !== id))
+  }, [])
   const open = valueContext.value.includes(value)
   const disabled = accordionContext.disabled || props.disabled
 
@@ -424,8 +442,8 @@ const AccordionItem = createRefComponent<
       open={open}
       disabled={disabled}
       triggerId={triggerId}
-      labelId={labelId ?? triggerId}
-      setLabelId={setLabelId}
+      labelId={labels[0]}
+      registerLabel={registerLabel}
     >
       <Collapsible
         __disclosureComponent="Accordion"
@@ -528,24 +546,24 @@ const AccordionTrigger = createStyledHOC(
     const accordionContext = useAccordionContext(__scopeAccordion)
     const itemContext = useAccordionItemContext(__scopeAccordion)
     const collapsibleContext = useAccordionCollapsibleContext(__scopeAccordion)
-    // Android resolves the panel name by the ID of the rendered trigger.
-    // A slotted child owns its ID. Keep the animation key independent of it.
+    // Each trigger owns its ID. The first mounted one names all the
+    // panels, independently of the item's stable animation key.
+    const defaultId = React.useId()
     const slot =
-      !isWeb &&
       triggerProps.asChild &&
       React.isValidElement<{ id?: string; nativeID?: string }>(triggerProps.children)
         ? triggerProps.children.props
         : undefined
-    const labelId = slot?.id ?? slot?.nativeID ?? triggerProps.id ?? triggerProps.nativeID
-    const { setLabelId } = itemContext
-    useIsomorphicLayoutEffect(() => {
-      if (isWeb || labelId == null) return
-      setLabelId(labelId)
-      return () => setLabelId(undefined)
-    }, [labelId, setLabelId])
+    const labelId =
+      slot?.id ?? slot?.nativeID ?? triggerProps.id ?? triggerProps.nativeID ?? defaultId
+    const { registerLabel } = itemContext
+    useIsomorphicLayoutEffect(() => registerLabel(labelId), [labelId, registerLabel])
 
     return (
-      <Collection.ItemSlot scope={__scopeAccordion || ACCORDION_CONTEXT}>
+      <Collection.ItemSlot
+        scope={__scopeAccordion || ACCORDION_CONTEXT}
+        disabled={!!itemContext.disabled || !!triggerProps.disabled}
+      >
         <AccordionTriggerFrame
           //   @ts-ignore
           __scopeCollapsible={__scopeAccordion || ACCORDION_CONTEXT}
@@ -554,11 +572,7 @@ const AccordionTrigger = createStyledHOC(
           }
           data-orientation={accordionContext.orientation}
           {...triggerProps}
-          id={
-            isWeb
-              ? (triggerProps.id ?? itemContext.triggerId)
-              : (labelId ?? itemContext.triggerId)
-          }
+          id={labelId}
           ref={forwardedRef}
         />
       </Collection.ItemSlot>
@@ -580,7 +594,9 @@ export function withAccordionTriggerSkin(DrawnTrigger: typeof AccordionTrigger) 
       // Decide from the rendered label, and pass it through so Collapsible
       // doesn't invoke the render function a second time.
       const content =
-        typeof props.children === 'function' ? props.children({ open }) : props.children
+        typeof props.children === 'function'
+          ? props.children({ open: !!open })
+          : props.children
       const Trigger = controlLabel(content, true) ? AccordionTrigger : DrawnTrigger
       return (
         <Trigger {...props} ref={ref}>

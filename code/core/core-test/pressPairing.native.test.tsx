@@ -377,3 +377,85 @@ describe('responder press events pair pressIn with one pressOut', () => {
     expect(onPressOut).toHaveBeenCalledTimes(1)
   })
 })
+
+test('pressing an independent button leaves its passive panel at rest', async () => {
+  const { capture, gesture } = captureManualObserver()
+  setGestureHandlerEnabled(true, ({ children }: { children: ReactNode }) => children, {
+    Manual: () => gesture,
+  })
+  const action = vi.fn()
+  const rendered = await render(
+    <View testID="panel" background="white press:red" scale="press:0.97">
+      <View testID="button" role="button" onPress={action} />
+    </View>
+  )
+  const panelStyle = () => flattenStyle(hostByTestID(rendered, 'panel').props.style)
+  const initial = panelStyle()
+  const button = hostByTestID(rendered, 'button')
+  await act(async () => {
+    capture.onTouchesDown?.()
+    button.props.onResponderGrant(pressEvent())
+  })
+  expect(panelStyle()).toEqual(initial)
+  await act(async () => {
+    capture.onTouchesUp?.()
+    button.props.onResponderRelease(pressEvent())
+  })
+  expect(action).toHaveBeenCalledOnce()
+  await act(async () => rendered.unmount())
+})
+
+test.each([
+  [true, true],
+  [true, false],
+  [false, true],
+  [false, false],
+])(
+  'a passive panel gives feedback only for an unclaimed touch (RNGH %s, wrapped %s)',
+  async (enabled, wrapped) => {
+    const { capture, gesture } = captureManualObserver()
+    setGestureHandlerEnabled(
+      enabled,
+      ({ children }: { children: ReactNode }) => children,
+      {
+        Manual: () => gesture,
+      }
+    )
+    const action = vi.fn()
+    function Button() {
+      return <View testID="action" onPress={action} />
+    }
+    const rendered = await render(
+      <View testID="panel" background="white press:red">
+        {wrapped ? <Button /> : <View testID="action" onPress={action} />}
+      </View>
+    )
+    const panel = () => hostByTestID(rendered, 'panel').props
+    const child = () => hostByTestID(rendered, 'action').props
+    const touch = async (button: boolean) => {
+      const down = pressEvent()
+      await act(async () => {
+        capture.onTouchesDown?.()
+        // Responder negotiation stops at the first claim. The touch itself
+        // bubbles through every parent regardless of the responder.
+        if (button && child().onStartShouldSetResponder(down)) {
+          child().onResponderGrant(down)
+        } else {
+          expect(panel().onStartShouldSetResponder?.(down)).toBeFalsy()
+        }
+        panel().onTouchStart?.(down)
+      })
+      expect(backgroundOf(rendered, 'panel')).toBe(button ? '#fff' : 'red')
+      await act(async () => {
+        capture.onTouchesUp?.()
+        if (button) child().onResponderRelease(pressEvent())
+        panel().onTouchEnd?.(pressEvent())
+      })
+      expect(backgroundOf(rendered, 'panel')).toBe('#fff')
+    }
+    await touch(true)
+    await touch(false)
+    expect(action).toHaveBeenCalledOnce()
+    await act(async () => rendered.unmount())
+  }
+)

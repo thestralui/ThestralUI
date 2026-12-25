@@ -52,7 +52,10 @@ export const AnimatePresence: FunctionComponent<
   const exits = useConstant(
     () => new Map<ComponentKey, { complete: boolean; custom: unknown }>()
   )
-  const retained = useConstant(() => new Set<ComponentKey>())
+  // Initially closed children have never been present, so they have no exit to finish.
+  const retained = useConstant(
+    () => new Set<ComponentKey>(!present && !passThrough ? presentKeys : undefined)
+  )
   const [diffed, setDiffed] = useState({ batch, first: true })
   const [renderedChildren, setRenderedChildren] = useState(presentChildren)
   const localForceRender = useForceUpdate()

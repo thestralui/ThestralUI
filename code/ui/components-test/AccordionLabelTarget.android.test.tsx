@@ -50,3 +50,69 @@ test.each([false, true])(
     }
   }
 )
+
+import { vi } from 'vitest'
+test('native keyboard navigation follows the trigger collection and skips disabled rows', () => {
+  const first = { focus: vi.fn() },
+    last = { focus: vi.fn() },
+    middle = { focus: vi.fn() }
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Accordion type="single" testID="group">
+        {['first', 'middle', 'last'].map((value) => (
+          <Accordion.Item key={value} value={value} disabled={value === 'middle'}>
+            <Accordion.Trigger testID={value}>{value}</Accordion.Trigger>
+          </Accordion.Item>
+        ))}
+      </Accordion>
+    </ThestralUIProvider>,
+    {
+      createNodeMock: ({ props }) => {
+        const id = (props as { testID?: string }).testID
+        return id === 'first'
+          ? first
+          : id === 'last'
+            ? last
+            : id === 'middle'
+              ? middle
+              : {}
+      },
+    }
+  )
+  const keyDown = page.getByTestId('group').props.onKeyDown
+  const preventDefault = vi.fn()
+  for (const nativeEvent of [
+    { key: 'ArrowRight' },
+    { key: 'ArrowDown', ctrlKey: true },
+  ]) {
+    keyDown({ target: first, nativeEvent, preventDefault })
+  }
+  expect(preventDefault).not.toHaveBeenCalled()
+  expect(first.focus).not.toHaveBeenCalled()
+  expect(last.focus).not.toHaveBeenCalled()
+  keyDown?.({ target: first, nativeEvent: { key: 'ArrowDown' }, preventDefault })
+  expect(last.focus).toHaveBeenCalledOnce()
+  expect(middle.focus).not.toHaveBeenCalled()
+  expect(preventDefault).toHaveBeenCalledOnce()
+})
+
+test('repeated disclosure triggers and panels on Android have distinct native IDs', () => {
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Accordion type="single" defaultValue="a">
+        <Accordion.Item value="a">
+          <Accordion.Trigger testID="a">Open</Accordion.Trigger>
+          <Accordion.Trigger testID="b">Toggle</Accordion.Trigger>
+          <Accordion.Content testID="c">First</Accordion.Content>
+          <Accordion.Content testID="d">Second</Accordion.Content>
+        </Accordion.Item>
+      </Accordion>
+    </ThestralUIProvider>
+  )
+  const ids = ['a', 'b', 'c', 'd'].map((id) => {
+    const props = page.getByTestId(id).props
+    return props.id ?? props.nativeID
+  })
+  expect(new Set(ids).size).toBe(4)
+  expect(page.getByTestId('d').props['aria-labelledby']).toBe(ids[0])
+})

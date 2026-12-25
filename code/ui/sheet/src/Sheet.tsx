@@ -1,3 +1,4 @@
+import { observeSheetRows } from './observeSheetRows'
 import { useSafeAreaInsets } from './useSafeAreaInsets'
 import {
   AdaptCapabilities,
@@ -220,7 +221,7 @@ export const SheetOverlay = createStyledHOC(
                 )
                 adapted?.onPointerDownOutside?.(details)
                 adapted?.onInteractOutside?.(details)
-                if (!details.isCanceled) context.setOpen(false)
+                if (!details.isCanceled) context.setOpen(false, details)
               }
             : undefined
         )}
@@ -249,7 +250,8 @@ export const SheetContainer = createStyledHOC(
     }: SheetViewProps<ExtraContainerProps> = propsIn
     const context = useSheetContext(scope)
     const { hasFit, frameSize, contentRef, open } = context
-    const composedContentRef = useComposedRefs(forwardedRef, contentRef)
+    const containerRef = useRef<ThestralUIElement>(null)
+    const composedContentRef = useComposedRefs(forwardedRef, contentRef, containerRef)
     const offscreenSize = useSheetOffscreenSize(context)
     const stableFrameSize = useRef(frameSize)
 
@@ -270,6 +272,22 @@ export const SheetContainer = createStyledHOC(
           : stableFrameSize.current || undefined
         : frameSize
     const adjust = !onlyContainer && adjustPaddingForOffscreenContent
+    // The animated surface stays at its maximum height. Bound the body at the
+    // selected stop so a scroll view can reveal the last focused control.
+    const visibleHeight =
+      open && !adjust && offscreenSize > 0 && frameSize > 0
+        ? Math.max(0, frameSize - offscreenSize)
+        : undefined
+    useIsomorphicLayoutEffect(() => {
+      if (
+        !isWeb ||
+        visibleHeight === undefined ||
+        typeof IntersectionObserver === 'undefined'
+      )
+        return
+      const frame = containerRef.current
+      if (frame && 'children' in frame) return observeSheetRows(frame as Element)
+    }, [visibleHeight])
     const sheetContents = (
       <StackZIndexContext zIndex={resolveViewZIndex(props.zIndex)}>
         <SheetContainerFrame
@@ -277,7 +295,11 @@ export const SheetContainer = createStyledHOC(
           flex={hasFit && (open || onlyContainer) ? 0 : 1}
           flexBasis={hasFit ? 'auto' : undefined}
           flexShrink={hasFit && !onlyContainer ? 1 : undefined}
-          maxHeight={onlyContainer && hasFit ? undefined : '100%'}
+          maxHeight={onlyContainer && hasFit ? undefined : (visibleHeight ?? '100%')}
+          {...(visibleHeight !== undefined &&
+            (isWeb
+              ? { overflowY: 'auto' as const }
+              : { overflow: 'hidden' as const, removeClippedSubviews: true }))}
           height={height}
           pointerEvents={open ? 'auto' : 'none'}
           {...(!!bottomInset && { paddingBottom: bottomInset })}

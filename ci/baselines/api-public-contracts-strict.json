@@ -2873,14 +2873,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e4b736e760d53144577bd6a0eb052f0aea786bd3e76a8c68098a5fe9ac9ae026",
-      "path": "code/core/react-native-use-pressable/src/index.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter '_' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "02c7bcd445405227dc8eea3b630dc3bc7ecced4a5b2bf7ae7161edced3a03ab9",
       "path": "code/core/react-native-use-pressable/src/PressResponder.ts",
       "rule": "TS7006",
@@ -2918,14 +2910,6 @@
       "rule": "TS7006",
       "owner": "thestral-ui",
       "reason": "Existing package input requires strict migration. Parameter 'delay' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2761c336a516e0bb7be054fa9f96cbb6e631a2369e8d40dbd6ba5e6075c1b9ef",
-      "path": "code/core/react-native-use-pressable/src/PressResponder.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'element' implicitly has an 'any' type.",
       "expires": "2027-03-01"
     },
     {
@@ -10537,35 +10521,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1167c253943b50aaa7df65447f572d2a3632329774ab231563b191fb6c363ee7",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"willPrint\"' can't be used to index type 'typeof globalThis'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "a347cb408e62cb05dfecba310058eb45382f3b42298d9bec65ebbe92bcfde7c3",
       "path": "code/core/web/src/createComponent.tsx",
       "rule": "TS7053",
       "owner": "thestral-ui",
       "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"data-disable-theme\"' can't be used to index type 'TextProps | ViewProps'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8a88ebd7d37d90c52b9b54e0426f22dc4f87e79f9460a06c184b95993fe32973",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"willPrint\"' can't be used to index type 'typeof globalThis'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d0397d55c4062db4e207ebc34651850a14fcc7a8d3e37de477ce5ca0e49ac5e4",
-      "path": "code/core/web/src/createComponent.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"willPrint\"' can't be used to index type 'typeof globalThis'.",
       "expires": "2027-03-01"
     },
     {

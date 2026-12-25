@@ -1,3 +1,5 @@
+import { useDirection } from '@thestralui/use-direction'
+import { ButtonNestingContext } from '@thestralui/stacks'
 import '@thestralui/polyfill-dev'
 
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
@@ -20,6 +22,7 @@ export const Portal = React.memo((propsIn: PortalProps) => {
   const { children, passThrough, style, open, hidden } = propsIn
 
   const { name: themeName, layers: themeLayers } = usePortalThemeState()
+  const direction = useDirection(undefined, null)
   const didHydrate = useDidFinishSSR()
   const zIndex = useStackedZIndex(getStackedZIndexProps(propsIn))
 
@@ -52,6 +55,7 @@ export const Portal = React.memo((propsIn: PortalProps) => {
         theme={themeName}
         style={{
           zIndex,
+          direction,
           position: 'fixed',
           inset: 0,
           contain: 'strict',
@@ -81,7 +85,9 @@ export const Portal = React.memo((propsIn: PortalProps) => {
           // provide computed z-index to children so nested portals can stack above
           (
             <ZIndexHardcodedContext.Provider value={zIndex}>
-              {children}
+              <ButtonNestingContext.Provider value={false}>
+                {children}
+              </ButtonNestingContext.Provider>
             </ZIndexHardcodedContext.Provider>
           ) as React.ReactNode
         )}

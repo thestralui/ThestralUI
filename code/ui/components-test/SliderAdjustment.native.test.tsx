@@ -229,3 +229,39 @@ test('a thumb formats its fixed and offset values in the declared reader languag
     new Intl.NumberFormat(undefined, { style: 'percent' }).format(0.25)
   )
 })
+
+test('a disabled iOS thumb remains an accessible, dimmed adjustable', () => {
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Slider disabled value={[12]}>
+        <Slider.Thumb testID="locked" />
+      </Slider>
+    </ThestralUIProvider>
+  )
+  expect(page.getByTestId('locked').props).toMatchObject({
+    accessibilityRole: 'adjustable',
+    accessible: true,
+    'aria-disabled': true,
+    'aria-valuenow': 12,
+  })
+})
+
+test('a drawn slider never emits a partial final interval', () => {
+  const change = vi.fn()
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Slider min={0} step={3} max={10} defaultValue={[6]} onValueChange={change}>
+        <Slider.Thumb testID="step" />
+      </Slider>
+    </ThestralUIProvider>
+  )
+  const next = () =>
+    act(() =>
+      page
+        .getByTestId('step')
+        .props.onAccessibilityAction({ nativeEvent: { actionName: 'increment' } })
+    )
+  next()
+  next()
+  expect(change.mock.calls).toEqual([[[9]]])
+})

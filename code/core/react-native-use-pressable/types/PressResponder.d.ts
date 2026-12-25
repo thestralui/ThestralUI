@@ -93,6 +93,8 @@ export declare class PressResponder {
     _config: any;
     _eventHandlers: any;
     private removeKeyUp?;
+    private grant?;
+    private cancelledContact;
     constructor(config: any);
     configure(config: any): void;
     /**

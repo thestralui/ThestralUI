@@ -5,6 +5,7 @@ ButtonNestingContext = ButtonNestingContext: React.Context<boolean>
 ContentContainer = ContentContainer: ThestralUIComponent<TamaDefer, ThestralUIElement, ContainerProps, StackStyleBase, {}, StaticConfigPublic>
 ResponsiveGrid = export declare function ResponsiveGrid({ minColumnWidth, gap, ...props }: ResponsiveGridProps): import("react").JSX.Element;
 ResponsiveGridProps = export type ResponsiveGridProps = Omit<GetProps<typeof ContentContainer>, 'gap'> & {
+    ref?: React.Ref<ThestralUIElement>;
     /** The minimum preferred column width, in layout points. */
     minColumnWidth?: number;
     /** The space between adjacent cells, in layout points. */

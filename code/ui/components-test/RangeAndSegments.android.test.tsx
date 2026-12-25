@@ -143,3 +143,37 @@ test('Material range thumb names follow indices, including unnamed and missing p
     await act(async () => tree.unmount())
   }
 })
+
+test('a locked Material endpoint rejects edits without blocking its sibling', async () => {
+  const change = vi.fn()
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <Slider native defaultValue={[20, 80]} onValueChange={change}>
+            <Slider.Thumb index={0} disabled />
+            <Slider.Thumb index={1} />
+          </Slider>
+        </ThestralUIProvider>
+      )
+    })
+    const host = tree.root.findByType('MaterialInputView' as never)
+    const send = (value: string) =>
+      act(async () =>
+        host.props.onInputChange({
+          nativeEvent: {
+            stepContext: host.props.configuration.stepContext,
+            previousValue: host.props.configuration.value,
+            value,
+          },
+        })
+      )
+    await send('[25,80]')
+    expect(change).not.toHaveBeenCalled()
+    await send('[20,85]')
+    expect(change).toHaveBeenCalledExactlyOnceWith([20, 85])
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})

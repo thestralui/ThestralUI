@@ -994,3 +994,12 @@ test('geometric shorthand payloads distribute by slot (p="4 8")', () => {
     'padding:var(--t-space-4) var(--t-space-8)'
   )
 })
+
+test('press feedback excludes independently active descendants', () => {
+  const result = split({ backgroundColor: 'white press:red', scale: 'press:0.97' })
+  for (const prop of ['backgroundColor', '--t-scale-x', '--t-scale-y']) {
+    const rules = rulesFor(result, result.classNames[prop])
+    const active = rules.find((rule) => rule.includes(':active'))
+    expect(active).toMatch(/:not\(:has\(.*\[data-pressable\].*:active\)\)/)
+  }
+})

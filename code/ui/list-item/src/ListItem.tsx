@@ -51,6 +51,10 @@ export const ListItemContext = createStyledContext<{
   color: undefined,
 })
 
+// The provider changes context without inserting a layout node. A Group can
+// index each item inside one Apply block independently.
+Object.assign(ListItemContext.Provider, { isGroupScopeProvider: true })
+
 // structural layout and the disabled pointer-event block. Sizing (padding,
 // font) lives in a skin — see thestralui's components/ListItem.tsx
 export const ListItemFrame = styled(View, {
@@ -226,6 +230,10 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     ...frameProps
   } = listItemProps
   const { noTextWrap, textProps, ...textStyleProps } = wrappedTextProps
+  // splitStyleProps already expanded aliases and applied authored order.
+  // Publish that same color to icons and the frame's styled context.
+  const color =
+    typeof wrappedTextProps.color === 'string' ? wrappedTextProps.color : propsIn.color
   const host: GetProps<typeof ListItemFrame> = frameProps
   // Native accessibility groups the descendants of an accessible row.
   // Put the checkbox on the label when an accessory needs its own focus
@@ -293,7 +301,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
         ...row.title,
         ...(!host.disabled &&
           !context.color &&
-          !propsIn.color &&
+          !color &&
           row.labelColor && {
             color: row.labelColor,
           }),
@@ -311,11 +319,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     isThestralUIElement(element) && element.type.staticConfig.displayName === 'Badge' ? (
       element
     ) : (
-      <RowIcon
-        icon={element}
-        size={resolvedIconSize}
-        color={propsIn.color ?? context.color}
-      />
+      <RowIcon icon={element} size={resolvedIconSize} color={color ?? context.color} />
     )
 
   // Slot needs the authored host. Place the row's decorations inside it.
@@ -477,7 +481,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
         id: host.id ?? fallbackId,
         'aria-labelledby': host.id ?? fallbackId,
       }),
-      color: propsIn.color,
+      color,
       children: target ? cloneElement(target, undefined, content) : content,
     },
   }

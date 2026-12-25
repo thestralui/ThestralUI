@@ -1,5 +1,5 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { createThestralUI, styled, ThestralUIProvider, View } from '@thestralui/core'
 import { PortalProvider } from '@thestralui/portal'
 import { Sheet } from '@thestralui/sheet'
 import { getSafeArea } from '@thestralui/native'
@@ -97,5 +97,126 @@ test('a live native sheet permits background scrolling unless the owner requests
     expect(host()).toBe(initial)
     expect(host().props.open).toBe(true)
     expect(host().props.allowBackgroundInteraction).toBe(allowed)
+  }
+})
+
+test('an inline native sheet accepts an explicit background scrolling request', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  await mount(
+    <Sheet native open modal={false} disableRemoveScroll>
+      <Sheet.Container>
+        <View />
+      </Sheet.Container>
+    </Sheet>
+  )
+  const host = tree!.root.find((node) => isNativeHost(node, 'PresentationContentView'))
+  expect(host.props.allowBackgroundInteraction).toBe(true)
+  expect(warn.mock.calls.flat().join(' ')).not.toMatch(/modal.*disableRemoveScroll/)
+})
+
+test('a styled sheet clips custom content to its top corners', async () => {
+  const { Sheet: StyledSheet } = await import('thestralui')
+  await mount(
+    <StyledSheet open modal={false}>
+      <StyledSheet.Background testID="paint" />
+      <StyledSheet.Container testID="body">
+        <View backgroundColor="#ffffff" />
+      </StyledSheet.Container>
+    </StyledSheet>
+  )
+  expect(style('paint').borderTopLeftRadius).toBeGreaterThan(0)
+  expect(style('body')).toMatchObject({
+    overflow: 'hidden',
+    borderTopLeftRadius: style('paint').borderTopLeftRadius,
+    borderTopRightRadius: style('paint').borderTopRightRadius,
+  })
+})
+
+test('the system sheet owns the clipping of its unstyled content', async () => {
+  const { Sheet: StyledSheet } = await import('thestralui')
+  await mount(
+    <StyledSheet native modal defaultOpen snapPoints={[100, 50]} defaultPosition={1}>
+      <StyledSheet.Container testID="body">
+        <StyledSheet.Background />
+        <View />
+      </StyledSheet.Container>
+    </StyledSheet>
+  )
+  const presenter = tree!.root.findByType('PresentationContentView' as never)
+  expect(presenter.props).toMatchObject({ kind: 'sheet', open: true, position: 1 })
+  const body = style('body')
+  expect(body.overflow).not.toBe('hidden')
+  expect(body.borderTopLeftRadius).toBeUndefined()
+  expect(body.borderTopRightRadius).toBeUndefined()
+})
+
+test.each([false, true])(
+  'sheet containers keep explicit and extended styles (native %s)',
+  async (native) => {
+    const { Sheet: StyledSheet } = await import('thestralui')
+    const CustomBody = styled(StyledSheet.Container, {
+      borderTopLeftRadius: 23,
+      borderTopRightRadius: 21,
+      overflow: 'visible',
+    })
+    await mount(
+      <StyledSheet native={native} modal={native} open>
+        <CustomBody testID="body">
+          <View />
+        </CustomBody>
+      </StyledSheet>
+    )
+    expect(style('body')).toMatchObject({
+      borderTopLeftRadius: 23,
+      borderTopRightRadius: 21,
+      overflow: 'visible',
+    })
+    await mount(
+      <StyledSheet native={native} modal={native} open>
+        <StyledSheet.Container
+          testID="body"
+          borderTopLeftRadius="6"
+          borderTopRightRadius="6"
+          overflow="hidden"
+        >
+          <View />
+        </StyledSheet.Container>
+      </StyledSheet>
+    )
+    expect(style('body')).toMatchObject({
+      borderTopLeftRadius: 16,
+      borderTopRightRadius: 16,
+      overflow: 'hidden',
+    })
+  }
+)
+
+test('a partial detent bounds the accessible body and restores the full frame on expansion', async () => {
+  const scene = (position: number) => (
+    <Sheet open modal={false} snapPoints={[80, 30]} position={position}>
+      <Sheet.Container testID="body">
+        <Sheet.ScrollView testID="scroll">
+          <View accessibilityRole="button" accessibilityLabel="End" />
+        </Sheet.ScrollView>
+      </Sheet.Container>
+    </Sheet>
+  )
+  await mount(scene(1))
+  await act(async () => {
+    for (const node of tree!.root.findAll(
+      (n) => typeof n.type === 'string' && typeof n.props.onLayout === 'function'
+    )) {
+      node.props.onLayout({
+        nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 640 } },
+      })
+    }
+  })
+  expect(style('body').maxHeight).toBe(240)
+  expect(hostBody().props.removeClippedSubviews).toBe(true)
+  await mount(scene(0))
+  expect(style('body').maxHeight).toBe('100%')
+  expect(hostBody().props.removeClippedSubviews).not.toBe(true)
+  function hostBody() {
+    return tree!.root.find((n) => typeof n.type === 'string' && n.props.testID === 'body')
   }
 })

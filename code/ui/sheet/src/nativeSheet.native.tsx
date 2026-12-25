@@ -1,5 +1,9 @@
 import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
-import { createRefComponent, useThemeScheme } from '@thestralui/core'
+import {
+  createChangeEventDetails,
+  createRefComponent,
+  useThemeScheme,
+} from '@thestralui/core'
 import type { ViewInstance as View } from '@thestralui/react-native-types'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { getMaterialSheet } from './materialSheet.native'
@@ -12,7 +16,6 @@ import {
   NativeGrabberContext,
   SheetNativeSystemContext,
   SheetProvider,
-  useSheetContext,
 } from './SheetContext'
 import type {
   NativeSheetRenderer,
@@ -147,11 +150,11 @@ export function setupNativeSheet(
       // detent with the initial zero makes UIKit start at its one-point minimum
       // and resize during presentation. A measured zero is still a valid size.
       const { contentRef, setFrameSize } = sheetState
-      const [measured, setMeasured] = useState(false)
+      const [measured, setMeasured] = useState<false | 'container' | 'body'>(false)
       const measureFrame = useCallback<typeof setFrameSize>(
         (height) => {
           setFrameSize(height)
-          setMeasured(true)
+          setMeasured('container')
         },
         [setFrameSize]
       )
@@ -170,7 +173,7 @@ export function setupNativeSheet(
         wasWaitingForFit.current = waitingForFit
         if (canceled) finishDismissal()
         // A sheet without a Container has no layout event to wait for.
-        if (waitingForFit && !contentRef.current) setMeasured(true)
+        if (waitingForFit && !contentRef.current) setMeasured('body')
       }, [waitingForFit, open, finishDismissal, contentRef])
       const {
         defaultOpen,
@@ -189,12 +192,19 @@ export function setupNativeSheet(
             >
               <Renderer
                 {...rendererProps}
+                {...(Renderer === IOSSheet &&
+                  measured === 'container' && { fitHeight: sheetState.frameSize })}
                 aria-label={props['aria-label'] ?? referenced}
                 showsGrabber={props.showsGrabber ?? (handles > 0 ? true : undefined)}
                 ref={ref}
                 unmountChildrenWhenHidden={unmountChildrenWhenHidden}
                 open={open && !waitingForFit}
-                onOpenChange={setOpen}
+                onOpenChange={(open) =>
+                  setOpen(
+                    open,
+                    createChangeEventDetails(open ? 'native-change' : 'native-dismiss')
+                  )
+                }
                 position={position}
                 onPositionChange={sheetState.setPosition}
                 snapPoints={points}
@@ -211,13 +221,12 @@ export function setupNativeSheet(
 }
 
 function IOSSheet({
-  scope,
+  scope: _scope,
   dismissOnSnapToBottom,
   disableDrag,
   dismissOnOverlayPress,
   ...props
-}: NativeSheetRendererProps) {
-  const { frameSize } = useSheetContext(scope)
+}: NativeSheetRendererProps & { fitHeight?: number }) {
   return (
     <SystemPresentation
       {...props}
@@ -227,7 +236,6 @@ function IOSSheet({
       dismissible={dismissOnSnapToBottom ?? !disableDrag}
       disableDrag={disableDrag}
       dismissOnOverlayPress={dismissOnOverlayPress}
-      fitHeight={frameSize}
     />
   )
 }

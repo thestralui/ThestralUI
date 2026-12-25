@@ -154,13 +154,20 @@ function useFieldChildren(children: React.ReactNode) {
   }, [children])
 }
 
-function getText(children: React.ReactNode): string | undefined {
-  if (typeof children === 'string' || typeof children === 'number')
-    return String(children).trim() || undefined
+function inlineText(children: React.ReactNode): string {
+  if (
+    typeof children === 'string' ||
+    typeof children === 'number' ||
+    typeof children === 'bigint'
+  )
+    return String(children)
   if (React.isValidElement<{ children?: React.ReactNode }>(children))
-    return getText(children.props.children)
-  if (Array.isArray(children))
-    return children.map(getText).filter(Boolean).join(' ') || undefined
+    return inlineText(children.props.children)
+  return Array.isArray(children) ? children.map(inlineText).join('') : ''
+}
+
+function getText(children: React.ReactNode): string | undefined {
+  return inlineText(children).trim() || undefined
 }
 
 function useAssociation(
@@ -978,11 +985,7 @@ const FieldComponent = createStyledHOC(
         )
 
         if (validateOnChange) {
-          if (
-            validationMode === 'onChange' &&
-            validationDebounceTime > 0 &&
-            value !== ''
-          ) {
+          if (validationMode === 'onChange' && validationDebounceTime > 0) {
             debounceRef.current = setTimeout(() => {
               validateValue(value, false, true)
             }, validationDebounceTime)
@@ -1224,7 +1227,9 @@ const FieldLabel = createStyledHOC(
         id={id}
         ref={forwardedRef}
         {...(isWeb ? { htmlFor: association.controlId } : undefined)}
-        {...(!isWeb && disabled ? { accessibilityState: { disabled: true } } : undefined)}
+        {...(!isWeb && disabled
+          ? { accessibilityState: { ...labelProps.accessibilityState, disabled: true } }
+          : undefined)}
         onMouseDown={(event: any) => {
           onMouseDown?.(event)
           if (!event.defaultPrevented && event.detail > 1) {

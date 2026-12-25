@@ -60,3 +60,12 @@ export function classifyBorderComponents(raw: string, allowAuto = false) {
   }
   return out
 }
+
+/** Native only supports three line styles. CSS hides omitted and hidden strokes. */
+export function nativeBorderComponents(parts: BorderComponents) {
+  if (!parts.style || parts.style === 'none' || parts.style === 'hidden') {
+    parts.width = '0'
+  }
+  if (parts.style !== 'dotted' && parts.style !== 'dashed') parts.style = 'solid'
+  return parts
+}

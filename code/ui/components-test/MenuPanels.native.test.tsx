@@ -451,3 +451,19 @@ test('an ordinary menu item still closes its owning panel when it describes a po
   await press('more')
   expect(change.mock.calls).toEqual([[false]])
 })
+
+test('drawn menus deliver the impending change before the open change', async () => {
+  const calls: string[] = []
+  await mount(
+    <Menu
+      native={false}
+      onOpenWillChange={(open) => calls.push('will' + open)}
+      onOpenChange={(open) => calls.push('did' + open)}
+    >
+      <Menu.Trigger testID="toggle" />
+    </Menu>
+  )
+  await press('toggle')
+  await press('toggle')
+  expect(calls).toEqual(['willtrue', 'didtrue', 'willfalse', 'didfalse'])
+})

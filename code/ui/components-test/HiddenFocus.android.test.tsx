@@ -19,3 +19,15 @@ test('a clipped Android action stays readable without receiving keyboard focus',
   expect(host.props.focusable).toBe(false)
   expect(host.props.accessible).toBe(true)
 })
+
+test('passive Android annotations opt into reader focus without enabling text input focus', () => {
+  const page = mount(<VisuallyHidden testID="caption">Hidden caption</VisuallyHidden>)
+  // Both Android text managers set isFocusable from accessible. The separate
+  // focusable prop only controls View hosts.
+  expect(page.getByTestId('caption').props).toMatchObject({
+    accessible: false,
+    importantForAccessibility: 'yes',
+    screenReaderFocusable: true,
+  })
+  expect(page.getByText('Hidden caption')).toBeTruthy()
+})

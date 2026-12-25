@@ -1,5 +1,6 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { View } from 'react-native'
 import { act, render } from '@testing-library/react-native'
 import { expect, test, vi } from 'vitest'
 import { nativeControlTarget } from '../../core/helpers-thestralui/src/nativeControlTarget.native'
@@ -1136,3 +1137,49 @@ test.each([
     expect(change.mock.calls).toEqual([[[previous]]])
   }
 )
+
+test('a press on Android thumb content starts a thumb drag without jumping', () => {
+  const start = vi.fn()
+  const change = vi.fn()
+  const host = {
+    measure: (done: (...args: number[]) => void) => done(0, 0, 100, 44, 0, 0),
+  }
+  const thumb = {}
+  const mark = { parentNode: thumb }
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Slider
+        testID="rail"
+        defaultValue={[40]}
+        onSlideStart={start}
+        onValueChange={change}
+      >
+        <Slider.Thumb testID="thumb">
+          <View testID="mark" />
+        </Slider.Thumb>
+      </Slider>
+    </ThestralUIProvider>,
+    {
+      createNodeMock: ({ props }) => {
+        const { testID } = props as { testID?: string }
+        return testID === 'thumb' ? thumb : testID === 'mark' ? mark : host
+      },
+    }
+  )
+  act(() =>
+    page
+      .getByTestId('rail')
+      .props.onLayout({ nativeEvent: { layout: { width: 100, height: 44 } } })
+  )
+  const responder = page.UNSAFE_root.find(
+    (node) => typeof node.type === 'string' && node.props.onMoveShouldSetResponderCapture
+  )
+  act(() =>
+    responder.props.onResponderGrant({
+      target: mark,
+      nativeEvent: { identifier: 1, pageX: 44, locationX: 4 },
+    })
+  )
+  expect(start).toHaveBeenCalledWith(expect.anything(), 40, 'thumb')
+  expect(change).not.toHaveBeenCalled()
+})

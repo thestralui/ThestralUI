@@ -37,6 +37,7 @@
     "@thestralui/constants": "workspace:*",
     "@thestralui/core": "workspace:*",
     "@thestralui/create-context": "workspace:*",
+    "@thestralui/focusable": "workspace:*",
     "@thestralui/get-token": "workspace:*",
     "@thestralui/helpers": "workspace:*",
     "@thestralui/react-native-types": "workspace:*",

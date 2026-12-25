@@ -36,7 +36,8 @@
     "@thestralui/core": "workspace:*",
     "@thestralui/label": "workspace:*",
     "@thestralui/radio-headless": "workspace:*",
-    "@thestralui/roving-focus": "workspace:*"
+    "@thestralui/roving-focus": "workspace:*",
+    "@thestralui/use-direction": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

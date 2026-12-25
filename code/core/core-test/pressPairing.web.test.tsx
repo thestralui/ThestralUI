@@ -233,3 +233,22 @@ describe('web press pairing', () => {
     expect(onPressOut).toHaveBeenCalledTimes(2)
   })
 })
+
+test('a false ARIA string allows activation while true blocks it', () => {
+  const press = vi.fn()
+  const scene = (disabled: 'true' | 'false') => {
+    // DOM attributes from JavaScript callers need not be booleans.
+    const attributes: Record<string, string> = { 'aria-disabled': disabled }
+    return (
+      <ThestralUIProvider config={config}>
+        <View testID="aria-control" {...attributes} onPress={press} />
+      </ThestralUIProvider>
+    )
+  }
+  const view = render(scene('false'))
+  fireEvent.click(view.getByTestId('aria-control'))
+  expect(press).toHaveBeenCalledOnce()
+  view.rerender(scene('true'))
+  fireEvent.click(view.getByTestId('aria-control'))
+  expect(press).toHaveBeenCalledOnce()
+})

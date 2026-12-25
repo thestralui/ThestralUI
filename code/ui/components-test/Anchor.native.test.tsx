@@ -25,3 +25,18 @@ test('a native link uses the light link tint and accepts explicit text styling',
   })
   expect(style('custom')).toMatchObject({ color: '#123456', fontSize: 20 })
 })
+
+test('an anchor without a destination or a handler is ordinary native text', () => {
+  const page = render(
+    <ThestralUIProvider config={createThestralUI(defaultConfig)}>
+      <Anchor testID="empty">Section</Anchor>
+      <Anchor testID="press" onPress={() => {}}>
+        Open
+      </Anchor>
+    </ThestralUIProvider>
+  )
+  const inert = page.getByTestId('empty').props
+  expect(inert.role ?? inert.accessibilityRole).not.toBe('link')
+  expect(inert.onResponderGrant).toBeUndefined()
+  expect(page.getByTestId('press').props.role).toBe('link')
+})

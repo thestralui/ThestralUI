@@ -12,9 +12,17 @@ interface ConfigurationProps {
 export const Configuration = (props: ConfigurationProps) => {
   const current = React.useContext(ComponentContext)
 
+  const { disableSSR = current.disableSSR, animationDriver = current.animationDriver } =
+    props
   return (
-    <ClientOnly enabled={props.disableSSR ?? current.disableSSR}>
-      <ComponentContext.Provider {...current} {...props} />
+    <ClientOnly enabled={disableSSR}>
+      <ComponentContext.Provider
+        {...current}
+        disableSSR={disableSSR}
+        animationDriver={animationDriver}
+      >
+        {props.children}
+      </ComponentContext.Provider>
     </ClientOnly>
   )
 }

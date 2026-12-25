@@ -137,7 +137,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
     const requestDismiss = useEvent((event?: KeyboardEvent) => {
       const details = createChangeEventDetails('escape-key', event, event?.target)
       adapted?.onEscapeKeyDown?.(details)
-      if (!details.isCanceled) state.setOpen(false)
+      if (!details.isCanceled) state.setOpen(false, details)
     })
     const focusOwner = useEvent((enter: boolean) => {
       if (enter)

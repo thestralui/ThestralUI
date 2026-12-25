@@ -18,7 +18,7 @@ import { createContextScope } from '@thestralui/create-context'
 import { getSize } from '@thestralui/get-token'
 import { withStaticProperties } from '@thestralui/helpers'
 import { YStack } from '@thestralui/stacks'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useProgressDirection } from './progressDirection'
 import { renderSystemProgress } from './platformProgress'
 
@@ -68,6 +68,11 @@ const ProgressIndicator = createStyledHOC(
       return () => clearInterval(timer)
     }, [moving])
     const progressRatio = (context.value ?? 0) / context.max
+    const previousWidth = useRef(0)
+    const resized = !isWeb && previousWidth.current !== context.width
+    useLayoutEffect(() => {
+      previousWidth.current = context.width
+    }, [context.width])
 
     // indicator is 2x container width so bouncy animations can overshoot
     // without visually extending past the right edge (parent has overflow:hidden)
@@ -86,7 +91,7 @@ const ProgressIndicator = createStyledHOC(
       const baseWidth = context.width || 0
       // Yoga puts the start of the oversized indicator on the right in RTL.
       // Translate toward that same edge to hide its unfilled portion.
-      const distance = Math.floor(baseWidth * (2 - progressRatio))
+      const distance = baseWidth * (2 - progressRatio)
       x = context.rtl ? distance : -distance
     }
 
@@ -119,7 +124,9 @@ const ProgressIndicator = createStyledHOC(
         {...indicatorProps}
         ref={forwardedRef}
         // only the indicator's slide transitions; `width` is a layout jump
-        transition={!isWeb && !context.width ? null : { transform: transition }}
+        transition={
+          resized || (!isWeb && !context.width) ? null : { transform: transition }
+        }
       />
     )
   }
@@ -193,7 +200,8 @@ const getProgressSize = styled.dynamic<ProgressSize>((val) => {
   const size = resolveProgressSize(val)
   return {
     height: size,
-    width: '100%',
+    maxHeight: size,
+    flexShrink: 1,
   }
 })
 
@@ -220,6 +228,20 @@ export interface ProgressExtraProps {
 
 export type ProgressProps = GetProps<typeof ProgressFrame> & ProgressExtraProps
 
+function hasHorizontalMargin(props: ProgressProps) {
+  return (
+    props.margin ||
+    props.marginHorizontal ||
+    props.marginLeft ||
+    props.marginRight ||
+    props.marginStart ||
+    props.marginEnd ||
+    props.marginInline ||
+    props.marginInlineStart ||
+    props.marginInlineEnd
+  )
+}
+
 const Progress = withStaticProperties(
   createStyledHOC(
     ProgressFrame,
@@ -242,6 +264,8 @@ const Progress = withStaticProperties(
 
       // only needed for native where we can't use percentage-based transforms
       const [width, setWidth] = useState(0)
+      const [innerWidth, setInnerWidth] = useState<number>()
+      const clip = !isWeb && !progressProps.asChild && progressProps.children != null
       const track = useProgressDirection(
         progressProps.direction,
         progressProps.style,
@@ -268,7 +292,18 @@ const Progress = withStaticProperties(
             '[ThestralUI] Progress native requires a standard indicator without asChild. Using drawn Progress.'
           )
       }
-      const { direction, trackRef } = track
+      const { direction, trackRef, style } = track
+      // The skin forwards resolved dimensions in style. Bare Progress also
+      // accepts them directly. Limit vertical growth to the chosen thickness.
+      const layout = style as ProgressProps | undefined
+      const trackHeight = progressProps.height ?? layout?.height
+      const autoWidth = (progressProps.width ?? layout?.width) == null
+      // A percentage would add margins outside the column. Only that case
+      // needs stretch, which would otherwise override a centered row.
+      const stretch =
+        autoWidth &&
+        (hasHorizontalMargin(progressProps) || (layout && hasHorizontalMargin(layout)))
+
       // Android stores the reader range as signed integers. Preserve the
       // authored domain for layout and the spoken value formatter.
       const scaled = isAndroid && max > 2147483647
@@ -285,7 +320,7 @@ const Progress = withStaticProperties(
           scope={__scopeProgress}
           value={value}
           max={max}
-          width={width}
+          width={clip ? (innerWidth ?? width) : width}
         >
           <ProgressFrame
             {...(!isWeb && { accessible: true, direction })}
@@ -308,10 +343,15 @@ const Progress = withStaticProperties(
             data-value={value ?? undefined}
             data-max={max}
             size={size}
+            flexGrow={autoWidth ? 1 : 0}
+            {...(autoWidth &&
+              (stretch ? { alignSelf: 'stretch' as const } : { width: '100%' as const }))}
+            {...(trackHeight != null && { maxHeight: trackHeight })}
             {...progressProps}
+            style={style}
             {...(!isWeb && {
               onLayout: (e) => {
-                const newWidth = Math.round(e.nativeEvent.layout.width)
+                const newWidth = e.nativeEvent.layout.width
                 if (newWidth !== width) {
                   setWidth(newWidth)
                 }
@@ -319,7 +359,22 @@ const Progress = withStaticProperties(
               },
             })}
             ref={trackRef}
-          />
+          >
+            {clip ? (
+              // The track's onLayout includes its padding and borders. Measure
+              // the inner clipping box in Yoga's own fractional layout units.
+              <YStack
+                width="100%"
+                height="100%"
+                overflow="hidden"
+                onLayout={(event) => setInnerWidth(event.nativeEvent.layout.width)}
+              >
+                {progressProps.children}
+              </YStack>
+            ) : (
+              progressProps.children
+            )}
+          </ProgressFrame>
         </ProgressProvider>
       )
     }

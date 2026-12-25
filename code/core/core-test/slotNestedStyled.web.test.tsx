@@ -81,3 +81,19 @@ describe('styled over a styled HOC shares atomic slots per property', () => {
     expect(css).toContain('flex-wrap:nowrap')
   })
 })
+
+import { Slot } from '../web/src/views/Slot'
+import { vi } from 'vitest'
+
+test('one owner supplied through both sides of a slot attaches and disposes once', () => {
+  const release = vi.fn()
+  const attach = vi.fn(() => release)
+  const view = render(
+    <Slot ref={attach}>
+      <button type="button" ref={attach} />
+    </Slot>
+  )
+  expect(attach).toHaveBeenCalledOnce()
+  view.unmount()
+  expect(release).toHaveBeenCalledOnce()
+})

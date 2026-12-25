@@ -26,6 +26,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | --- | --- |
 | `__scopeAccordion?` | `string \| undefined` |
 | `__scopeCollapsible?` | `string \| undefined` |
+| `children?` | `ReactNode \| ((state: { open: boolean; }) => ReactNode)` |
 | Excluded inherited properties | `download`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
 ## `@thestralui/accordion:Accordion.Header`, `@thestralui/ui:Accordion.Header`, `thestralui:Accordion.Header`

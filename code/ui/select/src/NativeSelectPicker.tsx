@@ -8,6 +8,7 @@ export type NativeSelectPickerProps = {
   multiple: boolean
   onChoose: (choice: string) => void
   id?: string
+  size?: string | boolean
   dir?: SelectDirection
 }
 

@@ -52,8 +52,14 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
     const handleResponderGrant = React.useCallback(
       (event: any) => {
         props.onResponderGrant?.(event)
-        const target = event.target as unknown as ThestralUIElement | number
-        const thumbIndex = context.thumbs.get(target as ThestralUIElement)
+        // Both Fabric and DOM events may target a mark inside a thumb.
+        // Find the registered host before choosing a drag or a track jump.
+        let target = event.target
+        let thumbIndex = context.thumbs.get(target)
+        while (thumbIndex === undefined && target && target !== event.currentTarget) {
+          target = target.parentNode
+          thumbIndex = context.thumbs.get(target)
+        }
         const isStartingOnThumb = thumbIndex !== undefined
 
         // Prevent browser focus behaviour because we focus a thumb manually when values change.
@@ -63,7 +69,7 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
 
         // Thumbs won't receive focus events on native, so we have to manually
         // set the value index to change when sliding starts on a thumb.
-        if (!isWeb && isStartingOnThumb) {
+        if (!isWeb && thumbIndex !== undefined) {
           context.valueIndexToChangeRef.current = thumbIndex
         }
 

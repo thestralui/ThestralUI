@@ -1,4 +1,11 @@
-import { createElement, memo, type ComponentType } from 'react'
+import {
+  createElement,
+  memo,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type ComponentType,
+} from 'react'
 import * as Native from 'react-native'
 
 export * from '@thestralui/react-native-use-responder-events'
@@ -49,7 +56,7 @@ export function usePressEvents(_hostRef: unknown, config: PressResponderConfig =
     Native.usePressability ??
     (Native as { default?: typeof Native }).default?.usePressability ??
     require('react-native/Libraries/Pressability/usePressability').default
-  return usePressability({
+  const handlers = usePressability({
     ...rest,
     delayPressIn: delayPressStart,
     delayPressOut: delayPressEnd,
@@ -62,6 +69,39 @@ export function usePressEvents(_hostRef: unknown, config: PressResponderConfig =
       onPressChange?.(false)
     },
   })
+  // Pressability checks disabled when claiming a touch, but an existing grant
+  // keeps its timers until release or termination, even across a re-enable.
+  const grant = useRef<Native.GestureResponderEvent | null>(null)
+  useLayoutEffect(() => {
+    if (!config.disabled || !grant.current) return
+    const event = grant.current
+    grant.current = null
+    handlers?.onResponderTerminate(event)
+  }, [config.disabled, handlers])
+  return useMemo((): typeof handlers => {
+    if (!handlers) return null
+    return {
+      ...handlers,
+      onResponderGrant(event) {
+        if (!handlers.onStartShouldSetResponder()) return false
+        grant.current = event
+        return handlers.onResponderGrant(event)
+      },
+      onResponderMove(event) {
+        if (grant.current) handlers.onResponderMove(event)
+      },
+      onResponderRelease(event) {
+        if (!grant.current) return
+        grant.current = null
+        handlers.onResponderRelease(event)
+      },
+      onResponderTerminate(event) {
+        if (!grant.current) return
+        grant.current = null
+        handlers.onResponderTerminate(event)
+      },
+    }
+  }, [handlers])
 }
 
 // Preserve the callable compatibility export. Only the gesture factory

@@ -869,3 +869,32 @@ test('a native tooltip keeps the same trigger while its stacking override change
   expect(root.findByProps({ testID: 'draft' }) === draft).toBe(true)
   expect(root.findByType(tooltip as never).props.text).toBe('More details')
 })
+
+test.each([false, true])(
+  'native radio item preserves focus and keyboard handlers, system=%s',
+  async (native) => {
+    const onFocus = vi.fn(),
+      onKeyDown = vi.fn()
+    const root = await mount(
+      <RadioGroup native={native}>
+        <RadioGroup.Item
+          testID="option"
+          onFocus={onFocus}
+          onKeyDown={onKeyDown}
+          value="first"
+        />
+      </RadioGroup>
+    )
+    const host = native
+      ? root.findByType(input as never)
+      : root.find(
+          (node) => typeof node.type === 'string' && node.props.testID === 'option'
+        )
+    await act(async () => host.props.onFocus?.({ nativeEvent: {} }))
+    expect(onFocus).toHaveBeenCalledOnce()
+    if (android) {
+      await act(async () => host.props.onKeyDown?.({ nativeEvent: { key: 'Enter' } }))
+      expect(onKeyDown).toHaveBeenCalledOnce()
+    }
+  }
+)

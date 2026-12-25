@@ -44,8 +44,8 @@ interface UseRadioItemParams {
     disabled?: boolean;
     ref?: any;
     onPress?: ViewProps['onPress'];
-    onKeyDown?: ViewProps['onKeyDown'];
-    onFocus?: ViewProps['onFocus'];
+    onKeyDown?(event: RadioEvent<'onKeyDown'>): void;
+    onFocus?(event: RadioEvent<'onFocus'>): void;
 }
 export type RadioGroupContextValue = {
     value?: string;
@@ -61,6 +61,7 @@ type RadioEvent<K extends 'onKeyDown' | 'onFocus'> = Parameters<NonNullable<View
 export declare const useRadioGroupItem: (params: UseRadioItemParams) => {
     providerValue: {
         checked: boolean;
+        disabled: boolean | undefined;
     };
     checked: boolean;
     isFormControl: boolean;

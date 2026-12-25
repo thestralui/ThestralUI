@@ -2,6 +2,7 @@ import { defaultConfig } from '@thestralui/config/v6'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { focusFocusable } from '@thestralui/focusable'
 import { Switch } from '@thestralui/switch'
+import { DirectionProvider } from '@thestralui/use-direction'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -99,3 +100,52 @@ test('the OS control retains its external label reference', async () => {
     'sound'
   )
 })
+
+test('explicit track and thumb colors reach the native switch', async () => {
+  const colors = {
+    thumbColor: '#123456',
+    trackColor: { false: '#000000', true: '#ffffff' },
+  }
+  await mount(<Switch native nativeProps={colors} />)
+  const host = platformHost()
+  expect(host.props.configuration ?? host.props).toMatchObject(colors)
+})
+
+if (android) {
+  test('custom switch colors preserve local direction and explicit overrides', async () => {
+    const root = await mount(
+      <DirectionProvider dir="rtl">
+        <Switch native nativeProps={{ thumbColor: '#123456' }} />
+        <Switch native dir="ltr" nativeProps={{ trackColor: { true: '#123456' } }} />
+      </DirectionProvider>
+    )
+    const switches = root.findAllByType('MaterialInputView' as never)
+    expect(switches.map((node) => node.props.configuration)).toMatchObject([
+      { kind: 'toggle', direction: 'rtl', thumbColor: '#123456' },
+      { kind: 'toggle', direction: 'ltr', trackColor: { true: '#123456' } },
+    ])
+  })
+
+  test('adding and removing colors keeps the same measured Material switch', async () => {
+    const render = (thumbColor?: string) => (
+      <ThestralUIProvider config={config}>
+        <Switch native defaultChecked nativeProps={{ thumbColor }} />
+      </ThestralUIProvider>
+    )
+    await act(async () => {
+      tree = create(render())
+    })
+    const mounted = tree
+    const host = platformHost()
+    await act(async () =>
+      host.props.onInputSize({ nativeEvent: { width: 52, height: 48 } })
+    )
+    for (const color of ['#123456', undefined]) {
+      await act(async () => mounted.update(render(color)))
+      expect(platformHost()).toBe(host)
+      expect(host.props.configuration).toMatchObject({ kind: 'toggle', value: 'true' })
+      expect(host.props.configuration.thumbColor).toBe(color)
+      expect(host.props.style[0]).toMatchObject({ width: 52, height: 48 })
+    }
+  })
+}
