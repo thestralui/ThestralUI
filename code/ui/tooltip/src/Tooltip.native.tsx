@@ -4,7 +4,10 @@ import { nativeControlView, controlText } from '@thestralui/native'
 import { Children, cloneElement, Fragment, isValidElement, type ReactNode } from 'react'
 import type { TooltipProps } from './Tooltip'
 
-const Hint = createStyledContext<{ hint: string; mode: 'default' | 'native' | 'hint' }>(
+const Hint = createStyledContext<{
+  hint: string
+  mode: 'default' | 'native' | 'hint' | 'silent'
+}>(
   {
     hint: '',
     mode: 'default',
@@ -49,7 +52,11 @@ function Trigger({ scope, children, 'aria-label': label, testID }: Parts) {
   const target = withHint(children)
   if (!text) return <>{target}</>
   return mode !== 'hint' && resolveControl('Tooltip').kind !== 'unavailable' ? (
-    <Host text={text} testID={testID} style={native ? { maxWidth: '100%' } : undefined}>
+    <Host
+      text={mode === 'silent' ? '' : text}
+      testID={testID}
+      style={native || mode === 'silent' ? { maxWidth: '100%' } : undefined}
+    >
       {target}
     </Host>
   ) : (
@@ -67,7 +74,6 @@ function Root(props: TooltipProps & { contentProps?: object; size?: number }) {
     props.restMs != null ||
     props.placement != null ||
     props.offset != null ||
-    props.zIndex != null ||
     props.focus != null ||
     props.groupId != null ||
     props.allowFlip != null ||
@@ -98,18 +104,26 @@ function Root(props: TooltipProps & { contentProps?: object; size?: number }) {
     })
   }
   read(children)
-  if (process.env.NODE_ENV !== 'production' && requested && (custom || customContent)) {
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    requested &&
+    (custom || customContent || props.zIndex != null)
+  ) {
     console.warn(
       '[ThestralUI] Tooltip native supports plain text with system visibility, timing and placement. Using only the accessibility hint for custom options.'
     )
   }
   // Existing mobile tooltips already use the system interaction. An explicit
   // request adds platform selection and stricter text-only validation.
+  // A custom stacking level cannot be applied to an OS callout. Keep the
+  // same host around the trigger and disable its callout with empty text.
   const mode =
     props.native == null
       ? 'default'
       : requested && !custom && !customContent
-        ? 'native'
+        ? props.zIndex == null
+          ? 'native'
+          : 'silent'
         : 'hint'
   return (
     <Hint.Provider scope={props.scope} hint={hint} mode={mode}>

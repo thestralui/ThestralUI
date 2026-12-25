@@ -217,3 +217,26 @@ describe('scoped Popper hover guard', () => {
     expect(update).not.toHaveBeenCalled()
   })
 })
+
+test('changing tooltip stacking preserves the draft and focus in its trigger', () => {
+  const hint = (zIndex?: number) => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <Tooltip zIndex={zIndex}>
+        <Tooltip.Trigger asChild>
+          <input aria-label="Details" />
+        </Tooltip.Trigger>
+        <Tooltip.Content>More details</Tooltip.Content>
+      </Tooltip>
+    </ThestralUIProvider>
+  )
+  const view = render(hint())
+  const input = view.getByRole('textbox') as HTMLInputElement
+  act(() => input.focus())
+  fireEvent.change(input, { target: { value: 'Draft' } })
+  for (const zIndex of [100, undefined]) {
+    view.rerender(hint(zIndex))
+    expect(view.getByRole('textbox')).toBe(input)
+    expect(input.value).toBe('Draft')
+    expect(document.activeElement).toBe(input)
+  }
+})
