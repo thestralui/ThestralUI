@@ -14,7 +14,13 @@ import React, {
   useMemo,
   useState,
 } from 'react'
-import { PortalRootContext, usePortalHostName, WebPortalContext } from './portalRoot'
+import {
+  PortalRendererContext,
+  ManagedHostsContext,
+  PortalRootContext,
+  usePortalHostName,
+  WebPortalContext,
+} from './portalRoot'
 
 interface PortalType {
   name: string
@@ -194,15 +200,33 @@ const PortalProviderComponent = ({
     [setState]
   )
 
-  const portalState = getPortal().state
+  const inheritedRenderer = useContext(PortalRendererContext)
+  const [teleport] = useState(
+    () => inheritedRenderer ?? getPortal().state.type === 'teleport'
+  )
+  const [names, setNames] = useState<ReadonlySet<string>>(() => new Set())
+  const register = useCallback((name: string) => {
+    setNames((prev) => new Set(prev).add(name))
+    return () =>
+      setNames((prev) => {
+        const next = new Set(prev)
+        next.delete(name)
+        return next
+      })
+  }, [])
+  const managed = useMemo(() => ({ names, register }), [names, register])
 
   const body = (
-    <PortalDispatchContext.Provider value={transitionDispatch}>
-      <PortalStateContext.Provider value={state}>
-        {children}
-        {shouldAddRootHost && <PortalHost name={rootHostName} />}
-      </PortalStateContext.Provider>
-    </PortalDispatchContext.Provider>
+    <PortalRendererContext.Provider value={teleport}>
+      <ManagedHostsContext.Provider value={managed}>
+        <PortalDispatchContext.Provider value={transitionDispatch}>
+          <PortalStateContext.Provider value={state}>
+            {children}
+            {shouldAddRootHost && <PortalHost name={rootHostName} />}
+          </PortalStateContext.Provider>
+        </PortalDispatchContext.Provider>
+      </ManagedHostsContext.Provider>
+    </PortalRendererContext.Provider>
   )
 
   const content = shouldAddRootHost ? <StackZIndexRoot>{body}</StackZIndexRoot> : body
@@ -223,7 +247,7 @@ const PortalProviderComponent = ({
     )
 
   // wrap with NativePortalProvider if teleport is available
-  if (portalState.type === 'teleport' && !parentDispatch) {
+  if (teleport && !parentDispatch) {
     return <NativePortalProvider>{scoped}</NativePortalProvider>
   }
 
@@ -272,16 +296,27 @@ export const PortalHost = memo(function PortalHost(props: PortalHostProps) {
   if (process.env.THESTRALUI_TARGET === 'web') {
     return <PortalHostWeb {...props} />
   } else {
-    const portalState = getPortal().state
-
-    // use teleport's PortalHost when available
-    if (portalState.type === 'teleport') {
-      return <NativePortalHost name={props.name} />
-    }
-
-    return <PortalHostNonNative {...props} />
+    return <PortalHostNative {...props} />
   }
 })
+
+function PortalHostNative(props: PortalHostProps) {
+  const teleport =
+    useContext(PortalRendererContext) ?? getPortal().state.type === 'teleport'
+  const register = useContext(ManagedHostsContext)?.register
+  const managed = !!props.render || !!props.forwardProps
+  React.useLayoutEffect(() => {
+    if (teleport && managed) return register?.(props.name)
+  }, [managed, props.name, register, teleport])
+  // Imperative items and lifecycle callbacks produce React nodes. Give
+  // them a destination even when ordinary children use native teleport.
+  return (
+    <>
+      {teleport && <NativePortalHost name={props.name} />}
+      <PortalHostNonNative {...props} />
+    </>
+  )
+}
 
 function PortalHostWeb(props: PortalHostProps) {
   const { allPortalHosts, portalListeners } = useContext(WebPortalContext)

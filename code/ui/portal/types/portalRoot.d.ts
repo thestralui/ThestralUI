@@ -6,5 +6,10 @@ export declare const WebPortalContext: import("react").Context<{
 export declare const PortalRootContext: import("react").Context<string>;
 declare function useNativeHostName(name?: string): string;
 export declare const usePortalHostName: typeof useNativeHostName;
+export declare const PortalRendererContext: import("react").Context<boolean | undefined>;
+export declare const ManagedHostsContext: import("react").Context<{
+    names: ReadonlySet<string>;
+    register(name: string): () => void;
+} | null>;
 export {};
 //# sourceMappingURL=portalRoot.d.ts.map

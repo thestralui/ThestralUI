@@ -9,11 +9,11 @@ import {
   View,
 } from '@thestralui/core'
 import { getPortal, NativePortal } from '@thestralui/native'
-import { useStackedZIndex } from '@thestralui/z-index-stack'
+import { useStackedZIndex, ZIndexHardcodedContext } from '@thestralui/z-index-stack'
 import { GorhomPortalItem } from './GorhomPortalItem'
 import { PortalProvider } from './GorhomPortal'
 import { getStackedZIndexProps } from './helpers'
-import { usePortalHostName } from './portalRoot'
+import { PortalRendererContext, usePortalHostName } from './portalRoot'
 import type { PortalProps } from './PortalProps'
 
 // react-native parses zIndex as a 32-bit int (RawValue casts number props to
@@ -29,6 +29,8 @@ const ParentRequests = createContext<Set<CloseRequest> | null>(null)
 
 export const Portal = (propsIn: PortalProps) => {
   const hostName = usePortalHostName()
+  const teleport =
+    useContext(PortalRendererContext) ?? getPortal().state.type === 'teleport'
   const windowId = useId()
   const stackedZIndex = useStackedZIndex(getStackedZIndexProps(propsIn))
   const zIndex = Math.min(stackedZIndex, MAX_INT32_Z_INDEX)
@@ -69,7 +71,9 @@ export const Portal = (propsIn: PortalProps) => {
       accessibilityElementsHidden={hidden}
       importantForAccessibility={hidden ? 'no-hide-descendants' : undefined}
     >
-      <ParentRequests.Provider value={requests}>{children}</ParentRequests.Provider>
+      <ZIndexHardcodedContext.Provider value={zIndex}>
+        <ParentRequests.Provider value={requests}>{children}</ParentRequests.Provider>
+      </ZIndexHardcodedContext.Provider>
     </View>
   )
 
@@ -98,10 +102,9 @@ export const Portal = (propsIn: PortalProps) => {
       </ReactNative.Modal>
     ) : null
   }
-  const portalState = getPortal().state
 
   // use teleport if available (best option - preserves context)
-  if (portalState.type === 'teleport') {
+  if (teleport) {
     return <NativePortal hostName={hostName}>{contents}</NativePortal>
   }
 

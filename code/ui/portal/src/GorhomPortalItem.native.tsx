@@ -4,10 +4,23 @@
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { MessageProvider, useEvent, useMessages } from '@thestralui/core'
 import { getPortal, NativePortal } from '@thestralui/native'
-import { Theme, useThemeName } from '@thestralui/web'
-import { useEffect, useId, useRef } from 'react'
+import { Theme, usePortalThemeState } from '@thestralui/web'
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  type ReactNode,
+} from 'react'
 import { usePortal } from './GorhomPortal'
-import { usePortalHostName } from './portalRoot'
+import {
+  ManagedHostsContext,
+  PortalRendererContext,
+  usePortalHostName,
+} from './portalRoot'
 import type { PortalItemProps } from './types'
 
 export const GorhomPortalItem = (props: PortalItemProps) => {
@@ -22,10 +35,18 @@ export const GorhomPortalItem = (props: PortalItemProps) => {
   } = props
 
   const hostName = usePortalHostName(requestedHost)
-  const portalState = getPortal().state
+  const teleport =
+    useContext(PortalRendererContext) ?? getPortal().state.type === 'teleport'
+  const managed = useContext(ManagedHostsContext)?.names.has(hostName)
 
   // use teleport if available - it preserves context so we can skip the Gorhom system
-  if (portalState.type === 'teleport') {
+  if (
+    teleport &&
+    !managed &&
+    !_providedHandleOnMount &&
+    !_providedHandleOnUpdate &&
+    !_providedHandleOnUnmount
+  ) {
     if (passThrough) {
       return children
     }
@@ -63,20 +84,11 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
   const id = useId()
   const name = _providedName || id
 
-  // the gorhom host renders registered children in a separate flush, outside
-  // this subtree's theme context — so carry the theme as data: capture the
-  // resolved name here (reliable: this item renders at its definition site)
-  // and re-establish it with an absolute <Theme name> on the other side. that
-  // resolves themes[name] without needing the parent state, which the host
-  // flush can't see. mirrors the web Portal's repropagation (Portal.tsx).
-  const themeName = useThemeName()
+  const { name: themeName, layers } = usePortalThemeState()
+  const layerKey = JSON.stringify(layers.map((layer) => layer.key))
   const messages = useMessages()
-  const themedChildren = passThrough ? (
-    children
-  ) : (
-    <MessageProvider messages={messages}>
-      <Theme name={themeName}>{children}</Theme>
-    </MessageProvider>
+  const themedChildren = (
+    <HostedItem payload={{ messages, themeName, layers, children }} />
   )
 
   const connection = useRef<{ id: symbol; publish?: (id: symbol) => void } | null>(null)
@@ -109,7 +121,51 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
 
   useEffect(() => {
     if (!passThrough) handlePublish('update')
-  }, [children, themeName, messages, passThrough, name, addUpdatePortal, handlePublish])
+  }, [
+    children,
+    themeName,
+    layerKey,
+    messages,
+    passThrough,
+    name,
+    addUpdatePortal,
+    handlePublish,
+  ])
 
   return passThrough ? children : null
+}
+
+// The host clones its registered node with forwardProps. Apply those props
+// to the caller's elements before restoring local theme and message scopes.
+function HostedItem({
+  payload,
+  ...forwarded
+}: {
+  payload: {
+    messages: ReturnType<typeof useMessages>
+    themeName: string
+    layers: ReturnType<typeof usePortalThemeState>['layers']
+    children: ReactNode
+  }
+}) {
+  const { messages, themeName, layers, children } = payload
+  const content = Object.keys(forwarded).length
+    ? Children.map(children, (child) =>
+        isValidElement(child) ? cloneElement(child, forwarded) : child
+      )
+    : children
+  return (
+    <MessageProvider messages={messages}>
+      <Theme name={themeName}>
+        {layers.reduceRight<ReactNode>(
+          (node, layer, index) => (
+            <Theme key={index} _themeUpdate={layer}>
+              {node}
+            </Theme>
+          ),
+          content
+        )}
+      </Theme>
+    </MessageProvider>
+  )
 }
