@@ -371,7 +371,16 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
           burntOptions,
           notificationOptions,
         })
-        if (!isWeb || handled) return
+        if (!isWeb) return
+        if (handled) {
+          // A replacement can move from an in-app card to browser delivery.
+          setToasts((items) =>
+            items.some((item) => item.id === toast.id)
+              ? items.filter((item) => item.id !== toast.id)
+              : items
+          )
+          return
+        }
       }
 
       if (
@@ -526,6 +535,7 @@ const ToastViewport = createStyledHOC(
       label = messages['toast.region'],
       portalToRoot = true,
       portalZIndex = Number.MAX_SAFE_INTEGER,
+      onKeyDown,
       children,
       ...rest
     } = props
@@ -617,22 +627,29 @@ const ToastViewport = createStyledHOC(
 
     const { setExpanded } = ctx
     const hasToasts = ctx.toasts.length > 0
-    // hotkey
     React.useEffect(() => {
-      if (!isWeb) return
+      if (!isWeb || !hasToasts || !hotkey.length) return
+      const viewport = listRef.current as HTMLElement | null
+      if (!viewport) return
+      const doc = viewport.ownerDocument
       const handleKeyDown = (event: KeyboardEvent) => {
-        const isHotkeyPressed =
-          hotkey.length > 0 &&
-          hotkey.every((key) => (event as any)[key] || event.code === key)
-        if (isHotkeyPressed && hasToasts) {
-          setExpanded(true)
-          ;(listRef.current as HTMLElement)?.focus()
-        }
-        // Escape is handled by individual toast items via onKeyDown
-        // which dismisses the focused toast with cooldown (keeps stack expanded)
+        if (event.defaultPrevented || event.isComposing || event.repeat) return
+        const target = event.target as HTMLElement | null
+        if (
+          target?.isContentEditable ||
+          target?.closest?.('input, textarea, select, [role="textbox"]')
+        )
+          return
+        if (!hotkey.every((key) => (event as any)[key] || event.code === key)) return
+        if (viewport.closest('[inert], [hidden], [aria-hidden="true"]')) return
+        viewport.focus()
+        if (doc.activeElement !== viewport) return
+        // Claim the shortcut only after this viewport accepted focus.
+        event.preventDefault()
+        setExpanded(true)
       }
-      document.addEventListener('keydown', handleKeyDown)
-      return () => document.removeEventListener('keydown', handleKeyDown)
+      doc.addEventListener('keydown', handleKeyDown)
+      return () => doc.removeEventListener('keydown', handleKeyDown)
     }, [hotkey, hasToasts, setExpanded])
 
     const collapsedIosStack = nativeIos && ctx.toasts.length > 1 && !ctx.expanded
@@ -647,11 +664,24 @@ const ToastViewport = createStyledHOC(
         )
       : label
 
+    // A drag can focus the card on pointerdown. Only focus acquired
+    // independently of a pointer should keep the timer paused on release.
+    const interactions = React.useRef(new Set<number | 'focus'>()).current
+    const releasePointer = (event: { nativeEvent: unknown }) => {
+      interactions.delete((event.nativeEvent as PointerEvent).pointerId)
+      const viewport = listRef.current as HTMLElement | null
+      if (!viewport) return
+      if (!viewport.contains(viewport.ownerDocument.activeElement))
+        interactions.delete('focus')
+      ctx.setInteracting(interactions.size > 0)
+    }
     const onFocusChange = (focused: boolean) => (event: React.FocusEvent) => {
-      if (event.currentTarget.contains(event.relatedTarget)) return
-      if (focused ? ctx.toasts.length > 1 : !ctx.isInDismissCooldown())
+      const internal = event.currentTarget.contains(event.relatedTarget)
+      if (focused && interactions.size === 0) interactions.add('focus')
+      if (!focused && !internal) interactions.delete('focus')
+      if (!internal && (focused ? ctx.toasts.length > 1 : !ctx.isInDismissCooldown()))
         ctx.setExpanded(focused)
-      ctx.setInteracting(focused)
+      ctx.setInteracting(interactions.size > 0)
     }
 
     // the toast has no theme of its own. the portal re-establishes the theme
@@ -660,6 +690,34 @@ const ToastViewport = createStyledHOC(
       <ToastViewportFrame
         ref={viewportRef}
         role={isWeb ? 'region' : undefined}
+        {...(isWeb
+          ? {
+              'data-toast-viewport': '',
+              onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
+                onKeyDown?.(event)
+                if (
+                  event.defaultPrevented ||
+                  event.nativeEvent.isComposing ||
+                  event.key !== 'Escape' ||
+                  event.currentTarget !== event.target
+                )
+                  return
+                const toast = ctx.toasts
+                  .slice(0, ctx.visibleToasts)
+                  .find(
+                    (item) =>
+                      item.dismissible !== false &&
+                      !item.delete &&
+                      !ToastState.dismissedToasts.has(item.id)
+                  )
+                if (!toast) return
+                event.preventDefault()
+                event.stopPropagation()
+                ctx.triggerDismissCooldown()
+                ToastState.dismiss(toast.id)
+              },
+            }
+          : { onKeyDown })}
         aria-label={isWeb ? regionLabel : ctx.toasts.length > 1 ? label : undefined}
         {...(nativeIos && {
           // A collapsed stack is one control. Expanded and single items expose their text and actions.
@@ -677,7 +735,6 @@ const ToastViewport = createStyledHOC(
         {...edgeProps}
         {...sideProps}
         {...(isWeb &&
-          ctx.accessibleLayout &&
           xPosition !== 'center' && {
             maxWidth: `calc(100% - ${marginLeft + marginRight}px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))`,
           })}
@@ -710,12 +767,14 @@ const ToastViewport = createStyledHOC(
                   ctx.setExpanded(false)
                 }
               },
-              onPointerDown: () => {
+              onPointerDown: (event: { nativeEvent: unknown }) => {
                 clearTimeout(hoverTimeoutRef.current)
+                interactions.add((event.nativeEvent as PointerEvent).pointerId)
                 ctx.setInteracting(true)
               },
-              onPointerUp: () => ctx.setInteracting(false),
-              onPointerCancel: () => ctx.setInteracting(false),
+              onPointerUp: releasePointer,
+              onPointerCancel: releasePointer,
+              onLostPointerCapture: releasePointer,
             }
           : ctx.toasts.length > 1
             ? { onPress: () => ctx.setExpanded((prev) => !prev) }
@@ -925,6 +984,7 @@ function DefaultToastContent({
  * -----------------------------------------------------------------------------------------------*/
 
 interface DragWrapperProps {
+  swipeDisabled: boolean
   animatedStyle: any
   gestureHandlers: any
   gesture: any
@@ -934,6 +994,7 @@ interface DragWrapperProps {
 }
 
 function DragWrapper({
+  swipeDisabled,
   animatedStyle,
   gestureHandlers,
   gesture,
@@ -952,7 +1013,7 @@ function DragWrapper({
           flexDirection: 'column',
           userSelect: 'none',
           WebkitUserSelect: 'none',
-          touchAction: scrolling ? 'pan-y' : 'none',
+          touchAction: scrolling ? 'pan-y' : swipeDisabled ? 'auto' : 'none',
           cursor: 'default',
         }}
         {...gestureHandlers}
@@ -1001,6 +1062,8 @@ const ToastItemInner = createStyledHOC(
   function ToastItem(props: ToastItemProps, ref) {
     const { toast, index, children, onLayout, onKeyDown, ...rest } = props
     const ctx = useToastContext('Toast.Item')
+    const itemRef = React.useRef<ThestralUIElement>(null)
+    const composedRef = useComposedRefs(ref, itemRef)
 
     const [mounted, setMounted] = React.useState(false)
     const [locallyDismissed, setLocallyDismissed] = React.useState<ToastT>()
@@ -1135,10 +1198,11 @@ const ToastItemInner = createStyledHOC(
     })
 
     const scrolling = React.useContext(ScrollableToastContext)
+    const swipeDisabled = scrolling || !dismissible || toastType === 'loading'
     const { isDragging, gestureHandlers, gesture } = useAnimatedDragGesture({
       direction: ctx.swipeDirection,
       threshold: ctx.swipeThreshold,
-      disabled: scrolling || !dismissible || toastType === 'loading',
+      disabled: swipeDisabled,
       expanded: ctx.expanded,
       onDragStart: pauseTimer,
       onDragMove: setDragOffset,
@@ -1164,8 +1228,12 @@ const ToastItemInner = createStyledHOC(
         onLayout?.(event)
         if (removed) return
         if ((!measureExpanded || !expanded) && index !== 0) return
-        const { height } = event.nativeEvent.layout
-        setToastHeight(heightKey, height)
+        // The web layout event may include ancestor transforms. Stack
+        // offsets use layout pixels before those transforms are applied.
+        const height = isWeb
+          ? (itemRef.current as HTMLElement | null)?.offsetHeight
+          : undefined
+        setToastHeight(heightKey, height ?? event.nativeEvent.layout.height)
       },
       [heightKey, setToastHeight, index, expanded, measureExpanded, removed, onLayout]
     )
@@ -1207,9 +1275,9 @@ const ToastItemInner = createStyledHOC(
         data-removed={String(removed)}
         data-swipe-out={String(swipeOut)}
         data-visible={String(isVisible)}
-        {...(!isVisible &&
+        {...((!isVisible || (isWeb && removed)) &&
           (isWeb
-            ? { inert: true, 'aria-hidden': true }
+            ? { inert: true, ...(!isVisible && { 'aria-hidden': true }) }
             : {
                 accessibilityElementsHidden: true,
                 importantForAccessibility: 'no-hide-descendants' as const,
@@ -1251,6 +1319,7 @@ const ToastItemInner = createStyledHOC(
         })}
       >
         <DragWrapper
+          swipeDisabled={swipeDisabled}
           animatedStyle={animatedStyle}
           gestureHandlers={gestureHandlers}
           gesture={gesture}
@@ -1259,7 +1328,7 @@ const ToastItemInner = createStyledHOC(
         >
           <ToastItemContext.Provider value={itemContextValue}>
             <ToastItemFrame
-              ref={ref}
+              ref={isWeb ? composedRef : ref}
               style={toast.style as ToastItemProps['style']}
               {...(isWeb && { className: toast.className })}
               role={toastType === 'error' ? 'alert' : 'status'}
@@ -1268,26 +1337,33 @@ const ToastItemInner = createStyledHOC(
                 ? { 'aria-live': liveRegion }
                 : { accessibilityLiveRegion: liveRegion })}
               aria-atomic
-              tabIndex={isVisible ? 0 : -1}
+              tabIndex={isVisible && (!isWeb || !removed) ? 0 : -1}
               onLayout={handleLayout}
               {...(!isWeb && { onKeyDown })}
               {...(isWeb && {
+                'data-toast-card': isVisible && !removed ? '' : undefined,
                 onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
                   onKeyDown?.(event)
-                  if (event.defaultPrevented) return
-                  if (event.key === 'Escape' && dismissible) {
-                    // move focus to the next toast before dismissing
-                    const current = event.currentTarget as HTMLElement
-                    const container = current.closest('[aria-label]') as HTMLElement
-                    if (container) {
-                      const focusables = container.querySelectorAll('[tabindex="0"]')
-                      const arr = Array.from(focusables)
-                      const idx = arr.indexOf(current)
-                      const next = arr[idx + 1] || arr[idx - 1]
-                      ;(next as HTMLElement)?.focus()
-                    }
-                    handleClose()
+                  if (
+                    event.defaultPrevented ||
+                    event.nativeEvent.isComposing ||
+                    event.key !== 'Escape' ||
+                    !dismissible ||
+                    removed
+                  )
+                    return
+                  event.preventDefault()
+                  event.stopPropagation()
+                  const current = event.currentTarget
+                  const viewport = current.closest<HTMLElement>('[data-toast-viewport]')
+                  if (viewport && current.contains(current.ownerDocument.activeElement)) {
+                    const cards = Array.from(
+                      viewport.querySelectorAll<HTMLElement>('[data-toast-card]')
+                    ).filter((card) => !card.closest('[inert], [aria-hidden="true"]'))
+                    const index = cards.indexOf(current)
+                    ;(cards[index + 1] ?? cards[index - 1] ?? viewport).focus()
                   }
+                  handleClose()
                 },
               })}
               // native stacks in a column, so a card sized to the front toast only
@@ -1348,6 +1424,7 @@ const ToastClose = createStyledHOC(ToastCloseFrame, function ToastClose(props, r
     <ToastCloseFrame
       ref={ref}
       {...(!props.accessibilityLabel &&
+        (!isWeb || !props['aria-label']) &&
         !props.accessibilityLabelledBy &&
         !props['aria-labelledby'] &&
         getPressLabelProps(props.children, messages['toast.close']))}
