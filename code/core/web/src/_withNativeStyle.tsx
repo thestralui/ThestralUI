@@ -154,8 +154,8 @@ export const _withNativeStyle = (
     // fallback; jsx never does, so it forwards its props without a copy
     let rest = props
     if (props._expressions !== undefined) {
-      const { _expressions: _ignoredExpressions, ...withoutExpressions } = props
-      rest = withoutExpressions
+      rest = { ...props }
+      delete rest._expressions
     }
     const ref = props.ref
     const { name, theme } = themeState
@@ -234,7 +234,8 @@ interface ScopeEntry {
 
 function omitRef(props: any): any {
   if (!Object.prototype.hasOwnProperty.call(props, 'ref')) return props
-  const { ref: _ref, ...rest } = props
+  const rest = { ...props }
+  delete rest.ref
   return rest
 }
 

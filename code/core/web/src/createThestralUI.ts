@@ -207,14 +207,10 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
     })()
   }
 
-  const {
-    defaultSize: _removedDefaultSize,
-    defaultTokens: _removedDefaultTokens,
-    ...settingsIn
-  } = (configIn.settings || {}) as NonNullable<CreateThestralUIProps['settings']> & {
-    defaultSize?: unknown
-    defaultTokens?: unknown
-  }
+  const settingsIn = { ...configIn.settings }
+  // Legacy token defaults must not leak into settings.
+  Reflect.deleteProperty(settingsIn, 'defaultSize')
+  Reflect.deleteProperty(settingsIn, 'defaultTokens')
   const defaultFontSetting = configIn.settings?.defaultFont
   const defaultFont = defaultFontSetting
   const defaultFontToken =
