@@ -33,7 +33,14 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   const circular = size ?? 'small'
   // Material reserves 4dp around its standard 40dp ring and 2dp around
   // the compact 20dp ring. Older hosts still use the system indicator.
-  const diameter = circular === 'large' ? 48 : 24
+  const diameter =
+    platform === 'android'
+      ? circular === 'large'
+        ? 48
+        : 24
+      : circular === 'large'
+        ? 37
+        : 20
   const progress = {
     circular,
     value: null,
@@ -42,7 +49,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   }
   return (
     <YStack ref={ref} role="progressbar" {...stackProps}>
-      {platform === 'android' && modules.ThestralComponents?.circularProgress ? (
+      {modules.ThestralComponents?.circularProgress ? (
         <SystemProgress {...progress} />
       ) : (
         <ActivityIndicator

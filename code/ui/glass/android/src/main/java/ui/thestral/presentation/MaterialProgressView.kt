@@ -26,6 +26,8 @@ class ProgressConfiguration : Record {
 }
 
 class MaterialProgressView(context: Context, appContext: AppContext) : MaterialControlHost(context, appContext) {
+  init { alignMaterialFrame() }
+
   var configuration = ProgressConfiguration()
   var tint: Int? = null
   var track: Int? = null
@@ -79,6 +81,8 @@ class DividerConfiguration : Record {
 }
 
 class MaterialDividerView(context: Context, appContext: AppContext) : MaterialControlHost(context, appContext) {
+  init { alignMaterialFrame() }
+
   fun configure(config: DividerConfiguration) {
     val divider = MaterialDivider(themed(config.dark)).apply {
       importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO

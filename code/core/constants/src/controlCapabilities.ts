@@ -288,12 +288,17 @@ export type NativeControl =
   | 'Progress'
   | 'Accordion'
   | 'Collapsible'
+  | 'Empty'
+  | 'Gradient'
+  | 'Shape'
+  | 'TextPlaceholder'
   | 'Separator'
   | 'Card'
   | 'Tabs'
   | 'ListItem'
   | 'Tooltip'
   | 'Breadcrumbs'
+  | 'SystemLabel'
   | 'Dialog'
   | 'Anchor'
   | 'Portal'
@@ -539,7 +544,34 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
     android: component('MaterialListItemView'),
     web,
   },
-  Separator: { ios: rn('View'), android: component('MaterialDividerView'), web },
+  Empty: {
+    ios: component('SystemEmptyView'),
+    android: unavailable('Android has no system empty state.'),
+    web,
+  },
+  Gradient: {
+    ios: rn('View'),
+    android: component('MaterialGradientView'),
+    web,
+  },
+  Shape: {
+    ios: component('SystemShapeView'),
+    android: component('MaterialShapeView'),
+    web,
+  },
+  TextPlaceholder: {
+    ios: component('SystemTextPlaceholderView'),
+    android: unavailable('Android has no system text redaction.'),
+    web,
+  },
+  Separator: {
+    ios: ({ modules }) =>
+      modules.ThestralComponents?.swiftDivider
+        ? component('SystemDividerView')
+        : rn('View'),
+    android: component('MaterialDividerView'),
+    web,
+  },
   Card: {
     // Use the inset-grouped section appearance for the drawn UIKit fallback.
     ios: drawn(rn('View'), 'UIKit has no card control.'),
@@ -548,6 +580,11 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
   },
   Tabs: { ios: input.ios, android: component('MaterialTabsView'), web },
   Breadcrumbs: button,
+  SystemLabel: {
+    ios: component('SystemLabelView'),
+    android: control('MaterialLabelView'),
+    web,
+  },
   Progress: {
     ios: component('SystemProgressView'),
     android: component('MaterialProgressView'),

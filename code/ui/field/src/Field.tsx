@@ -1,7 +1,10 @@
 import type { GetProps } from '@thestralui/core'
 import {
   createStyledHOC,
+  getNativeCapabilities,
+  isIos,
   isWeb,
+  SystemLabel,
   styled,
   Text,
   useIsomorphicLayoutEffect,
@@ -982,6 +985,28 @@ const FieldLabel = createStyledHOC(
     }, [association.registerLabel, id, text, plain])
 
     if (floatsLabel && plain && association.embeddedLabel) return null
+    if (
+      isIos &&
+      plain &&
+      association.horizontal &&
+      association.embeddedLabel &&
+      getNativeCapabilities().modules.ThestralComponents?.plainLabels
+    ) {
+      return (
+        <View
+          id={id}
+          accessible
+          accessibilityLabel={text}
+          accessibilityState={{ disabled }}
+          hitSlop={{ top: 12, bottom: 12 }}
+          onPress={() => {
+            if (!disabled) focusFocusable(association.controlId)
+          }}
+        >
+          <SystemLabel text={children} accessible={false} />
+        </View>
+      )
+    }
 
     return (
       <FieldLabelFrame

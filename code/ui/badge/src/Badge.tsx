@@ -1,5 +1,7 @@
 import {
   createStyledHOC,
+  getNativeCapabilities,
+  SystemLabel,
   isWeb,
   styled,
   Text,
@@ -86,11 +88,23 @@ export const Badge = createStyledHOC(
     // named sizes, so an inherited pixel size must not index this table.
     const size = typeof requestedSize === 'string' ? requestedSize : 'medium'
     const { font, padding, diameter } = sizes[size]
-    const countStyle = useCountStyle(
-      size,
-      !props.placement && props.backgroundColor == null && props.style == null
-    )
+    // Numeric icon sizes arrive with a matching icon tint. Counts have their
+    // own paired foreground and fill, even inside that icon slot.
+    const foreground = typeof requestedSize === 'number' ? undefined : props.color
+    const defaultAppearance =
+      !props.placement &&
+      props.backgroundColor == null &&
+      (!('bg' in props) || props.bg == null) &&
+      foreground == null &&
+      props.style == null
+    const countStyle = useCountStyle(size, defaultAppearance)
     const numbered = !dot && count != null && variant === 'solid' && props.theme == null
+    const materialCount =
+      numbered &&
+      defaultAppearance &&
+      size === 'medium' &&
+      !isWeb &&
+      getNativeCapabilities().modules.ThestralMaterialControls?.plainLabels
     const label =
       ariaLabel ??
       accessibilityLabel ??
@@ -130,12 +144,15 @@ export const Badge = createStyledHOC(
             })}
         {...props}
       >
-        {dot ? null : (
+        {dot ? null : materialCount ? (
+          <SystemLabel typography="badge" text={String(content)} />
+        ) : (
           <Label
             color={variant === 'solid' ? 'background' : 'color'}
             fontSize={font}
             lineHeight={font}
             {...(numbered && countStyle.label)}
+            {...(foreground != null && { color: foreground })}
           >
             {content}
           </Label>

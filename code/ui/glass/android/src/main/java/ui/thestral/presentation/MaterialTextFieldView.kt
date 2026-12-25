@@ -35,6 +35,8 @@ class TextFieldConfiguration : Record {
 }
 
 class MaterialTextFieldView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
+  init { alignMaterialFrame() }
+
   override val shouldUseAndroidLayout = true
 
   private val onInputChange by EventDispatcher<Map<String, String>>()

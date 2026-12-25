@@ -1,6 +1,8 @@
 import React, { useContext } from 'react'
 import { getConfigMaybe } from './config'
 import { ComponentContext } from './contexts/ComponentContext'
+import { hooks } from './setupHooks'
+import { useNativeTextStyle } from './contexts/NativeTextStyle'
 import { getVariable } from './createVariable'
 import type { NativeTextMetrics } from './helpers/nativeTextMetrics'
 import { useMedia } from './hooks/useMedia'
@@ -23,8 +25,10 @@ export const _withStableStyle = (
   // a flattened native text with its own font size and line height: element
   // children read them from the text context, as under the runtime Text
   textMetrics?: Required<Pick<NativeTextMetrics, 'fontSize' | 'lineHeight'>>
-) =>
-  React.memo(function WithStableStyle(props: any) {
+) => {
+  const views = hasThemeKeys && hooks.textStyle ? hooks.getBaseViews?.() : undefined
+  const text = !!views && Component === views.Text
+  const Stable = React.memo(function WithStableStyle(props: any) {
     const { ref, _expressions = EMPTY_EXPRESSIONS, style, ...rest } = props
 
     const parentId = useContext(ThemeStateContext)
@@ -84,9 +88,34 @@ export const _withStableStyle = (
       }
     }
 
+    // The compiler emits a static declaration and a theme binding for a
+    // bare Text. Track that binding without replacing the theme's ink in
+    // backgrounds, decorations, named tokens or authored styles.
+    const defaults = useNativeTextStyle(views?.TextAncestor, text)
+    let bodyColor: unknown
+    if (defaults && resolvedTheme.color) {
+      const foreground = resolvedTheme.color
+      resolvedTheme = Object.create(resolvedTheme)
+      resolvedTheme.color = { get: () => (bodyColor = foreground.get()) }
+    }
+    const declarations = createStyle(resolvedTheme, resolvedExpressions)
+    const body =
+      defaults &&
+      !textMetrics &&
+      bodyColor != null &&
+      Array.isArray(declarations) &&
+      declarations.length === 2 &&
+      declarations[0] &&
+      Object.keys(declarations[0]).length === 0 &&
+      declarations[1]?.color === bodyColor &&
+      Object.keys(declarations[1]).length === 1
+    if (body && !ref && !style) {
+      const label = defaults.render(rest)
+      if (label) return label
+    }
     // VirtualizedList clones its empty element with a possibly undefined style.
     // Keep the compiled style underneath any overrides supplied by the parent.
-    const compiled = createStyle(resolvedTheme, resolvedExpressions)
+    const compiled = body ? defaults.style : declarations
     const content = (
       <Component
         ref={ref}
@@ -118,3 +147,8 @@ export const _withStableStyle = (
       </ComponentContext.Provider>
     )
   })
+  // Preserve the native host kind for parents that need the pre-flattening
+  // layout bounds of a text row.
+  if (text) hooks.textStyle?.compiled.add(Stable)
+  return Stable
+}

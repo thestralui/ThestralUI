@@ -46,6 +46,7 @@ function createGroup(verticalDefault: boolean) {
       const vertical = orientation === 'vertical'
       const children = React.Children.toArray(childrenProp)
       const indexedChildren = useIndexedChildren(children)
+      const materialGap = buttonGroupGap(children, GroupItem)
       const actions =
         !vertical && !props.asChild && props.gap == null && props.columnGap == null
           ? controlGroupActions(children, GroupItem, disabled)
@@ -57,7 +58,9 @@ function createGroup(verticalDefault: boolean) {
             ref={ref}
             flexDirection={vertical ? 'column' : 'row'}
             flexWrap={vertical ? undefined : 'wrap'}
-            gap={buttonGroupGap(children, GroupItem)}
+            gap={materialGap}
+            // Keep the Material row intact so Android can center the group as a unit.
+            collapsable={materialGap == null ? undefined : false}
             {...restProps}
           >
             {actions ?? indexedChildren}

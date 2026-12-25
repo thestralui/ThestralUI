@@ -35,6 +35,11 @@ const registrations: [readonly NativeControl[], string, string][] = [
     'drawn:ThestralMaterialControls.MaterialSurfaceView',
   ],
   [['ControlGroup'], 'ThestralGlass.SystemControlGroupView', 'unavailable'],
+  [
+    ['SystemLabel'],
+    'ThestralComponents.SystemLabelView',
+    'ThestralMaterialControls.MaterialLabelView',
+  ],
   [['GlassGroup'], 'ExpoGlassEffect.GlassContainer', 'drawn:react-native.View'],
   [
     ['GlassBackdrop'],
@@ -227,6 +232,14 @@ const registrations: [readonly NativeControl[], string, string][] = [
     'drawn:ThestralComponents.MaterialListItemView',
   ],
   [['Card'], 'drawn:react-native.View', 'ThestralComponents.MaterialCardHost'],
+  [['Empty'], 'ThestralComponents.SystemEmptyView', 'unavailable'],
+  [['Gradient'], 'react-native.View', 'ThestralComponents.MaterialGradientView'],
+  [
+    ['Shape'],
+    'ThestralComponents.SystemShapeView',
+    'ThestralComponents.MaterialShapeView',
+  ],
+  [['TextPlaceholder'], 'ThestralComponents.SystemTextPlaceholderView', 'unavailable'],
   [['Separator'], 'react-native.View', 'ThestralComponents.MaterialDividerView'],
   [['Tabs'], 'ThestralGlass.SystemInputView', 'ThestralComponents.MaterialTabsView'],
   [

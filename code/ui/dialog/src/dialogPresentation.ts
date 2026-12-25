@@ -6,3 +6,5 @@ export function dialogDetent(
 
 export const dialogTitleStyle = {}
 export const dialogContentInset = {}
+export const dialogSystemTitle: typeof import('./dialogPresentation.native').dialogSystemTitle =
+  () => undefined

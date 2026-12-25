@@ -456,7 +456,8 @@
       "dependencies": [
         "@thestralui/card",
         "@thestralui/core",
-        "@thestralui/stacks"
+        "@thestralui/stacks",
+        "@thestralui/text"
       ],
       "registryDependencies": [
         "facets"

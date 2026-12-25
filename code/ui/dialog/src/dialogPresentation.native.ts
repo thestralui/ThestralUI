@@ -1,8 +1,29 @@
-import { isAndroid, isIos } from '@thestralui/constants'
+import { getNativeCapabilities, isAndroid, isIos } from '@thestralui/constants'
+import { SystemLabel } from '@thestralui/core'
+import { createElement } from 'react'
 
 // UIKit already insets its scrolling body. Material owns the window, but
 // leaves all spacing inside a custom dialog view to the application.
 export const dialogContentInset = isAndroid ? { padding: 24 } : {}
+
+// On iOS the sheet's plain title is a centered UIKit body label. Delegate
+// baseline alignment to UILabel while retaining the heading and its native ID.
+export function dialogSystemTitle(props: Record<string, any>, nativeID: string) {
+  if (
+    !isIos ||
+    !getNativeCapabilities().modules.ThestralComponents?.plainLabels ||
+    typeof props.children !== 'string'
+  )
+    return
+  for (const prop in props)
+    if (prop !== 'children' && prop !== 'data-disable-theme' && prop !== 'testID') return
+  return createElement(SystemLabel, {
+    text: props.children,
+    heading: true,
+    nativeID,
+    testID: props.testID,
+  })
+}
 
 // A percentage belongs to the sheet, not to its unbounded scrolling body.
 // UIKit recognizes 50% and 100% as its own medium and large detents.

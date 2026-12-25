@@ -1,3 +1,4 @@
+import { androidMediaSize } from '@thestralui/web/internal-runtime'
 import { isWeb } from '@thestralui/constants'
 import {
   createStyledHOC,
@@ -47,8 +48,18 @@ type RatioProp = {
 export const AspectRatio = createStyledHOC(Frame, (propsIn: RatioProp, ref) => {
   const { ratio = 1, children, ...props }: RatioProp & GetProps<typeof Frame> = propsIn
   const value = Number.isFinite(ratio) && ratio > 0 ? ratio : 1
+  // Compute the height from the measured width as Compose does, while
+  // retaining Yoga's aspect ratio when the parent constrains that width.
+  const width = typeof props.width === 'number' && props.height == null ? props.width : 0
+  const measuredWidth = androidMediaSize(width)?.size ?? width
+  const height = androidMediaSize(measuredWidth / value)
   return (
-    <Frame {...props} ref={ref} aspectRatio={value}>
+    <Frame
+      {...(height && props.bottom == null && { top: height.origin })}
+      {...props}
+      ref={ref}
+      aspectRatio={height ? measuredWidth / height.size : value}
+    >
       {isWeb && <WebSpacer ratio={value} />}
       <View position="absolute" inset={0}>
         {children}

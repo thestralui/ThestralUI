@@ -1,0 +1,4 @@
+// Web and non-native hosts use the browser's object-fit behavior.
+export const fitImage:
+  | ((component: unknown, props: Record<string, any>) => void)
+  | undefined = undefined

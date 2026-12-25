@@ -75,5 +75,6 @@ export { useEvent, useGet } from '@thestralui/use-event';
 export { hooks, setupHooks } from './setupHooks.js';
 export { controlLabel } from './controlLabel.js';
 export { ControlInput } from './controlInput.js';
-export { SystemControlFrame, SystemProgress, SystemDisclosure, SystemListItem, SystemSeparator, SystemCard, SystemTabs, } from './systemComponents.js';
+export { SystemLabel } from './systemLabel.js';
+export { SystemControlFrame, SystemProgress, SystemDisclosure, SystemListItem, SystemEmpty, SystemShape, SystemTextPlaceholder, SystemSeparator, SystemCard, SystemTabs, } from './systemComponents.js';
 //# sourceMappingURL=index.d.ts.map

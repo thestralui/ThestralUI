@@ -5,4 +5,5 @@ export * from './Headings.js';
 export * from './wrapChildrenInText.js';
 export * from './types.js';
 export * from './bodyText.js';
+export * from './BodyTextProvider.js';
 //# sourceMappingURL=index.d.ts.map

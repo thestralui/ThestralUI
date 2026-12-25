@@ -562,6 +562,8 @@ internal fun View.inputIdentifier(
 
 class MaterialInputView(context: Context, appContext: AppContext) :
   ExpoView(context, appContext), ReactPointerEventsView {
+  init { alignMaterialFrame() }
+
   // Native controls need positive Android IDs for selection. React's hit test
   // treats those IDs as React tags, which can belong to a different screen.
   // This only bounds the React lookup. Android still dispatches to each child.

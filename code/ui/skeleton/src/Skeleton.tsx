@@ -1,6 +1,9 @@
 import {
   createStyledHOC,
   getToken,
+  getNativeCapabilities,
+  SystemTextPlaceholder,
+  useThemeScheme,
   isWeb,
   styled,
   useConfiguration,
@@ -79,7 +82,7 @@ export const Skeleton = createStyledHOC(
     {
       shape = 'rect',
       lines = 1,
-      size = '4',
+      size: explicitSize,
       dir,
       'aria-label': ariaLabel,
       accessibilityLabel,
@@ -89,6 +92,16 @@ export const Skeleton = createStyledHOC(
       Pick<ViewProps, 'aria-label' | 'accessibilityLabel' | 'accessibilityState'>,
     ref
   ) => {
+    const size = explicitSize ?? '4'
+    const dark = useThemeScheme() === 'dark'
+    const text = ariaLabel ?? accessibilityLabel
+    const redacted =
+      !isWeb &&
+      shape === 'text' &&
+      lines === 1 &&
+      explicitSize == null &&
+      !!text &&
+      getNativeCapabilities().modules.ThestralComponents?.textRedaction
     const dimension =
       typeof size === 'string' && Object.hasOwn(sizeTokens, size)
         ? sizeTokens[size as keyof typeof sizeTokens]
@@ -96,7 +109,8 @@ export const Skeleton = createStyledHOC(
     const direction = useDirection(dir)
     const reducedMotion = useReducedMotion()
     const { animationDriver } = useConfiguration()
-    const moving = !reducedMotion && animationDriver && !animationDriver.isStub
+    const moving =
+      !redacted && !reducedMotion && animationDriver && !animationDriver.isStub
     const [pass, setPass] = useState(0)
     useEffect(() => {
       if (!moving) return
@@ -119,6 +133,15 @@ export const Skeleton = createStyledHOC(
           accessibilityRole: 'progressbar',
           accessibilityState: { ...accessibilityState, busy: true },
         } as const)
+    // SwiftUI redacts the line in its actual body font. The requested width
+    // bounds the text, and the containing view retains the busy announcement.
+    if (redacted) {
+      return (
+        <View ref={ref} width="100%" height={22} {...props} {...accessibility} asChild>
+          <SystemTextPlaceholder configuration={{ label: text, dark }} />
+        </View>
+      )
+    }
     const highlight = moving ? (
       process.env.THESTRALUI_TARGET === 'native' ? (
         <NativeHighlight direction={direction} pass={pass} />

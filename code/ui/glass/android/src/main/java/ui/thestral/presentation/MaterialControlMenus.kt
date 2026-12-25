@@ -145,6 +145,8 @@ class MaterialActionConfig : Record {
 }
 
 class MaterialActionView(context: Context, appContext: AppContext) : MaterialControlHost(context, appContext) {
+  init { alignMaterialFrame() }
+
   private val onActivate by EventDispatcher<Map<String, String>>()
   private val onIntrinsicSize by EventDispatcher<Map<String, Double>>()
   private val onMenuAction by EventDispatcher<Map<String, String>>()
@@ -351,6 +353,7 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
   }
 
   init {
+    alignMaterialFrame()
     setOnCreateContextMenuListener(contextActions)
     setOnLongClickListener {
       if (!edit) false else startActionMode(callback, ActionMode.TYPE_FLOATING) != null

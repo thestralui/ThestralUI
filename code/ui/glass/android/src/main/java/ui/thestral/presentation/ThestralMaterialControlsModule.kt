@@ -184,6 +184,11 @@ class ThestralMaterialControlsModule : Module() {
       Prop("elevated") { view: MaterialSurfaceView, value: Boolean -> view.elevated = value }
       OnViewDidUpdateProps { view: MaterialSurfaceView -> view.updateSurface() }
     }
+    Constant("plainLabels") { true }
+    View(MaterialLabelView::class) {
+      Events("onIntrinsicSize")
+      Prop("configuration") { view: MaterialLabelView, config: MaterialLabelConfiguration -> view.configure(config) }
+    }
     View(MaterialSelectableTextView::class) {
       Events("onIntrinsicSize")
       Prop("text") { view: MaterialSelectableTextView, text: String -> view.text = text }

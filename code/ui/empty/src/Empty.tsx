@@ -7,6 +7,7 @@ import {
   emptyIconChild,
   emptyActions,
 } from './emptyStyle'
+import { systemEmpty } from './systemEmpty'
 import { isWeb } from '@thestralui/constants'
 import {
   type ComponentSize,
@@ -135,12 +136,21 @@ const EmptyActions = styled(View, {
   },
 })
 
-export const Empty = withStaticProperties(EmptyFrame, {
+const parts = {
   Icon: EmptyIcon,
   Title: EmptyTitle,
   Description: EmptyDescription,
   Actions: EmptyActions,
-})
+}
+const EmptyRoot: typeof EmptyFrame = isWeb
+  ? EmptyFrame
+  : createStyledHOC(
+      EmptyFrame,
+      (props: EmptyProps, ref) =>
+        systemEmpty(props, parts, ref) ?? <EmptyFrame {...props} ref={ref} />,
+      { disableTheme: true }
+    )
+export const Empty = withStaticProperties(EmptyRoot, parts)
 
 export type EmptyProps = GetProps<typeof EmptyFrame>
 export type EmptyIconProps = GetProps<typeof EmptyIcon>

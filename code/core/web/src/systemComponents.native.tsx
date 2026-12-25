@@ -26,6 +26,8 @@ const {
   NativeSegments,
 } = loadGlassModules()
 
+export const { SystemEmpty, SystemShape, SystemTextPlaceholder } = loadGlassModules()
+
 // Yoga must lay out the inset content box. Padding on an Expo view alone
 // cannot inset a UIKit or Material control that fills the view's bounds.
 export function SystemControlFrame({ ref, style, ...props }: SystemControlFrameProps) {
@@ -176,7 +178,10 @@ export function SystemSeparator({
   const frame = vertical
     ? { alignSelf: 'stretch' as const, width: thickness }
     : { ...fill, flexShrink: 1, height: thickness }
-  if (!android()) {
+  if (
+    !android() &&
+    (opaque || !getNativeCapabilities().modules.ThestralComponents?.swiftDivider)
+  ) {
     // PlatformColor only exists in React Native, not the static evaluation host.
     const { PlatformColor } = require('react-native') as typeof import('react-native')
     return (

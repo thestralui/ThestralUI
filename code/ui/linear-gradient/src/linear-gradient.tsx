@@ -8,6 +8,7 @@
 
 import { View, normalizeColor } from '@thestralui/core'
 import * as React from 'react'
+import { platformGradient } from './platformGradient'
 
 type NativeLinearGradientPoint = [x: number, y: number]
 
@@ -24,8 +25,8 @@ export type LinearGradientProps = Omit<
   end?: LinearGradientPoint | null
 }
 
-// one path on every platform: a backgroundImage gradient, which react native
-// draws natively (experimental_backgroundImage) and the web draws as css.
+// CSS and React Native background images remain the fallback for hosts
+// without an endpoint-based brush.
 const GradientView = View as React.ComponentType<any>
 
 // check if start/end points require dimension-aware angle calculation
@@ -79,6 +80,9 @@ export function LinearGradient({
       height
     )
   }, [colors, locations, normalizedStart, normalizedEnd, width, height])
+
+  const brush = platformGradient(props, colors, locations, normalizedStart, normalizedEnd)
+  if (brush) return brush
 
   // if we don't need dimension-aware angles, skip the onLayout overhead
   if (!needsLayout) {

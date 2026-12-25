@@ -3,6 +3,7 @@ export declare const dialogContentInset: {
 } | {
     padding?: undefined;
 };
+export declare function dialogSystemTitle(props: Record<string, any>, nativeID: string): import("react").FunctionComponentElement<import("@thestralui/web/types/systemLabel").SystemLabelProps> | undefined;
 export declare function dialogDetent(height: unknown): {
     type: 'percent';
     value: number;

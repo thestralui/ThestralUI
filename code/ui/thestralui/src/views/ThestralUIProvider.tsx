@@ -1,5 +1,6 @@
 import type { ThestralUIProviderProps } from '@thestralui/core'
 import { ThestralUIProvider as OGProvider } from '@thestralui/core'
+import { BodyTextProvider } from '@thestralui/text'
 import { PortalProvider } from '@thestralui/portal'
 import { ZIndexStackContext } from '@thestralui/z-index-stack'
 
@@ -7,7 +8,9 @@ export const ThestralUIProvider = ({ children, ...props }: ThestralUIProviderPro
   return (
     <OGProvider {...props}>
       <ZIndexStackContext.Provider value={1}>
-        <PortalProvider shouldAddRootHost>{children}</PortalProvider>
+        <BodyTextProvider>
+          <PortalProvider shouldAddRootHost>{children}</PortalProvider>
+        </BodyTextProvider>
       </ZIndexStackContext.Provider>
     </OGProvider>
   )

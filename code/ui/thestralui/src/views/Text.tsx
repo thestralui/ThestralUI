@@ -2,15 +2,26 @@ import {
   Text as ThestralUIText,
   createStyledHOC,
   isAndroid,
+  isIos,
   styled,
   type TextProps,
 } from '@thestralui/core'
-import { getBodyTextColor } from '@thestralui/text'
+import { useBodyTextStyle } from '@thestralui/text'
 
 const TextFrame = styled(ThestralUIText, { color: 'color' })
 
-export const Text = isAndroid
-  ? createStyledHOC(TextFrame, (props: TextProps, ref) => {
-      return <TextFrame color={getBodyTextColor()} {...props} ref={ref} />
-    })
-  : TextFrame
+export const Text =
+  isAndroid || isIos
+    ? createStyledHOC(
+        TextFrame,
+        (props: TextProps, ref) => {
+          const defaults = useBodyTextStyle()
+          if (defaults?.inline && !props.theme)
+            return <ThestralUIText {...props} ref={ref} />
+          const caption = !ref && !props.theme && defaults?.render(props)
+          if (caption) return caption
+          return <TextFrame {...(!props.theme && defaults?.style)} {...props} ref={ref} />
+        },
+        { disableTheme: true }
+      )
+    : TextFrame

@@ -23,6 +23,7 @@ import {
   type SurfaceCardProps,
 } from '@thestralui/card/surface'
 import { type GetProps, styled, Theme } from '@thestralui/core'
+import { BodyTextProvider } from '@thestralui/text'
 import { YStack } from '@thestralui/stacks'
 import { forwardRef } from 'react'
 
@@ -68,6 +69,8 @@ export const Surface = forwardRef<any, SurfaceProps>(function Surface(
       {...props}
     />
   )
-  if (!level || level === 1) return frame
+  if (!level || level === 1) {
+    return fill ? <BodyTextProvider surface>{frame}</BodyTextProvider> : frame
+  }
   return <Theme name={`level${level}` as 'level2' | 'level3' | 'level4'}>{frame}</Theme>
 })

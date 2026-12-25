@@ -71,6 +71,15 @@ export function SystemDisclosure(_props: DisclosureProps): ReactElement | null {
 export function SystemListItem(_props: SystemListItemProps): ReactElement | null {
   return null
 }
+export function SystemEmpty(_props: any): ReactElement | null {
+  return null
+}
+export function SystemShape(_props: any): ReactElement | null {
+  return null
+}
+export function SystemTextPlaceholder(_props: any): ReactElement | null {
+  return null
+}
 export function SystemSeparator(_props: SystemSeparatorProps): ReactElement | null {
   return null
 }

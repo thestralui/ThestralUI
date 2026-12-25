@@ -387,11 +387,15 @@ export { hooks, setupHooks } from './setupHooks'
 
 export { controlLabel } from './controlLabel'
 export { ControlInput } from './controlInput'
+export { SystemLabel } from './systemLabel'
 export {
   SystemControlFrame,
   SystemProgress,
   SystemDisclosure,
   SystemListItem,
+  SystemEmpty,
+  SystemShape,
+  SystemTextPlaceholder,
   SystemSeparator,
   SystemCard,
   SystemTabs,

@@ -52,7 +52,12 @@ import { H2, Paragraph } from '@thestralui/text'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import { StackZIndexContext } from '@thestralui/z-index-stack'
 import * as React from 'react'
-import { dialogContentInset, dialogDetent, dialogTitleStyle } from './dialogPresentation'
+import {
+  dialogContentInset,
+  dialogDetent,
+  dialogSystemTitle,
+  dialogTitleStyle,
+} from './dialogPresentation'
 import { useDialogBack } from './useDialogBack'
 import { useNativeFocusReturn } from './useNativeFocusReturn'
 
@@ -949,6 +954,10 @@ const DialogTitle = createStyledHOC(
     const { scope, ...titleProps } = props
     const context = useDialogContext(scope)
     useDialogLabel(context.setTitlePresent)
+    if (context.native && !forwardedRef) {
+      const label = dialogSystemTitle(titleProps, context.titleId)
+      if (label) return label
+    }
     return (
       <DialogTitleFrame
         id={context.titleId}

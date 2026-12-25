@@ -1,4 +1,5 @@
 import type { DisclosureProps, SystemCardProps, SystemControlFrameProps, SystemListItemProps, SystemProgressProps, SystemSeparatorProps, SystemTabsProps } from './systemComponents.js';
+export declare const SystemEmpty: import("react").ComponentType<any>, SystemShape: import("react").ComponentType<any>, SystemTextPlaceholder: import("react").ComponentType<any>;
 export declare function SystemControlFrame({ ref, style, ...props }: SystemControlFrameProps): import("react").JSX.Element;
 export declare function SystemProgress({ ref, style, onLayout, tint, track, ...props }: SystemProgressProps): import("react").JSX.Element;
 export declare function SystemDisclosure({ component, testID, ref, style, onLayout, onPress, ...props }: DisclosureProps): import("react").JSX.Element;

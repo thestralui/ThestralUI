@@ -63,6 +63,9 @@ export declare function SystemControlFrame(_props: SystemControlFrameProps): Rea
 export declare function SystemProgress(_props: SystemProgressProps): ReactElement | null;
 export declare function SystemDisclosure(_props: DisclosureProps): ReactElement | null;
 export declare function SystemListItem(_props: SystemListItemProps): ReactElement | null;
+export declare function SystemEmpty(_props: any): ReactElement | null;
+export declare function SystemShape(_props: any): ReactElement | null;
+export declare function SystemTextPlaceholder(_props: any): ReactElement | null;
 export declare function SystemSeparator(_props: SystemSeparatorProps): ReactElement | null;
 export declare function SystemCard(_props: SystemCardProps): ReactElement | null;
 export declare function SystemTabs(_props: SystemTabsProps): ReactElement | null;

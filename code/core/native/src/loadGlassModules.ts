@@ -13,6 +13,9 @@ type GlassHosts = Record<
   | 'NativeCollapsible'
   | 'NativeListItem'
   | 'NativeCard'
+  | 'SystemEmpty'
+  | 'SystemShape'
+  | 'SystemTextPlaceholder'
   | 'NativeDivider'
   | 'NativeTabs'
   | 'NativeSegments',
@@ -29,6 +32,9 @@ const hosts: GlassHosts = {
   NativeCollapsible: nativeControlView('Collapsible'),
   NativeListItem: nativeControlView('ListItem'),
   NativeCard: nativeControlView('Card'),
+  SystemEmpty: nativeControlView('Empty'),
+  SystemShape: nativeControlView('Shape'),
+  SystemTextPlaceholder: nativeControlView('TextPlaceholder'),
   NativeDivider: nativeControlView('Separator'),
   NativeTabs: nativeControlView('Tabs'),
   NativeSegments: nativeControlView('SystemSegmentedControl'),
