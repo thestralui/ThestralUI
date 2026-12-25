@@ -1,0 +1,12 @@
+diff --git a/android/src/main/java/com/reactnativemenu/MenuView.kt b/android/src/main/java/com/reactnativemenu/MenuView.kt
+--- a/android/src/main/java/com/reactnativemenu/MenuView.kt
++++ b/android/src/main/java/com/reactnativemenu/MenuView.kt
+@@ -224,7 +224,7 @@
+       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+         mPopupMenu.gravity = when (mIsAnchoredToRight) {
+           true -> Gravity.RIGHT
+-          false -> Gravity.LEFT
++          false -> Gravity.START
+         }
+       }
+       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

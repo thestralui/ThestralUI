@@ -3,22 +3,77 @@ package ui.thestral.presentation
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.text.Selection
 import android.text.Spannable
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
 import android.view.ActionMode
+import android.view.ContextThemeWrapper
 import android.view.GestureDetector
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.ListView
 import android.widget.TextView
 import androidx.appcompat.widget.PopupMenu
+import androidx.core.view.MenuCompat
+import androidx.core.view.MenuItemCompat
+import androidx.core.view.allViews
+import com.facebook.react.R as ReactR
+import com.google.android.material.R as M
+import com.google.android.material.color.MaterialColors
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
 import java.util.UUID
 import org.json.JSONArray
+
+// Only windows added by this presentation use this context. Keep the native
+// list and its keyboard selection, scroll position and submenu stack alive
+// across a palette change. PopupMenu has no public list or updateTheme API.
+private class MenuContext(base: Context) : ContextThemeWrapper(base, base.resources.newTheme().apply { setTo(base.theme) }) {
+  private val lists = mutableSetOf<ListView>()
+  private val windows by lazy {
+    val original = baseContext.getSystemService(WINDOW_SERVICE) as WindowManager
+    object : WindowManager by original {
+      override fun addView(view: View, params: ViewGroup.LayoutParams) {
+        original.addView(view, params)
+        view.allViews.filterIsInstance<ListView>().forEach { list ->
+          lists.add(list)
+          list.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: View) {}
+            override fun onViewDetachedFromWindow(view: View) { lists.remove(list) }
+          })
+        }
+      }
+    }
+  }
+  override fun getSystemService(name: String): Any? =
+    if (name == WINDOW_SERVICE) windows else super.getSystemService(name)
+
+  fun retheme(next: Context) {
+    theme.setTo(next.theme)
+    val surface = MaterialColors.getColor(next, M.attr.colorSurface, Color.TRANSPARENT)
+    val text = next.obtainStyledAttributes(intArrayOf(android.R.attr.textColorPrimary))
+    val colors = try { text.getColorStateList(0) } finally { text.recycle() }
+    for (list in lists) {
+      // Backgrounds are owned by PopupWindow. Tint the drawable in place
+      // to preserve its shape and elevation.
+      var parent: View? = list
+      while (parent != null && parent.background == null) parent = parent.parent as? View
+      parent?.backgroundTintList = ColorStateList.valueOf(surface)
+      list.invalidateViews()
+      if (colors != null) list.post {
+        list.allViews.filterIsInstance<TextView>().forEach { it.setTextColor(colors) }
+      }
+    }
+  }
+}
 
 /** Keep the exact action ids attached to the displayed menu, even after a React update. */
 internal class MaterialMenuSession(
@@ -28,6 +83,22 @@ internal class MaterialMenuSession(
 ) {
   var items: String? = null
   private var popup: PopupMenu? = null
+  private var palette: MenuContext? = null
+  private val destructive = mutableMapOf<MenuItem, String>()
+  fun retheme(theme: Context) {
+    palette?.retheme(theme)
+    destructive.forEach { (item, title) -> styleDestructive(item, title, theme) }
+  }
+
+  private fun styleDestructive(item: MenuItem, title: String, context: Context) {
+    val error = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorError, Color.RED)
+    val color = if (item.isEnabled) error else MaterialColors.compositeARGBWithAlpha(error, 97)
+    item.title = SpannableString(title).apply {
+      setSpan(ForegroundColorSpan(color), 0, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+    item.icon?.mutate()?.setTint(color)
+  }
+  val gravity get() = popup?.gravity ?: android.view.Gravity.NO_GRAVITY
   val showing get() = popup != null
   fun dismiss() { popup?.dismiss() }
   private val loaders = mutableSetOf<String>()
@@ -44,13 +115,17 @@ internal class MaterialMenuSession(
     previous?.dismiss()
     loaders.forEach { pending.remove(it) }
     loaders.clear()
+    destructive.clear()
+    palette = null
   }
 
   fun show(anchor: View, single: Boolean, theme: Context = anchor.context, onDismiss: (() -> Unit)? = null) {
     close()
-    val popupMenu = PopupMenu(theme, anchor)
+    val context = MenuContext(theme)
+    palette = context
+    val popupMenu = PopupMenu(context, anchor, android.view.Gravity.START)
     popup = popupMenu
-    populate(popupMenu.menu, single)
+    populate(popupMenu.menu, single, context)
     popupMenu.setOnDismissListener {
       if (popup === popupMenu) {
         popup = null
@@ -61,47 +136,74 @@ internal class MaterialMenuSession(
     popupMenu.show()
   }
 
-  fun populate(menu: Menu, single: Boolean = false) {
+  fun populate(menu: Menu, single: Boolean = false, context: Context? = palette) {
     val source = JSONArray(items ?: "[]")
     source.optJSONObject(0)?.let { display(it.getString("id")) }
-    append(menu, source, single)
+    append(menu, source, single, context, Level())
   }
 
-  private fun append(menu: Menu, source: JSONArray, single: Boolean) {
+  // Android keeps equal-order items in insertion order. Allocate one slot
+  // per source row, and give the entire deferred result its original slot.
+  private class Level(var order: Int = 0, var group: Int = 1)
+
+  private fun append(menu: Menu, source: JSONArray, single: Boolean, context: Context?,
+                     level: Level, slot: Int? = null) {
     for (i in 0 until source.length()) {
       val entry = source.getJSONObject(i)
       val id = entry.getString("id")
       val title = entry.optString("title")
       val symbol = materialIcon(entry.optString("systemImage"))
+      val order = slot ?: level.order++
+      val group = level.group
+      val itemID = View.generateViewId()
       when (entry.optString("type")) {
-        "group", "section" -> append(menu, entry.getJSONArray("items"), single)
+        "group", "section" -> {
+          MenuCompat.setGroupDividerEnabled(menu, true)
+          level.group++
+          if (title.isNotBlank()) menu.add(level.group, itemID, order, title).isEnabled = false
+          append(menu, entry.getJSONArray("items"), single, context, level, slot)
+          level.group++
+        }
         "submenu" -> {
-          val submenu = menu.addSubMenu(title)
+          val submenu = menu.addSubMenu(group, itemID, order, title)
           if (symbol != 0) submenu.setIcon(symbol)
-          append(submenu, entry.getJSONArray("items"), false)
+          submenu.item.isEnabled = !entry.optBoolean("disabled")
+          submenu.item.setOnMenuItemClickListener {
+            if (submenu.size() == 0) append(submenu, entry.getJSONArray("items"), false, context, Level())
+            false // let Android open the prepared submenu
+          }
         }
         "deferred" -> {
           val request = UUID.randomUUID().toString()
-          val placeholder = menu.add(androidx.appcompat.R.string.abc_action_menu_overflow_description).apply {
+          menu.add(group, itemID, order, androidx.appcompat.R.string.abc_action_menu_overflow_description).apply {
             setIcon(R.drawable.thestral_more_horiz)
             isEnabled = false
           }
           loaders.add(request)
           pending[request] = { result ->
             loaders.remove(request)
-            placeholder.isVisible = false
-            append(menu, result, single)
+            menu.removeItem(itemID)
+            append(menu, result, single, context, Level(group = group), order)
           }
           deferred(id, request)
         }
         else -> {
-          val item = menu.add(if (single) 1 else Menu.NONE, View.generateViewId(), Menu.NONE, title)
-          if (!entry.isNull("accessibilityLabel")) {
-            androidx.core.view.MenuItemCompat.setContentDescription(item, entry.getString("accessibilityLabel"))
+          val mixed = entry.optString("state") == "mixed"
+          val caption = if (mixed) "− $title" else title
+          val item = menu.add(group, itemID, order, caption)
+          if (mixed && context != null) {
+            val label = if (entry.isNull("accessibilityLabel")) title else entry.getString("accessibilityLabel")
+            MenuItemCompat.setContentDescription(item, "$label, " + context.getString(ReactR.string.state_mixed_description))
+          } else if (!entry.isNull("accessibilityLabel")) {
+            MenuItemCompat.setContentDescription(item, entry.getString("accessibilityLabel"))
           }
           if (symbol != 0) item.setIcon(symbol)
           item.isEnabled = !entry.optBoolean("disabled")
-          if (entry.has("state")) {
+          if (context != null && entry.optBoolean("destructive")) {
+            destructive[item] = caption
+            styleDestructive(item, caption, context)
+          }
+          if (entry.has("state") && !mixed) {
             item.isCheckable = true
             item.isChecked = entry.optString("state") == "on"
           }
@@ -112,7 +214,7 @@ internal class MaterialMenuSession(
         }
       }
     }
-    if (single) menu.setGroupCheckable(1, true, true)
+    if (single) menu.setGroupCheckable(level.group, true, true)
   }
 }
 
@@ -130,7 +232,7 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
     },
     { id, request -> onMenuDeferred(mapOf("id" to id, "request" to request)) }
   )
-  private val contextActions = OnCreateContextMenuListener { target, _, _ -> menu.populate(target) }
+  private val contextActions = OnCreateContextMenuListener { target, _, _ -> menu.populate(target, context = context) }
   private val edit get() = mode == "edit"
   private val command get() = mode == "command"
   var mode = "context"
@@ -138,6 +240,7 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
       if (field == value) return
       menu.close()
       field = value
+      if (!edit) unbindEditor()
       // TextView asks its ancestors for a context menu before it attempts
       // native word selection. An edit trigger must let that request pass.
       setOnCreateContextMenuListener(if (edit || command) null else contextActions)
@@ -146,6 +249,16 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
       isLongClickable = !command
     }
   var menuOpen = false
+  var colorScheme: String? = null
+  private var displayedDark: Boolean? = null
+  internal fun commandTheme(): Context {
+    val base = appContext.currentActivity ?: context
+    return when (colorScheme) {
+      "dark" -> base.materialTheme(true)
+      "light" -> base.materialTheme(false)
+      else -> base.materialTheme()
+    }
+  }
 
   // React owns the open request. Wait for Yoga to position the anchor before
   // measuring the popup, including for a menu that starts out open.
@@ -153,8 +266,15 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
     if (!command) return
     if (!menuOpen || !hasActions()) {
       menu.close()
-    } else if (isAttachedToWindow && width > 0 && height > 0 && !menu.showing) {
-      val theme = (appContext.currentActivity ?: context).materialTheme()
+    } else if (isAttachedToWindow && width > 0 && height > 0) {
+      val theme = commandTheme()
+      val dark = !MaterialColors.isColorLight(MaterialColors.getColor(theme, M.attr.colorSurface, Color.WHITE))
+      val changed = displayedDark != dark
+      displayedDark = dark
+      if (menu.showing) {
+        if (changed) menu.retheme(theme)
+        return
+      }
       menu.show(this, false, theme) {
         menuOpen = false
         onMenuDismiss(emptyMap())
@@ -200,7 +320,7 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
       (editor?.text as? Spannable)?.let { Selection.selectAll(it) }
       target.clear()
       if (selectedText != null) target.add(Menu.NONE, android.R.id.copy, 0, android.R.string.copy)
-      menu.populate(target)
+      menu.populate(target, context = context)
       return true
     }
     override fun onPrepareActionMode(mode: ActionMode, target: Menu) = false
@@ -275,11 +395,26 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
     updateCommand()
   }
 
+  private var wasSelectable = false
+  private var originalCallback: ActionMode.Callback? = null
+  private fun unbindEditor() {
+    val field = editor ?: return
+    active?.finish()
+    if (field.customSelectionActionModeCallback === callback) {
+      field.customSelectionActionModeCallback = originalCallback
+    }
+    if (!wasSelectable) field.setTextIsSelectable(false)
+    editor = null
+    originalCallback = null
+  }
+
   private fun bindEditor() {
     val target = if (edit && selectedText != null) selectionTarget(this) else null
     if (target !== editor) {
-      editor?.customSelectionActionModeCallback = null
+      unbindEditor()
       editor = target
+      wasSelectable = target?.isTextSelectable == true
+      originalCallback = target?.customSelectionActionModeCallback
     }
     target?.apply {
       if (!isTextSelectable) setTextIsSelectable(true)
@@ -289,6 +424,7 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
 
   override fun onDetachedFromWindow() {
     childTap = false
+    unbindEditor()
     active?.finish()
     menu.close()
     super.onDetachedFromWindow()

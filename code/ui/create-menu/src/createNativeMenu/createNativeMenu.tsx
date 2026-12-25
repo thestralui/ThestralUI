@@ -760,6 +760,9 @@ export const createNativeMenu = (
       open,
       defaultOpen,
       dir: direction,
+      ...(isAndroid && getNativeMenuAdapter()?.name === 'zeego' && {
+        style: { direction },
+      }),
       ...(colorScheme && { colorScheme, themeVariant: colorScheme }),
       onOpenChange: onOpenChange ? handleOpenChange : undefined,
     }

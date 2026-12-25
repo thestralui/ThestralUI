@@ -183,3 +183,64 @@ test('the native menu measures the slot in the inherited direction and bounds th
     expect(trigger.props.style.width).toBe(android ? width : undefined)
   }
 })
+
+test('command menus keep inline sections, mixed and destructive actions and the app palette across updates', async () => {
+  const controls = getNativeCapabilities().modules.ThestralMaterialControls
+  if (android) {
+    const old = controls.commandMenus
+    controls.commandMenus = true
+    onTestFinished(() => {
+      controls.commandMenus = old
+    })
+  }
+  const Host = platformMenuView(ExpoMenu)
+  const close = vi.fn()
+  const actions: ExpoMenuViewProps['actions'] = [
+    {
+      id: 'stations',
+      title: 'Stops',
+      displayInline: true,
+      subactions: [
+        { id: 'all', title: 'All stops', state: 'mixed' },
+        {
+          id: 'remove',
+          title: 'Remove',
+          attributes: { destructive: true, disabled: true },
+        },
+      ],
+    },
+  ]
+  const render = (colorScheme?: 'light' | 'dark') => (
+    <Host open actions={actions} colorScheme={colorScheme} dir="rtl" onCloseMenu={close}>
+      <View />
+    </Host>
+  )
+  let tree!: ReactTestRenderer
+  onTestFinished(async () => {
+    await act(async () => tree.unmount())
+  })
+  await act(async () => {
+    tree = create(render('dark'))
+  })
+  const host = () => tree.root.findByProps({ mode: 'command' })
+  const first = host()
+  for (const appearance of ['dark', 'light', undefined] as const) {
+    await act(async () => tree.update(render(appearance)))
+    expect(host()).toBe(first)
+    expect(first.props.colorScheme).toBe(appearance)
+    expect(first.props.menuOpen).toBe(true)
+    expect(first.props.style.direction).toBe('rtl')
+    const wire = first.props.menuItems
+    expect(android ? JSON.parse(wire) : wire).toMatchObject([
+      {
+        type: 'section',
+        title: 'Stops',
+        items: [
+          { id: 'all', state: 'mixed' },
+          { id: 'remove', disabled: true, destructive: true },
+        ],
+      },
+    ])
+  }
+  expect(close).not.toHaveBeenCalled()
+})

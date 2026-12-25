@@ -113,3 +113,43 @@ test('auto-height Material titles accept wrapped and re-expanded sizes at the sa
     })
   }
 })
+
+test.each(['press', 'longPress'] as const)(
+  'closing a %s menu retires its commands and nested loaders',
+  async (menuTrigger) => {
+    const command = vi.fn()
+    const load = vi.fn(() => [])
+    const app = render(
+      <ThestralUIProvider config={config}>
+        <GlassButton
+          title="Places"
+          menuTrigger={menuTrigger}
+          menu={[
+            { id: 'a', type: 'deferred', load },
+            {
+              id: 'sub',
+              type: 'submenu',
+              title: 'Places',
+              items: [{ type: 'deferred', id: 'b', load }],
+            },
+            { id: 'go', title: 'Go', onPress: command },
+          ]}
+        />
+      </ThestralUIProvider>
+    )
+    const host = app.UNSAFE_root.findByType(action)
+    const [first, sub, go] = JSON.parse(host.props.menuItems)
+    expect(host.props.configuration.longPress).toBe(menuTrigger === 'longPress')
+    expect(first.type).toBe('deferred')
+    expect(sub.items[0].id).toBe(sub.id + '/b')
+    act(() => host.props.onMenuDisplay({ nativeEvent: first }))
+    expect(load).not.toHaveBeenCalled()
+    act(() => host.props.onMenuDismiss())
+    act(() => host.props.onMenuAction({ nativeEvent: go }))
+    await act(async () =>
+      host.props.onMenuDeferred({ nativeEvent: { ...sub.items[0], request: 'late' } })
+    )
+    expect(command).not.toHaveBeenCalled()
+    expect(load).not.toHaveBeenCalled()
+  }
+)

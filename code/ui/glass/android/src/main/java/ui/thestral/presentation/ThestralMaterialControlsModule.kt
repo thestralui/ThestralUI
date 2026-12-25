@@ -218,6 +218,7 @@ class ThestralMaterialControlsModule : Module() {
     }
     View(MaterialInteractionView::class) {
       Events("onMenuAction", "onMenuDisplay", "onMenuDeferred", "onMenuRequest", "onMenuDismiss")
+      Prop("colorScheme") { view: MaterialInteractionView, scheme: String? -> view.colorScheme = scheme }
       Prop("mode") { view: MaterialInteractionView, mode: String -> view.mode = mode }
       Prop("menuOpen") { view: MaterialInteractionView, open: Boolean -> view.menuOpen = open }
       Prop("selectedText") { view: MaterialInteractionView, text: String? -> view.selectedText = text }

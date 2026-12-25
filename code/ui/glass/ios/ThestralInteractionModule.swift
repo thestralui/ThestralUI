@@ -9,6 +9,7 @@ public final class ThestralInteractionModule: Module {
       Events("onMenuDisplay", "onCommit", "onMenuAction", "onMenuDeferred", "onMenuRequest", "onMenuDismiss")
       Prop("menuOpen") { (view, open: Bool) in view.menuOpen = open }
       Prop("menuLongPress") { (view, longPress: Bool) in view.menuLongPress = longPress }
+      Prop("colorScheme") { (view, scheme: String?) in view.applyColorScheme(scheme) }
       Prop("mode") { (view, mode: String?) in view.mode = mode }
       Prop("hasPreview") { (view, hasPreview: Bool) in view.hasPreview = hasPreview }
       Prop("canCommit") { (view, canCommit: Bool) in view.canCommit = canCommit }
@@ -26,6 +27,10 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
   let onMenuAction = EventDispatcher()
   let onMenuDeferred = EventDispatcher()
   let menu = NativeMenu()
+  func applyColorScheme(_ scheme: String?) {
+    overrideUserInterfaceStyle = scheme == "dark" ? .dark : scheme == "light" ? .light : .unspecified
+  }
+
   var hasPreview = false
   var canCommit = false
   var selectedText: String?
