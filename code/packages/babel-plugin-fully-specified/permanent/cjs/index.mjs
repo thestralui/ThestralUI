@@ -14,8 +14,7 @@ var __export = (target, all) => {
   __copyProps = (to, from, except, desc) => {
     if ((from && typeof from === 'object') || typeof from === 'function')
       for (let key of __getOwnPropNames(from))
-        !__hasOwnProp.call(to, key) &&
-          key !== except &&
+        if (!__hasOwnProp.call(to, key) && key !== except)
           __defProp(to, key, {
             get: () => from[key],
             enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable,
@@ -76,7 +75,7 @@ function FullySpecified(api, rawOptions = {}) {
             options,
           }
         )
-      fullySpecifiedModuleSpecifier && (node.source.value = fullySpecifiedModuleSpecifier)
+      if (fullySpecifiedModuleSpecifier) node.source.value = fullySpecifiedModuleSpecifier
     },
     exportDeclarationVisitor = (path, state) => {
       const filePath = state.file.opts.filename
@@ -93,7 +92,7 @@ function FullySpecified(api, rawOptions = {}) {
             options,
           }
         )
-      fullySpecifiedModuleSpecifier && (source.value = fullySpecifiedModuleSpecifier)
+      if (fullySpecifiedModuleSpecifier) source.value = fullySpecifiedModuleSpecifier
     }
   return {
     name: 'babel-plugin-fully-specified',
@@ -116,8 +115,8 @@ function FullySpecified(api, rawOptions = {}) {
               options,
             }
           )
-        fullySpecifiedModuleSpecifier &&
-          (firstArgOfImportCall.value = fullySpecifiedModuleSpecifier)
+        if (fullySpecifiedModuleSpecifier)
+          firstArgOfImportCall.value = fullySpecifiedModuleSpecifier
       },
       MemberExpression: (path) => {
         if (!options.convertProcessEnvToImportMetaEnv) return
@@ -203,14 +202,16 @@ function evaluateTargetModule({
         return moduleSpecifier + esExtensionDefault
     if (currentModuleExtension && !esExtensions.includes(currentModuleExtension))
       return !1
-    isDirectory &&
+    if (
+      isDirectory &&
       !(0, import_node_fs.existsSync)(
         (0, import_node_path.resolve)(
           filenameDirectory,
           currentModuleExtension ? moduleSpecifier : moduleSpecifier + esExtensionDefault
         )
-      ) &&
-      (moduleSpecifier = `${moduleSpecifier}/index`)
+      )
+    )
+      moduleSpecifier = `${moduleSpecifier}/index`
   } else
     return (
       esExtensions.includes(filenameExtension), moduleSpecifier + esExtensionDefault

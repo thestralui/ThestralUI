@@ -12,8 +12,7 @@ var __export = (target, all) => {
   __copyProps = (to, from, except, desc) => {
     if ((from && typeof from === 'object') || typeof from === 'function')
       for (let key of __getOwnPropNames(from))
-        !__hasOwnProp.call(to, key) &&
-          key !== except &&
+        if (!__hasOwnProp.call(to, key) && key !== except)
           __defProp(to, key, {
             get: () => from[key],
             enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable,
@@ -68,16 +67,16 @@ function fullySpecifyCommonJS(api, options) {
                       'index' + jsExtension
                     )
                     if ((0, import_node_fs.existsSync)(indexPath)) {
-                      ;(newModuleSpecifier.endsWith('/') || (newModuleSpecifier += '/'),
-                        (newModuleSpecifier += 'index' + cjsExtension),
-                        (arg.value = newModuleSpecifier))
+                      if (!newModuleSpecifier.endsWith('/')) newModuleSpecifier += '/'
+                      newModuleSpecifier += 'index' + cjsExtension
+                      arg.value = newModuleSpecifier
                       return
                     }
                   }
                   const filePathWithJs = resolvedPath + jsExtension
                   if ((0, import_node_fs.existsSync)(filePathWithJs)) {
-                    ;((newModuleSpecifier += cjsExtension),
-                      (arg.value = newModuleSpecifier))
+                    newModuleSpecifier += cjsExtension
+                    arg.value = newModuleSpecifier
                     return
                   }
                 }
