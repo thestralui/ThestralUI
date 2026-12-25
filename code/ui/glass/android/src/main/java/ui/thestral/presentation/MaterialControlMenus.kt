@@ -57,7 +57,6 @@ internal class MaterialMenuSession(
     val popupMenu = PopupMenu(theme, anchor)
     popup = popupMenu
     populate(popupMenu.menu, single)
-    popupMenu.setForceShowIcon(true)
     popupMenu.setOnDismissListener {
       if (popup === popupMenu) {
         popup = null
