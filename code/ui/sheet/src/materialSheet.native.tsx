@@ -1,6 +1,7 @@
 import { controlHost, nativeControlView } from '@thestralui/native'
 import { PortalProvider } from '@thestralui/portal'
 import {
+  View,
   getNativeCapabilities,
   resolveControl,
   nativeControlFailure,
@@ -190,6 +191,9 @@ export function MaterialSheet({
       nativeDismissal.current = null
     }
   }, [open, frameState, notifyDismiss])
+  const mixedFit =
+    snapPoints.length > 1 && snapPoints.some((point) => point.type === 'fit')
+  const [naturalHeight, setNaturalHeight] = useState<number>()
   const detents = useMemo(() => {
     if (snapPoints.length === 1 && snapPoints[0].type === 'fit')
       return 'fitToContents' as const
@@ -203,7 +207,9 @@ export function MaterialSheet({
           ? point.value / 100
           : point.type === 'height'
             ? point.value / Math.max(1, dialogHeight)
-            : 1
+            : naturalHeight === undefined
+              ? 1
+              : (naturalHeight + dragHandleHeight) / Math.max(1, dialogHeight)
       const value = Math.min(1, Math.max(0.01, fraction))
       if (index === position || !stops.has(value)) stops.set(value, index)
     })
@@ -227,7 +233,7 @@ export function MaterialSheet({
       sorted.splice(1, 1)
     }
     return sorted
-  }, [snapPoints, dialogHeight, position])
+  }, [snapPoints, dialogHeight, position, naturalHeight, dragHandleHeight])
   const fit = detents === 'fitToContents'
   // A fractional detent positions a window over the maximum Yoga frame. Bound
   // React content to the current detent, including the native grabber and bars,
@@ -367,7 +373,18 @@ export function MaterialSheet({
           }
           style={{ position: 'absolute', width: 0, height: 0 }}
         />
-        <PortalProvider rootHostName={`sheet-${portalId}`}>{children}</PortalProvider>
+        <PortalProvider rootHostName={`sheet-${portalId}`}>
+          {mixedFit ? (
+            <View
+              flexShrink={0}
+              onLayout={(event) => setNaturalHeight(event.nativeEvent.layout.height)}
+            >
+              {children}
+            </View>
+          ) : (
+            children
+          )}
+        </PortalProvider>
       </SheetFrame>
     </Host>
   )

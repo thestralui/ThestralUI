@@ -50,3 +50,16 @@ test('fit detents shrink to the available keyboard viewport', async () => {
     240
   )
 })
+test('mixed fit detents use the natural height of the content', async () => {
+  await open(true)
+  const probe = tree.root.find(
+    (n) =>
+      typeof n.type === 'string' &&
+      n.props.onLayout &&
+      n.findAllByProps({ testID: 'body' }).length > 0
+  )
+  await act(async () =>
+    probe.props.onLayout({ nativeEvent: { layout: { width: 390, height: 240 } } })
+  )
+  expect(tree.root.findByType(Host).props.detents).toEqual([0.3, 0.75])
+})
