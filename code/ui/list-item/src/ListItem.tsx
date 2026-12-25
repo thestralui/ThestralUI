@@ -227,6 +227,21 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   } = listItemProps
   const { noTextWrap, textProps, ...textStyleProps } = wrappedTextProps
   const host: GetProps<typeof ListItemFrame> = frameProps
+  // Native accessibility groups the descendants of an accessible row.
+  // Put the checkbox on the label when an accessory needs its own focus
+  // target. A passive value should not disable or dim the surrounding row.
+  const readOnly =
+    !host.onPress &&
+    !host.onClick &&
+    !host.onLongPress &&
+    !host.onAccessibilityTap &&
+    !host.onAccessibilityAction &&
+    !host.asChild
+  const separateChoice =
+    process.env.THESTRALUI_TARGET === 'native' &&
+    checked !== undefined &&
+    host.accessible !== false &&
+    (readOnly || !!icon || !!iconAfter)
   const choiceFrame = useChoiceFrame(
     checked !== undefined,
     host,
@@ -316,8 +331,37 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     title != null ||
     subTitle != null ||
     labelChoice ||
+    separateChoice ||
     Children.toArray(children).some(isValidElement) ? (
-      <YStack flexGrow={1} flexShrink={1} minWidth={0}>
+      <YStack
+        flexGrow={1}
+        flexShrink={1}
+        minWidth={0}
+        {...(separateChoice && {
+          accessible: true,
+          role: host.role ?? (host.accessibilityRole ? undefined : ('checkbox' as const)),
+          accessibilityRole: host.accessibilityRole,
+          accessibilityLabel: host.accessibilityLabel ?? host['aria-label'],
+          accessibilityLabelledBy:
+            host.accessibilityLabelledBy ?? host['aria-labelledby'],
+          accessibilityHint: host.accessibilityHint,
+          accessibilityState: {
+            ...host.accessibilityState,
+            checked,
+            disabled:
+              readOnly ||
+              !!host.disabled ||
+              !!host.accessibilityState?.disabled ||
+              host['aria-disabled'] === true,
+          },
+          accessibilityActions: host.accessibilityActions,
+          onAccessibilityAction: host.onAccessibilityAction,
+          onAccessibilityTap: host.onAccessibilityTap,
+          onPress: host.onPress,
+          onLongPress: host.onLongPress,
+          onClick: host.onClick,
+        })}
+      >
         {wrapChildrenInText(Title, { children: title, textProps }, titleStyle)}
         {wrapChildrenInText(Subtitle, { children: subTitle, textProps }, textStyleProps)}
         {wrappedChildren}
@@ -399,11 +443,16 @@ export function useListItem<Props extends ListItemBehaviorProps>(
         (host.onPress || host.onLongPress) && {
           role: 'button',
         }),
-      ...(checked !== undefined && {
-        ...(!host.role && !host.accessibilityRole && { role: 'checkbox' as const }),
-        'aria-checked': checked,
-        accessibilityState: { ...host.accessibilityState, checked },
+      ...(separateChoice && {
+        accessible: false,
+        importantForAccessibility: 'no' as const,
       }),
+      ...(checked !== undefined &&
+        !separateChoice && {
+          ...(!host.role && !host.accessibilityRole && { role: 'checkbox' as const }),
+          'aria-checked': checked,
+          accessibilityState: { ...host.accessibilityState, checked },
+        }),
       ...(webAction && {
         ...(checked === undefined &&
           !host.role &&
