@@ -55,3 +55,31 @@ test('the implicit spacer uses the configured default without token 4', () => {
   )
   expect(view.getByTestId('gap').props.style).toMatchObject({ width: 17, height: 17 })
 })
+
+test('an implicit gap uses a positive relative token on a custom scale', () => {
+  const base = getDefaultThestralUIConfig('native')
+  const own = createThestralUI({
+    ...base,
+    tokens: { ...base.tokens, space: { overlap: '-0.5rem', zero: 0, gutter: '0.75rem' } },
+  })
+  const explicit: Record<string, unknown> = { size: 'space.gutter' }
+  const negative: Record<string, unknown> = { size: 'space.overlap' }
+  const view = render(
+    <ThestralUIProvider config={own}>
+      <Spacer testID="implicit" />
+      <Spacer testID="explicit" {...explicit} />
+      <Spacer testID="negative" {...negative} />
+    </ThestralUIProvider>
+  )
+  expect(view.getByTestId('explicit').props.style).toMatchObject({
+    width: 12,
+    height: 12,
+  })
+  expect.soft(view.getByTestId('implicit').props.style).toMatchObject({
+    width: 12,
+    height: 12,
+  })
+  expect
+    .soft(view.getByTestId('negative').props.style)
+    .toMatchObject({ width: 0, height: 0 })
+})

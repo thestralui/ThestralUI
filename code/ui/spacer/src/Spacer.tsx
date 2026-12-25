@@ -20,7 +20,7 @@ const getSpacerSize = styled.dynamic<SpaceTokens | number | boolean>((size, env)
         ? (env.tokens.space.true ??
           env.tokens.space['4'] ??
           Object.values(env.tokens.space).find(
-            (token) => Number(getVariableValue(token)) > 0
+            (token) => Number.parseFloat(getVariableValue(token)) > 0
           ))
         : (env.tokens.space[String(size).replace(/^\$?(?:space\.)?/, '')] ??
           (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:%|px|rem|em|[dls]?v[hw]|cq[whib])$|^(?:calc|clamp)\(/.test(
@@ -29,7 +29,14 @@ const getSpacerSize = styled.dynamic<SpaceTokens | number | boolean>((size, env)
             ? size
             : undefined))
   const length = getVariableValue(sizePx)
-  const dimension = typeof length === 'number' && length < 0 ? 0 : sizePx
+  // Relative tokens keep their unit until the platform resolves the
+  // length. Preserve that unit for positive gaps, but never emit a
+  // negative width or height for overlap tokens.
+  const negative =
+    typeof length === 'number'
+      ? length < 0
+      : typeof length === 'string' && length[0] === '-'
+  const dimension = negative ? 0 : sizePx
   return {
     width: dimension,
     height: dimension,
