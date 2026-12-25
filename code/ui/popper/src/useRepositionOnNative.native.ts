@@ -42,12 +42,17 @@ export const useRepositionOnNative = (
       hideSubscription.remove()
       frameSubscription.remove()
     }
-  }, [])
+  }, [update])
 
   useIsomorphicLayoutEffect(() => {
     if (passThrough) return
     update()
-  }, [passThrough, dimensions, keyboardOpen])
+  }, [passThrough, dimensions, keyboardOpen, update])
+}
+
+// Read the current host at measurement time, including after portal reparenting.
+function getOverlayRoot(root: ReturnType<typeof useConfiguration>['nativeOverlayRoot']) {
+  return root?.current
 }
 
 // Floating UI measures anchors in window coordinates. A native dialog
@@ -80,7 +85,7 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
     const measure: Middleware = {
       name: 'overlayFrame',
       async fn({ middlewareData }) {
-        const root = nativeOverlayRoot?.current
+        const root = getOverlayRoot(nativeOverlayRoot)
         if (!root || middlewareData.overlayFrame) return {}
         const frame = await new Promise<Rect>((resolve) => {
           root.measureInWindow((x, y, width, height) => {
@@ -107,12 +112,12 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
           }
         ).parentElement
         if (!parent?.measureInWindow) return {}
-        return new Promise<{ x: number; y: number }>((resolve) =>
+        return new Promise<{ x: number; y: number }>((resolve) => {
           parent.measureInWindow!((left, top) => {
             const status = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0
             resolve({ x: x - left, y: y - top - status })
           })
-        )
+        })
       },
     }
     const bounded = (props.middleware ?? [])
@@ -152,6 +157,7 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
     return [{ ...measure, options: insets }, ...bounded, local, measurement]
   }, [props.middleware, nativeOverlayRoot, opening, insets])
   const result = useBaseFloating({ ...props, middleware })
+  const { update } = result
   const reference = result.elements.reference
   React.useEffect(() => {
     if (!props.open || !reference || !('measureInWindow' in reference)) return
@@ -170,7 +176,7 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
       anchor.measureInWindow((x, y, width, height) => {
         if (disposed) return
         const position = [x, y, width, height].join(',')
-        if (last !== undefined && last !== position) result.update()
+        if (last !== undefined && last !== position) update()
         last = position
         frame = requestAnimationFrame(sample)
       })
@@ -180,7 +186,7 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
       disposed = true
       cancelAnimationFrame(frame)
     }
-  }, [props.open, reference, result.update])
+  }, [props.open, reference, update])
   const measurement = result.middlewareData.measurement
   const isPositioned =
     measurement?.opening === opening &&
@@ -188,8 +194,8 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
     measurement.floating === result.elements.floating
   // An older, slower measurement can resolve after the new result.
   useIsomorphicLayoutEffect(() => {
-    if (props.open && measurement && !isPositioned) result.update()
-  }, [props.open, measurement, isPositioned, result.update])
+    if (props.open && measurement && !isPositioned) update()
+  }, [props.open, measurement, isPositioned, update])
   return { ...result, isPositioned }
 }
 

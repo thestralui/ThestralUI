@@ -2,7 +2,7 @@ import { detectOverflow } from '@thestralui/floating'
 import { getSafeArea } from '@thestralui/native'
 import type { Middleware } from '@thestralui/floating'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
 import { FloatingOverrideContext, type UseFloatingProps } from '@thestralui/floating'
 import { Popper, PopperContent, setupPopper, type PopperProps } from '@thestralui/popper'
 import { useDirection } from '@thestralui/use-direction'
@@ -34,10 +34,8 @@ const elements = {
   },
 }
 const refs = { floating: { current: null }, setFloating: vi.fn() }
-let direction: string
 function Read() {
-  direction = useDirection()
-  return null
+  return <View testID="reader" accessibilityLabel={useDirection()} />
 }
 async function show(props: PopperProps = {}) {
   const scene = (
@@ -80,7 +78,9 @@ afterEach(async () => {
 test('app RTL applies to grouped controls, logical floating placement and the physical position frame', async () => {
   device.isRTL = true
   await show()
-  expect(direction).toBe('rtl')
+  expect(tree!.root.findByProps({ testID: 'reader' }).props.accessibilityLabel).toBe(
+    'rtl'
+  )
   expect(options.placement).toBe('bottom-end')
   expect(Object.assign({}, ...[frame().style].flat(Infinity)).direction).toBe('ltr')
   await show({ disableRTL: true })
