@@ -138,7 +138,12 @@ const RadioGroupComponent = createStyledHOC(
     return (
       <RadioGroupContext.Provider value={providerValue}>
         <RovingFocusGroup {...rovingFocusGroupAttrs} dir={props.dir}>
-          <RadioGroupFrame {...frameAttrs} ref={ref} {...rest} />
+          <RadioGroupFrame
+            orientation={orientation}
+            {...frameAttrs}
+            ref={ref}
+            {...rest}
+          />
         </RovingFocusGroup>
       </RadioGroupContext.Provider>
     )

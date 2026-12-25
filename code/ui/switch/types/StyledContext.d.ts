@@ -2,6 +2,7 @@ export declare const SwitchStyledContext: import("@thestralui/core").StyledConte
     active?: boolean;
     disabled?: boolean;
     frameWidth?: number;
+    rtl?: boolean;
     size?: string | number | boolean;
-}, "active" | "disabled" | "frameWidth" | "size">;
+}, "active" | "disabled" | "frameWidth" | "rtl" | "size">;
 //# sourceMappingURL=StyledContext.d.ts.map

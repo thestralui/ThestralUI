@@ -8,7 +8,12 @@ export function renderPlatformRadio(
   _indicatorName: string
 ) {
   return (
-    <LabelFrame display="inline-flex" className="t_press_target">
+    <LabelFrame
+      display="inline-flex"
+      minWidth={24}
+      minHeight={24}
+      className="t_press_target"
+    >
       {bubbleInput}
     </LabelFrame>
   )

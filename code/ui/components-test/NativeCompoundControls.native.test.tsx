@@ -670,3 +670,53 @@ test('unsupported native interactions warn and preserve the authored React contr
     expect(warn).toHaveBeenCalledWith(expect.stringContaining(component + ' native'))
   }
 })
+
+test.each(['horizontal', 'vertical'] as const)(
+  'platform radio controls follow the %s group axis',
+  async (orientation) => {
+    const root = await mount(
+      <RadioGroup native orientation={orientation} testID="axis">
+        <RadioGroup.Item value="one" />
+        <RadioGroup.Item value="two" />
+      </RadioGroup>
+    )
+    const frame = root.find(
+      (node) => typeof node.type === 'string' && node.props.testID === 'axis'
+    )
+    const style = Object.assign({}, ...[frame.props.style].flat(Infinity))
+    expect(style.flexDirection).toBe(orientation === 'horizontal' ? 'row' : 'column')
+    const controls = frame.findAllByType(input as never)
+    expect(controls).toHaveLength(2)
+    if (!android && orientation === 'horizontal') {
+      for (const control of controls) {
+        expect(Object.assign({}, ...[control.props.style].flat(Infinity))).toMatchObject({
+          flex: 1,
+          minWidth: 44,
+        })
+      }
+    }
+  }
+)
+
+test('native checkbox updates enabled state without replacing the checked value', async () => {
+  const change = vi.fn()
+  const checkbox = (disabled: boolean) => (
+    <Checkbox
+      native
+      checked
+      disabled={disabled}
+      aria-label="Save"
+      onCheckedChange={change}
+    />
+  )
+  const root = await mount(checkbox(true))
+  const control = root.findByType(input as never)
+  const uncheck = () => control.props.onInputChange({ nativeEvent: { value: 'false' } })
+  expect(control.props.configuration).toMatchObject({ disabled: true, value: 'true' })
+  await act(async () => uncheck())
+  expect(change).not.toHaveBeenCalled()
+  await act(async () => tree!.update(scene(checkbox(false))))
+  expect(control.props.configuration).toMatchObject({ disabled: false, value: 'true' })
+  await act(async () => uncheck())
+  expect(change).toHaveBeenCalledExactlyOnceWith(false)
+})

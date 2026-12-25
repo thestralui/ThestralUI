@@ -8,7 +8,7 @@ import type { RadioGroupItemProps } from './RadioGroup'
 
 export function renderPlatformRadio(
   props: RadioGroupItemProps,
-  { frameAttrs, checked }: ReturnType<typeof useRadioGroupItem>,
+  { frameAttrs, checked, orientation }: ReturnType<typeof useRadioGroupItem>,
   indicatorName: string
 ) {
   const { children, activeStyle, activeTheme, value } = props
@@ -32,13 +32,19 @@ export function renderPlatformRadio(
     return null
   }
   const label = props['aria-label'] ?? props.accessibilityLabel ?? value
+  const android = getNativeCapabilities().platform === 'android'
   return (
     <ControlInput
       component="RadioGroup"
       ref={frameAttrs.ref}
       testID={props.testID}
       onLayout={props.onLayout}
-      label={getNativeCapabilities().platform === 'android' ? '' : label}
+      label={android ? '' : label}
+      // The inline iOS control normally stretches across a column. In a
+      // horizontal group, share the main axis between the labels instead.
+      style={
+        !android && orientation === 'horizontal' ? { flex: 1, minWidth: 44 } : undefined
+      }
       accessibilityLabel={label}
       value={checked}
       disabled={frameAttrs.disabled}
