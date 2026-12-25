@@ -1,7 +1,9 @@
 package ui.thestral.presentation
 
 import android.app.Activity
+import android.os.SystemClock
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -312,14 +314,27 @@ class MaterialMessagesTest {
             cancel = "Keep"
           }, result)
         }
-        awaitWindowFrame(scenario)
-        scenario.onActivity { activity ->
-          val decor = focusedMaterialWindow(activity.window.decorView)
-          val choices = decor.allViews.filterIsInstance<TextView>()
-            .filter { it.isShown && it.isClickable }.associateBy { it.text.toString() }
-          assertTrue(choices.keys.containsAll(listOf("Replace", "Keep")))
-          assertTrue(requireNotNull(choices[label]).performClick())
+        // Layout of the underlying Activity does not imply the separate
+        // dialog has focus yet. Wait for its two actions in the active tree.
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val deadline = SystemClock.uptimeMillis() + 5000
+        var choices = emptyMap<String, AccessibilityNodeInfo>()
+        val labels = listOf("Replace", "Keep")
+        while (SystemClock.uptimeMillis() < deadline) {
+          val root = automation.rootInActiveWindow
+          if (root != null) {
+            choices = labels.mapNotNull { name ->
+              root.findAccessibilityNodeInfosByText(name).firstOrNull {
+                it.text?.toString()?.equals(name, ignoreCase = true) == true &&
+                  it.isVisibleToUser && it.isClickable && it.isEnabled
+              }?.let { name to it }
+            }.toMap()
+            if (choices.keys.containsAll(labels)) break
+          }
+          awaitWindowFrame(scenario)
         }
+        assertEquals("Visible, enabled dialog choices", labels.toSet(), choices.keys)
+        assertTrue(choices.getValue(label).performAction(AccessibilityNodeInfo.ACTION_CLICK))
         result.awaitDismissal()
         assertEquals(listOf(token), result.events)
       }

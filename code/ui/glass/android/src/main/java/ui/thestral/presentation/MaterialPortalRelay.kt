@@ -64,7 +64,9 @@ class PortalRelayView(context: Context) : ReactViewGroup(context) {
 
   internal fun unmount(view: View) {
     owned.remove(view)
-    if (waitingFocus?.get()?.let { it === view || view in it.ancestors } == true) waitingFocus = null
+    waitingFocus?.get()?.let { focused ->
+      if (focused === view || focused.ancestors.any { it === view }) waitingFocus = null
+    }
     (view.parent as? ViewGroup)?.removeView(view)
   }
 
@@ -80,7 +82,7 @@ class PortalRelayView(context: Context) : ReactViewGroup(context) {
       if (host == null || host === child || host.ancestors.any { it === child }) continue
       host.addView(child, index)
       val focused = waitingFocus?.get() ?: continue
-      if (focused !== child && child !in focused.ancestors) continue
+      if (focused !== child && focused.ancestors.none { it === child }) continue
       waitingFocus = null
       if (host.rootView.findFocus() !is EditText) focused.requestFocus()
       if (focused is EditText && selectionStart >= 0 && selectionEnd >= 0) {
