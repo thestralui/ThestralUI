@@ -57,14 +57,21 @@ describe('grammar-era style keys: runtime tables and public types agree', () => 
   })
 
   test('the public types carry the same keys', () => {
-    // pick fails to compile when a required key is absent from the style type.
-    type _stackPin = Pick<StackStyleBase, (typeof sharedAdditions)[number]>
-    type _textPin = Pick<
-      TextStylePropsBase,
-      (typeof sharedAdditions)[number] | (typeof textAdditions)[number]
-    >
-    type _allStackCss = Pick<PublicStackProps, keyof UnprefixedCSSProperties>
-    type _allTextCss = Pick<PublicTextProps, keyof UnprefixedCSSProperties>
+    expectTypeOf<
+      Exclude<(typeof sharedAdditions)[number], keyof StackStyleBase>
+    >().toEqualTypeOf<never>()
+    expectTypeOf<
+      Exclude<
+        (typeof sharedAdditions)[number] | (typeof textAdditions)[number],
+        keyof TextStylePropsBase
+      >
+    >().toEqualTypeOf<never>()
+    expectTypeOf<
+      Exclude<keyof UnprefixedCSSProperties, keyof PublicStackProps>
+    >().toEqualTypeOf<never>()
+    expectTypeOf<
+      Exclude<keyof UnprefixedCSSProperties, keyof PublicTextProps>
+    >().toEqualTypeOf<never>()
     expectTypeOf<
       Exclude<keyof UnprefixedCSSProperties, keyof typeof stylePropsAll>
     >().toEqualTypeOf<never>()
