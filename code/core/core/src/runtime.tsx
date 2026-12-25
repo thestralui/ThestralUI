@@ -79,9 +79,10 @@ export const ThestralUIProvider = (props: ThestralUIProviderProps) => {
 
 // automate using the react native media driver
 export const createThestralUI: typeof createThestralUIWebType = (conf) => {
-  if (conf.media) {
-    conf.media = setupMedia(conf.media)
-  }
+  // Native reduced-motion queries use the media driver even when the app
+  // has not configured any responsive breakpoints.
+  if (process.env.THESTRALUI_TARGET === 'native' || conf.media)
+    setupMedia(conf.media ?? {})
   return createThestralUIWeb(conf)
 }
 
