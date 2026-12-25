@@ -240,6 +240,18 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
     accessibilityState,
     passThrough: rest.passThrough,
   })
+  const selected = accessibilityState?.selected ?? pressed === true
+  // A selected UIKit glass button can request inverse title ink while the
+  // transparent material still shows a light page. Supply a matched pair
+  // when the caller has left both colors to the theme.
+  const selectedPalette =
+    !isAndroid &&
+    selected &&
+    title &&
+    !buttonVariant &&
+    !materialAppearance &&
+    tint == null &&
+    foregroundColor == null
   delete rest.highlightedTint
   delete rest.size
   delete rest.typographyRole
@@ -271,11 +283,13 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
       materialAppearance={materialAppearance}
       prominent={prominent}
       filled={filled}
-      materialColor={tint}
+      materialColor={selectedPalette ? 'background-press' : tint}
       labelColor={
         !enabled && disabledForegroundColor != null
           ? disabledForegroundColor
-          : foregroundColor
+          : selectedPalette
+            ? 'color'
+            : foregroundColor
       }
       menu={menu}
       menuTrigger={menuTrigger}
@@ -288,7 +302,7 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
       controlFocusable={props.tabIndex !== -1}
       controlID={testID}
       controlHint={accessibilityHint}
-      controlSelected={accessibilityState?.selected ?? pressed === true}
+      controlSelected={selected}
       controlExpanded={expanded ?? accessibilityState?.expanded}
       controlDisabled={!enabled}
     />

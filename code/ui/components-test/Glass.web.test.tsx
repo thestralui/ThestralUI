@@ -191,10 +191,10 @@ test('a browser with single-filter support still frosts the backdrop', () => {
 })
 
 test.each([
-  ['regular', 'blur(24px)', 'rgba(255,255,255,0.6)'],
+  ['regular', 'blur(24px)', 'rgba(0,0,0,0.6)'],
   ['clear', 'blur(8px)', 'rgba(255,255,255,0.25)'],
 ] as const)(
-  '%s has a translucent white fill over an unamplified backdrop',
+  '%s preserves dark theme foreground contrast over an unamplified backdrop',
   (glassStyle, filter, fill) => {
     // This browser supports a single blur filter but cannot combine it with saturation.
     env.filterList = false
@@ -206,7 +206,7 @@ test.each([
 )
 
 test.each([
-  ['regular', `${regularPass} ${regularPass} saturate(1.4)`, 'rgba(255,255,255,0.6)'],
+  ['regular', `${regularPass} ${regularPass} saturate(1.4)`, 'rgba(0,0,0,0.6)'],
   ['clear', 'blur(8px) saturate(1.25)', 'rgba(255,255,255,0.25)'],
 ] as const)(
   '%s saturates its blurred backdrop beneath the highlight',

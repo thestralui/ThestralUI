@@ -569,3 +569,39 @@ test('the inner UIKit control handles link traits and named accessibility action
     await act(async () => scene.tree.unmount())
   }
 })
+
+test('a selected glass title and its backing resolve in the same palette', async () => {
+  const scene = await loadGlass(
+    { NativeButton: 'GlassButtonView' },
+    'light',
+    'regular',
+    async () => {
+      const { GlassButton } = await import('@thestralui/glass/action')
+      return (
+        <>
+          <GlassButton title="Save" aria-pressed />
+          <GlassButton
+            title="Edit"
+            aria-pressed
+            tint="ink"
+            foregroundColor="background"
+          />
+          <GlassButton title="Close" aria-pressed={false} />
+        </>
+      )
+    }
+  )
+  try {
+    const [pressed, custom, regular] = scene.find('GlassButtonView')
+    expect(pressed.props.controlSelected).toBe(true)
+    expect(pressed.props.foregroundColor).toBe('#000')
+    expect(pressed.props.controlTint).toBeDefined()
+    expect(pressed.props.controlTint).not.toEqual(pressed.props.foregroundColor)
+    expect(custom.props.controlTint).toBe('#141315')
+    expect(custom.props.foregroundColor).toBe('#fff')
+    expect(regular.props.foregroundColor).toBeUndefined()
+    expect(regular.props.controlTint).toBeUndefined()
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})
