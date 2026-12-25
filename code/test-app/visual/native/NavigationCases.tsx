@@ -208,6 +208,7 @@ function Library({ name }: Props) {
       <NavigationScrollContent>
         <FastList
           data={books}
+          contentInsetAdjustmentBehavior="automatic"
           getFixedItemSize={() => bookHeight}
           estimatedItemSize={bookHeight}
           ItemSeparatorComponent={null}
