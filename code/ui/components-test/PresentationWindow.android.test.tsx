@@ -46,7 +46,7 @@ test('same-style · keeps the share preview and its actions inside an Android di
   const previous = require.cache[path]
   const { Module } = require('node:module')
   const expo = new Module(path)
-  const requireView = vi.fn(() => 'MaterialPresentationWindow')
+  const requireView = vi.fn((_module: string, view: string) => view)
   expo.exports = { requireNativeViewManager: requireView }
   require.cache[path] = expo
   const selectShareText = vi.fn(async () => true)

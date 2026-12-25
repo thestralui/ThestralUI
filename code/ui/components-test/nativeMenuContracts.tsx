@@ -524,3 +524,35 @@ test.each([
     ).toHaveLength(0)
   }
 )
+
+test('a rejected popup reopens on the committed item and retires the old selection on replacement', async () => {
+  const change = vi.fn()
+  const popup = (value: string) => (
+    <PopUpButton
+      value={value}
+      options={[
+        { value: 'walk', title: 'Walking' },
+        { value: 'tram', title: 'Transit' },
+      ]}
+      onValueChange={change}
+    />
+  )
+  const { host, update } = await mount(popup('walk'))
+  const initial = host(button).props
+  const [walk, tram] = items(initial.menuItems)
+  initial.onMenuDisplay(action(walk.id))
+  initial.onMenuAction(action(tram.id))
+  expect(change.mock.calls).toEqual([['tram']])
+  expect((initial.configuration ?? initial).title).toBe('Walking')
+  expect(items(initial.menuItems).map((option) => option.state)).toEqual(['on', 'off'])
+  initial.onMenuDisplay(action(walk.id))
+  await update(popup('tram'))
+  const accepted = host(button).props
+  expect((accepted.configuration ?? accepted).title).toBe('Transit')
+  expect(items(accepted.menuItems).map((option) => option.state)).toEqual(['off', 'on'])
+  initial.onMenuAction(action(walk.id))
+  accepted.onMenuAction(action(walk.id))
+  expect(change.mock.calls).toEqual([['tram']])
+  accepted.onMenuAction(action(items(accepted.menuItems)[0].id))
+  expect(change.mock.calls).toEqual([['tram'], ['walk']])
+})

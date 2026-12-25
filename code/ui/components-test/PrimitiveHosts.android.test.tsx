@@ -52,6 +52,7 @@ test.each(['light', 'dark'] as const)(
       })
       expect(dialog).toHaveBeenCalledExactlyOnceWith(
         {
+          id: expect.any(String),
           title: 'Remove trip?',
           message: 'This cannot be undone.',
           cancelable: theme === 'light',

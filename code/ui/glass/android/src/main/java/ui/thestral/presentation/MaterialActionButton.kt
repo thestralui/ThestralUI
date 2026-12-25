@@ -3,10 +3,31 @@ package ui.thestral.presentation
 import android.content.Context
 import android.content.res.ColorStateList
 import android.util.TypedValue
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import com.google.android.material.R as M
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import kotlin.math.roundToInt
+
+// MaterialButton writes its own class after the accessibility delegate returns.
+// Apply the authored class last, retaining Material's normal class on reuse.
+internal class MaterialActionButton(
+  theme: Context,
+  style: Int = M.attr.materialButtonStyle
+) : MaterialButton(theme, null, style) {
+  var roleClassName: String? = null
+
+  override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+    super.onInitializeAccessibilityNodeInfo(info)
+    roleClassName?.let { info.className = it }
+  }
+
+  override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {
+    super.onInitializeAccessibilityEvent(event)
+    roleClassName?.let { event.className = it }
+  }
+}
 
 /** Use the activity's Material styles, including its disabled colors and ripple. */
 internal fun materialActionButton(
@@ -20,7 +41,7 @@ internal fun materialActionButton(
     "plain" -> if (iconOnly) M.attr.materialIconButtonStyle else androidx.appcompat.R.attr.borderlessButtonStyle
     else -> if (iconOnly) M.attr.materialIconButtonFilledStyle else M.attr.materialButtonStyle
   }
-  return MaterialButton(theme, null, style).apply {
+  return MaterialActionButton(theme, style).apply {
     if (config.buttonVariant == "destructive") {
       fun errorColor(attribute: Int, stock: ColorStateList): ColorStateList {
         val disabled = intArrayOf(-android.R.attr.state_enabled)

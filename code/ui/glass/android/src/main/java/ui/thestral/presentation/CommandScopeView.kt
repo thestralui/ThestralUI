@@ -1,13 +1,14 @@
 package ui.thestral.presentation
 
-import android.app.Activity
+import android.app.Dialog
 import android.content.Context
 import android.view.KeyEvent
 import android.view.KeyboardShortcutGroup
 import android.view.KeyboardShortcutInfo
 import android.view.Menu
+import android.view.View
 import android.view.Window
-import androidx.core.view.ViewCompat
+import androidx.lifecycle.findViewTreeLifecycleOwner
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
@@ -24,7 +25,8 @@ class KeyboardCommand : Record {
   @Field var shift = false
   @Field var focusSearch = false
 
-  val modifiers get() = KeyEvent.META_CTRL_ON or if (shift) KeyEvent.META_SHIFT_ON else 0
+  val modifiers get() = if (code == KeyEvent.KEYCODE_ESCAPE) 0
+    else KeyEvent.META_CTRL_ON or if (shift) KeyEvent.META_SHIFT_ON else 0
   val code get() = when (key.lowercase()) {
     "enter", "return" -> KeyEvent.KEYCODE_ENTER
     "escape" -> KeyEvent.KEYCODE_ESCAPE
@@ -36,21 +38,74 @@ class KeyboardCommand : Record {
   }
 }
 
+internal class KeyboardScope(
+  val view: View,
+  val commands: () -> List<KeyboardCommand>,
+  private val invoke: (String) -> Unit
+) {
+  private var binding: KeyboardScopes? = null
+
+  fun attach(activityWindow: Window?) {
+    // React Native Modal and Material sheets have their own Window.Callback.
+    // Only the window containing this scope may consume its keystrokes.
+    val root = view.rootView
+    val window = (root.findViewTreeLifecycleOwner() as? Dialog)?.window ?: activityWindow ?: return
+    if (window.decorView !== root) return
+    val original = window.callback ?: return
+    val controller = original as? KeyboardScopes ?: KeyboardScopes(window, original).also { window.callback = it }
+    controller.scopes.add(this)
+    binding = controller
+  }
+
+  fun detach() {
+    binding?.remove(this)
+    binding = null
+  }
+
+  fun handle(event: KeyEvent): Boolean {
+    val command = commands().firstOrNull {
+      it.enabled && event.keyCode != KeyEvent.KEYCODE_UNKNOWN && event.keyCode == it.code && event.hasModifiers(it.modifiers)
+    } ?: return false
+    invoke(command.id)
+    return true
+  }
+}
+
 private class KeyboardScopes(private val window: Window, private val original: Window.Callback) :
   Window.Callback by original {
-  val scopes = mutableListOf<CommandScopeView>()
-  private fun active() = scopes.asReversed().filter { it.isShown && it.isEnabled && it.hasWindowFocus() }
+  val scopes = mutableListOf<KeyboardScope>()
+  private fun active() = scopes.asReversed().filter {
+    it.view.isShown && it.view.isEnabled && it.view.hasWindowFocus()
+  }
+
+  private var handlingEscape = false
+
+  override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    if (event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
+      if (event.action == KeyEvent.ACTION_UP && handlingEscape) {
+        handlingEscape = false
+        return true
+      }
+      if (event.action == KeyEvent.ACTION_DOWN) {
+        if (event.repeatCount == 0) {
+          handlingEscape = event.hasNoModifiers() && active().any { it.handle(event) }
+        }
+        if (handlingEscape) return true
+      }
+    }
+    return original.dispatchKeyEvent(event)
+  }
 
   override fun dispatchKeyShortcutEvent(event: KeyEvent): Boolean {
-    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-      for (scope in active()) if (scope.onKeyShortcut(event.keyCode, event)) return true
+    if (event.keyCode != KeyEvent.KEYCODE_ESCAPE && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+      for (scope in active()) if (scope.handle(event)) return true
     }
     return original.dispatchKeyShortcutEvent(event)
   }
 
   override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
     original.onProvideKeyboardShortcuts(data, menu, deviceId)
-    val commands = active().flatMap { it.commands }.filter { it.enabled && it.code != KeyEvent.KEYCODE_UNKNOWN }
+    val commands = active().flatMap { it.commands() }.filter { it.enabled && it.code != KeyEvent.KEYCODE_UNKNOWN }
       .distinctBy { it.code to it.modifiers }
     if (commands.isNotEmpty()) {
       val context = window.context
@@ -60,7 +115,7 @@ private class KeyboardScopes(private val window: Window, private val original: W
     }
   }
 
-  fun remove(scope: CommandScopeView) {
+  fun remove(scope: KeyboardScope) {
     scopes.remove(scope)
     if (scopes.isEmpty() && window.callback === this) window.callback = original
   }
@@ -68,29 +123,19 @@ private class KeyboardScopes(private val window: Window, private val original: W
 
 class CommandScopeView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
   var commands: List<KeyboardCommand> = emptyList()
-  private var binding: KeyboardScopes? = null
   private val onInvoke by EventDispatcher<Map<String, String>>()
+  private val scope = KeyboardScope(this, { commands }) { onInvoke(mapOf("value" to it)) }
 
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
-    val window = appContext.currentActivity?.window ?: return
-    val callback = window.callback ?: return
-    val controller = callback as? KeyboardScopes ?: KeyboardScopes(window, callback).also { window.callback = it }
-    controller.scopes.add(this)
-    binding = controller
+    scope.attach(appContext.currentActivity?.window)
   }
 
   override fun onDetachedFromWindow() {
-    binding?.remove(this)
-    binding = null
+    scope.detach()
     super.onDetachedFromWindow()
   }
 
-  override fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean {
-    val command = commands.firstOrNull {
-      it.enabled && keyCode != KeyEvent.KEYCODE_UNKNOWN && keyCode == it.code && event.hasModifiers(it.modifiers)
-    } ?: return false
-    onInvoke(mapOf("value" to command.id))
-    return true
-  }
+  override fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean =
+    keyCode != KeyEvent.KEYCODE_ESCAPE && scope.handle(event)
 }

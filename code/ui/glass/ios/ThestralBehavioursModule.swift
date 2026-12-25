@@ -50,6 +50,7 @@ public final class ThestralBehavioursModule: Module {
     }
     View(CommandScopeView.self) {
       Events("onInvoke")
+      Prop("containsFocus") { (view, active: Bool) in view.containsFocus = active }
       Prop("commands") { (view, commands: [[String: Any]]?) in view.setCommands(commands ?? []) }
     }
   }

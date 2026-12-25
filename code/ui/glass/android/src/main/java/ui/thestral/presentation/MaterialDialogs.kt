@@ -52,11 +52,30 @@ class DialogField : Record {
 
 @OptimizedRecord
 class MaterialDialogRequest : Record {
+  @Field var id: String? = null
   @Field var title = ""
   @Field var message: String? = null
   @Field var cancelable = true
   @Field var actions: List<DialogAction> = emptyList()
   @Field var fields: List<DialogField> = emptyList()
+}
+
+internal class MaterialDialogSession(val window: Dialog, private val id: String? = null) {
+  fun dismissAlert(request: String) {
+    // Dialog.dismiss() posts the same one-shot onDismiss listener as Back.
+    // No choice has been made, so the pending action resolves to null.
+    if (id == request && window.isShowing) window.dismiss()
+  }
+
+  companion object {
+    fun present(
+      activity: Activity, request: MaterialDialogRequest, sheet: Boolean, dark: Boolean,
+      finish: (Dialog, String?, Map<String, String>) -> Unit
+    ) = MaterialDialogSession(
+      presentMaterialDialog(activity, request, sheet, dark, finish),
+      if (sheet) null else request.id
+    )
+  }
 }
 
 internal fun presentMaterialDialog(

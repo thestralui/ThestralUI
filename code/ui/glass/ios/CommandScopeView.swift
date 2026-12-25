@@ -7,9 +7,20 @@ final class CommandScopeView: ExpoView {
   private var searchCommands: Set<String> = []
   private let searchFocus = SearchCommandFocus()
   private var shortcuts: [UIKeyCommand] = []
+  private weak var focusController: DrawnModalFocusController?
+  private weak var keyHost: UIViewController?
+  var containsFocus = false {
+    didSet { if containsFocus != oldValue { updateHost() } }
+  }
+  fileprivate var escapeCommand: UIKeyCommand? {
+    shortcuts.first { $0.input == UIKeyCommand.inputEscape && $0.modifierFlags.isEmpty }
+  }
+  var isFrontmostModal: Bool {
+    visibleHost?.view.frontmostScope(where: { $0.containsFocus }) === self
+  }
   // UIKit routes commands through the editor's own responder chain. Only a
   // visible scope without a focused descendant can become the initial responder.
-  override var canBecomeFirstResponder: Bool { visibleHost != nil && !shortcuts.isEmpty }
+  override var canBecomeFirstResponder: Bool { visibleHost != nil && (!shortcuts.isEmpty || containsFocus) }
 
   private var visibleHost: UIViewController? {
     guard let window, window.isKeyWindow, var host = window.rootViewController else { return nil }
@@ -28,29 +39,62 @@ final class CommandScopeView: ExpoView {
     shortcuts = commands.compactMap { command in
       guard let id = command["id"] as? String, let title = command["title"] as? String,
             let key = command["key"] as? String, command["enabled"] as? Bool != false else { return nil }
-      let modifiers: UIKeyModifierFlags = command["shift"] as? Bool == true ? [.command, .shift] : .command
-      let shortcut = UIKeyCommand(title: title, action: #selector(thestralInvokeNavigation(_:)), input: key, modifierFlags: modifiers, propertyList: id)
-      return shortcut
+      let escape = key.lowercased() == "escape"
+      let modifiers: UIKeyModifierFlags = escape ? [] : command["shift"] as? Bool == true ? [.command, .shift] : .command
+      return UIKeyCommand(title: title, action: #selector(thestralInvokeNavigation(_:)),
+        input: escape ? UIKeyCommand.inputEscape : key, modifierFlags: modifiers, propertyList: id)
     }
+    updateHost()
     updateSearchFocus()
     UIMenuSystem.main.setNeedsRevalidate()
   }
 
   override func didMoveToWindow() {
     super.didMoveToWindow()
-    guard window != nil else { searchFocus.cancel(); return }
+    NotificationCenter.default.removeObserver(self, name: UIWindow.didBecomeKeyNotification, object: nil)
+    if let window {
+      NotificationCenter.default.addObserver(self, selector: #selector(updateHost),
+        name: UIWindow.didBecomeKeyNotification, object: window)
+    } else {
+      searchFocus.cancel()
+    }
+    updateHost()
+  }
+
+  @objc private func updateHost() {
+    let host = visibleHost
+    // A retained portal can close without leaving its window.
+    if !containsFocus || host !== focusController?.parent {
+      focusController?.releaseFocus()
+      focusController = nil
+    }
+    if containsFocus, let host, focusController == nil {
+      let controller = DrawnModalFocusController()
+      focusController = controller
+      controller.contain(self, in: host)
+    }
+    let nextKeyHost = escapeCommand == nil ? nil : host
+    if keyHost !== nextKeyHost {
+      keyHost?.refreshLayerEscape()
+      keyHost = nextKeyHost
+      keyHost?.refreshLayerEscape()
+    }
+    guard let host else { return }
+    if isFirstResponder && !canBecomeFirstResponder { resignFirstResponder() }
+    guard !host.view.hasFirstResponder else { return }
     DispatchQueue.main.async { [weak self] in
       guard let self, let host = self.visibleHost, !host.view.hasFirstResponder,
-            host.view.frontmostCommandScope === self else { return }
+            host.view.frontmostScope(where: { $0.canBecomeFirstResponder }) === self else { return }
       self.becomeFirstResponder()
     }
   }
 
   override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
     if action == #selector(thestralInvokeNavigation(_:)) {
-      guard visibleHost != nil, let command = sender as? UIKeyCommand,
-            let id = command.propertyList as? String else { return false }
-      return shortcuts.contains { $0.propertyList as? String == id }
+      guard let host = visibleHost, let command = sender as? UIKeyCommand,
+            let id = command.propertyList as? String,
+            shortcuts.contains(where: { $0.propertyList as? String == id && $0.input == command.input && $0.modifierFlags == command.modifierFlags }) else { return false }
+      return command.input != UIKeyCommand.inputEscape || host.view.frontmostScope(where: { $0.escapeCommand != nil }) === self
     }
     return super.canPerformAction(action, withSender: sender)
   }
@@ -58,8 +102,8 @@ final class CommandScopeView: ExpoView {
   @objc func thestralInvokeNavigation(_ command: UIKeyCommand) { invoke(command) }
 
   func invoke(_ command: UIKeyCommand) {
-    guard let id = command.propertyList as? String, shortcuts.contains(where: { $0.propertyList as? String == id }),
-          visibleHost != nil else { return }
+    guard let id = command.propertyList as? String,
+          canPerformAction(#selector(thestralInvokeNavigation(_:)), withSender: command) else { return }
     searchFocus.cancel()
     if fieldCommands.contains(id) {
       searchFocus.request(id)
@@ -88,17 +132,39 @@ extension UIView {
   var hasFirstResponder: Bool { isFirstResponder || subviews.contains(where: { $0.hasFirstResponder }) }
 }
 private extension UIView {
-  var frontmostCommandScope: CommandScopeView? {
+  func frontmostScope(where matches: (CommandScopeView) -> Bool) -> CommandScopeView? {
     guard !isHidden, alpha > 0 else { return nil }
     for child in subviews.reversed() {
-      if let scope = child.frontmostCommandScope { return scope }
+      if let scope = child.frontmostScope(where: matches) { return scope }
     }
-    guard let scope = self as? CommandScopeView, scope.canBecomeFirstResponder else { return nil }
+    guard let scope = self as? CommandScopeView, scope.window != nil, matches(scope) else { return nil }
     return scope
   }
 }
 
 private extension UIViewController {
+  // An inline layer can be a sibling of the current editor. Forward Escape
+  // from this presentation's responder chain without moving its text caret.
+  func refreshLayerEscape() {
+    let selector = #selector(thestralInvokeLayerEscape(_:))
+    let current = keyCommands?.first { $0.action == selector }
+    let active = viewIfLoaded?.frontmostScope(where: { $0.escapeCommand != nil })
+    if active != nil && current == nil {
+      addKeyCommand(UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: selector))
+    } else if active == nil, let current {
+      removeKeyCommand(current)
+    }
+  }
+
+  @objc func thestralInvokeLayerEscape(_ command: UIKeyCommand) {
+    guard let window = viewIfLoaded?.window, window.isKeyWindow,
+          var host = window.rootViewController else { return }
+    while let presented = host.presentedViewController { host = presented }
+    guard let scope = host.viewIfLoaded?.frontmostScope(where: { $0.escapeCommand != nil }),
+          let escape = scope.escapeCommand else { return }
+    scope.invoke(escape)
+  }
+
   var activeNavigation: UINavigationController? {
     if let tab = self as? UITabBarController { return tab.selectedViewController?.activeNavigation }
     if let split = self as? UISplitViewController { return split.viewControllers.last?.activeNavigation }

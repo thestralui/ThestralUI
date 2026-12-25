@@ -3,7 +3,7 @@ import React
 import UIKit
 
 public final class ThestralPresentationModule: Module {
-  private var active: PresentationSession?
+  @MainActor private lazy var sessions = PresentationSessions()
 
   public func definition() -> ModuleDefinition {
     Name("ThestralPresentation")
@@ -38,31 +38,78 @@ public final class ThestralPresentationModule: Module {
     AsyncFunction("alert") { (request: [String: Any], promise: Promise) in
       self.start("alert", request: request, promise: promise)
     }.runOnQueue(.main)
+    AsyncFunction("dismissAlert") { (id: String) in
+      MainActor.assumeIsolated { self.sessions.dismissAlert(id) }
+    }.runOnQueue(.main)
     AsyncFunction("actionSheet") { (request: [String: Any], promise: Promise) in
       self.start("actionSheet", request: request, promise: promise)
     }.runOnQueue(.main)
     OnDestroy {
       DispatchQueue.main.async {
-        self.active?.close()
+        self.sessions.close()
       }
     }
   }
 
   private func start(_ kind: String, request: [String: Any], promise: Promise) {
     MainActor.assumeIsolated {
-      guard active == nil, let root = Utilities.keyWindow()?.rootViewController else {
+      guard let root = Utilities.keyWindow()?.rootViewController, sessions.available else {
         promise.reject("ERR_PRESENTATION_UNAVAILABLE", "Another presentation is active or the application window is unavailable.")
         return
       }
-      let session = PresentationSession(kind: kind, promise: promise) { [weak self] in self?.active = nil }
-      active = session
       do {
-        try session.configure(request)
-        session.show(from: root, anchor: request["anchorID"] as? String)
+        try sessions.start(kind, request: request, root: root) { result in
+          switch result {
+          case .success(let data): promise.resolve(data)
+          case .failure(let error): promise.reject(error)
+          }
+        }
       } catch {
-        session.fail(error)
+        promise.reject(error)
       }
     }
+  }
+}
+
+@MainActor
+final class PresentationSessions {
+  private var active: PresentationSession?
+  private var pending: PresentationSession?
+  var available: Bool { active == nil || (active?.closing == true && pending == nil) }
+
+  func start(_ kind: String, request: [String: Any], root: UIViewController,
+             complete: @escaping (Result<[String: Any], Error>) -> Void) throws {
+    guard available else { throw PresentationFailure("Another presentation is active.") }
+    let session = PresentationSession(kind: kind, request: request, root: root)
+    try session.configure(request)
+    session.complete = { [weak self, weak session] result in
+      if let self, let session {
+        if self.pending === session { self.pending = nil }
+        if self.active === session {
+          self.active = self.pending
+          self.pending = nil
+          self.active?.show()
+        }
+      }
+      complete(result)
+    }
+    // A new dispatch can cross the bridge while UIKit is closing the previous
+    // window. A queued replacement is itself cancellable before it appears.
+    if active != nil { pending = session }
+    else {
+      active = session
+      session.show()
+    }
+  }
+
+  func dismissAlert(_ id: String) {
+    if pending?.id == id { pending?.close() }
+    else if active?.id == id { active?.close() }
+  }
+
+  func close() {
+    pending?.close()
+    active?.close()
   }
 }
 
@@ -79,14 +126,18 @@ private final class PresentationLifetime: UIView {
 @MainActor
 private final class PresentationSession: NSObject, UIPopoverPresentationControllerDelegate {
   let kind: String
-  var promise: Promise?
-  let releaseSession: () -> Void
-  var controller: UIViewController?
+  let id: String?
+  private weak var root: UIViewController?
+  private let anchor: String?
+  var complete: ((Result<[String: Any], Error>) -> Void)?
+  private(set) var closing = false
+  private var controller: UIViewController?
 
-  init(kind: String, promise: Promise, releaseSession: @escaping () -> Void) {
+  init(kind: String, request: [String: Any], root: UIViewController) {
     self.kind = kind
-    self.promise = promise
-    self.releaseSession = releaseSession
+    self.id = kind == "alert" ? request["id"] as? String : nil
+    self.root = root
+    self.anchor = request["anchorID"] as? String
   }
 
   func configure(_ request: [String: Any]) throws {
@@ -99,19 +150,20 @@ private final class PresentationSession: NSObject, UIPopoverPresentationControll
       controller = share
     } else {
       controller = try SystemPresentations.dialog(request, style: kind == "alert" ? .alert : .actionSheet) { [weak self] id, values in
-        self?.finish(["action": id, "values": values])
+        if self?.closing == false { self?.finish(["action": id, "values": values]) }
       }
     }
   }
 
-  func show(from root: UIViewController, anchor: String?) {
-    guard promise != nil, let controller else { return }
+  func show() {
+    guard complete != nil, !closing, let controller else { return }
+    guard let root else { cancel(); return }
     var host = root
     while let presented = host.presentedViewController {
       if let transition = presented.transitionCoordinator,
          presented.isBeingPresented || presented.isBeingDismissed {
         if transition.animate(alongsideTransition: nil, completion: { [weak self] _ in
-          DispatchQueue.main.async { self?.show(from: root, anchor: anchor) }
+          DispatchQueue.main.async { self?.show() }
         }) { return }
       }
       if presented.isBeingDismissed { break }
@@ -145,12 +197,15 @@ private final class PresentationSession: NSObject, UIPopoverPresentationControll
       }
     } else {
       controller.view.addSubview(lifetime)
-      host.present(controller, animated: true)
+      host.present(controller, animated: true) { [weak self] in
+        if self?.closing == true { self?.dismissController() }
+      }
     }
     if controller.presentingViewController == nil { cancel() }
   }
 
   private func cancelIfDetached() {
+    guard !closing else { return }
     guard controller?.presentingViewController == nil || controller?.isBeingDismissed == true else { return }
     cancel()
   }
@@ -163,22 +218,30 @@ private final class PresentationSession: NSObject, UIPopoverPresentationControll
   }
 
   func close() {
-    controller?.dismiss(animated: false)
-    cancel()
+    guard !closing, complete != nil else { return }
+    closing = true
+    if kind == "alert", controller?.isBeingPresented == true {
+      // UIKit ignores dismissals during presentation. Its completion retries it.
+      return
+    }
+    dismissController()
+  }
+
+  private func dismissController() {
+    guard let controller, controller.presentingViewController != nil else { cancel(); return }
+    controller.dismiss(animated: false) { [self] in cancel() }
   }
 
   private func finish(_ result: [String: Any]) {
-    guard let promise else { return }
-    self.promise = nil
-    releaseSession()
-    promise.resolve(result)
+    let callback = complete
+    complete = nil
+    callback?(.success(result))
   }
 
-  func fail(_ error: Error) {
-    guard let promise else { return }
-    self.promise = nil
-    releaseSession()
-    promise.reject(error)
+  private func fail(_ error: Error) {
+    let callback = complete
+    complete = nil
+    callback?(.failure(error))
   }
 }
 
@@ -564,5 +627,72 @@ final class PresentationContentController: UIViewController {
       if visible > area { winner = candidate; area = visible }
     }
     return area > 0 ? winner : nil
+  }
+}
+
+/// The portal remains in Fabric's view hierarchy. This child controller owns
+/// only the keyboard focus boundary, without presenting a second window.
+final class DrawnModalFocusController: UIViewController {
+  private weak var precedingFocus: UIView?
+  private weak var precedingResponder: UIView?
+
+  func contain(_ scope: CommandScopeView, in host: UIViewController) {
+    let focused = UIFocusSystem.focusSystem(for: host)?.focusedItem as? UIView
+    if let focused, !focused.isDescendant(of: scope) { precedingFocus = focused }
+    if let responder = host.view.firstResponderView, !responder.isDescendant(of: scope) {
+      precedingResponder = responder
+    }
+    host.addChild(self)
+    view = scope
+    didMove(toParent: host)
+    DispatchQueue.main.async { [weak self] in self?.enter() }
+  }
+
+  private func enter() {
+    guard parent != nil, let scope = viewIfLoaded as? CommandScopeView, scope.isFrontmostModal else { return }
+    if scope.hasFirstResponder && !scope.isFirstResponder { return }
+    if !scope.isFirstResponder { scope.becomeFirstResponder() }
+    let system = UIFocusSystem.focusSystem(for: scope)
+    system?.requestFocusUpdate(to: scope)
+    system?.updateFocusIfNeeded()
+  }
+
+  override func shouldUpdateFocus(in context: UIFocusUpdateContext) -> Bool {
+    guard let scope = viewIfLoaded as? CommandScopeView, scope.isFrontmostModal,
+          context.nextFocusedView?.isDescendant(of: scope) != true else {
+      return super.shouldUpdateFocus(in: context)
+    }
+    // Do not re-enter UIKit's focus engine from inside a focus update.
+    DispatchQueue.main.async { [weak self] in self?.enter() }
+    return false
+  }
+
+  func releaseFocus() {
+    guard let host = parent, let scope = viewIfLoaded as? CommandScopeView else { return }
+    let owned = scope.hasFirstResponder || !host.view.hasFirstResponder
+    willMove(toParent: nil)
+    removeFromParent()
+    if scope.isFirstResponder { scope.resignFirstResponder() }
+    else if scope.hasFirstResponder { scope.endEditing(true) }
+    guard owned, let window = host.view.window, window.isKeyWindow,
+          host.presentedViewController == nil else { return }
+    if let responder = precedingResponder, responder.window === window {
+      responder.becomeFirstResponder()
+    }
+    if let focused = precedingFocus, focused.window === window {
+      let system = UIFocusSystem.focusSystem(for: host)
+      system?.requestFocusUpdate(to: focused)
+      system?.updateFocusIfNeeded()
+    }
+  }
+}
+
+private extension UIView {
+  var firstResponderView: UIView? {
+    if isFirstResponder { return self }
+    for child in subviews {
+      if let responder = child.firstResponderView { return responder }
+    }
+    return nil
   }
 }
