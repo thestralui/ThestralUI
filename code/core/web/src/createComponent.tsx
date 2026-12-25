@@ -365,7 +365,7 @@ export function createComponent<
     // merge both default props and styled context props - ensure order is preserved
     // merge styled context props over defaults, ensure order is preserved
     const [nextProps, overrides] = mergeComponentProps(
-      resolvedDefaultProps,
+      propsIn.asChild ? undefined : resolvedDefaultProps,
       styledContextValue,
       propsIn
     )
@@ -1490,6 +1490,22 @@ export function createComponent<
       // below the wrapper (e.g. ToggleGroup.Item asChild -> XGroup.Item -> Button).
       if (typeof asChild !== 'undefined') {
         viewProps.asChild = asChild
+        if (asChild && process.env.THESTRALUI_TARGET === 'native') {
+          Object.assign(viewProps, {
+            onPress,
+            onPressIn,
+            onPressOut,
+            onLongPress,
+            onFocus,
+            onBlur,
+            onHoverIn,
+            onHoverOut,
+            onMouseEnter,
+            onMouseLeave,
+            onMouseDown,
+            onMouseUp,
+          })
+        }
       }
       // an HOC layer doesn't animate itself (shouldUseAnimation is false for
       // isHOC); forward the animation lifecycle callback to the inner component
@@ -1592,7 +1608,12 @@ export function createComponent<
         animatedRef = animations.ref
       }
 
-      if (isHydrated && animations) {
+      if (
+        isHydrated &&
+        animations &&
+        asChild !== 'except-style' &&
+        asChild !== 'except-style-web'
+      ) {
         animationStyles = animations.style
         viewProps.style = animationStyles
         if (animations.className) {
@@ -2288,6 +2309,28 @@ export function createComponent<
         ? typeof elementType === 'string'
         : !Component && !renderProp && !isAnimatedCustomComponent)
     let rawChildren = isPassthrough ? propsIn.children : children
+    // Slot clones its child. Keep the matching animated host on native
+    // primitives without replacing composite children or adding a wrapper.
+    if (
+      process.env.THESTRALUI_TARGET === 'native' &&
+      asChild === true &&
+      !isHOC &&
+      !isPassthrough &&
+      isAnimatedCustomComponent &&
+      React.isValidElement<Record<string, unknown>>(rawChildren)
+    ) {
+      const host =
+        rawChildren.type === baseViews?.View
+          ? animationDriver.View
+          : rawChildren.type === baseViews?.Text
+            ? animationDriver.Text
+            : undefined
+      if (host)
+        rawChildren = React.createElement(host, {
+          ...rawChildren.props,
+          key: rawChildren.key,
+        })
+    }
     if (staticConfig.isZStack && !isPassthrough && !asChild) {
       // Keep the first layer in normal flow to give an unsized stack its
       // intrinsic height. Later layers fill it without claiming empty space.

@@ -265,7 +265,7 @@ function contributeProp(
     flags,
     debug,
     ,
-    defaultProps,
+    ,
     driverAnimations,
     driverOutputStyle,
     elementType,
@@ -571,15 +571,6 @@ function contributeProp(
     }
     pass[passSourceLayer] = layerBeforeStyle
     return
-  }
-
-  // when asChild, skip default props - they shouldn't be passed down to children
-  if (defaultProps) {
-    // check both original key and expanded key (after shorthand expansion)
-    const defaultVal = defaultProps[keyOg] ?? defaultProps[keyInit]
-    if (defaultVal !== undefined && valInit === defaultVal) {
-      return
-    }
   }
 
   if (!isProd && process.env.NODE_ENV === 'development') {
@@ -1160,7 +1151,6 @@ export const getSplitStyles: StyleSplitter = (
   const parentVariants = isHOC
     ? staticConfig.Component?.staticConfig?.variants
     : undefined
-  const defaultProps = asChild ? styleStaticConfig.defaultProps : undefined
   const asChildExceptStyleLike =
     asChild === 'except-style' || asChild === 'except-style-web'
   const stylePassFlags =
@@ -1190,7 +1180,7 @@ export const getSplitStyles: StyleSplitter = (
     stylePassFlags,
     debug,
     !isProd && process.env.NODE_ENV === 'development' ? parentStaticConfig : undefined,
-    defaultProps,
+    undefined,
     driverAnimations,
     driverOutputStyle,
     elementType,
