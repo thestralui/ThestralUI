@@ -170,3 +170,15 @@ test('primitive label segments never reach a native view as bare strings', async
   expect(host('save').children.filter((child) => typeof child === 'string')).toEqual([])
   expect(JSON.stringify(tree!.toJSON())).toContain('Save ')
 })
+
+test('dark-surface titles and section labels inherit the foreground', async () => {
+  await rows(
+    <>
+      <Menu.Label testID="group">File</Menu.Label>
+      <Menu.Item key="item">
+        <Menu.ItemTitle testID="title">Share</Menu.ItemTitle>
+      </Menu.Item>
+    </>
+  )
+  for (const id of ['title', 'group']) expect(style(id).color).toBeTruthy()
+})
