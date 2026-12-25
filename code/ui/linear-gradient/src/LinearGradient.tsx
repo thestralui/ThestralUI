@@ -6,6 +6,7 @@ import {
   getVariableValue,
   isWeb,
   normalizeColor,
+  Slottable,
   styled,
   useTheme,
 } from '@thestralui/core'
@@ -94,7 +95,7 @@ export const LinearGradient = createStyledHOC(
           }
           style={gradientStyle}
         />
-        {children}
+        {stackProps.asChild ? <Slottable>{children}</Slottable> : children}
       </LinearGradientFrame>
     )
   },

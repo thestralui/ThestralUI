@@ -5,6 +5,7 @@ import { isIos, isWeb as runtimeIsWeb } from '@thestralui/constants'
 import { getGestureHandler } from '@thestralui/native'
 import type { GetProps, NativeValue, ThestralUIElement } from '@thestralui/core'
 import {
+  Slottable,
   createStyledContext,
   styled,
   shouldRenderNativePlatform,
@@ -1148,53 +1149,53 @@ const ToastItemInner = createStyledHOC(
           AnimatedView={AnimatedView}
           dragRef={dragRef}
         >
-          <ToastItemFrame
-            ref={ref}
-            role={toastType === 'error' ? 'alert' : 'status'}
-            {...(nativeIos && { accessible: false })}
-            {...(isWeb
-              ? { 'aria-live': liveRegion }
-              : { accessibilityLiveRegion: liveRegion })}
-            aria-atomic
-            tabIndex={0}
-            onLayout={handleLayout}
-            {...(isWeb && {
-              onKeyDown: (event: React.KeyboardEvent) => {
-                if (event.key === 'Escape' && dismissible) {
-                  // move focus to the next toast before dismissing
-                  const current = event.currentTarget as HTMLElement
-                  const container = current.closest('[aria-label]') as HTMLElement
-                  if (container) {
-                    const focusables = container.querySelectorAll('[tabindex="0"]')
-                    const arr = Array.from(focusables)
-                    const idx = arr.indexOf(current)
-                    const next = arr[idx + 1] || arr[idx - 1]
-                    ;(next as HTMLElement)?.focus()
+          <ToastItemContext.Provider value={itemContextValue}>
+            <ToastItemFrame
+              ref={ref}
+              role={toastType === 'error' ? 'alert' : 'status'}
+              {...(nativeIos && { accessible: false })}
+              {...(isWeb
+                ? { 'aria-live': liveRegion }
+                : { accessibilityLiveRegion: liveRegion })}
+              aria-atomic
+              tabIndex={0}
+              onLayout={handleLayout}
+              {...(isWeb && {
+                onKeyDown: (event: React.KeyboardEvent) => {
+                  if (event.key === 'Escape' && dismissible) {
+                    // move focus to the next toast before dismissing
+                    const current = event.currentTarget as HTMLElement
+                    const container = current.closest('[aria-label]') as HTMLElement
+                    if (container) {
+                      const focusables = container.querySelectorAll('[tabindex="0"]')
+                      const arr = Array.from(focusables)
+                      const idx = arr.indexOf(current)
+                      const next = arr[idx + 1] || arr[idx - 1]
+                      ;(next as HTMLElement)?.focus()
+                    }
+                    handleClose()
                   }
-                  handleClose()
-                }
-              },
-            })}
-            // native stacks in a column, so a card sized to the front toast only
-            // shrinks to that height when it fills it (web stretches in its row)
-            {...(!isWeb && stackHeight != null && { flex: 1 })}
-            {...rest}
-          >
-            {/* gap filler to prevent hover flicker */}
-            {gapFillerHeight > 0 && (
-              <View
-                position="absolute"
-                left={0}
-                right={0}
-                height={gapFillerHeight}
-                pointerEvents="auto"
-                {...(isTop ? { top: '100%' } : { bottom: '100%' })}
-              />
-            )}
-            <ToastItemContext.Provider value={itemContextValue}>
-              {children}
-            </ToastItemContext.Provider>
-          </ToastItemFrame>
+                },
+              })}
+              // native stacks in a column, so a card sized to the front toast only
+              // shrinks to that height when it fills it (web stretches in its row)
+              {...(!isWeb && stackHeight != null && { flex: 1 })}
+              {...rest}
+            >
+              {/* gap filler to prevent hover flicker */}
+              {gapFillerHeight > 0 && (
+                <View
+                  position="absolute"
+                  left={0}
+                  right={0}
+                  height={gapFillerHeight}
+                  pointerEvents="auto"
+                  {...(isTop ? { top: '100%' } : { bottom: '100%' })}
+                />
+              )}
+              {rest.asChild ? <Slottable>{children}</Slottable> : children}
+            </ToastItemFrame>
+          </ToastItemContext.Provider>
         </DragWrapper>
       </ToastPositionWrapper>
     )

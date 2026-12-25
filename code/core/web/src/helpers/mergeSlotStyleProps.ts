@@ -24,7 +24,15 @@ export function mergeSlotStyleProps(
 
     if (key === 'style') {
       base.style =
-        baseVal && overlayVal ? { ...baseVal, ...overlayVal } : overlayVal || baseVal
+        baseVal != null && overlayVal != null
+          ? process.env.THESTRALUI_TARGET === 'native' &&
+            (Array.isArray(baseVal) ||
+              Array.isArray(overlayVal) ||
+              typeof baseVal === 'number' ||
+              typeof overlayVal === 'number')
+            ? [baseVal, overlayVal]
+            : { ...baseVal, ...overlayVal }
+          : (overlayVal ?? baseVal)
     } else if (
       process.env.THESTRALUI_TARGET === 'native' &&
       key === 'hitSlop' &&
@@ -42,7 +50,7 @@ export function mergeSlotStyleProps(
       typeof baseVal === 'function' &&
       typeof overlayVal === 'function'
     ) {
-      base[key] = composeEventHandlers(baseVal, overlayVal)
+      base[key] = composeEventHandlers(overlayVal, baseVal)
     } else {
       // overlay wins for regular props
       base[key] = overlayVal

@@ -5,7 +5,7 @@ type Layer = {
   highest: number | undefined
 }
 
-type Registry = Record<number, Layer>
+type Registry = Record<string, Layer>
 
 // Standalone consumers keep the shared default. Each portal root supplies its own registry.
 export const ZIndicesByContext: Registry = {}
@@ -13,12 +13,12 @@ export const ZIndexRegistryContext = createContext(ZIndicesByContext)
 
 export function registerScopedZIndex(
   registry: Registry,
-  depth: number,
+  depth: number | string,
+  base: number,
   onAllocate: (slot: number) => void
 ) {
   const layer = (registry[depth] ??= { ranks: new Map(), highest: -Infinity })
   const id = Symbol()
-  const base = depth * 5000
   // Only removing or lowering the top rank invalidates the cached maximum.
   // Appending N overlays at one depth takes N constant-time allocations.
   if (layer.highest === undefined) {

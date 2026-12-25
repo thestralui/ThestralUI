@@ -105,9 +105,25 @@ export const useNativeAlertDialog = (
               ? 'destructive'
               : 'cancel'
         const text = textFor(child) || messages[`alertDialog.${part}`]
+        const owner = child.props as {
+          asChild?: boolean | string
+          children?: React.ReactNode
+          onPress?: (event: object) => void
+        }
+        const target =
+          owner.asChild && React.isValidElement<typeof owner>(owner.children)
+            ? owner.children.props
+            : undefined
         const onPress = () => {
-          const childProps = child.props as any
-          childProps?.onPress?.({ native: true })
+          const event = {
+            native: true,
+            defaultPrevented: false,
+            preventDefault() {
+              this.defaultPrevented = true
+            },
+          }
+          target?.onPress?.(event)
+          if (!event.defaultPrevented) owner.onPress?.(event)
           setOpen(false)
         }
         buttons.push({

@@ -18,7 +18,28 @@ interface SlotProps extends ViewNonStyleProps {
 
 export const Slot = memo(
   createRefComponent<any, SlotProps>(function Slot(props, forwardedRef) {
-    const { children, ...slotProps } = props
+    const { children: supplied, ...slotProps } = props
+    let children = supplied
+    if (!isValidElement(supplied) || supplied.type === Slottable) {
+      const parts = Children.toArray(supplied)
+      const markers = parts.filter(
+        (part) => isValidElement(part) && part.type === Slottable
+      )
+      if (markers.length === 1) {
+        const marker = markers[0]
+        const target =
+          isValidElement<{ children: ReactNode }>(marker) && marker.props.children
+        if (!isValidElement<{ children?: ReactNode }>(target))
+          return Children.only(target)
+        children = cloneElement(
+          target,
+          undefined,
+          ...parts.map((part) => (part === marker ? target.props.children : part))
+        )
+      } else {
+        children = parts.length > 1 ? Children.only(null) : parts[0]
+      }
+    }
 
     if (isValidElement(children)) {
       const mergedProps = mergeSlotProps(children, slotProps)
@@ -28,7 +49,7 @@ export const Slot = memo(
       return cloneElement(children, mergedProps)
     }
 
-    return Children.count(children) > 1 ? Children.only(null) : null
+    return null
   })
 )
 
@@ -64,7 +85,19 @@ function mapPressProps(props: Record<string, any>) {
 function mergeSlotProps(child: any, slotProps: Record<string, any>) {
   const html = typeof child.type === 'string'
   if (html) mapPressProps(slotProps)
+  const disabled = slotProps.disabled === true
   const merged = mergeSlotStyleProps(slotProps, child.props)
+  // The slotted element is the owner's host. A child default must not
+  // reactivate it or replace the disabled state exposed to a screen reader.
+  if (disabled) {
+    merged.disabled = true
+    merged.onPress = merged.onLongPress = merged.onPressIn = merged.onPressOut = undefined
+    merged.onClick = undefined
+    if (!isWeb) {
+      merged.accessibilityState = { ...merged.accessibilityState, disabled: true }
+      merged.onAccessibilityTap = undefined
+    }
+  }
   if (html) mapPressProps(merged)
   return merged
 }

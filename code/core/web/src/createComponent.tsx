@@ -2201,8 +2201,9 @@ export function createComponent<
 
     if (asChild && !isHOC) {
       elementType = Slot
-      // on native this is already merged into viewProps in useEvents
-      if (process.env.THESTRALUI_TARGET === 'web') {
+      if (disabled) {
+        viewProps.disabled = true
+      } else if (process.env.THESTRALUI_TARGET === 'web') {
         const webStyleEvents = asChild === 'web' || asChild === 'except-style-web'
         Object.assign(
           viewProps,

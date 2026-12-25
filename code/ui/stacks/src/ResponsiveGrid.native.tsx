@@ -25,9 +25,11 @@ export function ResponsiveGrid({
         onLayout?.(event)
       }}
     >
-      {Children.map(children, (child) =>
-        child == null ? null : <YStack width={cellWidth}>{child}</YStack>
-      )}
+      {props.asChild
+        ? children
+        : Children.map(children, (child) =>
+            child == null ? null : <YStack width={cellWidth}>{child}</YStack>
+          )}
     </YStack>
   )
 }

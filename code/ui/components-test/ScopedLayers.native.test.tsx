@@ -1,5 +1,9 @@
 import { render } from '@testing-library/react-native'
-import { StackZIndexRoot, useStackedZIndex } from '@thestralui/z-index-stack'
+import {
+  StackZIndexContext,
+  StackZIndexRoot,
+  useStackedZIndex,
+} from '@thestralui/z-index-stack'
 import { type ReactNode } from 'react'
 import { View } from 'react-native'
 import { expect, test } from 'vitest'
@@ -48,4 +52,19 @@ test('high-base ranks participate in subsequent allocations', () => {
   )
   expect(rank('second')).toBeGreaterThan(rank('first'))
   expect(rank('third')).toBeGreaterThan(rank('second'))
+})
+
+test('an inherited pin is a floor, including for nested and sibling layers', () => {
+  const { rank } = stack(
+    <StackZIndexContext zIndex={400}>
+      <Overlay id="first" />
+      <StackZIndexContext>
+        <Overlay id="nested" />
+      </StackZIndexContext>
+      <Overlay id="last" />
+    </StackZIndexContext>
+  )
+  expect(rank('first')).toBe(401)
+  expect(rank('nested')).toBeGreaterThan(rank('first'))
+  expect(rank('last')).toBeGreaterThan(rank('nested'))
 })

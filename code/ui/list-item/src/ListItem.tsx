@@ -22,7 +22,7 @@ import {
   View,
 } from '@thestralui/web'
 import type { FunctionComponent, JSX, ReactNode } from 'react'
-import { Children, createContext, useId } from 'react'
+import { Children, cloneElement, createContext, isValidElement, useId } from 'react'
 
 import { accessoryRow, getNativeListItemProps, useChoiceFrame } from './nativeListItem'
 
@@ -259,9 +259,12 @@ export function useListItem<Props extends ListItemBehaviorProps>(
       ? element
       : getThemedIcon(element)
 
+  // Slot needs the authored host. Place the row's decorations inside it.
+  const target =
+    host.asChild && isValidElement<{ children?: ReactNode }>(children) ? children : null
   const wrappedChildren = wrapChildrenInText(
     ListItemText,
-    { children, noTextWrap, textProps },
+    { children: target ? target.props.children : children, noTextWrap, textProps },
     titleStyle
   )
 
@@ -287,6 +290,44 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     ) : (
       wrappedChildren
     )
+
+  const content = (
+    <>
+      {icon ? rowIcon(icon) : null}
+      {choiceFrame?.wrapLabels ? choiceFrame.wrapLabels(labels) : labels}
+      {iconAfter ? (
+        <ListItemAccessoryContext.Provider value>
+          {rowIcon(iconAfter)}
+        </ListItemAccessoryContext.Provider>
+      ) : null}
+      {checked !== undefined && (
+        <View
+          aria-hidden
+          accessible={false}
+          pointerEvents="none"
+          width={20}
+          height={20}
+          flexShrink={0}
+          alignItems="center"
+          justifyContent="center"
+          {...(process.env.THESTRALUI_TARGET !== 'web' && {
+            borderWidth: isAndroid ? 2 : 0,
+            borderRadius: isAndroid ? '1' : 0,
+            borderColor: 'color',
+            backgroundColor: isAndroid && checked ? 'color' : 'transparent',
+          })}
+        >
+          {checked && (
+            <ControlSymbol
+              name="check"
+              color={isAndroid ? 'background' : 'color'}
+              size={isAndroid ? 14 : 20}
+            />
+          )}
+        </View>
+      )}
+    </>
+  )
 
   return {
     nativeProps:
@@ -353,43 +394,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
         'aria-labelledby': host.id ?? fallbackId,
       }),
       color: propsIn.color,
-      children: (
-        <>
-          {icon ? rowIcon(icon) : null}
-          {choiceFrame?.wrapLabels ? choiceFrame.wrapLabels(labels) : labels}
-          {iconAfter ? (
-            <ListItemAccessoryContext.Provider value>
-              {rowIcon(iconAfter)}
-            </ListItemAccessoryContext.Provider>
-          ) : null}
-          {checked !== undefined && (
-            <View
-              aria-hidden
-              accessible={false}
-              pointerEvents="none"
-              width={20}
-              height={20}
-              flexShrink={0}
-              alignItems="center"
-              justifyContent="center"
-              {...(process.env.THESTRALUI_TARGET !== 'web' && {
-                borderWidth: isAndroid ? 2 : 0,
-                borderRadius: isAndroid ? '1' : 0,
-                borderColor: 'color',
-                backgroundColor: isAndroid && checked ? 'color' : 'transparent',
-              })}
-            >
-              {checked && (
-                <ControlSymbol
-                  name="check"
-                  color={isAndroid ? 'background' : 'color'}
-                  size={isAndroid ? 14 : 20}
-                />
-              )}
-            </View>
-          )}
-        </>
-      ),
+      children: target ? cloneElement(target, undefined, content) : content,
     },
   }
 }
