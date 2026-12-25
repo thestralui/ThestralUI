@@ -17,6 +17,7 @@ import {
   type GetProps,
   styled,
 } from '@thestralui/core'
+import { useFieldInputLabel } from '@thestralui/field'
 import { registerFocusable } from '@thestralui/focusable'
 import { useNativeInputRef } from '@thestralui/element'
 import { resolveMultilineInputSize, styledBody } from './shared'
@@ -426,6 +427,8 @@ function SystemEditor({
   const [value, setValue] = React.useState(props.defaultValue ?? '')
   const [revision, reconcile] = React.useReducer((n: number) => n + 1, 0)
   const android = getNativeCapabilities().platform === 'android'
+  const fieldLabel = useFieldInputLabel(props.label == null)
+  const label = props.label ?? fieldLabel
   return (
     <Field
       ref={ref}
@@ -438,7 +441,7 @@ function SystemEditor({
           maxWidth: '100%',
           // Material reserves one 24sp line plus the field's fixed insets.
           height: android
-            ? (props.label ? 64 : 56) + Math.ceil(24 * Math.max(0, fontScale - 1))
+            ? (label ? 64 : 56) + Math.ceil(24 * Math.max(0, fontScale - 1))
             : 36,
         },
         props.style,
@@ -448,8 +451,9 @@ function SystemEditor({
         revision,
         value: props.value ?? value,
         testID: props.testID,
-        label: props['aria-label'] ?? props.accessibilityLabel ?? props.label,
-        floatingLabel: android ? props.label : undefined,
+        label: props['aria-label'] ?? props.accessibilityLabel ?? label,
+        floatingLabel: android ? label : undefined,
+        ...(!android && fieldLabel && { inlineLabel: true }),
         disabled: !!props.disabled,
         placeholder: props.placeholder,
         autoFocus: !!props.autoFocus,

@@ -68,7 +68,7 @@ export function getNativeListItemProps(
         subtitle: subTitle == null ? undefined : String(subTitle),
         image: missingImage ? undefined : systemImage,
         accessory: accessory ?? (checked ? 'checkmark' : 'none'),
-        separator: separator ?? true,
+        separator: separator ?? platform === 'ios',
         checked,
         frame,
         disabled: !!disabled,

@@ -192,16 +192,18 @@ test('ListItem uses a single native row with leading image, secondary text and a
       <ListItem native disabled checked separator={false} onPress={press}>
         Read
       </ListItem>
+      <ListItem native separator title="Divided" />
     </>
   )
-  const [active, disabled] = root.findAllByType(row as never)
+  const [active, disabled, divided] = root.findAllByType(row as never)
+  expect(divided.props.configuration.separator).toBe(true)
   expect(active.props.configuration).toMatchObject({
     title: 'Inbox',
     subtitle: 'Unread',
     image: 'star',
     accessory: 'disclosure',
     interactive: true,
-    separator: true,
+    separator: !android,
   })
   expect(disabled.props.configuration).toMatchObject({
     title: 'Read',
@@ -289,6 +291,64 @@ test('Surface delegates a complete rounded panel to the requested platform card'
   expect(flattenStyle(host('excluded').props.style).borderCurve).toBeUndefined()
   const custom = flattenStyle(host('custom').props.style)
   expect(custom.borderWidth ?? custom.borderLeftWidth).toBe(1)
+})
+
+test('a plain field label floats once in the Material editor and stays separate on iOS', async () => {
+  const root = await mount(
+    <Field>
+      <Field.Label>Destination</Field.Label>
+      <Input native placeholder="City" />
+    </Field>
+  )
+  const editor = root.findByType(field as never)
+  expect(editor.props.configuration.floatingLabel).toBe(
+    android ? 'Destination' : undefined
+  )
+  expect(editor.props.configuration.placeholder).toBe('City')
+  expect(
+    root.findAll((n) => typeof n.type === 'string' && n.props.children === 'Destination')
+  ).toHaveLength(android ? 0 : 1)
+})
+
+test('a horizontal iOS field uses a plain editor with its visible caption', async () => {
+  const root = await mount(
+    <>
+      <Field flexDirection="row">
+        <Field.Label>Location</Field.Label>
+        <Input native placeholder="City" />
+      </Field>
+      <Input native placeholder="State" />
+    </>
+  )
+  const [inline, standalone] = root.findAllByType(field as never)
+  expect(inline.props.configuration.label).toBe('Location')
+  expect(inline.props.configuration.inlineLabel).toBe(android ? undefined : true)
+  expect(standalone.props.configuration.inlineLabel).toBeUndefined()
+})
+
+test('an explicit input label or multiple editors preserve a separate caption', async () => {
+  const root = await mount(
+    <>
+      <Field>
+        <Field.Label>Range</Field.Label>
+        <Input native />
+        <Input native />
+      </Field>
+      <Field>
+        <Field.Label>Address</Field.Label>
+        <Input native label="City" />
+      </Field>
+    </>
+  )
+  const [first, second, explicit] = root.findAllByType(field as never)
+  expect(first.props.configuration.floatingLabel).toBeUndefined()
+  expect(second.props.configuration.floatingLabel).toBeUndefined()
+  expect(explicit.props.configuration.floatingLabel).toBe(android ? 'City' : undefined)
+  for (const caption of ['Range', 'Address']) {
+    expect(
+      root.find((n) => typeof n.type === 'string' && n.props.children === caption)
+    ).toBeDefined()
+  }
 })
 
 test('the dark field uses its theme foreground on each native text host', async () => {

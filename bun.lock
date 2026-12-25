@@ -2443,6 +2443,7 @@
       "version": "4.0.0",
       "dependencies": {
         "@thestralui/core": "workspace:*",
+        "@thestralui/list-item": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -2975,6 +2976,7 @@
       "dependencies": {
         "@thestralui/core": "workspace:*",
         "@thestralui/element": "workspace:*",
+        "@thestralui/field": "workspace:*",
         "@thestralui/focusable": "workspace:*",
         "@thestralui/font-size": "workspace:*",
         "@thestralui/get-font-sized": "workspace:*",

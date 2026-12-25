@@ -26,6 +26,9 @@
       "path": "../../packages/element"
     },
     {
+      "path": "../field"
+    },
+    {
       "path": "../focusable"
     },
     {
