@@ -552,8 +552,7 @@ export function createNonNativeMenu() {
       }
 
       const toggleSelf = () => {
-        if (context.openRef.current) context.setActiveTrigger(null)
-        else openSelf()
+        if (!context.openRef.current) openSelf()
         context.onOpenToggle()
       }
 

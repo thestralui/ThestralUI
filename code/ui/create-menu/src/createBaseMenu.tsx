@@ -595,7 +595,17 @@ export function createBaseMenu() {
       <Animate type="presence" present={isPresent}>
         <MenuPortalHost scope={scope}>
           <PortalProvider scope={scope} forceMount={forceMount}>
-            <View zIndex={zIndex || 100} inset={0} position="absolute">
+            <View
+              zIndex={zIndex || 100}
+              inset={0}
+              position="absolute"
+              {...(!isWeb && {
+                pointerEvents:
+                  rootContext.open && menuContext.open
+                    ? ('box-none' as const)
+                    : ('none' as const),
+              })}
+            >
               {!!menuContext.open && !isWeb && (
                 <MenuDismissLayer onDismiss={() => menuContext.onOpenChange(false)} />
               )}
@@ -842,6 +852,12 @@ export function createBaseMenu() {
         dir={rootContext.dir}
         scope={scope || MENU_CONTEXT}
         {...contentProps}
+        {...(!isWeb &&
+          !(context.open && rootContext.open) && {
+            pointerEvents: 'none' as const,
+            'aria-hidden': true,
+            display: 'none' as const,
+          })}
         ref={composedRefs}
         {...(isWeb
           ? {
@@ -1494,9 +1510,8 @@ export function createBaseMenu() {
 
     // Prevent the parent menu from reopening with open submenus.
     React.useEffect(() => {
-      if (parentMenuContext.open === false) handleOpenChange(false)
-      return () => handleOpenChange(false)
-    }, [parentMenuContext.open, handleOpenChange])
+      if (!parentMenuContext.open && open) handleOpenChange(false)
+    }, [parentMenuContext.open, open, handleOpenChange])
 
     return (
       <PopperPrimitive.Popper
