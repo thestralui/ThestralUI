@@ -70,6 +70,7 @@ function toastKey(id: ToastT['id']) {
 }
 
 interface ToastContextValue {
+  rootRef?: React.Ref<ThestralUIElement>
   toasts: ToastT[]
   heights: HeightsMap
   setToastHeight: (toastId: string | number, height: number) => void
@@ -246,7 +247,7 @@ function resolveSwipeDirection(
 }
 
 const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
-  function ToastRoot(props, _ref) {
+  function ToastRoot(props, ref) {
     const {
       children,
       toasterId,
@@ -424,6 +425,7 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
     const swipeDirection = resolveSwipeDirection(swipeDirectionProp, position)
 
     const contextValue: ToastContextValue = {
+      rootRef: ref,
       toasts: native && !isWeb ? [] : toasts,
       heights,
       setToastHeight,
@@ -518,7 +520,7 @@ const ToastViewport = createStyledHOC(
     const ctx = useToastContext('Toast.Viewport')
     const [screenBottom, setScreenBottom] = React.useState<number>()
     const listRef = React.useRef<ThestralUIElement>(null)
-    const viewportRef = useComposedRefs(ref, listRef)
+    const viewportRef = useComposedRefs(ref, listRef, ctx.rootRef)
     const hoverTimeoutRef = React.useRef<ReturnType<typeof setTimeout>>(undefined)
     const deferredCollapseRef = React.useRef<ReturnType<typeof setTimeout>>(undefined)
     const mouseInsideRef = React.useRef(false)
