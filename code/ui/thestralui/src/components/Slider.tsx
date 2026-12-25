@@ -9,6 +9,7 @@ import {
   createRefComponent,
   createStyledContext,
   styled,
+  shouldRenderNativePlatform,
   type ThestralUIElement,
   withStaticProperties,
 } from '@thestralui/core'
@@ -130,8 +131,12 @@ const SliderRoot = createRefComponent<
             ? { minWidth: crossSize }
             : { minHeight: crossSize }))}
         {...props}
-        // the behavior thumb positions itself by px before its first layout
-        size={sliderThumbSize[size].width}
+        // A native control with no explicit size keeps its platform geometry.
+        size={
+          shouldRenderNativePlatform(props.native)
+            ? props.size
+            : sliderThumbSize[size].width
+        }
         ref={ref}
       />
     </SliderSizeContext.Provider>

@@ -166,6 +166,67 @@ private final class ChoiceCell: UICollectionViewListCell {
   }
 }
 
+private final class InputSlider: UISlider {
+  var caption: (() -> String?)?
+  var reading: (position: Float, text: String)?
+  private var diameter: CGFloat?
+  private var thumbColor: UIColor?
+  private var thickness: CGFloat?
+
+  override var accessibilityLabel: String? {
+    get { caption?() ?? super.accessibilityLabel }
+    set { super.accessibilityLabel = newValue }
+  }
+
+  override var accessibilityValue: String? {
+    get {
+      if let reading, reading.position == value { return reading.text }
+      return super.accessibilityValue
+    }
+    set { super.accessibilityValue = newValue }
+  }
+
+  override func trackRect(forBounds bounds: CGRect) -> CGRect {
+    let rect = super.trackRect(forBounds: bounds)
+    guard let thickness else { return rect }
+    return CGRect(x: rect.minX, y: rect.midY - thickness / 2, width: rect.width, height: thickness)
+  }
+
+  func applyAppearance(_ config: [String: Any]) {
+    func dimension(_ key: String) -> CGFloat? {
+      guard let n = config[key] as? NSNumber, n.doubleValue.isFinite, n.doubleValue > 0 else { return nil }
+      return CGFloat(n.doubleValue)
+    }
+    let height = dimension("trackHeight")
+    if thickness != height {
+      thickness = height
+      setNeedsLayout()
+    }
+    let minimum = inputColor(config["sliderActiveTint"])
+    let maximum = inputColor(config["sliderTrackTint"])
+    if minimumTrackTintColor != minimum { minimumTrackTintColor = minimum }
+    if maximumTrackTintColor != maximum { maximumTrackTintColor = maximum }
+    let size = dimension("thumbSize")
+    let color = inputColor(config["sliderThumbTint"])
+    guard size != diameter || color != thumbColor else { return }
+    diameter = size
+    thumbColor = color
+    // UIKit clears custom images when assigning thumbTintColor, so apply
+    // only one of the two on a given binding.
+    if let size {
+      let rect = CGRect(x: 0, y: 0, width: size, height: size)
+      let image = UIGraphicsImageRenderer(size: rect.size).image { _ in
+        (color ?? .white).setFill()
+        UIBezierPath(ovalIn: rect).fill()
+      }
+      setThumbImage(image, for: .normal)
+    } else {
+      setThumbImage(nil, for: .normal)
+      thumbTintColor = color
+    }
+  }
+}
+
 /// Contains the system widget. UIKit owns tracking, accessibility, and any picker it presents.
 final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDelegate,
   UICollectionViewDataSource, UICollectionViewDelegate, UITextFieldDelegate {
@@ -452,7 +513,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       if picker.minimumDate != start { picker.minimumDate = start }
       if picker.maximumDate != end { picker.maximumDate = end }
       if let date = date(config["value"]), picker.date != date { picker.setDate(date, animated: false) }
-    case let slider as UISlider:
+    case let slider as InputSlider:
       configureSlider(slider, config: config)
     case let stepper as UIStepper:
       let low = config["min"] as? Double ?? 0
@@ -748,7 +809,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     case "segments": control = UISegmentedControl(items: [])
     case "date": control = UIDatePicker()
     case "slider":
-      control = UISlider()
+      control = InputSlider()
       control.addTarget(self, action: #selector(sliderBegan(_:)), for: .touchDown)
       control.addTarget(self, action: #selector(sliderEnded(_:)), for: [.touchUpInside, .touchUpOutside, .touchCancel])
     case "stepper": control = UIStepper()
@@ -864,7 +925,12 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     if slider.value != value { slider.setValue(value, animated: false) }
   }
 
-  private func configureSlider(_ slider: UISlider, config: [String: Any]) {
+  private func configureSlider(_ slider: InputSlider, config: [String: Any]) {
+    slider.applyAppearance(config)
+    let thumb = (config["thumbs"] as? [[String: Any]])?.first
+    let captionID = thumb?["labelledBy"] as? String
+    slider.caption = { [weak self] in self?.inputCaption(captionID) }
+    slider.accessibilityHint = thumb?["hint"] as? String
     let lower = config["min"] as? Double ?? 0
     let upper = config["max"] as? Double ?? 100
     let current = config["value"] as? Double ?? lower
@@ -921,7 +987,9 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       pendingSliderValue = value
       applySliderValue(slider)
     }
-    // A zero-length track has a value but no percentage.
+    // A custom phrase describes the bound position only. Preserve UIKit's
+    // live percentage while dragging ahead of the owner's next render.
+    slider.reading = (thumb?["valueText"] as? String).flatMap { $0.isEmpty ? nil : (value, $0) }
     slider.accessibilityValue = lower == upper ? Self.numberText(lower) : nil
   }
 
@@ -1022,7 +1090,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
         guard let self, self.widget === collectionView else { return }
         self.radioKeyDown(input, modifiers: modifiers)
       }
-      cell.caption = { [weak self] in self?.radioCaption() ?? self?.radioLabel }
+      cell.caption = { [weak self] in self?.inputCaption(self?.radioLabelID) ?? self?.radioLabel }
       cell.accessibilityValue = radioPosition
     }
     let chosen = option.value == selected
@@ -1033,11 +1101,12 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   }
 
   // Fabric keeps nativeId separate from the test identifier. Resolve the
-  // caption against this window, including labels mounted after the cell.
-  private func radioCaption() -> String? {
-    guard let id = radioLabelID, let window else { return nil }
+  // caption against this window, including labels mounted after the control.
+  private func inputCaption(_ id: String?) -> String? {
+    guard let id, let window else { return nil }
     func lookup(_ view: UIView) -> String? {
-      if view.responds(to: NSSelectorFromString("nativeId")), view.value(forKey: "nativeId") as? String == id {
+      if view !== widget, view.responds(to: NSSelectorFromString("nativeId")),
+          view.value(forKey: "nativeId") as? String == id {
         return view.accessibilityLabel ?? (view as? UILabel)?.text
       }
       for child in view.subviews {

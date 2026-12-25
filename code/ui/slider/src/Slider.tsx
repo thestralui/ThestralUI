@@ -136,7 +136,13 @@ function useSlideHandlers(
     { page: number; local: number; position: number } | 'cancelled' | null
   >(null)
   const horizontal = orientation === 'horizontal'
-  const edge = !isWeb && context.iosRange ? Math.min(iosRangeThumbSize / 2, size / 2) : 0
+  const edge =
+    !isWeb && context.iosRange
+      ? Math.min(
+          (typeof context.size === 'number' ? context.size : iosRangeThumbSize) / 2,
+          size / 2
+        )
+      : 0
   const scale = linearScale([edge, size - edge], range)
   // A contact is tied to a physical frame. Once the rail moves or
   // resizes, samples in the previous coordinate system are stale.
@@ -836,7 +842,8 @@ const SliderComponent = createRefComponent(
     })
 
     const messages = useMessages()
-    const platform = useSliderPlatform({ native, children: sliderProps.children })
+    const systemParts = useSliderPlatform(props, Slider)
+    const platform = systemParts?.platform
     const iosRange = !isWeb && platform === 'ios' && values.length > 1
 
     // The last partial interval has no additional tick. Clamping a rounded
@@ -1013,7 +1020,7 @@ const SliderComponent = createRefComponent(
     if (!isWeb && platform && !iosRange) {
       return renderSystemSlider({
         sliderProps: caption ? { ...props, accessibilityLabel: label } : props,
-        SliderThumb,
+        systemParts,
         messages,
         composedRefs,
         values,
@@ -1053,7 +1060,7 @@ const SliderComponent = createRefComponent(
         values={values}
         stepThumb={stepThumb}
         orientation={orientation}
-        size={sizeProp}
+        size={iosRange ? (systemParts?.thumbSize ?? iosRangeThumbSize) : sizeProp}
       >
         <SliderOriented
           aria-disabled={disabled}
@@ -1067,22 +1074,22 @@ const SliderComponent = createRefComponent(
               else sliderProps.onFocus?.(event)
             },
           })}
-          {...(iosRange && {
-            maxWidth: '100%',
-            opacity: disabled ? 0.4 : 1,
-            ...(isHorizontal
-              ? { height: sliderProps.height ?? 44, alignSelf: 'stretch' as const }
-              : { width: sliderProps.width ?? 44, height: sliderProps.height ?? 160 }),
-            children: (
-              <IOSRangeParts
-                parts={Slider}
-                scope={props.__scopeSlider}
-                count={values.length}
-              >
-                {sliderProps.children}
-              </IOSRangeParts>
-            ),
-          })}
+          {...(iosRange &&
+            systemParts && {
+              maxWidth: '100%',
+              opacity: disabled ? 0.4 : 1,
+              ...(isHorizontal
+                ? { height: sliderProps.height ?? 44, alignSelf: 'stretch' as const }
+                : { width: sliderProps.width ?? 44, height: sliderProps.height ?? 160 }),
+              children: (
+                <IOSRangeParts
+                  parts={Slider}
+                  systemParts={systemParts}
+                  scope={props.__scopeSlider}
+                  count={values.length}
+                />
+              ),
+            })}
           dir={isHorizontal ? direction : sliderProps.dir}
           ref={composedRefs as any}
           min={min}

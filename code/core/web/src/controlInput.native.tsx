@@ -112,6 +112,7 @@ export function ControlInput({
     props.step,
     props.orientation,
     props.minStepsBetweenThumbs,
+    props.disabledThumbs,
     props.allowDeselect,
     queued && props.direction,
   ])
