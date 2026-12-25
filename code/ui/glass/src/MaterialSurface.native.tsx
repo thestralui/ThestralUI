@@ -24,7 +24,8 @@ const MaterialFrame = materialFrame(
     ...props
   }) {
     const scheme = useThemeScheme()
-    const reduced = useReduceTransparency()
+    // Only an authored fallback changes the opaque card when transparency is reduced.
+    const reduced = useReduceTransparency(solidColor != null)
     const tint = useMaterialColor(materialColor)
     const surface = useMaterialColor(solidColor)
     if (process.env.NODE_ENV !== 'production' && !reduced)
