@@ -1,5 +1,6 @@
 import {
   Dimensions,
+  isSelectionValid,
   usePressEvents,
   useResponderEvents,
 } from '@thestralui/react-native-web'
@@ -18,6 +19,18 @@ afterEach(() => {
   cleanup()
   document.querySelectorAll('iframe').forEach((node) => node.remove())
   vi.restoreAllMocks()
+})
+
+test('selection and Dimensions tolerate a window shim without a document', () => {
+  vi.stubGlobal('window', {})
+  vi.stubGlobal('document', undefined)
+  try {
+    expect(isSelectionValid()).toBe(false)
+    expect(Dimensions.get('window').width).toBe(0)
+    Dimensions.addEventListener('change', vi.fn()).remove()
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })
 
 test('responders in separate documents own independent gestures and listeners', () => {

@@ -69,10 +69,14 @@ function storeFor(win: Window) {
   return store
 }
 
+function defaultWindow() {
+  return typeof window !== 'undefined' && window.document ? window : undefined
+}
+
 export const Dimensions = {
   get(
     dimension: DimensionKey,
-    owner: Window | undefined = globalThis.window
+    owner: Window | undefined = defaultWindow()
   ): DisplayMetrics {
     const value = owner ? storeFor(owner).read() : server
     if (value[dimension] === undefined)
@@ -93,7 +97,7 @@ export const Dimensions = {
   addEventListener(
     type: DimensionEventListenerType,
     handler: Listener,
-    owner: Window | undefined = globalThis.window
+    owner: Window | undefined = defaultWindow()
   ) {
     if (owner) {
       const { listeners, resize } = storeFor(owner)
@@ -106,7 +110,7 @@ export const Dimensions = {
   removeEventListener(
     _type: DimensionEventListenerType,
     handler: Listener,
-    owner: Window | undefined = globalThis.window
+    owner: Window | undefined = defaultWindow()
   ): void {
     if (owner) {
       const { listeners, resize } = storeFor(owner)

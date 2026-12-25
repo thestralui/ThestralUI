@@ -466,11 +466,16 @@ function listen(doc: Document, method: 'addEventListener' | 'removeEventListener
   for (const type of documentEventsCapturePhase) doc[method](type, eventListener, true)
 }
 
+function defaultDocument() {
+  return typeof document !== 'undefined' ? document : undefined
+}
+
 /**
  * Register a node or update its handlers without interrupting a gesture.
  */
 export function addNode(id: ResponderId, node: any, config: ResponderConfig) {
-  const doc = node.ownerDocument ?? document
+  const doc = node.ownerDocument ?? defaultDocument()
+  if (!doc) return
   const state = systemFor(doc)
   if (state.responderListenersMap.size === 0) listen(doc, 'addEventListener')
   setResponderId(node, id)
@@ -478,7 +483,8 @@ export function addNode(id: ResponderId, node: any, config: ResponderConfig) {
 }
 
 export function removeNode(id: ResponderId, node: any) {
-  const doc = node.ownerDocument ?? document
+  const doc = node.ownerDocument ?? defaultDocument()
+  if (!doc) return
   const state = systemFor(doc)
   if (state.currentResponder.id === id || state.responderListenersMap.size === 1) {
     terminateResponder(doc)
@@ -496,7 +502,9 @@ export function removeNode(id: ResponderId, node: any) {
  * more complex requirements, such as use with other React libraries for working
  * with scroll views, input views, etc.
  */
-export function terminateResponder(doc: Document = document) {
+export function terminateResponder(doc?: Document) {
+  doc ??= defaultDocument()
+  if (!doc) return
   const state = systemFor(doc)
   const { id, node } = state.currentResponder
   if (id != null && node != null) {
@@ -516,6 +524,7 @@ export function terminateResponder(doc: Document = document) {
  * Allow unit tests to inspect the current responder in the system.
  * FOR TESTING ONLY.
  */
-export function getResponderNode(doc: Document = document): any {
-  return systemFor(doc).currentResponder.node
+export function getResponderNode(doc?: Document): any {
+  doc ??= defaultDocument()
+  return doc ? systemFor(doc).currentResponder.node : null
 }

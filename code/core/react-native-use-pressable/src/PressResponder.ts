@@ -287,7 +287,10 @@ export class PressResponder {
           if (this._touchState === NOT_RESPONDER) {
             // Focus may move to another element before the key is released.
             const doc =
-              event.currentTarget?.ownerDocument ?? target.ownerDocument ?? document
+              event.currentTarget?.ownerDocument ??
+              target.ownerDocument ??
+              (typeof document !== 'undefined' ? document : undefined)
+            if (!doc) return
             start(event, false)
             doc.addEventListener('keyup', keyupHandler)
             this.removeKeyUp = () => {

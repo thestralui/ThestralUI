@@ -184,8 +184,9 @@ export function isPrimaryPointerDown(domEvent: any): boolean {
   return false
 }
 
-export function isSelectionValid(doc: Document = document): boolean {
-  const selection = doc.getSelection()
+export function isSelectionValid(doc?: Document): boolean {
+  const owner = doc ?? (typeof document !== 'undefined' ? document : undefined)
+  const selection = owner?.getSelection()
   if (!selection) return false
   const string = selection.toString()
   const anchorNode = selection.anchorNode
