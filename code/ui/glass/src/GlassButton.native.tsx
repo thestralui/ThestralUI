@@ -274,6 +274,14 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
     !materialAppearance &&
     tint == null &&
     foregroundColor == null
+  // UIKit's small tinted capsule puts accent ink on an accent wash. Use
+  // the theme's text color for an unstyled chip and keep the system fill.
+  const defaultChipInk =
+    !isAndroid &&
+    props.filterChip &&
+    tint == null &&
+    foregroundColor == null &&
+    systemImageColor == null
   delete rest.highlightedTint
   delete rest.size
   delete rest.typographyRole
@@ -309,7 +317,7 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
       labelColor={
         !enabled && disabledForegroundColor != null
           ? disabledForegroundColor
-          : selectedPalette
+          : selectedPalette || defaultChipInk
             ? 'color'
             : foregroundColor
       }

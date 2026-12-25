@@ -213,6 +213,7 @@ test('a filter chip keeps both symbols on one compact native control without a f
       imagePlacement: 'trailing',
       filled: false,
       filterChip: true,
+      foregroundColor: '#000',
       controlShape: 'capsule',
       compactHeight: 30,
     })
