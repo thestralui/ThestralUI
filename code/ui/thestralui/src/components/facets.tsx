@@ -40,16 +40,14 @@ export const outlined = {
 } as const
 
 export const elevated = {
-  true: {
-    // A box shadow follows the panel outline even without an opaque fill.
-    ...(!isWeb
-      ? { boxShadow: '0 2px 8px shadow-color' as const }
-      : {
-          shadowColor: 'shadow-color' as const,
-          shadowRadius: 8,
-          shadowOffset: { width: 0, height: 2 },
-        }),
-  },
+  // A native box shadow follows the panel outline even without an opaque fill.
+  true: isWeb
+    ? ({
+        shadowColor: 'shadow-color',
+        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 2 },
+      } as const)
+    : ({ boxShadow: '0 2px 8px shadow-color' } as const),
 } as const
 
 export const rounded = {
