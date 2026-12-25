@@ -18,6 +18,8 @@ export default {
   'skeleton.loading': 'Loading',
   'toast.shortcut': '{label} {shortcut}',
   'toast.alt': 'alt',
+  'checkbox.checked': 'Checked',
+  'checkbox.unchecked': 'Unchecked',
   'select.valueSeparator': ', ',
   'popover.close': 'Dismiss popover',
   'sheet.close': 'Dismiss sheet',

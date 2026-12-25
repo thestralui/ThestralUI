@@ -1,3 +1,4 @@
+import { Label } from '@thestralui/label'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { Select } from '@thestralui/select'
@@ -55,4 +56,67 @@ test('picker layout follows trigger props even after a shorter measurement', asy
   )
   expect(style(input())).toMatchObject({ width: 210, flexShrink: 1 })
   expect(input().props.onLayout).toBe(layout)
+})
+test('a trigger labelled by a separate caption retains the field name', async () => {
+  await mount(
+    <>
+      <Label id="caption">Destination</Label>
+      <Select native>
+        <Select.Trigger aria-labelledby="caption" />
+        <Select.Item value="home">Home</Select.Item>
+      </Select>
+    </>
+  )
+  expect(input().props.configuration.label).toBe('Destination')
+})
+test('multiple selection names each checkbox with its field and localized state', async () => {
+  await mount(
+    <Select native multiple defaultValue={['a']}>
+      <Select.Trigger aria-label="Cities" />
+      <Select.Item value="a">Rome</Select.Item>
+    </Select>
+  )
+  expect(input().props.configuration).toMatchObject({
+    label: 'Cities, Rome',
+    accessibilityValue: 'Checked',
+  })
+})
+test('a field name never displaces a visible placeholder or labeled section', async () => {
+  await mount(
+    <Select native>
+      <Select.Trigger aria-label="Team">
+        <Select.Value placeholder="Choose" />
+      </Select.Trigger>
+      <Select.Group>
+        <Select.Label>Recent</Select.Label>
+        <Select.Item value="a">Alpha</Select.Item>
+      </Select.Group>
+    </Select>
+  )
+  expect(input().props.configuration).toMatchObject({
+    label: 'Team',
+    placeholder: 'Choose',
+    options: [{ groupLabel: 'Recent', group: 1, label: 'Alpha' }],
+  })
+})
+test('a native menu documents unsupported visibility and custom display props on use', async () => {
+  const warn = vi.spyOn(console, 'warn')
+  try {
+    await mount(
+      <Select
+        native
+        open
+        onOpenChange={vi.fn()}
+        onActiveChange={vi.fn()}
+        renderValue={() => null}
+      >
+        <Select.Item value="a">A</Select.Item>
+      </Select>
+    )
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('Omit native for controlled opening')
+    )
+  } finally {
+    warn.mockRestore()
+  }
 })

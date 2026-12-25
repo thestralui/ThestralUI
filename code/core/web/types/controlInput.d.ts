@@ -12,6 +12,7 @@ export type InputValue = string | number | boolean;
 export type InputProps = {
     component: 'Select' | 'Slider' | 'SliderRange' | 'ToggleGroup' | 'ToggleGroupMultiple' | 'Switch' | 'Checkbox' | 'RadioGroup';
     accessibilityLabel?: string;
+    accessibilityValue?: string;
     label?: string;
     labelledBy?: string;
     placeholder?: string;

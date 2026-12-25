@@ -18,6 +18,8 @@ declare const _default: {
     'skeleton.loading': string;
     'toast.shortcut': string;
     'toast.alt': string;
+    'checkbox.checked': string;
+    'checkbox.unchecked': string;
     'select.valueSeparator': string;
     'popover.close': string;
     'sheet.close': string;

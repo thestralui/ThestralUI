@@ -60,6 +60,10 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
   useIsomorphicLayoutEffect(() => {
     if (!isWeb && htmlFor && caption) return registerNativeControlLabel(htmlFor, caption)
   }, [htmlFor, caption])
+  useIsomorphicLayoutEffect(() => {
+    if (!isWeb && idProp && caption)
+      return registerNativeControlLabel('aria-labelledby:' + idProp, caption)
+  }, [idProp, caption])
 
   useIsomorphicLayoutEffect(() => {
     if (!isWeb || !htmlFor) return
@@ -111,7 +115,7 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
         htmlFor={htmlFor}
         {...labelProps}
         {...(!isWeb &&
-          htmlFor &&
+          (htmlFor || idProp) &&
           typeof props.children !== 'string' &&
           typeof props.children !== 'number' && {
             onTextLayout: (event) => {

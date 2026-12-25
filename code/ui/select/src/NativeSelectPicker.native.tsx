@@ -29,6 +29,8 @@ type Content = {
   'aria-disabled'?: boolean
   'aria-label'?: string
   accessibilityLabel?: string
+  'aria-labelledby'?: string
+  accessibilityLabelledBy?: string
   placeholder?: ReactNode
   style?: unknown
   onLayout?: (event: unknown) => void
@@ -73,6 +75,7 @@ export function NativeSelectPicker({
   const options: Choice[] = []
   let selectedTitle: string | undefined
   let label: string | undefined
+  let labelledBy: string | undefined
   let placeholder: string | undefined
   let testID = id
   let triggerStyle: unknown
@@ -102,6 +105,7 @@ export function NativeSelectPicker({
       }
       if (name === 'SelectTrigger') {
         label = accessibleName
+        labelledBy = props['aria-labelledby'] ?? props.accessibilityLabelledBy
         onLayout = props.onLayout
         const [layout] = splitStyleProps(props, {
           expandShorthands: true,
@@ -140,7 +144,10 @@ export function NativeSelectPicker({
     })
   }
   read(children)
-  label ??= caption
+  const referenced = useNativeControlLabel(
+    labelledBy ? 'aria-labelledby:' + labelledBy : undefined
+  )
+  label ??= referenced ?? caption
   if (process.env.NODE_ENV !== 'production') {
     if (!options.length)
       console.warn(
@@ -171,7 +178,16 @@ export function NativeSelectPicker({
               <ControlInput
                 component="Checkbox"
                 direction={dir}
-                label={option.label}
+                label={
+                  label
+                    ? label + messages['select.valueSeparator'] + option.label
+                    : option.label
+                }
+                accessibilityValue={
+                  selected.includes(option.value)
+                    ? messages['checkbox.checked']
+                    : messages['checkbox.unchecked']
+                }
                 testID={option.testID}
                 value={selected.includes(option.value)}
                 disabled={unavailable}
@@ -218,6 +234,7 @@ export function NativeSelectPicker({
       value={selected[0] ?? ''}
       options={options}
       direction={dir}
+      labelledBy={labelledBy}
       label={label ?? placeholder}
       placeholder={placeholder}
       testID={testID}

@@ -20,6 +20,7 @@ export type InputProps = {
     | 'Checkbox'
     | 'RadioGroup'
   accessibilityLabel?: string
+  accessibilityValue?: string
   label?: string
   labelledBy?: string
   placeholder?: string
