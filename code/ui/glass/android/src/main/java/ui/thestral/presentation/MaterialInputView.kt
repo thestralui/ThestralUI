@@ -715,8 +715,13 @@ class MaterialInputView(context: Context, appContext: AppContext) :
 
   fun applyConfig(next: InputConfiguration) {
     val previous = if (::config.isInitialized) config else null
+    // Renaming a focused switch must not interrupt keyboard navigation.
+    // Retire a different field's click listener even when its value matches.
+    val renamedSwitch = control is MaterialSwitch && control?.isFocused == true &&
+      previous != null && previous.label == next.label && previous.labelledBy == next.labelledBy &&
+      previous.accessibilityLabel == next.accessibilityLabel
     val rebuild = previous == null || previous.kind != next.kind ||
-      (next.kind != "toggle" && (previous.dark != next.dark || previous.testID != next.testID)) ||
+      (previous.testID != next.testID && !renamedSwitch) || (next.kind != "toggle" && previous.dark != next.dark) ||
       previous.presentation != next.presentation ||
       previous.orientation != next.orientation || previous.allowDeselect != next.allowDeselect ||
       previous.fullWidth != next.fullWidth || previous.inlineIndicator != next.inlineIndicator ||
