@@ -1,10 +1,16 @@
-import type { ViewProps } from '@thestralui/web';
+import type { ThestralUIElement, ViewProps } from '@thestralui/web';
 import type { ImageResizeMode, ImageSourcePropType, Image as RNImage, ImageAndroid as RNImageAndroid, ImageProps as RNImageProps } from '@thestralui/react-native-types';
 type RNImageType = typeof RNImage;
 type KeyofViewProps = keyof ViewProps;
-export type ImageProps = Omit<ViewProps, 'style'> & {
+type ImageHandler<Key extends 'onLoad' | 'onError'> = {
+    handle(event: Parameters<NonNullable<RNImageProps[Key]>>[0] | React.SyntheticEvent<HTMLImageElement>): void;
+}['handle'];
+export type ImageProps = Omit<ViewProps, 'style' | 'onLoad' | 'onError'> & {
+    ref?: React.Ref<ThestralUIElement>;
+    onLoad?: ImageHandler<'onLoad'>;
+    onError?: ImageHandler<'onError'>;
     style?: ViewProps['style'] | RNImageProps['style'];
-} & Omit<RNImageProps, KeyofViewProps | 'src' | 'source' | 'resizeMode' | 'style'> & {
+} & Omit<RNImageProps, KeyofViewProps | 'src' | 'source' | 'resizeMode' | 'style' | 'onLoad' | 'onError'> & {
     /**
      * The image source URL or require() result.
      * Preferred over `source` for better web alignment.
@@ -31,11 +37,12 @@ export type ImageProps = Omit<ViewProps, 'style'> & {
      * On native, requires expo-image or similar for full support.
      */
     objectPosition?: React.CSSProperties['objectPosition'];
-} & Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'width' | 'height' | KeyofViewProps | 'src'> & Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'width' | 'height' | 'style' | 'src'>;
-export type ImageType = React.FC<Partial<ImageProps>> & {
+} & Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'width' | 'height' | 'style' | KeyofViewProps | keyof RNImageProps | 'src' | 'onLoad' | 'onError'>;
+export type ImageType = React.FC<Partial<ImageProps>> & ImageStatics;
+export type ImageStatics = {
     getSize: RNImageType['getSize'];
     getSizeWithHeaders: RNImageType['getSizeWithHeaders'];
-    prefetch: RNImageType['prefetch'];
+    prefetch(url: string, onRequestId?: (requestId: number) => void): Promise<boolean>;
     prefetchWithMetadata: RNImageType['prefetchWithMetadata'];
     abortPrefetch: RNImageAndroid['abortPrefetch'];
     queryCache: RNImageType['queryCache'];

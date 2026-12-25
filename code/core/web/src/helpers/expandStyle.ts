@@ -206,8 +206,8 @@ export function expandStyle(
 // native value transforms
 const resizeModeMap: Record<string, string> = {
   fill: 'stretch',
-  none: 'center',
-  'scale-down': 'contain',
+  none: 'none',
+  'scale-down': 'center',
   contain: 'contain',
   cover: 'cover',
 }

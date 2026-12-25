@@ -1,7 +1,13 @@
 // forked from radix https://github.com/radix-ui/primitives/blob/main/packages/react/avatar/src/Avatar.tsx
 
 import type { GetProps, ThestralUIElement } from '@thestralui/core'
-import { createStyledHOC, styled, createRefComponent } from '@thestralui/core'
+import {
+  createStyledHOC,
+  styled,
+  createRefComponent,
+  isThestralUIComponent,
+  useEvent,
+} from '@thestralui/core'
 import type { Scope } from '@thestralui/create-context'
 import { createContextScope } from '@thestralui/create-context'
 import { withStaticProperties } from '@thestralui/helpers'
@@ -54,51 +60,61 @@ const AvatarImage = createRefComponent<ThestralUIElement, AvatarImageProps>(
       alt = process.env.THESTRALUI_TARGET === 'web'
         ? (props['aria-label'] ?? props.accessibilityLabel ?? '')
         : undefined,
-      onLoadingStatusChange = () => {},
+      onLoadingStatusChange,
+      onLoad,
+      onError,
       ...imageProps
     } = props
     const context = useAvatarContext(IMAGE_NAME, __scopeAvatar)
 
-    // Support both `src` (web) and `source` (RN) props
-    const imageSource =
-      src ||
-      (source && typeof source === 'object' && 'uri' in source ? source.uri : source)
+    const { srcSet, sizes } = imageProps
+    const candidate = src ?? source
+    const uri =
+      candidate && typeof candidate === 'object' && 'uri' in candidate
+        ? candidate.uri
+        : candidate
+    const invalid = typeof uri === 'string' && isScriptSource(uri)
+    const hasSource = !invalid && ((uri != null && uri !== '') || !!srcSet)
 
-    const resolvedSrc =
-      typeof imageSource === 'string' && isScriptSource(imageSource)
-        ? undefined
-        : imageSource
-
-    const initialStatus = resolvedSrc ? 'idle' : 'error'
+    // Keep the original request (including native headers and cache policy).
+    // Old handlers cannot settle a later request, even when its URL is reused.
+    const request = React.useMemo(() => ({ uri, srcSet, sizes }), [uri, srcSet, sizes])
+    const initialStatus = hasSource ? 'idle' : 'error'
     const [image, setImage] = React.useState<{
-      source: typeof resolvedSrc
+      request: typeof request
       status: ImageLoadingStatus
-    }>(() => ({ source: resolvedSrc, status: initialStatus }))
-
-    // Reset as the source changes. Cached images can load before passive effects run.
-    if (image.source !== resolvedSrc) {
-      setImage({ source: resolvedSrc, status: initialStatus })
-    }
+    }>(() => ({ request, status: initialStatus }))
+    if (image.request !== request) setImage({ request, status: initialStatus })
 
     const { status } = image
     function finish(status: 'loaded' | 'error') {
-      setImage((current) =>
-        current.source === resolvedSrc ? { source: resolvedSrc, status } : current
-      )
+      setImage((current) => (current.request === request ? { request, status } : current))
     }
 
+    const report = context.onImageLoadingStatusChange
+    React.useLayoutEffect(() => {
+      report(status)
+      return () => report('idle')
+    }, [report, status])
+    const notify = useEvent(onLoadingStatusChange)
     React.useEffect(() => {
-      onLoadingStatusChange(status)
-      context.onImageLoadingStatusChange(status)
-    }, [status])
+      notify(status)
+    }, [notify, status])
 
-    // Don't render Image if src is falsy to avoid Android warning
-    if (!resolvedSrc) {
-      return null
-    }
+    if (!hasSource) return null
+
+    const sourceProps =
+      process.env.THESTRALUI_TARGET === 'web'
+        ? { src: typeof uri === 'string' || typeof uri === 'number' ? uri : undefined }
+        : { src, source }
 
     return (
-      <YStack position="absolute" inset={0} zIndex={1}>
+      <YStack
+        position="absolute"
+        inset={0}
+        zIndex={1}
+        pointerEvents={status === 'loaded' ? 'auto' : 'none'}
+      >
         <Image
           alt={alt}
           position="absolute"
@@ -117,12 +133,16 @@ const AvatarImage = createRefComponent<ThestralUIElement, AvatarImageProps>(
           width="100%"
           height="100%"
           {...imageProps}
-          // @ts-ignore
+          {...sourceProps}
           ref={forwardedRef}
-          // @ts-ignore
-          src={resolvedSrc}
-          onError={() => finish('error')}
-          onLoad={() => finish('loaded')}
+          onError={(event) => {
+            finish('error')
+            onError?.(event)
+          }}
+          onLoad={(event) => {
+            finish('loaded')
+            onLoad?.(event)
+          }}
         />
       </YStack>
     )
@@ -164,9 +184,27 @@ const AvatarFallback = createStyledHOC(
       }
     }, [delay])
 
-    return canRender && context.imageLoadingStatus !== 'loaded' ? (
-      <AvatarFallbackFrame {...fallbackProps} ref={forwardedRef} />
-    ) : null
+    if (!canRender || context.imageLoadingStatus === 'loaded') return null
+    const { children } = fallbackProps as AvatarFallbackProps
+    // A one-line monogram may need to shrink to fit the fixed frame at
+    // large accessibility sizes. Respect explicit text layout choices.
+    const initials =
+      process.env.THESTRALUI_TARGET === 'native' &&
+      React.isValidElement<{ adjustsFontSizeToFit?: boolean; numberOfLines?: number }>(
+        children
+      ) &&
+      isThestralUIComponent(children.type) &&
+      children.type.staticConfig.isText
+        ? React.cloneElement(children, {
+            adjustsFontSizeToFit: children.props.adjustsFontSizeToFit ?? true,
+            numberOfLines: children.props.numberOfLines ?? 1,
+          })
+        : children
+    return (
+      <AvatarFallbackFrame {...fallbackProps} ref={forwardedRef}>
+        {initials}
+      </AvatarFallbackFrame>
+    )
   }
 )
 

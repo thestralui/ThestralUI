@@ -10,9 +10,10 @@ export function resolveSourceSet(component: unknown, props: Record<string, any>)
   const { width, height } = style
   const sources: { uri: string; scale: number; width: number; height: number }[] = []
   const widths: { uri: string; pixels: number }[] = []
-  // A data URI contains a comma before its payload.
+  // URLs may contain commas. Only a trailing comma or the end of a
+  // whitespace-separated descriptor terminates a candidate.
   for (const [, uri, descriptor, unit] of (srcSet as string).matchAll(
-    /(?:^|,)\s*(data:[^\s]+|[^,\s]+)(?:\s+([\d.]+)([xw]))?\s*(?=,|$)/g
+    /(?:^|,)\s*(\S*[^,\s])(?:\s+([\d.]+)([xw]))?\s*(?=,|$)/g
   )) {
     const value = Number(descriptor ?? 1)
     if (!Number.isFinite(value) || value <= 0) continue

@@ -4,3 +4,6 @@ export const fitImage:
   | undefined = undefined
 
 export const isNativeImage: ((component: unknown) => boolean) | undefined = undefined
+
+export const IntrinsicImage: React.ComponentType<Record<string, any>> | undefined =
+  undefined

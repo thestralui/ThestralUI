@@ -1,6 +1,7 @@
 import { getNativeCapabilities, isAndroid } from '@thestralui/constants'
 import { androidMediaSize } from '@thestralui/web/internal-runtime'
-import { findNodeHandle, Image, type ImageLoadEvent } from 'react-native'
+import { createElement, useState } from 'react'
+import { findNodeHandle, Image, View, type ImageLoadEvent } from 'react-native'
 
 // Keep custom image hosts in charge of their own sizing and loader events.
 export function fitImage(component: unknown, props: Record<string, any>) {
@@ -49,4 +50,40 @@ export function fitImage(component: unknown, props: Record<string, any>) {
 
 export function isNativeImage(component: unknown) {
   return component === Image
+}
+
+// React Native Android's "none" uses ScaleTypeStartInside, which still
+// shrinks an oversized bitmap. Let Yoga clip a full-size loader instead.
+export function IntrinsicImage({ style, source, onLoad, ...props }: Record<string, any>) {
+  const [size, setSize] = useState<{ width: number; height: number }>()
+  const { tintColor, ...frame } = style
+  delete frame.resizeMode
+  return createElement(
+    View,
+    {
+      style: {
+        ...frame,
+        overflow: 'hidden',
+        alignItems: 'center',
+        justifyContent: 'center',
+      },
+    },
+    createElement(Image, {
+      ...props,
+      source,
+      resizeMethod: props.resizeMethod ?? 'scale',
+      resizeMode: 'none',
+      style: { tintColor, flexShrink: 0, width: '100%', height: '100%', ...size },
+      onLoad(event: ImageLoadEvent) {
+        const { width, height, uri } = event.nativeEvent.source
+        const asset = Array.isArray(source)
+          ? source.find((item) => item.uri === uri)
+          : source
+        const scale = asset?.scale || 1
+        if (width > 0 && height > 0)
+          setSize({ width: width / scale, height: height / scale })
+        onLoad?.(event)
+      },
+    })
+  )
 }
