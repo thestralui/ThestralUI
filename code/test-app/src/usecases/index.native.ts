@@ -31,6 +31,7 @@ const loaders: Record<string, () => ComponentType<any>> = {
   ToastFixture: () => require('../families/ToastFixture').ToastFixture,
   KeyboardAvoidingViewCase: () =>
     require('./KeyboardAvoidingViewCase').KeyboardAvoidingViewCase,
+  NativeHostPropsCase: () => require('./NativeHostPropsCase').NativeHostPropsCase,
   ControlBoundsCase: () => require('./ControlBoundsCase').ControlBoundsCase,
   NarrowControlLabels: () => require('./NarrowControlLabels').NarrowControlLabels,
   NativeTouchTargetsCase: () => require('./ControlSizesCase').NativeTouchTargetsCase,
