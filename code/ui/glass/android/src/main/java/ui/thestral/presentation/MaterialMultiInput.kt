@@ -118,6 +118,16 @@ internal class MaterialMultiThumbSlider(context: Context, emit: MaterialMultiThu
   fun bind(config: InputConfiguration) {
     thumbLabels = config.thumbLabels
     metadata = config.thumbs
+    // Once tracking has begun Material jumps directly to applying each
+    // sample. End the old gesture before a new lock can bypass selection.
+    if (activeThumbIndex in config.disabledThumbs) {
+      if (contact != null) {
+        val cancel = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+        try { onTouchEvent(cancel) } finally { cancel.recycle() }
+        rejectedTouch = true
+      }
+      setActiveThumbIndex(-1)
+    }
     locked = config.disabledThumbs.toSet()
     val next = defaults.resolve(config, resources.displayMetrics.density)
     if (appearance != next) {

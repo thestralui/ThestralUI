@@ -136,5 +136,19 @@ class MaterialSliderConfigurationTest {
     touch(MotionEvent.ACTION_UP, 0.9f)
     assertTrue(events.isNotEmpty())
     assertEquals(listOf(20f, 50f, 90f), range.values)
+
+    // Once a thumb is already pressed, Material normally bypasses thumb
+    // selection on MOVE. Locking it must also retire that in-flight gesture.
+    touch(MotionEvent.ACTION_DOWN, 0.9f)
+    assertEquals(2, range.activeThumbIndex)
+    range.bind(context.input("value" to "[20,50,90]", "step" to 1.0, "disabledThumbs" to listOf(2)))
+    events.clear()
+    touch(MotionEvent.ACTION_MOVE, 0.95f)
+    touch(MotionEvent.ACTION_UP, 0.95f)
+    assertEquals(listOf(20f, 50f, 90f), range.values)
+    assertTrue(events.isEmpty())
+    touch(MotionEvent.ACTION_DOWN, 0.2f)
+    touch(MotionEvent.ACTION_UP, 0.3f)
+    assertEquals(listOf(30f, 50f, 90f), range.values)
   }
 }
