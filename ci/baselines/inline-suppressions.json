@@ -57,14 +57,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4467f69c1232d92357060d3ea812365c33ed838c63e184a74b786478c5c02f3c",
-      "path": "code/tests/next-turbopack/app/provider.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `const rnwStyle = StyleSheet.getSheet()`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "e57f3718b12e35db7b286360ac632abafc5882045d76e3e7b7a94ae0880d3a9b",
       "path": "code/tests/next-webpack/packages/app/provider/NextThestralUIProvider.tsx",
       "rule": "@ts-ignore",

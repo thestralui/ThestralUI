@@ -81,14 +81,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c7eca667337d187e149a8b15d9ff3cf356af90d2a9d7e6ccd01d450bd3c59f21",
-      "path": "code/tests/next-turbopack/src/ThemeButtons.tsx",
-      "rule": "react(set-state-in-effect)",
-      "owner": "thestral-ui",
-      "reason": "setMounted(true) — This effect synchronizes React state. Test the initial and subsequent render sequence before removing the extra update.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "02d1f639847bd236a0c497296a39ca043e61cd0a7bc9ea3e698ad1dfcab2537b",
       "path": "code/tests/next-webpack/packages/app/features/home/screen.tsx",
       "rule": "react-hooks(exhaustive-deps)",
