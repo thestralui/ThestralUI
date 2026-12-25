@@ -60,9 +60,9 @@ export function ThestralUIProvider({
 
   let contents = (
     <ComponentContext.Provider
-      androidMenuHold={parent.androidMenuHold}
+      {...parent}
       animationDriver={defaultAnimationDriver}
-      insets={memoizedInsets}
+      insets={memoizedInsets ?? parent.insets}
       largeText={largeText}
     >
       <ThemeProvider
