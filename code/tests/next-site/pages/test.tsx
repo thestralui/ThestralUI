@@ -48,7 +48,7 @@ const AnimatedHeading = memo(
       <Delay by={50}>
         <Component
           transition="lazy"
-          o="1 enter:0 exit:0"
+          opacity="1 enter:0 exit:0"
           y="0 enter:-100px exit:100px"
           pr="1"
           my="1"

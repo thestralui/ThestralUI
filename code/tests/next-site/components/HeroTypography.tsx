@@ -174,7 +174,7 @@ const AnimatedHeading = memo(
       <Delay passThrough={disableAnimation} by={index * 180 + 20}>
         <Component
           transition={disableAnimation ? null : 'lazy'}
-          o="1 enter:0 exit:0"
+          opacity="1 enter:0 exit:0"
           y="0 enter:-10px exit:10px"
           pr="1 sm:0"
           my="1"
