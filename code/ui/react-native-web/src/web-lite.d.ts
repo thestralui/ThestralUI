@@ -4,6 +4,20 @@ declare module '@thestralui/react-native-web-lite' {
   import type { FunctionComponent, KeyboardEventHandler } from 'react'
   import type { ViewProps } from '@thestralui/react-native-types'
 
+  export const PanResponder: {
+    create(
+      options: import('@thestralui/react-native-pan-responder').PanResponderConfig
+    ): {
+      panHandlers: import('@thestralui/react-native-types').GestureResponderHandlers & {
+        onClickCapture(event: React.SyntheticEvent): void
+      }
+      getInteractionHandle(): number | null
+    }
+  }
+  export const Animated: typeof import('./index').Animated
+  export const Keyboard: typeof import('./index').Keyboard
+  export const Linking: typeof import('./index').Linking
+  export const StyleSheet: typeof import('./index').StyleSheet
   type Controls = typeof import('./Controls')
   type Host<Name extends keyof Controls> = Parameters<Controls[Name]>[0]
 

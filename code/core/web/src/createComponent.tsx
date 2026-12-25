@@ -1773,9 +1773,12 @@ export function createComponent<
               ? stateRef.current.composedForwardedRef
               : stateRef.current.attachedForwardedRef
           stateRef.current.attachedForwardedRef = x ? current : undefined
+          // The callback may measure immediately. Native hosts keep their
+          // existing setup order.
+          if (isWeb) setElementProps(x)
           setRef<ThestralUIElement>(current, x as ThestralUIElement)
         },
-        setElementProps,
+        isWeb ? undefined : setElementProps,
         animatedRef
       )
     }

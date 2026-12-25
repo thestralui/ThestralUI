@@ -314,14 +314,20 @@ function thestraluiAutoUpdate(
   const refAncestors = isDomElement(reference) ? getOverflowAncestors(reference) : []
   const ancestors = new Set([...refAncestors, ...getOverflowAncestors(floating)])
   for (const node of ancestors) node.addEventListener('scroll', update, { passive: true })
-  window.addEventListener('resize', update)
+  // Floating UI returns both owner windows and their visual viewports,
+  // including those across an iframe boundary. Resize does not bubble.
+  for (const node of ancestors) {
+    if (!isDomElement(node)) node.addEventListener('resize', update)
+  }
 
   return () => {
     if (rafId) cancelAnimationFrame(rafId)
     releaseReference?.()
     sizeObserver?.disconnect()
     for (const node of ancestors) node.removeEventListener('scroll', update)
-    window.removeEventListener('resize', update)
+    for (const node of ancestors) {
+      if (!isDomElement(node)) node.removeEventListener('resize', update)
+    }
   }
 }
 

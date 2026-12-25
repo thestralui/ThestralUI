@@ -445,40 +445,55 @@ export const TabsTab = createStyledHOC(
       if (!host || !isWeb) return
 
       const element = host as unknown as HTMLElement
-
+      const list =
+        element.closest<HTMLElement>('[role="tablist"]') ?? element.parentElement
+      if (!list) return
       function updateTriggerSize() {
-        const next = {
-          width: element.offsetWidth,
-          height: element.offsetHeight,
-          x: element.offsetLeft,
-          y: element.offsetTop,
-        }
+        if (!list) return
+        const origin = list.getBoundingClientRect()
+        const rect = element.getBoundingClientRect()
+        const next = element.getClientRects().length
+          ? {
+              width: rect.width,
+              height: rect.height,
+              x: rect.left - origin.left,
+              y: rect.top - origin.top,
+            }
+          : {
+              width: element.offsetWidth,
+              height: element.offsetHeight,
+              x: element.offsetLeft,
+              y: element.offsetTop,
+            }
         setLayout((previous) =>
           previous && isEqualShallow(previous, next) ? previous : next
         )
       }
-
       updateTriggerSize()
       const observer = new ResizeObserver(updateTriggerSize)
       observer.observe(element)
-      // x and y are offsets within the offsetParent, so they go stale whenever
-      // that box changes even though the tab itself never resizes. a window
-      // resize that only reflows the list is exactly that case, and it left a
-      // roving indicator sitting at the old position until something unrelated
-      // happened to resize a tab.
-      const offsetParent = element.offsetParent
-      if (offsetParent) {
-        observer.observe(offsetParent)
-      }
-
+      if (!subscribed) return () => observer.disconnect()
+      observer.observe(list)
       const positions = new MutationObserver(updateTriggerSize)
-      const list = element.closest('[role="tablist"]') ?? element.parentElement
-      if (list) positions.observe(list, { childList: true, subtree: true })
+      positions.observe(list, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'style'],
+      })
+      // Sticky tabs move in the viewport without changing their layout box.
+      const doc = list.ownerDocument
+      doc.addEventListener('scroll', updateTriggerSize, true)
+      list.addEventListener('transitionend', updateTriggerSize)
+      list.addEventListener('animationend', updateTriggerSize)
       return () => {
+        doc.removeEventListener('scroll', updateTriggerSize, true)
+        list.removeEventListener('transitionend', updateTriggerSize)
+        list.removeEventListener('animationend', updateTriggerSize)
         positions.disconnect()
         observer.disconnect()
       }
-    }, [host, context.triggersCount])
+    }, [host, context.triggersCount, subscribed])
 
     React.useLayoutEffect(() => {
       if (isSelected) return () => emitInteraction('select', null)
