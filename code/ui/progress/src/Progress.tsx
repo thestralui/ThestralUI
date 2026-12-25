@@ -201,7 +201,6 @@ const getProgressSize = styled.dynamic<ProgressSize>((val) => {
   return {
     height: size,
     maxHeight: size,
-    alignSelf: 'stretch',
     flexShrink: 1,
   }
 })
@@ -228,6 +227,20 @@ export interface ProgressExtraProps {
 }
 
 export type ProgressProps = GetProps<typeof ProgressFrame> & ProgressExtraProps
+
+function hasHorizontalMargin(props: ProgressProps) {
+  return (
+    props.margin ||
+    props.marginHorizontal ||
+    props.marginLeft ||
+    props.marginRight ||
+    props.marginStart ||
+    props.marginEnd ||
+    props.marginInline ||
+    props.marginInlineStart ||
+    props.marginInlineEnd
+  )
+}
 
 const Progress = withStaticProperties(
   createStyledHOC(
@@ -279,7 +292,18 @@ const Progress = withStaticProperties(
             '[ThestralUI] Progress native requires a standard indicator without asChild. Using drawn Progress.'
           )
       }
-      const { direction, trackRef } = track
+      const { direction, trackRef, style } = track
+      // The skin forwards resolved dimensions in style. Bare Progress also
+      // accepts them directly. Limit vertical growth to the chosen thickness.
+      const layout = style as ProgressProps | undefined
+      const trackHeight = progressProps.height ?? layout?.height
+      const autoWidth = (progressProps.width ?? layout?.width) == null
+      // A percentage would add margins outside the column. Only that case
+      // needs stretch, which would otherwise override a centered row.
+      const stretch =
+        autoWidth &&
+        (hasHorizontalMargin(progressProps) || (layout && hasHorizontalMargin(layout)))
+
       // Android stores the reader range as signed integers. Preserve the
       // authored domain for layout and the spoken value formatter.
       const scaled = isAndroid && max > 2147483647
@@ -319,11 +343,12 @@ const Progress = withStaticProperties(
             data-value={value ?? undefined}
             data-max={max}
             size={size}
-            // Grow into the free horizontal space in a row. In a column the
-            // track stops at its thickness, and stretch accounts for margins.
-            flexGrow={progressProps.width == null ? 1 : 0}
-            {...(progressProps.height != null && { maxHeight: 'unset' as const })}
+            flexGrow={autoWidth ? 1 : 0}
+            {...(autoWidth &&
+              (stretch ? { alignSelf: 'stretch' as const } : { width: '100%' as const }))}
+            {...(trackHeight != null && { maxHeight: trackHeight })}
             {...progressProps}
+            style={style}
             {...(!isWeb && {
               onLayout: (e) => {
                 const newWidth = e.nativeEvent.layout.width

@@ -77,3 +77,27 @@ test('resizing a track updates the transform without a slide transition', () => 
   )
   expect(indicator.props.transition).toBeNull()
 })
+
+test('unstyled tracks cap vertical growth at their own height when filling a row', () => {
+  const view = mount(<Progress testID="track" height={21.5} value={40} />)
+  const track = Object.assign(
+    {},
+    ...[view.getByTestId('track').props.style].flat(Infinity)
+  )
+  expect(track).toMatchObject({ height: 21.5, maxHeight: 21.5, flexGrow: 1 })
+})
+
+test('unstyled progress reads the final dimensions from nested native styles', () => {
+  const view = mount(
+    <Progress
+      testID="track"
+      value={50}
+      style={[{ height: 10 }, [{ height: 23, width: 120 }]]}
+    />
+  )
+  const track = Object.assign(
+    {},
+    ...[view.getByTestId('track').props.style].flat(Infinity)
+  )
+  expect(track).toMatchObject({ height: 23, maxHeight: 23, width: 120, flexGrow: 0 })
+})
