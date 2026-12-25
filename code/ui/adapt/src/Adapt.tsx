@@ -561,7 +561,8 @@ const useAdaptIsActiveGiven = (config: AdaptConfig | null) => {
   const media = useMedia()
   const when = config?.when
   const platform = config?.platform
-  const touch = isWeb ? useIsTouchDevice() : isTouchable
+  const touchDevice = useIsTouchDevice()
+  const touch = isWeb ? touchDevice : isTouchable
   if (platform && !(platform === 'touch' ? touch : platformMatches(platform)))
     return false
   if (typeof when === 'string' && when) return media[when]

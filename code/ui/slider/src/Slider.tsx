@@ -972,10 +972,11 @@ const SliderComponent = createRefComponent(
             children: (
               <IOSRangeParts
                 parts={Slider}
-                children={sliderProps.children}
                 scope={props.__scopeSlider}
                 count={values.length}
-              />
+              >
+                {sliderProps.children}
+              </IOSRangeParts>
             ),
           })}
           dir={isHorizontal ? direction : sliderProps.dir}
