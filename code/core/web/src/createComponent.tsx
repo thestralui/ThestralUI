@@ -1541,8 +1541,9 @@ export function createComponent<
       // below the wrapper (e.g. ToggleGroup.Item asChild -> XGroup.Item -> Button).
       if (typeof asChild !== 'undefined') {
         viewProps.asChild = asChild
-        if (asChild && process.env.THESTRALUI_TARGET === 'native') {
+        if (asChild) {
           Object.assign(viewProps, {
+            ...(isWeb && { onClick }),
             onPress,
             onPressIn,
             onPressOut,
@@ -2011,10 +2012,17 @@ export function createComponent<
 
     // check presence rather than value to prevent reparenting bugs
     // allows for onPress={x ? function : undefined} without re-ordering dom
+    const webSlotHost =
+      isWeb &&
+      asChild &&
+      !isHOC &&
+      (asChild === 'web' ||
+        asChild === 'except-style-web' ||
+        (React.isValidElement(children) && typeof children.type === 'string'))
     const shouldAttach =
       !isExiting &&
       !disabled &&
-      (!asChild || !isWeb) &&
+      (!asChild || !isWeb || webSlotHost) &&
       (attachFocus || attachPress || attachHover || runtimeHoverStyle)
 
     if (!isProd && process.env.NODE_ENV === 'development' && time) time`events-setup`
@@ -2371,11 +2379,24 @@ export function createComponent<
       if (disabled) {
         viewProps.disabled = true
       } else if (process.env.THESTRALUI_TARGET === 'web') {
-        const webStyleEvents = asChild === 'web' || asChild === 'except-style-web'
-        Object.assign(
-          viewProps,
-          getWebEvents(viewPropsIn, stateRef.current, viewPropsIn, webStyleEvents)
-        )
+        // A DOM target already got the full host event contract above.
+        // A component target must translate the original callbacks itself.
+        if (!webSlotHost)
+          Object.assign(viewProps, {
+            onClick,
+            onPress,
+            onPressIn,
+            onPressOut,
+            onLongPress,
+            onFocus,
+            onBlur,
+            onMouseDown,
+            onMouseUp,
+            onHoverIn,
+            onHoverOut,
+            onMouseEnter,
+            onMouseLeave,
+          })
       } else {
         // An interactive material owns its platform feedback. Forward
         // callbacks without painting a second press effect above it.

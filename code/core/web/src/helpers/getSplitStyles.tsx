@@ -422,14 +422,15 @@ function contributeProp(
 
   if (keyInit === HOC_CLASSNAME_MARKER) {
     if (valInit) {
-      const [hocClassNames, hocSlots] = valInit as HOCClassNames
+      const [hocClassNames, hocSlots, fromSlot] = valInit as HOCClassNames
       const direct = styleState as DirectState
       const layers = (direct.flatPropertyLayers ||= new Map())
       for (const property in hocClassNames) {
         if (hocSlots?.has(property)) continue
+        if (fromSlot && (layers.get(property) ?? 0) >= sourceLayerProps) continue
         clearDirectStyle(styleState, property)
         styleState.classNames[property] = hocClassNames[property]
-        layers.set(property, pass[passSourceLayer])
+        layers.set(property, fromSlot ? sourceLayerResolver : pass[passSourceLayer])
       }
       // a slot class (flex, border, padding...) covers several properties, so
       // the outer styled's entries merge per property with this frame's own
@@ -445,7 +446,9 @@ function contributeProp(
             // this frame's own definition but below the props this frame passes
             // itself. otherwise a skin's size resolver outranks the corner
             // zeroing a Group injects as props (Tabs inside a Group)
-            pass[passSourceLayer] = Math.max(entry[7]! >> 5, sourceLayerResolver)
+            pass[passSourceLayer] = fromSlot
+              ? sourceLayerResolver
+              : Math.max(entry[7]! >> 5, sourceLayerResolver)
             if (!ownsSourceLayer(styleState, entry[0], !!entry[2])) continue
             if (
               !isHOC &&
@@ -826,7 +829,15 @@ function contributeProp(
         return
       }
       if (!isHOC && keyInit === 'accessibilityState') {
-        const role = props.role ?? props.accessibilityRole
+        // State is expressed by the final host. A slotted tab can be
+        // pressable without becoming a toggle button.
+        const target = props.asChild ? props.children : props.render
+        const host =
+          target && typeof target === 'object' && 'props' in target
+            ? (target.props as { role?: string; accessibilityRole?: string })
+            : undefined
+        const role =
+          host?.role ?? host?.accessibilityRole ?? props.role ?? props.accessibilityRole
         const toggle = role === 'togglebutton'
         const button =
           role === 'button' ||
@@ -1809,19 +1820,24 @@ export const getSplitStyles: StyleSplitter = (
             ? 'is_Text'
             : 'is_View'
         if (fontFamilyClassName) finalClassName += ` ${fontFamilyClassName}`
+        // Pass structured declarations through a styled slot boundary.
+        // Raw class strings cannot resolve child precedence independently
+        // of which rule was first inserted in the document.
+        const passClassNames = isHOC || (asChild && isThestralUIElement(props.children))
         let hasPropertyClassNames = false
         if (classNames) {
           for (const key in classNames) {
             hasPropertyClassNames = true
-            if (!isHOC) finalClassName += ` ${classNames[key]}`
+            if (!passClassNames) finalClassName += ` ${classNames[key]}`
           }
         }
         if (groupClassName) finalClassName += ` ${groupClassName}`
         if (className) finalClassName += ` ${className}`
-        if (isHOC && hasPropertyClassNames) {
+        if (passClassNames && hasPropertyClassNames) {
           viewProps[HOC_CLASSNAME_MARKER] = [
             classNames,
             (styleState as DirectState).flatCapturedSlots,
+            !!asChild,
           ] satisfies HOCClassNames
         }
         if (finalClassName) {
@@ -2308,6 +2324,7 @@ export type MergeStyle = (
 type HOCClassNames = [
   classNames: ClassNamesObject,
   slots: Map<string, AtomicSlotEntry[]> | undefined,
+  fromSlot: boolean,
 ]
 
 export const windowDependentStyles = new WeakSet<GetStyleResult>()
@@ -2489,9 +2506,13 @@ function completeResolvedStyles(state: GetStyleState, merge: MergeStyle = mergeS
   const slots = direct.flatSlots
   if (!slots) return
 
-  const capture = state.staticConfig.isHOC
-    ? (direct.flatCapturedSlots ||= new Map())
-    : undefined
+  const capture =
+    state.staticConfig.isHOC ||
+    (process.env.THESTRALUI_TARGET === 'web' &&
+      state.props.asChild &&
+      isThestralUIElement(state.props.children))
+      ? (direct.flatCapturedSlots ||= new Map())
+      : undefined
   for (const [property, entries] of slots) {
     let cssEntries: AtomicSlotEntry[] | undefined
     let inlineWinner: AtomicSlotEntry | undefined
