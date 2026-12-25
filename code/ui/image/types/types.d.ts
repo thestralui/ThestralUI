@@ -45,7 +45,7 @@ export type ImageStatics = {
     /** Cancels the request reported by Android's prefetch callback.
      * @platform android
      */
-    abortPrefetch: RNImageAndroid['abortPrefetch'];
+    abortPrefetch?: RNImageAndroid['abortPrefetch'];
     queryCache: RNImageType['queryCache'];
 };
 export {};

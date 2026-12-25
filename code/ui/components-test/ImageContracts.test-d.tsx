@@ -12,7 +12,7 @@ const measured = createRef<ThestralUIElement>()
 ;<Image
   onLoad={(event: SyntheticEvent<HTMLImageElement>) => event.currentTarget.naturalWidth}
 />
-Image.prefetch('/poster.png', (id: number) => Image.abortPrefetch(id))
+Image.prefetch('/poster.png', (id: number) => Image.abortPrefetch?.(id))
 
 const Poster = createImage({
   Component: (_props: {
@@ -28,5 +28,6 @@ type AcceptsOmittedToken<T> = T extends (props: { src: string }) => unknown ? tr
 export type ImageBindings = [
   Assert<AcceptsOmittedToken<typeof Poster> extends false ? true : false>,
   Assert<ComponentProps<typeof Poster> extends { token: string } ? true : false>,
+  Assert<undefined extends typeof Image.abortPrefetch ? true : false>,
   Assert<'prefetch' extends keyof typeof Poster ? false : true>,
 ]
