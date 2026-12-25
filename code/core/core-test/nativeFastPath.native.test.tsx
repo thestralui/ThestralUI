@@ -1280,3 +1280,16 @@ test('a queued breakpoint cannot commit after the host disables native styles', 
     updateMediaListeners()
   }
 })
+
+test('a slotted frame never registers a direct native style writer above child overrides', () => {
+  const tree = render(
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <View asChild backgroundColor="background">
+        <NativeView testID="child" style={{ backgroundColor: 'red' }} />
+      </View>
+    </ThestralUIProvider>,
+    { createNodeMock: () => ({}) }
+  )
+  expect(tree.getByTestId('child')).toBeDefined()
+  expect(mock.links).toHaveLength(0)
+})

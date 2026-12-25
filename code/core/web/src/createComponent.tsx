@@ -994,6 +994,7 @@ export function createComponent<
       const nativeEngine = getNativeStyleEngine()
       const canNativeUpdate =
         !!nativeEngine &&
+        !props.asChild &&
         !isPassthrough &&
         !isHOC &&
         !willBeAnimated &&
