@@ -119,7 +119,13 @@ function MountedPresentation({
     kind === 'popover' &&
     !!capabilities.modules.ThestralMaterialControls?.anchoredPopovers
   const window = useWindowDimensions()
-  const dismissOnOverlayPress = overlayPress ?? (kind === 'sheet' || dismissible)
+  const allowBackgroundInteraction =
+    kind === 'sheet'
+      ? !modal || !!disableRemoveScroll
+      : kind === 'dialog' && (modal === false || !!disableRemoveScroll)
+  const dismissOnOverlayPress =
+    !(kind === 'dialog' && allowBackgroundInteraction) &&
+    (overlayPress ?? (kind === 'sheet' || dismissible))
   const deviceScheme = useColorScheme()
   const scheme = useThemeScheme() ?? deviceScheme
   const dark = scheme === 'dark'
@@ -263,6 +269,7 @@ function MountedPresentation({
           anchorRect={anchorRect}
           revision={revision}
           acceptsInput={!popup}
+          allowBackgroundInteraction={allowBackgroundInteraction}
           cancelable={dismissible}
           dismissOnTouchOutside={dismissOnOverlayPress}
           onRequestClose={() => {
@@ -293,9 +300,7 @@ function MountedPresentation({
           appearance={kind === 'dialog' ? scheme : (appearance ?? undefined)}
           fitWidth={(fitPopoverWidth && intrinsicWidth) || measuredWidth}
           showsGrabber={showsGrabber}
-          allowBackgroundInteraction={
-            kind === 'sheet' && (!modal || !!disableRemoveScroll)
-          }
+          allowBackgroundInteraction={allowBackgroundInteraction}
           dismissOnOverlayPress={dismissOnOverlayPress}
           open={open && !waitingForBody && (!needsAnchor || anchorTag !== undefined)}
           revision={revision}

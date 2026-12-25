@@ -223,18 +223,26 @@ test('native dialogs use platform titles and resolve iOS percentage heights agai
   if (!android) expect(app.hosts()[0].props.snapPoints).toEqual([{ type: 'fit' }])
 })
 
-test('native non-modal requests warn and use the registered modal presentation', async () => {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-  onTestFinished(() => {
-    warn.mockRestore()
-  })
-  const app = await mount(dialog({ native: true, modal: false, defaultOpen: true }))
-  expect(warn).toHaveBeenCalledWith(
-    expect.stringContaining('Dialog native always presents modally')
-  )
-  expect(app.hosts()).toHaveLength(1)
-  expect(app.byId('drawn-overlay')).toHaveLength(0)
-})
+test.each([{ modal: false }, { disableRemoveScroll: true }])(
+  'a native dialog with %o keeps the page interactive on the registered host',
+  async (policy) => {
+    const app = await mount(dialog({ native: true, open: true, ...policy }))
+    const host = app.hosts()[0]
+    expect(host.props.allowBackgroundInteraction).toBe(true)
+    expect(host.props[android ? 'dismissOnTouchOutside' : 'dismissOnOverlayPress']).toBe(
+      false
+    )
+    expect(app.byId('drawn-overlay')).toHaveLength(0)
+    expect(app.byId('panel')[0].props.accessibilityViewIsModal).toBe(false)
+    await app.update(dialog({ native: true, open: true }))
+    expect(app.hosts()).toEqual([host])
+    expect(host.props.allowBackgroundInteraction).toBe(false)
+    expect(host.props[android ? 'dismissOnTouchOutside' : 'dismissOnOverlayPress']).toBe(
+      true
+    )
+    expect(app.byId('panel')[0].props.accessibilityViewIsModal).toBe(true)
+  }
+)
 
 test('mobile presentations warn for unsupported content props and accept stock frames', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})

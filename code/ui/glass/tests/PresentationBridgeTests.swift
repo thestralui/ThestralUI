@@ -125,6 +125,32 @@ final class PresentationBridgeTests: XCTestCase {
     await waitFor { root.presentedViewController == nil }
   }
 
+  @MainActor func testNonModalDialogAllowsBackgroundHitsUntilModalityChanges() async throws {
+    let (window, root) = makeWindow()
+    defer { window.isHidden = true }
+    let button = UIButton(frame: CGRect(x: 20, y: 112, width: 160, height: 48))
+    root.view.addSubview(button)
+    let point = button.convert(CGPoint(x: 80, y: 24), to: window)
+    let owner = dialog(in: root, height: 180)
+    owner.allowBackgroundInteraction = true
+    owner.commitProps()
+    await waitFor { root.presentedViewController?.viewIfLoaded?.window != nil }
+    let controller = try XCTUnwrap(root.presentedViewController)
+    let sheet = try XCTUnwrap(controller.sheetPresentationController)
+    XCTAssertEqual(sheet.largestUndimmedDetentIdentifier, sheet.detents.last?.identifier)
+    XCTAssertFalse(controller.view.accessibilityViewIsModal)
+    await waitFor { window.hitTest(point, with: nil)?.isDescendant(of: button) == true }
+    owner.allowBackgroundInteraction = false
+    owner.commitProps()
+    await waitFor { sheet.largestUndimmedDetentIdentifier == nil }
+    await waitFor { window.hitTest(point, with: nil)?.isDescendant(of: button) == false }
+    XCTAssertTrue(controller.view.accessibilityViewIsModal)
+    XCTAssertTrue(controller === root.presentedViewController)
+    owner.wantsOpen = false
+    owner.commitProps()
+    await waitFor { root.presentedViewController == nil }
+  }
+
   @MainActor func testOpenPopoverTracksNewAnchorRectsAndIdentifiersWithoutReplacingTheController() async throws {
     let (window, root) = makeWindow()
     defer { window.isHidden = true }

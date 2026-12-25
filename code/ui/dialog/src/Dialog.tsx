@@ -652,12 +652,17 @@ const DialogContent = createStyledHOC(
       const { theme, ...frame } = props
       delete frame.forceUnmount
       for (const key of systemOwnedContentProps) delete frame[key]
+      const modal = context.modal && !context.disableRemoveScroll
       const snapPoints = dialogDetent(frame.height)
       if (snapPoints) delete frame.height
       return (
         <Theme name={theme}>
           <SystemPresentation
             kind="dialog"
+            {...{
+              modal: context.modal,
+              disableRemoveScroll: context.disableRemoveScroll,
+            }}
             snapPoints={snapPoints}
             open={!!context.open}
             onOpenChange={context.onOpenChange}
@@ -678,12 +683,12 @@ const DialogContent = createStyledHOC(
               ref={forwardedRef}
               id={context.contentId}
               role="dialog"
-              aria-modal
+              aria-modal={modal}
               aria-labelledby={context.titlePresent ? context.titleId : undefined}
               aria-describedby={
                 context.descriptionPresent ? context.descriptionId : undefined
               }
-              accessibilityViewIsModal
+              accessibilityViewIsModal={modal}
             />
           </SystemPresentation>
         </Theme>
@@ -1284,13 +1289,6 @@ const Dialog = withStaticProperties(
     }, [open, presentPartCount, animations])
 
     const systemModal = !isWeb && !!shouldRenderNativePlatform(native)
-    React.useEffect(() => {
-      if (process.env.NODE_ENV !== 'production' && systemModal && !modal) {
-        console.warn(
-          '[ThestralUI] Dialog native always presents modally. Omit native for a non-modal dialog.'
-        )
-      }
-    }, [systemModal, modal])
     const requestBack = useEvent(() => requestEscape(contentRef, () => setOpen(false)))
     useDialogBack(!!open && modal && !systemModal, requestBack, cancelable)
     const requestTriggerFocus = useNativeFocusReturn(
@@ -1329,7 +1327,7 @@ const Dialog = withStaticProperties(
       open,
       onOpenChange: setOpen,
       onOpenToggle,
-      modal: systemModal || modal,
+      modal,
       keepChildrenMounted,
       disableRemoveScroll,
       hasPresentParts: presentPartCount > 0,

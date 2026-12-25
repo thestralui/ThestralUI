@@ -127,6 +127,9 @@ class ThestralMaterialControlsModule : Module() {
       Prop("dark") { view: MaterialDialogView, value: Boolean -> view.dark = value }
       Prop("open") { view: MaterialDialogView, value: Boolean -> view.open = value }
       Prop("placement") { view: MaterialDialogView, value: String? -> view.placement = value }
+      Prop("allowBackgroundInteraction") { view: MaterialDialogView, allowed: Boolean ->
+        view.allowBackgroundInteraction = allowed
+      }
       Prop("acceptsInput") { view: MaterialDialogView, value: Boolean? -> view.acceptsInput = value != false }
       Prop("anchorID") { view: MaterialDialogView, value: String? -> view.anchorID = value }
       Prop("anchorTag") { view: MaterialDialogView, value: Int? -> view.anchorTag = value }

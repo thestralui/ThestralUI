@@ -147,6 +147,22 @@ internal class MaterialDialogWindow(
   private val onViewport: (Int, Int) -> Unit
 ) {
   private var dialog: AlertDialog? = null
+  private var originalFlags = 0
+  private var originalWidth = WRAP_CONTENT
+  private var originalHeight = WRAP_CONTENT
+
+  private fun configureDialog(host: AlertDialog, cancelable: Boolean, outside: Boolean, passthrough: Boolean) {
+    host.configureContentDismissal(cancelable, outside && !passthrough)
+    val window = host.window ?: return
+    val mask = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_DIM_BEHIND
+    val flags = if (passthrough) WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL else originalFlags
+    if ((window.attributes.flags and mask) != (flags and mask)) window.setFlags(flags, mask)
+    // A transparent full-screen decor would still consume every outside tap.
+    val width = if (passthrough) WRAP_CONTENT else originalWidth
+    val height = if (passthrough) WRAP_CONTENT else originalHeight
+    if (window.attributes.width != width || window.attributes.height != height) window.setLayout(width, height)
+  }
+
   private var popup: ContentPopup? = null
   private var source: View? = null
   private var rect: Map<String, Double>? = null
@@ -160,7 +176,7 @@ internal class MaterialDialogWindow(
   fun update(
     activity: Activity?, open: Boolean, dark: Boolean, cancelable: Boolean, outside: Boolean,
     anchor: View? = null, anchorRect: Map<String, Double>? = null,
-    placement: String? = null, acceptsInput: Boolean = true
+    placement: String? = null, acceptsInput: Boolean = true, allowBackgroundInteraction: Boolean = false
   ) {
     if (!open) {
       // Dismiss on the UI thread and retire this instance immediately. Android
@@ -208,7 +224,7 @@ internal class MaterialDialogWindow(
       return
     }
     dialog?.let {
-      it.configureContentDismissal(cancelable, outside)
+      configureDialog(it, cancelable, outside, allowBackgroundInteraction)
       return
     }
     val host = createMaterialContentDialog(activity.materialTheme(dark), content, onViewport)
@@ -221,7 +237,12 @@ internal class MaterialDialogWindow(
         finish()
       }
     }
-    host.configureContentDismissal(cancelable, outside)
+    host.window?.attributes?.let {
+      originalFlags = it.flags
+      originalWidth = it.width
+      originalHeight = it.height
+    }
+    configureDialog(host, cancelable, outside, allowBackgroundInteraction)
     showMaterialAlert(host, activity.window.decorView)
     // AppCompat infers this flag only once, before Fabric has necessarily
     // mounted the editor. A later focus request must be able to reach the IME.

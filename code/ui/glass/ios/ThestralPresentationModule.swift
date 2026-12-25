@@ -491,7 +491,8 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     }
     // UIKit uses the highest permitted identifier for both dimming and
     // hit testing. A locked sheet installs only its selected stop.
-    let interactiveBackground = allowBackgroundInteraction && !isPopover && !prefersFormSheet
+    let interactiveBackground = allowBackgroundInteraction && !isPopover
+    if prefersFormSheet { content.view.accessibilityViewIsModal = !interactiveBackground }
     let undimmed = interactiveBackground ? sheet.detents.last?.identifier : nil
     if sheet.largestUndimmedDetentIdentifier != undimmed {
       sheet.largestUndimmedDetentIdentifier = undimmed
