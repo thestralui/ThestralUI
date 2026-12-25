@@ -221,9 +221,18 @@ export function createSwitch(createProps: {
               disabled={disabled}
               {...(checked && activeStyle)}
             >
-              <View ref={measureRef} alignSelf="stretch" flex={1} onLayout={handleLayout}>
-                {props.children}
-              </View>
+              {props.asChild ? (
+                props.children
+              ) : (
+                <View
+                  ref={measureRef}
+                  alignSelf="stretch"
+                  flex={1}
+                  onLayout={handleLayout}
+                >
+                  {props.children}
+                </View>
+              )}
             </Frame>
           </SwitchStyledContext.Provider>
 
