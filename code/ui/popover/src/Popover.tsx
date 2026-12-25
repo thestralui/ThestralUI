@@ -1174,7 +1174,9 @@ export const Popover = withStaticProperties(
         scope={adaptScope}
         adaptChildren={props.children}
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(next) => {
+          if (next || !props.disableDismissable) handleOpenChange(next, 'press')
+        }}
       >
         <PopoverInner
           adaptScope={adaptScope}

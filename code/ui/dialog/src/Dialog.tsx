@@ -1274,7 +1274,9 @@ const Dialog = withStaticProperties(
         scope={adaptScope}
         adaptChildren={children}
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(next) => {
+          if (next || cancelable) setOpen(next)
+        }}
         state={context}
       >
         <DialogProvider scope={scope} {...context}>
