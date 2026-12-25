@@ -26,6 +26,10 @@ export function MenuFallback(props: Parameters<typeof MenuFallbackContent>[0]) {
   return <MenuFallbackContent key={JSON.stringify([testID, nativeID, id])} {...props} />
 }
 
+// Keep authored test IDs for unambiguous controls. Repeated list rows need
+// an instance-specific presentation ID while their menu is on screen.
+const mountedTriggers = new Map<string, number>()
+
 function MenuFallbackContent({
   button,
   children,
@@ -35,9 +39,23 @@ function MenuFallbackContent({
 }) {
   const localID = useId()
   const elementID = (isWeb && button.id) || button.nativeID
-  const anchorID = button.testID ?? elementID ?? localID
+  const { testID } = button
+  useLayoutEffect(() => {
+    if (!testID) return
+    mountedTriggers.set(testID, (mountedTriggers.get(testID) ?? 0) + 1)
+    return () => {
+      const count = (mountedTriggers.get(testID) ?? 1) - 1
+      if (count) mountedTriggers.set(testID, count)
+      else mountedTriggers.delete(testID)
+    }
+  }, [testID])
   const [open, setOpen] = useState(false)
-  const show = () => setOpen(true)
+  const [disambiguate, setDisambiguate] = useState(false)
+  const show = () => {
+    setDisambiguate(!!testID && (mountedTriggers.get(testID) ?? 0) > 1)
+    setOpen(true)
+  }
+  const anchorID = (isWeb || disambiguate ? undefined : testID) ?? elementID ?? localID
   const longPress = button.menuTrigger === 'longPress'
   const enabled = isGlassEnabled(button)
   const authored = button.accessibilityActions
@@ -73,10 +91,11 @@ function MenuFallbackContent({
     <>
       {children({
         ...(isWeb
-          ? { id: elementID ?? (button.testID ? undefined : localID) }
+          ? { id: anchorID }
           : {
               nativeID: elementID ?? localID,
-              ...(!isAndroid && !button.testID && { testID: anchorID }),
+              ...(!isAndroid &&
+                (!testID || (open && disambiguate)) && { testID: anchorID }),
             }),
         'aria-haspopup': 'menu',
         'aria-expanded': isAndroid && !enabled ? undefined : open,

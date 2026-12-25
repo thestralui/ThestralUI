@@ -163,6 +163,29 @@ test('material paint selects the active conditional token and fractional alpha',
   expect(scene.find('paint-result')[0].props.value).toBe('rgba(20,19,21,0.375)')
 })
 
+test('menu anchors remain unique when analytics test IDs repeat', async () => {
+  scene = await loadSameStyle({}, 'light', 'regular', async () => {
+    const { PortalProvider } = await import('@thestralui/portal')
+    const { GlassButton } = await import('@thestralui/glass/same-style')
+    return (
+      <PortalProvider shouldAddRootHost>
+        <GlassButton title="Open first" testID="shared" menu={[action]} />
+        <GlassButton title="Open second" testID="shared" menu={[action]} />
+      </PortalProvider>
+    )
+  })
+  const triggers = scene.tree.root.findAll(
+    (n) => typeof n.type === 'string' && n.props.testID === 'shared'
+  )
+  expect(triggers).toHaveLength(2)
+  await pressControl(triggers[1])
+  const anchor = scene.tree.root.find((n) => n.props.anchorID != null && n.props.items)
+    .props.anchorID
+  expect(anchor).not.toBe('shared')
+  expect(anchor).toBe(android ? triggers[1].props.nativeID : triggers[1].props.testID)
+  expect(anchor).not.toBe(triggers[0].props.nativeID)
+})
+
 test('the drawn menu inherits a trigger-specific RTL override', async () => {
   const { find, style } = await drawn({ direction: 'rtl' })
   const list = find('ScrollView').find((n) => n.props.role === 'menu')!
