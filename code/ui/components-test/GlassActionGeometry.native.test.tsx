@@ -1,0 +1,117 @@
+import { act } from 'react-test-renderer'
+import { expect, test, vi } from 'vitest'
+import { loadGlass, mockGlassPlatform } from './glassNativeFixture'
+
+test.each(['ios', 'android'] as const)(
+  '%s grouped actions share borders and retain only the exterior corners',
+  async (platform) => {
+    mockGlassPlatform(platform)
+    vi.stubGlobal('expo', {
+      modules: { ThestralMaterialControls: {}, ThestralGlass: {} },
+    })
+    const { tree, style, find } = await loadGlass(
+      undefined,
+      'light',
+      undefined,
+      async () => {
+        const { XGroup, YGroup } = await import('@thestralui/group')
+        const { GlassButton } = await import('@thestralui/glass/action')
+        const item = (title: string) => (
+          <GlassButton
+            title={title}
+            borderRadius={14}
+            borderWidth={1}
+            buttonVariant="bordered"
+          />
+        )
+        return (
+          <>
+            <XGroup>
+              <XGroup.Item>{item('First')}</XGroup.Item>
+              <XGroup.Item>{item('Last')}</XGroup.Item>
+            </XGroup>
+            <YGroup>
+              <YGroup.Item>{item('Top')}</YGroup.Item>
+              <YGroup.Item>{item('Bottom')}</YGroup.Item>
+            </YGroup>
+          </>
+        )
+      }
+    )
+    try {
+      const actions = find(platform === 'ios' ? 'GlassButtonView' : 'MaterialActionView')
+      expect(actions).toHaveLength(4)
+      const [first, last, top, bottom] = actions.map(style)
+      expect(first).toMatchObject({
+        borderTopLeftRadius: 14,
+        borderBottomLeftRadius: 14,
+        borderTopRightRadius: 0,
+        borderBottomRightRadius: 0,
+        borderWidth: 1,
+      })
+      expect(last).toMatchObject({
+        borderTopRightRadius: 14,
+        borderBottomRightRadius: 14,
+        borderTopLeftRadius: 0,
+        borderBottomLeftRadius: 0,
+        borderLeftWidth: 0,
+      })
+      expect(top).toMatchObject({ borderBottomLeftRadius: 0, borderBottomRightRadius: 0 })
+      expect(bottom).toMatchObject({
+        borderTopLeftRadius: 0,
+        borderTopRightRadius: 0,
+        borderTopWidth: 0,
+      })
+      for (const action of actions) {
+        expect(
+          action.props.configuration?.buttonVariant ?? action.props.buttonVariant
+        ).toBe('plain')
+      }
+    } finally {
+      await act(async () => tree.unmount())
+    }
+  }
+)
+
+test('Android ordinary actions retain a standalone leading symbol and both disclosure symbols', async () => {
+  mockGlassPlatform('android')
+  vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
+  const activate = vi.fn()
+  const { tree, find } = await loadGlass(undefined, 'light', undefined, async () => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <>
+        <GlassButton title="Save" leadingSystemImage="star.fill" />
+        <GlassButton
+          title="Order"
+          leadingSystemImage="star.fill"
+          systemImage="chevron.down"
+          imagePlacement="trailing"
+          onPress={activate}
+        />
+      </>
+    )
+  })
+  try {
+    const [single, dual] = find('MaterialActionView')
+    expect(single.props.configuration).toMatchObject({
+      systemImage: 'star.fill',
+      imagePlacement: 'leading',
+    })
+    expect(dual.props.configuration).toMatchObject({
+      systemImage: 'chevron.down',
+      imagePlacement: 'trailing',
+      filterChip: false,
+    })
+    const [symbol] = find('MaterialSymbolView')
+    expect(symbol.props).toMatchObject({
+      symbolName: 'star.fill',
+      accessible: false,
+      pointerEvents: 'none',
+    })
+    await act(async () => dual.props.onActivate())
+    expect(activate).toHaveBeenCalledOnce()
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
