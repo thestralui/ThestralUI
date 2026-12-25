@@ -47,8 +47,7 @@ export const RadioGroupItem = styled(RadioItemControl, {
   justifyContent: 'center',
   backgroundColor:
     'background hover:background-hover press:background-press disabled:background/45',
-  borderColor:
-    'border-color hover:border-color-hover press:border-color-press disabled:border-color-disabled',
+  borderColor: 'color-10 hover:color-10 press:color-10 disabled:border-color-disabled',
   borderRadius: 1000,
   borderWidth: 1,
   outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',

@@ -32,6 +32,7 @@ const CheckboxControl = nativeControlTarget.host
       return (
         <CheckboxStyledContext.Provider {...context} Indicator={ControlSymbol}>
           <CheckboxBehavior
+            backgroundColor="background press:background-press disabled:background/45"
             {...(!props.asChild && nativeControlTarget.host)}
             {...props}
             ref={ref}
@@ -49,7 +50,11 @@ export const CheckboxFrame = styled(CheckboxControl, {
   activeTheme: 'brand',
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'background press:background-press disabled:background/45',
+  // On mobile resolve the token inside the behavior, after its checked
+  // theme is active. The compact host itself has the parent surface theme.
+  ...(!nativeControlTarget.host && {
+    backgroundColor: 'background press:background-press disabled:background/45',
+  }),
   borderColor:
     'border-color hover:border-color-hover press:border-color-press disabled:border-color-disabled',
   borderWidth: 1,
