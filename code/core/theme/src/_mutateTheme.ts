@@ -11,6 +11,7 @@ import {
 import {
   ensureThemeVariable,
   getThemeCSSRules,
+  getStyleNonce,
   proxyThemeToParents,
 } from '@thestralui/web/internal-runtime'
 
@@ -44,6 +45,7 @@ export function mutateThemes({
 }) {
   const allThemesProxied: Record<string, ThemeParsed> = {}
   const allThemesRaw: Record<string, ThemeParsed> = {}
+  if (isServer) return { themes: allThemesProxied, themesRaw: allThemesRaw, cssRules: [] }
   for (const { name, theme } of themes) {
     const res = _mutateTheme({
       ...props,
@@ -191,6 +193,7 @@ function updateStyle(id: string, rules: string[]) {
   const existing = document.querySelector(`#${id}`)
   const style = document.createElement('style')
   style.id = id
+  if (getStyleNonce()) style.nonce = getStyleNonce()
   style.appendChild(document.createTextNode(rules.join('\n')))
   document.head.appendChild(style)
   if (existing) {

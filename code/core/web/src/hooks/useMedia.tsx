@@ -39,6 +39,12 @@ export const configureMedia = (config: ThestralUIInternalConfig) => {
   resetMediaTouchTracker()
   // a replaced key set invalidates the diff baseline
   publishedState = null
+  for (const key of mediaKeys) {
+    delete mediaQueryConfig[key]
+    delete cachedMediaKeyToQuery[key]
+  }
+  mediaKeys.clear()
+  setMediaState({} as MediaQueryState)
   for (const key in media) {
     getMedia()[key] = mediaQueryDefaultActive?.[key] || false
     mediaKeys.add(key)
@@ -46,6 +52,10 @@ export const configureMedia = (config: ThestralUIInternalConfig) => {
   Object.assign(mediaQueryConfig, media)
   initState = { ...getMedia() }
   setupMediaListeners()
+  // A new default can already equal the live query. In that case setup
+  // installs a listener but its initial update doesn't publish anything.
+  publishedState = null
+  updateMediaListeners()
 }
 
 function unlisten() {
@@ -140,7 +150,7 @@ export function updateMediaListeners() {
   if (listenersByKey.size) {
     // dedupe: one subscriber can sit in several key buckets
     const woken = new Set<MediaListener>()
-    for (const key of mediaKeys) {
+    for (const key of listenersByKey.keys()) {
       if (prev !== null && media[key] === prev[key]) continue
       const bucket = listenersByKey.get(key)
       if (bucket) {
@@ -354,7 +364,7 @@ export function useMedia(
       debug,
       optimizeForFirstRender,
     }
-    if (optimizeForFirstRender) {
+    if (optimizeForFirstRender || !uid) {
       r.proxy = initial as UseMediaState
     } else {
       // proxy → Object.create(getterProto) with a Symbol slot. Per-key get is a
@@ -416,7 +426,7 @@ export function useMedia(
   }
 
   // clear each render to track only rendered touched keys
-  if (ref.keys?.size) {
+  if (ref.keys?.size && (uid || ref.proxyTarget !== getMedia())) {
     ref.keys.clear()
   }
 
@@ -428,11 +438,29 @@ export function useMedia(
   const [, forceUpdate] = useReducer(incReducer, 0)
   const state = isServer
     ? initState
-    : ref.optimizeForFirstRender && ref.renderVersion === 1
+    : ref.renderVersion === 1 && !emitter
       ? ref.lastState
-      : ref.getSnapshot(true)
+      : !emitter && ref.renderVersion > 1
+        ? (ref.lastState = getMedia())
+        : ref.getSnapshot(true)
   ref.proxyTarget = state
-  if (!ref.optimizeForFirstRender) {
+  if (!ref.optimizeForFirstRender && !uid) {
+    // Public snapshots must support spread, Object.values and memo dependencies.
+    // Keep the cheap inherited getters for internal component reads.
+    if (ref.renderVersion === 1 || (ref.proxy as any)[refSlot]?.proxyTarget !== state) {
+      ref.keys!.clear()
+      ref.proxy = Object.defineProperties(
+        Object.create(null),
+        Object.getOwnPropertyDescriptors(getTouchTrackerProto())
+      )
+      Object.defineProperty(ref.proxy, refSlot, {
+        value: { proxyTarget: state, keys: ref.keys },
+      })
+    }
+  } else if (!ref.optimizeForFirstRender) {
+    if (Object.getPrototypeOf(ref.proxy) !== getTouchTrackerProto()) {
+      Object.setPrototypeOf(ref.proxy, getTouchTrackerProto())
+    }
     ;(ref.proxy as any)[refSlot].proxyTarget = state
   }
 
@@ -441,7 +469,7 @@ export function useMedia(
     const synced = ref.getSnapshot()
     if (synced !== ref.proxyTarget) {
       ref.proxyTarget = synced
-      if (!ref.optimizeForFirstRender) {
+      if (!ref.optimizeForFirstRender && ref.uid) {
         ;(ref.proxy as any)[refSlot].proxyTarget = synced
       }
       forceUpdate()
@@ -460,7 +488,7 @@ export function useMedia(
           // mirrors update first either way, so a later natural render
           // resolves the same media values the fast path committed
           ref.proxyTarget = next
-          if (!ref.optimizeForFirstRender) {
+          if (!ref.optimizeForFirstRender && ref.uid) {
             ;(ref.proxy as any)[refSlot].proxyTarget = next
           }
           // native fast path (experimental): uid is createComponent's

@@ -42,9 +42,14 @@ const safeArea: SafeAreaAccessor = {
   set(updates) {
     const current = state.get()
     const previousMetrics = current.initialMetrics
+    const previousHook = current.useSafeAreaInsets
+    const enabled = current.enabled
+    const didSetup = current.didSetup
     Object.assign(current, updates)
     if (
-      updates.initialMetrics !== undefined &&
+      current.useSafeAreaInsets !== previousHook ||
+      enabled !== current.enabled ||
+      didSetup !== current.didSetup ||
       current.initialMetrics !== previousMetrics
     ) {
       subscriptions.get().listeners.forEach((listener) => listener())

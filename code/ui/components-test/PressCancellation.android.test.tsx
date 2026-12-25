@@ -885,3 +885,22 @@ describe('Android menu rows during layout changes', () => {
     }
   )
 })
+
+test('disabling a pressed target retires the grant even after re-enabling', async () => {
+  const press = vi.fn()
+  const target = (disabled: boolean) => (
+    <ThestralUIProvider config={conf}>
+      <View disabled={disabled} onPress={press} />
+    </ThestralUIProvider>
+  )
+  let tree!: TestRenderer.ReactTestRenderer
+  await act(async () => {
+    tree = TestRenderer.create(target(false))
+  })
+  await act(async () => responderNode(tree).props.onResponderGrant(pressEvent()))
+  await act(async () => tree.update(target(true)))
+  await act(async () => tree.update(target(false)))
+  await act(async () => responderNode(tree).props.onResponderRelease(pressEvent()))
+  expect(press).not.toHaveBeenCalled()
+  await act(async () => tree.unmount())
+})

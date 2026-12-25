@@ -1,10 +1,17 @@
-import { getSafeArea, hasSafeAreaSetup } from '@thestralui/native'
+import { useSyncExternalStore } from 'react'
+import { getSafeArea } from '@thestralui/native'
 
-export function hasSafeAreaTracker(): boolean {
-  return hasSafeAreaSetup()
+function getHook() {
+  const { didSetup, enabled, useSafeAreaInsets } = getSafeArea().state
+  return didSetup && enabled ? useSafeAreaInsets : null
 }
 
 export function SafeAreaTracker() {
-  getSafeArea().state.useSafeAreaInsets!()
+  const hook = useSyncExternalStore(getSafeArea().subscribe, getHook, getHook)
+  return hook ? <TrackInsets useInsets={hook} /> : null
+}
+
+function TrackInsets({ useInsets }: { useInsets: () => unknown }) {
+  useInsets()
   return null
 }

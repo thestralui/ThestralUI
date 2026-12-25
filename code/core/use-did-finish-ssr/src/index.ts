@@ -10,15 +10,16 @@ export const useIsClientOnly = (): boolean => {
 export function useDidFinishSSR(): boolean {
   const clientOnly = React.useContext(ClientOnlyContext)
 
-  if (clientOnly || process.env.THESTRALUI_TARGET === 'native') {
+  if (process.env.THESTRALUI_TARGET === 'native') {
     return true
   }
 
-  return React.useSyncExternalStore(
+  const hydrated = React.useSyncExternalStore(
     subscribe,
     () => true,
     () => false
   )
+  return clientOnly || hydrated
 }
 
 const subscribe = () => () => {}

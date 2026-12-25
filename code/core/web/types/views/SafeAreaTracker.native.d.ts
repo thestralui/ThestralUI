@@ -1,3 +1,2 @@
-export declare function hasSafeAreaTracker(): boolean;
-export declare function SafeAreaTracker(): null;
+export declare function SafeAreaTracker(): import('react').JSX.Element | null
 //# sourceMappingURL=SafeAreaTracker.native.d.ts.map
