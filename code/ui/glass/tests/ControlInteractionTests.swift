@@ -37,6 +37,17 @@ final class ControlInteractionTests: XCTestCase {
     XCTAssertTrue(box.isSelected)
     XCTAssertFalse(box.accessibilityTraits.contains(.selected))
     XCTAssertEqual(box.accessibilityValue, "Cochée")
+
+    // A reused button can carry an explicit selected trait from its host.
+    // Keep its visual selection and unrelated traits when rebinding it.
+    box.accessibilityTraits.formUnion([.selected, .updatesFrequently])
+    XCTAssertTrue(box.accessibilityTraits.contains(.selected))
+    input.apply(["kind": "checkbox", "value": "true", "accessibilityValue": "Checked"])
+    XCTAssertTrue(input.widget === box)
+    XCTAssertTrue(box.isSelected)
+    XCTAssertFalse(box.accessibilityTraits.contains(.selected))
+    XCTAssertTrue(box.accessibilityTraits.contains(.updatesFrequently))
+    XCTAssertEqual(box.accessibilityValue, "Checked")
   }
 
   @MainActor func testRadioReadsItsExternalCaptionAndGroupPositionWithoutChangingVisibleText() throws {
