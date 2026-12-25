@@ -5,8 +5,8 @@ import {
   Text,
   View,
   type GetProps,
+  useMessages,
 } from '@thestralui/core'
-import english from './messages/en'
 
 const BadgeFrame = styled(View, {
   displayName: 'Badge',
@@ -70,7 +70,7 @@ export const Badge = createStyledHOC(
       variant = 'solid',
       size = 'medium',
       count,
-      overflowLabel = english['badge.overflow'],
+      overflowLabel,
       dot = false,
       children,
       'aria-label': ariaLabel,
@@ -81,6 +81,7 @@ export const Badge = createStyledHOC(
     }: BadgeProps,
     ref
   ) => {
+    const messages = useMessages()
     const { font, padding, diameter } = sizes[size]
     const label =
       ariaLabel ??
@@ -89,7 +90,12 @@ export const Badge = createStyledHOC(
     const labelledBy = ariaLabelledBy ?? accessibilityLabelledBy
     const decorative = dot && !label && !labelledBy?.length
     const live = !decorative && (dot || count != null)
-    const content = count == null ? children : count > 99 ? overflowLabel : count
+    const content =
+      count == null
+        ? children
+        : count > 99
+          ? (overflowLabel ?? messages['badge.overflow'])
+          : count
 
     return (
       <BadgeFrame

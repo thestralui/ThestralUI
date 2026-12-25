@@ -1,10 +1,9 @@
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
-import { createStyledHOC, isWeb, styled, View } from '@thestralui/core'
+import { createStyledHOC, isWeb, styled, View, useMessages } from '@thestralui/core'
 import { SizableText, type SizableTextProps } from '@thestralui/text'
 import { useDirection } from '@thestralui/use-direction'
 import { ActionText } from './ActionText'
 import { SymbolSlot } from './SymbolSlot'
-import messages from './messages/en'
 import type { ComponentType } from 'react'
 import type { BreadcrumbItem, BreadcrumbsProps, OverflowProps } from './types'
 
@@ -49,9 +48,10 @@ export function createBreadcrumbs(
       ref
     ) => {
       const direction = useDirection(dir)
+      const messages = useMessages()
       if (!items.length) return null
-
-      const label = props['aria-label'] ?? accessibilityLabel ?? messages.label
+      const label =
+        props['aria-label'] ?? accessibilityLabel ?? messages['breadcrumbs.label']
       const limit = Number.isNaN(maxItems) ? 5 : Math.max(3, Math.floor(maxItems))
       const firstTrailing = items.length > limit ? items.length - limit + 2 : 1
       const chevron = (
@@ -120,7 +120,7 @@ export function createBreadcrumbs(
               <Item role="listitem">
                 {separator}
                 <Overflow
-                  label={overflowLabel ?? messages.overflow}
+                  label={overflowLabel ?? messages['breadcrumbs.overflow']}
                   items={items.slice(1, firstTrailing)}
                   size={size}
                   dir={direction}

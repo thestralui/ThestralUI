@@ -4,6 +4,7 @@ import {
   isWeb,
   styled,
   useConfiguration,
+  useMessages,
   useReducedMotion,
   View,
   type GetProps,
@@ -105,7 +106,8 @@ export const Skeleton = createStyledHOC(
       return () => clearInterval(timer)
     }, [moving])
 
-    const label = ariaLabel ?? accessibilityLabel ?? 'Loading'
+    const messages = useMessages()
+    const label = ariaLabel ?? accessibilityLabel ?? messages['skeleton.loading']
     const accessibility = isWeb
       ? ({
           dir: direction,

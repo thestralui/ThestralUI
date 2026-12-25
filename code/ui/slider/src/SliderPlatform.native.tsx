@@ -53,14 +53,35 @@ export function useSliderPlatform(props: SliderProps, count: number) {
 export function IOSRangeParts({
   scope,
   count,
+  children,
   parts: { Track: SliderTrack, TrackActive: SliderActive, Thumb: SliderThumb },
 }: {
   scope?: string
   count: number
+  children?: React.ReactNode
   parts: typeof Slider
 }): React.ReactElement | null {
   const dark = useThemeScheme() === 'dark'
   const { orientation } = useSliderContext(scope)
+  const labels: (string | undefined)[] = []
+  function collect(parts: React.ReactNode) {
+    React.Children.forEach(parts, (child) => {
+      if (
+        !React.isValidElement<{
+          children?: React.ReactNode
+          index?: number
+          'aria-label'?: string
+          accessibilityLabel?: string
+        }>(child)
+      )
+        return
+      if (child.type === React.Fragment) collect(child.props.children)
+      else if (child.type === SliderThumb || child.props.index !== undefined)
+        labels[child.props.index ?? 0] =
+          child.props['aria-label'] ?? child.props.accessibilityLabel
+    })
+  }
+  collect(children)
   return (
     <>
       <SliderTrack
@@ -79,6 +100,7 @@ export function IOSRangeParts({
           key={index}
           __scopeSlider={scope}
           index={index}
+          aria-label={labels[index]}
           size={iosRangeThumbSize}
           width={iosRangeThumbSize}
           height={iosRangeThumbSize}

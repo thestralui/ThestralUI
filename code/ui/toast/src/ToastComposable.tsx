@@ -586,7 +586,16 @@ const ToastViewport = createStyledHOC(
     }, [hotkey, hasToasts, setExpanded])
 
     const collapsedIosStack = nativeIos && ctx.toasts.length > 1 && !ctx.expanded
-    const hotkeyLabel = hotkey.join('+').replace(/Key/g, '').replace(/Digit/g, '')
+    const hotkeyLabel = hotkey
+      .map((key) =>
+        key === 'altKey' ? messages['toast.alt'] : key.replace(/^Key|^Digit|Key$/g, '')
+      )
+      .join('+')
+    const regionLabel = hotkeyLabel
+      ? messages['toast.shortcut'].replace(/\{(label|shortcut)\}/g, (_, part) =>
+          part === 'label' ? label : hotkeyLabel
+        )
+      : label
 
     const onFocusChange = (focused: boolean) => (event: React.FocusEvent) => {
       if (event.currentTarget.contains(event.relatedTarget)) return
@@ -601,9 +610,7 @@ const ToastViewport = createStyledHOC(
       <ToastViewportFrame
         ref={viewportRef}
         role={isWeb ? 'region' : undefined}
-        aria-label={
-          isWeb ? `${label} ${hotkeyLabel}` : ctx.toasts.length > 1 ? label : undefined
-        }
+        aria-label={isWeb ? regionLabel : ctx.toasts.length > 1 ? label : undefined}
         {...(nativeIos && {
           // A collapsed stack is one control. Expanded and single items expose their text and actions.
           accessible: collapsedIosStack,

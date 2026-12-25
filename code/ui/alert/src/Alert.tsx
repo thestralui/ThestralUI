@@ -1,8 +1,15 @@
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { isWeb } from '@thestralui/constants'
-import { getConfig, styled, Text, Theme, View, type GetProps } from '@thestralui/core'
+import {
+  getConfig,
+  styled,
+  Text,
+  Theme,
+  View,
+  type GetProps,
+  useMessages,
+} from '@thestralui/core'
 import { useState, type ReactElement } from 'react'
-import { english } from './messages/en'
 
 export type AlertSize = 'sm' | 'md' | 'lg'
 export type AlertVariant = 'info' | 'success' | 'warning' | 'danger'
@@ -23,7 +30,7 @@ export type AlertProps = Omit<
   /** Show the dismiss button and receive its activation. */
   onDismiss?: () => void
   /** Localized name and visible mark for the dismiss action. */
-  messages?: Partial<typeof english> & { dismissMark?: string }
+  messages?: { dismissLabel?: string; dismissMark?: string }
   dismissLabel?: string
 }
 
@@ -85,12 +92,15 @@ export function createAlert(
     action,
     onDismiss,
     messages,
-    dismissLabel = messages?.dismissLabel ?? english.dismissLabel,
+    dismissLabel: dismissLabelProp,
     theme,
     accessibilityLabel,
     'aria-label': label = accessibilityLabel,
     ...frameProps
   }: AlertProps) {
+    const catalog = useMessages()
+    const dismissLabel =
+      dismissLabelProp ?? messages?.dismissLabel ?? catalog['alert.dismiss']
     const [dismissed, setDismissed] = useState(false)
     const live = role === 'alert' ? 'assertive' : 'polite'
     const message = label ?? [title, description].filter(Boolean).join('. ')
