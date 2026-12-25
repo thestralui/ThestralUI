@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { useEvent } from '@thestralui/use-event'
 import type { Delay, FloatingInteractionContext } from './types'
 
 type DelayGroupContextValue = {
@@ -88,6 +89,8 @@ export function useDelayGroup(
   const { id } = options
   const groupContext = React.useContext(DelayGroupContext)
 
+  const { open } = context
+  const onOpenChange = useEvent(context.onOpenChange)
   const previousId = React.useRef(id)
   const { currentId, releaseId, setCurrentId } = groupContext
   React.useEffect(() => {
@@ -99,13 +102,13 @@ export function useDelayGroup(
     const previous = previousId.current
     previousId.current = id
     if (id == null) return
-    if (!context.open) {
+    if (!open) {
       if (currentId === id) setCurrentId(null)
     } else if (currentId != null && currentId !== id) {
       if (currentId === previous) setCurrentId(id)
-      else context.onOpenChange(false)
+      else onOpenChange(false)
     }
-  }, [currentId, id, context.open, setCurrentId])
+  }, [currentId, id, open, setCurrentId, onOpenChange])
 
   // if another tooltip is currently open (currentId is set and not us),
   // use instant delay for opening

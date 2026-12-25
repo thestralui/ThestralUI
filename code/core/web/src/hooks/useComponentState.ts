@@ -56,7 +56,7 @@ export const useComponentState = (
   props: ViewProps | TextProps | Record<string, any>,
   animationDriver: ComponentContextI['animationDriver'],
   staticConfig: StaticConfig,
-  config: ThestralUIInternalConfig,
+  _config: ThestralUIInternalConfig,
   hasAnimationProp: boolean
 ): UseComponentStateResult => {
   'use no memo'
@@ -190,11 +190,13 @@ export const useComponentState = (
     if (isObj(custom)) {
       // Presence supplies defaults for declared variants only. It must not
       // replace authored values or leak arbitrary props onto every frame.
+      let defaults: Record<string, unknown> | undefined
       for (const key of Object.keys(custom)) {
         if (key in props || !Object.hasOwn(staticConfig.variants, key)) continue
-        if (outProps === props) outProps = { ...props }
-        outProps[key] = custom[key]
+        defaults ??= {}
+        defaults[key] = custom[key]
       }
+      if (defaults) outProps = { ...props, ...defaults }
     }
   }
 

@@ -202,11 +202,7 @@ function TooltipComponent(props: TooltipProps) {
 
   const [isInstant, setIsInstant] = React.useState(false)
 
-  React.useEffect(() => {
-    if (!open) {
-      setIsInstant(false)
-    }
-  }, [open])
+  if (!open && isInstant) setIsInstant(false)
 
   const onOpenChange = useEvent((openVal: boolean) => {
     if (openVal) {

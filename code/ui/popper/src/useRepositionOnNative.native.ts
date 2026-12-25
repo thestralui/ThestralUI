@@ -53,7 +53,10 @@ export function useFloating(props: UseFloatingProps) {
   const { nativeOverlayRoot } = useConfiguration()
   // Native Floating UI retains its last coordinates while a new asynchronous
   // measurement is pending. Mark each result with its opening and actual nodes.
-  const opening = React.useMemo(() => Symbol(), [props.open])
+  const opening = React.useMemo(
+    () => Symbol(props.open ? 'open' : 'closed'),
+    [props.open]
+  )
   const middleware = React.useMemo(() => {
     const measurement: Middleware = {
       name: 'measurement',

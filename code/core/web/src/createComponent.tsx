@@ -308,17 +308,7 @@ export function createComponent<
 
   const { displayName } = staticConfig
 
-  function useFrameInputs(propsInWithRef: ComponentPropTypes & { ref?: React.Ref<Ref> }) {
-    'use no memo'
-
-    // read the forwarded ref directly off the incoming props — do NOT clone the
-    // whole object every render just to strip `ref`. the original props object is
-    // passed straight through; `ref` is skipped in the getSplitStyles pass (so it
-    // never forwards onto the host) and the composed ref is assigned explicitly
-    // onto viewProps below.
-    const forwardedRef = propsInWithRef.ref
-    const propsIn = propsInWithRef as Omit<typeof propsInWithRef, 'ref'>
-
+  function resolveStyleConfig() {
     config = config || getConfig()
 
     const styleRevision = getConfigRevisionState(config).revision
@@ -346,6 +336,20 @@ export function createComponent<
         }
       }
     }
+  }
+
+  function useFrameInputs(propsInWithRef: ComponentPropTypes & { ref?: React.Ref<Ref> }) {
+    'use no memo'
+
+    // read the forwarded ref directly off the incoming props — do NOT clone the
+    // whole object every render just to strip `ref`. the original props object is
+    // passed straight through; `ref` is skipped in the getSplitStyles pass (so it
+    // never forwards onto the host) and the composed ref is assigned explicitly
+    // onto viewProps below.
+    const forwardedRef = propsInWithRef.ref
+    const propsIn = propsInWithRef as Omit<typeof propsInWithRef, 'ref'>
+
+    resolveStyleConfig()
     const styleStaticConfig = resolvedStyleStaticConfig!
 
     // set variants through context
@@ -404,27 +408,11 @@ export function createComponent<
     }
   }
 
-  // A driver owns its own hooks. Keep the frame for ordinary updates,
-  // including disabling a transition, and create a fresh hook list on the
-  // first animation or when switching hook implementations.
-  const component = function StyledComponentRenderer(
-    props: Parameters<typeof useFrameInputs>[0]
-  ) {
-    'use no memo'
-    const frame = useFrameInputs(props)
-    const driver = frame.animationDriver?.isStub ? null : frame.animationDriver
-    const presenceHook = driver?.usePresence
-    const animationHook =
-      !isHOC && frame.hasAnimationProp ? driver?.useAnimations : undefined
-    const [hooks, setHooks] = React.useState({ presenceHook, animationHook, key: 0 })
-    const nextHook = hooks.animationHook ? driver?.useAnimations : animationHook
-    if (hooks.presenceHook !== presenceHook || hooks.animationHook !== nextHook) {
-      setHooks({ presenceHook, animationHook: nextHook, key: hooks.key + 1 })
-    }
-    return <Frame key={hooks.key} frame={frame} />
-  }
-
-  function Frame({ frame }: { frame: ReturnType<typeof useFrameInputs> }) {
+  const component = function StyledComponentRenderer({
+    frame,
+  }: {
+    frame: ReturnType<typeof useFrameInputs>
+  }) {
     'use no memo'
     const {
       propsIn,
@@ -2613,7 +2601,27 @@ export function createComponent<
 
   // let hasLogged = false
 
-  res = component as any
+  // A driver owns its own hooks. Keep the frame for ordinary updates,
+  // including disabling a transition, and create a fresh hook list on the
+  // first animation or when switching hook implementations.
+  const renderFrame = function FrameBoundary(
+    props: Parameters<typeof useFrameInputs>[0]
+  ) {
+    'use no memo'
+    const frame = useFrameInputs(props)
+    const driver = frame.animationDriver?.isStub ? null : frame.animationDriver
+    const presenceHook = driver?.usePresence
+    const animationHook =
+      !isHOC && frame.hasAnimationProp ? driver?.useAnimations : undefined
+    const [hooks, setHooks] = React.useState({ presenceHook, animationHook, key: 0 })
+    const nextHook = hooks.animationHook ? driver?.useAnimations : animationHook
+    if (hooks.presenceHook !== presenceHook || hooks.animationHook !== nextHook) {
+      setHooks({ presenceHook, animationHook: nextHook, key: hooks.key + 1 })
+    }
+    return React.createElement(component, { key: hooks.key, frame })
+  }
+
+  res = renderFrame as any
   // Keep native host selection outside the hookful renderer. Switching the
   // prop can then mount or unmount it safely. Web uses the plain renderer.
   if (process.env.THESTRALUI_TARGET === 'native' && staticConfig.renderNative) {
@@ -2623,7 +2631,7 @@ export function createComponent<
         const host = renderNative(props)
         if (host) return host
       }
-      return React.createElement(component, props)
+      return React.createElement(renderFrame, props)
     } as any
   }
 

@@ -5,7 +5,7 @@ import { createBaseMenu } from '@thestralui/create-menu'
 import { getPortal } from '@thestralui/native'
 import { PortalProvider } from '@thestralui/portal'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 const { Menu } = createBaseMenu()
@@ -14,10 +14,10 @@ test('a drawn menu in a fallback native portal finishes its registered exit befo
   const portal = getPortal()
   const previous = portal.state
   portal.set({ enabled: false, type: null })
-  let finish: (() => void) | undefined
+  const exiting = vi.fn()
   function Panel() {
     const [present, remove] = usePresence()
-    if (!present) finish = remove
+    if (!present) exiting(remove)
     return <View testID="panel" />
   }
   const show = (open: boolean) => (
@@ -37,6 +37,7 @@ test('a drawn menu in a fallback native portal finishes its registered exit befo
       tree = create(show(true))
     })
     await act(async () => tree.update(show(false)))
+    const finish = exiting.mock.lastCall?.[0]
     expect(finish).toBeTypeOf('function')
     expect(tree.root.findAllByProps({ testID: 'panel' }).length).toBeGreaterThan(0)
     await act(async () => finish!())

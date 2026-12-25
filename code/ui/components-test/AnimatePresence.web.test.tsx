@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { AnimatePresence } from '../animate-presence/src/AnimatePresence'
 import { LayoutGroupContext } from '../animate-presence/src/LayoutGroupContext'
@@ -74,12 +74,13 @@ test('wait keeps unchanged siblings and re-entry releases previously completed e
 
 test('each participant completes independently and losing the last one releases the exit', () => {
   const { Participant, finish } = participants()
-  let hide!: () => void
   function Panel() {
     const [hidden, setHidden] = useState(false)
-    hide = () => setHidden(true)
     return (
       <>
+        <button type="button" onClick={() => setHidden(true)}>
+          Hide
+        </button>
         <Participant name="first" />
         {!hidden && <Participant name="second" />}
       </>
@@ -93,7 +94,7 @@ test('each participant completes independently and losing the last one releases 
   view.rerender(<AnimatePresence />)
   act(() => finish.get('first')!())
   expect(view.queryByLabelText('second')).toBeTruthy()
-  act(hide)
+  fireEvent.click(view.getByRole('button', { name: 'Hide' }))
   expect(view.container.textContent).toEqual('')
   expect(view.container.childElementCount).toBe(0)
 })

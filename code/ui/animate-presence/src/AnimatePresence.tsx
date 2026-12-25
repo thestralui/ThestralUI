@@ -42,19 +42,18 @@ export const AnimatePresence: FunctionComponent<
   passThrough = false,
   present = true,
 }) => {
-  const presentChildren = useMemo(
-    () => onlyElements(children),
+  const batch = useMemo(
+    () => ({ children: onlyElements(children), passThrough, mode }),
     [children, passThrough, mode]
   )
+  const presentChildren = batch.children
   const presentKeys = new Set(presentChildren.map(getChildKey))
-  const isInitialRender = useRef(true)
-  const wasPassThrough = useRef(passThrough)
   const pendingPresentChildren = useRef(presentChildren)
   const exits = useConstant(
     () => new Map<ComponentKey, { complete: boolean; custom: unknown }>()
   )
   const retained = useConstant(() => new Set<ComponentKey>())
-  const [diffedChildren, setDiffedChildren] = useState(presentChildren)
+  const [diffed, setDiffed] = useState({ batch, first: true })
   const [renderedChildren, setRenderedChildren] = useState(presentChildren)
   const localForceRender = useForceUpdate()
   const forceRender = useContext(LayoutGroupContext).forceRender ?? localForceRender
@@ -76,8 +75,6 @@ export const AnimatePresence: FunctionComponent<
   // Commit the batch before any driver's layout effect can complete an exit.
   // A suspended render must not freeze a custom value or cancel an exit.
   useInsertionEffect(() => {
-    isInitialRender.current = false
-    wasPassThrough.current = passThrough
     pendingPresentChildren.current = presentChildren
     if (passThrough) {
       exits.clear()
@@ -98,9 +95,9 @@ export const AnimatePresence: FunctionComponent<
   // Re-entry can cancel the sole remaining unfinished exit.
   useLayoutEffect(finishBatch)
 
-  if (presentChildren !== diffedChildren) {
+  if (batch !== diffed.batch) {
     let nextChildren = [...presentChildren]
-    if (!passThrough && !wasPassThrough.current) {
+    if (!passThrough && !diffed.batch.passThrough) {
       const previousKeys = new Set(renderedChildren.map(getChildKey))
       let exiting = false
       renderedChildren.forEach((child, index) => {
@@ -116,7 +113,7 @@ export const AnimatePresence: FunctionComponent<
       }
     }
     setRenderedChildren(nextChildren)
-    setDiffedChildren(presentChildren)
+    setDiffed({ batch, first: false })
     return null
   }
 
@@ -131,7 +128,7 @@ export const AnimatePresence: FunctionComponent<
             key={key}
             isPresent={isPresent}
             passThrough={passThrough}
-            initial={!isInitialRender.current || initial ? undefined : false}
+            initial={!diffed.first || initial ? undefined : false}
             custom={!isPresent && exit ? exit.custom : custom}
             presenceAffectsLayout={presenceAffectsLayout}
             onExitComplete={

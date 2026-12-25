@@ -11,6 +11,7 @@ import {
   createStyledContext,
   registerLayoutNode,
   styled,
+  useEvent,
 } from '@thestralui/core'
 import type { PopupTriggerMap } from '@thestralui/floating'
 import { FloatingOverrideContext } from '@thestralui/floating'
@@ -330,76 +331,84 @@ export function Popper(props: PopperProps) {
       resizeState.current = null
     }
   }, [!!resize, passThrough])
+  const applyResize = useEvent<NonNullable<SizeOptions['apply']>>(
+    ({ availableHeight, availableWidth, elements }) => {
+      if (!resizeEnabled.current) return
+      const frame = elements.floating.firstChild
+      if (!(frame instanceof HTMLElement)) return
+      if (resizeState.current?.frame !== frame) {
+        const { maxHeight, maxWidth } = frame.style
+        resizeState.current = { frame, maxHeight, maxWidth }
+      }
+      Object.assign(frame.style, {
+        maxHeight: `${availableHeight}px`,
+        maxWidth: `${availableWidth}px`,
+      })
+    }
+  )
   const isOpen = passThrough ? false : (open ?? true)
 
   // freeze middleware reference when closed so floating-ui's deepEqual trivially
   // passes (same object) and skips computePosition on re-renders while closed.
   // unlike swapping to [], this retains the last good middleware so cached
   // position data (offset, arrow, transformOrigin) stays correct for reopen.
-  const middlewareRef = React.useRef<any[]>([])
-  if (isOpen) {
-    middlewareRef.current = [
-      // order matters: offset first, then flip, then shift, then arrow
-      offsetFn(offsetOptions),
-      allowFlip ? flip(typeof allowFlip === 'boolean' ? {} : allowFlip) : (null as any),
-      // NOTE: shift's axis terminology is reversed vs flip/offset:
-      // for top/bottom placements: mainAxis = horizontal, crossAxis = vertical
-      // for left/right placements: mainAxis = vertical, crossAxis = horizontal
-      // default to horizontal shift only (mainAxis: true, crossAxis: false)
-      stayInFrame
-        ? shift({
-            padding: 10,
-            mainAxis: true,
-            crossAxis: false,
-            ...(typeof stayInFrame === 'object' ? stayInFrame : null),
-          })
-        : (null as any),
-      arrowEl ? arrow({ element: arrowEl }) : (null as any),
-      checkFloating,
-      isWeb ? hideMiddleware() : null,
-      process.env.THESTRALUI_TARGET !== 'native' && resize
-        ? sizeMiddleware({
-            padding: typeof stayInFrame === 'object' ? stayInFrame.padding : 10,
-            apply({ availableHeight, availableWidth, elements }) {
-              if (!resizeEnabled.current) return
-              const frame = elements.floating.firstChild
-              if (!(frame instanceof HTMLElement)) return
-              if (resizeState.current?.frame !== frame) {
-                const { maxHeight, maxWidth } = frame.style
-                resizeState.current = { frame, maxHeight, maxWidth }
-              }
-              Object.assign(frame.style, {
-                maxHeight: `${availableHeight}px`,
-                maxWidth: `${availableWidth}px`,
-              })
-            },
-            ...(typeof resize === 'object' && resize),
-          })
-        : (null as any),
-      // Add size middleware for CSS custom properties (web only)
-      process.env.THESTRALUI_TARGET !== 'native'
-        ? sizeMiddleware({
-            apply({ elements, rects, availableWidth, availableHeight }) {
-              const { width: anchorWidth, height: anchorHeight } = rects.reference
-              function setSize(name: string, value: number) {
-                elements.floating.style.setProperty(
-                  `--thestralui-popper-${name}`,
-                  `${value}px`
-                )
-              }
-              setSize('available-width', availableWidth)
-              setSize('available-height', availableHeight)
-              setSize('anchor-width', anchorWidth)
-              setSize('anchor-height', anchorHeight)
-            },
-          })
-        : (null as any),
-      // Transform origin middleware (web only)
-      process.env.THESTRALUI_TARGET !== 'native'
-        ? transformOriginMiddleware(arrowSize)
-        : (null as any),
-    ].filter(Boolean)
-  }
+  const middleware = React.useMemo(
+    () =>
+      [
+        // order matters: offset first, then flip, then shift, then arrow
+        offsetFn(offsetOptions),
+        allowFlip ? flip(typeof allowFlip === 'boolean' ? {} : allowFlip) : (null as any),
+        // NOTE: shift's axis terminology is reversed vs flip/offset:
+        // for top/bottom placements: mainAxis = horizontal, crossAxis = vertical
+        // for left/right placements: mainAxis = vertical, crossAxis = horizontal
+        // default to horizontal shift only (mainAxis: true, crossAxis: false)
+        stayInFrame
+          ? shift({
+              padding: 10,
+              mainAxis: true,
+              crossAxis: false,
+              ...(typeof stayInFrame === 'object' ? stayInFrame : null),
+            })
+          : (null as any),
+        arrowEl ? arrow({ element: arrowEl }) : (null as any),
+        checkFloating,
+        isWeb ? hideMiddleware() : null,
+        process.env.THESTRALUI_TARGET !== 'native' && resize
+          ? sizeMiddleware({
+              padding: typeof stayInFrame === 'object' ? stayInFrame.padding : 10,
+              apply: applyResize,
+              ...(typeof resize === 'object' && resize),
+            })
+          : (null as any),
+        // Add size middleware for CSS custom properties (web only)
+        process.env.THESTRALUI_TARGET !== 'native'
+          ? sizeMiddleware({
+              apply({ elements, rects, availableWidth, availableHeight }) {
+                const { width: anchorWidth, height: anchorHeight } = rects.reference
+                function setSize(name: string, value: number) {
+                  elements.floating.style.setProperty(
+                    `--thestralui-popper-${name}`,
+                    `${value}px`
+                  )
+                }
+                setSize('available-width', availableWidth)
+                setSize('available-height', availableHeight)
+                setSize('anchor-width', anchorWidth)
+                setSize('anchor-height', anchorHeight)
+              },
+            })
+          : (null as any),
+        // Transform origin middleware (web only)
+        process.env.THESTRALUI_TARGET !== 'native'
+          ? transformOriginMiddleware(arrowSize)
+          : (null as any),
+      ].filter(Boolean),
+    [offsetOptions, allowFlip, stayInFrame, arrowEl, arrowSize, resize, applyResize]
+  )
+  const [closedMiddleware, setClosedMiddleware] = React.useState<Middleware[]>(
+    isOpen ? middleware : []
+  )
+  if (isOpen && middleware !== closedMiddleware) setClosedMiddleware(middleware)
 
   const floating = useFloating({
     open: isOpen,
@@ -416,7 +425,7 @@ export function Popper(props: PopperProps) {
             },
           }
         : platform,
-    middleware: middlewareRef.current,
+    middleware: isOpen ? middleware : closedMiddleware,
   })
 
   const { middlewareData } = floating
@@ -681,12 +690,13 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
     // for same-node cycling (transition prop change without remount), refs.setFloating
     // is a no-op in floating-ui (same-node guard), so we call update() to force recompute.
     const lastNodeRef = React.useRef<any>(null)
+    const { floating: floatingRef, setFloating } = refs
     const safeSetFloating = React.useCallback(
       (node: any) => {
         const isNewNode = node !== lastNodeRef.current
         if (node) {
           lastNodeRef.current = node
-          refs.setFloating(node)
+          setFloating(node)
           if (!isNewNode) {
             // same node re-appeared (prop cycling without remount):
             // refs.setFloating is a no-op, so force position recompute
@@ -696,7 +706,7 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
         // null calls are blocked: cycling nulls are transient, genuine unmount
         // is handled by the useEffect cleanup below
       },
-      [refs.setFloating]
+      [setFloating]
     )
 
     // clear floating-ui's reference when the component genuinely unmounts.
@@ -705,17 +715,12 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
     // BEFORE this cleanup runs. without the guard, we'd null out the ref that
     // the new instance just set, causing all subsequent update() calls to
     // early-return (the "stuck tooltip" bug).
-    React.useEffect(() => {
-      return () => {
-        const ourNode = lastNodeRef.current
-        // only clear if floating-ui still points to OUR node — if a new
-        // instance already set a different node, don't touch it
-        if (ourNode && refs.floating.current === ourNode) {
-          refs.setFloating(null)
-        }
-        lastNodeRef.current = null
-      }
-    }, [])
+    const releaseFloating = React.useCallback(() => {
+      const ourNode = lastNodeRef.current
+      if (ourNode && floatingRef.current === ourNode) setFloating(null)
+      lastNodeRef.current = null
+    }, [floatingRef, setFloating])
+    React.useEffect(() => releaseFloating, [releaseFloating])
 
     // React Native Floating UI has no isPositioned flag. Its measurement
     // middleware supplies readiness, independently of the coordinates.

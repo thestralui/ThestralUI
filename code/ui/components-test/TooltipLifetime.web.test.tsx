@@ -27,13 +27,13 @@ function group(id: string | null) {
         {id && (
           <Tooltip groupId={id}>
             <Tooltip.Trigger asChild>
-              <button>First</button>
+              <button type="button">First</button>
             </Tooltip.Trigger>
             <Tooltip.Content>Panel</Tooltip.Content>
           </Tooltip>
         )}
         <TooltipSimple label="Help">
-          <button>Second</button>
+          <button type="button">Second</button>
         </TooltipSimple>
       </TooltipGroup>
     </ThestralUIProvider>
@@ -80,7 +80,7 @@ test('a named simple tooltip connects its trigger and content', async () => {
   const view = render(
     <ThestralUIProvider config={config}>
       <TooltipSimple label="Save changes" scope="save" delay={10}>
-        <button>Save</button>
+        <button type="button">Save</button>
       </TooltipSimple>
     </ThestralUIProvider>
   )
@@ -96,7 +96,7 @@ test('a canceled delayed hover can reopen the same unscoped trigger', async () =
     <ThestralUIProvider config={config}>
       <Tooltip delay={{ open: 100, close: 0 }}>
         <Tooltip.Trigger asChild>
-          <button>First</button>
+          <button type="button">First</button>
         </Tooltip.Trigger>
         <Tooltip.Content>Panel</Tooltip.Content>
       </Tooltip>
@@ -116,33 +116,36 @@ test('a canceled delayed hover can reopen the same unscoped trigger', async () =
 test.each(['tooltip', 'dialog'] as const)(
   'open %s relationships survive hydration',
   async (role) => {
-    let id: string | undefined
+    const observe = vi.fn()
     function Pair() {
       const { reference, floating } = useRole({ open: true, elements: {} } as never, {
         role,
       })
-      id = floating?.id
+      observe(floating?.id)
       return (
         <>
-          <button {...(reference as never as React.HTMLAttributes<HTMLButtonElement>)} />
+          <button
+            type="button"
+            {...(reference as React.HTMLAttributes<HTMLButtonElement>)}
+          />
           <div {...(floating as React.HTMLAttributes<HTMLDivElement>)} />
         </>
       )
     }
     const container = document.createElement('div')
     container.innerHTML = renderToString(<Pair />)
-    const server = id
+    const server = container.lastElementChild!.id
     let root!: ReturnType<typeof hydrateRoot>
     try {
       await act(async () => {
         root = hydrateRoot(container, <Pair />)
       })
-      expect(id).toBe(server)
+      expect(observe).toHaveBeenLastCalledWith(server)
       expect(
         container.firstElementChild!.getAttribute(
           role === 'tooltip' ? 'aria-describedby' : 'aria-controls'
         )
-      ).toBe(id)
+      ).toBe(server)
     } finally {
       await act(async () => root?.unmount())
     }

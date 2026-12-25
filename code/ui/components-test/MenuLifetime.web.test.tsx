@@ -14,7 +14,7 @@ function openMenu(withContent = true) {
       <Menu onOpenChange={onOpenChange}>
         {trigger && (
           <Menu.Trigger asChild>
-            <button>Actions</button>
+            <button type="button">Actions</button>
           </Menu.Trigger>
         )}
         {content && (

@@ -64,7 +64,7 @@ test.each([true, false])(
           {['First', 'Second'].map((label) => (
             <Tooltip key={label} restMs={0}>
               <Tooltip.Trigger asChild>
-                <button>{label}</button>
+                <button type="button">{label}</button>
               </Tooltip.Trigger>
               <Tooltip.Content transition="fade" data-testid={label}>
                 {label} hint

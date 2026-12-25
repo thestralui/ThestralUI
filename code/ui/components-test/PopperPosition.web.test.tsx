@@ -40,7 +40,9 @@ test('scoped hover registration follows replacement anchor nodes', () => {
         triggerElements={elements}
       >
         <PopperAnchor scope="switch" asChild>
-          <button key={key}>switch</button>
+          <button type="button" key={key}>
+            switch
+          </button>
         </PopperAnchor>
       </PopperProviderSlow>
     </ThestralUIProvider>
@@ -83,7 +85,7 @@ test('a scoped popper selects its first host, follows SVG focus and releases the
     <ThestralUIProvider config={config}>
       <PopperProviderSlow scope="many" refs={refs as never} update={() => {}}>
         <PopperAnchor scope="many" asChild>
-          <button>first</button>
+          <button type="button">first</button>
         </PopperAnchor>
         {show && (
           <PopperAnchor scope="many" asChild>
