@@ -270,8 +270,7 @@ export function createNonNativeContextMenu() {
       const Comp = asChild ? Slot : View
 
       return (
-        <>
-          <Menu.Anchor scope={scope || CONTEXTMENU_CONTEXT} virtualRef={virtualRef} />
+        <Menu.Anchor asChild scope={scope || CONTEXTMENU_CONTEXT} virtualRef={virtualRef}>
           <Comp
             render="span"
             className={`is_${TRIGGER_NAME} ${className || ''}`.trim()}
@@ -352,7 +351,7 @@ export function createNonNativeContextMenu() {
           >
             {children}
           </Comp>
-        </>
+        </Menu.Anchor>
       )
     }
   )

@@ -44,3 +44,33 @@ test.each([{ open: true }, { defaultOpen: true }])(
     }
   }
 )
+
+test('a context menu does not put an empty anchor next to the trigger', async () => {
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <View testID="row">
+            <ContextMenu native={false}>
+              <ContextMenu.Trigger testID="only-trigger">
+                <View />
+              </ContextMenu.Trigger>
+            </ContextMenu>
+          </View>
+        </ThestralUIProvider>
+      )
+    })
+    const row = tree.root.find(
+      (n) => typeof n.type === 'string' && n.props.testID === 'row'
+    )
+    const children = row.findAll(
+      (node) => node !== row && typeof node.type === 'string',
+      { deep: false }
+    )
+    expect(children.map((n) => n.props.testID)).toEqual(['only-trigger'])
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})
