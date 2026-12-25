@@ -45,7 +45,8 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
   const ref = React.useRef<any>(null)
   const composedRefs = useComposedRefs(outerRef, ref)
   const backupId = React.useId()
-  const id = idProp ?? backupId
+  const externalId = idProp ?? (!isWeb ? props.nativeID : undefined)
+  const id = externalId ?? backupId
   let htmlFor = explicitTarget
   // Native hosts do not associate a label with its nested control.
   // Only the first labelable child owns the implicit association.
@@ -88,9 +89,9 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
     if (!isWeb && htmlFor && caption) return registerNativeControlLabel(htmlFor, caption)
   }, [htmlFor, caption])
   useIsomorphicLayoutEffect(() => {
-    if (!isWeb && idProp && caption)
-      return registerNativeControlLabel('aria-labelledby:' + idProp, caption)
-  }, [idProp, caption])
+    if (!isWeb && externalId && caption)
+      return registerNativeControlLabel('aria-labelledby:' + externalId, caption)
+  }, [externalId, caption])
 
   useIsomorphicLayoutEffect(() => {
     if (!isWeb || !htmlFor) return
@@ -143,7 +144,7 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
         htmlFor={htmlFor}
         {...labelProps}
         {...(!isWeb &&
-          (htmlFor || idProp) &&
+          (htmlFor || externalId) &&
           typeof props.children !== 'string' &&
           typeof props.children !== 'number' && {
             onTextLayout: (event) => {
