@@ -575,7 +575,8 @@ const DialogContent = createStyledHOC(
 
     if (!isWeb && context.native) {
       if (!presence.shouldRender) return null
-      const { theme, forceUnmount: _forceUnmount, ...frame } = props
+      const { theme, ...frame } = props
+      delete frame.forceUnmount
       for (const key of systemOwnedContentProps) delete frame[key]
       return (
         <Theme name={theme}>

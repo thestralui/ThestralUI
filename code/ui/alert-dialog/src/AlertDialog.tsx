@@ -210,7 +210,7 @@ const AlertDialogContent = createStyledHOC(
              */}
             <Slottable>{children}</Slottable>
             {process.env.NODE_ENV === 'development' && (
-              <DescriptionWarning contentRef={contentRef} />
+              <RegisteredDescriptionWarning contentRef={contentRef} />
             )}
           </DialogContent>
         </AlertDialogContextProvider>
@@ -365,17 +365,27 @@ type DescriptionWarningProps = {
   contentRef: React.RefObject<ThestralUIElement | null>
 }
 
+// Dialog labels register in layout effects. Wait until the resulting ID
+// association has committed before mounting the development validator.
+function RegisteredDescriptionWarning({ contentRef }: DescriptionWarningProps) {
+  const [ready, setReady] = React.useState(false)
+  React.useEffect(() => {
+    if (!isWeb) return
+    const frame = requestAnimationFrame(() => setReady(true))
+    return () => cancelAnimationFrame(frame)
+  }, [])
+  return ready ? <DescriptionWarning contentRef={contentRef} /> : null
+}
+
 const DescriptionWarning: React.FC<DescriptionWarningProps> = ({ contentRef }) => {
   if (process.env.NODE_ENV === 'development') {
     React.useEffect(() => {
       if (!isWeb) return
-      // Dialog registers mounted labels in a layout effect. Check the association
-      // after that update commits, including a caller-supplied list of IDs.
-      const frame = requestAnimationFrame(() => {
-        const node = contentRef.current
-        if (!(node instanceof HTMLElement) || !node.isConnected) return
-        const ids = node.getAttribute('aria-describedby')?.trim().split(/\s+/)
-        if (ids?.some((id) => node.ownerDocument.getElementById(id))) return
+      const hasDescription = document.getElementById(
+        // @ts-ignore
+        contentRef.current?.getAttribute('aria-describedby')
+      )
+      if (!hasDescription) {
         console.warn(`\`${CONTENT_NAME}\` requires a description for the component to be accessible for screen reader users.
   
         You can add a description to the \`${CONTENT_NAME}\` by passing a \`${DESCRIPTION_NAME}\` component as a child, which also benefits sighted users by adding visible context to the dialog.
@@ -383,8 +393,7 @@ const DescriptionWarning: React.FC<DescriptionWarningProps> = ({ contentRef }) =
         Alternatively, you can use your own component as a description by assigning it an \`id\` and passing the same value to the \`aria-describedby\` prop in \`${CONTENT_NAME}\`. If the description is confusing or duplicative for sighted users, you can use the \`@radix-ui/react-visually-hidden\` primitive as a wrapper around your description component.
         
         For more information, see https://github.com/roopism/thestralUI`)
-      })
-      return () => cancelAnimationFrame(frame)
+      }
     }, [contentRef])
   }
 

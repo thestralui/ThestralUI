@@ -31,7 +31,9 @@ test.each([false, true])(
       </ThestralUIProvider>
     )
     const alert = await view.findByRole('alertdialog')
-    await new Promise((resolve) => requestAnimationFrame(resolve))
+    await new Promise((resolve) => {
+      requestAnimationFrame(resolve)
+    })
     expect(alert.getAttribute('aria-describedby')).toBe(view.getByText('Saved').id)
     expect(alert.hasAttribute('forceUnmount')).toBe(false)
     expect(view.getByText('Saved').hasAttribute('textAlignVertical')).toBe(false)
