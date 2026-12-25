@@ -1,5 +1,14 @@
 import UIKit
 
+// React Native processColor packs static colors as ARGB on both platforms.
+func inputColor(_ value: Any?) -> UIColor? {
+  guard let color = (value as? NSNumber)?.uint32Value else { return nil }
+  return UIColor(red: CGFloat((color >> 16) & 255) / 255,
+                 green: CGFloat((color >> 8) & 255) / 255,
+                 blue: CGFloat(color & 255) / 255,
+                 alpha: CGFloat(color >> 24) / 255)
+}
+
 @available(iOS 17, *)
 private struct UsesSegmentSelectionTint: UITraitDefinition {
   static let defaultValue = false
@@ -360,6 +369,8 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       wheelValue?.accessibilityValue = index.map(spokenChoice)
       wheelValue?.accessibilityTraits = wheel.accessibilityTraits
     case let list as UICollectionView:
+      // Both the checkmark and multiselect accessories inherit this tint.
+      list.tintColor = inputColor(config["accentColor"])
       if choicesChanged || typeChanged || indicatorChanged || wasEnabled != enabled || oldSelection != selected {
         list.reloadData()
       }

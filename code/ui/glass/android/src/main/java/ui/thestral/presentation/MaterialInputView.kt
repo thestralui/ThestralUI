@@ -489,6 +489,7 @@ class InputConfiguration : Record {
   @Field var placeholder: String? = null
   @Field var labelledBy: String? = null
   @Field var slideID: String? = null
+  @Field var accentColor: Int? = null
   @Field var radioGroupID: String? = null
   @Field var radioIndex = -1
   @Field var radioCount = 0
@@ -597,6 +598,26 @@ internal fun View.inputIdentifier(
   ViewCompat.setAccessibilityDelegate(this, InputIdentifierDelegate(original ?: View.AccessibilityDelegate(), identifier, revealOnFocus, labelledBy))
 }
 
+private val inputStates = arrayOf(
+  intArrayOf(-android.R.attr.state_enabled, android.R.attr.state_checked),
+  intArrayOf(-android.R.attr.state_enabled, -android.R.attr.state_checked),
+  intArrayOf(android.R.attr.state_enabled, android.R.attr.state_checked),
+  intArrayOf(android.R.attr.state_enabled, -android.R.attr.state_checked)
+)
+
+private fun ColorStateList?.withEnabledTints(checked: Int?, unchecked: Int?): ColorStateList? {
+  if (checked == null && unchecked == null) return this
+  val colors = IntArray(inputStates.size) { index ->
+    val override = when (index) {
+      2 -> checked
+      3 -> unchecked
+      else -> null
+    }
+    override ?: this?.getColorForState(inputStates[index], defaultColor) ?: Color.TRANSPARENT
+  }
+  return ColorStateList(inputStates, colors)
+}
+
 class MaterialInputView(context: Context, appContext: AppContext) :
   ExpoView(context, appContext), ReactPointerEventsView {
   init { alignMaterialFrame() }
@@ -632,6 +653,7 @@ class MaterialInputView(context: Context, appContext: AppContext) :
   private lateinit var config: InputConfiguration
   private lateinit var themed: Context
   private var control: View? = null
+  private var radioTint: ColorStateList? = null
   private val dialogs = MaterialInputDialogHost(this) { emitEdit(it, dialog = true) }
   private var dropdown: PopupMenu? = null
   private val datePresentation = MaterialDatePresentation(this)
@@ -811,6 +833,7 @@ class MaterialInputView(context: Context, appContext: AppContext) :
       }
     }
     "radio" -> MaterialRadioButton(themed).apply {
+      radioTint = buttonTintList
       setOnClickListener { if (ownsAction(it)) emit("true") }
     }
     "toggle" -> MaterialSwitch(themed).apply {
@@ -910,6 +933,7 @@ class MaterialInputView(context: Context, appContext: AppContext) :
         else -> MaterialCheckBox.STATE_UNCHECKED
       }
       is MaterialRadioButton -> {
+        view.buttonTintList = radioTint.withEnabledTints(config.accentColor, null)
         view.inputIdentifier(config.testID, labelledBy = config.labelledBy)
         (ViewCompat.getAccessibilityDelegate(view) as? InputIdentifierDelegate)?.apply {
           choiceIndex = config.radioIndex

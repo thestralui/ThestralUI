@@ -136,6 +136,7 @@ function ResolvedRadioAxis({
 // so a React reorder updates positions without replacing the focused cell.
 const RadioPositions = React.createContext<{
   id: string
+  accentColor?: string
   items: Map<string, number>
 } | null>(null)
 
@@ -203,6 +204,7 @@ const RadioGroupInner = createStyledHOC(
       providerValue.native && !list
         ? {
             id: rest.id ?? rest.nativeID ?? groupID,
+            accentColor,
             items: radioPositions(rest.children),
           }
         : null
@@ -317,6 +319,7 @@ const RadioGroupItem = createStyledHOC(
         const index = positions?.items.get(value)
         return positions && index != null
           ? React.cloneElement(control, {
+              accentColor: positions.accentColor,
               radioGroupID: positions.id,
               radioIndex: index,
               radioCount: positions.items.size,

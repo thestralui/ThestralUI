@@ -35,6 +35,31 @@ class MaterialInputInteractionTest {
     }
   }
 
+  @Test fun onlyTheEnabledCheckedRadioUsesTheAccentUntilCleared() = withInput { _, host ->
+    fun bind(accent: Int?) {
+      host.applyConfig(InputConfiguration().apply {
+        kind = "radio"
+        value = "true"
+        accentColor = accent
+      })
+    }
+    bind(null)
+    val radio = host.getChildAt(0) as com.google.android.material.radiobutton.MaterialRadioButton
+    val palette = requireNotNull(radio.buttonTintList)
+    bind(android.graphics.Color.RED)
+    val actual = requireNotNull(radio.buttonTintList)
+    for (enabled in listOf(false, true)) for (checked in listOf(false, true)) {
+      val states = intArrayOf(if (enabled) android.R.attr.state_enabled else -android.R.attr.state_enabled,
+        if (checked) android.R.attr.state_checked else -android.R.attr.state_checked)
+      val expected = if (enabled && checked) android.graphics.Color.RED
+        else palette.getColorForState(states, palette.defaultColor)
+      assertEquals(expected, actual.getColorForState(states, actual.defaultColor))
+    }
+    bind(null)
+    assertTrue(radio === host.getChildAt(0))
+    assertTrue(palette === radio.buttonTintList)
+  }
+
   @Test fun focusedRadioDispatchesOneKeyDownWithModifiersBeforeAndroidNavigation() = withInput { activity, host ->
     val keys = mutableListOf<Map<String, Any>>()
     host.sendRadioKey = { keys.add(it) }

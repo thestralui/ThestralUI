@@ -1,0 +1,1 @@
+import './RadioTint.native.test'

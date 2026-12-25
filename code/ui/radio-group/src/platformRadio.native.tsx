@@ -1,6 +1,8 @@
 import {
   ControlInput,
   getNativeCapabilities,
+  getVariableValue,
+  useTheme,
   isThestralUIElement,
 } from '@thestralui/core'
 import type {
@@ -9,11 +11,30 @@ import type {
 } from '@thestralui/radio-headless'
 import { useDirection } from '@thestralui/use-direction'
 import { Children, type ComponentProps } from 'react'
+import { processColor } from 'react-native'
 import type { RadioGroupItemProps, RadioGroupProps } from './RadioGroup'
 
-function ChoiceInput(props: ComponentProps<typeof ControlInput>) {
+function ChoiceInput({
+  accentColor,
+  ...props
+}: ComponentProps<typeof ControlInput> & { accentColor?: string }) {
   const direction = useDirection(props.direction, null)
-  return <ControlInput {...props} direction={direction} />
+  const theme = useTheme()
+  const accent =
+    accentColor == null
+      ? undefined
+      : processColor(theme[accentColor]?.val ?? getVariableValue(accentColor, 'color'))
+  const tint =
+    typeof accent === 'number' && getNativeCapabilities().platform === 'android'
+      ? accent | 0
+      : accent
+  return (
+    <ControlInput
+      {...props}
+      {...(tint != null && { accentColor: tint })}
+      direction={direction}
+    />
+  )
 }
 
 // Contiguous choices share a single-selection list and its trailing checkmark.
@@ -90,6 +111,7 @@ export function renderPlatformRadioList(
   return (
     <ChoiceInput
       component="RadioGroup"
+      accentColor={group.accentColor}
       label={props['aria-label'] ?? props.accessibilityLabel}
       options={options}
       value={group.value ?? false}
