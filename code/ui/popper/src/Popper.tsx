@@ -39,6 +39,7 @@ import {
 } from '@thestralui/floating'
 import { startTransition } from '@thestralui/start-transition'
 import * as React from 'react'
+import { useDirection } from '@thestralui/use-direction'
 
 import {
   getAnchorPressProps,
@@ -205,6 +206,7 @@ export type PopperProps = {
   offset?: OffsetOptions
 
   disableRTL?: boolean
+  dir?: 'rtl' | 'ltr'
 
   passThrough?: boolean
 }
@@ -319,6 +321,7 @@ export function Popper(props: PopperProps) {
     allowFlip,
     offset,
     disableRTL,
+    dir,
     resize,
     passThrough,
     open,
@@ -424,10 +427,20 @@ export function Popper(props: PopperProps) {
   )
   if (isOpen && middleware !== closedMiddleware) setClosedMiddleware(middleware)
 
+  // The native Floating UI platform has no isRTL hook. Resolve logical
+  // alignment here, leaving vertical start/end on side placements unchanged.
+  const direction = useDirection(dir)
+  const mirror = !isWeb && direction === 'rtl' && !(disableRTL ?? setupOptions.disableRTL)
+  const physicalPlacement =
+    mirror && /^(bottom|top)-/.test(placement)
+      ? (placement.replace(/(start|end)$/, (side) =>
+          side === 'start' ? 'end' : 'start'
+        ) as Placement)
+      : placement
   const floating = useFloating({
     open: isOpen,
     strategy,
-    placement,
+    placement: physicalPlacement,
     sameScrollView: false, // this only takes effect on native
     whileElementsMounted: !isOpen ? undefined : thestraluiAutoUpdate,
     platform:
@@ -674,6 +687,9 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
     const isAnimatePosControlled = 'animatePosition' in props
 
     const { scope, animatePosition, children, passThrough, ...rest } = props
+    const contentDirection = useDirection(
+      rest.direction === 'rtl' ? 'rtl' : rest.direction === 'ltr' ? 'ltr' : undefined
+    )
     const animatePos = animatePosition
     const context = usePopperContext(scope)
 
@@ -803,7 +819,7 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
       ref: safeSetFloating,
       ...positionProps,
       top: 0,
-      left: 0,
+      ...(isWeb ? { left: 0 } : { start: 0, direction: 'ltr' as const }),
       position: strategy,
       opacity: hide ? 0 : 1,
       ...(hide && { pointerEvents: 'none' as const }),
@@ -852,6 +868,7 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
               'data-strategy': strategy,
               ...style,
               ...transformOriginStyle,
+              ...(!isWeb && { direction: contentDirection }),
               ...rest,
             })}
           >

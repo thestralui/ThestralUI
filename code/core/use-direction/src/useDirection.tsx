@@ -1,5 +1,6 @@
 // forked from https://github.com/radix-ui/primitives/blob/main/packages/react/direction/src/Direction.tsx
 
+import { getDefaultDirection } from './defaultDirection'
 import * as React from 'react'
 
 type Direction = 'ltr' | 'rtl'
@@ -23,7 +24,7 @@ export function useDirection(
 export function useDirection(localDir?: Direction, fallback?: Direction): Direction
 export function useDirection(
   localDir?: Direction,
-  fallback: Direction | null = 'ltr'
+  fallback: Direction | null = getDefaultDirection()
 ): Direction | undefined {
   const globalDir = React.useContext(DirectionContext)
   return localDir || globalDir || fallback || undefined

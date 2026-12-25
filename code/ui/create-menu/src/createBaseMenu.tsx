@@ -403,7 +403,7 @@ export function createBaseMenu() {
   const MenuComp = (props: ScopedProps<MenuBaseProps>) => {
     const direction = useDirection(props.dir)
     // default placement: bottom-start for LTR, bottom-end for RTL
-    const defaultPlacement = direction === 'rtl' ? 'bottom-end' : 'bottom-start'
+    const defaultPlacement = isWeb && direction === 'rtl' ? 'bottom-end' : 'bottom-start'
     const {
       scope = MENU_CONTEXT,
       open = false,
@@ -453,6 +453,7 @@ export function createBaseMenu() {
         scope={scope}
         open={open}
         placement={placement}
+        dir={direction}
         allowFlip={allowFlip}
         stayInFrame={stayInFrame}
         resize={resize}
@@ -1560,6 +1561,7 @@ export function createBaseMenu() {
       <PopperPrimitive.Popper
         open={open}
         placement={placement}
+        dir={rootContext.dir}
         allowFlip={allowFlip}
         stayInFrame={stayInFrame}
         {...rest}

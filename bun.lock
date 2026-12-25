@@ -1346,6 +1346,7 @@
       "devDependencies": {
         "@thestralui/build": "workspace:*",
         "react": "19.3.0",
+        "react-native": "0.88.0",
       },
       "peerDependencies": {
         "react": ">=19",
@@ -3202,6 +3203,7 @@
         "@thestralui/floating": "workspace:*",
         "@thestralui/start-transition": "workspace:*",
         "@thestralui/use-controllable-state": "workspace:*",
+        "@thestralui/use-direction": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
