@@ -70,6 +70,7 @@ export type SystemProgressProps = Frame & {
   valueLabel?: string
   tint?: string
   track?: string
+  trackThickness?: number
 }
 export type SystemCardProps = Frame & {
   variant: 'filled' | 'outlined' | 'elevated'

@@ -9,6 +9,7 @@ private extension UIView {
 
 final class SystemProgressContent: UIView {
   let bar = UIProgressView(progressViewStyle: .default)
+  private var trackThickness: CGFloat?
   private(set) var activity: UIActivityIndicatorView?
   // UIProgressView has no indeterminate mode. Move a second, filled system bar
   // along the native track without reporting a fictitious percentage.
@@ -66,6 +67,7 @@ final class SystemProgressContent: UIView {
     activity?.removeFromSuperview()
     activity = nil
     bar.isHidden = false
+    trackThickness = (config["trackThickness"] as? NSNumber).map { CGFloat($0.doubleValue) }
     let indeterminate = config["indeterminate"] as? Bool == true
     bar.accessibilityIdentifier = config["testID"] as? String
     bar.accessibilityLabel = config["label"] as? String
@@ -83,10 +85,17 @@ final class SystemProgressContent: UIView {
   override func layoutSubviews() {
     super.layoutSubviews()
     let thickness = bar.sizeThatFits(bounds.size).height
-    bar.frame = CGRect(x: .zero, y: bounds.midY - thickness / 2, width: bounds.width, height: thickness)
     let span = bounds.width / 3
     if segment.bounds.width != span { segment.layer.removeAnimation(forKey: "sweep") }
-    segment.frame = CGRect(x: span, y: bar.frame.minY, width: span, height: thickness)
+    // The system bar always lays out at its intrinsic height. Scale the
+    // paint around the same center and keep VoiceOver's full reader frame.
+    let height = trackThickness.flatMap { $0.isFinite && $0 > 0 ? $0 : nil } ?? thickness
+    for line in [bar, segment] {
+      line.bounds.size = CGSize(width: line === bar ? bounds.width : span, height: thickness)
+      line.center = CGPoint(x: bounds.midX, y: bounds.midY)
+      line.transform = CGAffineTransform(scaleX: 1, y: thickness > 0 ? height / thickness : 1)
+    }
+    bar.accessibilityFrameInContainerSpace = bounds
     guard !segment.isHidden, window != nil, span > 0, !UIAccessibility.isReduceMotionEnabled else {
       segment.layer.removeAnimation(forKey: "sweep")
       return

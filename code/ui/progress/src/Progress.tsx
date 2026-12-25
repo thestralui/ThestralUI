@@ -284,7 +284,10 @@ const Progress = withStaticProperties(
           max,
           getValueLabel,
           tintColor,
-          trackColor
+          trackColor,
+          props.size == null || props.size === false || typeof props.size === 'object'
+            ? undefined
+            : resolveProgressSize(props.size)
         )
         if (control) return control
         if (process.env.NODE_ENV !== 'production')

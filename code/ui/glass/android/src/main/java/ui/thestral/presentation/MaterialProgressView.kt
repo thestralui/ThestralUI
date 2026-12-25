@@ -19,6 +19,7 @@ class ProgressConfiguration : Record {
   @Field var dark = false
   @Field var value: Double? = null
   @Field var indeterminate = false
+  @Field var trackThickness: Double? = null
   @Field var circular: String? = null
   @Field var label: String? = null
   @Field var valueLabel: String? = null
@@ -34,6 +35,7 @@ class MaterialProgressView(context: Context, appContext: AppContext) : MaterialC
   private var appearance: Pair<Boolean, String?>? = null
   private lateinit var originalTint: IntArray
   private var originalTrack = 0
+  private var originalThickness = 0
 
   fun update() {
     val config = configuration
@@ -57,6 +59,7 @@ class MaterialProgressView(context: Context, appContext: AppContext) : MaterialC
       indicator.max = 10000
       originalTint = indicator.indicatorColor
       originalTrack = indicator.trackColor
+      originalThickness = indicator.trackThickness
       replace(indicator)
     }
     val indicator = getChildAt(0) as BaseProgressIndicator<*>
@@ -65,6 +68,10 @@ class MaterialProgressView(context: Context, appContext: AppContext) : MaterialC
     ViewCompat.setStateDescription(indicator, config.valueLabel)
     indicator.setIndicatorColor(*(tint?.let { intArrayOf(it) } ?: originalTint))
     indicator.trackColor = track ?: originalTrack
+    if (indicator is LinearProgressIndicator) {
+      indicator.trackThickness = config.trackThickness?.takeIf { it.isFinite() && it > 0 }
+        ?.let { (it * resources.displayMetrics.density).roundToInt().coerceAtLeast(1) } ?: originalThickness
+    }
     indicator.isIndeterminate = config.indeterminate
     if (!config.indeterminate) {
       val value = config.value?.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0) ?: 0.0
