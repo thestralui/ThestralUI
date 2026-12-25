@@ -323,7 +323,11 @@ When `react-native-gesture-handler` is set up via `@thestralui/native/setup-gest
 
 ### Native toasts
 
-Toasts render as in-app ThestralUI views on every platform by default. To use the real iOS/Android system toast instead, install [Burnt](https://github.com/nandorojo/burnt) and import its setup module at your app entry:
+Toasts render in your app by default. To request native delivery, pass `native` to the root.
+
+On Android, a title alone uses a system Toast. Messages with a description, an action or a loading state use a Material Snackbar. Android does not require Burnt.
+
+On iOS, install [Burnt](https://github.com/nandorojo/burnt) for transient notices and import its setup module at your app entry. Actions appear in a system alert.
 
 ```bash
 npm install burnt
@@ -333,7 +337,7 @@ npm install burnt
 import '@thestralui/native/setup-burnt'
 ```
 
-Then opt in on the root:
+Use the same root on both platforms.
 
 ```tsx
 <Toast native>{/* ... */}</Toast>
