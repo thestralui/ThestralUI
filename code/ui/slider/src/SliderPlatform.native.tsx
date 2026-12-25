@@ -13,7 +13,7 @@ import type { Direction, SliderProps, SliderTrackProps } from './types'
 
 export const iosRangeThumbSize = 28
 
-export function useSliderPlatform(props: SliderProps, count: number) {
+export function useSliderPlatform(props: SliderProps) {
   const platform = shouldRenderNativePlatform(props.native)
   const customParts =
     process.env.NODE_ENV !== 'production' &&

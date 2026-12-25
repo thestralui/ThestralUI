@@ -224,8 +224,10 @@ test('command menus keep inline sections, mixed and destructive actions and the 
   })
   const host = () => tree.root.findByProps({ mode: 'command' })
   const first = host()
+  const update = (appearance?: 'dark' | 'light') =>
+    act(async () => tree.update(render(appearance)))
   for (const appearance of ['dark', 'light', undefined] as const) {
-    await act(async () => tree.update(render(appearance)))
+    await update(appearance)
     expect(host()).toBe(first)
     expect(first.props.colorScheme).toBe(appearance)
     expect(first.props.menuOpen).toBe(true)

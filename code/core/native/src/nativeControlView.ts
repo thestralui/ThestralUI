@@ -15,8 +15,8 @@ export function nativeControlView<Props extends object = any>(
       return createElement(NativeLayer, props as Props & NativeLayerProps)
     }
     if (name === 'Select' && 'selectTrigger' in props) {
-      const { selectTrigger: _trigger, ...rest } = props
-      const Trigger = selectTriggerHost<typeof rest>()
+      const { selectTrigger, ...rest } = props
+      const Trigger = selectTrigger === true && selectTriggerHost<typeof rest>()
       return Trigger ? createElement(Trigger, rest) : null
     }
     const Host = controlHost<Props>(name)
