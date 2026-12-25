@@ -5,7 +5,12 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 vi.hoisted(() => {
   const runtime = globalThis as typeof globalThis & { expo: { modules: object } }
-  vi.stubGlobal('expo', { modules: { ...runtime.expo.modules, ThestralMaterial: {} } })
+  vi.stubGlobal('expo', {
+    modules: {
+      ...runtime.expo.modules,
+      ThestralMaterial: { requestReaderFocus: vi.fn() },
+    },
+  })
 })
 vi.mock('react-native', async (load) => {
   const rn = await load<typeof import('react-native')>()

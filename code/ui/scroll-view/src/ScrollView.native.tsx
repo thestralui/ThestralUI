@@ -66,7 +66,8 @@ const ScrollViewNative = React.forwardRef<ScrollViewInstance, NativeScrollViewPr
         : undefined
     const resolved = useStyle(piece)
     const region =
-      Platform.OS === 'android' && getNativeCapabilities().modules.ThestralMaterial
+      Platform.OS === 'android' &&
+      getNativeCapabilities().modules.ThestralMaterial?.requestReaderFocus
         ? controlHost('ScrollFocusRegion')
         : null
     const Region = region
