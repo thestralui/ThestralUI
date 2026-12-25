@@ -167,8 +167,9 @@ test('an open UIKit popover follows a replaced anchor and updated window rectang
     anchor.current = { tag: 11 }
     await act(async () => tree.update(scene()))
     expect(host.props.anchorTag).toBe(11)
+    const move = (x: number) => act(async () => tree.update(scene(x)))
     for (const x of [1, 120]) {
-      await act(async () => tree.update(scene(x)))
+      await move(x)
       expect(host.props.anchorRect).toEqual({ x, y: 42, width: 50, height: 44 })
       expect(host.props.anchorTag).toBeUndefined()
       expect(host.props.open).toBe(true)

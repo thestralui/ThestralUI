@@ -183,6 +183,7 @@ test('the Material bridge reports the authored index for every stop including ad
   const host = tree.root.findByType(Host)
   const anchor = tree.root.findByType('MaterialSheetBackdropAnchor' as never)
   expect(anchor.props.snapFractions).toEqual([0.2, 0.45, 0.65, 0.8, 0.92])
+  const update = (position: number) => act(async () => tree.update(scene(position)))
   for (const position of [1, 2, 3, 4, 3, 2, 1, 0]) {
     await act(async () => {
       host.props.onDetentChanged({ nativeEvent: { index: 1 } })
@@ -190,7 +191,7 @@ test('the Material bridge reports the authored index for every stop including ad
     })
     expect(change).toHaveBeenCalledExactlyOnceWith(position)
     change.mockClear()
-    await act(async () => tree.update(scene(position)))
+    await update(position)
     expect(anchor.props.selectedDetent).toBe(4 - position)
     expect(tree.root.findByType(Host)).toBe(host)
   }

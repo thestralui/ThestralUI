@@ -165,7 +165,7 @@ function MountedPresentation({
     } else {
       setAnchorTag(undefined)
     }
-  })
+  }, [anchorRef, needsAnchor, open, children])
   const removed = useRef(false)
   const closed = useRef(false)
   const appeared = useRef(false)
