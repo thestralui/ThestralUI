@@ -1,9 +1,12 @@
 package ui.thestral.presentation
 
 import android.app.Activity
+import android.graphics.Rect
+import android.os.SystemClock
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
 import androidx.appcompat.widget.PopupMenu
@@ -63,6 +66,108 @@ class MaterialMenuSessionTest {
     session.close()
     MaterialMenuSession.resolve(request, """[{"id":"z","title":"Stale"}]""")
     assertFalse(requireNotNull(sub.subMenu).getItem(0).isEnabled)
+  }
+
+  @Test fun submenuPathEntersAndReturnsByStableIDAcrossSections() = runner.runOnMainSync {
+    val context = runner.targetContext.materialTheme()
+    val requests = mutableListOf<List<String>>()
+    val actions = mutableListOf<String>()
+    val session = MaterialMenuSession({}, { actions.add(it) }, { _, _ -> })
+    session.onSubmenuChange = { requests.add(it) }
+    session.items = """[{"id":"section","type":"section","items":[
+      {"id":"more","type":"submenu","title":"More","items":[
+        {"id":"places","type":"submenu","title":"Places","items":[
+          {"id":"save","title":"Save","state":"on"}]}]}]}]"""
+    fun level(vararg path: String): android.view.Menu {
+      session.submenuPath = path.toList()
+      return PopupMenu(context, View(context)).menu.apply { session.populate(this, context = context) }
+    }
+    val more = level("more")
+    assertEquals("Places", more.getItem(1).title)
+    more.performIdentifierAction(more.getItem(1).itemId, 0)
+    val places = level("more", "places")
+    assertTrue(places.getItem(1).isChecked)
+    places.performIdentifierAction(places.getItem(0).itemId, 0)
+    places.performIdentifierAction(places.getItem(1).itemId, 0)
+    assertEquals(listOf(listOf("more", "places"), listOf("more")), requests)
+    assertEquals(listOf("save"), actions)
+    assertEquals("Places", level("more", "stale").getItem(1).title)
+  }
+
+  @Test fun touchNavigationKeepsTheSamePopupAndReturnsToTheSelectedLevel() {
+    val reader = checkNotNull(runner.uiAutomation)
+    fun tap(text: String) {
+      val bounds = Rect()
+      val deadline = SystemClock.uptimeMillis() + 4000
+      while (SystemClock.uptimeMillis() < deadline) {
+        runner.waitForIdleSync()
+        val row = reader.rootInActiveWindow?.findAccessibilityNodeInfosByText(text)
+          ?.firstOrNull { it.text?.toString() == text && it.isVisibleToUser }
+        if (row != null) {
+          row.getBoundsInScreen(bounds)
+          break
+        }
+        SystemClock.sleep(50)
+      }
+      assertFalse("Expected an accessible $text menu row", bounds.isEmpty)
+      val start = SystemClock.uptimeMillis()
+      for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+        val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action,
+          bounds.exactCenterX(), bounds.exactCenterY(), 0)
+        runner.sendPointerSync(event)
+        event.recycle()
+      }
+      runner.waitForIdleSync()
+    }
+    ActivityScenario.launch(Activity::class.java).use { scene ->
+      val paths = mutableListOf<List<String>>()
+      val actions = mutableListOf<String>()
+      var displays = 0
+      val menu = MaterialMenuSession({ displays++ }, { actions.add(it) }, { _, _ -> })
+      menu.items = """[{"id":"more","type":"submenu","title":"More","items":[{"id":"save","title":"Save"}]},
+        {"id":"done","title":"Done"}]"""
+      menu.submenuPath = emptyList()
+      menu.onSubmenuChange = {
+        paths.add(it)
+        menu.submenuPath = it
+        menu.refreshLevel()
+      }
+      lateinit var anchor: Button
+      scene.onActivity {
+        anchor = Button(it)
+        it.setContentView(anchor, android.widget.FrameLayout.LayoutParams(
+          android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+          android.view.ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+      }
+      runner.waitForIdleSync()
+      scene.onActivity { menu.show(anchor, false, it.materialTheme()) }
+      fun awaitNavigation(condition: () -> Boolean) {
+        val deadline = SystemClock.uptimeMillis() + 4000
+        while (SystemClock.uptimeMillis() < deadline) {
+          var ready = false
+          scene.onActivity { ready = condition() }
+          if (ready) return
+          SystemClock.sleep(50)
+        }
+        fail("Menu did not acknowledge navigation")
+      }
+      tap("More")
+      awaitNavigation { paths.isNotEmpty() }
+      scene.onActivity {
+        assertTrue(menu.showing)
+        assertEquals(listOf(listOf("more")), paths)
+      }
+      tap("More")
+      awaitNavigation { paths.size == 2 }
+      tap("Done")
+      awaitNavigation { actions.isNotEmpty() && !menu.showing }
+      scene.onActivity {
+        assertEquals(listOf(listOf("more"), emptyList<String>()), paths)
+        assertEquals(listOf("done"), actions)
+        assertEquals(1, displays)
+        assertFalse(menu.showing)
+      }
+    }
   }
 
   @Test fun changingPalettePreservesTheOpenPopupUntilUserDismissal() {

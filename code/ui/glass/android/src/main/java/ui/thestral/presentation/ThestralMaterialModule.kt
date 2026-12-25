@@ -352,7 +352,16 @@ class ThestralMaterialModule : Module() {
     Constant("sheetLayout") { appContext.reactContext?.let(::initialSheetLayout) }
     View(MaterialSheetBackdropAnchor::class) {
       Name("MaterialSheetBackdropAnchor")
-      Events("onPeekInset", "onKeyboardViewport")
+      Events("onPeekInset", "onKeyboardViewport", "onSnap")
+      Prop("snapFractions") { view: MaterialSheetBackdropAnchor, fractions: List<Double>? ->
+        view.snapFractions = fractions.orEmpty()
+      }
+      Prop("selectedDetent") { view: MaterialSheetBackdropAnchor, index: Int? ->
+        view.selectedDetent = index ?: 0
+      }
+      Prop("snapRevision") { view: MaterialSheetBackdropAnchor, revision: Int ->
+        view.snapRevision = revision
+      }
       Prop("paneTitle") { view: MaterialSheetBackdropAnchor, title: String? -> view.paneTitle = title }
       Prop("cancelable") { view: MaterialSheetBackdropAnchor, value: Boolean -> view.cancelable = value }
       Prop("allowBackgroundInteraction") { view: MaterialSheetBackdropAnchor, allowed: Boolean ->
@@ -392,7 +401,7 @@ class ThestralMaterialModule : Module() {
 
     View(MaterialInputView::class) {
       Name("MaterialInputView")
-      Events("onInputChange", "onInputSize", "onInputSlide")
+      Events("onInputChange", "onInputSize", "onInputSlide", "onInputKeyDown")
       Prop("configuration") { view: MaterialInputView, configuration: InputConfiguration ->
         view.applyConfig(configuration)
       }

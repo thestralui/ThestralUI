@@ -20,12 +20,17 @@ import android.text.style.TypefaceSpan
 import android.util.TypedValue
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.widget.TextViewCompat
+import com.facebook.react.bridge.ColorPropConverter
+import com.facebook.react.bridge.JavaOnlyArray
+import com.facebook.react.bridge.JavaOnlyMap
+import com.facebook.react.bridge.JSApplicationCausedNativeException
 import com.facebook.react.common.assets.ReactFontManager
 import com.facebook.react.uimanager.PointerEvents
 import com.facebook.react.uimanager.ReactPointerEventsView
 import kotlin.math.ceil
 import android.view.ContextThemeWrapper
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -281,6 +286,29 @@ internal class MaterialRangeSlider(context: Context, emit: MaterialRangeSlider.(
   }
   private lateinit var range: MaterialInputRange
   private var reader: MaterialSliderAccessibility? = null
+  var thumb: SliderThumbMetadata? = null
+    private set
+  private val defaults = MaterialSliderStyle(thumbWidth, thumbHeight, trackHeight, thumbTintList,
+    trackActiveTintList, trackInactiveTintList)
+  private var appearance = defaults
+
+  fun bind(config: InputConfiguration) {
+    thumb = config.thumbs.firstOrNull()
+    val next = defaults.resolve(config, resources.displayMetrics.density)
+    if (appearance != next) {
+      appearance = next
+      thumbWidth = next.width
+      thumbHeight = next.height
+      trackHeight = next.trackHeight
+      thumbTintList = next.thumb
+      trackActiveTintList = next.active
+      trackInactiveTintList = next.inactive
+    }
+    val min = config.min ?: 0.0
+    applyRange(MaterialInputRange(min, config.max ?: 100.0, config.step),
+      config.value.toDoubleOrNull() ?: min, !config.disabled, thumb?.valueText ?: config.androidValueText)
+  }
+
   private var reading: String? = null
   private var boundPosition = 0f
   // A drag can advance ahead of its controlled render. Never attach an old
@@ -488,6 +516,10 @@ class InputConfiguration : Record {
   @Field var placeholder: String? = null
   @Field var labelledBy: String? = null
   @Field var slideID: String? = null
+  @Field var accentColor: Int? = null
+  @Field var thumbColor: Int? = null
+  @Field var trackColor: Map<String, Int>? = null
+  @Field var switchColorResources: Map<String, List<String>>? = null
   @Field var radioGroupID: String? = null
   @Field var radioIndex = -1
   @Field var radioCount = 0
@@ -514,6 +546,13 @@ class InputConfiguration : Record {
   @Field var showValue = true
   @Field var androidValueText: String? = null
   @Field var thumbLabels: List<String> = emptyList()
+  @Field var thumbs: List<SliderThumbMetadata> = emptyList()
+  @Field var disabledThumbs: List<Int> = emptyList()
+  @Field var thumbSize: Double? = null
+  @Field var trackHeight: Double? = null
+  @Field var sliderThumbTint: Int? = null
+  @Field var sliderTrackTint: Int? = null
+  @Field var sliderActiveTint: Int? = null
   @Field var decreaseLabel: String? = null
   @Field var increaseLabel: String? = null
   @Field var revision = 0
@@ -596,6 +635,26 @@ internal fun View.inputIdentifier(
   ViewCompat.setAccessibilityDelegate(this, InputIdentifierDelegate(original ?: View.AccessibilityDelegate(), identifier, revealOnFocus, labelledBy))
 }
 
+private val inputStates = arrayOf(
+  intArrayOf(-android.R.attr.state_enabled, android.R.attr.state_checked),
+  intArrayOf(-android.R.attr.state_enabled, -android.R.attr.state_checked),
+  intArrayOf(android.R.attr.state_enabled, android.R.attr.state_checked),
+  intArrayOf(android.R.attr.state_enabled, -android.R.attr.state_checked)
+)
+
+private fun ColorStateList?.withEnabledTints(checked: Int?, unchecked: Int?): ColorStateList? {
+  if (checked == null && unchecked == null) return this
+  val colors = IntArray(inputStates.size) { index ->
+    val override = when (index) {
+      2 -> checked
+      3 -> unchecked
+      else -> null
+    }
+    override ?: this?.let { it.getColorForState(inputStates[index], it.defaultColor) } ?: Color.TRANSPARENT
+  }
+  return ColorStateList(inputStates, colors)
+}
+
 class MaterialInputView(context: Context, appContext: AppContext) :
   ExpoView(context, appContext), ReactPointerEventsView {
   init { alignMaterialFrame() }
@@ -610,12 +669,30 @@ class MaterialInputView(context: Context, appContext: AppContext) :
   override fun dispatchTouchEvent(event: MotionEvent): Boolean =
     touches.dispatchControl(this, event) { super.dispatchTouchEvent(it) }
 
+  private val onInputKeyDown by EventDispatcher<Map<String, Any>>()
+  internal var sendRadioKey: (Map<String, Any>) -> Unit = { onInputKeyDown(it) }
+
+  override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    val view = control
+    if (view is MaterialRadioButton && view.isEnabled && hasFocus()) {
+      // ReactRootView cannot target an untagged inner button. When the
+      // tagged host has focus and RN handles keys, let it deliver the event.
+      if (findFocus()?.id == View.NO_ID || !com.facebook.react.internal.featureflags.ReactNativeFeatureFlags.enableKeyEvents()) {
+        event.inputHardwareKey()?.let(sendRadioKey)
+      }
+    }
+    return super.dispatchKeyEvent(event)
+  }
+
   private val onInputChange by EventDispatcher<Map<String, String>>()
   private val onInputSlide by EventDispatcher<Map<String, Any>>()
   private val onInputSize by EventDispatcher<Map<String, Double>>()
   private lateinit var config: InputConfiguration
   private lateinit var themed: Context
   private var control: View? = null
+  private var radioTint: ColorStateList? = null
+  private var switchThumbTint: ColorStateList? = null
+  private var switchTrackTint: ColorStateList? = null
   private val dialogs = MaterialInputDialogHost(this) { emitEdit(it, dialog = true) }
   private var dropdown: PopupMenu? = null
   private val datePresentation = MaterialDatePresentation(this)
@@ -638,8 +715,13 @@ class MaterialInputView(context: Context, appContext: AppContext) :
 
   fun applyConfig(next: InputConfiguration) {
     val previous = if (::config.isInitialized) config else null
+    // Renaming a focused switch must not interrupt keyboard navigation.
+    // Retire a different field's click listener even when its value matches.
+    val renamedSwitch = control is MaterialSwitch && control?.isFocused == true &&
+      previous != null && previous.label == next.label && previous.labelledBy == next.labelledBy &&
+      previous.accessibilityLabel == next.accessibilityLabel
     val rebuild = previous == null || previous.kind != next.kind ||
-      (next.kind != "toggle" && (previous.dark != next.dark || previous.testID != next.testID)) ||
+      (previous.testID != next.testID && !renamedSwitch) || (next.kind != "toggle" && previous.dark != next.dark) ||
       previous.presentation != next.presentation ||
       previous.orientation != next.orientation || previous.allowDeselect != next.allowDeselect ||
       previous.fullWidth != next.fullWidth || previous.inlineIndicator != next.inlineIndicator ||
@@ -672,6 +754,10 @@ class MaterialInputView(context: Context, appContext: AppContext) :
         removeAllViews()
         themed = (appContext.currentActivity ?: context).materialTheme(config.dark)
         control = makeControl().also {
+          if (it is MaterialSwitch) {
+            switchThumbTint = it.thumbTintList
+            switchTrackTint = it.trackTintList
+          }
           if (next.kind !in listOf("segments", "multiSegments", "stepper")) {
             it.inputIdentifier(next.testID)
           }
@@ -682,9 +768,9 @@ class MaterialInputView(context: Context, appContext: AppContext) :
       if (!rebuild && control is MaterialSwitch && previous?.dark != next.dark) {
         themed = (appContext.currentActivity ?: context).materialTheme(next.dark)
         val palette = MaterialSwitch(themed)
+        switchThumbTint = palette.thumbTintList
+        switchTrackTint = palette.trackTintList
         (control as MaterialSwitch).apply {
-          thumbTintList = palette.thumbTintList
-          trackTintList = palette.trackTintList
           thumbIconTintList = palette.thumbIconTintList
           trackDecorationTintList = palette.trackDecorationTintList
         }
@@ -701,7 +787,8 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     // A service can cache the virtual slider thumb and stepper buttons
     // independently. Refresh the field only after all children are bound.
     if (previous != null && (previous.disabled != next.disabled || previous.androidValueText != next.androidValueText ||
-      previous.thumbLabels != next.thumbLabels ||
+      previous.thumbLabels != next.thumbLabels || previous.disabledThumbs != next.disabledThumbs ||
+      previous.thumbs != next.thumbs ||
       (control is MaterialWheel && previous.value != next.value)) &&
       isAttachedToWindow &&
       context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)?.isEnabled == true) {
@@ -795,6 +882,7 @@ class MaterialInputView(context: Context, appContext: AppContext) :
       }
     }
     "radio" -> MaterialRadioButton(themed).apply {
+      radioTint = buttonTintList
       setOnClickListener { if (ownsAction(it)) emit("true") }
     }
     "toggle" -> MaterialSwitch(themed).apply {
@@ -859,6 +947,18 @@ class MaterialInputView(context: Context, appContext: AppContext) :
   private fun numericRange(step: Double? = config.step) =
     MaterialInputRange(minimum(), config.max ?: 100.0, step)
 
+  // Resolve PlatformColor against the current Material theme, including
+  // when its resources change but the same switch keeps keyboard focus.
+  private fun switchResource(key: String): Int? {
+    val paths = config.switchColorResources?.get(key) ?: return null
+    val color = JavaOnlyMap.of("resource_paths", JavaOnlyArray.from(paths))
+    return try {
+      ColorPropConverter.getColor(color, themed)
+    } catch (_: JSApplicationCausedNativeException) {
+      null
+    }
+  }
+
   private fun updateControl() {
     val view = control ?: return
     val enabled = !config.disabled
@@ -894,6 +994,7 @@ class MaterialInputView(context: Context, appContext: AppContext) :
         else -> MaterialCheckBox.STATE_UNCHECKED
       }
       is MaterialRadioButton -> {
+        view.buttonTintList = radioTint.withEnabledTints(config.accentColor, null)
         view.inputIdentifier(config.testID, labelledBy = config.labelledBy)
         (ViewCompat.getAccessibilityDelegate(view) as? InputIdentifierDelegate)?.apply {
           choiceIndex = config.radioIndex
@@ -904,10 +1005,20 @@ class MaterialInputView(context: Context, appContext: AppContext) :
         view.isChecked = config.value == "true"
       }
       is MaterialSwitch -> {
+        val thumb = config.thumbColor ?: switchResource("thumb")
+        // Expo can retain nested JS numbers as Double even for a Map<String, Int>.
+        // Read through Number before unboxing the signed ARGB values.
+        val track: Map<String, Number>? = config.trackColor
+        val checked = track?.get("true")?.toInt() ?: switchResource("true")
+        val unchecked = track?.get("false")?.toInt() ?: switchResource("false")
+        val thumbTint = switchThumbTint.withEnabledTints(thumb, thumb)
+        val trackTint = switchTrackTint.withEnabledTints(checked, unchecked)
+        if (view.thumbTintList !== thumbTint) view.thumbTintList = thumbTint
+        if (view.trackTintList !== trackTint) view.trackTintList = trackTint
         view.inputIdentifier(config.testID, labelledBy = config.labelledBy)
         view.isChecked = config.value == "true"
       }
-      is MaterialRangeSlider -> view.applyRange(numericRange(), numericValue(), enabled, config.androidValueText)
+      is MaterialRangeSlider -> view.bind(config)
       is MaterialButton -> {
         config.typography?.applyTo(view)
         val title = when (config.kind) {

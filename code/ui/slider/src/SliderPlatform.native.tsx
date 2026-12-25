@@ -1,98 +1,179 @@
 import {
   ControlInput,
+  getVariableValue,
   isThestralUIElement,
+  useTheme,
   type MessageCatalog,
   shouldRenderNativePlatform,
   useThemeScheme,
   View,
 } from '@thestralui/core'
 import * as React from 'react'
+import { processColor, StyleSheet, type ViewStyle } from 'react-native'
 import { useSliderContext } from './constants'
 import { getLabel, hasMinStepsBetweenValues } from './helpers'
 import type { Slider } from './Slider'
-import type { Direction, SliderProps, SliderTrackProps } from './types'
+import type { Direction, SliderProps } from './types'
 
 export const iosRangeThumbSize = 28
 
-export function useSliderPlatform(props: SliderProps) {
-  const platform = shouldRenderNativePlatform(props.native)
-  const customParts =
-    process.env.NODE_ENV !== 'production' &&
-    !!platform &&
-    React.Children.toArray(props.children).some(
-      (child) =>
-        React.isValidElement<SliderTrackProps>(child) &&
-        !!(child.props.style || child.props.backgroundColor || child.props.borderColor)
-    )
-  React.useEffect(() => {
-    if (process.env.NODE_ENV === 'production') return
-    if (customParts) {
-      console.warn(
-        '[ThestralUI] Native Slider uses platform styling. Omit native for custom tracks and thumbs.'
-      )
-    }
-  }, [customParts])
-
-  return platform
+type SliderPart = {
+  children?: React.ReactNode
+  index?: number
+  disabled?: boolean
+  size?: number | string | boolean
+  width?: number | string
+  height?: number | string
+  style?: ViewStyle
+  bg?: string
+  backgroundColor?: string
+  'aria-label'?: string
+  accessibilityLabel?: string
+  'aria-valuetext'?: string
+  accessibilityValue?: { text?: string }
+  accessibilityHint?: string
+  'aria-labelledby'?: string
+  accessibilityLabelledBy?: string | string[]
 }
 
-function thumbOptions(children: React.ReactNode, SliderThumb: React.ElementType) {
+// Native controls use their own dimensions until a size is requested.
+// Named rungs match the thumb diameter and track height of the Slider skin.
+const dimensions = {
+  xs: [16, 4],
+  sm: [20, 5],
+  md: [20, 6],
+  lg: [24, 7],
+  xl: [28, 8],
+} as const
+function length(input: unknown, track = false) {
+  if (input === true) input = 'md'
+  if (typeof input === 'string' && Object.hasOwn(dimensions, input))
+    return dimensions[input as keyof typeof dimensions][track ? 1 : 0]
+  if (input == null || input === false) return
+  const points =
+    typeof input === 'number' ? input : Number(getVariableValue(input, 'size'))
+  return Number.isFinite(points) && points > 0 ? points : undefined
+}
+
+function tint(value?: string) {
+  const color = value == null ? undefined : processColor(value)
+  return typeof color === 'number' ? color | 0 : undefined
+}
+
+export function useSliderPlatform(
+  props: SliderProps,
+  parts: {
+    Thumb: React.ElementType
+    Track: React.ElementType
+    TrackActive: React.ElementType
+  }
+) {
+  const theme = useTheme()
+  const platform = shouldRenderNativePlatform(props.native)
+  if (!platform) return null
   const labels: (string | undefined)[] = []
+  const thumbs: NonNullable<
+    React.ComponentProps<typeof ControlInput>['thumbs']
+  >[number][] = []
   const locks = new Set<number>()
-  function collect(parts: React.ReactNode) {
-    React.Children.forEach(parts, (child) => {
-      if (
-        !React.isValidElement<{
-          children?: React.ReactNode
-          index?: number
-          disabled?: boolean
-          'aria-label'?: string
-          accessibilityLabel?: string
-        }>(child)
-      )
-        return
-      if (child.type === React.Fragment) collect(child.props.children)
-      else if (
-        child.type === SliderThumb ||
-        child.props.index !== undefined ||
-        (isThestralUIElement(child) &&
-          child.type.staticConfig.displayName === 'SliderThumb')
+  const vertical = props.orientation === 'vertical'
+  let thumbSize = length(props.size)
+  let trackHeight = typeof props.size === 'number' ? undefined : length(props.size, true)
+  let track: string | undefined
+  let active: string | undefined
+  let thumb: string | undefined
+
+  function collect(children: React.ReactNode) {
+    React.Children.forEach(children, (child) => {
+      if (!React.isValidElement<SliderPart>(child)) return
+      const part = child.props
+      if (child.type === React.Fragment) return collect(part.children)
+      const name = isThestralUIElement(child) && child.type.staticConfig.displayName
+      const style = StyleSheet.flatten(part.style)
+      const background = part.backgroundColor ?? part.bg ?? style?.backgroundColor
+      const color =
+        typeof background === 'string'
+          ? String(theme[background]?.val ?? getVariableValue(background, 'color'))
+          : undefined
+      if (child.type === parts.Track || name === 'SliderTrack') {
+        const axis = vertical ? 'width' : 'height'
+        trackHeight =
+          length(part[axis] ?? style?.[axis]) ?? length(part.size, true) ?? trackHeight
+        track = color
+        collect(part.children)
+      } else if (
+        child.type === parts.TrackActive ||
+        name === 'SliderTrackActive' ||
+        name === 'SliderActive'
       ) {
-        const index = child.props.index ?? 0
-        labels[index] = child.props['aria-label'] ?? child.props.accessibilityLabel
-        if (child.props.disabled) locks.add(index)
+        active = color
+      } else if (
+        child.type === parts.Thumb ||
+        part.index !== undefined ||
+        name === 'SliderThumb'
+      ) {
+        const index = part.index ?? 0
+        labels[index] = part['aria-label'] ?? part.accessibilityLabel
+        if (part.disabled) locks.add(index)
+        const reference = part['aria-labelledby'] ?? part.accessibilityLabelledBy
+        thumbs[index] = {
+          valueText: part['aria-valuetext'] ?? part.accessibilityValue?.text,
+          hint: part.accessibilityHint,
+          labelledBy: Array.isArray(reference) ? reference[0] : reference,
+        }
+        // Material shares its appearance across the entire set of handles.
+        if (index === 0) {
+          thumbSize =
+            length(
+              part.width ?? style?.width ?? part.height ?? style?.height ?? part.size
+            ) ?? thumbSize
+          thumb = color
+        }
       }
     })
   }
-  collect(children)
-  return { labels, locks }
+  collect(props.children)
+  return { platform, labels, thumbs, locks, thumbSize, trackHeight, thumb, track, active }
 }
+
+type SystemParts = NonNullable<ReturnType<typeof useSliderPlatform>>
 
 export function IOSRangeParts({
   scope,
   count,
-  children,
+  systemParts,
   parts: { Track: SliderTrack, TrackActive: SliderActive, Thumb: SliderThumb },
 }: {
   scope?: string
   count: number
-  children?: React.ReactNode
+  systemParts: SystemParts
   parts: typeof Slider
 }): React.ReactElement | null {
   const dark = useThemeScheme() === 'dark'
   const { orientation } = useSliderContext(scope)
-  const { labels, locks } = thumbOptions(children, SliderThumb)
+  const {
+    labels,
+    locks,
+    thumbs,
+    thumbSize = iosRangeThumbSize,
+    trackHeight = 4,
+    track,
+    active,
+    thumb,
+  } = systemParts
   return (
     <>
       <SliderTrack
         __scopeSlider={scope}
-        {...(orientation === 'horizontal' ? { height: 4 } : { width: 4 })}
-        borderRadius={2}
-        backgroundColor="#78788033"
+        {...(orientation === 'horizontal'
+          ? { height: trackHeight }
+          : { width: trackHeight })}
+        borderRadius={trackHeight / 2}
+        backgroundColor={track ?? '#78788033'}
       >
         <SliderActive
           __scopeSlider={scope}
-          backgroundColor={dark ? '#0A84FF' : '#007AFF'}
+          backgroundColor={active ?? (dark ? '#0A84FF' : '#007AFF')}
         />
       </SliderTrack>
       {Array.from({ length: count }, (_, index) => (
@@ -101,12 +182,15 @@ export function IOSRangeParts({
           __scopeSlider={scope}
           index={index}
           aria-label={labels[index]}
+          aria-valuetext={thumbs[index]?.valueText}
+          aria-labelledby={thumbs[index]?.labelledBy}
+          accessibilityHint={thumbs[index]?.hint}
           disabled={locks.has(index)}
-          size={iosRangeThumbSize}
-          width={iosRangeThumbSize}
-          height={iosRangeThumbSize}
+          size={thumbSize}
+          width={thumbSize}
+          height={thumbSize}
           circular
-          backgroundColor="#FFFFFF"
+          backgroundColor={thumb ?? '#FFFFFF'}
           shadowColor="#000000"
           shadowOpacity={0.16}
           shadowRadius={3}
@@ -166,7 +250,7 @@ function VerticalUISlider({
 
 export function renderSystemSlider({
   sliderProps,
-  SliderThumb,
+  systemParts,
   messages,
   composedRefs,
   values,
@@ -182,7 +266,7 @@ export function renderSystemSlider({
   setValues,
 }: {
   sliderProps: SliderProps
-  SliderThumb: React.ElementType
+  systemParts: SystemParts
   messages: MessageCatalog
   composedRefs: React.ComponentProps<typeof ControlInput>['ref']
   values: number[]
@@ -198,7 +282,8 @@ export function renderSystemSlider({
   setValues(values: number[]): void
 }): React.ReactElement | null {
   const range = values.length > 1
-  const { labels, locks } = thumbOptions(sliderProps.children, SliderThumb)
+  const { labels, locks, thumbs, thumbSize, trackHeight, thumb, track, active } =
+    systemParts
   const names = range ? labels : undefined
   const { name, value, orientation = 'horizontal' } = sliderProps
   // Coalesce samples at the same step within this binding. The owner's
@@ -208,7 +293,23 @@ export function renderSystemSlider({
     <ControlInput
       component={range ? 'SliderRange' : 'Slider'}
       ref={composedRefs}
-      label={sliderProps['aria-label'] ?? sliderProps.accessibilityLabel ?? name}
+      label={
+        (!range && labels[0]) ||
+        sliderProps['aria-label'] ||
+        sliderProps.accessibilityLabel ||
+        name
+      }
+      thumbSize={thumbSize}
+      trackHeight={trackHeight}
+      sliderThumbTint={tint(thumb)}
+      sliderTrackTint={tint(track)}
+      sliderActiveTint={tint(active)}
+      thumbs={values.map((_, index) => thumbs[index] ?? {})}
+      disabledThumbs={
+        range
+          ? values.flatMap((_, index) => (locks.has(index) ? [index] : []))
+          : undefined
+      }
       testID={sliderProps.testID}
       onLayout={sliderProps.onLayout}
       layoutProps={

@@ -578,7 +578,7 @@ type DialogContentInput = DialogContentProps & {
   exitStyle?: unknown
 }
 
-// The operating system owns the outer frame, focus and transitions.
+// The operating system owns the outer frame and focus. Animate the content inside it.
 const systemOwnedContentProps = [
   'onOpenAutoFocus',
   'onCloseAutoFocus',
@@ -588,10 +588,8 @@ const systemOwnedContentProps = [
   'onPointerDownOutside',
   'onFocusOutside',
   'onInteractOutside',
-  'onTransition',
   'bordered',
   'elevate',
-  'transition',
   'enterStyle',
   'exitStyle',
 ] as const satisfies readonly (keyof DialogContentInput)[]
@@ -626,6 +624,17 @@ const DialogContent = createStyledHOC(
         reporter.onEnterComplete()
     }, [context.open, context.native, isAdapted, props.transition, reporter])
     const onTransitionProp = props.onTransition
+    const [interactiveExit, setInteractiveExit] = React.useState(false)
+    const onWindowTransition = React.useCallback<OnTransition>(
+      (event) => {
+        // A swipe can begin and reverse while the controlled dialog stays open.
+        if (event.phase === 'start')
+          setInteractiveExit(event.cause === 'exit' && context.open)
+        else if (event.finished === false) setInteractiveExit(false)
+        onTransitionProp?.(event)
+      },
+      [context.open, onTransitionProp]
+    )
     const onTransition = React.useCallback<OnTransition>(
       (event) => {
         if (event.phase === 'end' && event.cause === 'enter') {
@@ -643,21 +652,28 @@ const DialogContent = createStyledHOC(
     React.useEffect(() => {
       if (process.env.NODE_ENV !== 'production' && ignored)
         console.warn(
-          `[ThestralUI] Dialog.Content ignores ${ignored} in a native presentation. Use cancelable and onOpenChange for dismissal, or omit native for custom focus, window shape and transitions.`
+          `[ThestralUI] Dialog.Content ignores ${ignored} in a native presentation. Use cancelable and onOpenChange for dismissal, or omit native for custom focus and window shape.`
         )
     }, [ignored])
 
     if (!isWeb && context.native && !isAdapted) {
       if (!presence.shouldRender) return null
       const { theme, ...frame } = props
+      delete frame.onTransition
       delete frame.forceUnmount
       for (const key of systemOwnedContentProps) delete frame[key]
+      const modal = context.modal && !context.disableRemoveScroll
       const snapPoints = dialogDetent(frame.height)
       if (snapPoints) delete frame.height
       return (
         <Theme name={theme}>
           <SystemPresentation
             kind="dialog"
+            {...{
+              modal: context.modal,
+              disableRemoveScroll: context.disableRemoveScroll,
+              onTransition: onWindowTransition,
+            }}
             snapPoints={snapPoints}
             open={!!context.open}
             onOpenChange={context.onOpenChange}
@@ -671,20 +687,26 @@ const DialogContent = createStyledHOC(
               nativeDialogName(frame.children)
             }
           >
-            <YStack
-              maxWidth="100%"
-              {...dialogContentInset}
-              {...frame}
-              ref={forwardedRef}
-              id={context.contentId}
-              role="dialog"
-              aria-modal
-              aria-labelledby={context.titlePresent ? context.titleId : undefined}
-              aria-describedby={
-                context.descriptionPresent ? context.descriptionId : undefined
-              }
-              accessibilityViewIsModal
-            />
+            <Animate
+              type="presence"
+              present={context.open && !interactiveExit}
+              keepChildrenMounted
+            >
+              <YStack
+                maxWidth="100%"
+                {...dialogContentInset}
+                {...frame}
+                ref={forwardedRef}
+                id={context.contentId}
+                role="dialog"
+                aria-modal={modal}
+                aria-labelledby={context.titlePresent ? context.titleId : undefined}
+                aria-describedby={
+                  context.descriptionPresent ? context.descriptionId : undefined
+                }
+                accessibilityViewIsModal={modal}
+              />
+            </Animate>
           </SystemPresentation>
         </Theme>
       )
@@ -1284,13 +1306,6 @@ const Dialog = withStaticProperties(
     }, [open, presentPartCount, animations])
 
     const systemModal = !isWeb && !!shouldRenderNativePlatform(native)
-    React.useEffect(() => {
-      if (process.env.NODE_ENV !== 'production' && systemModal && !modal) {
-        console.warn(
-          '[ThestralUI] Dialog native always presents modally. Omit native for a non-modal dialog.'
-        )
-      }
-    }, [systemModal, modal])
     const requestBack = useEvent(() => requestEscape(contentRef, () => setOpen(false)))
     useDialogBack(!!open && modal && !systemModal, requestBack, cancelable)
     const requestTriggerFocus = useNativeFocusReturn(
@@ -1329,7 +1344,7 @@ const Dialog = withStaticProperties(
       open,
       onOpenChange: setOpen,
       onOpenToggle,
-      modal: systemModal || modal,
+      modal,
       keepChildrenMounted,
       disableRemoveScroll,
       hasPresentParts: presentPartCount > 0,

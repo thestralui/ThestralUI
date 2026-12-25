@@ -232,6 +232,21 @@ class MaterialControlsTest {
         assertTrue(host.isClickable)
         assertFalse(host.isLongClickable)
         assertTrue(host.onInterceptTouchEvent(down))
+        // Managed context submenus use a command popup on hold. A short
+        // tap must still reach the native button inside their trigger.
+        host.menu.submenuPath = emptyList()
+        host.menuLongPress = true
+        assertFalse(host.isClickable)
+        assertTrue(host.isLongClickable)
+        touch.clear()
+        assertTrue(host.dispatchTouchEvent(down))
+        val release = MotionEvent.obtain(down).apply { this.action = MotionEvent.ACTION_UP }
+        try {
+          assertTrue(host.dispatchTouchEvent(release))
+        } finally {
+          release.recycle()
+        }
+        assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP), touch)
         host.menuOpen = true
         host.updateCommand()
         assertFalse("A detached trigger cannot present a popup", host.menu.showing)

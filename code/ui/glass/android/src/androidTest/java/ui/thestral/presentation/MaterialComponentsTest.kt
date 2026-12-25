@@ -224,6 +224,28 @@ class MaterialComponentsTest {
     }
   }
 
+  @Test fun linearProgressAppliesAndRemovesThicknessOnBothThemes() = onMain { context, app ->
+    val host = MaterialProgressView(context, app)
+    for (night in listOf(false, true)) {
+      host.configuration = ProgressConfiguration().apply { dark = night }
+      host.update()
+      val bar = host.getChildAt(0) as LinearProgressIndicator
+      val original = bar.trackThickness
+      host.configuration.trackThickness = 12.0
+      host.update()
+      host.fit(120, 12)
+      assertEquals((12 * context.resources.displayMetrics.density).roundToInt(), bar.trackThickness)
+      assertEquals(bar.trackThickness, bar.height)
+      host.configuration.indeterminate = true
+      host.update()
+      assertEquals(bar.height, bar.trackThickness)
+      host.configuration.trackThickness = null
+      host.update()
+      assertEquals(original, bar.trackThickness)
+      assertSame(bar, host.getChildAt(0))
+    }
+  }
+
   @Test fun circularProgressUsesTheMaterialRingAndCanReturnToALinearTrack() = onMain { context, app ->
     val host = MaterialProgressView(context, app)
     host.configuration = ProgressConfiguration().apply { circular = "large"; indeterminate = true }

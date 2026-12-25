@@ -1,13 +1,41 @@
 import ExpoModulesCore
+import React
 import UIKit
 
 public final class ThestralBehavioursModule: Module {
+  @MainActor private lazy var images = ImagePrefetches()
+  private let pointers = PointerCapabilities()
   private var keyboardTargets: [Int: KeyboardTarget] = [:]
   private var registrations: [Int: SystemUndoRegistration] = [:]
 
   public func definition() -> ModuleDefinition {
     Name("ThestralBehaviours")
-    Events("onUndoReplay", "onKeyboardTarget")
+    Events("onUndoReplay", "onKeyboardTarget", "onInputCapabilities")
+    Function("inputCapabilities") { self.pointers.snapshot }
+    OnStartObserving("onInputCapabilities") {
+      self.pointers.observe { [weak self] in self?.sendEvent("onInputCapabilities", $0) }
+    }
+    OnStopObserving("onInputCapabilities") { self.pointers.stop() }
+    AsyncFunction("prefetchImage") { (uri: String, id: Int, promise: Promise) in
+      guard let url = URL(string: uri),
+            let loader: RCTImageLoader = self.appContext?.nativeModule(named: "RCTImageLoader") else {
+        promise.reject("E_PREFETCH_FAILURE", "Could not start the image request.")
+        return
+      }
+      MainActor.assumeIsolated {
+        self.images.start(id) { finish in
+          loader.loadImage(with: URLRequest(url: url), priority: .prefetch) { error, _ in finish(error) }
+        } complete: { result in
+          switch result {
+          case .success(let loaded): promise.resolve(loaded)
+          case .failure(let error): promise.reject(error)
+          }
+        }
+      }
+    }.runOnQueue(.main)
+    AsyncFunction("abortImagePrefetch") { (id: Int) in
+      MainActor.assumeIsolated { self.images.abort(id) }
+    }.runOnQueue(.main)
     AsyncFunction("registerKeyboardTarget") { (tag: Int, id: Int, axis: String, observe: Bool) in
       self.keyboardTargets.removeValue(forKey: id)?.removeFromSuperview()
       guard let host = self.appContext?.findView(withTag: tag, ofType: UIView.self) else { return }
@@ -46,7 +74,9 @@ public final class ThestralBehavioursModule: Module {
       return registration.perform(id: id, redo: redo)
     }.runOnQueue(.main)
     OnDestroy {
+      self.pointers.stop()
       DispatchQueue.main.async {
+        self.images.abortAll()
         for registration in self.registrations.values { registration.clear() }
         self.registrations.removeAll()
         for target in self.keyboardTargets.values { target.removeFromSuperview() }

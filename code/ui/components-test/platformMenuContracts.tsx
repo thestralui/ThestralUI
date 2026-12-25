@@ -246,3 +246,69 @@ test('command menus keep inline sections, mixed and destructive actions and the 
   }
   expect(close).not.toHaveBeenCalled()
 })
+
+test('controlled submenus request navigation and uncontrolled descendants remember back', async () => {
+  const material = getNativeCapabilities().modules.ThestralMaterialControls
+  const previous = material?.commandMenus
+  if (android) material.commandMenus = true
+  const MenuView = platformMenuView(ExpoMenu)
+  registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView }))
+  const { Menu } = createNativeMenu('ContextMenu')
+  const outer = vi.fn()
+  const inner = vi.fn()
+  const select = vi.fn()
+  const scene = (open: boolean) => (
+    <Menu defaultOpen>
+      <Menu.Trigger>
+        <View />
+      </Menu.Trigger>
+      <Menu.Content>
+        <Menu.Sub key="more" open={open} onOpenChange={outer}>
+          <Menu.SubTrigger key="more-trigger">More</Menu.SubTrigger>
+          <Menu.SubContent>
+            <Menu.Sub key="cities" defaultOpen onOpenChange={inner}>
+              <Menu.SubTrigger key="city-trigger">Cities</Menu.SubTrigger>
+              <Menu.SubContent>
+                <Menu.Item key="paris" onSelect={select}>
+                  Paris
+                </Menu.Item>
+              </Menu.SubContent>
+            </Menu.Sub>
+          </Menu.SubContent>
+        </Menu.Sub>
+      </Menu.Content>
+    </Menu>
+  )
+  let tree!: ReactTestRenderer
+  onTestFinished(async () => {
+    await act(async () => tree?.unmount())
+    if (android) material.commandMenus = previous
+  })
+  await act(async () => {
+    tree = create(scene(true))
+  })
+  const host = () => tree.root.findByProps({ mode: 'command' }).props
+  const navigate = (path: string[]) =>
+    act(async () => host().onSubmenuChange({ nativeEvent: { path } }))
+  expect(host().submenuPath).toEqual(['more', 'cities'])
+  expect(host().menuLongPress).toBe(true)
+  await navigate(['more'])
+  expect(inner).toHaveBeenCalledExactlyOnceWith(false)
+  expect(host().submenuPath).toEqual(['more'])
+  await navigate([])
+  expect(outer).toHaveBeenCalledExactlyOnceWith(false)
+  expect(host().submenuPath).toEqual(['more'])
+  await act(async () => tree.update(scene(false)))
+  expect(host().submenuPath).toEqual([])
+  await navigate(['more'])
+  expect(outer).toHaveBeenLastCalledWith(true)
+  expect(host().submenuPath).toEqual([])
+  await act(async () => tree.update(scene(true)))
+  await navigate(['more', 'stale'])
+  expect(host().submenuPath).toEqual(['more'])
+  await navigate(['more', 'cities'])
+  expect(inner).toHaveBeenLastCalledWith(true)
+  expect(host().submenuPath).toEqual(['more', 'cities'])
+  await act(async () => host().onMenuAction({ nativeEvent: { id: 'paris' } }))
+  expect(select).toHaveBeenCalledOnce()
+})

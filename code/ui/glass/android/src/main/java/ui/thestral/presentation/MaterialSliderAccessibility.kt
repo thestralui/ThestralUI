@@ -1,5 +1,6 @@
 package ui.thestral.presentation
 
+import android.content.res.ColorStateList
 import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
@@ -17,7 +18,44 @@ import android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
 import android.view.accessibility.AccessibilityNodeInfo.RangeInfo
 import android.view.accessibility.AccessibilityNodeProvider
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import com.facebook.react.uimanager.util.ReactFindViewUtil
+import expo.modules.kotlin.records.Field
+import expo.modules.kotlin.records.Record
+import expo.modules.kotlin.types.OptimizedRecord
 import kotlin.math.roundToInt
+
+@OptimizedRecord
+class SliderThumbMetadata : Record {
+  @Field var hint: String? = null
+  @Field var valueText: String? = null
+  @Field var labelledBy: String? = null
+
+  internal fun describe(host: View, node: AccessibilityNodeInfo) {
+    val info = AccessibilityNodeInfoCompat.wrap(node)
+    info.hintText = hint
+    labelledBy?.let { id ->
+      ReactFindViewUtil.findView(host.rootView, id)?.let { info.setLabeledBy(it) }
+    }
+  }
+}
+
+// Slider and RangeSlider have a package-private base. Resolve both sets of
+// overrides against each instance's original (possibly non-square) thumb.
+internal data class MaterialSliderStyle(
+  val width: Int, val height: Int, val trackHeight: Int,
+  val thumb: ColorStateList, val active: ColorStateList, val inactive: ColorStateList
+) {
+  fun resolve(config: InputConfiguration, density: Float): MaterialSliderStyle {
+    fun pixels(dp: Double?) = dp?.takeIf { it.isFinite() && it > 0 }
+      ?.let { (it * density).roundToInt().coerceAtLeast(1) }
+    val diameter = pixels(config.thumbSize)
+    return MaterialSliderStyle(diameter ?: width, diameter ?: height,
+      pixels(config.trackHeight) ?: trackHeight,
+      config.sliderThumbTint?.let(ColorStateList::valueOf) ?: thumb,
+      config.sliderActiveTint?.let(ColorStateList::valueOf) ?: active,
+      config.sliderTrackTint?.let(ColorStateList::valueOf) ?: inactive)
+  }
+}
 
 /**
  * Preserve Material's thumb, hit testing and focus. Its internal positions are
@@ -154,6 +192,7 @@ internal class MaterialSliderAccessibility(
     val limits = range()
     node.isImportantForAccessibility = true
     node.isEnabled = slider.isEnabled
+    slider.thumb?.describe(slider, node)
     slider.readerValueText?.let { reading ->
       // Material appends a bare number to the name. Let the localized value
       // stand alone as the state, preserving the real range and adjust actions.

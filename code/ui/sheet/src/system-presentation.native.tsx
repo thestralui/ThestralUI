@@ -3,6 +3,8 @@ import {
   ComponentContext,
   getNativeCapabilities,
   type ThestralUIElement,
+  type OnTransition,
+  type TransitionEvent,
   useConfiguration,
   useThemeScheme,
   View,
@@ -89,6 +91,7 @@ function MountedPresentation({
   dismissOnOverlayPress: overlayPress,
   label,
   onAppear,
+  onTransition,
   open,
   onOpenChange,
   onDismiss,
@@ -107,6 +110,7 @@ function MountedPresentation({
   children,
   ref,
 }: SystemPresentationProps & {
+  onTransition?: OnTransition
   placement?: string
   modal?: boolean
   disableRemoveScroll?: boolean
@@ -119,7 +123,13 @@ function MountedPresentation({
     kind === 'popover' &&
     !!capabilities.modules.ThestralMaterialControls?.anchoredPopovers
   const window = useWindowDimensions()
-  const dismissOnOverlayPress = overlayPress ?? (kind === 'sheet' || dismissible)
+  const allowBackgroundInteraction =
+    kind === 'sheet'
+      ? !modal || !!disableRemoveScroll
+      : kind === 'dialog' && (modal === false || !!disableRemoveScroll)
+  const dismissOnOverlayPress =
+    !(kind === 'dialog' && allowBackgroundInteraction) &&
+    (overlayPress ?? (kind === 'sheet' || dismissible))
   const deviceScheme = useColorScheme()
   const scheme = useThemeScheme() ?? deviceScheme
   const dark = scheme === 'dark'
@@ -146,6 +156,8 @@ function MountedPresentation({
   const [revision, acknowledge] = useReducer((value: number) => value + 1, 0)
   const [anchorTag, setAnchorTag] = useState<number | null>()
   const needsAnchor = !anchorID && !anchorRect && !!anchorRef
+  // Refs can point to a replacement trigger after any React commit without
+  // changing identity. Read the mounted native tag after refs are attached.
   useLayoutEffect(() => {
     if (open && needsAnchor) {
       const source = anchorRef.current as Parameters<typeof findNodeHandle>[0]
@@ -153,11 +165,13 @@ function MountedPresentation({
     } else {
       setAnchorTag(undefined)
     }
-  }, [anchorRef, needsAnchor, open])
+  }, [anchorRef, needsAnchor, open, children])
   const removed = useRef(false)
   const closed = useRef(false)
+  const appeared = useRef(false)
   useLayoutEffect(() => {
     if (open) closed.current = false
+    else appeared.current = false
   }, [open])
   useEffect(() => {
     if (removed.current) {
@@ -178,7 +192,17 @@ function MountedPresentation({
     nativeEvent: { width: number; height: number }
   }) {
     setViewport({ width: nativeEvent.width, height: nativeEvent.height })
-    if (open) onAppear?.()
+  }
+
+  function onNativeAppear() {
+    if (!open || appeared.current) return
+    appeared.current = true
+    onAppear?.()
+  }
+
+  function onNativeTransition({ nativeEvent }: { nativeEvent: TransitionEvent }) {
+    const { cause, phase, finished } = nativeEvent
+    onTransition?.(phase === 'start' ? { cause, phase } : { cause, phase, finished })
   }
 
   function onRemoved(interactive: boolean) {
@@ -261,6 +285,7 @@ function MountedPresentation({
           anchorRect={anchorRect}
           revision={revision}
           acceptsInput={!popup}
+          allowBackgroundInteraction={allowBackgroundInteraction}
           cancelable={dismissible}
           dismissOnTouchOutside={dismissOnOverlayPress}
           onRequestClose={() => {
@@ -268,6 +293,8 @@ function MountedPresentation({
           }}
           onDismiss={() => onRemoved(false)}
           onViewport={onViewport}
+          onAppear={onNativeAppear}
+          onTransition={onNativeTransition}
         >
           {/* The dialog window scrolls the entire body. Its last measured
               height must not constrain the next React layout. */}
@@ -291,9 +318,7 @@ function MountedPresentation({
           appearance={kind === 'dialog' ? scheme : (appearance ?? undefined)}
           fitWidth={(fitPopoverWidth && intrinsicWidth) || measuredWidth}
           showsGrabber={showsGrabber}
-          allowBackgroundInteraction={
-            kind === 'sheet' && (!modal || !!disableRemoveScroll)
-          }
+          allowBackgroundInteraction={allowBackgroundInteraction}
           dismissOnOverlayPress={dismissOnOverlayPress}
           open={open && !waitingForBody && (!needsAnchor || anchorTag !== undefined)}
           revision={revision}
@@ -313,6 +338,8 @@ function MountedPresentation({
           anchorTag={anchorTag}
           anchorRect={anchorRect}
           onViewport={onViewport}
+          onAppear={onNativeAppear}
+          onTransition={onNativeTransition}
           onSelectedPosition={({
             nativeEvent,
           }: {

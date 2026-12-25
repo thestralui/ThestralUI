@@ -30,7 +30,8 @@ export function renderSystemProgress(
   max: number,
   getValueLabel: (value: number, max: number) => string,
   tintColor?: string,
-  trackColor?: string
+  trackColor?: string,
+  trackThickness?: number
 ) {
   const {
     children: indicator,
@@ -82,6 +83,7 @@ export function renderSystemProgress(
       valueLabel={valueLabel}
       tint={tintColor ?? fill}
       track={trackColor}
+      trackThickness={trackThickness}
     />
   )
   return (

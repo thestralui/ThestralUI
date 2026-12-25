@@ -4,11 +4,13 @@
 
 | Property | Type |
 | --- | --- |
+| `accentColor?` | `string \| undefined` |
 | `accessibilityLabel?` | `string \| undefined` |
 | `accessibilityValue?` | `string \| undefined` |
 | `allowDeselect?` | `boolean \| undefined` |
 | `direction?` | `"ltr" \| "rtl" \| undefined` |
 | `disabled?` | `boolean \| undefined` |
+| `disabledThumbs?` | `readonly number[] \| undefined` |
 | `fullWidth?` | `boolean \| undefined` |
 | `hostProps?` | `ViewProps \| undefined` |
 | `label?` | `string \| undefined` |
@@ -29,10 +31,16 @@
 | `radioGroupID?` | `string \| undefined` |
 | `radioIndex?` | `number \| undefined` |
 | `ref?` | `Ref<any> \| undefined` |
+| `sliderActiveTint?` | `number \| undefined` |
+| `sliderThumbTint?` | `number \| undefined` |
+| `sliderTrackTint?` | `number \| undefined` |
 | `step?` | `number \| undefined` |
 | `style?` | `unknown` |
 | `testID?` | `string \| undefined` |
 | `thumbLabels?` | `readonly string[] \| undefined` |
+| `thumbSize?` | `number \| undefined` |
+| `thumbs?` | `readonly { valueText?: string \| undefined; hint?: string \| undefined; labelledBy?: string \| undefined; }[] \| undefined` |
+| `trackHeight?` | `number \| undefined` |
 | `component` | `"Select" \| "Slider" \| "SliderRange" \| "ToggleGroup" \| "ToggleGroupMultiple" \| "Switch" \| "Checkbox" \| "RadioGroup"` |
 | `value` | `InputValue` |
 
@@ -140,6 +148,7 @@
 | `testID?` | `string \| undefined` |
 | `tint?` | `string \| undefined` |
 | `track?` | `string \| undefined` |
+| `trackThickness?` | `number \| undefined` |
 | `valueLabel?` | `string \| undefined` |
 | `value` | `number \| null` |
 

@@ -15,6 +15,12 @@ export type Action = {
 export type MenuProps = {
     title?: string;
     actions: Action[];
+    submenuPath?: string[];
+    onSubmenuChange?: (event: {
+        nativeEvent: {
+            path: string[];
+        };
+    }) => void;
     children?: ReactNode;
     dir?: 'ltr' | 'rtl';
     colorScheme?: 'light' | 'dark';

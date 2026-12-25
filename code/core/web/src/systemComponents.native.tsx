@@ -80,7 +80,11 @@ export function SystemProgress({
         fill,
         // UIProgressView exposes a 24-point accessibility frame centered
         // on its thin track. Reserve that space inside the parent.
-        { height: android() ? PixelRatio.roundToNearestPixel(4) : 24 },
+        {
+          height: android()
+            ? PixelRatio.roundToNearestPixel(props.trackThickness ?? 4)
+            : Math.max(24, props.trackThickness ?? 0),
+        },
         style,
         clearSurface,
         { overflow: 'visible' },

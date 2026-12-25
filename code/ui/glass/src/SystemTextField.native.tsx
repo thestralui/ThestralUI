@@ -37,7 +37,7 @@ function BoundTextField({ style, onValueChange, ...props }: SystemTextFieldProps
   const [height, setHeight] = useState(isAndroid ? 56 : 44)
   return (
     <Field
-      testID={props.testID}
+      testID={isAndroid ? undefined : props.testID}
       accessible={false}
       configuration={{
         ...props,

@@ -125,6 +125,119 @@ final class PresentationBridgeTests: XCTestCase {
     await waitFor { root.presentedViewController == nil }
   }
 
+  @MainActor func testDialogAppearanceAndTransitionsAreIndependentOfViewportOnReopen() async {
+    let (window, root) = makeWindow()
+    defer { window.isHidden = true }
+    let owner = dialog(in: root, height: 180)
+    let editor = UITextField(frame: CGRect(x: 20, y: 20, width: 200, height: 44))
+    owner.mountChildComponentView(editor, index: 0)
+    var events: [String] = []
+    owner.onTransition.onEventSent = { data in
+      let end = data["finished"] as? Bool
+      events.append("\(data["cause"] as? String ?? "") \(data["phase"] as? String ?? "")" +
+        (end.map { " \($0)" } ?? ""))
+    }
+    owner.onAppear.onEventSent = { _ in
+      XCTAssertFalse(root.presentedViewController?.isBeingPresented ?? true)
+      XCTAssertTrue(editor.becomeFirstResponder())
+      XCTAssertTrue(editor.isFirstResponder)
+      editor.insertText("a")
+      XCTAssertTrue(editor.resignFirstResponder())
+      events.append("appeared")
+    }
+    owner.onRemoved.onEventSent = { _ in events.append("removed") }
+    for visit in 1...2 {
+      owner.wantsOpen = true
+      owner.commitProps()
+      await waitFor { events.filter { $0 == "appeared" }.count == visit }
+      root.presentedViewController?.view.setNeedsLayout()
+      root.presentedViewController?.view.layoutIfNeeded()
+      owner.wantsOpen = false
+      owner.commitProps()
+      await waitFor { events.filter { $0 == "removed" }.count == visit }
+    }
+    let expected = ["enter start", "enter end true", "appeared", "exit start", "exit end true", "removed"]
+    XCTAssertEqual(events, expected + expected)
+    XCTAssertEqual(editor.text, "aa")
+  }
+
+  @MainActor func testInterruptedEntranceDoesNotReportAppearance() async {
+    let (window, root) = makeWindow()
+    defer { window.isHidden = true }
+    let owner = dialog(in: root, height: 160)
+    var cancelled = false
+    var removed = false
+    owner.onAppear.onEventSent = { _ in XCTFail("Cancelled opening appeared") }
+    owner.onRemoved.onEventSent = { _ in removed = true }
+    owner.onTransition.onEventSent = { event in
+      guard event["cause"] as? String == "enter" else { return }
+      if event["phase"] as? String == "start" {
+        owner.wantsOpen = false
+        owner.commitProps()
+      } else {
+        cancelled = event["finished"] as? Bool == false
+      }
+    }
+    await waitFor { removed }
+    owner.onTransition.onEventSent = nil
+    XCTAssertTrue(cancelled)
+  }
+
+  @MainActor func testNonModalDialogAllowsBackgroundHitsUntilModalityChanges() async throws {
+    let (window, root) = makeWindow()
+    defer { window.isHidden = true }
+    let button = UIButton(frame: CGRect(x: 20, y: 112, width: 160, height: 48))
+    root.view.addSubview(button)
+    let point = button.convert(CGPoint(x: 80, y: 24), to: window)
+    let owner = dialog(in: root, height: 180)
+    owner.allowBackgroundInteraction = true
+    owner.commitProps()
+    await waitFor { root.presentedViewController?.viewIfLoaded?.window != nil }
+    let controller = try XCTUnwrap(root.presentedViewController)
+    let sheet = try XCTUnwrap(controller.sheetPresentationController)
+    XCTAssertEqual(sheet.largestUndimmedDetentIdentifier, sheet.detents.last?.identifier)
+    XCTAssertFalse(controller.view.accessibilityViewIsModal)
+    await waitFor { window.hitTest(point, with: nil)?.isDescendant(of: button) == true }
+    owner.allowBackgroundInteraction = false
+    owner.commitProps()
+    await waitFor { sheet.largestUndimmedDetentIdentifier == nil }
+    await waitFor { window.hitTest(point, with: nil)?.isDescendant(of: button) == false }
+    XCTAssertTrue(controller.view.accessibilityViewIsModal)
+    XCTAssertTrue(controller === root.presentedViewController)
+    owner.wantsOpen = false
+    owner.commitProps()
+    await waitFor { root.presentedViewController == nil }
+  }
+
+  @MainActor func testOpenPopoverTracksNewAnchorRectsAndIdentifiersWithoutReplacingTheController() async throws {
+    let (window, root) = makeWindow()
+    defer { window.isHidden = true }
+    let owner = PresentationContentView(appContext: nil)
+    let button = UIButton(frame: CGRect(x: 30, y: 80, width: 90, height: 44))
+    button.accessibilityIdentifier = "destination"
+    root.view.addSubview(button)
+    owner.isPopover = true
+    owner.anchorRect = CGRect(x: 10, y: 40, width: 44, height: 44)
+    owner.skipNextAnimation = true
+    owner.wantsOpen = true
+    root.view.addSubview(owner)
+    owner.commitProps()
+    await waitFor { root.presentedViewController?.viewIfLoaded?.window != nil }
+    let popover = try XCTUnwrap(root.presentedViewController?.popoverPresentationController)
+    let moved = CGRect(x: 120, y: 110, width: 72, height: 48)
+    owner.anchorRect = moved
+    owner.commitProps()
+    await waitFor { popover.sourceView === window && popover.sourceRect == moved }
+    owner.anchorRect = nil
+    owner.anchorID = "destination"
+    owner.commitProps()
+    await waitFor { popover.sourceView === button && popover.sourceRect == button.bounds }
+    XCTAssertTrue(root.presentedViewController?.popoverPresentationController === popover)
+    owner.wantsOpen = false
+    owner.commitProps()
+    await waitFor { root.presentedViewController == nil }
+  }
+
   @MainActor func testEachRequestedSidePointsItsArrowBackAtTheTrigger() {
     XCTAssertEqual(SystemPresentations.arrow(for: "top"), .down)
     XCTAssertEqual(SystemPresentations.arrow(for: "bottom"), .up)

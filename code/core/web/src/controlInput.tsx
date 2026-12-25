@@ -23,6 +23,7 @@ export type InputProps = {
   accessibilityValue?: string
   label?: string
   labelledBy?: string
+  accentColor?: string
   radioGroupID?: string
   radioCount?: number
   radioIndex?: number
@@ -41,6 +42,13 @@ export type InputProps = {
   step?: number
   minStepsBetweenThumbs?: number
   thumbLabels?: readonly string[]
+  thumbs?: readonly { valueText?: string; hint?: string; labelledBy?: string }[]
+  disabledThumbs?: readonly number[]
+  thumbSize?: number
+  trackHeight?: number
+  sliderThumbTint?: number
+  sliderTrackTint?: number
+  sliderActiveTint?: number
   orientation?: 'horizontal' | 'vertical'
   fullWidth?: boolean
   allowDeselect?: boolean

@@ -8,6 +8,7 @@ import android.view.KeyboardShortcutInfo
 import android.view.Menu
 import android.view.View
 import android.view.Window
+import androidx.core.view.allViews
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.records.Field
@@ -97,7 +98,7 @@ private class KeyboardScopes(private val window: Window, private val original: W
     if (event.action == KeyEvent.ACTION_DOWN) {
       val focused = window.currentFocus
       for (scope in scopes.asReversed()) {
-        if (scope.view === focused && scope.view.isShown && scope.view.isEnabled &&
+        if (focused != null && scope.view.findFocus() === focused && scope.view.isShown && scope.view.isEnabled &&
             scope.view.hasWindowFocus() && scope.focusedKeyDown?.invoke(event) == true) return true
       }
     }
@@ -161,9 +162,16 @@ internal class KeyboardTarget(
   private val scope = KeyboardScope(view, { emptyList() }) {}
   private val wasFocusable = view.isFocusable
 
+  // React registers the frame around a system disclosure. The Material row
+  // owns keyboard activation and can be replaced when the theme changes.
+  private fun disclosureRow(): View? {
+    if (!axis.startsWith("accordion-")) return null
+    return view.allViews.filterIsInstance<MaterialListItemView>().firstOrNull()?.getChildAt(0)
+  }
+
   init {
     if (!view.onCheckIsTextEditor()) {
-      view.isFocusable = true
+      view.isFocusable = disclosureRow()?.isFocusable != true
       scope.focusedKeyDown = ::dispatch
       view.addOnAttachStateChangeListener(this)
       if (view.isAttachedToWindow) scope.attach(activityWindow)
@@ -181,13 +189,19 @@ internal class KeyboardTarget(
   }
 
   fun focus() {
-    if (scope.focusedKeyDown != null && view.isShown && view.isEnabled && view.hasWindowFocus()) view.requestFocus()
+    if (scope.focusedKeyDown == null || !view.isShown || !view.isEnabled || !view.hasWindowFocus()) return
+    val target = disclosureRow()?.takeIf { it.isFocusable } ?: view
+    if (target.isEnabled && target.isShown) target.requestFocus()
   }
 
   fun dispatch(event: KeyEvent): Boolean {
-    if (event.action != KeyEvent.ACTION_DOWN || !view.isFocused || !view.isEnabled ||
-        !view.isShown || view.onCheckIsTextEditor() || scope.focusedKeyDown == null) return false
+    val focused = view.findFocus() ?: return false
+    if (event.action != KeyEvent.ACTION_DOWN || !view.isEnabled || !focused.isEnabled ||
+        !focused.isShown || focused.onCheckIsTextEditor() || scope.focusedKeyDown == null) return false
+    if (focused !== view && focused !== disclosureRow()) return false
     val key = when (event.keyCode) {
+      KeyEvent.KEYCODE_MOVE_HOME -> "Home"
+      KeyEvent.KEYCODE_MOVE_END -> "End"
       KeyEvent.KEYCODE_DPAD_LEFT -> "ArrowLeft"
       KeyEvent.KEYCODE_DPAD_RIGHT -> "ArrowRight"
       KeyEvent.KEYCODE_DPAD_UP -> "ArrowUp"
@@ -205,8 +219,9 @@ internal class KeyboardTarget(
       }
     }
     val arrow = when (key) {
-      "ArrowLeft", "ArrowRight" -> axis != "vertical"
-      "ArrowUp", "ArrowDown" -> axis != "horizontal"
+      "ArrowLeft", "ArrowRight" -> axis != "vertical" && axis != "accordion-vertical"
+      "ArrowUp", "ArrowDown" -> axis != "horizontal" && axis != "accordion-horizontal"
+      "Home", "End" -> axis.startsWith("accordion-")
       else -> false
     }
     val move = arrow && event.hasNoModifiers()

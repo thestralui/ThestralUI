@@ -39,6 +39,8 @@ function CommandMenu({
   dir,
   colorScheme,
   items,
+  submenuPath,
+  onSubmenuChange,
   material,
   title,
   shouldOpenOnLongPress,
@@ -54,7 +56,11 @@ function CommandMenu({
       mode="command"
       colorScheme={colorScheme}
       menuOpen={open ?? internal ?? false}
-      {...(!material && { menuLongPress: Boolean(shouldOpenOnLongPress) })}
+      {...((!material || submenuPath) && {
+        menuLongPress: Boolean(shouldOpenOnLongPress),
+      })}
+      submenuPath={submenuPath}
+      onSubmenuChange={onSubmenuChange}
       menuItems={material ? JSON.stringify(commands) : commands}
       style={{ maxWidth: '100%', flexShrink: 1, direction: dir }}
       onMenuRequest={() => {
@@ -177,11 +183,12 @@ export function platformMenuView(
     // SwiftUI's Menu lacks visibility callbacks. Observed presentations
     // need the same host as controlled ones, even for a user-driven open.
     const command = ios
-      ? props.open !== undefined ||
+      ? props.submenuPath !== undefined ||
+        props.open !== undefined ||
         !!props.defaultOpen ||
         !!props.onOpenMenu ||
         !!props.onCloseMenu
-      : material && !props.shouldOpenOnLongPress
+      : material && (!props.shouldOpenOnLongPress || props.submenuPath !== undefined)
     const items = command ? menuItems(props.actions, material) : null
     // Expo hosts the label in another native view hierarchy, so that label
     // owns its press there. Platform commands use the enclosing boundary.

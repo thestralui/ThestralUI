@@ -11,7 +11,12 @@ import {
 } from '@thestralui/core'
 import { registerFocusable } from '@thestralui/focusable'
 import * as React from 'react'
-import { findNodeHandle, StyleSheet, Switch as NativeSwitch } from 'react-native'
+import {
+  findNodeHandle,
+  processColor,
+  StyleSheet,
+  Switch as NativeSwitch,
+} from 'react-native'
 import type {
   LayoutRectangle,
   SwitchChangeEvent,
@@ -48,6 +53,39 @@ function changeEvent(target: number, value: boolean): SwitchChangeEvent {
     },
     isPropagationStopped: () => stopped,
     persist() {},
+  }
+}
+
+function materialSwitchColors({
+  thumbColor,
+  trackColor,
+}: NonNullable<UseSwitchNativeProps['nativeProps']>) {
+  if (thumbColor == null && trackColor == null) return
+  const resources: Record<string, string[]> = {}
+  function resolve(key: string, value: typeof thumbColor) {
+    if (value == null) return
+    const color: unknown = processColor(getVariableValue(value))
+    if (typeof color === 'number') return color | 0
+    if (
+      color &&
+      typeof color === 'object' &&
+      'resource_paths' in color &&
+      Array.isArray(color.resource_paths)
+    )
+      resources[key] = color.resource_paths
+  }
+  const thumb = resolve('thumb', thumbColor)
+  const checked = resolve('true', trackColor?.true)
+  const unchecked = resolve('false', trackColor?.false)
+  return {
+    ...(thumb != null && { thumbColor: thumb }),
+    ...((checked != null || unchecked != null) && {
+      trackColor: {
+        ...(checked != null && { true: checked }),
+        ...(unchecked != null && { false: unchecked }),
+      },
+    }),
+    ...(Object.keys(resources).length > 0 && { switchColorResources: resources }),
   }
 }
 
@@ -155,16 +193,7 @@ export function useSwitchNative(
       (!props.hasNativeOverrides &&
         !labelledBy &&
         getNativeCapabilities().modules.ThestralGlass?.alignedSwitch === true)
-    const colors =
-      android && (switchProps.thumbColor != null || switchProps.trackColor != null)
-        ? { thumbColor: switchProps.thumbColor, trackColor: switchProps.trackColor }
-        : undefined
-    if (process.env.NODE_ENV !== 'production' && colors) {
-      // The current Material bridge ignores these configuration fields.
-      console.warn(
-        '[ThestralUI] Native Switch on Android uses Material track and thumb colors. Use the styled switch for custom colors.'
-      )
-    }
+    const colors = android ? materialSwitchColors(switchProps) : undefined
     const measure: NonNullable<typeof onLayout> = (event) => {
       setFrame(event.nativeEvent.layout)
       onLayout?.(event)

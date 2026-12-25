@@ -2,6 +2,7 @@ import { isAndroid } from '@thestralui/constants'
 import type { ComponentType, ReactElement, ReactNode } from 'react'
 import React from 'react'
 
+import { SubmenuNavigation } from './SubmenuNavigation'
 import type { NativeMenuAdapter, NativeMenuModule } from './nativeMenuState'
 
 export type ExpoMenuAction = {
@@ -24,11 +25,16 @@ export type ExpoMenuAction = {
     hidden?: boolean
   }
   subactions?: ExpoMenuAction[]
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
   displayInline?: boolean
 }
 
 export type ExpoMenuViewProps = {
   actions: ExpoMenuAction[]
+  submenuPath?: string[]
+  onSubmenuChange?: (event: { nativeEvent: { path: string[] } }) => void
   open?: boolean
   defaultOpen?: boolean
   dir?: 'ltr' | 'rtl'
@@ -106,6 +112,16 @@ function textFromNode(node: ReactNode): string {
   if (Array.isArray(node)) return node.map(textFromNode).join('')
   if (!React.isValidElement<MarkerProps>(node)) return ''
   return React.Children.toArray(node.props.children).map(textFromNode).join('')
+}
+
+function tracksSubmenus(action: ExpoMenuAction): boolean {
+  return (
+    !!action.subactions &&
+    (action.open !== undefined ||
+      action.defaultOpen !== undefined ||
+      !!action.onOpenChange ||
+      action.subactions.some(tracksSubmenus))
+  )
 }
 
 export function createExpoUIMenuAdapter({
@@ -313,8 +329,16 @@ export function createExpoUIMenuAdapter({
             if (!subTrigger || !subContent) continue
             const subactions = actionsFrom(subContent.props.children)
             if (!subactions.some((action) => !action.attributes?.hidden)) continue
+            const { open, defaultOpen, onOpenChange } = child.props
+            const state: Pick<ExpoMenuAction, 'open' | 'defaultOpen' | 'onOpenChange'> =
+              {}
+            if (typeof open === 'boolean') state.open = open
+            if (typeof defaultOpen === 'boolean') state.defaultOpen = defaultOpen
+            if (typeof onOpenChange === 'function')
+              state.onOpenChange = (value) => onOpenChange(value)
             append({
-              id: actionId(child),
+              id: actionId(child.key?.toString().startsWith('.$') ? child : subTrigger),
+              ...state,
               title: itemTitle(subTrigger),
               ...artwork(subTrigger),
               attributes: attributes(subTrigger),
@@ -425,7 +449,8 @@ export function createExpoUIMenuAdapter({
         ? React.cloneElement(child, forwarded)
         : child
 
-      return (
+      const actions = actionsFrom(content.props.children, true)
+      const menu = (
         <NativeMenuView
           open={open}
           triggerStyle={[
@@ -441,7 +466,7 @@ export function createExpoUIMenuAdapter({
           defaultOpen={defaultOpen}
           dir={dir}
           colorScheme={colorScheme}
-          actions={actionsFrom(content.props.children, true)}
+          actions={actions}
           title={
             label
               ? String(label.props.textValue ?? textFromNode(label.props.children))
@@ -470,6 +495,11 @@ export function createExpoUIMenuAdapter({
         >
           {opener}
         </NativeMenuView>
+      )
+      return actions.some(tracksSubmenus) ? (
+        <SubmenuNavigation>{menu}</SubmenuNavigation>
+      ) : (
+        menu
       )
     }
 

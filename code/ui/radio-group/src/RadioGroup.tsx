@@ -136,6 +136,8 @@ function ResolvedRadioAxis({
 // so a React reorder updates positions without replacing the focused cell.
 const RadioPositions = React.createContext<{
   id: string
+  accentColor?: string
+  onKeyDown?: RadioGroupProps['onKeyDown']
   items: Map<string, number>
 } | null>(null)
 
@@ -203,6 +205,8 @@ const RadioGroupInner = createStyledHOC(
       providerValue.native && !list
         ? {
             id: rest.id ?? rest.nativeID ?? groupID,
+            accentColor,
+            onKeyDown: rest.onKeyDown,
             items: radioPositions(rest.children),
           }
         : null
@@ -315,13 +319,20 @@ const RadioGroupItem = createStyledHOC(
       )
       if (control) {
         const index = positions?.items.get(value)
-        return positions && index != null
-          ? React.cloneElement(control, {
-              radioGroupID: positions.id,
-              radioIndex: index,
-              radioCount: positions.items.size,
-            })
-          : control
+        if (!positions) return control
+        // A child component can render an item absent from the static list.
+        // It still belongs to this group and inherits the same mark color.
+        return React.cloneElement(control, {
+          ...(!isWeb && {
+            accentColor: positions.accentColor,
+            onGroupKeyDown: positions.onKeyDown,
+          }),
+          ...(index != null && {
+            radioGroupID: positions.id,
+            radioIndex: index,
+            radioCount: positions.items.size,
+          }),
+        })
       }
     }
     const mobile = !isWeb && native

@@ -12,6 +12,8 @@ const Interaction = nativeControlView('ContextMenu')
 
 function MaterialContextMenu({
   actions,
+  submenuPath,
+  onSubmenuChange,
   children,
   dir,
   colorScheme,
@@ -27,7 +29,7 @@ function MaterialContextMenu({
   // A system context menu owns its own long press. Only a tap or an
   // imperative open needs the anchor's separate PopupMenu presentation.
   const expanded = open ?? internal
-  const command = !shouldOpenOnLongPress || (expanded && !holding)
+  const command = !!submenuPath || !shouldOpenOnLongPress || (expanded && !holding)
   const { entries, enabled } = menuActions(actions)
   function dismiss() {
     setHolding(false)
@@ -38,6 +40,11 @@ function MaterialContextMenu({
     <Interaction
       mode={command ? 'command' : 'context'}
       colorScheme={colorScheme}
+      {...(submenuPath && {
+        submenuPath,
+        onSubmenuChange,
+        menuLongPress: !!shouldOpenOnLongPress,
+      })}
       menuOpen={command && expanded}
       style={{ maxWidth: '100%', flexShrink: 1, direction: dir }}
       menuItems={JSON.stringify(entries)}

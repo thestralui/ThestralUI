@@ -33,11 +33,19 @@ import kotlin.math.roundToInt
 private data class LocalCard(val value: String, val source: CardInteractionView)
 
 class ThestralBehavioursModule : Module() {
+  private val pointerSource = lazy {
+    val manager = requireNotNull(appContext.reactContext).getSystemService(android.hardware.input.InputManager::class.java)
+    PointerCapabilities(requireNotNull(manager)) { sendEvent("onInputCapabilities", it) }
+  }
+  private val pointers by pointerSource
   private val keyboardTargets = mutableMapOf<Int, KeyboardTarget>()
 
   override fun definition() = ModuleDefinition {
     Name("ThestralBehaviours")
-    Events("onKeyboardTarget")
+    Events("onKeyboardTarget", "onInputCapabilities")
+    Function("inputCapabilities") { pointers.snapshot }
+    OnStartObserving("onInputCapabilities") { pointers.start() }
+    OnStopObserving("onInputCapabilities") { pointers.stop() }
     AsyncFunction("registerKeyboardTarget") { view: View, id: Int, axis: String, observe: Boolean ->
       keyboardTargets.remove(id)?.release()
       keyboardTargets[id] = KeyboardTarget(view, appContext.currentActivity?.window, id, axis, observe) {
@@ -47,6 +55,7 @@ class ThestralBehavioursModule : Module() {
     AsyncFunction("releaseKeyboardTarget") { id: Int -> keyboardTargets.remove(id)?.release() }.runOnQueue(Queues.MAIN)
     AsyncFunction("focusKeyboardTarget") { id: Int -> keyboardTargets[id]?.focus() }.runOnQueue(Queues.MAIN)
     OnDestroy {
+      if (pointerSource.isInitialized()) pointers.stop()
       android.os.Handler(android.os.Looper.getMainLooper()).post {
         keyboardTargets.values.forEach { it.release() }
         keyboardTargets.clear()

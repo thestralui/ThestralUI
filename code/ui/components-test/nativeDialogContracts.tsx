@@ -6,6 +6,7 @@ import {
   ThestralUIProvider,
   View,
 } from '@thestralui/core'
+import { ResetPresence, usePresence } from '@thestralui/use-presence'
 import { Dialog, type DialogProps } from '@thestralui/dialog'
 import { Input } from '@thestralui/input'
 import { getPortal } from '@thestralui/native'
@@ -44,10 +45,10 @@ const host = android ? 'MaterialDialogView' : 'PresentationContentView'
 const other = android ? 'ios' : 'android'
 const launcher = { focus() {} }
 
-async function mount(element: ReactNode) {
+async function mount(element: ReactNode, settings = config) {
   let tree!: ReactTestRenderer
   const scene = (children: ReactNode) => (
-    <ThestralUIProvider config={config}>
+    <ThestralUIProvider config={settings}>
       <PortalProvider shouldAddRootHost>
         <View testID="card" width={160}>
           {children}
@@ -223,18 +224,26 @@ test('native dialogs use platform titles and resolve iOS percentage heights agai
   if (!android) expect(app.hosts()[0].props.snapPoints).toEqual([{ type: 'fit' }])
 })
 
-test('native non-modal requests warn and use the registered modal presentation', async () => {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-  onTestFinished(() => {
-    warn.mockRestore()
-  })
-  const app = await mount(dialog({ native: true, modal: false, defaultOpen: true }))
-  expect(warn).toHaveBeenCalledWith(
-    expect.stringContaining('Dialog native always presents modally')
-  )
-  expect(app.hosts()).toHaveLength(1)
-  expect(app.byId('drawn-overlay')).toHaveLength(0)
-})
+test.each([{ modal: false }, { disableRemoveScroll: true }])(
+  'a native dialog with %o keeps the page interactive on the registered host',
+  async (policy) => {
+    const app = await mount(dialog({ native: true, open: true, ...policy }))
+    const host = app.hosts()[0]
+    expect(host.props.allowBackgroundInteraction).toBe(true)
+    expect(host.props[android ? 'dismissOnTouchOutside' : 'dismissOnOverlayPress']).toBe(
+      false
+    )
+    expect(app.byId('drawn-overlay')).toHaveLength(0)
+    expect(app.byId('panel')[0].props.accessibilityViewIsModal).toBe(false)
+    await app.update(dialog({ native: true, open: true }))
+    expect(app.hosts()).toEqual([host])
+    expect(host.props.allowBackgroundInteraction).toBe(false)
+    expect(host.props[android ? 'dismissOnTouchOutside' : 'dismissOnOverlayPress']).toBe(
+      true
+    )
+    expect(app.byId('panel')[0].props.accessibilityViewIsModal).toBe(true)
+  }
+)
 
 test('mobile presentations warn for unsupported content props and accept stock frames', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -633,4 +642,100 @@ test('a native dialog accepts late editors without changing its window owner', a
   expect(app.byId('late-editor')).toHaveLength(1)
   if (android) expect(owner.props.acceptsInput).toBe(true)
   else expect(owner.props.fitHeight).toBeUndefined()
+})
+
+test('a reused dialog reports appearance once per open and never on layout', async () => {
+  const complete = vi.fn()
+  const scene = (open: boolean) =>
+    dialog({
+      native: true,
+      open,
+      keepChildrenMounted: true,
+      onAnimationComplete: complete,
+    })
+  const app = await mount(scene(true))
+  const host = app.hosts()[0]
+  const layout = { nativeEvent: { width: 342, height: 120 } }
+  await act(async () => host.props.onViewport(layout))
+  expect(complete).not.toHaveBeenCalled()
+  await act(async () => {
+    host.props.onAppear()
+    host.props.onViewport({ nativeEvent: { width: 342, height: 144 } })
+    host.props.onAppear()
+  })
+  expect(complete).toHaveBeenCalledExactlyOnceWith({ open: true })
+  await app.update(scene(false))
+  await act(async () => {
+    host.props.onAppear()
+    if (android) host.props.onDismiss()
+    else host.props.onRemoved({ nativeEvent: { interactive: false } })
+  })
+  await app.update(scene(true))
+  expect(app.hosts()[0]).toBe(host)
+  await act(async () => host.props.onAppear())
+  expect(complete.mock.calls).toEqual([
+    [{ open: true }],
+    [{ open: false }],
+    [{ open: true }],
+  ])
+})
+
+test('dialog content receives native transitions including cancellation and retains its style conditions', async () => {
+  const transition = vi.fn()
+  const scene = (open: boolean) => (
+    <Dialog native open={open}>
+      <Dialog.Content
+        testID="motion"
+        opacity="1 enter:0.15 exit:0.3"
+        transition="200ms"
+        onTransition={transition}
+      >
+        <View />
+      </Dialog.Content>
+    </Dialog>
+  )
+  const defaults = getDefaultThestralUIConfig('native')
+  const motion = createThestralUI({
+    ...defaults,
+    animations: {
+      ...defaults.animations,
+      isStub: false,
+      useAnimations: () => null,
+      usePresence,
+      ResetPresence,
+    },
+  })
+  const app = await mount(scene(true), motion)
+  const host = app.hosts()[0]
+  const send = (phase: 'start' | 'end', cause: 'enter' | 'exit', finished?: boolean) =>
+    act(async () =>
+      host.props.onTransition({ nativeEvent: { phase, cause, finished, target: 42 } })
+    )
+  const opacity = () =>
+    Object.assign({}, ...[app.byId('motion')[0].props.style].flat(Infinity)).opacity
+  // An interactive exit begins before the controlled owner closes. A cancelled
+  // swipe restores the same visible body without another open notification.
+  await send('start', 'enter')
+  await send('end', 'enter', true)
+  await send('start', 'exit')
+  expect(opacity()).toBe(0.3)
+  await send('end', 'exit', false)
+  expect(opacity()).not.toBe(0.3)
+  await app.update(scene(false))
+  expect(opacity()).toBe(0.3)
+  await send('start', 'exit')
+  await send('end', 'exit', true)
+  await act(async () => {
+    if (android) host.props.onDismiss()
+    else host.props.onRemoved({ nativeEvent: { interactive: false } })
+  })
+  expect(transition.mock.calls.map(([event]) => event)).toEqual([
+    { phase: 'start', cause: 'enter' },
+    { phase: 'end', cause: 'enter', finished: true },
+    { phase: 'start', cause: 'exit' },
+    { phase: 'end', cause: 'exit', finished: false },
+    { phase: 'start', cause: 'exit' },
+    { phase: 'end', cause: 'exit', finished: true },
+  ])
+  expect(app.hosts()).toHaveLength(0)
 })

@@ -83,7 +83,9 @@ export declare function createMenu(): import("@thestralui/web").Combined<React.F
         onOpenChange?(open: boolean): void;
     } & {
         scope?: string;
-    } & Partial<Omit<import("@thestralui/create-menu").NativeMenuSubProps, "defaultOpen" | keyof import("@thestralui/create-menu").MenuSubProps>>>;
+    } & Partial<Omit<Pick<import("@thestralui/create-menu").NativeMenuProps, "defaultOpen" | "onOpenChange" | "open"> & {
+        children?: React.ReactNode;
+    }, "defaultOpen" | keyof import("@thestralui/create-menu").MenuSubProps>>>;
     readonly SubTrigger: React.FC<import("@thestralui/create-menu").MenuSubTriggerProps & {
         scope?: string;
     } & import("@thestralui/web").RefProp<import("@thestralui/web").ThestralUIElement> & Partial<Omit<{

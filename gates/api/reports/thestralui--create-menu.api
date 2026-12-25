@@ -281,7 +281,7 @@ NativeMenuSeparatorProps = export type NativeMenuSeparatorProps = {};
 NativeMenuSubContentProps = export type NativeMenuSubContentProps = {
     children: React.ReactNode;
 };
-NativeMenuSubProps = export type NativeMenuSubProps = {
+NativeMenuSubProps = export type NativeMenuSubProps = Pick<NativeMenuProps, 'open' | 'defaultOpen' | 'onOpenChange'> & {
     children?: React.ReactNode;
 };
 NativeMenuSubTriggerProps = export type NativeMenuSubTriggerProps = NativeMenuItemProps & {

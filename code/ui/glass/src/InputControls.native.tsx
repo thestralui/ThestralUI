@@ -1,3 +1,4 @@
+import { useDirection } from '@thestralui/use-direction'
 import { useControlTypography } from './useControlTypography'
 import { useMessages, useThemeScheme } from '@thestralui/core'
 import { useContext, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
@@ -302,7 +303,8 @@ function ChoiceInput({
 }
 
 export function SystemPicker(props: SystemPickerProps) {
-  return <ChoiceInput kind="picker" props={props} />
+  const direction = useDirection(props.direction, null)
+  return <ChoiceInput kind="picker" props={{ ...props, direction }} />
 }
 
 export function SystemSegmentedControl(props: SystemSegmentedControlProps) {

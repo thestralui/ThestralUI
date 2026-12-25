@@ -1,4 +1,4 @@
-import type { MediaQueryList } from "@thestralui/web";
+import { type MediaQueryList } from "@thestralui/web";
 type Listener = () => void;
 export declare class NativeMediaQueryList implements MediaQueryList {
 	private query;

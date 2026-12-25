@@ -106,7 +106,7 @@ export type NativeMenuArrowProps = {};
 export type NativeMenuSubTriggerProps = NativeMenuItemProps & {
     key: string;
 };
-export type NativeMenuSubProps = {
+export type NativeMenuSubProps = Pick<NativeMenuProps, 'open' | 'defaultOpen' | 'onOpenChange'> & {
     children?: React.ReactNode;
 };
 export type NativeMenuSubContentProps = {

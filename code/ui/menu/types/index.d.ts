@@ -83,7 +83,9 @@ export declare const Menu: import("@thestralui/helpers").Combined<import("react"
         onOpenChange?(open: boolean): void;
     } & {
         scope?: string;
-    } & Partial<Omit<import("@thestralui/create-menu").NativeMenuSubProps, "defaultOpen" | keyof import("@thestralui/create-menu").MenuSubProps>>>;
+    } & Partial<Omit<Pick<import("@thestralui/create-menu").NativeMenuProps, "defaultOpen" | "onOpenChange" | "open"> & {
+        children?: React.ReactNode;
+    }, "defaultOpen" | keyof import("@thestralui/create-menu").MenuSubProps>>>;
     readonly SubTrigger: import("react").FC<import("@thestralui/create-menu").MenuSubTriggerProps & {
         scope?: string;
     } & import("@thestralui/compose-refs").RefProp<import("@thestralui/web").ThestralUIElement> & Partial<Omit<{

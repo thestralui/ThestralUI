@@ -1,6 +1,13 @@
 package ui.thestral.presentation
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.DrawableWrapper
+import android.os.Build
 import android.content.res.ColorStateList
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -10,7 +17,39 @@ import com.google.android.material.R as M
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.color.MaterialColors
+import expo.modules.kotlin.types.Enumerable
 import kotlin.math.roundToInt
+
+enum class MaterialSymbolEffect(val value: String) : Enumerable {
+  BOUNCE("bounce"), PULSE("pulse"), REPLACE("replace")
+}
+
+// Change only the icon. MaterialButton retains the same text, ripple, padding,
+// state tints and hit target while the replacement is running.
+private class AnimatedSymbol(
+  next: Drawable, private val previous: Drawable, private val effect: MaterialSymbolEffect
+) : DrawableWrapper(next) {
+  var fraction = 0f
+
+  override fun draw(canvas: Canvas) {
+    val save = canvas.save()
+    when (effect) {
+      MaterialSymbolEffect.BOUNCE -> {
+        val scale = 1f + 0.22f * kotlin.math.sin(Math.PI * fraction).toFloat()
+        canvas.scale(scale, scale, bounds.exactCenterX(), bounds.exactCenterY())
+      }
+      MaterialSymbolEffect.PULSE -> alpha = (255 * (1 - 0.65 * kotlin.math.sin(Math.PI * fraction))).roundToInt()
+      MaterialSymbolEffect.REPLACE -> {
+        previous.bounds = bounds
+        previous.alpha = (255 * (1 - fraction)).roundToInt()
+        previous.draw(canvas)
+        alpha = (255 * fraction).roundToInt()
+      }
+    }
+    super.draw(canvas)
+    canvas.restoreToCount(save)
+  }
+}
 
 // MaterialButton writes its own class after the accessibility delegate returns.
 // Apply the authored class last, retaining Material's normal class on reuse.
@@ -23,6 +62,43 @@ internal class MaterialActionButton(
   var delayPressOut = 0L
   private var pending: Runnable? = null
   private var showPress = false
+  private var symbolResource = 0
+  private var symbolEffect: MaterialSymbolEffect? = null
+  private var animator: ValueAnimator? = null
+  internal val animatingSymbol get() = animator?.isStarted == true
+
+  internal fun updateSymbol(resource: Int, effect: MaterialSymbolEffect?,
+                            motion: Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled()) {
+    if (resource == symbolResource && effect == symbolEffect && motion) return
+    animator?.cancel()
+    val changed = symbolResource != resource
+    symbolResource = resource
+    symbolEffect = effect
+    if (!changed) return
+    val previous = icon
+    if (resource == 0) { icon = null; return }
+    setIconResource(resource)
+    if (previous == null || effect == null || !motion || !isAttachedToWindow) return
+    val next = icon ?: return
+    val symbol = AnimatedSymbol(next, previous, effect)
+    icon = symbol
+    val change = ValueAnimator.ofFloat(0f, 1f)
+    animator = change
+    change.duration = resources.getInteger(android.R.integer.config_shortAnimTime).toLong()
+    change.addUpdateListener {
+      symbol.fraction = it.animatedFraction
+      invalidate()
+    }
+    change.addListener(object : AnimatorListenerAdapter() {
+      override fun onAnimationEnd(animation: Animator) {
+        if (animator !== animation) return
+        animator = null
+        next.alpha = 255
+        icon = next
+      }
+    })
+    change.start()
+  }
 
   // The framework needs its real pressed flag to deliver clicks and long presses.
   // Delay only the drawable state, including the pressed fill and ripple.
@@ -57,6 +133,7 @@ internal class MaterialActionButton(
   }
 
   override fun onDetachedFromWindow() {
+    animator?.cancel()
     super.onDetachedFromWindow()
     pending?.let { removeCallbacks(it) }
     pending = null

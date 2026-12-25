@@ -44,14 +44,46 @@ final class NativeMenu {
     return restore
   }
 
-  func makeMenu(singleSelection: Bool = false, onAction: @escaping Action,
-                onDeferred: @escaping Deferred) -> UIMenu {
-    UIMenu(options: singleSelection ? .singleSelection : [],
-           children: Self.elements(items, onAction: onAction, onDeferred: onDeferred))
+  // Inline sections do not add a navigation level. Resolve every ID against
+  // its parent so a removed, disabled or moved row cannot open another branch.
+  private static func submenu(_ id: String, in nodes: Items) -> [String: Any]? {
+    for node in nodes where node["disabled"] as? Bool != true {
+      switch node["type"] as? String {
+      case "section", "group":
+        if let found = submenu(id, in: node["items"] as? Items ?? []) { return found }
+      case "submenu":
+        if node["id"] as? String == id { return node }
+      default: break
+      }
+    }
+    return nil
+  }
+
+  func makeMenu(singleSelection: Bool = false, submenuPath: [String]? = nil,
+                navigate: @escaping ([String]) -> Void = { _ in },
+                onAction: @escaping Action, onDeferred: @escaping Deferred) -> UIMenu {
+    var nodes = items
+    var path: [String] = []
+    var title = ""
+    for id in submenuPath ?? [] {
+      guard let branch = Self.submenu(id, in: nodes), let children = branch["items"] as? Items else { break }
+      path.append(id)
+      nodes = children
+      title = branch["title"] as? String ?? ""
+    }
+    var children = Self.elements(nodes, onAction: onAction, onDeferred: onDeferred,
+                                 enter: submenuPath == nil ? nil : { id in navigate(path + [id]) })
+    if !path.isEmpty {
+      let back = UIAction(title: title, image: UIImage(systemName: "chevron.backward"),
+                          attributes: .keepsMenuPresented) { _ in navigate(Array(path.dropLast())) }
+      children.insert(back, at: 0)
+    }
+    return UIMenu(options: singleSelection ? .singleSelection : [], children: children)
   }
 
   private static func elements(
-    _ nodes: Items, onAction: @escaping Action, onDeferred: @escaping Deferred
+    _ nodes: Items, onAction: @escaping Action, onDeferred: @escaping Deferred,
+    enter: Action? = nil
   ) -> [UIMenuElement] {
     nodes.compactMap { node in
       guard let id = node["id"] as? String else { return nil }
@@ -61,7 +93,13 @@ final class NativeMenu {
       let image = (node["systemImage"] as? String).flatMap { UIImage(systemName: $0) }
       switch kind {
       case "section", "group", "submenu":
-        let children = elements(node["items"] as? Items ?? [], onAction: onAction, onDeferred: onDeferred)
+        if kind == "submenu", let enter {
+          var attributes: UIMenuElement.Attributes = .keepsMenuPresented
+          if node["disabled"] as? Bool == true { attributes.insert(.disabled) }
+          return UIAction(title: title, image: image ?? UIImage(systemName: "chevron.forward"),
+                          identifier: .init(identifier), attributes: attributes) { _ in enter(id) }
+        }
+        let children = elements(node["items"] as? Items ?? [], onAction: onAction, onDeferred: onDeferred, enter: enter)
         return UIMenu(title: title, image: image, identifier: .init(identifier),
                       options: kind == "submenu" ? [] : .displayInline, children: children)
       case "deferred":

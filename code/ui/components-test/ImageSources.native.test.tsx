@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react-native'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getNativeCapabilities } from '@thestralui/constants'
 import { createImage, Image } from '@thestralui/image'
 import { Image as Host, PixelRatio } from 'react-native'
 import { expect, test, vi } from 'vitest'
@@ -54,8 +55,41 @@ test('an empty src does not create an empty native URI', () => {
   expect(mount({ src: '', source: { uri: 'backup' } }).source).toEqual({ uri: 'backup' })
 })
 
-test('iOS does not advertise unsupported prefetch cancellation', () => {
-  expect(Image.abortPrefetch).toBeUndefined()
+test('iOS queues each prefetch before reporting the ID and aborts only that request', async () => {
+  const bridge = getNativeCapabilities().modules.ThestralBehaviours
+  const pending = new Map<number, (ok: boolean) => void>()
+  const prefetchImage = vi.fn(
+    (_url: string, id: number) =>
+      new Promise<boolean>((resolve) => {
+        pending.set(id, resolve)
+      })
+  )
+  const abortImagePrefetch = vi.fn((id: number) => pending.get(id)?.(false))
+  Object.assign(bridge, { prefetchImage, abortImagePrefetch })
+  try {
+    const ids: number[] = []
+    const first = Image.prefetch('https://example.org/a', (id) => ids.push(id))
+    // Both package entries can have requests outstanding on the same loader.
+    vi.resetModules()
+    const { Image: secondEntry } = await import('@thestralui/image')
+    const second = secondEntry.prefetch('https://example.org/b', (id) => {
+      ids.push(id)
+      Image.abortPrefetch(id)
+    })
+    expect(ids).toHaveLength(2)
+    expect(ids[0]).not.toBe(ids[1])
+    expect(prefetchImage.mock.calls).toEqual([
+      ['https://example.org/a', ids[0]],
+      ['https://example.org/b', ids[1]],
+    ])
+    expect(abortImagePrefetch).toHaveBeenCalledExactlyOnceWith(ids[1])
+    pending.get(ids[0])!(true)
+    await expect(Promise.all([first, second])).resolves.toEqual([true, false])
+  } finally {
+    delete bridge.prefetchImage
+    delete bridge.abortImagePrefetch
+    vi.resetModules()
+  }
 })
 
 test('image hosts with cancellation receive their prefetch request ID', () => {

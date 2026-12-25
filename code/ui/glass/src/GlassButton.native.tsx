@@ -160,6 +160,7 @@ const SystemButton = styled(
             compactWidth: props.compactWidth,
             typography: props.typography,
             systemImageSize: props.systemImageSize,
+            symbolEffect: props.symbolEffect,
             foregroundColor: materialARGB(foregroundColor),
             disabledForegroundColor: materialARGB(disabledForegroundColor),
             highlightedTint: materialARGB(highlightedTint),

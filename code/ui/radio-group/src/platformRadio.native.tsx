@@ -1,6 +1,8 @@
 import {
   ControlInput,
   getNativeCapabilities,
+  getVariableValue,
+  useTheme,
   isThestralUIElement,
 } from '@thestralui/core'
 import type {
@@ -11,9 +13,39 @@ import { useDirection } from '@thestralui/use-direction'
 import { Children, type ComponentProps } from 'react'
 import type { RadioGroupItemProps, RadioGroupProps } from './RadioGroup'
 
-function ChoiceInput(props: ComponentProps<typeof ControlInput>) {
+function ChoiceInput({
+  accentColor,
+  onItemKeyDown,
+  onGroupKeyDown,
+  ...props
+}: ComponentProps<typeof ControlInput> & {
+  onItemKeyDown?: RadioGroupItemProps['onKeyDown']
+  onGroupKeyDown?: RadioGroupProps['onKeyDown']
+}) {
   const direction = useDirection(props.direction, null)
-  return <ControlInput {...props} direction={direction} />
+  const theme = useTheme()
+  const accent =
+    accentColor == null
+      ? undefined
+      : (theme[accentColor]?.val ?? getVariableValue(accentColor, 'color'))
+  // Expo sends a direct event. Bubble the fallback to the group here.
+  // Android's regular onKeyDown already bubbles through React Native.
+  const hostProps = {
+    ...props.hostProps,
+    onInputKeyDown(event: Parameters<NonNullable<RadioGroupProps['onKeyDown']>>[0]) {
+      onItemKeyDown?.(event)
+      if (!event.isPropagationStopped?.()) onGroupKeyDown?.(event)
+    },
+  }
+  return (
+    <ControlInput
+      {...props}
+      hostProps={hostProps}
+      {...(props.options && onGroupKeyDown && { radioKeyEvents: true })}
+      accentColor={accent}
+      direction={direction}
+    />
+  )
 }
 
 // Contiguous choices share a single-selection list and its trailing checkmark.
@@ -90,6 +122,8 @@ export function renderPlatformRadioList(
   return (
     <ChoiceInput
       component="RadioGroup"
+      accentColor={group.accentColor}
+      onGroupKeyDown={props.onKeyDown}
       label={props['aria-label'] ?? props.accessibilityLabel}
       options={options}
       value={group.value ?? false}
@@ -143,8 +177,9 @@ export function renderPlatformRadio(
       ref={frameAttrs.ref}
       testID={props.testID}
       onLayout={props.onLayout}
+      onItemKeyDown={frameAttrs.onKeyDown}
       hostProps={Object.fromEntries(
-        Object.entries({ ...props }).filter(
+        Object.entries(props).filter(
           ([key]) =>
             (android && key === 'onKeyDown') ||
             /^(onFocus|onBlur|accessibilityHint|accessibilityState|accessibilityLanguage|accessibilityLabelledBy|aria-required|aria-labelledby|aria-describedby|focusable)$/.test(

@@ -3,6 +3,7 @@ import UIKit
 
 final class SystemInputView: ExpoView {
   let input = SystemInputContent()
+  let onInputKeyDown = EventDispatcher()
   let onInputSlide = EventDispatcher()
   let onInputChange = EventDispatcher()
   let onInputSize = EventDispatcher()
@@ -15,6 +16,7 @@ final class SystemInputView: ExpoView {
     super.init(appContext: appContext)
     isAccessibilityElement = false
     input.isAccessibilityElement = false
+    input.keyDown = { [weak self] event in self?.onInputKeyDown(event) }
     input.slide = { [weak self] event in self?.onInputSlide(event) }
     input.changed = { [weak self] value in
       guard let self else { return }

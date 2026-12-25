@@ -584,7 +584,9 @@ export const createNativeMenu = (
         result.push(
           React.createElement(
             AdapterComponent,
-            { ...restProps, key: child.key } as any,
+            // Passing null creates a literal "null" React key, masking the
+            // stable SubTrigger key used by unkeyed submenu containers.
+            { ...restProps, key: child.key ?? undefined } as any,
             isContainer
               ? transformChildren(
                   menu,

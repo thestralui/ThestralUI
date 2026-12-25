@@ -194,6 +194,24 @@ final class LayerCommandTests: XCTestCase {
     XCTAssertFalse(next.dispatch(UIKeyCommand.inputDownArrow, modifiers: []))
   }
 
+  @MainActor func testFocusedDisclosureReportsHomeEndAndOnlyItsOwnAxis() throws {
+    let (window, host) = makeWindow()
+    defer { window.isHidden = true }
+    let disclosure = SystemDisclosureContent(frame: host.view.bounds)
+    disclosure.apply(["label": "Details"])
+    host.view.addSubview(disclosure)
+    var events: [[String: Any]] = []
+    let target = try XCTUnwrap(KeyboardTarget(host: disclosure, tag: 99, binding: 10, axis: "accordion-vertical", observe: false) { events.append($0) })
+    target.focusTarget()
+    XCTAssertFalse(target.dispatch(UIKeyCommand.inputLeftArrow, modifiers: []))
+    XCTAssertFalse(target.dispatch(UIKeyCommand.inputHome, modifiers: [.command]))
+    for key in [UIKeyCommand.inputHome, UIKeyCommand.inputEnd, UIKeyCommand.inputDownArrow] {
+      XCTAssertTrue(target.dispatch(key, modifiers: []))
+    }
+    XCTAssertEqual(events.compactMap { $0["key"] as? String }, ["Home", "End", "ArrowDown"])
+    XCTAssertTrue(events.allSatisfy { $0["focusedTag"] as? Int == 99 })
+  }
+
   @MainActor private func makeWindow() -> (UIWindow, UIViewController) {
     let window: UIWindow
     if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {

@@ -123,10 +123,13 @@ class ThestralMaterialControlsModule : Module() {
       GroupView<MaterialTooltipView> {}
     }
     View(MaterialDialogView::class) {
-      Events("onRequestClose", "onDismiss", "onViewport")
+      Events("onRequestClose", "onDismiss", "onViewport", "onAppear", "onTransition")
       Prop("dark") { view: MaterialDialogView, value: Boolean -> view.dark = value }
       Prop("open") { view: MaterialDialogView, value: Boolean -> view.open = value }
       Prop("placement") { view: MaterialDialogView, value: String? -> view.placement = value }
+      Prop("allowBackgroundInteraction") { view: MaterialDialogView, allowed: Boolean ->
+        view.allowBackgroundInteraction = allowed
+      }
       Prop("acceptsInput") { view: MaterialDialogView, value: Boolean? -> view.acceptsInput = value != false }
       Prop("anchorID") { view: MaterialDialogView, value: String? -> view.anchorID = value }
       Prop("anchorTag") { view: MaterialDialogView, value: Int? -> view.anchorTag = value }
@@ -219,7 +222,9 @@ class ThestralMaterialControlsModule : Module() {
       Prop("menuItems") { view: MaterialActionView, items: String? -> view.menu.items = items }
     }
     View(MaterialInteractionView::class) {
-      Events("onMenuAction", "onMenuDisplay", "onMenuDeferred", "onMenuRequest", "onMenuDismiss")
+      Events("onMenuAction", "onMenuDisplay", "onMenuDeferred", "onMenuRequest", "onMenuDismiss", "onSubmenuChange")
+      Prop("submenuPath") { view: MaterialInteractionView, path: List<String>? -> view.menu.submenuPath = path }
+      Prop("menuLongPress") { view: MaterialInteractionView, longPress: Boolean -> view.menuLongPress = longPress }
       Prop("colorScheme") { view: MaterialInteractionView, scheme: String? -> view.colorScheme = scheme }
       Prop("mode") { view: MaterialInteractionView, mode: String -> view.mode = mode }
       Prop("menuOpen") { view: MaterialInteractionView, open: Boolean -> view.menuOpen = open }

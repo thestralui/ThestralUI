@@ -9,7 +9,7 @@ public final class ThestralPresentationModule: Module {
     Name("ThestralPresentation")
     Constant("portalRelay") { true }
     View(PresentationContentView.self) {
-      Events("onViewport", "onSelectedPosition", "onRemoved")
+      Events("onViewport", "onSelectedPosition", "onRemoved", "onAppear", "onTransition")
       Prop("kind") { (view, kind: String?) in view.isPopover = kind == "popover" }
       Prop("prefersFormSheet") { (view, prefer: Bool?) in view.prefersFormSheet = prefer ?? false }
       Prop("open") { (view, open: Bool) in view.wantsOpen = open }
@@ -259,6 +259,22 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
   let onViewport = EventDispatcher()
   let onSelectedPosition = EventDispatcher()
   let onRemoved = EventDispatcher()
+  let onAppear = EventDispatcher()
+  let onTransition = EventDispatcher()
+  private var transitionCause: String?
+
+  private func startTransition(_ cause: String) {
+    guard prefersFormSheet, transitionCause != cause else { return }
+    endTransition(finished: false)
+    transitionCause = cause
+    onTransition(["cause": cause, "phase": "start"])
+  }
+
+  private func endTransition(finished: Bool) {
+    guard let cause = transitionCause else { return }
+    transitionCause = nil
+    onTransition(["cause": cause, "phase": "end", "finished": finished])
+  }
 
   fileprivate lazy var content: PresentationContentController = PresentationContentController(onSize: { [weak self] size in
     self?.onViewport(["width": size.width, "height": size.height])
@@ -303,6 +319,7 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
       return
     }
     phase = .dismissing
+    startTransition("exit")
     // Dismissing through content itself would dismiss only its presented child.
     presenter.dismiss(animated: window != nil) { [self] in
       finished(interactive: interactive)
@@ -422,26 +439,36 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     )
     content.popoverPresentationController?.delegate = self
     if let popover = content.popoverPresentationController {
-      popover.permittedArrowDirections = SystemPresentations.arrow(for: placement)
-      let tagView = anchorTag.flatMap { appContext?.findView(withTag: $0, ofType: UIView.self) }
-      if let rect = anchorRect, let window {
-        popover.sourceView = window
-        popover.sourceRect = rect
-      } else if anchorID == nil, let source = tagView, source.window === window {
-        popover.sourceView = source
-        popover.sourceRect = source.bounds
-      } else {
-        SystemPresentations.anchor(popover, to: anchorID, in: presenter.view)
-      }
+      updateAnchor(popover, in: presenter.view)
+      // Only the opener receives focus on dismissal, even if the app later
+      // moves the popover to a different control.
       origin = popover.sourceView
     }
     content.prepareBackground(dialog: prefersFormSheet, popover: isPopover)
     configure()
     phase = .presenting
+    startTransition("enter")
     presenter.present(content, animated: entry.consumeAnimated()) { [self] in
       guard phase == .presenting else { return }
       phase = .presented
+      let visible = wantsOpen && attached
+      endTransition(finished: visible)
+      if visible { onAppear() }
       scheduleUpdate()
+    }
+  }
+
+  private func updateAnchor(_ popover: UIPopoverPresentationController, in host: UIView) {
+    popover.permittedArrowDirections = SystemPresentations.arrow(for: placement)
+    if let rect = anchorRect, let window {
+      popover.sourceView = window
+      popover.sourceRect = rect
+    } else if anchorID == nil, let tag = anchorTag,
+              let source = appContext?.findView(withTag: tag, ofType: UIView.self), source.window === window {
+      popover.sourceView = source
+      popover.sourceRect = source.bounds
+    } else {
+      SystemPresentations.anchor(popover, to: anchorID, in: host)
     }
   }
 
@@ -452,8 +479,8 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
       let width = fitWidth > 0 ? fitWidth : fitting.width
       let measured = fitHeight ?? .zero
       let height = measured > 0 ? measured : fitting.height
-      if let popover = content.popoverPresentationController, !popover.permittedArrowDirections.isEmpty {
-        popover.permittedArrowDirections = SystemPresentations.arrow(for: placement)
+      if let popover = content.popoverPresentationController, let presenter = content.presentingViewController {
+        updateAnchor(popover, in: presenter.view)
       }
       if width > 0 && height > 0 {
         content.preferredContentSize = CGSize(width: min(available.width, width), height: min(available.height, height))
@@ -485,7 +512,8 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     }
     // UIKit uses the highest permitted identifier for both dimming and
     // hit testing. A locked sheet installs only its selected stop.
-    let interactiveBackground = allowBackgroundInteraction && !isPopover && !prefersFormSheet
+    let interactiveBackground = allowBackgroundInteraction && !isPopover
+    if prefersFormSheet { content.view.accessibilityViewIsModal = !interactiveBackground }
     let undimmed = interactiveBackground ? sheet.detents.last?.identifier : nil
     if sheet.largestUndimmedDetentIdentifier != undimmed {
       sheet.largestUndimmedDetentIdentifier = undimmed
@@ -510,12 +538,25 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     return interactive || dragging ? dismissible && !locked : dismissOnOverlayPress
   }
 
+  func presentationControllerWillDismiss(_ presentationController: UIPresentationController) {
+    guard phase == .presented, prefersFormSheet else { return }
+    startTransition("exit")
+    // A swipe can be reversed without a didDismiss notification.
+    presentationController.presentedViewController.transitionCoordinator?.animate(
+      alongsideTransition: nil
+    ) { [weak self] context in
+      if context.isCancelled { self?.endTransition(finished: false) }
+    }
+  }
+
   func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
     finished(interactive: true)
   }
 
   private func finished(interactive: Bool) {
     guard phase == .presented || phase == .presenting || phase == .dismissing else { return }
+    startTransition("exit")
+    endTransition(finished: interactive || !wantsOpen)
     let effect = phase.removed(dialogStillOpen: prefersFormSheet && wantsOpen, attached: attached)
     installedSheet = nil
     awaitingResponse = interactive

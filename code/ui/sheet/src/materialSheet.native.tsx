@@ -197,9 +197,10 @@ export function MaterialSheet({
   const mixedFit =
     snapPoints.length > 1 && snapPoints.some((point) => point.type === 'fit')
   const [naturalHeight, setNaturalHeight] = useState<number>()
-  const { detents, exceedsLimit } = useMemo(() => {
+  const [snapRevision, acknowledgeSnap] = useState(0)
+  const { detents, extendedStops } = useMemo(() => {
     if (snapPoints.length === 1 && snapPoints[0].type === 'fit')
-      return { detents: 'fitToContents' as const, exceedsLimit: false }
+      return { detents: 'fitToContents' as const, extendedStops: undefined }
     // Rotation can put several fixed heights above the new window. Screens
     // rejects the entire list if any fractions coincide. Keep the selected
     // authored index for a shared stop until the heights separate again.
@@ -219,31 +220,32 @@ export function MaterialSheet({
     const sorted = Array.from(stops, ([value, index]) => ({ value, index })).sort(
       (a, b) => a.value - b.value
     )
-    // Android supports at most three independent stops. Keep both endpoints
-    // and the selected middle stop, or the median when an endpoint is selected.
-    const exceedsLimit = sorted.length > 3
-    if (exceedsLimit) {
-      const selected = sorted.findIndex((item) => item.index === position)
-      const middle =
-        selected > 0 && selected < sorted.length - 1
-          ? selected
-          : Math.floor(sorted.length / 2)
-      sorted.splice(1, sorted.length - 2, sorted[middle])
+    // Stops that coincide at Material's float precision share an index.
+    // A half-expanded ratio rounded to one would otherwise be rejected.
+    for (let index = sorted.length - 2; index >= 0; index--) {
+      if (Math.fround(sorted[index].value / sorted[index + 1].value) === 1) {
+        if (sorted[index].index === position) sorted[index + 1].index = position
+        sorted.splice(index, 1)
+      }
     }
-    // Screens converts the ratio of the upper two stops to a float.
-    // Material throws if it rounds to 1, even for distinct JS numbers.
-    if (sorted.length === 3 && Math.fround(sorted[1].value / sorted[2].value) === 1) {
-      if (sorted[1].index === position) sorted[2].index = position
-      sorted.splice(1, 1)
+    if (sorted.length <= 3) return { detents: sorted, extendedStops: undefined }
+
+    // Screens owns the window and its end stops. The Material anchor receives
+    // every fraction and moves the half-expanded stop after each drag.
+    const selected = sorted.findIndex((item) => item.index === position)
+    const middle =
+      selected > 0 && selected < sorted.length - 1
+        ? selected
+        : Math.floor(sorted.length / 2)
+    return {
+      detents: [sorted[0], sorted[middle], sorted[sorted.length - 1]],
+      extendedStops: {
+        sorted,
+        fractions: sorted.map((item) => item.value),
+        index: Math.max(0, selected),
+      },
     }
-    return { detents: sorted, exceedsLimit }
   }, [snapPoints, dialogHeight, position, naturalHeight, dragHandleHeight])
-  useLayoutEffect(() => {
-    if (process.env.NODE_ENV !== 'production' && exceedsLimit)
-      console.warn(
-        '[ThestralUI] Android supports three native snap points at a time. The sheet keeps both endpoints and one middle stop.'
-      )
-  }, [exceedsLimit])
   const fit = detents === 'fitToContents'
   // A fractional detent positions a window over the maximum Yoga frame. Bound
   // React content to the current detent, including the native grabber and bars,
@@ -326,7 +328,7 @@ export function MaterialSheet({
         }
       }}
       onDetentChanged={({ nativeEvent }) => {
-        if (!fit && detents[nativeEvent.index])
+        if (!fit && !extendedStops && detents[nativeEvent.index])
           onPositionChange(detents[nativeEvent.index].index)
       }}
     >
@@ -356,6 +358,16 @@ export function MaterialSheet({
         }
       >
         <BackdropAnchor
+          snapFractions={extendedStops?.fractions}
+          selectedDetent={extendedStops?.index}
+          snapRevision={snapRevision}
+          onSnap={({ nativeEvent }: { nativeEvent: { index: number } }) => {
+            const next = extendedStops?.sorted[nativeEvent.index]
+            if (!next) return
+            onPositionChange(next.index)
+            // A controlled owner may refuse the change. Reconcile even then.
+            acknowledgeSnap((value) => value + 1)
+          }}
           allowBackgroundInteraction={allowBackgroundInteraction}
           fitToContents={fit}
           disableDrag={!!disableDrag}
