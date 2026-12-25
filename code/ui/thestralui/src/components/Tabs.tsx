@@ -7,11 +7,12 @@ import {
   createStyledHOC,
   Text,
   style,
+  stylePieceSymbol,
   styled,
   withStaticProperties,
 } from '@thestralui/core'
-import { wrapChildrenInText } from '@thestralui/text'
-import { Tabs as TabsBehavior } from '@thestralui/tabs'
+import { wrapChildrenInText, textParentInlineProps } from '@thestralui/text'
+import { Tabs as TabsBehavior, useTabsContext } from '@thestralui/tabs'
 
 export type TabsSize = ComponentSize | boolean
 
@@ -124,30 +125,48 @@ const activeSurface =
     ? style({ backgroundColor: 'background' })
     : undefined
 
-export const TabsTab = createStyledHOC(TabsTabFrame, function TabsTab(props, ref) {
-  const { children, ...frameProps } = props
-  const { disabled: listDisabled, narrow } = ListState.useStyledContext()
-  return (
-    <TabsTabFrame
-      activeStyle={
-        props.unstyled ? undefined : props.activeTheme ? activeSurface : selectedIndicator
-      }
-      {...(narrow && !props.unstyled && { minWidth: 0, paddingInline: 0 })}
-      {...frameProps}
-      disabled={listDisabled || frameProps.disabled}
-      ref={ref}
-    >
-      {wrapChildrenInText(
-        TabsTabText,
-        { children },
-        process.env.THESTRALUI_TARGET === 'native' &&
-          (frameProps['aria-label'] || frameProps.accessibilityLabel)
-          ? { 'aria-hidden': true }
-          : undefined
-      )}
-    </TabsTabFrame>
-  )
-})
+export const TabsTab = createStyledHOC(
+  TabsTabFrame,
+  function TabsTab(props, ref) {
+    const { children, ...frameProps } = props
+    const { value } = useTabsContext(props.__scopeTabs)
+    const activeText =
+      value === props.value
+        ? props.activeStyle?.[stylePieceSymbol]?.styleObject
+        : undefined
+    const text = Object.fromEntries(
+      Object.entries({ ...frameProps, ...activeText }).filter(([key]) =>
+        textParentInlineProps.has(key)
+      )
+    )
+    const { disabled: listDisabled, narrow } = ListState.useStyledContext()
+    return (
+      <TabsTabFrame
+        activeStyle={
+          props.unstyled
+            ? undefined
+            : props.activeTheme
+              ? activeSurface
+              : selectedIndicator
+        }
+        {...(narrow && !props.unstyled && { minWidth: 0, paddingInline: 0 })}
+        {...frameProps}
+        disabled={listDisabled || frameProps.disabled}
+        ref={ref}
+      >
+        {wrapChildrenInText(
+          TabsTabText,
+          { ...text, size: frameProps.size, children },
+          process.env.THESTRALUI_TARGET === 'native' &&
+            (frameProps['aria-label'] || frameProps.accessibilityLabel)
+            ? { 'aria-hidden': true }
+            : undefined
+        )}
+      </TabsTabFrame>
+    )
+  },
+  { staticConfig: { inlineProps: textParentInlineProps } }
+)
 
 export const TabsContent = styled(TabsBehavior.Content, {
   displayName: 'TabsContent',
