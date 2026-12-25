@@ -12,7 +12,8 @@ const REDUCED_MOTION_RE = /\(\s*prefers-reduced-motion\s*:\s*([a-z-]+)\s*\)/i
 
 // shared subscription to AccessibilityInfo so we set up a single native listener
 // regardless of how many media queries use it
-let reducedMotionEnabled = false
+// Avoid starting an entrance animation before the first accessibility read.
+let reducedMotionEnabled = true
 const reducedMotionListeners = new Set<Listener>()
 let stopReducedMotion: (() => void) | undefined
 
@@ -27,7 +28,7 @@ function publishReducedMotion(value: boolean) {
 function refreshReducedMotion() {
   if (pendingMotionRead) return
   const result = AccessibilityInfo?.isReduceMotionEnabled?.()
-  if (!result) return
+  if (!result) return publishReducedMotion(false)
   const read = {}
   pendingMotionRead = read
   function finish(value?: boolean) {
@@ -35,14 +36,13 @@ function refreshReducedMotion() {
     pendingMotionRead = undefined
     if (value !== undefined) publishReducedMotion(value)
   }
-  result.then(finish, () => finish())
+  result.then(finish, () => finish(false))
 }
 
 function subscribeReducedMotion(listener: Listener) {
   reducedMotionListeners.add(listener)
   if (reducedMotionListeners.size === 1) {
     let active = true
-    pendingMotionRead = undefined
     const subscription = AccessibilityInfo?.addEventListener?.(
       'reduceMotionChanged',
       (value) => {

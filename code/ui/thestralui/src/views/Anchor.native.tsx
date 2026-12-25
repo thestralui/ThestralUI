@@ -30,7 +30,6 @@ const AnchorFrame = styled(SizableText, {
   paddingVertical: isAndroid ? 14 : 12,
   className: 'tm-anchor',
   render: 'a',
-  role: 'link',
 })
 
 export const Anchor = createStyledHOC(
@@ -58,12 +57,13 @@ export const Anchor = createStyledHOC(
     // React Native announces links on Android without adding ACTION_CLICK
     // to a text host. Leave an explicit activation handler in control.
     const actions = props.accessibilityActions ?? []
+    const actionable = href !== undefined || !!props.onPress
     const interactive =
       isAndroid &&
       !props.disabled &&
       !props.accessibilityState?.disabled &&
       !props['aria-disabled'] &&
-      (href !== undefined || !!props.onPress)
+      actionable
     const reader = interactive && !actions.some((action) => action.name === 'activate')
     const link =
       href &&
@@ -92,9 +92,10 @@ export const Anchor = createStyledHOC(
     return (
       <AnchorFrame
         color={linkColor}
+        role={actionable ? 'link' : undefined}
         {...(isAndroid && { focusable: interactive })}
         {...props}
-        onPress={activate}
+        onPress={actionable ? activate : undefined}
         {...(reader && {
           accessibilityActions: [...actions, { name: 'activate' }],
           onAccessibilityAction: (event: AccessibilityActionEvent) => {

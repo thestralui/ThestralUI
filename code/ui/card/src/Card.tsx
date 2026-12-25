@@ -117,6 +117,15 @@ export const CardBackground = styled(YStack, {
   inset: 0,
   overflow: 'hidden',
   pointerEvents: 'none',
+  'aria-hidden': true,
+  ...(isWeb
+    ? { inert: true }
+    : {
+        accessible: false,
+        focusable: false,
+        accessibilityElementsHidden: true,
+        importantForAccessibility: 'no-hide-descendants' as const,
+      }),
   padding: 0,
 })
 

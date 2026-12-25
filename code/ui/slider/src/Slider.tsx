@@ -693,8 +693,8 @@ const SliderThumb = createStyledHOC(
               ...(isIos
                 ? { accessibilityRole: 'adjustable' as const }
                 : { role: 'slider' as const }),
+              accessible: true,
               ...(isAndroid && {
-                accessible: true,
                 accessibilityActions: adjustable ? adjustmentActions : [],
               }),
               onAccessibilityAction: ({ nativeEvent }: AccessibilityActionEvent) => {

@@ -229,3 +229,19 @@ test('a thumb formats its fixed and offset values in the declared reader languag
     new Intl.NumberFormat(undefined, { style: 'percent' }).format(0.25)
   )
 })
+
+test('a disabled iOS thumb remains an accessible, dimmed adjustable', () => {
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Slider disabled value={[12]}>
+        <Slider.Thumb testID="locked" />
+      </Slider>
+    </ThestralUIProvider>
+  )
+  expect(page.getByTestId('locked').props).toMatchObject({
+    accessibilityRole: 'adjustable',
+    accessible: true,
+    'aria-disabled': true,
+    'aria-valuenow': 12,
+  })
+})

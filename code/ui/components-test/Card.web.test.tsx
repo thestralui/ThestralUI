@@ -24,3 +24,18 @@ test('Card renders drawn variants and consumes platform props on web', () => {
   expect(getComputedStyle(filled).borderLeftWidth).not.toBe('1px')
   expect(getComputedStyle(elevated).boxShadow).toContain('6px')
 })
+
+test('decorative card backgrounds exclude even interactive descendants from keyboard and speech', () => {
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Card>
+        <Card.Background testID="art">
+          <button type="button">Decoration</button>
+        </Card.Background>
+      </Card>
+    </ThestralUIProvider>
+  )
+  const art = page.getByTestId('art')
+  expect(art.getAttribute('aria-hidden')).toBe('true')
+  expect(art.hasAttribute('inert')).toBe(true)
+})
