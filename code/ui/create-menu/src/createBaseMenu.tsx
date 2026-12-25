@@ -866,8 +866,13 @@ export function createBaseMenu() {
       [isPointerMovingToSubmenu]
     )
 
+    // Popper forwards the menu's writing direction to its content frame.
+    const MenuPopperContent: React.ComponentType<
+      React.ComponentProps<typeof PopperPrimitive.PopperContent> & { dir: Direction }
+    > = PopperPrimitive.PopperContent
+
     const content = (
-      <PopperPrimitive.PopperContent
+      <MenuPopperContent
         role="menu"
         // tabIndex allows the content to be focusable so that onItemLeave can
         // focus the content frame and properly blur the previously focused item
@@ -875,7 +880,7 @@ export function createBaseMenu() {
         aria-orientation="vertical"
         data-state={getOpenState(context.open)}
         data-thestralui-menu-content=""
-        {...{ dir: rootContext.dir }}
+        dir={rootContext.dir}
         scope={scope || MENU_CONTEXT}
         {...contentProps}
         {...(!isWeb &&
