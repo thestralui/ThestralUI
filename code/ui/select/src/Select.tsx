@@ -16,7 +16,6 @@ import {
   View,
 } from '@thestralui/core'
 import { FocusScopeController } from '@thestralui/focus-scope'
-import { registerFocusable } from '@thestralui/focusable'
 import { withStaticProperties } from '@thestralui/helpers'
 import { LabelFrame } from '@thestralui/label'
 import { useControllableState } from '@thestralui/use-controllable-state'
@@ -479,28 +478,6 @@ function createEmitter<Value>() {
   return { emit, subscribe }
 }
 
-// Browser focus goes through the trigger element, without the native registry.
-const usePlatformFocus =
-  process.env.THESTRALUI_TARGET === 'native' ? useNativeFocus : () => {}
-function useNativeFocus(
-  id: string | undefined,
-  requestOpenChange: ControllableStateSetter<boolean, SelectOpenChangeDetails>
-) {
-  React.useEffect(() => {
-    if (!id) return
-
-    return registerFocusable(id, {
-      activate: () => {
-        requestOpenChange(
-          (current) => !current,
-          createChangeEventDetails('trigger-press') as SelectOpenChangeDetails
-        )
-      },
-      focus: () => {},
-    })
-  }, [id, requestOpenChange])
-}
-
 function SelectInner(
   props: SelectScopedProps<SelectProps<string, boolean>> & {
     adaptScope: string
@@ -561,9 +538,6 @@ function SelectInner(
   React.useInsertionEffect(() => {
     pendingSelection.current = selectedValues
   })
-
-  const fieldsetDisabled = useConfiguration().fieldsetDisabled
-  usePlatformFocus(fieldsetDisabled ? undefined : id, requestOpenChange)
 
   // the active index is a ref plus an emitter, never React state: hover and
   // arrow keys must not re-render the list. an item that has to react (focus,
