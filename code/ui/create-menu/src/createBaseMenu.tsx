@@ -9,7 +9,7 @@ import {
   Dismissable as DismissableLayer,
   dispatchDiscreteCustomEvent,
 } from '@thestralui/dismissable'
-import { useFocusGuards } from '@thestralui/focus-guard'
+import { FocusGuards } from '@thestralui/focus-guard'
 import { FocusScope } from '@thestralui/focus-scope'
 import { Image as ThestralUIImage, type ImageProps } from '@thestralui/image'
 import type { PopperContentProps } from '@thestralui/popper'
@@ -76,7 +76,7 @@ const SUB_CLOSE_KEYS: Record<Direction, string[]> = {
 
 const MENU_NAME = 'Menu'
 
-type ItemData = { disabled: boolean; textValue: string }
+type ItemData = { disabled: boolean; textValue?: string }
 
 type ScopedProps<P> = P & { scope?: string }
 
@@ -340,6 +340,7 @@ type MenuSubContextValue = {
   triggerId: string
   trigger: MenuSubTriggerElement | null
   onTriggerChange(trigger: MenuSubTriggerElement | null): void
+  closeFromKeyboard(): void
 }
 
 export interface MenuSubProps extends PopperPrimitive.PopperProps {
@@ -587,7 +588,10 @@ export function createBaseMenu() {
             zIndex={zIndex ?? 100}
             inset={0}
             position="absolute"
-            pointerEvents={isWeb ? undefined : open ? 'box-none' : 'none'}
+            // Modal web layers own their pointer policy. Nonmodal menus
+            // must accept hits without making the full viewport a target.
+            pointerEvents={!open ? 'none' : isWeb && root.modal ? undefined : 'box-none'}
+            {...(isWeb && !open && { inert: true })}
           >
             {!isWeb && modal && <MenuDismissLayer onDismiss={dismiss} />}
             {children}
@@ -742,7 +746,7 @@ export function createBaseMenu() {
       ...contentProps
     } = props
 
-    const { outside } = usePortalContext(scope)
+    const { outside, portaled, forceMount } = usePortalContext(scope)
     React.useLayoutEffect(() => {
       if (isWeb || !outside) return
       const dispatch = () => {
@@ -802,14 +806,14 @@ export function createBaseMenu() {
 
     const handleTypeaheadSearch = (key: string) => {
       const search = searchRef.current + key
-      const items = getItems().filter((item) => !item.disabled)
-      const currentItem = document.activeElement
-      const currentMatch = items.find(
-        (item) => item.ref.current === currentItem
-      )?.textValue
-      const values = items.map((item) => item.textValue)
-      const nextMatch = getNextMatch(values, search, currentMatch)
-      const newItem = items.find((item) => item.textValue === nextMatch)?.ref.current
+      const items = getItems().filter(isUsableCommand)
+      const root = (contentRef.current as HTMLElement | null)?.getRootNode() as
+        | Document
+        | ShadowRoot
+        | undefined
+      const current = items.findIndex((item) => item.ref.current === root?.activeElement)
+      const next = getNextMatch(items, search, current)
+      const newItem = next?.ref.current as HTMLElement | undefined
 
       // Reset `searchRef` 1 second after it was last updated
       ;(function updateSearch(value: string) {
@@ -823,7 +827,9 @@ export function createBaseMenu() {
          * Imperative focus during keydown is risky so we prevent React's batching updates
          * to avoid potential bugs. See: https://github.com/facebook/react/issues/20332
          */
-        setTimeout(() => (newItem as HTMLElement).focus())
+        setTimeout(() => {
+          if (newItem.isConnected && searchRef.current === search) newItem.focus()
+        })
       }
     }
 
@@ -865,11 +871,12 @@ export function createBaseMenu() {
       }
     }, [disableDismissOnScroll, context.open, context.onOpenChange, popperContext.refs])
 
-    // Make sure the whole tree has focus guards as our `MenuContent` may be
-    // the last element in the DOM (beacuse of the `Portal`)
-    if (isWeb) {
-      useFocusGuards()
-    }
+    const open = context.open && rootContext.open
+    // Submenus register their anchor after the panel mounts. The panel
+    // is inert until Floating UI places it, so start its focus session
+    // only once a keyboard focus request can reach the first command.
+    const sub = useMenuSubContext(scope)
+    const focusReady = !sub.triggerId || popperContext.isPositioned !== false
 
     const isPointerMovingToSubmenu = React.useCallback((event: React.PointerEvent) => {
       const isMovingTowards =
@@ -899,8 +906,15 @@ export function createBaseMenu() {
         dir={rootContext.dir}
         scope={scope || MENU_CONTEXT}
         {...contentProps}
+        {...(isWeb &&
+          !open && {
+            inert: true,
+            'aria-hidden': true,
+            pointerEvents: 'none' as const,
+            ...((forceMount || !portaled) && { display: 'none' as const }),
+          })}
         {...(!isWeb &&
-          !(context.open && rootContext.open) && {
+          !open && {
             pointerEvents: 'none' as const,
             'aria-hidden': true,
             display: 'none' as const,
@@ -914,11 +928,20 @@ export function createBaseMenu() {
                 const isKeyDownInside =
                   target.closest('[data-thestralui-menu-content]') === event.currentTarget
                 const isModifierKey = event.ctrlKey || event.altKey || event.metaKey
-                const isCharacterKey = event.key.length === 1
+                if (
+                  event.nativeEvent.isComposing ||
+                  target.isContentEditable ||
+                  target.closest('input,textarea,select')
+                )
+                  return
+                const isCharacterKey = Array.from(event.key).length === 1
                 if (isKeyDownInside) {
                   // menus should not be navigated using tab key so we prevent it
                   if (event.key === 'Tab') event.preventDefault()
-                  if (!isModifierKey && isCharacterKey) handleTypeaheadSearch(event.key)
+                  if (!isModifierKey && isCharacterKey) {
+                    if (event.key === ' ' && searchRef.current) event.preventDefault()
+                    handleTypeaheadSearch(event.key)
+                  }
                 }
                 // focus first/last item based on key pressed when on THIS menu's content frame
                 // isKeyDownInside ensures we only handle keys for this menu, not bubbled from submenus
@@ -926,20 +949,27 @@ export function createBaseMenu() {
                 const isOnContentFrame = (event.target as HTMLElement).hasAttribute(
                   'data-thestralui-menu-content'
                 )
-                if (!isKeyDownInside || !isOnContentFrame) return
+                if (
+                  !isKeyDownInside ||
+                  (!isOnContentFrame &&
+                    !target.hasAttribute('data-thestralui-menu-scroll'))
+                )
+                  return
                 if (!FIRST_LAST_KEYS.includes(event.key)) return
                 event.preventDefault()
-                const items = getItems().filter((item) => !item.disabled)
+                const items = getItems().filter(isUsableCommand)
                 const candidateNodes = items.map((item) => item.ref.current!)
                 if (LAST_KEYS.includes(event.key)) candidateNodes.reverse()
-                focusFirst(candidateNodes as HTMLElement[], { focusVisible: true })
+                focusFirst(candidateNodes as HTMLElement[], {
+                  focusVisible: true,
+                  preventScroll: !sub.triggerId,
+                })
               }),
               // TODO
               // @ts-ignore
               onBlur: composeEventHandlers(props.onBlur, (event: React.FocusEvent) => {
                 // clear search buffer when leaving the menu
-                // @ts-ignore
-                if (!event.currentTarget?.contains(event.target)) {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
                   clearTimeout(timerRef.current)
                   searchRef.current = ''
                 }
@@ -994,10 +1024,12 @@ export function createBaseMenu() {
           pointerGraceIntentRef.current = intent
         }, [])}
       >
+        {isWeb && open && <FocusGuards />}
         <RemoveScroll enabled={disableOutsideScroll}>
           <FocusScope
             asChild={false}
             trapped={trapFocus}
+            {...(isWeb && { enabled: open && focusReady })}
             onMountAutoFocus={composeEventHandlers(onOpenAutoFocus, (event) => {
               // when opening, explicitly focus the content area only and leave
               // `onEntryFocus` in control of focusing first item
@@ -1008,7 +1040,7 @@ export function createBaseMenu() {
             onUnmountAutoFocus={onCloseAutoFocus}
           >
             <DismissableLayer
-              forceUnmount={!isWeb && !(context.open && rootContext.open)}
+              forceUnmount={!open}
               disableOutsidePointerEvents={disableOutsidePointerEvents}
               onEscapeKeyDown={onEscapeKeyDown}
               onPointerDownOutside={onPointerDownOutside}
@@ -1072,7 +1104,6 @@ export function createBaseMenu() {
       const rootContext = useMenuRootContext(scope)
       const contentContext = useMenuContentContext(scope)
       const composedRefs = useComposedRefs(forwardedRef, ref)
-      const isPointerDownRef = React.useRef(false)
 
       // An outer panel item can be slotted into a second menu's trigger.
       // Only a selection in this root's own panel may dismiss this root.
@@ -1089,24 +1120,26 @@ export function createBaseMenu() {
             menuItemEl.addEventListener(ITEM_SELECT, (event) => onSelect?.(event), {
               once: true,
             })
-            dispatchDiscreteCustomEvent(menuItemEl, itemSelectEvent)
+            // Dispatch synchronously for cancellation, but keep the command's
+            // React updates in the same commit as closing the menu. Flushing
+            // here mounts an autofocus target while its page is still inert.
+            menuItemEl.dispatchEvent(itemSelectEvent)
             // close the menu unless preventCloseOnSelect is set or event.preventDefault() was called
-            if (!ownsItem || itemSelectEvent.defaultPrevented || preventCloseOnSelect) {
-              isPointerDownRef.current = false
-            } else {
+            if (ownsItem && !itemSelectEvent.defaultPrevented && !preventCloseOnSelect) {
               rootContext.onClose()
             }
           } else {
             const selection = new Event(ITEM_SELECT, { cancelable: true })
             Object.defineProperty(selection, 'target', { value: menuItem })
             onSelect?.(selection)
-            isPointerDownRef.current = false
             if (ownsItem && !selection.defaultPrevented && !preventCloseOnSelect) {
               rootContext.onClose()
             }
           }
         }
       }
+
+      const press = composeEventHandlers(props.onPress, handleSelect)
 
       if (hidden) return null
       const content = isWeb ? (
@@ -1126,23 +1159,74 @@ export function createBaseMenu() {
           // @ts-ignore
           ref={composedRefs}
           disabled={disabled}
-          onPress={composeEventHandlers(props.onPress, handleSelect)}
+          onPress={(event) => {
+            if (!isWeb) return press?.(event)
+            if (disabled || event.defaultPrevented) return
+            const { target, currentTarget } =
+              event as unknown as React.MouseEvent<HTMLElement> & { target: HTMLElement }
+            const nested = target?.closest?.(
+              'a[href],button,input,select,textarea,[contenteditable="true"],[role="button"]'
+            )
+            if (nested && nested !== currentTarget && currentTarget.contains(nested))
+              return
+            const item = ref.current as HTMLElement | null
+            const { setSelecting } = rootContext
+            if (
+              !item ||
+              !setSelecting ||
+              !rootContext.modal ||
+              !ownsItem ||
+              preventCloseOnSelect ||
+              !(props.onPress || onSelect)
+            )
+              return press?.(event)
+
+            // A command can synchronously focus a field behind the menu.
+            // Release this portal's isolation before entering user code.
+            // Parent modals and the menu's focus trap remain registered.
+            const before = new CustomEvent('menu.beforeSelect')
+            item.addEventListener(before.type, () => setSelecting(true), { once: true })
+            dispatchDiscreteCustomEvent(item, before)
+            try {
+              press?.(event)
+            } finally {
+              // Batch restoration with closing, including a vetoed close.
+              setSelecting(false)
+            }
+          }}
           onPointerDown={(event) => {
             props.onPointerDown?.(event)
-            isPointerDownRef.current = true
+            if (
+              isWeb &&
+              !event.defaultPrevented &&
+              event.isPrimary &&
+              event.button === 0
+            ) {
+              contentContext.drag.current = {
+                pointerId: event.pointerId,
+                origin: event.currentTarget,
+              }
+            }
           }}
           onPointerUp={composeEventHandlers(props.onPointerUp, (event) => {
-            // Pointer down can move to a different menu item which should activate it on pointer up.
-            // We dispatch a click for selection to allow composition with click based triggers and to
-            // prevent Firefox from getting stuck in text selection mode when the menu closes.
-            if (isWeb) {
-              // @ts-ignore
-              if (!isPointerDownRef.current) event.currentTarget?.click()
+            // Opening on pointerdown can place a row directly under a stationary
+            // pointer. Only a real primary drag should synthesize a cross-row click.
+            if (!isWeb || !event.isPrimary || event.button !== 0) return
+            const drag = contentContext.drag.current
+            if (!drag || drag.pointerId !== event.pointerId) return
+            contentContext.drag.current = null
+            if (drag.origin !== event.currentTarget) {
+              ;(event.currentTarget as HTMLElement).click()
             }
           })}
           {...(isWeb
             ? {
                 onKeyDown: composeEventHandlers(props.onKeyDown, (event) => {
+                  if (
+                    event.nativeEvent.isComposing ||
+                    event.target !== event.currentTarget
+                  )
+                    return
                   const isTypingAhead = contentContext.searchRef.current !== ''
                   if (disabled || (isTypingAhead && event.key === ' ')) return
                   if (SELECTION_KEYS.includes(event.key)) {
@@ -1189,25 +1273,9 @@ export function createBaseMenu() {
     const composedRefs = useComposedRefs(forwardedRef, ref)
     const [isFocused, setIsFocused] = React.useState(false)
 
-    // get the item's `.textContent` as default strategy for typeahead `textValue`
-    const [textContent, setTextContent] = React.useState('')
-    if (isWeb) {
-      React.useEffect(() => {
-        const menuItem = ref.current
-        if (menuItem) {
-          // @ts-ignore
-          setTextContent((menuItem.textContent ?? '').trim())
-        }
-      }, [itemProps.children])
-    }
-
     if (props.hidden) return null
     return (
-      <Collection.ItemSlot
-        scope={scope}
-        disabled={disabled}
-        textValue={textValue ?? textContent}
-      >
+      <Collection.ItemSlot scope={scope} disabled={disabled} textValue={textValue}>
         <RovingFocusGroup.Item
           asChild
           __scopeRovingFocusGroup={scope}
@@ -1594,6 +1662,27 @@ export function createBaseMenu() {
     const [content, setContent] = React.useState<MenuContentElement | null>(null)
     const handleOpenChange = useCallbackRef(onOpenChange)
 
+    const [keyboardClose, requestKeyboardClose] = React.useReducer(
+      (n: number) => n + 1,
+      0
+    )
+    const handledClose = React.useRef(0)
+    const closeFromKeyboard = useCallbackRef(() => {
+      if (isWeb) requestKeyboardClose()
+      handleOpenChange(false)
+      if (!isWeb) trigger?.focus()
+    })
+    React.useLayoutEffect(() => {
+      if (handledClose.current === keyboardClose) return
+      handledClose.current = keyboardClose
+      // The owner can reject a close. Returning focus before its decision
+      // would leave a still-open submenu without a keyboard target.
+      if (!open && parentMenuContext.open) {
+        const options = { preventScroll: true, focusVisible: true }
+        ;(trigger as HTMLElement | null)?.focus(options)
+      }
+    }, [keyboardClose, open, parentMenuContext.open, trigger])
+
     // Prevent the parent menu from reopening with open submenus.
     React.useEffect(() => {
       if (!parentMenuContext.open && open) handleOpenChange(false)
@@ -1622,6 +1711,7 @@ export function createBaseMenu() {
             triggerId={useId()}
             trigger={trigger}
             onTriggerChange={setTrigger}
+            closeFromKeyboard={closeFromKeyboard}
           >
             {children}
           </MenuSubProvider>
@@ -1838,9 +1928,11 @@ export function createBaseMenu() {
                     if (context.open && context.content) {
                       // find and focus the first focusable item in the submenu
                       const contentEl = context.content as unknown as HTMLElement
-                      const firstItem = contentEl.querySelector?.(
-                        '[role="menuitem"]:not([data-disabled])'
-                      ) as HTMLElement | null
+                      const firstItem = Array.from(
+                        contentEl.querySelectorAll<HTMLElement>(
+                          '[role^="menuitem"]:not([data-disabled])'
+                        )
+                      ).find(isVisibleCommand)
                       if (firstItem) {
                         // @ts-ignore focusVisible is a newer API
                         firstItem.focus({ focusVisible: true })
@@ -1933,7 +2025,11 @@ export function createBaseMenu() {
               ref={composedRefs}
               data-side={dataSide}
               disableOutsidePointerEvents={false}
-              disableOutsideScroll={false}
+              // A portaled submenu sits outside the root's allowed DOM
+              // range. Register its content with the same document lock.
+              disableOutsideScroll={
+                isWeb && rootContext.modal && rootContext.open && context.open
+              }
               trapFocus={false}
               onOpenAutoFocus={(event) => {
                 // when opening a submenu, focus content for keyboard users only
@@ -1954,15 +2050,18 @@ export function createBaseMenu() {
               onFocusOutside={composeEventHandlers(props.onFocusOutside, (event) => {
                 // We prevent closing when the trigger is focused to avoid triggering a re-open animation
                 // on pointer interaction.
-                if (event.event?.target !== subContext.trigger)
+                if (isWeb) {
+                  if (event.event?.target === subContext.trigger) event.cancel()
+                } else if (event.event?.target !== subContext.trigger)
                   context.onOpenChange(false)
               })}
+              {...(isWeb && {
+                onDismiss: (event) => {
+                  if (event.reason === 'focus-out') context.onOpenChange(false)
+                },
+              })}
               onEscapeKeyDown={composeEventHandlers(props.onEscapeKeyDown, (event) => {
-                // close only this submenu, not the root menu
-                context.onOpenChange(false)
-                // return focus to the submenu trigger with focusVisible since this is keyboard navigation
-                // @ts-ignore focusVisible is a newer API
-                subContext.trigger?.focus({ focusVisible: true })
+                subContext.closeFromKeyboard()
                 // we close the submenu ourselves, so veto the layer's dismiss
                 event.cancel()
                 // and still ensure escape doesn't exit fullscreen (cancel no
@@ -1981,11 +2080,7 @@ export function createBaseMenu() {
                       // (e.g., ArrowRight closes a left-side submenu)
                       const isCloseKey = SUB_CLOSE_KEYS[effectiveDir].includes(event.key)
                       if (isKeyDownInside && isCloseKey) {
-                        context.onOpenChange(false)
-                        // We focus manually because we prevented it in `onCloseAutoFocus`
-                        // use focusVisible: true since this is keyboard navigation
-                        // @ts-ignore focusVisible is a newer API
-                        subContext.trigger?.focus({ focusVisible: true })
+                        subContext.closeFromKeyboard()
                         // prevent window from scrolling
                         event.preventDefault()
                       }
@@ -2103,31 +2198,48 @@ function getCheckedState(checked: CheckedState) {
   return isIndeterminate(checked) ? 'indeterminate' : checked ? 'checked' : 'unchecked'
 }
 
-function focusFirst(candidates: HTMLElement[], options?: { focusVisible?: boolean }) {
+function focusFirst(
+  candidates: HTMLElement[],
+  options: FocusOptions & { focusVisible?: boolean }
+) {
   const PREVIOUSLY_FOCUSED_ELEMENT = document.activeElement
   for (const candidate of candidates) {
     // if focus is already where we want to go, we don't want to keep going through the candidates
     if (candidate === PREVIOUSLY_FOCUSED_ELEMENT) return
-    // @ts-ignore focusVisible is a newer API not yet in all TS libs
-    candidate.focus({ preventScroll: true, focusVisible: options?.focusVisible })
+    candidate.focus(options)
     if (document.activeElement !== PREVIOUSLY_FOCUSED_ELEMENT) return
   }
 }
 
-// Search forward from the current item and wrap around. Repeated copies of
-// one character cycle to the next match instead of selecting the current one.
-function getNextMatch(values: string[], search: string, currentMatch?: string) {
-  const repeated =
-    search.length > 1 && Array.from(search).every((char) => char === search[0])
-  const query = repeated ? search[0] : search
-  const prefix = query.toLowerCase()
-  const start = currentMatch ? Math.max(values.indexOf(currentMatch), 0) : 0
-  for (let offset = 0; offset < values.length; offset++) {
-    const candidate = values[(start + offset) % values.length]
-    if (query.length === 1 && candidate === currentMatch) continue
-    if (candidate.toLowerCase().startsWith(prefix)) {
-      return candidate !== currentMatch ? candidate : undefined
-    }
+function isVisibleCommand(node: HTMLElement) {
+  if (node.closest('[inert],[hidden],[aria-hidden="true"],[aria-disabled="true"]'))
+    return false
+  return node.checkVisibility?.({ checkVisibilityCSS: true, checkOpacity: true }) ?? true
+}
+
+function isUsableCommand(
+  item: ItemData & { ref: React.RefObject<MenuItemElement | undefined> }
+) {
+  const node = item.ref.current as HTMLElement | undefined
+  return !item.disabled && !!node && isVisibleCommand(node)
+}
+
+// Keep duplicate labels distinct, and use live text for items whose children
+// update independently of the menu (for example after a language change).
+function getNextMatch<
+  T extends ItemData & { ref: React.RefObject<MenuItemElement | undefined> },
+>(items: T[], search: string, current: number) {
+  const chars = Array.from(search)
+  const cycle = chars.every((char) => char === chars[0])
+  const prefix = (cycle ? chars[0] : search).toLowerCase()
+  const start = current < 0 ? 0 : cycle ? current + 1 : current
+  for (let offset = 0; offset < items.length; offset++) {
+    const index = (start + offset) % items.length
+    const item = items[index]
+    const node = item.ref.current as HTMLElement | undefined
+    const label = item.textValue ?? node?.textContent?.trim()
+    if (label?.toLowerCase().startsWith(prefix))
+      return index === current ? undefined : item
   }
 }
 
