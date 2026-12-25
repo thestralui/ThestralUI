@@ -275,7 +275,7 @@ test('a narrow button makes room for enlarged Arabic clusters and restores its i
   for (const scale of [1, 2, 1]) {
     await setScale(scale)
     const frame = style(host('arabic'))
-    const inset = scale === 2 ? 8 : 16
+    const inset = scale === 2 ? 4 : 16
     expect(frame.paddingStart ?? frame.paddingLeft).toBe(inset)
     expect(frame.paddingEnd ?? frame.paddingRight).toBe(inset)
     expect(frame.width).toBe(80)

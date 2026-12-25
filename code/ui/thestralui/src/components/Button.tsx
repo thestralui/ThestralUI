@@ -51,8 +51,9 @@ const getButtonFrameSize = styled.dynamic<ButtonSize>((val, env) => {
   if (!sizing) return
   const borderedHeight = sizing.height + 2
   return {
-    // Leave room for enlarged glyph clusters before the text has to wrap.
-    paddingInline: env.largeText ? sizing.paddingBlock : sizing.paddingInline,
+    // Joining scripts can gain width when the last character in a line
+    // takes its final form. Keep a small inset for enlarged text.
+    paddingInline: env.largeText ? '1' : sizing.paddingInline,
     paddingBlock: sizing.paddingBlock,
     borderRadius: sizing.radius,
     gap: sizing.gap,
