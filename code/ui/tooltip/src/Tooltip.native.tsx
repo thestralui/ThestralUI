@@ -25,6 +25,9 @@ const Host = nativeControlView('Tooltip')
 function Content(_props: Parts) {
   return null
 }
+function Decoration() {
+  return null
+}
 function Trigger({ scope, children, 'aria-label': label, testID }: Parts) {
   const { hint, mode } = Hint.useStyledContext(scope)
   const native = mode === 'native'
@@ -141,6 +144,6 @@ export const Tooltip = withStaticProperties(Root, {
   Anchor: TooltipGroup,
   Trigger,
   Content,
-  Arrow: Content,
-  Close: Content,
+  Arrow: Decoration,
+  Close: Decoration,
 })

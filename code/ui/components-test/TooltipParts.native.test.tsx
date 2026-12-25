@@ -1,0 +1,34 @@
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { Tooltip } from '@thestralui/tooltip'
+import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+import { afterEach, expect, test, vi } from 'vitest'
+import type { ReactNode } from 'react'
+vi.hoisted(() => vi.stubEnv('TEST_NATIVE_PLATFORM', 'ios'))
+const config = createThestralUI(getDefaultThestralUIConfig('native'))
+let tree: ReactTestRenderer
+async function mount(children: ReactNode) {
+  await act(async () => {
+    tree = create(<ThestralUIProvider config={config}>{children}</ThestralUIProvider>)
+  })
+}
+function target() {
+  return tree.root.find((n) => typeof n.type === 'string' && n.props.testID === 'control')
+    .props
+}
+afterEach(async () => {
+  await act(async () => tree?.unmount())
+})
+test('arrow and close slots do not replace the tooltip text', async () => {
+  await mount(
+    <Tooltip>
+      <Tooltip.Trigger>
+        <View testID="control" />
+      </Tooltip.Trigger>
+      <Tooltip.Content>Print report</Tooltip.Content>
+      <Tooltip.Arrow />
+      <Tooltip.Close />
+    </Tooltip>
+  )
+  expect(target().accessibilityHint).toBe('Print report')
+})

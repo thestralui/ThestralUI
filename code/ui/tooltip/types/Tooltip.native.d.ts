@@ -7,6 +7,7 @@ type Parts = {
     testID?: string;
 };
 declare function Content(_props: Parts): null;
+declare function Decoration(): null;
 declare function Trigger({ scope, children, 'aria-label': label, testID }: Parts): import("react").JSX.Element;
 declare function Root(props: TooltipProps & {
     contentProps?: object;
@@ -18,8 +19,8 @@ export declare const Tooltip: import("@thestralui/helpers").Combined<typeof Root
     Anchor: typeof TooltipGroup;
     Trigger: typeof Trigger;
     Content: typeof Content;
-    Arrow: typeof Content;
-    Close: typeof Content;
+    Arrow: typeof Decoration;
+    Close: typeof Decoration;
 }>;
 export {};
 //# sourceMappingURL=Tooltip.native.d.ts.map
