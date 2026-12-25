@@ -329,38 +329,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "25bb70684aacedbc7f3d330b5add7b54058694fd6cfb75166cc988fd8d0f1d36",
-      "path": "code/core/theme/src/_mutateTheme.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared runtime maintains browser stylesheets and computed CSS on the web path. Isolate stylesheet access while retaining theme injection and class resolution. Site: native DOM access: document.createElement",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "345134a94821d26aa9e00c422d32eff8e7511378a70cf8f5bdd258919a779e70",
-      "path": "code/core/theme/src/_mutateTheme.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared runtime maintains browser stylesheets and computed CSS on the web path. Isolate stylesheet access while retaining theme injection and class resolution. Site: native DOM access: document.querySelector",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "34960d89c6723b8c6cfc3f0400d213d13d5cf10391c00d1986e2dd7b42690282",
-      "path": "code/core/theme/src/_mutateTheme.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared runtime maintains browser stylesheets and computed CSS on the web path. Isolate stylesheet access while retaining theme injection and class resolution. Site: native DOM access: document.createTextNode",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d7df19d64d51f9549cffac21e1fe9bf8f6680e764c09d4737864eca9b4bdb4c8",
-      "path": "code/core/theme/src/_mutateTheme.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared runtime maintains browser stylesheets and computed CSS on the web path. Isolate stylesheet access while retaining theme injection and class resolution. Site: native DOM access: document.head",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "c54c140f76680a50d69b483cc1f9a7e14a3e029a19fb2b8f1bf54157a012f6e4",
       "path": "code/test-app/src/usecases/Benchmark.tsx",
       "rule": "S-11",
@@ -905,99 +873,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "924cdbbe34558d8a188fdf03beed157056d309f284d5975c4e38e942c43f1c46",
-      "path": "code/core/font/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/font entry reaches document in code/core/font/src/index.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "51efeb4e6373c4f9d566d267022762acc3cd5b0001667748baea1a71b10baaad",
-      "path": "code/core/helpers-icon/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/helpers-icon entry reaches useTheme in code/core/helpers-icon/src/themed.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "77592f27e1ba1b00bd5a29f7bd647d2cec14ecec9b763b7f60daa659fc2f477e",
-      "path": "code/core/helpers-thestralui/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/helpers-thestralui entry reaches useTheme in code/core/helpers-thestralui/src/useCurrentColor.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a0d3da07fbdc61ab26ffad3274f0325734925e686db828b2d3f6376f2772a0b5",
-      "path": "code/core/native/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/native entry reaches onPressAction in code/core/native/src/expoUIMenuAdapter.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4e812c70fb87a93d3278c94b527d7f0f89b04d2d7e26d3c72891afbc80331103",
-      "path": "code/core/native/src/setup-expo-ui-menu.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/native/setup-expo-ui-menu entry reaches onPressAction in code/core/native/src/expoUIMenuAdapter.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "2f451060f253fc403ee50584f0ddba42f483bb76e8018088bc40daa8ed03ecfe",
       "path": "code/core/react-native-web-internals/src/index.tsx",
       "rule": "S-17",
       "owner": "thestral-ui",
       "reason": "The public @thestralui/react-native-web-internals entry reaches useRef in code/core/react-native-use-pressable/src/index.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3a7b55a27066ff04f580f3086415994abab37d9412bda2466dc8bbf1a72327d9",
-      "path": "code/core/theme/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/theme entry reaches document in code/core/theme/src/_mutateTheme.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9e007db60074e9c316956305c222ee0c0eadbcf91282349ca0e19b9bdd79f4c1",
-      "path": "code/ui/portal/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/portal entry reaches createContext in code/ui/portal/src/GorhomPortal.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4a549737fa436792da65bb750cac6e0b5cb8411f969acfe35374d440a8205448",
-      "path": "code/ui/thestralui/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public thestralui/web entry reaches useRef in code/core/use-debounce/src/index.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7a62c612e325824c7be9fdc5aebd82b9bc3ef77ef2cdc6aa67f05dd35eeb65b8",
-      "path": "code/ui/thestralui/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public thestralui entry reaches useRef in code/core/use-debounce/src/index.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2b9fb573a845193b704a9a98a08f8ccc30551159e49ff6df8236884c1bcdf303",
-      "path": "code/ui/thestralui/src/unstyled.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public thestralui/unstyled entry reaches useRef in code/core/use-debounce/src/index.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b0034447cbdbb50e738c5414a23cf2f783e3305f26a9762863f8e76f456b66cb",
-      "path": "code/ui/ui/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/ui entry reaches useRef in code/core/use-debounce/src/index.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
       "expires": "2027-03-01"
     }
   ]

@@ -8,7 +8,8 @@ import {
   simpleHash,
   updateConfig,
 } from '@thestralui/web'
-import { getThemeCSSRules, getStyleNonce } from '@thestralui/web/internal-runtime'
+import { updateStyle } from './updateStyle'
+import { getThemeCSSRules } from '@thestralui/web/internal-runtime'
 
 type MutateThemeOptions = {
   mutationType: 'replace' | 'update' | 'add'
@@ -168,16 +169,4 @@ function insertThemeCSS(themes: Record<string, PartialTheme>, batch: Batch = fal
   }
 
   return cssRules
-}
-
-function updateStyle(id: string, rules: string[]) {
-  const existing = document.querySelector(`#${id}`)
-  const style = document.createElement('style')
-  style.id = id
-  if (getStyleNonce()) style.nonce = getStyleNonce()
-  style.appendChild(document.createTextNode(rules.join('\n')))
-  document.head.appendChild(style)
-  if (existing) {
-    existing.parentElement?.removeChild(existing)
-  }
 }
