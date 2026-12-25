@@ -159,7 +159,9 @@ export type GroupItemProps = {
   forcePlacement?: 'first' | 'center' | 'last'
 }
 
-function GroupItem(props: ScopedProps<GroupItemProps & Record<string, any>>) {
+function GroupItem(
+  props: ScopedProps<GroupItemProps & Record<string, any>>
+): React.ReactNode {
   const { __scopeGroup, children, forcePlacement, ...forwardedProps } = props
   const context = useGroupContext('GroupItem', __scopeGroup)
   const treeIndex = useIndex()
