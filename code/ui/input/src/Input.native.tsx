@@ -29,18 +29,27 @@ type ClipboardHandler = `on${'Copy' | 'Cut' | 'Paste'}${'' | 'Capture'}`
 
 export type InputExtraProps = Omit<
   SharedInputExtraProps,
-  ClipboardHandler | 'inlist' | 'onChange' | 'onInput' | 'onKeyDown'
-> & {
-  children?: React.ReactNode
-  onChange?: (event: { target: { value: string }; type: 'change' }) => void
-  onInput?: (event: { target: { value: string }; type: 'input' }) => void
-  onKeyDown?: (event: {
-    key: string
-    type: 'keydown'
-    readonly defaultPrevented: boolean
-    preventDefault(): void
-  }) => void
-}
+  | ClipboardHandler
+  | 'inlist'
+  | 'onChange'
+  | 'onInput'
+  | 'onKeyDown'
+  | 'onScroll'
+  | 'onKeyPress'
+  | 'onFocus'
+  | 'onBlur'
+> &
+  Pick<RNTextInputProps, 'onScroll' | 'onKeyPress' | 'onFocus' | 'onBlur'> & {
+    children?: React.ReactNode
+    onChange?: (event: { target: { value: string }; type: 'change' }) => void
+    onInput?: (event: { target: { value: string }; type: 'input' }) => void
+    onKeyDown?: (event: {
+      key: string
+      type: 'keydown'
+      readonly defaultPrevented: boolean
+      preventDefault(): void
+    }) => void
+  }
 
 const Field = nativeControlView('Input')
 

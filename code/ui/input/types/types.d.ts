@@ -11,7 +11,7 @@ import type { InputNativeProps } from './InputNativeProps.js';
 type HTMLInputProps = React.InputHTMLAttributes<HTMLInputElement>;
 type InputTextStyleProps = Pick<TextStyle, 'color' | 'fontFamily' | 'fontSize' | 'fontStyle' | 'fontWeight' | 'letterSpacing' | 'textAlign' | 'textTransform'>;
 type OverlappingNativeProps = 'autoCorrect' | 'autoCapitalize' | 'spellCheck';
-export type InputExtraProps = Omit<HTMLInputProps, 'size' | 'color' | 'style' | 'children' | 'className' | keyof InputTextStyleProps | OverlappingNativeProps> & Partial<InputTextStyleProps> & Omit<InputNativeProps, OverlappingNativeProps> & {
+export type InputExtraProps = Omit<HTMLInputProps, 'size' | 'color' | 'style' | 'children' | 'className' | keyof InputTextStyleProps | OverlappingNativeProps> & Partial<InputTextStyleProps> & Omit<InputNativeProps, OverlappingNativeProps | 'onScroll' | 'onKeyPress'> & {
     /**
      * Controls automatic spelling correction.
      *

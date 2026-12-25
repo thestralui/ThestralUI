@@ -62,3 +62,10 @@ test('a multiline editor resolves flat geometry and line height', async () => {
   const input = await editor({ rows: 4, width: 120, lineHeight: '20px' })
   expect(flat(input)).toMatchObject({ width: 120, height: 80 })
 })
+
+test('native onLayout reaches the application', async () => {
+  const onLayout = vi.fn()
+  const props = await editor({ onLayout })
+  props.onLayout({ nativeEvent: { layout: { width: 40, height: 20, x: 0, y: 0 } } })
+  expect(onLayout).toHaveBeenCalledOnce()
+})

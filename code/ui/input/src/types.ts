@@ -40,7 +40,7 @@ export type InputExtraProps = Omit<
   | OverlappingNativeProps
 > &
   Partial<InputTextStyleProps> &
-  Omit<InputNativeProps, OverlappingNativeProps> & {
+  Omit<InputNativeProps, OverlappingNativeProps | 'onScroll' | 'onKeyPress'> & {
     /**
      * Controls automatic spelling correction.
      *
