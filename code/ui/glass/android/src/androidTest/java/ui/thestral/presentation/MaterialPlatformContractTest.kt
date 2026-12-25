@@ -8,6 +8,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.webkit.RenderProcessGoneDetail
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.allViews
 import androidx.fragment.app.FragmentActivity
 import androidx.test.core.app.ActivityScenario
@@ -243,6 +244,46 @@ class MaterialPlatformContractTest {
         assertEquals(child.scaleX, child.scaleY, 0.0f)
         assertTrue(input.naturalWidth > width)
       }
+    }
+  }
+
+  @Test fun independentRadioReadsItsExternalCaptionInTheActiveWindow() {
+    val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+    ActivityScenario.launch(Activity::class.java).use { scene ->
+      scene.onActivity { activity ->
+        val host = app(activity)
+        val react = requireNotNull(host.reactContext) as ReactApplicationContext
+        val context = com.facebook.react.uimanager.ThemedReactContext(react, activity, null, 1)
+        val group = android.widget.LinearLayout(activity).apply {
+          orientation = android.widget.LinearLayout.VERTICAL
+        }
+        group.addView(TextView(activity).apply {
+          text = "Central Station"
+          setTag(com.facebook.react.R.id.view_tag_native_id, "station")
+          importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        })
+        val radio = MaterialInputView(context, host)
+        group.addView(radio, android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+          (56 * activity.resources.displayMetrics.density).toInt())
+        radio.applyConfig(InputConfiguration().apply {
+          kind = "radio"
+          label = "Northbound"
+          labelledBy = "station"
+        })
+        activity.setContentView(group)
+      }
+      // Wait for WindowManager to publish the radio, then inspect the relation
+      // as an accessibility service would, independently of the visible title.
+      fun choice() = automation.rootInActiveWindow?.findAccessibilityNodeInfosByText("Northbound")
+        ?.firstOrNull { it.isCheckable }
+      val deadline = android.os.SystemClock.uptimeMillis() + 5000
+      var node = choice()
+      while (node == null && android.os.SystemClock.uptimeMillis() < deadline) {
+        android.os.SystemClock.sleep(50)
+        node = choice()
+      }
+      val button = requireNotNull(node) { "Radio button missing from the active accessibility window" }
+      assertEquals("Central Station", AccessibilityNodeInfoCompat.wrap(button).labeledByList.single().text.toString())
     }
   }
 
