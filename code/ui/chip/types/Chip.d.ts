@@ -1,4 +1,4 @@
-import { View, type ComponentSize, type GetProps, type ThestralUIElement } from '@thestralui/core';
+import { View, type ComponentSize, type GetProps, type NativeValue, type ThestralUIElement } from '@thestralui/core';
 import * as React from 'react';
 import { english } from './messages/en.js';
 export type ChipProps = Omit<GetProps<typeof View>, 'size' | 'dir'> & {
@@ -13,6 +13,12 @@ export type ChipProps = Omit<GetProps<typeof View>, 'size' | 'dir'> & {
         removeMark?: React.ReactNode;
     };
     removeLabel?: string;
+    /** Use the system filter for a text chip without a separate remove action. */
+    native?: NativeValue<'mobile' | 'ios' | 'android'>;
+    /** Native symbol before the label. Use icon for custom content. */
+    systemImage?: string;
+    /** Show a system disclosure after the label. */
+    disclosure?: boolean;
     icon?: React.ReactNode;
     trailingIcon?: React.ReactNode;
     size?: ComponentSize;

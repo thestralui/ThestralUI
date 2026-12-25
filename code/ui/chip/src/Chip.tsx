@@ -10,12 +10,14 @@ import {
   View,
   type ComponentSize,
   type GetProps,
+  type NativeValue,
   type ThestralUIElement,
 } from '@thestralui/core'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { RovingFocusGroup } from '@thestralui/roving-focus'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import * as React from 'react'
+import { getFilter } from './Filter'
 import { english } from './messages/en'
 import { TagGroupContext } from './TagGroup'
 
@@ -29,6 +31,12 @@ export type ChipProps = Omit<GetProps<typeof View>, 'size' | 'dir'> & {
   /** Localized name formatter and visible mark for the remove action. */
   messages?: Partial<typeof english> & { removeMark?: React.ReactNode }
   removeLabel?: string
+  /** Use the system filter for a text chip without a separate remove action. */
+  native?: NativeValue<'mobile' | 'ios' | 'android'>
+  /** Native symbol before the label. Use icon for custom content. */
+  systemImage?: string
+  /** Show a system disclosure after the label. */
+  disclosure?: boolean
   icon?: React.ReactNode
   trailingIcon?: React.ReactNode
   size?: ComponentSize
@@ -118,6 +126,9 @@ export const Chip = createRefComponent<ThestralUIElement, ChipProps>(
       removeLabel,
       icon,
       trailingIcon,
+      native,
+      systemImage,
+      disclosure,
       size,
       dir,
       theme,
@@ -181,6 +192,40 @@ export const Chip = createRefComponent<ThestralUIElement, ChipProps>(
         ? { type: 'button' as const }
         : { accessible: true, accessibilityRole: 'button' as const }),
     }
+    const press = composeEventHandlers(onPress, () => {
+      if (disabled) return
+      if (group) {
+        group.changeSelection(value!, !selected)
+        onSelectedChange?.(!selected)
+      } else {
+        setLocalSelected((previous) => !previous)
+      }
+    })
+    const Filter = getFilter(native)
+    // A removable tag has two independent targets. It cannot share the one
+    // title, symbol and activation event owned by a platform filter.
+    if (
+      Filter &&
+      !removable &&
+      icon == null &&
+      trailingIcon == null &&
+      typeof children === 'string'
+    ) {
+      return (
+        <Filter
+          {...actionProps}
+          ref={ref}
+          title={children}
+          systemImage={systemImage}
+          disclosure={disclosure}
+          accessibilityLabel={primaryName}
+          accessibilityState={{ ...accessibilityState, disabled, selected }}
+          disabled={disabled}
+          direction={dir}
+          onPress={press as () => void}
+        />
+      )
+    }
     const action = (
       <Action
         ref={ref}
@@ -212,15 +257,7 @@ export const Chip = createRefComponent<ThestralUIElement, ChipProps>(
               accessibilityLabel: primaryName,
               accessibilityState: { ...accessibilityState, disabled, selected },
             })}
-        onPress={composeEventHandlers(onPress, () => {
-          if (disabled) return
-          if (group) {
-            group.changeSelection(value!, !selected)
-            onSelectedChange?.(!selected)
-          } else {
-            setLocalSelected((previous) => !previous)
-          }
-        })}
+        onPress={press}
       >
         <ChipContent icon={icon} trailingIcon={trailingIcon}>
           <Label fontSize={sizing?.fontSize} lineHeight={sizing?.lineHeight}>
