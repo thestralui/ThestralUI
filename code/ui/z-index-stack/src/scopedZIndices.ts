@@ -11,7 +11,11 @@ type Registry = Record<number, Layer>
 export const ZIndicesByContext: Registry = {}
 export const ZIndexRegistryContext = createContext(ZIndicesByContext)
 
-export function registerScopedZIndex(registry: Registry, depth: number) {
+export function registerScopedZIndex(
+  registry: Registry,
+  depth: number,
+  onAllocate: (slot: number) => void
+) {
   const layer = (registry[depth] ??= { ranks: new Map(), highest: -Infinity })
   const id = Symbol()
   const base = depth * 5000
@@ -25,6 +29,7 @@ export function registerScopedZIndex(registry: Registry, depth: number) {
     }
   }
   const slot = (layer.highest === -Infinity ? base : layer.highest) + 1
+  onAllocate(slot)
   return {
     slot,
     update(value: number) {

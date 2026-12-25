@@ -60,9 +60,8 @@ function useScopedZIndex(props: StackingProps) {
 
   useLayoutEffect(() => {
     if (!enabled) return
-    const entry = registerScopedZIndex(registry, layer)
+    const entry = registerScopedZIndex(registry, layer, setSlot)
     registration.current = entry
-    setSlot(entry.slot)
     return () => {
       registration.current = null
       entry.remove()
