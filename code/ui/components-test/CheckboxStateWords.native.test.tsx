@@ -43,3 +43,22 @@ test('an explicit accessible checkbox value overrides the default wording', () =
       .accessibilityValue
   ).toBe('Receive daily mail')
 })
+
+test('a checked iOS box has one spoken value and preserves unrelated host state', () => {
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Checkbox
+        native
+        checked
+        accessibilityValue={{ text: 'Cochée' }}
+        accessibilityState={{ selected: true, checked: true, busy: true }}
+      />
+    </ThestralUIProvider>
+  )
+  const host = page.UNSAFE_root.findByType('SystemInputView' as never)
+  expect(host.props.configuration).toMatchObject({
+    value: 'true',
+    accessibilityValue: 'Cochée',
+  })
+  expect(host.props.accessibilityState).toEqual({ busy: true })
+})

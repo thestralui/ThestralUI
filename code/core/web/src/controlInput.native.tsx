@@ -20,6 +20,11 @@ type HostProps = Pick<
   'style' | 'onLayout' | 'testID' | 'ref' | 'pointerEvents'
 > & {
   configuration: object
+  onInputSlide?: (
+    event: GestureResponderEvent & {
+      nativeEvent: { phase: 'start' | 'move' | 'end'; position: number; slideID: string }
+    }
+  ) => void
   onInputSize: (event: { nativeEvent: { height: number; width?: number } }) => void
   onInputChange: (
     event: GestureResponderEvent & {
@@ -69,6 +74,7 @@ export function ControlInput({
   hostProps,
   pointerEvents,
   onChange: listener,
+  onSlide,
   onPress,
   ...props
 }: InputProps): ReactElement | null {
@@ -179,6 +185,7 @@ export function ControlInput({
     kind,
     revision,
     stepContext: token,
+    ...(slider && onSlide && { slideID: instance + ':' + field }),
     ...(sliderID && { sliderID, sliderEventCount }),
     ...(picker && { presentation: android ? 'dropdown' : 'menu' }),
     value: android || checkbox ? String(value) : value,
@@ -236,6 +243,21 @@ export function ControlInput({
       pointerEvents={pointerEvents}
       configuration={configuration}
       style={layoutProps ? [frame, layout, style] : [frame, style]}
+      onInputSlide={
+        slider && onSlide
+          ? (event) => {
+              const { slideID, phase, position } = event.nativeEvent
+              if (
+                disabled ||
+                current.current?.field !== field ||
+                slideID !== configuration.slideID ||
+                !Number.isFinite(position)
+              )
+                return
+              onSlide(event, phase, position)
+            }
+          : undefined
+      }
       onInputSize={({ nativeEvent: { width, height } }) => {
         if (height > 0)
           setSize((prev) =>

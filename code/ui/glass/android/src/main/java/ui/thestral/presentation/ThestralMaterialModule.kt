@@ -389,7 +389,7 @@ class ThestralMaterialModule : Module() {
 
     View(MaterialInputView::class) {
       Name("MaterialInputView")
-      Events("onInputChange", "onInputSize")
+      Events("onInputChange", "onInputSize", "onInputSlide")
       Prop("configuration") { view: MaterialInputView, configuration: InputConfiguration ->
         view.applyConfig(configuration)
       }

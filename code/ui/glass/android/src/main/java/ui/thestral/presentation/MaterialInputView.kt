@@ -265,6 +265,20 @@ internal class MaterialSegmentScroll(context: Context, val group: MaterialButton
 
 internal class MaterialRangeSlider(context: Context, emit: MaterialRangeSlider.(String) -> Unit) :
   Slider(context) {
+  var onSlide: ((String, Double) -> Unit)? = null
+  private var contact: Double? = null
+  private fun track(phase: String) {
+    val position = value
+    val amount = range.amount(position)
+    if (phase == "end") {
+      val previous = contact ?: return
+      contact = null
+      onSlide?.invoke(phase, if (cancelling) previous else amount)
+    } else if (phase == "start" || contact != null) {
+      contact = amount
+      onSlide?.invoke(phase, amount)
+    }
+  }
   private lateinit var range: MaterialInputRange
   private var reader: MaterialSliderAccessibility? = null
   private var reading: String? = null
@@ -290,9 +304,16 @@ internal class MaterialRangeSlider(context: Context, emit: MaterialRangeSlider.(
   init {
     // Material rounds a virtual thumb's normalized position to two decimals
     // before formatting it. Read the single live thumb for labels and speech.
+    addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
+      override fun onStartTrackingTouch(slider: Slider) = track("start")
+      override fun onStopTrackingTouch(slider: Slider) = track("end")
+    })
     setLabelFormatter { materialNumberText(range.amount(value)) }
     addOnChangeListener { _, position, fromUser ->
-      if (fromUser && isEnabled && !cancelling) emit(range.amount(position).toString())
+      if (fromUser && isEnabled && !cancelling) {
+        track("move")
+        emit(range.amount(position).toString())
+      }
     }
   }
 
@@ -466,6 +487,10 @@ internal class MaterialWheel(base: Context, role: MaterialTypography?, labels: A
 class InputConfiguration : Record {
   @Field var placeholder: String? = null
   @Field var labelledBy: String? = null
+  @Field var slideID: String? = null
+  @Field var radioGroupID: String? = null
+  @Field var radioIndex = -1
+  @Field var radioCount = 0
   @Field var typography: MaterialTypography? = null
   @Field var titleTypography: MaterialTypography? = null
   @Field var kind = ""
@@ -505,6 +530,8 @@ private class InputIdentifierDelegate(
   var revealOnFocus: Boolean,
   var labelledBy: String?
 ) : AccessibilityDelegateCompat(original) {
+  var choiceIndex = -1
+  var choiceCount = 0
   override fun sendAccessibilityEvent(host: View, eventType: Int) {
     super.sendAccessibilityEvent(host, eventType)
     if (revealOnFocus && eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
@@ -535,7 +562,13 @@ private class InputIdentifierDelegate(
     // A group can change its checked child before the next layout or
     // controlled render. Keep the reader's selection on that same child.
     if (host is MaterialButton && host.parent is MaterialButtonToggleGroup) info.isSelected = host.isChecked
-    if (host is MaterialRadioButton && host.parent is RadioGroup) info.isSelected = host.isChecked
+    if (host is MaterialRadioButton) {
+      if (host.parent is RadioGroup || choiceCount > 0) info.isSelected = host.isChecked
+      if (choiceIndex in 0 until choiceCount) {
+        info.setCollectionItemInfo(AccessibilityNodeInfoCompat.CollectionItemInfoCompat.obtain(
+          choiceIndex, 1, 0, 1, false, host.isChecked))
+      }
+    }
     identifier?.let { info.viewIdResourceName = it }
     labelledBy?.let { id ->
       com.facebook.react.uimanager.util.ReactFindViewUtil.findView(host.rootView, id)?.let { info.setLabeledBy(it) }
@@ -578,6 +611,7 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     touches.dispatchControl(this, event) { super.dispatchTouchEvent(it) }
 
   private val onInputChange by EventDispatcher<Map<String, String>>()
+  private val onInputSlide by EventDispatcher<Map<String, Any>>()
   private val onInputSize by EventDispatcher<Map<String, Double>>()
   private lateinit var config: InputConfiguration
   private lateinit var themed: Context
@@ -604,8 +638,9 @@ class MaterialInputView(context: Context, appContext: AppContext) :
 
   fun applyConfig(next: InputConfiguration) {
     val previous = if (::config.isInitialized) config else null
-    val rebuild = previous == null || previous.kind != next.kind || previous.dark != next.dark ||
-      previous.presentation != next.presentation || previous.testID != next.testID ||
+    val rebuild = previous == null || previous.kind != next.kind ||
+      (next.kind != "toggle" && (previous.dark != next.dark || previous.testID != next.testID)) ||
+      previous.presentation != next.presentation ||
       previous.orientation != next.orientation || previous.allowDeselect != next.allowDeselect ||
       previous.fullWidth != next.fullWidth || previous.inlineIndicator != next.inlineIndicator ||
       (next.presentation == "inline" && previous.androidInlineColumns != next.androidInlineColumns) ||
@@ -642,6 +677,16 @@ class MaterialInputView(context: Context, appContext: AppContext) :
           }
           if (it is MaterialSwitch || it is MaterialCheckBox) addView(it, LayoutParams(wrap, wrap).apply { gravity = Gravity.CENTER_HORIZONTAL })
           else addView(it, LayoutParams(fill, wrap))
+        }
+      }
+      if (!rebuild && control is MaterialSwitch && previous?.dark != next.dark) {
+        themed = (appContext.currentActivity ?: context).materialTheme(next.dark)
+        val palette = MaterialSwitch(themed)
+        (control as MaterialSwitch).apply {
+          thumbTintList = palette.thumbTintList
+          trackTintList = palette.trackTintList
+          thumbIconTintList = palette.thumbIconTintList
+          trackDecorationTintList = palette.trackDecorationTintList
         }
       }
       updateControl()
@@ -692,6 +737,11 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     var owner = source
     while (owner !== control) owner = owner.parent as? View ?: return false
     return owner.parent === this
+  }
+
+  private fun slide(source: View, phase: String, position: Double) {
+    val id = config.slideID ?: return
+    if (ownsAction(source)) onInputSlide(mapOf("slideID" to id, "phase" to phase, "position" to position))
   }
 
   private fun makeControl(): View = when (config.kind) {
@@ -752,9 +802,12 @@ class MaterialInputView(context: Context, appContext: AppContext) :
       setOnCheckedChangeListener { toggle, checked -> if (ownsAction(toggle)) emit(checked.toString()) }
     }
     "slider" -> MaterialRangeSlider(themed) { if (ownsAction(this)) emit(it) }.apply {
+      onSlide = { phase, position -> slide(this, phase, position) }
       if (config.orientation == "vertical") setOrientation(LinearLayout.VERTICAL)
     }
-    "range" -> MaterialMultiThumbSlider(themed) { if (ownsAction(this)) emit(it) }
+    "range" -> MaterialMultiThumbSlider(themed) { if (ownsAction(this)) emit(it) }.apply {
+      onSlide = { phase, position -> slide(this, phase, position) }
+    }
     "stepper" -> LinearLayout(themed).apply {
       gravity = Gravity.CENTER_VERTICAL or Gravity.START
       isBaselineAligned = false
@@ -779,6 +832,29 @@ class MaterialInputView(context: Context, appContext: AppContext) :
   }
 
   private fun minimum() = config.min ?: 0.0
+  private class RadioCollection(original: View.AccessibilityDelegate, var count: Int) :
+    AccessibilityDelegateCompat(original) {
+    override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+      super.onInitializeAccessibilityNodeInfo(host, info)
+      info.setCollectionInfo(AccessibilityNodeInfoCompat.CollectionInfoCompat.obtain(
+        count, 1, false, AccessibilityNodeInfoCompat.CollectionInfoCompat.SELECTION_MODE_SINGLE))
+    }
+  }
+
+  private fun updateRadioGroup() {
+    val id = config.radioGroupID ?: return
+    if (config.radioCount < 1) return
+    val group = com.facebook.react.uimanager.util.ReactFindViewUtil.findView(rootView, id) ?: return
+    val existing = ViewCompat.getAccessibilityDelegate(group)
+    if (existing is RadioCollection) existing.count = config.radioCount
+    else {
+      val original = if (Build.VERSION.SDK_INT >= 29) group.accessibilityDelegate else null
+      if (original != null || existing == null) {
+        ViewCompat.setAccessibilityDelegate(group, RadioCollection(original ?: View.AccessibilityDelegate(), config.radioCount))
+      }
+    }
+  }
+
   private fun numericValue() = config.value.toDoubleOrNull() ?: minimum()
   private fun numericRange(step: Double? = config.step) =
     MaterialInputRange(minimum(), config.max ?: 100.0, step)
@@ -818,6 +894,12 @@ class MaterialInputView(context: Context, appContext: AppContext) :
         else -> MaterialCheckBox.STATE_UNCHECKED
       }
       is MaterialRadioButton -> {
+        view.inputIdentifier(config.testID, labelledBy = config.labelledBy)
+        (ViewCompat.getAccessibilityDelegate(view) as? InputIdentifierDelegate)?.apply {
+          choiceIndex = config.radioIndex
+          choiceCount = config.radioCount
+        }
+        updateRadioGroup()
         view.text = config.label
         view.isChecked = config.value == "true"
       }
@@ -905,14 +987,25 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     // ListView measures one row under UNSPECIFIED. Give it the screen as an
     // upper bound so a short inline list wraps and a longer one can scroll.
     val height = if (child is ListView) MeasureSpec.makeMeasureSpec(resources.displayMetrics.heightPixels, MeasureSpec.AT_MOST) else free
-    child.measure(if (child is MaterialSwitch || child is MaterialCheckBox) free else MeasureSpec.makeMeasureSpec(measuredWidth, MeasureSpec.EXACTLY), height)
-    // The track's intrinsic width can differ from the initial React slot.
-    // Report the themed switch's own measurement, including its touch insets.
-    if (child is MaterialSwitch) naturalWidth = child.measuredWidth
+    if (child is MaterialSwitch) {
+      child.measure(free, height)
+      naturalWidth = child.measuredWidth
+      child.measure(MeasureSpec.makeMeasureSpec(measuredWidth, MeasureSpec.AT_MOST), height)
+      // SwitchCompat draws an intrinsic track even under a narrower spec.
+      // Lay it out at that width and scale both pieces about the same centre.
+      val scale = if (naturalWidth > measuredWidth && naturalWidth > 0)
+        measuredWidth.toFloat() / naturalWidth else 1f
+      if (scale < 1f) child.measure(free, height)
+      child.scaleX = scale
+      child.scaleY = scale
+    } else {
+      child.measure(if (child is MaterialCheckBox) free else MeasureSpec.makeMeasureSpec(measuredWidth, MeasureSpec.EXACTLY), height)
+    }
   }
 
   override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
     super.onLayout(changed, l, t, r, b)
+    if (control is MaterialRadioButton) updateRadioGroup()
     val desired = control?.measuredHeight ?: return
     if (desired > 0 && (desired != reportedHeight || naturalWidth != reportedWidth)) {
       reportedHeight = desired

@@ -15,6 +15,10 @@ export type InputProps = {
     accessibilityValue?: string;
     label?: string;
     labelledBy?: string;
+    radioGroupID?: string;
+    radioCount?: number;
+    radioIndex?: number;
+    onSlide?: (event: GestureResponderEvent, phase: 'start' | 'move' | 'end', position: number) => void;
     placeholder?: string;
     testID?: string;
     disabled?: boolean;

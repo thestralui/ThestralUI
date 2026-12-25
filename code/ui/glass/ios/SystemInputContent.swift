@@ -139,9 +139,22 @@ private final class ChoiceWheelValue: UIAccessibilityElement {
   override func accessibilityDecrement() { wheel?.accessibilityDecrement() }
 }
 
+private final class ChoiceCell: UICollectionViewListCell {
+  var caption: (() -> String?)?
+  override var accessibilityLabel: String? {
+    get { caption?() ?? super.accessibilityLabel }
+    set { super.accessibilityLabel = newValue }
+  }
+}
+
 /// Contains the system widget. UIKit owns tracking, accessibility, and any picker it presents.
 final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDelegate,
   UICollectionViewDataSource, UICollectionViewDelegate, UITextFieldDelegate {
+  var slide: (([String: Any]) -> Void)?
+  private var slideID: String?
+  private var radioLabelID: String?
+  private var radioLabel: String?
+  private var radioPosition: String?
   var changed: ((Any) -> Void)?
   var focusChanged: ((String, Bool) -> Void)?
   var selectionChanged: ((String, Int, Int) -> Void)?
@@ -181,7 +194,22 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     let choicesChanged = rebuilt || options != nextOptions
     let oldSelection = selected
     let nextRadio = config["inlineIndicator"] as? String == "radio"
-    let indicatorChanged = radioIndicators != nextRadio
+    let nextLabelID = config["labelledBy"] as? String
+    let nextLabel = config["accessibilityLabel"] as? String
+    let radioIndex = config["radioIndex"] as? Int
+    let radioCount = config["radioCount"] as? Int
+    let nextPosition: String?
+    if let index = radioIndex, let count = radioCount, index >= 0, index < count, count > 1 {
+      nextPosition = "\((index + 1).formatted()) / \(count.formatted())"
+    } else { nextPosition = nil }
+    let indicatorChanged = radioIndicators != nextRadio || nextLabelID != radioLabelID ||
+      nextLabel != radioLabel || nextPosition != radioPosition
+    radioLabelID = nextLabelID
+    radioLabel = nextLabel
+    radioPosition = nextPosition
+    let nextSlideID = config["slideID"] as? String
+    if slideID != nextSlideID { sliderTouchValue = nil }
+    slideID = nextSlideID
     radioIndicators = nextRadio
     let nextTypography = ControlTypography(config["typography"] as? [String: Any])
     let typeChanged = typography != nextTypography
@@ -325,7 +353,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       let checked = selected == "true"
       let symbol = mixed ? "minus.square" : checked ? "checkmark.square.fill" : "square"
       button.setImage(UIImage(systemName: symbol), for: .normal)
-      button.isSelected = checked
+      button.accessibilityTraits.remove(.selected)
       button.accessibilityValue = config["accessibilityValue"] as? String ?? selected
     case let button as UIButton:
       // Reconcile UIKit's optimistic selection even if JS declined the edit.
@@ -653,7 +681,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       list.isScrollEnabled = false
       list.dataSource = self
       list.delegate = self
-      list.register(UICollectionViewListCell.self, forCellWithReuseIdentifier: "choice")
+      list.register(ChoiceCell.self, forCellWithReuseIdentifier: "choice")
       return list
     case "progress": return UIProgressView(progressViewStyle: .default)
     case "checkbox":
@@ -719,7 +747,10 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     case let date as UIDatePicker: emit(date.date.timeIntervalSince1970 * 1000)
     case let slider as UISlider:
       guard !applying, slider.isUserInteractionEnabled else { return }
-      if sliderTouchValue != nil { sliderTouchValue = slider.value }
+      if sliderTouchValue != nil {
+        sliderTouchValue = slider.value
+        reportSlide("move", slider)
+      }
       pendingSliderValue = nil
       if sliderID != nil { sliderEventCount += 1 }
       let fraction = Double(slider.value)
@@ -739,14 +770,25 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     }
   }
 
+  private func reportSlide(_ phase: String, _ slider: UISlider) {
+    guard let slideID, slider.isEnabled else { return }
+    let fraction = Double(slider.value)
+    let position = normalizedSliderRange.map {
+      $0.lowerBound * (1 - fraction) + $0.upperBound * fraction
+    } ?? fraction
+    slide?(["phase": phase, "position": position, "slideID": slideID])
+  }
+
   @objc private func sliderBegan(_ slider: UISlider) {
     guard slider === widget else { return }
     sliderTouchValue = slider.value
+    reportSlide("start", slider)
   }
 
   @objc private func sliderEnded(_ slider: UISlider) {
     guard slider === widget else { return }
     let last = sliderTouchValue
+    if last != nil { reportSlide("end", slider) }
     sliderTouchValue = nil
     if let last, last != slider.value {
       // A release can move the thumb without a final valueChanged action.
@@ -903,7 +945,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { options.count }
 
   func collectionView(_ collectionView: UICollectionView, cellForItemAt path: IndexPath) -> UICollectionViewCell {
-    let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "choice", for: path) as! UICollectionViewListCell
+    let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "choice", for: path) as! ChoiceCell
     let option = options[path.item]
     var content = cell.defaultContentConfiguration()
     if let typography {
@@ -916,12 +958,34 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     if !collectionView.isUserInteractionEnabled || option.disabled { content.textProperties.color = .tertiaryLabel }
     cell.contentConfiguration = content
     cell.accessibilityIdentifier = option.id
+    cell.caption = nil
     cell.accessibilityLabel = option.label
+    cell.accessibilityValue = nil
+    if radioIndicators {
+      cell.caption = { [weak self] in self?.radioCaption() ?? self?.radioLabel }
+      cell.accessibilityValue = radioPosition
+    }
     let chosen = option.value == selected
     cell.accessories = radioIndicators ? [.multiselect(displayed: .always)] : chosen ? [.checkmark()] : []
     cell.accessibilityTraits = chosen ? [.button, .selected] : [.button]
     if !collectionView.isUserInteractionEnabled || option.disabled { cell.accessibilityTraits.insert(.notEnabled) }
     return cell
+  }
+
+  // Fabric keeps nativeId separate from the test identifier. Resolve the
+  // caption against this window, including labels mounted after the cell.
+  private func radioCaption() -> String? {
+    guard let id = radioLabelID, let window else { return nil }
+    func lookup(_ view: UIView) -> String? {
+      if view.responds(to: NSSelectorFromString("nativeId")), view.value(forKey: "nativeId") as? String == id {
+        return view.accessibilityLabel ?? (view as? UILabel)?.text
+      }
+      for child in view.subviews {
+        if let label = lookup(child) { return label }
+      }
+      return nil
+    }
+    return lookup(window)
   }
 
   private func updateListSelection(_ list: UICollectionView, index: Int?) {

@@ -174,6 +174,15 @@ const CheckboxComponent = createStyledHOC(
         : checked
           ? 'checkbox.checked'
           : 'checkbox.unchecked'
+      // UIKit voices the localized checkbox value on its button. Preserve
+      // unrelated host state without repeating the same choice on its parent.
+      const accessibilityState = props.accessibilityState && {
+        ...props.accessibilityState,
+      }
+      if (platform === 'ios' && accessibilityState) {
+        delete accessibilityState.checked
+        delete accessibilityState.selected
+      }
       return (
         <ControlInput
           component="Checkbox"
@@ -181,11 +190,14 @@ const CheckboxComponent = createStyledHOC(
           testID={props.testID}
           onLayout={props.onLayout}
           hostProps={Object.fromEntries(
-            Object.entries({ ...props, 'aria-required': props.required }).filter(
-              ([key]) =>
-                /^(onFocus|onBlur|accessibilityHint|accessibilityState|accessibilityLanguage|accessibilityLabelledBy|aria-required|aria-labelledby|aria-describedby|focusable)$/.test(
-                  key
-                )
+            Object.entries({
+              ...props,
+              accessibilityState,
+              'aria-required': props.required,
+            }).filter(([key]) =>
+              /^(onFocus|onBlur|accessibilityHint|accessibilityState|accessibilityLanguage|accessibilityLabelledBy|aria-required|aria-labelledby|aria-describedby|focusable)$/.test(
+                key
+              )
             )
           )}
           labelledBy={checkboxProps['aria-labelledby']}
