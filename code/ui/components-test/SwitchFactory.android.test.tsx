@@ -1,0 +1,1 @@
+import './SwitchFactory.native.test'

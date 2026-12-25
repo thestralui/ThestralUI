@@ -51,11 +51,17 @@ export function createSwitch(createProps: {
    */
   activeTheme?: ThemeProps['name']
 }) {
-  const Frame = (createProps.Frame ?? SwitchFrame) as typeof SwitchFrame
-  const Thumb = (createProps.Thumb ?? SwitchThumbFrame) as typeof SwitchThumbFrame
-
-  if (Frame.staticConfig) Frame.staticConfig.context = SwitchStyledContext
-  if (Thumb.staticConfig) Thumb.staticConfig.context = SwitchStyledContext
+  const frame = (createProps.Frame ?? SwitchFrame) as typeof SwitchFrame
+  const thumb = (createProps.Thumb ?? SwitchThumbFrame) as typeof SwitchThumbFrame
+  // A custom styled component may also be used outside this switch.
+  const Frame =
+    frame.staticConfig && frame.staticConfig.context !== SwitchStyledContext
+      ? styled(frame, { context: SwitchStyledContext })
+      : frame
+  const Thumb =
+    thumb.staticConfig && thumb.staticConfig.context !== SwitchStyledContext
+      ? styled(thumb, { context: SwitchStyledContext })
+      : thumb
 
   const SwitchThumbComponent = createStyledHOC(
     Thumb.staticConfig ? Thumb : SwitchThumbFrame,
