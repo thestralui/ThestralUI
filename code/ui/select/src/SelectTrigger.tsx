@@ -1,3 +1,4 @@
+import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import {
   createChangeEventDetails,
@@ -35,6 +36,9 @@ export const SelectTrigger = createStyledHOC(
     const context = useSelectContext(scope)
     const itemParentContext = useSelectItemParentContext(scope)
     const labelId = React.useId()
+    const caption = useNativeControlLabel(itemParentContext.id)
+    if (caption && !triggerProps['aria-label'] && !triggerProps.accessibilityLabel)
+      triggerProps.accessibilityLabel = caption
     const [button, setButton] = React.useState<React.ComponentRef<
       typeof SelectTriggerFrame
     > | null>(null)

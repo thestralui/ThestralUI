@@ -9,7 +9,7 @@ import { Form } from '@thestralui/form'
 import { RadioGroup } from '@thestralui/radio-group'
 import { Select } from '@thestralui/select'
 import { Slider } from '@thestralui/slider'
-import { useContext, type ReactNode } from 'react'
+import { useContext, useLayoutEffect, type ReactNode } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -34,7 +34,10 @@ afterEach(async () => {
 test('the drawn checkbox exposes its disabled state to descendants and assistive technology', async () => {
   let disabled: boolean | undefined
   function Indicator() {
-    disabled = useContext(CheckboxContext).disabled
+    const context = useContext(CheckboxContext)
+    useLayoutEffect(() => {
+      disabled = context.disabled
+    }, [context])
     return null
   }
   const root = await render(
@@ -75,7 +78,9 @@ test('a disabled headless switch never changes through a custom press target', a
   let press: (() => void) | undefined
   function CustomSwitch() {
     const { switchProps } = useSwitch({ disabled: true }, [false, change], null)
-    press = () => switchProps.onPress?.({} as never)
+    useLayoutEffect(() => {
+      press = () => switchProps.onPress?.({} as never)
+    }, [switchProps])
     return null
   }
   await render(<CustomSwitch />)

@@ -1,3 +1,4 @@
+import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb } from '@thestralui/constants'
 import type { GestureReponderEvent } from '@thestralui/web'
@@ -61,6 +62,7 @@ export function useCheckbox<R, P extends CheckboxBehaviorProps>(
   const isFormControl = isWeb ? (button ? Boolean(button.closest('form')) : true) : false
 
   const labelId = useLabelContext(button)
+  const caption = useNativeControlLabel(props.id)
   const labelledBy = ariaLabelledby || labelId
 
   const parentKeyDown = (props as React.HTMLProps<HTMLButtonElement>).onKeyDown
@@ -86,7 +88,7 @@ export function useCheckbox<R, P extends CheckboxBehaviorProps>(
           if (!hasConsumerStoppedPropagationRef.current) event.stopPropagation()
         }
       }),
-    [isFormControl]
+    [isFormControl, props.onPress, setChecked]
   )
 
   return {
@@ -106,6 +108,7 @@ export function useCheckbox<R, P extends CheckboxBehaviorProps>(
     checkboxRef: composedRefs,
     checkboxProps: {
       ...(!isWeb && { accessible: true, disabled, 'aria-disabled': disabled }),
+      ...(caption && { accessibilityLabel: caption }),
       role: 'checkbox',
       'aria-labelledby': labelledBy,
       'aria-checked': isIndeterminate(checked) ? 'mixed' : checked,

@@ -59,6 +59,7 @@ export interface SliderProps extends Omit<SliderHorizontalProps, keyof SliderOri
     onValueChange?(value: number[]): void;
 }
 export type SliderContextValue = {
+    label?: string;
     size?: string | number | boolean | null;
     disabled?: boolean;
     min: number;

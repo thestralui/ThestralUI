@@ -1,3 +1,4 @@
+import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb } from '@thestralui/constants'
 import { registerFocusable } from '@thestralui/focusable'
@@ -132,8 +133,9 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
   const checked = groupValue === value
 
   const labelId = useLabelContext(button)
+  const caption = useNativeControlLabel(id)
   const labelProps = {
-    'aria-label': params['aria-label'],
+    'aria-label': params['aria-label'] ?? caption,
     'aria-labelledby': ariaLabelledby || labelId,
   }
 

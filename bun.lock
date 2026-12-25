@@ -3392,6 +3392,7 @@
         "@thestralui/use-controllable-state": "workspace:*",
         "@thestralui/use-debounce": "workspace:*",
         "@thestralui/use-event": "workspace:*",
+        "@thestralui/web": "workspace:*",
         "@thestralui/z-index-stack": "workspace:*",
       },
       "devDependencies": {
@@ -3597,6 +3598,7 @@
         "@thestralui/label": "workspace:*",
         "@thestralui/react-native-types": "workspace:*",
         "@thestralui/use-previous": "workspace:*",
+        "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",

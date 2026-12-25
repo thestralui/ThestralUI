@@ -16,6 +16,7 @@ export type SwitchState = boolean;
 export declare function useSwitch<View extends ViewInstance | HTMLButtonElement, P extends SwitchProps>(props: P, [checked, setChecked]: [SwitchState, React.Dispatch<React.SetStateAction<SwitchState>>], ref: React.Ref<View>): {
     switchProps: {
         role: import("@thestralui/react-native-types").Role;
+        accessibilityLabel: string | undefined;
         'aria-checked': boolean;
         'aria-disabled': boolean;
         onPress(): void;
@@ -24,6 +25,7 @@ export declare function useSwitch<View extends ViewInstance | HTMLButtonElement,
     bubbleInput: null;
 } | {
     switchProps: {
+        accessibilityLabel?: undefined;
         'aria-disabled'?: undefined;
         role: "switch";
         'aria-checked': boolean;

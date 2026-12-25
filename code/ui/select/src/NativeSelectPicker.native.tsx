@@ -1,3 +1,4 @@
+import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { isIos } from '@thestralui/constants'
 import { ControlInput, Text, useConfiguration, useMessages, View } from '@thestralui/core'
 import { controlHost } from '@thestralui/native'
@@ -59,6 +60,7 @@ export function NativeSelectPicker({
   dir,
 }: NativeSelectPickerProps) {
   const messages = useMessages()
+  const caption = useNativeControlLabel(id)
   const options: Choice[] = []
   let selectedTitle: string | undefined
   let label: string | undefined
@@ -118,6 +120,7 @@ export function NativeSelectPicker({
     })
   }
   read(children)
+  label ??= caption
   if (process.env.NODE_ENV !== 'production') {
     if (!options.length)
       console.warn(

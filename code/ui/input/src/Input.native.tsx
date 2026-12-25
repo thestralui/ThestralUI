@@ -1,3 +1,4 @@
+import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { guardDrawnControl, isAndroid } from '@thestralui/core'
 import React from 'react'
 import { nativeControlView } from '@thestralui/native'
@@ -160,6 +161,7 @@ export const Input = createStyledHOC(
 
     const type = inputType?.toLowerCase()
     const hidden = type === 'hidden'
+    const caption = useNativeControlLabel(hidden ? undefined : id)
     const readOnly = readOnlyProp || editable === false
     // The platform and multiline hosts can replace one another. Keep the
     // draft with the logical editor, outside either host's lifetime.
@@ -311,6 +313,8 @@ export const Input = createStyledHOC(
     const finalProps: any = {
       ...rest,
       defaultValue: draft.text ?? rest.defaultValue,
+      accessibilityLabel:
+        rest.accessibilityLabel ?? rest['aria-label'] ?? label ?? caption,
       id,
       disabled,
       editable: !disabled && !readOnly,

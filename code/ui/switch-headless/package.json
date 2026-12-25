@@ -38,7 +38,8 @@
     "@thestralui/helpers": "workspace:*",
     "@thestralui/label": "workspace:*",
     "@thestralui/react-native-types": "workspace:*",
-    "@thestralui/use-previous": "workspace:*"
+    "@thestralui/use-previous": "workspace:*",
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

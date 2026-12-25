@@ -5,6 +5,7 @@ import { focusFocusable } from '@thestralui/focusable'
 import { SizableText } from '@thestralui/text'
 import type { GetProps } from '@thestralui/web'
 import { createStyledHOC as styledHOC, styled } from '@thestralui/web'
+import { registerNativeControlLabel } from '@thestralui/web/internal-runtime'
 import * as React from 'react'
 
 const NAME = 'Label'
@@ -44,6 +45,21 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
   const composedRefs = useComposedRefs(outerRef, ref)
   const backupId = React.useId()
   const id = idProp ?? backupId
+  const [rendered, setRendered] = React.useState<{
+    children: React.ReactNode
+    text: string
+  }>()
+  const caption =
+    props['aria-label'] ??
+    props.accessibilityLabel ??
+    (typeof props.children === 'string' || typeof props.children === 'number'
+      ? String(props.children)
+      : rendered?.children === props.children
+        ? rendered?.text
+        : undefined)
+  useIsomorphicLayoutEffect(() => {
+    if (!isWeb && htmlFor && caption) return registerNativeControlLabel(htmlFor, caption)
+  }, [htmlFor, caption])
 
   useIsomorphicLayoutEffect(() => {
     if (!isWeb || !htmlFor) return
@@ -94,6 +110,23 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
         // @ts-ignore
         htmlFor={htmlFor}
         {...labelProps}
+        {...(!isWeb &&
+          htmlFor &&
+          typeof props.children !== 'string' &&
+          typeof props.children !== 'number' && {
+            onTextLayout: (event) => {
+              const text = event.nativeEvent.lines
+                .map((line) => line.text)
+                .join('')
+                .trim()
+              setRendered((previous) =>
+                previous && previous.children === props.children && previous.text === text
+                  ? previous
+                  : { children: props.children, text }
+              )
+              props.onTextLayout?.(event)
+            },
+          })}
         ref={composedRefs as any}
         onMouseDown={(event) => {
           props.onMouseDown?.(event)

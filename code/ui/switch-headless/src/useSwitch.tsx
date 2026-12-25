@@ -3,6 +3,7 @@ import { isWeb } from '@thestralui/constants'
 import { composeEventHandlers } from '@thestralui/helpers'
 import { useLabelContext } from '@thestralui/label'
 import { usePrevious } from '@thestralui/use-previous'
+import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import * as React from 'react'
 import type {
   GestureResponderEvent,
@@ -89,6 +90,8 @@ export function useSwitch<
   [checked, setChecked]: [SwitchState, React.Dispatch<React.SetStateAction<SwitchState>>],
   ref: React.Ref<View>
 ) {
+  const [bubbles, setBubbles] = React.useState(true)
+  const caption = useNativeControlLabel(props.id)
   const disabled =
     props.disabled ||
     props.accessibilityState?.disabled ||
@@ -97,6 +100,7 @@ export function useSwitch<
     return {
       switchProps: {
         role: props.role ?? 'switch',
+        accessibilityLabel: props['aria-label'] ?? props.accessibilityLabel ?? caption,
         'aria-checked': checked,
         'aria-disabled': disabled,
         onPress() {
@@ -109,8 +113,6 @@ export function useSwitch<
     }
   } else {
     const { name, value, required } = props
-    const hasConsumerStoppedPropagationRef = React.useRef(false)
-
     const [button, setButton] = React.useState<HTMLButtonElement | null>(null)
     const composedRefs = useComposedRefs<View>(ref, setButton as any)
     // We set this to true by default so that events bubble to forms without JS (SSR)
@@ -141,11 +143,12 @@ export function useSwitch<
           : composeEventHandlers(props.onPress, (event: GestureResponderEvent) => {
               setChecked((prevChecked) => !prevChecked)
               if (isWeb && isFormControl) {
-                hasConsumerStoppedPropagationRef.current = event.isPropagationStopped()
+                const stopped = event.isPropagationStopped()
+                setBubbles(!stopped)
                 // if switch is in a form, stop propagation from the button so that we only propagate
                 // one click event (from the input). We propagate changes from an input so that native
                 // form validation works and form events reflect switch updates.
-                if (!hasConsumerStoppedPropagationRef.current) event.stopPropagation()
+                if (!stopped) event.stopPropagation()
               }
             }),
       } satisfies SwitchBaseProps,
@@ -157,7 +160,7 @@ export function useSwitch<
         isWeb && isFormControl ? (
           <BubbleInput
             control={button}
-            bubbles={!hasConsumerStoppedPropagationRef.current}
+            bubbles={bubbles}
             name={name}
             value={value}
             checked={checked}

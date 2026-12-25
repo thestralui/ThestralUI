@@ -32,6 +32,7 @@ export declare function useCheckbox<R, P extends CheckboxBehaviorProps>(props: P
         accessible?: true | undefined;
         disabled?: boolean | undefined;
         'aria-disabled'?: boolean | undefined;
+        accessibilityLabel?: string | undefined;
         role: "checkbox";
         'aria-labelledby': string | undefined;
         'aria-checked': "mixed" | boolean;

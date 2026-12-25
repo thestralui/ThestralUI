@@ -56,4 +56,5 @@ export type FrontendHTMLTag = TagName;
  */
 export declare function createFrontendHTML(frontend: StyleFrontend): Record<FrontendHTMLTag, FrontendComponent>;
 export { androidMediaSize } from './helpers/androidMediaSize.js';
+export { registerNativeControlLabel, useNativeControlLabel, } from './helpers/nativeControlLabels.js';
 //# sourceMappingURL=internal-runtime.d.ts.map

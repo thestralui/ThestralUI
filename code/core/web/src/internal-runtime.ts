@@ -177,3 +177,8 @@ export function createFrontendHTML(
 }
 
 export { androidMediaSize } from './helpers/androidMediaSize'
+
+export {
+  registerNativeControlLabel,
+  useNativeControlLabel,
+} from './helpers/nativeControlLabels'

@@ -170,7 +170,7 @@ const CheckboxComponent = createStyledHOC(
           ref={checkboxRef}
           testID={props.testID}
           onLayout={props.onLayout}
-          label={props['aria-label'] ?? props.accessibilityLabel}
+          label={props['aria-label'] ?? checkboxProps.accessibilityLabel}
           disabled={props.disabled}
           value={isIndeterminate(checked) ? 'mixed' : checked === true}
           onPress={props.onPress}

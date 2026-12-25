@@ -588,7 +588,12 @@ const SliderThumb = createStyledHOC(
         ? formatter.format(valueStyle === 'percent' ? percent / 100 : value)
         : thumbProps['aria-valuetext']
     const messages = useMessages()
-    const label = getLabel(index, context.values.length, messages)
+    const endpoint = getLabel(index, context.values.length, messages)
+    const label = context.label
+      ? endpoint
+        ? `${context.label}, ${endpoint}`
+        : context.label
+      : endpoint
     const sizeIn = (sizeProp ?? context.size ?? true) as string | number | boolean
     // for SSR
     const [dimensions, setDimensions] = React.useState(() => {
@@ -962,6 +967,11 @@ const SliderComponent = createRefComponent(
         disabled={disabled}
         min={min}
         max={max}
+        label={
+          isWeb || iosRange
+            ? undefined
+            : (props['aria-label'] ?? props.accessibilityLabel)
+        }
         valueIndexToChangeRef={valueIndexToChangeRef}
         thumbs={thumbRefs.current}
         {...(isAndroid && { androidDrag })}
