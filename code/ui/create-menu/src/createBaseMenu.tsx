@@ -342,7 +342,9 @@ export interface MenuSubProps extends PopperPrimitive.PopperProps {
  * -----------------------------------------------------------------------------------------------*/
 
 type MenuSubTriggerElement = MenuItemImplElement
-interface MenuSubTriggerProps extends MenuItemImplProps {}
+interface MenuSubTriggerProps extends Omit<MenuItemImplProps, 'onSelect'> {
+  onSelect?: (event: Event) => void
+}
 
 /* -------------------------------------------------------------------------------------------------
  * MenuSubContent
@@ -1565,6 +1567,14 @@ export function createBaseMenu() {
     const popperContext = PopperPrimitive.usePopperContext(scope)
     const openTimerRef = React.useRef<number | null>(null)
     const { pointerGraceTimerRef, onPointerGraceIntentChange } = contentContext
+    const { onSelect, ...triggerProps } = props
+    function select() {
+      if (!onSelect) return true
+      const event = new Event(ITEM_SELECT, { cancelable: true })
+      Object.defineProperty(event, 'target', { value: subContext.trigger })
+      onSelect(event)
+      return !event.defaultPrevented
+    }
 
     // keyboard navigation follows text direction, not placement side
     // ArrowRight always opens, ArrowLeft always closes (flipped only for RTL)
@@ -1597,13 +1607,13 @@ export function createBaseMenu() {
           aria-expanded={context.open}
           aria-controls={subContext.contentId}
           data-state={getOpenState(context.open)}
-          {...props}
+          {...triggerProps}
           ref={composeRefs(forwardedRef, subContext.onTriggerChange)}
           // This is redundant for mouse users but we cannot determine pointer type from
           // click event and we cannot use pointerup event (see git history for reasons why)
           onPress={(event) => {
             props.onPress?.(event)
-            if (props.disabled || event.defaultPrevented) return
+            if (props.disabled || event.defaultPrevented || !select()) return
             /**
              * We manually focus because iOS Safari doesn't always focus on click (e.g. buttons)
              * and we rely heavily on `onFocusOutside` for submenus to close when switching
@@ -1704,6 +1714,7 @@ export function createBaseMenu() {
                   // (e.g., ArrowLeft opens a left-side submenu)
                   const willOpen = SUB_OPEN_KEYS[effectiveDir].includes(event.key)
                   if (willOpen) {
+                    if (!select()) return
                     // if submenu is already open (e.g., opened via hover), focus the first item
                     if (context.open && context.content) {
                       // find and focus the first focusable item in the submenu

@@ -119,3 +119,44 @@ test('inline content and subcontent mount on demand or when explicitly retained'
   )
   expect(hosts('sub')).toHaveLength(0)
 })
+
+test('a submenu dispatches selection before opening and honors cancellation', async () => {
+  const open = vi.fn(),
+    selected = vi.fn((e: Event) => e.preventDefault())
+  await rows(
+    <Menu.Sub onOpenChange={open}>
+      <Menu.SubTrigger key="open" testID="open" onSelect={selected}>
+        Open
+      </Menu.SubTrigger>
+    </Menu.Sub>
+  )
+  await press('open')
+  expect(selected).toHaveBeenCalledOnce()
+  expect(open).not.toHaveBeenCalled()
+})
+test('native Menu reports each impending open and close before committing it', async () => {
+  const { createExpoUIMenuAdapter, registerNativeMenuAdapter } =
+    await import('@thestralui/native')
+  const { createNativeMenu } = await import('@thestralui/create-menu')
+  const host = vi.fn((_props: { onOpenMenu(): void; onCloseMenu(): void }) => null)
+  registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView: host }))
+  const { Menu: Native } = createNativeMenu('Menu')
+  const log: string[] = []
+  await mount(
+    <Native
+      onOpenWillChange={(value) => log.push('will' + value)}
+      onOpenChange={(value) => log.push('did' + value)}
+    >
+      <Native.Trigger>
+        <View />
+      </Native.Trigger>
+      <Native.Content>
+        <Native.Item key="pin">Pin</Native.Item>
+      </Native.Content>
+    </Native>
+  )
+  const props = host.mock.lastCall![0]
+  props.onOpenMenu()
+  props.onCloseMenu()
+  expect(log).toEqual(['willtrue', 'didtrue', 'willfalse', 'didfalse'])
+})

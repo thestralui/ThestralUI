@@ -740,7 +740,7 @@ export const createNativeMenu = (
       dir: direction,
       onOpenChange: onOpenChange ? handleOpenChange : undefined,
     }
-    if (isContextMenu && onOpenWillChange) {
+    if (onOpenWillChange) {
       rootProps.onOpenWillChange = handleOpenWillChange
     }
 
