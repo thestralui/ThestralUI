@@ -217,86 +217,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "bba11149df3c4da0cf0d0679874b224574ed70a62b6e407d76350325dba7a8d2",
-      "path": "code/ui/select/src/Select.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "return () => clearTimeout(typeaheadRef.current.timeout) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "93656bbefab81bdff9fad768a8c48769dcb0bb9a834df246991779dbd0750143",
-      "path": "code/ui/select/src/SelectImpl.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "listItemsRef.current[selectedIndex]?.scrollIntoView({ block: 'nearest' }) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fa34a354096905613d7ed9b7edf5efc0bc1ab2e7260a55ab3354407513bb5d80",
-      "path": "code/ui/select/src/SelectImpl.tsx",
-      "rule": "react(immutability)",
-      "owner": "thestral-ui",
-      "reason": "refs.floating.current.style.maxHeight = '' — This code mutates renderer or application state. Verify its ownership and update propagation before replacing the mutation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ddee661e0de6bcc8114f40521396f06a98b04ab28d46e8f1e7cf80088cd532c7",
-      "path": "code/ui/select/src/SelectImpl.tsx",
-      "rule": "react(preserve-manual-memoization)",
-      "owner": "thestral-ui",
-      "reason": "}, [refs]) — The compiler cannot preserve the current memoization. Test caller-visible identity before changing its dependencies.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7a0b59035209ca3cc015a40cb72ecef20fb7542d268e4d874f8ba7382d341a84",
-      "path": "code/ui/select/src/SelectImpl.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "dataRef.current.placement = computedPlacement — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "84a0f1a40f513ea07d687e2d720d326b4e9712a499add3ba53c6a54225630b29",
-      "path": "code/ui/select/src/SelectImpl.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "inner({ — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2d6b5edc9484349cff28bfcf90fc1da00e069a8f2d5055e22b85c58052af4974",
-      "path": "code/ui/select/src/SelectViewport.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { className, style, 'data-thestralui-hoc-class': _hocClassNames, ...rest } = props — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "05631722cf655b068cfbae0b60696623c5fe02972d0b3277bece74f8f322ce93",
-      "path": "code/ui/select/src/SelectViewport.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { className, style, 'data-thestralui-hoc-class': _hocClassNames, ...rest } = props — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e1b815910804cf1c51bc9f03af8f741845c3766afac10dd9e62f53df22a36506",
-      "path": "code/ui/select/src/SelectViewport.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { className, style, 'data-thestralui-hoc-class': _hocClassNames, ...rest } = props — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "907e4b250888cac6286633659782b1cf39ac9bcddd08ca210332e70c5941f199",
-      "path": "code/ui/select/src/SelectViewport.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "if (context.lazyMount && context.open && context.update) { — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "880c10e807dd5602fa8d482447837fdf8c34221a21a18e08eefd281a24dc87e3",
       "path": "code/ui/sheet/src/nativeSheet.native.tsx",
       "rule": "eslint(no-unused-vars)",
@@ -574,38 +494,6 @@
       "rule": "react(use-memo)",
       "owner": "thestral-ui",
       "reason": "[JSON.stringify(snapPointsProp), props.dismissOnSnapToBottom] — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "29e055cbd4d2a76c9ba8de6cfa62de79eaacae86e5ac8a5e9e41adcde29d5eab",
-      "path": "code/ui/toast/src/useAnimatedDragGesture.native.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": ".withRef(gestureRef) — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "10ad6af0f747a1d9de150d99a1a2de9ecd6d61dcb90028c8397c06c2e03275be",
-      "path": "code/ui/toast/src/useAnimatedDragGesture.ts",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "[disabled, direction, expanded, isHorizontal, isVertical, onDragMove] — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "12819b2abe4708ad0e70229500b497ae0b90e1cb14074d3d5d5f2b4a6fc0f5fe",
-      "path": "code/ui/toast/src/useAnimatedDragGesture.ts",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "[disabled, direction, expanded, isHorizontal, isVertical, onDragMove] — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d5d651dfec2412da67857eb2de417e0f82223b88b8946c03a14c3c1b44a45026",
-      "path": "code/ui/toast/src/useAnimatedDragGesture.ts",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "[disabled, direction, expanded, isHorizontal, isVertical, onDragMove] — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
       "expires": "2027-03-01"
     }
   ]
