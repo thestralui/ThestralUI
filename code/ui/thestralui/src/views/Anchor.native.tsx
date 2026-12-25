@@ -49,7 +49,11 @@ export const Anchor = createStyledHOC(
         !event?.defaultPrevented &&
         resolveControl('Anchor').kind === 'native'
       )
-        void Linking.openURL(href).catch(() => {})
+        void Linking.openURL(href).catch(() => {
+          console.warn(
+            '[ThestralUI] Anchor could not open the link. Use a supported URL or handle navigation in onPress.'
+          )
+        })
     }
     // React Native announces links on Android without adding ACTION_CLICK
     // to a text host. Leave an explicit activation handler in control.

@@ -200,3 +200,23 @@ if (android)
     await act(async () => p.onClick?.(pressEvent()))
     expect(onPress).toHaveBeenCalledOnce()
   })
+test('an unsuccessful native link reports the failure without exposing its destination', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  try {
+    await mount(
+      <Anchor testID="target" href="#internal">
+        More
+      </Anchor>
+    )
+    vi.mocked(Linking.openURL).mockRejectedValueOnce(new Error('Unsupported #internal'))
+    warn.mockClear()
+    await act(async () => {
+      host().props.onResponderGrant(pressEvent())
+      host().props.onResponderRelease(pressEvent())
+    })
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/Anchor.*open/i))
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('#internal')
+  } finally {
+    warn.mockRestore()
+  }
+})
