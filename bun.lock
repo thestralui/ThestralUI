@@ -2761,6 +2761,7 @@
       "dependencies": {
         "@thestralui/constants": "workspace:*",
         "@thestralui/core": "workspace:*",
+        "@thestralui/helpers-thestralui": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -2939,6 +2940,7 @@
         "@thestralui/core": "workspace:*",
         "@thestralui/create-context": "workspace:*",
         "@thestralui/helpers": "workspace:*",
+        "@thestralui/native": "workspace:*",
         "@thestralui/stacks": "workspace:*",
         "@thestralui/use-controllable-state": "workspace:*",
       },

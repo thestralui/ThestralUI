@@ -100,16 +100,11 @@ function MaterialContextMenu({
 
 export function materialContextMenu() {
   const { platform, modules } = getNativeCapabilities()
-  // ExpoUI is an optional peer, outside the ThestralUI control registry.
-  // Loading its JS entry point before checking the link throws in Metro.
-  const host = globalThis as typeof globalThis & {
-    expo?: { modules?: { ExpoUI?: unknown } }
-  }
   if (
     platform === 'android' &&
     modules.ThestralMaterialControls?.commandMenus === true &&
     getNativeMenuAdapter()?.name === 'expo-ui' &&
-    host.expo?.modules?.ExpoUI == null
+    modules.ExpoUI == null
   ) {
     return createExpoUIMenuAdapter({ MenuView: MaterialContextMenu }).ContextMenu
   }

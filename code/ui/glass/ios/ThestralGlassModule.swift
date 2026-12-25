@@ -1,5 +1,6 @@
 import ExpoModulesCore
 import UIKit
+import SwiftUI
 
 public final class ThestralGlassModule: Module {
   public func definition() -> ModuleDefinition {
@@ -92,6 +93,15 @@ public final class ThestralGlassModule: Module {
       Prop("controlValue") { (view, value: [String: Any]?) in view.button.setControlValue(value) }
       Prop("controlID") { (view, id: String?) in view.button.accessibilityIdentifier = id }
       OnViewDidUpdateProps { (view: GlassButtonView) in view.applyConfiguration() }
+    }
+
+    Constant("controlGroups") {
+      if #available(iOS 16.0, *) { return true }
+      return false
+    }
+    View(SystemControlGroupView.self) {
+      Events("onGroupSize", "onGroupAction")
+      Prop("actions") { (view, actions: [[String: Any]]) in view.update(actions) }
     }
 
     View(SystemInputView.self) {
@@ -369,5 +379,49 @@ final class PageIndicatorView: ExpoView {
   override func layoutSubviews() {
     super.layoutSubviews()
     control.frame = bounds
+  }
+}
+
+// SwiftUI owns the presentation and accessibility of adjacent push actions.
+// Unlike a segmented picker, a ControlGroup does not retain a selection.
+final class SystemControlGroupView: ExpoView {
+  let onGroupSize = EventDispatcher()
+  let onGroupAction = EventDispatcher()
+  private var content: UIView?
+  private var size: CGSize = .zero
+
+  func update(_ entries: [[String: Any]]) {
+    guard #available(iOS 16.0, *) else { return }
+    let configuration = UIHostingConfiguration { [weak self] in
+      SwiftUI.ControlGroup {
+        ForEach(entries.indices, id: \.self) { index in
+          let item = entries[index]
+          SwiftUI.Button(item["title"] as? String ?? "") { [weak self] in
+            self?.onGroupAction(["index": index])
+          }
+          .disabled(item["disabled"] as? Bool ?? false)
+        }
+      }
+    }.margins(.all, .zero)
+    if let host = content as? UIContentView {
+      host.configuration = configuration
+    } else {
+      let host = configuration.makeContentView()
+      content = host
+      addSubview(host)
+    }
+    setNeedsLayout()
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    guard let content else { return }
+    let fit = content.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
+    let measured = CGSize(width: ceil(fit.width), height: ceil(fit.height))
+    if window != nil, measured != size {
+      size = measured
+      onGroupSize(["width": size.width, "height": size.height])
+    }
+    content.frame = centeredControlFrame(CGSize(width: min(bounds.width, fit.width), height: fit.height))
   }
 }

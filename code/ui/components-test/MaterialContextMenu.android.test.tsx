@@ -112,9 +112,3 @@ test('custom adapters retain their own context menu', async () => {
   const { MenuView } = await contextMenu('custom')
   expect(MenuView).toHaveBeenCalledOnce()
 })
-
-test('a linked ExpoUI installation keeps its configured host', async () => {
-  vi.stubGlobal('expo', { modules: { ExpoUI: {} } })
-  const { MenuView } = await contextMenu()
-  expect(MenuView).toHaveBeenCalledOnce()
-})

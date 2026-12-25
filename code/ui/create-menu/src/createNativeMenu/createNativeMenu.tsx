@@ -227,26 +227,6 @@ function createWebStubs(): NativeMenuComponents {
   }
 }
 
-function useTriggerBoundary(): TriggerPressBoundaryHandlers {
-  const triggerOwnerRef = React.useRef<object | null>(null)
-  const claimTriggerBoundary = React.useCallback((debugName?: string | null) => {
-    if (triggerOwnerRef.current) {
-      unstable_releaseExternalPressOwnership(triggerOwnerRef.current, debugName)
-    }
-    triggerOwnerRef.current = unstable_claimExternalPressOwnership(debugName)
-  }, [])
-
-  const releaseTriggerBoundary = React.useCallback((debugName?: string | null) => {
-    if (!triggerOwnerRef.current) return
-    unstable_releaseExternalPressOwnership(triggerOwnerRef.current, debugName)
-    triggerOwnerRef.current = null
-  }, [])
-
-  React.useEffect(() => releaseTriggerBoundary, [releaseTriggerBoundary])
-
-  return { claim: claimTriggerBoundary, release: releaseTriggerBoundary }
-}
-
 export const createNativeMenu = (
   MenuType: 'ContextMenu' | 'Menu'
 ): NativeMenuComponents => {
@@ -613,8 +593,21 @@ export const createNativeMenu = (
     onOpenWillChange,
   }) => {
     const direction = useDirection(dir, null)
-    const { claim: claimTriggerBoundary, release: releaseTriggerBoundary } =
-      useTriggerBoundary()
+    const triggerOwnerRef = React.useRef<object | null>(null)
+    const claimTriggerBoundary = React.useCallback((debugName?: string | null) => {
+      if (triggerOwnerRef.current) {
+        unstable_releaseExternalPressOwnership(triggerOwnerRef.current, debugName)
+      }
+      triggerOwnerRef.current = unstable_claimExternalPressOwnership(debugName)
+    }, [])
+
+    const releaseTriggerBoundary = React.useCallback((debugName?: string | null) => {
+      if (!triggerOwnerRef.current) return
+      unstable_releaseExternalPressOwnership(triggerOwnerRef.current, debugName)
+      triggerOwnerRef.current = null
+    }, [])
+
+    React.useEffect(() => releaseTriggerBoundary, [releaseTriggerBoundary])
 
     const handleOpenChange = React.useCallback(
       (isOpen: boolean) => {

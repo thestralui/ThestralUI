@@ -34,6 +34,7 @@ const registrations: [readonly NativeControl[], string, string][] = [
     'ExpoGlassEffect.GlassView',
     'drawn:ThestralMaterialControls.MaterialSurfaceView',
   ],
+  [['ControlGroup'], 'ThestralGlass.SystemControlGroupView', 'unavailable'],
   [['GlassGroup'], 'ExpoGlassEffect.GlassContainer', 'drawn:react-native.View'],
   [
     ['GlassBackdrop'],

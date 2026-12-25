@@ -11,6 +11,7 @@ export type ControlCapabilities = Readonly<{
 
 const registered = [
   'ThestralGlass',
+  'ExpoUI',
   'ExpoGlassEffect',
   'ExpoBlur',
   'ThestralMaterial',
@@ -272,6 +273,7 @@ export type NativeControl =
   | 'Select'
   | 'Slider'
   | 'SliderRange'
+  | 'ControlGroup'
   | 'ToggleGroup'
   | 'ToggleGroupMultiple'
   | 'Switch'
@@ -487,6 +489,11 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
   SliderRange: {
     ios: drawn(rn('View'), 'UIKit has no multi-thumb slider.'),
     android: input.android,
+    web,
+  },
+  ControlGroup: {
+    ios: ios('SystemControlGroupView'),
+    android: unavailable('Android groups use their native child buttons.'),
     web,
   },
   ToggleGroup: input,
