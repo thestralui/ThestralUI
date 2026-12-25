@@ -1,0 +1,64 @@
+import { createFont, style } from '@thestralui/core'
+import { Paragraph, H1, Heading, SizableText } from '@thestralui/text'
+import { defaultConfig } from '@thestralui/config/v6'
+import { createThestralUI, ThestralUIProvider, Text } from '@thestralui/core'
+import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+import { afterEach, test, expect, vi } from 'vitest'
+vi.hoisted(() => {
+  require('react-native').Platform.OS = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
+})
+const android = process.env.TEST_NATIVE_PLATFORM === 'android'
+let tree: ReactTestRenderer | undefined
+afterEach(async () => {
+  await act(async () => tree?.unmount())
+  tree = undefined
+})
+async function mount(child: React.ReactNode) {
+  const app = (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      {child}
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    if (tree) tree.update(app)
+    else tree = create(app)
+  })
+  return tree!.root
+}
+function host(id = 'target') {
+  return tree!.root.find((n) => typeof n.type === 'string' && n.props.testID === id)
+}
+function flat(id = 'target') {
+  return Object.assign({}, ...[host(id).props.style].flat(Infinity))
+}
+
+const config = createThestralUI({
+  ...defaultConfig,
+  fonts: {
+    ...defaultConfig.fonts,
+    body: createFont({
+      ...defaultConfig.fonts.body,
+      family: 'AuditBody',
+      size: { ...defaultConfig.fonts.body.size, alias: 17 },
+      lineHeight: { ...defaultConfig.fonts.body.lineHeight, alias: 23 },
+      face: {
+        400: { italic: 'AuditBodyItalic' },
+        700: { normal: 'AuditBodyBold', italic: 'AuditBodyBoldItalic' },
+      },
+    }),
+    other: createFont({
+      family: 'AuditOther',
+      size: { alias: 29, 4: 26, 8: 38, 10: 50 },
+      lineHeight: { alias: 38, 4: 34, 8: 48, 10: 60 },
+    }),
+    partial: createFont({ family: 'AuditPartial', size: { 4: 30 } }),
+  },
+})
+test('a second text host resolves relative leading once', async () => {
+  await mount(
+    <Text testID="target" render={<Text />} fontSize={20} lineHeight={1.5}>
+      Read
+    </Text>
+  )
+  expect(flat().lineHeight).toBe(30)
+})

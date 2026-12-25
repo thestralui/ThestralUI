@@ -1483,7 +1483,8 @@ export const getSplitStyles: StyleSplitter = (
         componentContext,
         styleProps.isStatic,
         !staticConfig.isDOM &&
-          !(processedProps.asChild && isThestralUIElement(processedProps.children))
+          !(processedProps.asChild && isThestralUIElement(processedProps.children)) &&
+          !isThestralUIElement(processedProps.render)
       )
       if (staticConfig.isDOM) viewProps.__textMetrics = nativeTextMetrics
       // resolveTextMetrics writes fontSize/lineHeight after the inline merge
