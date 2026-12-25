@@ -21,7 +21,12 @@ import {
   useRef,
   useState,
 } from 'react'
-import { findNodeHandle, useWindowDimensions, useColorScheme } from 'react-native'
+import {
+  findNodeHandle,
+  Platform,
+  useWindowDimensions,
+  useColorScheme,
+} from 'react-native'
 import { SheetNativeSystemContext } from './SheetContext'
 import type { SystemPresentationProps } from './system-presentation'
 
@@ -100,6 +105,9 @@ function MountedPresentation({
   const portalId = useId()
   const parent = useConfiguration()
   const overlayRoot = useRef<ThestralUIElement>(null)
+  // Only the iPad popover needs an intrinsic width. The iPhone presentation
+  // fills the sheet and its children align relative to that full width.
+  const fitPopoverWidth = kind === 'popover' && Platform.OS === 'ios' && Platform.isPad
   const [intrinsicWidth, setIntrinsicWidth] = useState(0)
   const [measuredWidth, setMeasuredWidth] = useState(0)
   const [viewport, setViewport] = useState<{ width: number; height: number }>()
@@ -186,7 +194,7 @@ function MountedPresentation({
           setMeasuredHeight(nextHeight)
         }}
       >
-        {kind === 'popover' ? (
+        {fitPopoverWidth ? (
           <View
             alignSelf="flex-start"
             maxWidth="100%"
@@ -251,7 +259,7 @@ function MountedPresentation({
           prefersFormSheet={kind === 'dialog'}
           skipNextAnimation={kind === 'sheet' && open && !!entry?.skipNextAnimation}
           appearance={kind === 'dialog' ? scheme : (appearance ?? undefined)}
-          fitWidth={(kind === 'popover' && intrinsicWidth) || measuredWidth}
+          fitWidth={(fitPopoverWidth && intrinsicWidth) || measuredWidth}
           showsGrabber={showsGrabber}
           dismissOnOverlayPress={dismissOnOverlayPress}
           open={open && !waitingForBody && (!needsAnchor || anchorTag !== undefined)}
