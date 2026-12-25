@@ -4,9 +4,11 @@ import {
   createStyledHOC,
   isWeb,
   styled,
+  Text,
   useConfiguration,
 } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
+import { wrapChildrenInText } from '@thestralui/text'
 
 const FieldsetStack = createStyledHOC(YStack, function FieldsetStack(props, ref) {
   const parent = useConfiguration()
@@ -18,7 +20,9 @@ const FieldsetStack = createStyledHOC(YStack, function FieldsetStack(props, ref)
         ref={ref}
         disabled={disabled}
         pointerEvents={!isWeb && disabled ? 'none' : props.pointerEvents}
-      />
+      >
+        {isWeb ? props.children : wrapChildrenInText(Text, { children: props.children })}
+      </YStack>
     </ComponentContext.Provider>
   )
 })
