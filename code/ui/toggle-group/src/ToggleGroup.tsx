@@ -1,5 +1,5 @@
 import { createRefComponent } from '@thestralui/compose-refs'
-import { isWeb } from '@thestralui/constants'
+import { isWeb, isAndroid } from '@thestralui/constants'
 import { registerFocusable } from '@thestralui/focusable'
 import { withStaticProperties } from '@thestralui/helpers'
 import { RovingFocusGroup } from '@thestralui/roving-focus'
@@ -350,8 +350,8 @@ type RovingFocusGroupProps = React.ComponentPropsWithoutRef<typeof RovingFocusGr
 const ToggleGroupFrame = styled(View, {
   displayName: TOGGLE_GROUP_NAME,
   variants: {
-    orientation: styled.dynamic<'horizontal' | 'vertical'>((orientation) =>
-      orientation === 'horizontal' ? { flexWrap: 'wrap' } : undefined
+    orientation: styled.dynamic<'horizontal' | 'vertical'>((orientation, { largeText }) =>
+      largeText && orientation === 'horizontal' ? { flexWrap: 'wrap' } : undefined
     ),
   },
 })
@@ -384,6 +384,16 @@ const ToggleGroupImpl = createStyledHOC(
       ...toggleGroupProps
     } = props
     const direction = useDirection(dir)
+    const [measuredWidth, setMeasuredWidth] = React.useState<number>()
+    const width =
+      typeof toggleGroupProps.width === 'number' ? toggleGroupProps.width : measuredWidth
+    const count = React.Children.toArray(toggleGroupProps.children).length
+    const gap = typeof toggleGroupProps.gap === 'number' ? toggleGroupProps.gap : 0
+    const minimum = isWeb ? 24 : isAndroid ? 48 : 44
+    const constrained =
+      orientation === 'horizontal' &&
+      width != null &&
+      width < count * minimum + Math.max(0, count - 1) * gap
 
     const content = (
       <ToggleGroupFrame
@@ -393,7 +403,15 @@ const ToggleGroupImpl = createStyledHOC(
         ref={forwardedRef}
         data-disabled={disabled ? '' : undefined}
         orientation={orientation}
+        {...(constrained && { flexWrap: 'wrap' })}
         {...toggleGroupProps}
+        {...{
+          onLayout: (event: Parameters<NonNullable<RNViewProps['onLayout']>>[0]) => {
+            toggleGroupProps.onLayout?.(event)
+            const width = event.nativeEvent.layout.width
+            if (width > 0) setMeasuredWidth(width)
+          },
+        }}
         disabled={disabled}
         aria-disabled={disabled || undefined}
       />
