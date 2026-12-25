@@ -1,9 +1,8 @@
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
-import { controlTextSize } from '@thestralui/helpers-thestralui/controlTextSize'
 import {
   type ComponentSize,
   createStyledContext,
-  defaultSizing,
+  resolveSizing,
   createStyledHOC,
   Text,
   style,
@@ -19,17 +18,6 @@ const TabsContext = createStyledContext<{ size?: TabsSize; color?: string }>({
   size: 'md',
   color: undefined,
 })
-
-type SizeName = keyof typeof defaultSizing.sizes
-type Rung = (typeof defaultSizing.sizes)[SizeName]
-function tabSize({ paddingInline, paddingBlock, gap }: Rung) {
-  return { paddingInline, paddingBlock, gap }
-}
-const tabsTabSize = {} as Record<SizeName | 'true', ReturnType<typeof tabSize>>
-for (const key of Object.keys(defaultSizing.sizes) as SizeName[]) {
-  tabsTabSize[key] = tabSize(defaultSizing.sizes[key])
-}
-tabsTabSize.true = tabsTabSize.md
 
 export const TabsFrame = styled(TabsBehavior, {
   displayName: 'Tabs',
@@ -75,7 +63,12 @@ const TabsTabFrame = styled(TabsBehavior.Tab, {
       },
     },
 
-    size: tabsTabSize,
+    size: styled.dynamic<TabsSize>((value, env) => {
+      const sizing = resolveSizing(value, env)
+      if (!sizing) return
+      const { paddingInline, paddingBlock, gap } = sizing
+      return { paddingInline, paddingBlock, gap }
+    }),
 
     disabled: {
       true: {
@@ -98,7 +91,11 @@ const TabsTabText = styled(Text, {
   flexShrink: 1,
   overflowWrap: 'anywhere',
   variants: {
-    size: controlTextSize,
+    size: styled.dynamic<TabsSize>((value, env) => {
+      const sizing = resolveSizing(value, env)
+      if (!sizing) return
+      return { fontSize: sizing.fontSize, lineHeight: sizing.lineHeight }
+    }),
   },
   defaultVariants: {
     size: 'md',
