@@ -1641,14 +1641,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "82453ef89b5eba3388755610cbc841c1a768e94d88134b43812e67cc8975e0da",
-      "path": "code/ui/linear-gradient/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/linear-gradient entry reaches useTheme in code/ui/linear-gradient/src/LinearGradient.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "eb2197a4cbcbb6dd5fd7e218175baec75d018ddd112c81ee1ca2f22a3eb06a4e",
       "path": "code/ui/menu/src/index.tsx",
       "rule": "S-17",
@@ -1918,14 +1910,6 @@
       "rule": "S-17",
       "owner": "thestral-ui",
       "reason": "The public thestralui entry reaches useRef in code/core/use-debounce/src/index.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e348fa6cb89fa9049c61aef82cb355a93824be6604e84212eb23c9cf6f285aac",
-      "path": "code/ui/thestralui/src/linear-gradient.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public thestralui/linear-gradient entry reaches useTheme in code/ui/linear-gradient/src/LinearGradient.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
       "expires": "2027-03-01"
     },
     {

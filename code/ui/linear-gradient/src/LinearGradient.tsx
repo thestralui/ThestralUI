@@ -1,3 +1,5 @@
+'use client'
+
 import { androidMediaSize } from '@thestralui/web/internal-runtime'
 import type { ColorTokens, GetProps, ThemeTokens } from '@thestralui/core'
 import {
