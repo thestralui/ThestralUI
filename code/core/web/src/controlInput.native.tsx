@@ -99,6 +99,7 @@ export function ControlInput({
   const field = JSON.stringify([
     component,
     testID,
+    hostProps?.nativeID,
     disabled,
     options,
     props.min,
