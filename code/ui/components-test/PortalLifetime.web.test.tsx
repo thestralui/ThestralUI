@@ -156,3 +156,18 @@ test('removing the latest same-name host restores the previous destination', () 
   view.rerender(scene(false))
   expect(view.getByTestId('first').textContent).toBe('Hours')
 })
+test('a body portal replays the local RTL direction on its host', async () => {
+  const { DirectionProvider } = await import('@thestralui/use-direction')
+  const { Portal } = await import('@thestralui/portal')
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <DirectionProvider dir="rtl">
+        <Portal open>
+          <span>Nested</span>
+        </Portal>
+      </DirectionProvider>
+    </ThestralUIProvider>
+  )
+  const target = view.getByText('Nested').closest('span[style*="fixed"]')
+  expect((target as HTMLElement).style.direction).toBe('rtl')
+})

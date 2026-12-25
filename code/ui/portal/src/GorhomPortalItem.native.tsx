@@ -1,3 +1,4 @@
+import { DirectionProvider, useDirection } from '@thestralui/use-direction'
 import { ButtonNestingContext } from '@thestralui/stacks'
 // from https://github.com/gorhom/react-native-portal
 // MIT License Copyright (c) 2020 Mo Gorhom
@@ -93,8 +94,9 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
   const { name: themeName, layers } = usePortalThemeState()
   const layerKey = JSON.stringify(layers.map((layer) => layer.key))
   const messages = useMessages()
+  const direction = useDirection()
   const themedChildren = (
-    <HostedItem payload={{ messages, themeName, layers, children }} />
+    <HostedItem payload={{ messages, themeName, layers, children, direction }} />
   )
 
   const connection = useRef<{ id: symbol; publish?: (id: symbol) => void } | null>(null)
@@ -132,6 +134,7 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
     themeName,
     layerKey,
     messages,
+    direction,
     passThrough,
     name,
     addUpdatePortal,
@@ -148,32 +151,35 @@ function HostedItem({
   ...forwarded
 }: {
   payload: {
+    direction: ReturnType<typeof useDirection>
     messages: ReturnType<typeof useMessages>
     themeName: string
     layers: ReturnType<typeof usePortalThemeState>['layers']
     children: ReactNode
   }
 }) {
-  const { messages, themeName, layers, children } = payload
+  const { messages, themeName, layers, children, direction } = payload
   const content = Object.keys(forwarded).length
     ? Children.map(children, (child) =>
         isValidElement(child) ? cloneElement(child, forwarded) : child
       )
     : children
   return (
-    <MessageProvider messages={messages}>
-      <Theme name={themeName}>
-        {layers.reduceRight<ReactNode>(
-          (node, layer, index) => (
-            <Theme key={index} _themeUpdate={layer}>
-              {node}
-            </Theme>
-          ),
-          <ButtonNestingContext.Provider value={false}>
-            {content}
-          </ButtonNestingContext.Provider>
-        )}
-      </Theme>
-    </MessageProvider>
+    <DirectionProvider dir={direction}>
+      <MessageProvider messages={messages}>
+        <Theme name={themeName}>
+          {layers.reduceRight<ReactNode>(
+            (node, layer, index) => (
+              <Theme key={index} _themeUpdate={layer}>
+                {node}
+              </Theme>
+            ),
+            <ButtonNestingContext.Provider value={false}>
+              {content}
+            </ButtonNestingContext.Provider>
+          )}
+        </Theme>
+      </MessageProvider>
+    </DirectionProvider>
   )
 }

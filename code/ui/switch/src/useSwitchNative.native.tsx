@@ -79,6 +79,7 @@ function hostAttributes(props: object) {
  */
 export function useSwitchNative(
   props: UseSwitchNativeProps & {
+    direction?: 'rtl' | 'ltr'
     ref?: React.Ref<React.ComponentRef<typeof NativeSwitch>>
   }
 ): React.ReactNode | null {
@@ -196,6 +197,7 @@ export function useSwitchNative(
           <ControlInput
             key={id}
             component="Switch"
+            direction={props.direction}
             hostProps={hostAttributes(switchProps)}
             pointerEvents={switchProps.pointerEvents}
             ref={composedRef}

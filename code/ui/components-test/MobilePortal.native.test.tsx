@@ -337,3 +337,17 @@ test('native teleport releases the nesting state of a button around a panel', as
     vi.unstubAllGlobals()
   }
 })
+test('a fallback portal restores local RTL direction for descendants', async () => {
+  const { DirectionProvider, useDirection } = await import('@thestralui/use-direction')
+  function Reading() {
+    return <View testID="reading" accessibilityLabel={useDirection()} />
+  }
+  await mount(
+    <DirectionProvider dir="rtl">
+      <Portal>
+        <Reading />
+      </Portal>
+    </DirectionProvider>
+  )
+  expect(host('reading').props.accessibilityLabel).toBe('rtl')
+})

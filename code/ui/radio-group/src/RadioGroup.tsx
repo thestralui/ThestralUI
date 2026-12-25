@@ -1,4 +1,5 @@
 import type { GetProps, StylePiece } from '@thestralui/core'
+import { DirectionProvider } from '@thestralui/use-direction'
 import {
   createStyledHOC,
   guardDrawnControl,
@@ -180,6 +181,8 @@ const RadioGroupComponent = createStyledHOC(
           <RovingFocusGroup {...rovingFocusGroupAttrs} dir={props.dir}>
             {frame}
           </RovingFocusGroup>
+        ) : props.dir ? (
+          <DirectionProvider dir={props.dir}>{frame}</DirectionProvider>
         ) : (
           frame
         )}

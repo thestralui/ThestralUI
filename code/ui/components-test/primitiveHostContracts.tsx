@@ -1,3 +1,4 @@
+import { DirectionProvider } from '@thestralui/use-direction'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { getNativeCapabilities } from '@thestralui/constants'
 import { ThestralUIProvider, View, Text, createThestralUI } from '@thestralui/core'
@@ -837,6 +838,25 @@ test('native AlertDialog flattens nested text, preserves cancel order and comple
     options?.onDismiss?.()
   })
   expect(change).toHaveBeenCalledExactlyOnceWith(false)
+})
+
+test('system choices inherit the subtree direction and honor group overrides', async () => {
+  const root = await mount(
+    <DirectionProvider dir="rtl">
+      <Checkbox native />
+      <RadioGroup native>
+        <RadioGroup.Item value="a" />
+        <RadioGroup.Item value="b" />
+      </RadioGroup>
+      <Switch native />
+      <RadioGroup native dir="ltr">
+        <RadioGroup.Item value="override" />
+      </RadioGroup>
+    </DirectionProvider>
+  )
+  expect(
+    root.findAllByType(input as never).map((host) => host.props.configuration.direction)
+  ).toEqual(android ? ['rtl', 'rtl', 'rtl', 'rtl', 'ltr'] : ['rtl', 'rtl', 'ltr'])
 })
 
 if (!android) {

@@ -7,8 +7,14 @@ import type {
   RadioGroupContextValue,
   useRadioGroupItem,
 } from '@thestralui/radio-headless'
-import { Children } from 'react'
+import { useDirection } from '@thestralui/use-direction'
+import { Children, type ComponentProps } from 'react'
 import type { RadioGroupItemProps, RadioGroupProps } from './RadioGroup'
+
+function ChoiceInput(props: ComponentProps<typeof ControlInput>) {
+  const direction = useDirection(props.direction, null)
+  return <ControlInput {...props} direction={direction} />
+}
 
 // Contiguous choices share a single-selection list and its trailing checkmark.
 // Keep individual hosts for spaced items and items with their own refs or behavior.
@@ -82,7 +88,7 @@ export function renderPlatformRadioList(
   })
   if (separate || options.length < 2) return null
   return (
-    <ControlInput
+    <ChoiceInput
       component="RadioGroup"
       label={props['aria-label'] ?? props.accessibilityLabel}
       options={options}
@@ -132,7 +138,7 @@ export function renderPlatformRadio(
     !props.accessibilityLabel
   const android = getNativeCapabilities().platform === 'android'
   return (
-    <ControlInput
+    <ChoiceInput
       component="RadioGroup"
       ref={frameAttrs.ref}
       testID={props.testID}

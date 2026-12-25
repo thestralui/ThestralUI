@@ -1,3 +1,4 @@
+import { useDirection } from '@thestralui/use-direction'
 import { ButtonNestingContext } from '@thestralui/stacks'
 import { ThestralUIRoot, useThemeName } from '@thestralui/web'
 import { useCallback, useContext, useSyncExternalStore } from 'react'
@@ -6,6 +7,7 @@ import { WebPortalContext } from './portalRoot'
 import type { PortalItemProps } from './types'
 
 export const GorhomPortalItem = (props: PortalItemProps) => {
+  const direction = useDirection(undefined, null)
   const theme = useThemeName()
 
   const { allPortalHosts, portalListeners, rootHostName } = useContext(WebPortalContext)
@@ -40,7 +42,7 @@ export const GorhomPortalItem = (props: PortalItemProps) => {
   }
 
   return createPortal(
-    <ThestralUIRoot theme={theme}>
+    <ThestralUIRoot theme={theme} style={{ direction }}>
       <ButtonNestingContext.Provider value={false}>
         {props.children}
       </ButtonNestingContext.Provider>

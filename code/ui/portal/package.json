@@ -38,6 +38,7 @@
     "@thestralui/native": "workspace:*",
     "@thestralui/polyfill-dev": "workspace:*",
     "@thestralui/stacks": "workspace:*",
+    "@thestralui/use-direction": "workspace:*",
     "@thestralui/use-event": "workspace:*",
     "@thestralui/web": "workspace:*",
     "@thestralui/z-index-stack": "workspace:*"

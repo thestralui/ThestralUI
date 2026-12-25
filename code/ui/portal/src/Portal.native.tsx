@@ -1,3 +1,4 @@
+import { useDirection } from '@thestralui/use-direction'
 import { ButtonNestingContext } from '@thestralui/stacks'
 import { createContext, useContext, useId, useLayoutEffect, useState } from 'react'
 import * as ReactNative from 'react-native'
@@ -36,6 +37,7 @@ const ParentRequests = createContext<Set<CloseRequest> | null>(null)
 const LayerScope = nativeControlView('CommandScope')
 
 export const Portal = (propsIn: PortalProps) => {
+  const direction = useDirection(undefined, null)
   const hostName = usePortalHostName()
   const teleport =
     useContext(PortalRendererContext) ?? getPortal().state.type === 'teleport'
@@ -88,6 +90,7 @@ export const Portal = (propsIn: PortalProps) => {
     <View
       pointerEvents="box-none"
       position="absolute"
+      direction={direction}
       inset={0}
       maxWidth="100%"
       zIndex={zIndex}

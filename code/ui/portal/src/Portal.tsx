@@ -1,3 +1,4 @@
+import { useDirection } from '@thestralui/use-direction'
 import { ButtonNestingContext } from '@thestralui/stacks'
 import '@thestralui/polyfill-dev'
 
@@ -21,6 +22,7 @@ export const Portal = React.memo((propsIn: PortalProps) => {
   const { children, passThrough, style, open, hidden } = propsIn
 
   const { name: themeName, layers: themeLayers } = usePortalThemeState()
+  const direction = useDirection(undefined, null)
   const didHydrate = useDidFinishSSR()
   const zIndex = useStackedZIndex(getStackedZIndexProps(propsIn))
 
@@ -53,6 +55,7 @@ export const Portal = React.memo((propsIn: PortalProps) => {
         theme={themeName}
         style={{
           zIndex,
+          direction,
           position: 'fixed',
           inset: 0,
           contain: 'strict',

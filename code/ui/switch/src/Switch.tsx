@@ -154,6 +154,7 @@ function createSwitch(createProps: SwitchFactoryProps) {
       )
       const nativeOptions = {
         rootProps: props,
+        direction,
         ref: forwardedRef,
         id: props.id,
         hasNativeOverrides: nativeProps != null,

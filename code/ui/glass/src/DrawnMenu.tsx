@@ -1,3 +1,4 @@
+import { DirectionProvider, useDirection } from '@thestralui/use-direction'
 import { useDrawnControl } from './drawnDesign'
 import { ControlSymbol, SystemSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { presentationPalette, systemColorPalettes } from './systemColorPalette'
@@ -75,6 +76,7 @@ function DeferredRows({
 }
 
 function MenuRows({ items, single, onDismiss }: MenuProps) {
+  const direction = useDirection()
   const row = useControlTypography('body')
   const mark = useMenuSymbolSize(row.token.size)
   // Once a single line fills a Material target, use the tighter vertical
@@ -158,7 +160,12 @@ function MenuRows({ items, single, onDismiss }: MenuProps) {
                   <ControlSymbol name={isExpanded ? 'up' : 'down'} size={mark} />
                 </View>
               ) : (
-                <ControlSymbol name="right" size={14} />
+                <View direction="ltr">
+                  <ControlSymbol
+                    name={isExpanded ? 'down' : direction === 'rtl' ? 'left' : 'right'}
+                    size={14}
+                  />
+                </View>
               )}
             </PresentationButton>
           ) : item.title ? (
@@ -269,6 +276,7 @@ function DrawnMenuContent({
       dismissed.current = true
     }
   }, [])
+  const resolvedDirection = useDirection(direction)
   const dismiss = (selected = false) => {
     if (dismissed.current) return false
     dismissed.current = true
@@ -312,7 +320,9 @@ function DrawnMenuContent({
           ) : (
             header
           )}
-          <MenuRows single={single} items={items} onDismiss={() => dismiss(true)} />
+          <DirectionProvider dir={resolvedDirection}>
+            <MenuRows single={single} items={items} onDismiss={() => dismiss(true)} />
+          </DirectionProvider>
         </ScrollView>
       </Popover.Content>
     </Popover>

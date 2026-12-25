@@ -2528,6 +2528,7 @@
         "@thestralui/focusable": "workspace:*",
         "@thestralui/label": "workspace:*",
         "@thestralui/use-controllable-state": "workspace:*",
+        "@thestralui/use-direction": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -3230,6 +3231,7 @@
         "@thestralui/native": "workspace:*",
         "@thestralui/polyfill-dev": "workspace:*",
         "@thestralui/stacks": "workspace:*",
+        "@thestralui/use-direction": "workspace:*",
         "@thestralui/use-event": "workspace:*",
         "@thestralui/web": "workspace:*",
         "@thestralui/z-index-stack": "workspace:*",
@@ -3273,6 +3275,7 @@
         "@thestralui/label": "workspace:*",
         "@thestralui/radio-headless": "workspace:*",
         "@thestralui/roving-focus": "workspace:*",
+        "@thestralui/use-direction": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",

@@ -23,6 +23,7 @@ import {
 } from '@thestralui/core'
 import { registerFocusable } from '@thestralui/focusable'
 import { LabelFrame } from '@thestralui/label'
+import { useDirection } from '@thestralui/use-direction'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import React, { useMemo } from 'react'
 
@@ -151,6 +152,10 @@ const CheckboxComponent = createStyledHOC(
     )
 
     const { Indicator } = CheckboxStyledContext.useStyledContext()
+    const direction = useDirection(
+      props.direction === 'rtl' ? 'rtl' : props.direction === 'ltr' ? 'ltr' : undefined,
+      null
+    )
     const generatedId = React.useId()
     const custom =
       mobile &&
@@ -179,6 +184,7 @@ const CheckboxComponent = createStyledHOC(
       return (
         <ControlInput
           component="Checkbox"
+          direction={direction}
           ref={checkboxRef}
           testID={props.testID}
           onLayout={props.onLayout}
