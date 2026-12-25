@@ -1,14 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "dffa3d85aa51245412ea1f45f49951a115db21a1a6bbaf69ab5b718d5d124cb6",
-      "path": "code/core/config-v5/src/theme-builder/ThemeBuilder.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `this.state.themes = next`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "3b47dcbd47c73b61599fc72b3fa4b7ae7cf52f3b96d6475f2878bd12cab1c2ab",
       "path": "code/core/core-test/View.web.test.tsx",
       "rule": "@ts-ignore",

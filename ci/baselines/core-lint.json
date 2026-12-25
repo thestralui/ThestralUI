@@ -81,62 +81,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "24ac58db22c1218ce5dbf7487af4769104c95b976e4dc731123ff93d8dca6071",
-      "path": "code/core/cli/src/cli.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { _, ...flags } = arg(this.flags) — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "67204a4c0e97dc05dc818d20ccf9580594a2762135d16ce3ff0b8cdb9e9d25b3",
-      "path": "code/core/cli/src/cli.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { _, ...flags } = arg(this.flags) — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8c2c981d000b70825e0316a35692670880dc3a75133b4bbb8b8a648d1ce2e5c7",
-      "path": "code/core/cli/src/cli.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { _, ...flags } = arg(this.flags) — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9bdb99530281c7bb1e784d7d4745eff23c17720ff168d5d5f3f76499204b42a2",
-      "path": "code/core/cli/src/cli.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { _, ...flags } = arg(this.flags) — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a7061ca0e4d0831d694b0375cb6923552abd34323440ead8c0136e578e8e91c5",
-      "path": "code/core/cli/src/cli.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { _, ...flags } = arg(this.flags) — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cb52c638806caffc9081eaa9ba86c2f452c7b7fb2ec6ae6eca4d07f77a004e61",
-      "path": "code/core/cli/src/cli.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { _, ...flags } = arg(this.flags) — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d4267d1b8940808cc71ee013cd1a3011dde71718a8b45c7e49f04a434c6efd91",
-      "path": "code/core/cli/src/cli.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { _, ...flags } = arg(this.flags) — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f5cf26d6dc9da19b4050eb698e1eb6511e02028c91e39b57dba6ac66d35895be",
       "path": "code/core/compose-refs/src/compose-refs.tsx",
       "rule": "react-hooks(exhaustive-deps)",
@@ -150,30 +94,6 @@
       "rule": "react(use-memo)",
       "owner": "thestral-ui",
       "reason": "return React.useCallback(composeRefs(...refs), refs) — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d12f1d9565cd6bb35dfdc2b8e0efcc1a32fea701b123cb18abf4792944624b7a",
-      "path": "code/core/config-v5/src/theme-builder/ThemeBuilder.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "type GetGeneratedThemeFromTemplate<Template, TD> = { — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5471f8f83e5434dc1ba19cb40882d81fc518178dad5b500ded4bae0090615751",
-      "path": "code/core/config-v5/src/v5/v5-themes.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "type V5ExtraByScheme<Children extends Record<string, ChildTheme>> = { — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3d4e12d79d1005c21fdd8f04d4b9e4f30011251faad8b98854ded3bce2447f96",
-      "path": "code/core/config-v5/src/v5/v5-themes.ts",
-      "rule": "eslint(no-useless-assignment)",
-      "owner": "thestral-ui",
-      "reason": "let h = 0 — Confirm the overwritten value and its initializer have no required side effects before deleting the assignment.",
       "expires": "2027-03-01"
     },
     {
@@ -214,22 +134,6 @@
       "rule": "react(use-memo)",
       "owner": "thestral-ui",
       "reason": "const value = React.useMemo(() => context, Object.values(context)) as ContextValueType — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cd07c23da1b1e7bd2aa708102dbd00673d76c34518f8b3d6b0ac773efbd916a7",
-      "path": "code/core/shorthands/src/v5.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "type NonDefinedShorthandValues = Exclude<keyof TextStyle, Shorthands[ShorthandKeys]> — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "34085f76771d88d343e6f9964a8c3a3823900af1ec4bc6546265e518a766ab99",
-      "path": "code/core/style-grammar/src/__tests__/clauseIdentity.test.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { pending: _pending, ...receipt } = reduce( — Review removal against module initialization, destructured prop filtering and exported signatures.",
       "expires": "2027-03-01"
     },
     {

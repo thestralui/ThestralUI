@@ -7,7 +7,7 @@ export type ThemeBuilderInternalState = {
     masks?: MaskDefinitions;
 };
 type ObjectStringKeys<A extends object | undefined> = A extends object ? Exclude<keyof A, symbol | number> : never;
-type GetGeneratedThemeFromTemplate<Template, TD> = {
+type GetGeneratedThemeFromTemplate<Template> = {
     [key in keyof Template]: string;
 };
 type GetParentTheme<P, Themes extends ThemeDefinitions | undefined> = P extends string ? P extends keyof Themes ? Themes[P] : GetParentName<P> extends keyof Themes ? Themes[GetParentName<P>] : GetParentName<GetParentName<P>> extends keyof Themes ? Themes[GetParentName<GetParentName<P>>] : GetParentName<GetParentName<GetParentName<P>>> extends keyof Themes ? Themes[GetParentName<GetParentName<GetParentName<P>>>] : never : never;
@@ -17,7 +17,7 @@ type GetGeneratedTheme<TD, S extends ThemeBuilderInternalState> = TD extends {
     parent: infer P;
 } ? GetGeneratedTheme<GetParentTheme<P, S['themes']>, S> : TD extends {
     template: infer T;
-} ? T extends keyof S['templates'] ? GetGeneratedThemeFromTemplate<S['templates'][T], TD> : TD : TD;
+} ? T extends keyof S['templates'] ? GetGeneratedThemeFromTemplate<S['templates'][T]> : TD : TD;
 type ThemeBuilderBuildResult<S extends ThemeBuilderInternalState, FinalTheme extends Record<string, string | number> = Record<string, string>> = Record<string, string> extends FinalTheme ? FinalTheme extends Record<string, string> ? {
     [Key in keyof S['themes']]: GetGeneratedTheme<S['themes'][Key], S>;
 } : {

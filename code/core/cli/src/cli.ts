@@ -18,7 +18,7 @@ const COMMAND_MAP = {
       '--strict': Boolean,
     },
     async run() {
-      const { _, ...flags } = arg(this.flags)
+      const flags = arg(this.flags)
       const options = await getOptions({
         debug: flags['--debug'] ? (flags['--verbose'] ? 'verbose' : true) : false,
         loadThestralUIOptions: flags['--strict'] && !flags['--deps-only'],
@@ -73,7 +73,7 @@ const COMMAND_MAP = {
       '--verbose': Boolean,
     },
     async run() {
-      const { _, ...flags } = arg(this.flags)
+      const flags = arg(this.flags)
       const options = await getOptions({
         debug: flags['--debug'] ? (flags['--verbose'] ? 'verbose' : true) : false,
         loadThestralUIOptions: true,
@@ -94,7 +94,7 @@ const COMMAND_MAP = {
       '--output': String,
     },
     async run() {
-      const { _, ...flags } = arg(this.flags)
+      const flags = arg(this.flags)
       const options = await getOptions({
         debug: flags['--debug'] ? (flags['--verbose'] ? 'verbose' : true) : false,
         loadThestralUIOptions: true,
@@ -167,7 +167,7 @@ const COMMAND_MAP = {
       '--verbose': Boolean,
     },
     async run() {
-      const { _, ...flags } = arg(this.flags)
+      const { _ } = arg(this.flags)
       const { installGeneratedPackage } = require('./add')
       const [, type, path] = _
       await installGeneratedPackage(type, path)
@@ -277,7 +277,7 @@ $ thestralui icons add Search=magnifying-glass --from phosphor`,
       '--dry-run': Boolean,
     },
     async run() {
-      const { _, ...flags } = arg(this.flags)
+      const flags = arg(this.flags)
       const { upgrade } = require('./upgrade')
       await upgrade({
         from: flags['--from'],
@@ -360,7 +360,7 @@ $ thestralui migrate --from v1`,
       '--ignored-patterns': String,
     },
     async run() {
-      const { _, ...flags } = arg(this.flags)
+      const flags = arg(this.flags)
       const { updateTemplate } = require('./update-template')
       if (!flags['--template-repo']) {
         throw new Error('--template-repo is required')
@@ -381,7 +381,7 @@ $ thestralui migrate --from v1`,
       '--output': String,
     },
     async run() {
-      const { _, ...flags } = arg(this.flags)
+      const flags = arg(this.flags)
       const { generatePrompt } = require('./generate-prompt')
       const options = await getOptions({
         debug: flags['--debug'] ? true : false,
