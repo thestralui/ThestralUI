@@ -363,7 +363,7 @@ function FallbackButtonContent({
         </View>
       )
     }
-    if (solid || title) {
+    if (solid || (title && children == null)) {
       const FilledFrame = filledFrame ?? View
       return (
         <FilledFrame
@@ -372,9 +372,13 @@ function FallbackButtonContent({
           {...events}
           {...feedback}
           backgroundColor={
-            compact || !solid
-              ? (contact ?? 'transparent')
-              : (contact ?? events.backgroundColor ?? fill)
+            compact
+              ? 'transparent'
+              : (contact ??
+                events.backgroundColor ??
+                (solid
+                  ? fill
+                  : (surface ?? (isAndroid && theme.surface ? 'surface' : 'background'))))
           }
           {...(compact && { borderWidth: 0 })}
         >
