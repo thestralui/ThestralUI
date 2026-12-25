@@ -2,7 +2,8 @@ import { guardDrawnControl } from '@thestralui/constants'
 import { createStyledHOC, createRefComponent } from '@thestralui/core'
 import { AnimatePresence } from '@thestralui/animate-presence'
 import { isIos, isWeb as runtimeIsWeb } from '@thestralui/constants'
-import { getGestureHandler } from '@thestralui/native'
+import { controlText, getGestureHandler } from '@thestralui/native'
+import { announceToast } from './announceToast'
 import type { GetProps, NativeValue, ThestralUIElement } from '@thestralui/core'
 import {
   Slottable,
@@ -787,8 +788,26 @@ function DefaultToastContent({
 }) {
   const { toast, handleClose } = useToastItem()
 
-  function contentText(Part: ToastParts['Title'], content: ToastT['title']) {
-    const text = typeof content === 'function' ? content() : content
+  const title = typeof toast.title === 'function' ? toast.title() : toast.title
+  const description =
+    typeof toast.description === 'function' ? toast.description() : toast.description
+  const lastAnnouncement = React.useRef<ToastT | undefined>(undefined)
+  const visible = ctx.toasts.indexOf(toast) < ctx.visibleToasts
+  React.useEffect(() => {
+    if (
+      !nativeIos ||
+      toast.type !== 'error' ||
+      !visible ||
+      toast.delete ||
+      lastAnnouncement.current === toast
+    )
+      return
+    lastAnnouncement.current = toast
+    const text = [controlText(title), controlText(description)].filter(Boolean).join('. ')
+    if (text) announceToast(text)
+  }, [toast, title, description, visible])
+
+  function contentText(Part: ToastParts['Title'], text: React.ReactNode) {
     return text == null || typeof text === 'boolean' ? null : <Part>{text}</Part>
   }
 
@@ -821,8 +840,8 @@ function DefaultToastContent({
     >
       <ToastIcon />
       <YStack flex={ctx.accessibleLayout ? undefined : 1} minWidth={0} gap="1">
-        {contentText(parts.Title, toast.title)}
-        {contentText(parts.Description, toast.description)}
+        {contentText(parts.Title, title)}
+        {contentText(parts.Description, description)}
         {(cancel || action) && (
           <XStack
             flexDirection={direction}
