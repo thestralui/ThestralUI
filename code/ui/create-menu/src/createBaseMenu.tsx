@@ -1216,9 +1216,12 @@ export function createBaseMenu() {
           <View
             className={`is_${ITEM_NAME} ${className || ''}`.trim()}
             role="menuitem"
-            {...(!isWeb &&
-              textValue &&
-              !itemProps.accessibilityLabel && { 'aria-label': textValue })}
+            {...(textValue &&
+              !itemProps.accessibilityLabel &&
+              (!isWeb ||
+                !React.Children.toArray(itemProps.children).some(
+                  (child) => typeof child === 'string' || typeof child === 'number'
+                )) && { 'aria-label': textValue })}
             minHeight={menuTarget}
             minWidth={menuTarget}
             justifyContent="center"
@@ -2010,7 +2013,7 @@ export function createBaseMenu() {
       <GroupLabel.Provider value={setLabel}>
         <View
           role="group"
-          {...(!isWeb && label && !props.accessibilityLabel && { 'aria-label': label })}
+          {...(label && !props.accessibilityLabel && { 'aria-label': label })}
           {...props}
           ref={ref}
         />
@@ -2028,7 +2031,7 @@ export function createBaseMenu() {
         .filter((node) => typeof node === 'string' || typeof node === 'number')
         .join('')
     React.useLayoutEffect(() => {
-      if (isWeb || !publish || !label) return
+      if (!publish || !label) return
       publish(label)
       return () => publish(undefined)
     }, [publish, label])

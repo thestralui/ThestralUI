@@ -945,6 +945,25 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
       ? getFloatingProps(frameProps)
       : frameProps
 
+    // The positioning host owns the dialog role and its relationships.
+    // Naming just the painted inner frame leaves an unnamed dialog.
+    if (isWeb && floatingProps.role === 'dialog') {
+      const dialog: React.AriaAttributes = rest
+      for (const key of [
+        'aria-label',
+        'aria-labelledby',
+        'aria-describedby',
+        'aria-modal',
+      ] as const) {
+        if (dialog[key] != null) {
+          floatingProps[key] = dialog[key]
+          // The forwarded frame also keeps the host props its caller supplied.
+          // Only the host with the dialog role can declare itself modal.
+          if (key === 'aria-modal') delete dialog[key]
+        }
+      }
+    }
+
     // Compute the CSS transform-origin value from middleware data
     const transformOriginStyle =
       isWeb && transformOrigin

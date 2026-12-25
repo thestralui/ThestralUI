@@ -95,7 +95,7 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
 
   useIsomorphicLayoutEffect(() => {
     if (!isWeb || !htmlFor) return
-    const doc: Document = ref.current?.ownerDocument ?? document
+    const root: Document | ShadowRoot = ref.current?.getRootNode() ?? document
     let owned: HTMLElement | null = null
     function detach() {
       if (!owned) return
@@ -108,28 +108,52 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
       owned = null
     }
     function associate() {
-      const owner = ref.current ? doc.getElementById(htmlFor!) : null
+      const caption = ref.current as HTMLLabelElement | null
+      const forId = caption?.getAttribute('for') ?? htmlFor!
+      const owner = caption ? root.getElementById(forId) : null
       const target = owner?.hasAttribute('data-slider-root')
         ? owner.querySelector<HTMLElement>('[role="slider"]:not([aria-disabled="true"])')
         : owner
-      if (target === controlRef.current && target?.isConnected) return
-      detach()
+      if (target !== owned) detach()
       controlRef.current = target
-      if (!target) return
+      if (!target || !caption) return
+      // The platform already joins native labels. An injected IDREF would
+      // silence a second label or override the control's own aria-label.
+      if (
+        target.hasAttribute('aria-label') ||
+        (caption.control === target &&
+          'labels' in target &&
+          (target as HTMLInputElement).labels &&
+          (target as HTMLInputElement).labels!.length > 1)
+      ) {
+        detach()
+        return
+      }
       const ids =
         target.getAttribute('aria-labelledby')?.split(/\s+/).filter(Boolean) ?? []
       if (!ids.includes(id)) {
-        target.setAttribute('aria-labelledby', [id, ...ids].join(' '))
+        let index = 0
+        for (const token of ids) {
+          const other = root.getElementById(token)
+          if (
+            other?.getAttribute('for') !== forId ||
+            !(other.compareDocumentPosition(caption) & Node.DOCUMENT_POSITION_FOLLOWING)
+          )
+            break
+          index++
+        }
+        ids.splice(index, 0, id)
+        target.setAttribute('aria-labelledby', ids.join(' '))
         owned = target
       }
     }
     associate()
     const observer = new MutationObserver(associate)
-    observer.observe(doc, {
+    observer.observe(root, {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['id', 'aria-disabled'],
+      attributeFilter: ['id', 'for', 'aria-disabled', 'aria-label', 'aria-labelledby'],
     })
     return () => {
       observer.disconnect()

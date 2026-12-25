@@ -201,7 +201,9 @@ type MenuFocusTarget = {
 }
 
 type MenuContextValue = {
-  triggerId: string
+  triggerId?: string
+  setTriggerId(id: string | undefined): void
+  setContentId(id: string | undefined): void
   triggerRef: React.RefObject<ThestralUIElement | null>
   restoreFocusRef: React.RefObject<MenuFocusTarget | null>
   contentRef: React.RefObject<ThestralUIElement | null>
@@ -447,6 +449,11 @@ export function createNonNativeMenu() {
     const { activeGroup, ...triggers } = useMenuTriggerSetup(open, setOpen)
     const contentRef = React.useRef<ThestralUIElement>(null)
 
+    const defaultTriggerId = useId()
+    const defaultContentId = useId()
+    const [triggerId, setTriggerId] = React.useState<string>()
+    const [contentId, setContentId] = React.useState<string>()
+
     // Cover the gap while asynchronous content has no dismissable layer.
     React.useEffect(() => {
       if (!isWeb || !open) return
@@ -477,11 +484,13 @@ export function createNonNativeMenu() {
     return (
       <MenuProvider
         scope={scope}
-        triggerId={useId()}
+        triggerId={isWeb ? triggerId : defaultTriggerId}
+        setTriggerId={setTriggerId}
+        setContentId={setContentId}
         triggerRef={triggerRef}
         restoreFocusRef={restoreFocusRef}
         contentRef={contentRef}
-        contentId={useId()}
+        contentId={contentId ?? defaultContentId}
         openRef={openRef}
         onOpenChange={setOpen}
         onOpenToggle={React.useCallback(
@@ -536,7 +545,23 @@ export function createNonNativeMenu() {
 
       // multi-trigger: per-trigger open state
       const triggerId = React.useId()
+      // The slotted id names this control, so it must also be the slot
+      // owner's id when the menu did not declare a different one.
+      const hostId =
+        props.id ??
+        (asChild && React.isValidElement<{ id?: string }>(children)
+          ? children.props.id
+          : undefined) ??
+        triggerId
       const [triggerOpen, setTriggerOpen] = React.useState(false)
+
+      const { setTriggerId } = context
+      React.useLayoutEffect(() => {
+        if (!isWeb || !triggerOpen) return
+        // Read the resolved host, including an id supplied by a slotted child.
+        setTriggerId((triggerElRef.current as HTMLElement | null)?.id)
+        return () => setTriggerId(undefined)
+      }, [triggerOpen, setTriggerId, props.id, children])
 
       // extract stable refs so re-registration doesn't happen when context object changes
       const { registerTrigger } = context
@@ -746,11 +771,21 @@ export function createNonNativeMenu() {
       const { scope, ...contentProps } = props
       const context = useMenuContext(scope)
       const hasInteractedOutsideRef = React.useRef(false)
+      const { setContentId } = context
+      React.useLayoutEffect(() => {
+        if (!isWeb || !props.id) return
+        setContentId(props.id)
+        return () => setContentId(undefined)
+      }, [setContentId, props.id])
 
       return (
         <Menu.Content
           id={context.contentId}
-          aria-labelledby={context.triggerId}
+          aria-labelledby={
+            isWeb && (props['aria-label'] || props.accessibilityLabel)
+              ? undefined
+              : context.triggerId
+          }
           scope={scope || DROPDOWN_MENU_CONTEXT}
           {...contentProps}
           ref={useComposedRefs(forwardedRef, context.contentRef)}

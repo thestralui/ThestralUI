@@ -1158,6 +1158,7 @@ const DialogClose = createStyledHOC(
       <DialogCloseFrame
         // visible words name the close; only an icon or a bare symbol needs the label
         {...(!closeProps.accessibilityLabel &&
+          (!isWeb || !closeProps['aria-label']) &&
           !closeProps.accessibilityLabelledBy &&
           !closeProps['aria-labelledby'] &&
           getPressLabelProps(closeProps.children, messages['dialog.close']))}
