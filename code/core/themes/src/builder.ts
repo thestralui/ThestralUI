@@ -473,7 +473,8 @@ const mirroredShade: Record<Shade, Shade> = {
 function readable(
   theme: ResolvedPaletteTheme,
   colors: Record<string, string>,
-  bold: boolean
+  bold: boolean,
+  lightTint: boolean
 ): ResolvedPaletteTheme {
   const pairs: [keyof ResolvedPaletteTheme, (keyof ResolvedPaletteTheme)[]][] = [
     ['accent-background', ['accent-color']],
@@ -498,6 +499,32 @@ function readable(
       if (namedContrast >= MIN_TEXT_CONTRAST) continue
       if (contrast(fillLuminance, mirroredLuminance) > namedContrast)
         theme[key] = mirrored
+    }
+  }
+  // Keep press feedback darker than the resting tint without crossing
+  // the contrast floor for ordinary text. Some light ramps skip directly
+  // from a readable resting color to a much darker press color.
+  if (lightTint) {
+    const ink = valueOf(theme.color, true)
+    const press = valueOf(theme['background-press'], true)
+    if (ink !== null && press !== null && contrast(ink, press) < MIN_TEXT_CONTRAST) {
+      const start = channels(
+        colors[theme['background-press']] ?? theme['background-press'],
+        true
+      )
+      const end = channels(colors[theme.background] ?? theme.background, true)
+      if (start && end) {
+        for (let step = 1; step < 32; step++) {
+          const rgb = start.map((channel, i) =>
+            Math.round(channel + ((end[i]! - channel) * step) / 32)
+          )
+          const candidate = '#' + rgb.map((c) => c.toString(16).padStart(2, '0')).join('')
+          if (contrast(ink, luminance(candidate)!) >= MIN_TEXT_CONTRAST) {
+            theme['background-press'] = candidate
+            break
+          }
+        }
+      }
     }
   }
   // Move muted text and strokes toward the text on the same ramp,
@@ -561,7 +588,8 @@ export function getTheme({
       'shadow-color': schemeShadows[scale['shadow-color']],
     },
     themeTokens.color,
-    recipe.treatment === 'bold'
+    recipe.treatment === 'bold',
+    recipe.treatment === 'tint' && recipe.scheme === 'light' && !recipe.active
   ) as Record<keyof Ramp | SemanticThemeKey | ShadowName, ThemeInputValue<typeof tokens>>
 }
 
