@@ -51,9 +51,20 @@ test('an inherited RTL menubar contains its trigger and separates adjacent actio
 test('Select keeps RTL end adornments, symmetric multiple insets and a compact native field', async ({
   page,
 }) => {
+  const warnings: string[] = []
+  page.on('console', (message) => {
+    if (['warning', 'error'].includes(message.type())) warnings.push(message.text())
+  })
   await open(page, 'select')
   await expect(page.getByTestId('viewport')).toBeVisible()
   await expect(page.getByTestId('viewport')).not.toHaveAttribute('size')
+  await expect(page.getByTestId('large-select')).toHaveAccessibleName(
+    'Notification preferences'
+  )
+  for (const id of ['multiple', 'trigger', 'viewport']) {
+    await expect(page.getByTestId(id)).toHaveAccessibleName('Save')
+  }
+  expect(warnings.join(' ')).not.toMatch(/aria-label|accessible name|needs a label/i)
   for (const [id, icon] of [
     ['trigger', 'chevron'],
     ['option', 'check'],
