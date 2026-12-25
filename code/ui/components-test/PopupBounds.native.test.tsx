@@ -1,3 +1,6 @@
+import { detectOverflow } from '@thestralui/floating'
+import { getSafeArea } from '@thestralui/native'
+import type { Middleware } from '@thestralui/floating'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { FloatingOverrideContext, type UseFloatingProps } from '@thestralui/floating'
@@ -61,6 +64,7 @@ afterEach(async () => {
   await act(async () => tree?.unmount())
   tree = undefined
   device.isRTL = false
+  safe.set(original)
   setupPopper()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
@@ -84,4 +88,40 @@ test('an unmeasured floating subtree cannot receive reader focus', async () => {
     frame().pointerEvents ??
       Object.assign({}, ...[frame().style].flat(Infinity)).pointerEvents
   ).toBe('none')
+})
+
+const safe = getSafeArea(),
+  original = { ...safe.state }
+function middleware(name: string) {
+  return (options.middleware as Middleware[]).find((m) => m.name === name)!
+}
+test('shift clips to the current safe area on every screen edge', async () => {
+  const insets = { left: 12, right: 16, top: 48, bottom: 30 }
+  safe.set({
+    enabled: true,
+    initialMetrics: { insets, frame: { x: 0, y: 0, width: 400, height: 800 } },
+  })
+  await show()
+  const state = {
+    x: 0,
+    y: 0,
+    initialPlacement: 'bottom',
+    placement: 'bottom',
+    strategy: 'absolute',
+    middlewareData: {},
+    elements,
+    rects: {
+      reference: { x: 0, y: 0, width: 70, height: 40 },
+      floating: { x: 0, y: 0, width: 60, height: 40 },
+    },
+    platform: {
+      detectOverflow,
+      getClippingRect: () => ({ x: 0, y: 0, width: 400, height: 800 }),
+      isElement: () => true,
+    },
+  }
+  expect(await middleware('shift').fn(state as never)).toMatchObject({ x: 22, y: 58 })
+  expect(
+    await middleware('shift').fn({ ...state, x: 399, y: 799 } as never)
+  ).toMatchObject({ x: 314, y: 720 })
 })

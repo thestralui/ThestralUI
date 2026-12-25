@@ -7,6 +7,7 @@ import {
   type UseFloatingProps,
   type UseFloatingReturn,
 } from '@thestralui/floating'
+import { getSafeArea } from '@thestralui/native'
 import { startTransition } from '@thestralui/start-transition'
 import * as React from 'react'
 import { Keyboard, Platform, StatusBar, useWindowDimensions } from 'react-native'
@@ -52,6 +53,12 @@ export const useRepositionOnNative = (
 // bounds and the final position must be relative to its origin.
 export function useFloating(props: UseFloatingProps): UseFloatingReturn {
   const { nativeOverlayRoot } = useConfiguration()
+  const safe = getSafeArea()
+  const insets = React.useSyncExternalStore(
+    safe.subscribe,
+    safe.getInsets,
+    safe.getInsets
+  )
   // Native Floating UI retains its last coordinates while a new asynchronous
   // measurement is pending. Mark each result with its opening and actual nodes.
   const opening = React.useMemo(
@@ -68,11 +75,10 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
         }
       },
     }
-    if (!nativeOverlayRoot) return [...(props.middleware ?? []), measurement]
     const measure: Middleware = {
       name: 'overlayFrame',
       async fn({ middlewareData }) {
-        const root = nativeOverlayRoot.current
+        const root = nativeOverlayRoot?.current
         if (!root || middlewareData.overlayFrame) return {}
         const frame = await new Promise<Rect>((resolve) => {
           root.measureInWindow((x, y, width, height) => {
@@ -98,19 +104,27 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
           ...item,
           fn(state) {
             const frame = state.middlewareData.overlayFrame
-            return fn(
-              frame
-                ? {
-                    ...state,
-                    platform: { ...state.platform, getClippingRect: () => frame },
+            return fn({
+              ...state,
+              platform: {
+                ...state.platform,
+                async getClippingRect(args) {
+                  if (frame) return frame
+                  const window = await state.platform.getClippingRect(args)
+                  return {
+                    x: window.x + insets.left,
+                    y: window.y + insets.top,
+                    width: Math.max(0, window.width - insets.left - insets.right),
+                    height: Math.max(0, window.height - insets.top - insets.bottom),
                   }
-                : state
-            )
+                },
+              },
+            })
           },
         })
       )
-    return [measure, ...bounded, local, measurement]
-  }, [props.middleware, nativeOverlayRoot, opening])
+    return [{ ...measure, options: insets }, ...bounded, local, measurement]
+  }, [props.middleware, nativeOverlayRoot, opening, insets])
   const result = useBaseFloating({ ...props, middleware })
   const measurement = result.middlewareData.measurement
   const isPositioned =
