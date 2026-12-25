@@ -798,12 +798,14 @@ React Native's `source` remains supported during migration, but is deprecated:
 ```tsx
 // before
 <Image
+  alt="Sunset over a lake"
   source={{ uri: 'https://example.com/photo.jpg', width: 200, height: 200 }}
   resizeMode="cover"
 />
 
 // after
 <Image
+  alt="Sunset over a lake"
   src="https://example.com/photo.jpg"
   width={200}
   height={200}

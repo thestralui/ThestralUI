@@ -145,54 +145,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2539cb39d9add4a7c7663a94192ec8f4cf40972152a59c35ac407fd5f97c0c24",
-      "path": "docs/reference/components/image/1.13.0.mdx",
-      "rule": "jsx-a11y/alt-text",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/image/1.13.0 example retains this existing alt-text finding for review with its surrounding content. Missing `alt` attribute.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5cae83770114130f79ad16d0b7d6188bba1022214aec398cec146bbd1a495b8a",
-      "path": "docs/reference/components/image/2.0.0.mdx",
-      "rule": "jsx-a11y/alt-text",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/image/2.0.0 example retains this existing alt-text finding for review with its surrounding content. Missing `alt` attribute.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "baa27cfcd31e24be78cb163b52e558a6af4860b522506ee36cc98d73b1e65ae9",
-      "path": "docs/reference/components/image/2.0.0.mdx",
-      "rule": "jsx-a11y/alt-text",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/image/2.0.0 example retains this existing alt-text finding for review with its surrounding content. Missing `alt` attribute.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d6a6c84d939da7c003fb36a30bb7262b36d437d9ccd9cf4c3d662a8bfd209dbc",
-      "path": "docs/reference/components/image/2.0.0.mdx",
-      "rule": "jsx-a11y/alt-text",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/image/2.0.0 example retains this existing alt-text finding for review with its surrounding content. Missing `alt` attribute.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "06a2807bfaf69e6c50003fa21caefb8b2ab89df1ff5237e7a96803ed830642c7",
-      "path": "docs/reference/components/image/2.0.0.mdx",
-      "rule": "jsx-a11y/alt-text",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/image/2.0.0 example retains this existing alt-text finding for review with its surrounding content. Missing `alt` attribute.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "863d4bb414dd09924bd4b8188b9f3aff3699cc78fe9069ad1db33258b72b4ed9",
-      "path": "docs/reference/components/image/2.0.0.mdx",
-      "rule": "jsx-a11y/alt-text",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/image/2.0.0 example retains this existing alt-text finding for review with its surrounding content. Missing `alt` attribute.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "0f65a6255efc11b68a45ea289e32056c684a3b65aa38f599f15fc99a311ddb0d",
       "path": "docs/reference/components/inputs/1.0.0.mdx",
       "rule": "local/form-control-has-label",
@@ -897,14 +849,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e42ac5bd09defcd210423b3e93269aed0a7f58035f2e6fb46e66a0d6b224c7b1",
-      "path": "docs/reference/components/thestralui-image/1.0.0.mdx",
-      "rule": "jsx-a11y/alt-text",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/thestralui-image/1.0.0 example retains this existing alt-text finding for review with its surrounding content. Missing `alt` attribute.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "45fbb44992789aa271e7b7ef487c27420722f1b4ac8e1e94849703542a800913",
       "path": "docs/reference/components/tooltip/2.0.0.mdx",
       "rule": "jsx-a11y/control-has-associated-label",
@@ -918,14 +862,6 @@
       "rule": "jsx-a11y/control-has-associated-label",
       "owner": "thestral-ui",
       "reason": "Published docs/components/tooltip/3.0.0 example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3d682d7c36c8a63cbde07f601b8ddaeeb175b06aafbd36229e0f88e3535ecb57",
-      "path": "docs/reference/core/animate-presence.mdx",
-      "rule": "jsx-a11y/alt-text",
-      "owner": "thestral-ui",
-      "reason": "Published docs/core/animate-presence example retains this existing alt-text finding for review with its surrounding content. Missing `alt` attribute.",
       "expires": "2027-03-01"
     },
     {
@@ -974,22 +910,6 @@
       "rule": "jsx-a11y/control-has-associated-label",
       "owner": "thestral-ui",
       "reason": "Published docs/guides/how-to-upgrade example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ad3bfcba9bebb18d6c51b2cc0953989e2a933807badba689e3d8084e8b3192af",
-      "path": "docs/reference/guides/how-to-upgrade.mdx",
-      "rule": "jsx-a11y/alt-text",
-      "owner": "thestral-ui",
-      "reason": "Published docs/guides/how-to-upgrade example retains this existing alt-text finding for review with its surrounding content. Missing `alt` attribute.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "05c3cb3d4497ea4fe40950a50b26597706cd17ad8a0d27d3dcbafa548a209968",
-      "path": "docs/reference/guides/how-to-upgrade.mdx",
-      "rule": "jsx-a11y/alt-text",
-      "owner": "thestral-ui",
-      "reason": "Published docs/guides/how-to-upgrade example retains this existing alt-text finding for review with its surrounding content. Missing `alt` attribute.",
       "expires": "2027-03-01"
     },
     {

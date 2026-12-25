@@ -38,14 +38,14 @@ Use the `src` prop for the image URL:
 import { Image } from 'thestralui'
 
 export default () => (
-  <Image src="https://example.com/photo.jpg" width={200} height={200} />
+  <Image alt="Sunset over a lake" src="https://example.com/photo.jpg" width={200} height={200} />
 )
 ```
 
 Use `objectFit` to control how the image fits its container:
 
 ```tsx
-<Image src="https://example.com/photo.jpg" width="100%" height={300} objectFit="cover" />
+<Image alt="Sunset over a lake" src="https://example.com/photo.jpg" width="100%" height={300} objectFit="cover" />
 ```
 
 ### Sizing on native
@@ -57,6 +57,7 @@ dimensions or place percentage-sized images inside a parent with defined dimensi
 ```tsx
 <html.div width={320} height={200}>
   <Image
+    alt="Sunset over a lake"
     src="https://example.com/photo.jpg"
     width="100%"
     height="100%"
@@ -92,6 +93,7 @@ const blurhash = '|rF?hV%2WCj[ayj[a|j[az...'
 
 export default () => (
   <Image
+    alt="Sunset over a lake"
     src="https://example.com/photo.jpg"
     width={200}
     height={300}
@@ -166,9 +168,10 @@ On React Native, use `accessible` and `accessibilityLabel` for screen reader sup
 
 ```tsx
 <Image
+  alt="Alex Chen"
   src="/avatar.jpg"
   accessible
-  accessibilityLabel="User profile photo"
+  accessibilityLabel="Alex Chen"
   width={64}
   height={64}
 />

@@ -198,7 +198,7 @@ export function Demo() {
     >
       <AnimatePresence initial={false} custom={{ going }}>
         <GalleryItem key={page} transition="slowest" going={going}>
-          <Image src={photos[imageIndex]} width={500} height={300} />
+          <Image alt={`Slide ${imageIndex + 1} of ${photos.length}`} src={photos[imageIndex]} width={500} height={300} />
         </GalleryItem>
       </AnimatePresence>
 
