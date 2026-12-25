@@ -231,6 +231,10 @@ final class SystemListItemContent: SystemTextRowContent, UITableViewDataSource, 
       content.imageProperties.tintColor = .tertiaryLabel
     }
     row.contentConfiguration = content
+    // The scroll container owns the safe area. A recycled row can be
+    // measured beneath a system bar before React positions it in the list.
+    // Apply this after configuration, which can replace the content view.
+    row.contentView.insetsLayoutMarginsFromSafeArea = false
     row.contentView.semanticContentAttribute = semanticContentAttribute
     switch config["accessory"] as? String {
     case "disclosure": row.accessoryType = .disclosureIndicator

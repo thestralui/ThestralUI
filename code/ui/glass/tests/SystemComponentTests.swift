@@ -157,4 +157,30 @@ private func check(_ condition: @autoclosure () -> Bool, file: StaticString = #f
   item.frame.size.height = height
   item.layoutIfNeeded()
   check(item.table.rowHeight == height && cell.frame.height == height)
+
+  // Measure identical rows before and after the list has applied its
+  // own viewport insets. The screen position must not change row height.
+  let container = UIViewController()
+  container.additionalSafeAreaInsets.top = 44
+  window.rootViewController = container
+  window.isHidden = false
+  defer { window.isHidden = true }
+  window.layoutIfNeeded()
+  container.view.layoutIfNeeded()
+  let top = container.view.safeAreaInsets.top
+  check(top > 0)
+  func measureRow(at y: CGFloat) -> CGFloat {
+    let row = SystemListItemContent(frame: CGRect(x: 0, y: y, width: 160, height: 44))
+    container.view.addSubview(row)
+    defer { row.removeFromSuperview() }
+    var measured: CGFloat = 0
+    row.measured = { measured = $0 }
+    row.apply(["title": "Inbox"])
+    row.layoutIfNeeded()
+    check(measured > 0)
+    return measured
+  }
+  let unobscured = measureRow(at: top)
+  check(measureRow(at: 0) == unobscured)
+  check(measureRow(at: top / 2) == unobscured)
 }
