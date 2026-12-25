@@ -1334,6 +1334,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
           hidden={!isVisuallyActive}
           accessibilityElementsHidden={hideFromReader || undefined}
           accessibilityViewIsModal={!hideFromReader}
+          onRequestClose={() => state.setOpen(false)}
           {...portalProps}
         >
           {isWeb ? (

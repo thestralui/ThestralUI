@@ -1,13 +1,22 @@
-type Layer = {
-    ranks: Map<symbol, number>;
-    highest: number | undefined;
+export declare const newOrder: () => number;
+type Branch = {
+    depth: number;
+    path: number[];
 };
-type Registry = Record<string, Layer>;
+export declare const ZIndexBranchContext: import("react").Context<Branch | null>;
+type Entry = {
+    path: number[];
+    slot: number;
+    offset: number;
+    fixed?: number;
+    highest: number;
+    allocate: (slot: number) => void;
+};
+type Registry = Record<string, Entry[]>;
 export declare const ZIndicesByContext: Registry;
 export declare const ZIndexRegistryContext: import("react").Context<Registry>;
-export declare function registerScopedZIndex(registry: Registry, depth: number | string, base: number, onAllocate: (slot: number) => void): {
-    slot: number;
-    update(value: number): void;
+export declare function registerScopedZIndex(registry: Registry, key: number | string, base: number, path: number[], allocate: (slot: number) => void): {
+    update(offset: number, fixed?: number): void;
     remove(): void;
 };
 export {};

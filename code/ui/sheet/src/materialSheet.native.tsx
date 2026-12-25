@@ -1,4 +1,5 @@
 import { controlHost, nativeControlView } from '@thestralui/native'
+import { PortalProvider } from '@thestralui/portal'
 import {
   getNativeCapabilities,
   resolveControl,
@@ -9,6 +10,7 @@ import {
 import {
   useCallback,
   useContext,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -79,6 +81,7 @@ export function MaterialSheet({
 }: NativeSheetRendererProps & {
   Host: React.ComponentType<FormSheetProps & { skipNextAnimation?: boolean }>
 }) {
+  const portalId = useId()
   const entry = useContext(SheetNativeSystemContext)
   const { height, width, scale } = useWindowDimensions()
   const dragHandleHeight = showsGrabber ? MATERIAL_TOUCH_TARGET : 0
@@ -361,7 +364,7 @@ export function MaterialSheet({
           }
           style={{ position: 'absolute', width: 0, height: 0 }}
         />
-        {children}
+        <PortalProvider rootHostName={`sheet-${portalId}`}>{children}</PortalProvider>
       </SheetFrame>
     </Host>
   )

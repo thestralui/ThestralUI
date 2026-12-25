@@ -4,7 +4,7 @@ import {
   StackZIndexRoot,
   useStackedZIndex,
 } from '@thestralui/z-index-stack'
-import { type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { expect, test } from 'vitest'
 
@@ -66,5 +66,43 @@ test('an inherited pin is a floor, including for nested and sibling layers', () 
   )
   expect(rank('first')).toBe(401)
   expect(rank('nested')).toBeGreaterThan(rank('first'))
+  expect(rank('last')).toBeGreaterThan(rank('nested'))
+})
+
+test('pin changes leave mounted descendants intact', () => {
+  let count = 0
+  function Draft() {
+    useState(() => ++count)
+    return <Overlay id="draft" />
+  }
+  const branch = (zIndex?: number) => (
+    <StackZIndexContext zIndex={zIndex}>
+      <Draft />
+    </StackZIndexContext>
+  )
+  const { update, rank } = stack(branch())
+  update(branch(400))
+  expect(rank('draft')).toBe(401)
+  update(branch())
+  expect(count).toBe(1)
+})
+test('a later sibling stays above the earlier branch, even if it gains another child', () => {
+  const branch = (sibling: boolean, child: boolean) => (
+    <>
+      <Overlay id="parent">
+        <StackZIndexContext>
+          <Overlay id="menu" />
+          {child && <Overlay id="nested" />}
+        </StackZIndexContext>
+      </Overlay>
+      {sibling && <Overlay id="last" />}
+    </>
+  )
+  const { update, rank } = stack(branch(false, false))
+  update(branch(true, false))
+  expect(rank('menu')).toBeGreaterThan(rank('parent'))
+  expect(rank('last')).toBeGreaterThan(rank('menu'))
+  update(branch(true, true))
+  expect(rank('nested')).toBeGreaterThan(rank('menu'))
   expect(rank('last')).toBeGreaterThan(rank('nested'))
 })

@@ -144,12 +144,10 @@ function MountedPresentation({
         {children}
       </ScrollView>
     )
-  const contents = dialogWindow ? (
+  const contents = (
     <ComponentContext.Provider {...parent} nativeOverlayRoot={overlayRoot}>
-      <PortalProvider rootHostName={`dialog-${portalId}`}>{body}</PortalProvider>
+      <PortalProvider rootHostName={`${kind}-${portalId}`}>{body}</PortalProvider>
     </ComponentContext.Provider>
-  ) : (
-    body
   )
 
   return (
@@ -181,7 +179,7 @@ function MountedPresentation({
           {/* The dialog window scrolls the entire body. Its last measured
               height must not constrain the next React layout. */}
           <View
-            ref={dialogWindow ? overlayRoot : undefined}
+            ref={overlayRoot}
             collapsable={false}
             accessibilityLabel={label}
             style={androidBody}
@@ -227,7 +225,7 @@ function MountedPresentation({
           {/* Fabric positions this child within the host before UIKit reparents it.
           Matching the viewport keeps its physical origin at zero in either direction. */}
           <View
-            ref={dialogWindow ? overlayRoot : undefined}
+            ref={overlayRoot}
             collapsable={false}
             accessibilityLabel={label}
             style={{ width, height }}

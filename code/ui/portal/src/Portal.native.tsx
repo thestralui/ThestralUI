@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Modal, StatusBar, useColorScheme } from 'react-native'
 import {
   getNativeCapabilities,
@@ -9,6 +9,7 @@ import {
 import { getPortal, NativePortal } from '@thestralui/native'
 import { useStackedZIndex } from '@thestralui/z-index-stack'
 import { GorhomPortalItem } from './GorhomPortalItem'
+import { PortalProvider } from './GorhomPortal'
 import { getStackedZIndexProps } from './helpers'
 import { usePortalHostName } from './portalRoot'
 import type { PortalProps } from './PortalProps'
@@ -21,6 +22,7 @@ const MAX_INT32_Z_INDEX = 2147483647
 
 export const Portal = (propsIn: PortalProps) => {
   const hostName = usePortalHostName()
+  const windowId = useId()
   const stackedZIndex = useStackedZIndex(getStackedZIndexProps(propsIn))
   const zIndex = Math.min(stackedZIndex, MAX_INT32_Z_INDEX)
   const {
@@ -66,7 +68,7 @@ export const Portal = (propsIn: PortalProps) => {
         onShow={() => setShown(true)}
       >
         {shown && <ModalStatusBar />}
-        {contents}
+        <PortalProvider rootHostName={`modal-${windowId}`}>{contents}</PortalProvider>
       </Modal>
     ) : null
   }
