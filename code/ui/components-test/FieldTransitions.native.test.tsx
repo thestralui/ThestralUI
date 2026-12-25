@@ -8,7 +8,7 @@ import {
 } from '@thestralui/field'
 import { registerFocusable } from '@thestralui/focusable'
 import { Form, useFormContext } from '@thestralui/form'
-import { createRef, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { Component, createRef, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -751,4 +751,36 @@ test('repeated names validate every member and preserve each submitted value', a
   expect(last).toHaveBeenCalledOnce()
   await send()
   expect(submit.mock.calls[0][0]).toEqual({ street: ['North', 'South'] })
+})
+
+test('async submit rejections are reported to the rendering boundary', async () => {
+  const error = new Error('Submit failed')
+  const caught = vi.fn()
+  class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+    state = { failed: false }
+    static getDerivedStateFromError() {
+      return { failed: true }
+    }
+    componentDidCatch(reason: unknown) {
+      caught(reason)
+    }
+    render() {
+      return this.state.failed ? null : this.props.children
+    }
+  }
+  await mount(
+    <Boundary>
+      <Form
+        onSubmit={async () => {
+          throw error
+        }}
+      >
+        <Field>
+          <Editor />
+        </Field>
+      </Form>
+    </Boundary>
+  )
+  await send()
+  expect(caught).toHaveBeenCalledExactlyOnceWith(error)
 })

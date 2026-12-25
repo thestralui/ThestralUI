@@ -186,6 +186,7 @@ const FormComponent = createStyledHOC(
     }, [forwardedRef])
     const submittedRef = React.useRef<number | null>(null)
     const [settled, setSettled] = React.useState(0)
+    const [failure, setFailure] = React.useState<{ reason: unknown }>()
     const submitAttemptedRef = React.useRef(false)
     const pendingSubmitDetailsRef = React.useRef<FormSubmitEventDetails | null>(null)
     const onSubmitRef = React.useRef(onSubmit)
@@ -316,8 +317,13 @@ const FormComponent = createStyledHOC(
           const complete = () => {
             if (sequence === submitSequence.current) setSettled(sequence)
           }
-          if (result) void Promise.resolve(result).then(complete)
-          else complete()
+          if (result) {
+            void Promise.resolve(result).then(complete, (reason: unknown) => {
+              if (sequence !== submitSequence.current) return
+              submittedRef.current = null
+              setFailure({ reason })
+            })
+          } else complete()
         }
 
         if (!pending.length) finish()
@@ -381,6 +387,10 @@ const FormComponent = createStyledHOC(
       }),
       [clearErrors, errors, getValues, registerField, validationMode]
     )
+
+    // Deliver rejected requests to the nearest error boundary, just like a
+    // rendering failure, without leaving a detached rejection in the host.
+    if (failure) throw failure.reason
 
     return (
       <FormRegistryContext.Provider value={registryContext}>
