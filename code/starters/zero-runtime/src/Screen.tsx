@@ -26,7 +26,11 @@ export function Screen() {
         gap={16}
       >
         <Dashboard />
-        <button data-testid="starter-theme-toggle" onClick={() => setDark((on) => !on)}>
+        <button
+          type="button"
+          data-testid="starter-theme-toggle"
+          onClick={() => setDark((on) => !on)}
+        >
           toggle theme
         </button>
         <DetailsIsland data-testid="starter-island-mount" />

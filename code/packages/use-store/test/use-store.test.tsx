@@ -138,7 +138,7 @@ describe('basic tests', () => {
       return (
         <>
           <div title="z">{store.z}</div>
-          <button title="add" onClick={() => store.add()}></button>
+          <button type="button" title="add" onClick={() => store.add()}></button>
         </>
       )
     }
@@ -155,7 +155,7 @@ describe('basic tests', () => {
       return (
         <>
           <div title="z">{storeZ}</div>
-          <button title="add" onClick={() => store.add()}></button>
+          <button type="button" title="add" onClick={() => store.add()}></button>
         </>
       )
     }
@@ -191,6 +191,7 @@ describe('basic tests', () => {
           <div title="x">{store.x}</div>
           <div title="x2">{store2.x}</div>
           <button
+            type="button"
             title="add"
             onClick={() => {
               store.add()
@@ -250,8 +251,12 @@ describe('basic tests', () => {
       // console.log('render')
       return (
         <>
-          <button title="add" onClick={() => store.add()}></button>
-          <button title="changeAlt" onClick={() => store.changeAlt()}></button>
+          <button type="button" title="add" onClick={() => store.add()}></button>
+          <button
+            type="button"
+            title="changeAlt"
+            onClick={() => store.changeAlt()}
+          ></button>
           <div title="alt">{store.alt}</div>
         </>
       )
@@ -287,7 +292,7 @@ describe('basic tests', () => {
       // should change twice, first undefined, second not
       const thirdItem = useGlobalStoreSelector(todoStore, (x) => x.items[2])
       renderCount++
-      return <button title="add" onClick={() => todoStore.add()}></button>
+      return <button type="button" title="add" onClick={() => todoStore.add()}></button>
     }
     const { getAllByTitle } = render(<Component />)
     const getCurrentByTitle = (name: string) => last(getAllByTitle(name))!
@@ -311,6 +316,7 @@ function SimpleStoreTest(props: { id: number }) {
       <div title="x">{store.lastItem.text}</div>
       <div title="y">{store.itemsDiff[store.itemsDiff.length - 1]}</div>
       <button
+        type="button"
         title="add"
         onClick={() => {
           act(() => {
@@ -319,6 +325,7 @@ function SimpleStoreTest(props: { id: number }) {
         }}
       ></button>
       <button
+        type="button"
         title="addAsync"
         onClick={() => {
           act(() => {

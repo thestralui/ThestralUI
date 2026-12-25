@@ -188,12 +188,12 @@ describe('exports/createElement/index.js', () => {
 
     test('accessibilityDisabled', () => {
       const { container: isEmpty } = render(
-        createElement('button', { accessibilityDisabled: null })
+        createElement('button', { type: 'button', accessibilityDisabled: null })
       )
       expect(getAttribute(isEmpty, 'aria-disabled')).toBeNull()
       expect(getProperty(isEmpty, 'disabled')).toBe(false)
       const { container: hasValue } = render(
-        createElement('button', { accessibilityDisabled: true })
+        createElement('button', { type: 'button', accessibilityDisabled: true })
       )
       expect(getAttribute(hasValue, 'aria-disabled')).toBe('true')
       expect(getProperty(hasValue, 'disabled')).toBe(true)
@@ -616,12 +616,13 @@ describe('exports/createElement/index.js', () => {
       expect(getAttribute(isTrue, 'tabindex')).toBe('0')
 
       const { container: isFalseNativelyFocusable } = render(
-        createElement('button', { focusable: false })
+        createElement('button', { type: 'button', focusable: false })
       )
       expect(getAttribute(isFalseNativelyFocusable, 'tabindex')).toBe('-1')
 
       const { container: isDisabledNativelyFocusable } = render(
         createElement('button', {
+          type: 'button',
           accessibilityDisabled: true,
           focusable: true,
         })
@@ -629,7 +630,7 @@ describe('exports/createElement/index.js', () => {
       expect(getAttribute(isDisabledNativelyFocusable, 'tabindex')).toBe('-1')
 
       const { container: isTrueNativelyFocusable } = render(
-        createElement('button', { focusable: true })
+        createElement('button', { type: 'button', focusable: true })
       )
       expect(getAttribute(isTrueNativelyFocusable, 'tabindex')).toBeNull()
 

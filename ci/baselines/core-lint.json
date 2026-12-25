@@ -385,14 +385,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "9741d4cba29b7421a254b83bab2071756269d708175e91d0fe5bee8ad81434ba",
-      "path": "code/comparisons/thestralui-bench/src/index.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "<button — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "a7c3432c8c071cd2bb574126fedaf6b5e31265825b5ec42b82796e51ec4ff5c5",
       "path": "code/comparisons/thestralui-bench/src/index.tsx",
       "rule": "react(set-state-in-effect)",
@@ -438,14 +430,6 @@
       "rule": "react-hooks(exhaustive-deps)",
       "owner": "thestral-ui",
       "reason": "onResult({ mount: mountTimeRef.current, rerender: rerenderTime }) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8c80870d1fdac9edfc58f0b993f9de39671a08e4eb0c1a81c1f1c402a92dc7f6",
-      "path": "code/comparisons/thestralui-bench/src/size.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "<button — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
       "expires": "2027-03-01"
     },
     {
@@ -5329,46 +5313,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "11ccc1b27c2bd888be2c6416e54e7876e215a6bc3b67b8be6ea7154720a2bba8",
-      "path": "code/packages/react-native-web-lite/src/createElement/__tests__/index-test.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "createElement('button', { accessibilityDisabled: null }) — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "515b5c63cbcc269d5e5bb0e5233d53d45e188c52fb2c02455976f86b530b9ee7",
-      "path": "code/packages/react-native-web-lite/src/createElement/__tests__/index-test.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "createElement('button', { — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "96eb2ed6fdc01e37019902dd88e1efb48e84cf161ea9d4b12b1e6d35ed9fe8cd",
-      "path": "code/packages/react-native-web-lite/src/createElement/__tests__/index-test.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "createElement('button', { accessibilityDisabled: true }) — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "994bd96bc0cd7c441584944f4e77a6e788c4bc55cc2ab29095d0341be6a342ad",
-      "path": "code/packages/react-native-web-lite/src/createElement/__tests__/index-test.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "createElement('button', { focusable: true }) — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bb23b31852d18ebef224621c0dc63479f927055e7529c9a23be1cc319cfe648e",
-      "path": "code/packages/react-native-web-lite/src/createElement/__tests__/index-test.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "createElement('button', { focusable: false }) — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "06a9b1b40ccaef6f9372e3775aa11d579773b3b42e94bc047d6f10ed51d98890",
       "path": "code/packages/react-native-web-lite/src/createElement/__tests__/index-test.tsx",
       "rule": "react(no-children-prop)",
@@ -6193,91 +6137,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3b2f02b01222d121adda6776895e2ded49b2b43a490f395f1607bbbf974257e1",
-      "path": "code/packages/use-store/test/use-store.test.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "<button title=\"add\" onClick={() => store.add()}></button> — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5f3a378afdb374a64f28061bce9f54f80183349a523465dd981d17837307f89c",
-      "path": "code/packages/use-store/test/use-store.test.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "return <button title=\"add\" onClick={() => todoStore.add()}></button> — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "81ff0633a9109907232bd2f0fd30a97df1b7971c395f5ac94109491a36ae50b6",
-      "path": "code/packages/use-store/test/use-store.test.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "<button title=\"add\" onClick={() => store.add()}></button> — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b2a338144044b171dbd3b7b211720a5e6f3e3d9f16d077079788efbb0f8545da",
-      "path": "code/packages/use-store/test/use-store.test.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "<button title=\"changeAlt\" onClick={() => store.changeAlt()}></button> — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b76713905b9698e5eda09503e39503f4ee4393c968325ae4cd986c1d84a790b6",
-      "path": "code/packages/use-store/test/use-store.test.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "<button — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b9c3f1ee32e37c46d6ab3105475a05f9040d516f66c72fc3cb356838ed5f7ba5",
-      "path": "code/packages/use-store/test/use-store.test.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "<button — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c687b1234d5119a8cea36193463104343028ecd60da808cd1bbde0dbf2dfdf85",
-      "path": "code/packages/use-store/test/use-store.test.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "<button — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e54c4a4ab10f48969dfa5ebdf46cc0ad8c3f1f6015ed43002911457ee3643a1f",
-      "path": "code/packages/use-store/test/use-store.test.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "<button title=\"add\" onClick={() => store.add()}></button> — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "cce67cba4e02f75f94b7cade302e42aa858e10f2773275ffb8e5faf99a93ee07",
       "path": "code/packages/vite-plugin-internal/src/test-setup-native.cjs",
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "} catch (e) { — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "42529589dcaa094ccd2da8a75a4edbe725443dd72d32ba45ecb9bff678bf67b8",
-      "path": "code/starters/zero-runtime/src/Screen.base.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "<button data-testid=\"starter-theme-toggle\" onClick={() => setDark((on) => !on)}> — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9be9caabc09e8baa8ddf8d37f2cc2ce365e49a0c4bf24921ebb611879463b53d",
-      "path": "code/starters/zero-runtime/src/Screen.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "<button data-testid=\"starter-theme-toggle\" onClick={() => setDark((on) => !on)}> — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
       "expires": "2027-03-01"
     },
     {
@@ -6382,30 +6246,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "import path from 'node:path' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "835a71da23c4c7096e658a10ec9da302e033d80a0151b7516555a572da429d88",
-      "path": "code/tests/zero-runtime/src/App.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "<button data-testid=\"theme-toggle\" onClick={() => setDark((on) => !on)}> — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5237c1c26cffb2e305d5bdb597e9682ea7581eb844a72b18065c6e5352e6243a",
-      "path": "code/tests/zero-runtime/src/island-branch.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "<button data-testid=\"theme-toggle\" onClick={() => setDark((on) => !on)}> — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "69c5e0224ff009620ea7a88cf67b5ef1a15698b808b2fdd6df67bc87c97efa6d",
-      "path": "code/tests/zero-runtime/src/rules/transition-tree.tsx",
-      "rule": "react(button-has-type)",
-      "owner": "thestral-ui",
-      "reason": "<button data-testid=\"transition-toggle\" onClick={() => setWide((on) => !on)}> — Determine the intended form submission behavior and pin it in the component or fixture before setting the button type.",
       "expires": "2027-03-01"
     },
     {

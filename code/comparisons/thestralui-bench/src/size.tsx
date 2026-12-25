@@ -315,6 +315,7 @@ function App() {
       </p>
 
       <button
+        type="button"
         id="bench-start"
         onClick={handleStart}
         disabled={running}

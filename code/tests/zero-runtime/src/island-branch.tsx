@@ -10,7 +10,11 @@ function IslandBranch() {
   const [dark, setDark] = useState(false)
   return (
     <View data-testid="zero-root" padding={24}>
-      <button data-testid="theme-toggle" onClick={() => setDark((on) => !on)}>
+      <button
+        type="button"
+        data-testid="theme-toggle"
+        onClick={() => setDark((on) => !on)}
+      >
         toggle
       </button>
       <Theme name={dark ? 'dark' : 'light'}>
