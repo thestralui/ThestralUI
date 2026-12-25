@@ -181,3 +181,11 @@ test('single-choice drawn menu entries advertise radio semantics', async () => {
   expect(row.accessibilityRole ?? row.role).toBe('radio')
   expect(row.accessibilityState?.checked ?? row['aria-checked']).toBe(true)
 })
+
+test('the drawn menu caption yields room to its checkmark', async () => {
+  const { style } = await drawn()
+  const label = item('save').find(
+    (n) => typeof n.type === 'string' && n.children.includes(action.title)
+  )
+  expect(style(label).flexShrink).toBe(1)
+})

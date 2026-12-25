@@ -144,7 +144,8 @@ function MenuRows({ items, single, onDismiss }: MenuProps) {
               {item.systemImage && <SystemSymbol name={item.systemImage} size={mark} />}
               <Text
                 {...row.text}
-                flexShrink={isAndroid ? 1 : undefined}
+                flexShrink={1}
+                minWidth={0}
                 paddingHorizontal="3"
                 paddingVertical={vertical}
                 color="color"
@@ -211,7 +212,8 @@ function MenuRows({ items, single, onDismiss }: MenuProps) {
         {item.systemImage && <SystemSymbol name={item.systemImage} size={mark} />}
         <Text
           {...row.text}
-          flexShrink={isAndroid ? 1 : undefined}
+          flexShrink={1}
+          minWidth={0}
           paddingHorizontal="3"
           paddingVertical={vertical}
           color={color}
