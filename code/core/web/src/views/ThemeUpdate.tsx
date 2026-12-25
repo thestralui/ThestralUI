@@ -1,3 +1,5 @@
+'use client'
+
 import { createRefComponent, type RefComponent } from '@thestralui/compose-refs'
 import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import React from 'react'
