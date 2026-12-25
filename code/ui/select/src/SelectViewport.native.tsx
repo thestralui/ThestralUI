@@ -4,7 +4,15 @@ import {
   useAdaptContext,
   useAdaptIsActive,
 } from '@thestralui/adapt'
-import { createStyledHOC, styled, Theme, useThemeName, View } from '@thestralui/core'
+import { ScrollView } from '@thestralui/scroll-view'
+import {
+  splitStyleProps,
+  createStyledHOC,
+  styled,
+  Theme,
+  useThemeName,
+  View,
+} from '@thestralui/core'
 
 import { VIEWPORT_NAME } from './constants'
 import {
@@ -23,23 +31,36 @@ export const SelectViewport = createStyledHOC(
   SelectViewportFrame,
   function SelectViewport(propsIn: SelectViewportExtraProps, forwardedRef) {
     const props: SelectViewportProps = propsIn
-    const { scope, children, disableScroll: _disableScroll, ...viewportProps } = props
+    const { scope, children, disableScroll, ...viewportProps } = props
     const context = useSelectContext(scope)
     const itemParentContext = useSelectItemParentContext(scope)
     const themeName = useThemeName()
     const adaptContext = useAdaptContext(context.adaptScope)
     const isAdapted = useAdaptIsActive(context.adaptScope)
 
+    // Adapted options live on the sheet surface, not the floating card.
+    const frameProps = isAdapted ? splitStyleProps(viewportProps)[1] : viewportProps
+    if (isAdapted) {
+      delete frameProps.style
+      delete frameProps.className
+    }
     const contents = (
       <Theme name={themeName}>
         <ForwardSelectContext itemContext={itemParentContext} context={context}>
           <ProvideAdaptContext {...adaptContext}>
             <SelectViewportFrame
               direction={context.dir}
-              {...viewportProps}
+              {...frameProps}
+              {...(isAdapted && { flexShrink: 1, minHeight: 0 })}
               ref={forwardedRef}
             >
-              {children}
+              {isAdapted && !disableScroll ? (
+                <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
+                  {children}
+                </ScrollView>
+              ) : (
+                children
+              )}
             </SelectViewportFrame>
           </ProvideAdaptContext>
         </ForwardSelectContext>

@@ -1,3 +1,6 @@
+import { Select as Styled } from 'thestralui/select'
+import { Adapt } from '@thestralui/adapt'
+import { View } from '@thestralui/core'
 import { Label } from '@thestralui/label'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
@@ -142,4 +145,40 @@ test('drawn direction reaches the trigger and native viewport', async () => {
   )
   expect(style(host('toggle')).direction).toBe('rtl')
   expect(style(host('items')).direction).toBe('rtl')
+})
+test('the default drawn trigger shrinks beside its siblings', async () => {
+  await mount(
+    <Styled>
+      <Styled.Trigger testID="choice">
+        <Styled.Value placeholder="Choose" />
+      </Styled.Trigger>
+    </Styled>
+  )
+  expect(style(host('choice')).flexShrink).toBe(1)
+})
+test('an adapted native list scrolls independently without floating card constraints', async () => {
+  await mount(
+    <Styled open>
+      <Adapt when>
+        <View testID="target">
+          <Adapt.Contents />
+        </View>
+      </Adapt>
+      <Styled.Content>
+        <Styled.Viewport testID="viewport">
+          {Array.from({ length: 10 }, (_, i) => (
+            <Styled.Item key={i} value={String(i)}>
+              <Styled.ItemText>Item {i}</Styled.ItemText>
+            </Styled.Item>
+          ))}
+        </Styled.Viewport>
+      </Styled.Content>
+    </Styled>
+  )
+  expect(style(host('viewport')).maxHeight).toBeUndefined()
+  expect(
+    host('target').findAll(
+      (n) => typeof n.type === 'string' && String(n.type).includes('ScrollView')
+    ).length
+  ).toBeGreaterThan(0)
 })
