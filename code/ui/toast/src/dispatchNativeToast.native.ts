@@ -85,13 +85,32 @@ export function createNativeToastQueue(): NativeToastQueue {
       const current: ActiveToast = { toast }
       const complete = (selected?: typeof action) => {
         if (active.get(id) !== current) return
+        if (selected?.onClick) {
+          let prevented = false
+          selected.onClick({
+            nativeEvent: {},
+            get defaultPrevented() {
+              return prevented
+            },
+            preventDefault() {
+              prevented = true
+            },
+            isDefaultPrevented: () => prevented,
+          } as React.MouseEvent)
+          // Native controls close before notifying JS. Restore a vetoed
+          // action only if the callback did not dismiss or replace it.
+          if (active.get(id) !== current || ToastState.dismissedToasts.has(id)) return
+          if (prevented) {
+            active.delete(id)
+            this.dispatch(toast, options)
+            return
+          }
+        }
         active.delete(id)
         if (burntOwner === current) burntOwner = undefined
         if (!toast.promise || selected) ToastState.retire(toast)
-        if (selected) {
-          selected.onClick?.({ nativeEvent: {} } as React.MouseEvent)
-          toast.onDismiss?.(toast)
-        } else toast.onAutoClose?.(toast)
+        if (selected) toast.onDismiss?.(toast)
+        else toast.onAutoClose?.(toast)
       }
       if (ios) {
         // Burnt owns one transient alert window. Never dismiss a replacement
@@ -123,9 +142,14 @@ export function createNativeToastQueue(): NativeToastQueue {
                 type === 'error' || type === 'success' || type === 'warning'
                   ? type
                   : 'none',
-              shouldDismissByDrag: toast.dismissible,
               ...options.burntOptions,
               ...toast.burntOptions,
+              shouldDismissByDrag:
+                toast.dismissible === false
+                  ? false
+                  : (toast.burntOptions?.shouldDismissByDrag ??
+                    options.burntOptions?.shouldDismissByDrag ??
+                    toast.dismissible),
             },
           })
           burntOwner = current

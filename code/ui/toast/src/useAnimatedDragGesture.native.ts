@@ -88,19 +88,24 @@ function computeExitDirection(
   return null
 }
 
-function shouldGrantGestureMove(dir: SwipeDirection, dx: number, dy: number): boolean {
+function shouldGrantGestureMove(
+  dir: SwipeDirection,
+  dx: number,
+  dy: number,
+  activation: number
+): boolean {
   const absDx = Math.abs(dx)
   const absDy = Math.abs(dy)
   if (
     (dir === 'horizontal' || dir === 'left' || dir === 'right') &&
-    absDx > GESTURE_GRANT_THRESHOLD &&
+    absDx > activation &&
     absDx > absDy
   ) {
     return true
   }
   if (
     (dir === 'vertical' || dir === 'up' || dir === 'down') &&
-    absDy > GESTURE_GRANT_THRESHOLD &&
+    absDy > activation &&
     absDy > absDx
   ) {
     return true
@@ -116,6 +121,9 @@ function shouldGrantGestureMove(dir: SwipeDirection, dx: number, dy: number): bo
  */
 export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
   const { direction, threshold, disabled } = options
+  // RNGH activeOffset is inclusive. Start tracking before the first point
+  // that qualifies for dismissal, including thresholds under ten points.
+  const activation = Math.min(GESTURE_GRANT_THRESHOLD, Math.max(0, threshold - 1))
 
   const [isDragging, setIsDragging] = React.useState(false)
 
@@ -150,10 +158,10 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
       .runOnJS(true)
 
     if (isHorizontal) {
-      pan.activeOffsetX([-10, 10])
+      pan.activeOffsetX([-activation, activation])
       pan.failOffsetY([-20, 20])
     } else {
-      pan.activeOffsetY([-10, 10])
+      pan.activeOffsetY([-activation, activation])
       pan.failOffsetX([-20, 20])
     }
 
@@ -201,7 +209,7 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
       })
 
     return pan
-  }, [disabled, direction, threshold, isHorizontal, rnghEnabled])
+  }, [disabled, direction, threshold, activation, isHorizontal, rnghEnabled])
 
   // PanResponder fallback (null if RNGH is used)
   const panResponder = React.useMemo(() => {
@@ -209,10 +217,10 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
 
     return PanResponder.create({
       onMoveShouldSetPanResponder: (_e, g) => {
-        return shouldGrantGestureMove(direction, g.dx, g.dy)
+        return shouldGrantGestureMove(direction, g.dx, g.dy, activation)
       },
       onMoveShouldSetPanResponderCapture: (_e, g) => {
-        return shouldGrantGestureMove(direction, g.dx, g.dy)
+        return shouldGrantGestureMove(direction, g.dx, g.dy, activation)
       },
       onPanResponderTerminationRequest: () => false,
 
@@ -250,7 +258,7 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
         onCancelRef.current()
       },
     })
-  }, [disabled, direction, threshold, isHorizontal, rnghEnabled])
+  }, [disabled, direction, threshold, activation, isHorizontal, rnghEnabled])
 
   return {
     isDragging,

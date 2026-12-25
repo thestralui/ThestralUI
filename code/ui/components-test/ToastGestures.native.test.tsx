@@ -1,0 +1,88 @@
+import { renderHook } from '@testing-library/react-native'
+import { getBurnt, getGestureHandler } from '@thestralui/native'
+import { Alert } from 'react-native'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { createNativeToastQueue } from '../toast/src/dispatchNativeToast.native'
+import { useAnimatedDragGesture } from '../toast/src/useAnimatedDragGesture.native'
+
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  Platform: { OS: 'ios', Version: 26 },
+  Alert: { alert: vi.fn() },
+}))
+
+const original = { ...getBurnt().state }
+const show = vi.fn()
+beforeEach(() => {
+  getBurnt().set({ enabled: true, toast: show, dismissAllAlerts: vi.fn() })
+})
+afterEach(() => {
+  getBurnt().set(original)
+  vi.clearAllMocks()
+})
+
+test('a locked message overrides root drag dismissal', () => {
+  const queue = createNativeToastQueue()
+  queue.dispatch(
+    { id: 'locked', title: 'Locked', dismissible: false },
+    { duration: 2000, burntOptions: { shouldDismissByDrag: true } }
+  )
+  expect(show).toHaveBeenCalledWith(
+    expect.objectContaining({ shouldDismissByDrag: false })
+  )
+  queue.dispose()
+})
+
+test('preventing a native action keeps its notification available', () => {
+  const queue = createNativeToastQueue()
+  const onDismiss = vi.fn()
+  const alert = vi.mocked(Alert.alert)
+  queue.dispatch(
+    {
+      id: 'action',
+      title: 'Ready',
+      onDismiss,
+      action: { label: 'Retry', onClick: (event) => event.preventDefault() },
+    },
+    { duration: 2000 }
+  )
+  alert.mock.calls[0][2]![0].onPress?.()
+  expect(onDismiss).not.toHaveBeenCalled()
+  expect(alert).toHaveBeenCalledTimes(2)
+  queue.dismiss('action')
+  expect(onDismiss).toHaveBeenCalledOnce()
+  queue.dispose()
+})
+
+test('a short swipe threshold activates the gesture before ten points', () => {
+  const gestures = getGestureHandler()
+  const saved = { ...gestures.state }
+  const pan = {
+    withRef: vi.fn().mockReturnThis(),
+    shouldCancelWhenOutside: vi.fn().mockReturnThis(),
+    runOnJS: vi.fn().mockReturnThis(),
+    activeOffsetX: vi.fn(),
+    failOffsetY: vi.fn(),
+    onStart: vi.fn().mockReturnThis(),
+    onChange: vi.fn().mockReturnThis(),
+    onEnd: vi.fn().mockReturnThis(),
+    onFinalize: vi.fn().mockReturnThis(),
+  }
+  gestures.set({ enabled: true, Gesture: { Pan: () => pan } })
+  try {
+    renderHook(() =>
+      useAnimatedDragGesture({
+        direction: 'horizontal',
+        threshold: 4,
+        onDragMove: vi.fn(),
+        onDismiss: vi.fn(),
+        onCancel: vi.fn(),
+      })
+    )
+    const [left, right] = pan.activeOffsetX.mock.calls[0][0]
+    expect(right).toBeLessThan(4)
+    expect(left).toBeGreaterThan(-4)
+  } finally {
+    gestures.set(saved)
+  }
+})
