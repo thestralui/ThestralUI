@@ -23,7 +23,8 @@ const notify = vi.hoisted(() => {
 })
 afterAll(notify.restore)
 test('a native config without media still observes reduced motion', async () => {
-  const { media, ...config } = getDefaultThestralUIConfig('native')
+  const config = { ...getDefaultThestralUIConfig('native') }
+  Reflect.deleteProperty(config, 'media')
   createThestralUI(config)
   let tree!: ReactTestRenderer
   function Preference() {
