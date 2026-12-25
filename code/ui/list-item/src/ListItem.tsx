@@ -193,7 +193,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   const { noTextWrap, textProps, ...textStyleProps } = wrappedTextProps
   const host: GetProps<typeof ListItemFrame> = frameProps
   const choiceFrame = useChoiceFrame(
-    checked !== undefined && !!(icon || iconAfter),
+    checked !== undefined,
     host,
     propsIn,
     !textProps?.ellipsis && !textProps?.numberOfLines

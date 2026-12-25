@@ -85,6 +85,10 @@ test('the icon follows the authored button color and disabled foreground', async
   expect(icon(root).color).toEqual(style(label(root, 'Save')).color)
 })
 
+test('a narrow checked-only row protects its caption from the trailing accessory', async () => {
+  expect((await rowLayout({ checked: true })).flexDirection).toBe('column')
+})
+
 test('a native icon-only title names the action', async () => {
   const root = await mount(<Button testID="action" title="Refresh" icon={<Icon />} />)
   const props = host(root, 'action').props
