@@ -1,5 +1,6 @@
 import { getNativeCapabilities, nativeControlFailure } from '@thestralui/constants'
 import React, { type ComponentType, useLayoutEffect, useRef, useState } from 'react'
+import { createComposeMenu } from './expoComposeMenu.native'
 import { PressBoundary } from './PressBoundary'
 import type { ExpoMenuAction, ExpoMenuViewProps } from './expoUIMenuAdapter'
 import { nativeControlView } from './nativeControlView'
@@ -87,7 +88,13 @@ export function androidMenuView(
   let Host: ComponentType<ExpoMenuViewProps> | undefined
   return function ExpoFallback(props: ExpoMenuViewProps) {
     try {
-      Host ??= load()
+      const controls = modules.ThestralMaterialControls
+      Host ??=
+        modules.ExpoUI && typeof controls?.systemColors === 'function'
+          ? createComposeMenu(require('@expo/ui/jetpack-compose'), (dark) =>
+              controls.systemColors(dark)
+            )
+          : load()
     } catch {
       // The registration is shared by both controls. Report the one rendered.
     }
