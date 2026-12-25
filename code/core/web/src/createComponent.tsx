@@ -1982,12 +1982,7 @@ export function createComponent<
       : undefined
     const androidNativeID = !isWeb && pressAction ? viewProps.nativeID : undefined
     const hasRealPressEvents = Boolean(pressAction || onPressOut || onPressIn)
-    // A touch observer has no responder grant and sees every button inside
-    // it. Leave feedback to independent actions in a passive container.
-    const needsPressState = Boolean(
-      hasDynamicGroupChildren ||
-      (runtimePressStyle && (isWeb || hasRealPressEvents || !containsAction(children)))
-    )
+    const needsPressState = Boolean(hasDynamicGroupChildren || runtimePressStyle)
     const attachPress = Boolean(
       needsPressState || hasRealPressEvents || onMouseDown || onMouseUp
     )
@@ -2273,6 +2268,13 @@ export function createComponent<
         androidPressActions,
         androidPressTarget,
         observePressOnly: !hasRealPressEvents,
+        // An opaque child may render an independent action. Let responder
+        // negotiation determine ownership when there are descendants.
+        observeUnclaimedPress:
+          !hasRealPressEvents &&
+          attachPress &&
+          children != null &&
+          typeof children === 'object',
         androidMenuHold: isAndroid ? componentContext.androidMenuHold : undefined,
         cancelable:
           (props as Partial<ThestralUIComponentEvents>).cancelable ??

@@ -363,7 +363,10 @@ export function useEvents(
     // unconditionally here for stable hooks order; useMainThreadPressEvents
     // no-ops when enabled is false.
     const useResponderFallback = Boolean(
-      !isInsideNativeMenu && (hasRealPressEvents || (getIsAndroid() && hasPressEvents))
+      !isInsideNativeMenu &&
+      (hasRealPressEvents ||
+        events?.observeUnclaimedPress ||
+        (getIsAndroid() && hasPressEvents))
     )
     Object.assign(
       viewProps,
@@ -382,8 +385,8 @@ export function useEvents(
           }
         : {}
 
-      if (hasRealPressEvents && !isInsideNativeMenu) {
-        // Real handlers are delivered by useMainThreadPressEvents above. Clear
+      if (useResponderFallback) {
+        // The responder path owns this contact. Clear
         // any cached press-clause observer from an earlier render so it cannot
         // double-fire after onPress appears dynamically.
         // No observer will run for this component after the swap, so an
