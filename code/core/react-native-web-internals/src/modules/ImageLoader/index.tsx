@@ -72,15 +72,15 @@ export class ImageUriCache {
 }
 
 let id = 0
-const requests = {}
+const requests: Partial<Record<number, HTMLImageElement>> = {}
 
 export const ImageLoader = {
   abort(requestId: number) {
-    const image = requests[`${requestId}`]
+    const image = requests[requestId]
     if (image) {
       image.onerror = null
       image.onload = null
-      delete requests[`${requestId}`]
+      delete requests[requestId]
     }
   },
   getSize(
@@ -93,7 +93,7 @@ export const ImageLoader = {
     const requestId = ImageLoader.load(uri, callback, errorCallback)
 
     function callback() {
-      const image = requests[`${requestId}`]
+      const image = requests[requestId]
       if (image) {
         const { naturalHeight, naturalWidth } = image
         if (naturalHeight && naturalWidth) {
@@ -139,7 +139,7 @@ export const ImageLoader = {
       }
     }
     image.src = uri
-    requests[`${id}`] = image
+    requests[id] = image
     return id
   },
   prefetch(uri: string): Promise<void> {
