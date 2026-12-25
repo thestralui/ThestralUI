@@ -36,7 +36,7 @@ export function insertFont<A extends GenericFont>(
 
 export const updateFont = insertFont
 
-function nativeFontFamily(stack: string) {
+export function nativeFontFamily(stack: string) {
   const list = stack.trimStart()
   const quote = list[0] === '"' || list[0] === "'" ? list[0] : ''
   const end = quote || ','

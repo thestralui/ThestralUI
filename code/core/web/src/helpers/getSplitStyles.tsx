@@ -19,6 +19,7 @@ import {
   grammarMaxNonPlatformDepth,
   removeTransformValue,
 } from '@thestralui/style-grammar/runtime'
+import { nativeFontFamily } from '../insertFont'
 import { getConfig, getConfigMaybe, getFont, getSetting } from '../config'
 import { isDevTools } from '../constants/isDevTools'
 import { defaultComponentStateMounted } from '../defaultComponentState'
@@ -131,8 +132,6 @@ const canGenerateCSS =
   process.env.THESTRALUI_TARGET === 'web' && process.env.THESTRALUI_RUNTIME !== 'island'
 
 const isProd = process.env.NODE_ENV === 'production'
-// Android's native family alias for the default typeface, including nested Text.
-const androidSystemFamily = 'sans-serif'
 export { styleOriginalValues }
 
 export type SplitStyles = ReturnType<typeof getSplitStyles>
@@ -1499,7 +1498,7 @@ export const getSplitStyles: StyleSplitter = (
       if (
         styleProps.isStatic &&
         font &&
-        (style.fontFamily === 'System' || style.fontFamily === androidSystemFamily)
+        (style.fontFamily === 'System' || style.fontFamily === 'sans-serif')
       ) {
         // A fallback face follows the configured family. A registered face keeps its literal name.
         const authored = conf.fonts[styleState.fontFamily!]
@@ -1516,7 +1515,8 @@ export const getSplitStyles: StyleSplitter = (
         // A root can omit the family to retain the exact numeric weight. A
         // nested span must override the family it would inherit from its parent.
         if (!styleProps.isStatic) {
-          if (styleProps.hasTextAncestor) style.fontFamily = androidSystemFamily
+          if (styleProps.hasTextAncestor)
+            style.fontFamily = nativeFontFamily(style.fontFamily as string)
           else delete style.fontFamily
         }
       } else if (overrideFace) {
