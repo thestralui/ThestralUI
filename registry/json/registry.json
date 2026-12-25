@@ -452,6 +452,7 @@
       "title": "Surface",
       "description": "Surface: a copied panel/well/toolbar fixture with composable chrome and interaction facets plus a relative `level` theme boundary. Nothing is on by default; every facet is opt-in.",
       "dependencies": [
+        "@thestralui/card",
         "@thestralui/core",
         "@thestralui/stacks"
       ],

@@ -1,3 +1,4 @@
+import { type SurfaceCardProps } from '@thestralui/card/surface';
 import { type GetProps } from '@thestralui/core';
 export declare const SurfaceFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
     elevated?: boolean | undefined;
@@ -11,6 +12,8 @@ export type SurfaceProps = Omit<GetProps<typeof SurfaceFrame>, 'roundedFacet' | 
     level?: 1 | 2 | 3 | 4;
     /** add the default component radius without depending on config shorthands. */
     rounded?: boolean;
+    /** Use platform card styling for a filled, rounded panel on mobile. */
+    native?: SurfaceCardProps['native'];
 };
 export declare const Surface: import("react").ForwardRefExoticComponent<Omit<import("@thestralui/core").GetFinalProps<import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
     elevated?: boolean | undefined;
@@ -23,5 +26,7 @@ export declare const Surface: import("react").ForwardRefExoticComponent<Omit<imp
     level?: 1 | 2 | 3 | 4;
     /** add the default component radius without depending on config shorthands. */
     rounded?: boolean;
+    /** Use platform card styling for a filled, rounded panel on mobile. */
+    native?: SurfaceCardProps['native'];
 } & import("react").RefAttributes<any>>;
 //# sourceMappingURL=Surface.d.ts.map

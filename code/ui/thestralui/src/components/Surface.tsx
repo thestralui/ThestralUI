@@ -16,6 +16,8 @@
 // Generics-only: never references the color scale (colorN) directly, so it
 // restyles under any re-bound level. Single definition; the registry item is
 // generated from this file.
+import { CardFrame } from '@thestralui/card'
+import { getSurfaceCardProps, type SurfaceCardProps } from '@thestralui/card/surface'
 import { type GetProps, styled, Theme } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 import { forwardRef } from 'react'
@@ -42,13 +44,20 @@ export type SurfaceProps = Omit<
   level?: 1 | 2 | 3 | 4
   /** add the default component radius without depending on config shorthands. */
   rounded?: boolean
+  /** Use platform card styling for a filled, rounded panel on mobile. */
+  native?: SurfaceCardProps['native']
 }
 
 export const Surface = forwardRef<any, SurfaceProps>(function Surface(
-  { level, rounded, ...props },
+  { level, rounded, native, ...props },
   ref
 ) {
-  const frame = <SurfaceFrame ref={ref} roundedFacet={rounded} {...props} />
+  const card = native && getSurfaceCardProps({ ...props, native, rounded })
+  const frame = card ? (
+    <CardFrame {...card} ref={ref} />
+  ) : (
+    <SurfaceFrame ref={ref} roundedFacet={rounded} {...props} />
+  )
   if (!level || level === 1) return frame
   return <Theme name={`level${level}` as 'level2' | 'level3' | 'level4'}>{frame}</Theme>
 })

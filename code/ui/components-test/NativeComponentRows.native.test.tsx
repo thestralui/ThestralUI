@@ -8,6 +8,7 @@ import {
   ListItem,
   Progress,
   Separator,
+  Surface,
   Tabs,
   ThestralUIProvider,
   View,
@@ -256,6 +257,37 @@ test('native card, separator and input use the platform layout and preserve Reac
     const line = root.find((n) => typeof n.type === 'string' && n.props.testID === 'line')
     expect(JSON.stringify(line.props.style)).toContain('separatorColor')
   }
+})
+
+test('Surface delegates a complete rounded panel to the requested platform card', async () => {
+  const root = await mount(
+    <>
+      <Surface native filled rounded elevated testID="panel" width={160} height={64}>
+        <View testID="content" />
+      </Surface>
+      <Surface native testID="bare" />
+      <Surface native={android ? 'ios' : 'android'} filled rounded testID="excluded" />
+      <Surface native filled rounded outlined elevated testID="custom" />
+    </>
+  )
+  const host = (id: string) =>
+    root.find((node) => typeof node.type === 'string' && node.props.testID === id)
+  const panel = host('panel')
+  expect(panel.findByProps({ testID: 'content' })).toBeDefined()
+  expect(flattenStyle(panel.props.style)).toMatchObject({ width: 160, height: 64 })
+  if (android) {
+    expect(root.findAllByType('MaterialCardHost' as never)).toHaveLength(1)
+    expect(panel.props.configuration).toMatchObject({ dark: true, variant: 'elevated' })
+  } else {
+    expect(flattenStyle(panel.props.style)).toMatchObject({
+      borderCurve: 'continuous',
+      shadowRadius: 6,
+    })
+  }
+  expect(flattenStyle(host('bare').props.style).backgroundColor).toBeUndefined()
+  expect(flattenStyle(host('excluded').props.style).borderCurve).toBeUndefined()
+  const custom = flattenStyle(host('custom').props.style)
+  expect(custom.borderWidth ?? custom.borderLeftWidth).toBe(1)
 })
 
 test('the iOS inset-grouped section and drawn Card render the selected variant', async () => {
