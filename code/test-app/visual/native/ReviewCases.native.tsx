@@ -176,17 +176,29 @@ function StationActions() {
           <ContextMenu.ItemTitle>View details</ContextMenu.ItemTitle>
           <ContextMenu.ItemIcon ios={{ name: 'info.circle' }} />
         </ContextMenu.Item>
-        <ContextMenu.CheckboxItem key="pinned" checked textValue="Pinned">
-          <ContextMenu.ItemTitle>Pinned</ContextMenu.ItemTitle>
-        </ContextMenu.CheckboxItem>
+        {ios ? (
+          <ContextMenu.CheckboxItem key="pinned" checked textValue="Pinned">
+            <ContextMenu.ItemTitle>Pinned</ContextMenu.ItemTitle>
+          </ContextMenu.CheckboxItem>
+        ) : (
+          <ContextMenu.Item key="pin" textValue="Pin" onSelect={noop}>
+            <ContextMenu.ItemTitle>Pin</ContextMenu.ItemTitle>
+          </ContextMenu.Item>
+        )}
         <ContextMenu.Item key="archive" disabled textValue="Archive">
           <ContextMenu.ItemTitle>Archive</ContextMenu.ItemTitle>
           <ContextMenu.ItemIcon ios={{ name: 'archivebox' }} />
         </ContextMenu.Item>
-        <ContextMenu.Item key="delete" destructive textValue="Delete" onSelect={noop}>
-          <ContextMenu.ItemTitle>Delete</ContextMenu.ItemTitle>
-          <ContextMenu.ItemIcon ios={{ name: 'trash' }} />
-        </ContextMenu.Item>
+        {ios ? (
+          <ContextMenu.Item key="delete" destructive textValue="Delete" onSelect={noop}>
+            <ContextMenu.ItemTitle>Delete</ContextMenu.ItemTitle>
+            <ContextMenu.ItemIcon ios={{ name: 'trash' }} />
+          </ContextMenu.Item>
+        ) : (
+          <ContextMenu.Item key="share" textValue="Share" onSelect={noop}>
+            <ContextMenu.ItemTitle>Share</ContextMenu.ItemTitle>
+          </ContextMenu.Item>
+        )}
       </ContextMenu.Content>
     </ContextMenu>
   )
