@@ -2796,10 +2796,11 @@ export function createComponent<
 
     if (!isProd && process.env.NODE_ENV === 'development' && time) {
       time`rest`
-      if (!globalThis['willPrint']) {
-        globalThis['willPrint'] = true
+      const timing = globalThis as typeof globalThis & { willPrint?: boolean }
+      if (!timing.willPrint) {
+        timing.willPrint = true
         setTimeout(() => {
-          delete globalThis['willPrint']
+          delete timing.willPrint
           time.print()
           time = null
         }, 50)

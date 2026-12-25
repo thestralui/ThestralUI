@@ -2,4 +2,4 @@
 
 [. types] types/index.d.ts
 PressResponderConfig = export type PressResponderConfig = any;
-usePressEvents = export declare function usePressEvents(_: any, config?: any): any;
+usePressEvents = export declare function usePressEvents(_: unknown, config?: PressResponderConfig): any;

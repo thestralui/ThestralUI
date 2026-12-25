@@ -115,3 +115,48 @@ test('close, immediate reopen and unmount dismiss only the owned native request'
     Object.assign(host, before)
   }
 })
+
+test('a visible alert dispatches the latest handler and refreshes changed labels safely', async () => {
+  const { platform, modules } = getNativeCapabilities()
+  const android = platform === 'android'
+  const host = android ? modules.ThestralMaterial : modules.ThestralPresentation
+  const method = android ? 'dialog' : 'alert'
+  const before = { [method]: host[method], dismissAlert: host.dismissAlert }
+  const finish: ((value: { action: string }) => void)[] = []
+  const present = vi.fn(
+    (_request: { title: string }) =>
+      new Promise<{ action: string }>((resolve) => {
+        finish.push(resolve)
+      })
+  )
+  const dismissAlert = vi.fn()
+  const click = vi.fn()
+  const scene = (title: string, value: number) => (
+    <ThestralUIProvider config={config}>
+      <AlertDialog native open>
+        <AlertDialog.Title>{title}</AlertDialog.Title>
+        <AlertDialog.Action onPress={() => click(value)}>Confirm</AlertDialog.Action>
+      </AlertDialog>
+    </ThestralUIProvider>
+  )
+  let tree: ReactTestRenderer | undefined
+  try {
+    Object.assign(host, { [method]: present, dismissAlert })
+    await act(async () => {
+      tree = create(scene('Delete?', 1))
+    })
+    await act(async () => tree?.update(scene('Archive?', 2)))
+    expect(dismissAlert).toHaveBeenCalledOnce()
+    await act(async () => finish[0]({ action: '0' }))
+    expect(click).not.toHaveBeenCalled()
+    expect(present.mock.calls[1][0].title).toBe('Archive?')
+    await act(async () => tree?.update(scene('Archive?', 3)))
+    expect(present).toHaveBeenCalledTimes(2)
+    await act(async () => finish[1]({ action: '0' }))
+    expect(click).toHaveBeenCalledExactlyOnceWith(3)
+  } finally {
+    await act(async () => tree?.unmount())
+    await act(async () => finish.at(-1)?.({ action: '0' }))
+    Object.assign(host, before)
+  }
+})

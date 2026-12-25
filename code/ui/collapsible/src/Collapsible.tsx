@@ -40,7 +40,7 @@ type CollapsibleContextValue = {
 const { Provider: CollapsibleProvider, useStyledContext: useCollapsibleContext } =
   createStyledContext<CollapsibleContextValue>()
 
-interface CollapsibleProps extends ViewProps {
+interface CollapsibleProps extends ViewProps, Pick<YStackProps, 'onLayout'> {
   dir?: 'ltr' | 'rtl'
   native?: NativeValue<'mobile' | 'ios' | 'android'>
   defaultOpen?: boolean
@@ -130,7 +130,10 @@ function nativeContent(children: React.ReactNode, trigger = false): React.ReactN
 
 const TRIGGER_NAME = 'CollapsibleTrigger'
 
-type CollapsibleTriggerProps = GetProps<typeof View> & Pick<YStackProps, 'onLayout'>
+type CollapsibleTriggerProps = Omit<GetProps<typeof View>, 'children'> &
+  Pick<YStackProps, 'onLayout'> & {
+    children?: React.ReactNode | ((state: { open: boolean }) => React.ReactNode)
+  }
 
 const CollapsibleTriggerFrame = styled(View, {
   displayName: TRIGGER_NAME,

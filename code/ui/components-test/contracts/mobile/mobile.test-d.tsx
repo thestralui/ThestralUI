@@ -77,3 +77,12 @@ declare const handlers: Pick<
   onBlur={handlers.onBlur}
 />
 ;<TextArea onScroll={(event) => event.nativeEvent.contentOffset.y} />
+
+import { Accordion } from '@thestralui/accordion'
+import { Collapsible } from '@thestralui/collapsible'
+;<Collapsible onLayout={(event) => event.nativeEvent.layout.width}>
+  <Collapsible.Trigger onLayout={(event) => event.nativeEvent.layout.height}>
+    {({ open }) => (open ? 'Close' : 'Open')}
+  </Collapsible.Trigger>
+</Collapsible>
+;<Accordion.Trigger>{({ open }) => (open ? 'Hide' : 'Show')}</Accordion.Trigger>

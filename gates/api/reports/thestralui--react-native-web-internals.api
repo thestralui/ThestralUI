@@ -675,7 +675,7 @@ usePlatformMethods = export declare function usePlatformMethods({ pointerEvents,
     style?: GenericStyleProp<unknown>;
     pointerEvents?: any;
 }): (hostNode: any) => void;
-usePressEvents = export declare function usePressEvents(_: any, config?: any): any;
+usePressEvents = export declare function usePressEvents(_: unknown, config?: PressResponderConfig): any;
 useResponderEvents = export declare function useResponderEvents(hostRef: any, configIn?: ResponderSystem.ResponderConfig): void;
 useStable = export declare function useStable<T>(getInitialValue: () => T): T;
 warning = export declare function warning(condition: any, log: string, ...logVars: string[]): void;

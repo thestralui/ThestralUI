@@ -41,6 +41,7 @@ useRadioGroup = export declare function useRadioGroup(params: UseRadioGroupParam
 useRadioGroupItem = useRadioGroupItem: (params: UseRadioItemParams) => {
     providerValue: {
         checked: boolean;
+        disabled: boolean | undefined;
     };
     checked: boolean;
     isFormControl: boolean;

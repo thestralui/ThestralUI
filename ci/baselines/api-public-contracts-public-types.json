@@ -601,14 +601,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "9c54422977af33c36dc3941aa2497506b4d81edcb1ca70c499f11e98451b1366",
-      "path": "code/ui/collapsible/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/collapsible . CollapsibleTrigger.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "87efb09d068bf116bfbd5cbe3b26ad383b0e7b78fa557699a7c3ec3cf7ce3c6a",
       "path": "code/ui/collapsible/types/index.d.ts",
       "rule": "any-component-prop",
@@ -4174,14 +4166,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/ui . CollapsibleContentFrame.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3bcfe461c86b0ac1606f58dc3f8d2e5387964c3da97d147a5a942f756ae7e2bb",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . CollapsibleTrigger.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -8529,14 +8513,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "b40fa0d1dbd7fdf98dbbb744da21b1fd3dc7a48f60c21cec7e00d38cd76fbd6d",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . CollapsibleTrigger.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "9ac78e98cc3d249b287a44c5d6da4a43acd18e2f20bb3e98a5750d4f03825b64",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -11862,14 +11838,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./web CollapsibleContentFrame.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "96ac0f0270abc4b481acafd751393795753aecdc6f85ec757bed6514979758ee",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web CollapsibleTrigger.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -15201,14 +15169,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e4442a0b7c9503d9268f7e4dfc01f8c7438dc2f14390ffde7d3f4c81ba1ca5e0",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native CollapsibleTrigger.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "4d909c4e09a1552daffe5d6ba9d51c6683559ffc4b0f2599ce8610c35c6af8f7",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -18537,14 +18497,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "23a9d267adffc1112dcb3194849e8dff78ed5640f1c13d7a98c04befa160db1a",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test CollapsibleTrigger.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "72c7f284306817f45d4e844031e92e705bd7071d17d58b8dc2e9dd1fefbde2e2",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -20078,14 +20030,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./linear-gradient LinearGradient.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "33f5193d15205939ac175d76f4d0f587f6749c67b0e3f86a4ce1a1287c2eeda0",
-      "path": "code/ui/thestralui/types/components/Accordion.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./accordion AccordionTrigger.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -22326,14 +22270,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./unstyled CollapsibleContentFrame.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "49835b29a305bb7b3a99849597506d51e18ba9071471d578f0910a89279130bf",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled CollapsibleTrigger.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {

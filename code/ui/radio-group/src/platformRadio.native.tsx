@@ -138,10 +138,12 @@ export function renderPlatformRadio(
       testID={props.testID}
       onLayout={props.onLayout}
       hostProps={Object.fromEntries(
-        Object.entries({ ...props }).filter(([key]) =>
-          /^(onFocus|onBlur|accessibilityHint|accessibilityState|accessibilityLanguage|accessibilityLabelledBy|aria-required|aria-labelledby|aria-describedby|focusable)$/.test(
-            key
-          )
+        Object.entries({ ...props }).filter(
+          ([key]) =>
+            (android && key === 'onKeyDown') ||
+            /^(onFocus|onBlur|accessibilityHint|accessibilityState|accessibilityLanguage|accessibilityLabelledBy|aria-required|aria-labelledby|aria-describedby|focusable)$/.test(
+              key
+            )
         )
       )}
       labelledBy={labelledBy}

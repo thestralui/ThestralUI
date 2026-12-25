@@ -388,7 +388,12 @@ type AccordionItemElement = GetRef<typeof Collapsible>
 type CollapsibleProps = React.ComponentPropsWithoutRef<typeof Collapsible>
 interface AccordionItemProps extends Omit<
   CollapsibleProps,
-  'open' | 'defaultOpen' | 'onOpenChange' | 'native' | '__disclosureComponent'
+  | 'open'
+  | 'defaultOpen'
+  | 'onOpenChange'
+  | 'onLayout'
+  | 'native'
+  | '__disclosureComponent'
 > {
   /**
    * Whether or not an accordion item is disabled from user interaction.
@@ -580,7 +585,9 @@ export function withAccordionTriggerSkin(DrawnTrigger: typeof AccordionTrigger) 
       // Decide from the rendered label, and pass it through so Collapsible
       // doesn't invoke the render function a second time.
       const content =
-        typeof props.children === 'function' ? props.children({ open }) : props.children
+        typeof props.children === 'function'
+          ? props.children({ open: !!open })
+          : props.children
       const Trigger = controlLabel(content, true) ? AccordionTrigger : DrawnTrigger
       return (
         <Trigger {...props} ref={ref}>

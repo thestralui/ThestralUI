@@ -13,7 +13,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `onOpenChange?` | `((open: boolean) => void) \| undefined` |
 | `open?` | `boolean \| undefined` |
-| Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
+| Excluded inherited properties | `download`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
 ## `@thestralui/collapsible:Collapsible.Trigger`, `@thestralui/collapsible:CollapsibleTrigger`, `@thestralui/ui:Collapsible.Trigger`, `@thestralui/ui:CollapsibleTrigger`, `thestralui:Collapsible.Trigger`, `thestralui:CollapsibleTrigger`
 
@@ -22,6 +22,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `__scopeCollapsible?` | `string \| undefined` |
+| `children?` | `ReactNode \| ((state: { open: boolean; }) => ReactNode)` |
 | Excluded inherited properties | `download`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
 ## `@thestralui/collapsible:Collapsible.Content`, `@thestralui/collapsible:CollapsibleContent`, `@thestralui/ui:Collapsible.Content`, `@thestralui/ui:CollapsibleContent`, `thestralui:Collapsible.Content`, `thestralui:CollapsibleContent`

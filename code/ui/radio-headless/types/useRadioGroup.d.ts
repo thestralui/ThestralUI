@@ -44,8 +44,8 @@ interface UseRadioItemParams {
     disabled?: boolean;
     ref?: any;
     onPress?: ViewProps['onPress'];
-    onKeyDown?: ViewProps['onKeyDown'];
-    onFocus?: ViewProps['onFocus'];
+    onKeyDown?(event: RadioEvent<'onKeyDown'>): void;
+    onFocus?(event: RadioEvent<'onFocus'>): void;
 }
 export type RadioGroupContextValue = {
     value?: string;

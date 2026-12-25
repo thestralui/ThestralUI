@@ -432,17 +432,21 @@ export function createNonNativeMenu() {
       dir,
       open: openProp,
       defaultOpen,
+      onOpenWillChange,
       onOpenChange,
       modal = true,
       ...rest
-    } = props
+    }: typeof props & { onOpenWillChange?: (open: boolean) => void } = props
     const outerGroup = React.useContext(TriggerGroupContext)
     const triggerRef = React.useRef<ThestralUIElement>(null)
     const restoreFocusRef = React.useRef<MenuFocusTarget | null>(null)
     const [open = false, setOpen] = useControllableState({
       prop: openProp,
       defaultProp: defaultOpen!,
-      onChange: onOpenChange,
+      onChange: (next) => {
+        onOpenWillChange?.(next)
+        onOpenChange?.(next)
+      },
     })
     const openRef = React.useRef(open)
     openRef.current = open

@@ -80,8 +80,8 @@ interface UseRadioItemParams {
   disabled?: boolean
   ref?: any
   onPress?: ViewProps['onPress']
-  onKeyDown?: ViewProps['onKeyDown']
-  onFocus?: ViewProps['onFocus']
+  onKeyDown?(event: RadioEvent<'onKeyDown'>): void
+  onFocus?(event: RadioEvent<'onFocus'>): void
 }
 
 export type RadioGroupContextValue = {
@@ -230,6 +230,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
           if (!hasConsumerStoppedPropagationRef.current) event.stopPropagation()
         }
       }),
+
       ...(isWeb && {
         type: 'button',
         value,
@@ -259,6 +260,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
           }
         ),
       }),
+      ...(!isWeb && { onKeyDown, onFocus }),
     },
     rovingFocusGroupAttrs: {
       asChild: 'except-style' as const,

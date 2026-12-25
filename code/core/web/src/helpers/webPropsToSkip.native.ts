@@ -1,3 +1,4 @@
+import { isAndroid } from '@thestralui/constants'
 import { webOnlyStylePropsText, webOnlyStylePropsView } from '@thestralui/helpers'
 
 // textOverflow is in webOnlyStylePropsText for web CSS, but on native we map
@@ -32,7 +33,8 @@ export const webPropsToSkip = {
   onMouseDown: 1,
   onMouseUp: 1,
   onWheel: 1,
-  onKeyDown: 1,
+  // React Native Android dispatches hardware key events on View hosts.
+  ...(!isAndroid && { onKeyDown: 1 }),
   onKeyUp: 1,
   onKeyPress: 1,
   onPointerDown: 1,

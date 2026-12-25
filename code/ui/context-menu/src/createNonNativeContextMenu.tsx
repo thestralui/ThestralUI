@@ -110,12 +110,13 @@ export function createNonNativeContextMenu() {
       scope,
       children,
       onOpenChange,
+      onOpenWillChange,
       open: openProp,
       defaultOpen,
       dir,
       modal = true,
       ...rest
-    } = props
+    }: typeof props & { onOpenWillChange?: (open: boolean) => void } = props
     // onOpenChange carries an event a caller can cancel, so it is called from
     // handleOpenChange instead of through useControllableState's onChange
     const [open, setOpen] = useControllableState({
@@ -126,11 +127,12 @@ export function createNonNativeContextMenu() {
 
     const handleOpenChange = React.useCallback(
       (open: boolean, event?: ContextMenuOpenChangeEvent) => {
+        onOpenWillChange?.(open)
         onOpenChange?.(open, event)
         if (event?.defaultPrevented) return
         setOpen(open)
       },
-      [onOpenChange, setOpen]
+      [onOpenWillChange, onOpenChange, setOpen]
     )
 
     return (

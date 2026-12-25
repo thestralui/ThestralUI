@@ -327,3 +327,22 @@ test.each([true, false])(
     expect(observe.mock.lastCall![0] !== first).toBe(presenceAffectsLayout)
   }
 )
+
+test('an initially closed retained child only completes after a real exit', () => {
+  const complete = vi.fn()
+  const scene = (present: boolean) => (
+    <Animate
+      type="presence"
+      keepChildrenMounted
+      present={present}
+      onExitComplete={complete}
+    >
+      <span>retained</span>
+    </Animate>
+  )
+  const view = render(scene(false))
+  expect(complete).not.toHaveBeenCalled()
+  view.rerender(scene(true))
+  view.rerender(scene(false))
+  expect(complete).toHaveBeenCalledOnce()
+})
