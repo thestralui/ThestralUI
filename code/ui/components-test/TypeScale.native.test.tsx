@@ -230,3 +230,18 @@ test('a responsive size uses the requested family scale', async () => {
   )
   expect(flat()).toMatchObject({ fontSize: 38, lineHeight: 48 })
 })
+test('a reusable metric style respects each native font', async () => {
+  const piece = style({ fontSize: 'alias' as never })
+  await mount(
+    <>
+      <Text fontFamily="body" style={piece} testID="first">
+        Read
+      </Text>
+      <Text fontFamily="other" style={piece} testID="second">
+        Read
+      </Text>
+    </>
+  )
+  expect(flat('first').fontSize).toBe(17)
+  expect(flat('second').fontSize).toBe(29)
+})
