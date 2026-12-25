@@ -1,3 +1,5 @@
+'use client'
+
 import * as React from 'react'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
