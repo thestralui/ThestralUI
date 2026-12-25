@@ -422,6 +422,13 @@ internal fun createInputChoiceDialog(themed: Context, config: InputConfiguration
       }
     }.setNegativeButton(android.R.string.cancel, null).create().apply {
       create()
+      val direction = when (config.direction) {
+        "rtl" -> View.LAYOUT_DIRECTION_RTL
+        "ltr" -> View.LAYOUT_DIRECTION_LTR
+        else -> View.LAYOUT_DIRECTION_INHERIT
+      }
+      window?.decorView?.layoutDirection = direction
+      listView.layoutDirection = direction
       prepareInputActions()
       applyInputTitle(config.titleTypography)
       config.typography?.applyTo(getButton(AlertDialog.BUTTON_NEGATIVE))

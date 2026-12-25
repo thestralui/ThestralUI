@@ -29,6 +29,7 @@ import expo.modules.kotlin.views.ExpoView
 
 @OptimizedRecord
 class TextFieldConfiguration : Record {
+  @Field var testID: String? = null
   @Field var value = ""
   @Field var stepContext = ""
   @Field var textEventCount = 0
@@ -130,6 +131,7 @@ private class ObservedEditText(context: Context) : TextInputEditText(context) {
 
   override fun createAccessibilityNodeInfo(): AccessibilityNodeInfo {
     val node = super.createAccessibilityNodeInfo()
+    node.viewIdResourceName = getTag(com.facebook.react.R.id.react_test_id) as? String
     // Material's delegate can put the untransformed value back in a password
     // node. Mask it after the delegate runs, keeping the empty field's hint.
     if (transformationMethod is PasswordTransformationMethod && length() > 0) {
@@ -174,6 +176,7 @@ internal class MaterialEditor(
         textEventCount = 0
         pendingValue = null
         marked = null
+        if (::editor.isInitialized) editor.setTag(com.facebook.react.R.id.react_test_id, null)
         container.removeAllViews()
         val themed = next.dark?.let { activity.materialTheme(it) } ?: activity.materialTheme()
         val field = TextInputLayout(themed).apply { isHintEnabled = false }
@@ -210,6 +213,7 @@ internal class MaterialEditor(
         field.addView(editor, LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
         container.addView(field, LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
       }
+      editor.setTag(com.facebook.react.R.id.react_test_id, next.testID)
       val input = when (next.keyboardType) {
         "decimal-pad", "numeric", "number-pad" -> InputType.TYPE_CLASS_NUMBER or
           (if (next.keyboardType == "number-pad") 0 else InputType.TYPE_NUMBER_FLAG_DECIMAL) or

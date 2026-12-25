@@ -987,7 +987,6 @@ function SystemEditor({
   return (
     <Field
       ref={field}
-      testID={android ? props.testID : undefined}
       accessible={false}
       onLayout={props.onLayout}
       pointerEvents={props.pointerEvents}
