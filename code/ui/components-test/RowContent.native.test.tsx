@@ -232,7 +232,7 @@ test('equivalent adjacent string runs use the same checked label layout', async 
 
 test('prop icons receive the list item theme', async () => {
   function Ink() {
-    return createElement('ink-probe', { ink: useTheme().color.val })
+    return createElement('ink-probe', { ink: useTheme().color?.val })
   }
   const root = await mount(
     <ListItem theme="dark" title="Settings" icon={<Icon />}>

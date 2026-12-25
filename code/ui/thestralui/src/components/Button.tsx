@@ -1,3 +1,5 @@
+'use client'
+
 import { useControlSize } from './useControlSize'
 // Styled Button = @thestralui/ui's button behavior and parts + the default v2-look
 // skin, assembled here in `thestralui`. @thestralui/ui deliberately ships no Button of
@@ -15,6 +17,7 @@ import {
 } from '@thestralui/button'
 import {
   type ComponentSize,
+  type FlatStyleValue,
   createStyledContext,
   createStyledHOC,
   type GetProps,
@@ -232,7 +235,7 @@ function buttonSymbol(icon: ButtonBehaviorProps['icon']) {
 }
 
 type ButtonOptions = ButtonBehaviorProps & {
-  size?: ButtonSize
+  size?: FlatStyleValue<ButtonSize>
   theme?: ThemeProps['name']
 }
 

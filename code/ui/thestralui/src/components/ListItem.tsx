@@ -1,3 +1,5 @@
+'use client'
+
 import { useControlSize } from './useControlSize'
 // Styled ListItem = @thestralui/ui's list-item behavior and parts + the default
 // v2-look skin (theme palette, border, cursor, hover/press color, the outlined

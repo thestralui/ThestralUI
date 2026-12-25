@@ -1,5 +1,5 @@
 import { type ButtonIconProps as ButtonBehaviorIconProps } from '@thestralui/button';
-import { type ComponentSize, type GetProps, type ThemeProps } from '@thestralui/core';
+import { type ComponentSize, type FlatStyleValue, type GetProps, type ThemeProps } from '@thestralui/core';
 export type ButtonSize = ComponentSize | boolean;
 export declare const ButtonFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").StackNonStyleProps, import("@thestralui/core").StackStyleBase, {
     circular?: boolean | undefined;
@@ -92,7 +92,7 @@ declare const ButtonComponent: import("@thestralui/core").ThestralUIComponent<im
     name?: string;
     value?: string | readonly string[] | number;
 } & Pick<import("@thestralui/core").RNViewProps, "onLayout"> & {
-    size?: ButtonSize;
+    size?: FlatStyleValue<ButtonSize>;
     theme?: ThemeProps['name'];
 }, import("@thestralui/core").StackStyleBase, Omit<{
     circular?: boolean | undefined;
@@ -219,7 +219,7 @@ export declare const Button: import("@thestralui/core").Combined<import("@thestr
     name?: string;
     value?: string | readonly string[] | number;
 } & Pick<import("@thestralui/core").RNViewProps, "onLayout"> & {
-    size?: ButtonSize;
+    size?: FlatStyleValue<ButtonSize>;
     theme?: ThemeProps['name'];
 }, import("@thestralui/core").StackStyleBase, Omit<{
     circular?: boolean | undefined;
