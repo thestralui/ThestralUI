@@ -206,3 +206,17 @@ test('submenus preserve caller style arrays', async () => {
     paddingLeft: 13,
   })
 })
+
+test('a native menubar wraps long captions', async () => {
+  await mount(
+    <>
+      <Menu.TriggerGroup testID="bar">
+        <View />
+      </Menu.TriggerGroup>
+      <Menu native={false}>
+        <Menu.Trigger testID="single" />
+      </Menu>
+    </>
+  )
+  expect(style('bar').flexWrap).toBe('wrap')
+})

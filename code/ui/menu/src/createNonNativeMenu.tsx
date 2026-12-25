@@ -78,7 +78,7 @@ type MenuTriggerGroupProps = ViewProps & { dir?: Direction }
 const TriggerGroupContext = React.createContext<TriggerGroupContextValue | null>(null)
 
 const MenuBarFrame = View.resolve((_, { largeText }) => ({
-  flexWrap: largeText ? 'wrap' : 'nowrap',
+  flexWrap: !isWeb || largeText ? 'wrap' : 'nowrap',
 }))
 
 const MenuTriggerGroup = createStyledHOC(
