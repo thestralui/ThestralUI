@@ -3,14 +3,19 @@ import { cloneElement, useState, type ComponentProps } from 'react'
 import { type NativeSyntheticEvent, type ScrollViewProps } from 'react-native'
 import { navigationHost } from './nativeNavigationHost'
 import { View } from './navigationPrimitives'
-import { SafeAreaView, Split, ScrollViewMarker } from 'react-native-screens/experimental'
 import type { TabHosts } from './tabHosts'
 import { scrollViewportForOverlay } from './navigationScroll'
+
+// Optional screen hosts can initialize native modules on import. Resolve
+// the package only when a mounted tab actually requests its platform view.
+function screenHosts() {
+  return require('react-native-screens/experimental') as typeof import('react-native-screens/experimental')
+}
 
 export function getTabHosts(): TabHosts | undefined {
   if (getNativeCapabilities().platform === 'ios') {
     return {
-      split: Split,
+      split: screenHosts().Split,
       bottomAccessory: getNativeCapabilities().liquidGlassActive,
     }
   }
@@ -43,6 +48,7 @@ export function SystemScrollContent({
     inset.automaticBottom,
     measured ? inset.keyboardBottom : 0
   )
+  const { ScrollViewMarker } = screenHosts()
   const marked = (
     <ScrollViewMarker style={markerStyle}>
       {scrollProps ? cloneElement(children, scrollProps) : children}
@@ -66,6 +72,7 @@ export function SystemScrollContent({
 
 // The secondary column can extend under the floating sidebar on iPadOS 26.
 export function SystemSplitContent({ children }: { children: React.ReactElement }) {
+  const { SafeAreaView } = screenHosts()
   // UIKit reports physical insets. Fabric may convert those margins to start/end
   // in RTL. Resolve them in physical coordinates before laying out the content.
   return (
