@@ -7,12 +7,12 @@ import {
   type Middleware,
   type SideObject,
 } from '@thestralui/floating'
+import { listenForReset } from '@thestralui/web/internal-runtime'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import {
   createChangeEventDetails,
   type ThestralUIElement,
-  type ViewProps,
   Text,
   useEvent,
   useIsTouchDevice,
@@ -488,22 +488,32 @@ export const SelectInlineImpl = (
 
 export function useNativeSelectLabel(
   forwardedRef: React.Ref<ThestralUIElement> | undefined,
-  props: ViewProps
+  controlled: boolean,
+  context: ReturnType<typeof useSelectItemParentContext>,
+  useSelectionName: boolean
 ): { ref: React.Ref<ThestralUIElement>; 'aria-label'?: string } {
   const fieldRef = React.useRef<ThestralUIElement>(null)
   const ref = useComposedRefs(forwardedRef, fieldRef)
-  const [selectionLabel, setSelectionLabel] = React.useState<string>()
-  const named =
-    props['aria-label'] ||
-    props['aria-labelledby'] ||
-    props.accessibilityLabel ||
-    props.accessibilityLabelledBy
+  const initial = React.useRef(context.selectedValues)
   useIsomorphicLayoutEffect(() => {
     const field = fieldRef.current
-    if (named || !(field instanceof HTMLSelectElement)) return
-    // The wrapping LabelFrame only provides layout. Preserve any actual
-    // associated label, including a web-native Select.Trigger. Otherwise
-    // use the selected text just as the custom trigger's Select.Value does.
+    if (!(field instanceof HTMLSelectElement)) return
+    return listenForReset(field, (event) => {
+      const selected = controlled ? context.selectedValues : initial.current
+      for (const option of field.options)
+        option.selected = selected.includes(option.value)
+      if (!controlled) {
+        context.changeNativeValue(field.multiple ? selected : (selected[0] ?? ''), event)
+      }
+    })
+  })
+  // A standalone option group has no trigger to supply its name. Preserve
+  // its historical text fallback, while Select.Trigger uses only its label
+  // and never repeats Select.Value as the accessible name.
+  const [selectionLabel, setSelectionLabel] = React.useState<string>()
+  useIsomorphicLayoutEffect(() => {
+    const field = fieldRef.current
+    if (!useSelectionName || !(field instanceof HTMLSelectElement)) return
     const labelled = Array.from(field.labels).some(
       (label) => label !== field.parentElement
     )
@@ -512,7 +522,7 @@ export function useNativeSelectLabel(
       : Array.from(field.selectedOptions, (option) => option.label).join(' ')
     setSelectionLabel(text || undefined)
   })
-  return named ? { ref } : { ref, 'aria-label': selectionLabel }
+  return { ref, 'aria-label': useSelectionName ? selectionLabel : undefined }
 }
 
 export function NativeSelectValue() {

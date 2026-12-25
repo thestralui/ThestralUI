@@ -1,3 +1,4 @@
+import { isWeb } from './constants'
 import type { GetProps, ThestralUITextElement } from '@thestralui/core'
 import {
   createStyledHOC,
@@ -64,5 +65,8 @@ export const SelectItemText = createStyledHOC(
         ref={forwardedRef}
       />
     )
-  }
+  },
+  // Web select/optgroup/option elements cannot contain Theme host spans.
+  // The drawn frame receives the original theme prop directly.
+  { disableTheme: isWeb }
 )
