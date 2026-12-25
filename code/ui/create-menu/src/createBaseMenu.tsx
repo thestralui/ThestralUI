@@ -1007,10 +1007,11 @@ export function createBaseMenu() {
               rootContext.onClose()
             }
           } else {
-            // TODO: find a better way to handle this on native
-            onSelect?.({ target: menuItem } as unknown as Event)
+            const selection = new Event(ITEM_SELECT, { cancelable: true })
+            Object.defineProperty(selection, 'target', { value: menuItem })
+            onSelect?.(selection)
             isPointerDownRef.current = false
-            if (!preventCloseOnSelect) {
+            if (!selection.defaultPrevented && !preventCloseOnSelect) {
               rootContext.onClose()
             }
           }
