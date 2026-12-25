@@ -2,18 +2,8 @@ import { cache } from 'react'
 import { StyleObjectIdentifier, StyleObjectRules } from '@thestralui/helpers'
 import { createVariable } from '../createVariable'
 import { formatDiagnostic } from './formatDiagnostic'
-import {
-  copyAuthoredThemeScheme,
-  setAuthoredThemeScheme,
-  themeSchemeSelectorPrefix,
-} from './themes'
-import type {
-  DedupedTheme,
-  DedupedThemes,
-  RulesToInsert,
-  ThemeParsed,
-  TokensParsed,
-} from '../types'
+import { setAuthoredThemeScheme, themeSchemeSelectorPrefix } from './themes'
+import type { DedupedThemes, RulesToInsert, ThemeParsed, TokensParsed } from '../types'
 
 const isProd = process.env.NODE_ENV === 'production'
 
@@ -104,7 +94,7 @@ export function scanAllSheets(
     if (process.env.THESTRALUI_TARGET !== 'web') return
     if (typeof document === 'undefined') return
 
-    const palettes = new Map<string, ThemeParsed>()
+    const palettes = new Map<string, PaletteDeclarations>()
     let first: string | undefined
     // A new scan may follow a CSS swap, or a different token configuration.
     rootComputedStyle = null
@@ -120,22 +110,25 @@ export function scanAllSheets(
     for (const sheet of current) {
       if (sheet) {
         const out = updateSheetStyles(sheet, false, collectThemes)
-        for (const { names, theme, defaultName } of out ?? []) {
-          if (defaultName) first = defaultName
+        for (const { names, values, metadata, scheme } of out ?? []) {
+          if (metadata.first) first = metadata.first
           for (const name of names) {
             let target = palettes.get(name)
             if (!target) {
-              target = Object.create(null) as ThemeParsed
-              for (const key in tokens?.color) {
-                target[key] = createVariable({
-                  key,
-                  name: key,
-                  val: tokens.color[key].val,
-                }) as any
-              }
+              target = { values: Object.create(null), metadata: {} }
               palettes.set(name, target)
             }
-            copyAuthoredThemeScheme(Object.assign(target, theme), theme)
+            // A bundler may split metadata and declarations across rules or
+            // stylesheets. Cascade by CSS name before restoring authored keys.
+            Object.assign(target.values, values)
+            if (metadata.keys)
+              Object.assign((target.metadata.keys ??= Object.create(null)), metadata.keys)
+            if (metadata.numbers)
+              Object.assign(
+                (target.metadata.numbers ??= Object.create(null)),
+                metadata.numbers
+              )
+            if (scheme) target.scheme = scheme
           }
         }
       }
@@ -154,7 +147,26 @@ export function scanAllSheets(
     if (!palettes.size) return
     first ??= 'light'
     const themes: DedupedThemes = []
-    for (const [name, theme] of palettes) {
+    for (const [name, { values, metadata, scheme }] of palettes) {
+      const theme = Object.create(null) as ThemeParsed
+      for (const key in tokens?.color) {
+        theme[key] = createVariable({ key, name: key, val: tokens.color[key].val }) as any
+      }
+      for (const cssName in values) {
+        const authored = metadata.keys?.[cssName]
+        const key = typeof authored === 'string' ? authored : cssName
+        const value = values[cssName]
+        const numeric = metadata.numbers?.[cssName]
+        // Use the winning declaration for numeric overrides. Keep the encoded
+        // number as a fallback for unresolved generated variable references.
+        let val: string | number = value
+        if (typeof numeric === 'number') {
+          if (value !== '' && Number.isFinite(Number(value))) val = Number(value)
+          else if (value.startsWith('var(')) val = numeric
+        }
+        theme[key] = createVariable({ key, name: cssName, val }, true) as any
+      }
+      if (scheme) setAuthoredThemeScheme(theme, scheme)
       const entry = { names: [name], theme }
       if (name === first) themes.unshift(entry)
       else themes.push(entry)
@@ -254,17 +266,23 @@ function flattenCSSRules(rules: CSSRuleList, output: CSSRule[] = []): CSSRule[] 
 let colorVarToVal: Record<string, string>
 let rootComputedStyle: CSSStyleDeclaration | null = null
 
-type HydratedTheme = DedupedTheme & { defaultName?: string }
+type PaletteDeclarations = {
+  values: Record<string, string>
+  scheme?: 'light' | 'dark'
+  metadata: {
+    first?: string
+    keys?: Record<string, string>
+    numbers?: Record<string, number>
+  }
+}
+type HydratedTheme = PaletteDeclarations & { names: string[] }
 
 function addThemesFromCSS(cssStyleRule: CSSStyleRule): HydratedTheme | undefined {
   const selectors = cssStyleRule.selectorText.split(',')
   const style = cssStyleRule.style
-  const values: ThemeParsed = Object.create(null)
-  let metadata: {
-    first?: string
-    keys?: Record<string, string>
-    numbers?: Record<string, number>
-  } = {}
+  const values: Record<string, string> = Object.create(null)
+  let metadata: PaletteDeclarations['metadata'] = {}
+  let scheme: PaletteDeclarations['scheme']
   const encoded = style.getPropertyValue('--_tm_meta').trim()
   if (encoded) {
     try {
@@ -278,21 +296,19 @@ function addThemesFromCSS(cssStyleRule: CSSStyleRule): HydratedTheme | undefined
     const property = style.item(index)
     if (!property.startsWith(prefix) || property === '--_tm_meta') continue
     const name = property.slice(prefix.length)
-    const authored = metadata.keys?.[name]
-    const key = typeof authored === 'string' ? authored : name
     let value = style.getPropertyValue(property).trim()
     const alias = /^var\(--([^,)]+)\)$/.exec(value)?.[1]
-    if (alias) {
+    if (
+      alias &&
+      typeof document !== 'undefined' &&
+      typeof getComputedStyle === 'function'
+    ) {
       rootComputedStyle ||= getComputedStyle(document.documentElement)
       value =
         colorVarToVal[alias] ??
         (rootComputedStyle.getPropertyValue('--' + alias).trim() || value)
     }
-    const numeric = metadata.numbers?.[name]
-    values[key] = createVariable(
-      { key, name, val: typeof numeric === 'number' ? numeric : value },
-      true
-    ) as any
+    values[name] = value
   }
 
   const names = new Set<string>()
@@ -301,8 +317,8 @@ function addThemesFromCSS(cssStyleRule: CSSStyleRule): HydratedTheme | undefined
   for (const selector of selectors) {
     const marker = selector.trim()
     if (marker.startsWith(themeSchemeSelectorPrefix)) {
-      const scheme = marker.slice(themeSchemeSelectorPrefix.length)
-      if (scheme === 'light' || scheme === 'dark') setAuthoredThemeScheme(values, scheme)
+      const authored = marker.slice(themeSchemeSelectorPrefix.length)
+      if (authored === 'light' || authored === 'dark') scheme = authored
       continue
     }
     const themeName = getThemeNameFromSelector(selector)
@@ -314,8 +330,9 @@ function addThemesFromCSS(cssStyleRule: CSSStyleRule): HydratedTheme | undefined
 
   return {
     names: [...names],
-    theme: values,
-    defaultName: metadata.first,
+    values,
+    metadata,
+    scheme,
   }
 }
 
