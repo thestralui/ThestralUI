@@ -236,20 +236,38 @@ const FormComponent = createStyledHOC(
       return hasInvalid
     }, [])
 
+    const submitSequence = React.useRef(0)
+    React.useEffect(
+      () => () => {
+        submitSequence.current++
+      },
+      []
+    )
+
     const performSubmit = React.useCallback(
       (details: FormSubmitEventDetails) => {
         submitAttemptedRef.current = true
 
+        const sequence = ++submitSequence.current
+        const pending: Promise<unknown>[] = []
         for (const field of registryRef.current.values()) {
-          field.validate()
+          // Third-party registrations may validate synchronously. Field returns
+          // a promise for async validators, resolving false if superseded.
+          const validation: unknown = field.validate()
+          if (validation instanceof Promise) pending.push(validation)
         }
 
-        if (focusFirstInvalid()) {
-          return
+        function finish() {
+          if (sequence !== submitSequence.current || focusFirstInvalid()) return
+          submittedRef.current = true
+          void onSubmitRef.current?.(getValues(), details)
         }
 
-        submittedRef.current = true
-        void onSubmitRef.current?.(getValues(), details)
+        if (!pending.length) finish()
+        else
+          void Promise.all(pending).then((committed) => {
+            if (!committed.includes(false)) finish()
+          })
       },
       [focusFirstInvalid, getValues]
     )

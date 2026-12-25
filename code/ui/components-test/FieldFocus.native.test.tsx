@@ -26,7 +26,10 @@ test('first-invalid focus never activates the associated control', async () => {
   const submit = vi.fn()
   let trigger: ReturnType<typeof useFormContext>['onSubmit']
   function InvalidControl() {
-    trigger = useFormContext().onSubmit
+    const { onSubmit } = useFormContext()
+    useLayoutEffect(() => {
+      trigger = onSubmit
+    }, [onSubmit])
     const { registerField } = useFormRegistryContext()
     useLayoutEffect(
       () => registerFocusable('terms', { focus, focusAndSelect: activate }),
