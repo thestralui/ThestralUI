@@ -182,6 +182,31 @@ function applyCSSProperties(node: HTMLElement, values: Record<string, string>): 
   }
 }
 
+function startExitTransitions(node: HTMLElement, target: Record<string, string>) {
+  applyCSSProperties(node, target)
+  // getAnimations flushes the style change. A pending compositor transition
+  // would otherwise spend its first paint at time zero even on a busy frame.
+  const animations = node.getAnimations?.()
+  const timeline = node.ownerDocument.timeline
+  const frame = timeline?.currentTime
+  if (!animations || typeof frame !== 'number' || !Number.isFinite(frame)) return
+  for (const animation of animations) {
+    if (
+      'transitionProperty' in animation &&
+      typeof animation.transitionProperty === 'string' &&
+      Object.hasOwn(target, animation.transitionProperty) &&
+      animation.timeline === timeline &&
+      animation.pending &&
+      animation.startTime === null &&
+      animation.playState === 'running' &&
+      animation.playbackRate > 0 &&
+      !(animation.effect as KeyframeEffect | null)?.pseudoElement
+    ) {
+      animation.startTime = frame
+    }
+  }
+}
+
 function clearCSSProperties(node: HTMLElement, properties: readonly string[]): void {
   for (const property of properties) {
     node.style.removeProperty(property)
@@ -379,12 +404,11 @@ export function createAnimations<A extends AnimationsConfig>(
         const mountedStyle = lastMountedStyleRef.current
         const canRestart =
           exitCSSProperties.length > 0 && Object.keys(mountedStyle).length > 0
-        let exitTarget: Record<string, string> | undefined
         if (canRestart) {
           node.style.transition = 'none'
           // With transitions disabled, the exit classes expose their final
           // targets immediately. Capture those, then restore the mounted values.
-          exitTarget = readComputedProperties(node, exitCSSProperties)
+          const exitTarget = readComputedProperties(node, exitCSSProperties)
           applyCSSProperties(node, mountedStyle)
           let exitTransition = getTransition()
           const opacityTransition =
@@ -413,8 +437,7 @@ export function createAnimations<A extends AnimationsConfig>(
           queueMicrotask(() => {
             if (cancelled || cycleId !== exitCycleIdRef.current) return
             node.style.transition = exitTransition
-            applyCSSProperties(node, exitTarget!)
-            void node.offsetHeight
+            startExitTransitions(node, exitTarget)
           })
         }
 

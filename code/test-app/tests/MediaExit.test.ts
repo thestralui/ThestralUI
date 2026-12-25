@@ -34,7 +34,7 @@ test('the exit transition is active before the next animation frame', async ({
   await page.evaluate(() => mediaExit.render(true))
   await expect(page.locator('#panel')).toBeVisible()
 
-  const duration = await page.evaluate(async () => {
+  const timing = await page.evaluate(async () => {
     const panel = document.querySelector('#panel')!
     mediaExit.render(false)
     await Promise.resolve()
@@ -45,9 +45,14 @@ test('the exit transition is active before the next animation frame', async ({
           animation instanceof CSSTransition &&
           ['opacity', '--thestralui-exit-opacity'].includes(animation.transitionProperty)
       )
-    return opacity?.effect?.getTiming().duration
+    return {
+      duration: opacity?.effect?.getTiming().duration,
+      started:
+        typeof opacity?.startTime === 'number' &&
+        opacity.startTime === document.timeline.currentTime,
+    }
   })
-  expect(duration).toBe(1400)
+  expect(timing).toEqual({ duration: 1400, started: true })
   await expect(page.locator('#panel')).toHaveCount(0)
   expect(await page.evaluate(() => mediaExit.phases)).toEqual(['start', 'end', 'removed'])
 })
