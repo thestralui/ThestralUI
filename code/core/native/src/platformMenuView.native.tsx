@@ -190,16 +190,14 @@ export function platformMenuView(
     return (
       <PressBoundary
         enabled={!!items}
-        style={[
-          {
-            maxWidth: '100%',
-            alignSelf: 'stretch',
-            alignItems: 'flex-start',
-            flexShrink: 1,
-            direction: props.dir,
-          },
-          props.triggerStyle,
-        ]}
+        style={{
+          maxWidth: '100%',
+          alignSelf: 'stretch',
+          alignItems: 'flex-start',
+          flexShrink: 1,
+          direction: props.dir,
+          ...Object.assign({}, ...([props.triggerStyle] as unknown[]).flat(Infinity)),
+        }}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       >
         {items ? (
