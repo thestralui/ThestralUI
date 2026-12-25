@@ -1,6 +1,7 @@
 import {
   shouldRenderNativePlatform,
   useConfiguration,
+  useTheme,
   type NativeValue,
 } from '@thestralui/core'
 import { useGetThemedIcon } from '@thestralui/helpers-thestralui'
@@ -75,8 +76,9 @@ function ThemedIcon({
   scaleIcon = 1,
   size,
 }: Omit<ButtonIconProps, 'children'> & { children: ReactNode | ButtonIconInput }) {
+  const theme = useTheme()
   const getThemedIcon = useGetThemedIcon({
-    color,
+    color: (color && theme[color]?.get?.()) || color,
     size: size === undefined ? undefined : size * scaleIcon,
   })
 
@@ -244,7 +246,14 @@ export function useButton<Props extends ButtonBehaviorProps>(
     child &&
     (process.env.THESTRALUI_TARGET === 'native' || typeof child !== 'string') && (
       <ThemedIcon
-        color={iconColor}
+        color={
+          iconColor ??
+          (typeof propsIn.color === 'string'
+            ? propsIn.color
+            : disabled
+              ? 'placeholder-color'
+              : undefined)
+        }
         size={iconSize ?? iconSizeOption}
         scaleIcon={scaleIcon}
       >

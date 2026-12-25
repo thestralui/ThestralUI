@@ -70,6 +70,21 @@ async function rowLayout(props: Record<string, unknown>) {
   return style(frame)
 }
 
+test('the icon follows the authored button color and disabled foreground', async () => {
+  const root = await mount(
+    <Button icon={<Icon />} color="#123456">
+      Save
+    </Button>
+  )
+  expect(icon(root).color).toBe('#123456')
+  await mount(
+    <Button icon={<Icon />} disabled>
+      Save
+    </Button>
+  )
+  expect(icon(root).color).toEqual(style(label(root, 'Save')).color)
+})
+
 test('a native icon-only title names the action', async () => {
   const root = await mount(<Button testID="action" title="Refresh" icon={<Icon />} />)
   const props = host(root, 'action').props
