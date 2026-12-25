@@ -46,9 +46,7 @@ describe('createStyledHOC', () => {
     expectTypeOf<'danger'>().toMatchTypeOf<Props['intent']>()
     // wrapped component props still pass through
     expectTypeOf<true>().toMatchTypeOf<Props['pinned']>()
-    // @ts-expect-error invalid custom prop values are rejected
-    const invalid: Props['intent'] = 'nope'
-    expectTypeOf(invalid).toMatchTypeOf<Props['intent']>()
+    expectTypeOf<'nope'>().not.toExtend<Props['intent']>()
   })
 
   test('custom props survive re-styling the HOC', () => {

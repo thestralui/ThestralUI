@@ -60,8 +60,7 @@ describe('AnimationsConfig types', () => {
     type InvalidConfig = {
       spring: MockSpringDriver
     }
-    // @ts-expect-error - missing default key
-    expectTypeOf<InvalidConfig>().toMatchTypeOf<AnimationsConfigObject>()
+    expectTypeOf<InvalidConfig>().not.toExtend<AnimationsConfigObject>()
   })
 })
 
@@ -76,7 +75,7 @@ describe('CreateThestralUIConfig animation types', () => {
 
     // Should be a union of AnimationDriver<E> | AnimationsConfigObject
     // Single driver should be assignable to this union
-    const _driver: Animations = {} as MockCSSDriver
+    expectTypeOf<MockCSSDriver>().toExtend<Animations>()
   })
 
   test('CreateThestralUIConfig.animations accepts multi-driver object', () => {
@@ -88,7 +87,7 @@ describe('CreateThestralUIConfig animation types', () => {
       default: MockCSSDriver
       spring: MockSpringDriver
     }
-    const _multi: Animations = {} as MultiDriver
+    expectTypeOf<MultiDriver>().toExtend<Animations>()
   })
 })
 
@@ -229,7 +228,7 @@ describe('Type regression scenarios', () => {
       default: MockCSSDriver
       spring: MockSpringDriver
     }
-    const _config: Animations = {} as MultiDriverConfig
+    expectTypeOf<MultiDriverConfig>().toExtend<Animations>()
   })
 
   /**

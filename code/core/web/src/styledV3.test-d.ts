@@ -8,6 +8,16 @@ import { createStyledContext } from './helpers/createStyledContext'
 import { Text } from './views/Text'
 import { View } from './views/View'
 
+// Parameters<T> alone would test only the last overload. Supplying one type
+// argument to createStyledContext selects three signatures, and two selects two.
+type Calls<T> = T extends {
+  (...args: infer A): unknown
+  (...args: infer B): unknown
+  (...args: infer C): unknown
+}
+  ? A | B | C
+  : never
+
 type HasStringIndex<T> = string extends keyof T ? true : false
 
 // the public prop type of a keyed variant or consumed context key: the exact
@@ -91,24 +101,9 @@ describe('styled v3 overloads', () => {
 
     styled(Button, validDefaults)
 
-    const invalidDefaultValue: ButtonStyledOptions = {
-      variants: buttonVariants,
-      defaultVariants: {
-        // @ts-expect-error invalid default variant value
-        tone: 'missing',
-      },
-    }
-
-    const invalidDefaultKey: ButtonStyledOptions = {
-      variants: buttonVariants,
-      defaultVariants: {
-        // @ts-expect-error invalid default variant key
-        intent: 'neutral',
-      },
-    }
-
-    styled(Button, invalidDefaultValue)
-    styled(Button, invalidDefaultKey)
+    type Defaults = NonNullable<ButtonStyledOptions['defaultVariants']>
+    expectTypeOf<'missing'>().not.toExtend<Defaults['tone']>()
+    expectTypeOf<Defaults>().not.toHaveProperty('intent')
   })
 
   test('options accept own variant and consumed context defaults only', () => {
@@ -150,51 +145,16 @@ describe('styled v3 overloads', () => {
     expectTypeOf<HasStringIndex<Options>>().toEqualTypeOf<false>()
     expectTypeOf<HasStringIndex<ObjectProps>>().toEqualTypeOf<false>()
 
-    const invalidVariantValue: Options = {
-      context: DefaultsContext,
-      contextProps: ['density'],
-      variants: ownVariants,
-      // @ts-expect-error own variant defaults keep exact values
-      tone: 'missing',
-    }
-    const invalidContextValue: Options = {
-      context: DefaultsContext,
-      contextProps: ['density'],
-      variants: ownVariants,
-      // @ts-expect-error consumed context defaults keep exact values
-      density: 'dense',
-    }
-    const invalidUnconsumedContext: Options = {
-      context: DefaultsContext,
-      contextProps: ['density'],
-      variants: ownVariants,
-      // @ts-expect-error unconsumed context keys are not accepted defaults
-      unconsumed: true,
-    }
-    const invalidUnknownProp: Options = {
-      context: DefaultsContext,
-      contextProps: ['density'],
-      variants: ownVariants,
-      // @ts-expect-error arbitrary defaults remain closed
-      unknownDefault: true,
-    }
+    expectTypeOf<'missing'>().not.toExtend<Options['tone']>()
+    expectTypeOf<'dense'>().not.toExtend<Options['density']>()
+    expectTypeOf<Options>().not.toHaveProperty('unconsumed')
+    expectTypeOf<Options>().not.toHaveProperty('unknownDefault')
 
-    styled(View, invalidVariantValue)
-    styled(View, invalidContextValue)
-    styled(View, invalidUnconsumedContext)
-    styled(View, invalidUnknownProp)
-
-    styled(View, {
-      variants: ownVariants,
-      // @ts-expect-error direct calls keep own variant defaults closed
-      tone: 'missing',
-    } as const)
-
-    styled(View, {
-      variants: ownVariants,
-      // @ts-expect-error direct calls do not infer arbitrary default props
-      unknownDefault: true,
-    } as const)
+    type DirectOptions = NonNullable<
+      Parameters<typeof styled<typeof View, {}, typeof ownVariants>>[1]
+    >
+    expectTypeOf<'missing'>().not.toExtend<DirectOptions['tone']>()
+    expectTypeOf<DirectOptions>().not.toHaveProperty('unknownDefault')
   })
 
   test('baseClassName metadata is still typed static style input', () => {
@@ -211,10 +171,11 @@ describe('styled v3 overloads', () => {
   test('core styled() has no class-first overload', () => {
     // the class-string base belongs to @thestralui/tailwind's styled(), which reaches this
     // implementation through createFrontendStyled
-    // @ts-expect-error a class string is not a styled() options object
-    styled(View, 'p-4')
-    // @ts-expect-error and not with options after it either
-    styled(View, 'p-4', { variants: buttonVariants } as const)
+    type Args = Calls<typeof styled>
+    expectTypeOf<[typeof View, 'p-4']>().not.toExtend<Args>()
+    expectTypeOf<
+      [typeof View, 'p-4', { variants: typeof buttonVariants }]
+    >().not.toExtend<Args>()
   })
 
   test('unknown variant props are rejected', () => {
@@ -223,9 +184,7 @@ describe('styled v3 overloads', () => {
     } as const)
 
     type Props = GetProps<typeof Frame>
-    // @ts-expect-error unknown variant prop
-    const invalid: Props['intent'] = 'neutral'
-    expectTypeOf(invalid).toEqualTypeOf<any>()
+    expectTypeOf<Props>().not.toHaveProperty('intent')
   })
 
   test('a parent typed as a union of components keeps each member option', () => {
@@ -283,48 +242,28 @@ describe('styled v3 overloads', () => {
       tone: 'critical' | 'neutral' | undefined
     }
     const FrameContext = createStyledContext<FrameContextProps>()
-    // @ts-expect-error undefined-default contexts with consumed-key generics require keys
-    createStyledContext<FrameContextProps, 'tone'>(undefined, {
-      namespace: 'missing-keys',
-    })
-    // @ts-expect-error explicit broad default objects must provide every claimed key
-    createStyledContext<FrameContextProps>({
-      tone: 'critical',
-    })
-    createStyledContext<FrameContextProps>(
-      // @ts-expect-error full default keys require an explicit consumed-key generic
-      {
-        tone: 'critical',
-        density: 'compact',
-      },
-      {
-        keys: ['tone'],
-      }
-    )
-    createStyledContext<FrameContextProps>(
-      // @ts-expect-error full default empty keys still require an explicit consumed-key generic
-      {
-        tone: 'critical',
-        density: 'compact',
-      },
-      {
-        keys: [],
-      }
-    )
+    type Defaults = Calls<typeof createStyledContext<FrameContextProps>>
+    type Keyed = Calls<typeof createStyledContext<FrameContextProps, 'tone'>>
+    type Full = { tone: 'critical'; density: 'compact' }
+    // Verify the overloads admit the corresponding valid calls as well.
+    expectTypeOf<[Full]>().toExtend<Defaults>()
+    expectTypeOf<[undefined, { keys: ['tone'] }]>().toExtend<Keyed>()
+    expectTypeOf<[undefined, { namespace: 'missing-keys' }]>().not.toExtend<Keyed>()
+    expectTypeOf<[{ tone: 'critical' }]>().not.toExtend<Defaults>()
+    expectTypeOf<[Full, { keys: ['tone'] }]>().not.toExtend<Defaults>()
+    expectTypeOf<[Full, { keys: [] }]>().not.toExtend<Defaults>()
     const PresentUndefinedContext = createStyledContext<OneKeyContextProps>({
       tone: undefined,
     })
-    // @ts-expect-error required keys cannot default to undefined unless their type allows it
-    createStyledContext<RequiredToneContextProps>({
-      tone: undefined,
-    })
+    expectTypeOf<[{ tone: undefined }]>().not.toExtend<
+      Calls<typeof createStyledContext<RequiredToneContextProps>>
+    >()
     const RequiredUndefinedContext =
       createStyledContext<RequiredUndefinedToneContextProps>({
         tone: undefined,
       })
     const EmptyDefaultContext = createStyledContext<FrameContextProps>({})
-    // @ts-expect-error keyed empty defaults require an explicit consumed-key generic
-    createStyledContext<FrameContextProps>({}, { keys: ['tone'] })
+    expectTypeOf<[{}, { keys: ['tone'] }]>().not.toExtend<Defaults>()
     const EmptyDefaultKeyedContext = createStyledContext<FrameContextProps, 'tone'>(
       {},
       {
@@ -381,9 +320,7 @@ describe('styled v3 overloads', () => {
     } as const)
     type ContextOnlyProps = GetProps<typeof ContextOnly>
     expectTypeOf<HasStringIndex<ContextOnlyProps>>().toEqualTypeOf<false>()
-    // @ts-expect-error no-default contexts do not become props without contextProps
-    const ignoredContextProp: ContextOnlyProps['tone'] = 'critical'
-    expectTypeOf(ignoredContextProp).toEqualTypeOf<any>()
+    expectTypeOf<ContextOnlyProps>().not.toHaveProperty('tone')
 
     const DefaultContext = createStyledContext({
       mode: 'on' as 'on' | 'off',
@@ -398,9 +335,7 @@ describe('styled v3 overloads', () => {
       context: EmptyDefaultContext,
     } as const)
     type EmptyDefaultProps = GetProps<typeof EmptyDefaultFrame>
-    // @ts-expect-error empty default contexts consume no optional keys
-    const emptyDefaultTone: EmptyDefaultProps['tone'] = 'critical'
-    expectTypeOf(emptyDefaultTone).toEqualTypeOf<any>()
+    expectTypeOf<EmptyDefaultProps>().not.toHaveProperty('tone')
 
     const PresentUndefinedFrame = styled(View, {
       context: PresentUndefinedContext,
@@ -411,11 +346,7 @@ describe('styled v3 overloads', () => {
     >()
     // any string passes now (the clause-string arm), so the negative is a
     // non-string payload
-    // @ts-expect-error present undefined default keys reject non-string payloads
-    const invalidPresentUndefinedTone: PresentUndefinedProps['tone'] = 123
-    expectTypeOf(invalidPresentUndefinedTone).toEqualTypeOf<
-      Cond<'critical' | 'neutral'>
-    >()
+    expectTypeOf<123>().not.toExtend<PresentUndefinedProps['tone']>()
 
     const RequiredUndefinedFrame = styled(View, {
       context: RequiredUndefinedContext,
@@ -440,9 +371,7 @@ describe('styled v3 overloads', () => {
     expectTypeOf<FullDefaultKeyedProps['tone']>().toEqualTypeOf<
       Cond<'critical' | 'neutral'>
     >()
-    // @ts-expect-error explicit full-default keys consume only requested keys
-    const fullDefaultKeyedDensity: FullDefaultKeyedProps['density'] = 'compact'
-    expectTypeOf(fullDefaultKeyedDensity).toEqualTypeOf<any>()
+    expectTypeOf<FullDefaultKeyedProps>().not.toHaveProperty('density')
 
     const PartialDefaultFrame = styled(View, {
       context: PartialDefaultContext,
@@ -451,9 +380,7 @@ describe('styled v3 overloads', () => {
     expectTypeOf<PartialDefaultProps['tone']>().toEqualTypeOf<
       Cond<'critical' | 'neutral'>
     >()
-    // @ts-expect-error omitted optional default keys are not consumed without explicit keys
-    const omittedPartialDefaultProp: PartialDefaultProps['density'] = 'compact'
-    expectTypeOf(omittedPartialDefaultProp).toEqualTypeOf<any>()
+    expectTypeOf<PartialDefaultProps>().not.toHaveProperty('density')
 
     const AnyContext = createStyledContext<any>()
     const AnyContextFrame = styled(View, {
@@ -461,9 +388,7 @@ describe('styled v3 overloads', () => {
     } as const)
     type AnyContextProps = GetProps<typeof AnyContextFrame>
     expectTypeOf<HasStringIndex<AnyContextProps>>().toEqualTypeOf<false>()
-    // @ts-expect-error broad StyledContext<any> does not add arbitrary props
-    const anyContextProp: AnyContextProps['anything'] = 'value'
-    expectTypeOf(anyContextProp).toEqualTypeOf<any>()
+    expectTypeOf<AnyContextProps>().not.toHaveProperty('anything')
 
     const Parent = styled(View, {
       variants: {

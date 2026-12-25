@@ -6,35 +6,25 @@
  * Run with: bun run test:web
  */
 
-import { test } from 'vitest'
+import { expectTypeOf, test } from 'vitest'
+import type { VariantDefinitions } from './types'
 import { styled } from './styled'
 import { View } from './views/View'
 
+// Use the inferred literal as the variant argument to exercise styled's
+// exact-key check, including invalid keys beside valid style properties.
+type ForView<V> =
+  V extends VariantDefinitions<typeof View, {}>
+    ? NonNullable<Parameters<typeof styled<typeof View, {}, V>>[1]>['variants']
+    : never
+
 test('a variant value rejects keys that are not styles', () => {
-  styled(View, {
-    variants: {
-      accent: {
-        // @ts-expect-error theme belongs on the component one level up
-        true: { theme: 'red', backgroundColor: 'red' },
-      },
-    } as const,
-  })
-  styled(View, {
-    variants: {
-      pressable: {
-        // @ts-expect-error a handler is not a style
-        true: { onPress: () => {}, backgroundColor: 'red' },
-      },
-    } as const,
-  })
-  styled(View, {
-    variants: {
-      junk: {
-        // @ts-expect-error unknown key
-        true: { notAStyle: 1 },
-      },
-    } as const,
-  })
+  type Theme = { accent: { true: { theme: 'red'; backgroundColor: 'red' } } }
+  type Handler = { pressable: { true: { onPress: () => void; backgroundColor: 'red' } } }
+  type Unknown = { junk: { true: { notAStyle: 1 } } }
+  expectTypeOf<Theme>().not.toExtend<ForView<Theme>>()
+  expectTypeOf<Handler>().not.toExtend<ForView<Handler>>()
+  expectTypeOf<Unknown>().not.toExtend<ForView<Unknown>>()
 })
 
 test('a variant value accepts styles, attributes, own variants, and parent variants', () => {
@@ -66,10 +56,6 @@ test('an input variant accepts the input color styles', () => {
       muted: { true: { placeholderTextColor: 'red', selectionColor: 'red' } },
     } as const,
   })
-  styled(View, {
-    variants: {
-      // @ts-expect-error a view is not an input
-      muted: { true: { placeholderTextColor: 'red' } },
-    } as const,
-  })
+  type InputOnly = { muted: { true: { placeholderTextColor: 'red' } } }
+  expectTypeOf<InputOnly>().not.toExtend<ForView<InputOnly>>()
 })
