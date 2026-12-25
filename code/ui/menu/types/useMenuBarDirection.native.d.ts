@@ -4,6 +4,7 @@ export declare function useMenuBarDirection(localDir: 'ltr' | 'rtl' | undefined,
     dir: "ltr" | "rtl";
     frameProps: {
         ref: Ref<ThestralUIElement> | undefined;
+        direction: "ltr" | "rtl";
     };
 };
 //# sourceMappingURL=useMenuBarDirection.native.d.ts.map

@@ -220,3 +220,12 @@ test('a native menubar wraps long captions', async () => {
   )
   expect(style('bar').flexWrap).toBe('wrap')
 })
+
+test('an explicit RTL menubar lays out its children from the right', async () => {
+  await mount(
+    <Menu.TriggerGroup testID="bar" dir="rtl">
+      <View />
+    </Menu.TriggerGroup>
+  )
+  expect(style('bar').direction).toBe('rtl')
+})
