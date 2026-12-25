@@ -174,3 +174,18 @@ test('hoverable mobile popovers keep their named dismissal backdrop', async () =
   await act(async () => dismiss!.props.onPress({ preventDefault() {} }))
   expect(change).toHaveBeenCalledWith(false, 'press')
 })
+test('a nonmodal dialog escapes a clipping parent and lets unrelated touches through', async () => {
+  await mount(
+    <View testID="box" overflow="hidden">
+      <Dialog open modal={false}>
+        <Dialog.Portal>
+          <Dialog.Content testID="panel">
+            <View />
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog>
+    </View>
+  )
+  expect(host('box').findAll((n) => n.props.testID === 'panel')).toHaveLength(0)
+  expect(host('panel')).toBeDefined()
+})

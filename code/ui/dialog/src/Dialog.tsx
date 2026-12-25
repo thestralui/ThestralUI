@@ -245,9 +245,11 @@ const DialogPortalItem = ({
   // when adapted we publish to the Adapt live slot, otherwise we portal to root modal if needed
   return isAdapted ? (
     <AdaptPortalContents scope={context.adaptScope}>{content}</AdaptPortalContents>
-  ) : context.modal ? (
+  ) : context.modal || !isWeb ? (
     <Portal
-      accessibilityViewIsModal={!!context.open}
+      stackZIndex
+      open={!!context.open}
+      accessibilityViewIsModal={!!context.open && context.modal}
       accessibilityElementsHidden={!context.open}
       onRequestClose={() => {
         if (context.cancelable !== false) context.onOpenChange(false)
@@ -289,7 +291,15 @@ const DialogPortal = createRefComponent<ThestralUIElement, DialogPortalProps>(
             // plain positioning wrapper: show() never used the top layer, so
             // a div paints and hit-tests identically without exposing a
             // second dialog. the inner Content carries role and aria-modal.
-            pointerEvents={context.open && context.modal ? 'auto' : 'none'}
+            pointerEvents={
+              context.open
+                ? context.modal
+                  ? 'auto'
+                  : isWeb
+                    ? 'none'
+                    : 'box-none'
+                : 'none'
+            }
             {...frameProps}
             className={`_no_backdrop ` + (frameProps.className || '')}
           >
