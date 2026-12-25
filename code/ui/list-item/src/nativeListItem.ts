@@ -7,3 +7,6 @@ export function getNativeListItemProps(
 ) {
   return undefined
 }
+
+export const useChoiceFrame: typeof import('./nativeListItem.native').useChoiceFrame =
+  () => undefined

@@ -23,7 +23,7 @@ import {
 import type { FunctionComponent, JSX, ReactNode } from 'react'
 import { Children, useId } from 'react'
 
-import { getNativeListItemProps } from './nativeListItem'
+import { getNativeListItemProps, useChoiceFrame } from './nativeListItem'
 
 const isAndroid = process.env.THESTRALUI_TARGET !== 'web' && runtimeIsAndroid
 
@@ -187,6 +187,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   } = listItemProps
   const { noTextWrap, textProps, ...textStyleProps } = wrappedTextProps
   const host: GetProps<typeof ListItemFrame> = frameProps
+  const choiceFrame = useChoiceFrame(checked !== undefined && !!(icon || iconAfter), host)
   const labelChoice =
     checked !== undefined &&
     !icon &&
@@ -244,14 +245,12 @@ export function useListItem<Props extends ListItemBehaviorProps>(
             host
           ),
     props: {
-      // A choice with a custom icon cannot use the system row. Let the
-      // accessory and labels reflow before fixed slots squeeze text to zero.
-      ...(checked !== undefined && (icon || iconAfter) && { flexWrap: 'wrap' as const }),
       ...(labelChoice && {
         flexDirection: 'row' as const,
         alignItems: 'center' as const,
       }),
       ...frameProps,
+      ...choiceFrame,
       ...(dir && { dir }),
       ...(process.env.THESTRALUI_TARGET === 'native' &&
         !host.role &&

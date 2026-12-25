@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   getNativeCapabilities,
   shouldRenderNativePlatform,
@@ -73,4 +74,36 @@ export function getNativeListItemProps(
         onPress: onPress ?? onClick,
       }
     : undefined
+}
+
+// A custom leading icon cannot be expressed by the stock system row.
+// Reserve both insets, two gaps and the two icon slots before allocating
+// at least one short label's width. Wrapping the row as flex lines can
+// leave the accessory outside Yoga's measured height.
+const choiceRowWidth = 2 * 16 + 2 * 8 + 16 + 20 + 48
+
+export function useChoiceFrame(
+  customChoice: boolean,
+  host: GetProps<typeof ListItemFrame> & Pick<ListItemBehaviorProps, 'onLayout'>
+):
+  | (Pick<
+      GetProps<typeof ListItemFrame>,
+      'flexDirection' | 'alignItems' | 'paddingInline'
+    > &
+      Pick<ListItemBehaviorProps, 'onLayout'>)
+  | undefined {
+  const [narrow, setNarrow] = useState(false)
+  if (!customChoice) return
+  const measure: NonNullable<ListItemBehaviorProps['onLayout']> = (event) => {
+    setNarrow(event.nativeEvent.layout.width < choiceRowWidth)
+    host.onLayout?.(event)
+  }
+  return {
+    onLayout: measure,
+    ...(narrow && {
+      flexDirection: host.flexDirection ?? ('column' as const),
+      alignItems: host.alignItems ?? ('stretch' as const),
+      paddingInline: host.paddingInline ?? ('1' as const),
+    }),
+  }
 }

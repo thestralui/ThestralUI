@@ -146,13 +146,15 @@ describe('ListItem native composition', () => {
     }
   )
 
-  test('a narrow native choice with a custom icon can wrap its labels and accessory', async () => {
+  test('a narrow native choice stacks its custom icon, labels and accessory until it has room', async () => {
+    const onLayout = vi.fn()
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     try {
       const rendered = await renderListItem(
         <ListItem
           native
           testID="narrow"
+          onLayout={onLayout}
           width={80}
           title="Save"
           subTitle="Details"
@@ -167,7 +169,17 @@ describe('ListItem native composition', () => {
       const accessory = row.find(
         (node) => typeof node.type === 'string' && node.props['aria-hidden'] === true
       )
-      expect(flattenStyle(row.props.style)).toMatchObject({ width: 80, flexWrap: 'wrap' })
+      for (const width of [80, 320, 80]) {
+        await act(async () => row.props.onLayout({ nativeEvent: { layout: { width } } }))
+        const layout = flattenStyle(row.props.style)
+        expect(layout.flexDirection).toBe(width === 80 ? 'column' : 'row')
+        expect(layout.flexWrap).toBe('nowrap')
+        if (width === 80) {
+          expect(layout.paddingStart ?? layout.paddingLeft).toBeLessThanOrEqual(4)
+          expect(layout.alignItems).toBe('stretch')
+        }
+      }
+      expect(onLayout).toHaveBeenCalledTimes(3)
       expect(flattenStyle(accessory.props.style)).toMatchObject({
         width: 20,
         flexShrink: 0,
