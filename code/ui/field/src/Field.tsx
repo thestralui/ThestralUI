@@ -1298,6 +1298,7 @@ const FieldItem = createStyledHOC(
   ) {
     const root = React.useContext(FieldRootContext)
     const parentAssociation = React.useContext(AssociationContext)
+    const parentDisabled = React.useContext(FieldItemContext)
     const reactId = React.useId().replace(/:/g, '')
     const association = useAssociation(
       `field-item-${reactId}`,
@@ -1310,7 +1311,7 @@ const FieldItem = createStyledHOC(
     }
 
     const [reportedDisabled, setReportedDisabled] = React.useState(false)
-    const itemDisabled = disabledProp || reportedDisabled
+    const itemDisabled = parentDisabled || disabledProp || reportedDisabled
     const disabled = root.state.disabled || itemDisabled
     const linkedChildren = associateParts(
       children,

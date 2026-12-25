@@ -581,3 +581,19 @@ test('a pending validation cannot publish after replacing the rule', async () =>
   await act(async () => finish('stale'))
   expect(state().errors).toEqual([])
 })
+
+test('nested items inherit disabled ancestors', async () => {
+  await mount(
+    <Field>
+      <Field.Item disabled>
+        <Field.Item>
+          <Editor />
+        </Field.Item>
+      </Field.Item>
+      <Field.Item>
+        <Editor id="peer" />
+      </Field.Item>
+    </Field>
+  )
+  expect(control().disabled).toBe(true)
+})
