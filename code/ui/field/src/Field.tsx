@@ -130,6 +130,7 @@ type FieldRootContextValue = {
   validityData: FieldValidityData
   name?: string
   registerControl: (registration: FieldControlRegistration) => () => void
+  focusControl: (id: string) => void
   onFocus: (id: string) => void
   onBlur: (id: string, value?: unknown) => void
   onChange: (id: string, value: unknown) => void
@@ -1052,12 +1053,29 @@ const FieldComponent = createStyledHOC(
       return registerFormField(fieldId, formRegistration)
     }, [fieldId, formRegistration, registerFormField])
 
+    const focusControl = React.useCallback(
+      (id: string) => {
+        if (disabledRef.current) return
+        for (const control of controlsRef.current.values()) {
+          if (control.id !== id) continue
+          if (!isEligibleRegistration(control, formElementRef.current)) return
+          if (control.controlRef.current?.focus) {
+            control.controlRef.current.focus()
+            return
+          }
+        }
+        focusFocusable(id)
+      },
+      [formElementRef]
+    )
+
     const rootContext = React.useMemo<FieldRootContextValue>(
       () => ({
         state,
         validityData,
         name: effectiveName,
         registerControl,
+        focusControl,
         onFocus,
         onBlur,
         onChange,
@@ -1065,6 +1083,7 @@ const FieldComponent = createStyledHOC(
       }),
       [
         effectiveName,
+        focusControl,
         onBlur,
         onChange,
         onDisabledChange,
@@ -1163,7 +1182,7 @@ const FieldLabel = createStyledHOC(
           accessibilityState={{ disabled }}
           hitSlop={{ top: 12, bottom: 12 }}
           onPress={() => {
-            if (!disabled) focusFocusable(association.controlId)
+            if (!disabled) root.focusControl(association.controlId)
           }}
         >
           <SystemLabel text={children} accessible={false} />
@@ -1189,8 +1208,8 @@ const FieldLabel = createStyledHOC(
         }}
         onPress={(event: any) => {
           onPress?.(event)
-          if (!isWeb && !event?.defaultPrevented) {
-            focusFocusable(association.controlId)
+          if (!isWeb && !disabled && !event?.defaultPrevented) {
+            root.focusControl(association.controlId)
           }
         }}
       >

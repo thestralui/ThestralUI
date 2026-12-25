@@ -238,9 +238,9 @@ const FormComponent = createStyledHOC(
           tagName?: string
         } | null
 
-        if (isWeb && control?.focus) {
+        if (control?.focus) {
           control.focus()
-          if (control.tagName === 'INPUT' || control.tagName === 'TEXTAREA') {
+          if (isWeb && (control.tagName === 'INPUT' || control.tagName === 'TEXTAREA')) {
             control.select?.()
           }
           return true
@@ -249,11 +249,6 @@ const FormComponent = createStyledHOC(
         if (!isWeb && field.controlId) {
           // Request focus only. The default label action can toggle a control.
           focusFocusable(field.controlId, true)
-          return true
-        }
-
-        if (control?.focus) {
-          control.focus()
           return true
         }
       }

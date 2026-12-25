@@ -597,3 +597,56 @@ test('nested items inherit disabled ancestors', async () => {
   )
   expect(control().disabled).toBe(true)
 })
+
+test('a missing focus registration falls back to the native control ref', async () => {
+  const focus = vi.fn()
+  await mount(
+    <Form>
+      <Field>
+        <Editor required value="" focus={focus} registerFocus={false} />
+      </Field>
+    </Form>
+  )
+  await send()
+  expect(focus).toHaveBeenCalledOnce()
+})
+
+test('an empty pending response leaves focus for the returned errors', async () => {
+  const focus = vi.fn()
+  let finish!: () => void
+  const save = () =>
+    new Promise<void>((resolve) => {
+      finish = resolve
+    })
+  const app = (errors?: Form.Errors) => (
+    <Form onSubmit={save} errors={errors}>
+      <Field name="answer">
+        <Editor focus={focus} />
+      </Field>
+    </Form>
+  )
+  await mount(app())
+  await send()
+  await mount(app({}))
+  await mount(app({ answer: 'Invalid' }))
+  expect(focus).toHaveBeenCalledOnce()
+  finish()
+})
+
+test('label activation focuses its local editor without a separate registry entry', async () => {
+  const focus = vi.fn()
+  await mount(
+    <Field>
+      <Field.Label testID="caption">City</Field.Label>
+      <Editor focus={focus} registerFocus={false} />
+    </Field>
+  )
+  const label = tree!.root
+    .findAll(
+      (node) =>
+        node.props.testID === 'caption' && typeof node.props.onPress === 'function'
+    )
+    .at(-1)!
+  await act(async () => label.props.onPress({}))
+  expect(focus).toHaveBeenCalledOnce()
+})
