@@ -170,7 +170,12 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
         )
         onDragMoveRef.current(offsetX, offsetY)
       })
-      .onEnd((event: any) => {
+      .onEnd((event: any, success: boolean) => {
+        if (success === false) {
+          setIsDragging(false)
+          onCancelRef.current()
+          return
+        }
         const dx = event.translationX
         const dy = event.translationY
         const relevantDelta = isHorizontal ? dx : dy

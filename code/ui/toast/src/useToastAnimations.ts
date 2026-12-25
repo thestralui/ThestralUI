@@ -153,6 +153,23 @@ function animateSpring(
   }
 }
 
+function useNativeDragValues() {
+  const translateX = useAnimatedNumber(0)
+  const translateY = useAnimatedNumber(0)
+  const animatedStyle = useAnimatedNumbersStyle(
+    [translateX, translateY],
+    (x: number, y: number) => {
+      'worklet'
+      return { transform: [{ translateX: x }, { translateY: y }] }
+    }
+  )
+  return { translateX, translateY, animatedStyle }
+}
+
+const useDragValues = isWeb
+  ? () => ({ translateX: undefined, translateY: undefined, animatedStyle: undefined })
+  : useNativeDragValues
+
 export function useToastAnimations(
   options: UseToastAnimationsOptions = {}
 ): ToastAnimationValues {
@@ -171,18 +188,9 @@ export function useToastAnimations(
   // on native, use the animation driver's AnimatedView + animatedStyle
   const useDirectDom = isWeb
 
-  // animated values for drag translation
-  const translateX = useAnimatedNumber(0)
-  const translateY = useAnimatedNumber(0)
-
-  // multi-value: both axes reactive in one animated style (off-thread on Reanimated)
-  const animatedStyle = useAnimatedNumbersStyle(
-    [translateX, translateY],
-    (x: number, y: number) => {
-      'worklet'
-      return { transform: [{ translateX: x }, { translateY: y }] }
-    }
-  )
+  // Web moves the DOM wrapper directly. Only the native renderer needs
+  // animated-number hooks, which the basic CSS driver does not provide.
+  const { translateX, translateY, animatedStyle } = useDragValues()
 
   // set drag offset directly (no animation) - used during gesture
   const setDragOffset = useEvent((x: number, y: number) => {
@@ -198,8 +206,8 @@ export function useToastAnimations(
       dragRef.current.style.opacity = '1' // reset in case previous animation faded it
     } else {
       // use animation driver for motion/reanimated
-      translateX.setValue(x, { type: 'direct' })
-      translateY.setValue(y, { type: 'direct' })
+      translateX?.setValue(x, { type: 'direct' })
+      translateY?.setValue(y, { type: 'direct' })
     }
   })
 
@@ -213,8 +221,8 @@ export function useToastAnimations(
       if (useDirectDom && dragRef.current) {
         dragRef.current.style.transform = 'translate3d(0px, 0px, 0)'
       } else {
-        translateX.setValue(0, { type: 'direct' })
-        translateY.setValue(0, { type: 'direct' })
+        translateX?.setValue(0, { type: 'direct' })
+        translateY?.setValue(0, { type: 'direct' })
       }
       currentOffsetRef.current = { x: 0, y: 0 }
       onComplete?.()
@@ -238,8 +246,8 @@ export function useToastAnimations(
       )
     } else {
       // use animation driver for motion/reanimated
-      translateX.setValue(0, SPRING_CONFIG)
-      translateY.setValue(0, SPRING_CONFIG, onComplete)
+      translateX?.setValue(0, SPRING_CONFIG)
+      translateY?.setValue(0, SPRING_CONFIG, onComplete)
     }
   })
 
@@ -273,8 +281,8 @@ export function useToastAnimations(
         if (useDirectDom && dragRef.current) {
           dragRef.current.style.transform = `translate3d(${exitX}px, ${exitY}px, 0)`
         } else {
-          translateX.setValue(exitX, { type: 'direct' })
-          translateY.setValue(exitY, { type: 'direct' })
+          translateX?.setValue(exitX, { type: 'direct' })
+          translateY?.setValue(exitY, { type: 'direct' })
         }
         onComplete?.()
         onExitComplete?.()
@@ -322,8 +330,8 @@ export function useToastAnimations(
           stiffness: 350,
           mass: 0.4,
         }
-        translateX.setValue(exitX, springConfig)
-        translateY.setValue(exitY, springConfig, () => {
+        translateX?.setValue(exitX, springConfig)
+        translateY?.setValue(exitY, springConfig, () => {
           onComplete?.()
           onExitComplete?.()
         })
@@ -333,8 +341,8 @@ export function useToastAnimations(
 
   const stop = useEvent(() => {
     cancelAnimationRef.current?.()
-    translateX.stop()
-    translateY.stop()
+    translateX?.stop()
+    translateY?.stop()
   })
 
   // cleanup on unmount
