@@ -10,13 +10,7 @@ import { Kbd } from '@thestralui/kbd'
 import { Backpack, Check } from '@thestralui/local-icons'
 import { Skeleton } from '@thestralui/skeleton'
 import { useState } from 'react'
-import {
-  DynamicColorIOS,
-  Platform,
-  PlatformColor,
-  Text as NativeText,
-  View,
-} from 'react-native'
+import { Platform, PlatformColor, Text as NativeText, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import {
   AlertDialog,
@@ -285,17 +279,9 @@ function GlassExample() {
             items="center"
             justify="center"
           >
-            <NativeText
-              style={{
-                color: ios
-                  ? DynamicColorIOS({ light: '#1447e6', dark: '#bedbff' })
-                  : undefined,
-                fontSize: 14,
-                fontWeight: '600',
-              }}
-            >
+            <Text fontSize={14} fontWeight="600">
               {style === 'regular' ? 'Regular glass' : 'Clear glass'}
-            </NativeText>
+            </Text>
           </Glass>
         ))}
       </YStack>

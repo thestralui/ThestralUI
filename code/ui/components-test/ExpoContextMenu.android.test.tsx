@@ -30,7 +30,9 @@ test('a linked ExpoUI installation keeps its configured context menu host', asyn
           <View />
         </Menu.Trigger>
         <Menu.Content>
-          <Menu.Item key="save" textValue="Save" />
+          <Menu.Item key="save" textValue="Save">
+            Save
+          </Menu.Item>
         </Menu.Content>
       </Menu>
     )
