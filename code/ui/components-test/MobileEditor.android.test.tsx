@@ -1,0 +1,1 @@
+import './MobileEditor.native.test'

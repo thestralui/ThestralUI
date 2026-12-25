@@ -196,7 +196,10 @@ export const Input = createStyledHOC(
           inputMode = 'tel'
           break
         case 'number': {
-          const integer = Number.isInteger(Number(step)) && Number(step) > 0
+          const integer =
+            Number.isInteger(Number(step)) &&
+            Number(step) > 0 &&
+            Number.isInteger(Number(min ?? 0))
           keyboardType = integer ? 'number-pad' : 'decimal-pad'
           inputMode = integer ? 'numeric' : 'decimal'
           break
