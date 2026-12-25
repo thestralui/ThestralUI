@@ -329,54 +329,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0e09ba1606b2e5aa44d82e6d2337ab5d770a7c80e88ebe77c10cc6dca1d3df23",
-      "path": "code/core/react-native-use-pressable/src/index.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "return pressResponder.getEventHandlers() — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1d091df0eba43eaad086fd1b95a4b384ce3d491a4499cd18044314afbfa4508c",
-      "path": "code/core/react-native-use-pressable/src/index.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "return pressResponder.getEventHandlers() — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "55b59290d0ff53fd076938c5bdb28777a41b3076432f897b203b11ee351aa884",
-      "path": "code/core/react-native-use-pressable/src/index.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const pressResponder = pressResponderRef.current // Re-configure to use the current node — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "64dc00004a208bbf1fb4dc44a3e0339b66631a9ee09037801f8e7f172e13bb2e",
-      "path": "code/core/react-native-use-pressable/src/index.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const pressResponder = pressResponderRef.current // Re-configure to use the current node — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8eb4b5ccfea95afe5ba2eba7d1a1097b3cf7962d8ce7c8259c8f22a7e3dd1560",
-      "path": "code/core/react-native-use-pressable/src/index.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const pressResponder = pressResponderRef.current // Re-configure to use the current node — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b1f99fd18c54eeea4f156e7d5f4cf6df3a9d4598b31a8aeb67eae60b4a20b0eb",
-      "path": "code/core/react-native-use-pressable/src/index.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "const pressResponder = pressResponderRef.current // Re-configure to use the current node — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "29762ed547397494f37cffeb355ab1d124fd554a9e5047985a65d425b58a03e6",
       "path": "code/core/react-native-use-responder-events/src/utils.ts",
       "rule": "eslint(no-useless-assignment)",

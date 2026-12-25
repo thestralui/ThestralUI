@@ -57,22 +57,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "9069b8e6dc5ba99faaa655a823691377c69cb5f3ce1606a630a75ec13bd1d2a4",
-      "path": "code/core/react-native-use-responder-events/src/ResponderTouchHistoryStore.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `if (touchTrackToCheck?.touchActive) {`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d1cf22d29230406eceb89faad795ce6e6640dadf2da576eb93c9a06ea19287da",
-      "path": "code/core/react-native-use-responder-events/src/ResponderTouchHistoryStore.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `if (!activeRecord?.touchActive) {`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "3de3e54414452e771d487959ebd2bd0e1dcd315f54bdd2711c8506a3e868951a",
       "path": "code/core/react-native-web-internals/src/StyleSheet/index.tsx",
       "rule": "@ts-nocheck",
