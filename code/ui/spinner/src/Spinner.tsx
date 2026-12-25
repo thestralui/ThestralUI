@@ -61,10 +61,33 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   return (
     <YStack
       ref={ref}
-      role={stackProps.accessibilityRole == null ? 'progressbar' : undefined}
+      role={
+        stackProps.accessibilityRole == null
+          ? stackProps.onPress
+            ? 'button'
+            : 'progressbar'
+          : undefined
+      }
       alignItems="center"
       justifyContent="center"
       {...stackProps}
+      {...(stackProps.onPress && {
+        tabIndex: stackProps.disabled ? -1 : (stackProps.tabIndex ?? 0),
+        onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
+          stackProps.onKeyDown?.(event)
+          if (
+            event.defaultPrevented ||
+            stackProps.disabled ||
+            event.repeat ||
+            event.target !== event.currentTarget
+          )
+            return
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            event.currentTarget.click()
+          }
+        },
+      })}
     >
       <svg ref={svg} width={px} height={px} viewBox="0 0 32 32">
         <circle

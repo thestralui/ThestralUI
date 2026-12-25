@@ -65,7 +65,13 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
           stackProps.onPress
         )
       }
-      role={stackProps.accessibilityRole == null ? 'progressbar' : undefined}
+      role={
+        stackProps.accessibilityRole == null
+          ? stackProps.onPress
+            ? 'button'
+            : 'progressbar'
+          : undefined
+      }
       {...stackProps}
     >
       {modules.ThestralComponents?.circularProgress ? (

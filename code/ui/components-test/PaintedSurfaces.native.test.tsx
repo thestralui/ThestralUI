@@ -91,6 +91,19 @@ test('the spinner slots its caller host around the indicator', async () => {
   expect(outer.findAllByType('ActivityIndicator' as never)).toHaveLength(1)
 })
 
+test('inset gradient endpoints move the color stops', async () => {
+  const normal = await gradient({ start: [0, 0], end: [1, 0] })
+  const inset = await gradient({ start: [0.25, 0], end: [0.75, 0] })
+  expect(inset.style).not.toEqual(normal.style)
+  expect(JSON.stringify(inset.style)).toMatch(/25%|0\.25/)
+  expect(JSON.stringify(inset.style)).toMatch(/75%|0\.75/)
+})
+
+test('an actionable native spinner announces a button', async () => {
+  const { frame } = await spinner({ onPress: vi.fn() })
+  expect(frame.props.role ?? frame.props.accessibilityRole).toBe('button')
+})
+
 test('the native card clips painted bands to its rounded corners', async () => {
   const root = await mount(
     <Card testID="card">

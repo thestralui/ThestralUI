@@ -103,12 +103,21 @@ function getLinearGradientBackgroundImage(
   width = 1,
   height = 1
 ) {
-  const gradientColors = calculateGradientColors(colors, locations)
-  const angle = calculatePseudoAngle(width, height, startPoint, endPoint)
+  const { angle, start, end } = gradientAxis(width, height, startPoint, endPoint)
+  // CSS extends the color axis to both support lines of the frame. Project
+  // authored endpoints onto that axis so inset stops keep their positions.
+  const offsets =
+    start === 0 && end === 1
+      ? locations
+      : colors.map((_, index) => {
+          const position = locations?.[index] ?? index / Math.max(1, colors.length - 1)
+          return start + Math.min(1, Math.max(0, position)) * (end - start)
+        })
+  const gradientColors = calculateGradientColors(colors, offsets)
   return `linear-gradient(${angle}deg, ${gradientColors.join(', ')})`
 }
 
-function calculatePseudoAngle(
+function gradientAxis(
   width: number,
   height: number,
   startPoint?: NativeLinearGradientPoint | null,
@@ -140,7 +149,12 @@ function calculatePseudoAngle(
   const py = end[1] - start[1]
   const px = end[0] - start[0]
 
-  return 90 + (Math.atan2(py, px) * 180) / Math.PI
+  const angle = 90 + (Math.atan2(py, px) * 180) / Math.PI
+  const extent = Math.abs(px) * width + Math.abs(py) * height
+  if (!extent) return { angle, start: 0, end: 1 }
+  const project = ([x, y]: NativeLinearGradientPoint) =>
+    0.5 + ((x - width / 2) * px + (y - height / 2) * py) / extent
+  return { angle, start: project(start), end: project(end) }
 }
 
 function calculateGradientColors(
