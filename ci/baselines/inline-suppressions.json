@@ -129,46 +129,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "5b9b8dd40b3ce2bcb2c7599d2cf01e4add3b91eb282c4129036ea0f155caded3",
-      "path": "code/ui/input/src/Input.native.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `caretColor,`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3a4ad4e335917e613268ad57b415d381e05a98b016bb63ef71379b804b5cc588",
-      "path": "code/ui/label/src/Label.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `htmlFor={htmlFor}`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "35e1e85d79b4dc70f106e6d02d8435c23a37b583eec58824cba1aad848a1fd74",
-      "path": "code/ui/progress/src/Progress.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `role=\"progressbar\"`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "24034f5c211d5b49955e4021bac6111e249c1c833f4b13a0c9082c62ead9605e",
-      "path": "code/ui/roving-focus/src/RovingFocusGroup.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `onMouseDown={composeEventHandlers(props.onMouseDown, () => {`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "205a635f2d1cbdf11133eca3cac8931e7126368d6caedda362ba8d41464380de",
-      "path": "code/ui/roving-focus/src/RovingFocusGroup.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `onBlur={composeEventHandlers((props as any).onBlur, () =>`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "068495da0af5fad7fcaa81d280e55459bc4a6d4793fefedb914614347f84203e",
       "path": "code/ui/select/src/Select.tsx",
       "rule": "@ts-ignore",
@@ -209,22 +169,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "546e903b57c8f10a7b938176be604991b32395cd36de37b51a11220c42f66702",
-      "path": "code/ui/separator/src/Separator.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `'aria-orientation': 'horizontal',`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "758589289601171d4dce499aee8fffb0b63aa42a30dd3d4f4f9557c3392bf1ff",
-      "path": "code/ui/separator/src/Separator.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `'aria-orientation': 'vertical',`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "df7c56dc96d62ebcd198a7a073be6162d71073ed79ced6019b2e4fc16f997e31",
       "path": "code/ui/sheet/src/SheetImplementationCustom.tsx",
       "rule": "@ts-ignore",
@@ -246,14 +190,6 @@
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `{contents}`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "322893c24ccceb89ca2bc71618d5482d5bc1cbfe0a5eeeb02f3a33c1d2055ac7",
-      "path": "code/ui/tabs/src/Tabs.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `{...headlessContentProps}`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
     }
   ]
