@@ -238,6 +238,7 @@ interface MenuItemProps extends Omit<MenuItemImplProps, 'onSelect'> {
 type MenuItemImplElement = ThestralUIElement
 
 interface MenuItemImplProps extends ViewProps {
+  hidden?: boolean
   destructive?: boolean
   disabled?: boolean
   textValue?: string
@@ -1012,7 +1013,6 @@ export function createBaseMenu() {
         scope = MENU_CONTEXT,
         // filter out native-only props that shouldn't reach the DOM
         destructive,
-        // @ts-ignore
         hidden,
         // @ts-ignore
         androidIconName,
@@ -1055,6 +1055,7 @@ export function createBaseMenu() {
         }
       }
 
+      if (hidden) return null
       const content = isWeb ? (
         typeof children === 'string' ? (
           <Text>{children}</Text>
@@ -1129,6 +1130,7 @@ export function createBaseMenu() {
     } = props
     // Submenu triggers enter here without passing through MenuItem.
     delete itemProps.destructive
+    delete itemProps.hidden
     const contentContext = useMenuContentContext(scope)
     const ref = React.useRef<ThestralUIElement>(null)
     const composedRefs = useComposedRefs(forwardedRef, ref)
@@ -1146,6 +1148,7 @@ export function createBaseMenu() {
       }, [itemProps.children])
     }
 
+    if (props.hidden) return null
     return (
       <Collection.ItemSlot
         scope={scope}
@@ -1324,7 +1327,7 @@ export function createBaseMenu() {
         <ItemIndicatorProvider scope={scope} checked={checked}>
           <MenuItem
             className={`is_${CHECKBOX_ITEM_NAME} ${className || ''}`.trim()}
-            role={(isWeb ? 'menuitemcheckbox' : 'menuitem') as 'menuitem'}
+            role={isWeb ? 'menuitemcheckbox' : 'checkbox'}
             aria-checked={isIndeterminate(checked) ? 'mixed' : checked}
             {...checkboxItemProps}
             scope={scope}
@@ -1396,7 +1399,7 @@ export function createBaseMenu() {
             scope={scope}
             aria-checked={checked}
             ref={forwardedRef}
-            role={(isWeb ? 'menuitemradio' : 'menuitem') as 'menuitem'}
+            role={isWeb ? 'menuitemradio' : 'radio'}
             data-state={getCheckedState(checked)}
             onSelect={composeEventHandlers(
               radioItemProps.onSelect,

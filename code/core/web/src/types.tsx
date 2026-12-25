@@ -231,6 +231,7 @@ export type Role =
   | 'menubar'
   | 'menuitem'
   | 'menuitemcheckbox'
+  | 'menuitemradio'
   | 'meter'
   | 'navigation'
   | 'none'

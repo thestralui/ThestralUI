@@ -1,3 +1,4 @@
+import { useMessages } from '@thestralui/core'
 import { createRefComponent } from '@thestralui/compose-refs'
 import type * as BaseMenuTypes from '@thestralui/create-menu'
 import { createBaseMenu } from '@thestralui/create-menu'
@@ -178,6 +179,7 @@ export function createNonNativeContextMenu() {
       } = props
       delete triggerProps.action
       const context = useContextMenuContext(scope)
+      const messages = useMessages()
       const pointRef = React.useRef<Point | null>(null)
       React.useLayoutEffect(() => {
         if (!context.open) pointRef.current = null
@@ -274,6 +276,7 @@ export function createNonNativeContextMenu() {
             id={context.triggerId}
             data-state={context.open ? 'open' : 'closed'}
             data-disabled={disabled ? '' : undefined}
+            {...(!isWeb && React.Children.count(children) > 1 && { accessible: false })}
             {...triggerProps}
             ref={composeRefs(forwardedRef, context.triggerRef)}
             style={isWeb ? { WebkitTouchCallout: 'none', ...(style as object) } : style}
@@ -316,6 +319,23 @@ export function createNonNativeContextMenu() {
                     clearLongPress()
                   }),
             })}
+            {...(!isWeb &&
+              !disabled && {
+                accessibilityActions: [
+                  ...(props.accessibilityActions ?? []),
+                  { name: 'longpress', label: messages['menu.label'] },
+                ],
+                onAccessibilityAction: (event) => {
+                  props.onAccessibilityAction?.(event)
+                  if (
+                    event.nativeEvent.actionName !== 'longpress' ||
+                    event.defaultPrevented
+                  )
+                    return
+                  pointRef.current = null
+                  context.onOpenChange(true, createOpenChangeEvent())
+                },
+              })}
             {...(!isWeb && {
               onLongPress: disabled
                 ? props.onLongPress

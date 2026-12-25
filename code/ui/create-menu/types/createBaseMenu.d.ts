@@ -99,6 +99,7 @@ interface MenuItemProps extends Omit<MenuItemImplProps, 'onSelect'> {
     preventCloseOnSelect?: boolean;
 }
 interface MenuItemImplProps extends ViewProps {
+    hidden?: boolean;
     destructive?: boolean;
     disabled?: boolean;
     textValue?: string;

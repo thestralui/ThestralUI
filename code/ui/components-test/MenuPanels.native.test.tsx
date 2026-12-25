@@ -241,3 +241,78 @@ test('style-excluding trigger slots preserve the authored child style', async ()
   expect(style('child').height).toBe(30)
   expect(style('child').width).not.toBe(127)
 })
+
+test('a programmatically opened panel exposes its expanded trigger', async () => {
+  await mount(
+    <Menu native={false} open>
+      <Menu.Trigger testID="toggle" />
+      <Menu.Content />
+    </Menu>
+  )
+  expect(host('toggle').props['aria-expanded']).toBe(true)
+})
+test('hidden commands and disclosure triggers have no native host', async () => {
+  await rows(
+    <>
+      <Menu.Item hidden key="del" testID="del">
+        Delete
+      </Menu.Item>
+      <Menu.Sub>
+        <Menu.SubTrigger key="more" testID="more" hidden>
+          More
+        </Menu.SubTrigger>
+      </Menu.Sub>
+    </>
+  )
+  expect(hosts('del')).toHaveLength(0)
+  expect(hosts('more')).toHaveLength(0)
+})
+test('checked menu choices expose native control roles', async () => {
+  await rows(
+    <>
+      <Menu.CheckboxItem checked key="box" testID="box">
+        Pin
+      </Menu.CheckboxItem>
+      <Menu.RadioGroup value="a">
+        <Menu.RadioItem value="a" key="radio" testID="radio">
+          A
+        </Menu.RadioItem>
+      </Menu.RadioGroup>
+    </>
+  )
+  expect(host('box').props.role).toBe('checkbox')
+  expect(host('box').props['aria-checked']).toBe(true)
+  expect(host('radio').props.role).toBe('radio')
+})
+test('a native context opener keeps nested controls available individually', async () => {
+  const { ContextMenu } = await import('@thestralui/context-menu')
+  await mount(
+    <ContextMenu native={false}>
+      <ContextMenu.Trigger testID="trigger">
+        <View accessible role="button" />
+        <View accessible role="button" />
+      </ContextMenu.Trigger>
+    </ContextMenu>
+  )
+  expect(host('trigger').props.accessible).toBe(false)
+})
+test('a screen reader can invoke the native context-menu action', async () => {
+  const { ContextMenu } = await import('@thestralui/context-menu')
+  const open = vi.fn()
+  await mount(
+    <ContextMenu native={false} onOpenChange={open}>
+      <ContextMenu.Trigger testID="trigger">
+        <View />
+      </ContextMenu.Trigger>
+    </ContextMenu>
+  )
+  expect(host('trigger').props.accessibilityActions).toContainEqual(
+    expect.objectContaining({ name: 'longpress' })
+  )
+  await act(async () =>
+    host('trigger').props.onAccessibilityAction({
+      nativeEvent: { actionName: 'longpress' },
+    })
+  )
+  expect(open.mock.calls[0][0]).toBe(true)
+})

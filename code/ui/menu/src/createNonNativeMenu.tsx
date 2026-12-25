@@ -236,6 +236,7 @@ function useMenuTriggerSetup(open: boolean, onOpenChange: (open: boolean) => voi
       group: TriggerGroupContextValue | null
     ) => {
       triggers.current.set(id, { setOpen: setOpenState, group })
+      if (open && activeTriggerIdRef.current === null) setActiveTrigger(id)
       setOpenState(activeTriggerIdRef.current === id && open)
       return () => {
         triggers.current.delete(id)
@@ -252,6 +253,8 @@ function useMenuTriggerSetup(open: boolean, onOpenChange: (open: boolean) => voi
     const activeId = activeTriggerIdRef.current
     if (activeId) {
       triggers.current.get(activeId)?.setOpen(true)
+    } else {
+      setActiveTrigger(triggers.current.keys().next().value ?? null)
     }
   }, [open, setActiveTrigger])
 
