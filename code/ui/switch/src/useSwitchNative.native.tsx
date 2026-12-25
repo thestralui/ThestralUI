@@ -219,6 +219,9 @@ export function useSwitchNative(
             // has measured the control, its intrinsic bounds let the parent
             // position it normally without expanding its touch target.
             style={[
+              // The tinted Android host receives Yoga direction instead
+              // of the Material configuration used by the standard switch.
+              android && props.direction && { direction: props.direction },
               frame && { alignSelf: 'auto', width: frame.width, height: frame.height },
               switchProps.style,
             ]}

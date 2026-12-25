@@ -2,6 +2,7 @@ import { defaultConfig } from '@thestralui/config/v6'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { focusFocusable } from '@thestralui/focusable'
 import { Switch } from '@thestralui/switch'
+import { DirectionProvider } from '@thestralui/use-direction'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -113,3 +114,20 @@ test('explicit track and thumb colors reach the native switch', async () => {
   )
   expect(host.props.configuration ?? host.props).toMatchObject(colors)
 })
+
+if (android) {
+  test('custom switch colors preserve local direction and explicit overrides', async () => {
+    const root = await mount(
+      <DirectionProvider dir="rtl">
+        <Switch native nativeProps={{ thumbColor: '#123456' }} />
+        <Switch native dir="ltr" nativeProps={{ trackColor: { true: '#123456' } }} />
+      </DirectionProvider>
+    )
+    const switches = root.findAllByType('Switch' as never)
+    expect(
+      switches.map(
+        (node) => Object.assign({}, ...[node.props.style].flat(Infinity)).direction
+      )
+    ).toEqual(['rtl', 'ltr'])
+  })
+}
