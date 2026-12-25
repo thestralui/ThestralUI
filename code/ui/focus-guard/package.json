@@ -2,7 +2,7 @@
   "name": "@thestralui/focus-guard",
   "version": "3.3.3",
   "license": "UNLICENSED",
-  "source": "src/index.ts",
+  "source": "src/index.tsx",
   "type": "module",
   "files": [
     "src",
