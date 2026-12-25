@@ -114,6 +114,9 @@ function MountedPresentation({
     ) : (
       <ScrollView
         keyboardShouldPersistTaps="handled"
+        // The system form sheet clips its corners. Inset the scrolling body
+        // so the first line and the bottom action both clear the mask.
+        contentContainerStyle={kind === 'dialog' ? { padding: 20 } : undefined}
         onContentSizeChange={(nextWidth, nextHeight) => {
           setMeasuredWidth(nextWidth)
           setMeasuredHeight(nextHeight)

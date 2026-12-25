@@ -463,3 +463,46 @@ test('teleport uses distinct root names for the presenter and each modal window'
   expect(parentItem.props.hostName).toBe(hostNames.find((name) => name !== child))
   expect(childItem.props.hostName).toBe(child)
 })
+
+test.each(['Dialog', 'Popover'])(
+  '%s content survives an initial one-pixel viewport',
+  async (name) => {
+    const app = await mount(
+      name === 'Dialog' ? (
+        <Dialog native open>
+          <Dialog.Content>
+            <Dialog.Title testID="details">Details</Dialog.Title>
+          </Dialog.Content>
+        </Dialog>
+      ) : (
+        <Popover native open anchorID="source">
+          <Popover.Content>
+            <View testID="details" height={42} />
+          </Popover.Content>
+        </Popover>
+      )
+    )
+    const window = app.hosts()[0]
+    await act(async () => {
+      window.props.onViewport({ nativeEvent: { width: 342, height: 1.14 } })
+    })
+    expect(app.byId('details')).toHaveLength(1)
+    if (android) {
+      // An uncapped Yoga child drives Material's own scroll window. Feeding a
+      // transient viewport height back into the body would keep it at 1dp.
+      expect(window.props.style.height).toBeUndefined()
+      const body = window.findAll(
+        (node) => typeof node.type === 'string' && node.props.collapsable === false
+      )[0]
+      expect(body.props.style).toEqual({ width: 342 })
+      expect(
+        window.findAll((node) => node.props.keyboardShouldPersistTaps === 'handled')
+      ).toHaveLength(0)
+    } else if (name === 'Dialog') {
+      const [scroll] = window.findAll(
+        (node) => node.props.keyboardShouldPersistTaps === 'handled'
+      )
+      expect(scroll.props.contentContainerStyle.padding).toBeGreaterThanOrEqual(16)
+    }
+  }
+)
