@@ -59,4 +59,5 @@ Image.getSize = func
 Image.getSizeWithHeaders = func
 Image.prefetch = func
 Image.prefetchWithMetadata = func
+Image.abortPrefetch = func
 Image.queryCache = func

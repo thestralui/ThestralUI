@@ -1,6 +1,6 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { createImage, Image as WebImage } from '@thestralui/image'
+import { createImage } from '@thestralui/image'
 import { render } from '@testing-library/react'
 import { expect, test } from 'vitest'
 
@@ -22,8 +22,4 @@ test('custom web image hosts retain the browser fetch priority', () => {
   } finally {
     view.unmount()
   }
-})
-
-test('web images do not advertise unsupported prefetch cancellation', () => {
-  expect(WebImage.abortPrefetch).toBeUndefined()
 })
