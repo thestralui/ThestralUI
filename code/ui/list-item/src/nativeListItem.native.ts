@@ -129,7 +129,7 @@ export function useChoiceFrame(
       // Measure the full stack in a native viewport only if the row already
       // consumes a screen. Leave regular rows in the surrounding list.
       const viewport = Dimensions.get('window').height
-      setLimit(compact && height >= viewport - 0.5 ? viewport : undefined)
+      setLimit(height >= viewport - 0.5 ? viewport : undefined)
     }
     host.onLayout?.(event)
   }

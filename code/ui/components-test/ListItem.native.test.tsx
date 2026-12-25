@@ -200,7 +200,7 @@ describe('ListItem native composition', () => {
     }
   })
 
-  test('a narrow iOS row can scroll the full accessibility-size label without losing its action', async () => {
+  test('an oversized iOS row can scroll the full accessibility-size label without losing its action', async () => {
     const onLayout = vi.fn()
     const onPress = vi.fn()
     const viewport = vi.spyOn(Dimensions, 'get').mockReturnValue({
@@ -240,6 +240,10 @@ describe('ListItem native composition', () => {
         expect(flattenStyle(row().props.style).maxHeight).toBe(874)
         await layout(80, 874)
         expect(scrolls()).toHaveLength(1)
+        await layout(160, 874)
+        expect(scrolls()).toHaveLength(1)
+        await layout(240, 874)
+        expect(scrolls()).toHaveLength(1)
       } else {
         expect(scrolls()).toHaveLength(0)
       }
@@ -249,7 +253,7 @@ describe('ListItem native composition', () => {
       expect(scrolls()).toHaveLength(0)
       expect(flattenStyle(row().props.style).maxHeight).toBeUndefined()
       expect(onLayout).toHaveBeenCalledTimes(
-        process.env.TEST_NATIVE_PLATFORM === 'ios' ? 4 : 3
+        process.env.TEST_NATIVE_PLATFORM === 'ios' ? 6 : 3
       )
     } finally {
       viewport.mockRestore()
