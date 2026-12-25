@@ -670,3 +670,22 @@ test('unsupported native interactions warn and preserve the authored React contr
     expect(warn).toHaveBeenCalledWith(expect.stringContaining(component + ' native'))
   }
 })
+
+test('a named tooltip trigger uses the matching native hint across a nested provider', async () => {
+  const root = await mount(
+    <Tooltip scope="outer">
+      <Tooltip.Content scope="outer">Outer hint</Tooltip.Content>
+      <Tooltip scope="inner">
+        <Tooltip.Content scope="inner">Inner hint</Tooltip.Content>
+        <Tooltip.Trigger scope="outer">
+          <View testID="named" />
+        </Tooltip.Trigger>
+        <Tooltip.Trigger scope="inner">
+          <View testID="local" />
+        </Tooltip.Trigger>
+      </Tooltip>
+    </Tooltip>
+  )
+  expect(root.findByProps({ testID: 'named' }).props.accessibilityHint).toBe('Outer hint')
+  expect(root.findByProps({ testID: 'local' }).props.accessibilityHint).toBe('Inner hint')
+})
