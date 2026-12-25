@@ -81,22 +81,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f5cf26d6dc9da19b4050eb698e1eb6511e02028c91e39b57dba6ac66d35895be",
-      "path": "code/core/compose-refs/src/compose-refs.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "return React.useCallback(composeRefs(...refs), refs) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d56123974b2cf28ebbd9718f8c86b774ee6f84504384bda51d21be866c01d78e",
-      "path": "code/core/compose-refs/src/compose-refs.tsx",
-      "rule": "react(use-memo)",
-      "owner": "thestral-ui",
-      "reason": "return React.useCallback(composeRefs(...refs), refs) — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ad0f07a00c7c680509f75065471ba68b1fba6e110b3f08837be4309c2a4548e9",
       "path": "code/core/create-context/src/create-context.tsx",
       "rule": "react-hooks(exhaustive-deps)",

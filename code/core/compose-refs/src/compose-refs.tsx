@@ -2,6 +2,7 @@
 // https://raw.githubusercontent.com/radix-ui/primitives/main/packages/react/compose-refs/src/composeRefs.tsx
 
 import * as React from 'react'
+import { useRefCache } from './useRefCache'
 import type { ReactNode, Ref } from 'react'
 
 type PossibleRef<T> =
@@ -51,7 +52,7 @@ export function composeRefs<T>(...refs: PossibleRef<T>[]) {
  * Accepts callback refs and RefObject(s)
  */
 export function useComposedRefs<T>(...refs: PossibleRef<T>[]) {
-  return React.useCallback(composeRefs(...refs), refs)
+  return useRefCache(refs, composeRefs<T>)
 }
 
 export type RefProp<RefType> = {
