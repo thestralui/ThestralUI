@@ -275,3 +275,41 @@ test('a controller disabled during a position sample skips its queued geometry',
     page.unmount()
   }
 })
+
+test('a scaled switch travels the untransformed distance and still calls the thumb listener', async () => {
+  const { Switch } = await import('@thestralui/switch')
+  const { createThestralUI, ThestralUIProvider } = await import('@thestralui/core')
+  const { getDefaultThestralUIConfig } = await import('@thestralui/config-default')
+  const config = createThestralUI(getDefaultThestralUIConfig('web'))
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date', 'performance'] })
+  enable()
+  const layout = vi.fn()
+  const scene = (checked: boolean) => (
+    <ThestralUIProvider config={config}>
+      <Switch checked={checked}>
+        <Switch.Thumb data-testid="knob" disableClassName onLayout={layout} />
+      </Switch>
+    </ThestralUIProvider>
+  )
+  const view = render(scene(false))
+  try {
+    const thumb = view.getByTestId('knob')
+    const track = thumb.parentElement!
+    for (const [el, width] of [
+      [thumb, 20],
+      [track, 50],
+    ] as const) {
+      Object.defineProperty(el, 'offsetWidth', { value: width, configurable: true })
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(0, 0, 2 * width, 40)
+      )
+    }
+    resize(track, thumb)
+    await act(async () => vi.advanceTimersByTime(40))
+    view.rerender(scene(true))
+    expect(layout).toHaveBeenCalled()
+    expect(thumb.style.cssText).toContain('30px')
+  } finally {
+    view.unmount()
+  }
+})

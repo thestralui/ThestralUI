@@ -35,10 +35,18 @@ export const LinearGradient = createStyledHOC(
       LinearGradientExtraProps,
     ref
   ) => {
-    const { start, end, colors: colorsProp, locations, children, ...stackProps } = propsIn
+    const {
+      start,
+      end,
+      colors: colorsProp = ['#000', '#fff'],
+      locations,
+      children,
+      ...stackProps
+    } = propsIn
     const theme = useTheme()
     const colorTokens = getTokens().color
 
+    let stops = locations
     let colors =
       colorsProp?.map((c) => {
         return (theme[c]?.get('web') as string) ?? getVariableValue(colorTokens[c]) ?? c
@@ -57,6 +65,7 @@ export const LinearGradient = createStyledHOC(
           `LinearGradient: "colors" prop contains invalid color tokens: ${colors} fallback to default colors: ["#000", "#fff"]`
         )
         colors = ['#000', '#fff']
+        stops = undefined
       }
     }
 
@@ -66,7 +75,13 @@ export const LinearGradient = createStyledHOC(
           start={start}
           end={end}
           colors={colors}
-          locations={locations}
+          locations={stops}
+          initialWidth={
+            typeof stackProps.width === 'number' ? stackProps.width : undefined
+          }
+          initialHeight={
+            typeof stackProps.height === 'number' ? stackProps.height : undefined
+          }
           style={gradientStyle}
         />
         {children}

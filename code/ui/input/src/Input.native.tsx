@@ -1,4 +1,4 @@
-import { guardDrawnControl } from '@thestralui/core'
+import { guardDrawnControl, isAndroid } from '@thestralui/core'
 import React from 'react'
 import { nativeControlView } from '@thestralui/native'
 import {
@@ -18,7 +18,18 @@ import {
 import { registerFocusable } from '@thestralui/focusable'
 import { useNativeInputRef } from '@thestralui/element'
 import { resolveMultilineInputSize, styledBody } from './shared'
-import type { InputExtraProps } from './types'
+import type { InputExtraProps as SharedInputExtraProps } from './types'
+
+type ClipboardHandler = `on${'Copy' | 'Cut' | 'Paste'}${'' | 'Capture'}`
+
+export type InputExtraProps = Omit<
+  SharedInputExtraProps,
+  ClipboardHandler | 'onChange' | 'onInput' | 'onKeyDown'
+> & {
+  onChange?: (event: { target: { value: string }; type: 'change' }) => void
+  onInput?: (event: { target: { value: string }; type: 'input' }) => void
+  onKeyDown?: (event: { key: string; type: 'keydown' }) => void
+}
 
 const Field = nativeControlView('Input')
 
@@ -36,6 +47,8 @@ const StyledInput = styled(
  * A web-aligned input component for React Native.
  * @see — Docs https://github.com/roopism/thestralUI
  */
+export type InputProps = GetProps<typeof Input>
+
 export const Input = createStyledHOC(
   StyledInput,
   (
@@ -183,6 +196,9 @@ export const Input = createStyledHOC(
         case 'go':
           returnKeyType = 'go'
           break
+        case 'previous':
+          if (isAndroid) returnKeyType = 'previous'
+          break
         case 'next':
           returnKeyType = 'next'
           break
@@ -228,10 +244,10 @@ export const Input = createStyledHOC(
     const handleChangeText = (text: string) => {
       onChangeText?.(text)
       if (onChange) {
-        onChange({ target: { value: text }, type: 'change' } as any)
+        onChange({ target: { value: text }, type: 'change' })
       }
       if (onInput) {
-        onInput({ target: { value: text }, type: 'input' } as any)
+        onInput({ target: { value: text }, type: 'input' })
       }
     }
 
@@ -242,15 +258,15 @@ export const Input = createStyledHOC(
       // then handle web onKeyDown compat
       if (onKeyDown) {
         const { key } = e.nativeEvent
-        if (key === 'Backspace' || key === 'Enter' || key.length === 1) {
-          onKeyDown({ key, type: 'keydown' } as any)
+        if (typeof key === 'string' && key) {
+          onKeyDown({ key, type: 'keydown' })
         }
       }
     }
 
     const handleSubmitEditing = (e: any) => {
       if (onKeyDown) {
-        onKeyDown({ key: 'Enter', type: 'keydown' } as any)
+        onKeyDown({ key: 'Enter', type: 'keydown' })
       }
       onSubmitEditing?.(e)
     }
@@ -340,6 +356,7 @@ export const Input = createStyledHOC(
       // submit events. Keep the actual React Native editor for these APIs.
       const requiresEditor =
         multiline ||
+        returnKeyType != null ||
         selection != null ||
         props.maxLength != null ||
         onKeyDown ||
