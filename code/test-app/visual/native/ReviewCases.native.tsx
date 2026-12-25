@@ -10,7 +10,7 @@ import { Kbd } from '@thestralui/kbd'
 import { Backpack, Check } from '@thestralui/local-icons'
 import { Skeleton } from '@thestralui/skeleton'
 import { useState } from 'react'
-import { Platform, PlatformColor, Text as NativeText, View } from 'react-native'
+import { Platform, PlatformColor, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import {
   AlertDialog,
@@ -48,7 +48,9 @@ import {
 import { LinearGradient } from 'thestralui/linear-gradient'
 import { ComponentCard } from '../../src/usecases/NativeComponentsFit'
 import { WiringExample } from './WiringCases'
-import { books, ReviewNavigation } from './NavigationCases'
+import { books } from './BookDocument'
+import { Clock, GlassArtwork, GlassCaption, gradientColors } from './GlassArtwork'
+import { ReviewNavigation } from './NavigationCases'
 
 const ios = Platform.OS === 'ios'
 const noop = () => {}
@@ -249,9 +251,50 @@ function Details({ name }: { name: ReviewName }) {
   )
 }
 
-const gradientColors = ['#155dfc', '#53eafd', '#ff8904', '#fb2c36']
-
 function GlassExample() {
+  const panels = (
+    <YStack gap={18}>
+      {(['regular', 'clear'] as const).map((style) => {
+        const title = style === 'regular' ? 'Regular glass' : 'Clear glass'
+        return (
+          <Glass
+            key={style}
+            glassStyle={style}
+            rounded={16}
+            width={242}
+            height={60}
+            items="center"
+            justify="center"
+          >
+            {ios ? (
+              <GlassCaption title={title} />
+            ) : (
+              <Text fontSize={14} fontWeight="600">
+                {title}
+              </Text>
+            )}
+          </Glass>
+        )
+      })}
+    </YStack>
+  )
+  if (ios) {
+    return (
+      <View
+        style={{
+          width: '100%',
+          height: 354,
+          borderRadius: 24,
+          overflow: 'hidden',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <GlassArtwork />
+        {panels}
+      </View>
+    )
+  }
   return (
     <LinearGradient
       width="100%"
@@ -263,28 +306,8 @@ function GlassExample() {
       start={[0, 0]}
       end={[1, 1]}
     >
-      <NativeText
-        style={{ position: 'absolute', color: 'white', fontSize: 76, fontWeight: '700' }}
-      >
-        09:41
-      </NativeText>
-      <YStack gap={18}>
-        {(['regular', 'clear'] as const).map((style) => (
-          <Glass
-            key={style}
-            glassStyle={style}
-            rounded={16}
-            width={242}
-            height={60}
-            items="center"
-            justify="center"
-          >
-            <Text fontSize={14} fontWeight="600">
-              {style === 'regular' ? 'Regular glass' : 'Clear glass'}
-            </Text>
-          </Glass>
-        ))}
-      </YStack>
+      <Clock />
+      {panels}
     </LinearGradient>
   )
 }

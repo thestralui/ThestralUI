@@ -24,18 +24,18 @@ import {
   useState,
   type ComponentType,
 } from 'react'
-import {
-  PixelRatio,
-  Platform,
-  ScrollView,
-  Text,
-  View,
-  useColorScheme,
-} from 'react-native'
+import { PixelRatio, Platform, Text, View } from 'react-native'
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Path, Svg } from 'react-native-svg'
 import { Sheet } from 'thestralui'
 
+import {
+  books,
+  LibraryDocument,
+  readingTitles,
+  ReadingList,
+  useDocumentColors,
+} from './BookDocument'
 import { FixtureArtwork, MaterialBookRow, MaterialLabel } from './FixtureArtwork'
 import type { navigationCases } from './roster'
 
@@ -79,106 +79,41 @@ function Icon({ name, color }: { name: string; color: string }) {
   )
 }
 
-// These are the book covers and text of the sample document, independent
-// of the system colors and typography used by the surrounding controls.
-function useDocumentColors() {
-  const dark = useColorScheme() === 'dark'
-  if (Platform.OS === 'android')
-    return {
-      background: dark ? '#141218' : '#fef7ff',
-      text: dark ? '#cac4d0' : '#49454f',
-      border: dark ? '#49454f' : '#cac4d0',
-      books: dark
-        ? ['#d0bcff', '#efb8c8', '#ccc2dc', '#4f378b']
-        : ['#6750a4', '#7d5260', '#625b71', '#eaddff'],
-    }
-  return {
-    background: dark ? '#1c398e' : '#dbeafe',
-    text: dark ? '#bedbff' : '#1447e6',
-    border: dark ? '#1447e6' : '#8ec5ff',
-    books: ['#5381cc', '#e18a55', '#729e8c', '#9889c8'],
-  }
-}
-
 // Android's ViewGroup measures each child and each inset separately in pixels.
 const dp = (value: number) => PixelRatio.roundToNearestPixel(value)
-
-export const books = [
-  'Design',
-  'Travel',
-  'Architecture',
-  'History',
-  'Photography',
-  'Music',
-  'Art',
-  'Fiction',
-  'Science',
-  'Poetry',
-  'Nature',
-  'Technology',
-]
 
 function Library({ name }: Props) {
   const review = useContext(ReviewContext)
   const colors = useDocumentColors()
   return (
     <NavigationScrollContent>
-      <ScrollView
-        style={{
-          flex: 1,
-          backgroundColor:
-            Platform.OS === 'android' && name === 'NavigationSearchField'
-              ? 'transparent'
-              : colors.background,
-        }}
-        contentContainerStyle={{ padding: 24 }}
-        contentInsetAdjustmentBehavior="automatic"
-        showsVerticalScrollIndicator={false}
+      <LibraryDocument
         testID={`nav-content-${name}`}
+        transparent={Platform.OS === 'android' && name === 'NavigationSearchField'}
       >
-        {books.map((title, index) =>
-          review ? (
-            <View
-              key={title}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 18,
-                paddingVertical: 16,
-                borderBottomWidth: 1,
-                borderColor: colors.border,
-              }}
-            >
-              <View
-                style={{
-                  width: 32,
-                  height: 42,
-                  borderRadius: 5,
-                  backgroundColor: colors.books[index % colors.books.length],
-                }}
-              />
-              <Text style={{ fontSize: 17, color: colors.text }}>{title}</Text>
-            </View>
-          ) : FixtureArtwork ? (
-            <FixtureArtwork
-              key={title}
-              kind="book"
-              text={title}
-              ink={colors.text}
-              bookColor={colors.books[index % colors.books.length]}
-              ruleColor={colors.border}
-              style={{ height: 75 }}
-            />
-          ) : MaterialBookRow ? (
-            <MaterialBookRow
-              key={title}
-              text={title}
-              bookColor={colors.books[index % colors.books.length]}
-              style={{ height: 2 * dp(16) + dp(42) + dp(1) }}
-            />
-          ) : null
-        )}
-      </ScrollView>
+        {review
+          ? undefined
+          : books.map((title, index) =>
+              FixtureArtwork ? (
+                <FixtureArtwork
+                  key={title}
+                  kind="book"
+                  text={title}
+                  ink={colors.text}
+                  bookColor={colors.books[index % colors.books.length]}
+                  ruleColor={colors.border}
+                  style={{ height: 75 }}
+                />
+              ) : MaterialBookRow ? (
+                <MaterialBookRow
+                  key={title}
+                  text={title}
+                  bookColor={colors.books[index % colors.books.length]}
+                  style={{ height: 2 * dp(16) + dp(42) + dp(1) }}
+                />
+              ) : null
+            )}
+      </LibraryDocument>
     </NavigationScrollContent>
   )
 }
@@ -387,8 +322,7 @@ function ReadingListLabel({
 }) {
   const size = heading ? 24 : 17
   const [height, setHeight] = useState(heading ? 32 : 23)
-  const review = useContext(ReviewContext)
-  if (!review && MaterialLabel) {
+  if (MaterialLabel) {
     return (
       <MaterialLabel
         text={title}
@@ -408,6 +342,7 @@ function ReadingListLabel({
 }
 
 function SheetCase({ name }: Props) {
+  const review = useContext(ReviewContext)
   const colors = useDocumentColors()
   const { height } = useSafeAreaFrame()
   const { top, bottom } = useSafeAreaInsets()
@@ -438,21 +373,16 @@ function SheetCase({ name }: Props) {
         <Sheet.Handle />
         <Sheet.Container>
           <Sheet.Background />
-          <View
-            style={
-              Platform.OS === 'android'
-                ? { padding: dp(28), gap: dp(20) }
-                : { padding: 28, paddingTop: 46, gap: 20 }
-            }
-            testID={`sheet-content-${name}`}
-          >
-            <ReadingListLabel heading title="Reading list" color={colors.text} />
-            {['The design of books', 'A field guide to maps', 'The art of letters'].map(
-              (title) => (
-                <ReadingListLabel key={title} title={title} color={colors.text} />
-              )
+          <ReadingList testID={`sheet-content-${name}`}>
+            {review ? undefined : (
+              <>
+                <ReadingListLabel heading title="Reading list" color={colors.text} />
+                {readingTitles.map((title) => (
+                  <ReadingListLabel key={title} title={title} color={colors.text} />
+                ))}
+              </>
             )}
-          </View>
+          </ReadingList>
         </Sheet.Container>
       </Sheet>
     </>
