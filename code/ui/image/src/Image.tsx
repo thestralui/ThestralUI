@@ -9,21 +9,18 @@ const StyledImage = styled(View, {
 export const Image = createStyledHOC(
   StyledImage,
   (inProps: ImageProps, ref) => {
-    const {
-      // exclude native only props
-      blurRadius,
-      capInsets,
-      defaultSource,
-      fadeDuration,
-      loadingIndicatorSource,
-      onLoadEnd,
-      onPartialLoad,
-      progressiveRenderingEnabled,
-      resizeMethod,
-      tintColor,
-      children,
-      ...rest
-    } = inProps
+    const { children, ...rest } = inProps
+    // Do not forward native image options to the DOM.
+    delete rest.blurRadius
+    delete rest.capInsets
+    delete rest.defaultSource
+    delete rest.fadeDuration
+    delete rest.loadingIndicatorSource
+    delete rest.onLoadEnd
+    delete rest.onPartialLoad
+    delete rest.progressiveRenderingEnabled
+    delete rest.resizeMethod
+    delete rest.tintColor
     delete rest.resizeMultiplier
     delete rest.internal_analyticTag
     // Keep image events, alt text and the forwarded ref on the actual img.
