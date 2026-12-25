@@ -131,3 +131,15 @@ test('drawn mobile triggers expose a button role to the native renderer', async 
   )
   expect(host('toggle').props.role).toBe('button')
 })
+test('drawn direction reaches the trigger and native viewport', async () => {
+  await mount(
+    <Select dir="rtl" open>
+      <Select.Trigger testID="toggle" />
+      <Select.Viewport testID="items">
+        <Select.Item value="a">One</Select.Item>
+      </Select.Viewport>
+    </Select>
+  )
+  expect(style(host('toggle')).direction).toBe('rtl')
+  expect(style(host('items')).direction).toBe('rtl')
+})

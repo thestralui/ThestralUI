@@ -34,7 +34,11 @@ export const SelectViewport = createStyledHOC(
       <Theme name={themeName}>
         <ForwardSelectContext itemContext={itemParentContext} context={context}>
           <ProvideAdaptContext {...adaptContext}>
-            <SelectViewportFrame {...viewportProps} ref={forwardedRef}>
+            <SelectViewportFrame
+              direction={context.dir}
+              {...viewportProps}
+              ref={forwardedRef}
+            >
               {children}
             </SelectViewportFrame>
           </ProvideAdaptContext>

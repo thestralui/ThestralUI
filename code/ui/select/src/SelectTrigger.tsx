@@ -180,7 +180,7 @@ export const SelectTrigger = createStyledHOC(
           'data-state': context.open ? 'open' : 'closed',
         })}
         aria-autocomplete="none"
-        dir={context.dir}
+        {...(isWeb ? { dir: context.dir } : { direction: context.dir })}
         disabled={disabled}
         data-disabled={disabled ? '' : undefined}
         {...interactionProps}
