@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from './useSafeAreaInsets'
 import {
   AdaptCapabilities,
   useAdaptContext,
@@ -258,7 +259,9 @@ export const SheetContainer = createStyledHOC(
       }
     }, [open, frameSize])
 
+    const insets = useSafeAreaInsets()
     const onlyContainer = !isWeb && context.onlyShowContainer
+    const bottomInset = !isWeb && !onlyContainer && context.modal ? insets?.bottom : 0
     const height = onlyContainer
       ? undefined
       : hasFit
@@ -277,7 +280,9 @@ export const SheetContainer = createStyledHOC(
           maxHeight={onlyContainer && hasFit ? undefined : '100%'}
           height={height}
           pointerEvents={open ? 'auto' : 'none'}
-          {...(props.asChild && adjust && { paddingBottom: offscreenSize })}
+          {...(!!bottomInset && { paddingBottom: bottomInset })}
+          {...(props.asChild &&
+            adjust && { paddingBottom: offscreenSize + (bottomInset ?? 0) })}
           data-state={open ? 'open' : 'closed'}
           {...props}
           {...(onlyContainer && {
