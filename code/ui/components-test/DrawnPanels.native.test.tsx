@@ -76,3 +76,46 @@ test('unanimated drawn dialogs report one completion for each committed transiti
   await mount(panel(false))
   expect(complete.mock.calls).toEqual([[{ open: true }], [{ open: false }]])
 })
+function host(id: string) {
+  return tree!.root.find((n) => typeof n.type === 'string' && n.props.testID === id)
+}
+test('a programmatic popover open marks its first mounted trigger as expanded', async () => {
+  await mount(
+    <Popover open>
+      <Popover.Trigger testID="open">
+        <View />
+      </Popover.Trigger>
+      <Popover.Trigger testID="other">
+        <View />
+      </Popover.Trigger>
+    </Popover>
+  )
+  expect(host('open').props['aria-expanded']).toBe(true)
+  expect(host('other').props['aria-expanded']).toBe(false)
+})
+test('retained dialog and popover panels both hide descendants from the reader when closed', async () => {
+  const scene = (open: boolean) => (
+    <>
+      <Dialog keepChildrenMounted open={open}>
+        <Dialog.Portal>
+          <Dialog.Content testID="dialog">
+            <View />
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog>
+      <Popover open={open} keepChildrenMounted>
+        <Popover.Content testID="popover">
+          <View />
+        </Popover.Content>
+      </Popover>
+    </>
+  )
+  await mount(scene(true))
+  await mount(scene(false))
+  for (const id of ['dialog', 'popover']) {
+    let node: ReturnType<typeof host> | null = host(id)
+    while (node && !node.props.accessibilityElementsHidden && !node.props['aria-hidden'])
+      node = node.parent
+    expect(node).not.toBeNull()
+  }
+})

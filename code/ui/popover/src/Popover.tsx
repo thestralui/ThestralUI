@@ -238,6 +238,7 @@ export function usePopoverTriggerSetup(open: boolean) {
   const registerTrigger = useEvent(
     (id: string, setOpenState: PopoverTriggerStateSetter) => {
       triggerStateSettersRef.current.set(id, setOpenState)
+      if (open && !activeTriggerIdRef.current) activeTriggerIdRef.current = id
       setOpenState(activeTriggerIdRef.current === id && open)
     }
   )
@@ -254,8 +255,10 @@ export function usePopoverTriggerSetup(open: boolean) {
       setActiveTrigger(null)
       return
     }
-    const activeId = activeTriggerIdRef.current
+    const activeId =
+      activeTriggerIdRef.current ?? triggerStateSettersRef.current.keys().next().value
     if (activeId) {
+      activeTriggerIdRef.current = activeId
       triggerStateSettersRef.current.get(activeId)?.(true)
     }
   }, [open, setActiveTrigger])
