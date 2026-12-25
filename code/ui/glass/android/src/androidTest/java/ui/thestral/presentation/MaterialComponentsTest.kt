@@ -146,6 +146,26 @@ class MaterialComponentsTest {
     assertEquals(11, host.top)
   }
 
+  @Test fun paddedSurfaceCentersItsFillAndBodyAsOneFrame() = onMain { context, app ->
+    val page = ReactViewGroup(context)
+    val panel = ReactViewGroup(context)
+    val label = MaterialLabelView(context, app)
+    page.addView(panel)
+    panel.addView(label)
+    label.configure(MaterialLabelConfiguration().apply { typography = "bodyLarge"; text = "Cabin" })
+    page.layout(0, 0, 400, 280)
+    panel.layout(95, 81, 305, 200)
+    label.layout(20, 20, 190, 99)
+    label.viewTreeObserver.dispatchOnPreDraw()
+    assertEquals(95, panel.left)
+    assertEquals(80, panel.top)
+    assertEquals(20, label.top)
+    page.layout(0, 0, 400, 281)
+    label.viewTreeObserver.dispatchOnPreDraw()
+    assertEquals(81, panel.top)
+    assertEquals(20, label.top)
+  }
+
   @Test fun staticLabelsFollowMaterialTextAppearanceAndLinkSemantics() = onMain { context, app ->
     val host = MaterialLabelView(context, app)
     for (night in listOf(false, true)) {

@@ -112,7 +112,7 @@ test('plain platform labels preserve authored text, inline spans and accessible 
         <Anchor href="https://example.org/terms" testID="link">
           Terms
         </Anchor>
-        <Surface native filled>
+        <Surface native filled testID="surface-frame">
           <Text testID="surface">Location</Text>
         </Surface>
       </Provider>
@@ -126,6 +126,7 @@ test('plain platform labels preserve authored text, inline spans and accessible 
     expect(host('surface').props.configuration.typography).toBe(
       android ? 'bodyLarge' : 'body'
     )
+    if (android) expect(host('surface-frame').props.collapsable).toBe(false)
     for (const id of ['inline', 'inline-compiled']) {
       expect(host(id).type, id).toBe('Text')
       const style = Object.assign({}, ...[host(id).props.style].flat(Infinity))

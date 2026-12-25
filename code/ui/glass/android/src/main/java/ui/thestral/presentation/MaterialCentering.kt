@@ -70,7 +70,11 @@ private class MaterialCentering(private val host: View) :
         group.getChildAt(0).top == group.getChildAt(group.childCount - 1).top &&
         group.getChildAt(0) is MaterialActionView && group.getChildAt(group.childCount - 1) is MaterialActionView
       if (row && group.getChildAt(0) !== host) return@doOnPreDraw
-      val frame = if (row && (0 until group.childCount).all { group.getChildAt(it) is MaterialActionView }) group else host
+      // Keep the fill and its sole, symmetrically inset body label together
+      // when a Material surface is centered inside a larger layout.
+      val surface = host is MaterialLabelView && host.surfaceBody && group.childCount == 1 &&
+        host.left == group.width - host.right && host.top == group.height - host.bottom
+      val frame = if (surface || (row && (0 until group.childCount).all { group.getChildAt(it) is MaterialActionView })) group else host
       if (frame !== host) watch(frame)
       adjusted = frame
       if (needsAdjustment(frame, horizontal = true)) {

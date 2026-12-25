@@ -65,7 +65,8 @@ export const Surface = forwardRef<any, SurfaceProps>(function Surface(
     <SurfaceFrame
       ref={ref}
       roundedFacet={rounded}
-      {...(fill && { backgroundColor: fill })}
+      // Keep the Material fill and its body together for native pixel alignment.
+      {...(fill && { backgroundColor: fill, collapsable: false })}
       {...props}
     />
   )

@@ -33,6 +33,8 @@ class MaterialLabelView(context: Context, appContext: AppContext) : MaterialCont
   private var appearance: Pair<Boolean, String>? = null
   private var measured: Pair<Int, Int>? = null
 
+  internal val surfaceBody get() = appearance?.second == "bodyLarge"
+
   // A lone caption centered along both axes acts as a centered line of
   // text inside the row. Android centers that line with Layout.Alignment,
   // which puts an odd pixel on the opposite side to FrameLayout.
@@ -87,10 +89,13 @@ class MaterialLabelView(context: Context, appContext: AppContext) : MaterialCont
   }
 
   override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-    val field = getChildAt(0) ?: return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    val field = getChildAt(0) as? MaterialTextView ?: return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
     field.measure(free, free)
-    val naturalWidth = field.measuredWidth
+    // Compose LayoutIntrinsics adds half a pixel to nonempty, letter-spaced
+    // lines before rounding the paragraph width up to a whole pixel.
+    val naturalWidth = field.measuredWidth +
+      if (surfaceBody && field.measuredWidth > 0 && field.letterSpacing != 0f) 1 else 0
     val available = MeasureSpec.getSize(widthMeasureSpec)
     if (available in 1 until naturalWidth) {
       field.measure(MeasureSpec.makeMeasureSpec(available, MeasureSpec.AT_MOST), free)

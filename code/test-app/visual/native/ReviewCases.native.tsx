@@ -407,9 +407,18 @@ function Sample({ name }: { name: ReviewName }) {
           <Text>Trip details</Text>
         </Surface>
       ) : (
-        <Surface native filled>
-          <Text>Trip details</Text>
-        </Surface>
+        <>
+          <Image
+            src="asset:/live-landscape.jpg"
+            alt="Morning light"
+            width="100%"
+            height={260}
+            objectFit="contain"
+          />
+          <Surface native filled position="absolute" padding={16}>
+            <Text>Trip details</Text>
+          </Surface>
+        </>
       )
     case 'ReviewImage':
       return (
