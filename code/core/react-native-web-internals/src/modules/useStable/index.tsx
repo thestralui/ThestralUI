@@ -12,6 +12,7 @@
 import * as React from 'react'
 
 export function useStable<T>(getInitialValue: () => T): T {
-  const [value] = React.useState(getInitialValue)
-  return value
+  const ref = React.useRef<{ value: T } | null>(null)
+  const current = (ref.current ??= { value: getInitialValue() })
+  return current.value
 }

@@ -8,7 +8,7 @@
  */
 
 import { renderHook } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { useStable } from '..'
 
@@ -34,6 +34,17 @@ describe('useStable', () => {
     expect(counter).toBe(1)
     rerender()
     expect(counter).toBe(1)
+  })
+
+  test('initializes once in Strict Mode even if the result is undefined', () => {
+    const initialize = vi.fn(() => undefined)
+    const { result, rerender } = renderHook(() => useStable(initialize), {
+      reactStrictMode: true,
+    })
+    expect(initialize).toHaveBeenCalledTimes(1)
+    rerender()
+    expect(result.current).toBeUndefined()
+    expect(initialize).toHaveBeenCalledTimes(1)
   })
 
   test('does not change the value if the callback initially returns null', () => {
