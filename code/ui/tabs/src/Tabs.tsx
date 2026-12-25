@@ -210,7 +210,9 @@ export const TabsList = createStyledHOC(
         ...frame
       } = listProps
       const options =
-        orientation !== 'vertical' && !listProps.asChild ? tabOptions(children) : null
+        orientation !== 'vertical' && !listProps.asChild && !listProps.render
+          ? tabOptions(children)
+          : null
       if (options) {
         // UIKit extends one point beyond the alignment rectangle.
         return (
@@ -242,6 +244,10 @@ export const TabsList = createStyledHOC(
       }
     }
 
+    // Keep Group above the replacement host so its descendant triggers
+    // still receive edge placement and disabled state.
+    const { render, children, ...frameProps } = listProps
+    const customHost = render && !frameProps.asChild
     return (
       <TabsListContext.Provider
         value={{ disabled, groupScope: (listProps as any).__scopeGroup }}
@@ -257,8 +263,11 @@ export const TabsList = createStyledHOC(
             {...headlessListProps}
             orientation={orientation}
             ref={forwardedRef}
-            {...listProps}
-          />
+            {...frameProps}
+            asChild={customHost ? true : frameProps.asChild}
+          >
+            {customHost ? <View render={render}>{children}</View> : children}
+          </TabsListFrame>
         </RovingFocusGroup>
       </TabsListContext.Provider>
     )
