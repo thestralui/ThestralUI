@@ -329,6 +329,10 @@ export function NativeSelectPicker({
   }
   // The placeholder can stand in for the visible title, but isn't an
   // authored field name. Never announce it alongside a selected option.
+  if (!selectedTitle?.trim() && !placeholder?.trim() && !label?.trim()) {
+    placeholder = messages['select.placeholder']
+    label = undefined
+  }
   const title = selectedTitle ?? placeholder
   const spoken =
     label?.trim() && title?.trim()

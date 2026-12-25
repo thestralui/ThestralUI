@@ -172,12 +172,12 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
     const control = {
       disabled: isDisabled,
       activate: () => {
-        onChange?.(value)
+        if (!checked) onChange?.(value)
       },
       focus: () => {},
     }
     return registerFocusable(id, control)
-  }, [id, value, isDisabled, onChange])
+  }, [id, value, isDisabled, onChange, checked])
 
   const selectItem = () => {
     if (!checked) onChange?.(value)

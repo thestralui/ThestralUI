@@ -24,6 +24,7 @@ export default {
   'checkbox.checked': 'Checked',
   'checkbox.unchecked': 'Unchecked',
   'checkbox.mixed': 'Partially checked',
+  'select.placeholder': 'Select an option',
   'select.valueSeparator': ', ',
   'popover.close': 'Dismiss popover',
   'sheet.close': 'Dismiss sheet',

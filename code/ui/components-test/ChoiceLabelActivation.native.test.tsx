@@ -48,3 +48,14 @@ test.each([false, true])(
     expect(change).not.toHaveBeenCalled()
   }
 )
+
+test('a label press on the selected radio does not repeat the change', () => {
+  const onValueChange = vi.fn()
+  mount(
+    <RadioGroup value="yes" onValueChange={onValueChange}>
+      <RadioGroup.Item id="current" value="yes" />
+    </RadioGroup>
+  )
+  act(() => focusFocusable('current'))
+  expect(onValueChange).not.toHaveBeenCalled()
+})

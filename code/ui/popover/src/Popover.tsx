@@ -615,6 +615,7 @@ export const PopoverContent = createStyledHOC(
       return (
         <SystemPresentation
           kind="popover"
+          label={props['aria-label'] ?? props.accessibilityLabel}
           appearance={appearance}
           open={open}
           onOpenChange={(next) => context.onOpenChange(next, 'press')}

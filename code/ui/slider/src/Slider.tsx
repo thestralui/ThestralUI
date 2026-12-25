@@ -20,6 +20,8 @@ import {
   useEvent,
   useMessages,
 } from '@thestralui/core'
+import { registerFocusable } from '@thestralui/focusable'
+import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { clamp, composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
 import { YStack } from '@thestralui/stacks'
 import { useControllableState } from '@thestralui/use-controllable-state'
@@ -780,7 +782,6 @@ const SliderComponent = createRefComponent(
     // The platform hook reads the original props. Keep native off the DOM track.
     void native
     const sliderRef = React.useRef<View>(null)
-    const composedRefs = useComposedRefs(sliderRef, forwardedRef)
     const thumbRefs = React.useRef<SliderContextValue['thumbs']>(new Map())
     // Reader adjustments and focus events must never retarget an active drag.
     const lockedThumbs = React.useRef(new Set<number>()).current
@@ -834,6 +835,49 @@ const SliderComponent = createRefComponent(
       !values.length ||
       !(lastTick > min) ||
       !(step > 0 && Number.isFinite(step))
+
+    const id = props.id ?? props.nativeID
+    const caption = useNativeControlLabel(id)
+    const label = props['aria-label'] ?? props.accessibilityLabel ?? caption
+    const system = !isWeb && !!platform && !iosRange
+    const focus = useEvent(() => {
+      if (disabled) return
+      if (system) {
+        sliderRef.current?.focus()
+        return
+      }
+      for (const [node, index] of thumbRefs.current) {
+        if (!lockedThumbs.has(index)) {
+          node.focus()
+          return
+        }
+      }
+    })
+    React.useEffect(() => {
+      if (!isWeb && id) {
+        const target = { disabled, focus }
+        return registerFocusable(id, target)
+      }
+    }, [id, disabled, focus])
+    // Keep the rail as the measurement host. Native focus does not bubble
+    // from a view to its adjustable descendants.
+    const expose = useComposedRefs(forwardedRef)
+    const attach = React.useCallback(
+      (node: ThestralUIElement | null) => {
+        if (!node || isWeb || system) return expose(node)
+        return expose(
+          new Proxy(node, {
+            get(target, key) {
+              if (key === 'focus') return focus
+              const value = Reflect.get(target, key, target)
+              return typeof value === 'function' ? value.bind(target) : value
+            },
+          })
+        )
+      },
+      [expose, system, focus]
+    )
+    const composedRefs = useComposedRefs(sliderRef, attach)
 
     // Keep ordinary controlled value updates in the same gesture, but retire
     // a contact whose field, domain, or physical axis has been replaced.
@@ -947,7 +991,7 @@ const SliderComponent = createRefComponent(
 
     if (!isWeb && platform && !iosRange) {
       return renderSystemSlider({
-        sliderProps: props,
+        sliderProps: caption ? { ...props, accessibilityLabel: label } : props,
         SliderThumb,
         messages,
         composedRefs,
@@ -979,7 +1023,7 @@ const SliderComponent = createRefComponent(
         disabled={disabled}
         min={min}
         max={max}
-        label={iosRange ? undefined : (props['aria-label'] ?? props.accessibilityLabel)}
+        label={iosRange ? caption : label}
         valueIndexToChangeRef={valueIndexToChangeRef}
         thumbs={thumbRefs.current}
         lockedThumbs={lockedThumbs}
@@ -994,6 +1038,14 @@ const SliderComponent = createRefComponent(
           aria-disabled={disabled}
           data-disabled={disabled ? '' : undefined}
           {...sliderProps}
+          {...(isWeb && {
+            'data-slider-root': '',
+            tabIndex: disabled ? undefined : (sliderProps.tabIndex ?? -1),
+            onFocus: (event) => {
+              if (event.target === event.currentTarget) focus()
+              else sliderProps.onFocus?.(event)
+            },
+          })}
           {...(iosRange && {
             maxWidth: '100%',
             opacity: disabled ? 0.4 : 1,

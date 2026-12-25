@@ -24,6 +24,7 @@ declare const _default: {
     'checkbox.checked': string;
     'checkbox.unchecked': string;
     'checkbox.mixed': string;
+    'select.placeholder': string;
     'select.valueSeparator': string;
     'popover.close': string;
     'sheet.close': string;

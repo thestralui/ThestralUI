@@ -1,4 +1,4 @@
-import { styled } from '@thestralui/core'
+import { styled, MessageProvider } from '@thestralui/core'
 import { Select as Styled } from 'thestralui/select'
 import { Adapt } from '@thestralui/adapt'
 import { View } from '@thestralui/core'
@@ -307,4 +307,19 @@ test('separate text parts in a native choice stay separated while inline text st
     </Select>
   )
   expect(input().props.configuration.options[0].label).toBe('Newark Airport')
+})
+
+test('an empty unnamed picker gets a localized visible and spoken prompt', async () => {
+  await mount(
+    <MessageProvider messages={{ 'select.placeholder': 'Elegir una opción' }}>
+      <Select native>
+        <Select.Trigger />
+        <Select.Item value="a">Alpha</Select.Item>
+      </Select>
+    </MessageProvider>
+  )
+  expect(input().props.configuration).toMatchObject({
+    label: 'Elegir una opción',
+    placeholder: 'Elegir una opción',
+  })
 })

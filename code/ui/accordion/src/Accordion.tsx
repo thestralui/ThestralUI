@@ -383,8 +383,8 @@ type AccordionItemContextValue = {
   open?: boolean
   disabled?: boolean
   triggerId: string
-  labelId: string
-  setLabelId: (id: string | undefined) => void
+  labelId?: string
+  registerLabel: (id: string) => () => void
 }
 const { Provider: AccordionItemProvider, useStyledContext: useAccordionItemContext } =
   createStyledContext<AccordionItemContextValue>(undefined, ITEM_NAME)
@@ -423,7 +423,11 @@ const AccordionItem = createRefComponent<
   const accordionContext = useAccordionContext(__scopeAccordion)
   const valueContext = useAccordionValueContext(__scopeAccordion)
   const triggerId = React.useId()
-  const [labelId, setLabelId] = React.useState<string>()
+  const [labels, setLabels] = React.useState<string[]>([])
+  const registerLabel = React.useCallback((id: string) => {
+    setLabels((current) => [...current, id])
+    return () => setLabels((current) => current.filter((label) => label !== id))
+  }, [])
   const open = valueContext.value.includes(value)
   const disabled = accordionContext.disabled || props.disabled
 
@@ -433,8 +437,8 @@ const AccordionItem = createRefComponent<
       open={open}
       disabled={disabled}
       triggerId={triggerId}
-      labelId={labelId ?? triggerId}
-      setLabelId={setLabelId}
+      labelId={labels[0]}
+      registerLabel={registerLabel}
     >
       <Collapsible
         __disclosureComponent="Accordion"
@@ -537,21 +541,18 @@ const AccordionTrigger = createStyledHOC(
     const accordionContext = useAccordionContext(__scopeAccordion)
     const itemContext = useAccordionItemContext(__scopeAccordion)
     const collapsibleContext = useAccordionCollapsibleContext(__scopeAccordion)
-    // Android resolves the panel name by the ID of the rendered trigger.
-    // A slotted child owns its ID. Keep the animation key independent of it.
+    // Each trigger owns its ID. The first mounted one names all the
+    // panels, independently of the item's stable animation key.
+    const defaultId = React.useId()
     const slot =
-      !isWeb &&
       triggerProps.asChild &&
       React.isValidElement<{ id?: string; nativeID?: string }>(triggerProps.children)
         ? triggerProps.children.props
         : undefined
-    const labelId = slot?.id ?? slot?.nativeID ?? triggerProps.id ?? triggerProps.nativeID
-    const { setLabelId } = itemContext
-    useIsomorphicLayoutEffect(() => {
-      if (isWeb || labelId == null) return
-      setLabelId(labelId)
-      return () => setLabelId(undefined)
-    }, [labelId, setLabelId])
+    const labelId =
+      slot?.id ?? slot?.nativeID ?? triggerProps.id ?? triggerProps.nativeID ?? defaultId
+    const { registerLabel } = itemContext
+    useIsomorphicLayoutEffect(() => registerLabel(labelId), [labelId, registerLabel])
 
     return (
       <Collection.ItemSlot
@@ -566,11 +567,7 @@ const AccordionTrigger = createStyledHOC(
           }
           data-orientation={accordionContext.orientation}
           {...triggerProps}
-          id={
-            isWeb
-              ? (triggerProps.id ?? itemContext.triggerId)
-              : (labelId ?? itemContext.triggerId)
-          }
+          id={labelId}
           ref={forwardedRef}
         />
       </Collection.ItemSlot>
