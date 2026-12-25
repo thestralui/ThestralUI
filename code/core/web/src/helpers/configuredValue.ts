@@ -93,7 +93,14 @@ export function createConfiguredValueResolver(grammar: ConfigRevisionState) {
     let name = raw
     let opacity: number | undefined
     const slash = raw.lastIndexOf('/')
-    if (slash > 0) {
+    // A slash belongs to a dimension key such as size.1/2. Only paint
+    // properties and compound colors accept an opacity suffix.
+    if (
+      slash > 0 &&
+      (grammar.tokenCategory(property) === 'color' ||
+        shadowRecipeProperties.has(property) ||
+        property === 'backgroundImage')
+    ) {
       const amount = +raw.slice(slash + 1)
       if (amount % 1 === 0 && amount >= 0 && amount <= 100) {
         name = raw.slice(0, slash)
