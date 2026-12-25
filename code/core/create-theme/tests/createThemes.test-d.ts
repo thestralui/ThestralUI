@@ -4,6 +4,7 @@ import {
   createThemes,
   type ThemeDefinitionContext,
   type ThemeNames,
+  type ThemeInputValue,
 } from '../src/createThemes'
 
 const tokens = {
@@ -69,9 +70,7 @@ describe('createThemes types', () => {
     type Names = ThemeNames<typeof tree>
     expectTypeOf<'light_red_level2_level2'>().toMatchTypeOf<Names>()
     expectTypeOf<'dark_level4'>().toMatchTypeOf<Names>()
-    // @ts-expect-error unknown generated names stay out of the union
-    const invalidName: Names = 'light_blue'
-    expectTypeOf(invalidName).toEqualTypeOf<Names>()
+    expectTypeOf<'light_blue'>().not.toExtend<Names>()
 
     const themes = createThemes(tokens, tree, {
       getTheme: ({ recipe }) => ({
@@ -82,56 +81,32 @@ describe('createThemes types', () => {
 
     expectTypeOf(themes.light_red_level2_level2.background).toEqualTypeOf<string>()
     expectTypeOf(themes.dark_level4.color).toEqualTypeOf<string>()
-    // @ts-expect-error invalid names do not resolve
-    themes.light_blue
-    // @ts-expect-error invalid theme keys do not resolve
-    themes.light.border
+    expectTypeOf(themes).not.toHaveProperty('light_blue')
+    expectTypeOf(themes.light).not.toHaveProperty('border')
   })
 
   test('rejects invalid values and keys', () => {
-    createThemes(
-      tokens,
-      {
-        light: {
-          scheme: 'light',
-          values: {
-            // @ts-expect-error values must resolve through tokens.color or a color literal
-            background: 'missing',
-          },
-        },
-        dark: { scheme: 'dark' },
-      },
-      {
-        getTheme: ({ recipe }) => ({
-          background: recipe.scheme === 'light' ? 'white' : 'black',
-        }),
-      }
-    )
+    type Tree<Values extends Record<string, string>> = {
+      light: { scheme: 'light'; values: Values }
+      dark: { scheme: 'dark' }
+    }
+    type AcceptedTree<Values extends Record<string, string>> = Parameters<
+      typeof createThemes<typeof tokens, Tree<Values>, { background: 'white' }>
+    >[1]
+    type Valid = { background: 'red' }
+    type MissingToken = { background: 'missing' }
+    type UnknownKey = { border: 'red' }
+    expectTypeOf<Tree<Valid>>().toExtend<AcceptedTree<Valid>>()
+    expectTypeOf<Tree<MissingToken>>().not.toExtend<AcceptedTree<MissingToken>>()
+    expectTypeOf<Tree<UnknownKey>>().not.toExtend<AcceptedTree<UnknownKey>>()
 
-    createThemes(
-      tokens,
-      {
-        light: {
-          scheme: 'light',
-          values: {
-            // @ts-expect-error values can only override getTheme keys
-            border: 'red',
-          },
-        },
-        dark: { scheme: 'dark' },
-      },
-      {
-        getTheme: () => ({ background: 'white' }),
-      }
-    )
-
-    createThemes(
-      tokens,
-      { light: {}, dark: {} },
-      {
-        // @ts-expect-error getTheme results must resolve through tokens.color or a color literal
-        getTheme: () => ({ background: 'missing' }),
-      }
-    )
+    type Recipe = Parameters<
+      typeof createThemes<
+        typeof tokens,
+        { light: {}; dark: {} },
+        Record<string, ThemeInputValue<typeof tokens>>
+      >
+    >[2]['getTheme']
+    expectTypeOf<() => { background: 'missing' }>().not.toExtend<Recipe>()
   })
 })
