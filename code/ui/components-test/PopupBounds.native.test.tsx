@@ -1,3 +1,4 @@
+import { computePosition, type ComputePositionConfig } from '@floating-ui/core'
 import { detectOverflow } from '@thestralui/floating'
 import { getSafeArea } from '@thestralui/native'
 import type { Middleware } from '@thestralui/floating'
@@ -209,3 +210,52 @@ test('a floating panel can shift above a visible keyboard without double-resizin
     expect(bounds.data).toMatchObject({ maxHeight: 500 })
   }
 })
+
+// Floating UI creates a middlewareData entry even when a middleware returns
+// no data. Exercise the complete chain with a window and no dialog root.
+async function position(floating: object = {}) {
+  const dimensions = { width: 60, height: 40 }
+  return computePosition(elements.reference, floating, {
+    placement: options.placement,
+    middleware: options.middleware as ComputePositionConfig['middleware'],
+    platform: {
+      isElement: () => true,
+      getClippingRect: () => ({ x: 0, y: 0, width: 330, height: 420 }),
+      getElementRects: () => ({
+        reference: { x: 96, y: 81, width: 30, height: 20 },
+        floating: { x: 0, y: 0, ...dimensions },
+      }),
+      getDimensions: () => dimensions,
+    },
+  })
+}
+
+test('an ordinary window constrains a resized panel through the full positioning chain', async () => {
+  await show({ resize: true })
+  const result = await position()
+  expect(result.middlewareData.viewportBounds).toEqual({ maxWidth: 310, maxHeight: 400 })
+})
+
+test('inline content lands at the anchor after window collision handling', async () => {
+  await show()
+  const { x, y } = await position(elements.floating)
+  expect([x + 34, y + 51]).toEqual([96, 101])
+})
+
+test.each(['prop', 'setup'] as const)(
+  'RTL placement responds to the %s opt-out in an ordinary window',
+  async (mode) => {
+    device.isRTL = true
+    setupPopper({ disableRTL: false })
+    try {
+      await show()
+      const aligned = await position()
+      if (mode === 'setup') setupPopper({ disableRTL: true })
+      await show(mode === 'prop' ? { disableRTL: true } : {})
+      const physical = await position()
+      expect([aligned.x, physical.x]).toEqual([66, 96])
+    } finally {
+      setupPopper({ disableRTL: false })
+    }
+  }
+)

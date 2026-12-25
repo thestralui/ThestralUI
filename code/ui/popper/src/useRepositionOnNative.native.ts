@@ -86,7 +86,9 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
       name: 'overlayFrame',
       async fn({ middlewareData }) {
         const root = getOverlayRoot(nativeOverlayRoot)
-        if (!root || middlewareData.overlayFrame) return {}
+        // Floating UI creates an empty data object even when there is no
+        // overlay. Only a measured rect changes the window coordinate space.
+        if (!root || middlewareData.overlayFrame?.rect) return {}
         const frame = await new Promise<Rect>((resolve) => {
           root.measureInWindow((x, y, width, height) => {
             // Match Floating UI's measureInWindow status-bar adjustment.
@@ -94,13 +96,13 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
             resolve({ x, y: y + inset, width, height })
           })
         })
-        return { data: frame }
+        return { data: { rect: frame } }
       },
     }
     const local: Middleware = {
       name: 'overlayPosition',
       async fn({ x, y, middlewareData, elements }) {
-        const frame = middlewareData.overlayFrame
+        const frame = middlewareData.overlayFrame?.rect
         if (frame) return { x: x - frame.x, y: y - frame.y }
         // Fabric exposes parentElement for inline (non-portaled) content.
         // Do not mix viewport-relative coordinates with the parent's origin.
@@ -126,7 +128,7 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
         ({ fn, ...item }): Middleware => ({
           ...item,
           fn(state) {
-            const frame = state.middlewareData.overlayFrame
+            const frame = state.middlewareData.overlayFrame?.rect
             return fn({
               ...state,
               platform: {
