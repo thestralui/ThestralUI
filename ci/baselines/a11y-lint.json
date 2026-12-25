@@ -945,22 +945,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "57961c35006540a9a37a45f1a858c68a249144e493f996e3f4b3b3298fef95df",
-      "path": "docs/reference/core/thestralui-provider.mdx",
-      "rule": "jsx-a11y/html-has-lang",
-      "owner": "thestral-ui",
-      "reason": "Published docs/core/thestralui-provider example retains this existing html-has-lang finding for review with its surrounding content. Missing lang attribute.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "17752f0d47cf3b748948a97c6067ac42e879f49cfeb0ec821ac3c9026d226ef8",
-      "path": "docs/reference/core/thestralui-provider.mdx",
-      "rule": "jsx-a11y/lang",
-      "owner": "thestral-ui",
-      "reason": "Published docs/core/thestralui-provider example retains this existing lang finding for review with its surrounding content. `lang` attribute must have a valid value.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "21d1590536e6c3a21a1bb3f81512462e768ef2029767c91bc3d6876dfd9b7d5a",
       "path": "docs/reference/core/tokens.mdx",
       "rule": "jsx-a11y/control-has-associated-label",
