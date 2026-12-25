@@ -126,7 +126,7 @@ internal fun canHideRestoredSearchKeyboard(row: View): Boolean =
   row.isShown && row.hasWindowFocus() && row.hasFocus() && !row.isInTouchMode
 
 class ThestralMaterialModule : Module() {
-  private var current: android.app.Dialog? = null
+  private var current: MaterialDialogSession? = null
   private val chooser = MaterialShareChooser()
   private val main = Handler(Looper.getMainLooper())
   private var observingBlur = false
@@ -347,8 +347,17 @@ class ThestralMaterialModule : Module() {
 
     View(MaterialTextFieldView::class) {
       Name("MaterialTextFieldView")
-      Events("onInputChange")
+      Events("onInputChange", "onInputFocus", "onInputBlur", "onInputSelection")
       Prop("configuration") { view: MaterialTextFieldView, config: TextFieldConfiguration -> view.applyConfig(config) }
+      AsyncFunction("focus") { view: MaterialTextFieldView, binding: String ->
+        view.editor.focusEditor(binding)
+      }
+      AsyncFunction("blur") { view: MaterialTextFieldView, binding: String ->
+        view.editor.blurEditor(binding)
+      }
+      AsyncFunction("setSelection") { view: MaterialTextFieldView, binding: String, start: Int, end: Int ->
+        view.editor.selectEditor(binding, start, end)
+      }
     }
 
     View(GaugeTrackView::class) {
@@ -390,6 +399,10 @@ class ThestralMaterialModule : Module() {
       }
     }.runOnQueue(Queues.MAIN)
 
+    AsyncFunction("dismissAlert") { id: String ->
+      current?.dismissAlert(id)
+    }.runOnQueue(Queues.MAIN)
+
     AsyncFunction("dialog") { request: MaterialDialogRequest, sheet: Boolean, dark: Boolean, promise: Promise ->
       val activity = appContext.currentActivity
       if (activity == null || activity.isFinishing || activity.isDestroyed) {
@@ -397,8 +410,8 @@ class ThestralMaterialModule : Module() {
       } else if (current != null || request.actions.isEmpty()) {
         promise.reject("E_ALERT", "A dialog requires actions and a free window.", null)
       } else {
-        current = presentMaterialDialog(activity, request, sheet, dark) { window, action, values ->
-          if (current === window) current = null
+        current = MaterialDialogSession.present(activity, request, sheet, dark) { window, action, values ->
+          if (current?.window === window) current = null
           promise.resolve(mapOf("action" to action, "values" to values))
         }
       }
@@ -441,15 +454,15 @@ class ThestralMaterialModule : Module() {
     val builder = MaterialAlertDialogBuilder(activity.materialTheme(dark))
       .setTitle(title).setMessage(message)
     val dialog = createMaterialAlert(builder, labels, cancelIndex) { finished, selected ->
-      if (current === finished) current = null
+      if (current?.window === finished) current = null
       promise.resolve(selected)
     }
     showMaterialAlert(dialog, activity.window.decorView)
-    current = dialog
+    current = MaterialDialogSession(dialog)
   }
 
   private fun dismiss() {
-    if (Looper.myLooper() == Looper.getMainLooper()) current?.dismiss()
-    else Handler(Looper.getMainLooper()).post { current?.dismiss() }
+    if (Looper.myLooper() == Looper.getMainLooper()) current?.window?.dismiss()
+    else Handler(Looper.getMainLooper()).post { current?.window?.dismiss() }
   }
 }

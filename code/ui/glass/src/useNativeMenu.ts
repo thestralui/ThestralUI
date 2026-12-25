@@ -8,7 +8,11 @@ type DeferredEvent = { nativeEvent: { id: string; request: string } }
 const empty: readonly MenuItem[] = []
 let nextSnapshot = 0
 
-export function useNativeMenu(items: readonly MenuItem[] = empty, onCommit?: () => void) {
+export function useNativeMenu(
+  items: readonly MenuItem[] = empty,
+  onCommit?: () => void,
+  singleSelection = false
+) {
   const model = useMemo(() => createMenuModel(items, String(++nextSnapshot)), [items])
   const mounted = useRef(false)
   const current = useRef<Model>(model)
@@ -22,7 +26,10 @@ export function useNativeMenu(items: readonly MenuItem[] = empty, onCommit?: () 
   }, [])
   useLayoutEffect(() => {
     current.current = model
-  }, [model])
+    // A controlled popup is rebuilt from the committed choice. Its previous
+    // selection must not be routed through either the new or old listener.
+    if (singleSelection) presented.current = undefined
+  }, [model, singleSelection])
   // UIKit can keep a menu on screen after a row has rendered new props. Its actions
   // and loaders continue to belong to that presentation, including its nested menus.
   function owner(id: string) {

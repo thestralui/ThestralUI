@@ -1,11 +1,16 @@
 package ui.thestral.presentation
 
 import android.content.Context
+import android.os.Build
 import android.text.InputType
+import android.text.method.PasswordTransformationMethod
 import android.view.Gravity
 import android.view.View
-import android.os.Build
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
+import android.widget.LinearLayout
+import android.widget.LinearLayout.LayoutParams
 import androidx.core.view.SoftwareKeyboardControllerCompat
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.textfield.TextInputEditText
@@ -20,6 +25,8 @@ import expo.modules.kotlin.views.ExpoView
 @OptimizedRecord
 class TextFieldConfiguration : Record {
   @Field var value = ""
+  @Field var stepContext = ""
+  @Field var textEventCount = 0
   @Field var placeholder: String? = null
   @Field var floatingLabel: String? = null
   @Field var label: String? = null
@@ -39,32 +46,97 @@ class MaterialTextFieldView(context: Context, appContext: AppContext) : ExpoView
 
   override val shouldUseAndroidLayout = true
 
-  private val onInputChange by EventDispatcher<Map<String, String>>()
-  private var config: TextFieldConfiguration? = null
-  private lateinit var editor: TextInputEditText
-  private var updating = false
+  private val onInputChange by EventDispatcher<Map<String, Any>>()
+  private val onInputFocus by EventDispatcher<Map<String, String>>()
+  private val onInputBlur by EventDispatcher<Map<String, String>>()
+  private val onInputSelection by EventDispatcher<Map<String, Any>>()
+  internal val editor = MaterialEditor(this, { onInputChange(it) }, { binding, focused ->
+    val event = mapOf("stepContext" to binding)
+    if (focused) onInputFocus(event) else onInputBlur(event)
+  }, { binding, start, end ->
+    onInputSelection(mapOf("stepContext" to binding, "selection" to mapOf("start" to start, "end" to end)))
+  })
 
   fun applyConfig(next: TextFieldConfiguration) {
-    val previous = config
-    config = next
-    val restoreFocus = previous != null && editor.hasFocus()
-    if (previous == null || previous.dark != next.dark) {
-      removeAllViews()
-      val activity = appContext.currentActivity ?: context
-      val themed = next.dark?.let { activity.materialTheme(it) } ?: activity.materialTheme()
-      val field = TextInputLayout(themed).apply { isHintEnabled = false }
-      editor = TextInputEditText(field.context).apply {
-        isSingleLine = true
-        imeOptions = EditorInfo.IME_ACTION_DONE
-        doAfterTextChanged { text ->
-          if (!updating && this === editor && isEnabled && config?.readOnly != true) onInputChange(mapOf("value" to text.toString()))
-        }
-      }
-      field.addView(editor, LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-      addView(field, LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+    editor.applyConfig(next, appContext.currentActivity ?: context)
+  }
+}
+
+private class ObservedEditText(context: Context) : TextInputEditText(context) {
+  var selectionChanged: ((Int, Int) -> Unit)? = null
+
+  override fun createAccessibilityNodeInfo(): AccessibilityNodeInfo {
+    val node = super.createAccessibilityNodeInfo()
+    // Material's delegate can put the untransformed value back in a password
+    // node. Mask it after the delegate runs, keeping the empty field's hint.
+    if (transformationMethod is PasswordTransformationMethod && length() > 0) {
+      node.text = "•".repeat(length())
     }
+    return node
+  }
+
+  override fun onSelectionChanged(start: Int, end: Int) {
+    super.onSelectionChanged(start, end)
+    if (start >= 0 && end >= 0) selectionChanged?.invoke(start, end)
+  }
+}
+
+/** Owns the field and its edit history across theme changes in the same Expo view. */
+internal class MaterialEditor(
+  private val container: LinearLayout,
+  private val onInputChange: (Map<String, Any>) -> Unit,
+  private val onFocus: (String, Boolean) -> Unit,
+  private val onSelection: (String, Int, Int) -> Unit
+) {
+  private var config: TextFieldConfiguration? = null
+  private lateinit var editor: ObservedEditText
+  private var updating = false
+  private var textEventCount = 0
+  private var pendingFocus = false
+
+  fun applyConfig(next: TextFieldConfiguration, activity: Context) {
+    val previous = config
+    val rebound = previous?.stepContext != next.stepContext
+    val rebuild = rebound || previous?.dark != next.dark
+    val restoreFocus = rebuild && !rebound && editor.hasFocus()
+    val previousRange = if (restoreFocus) editor.selectionStart to editor.selectionEnd else null
+    val pendingText = if (rebuild && !rebound && next.textEventCount < textEventCount) editor.text.toString() else null
+    if (rebound) textEventCount = 0
+    if (rebuild || next.disabled) pendingFocus = false
+    config = next
     updating = true
     try {
+      if (rebuild) {
+        container.removeAllViews()
+        val themed = next.dark?.let { activity.materialTheme(it) } ?: activity.materialTheme()
+        val field = TextInputLayout(themed).apply { isHintEnabled = false }
+        editor = ObservedEditText(field.context)
+        editor.apply {
+          isSingleLine = true
+          imeOptions = EditorInfo.IME_ACTION_DONE
+          val binding = next.stepContext
+          doAfterTextChanged { text ->
+            if (!updating && this === editor && isEnabled && config?.readOnly != true) {
+              textEventCount++
+              onInputChange(mapOf("value" to text.toString(), "stepContext" to binding,
+                "textEventCount" to textEventCount))
+            }
+          }
+          setOnFocusChangeListener { _, focused ->
+            if (!updating && this === editor) {
+              onFocus(binding, focused)
+              if (focused && selectionStart >= 0 && selectionEnd >= 0) {
+                onSelection(binding, selectionStart, selectionEnd)
+              }
+            }
+          }
+          selectionChanged = { start, end ->
+            if (!updating && this === editor) onSelection(binding, start, end)
+          }
+        }
+        field.addView(editor, LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+        container.addView(field, LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+      }
       val input = when (next.keyboardType) {
         "decimal-pad", "numeric", "number-pad" -> InputType.TYPE_CLASS_NUMBER or when {
           next.secureTextEntry -> InputType.TYPE_NUMBER_VARIATION_PASSWORD
@@ -79,13 +151,22 @@ class MaterialTextFieldView(context: Context, appContext: AppContext) : ExpoView
           else -> InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
         } or (if (!next.autoCorrect) InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS else 0)
       }
-      if (previous == null || previous.readOnly != next.readOnly || editor.inputType != input) {
+      if (rebuild || previous?.readOnly != next.readOnly || editor.inputType != input) {
         editor.inputType = input
         editor.showSoftInputOnFocus = !next.readOnly
         if (next.readOnly) editor.keyListener = null
         editor.setTextIsSelectable(next.readOnly)
         editor.isFocusableInTouchMode = true
         editor.isClickable = true
+      }
+      // TYPE_CLASS_PHONE has no password variation. Selectability can also
+      // replace TextView's transformation, so apply the mask after both.
+      if (next.keyboardType == "phone-pad") {
+        if (next.secureTextEntry) {
+          editor.transformationMethod = PasswordTransformationMethod.getInstance()
+        } else if (editor.transformationMethod is PasswordTransformationMethod) {
+          editor.transformationMethod = null
+        }
       }
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         val hint = when (val complete = next.autoComplete) {
@@ -106,14 +187,14 @@ class MaterialTextFieldView(context: Context, appContext: AppContext) : ExpoView
         }
         editor.setAutofillHints(*listOfNotNull(hint).toTypedArray())
       }
-      val field = getChildAt(0) as TextInputLayout
+      val field = container.getChildAt(0) as TextInputLayout
       field.isEnabled = !next.disabled
       editor.isCursorVisible = !next.caretHidden && !next.readOnly
       val floatingLabel = next.floatingLabel?.takeIf { it.isNotBlank() }
       // A floating hint adds intrinsic space above the outline. Center that
       // measured layout in the larger label slot, and restore ordinary top
       // placement when this host is reused for a plain TextInputEditText.
-      gravity = if (floatingLabel == null) Gravity.TOP else Gravity.CENTER_VERTICAL
+      container.gravity = if (floatingLabel == null) Gravity.TOP else Gravity.CENTER_VERTICAL
       if (floatingLabel == null) {
         if (field.isHintEnabled) {
           field.isHintEnabled = false
@@ -127,25 +208,63 @@ class MaterialTextFieldView(context: Context, appContext: AppContext) : ExpoView
         field.placeholderText = next.placeholder
       }
       editor.contentDescription = next.label
-      if (editor.text.toString() != next.value) {
+      val value = pendingText ?: next.value
+      if ((rebuild || next.textEventCount >= textEventCount) && !composing() && editor.text.toString() != value) {
         val caret = editor.selectionStart.takeIf { it >= 0 && editor.hasFocus() }
-        editor.setText(next.value)
-        editor.setSelection(caret?.coerceAtMost(next.value.length) ?: next.value.length)
+        editor.setText(value)
+        editor.setSelection(caret?.coerceAtMost(value.length) ?: value.length)
       }
     } finally {
       updating = false
     }
-    if ((restoreFocus && previous?.dark != next.dark) || (next.autoFocus && previous?.autoFocus != true)) {
+    if (restoreFocus || (next.autoFocus && (rebound || previous?.autoFocus != true))) {
       val target = editor
+      pendingFocus = true
       target.post {
-        if (target !== editor || !target.isAttachedToWindow || config?.readOnly == true || !target.isEnabled || !target.requestFocus()) return@post
-        // A newly attached editor can take focus before the input method
-        // has switched from the previous window to this input connection.
-        target.postDelayed({
-          if (target === editor && target.isAttachedToWindow && target.hasWindowFocus() && target.hasFocus() && target.isEnabled)
-            SoftwareKeyboardControllerCompat(target).show()
-        }, 120)
+        if (target === editor && pendingFocus) {
+          focusEditor(next.stepContext)
+          if (previousRange != null) selectEditor(next.stepContext, previousRange.first, previousRange.second)
+        }
       }
     }
+  }
+
+  private fun composing() = editor.text?.let { BaseInputConnection.getComposingSpanStart(it) >= 0 } == true
+
+  fun focusEditor(binding: String) {
+    if (binding != config?.stepContext || !editor.isEnabled) return
+    val target = editor
+    if (!target.isAttachedToWindow) {
+      pendingFocus = true
+      target.post {
+        if (target === editor && target.isAttachedToWindow && pendingFocus) focusEditor(binding)
+      }
+      return
+    }
+    pendingFocus = false
+    if (!target.requestFocus() || config?.readOnly == true) return
+    // A newly attached editor can take focus before the input method has
+    // switched from the previous window to this input connection.
+    target.postDelayed({
+      if (target === editor && target.isAttachedToWindow && target.hasWindowFocus() &&
+          target.hasFocus() && target.isEnabled && config?.readOnly != true) {
+        SoftwareKeyboardControllerCompat(target).show()
+      }
+    }, 120)
+  }
+
+  fun blurEditor(binding: String) {
+    if (binding != config?.stepContext) return
+    pendingFocus = false
+    if (editor.hasFocus()) {
+      SoftwareKeyboardControllerCompat(editor).hide()
+      editor.clearFocus()
+    }
+  }
+
+  fun selectEditor(binding: String, start: Int, end: Int) {
+    if (binding != config?.stepContext || !editor.isEnabled || composing()) return
+    val length = editor.length()
+    editor.setSelection(start.coerceIn(0, length), end.coerceIn(0, length))
   }
 }

@@ -103,12 +103,13 @@ test('an uncontrolled draft survives moving between system and multiline editors
 })
 
 if (android) {
-  test('secure phone inputs choose a masked keyboard without changing ordinary phone fields', async () => {
+  test('secure Material phone inputs keep the keypad while the drawn editor uses the safe fallback', async () => {
     const root = await render(
       <>
         <Input native secureTextEntry type="tel" />
         <Input native type="password" keyboardType="phone-pad" />
         <Input native type="tel" />
+        <Input native secureTextEntry inputMode="tel" />
         <Input secureTextEntry inputMode="tel" />
       </>
     )
@@ -116,10 +117,11 @@ if (android) {
       .findAllByType(system as never)
       .map(({ props }) => props.configuration)
     expect(fields.slice(0, 2)).toEqual([
-      expect.objectContaining({ secureTextEntry: true, keyboardType: 'default' }),
-      expect.objectContaining({ secureTextEntry: true, keyboardType: 'default' }),
+      expect.objectContaining({ secureTextEntry: true, keyboardType: 'phone-pad' }),
+      expect.objectContaining({ secureTextEntry: true, keyboardType: 'phone-pad' }),
     ])
     expect(fields[2].keyboardType).toBe('phone-pad')
+    expect(fields[3]).toMatchObject({ secureTextEntry: true, keyboardType: 'phone-pad' })
     const drawn = root.findByType('TextInput' as never)
     expect(drawn.props.secureTextEntry).toBe(true)
     expect(drawn.props.keyboardType).toBe('default')

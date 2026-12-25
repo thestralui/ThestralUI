@@ -11,6 +11,19 @@ import { Alert } from 'react-native'
 import type { AlertDialogPartStaticConfig } from './alertDialogPart'
 import { ALERT_DIALOG_PART } from './alertDialogPart'
 
+let nextAlert = 0
+type AlertSession = { revoked: boolean; close?: () => void; result?: Promise<unknown> }
+// Each native presenter has a single window. A keyed React replacement gets
+// a new ref before the outgoing window's dismissal callback has run.
+let departing: AlertSession | null = null
+
+function revoke(session: AlertSession | null) {
+  if (!session || session.revoked) return
+  session.revoked = true
+  if (session.result) departing = session
+  session.close?.()
+}
+
 /**
  * Pass statically readable titles and buttons to the platform presenter. Opaque content
  * falls through to a native dialog so React can render the translation.
@@ -21,16 +34,21 @@ export const useNativeAlertDialog = (
 ): React.ReactElement | null => {
   const { native, open, onOpenChange: setOpen } = props
   const messages = useMessages()
-  // Alert has no programmatic dismiss API. Keep ownership until the operating
-  // system finishes the alert, even when the requested renderer changes.
-  const active = React.useRef<{ revoked: boolean } | null>(null)
+  const active = React.useRef<AlertSession | null>(null)
   const [retry, restart] = React.useReducer((revision: number) => revision + 1, 0)
   const [presenting, setPresenting] = React.useState(false)
   const mounted = React.useRef(false)
   useIsomorphicLayoutEffect(() => {
     mounted.current = true
+    // StrictMode replays the mount in the same turn. Keep that session.
+    if (departing === active.current && !departing?.revoked) departing = null
     return () => {
       mounted.current = false
+      const session = active.current
+      if (session?.result) departing = session
+      queueMicrotask(() => {
+        if (!mounted.current && active.current === session) revoke(session)
+      })
     }
   }, [])
   const dark = useThemeScheme() === 'dark'
@@ -168,18 +186,32 @@ export const useNativeAlertDialog = (
 
   const valid = !!(title || description) && !opaque
   useIsomorphicLayoutEffect(() => {
-    if (!open && active.current) active.current.revoked = true
+    if (!open) revoke(active.current)
     if (!open || !native || !valid || active.current) return
     const control = resolveControl('AlertDialog')
     if (control.kind !== 'native') return
-    const session = { revoked: false }
+    if (departing?.result) {
+      // dismissAlert acknowledges the request before Android posts onDismiss.
+      // Wait for the original presentation to settle and read fresh props.
+      let waiting = true
+      const resume = () => {
+        if (waiting) restart()
+      }
+      void departing.result.then(resume, resume)
+      return () => {
+        waiting = false
+      }
+    }
+    const session: AlertSession = { revoked: false }
     active.current = session
     setPresenting(true)
     let completed = false
     const complete = (action: () => void) => {
-      if (completed || !mounted.current) return
+      if (completed) return
       completed = true
+      if (departing === session) departing = null
       active.current = null
+      if (!mounted.current) return
       setPresenting(false)
       // A close followed by a reopen can race the OS dismissal callback.
       // A revoked action must never reach either logical presentation.
@@ -202,7 +234,11 @@ export const useNativeAlertDialog = (
     // Older binaries cannot lock the Material window. Preserve their Back
     // and outside-tap contract by using RN's native alert for that case.
     if (uiKit || (material && (cancelable || material.dialogCancellation))) {
+      const presenter = uiKit || material
+      const id = `alert-${++nextAlert}`
+      if (presenter.dismissAlert) session.close = () => void presenter.dismissAlert(id)
       const request = {
+        id,
         title,
         message: description || undefined,
         cancelable,
@@ -213,6 +249,7 @@ export const useNativeAlertDialog = (
         })),
       }
       const result = uiKit ? uiKit.alert(request) : material.dialog(request, false, dark)
+      if (session.close) session.result = result
       void result.then(
         (result: { action: string | null }) => {
           const index = request.actions.findIndex(({ id }) => id === result.action)

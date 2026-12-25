@@ -101,6 +101,8 @@ private final class ChoiceWheelValue: UIAccessibilityElement {
 final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDelegate,
   UICollectionViewDataSource, UICollectionViewDelegate, UITextFieldDelegate {
   var changed: ((Any) -> Void)?
+  var focusChanged: ((String, Bool) -> Void)?
+  var selectionChanged: ((String, Int, Int) -> Void)?
   var measured: ((CGSize) -> Void)?
   private(set) var widget: UIView?
   private var endCategoryObservation: (() -> Void)?
@@ -118,6 +120,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   private var options: [InputOption] = []
   private var selected: String?
   private var stepContext: String?
+  private var textEventCount = 0
   private var radioIndicators = false
   private var focusOnMount = false
   private var applying = false
@@ -128,7 +131,9 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     applying = true
     defer { applying = false }
     let nextOptions = (config["options"] as? [[String: Any]] ?? []).compactMap(InputOption.init)
-    let rebuilt = newKind != kind
+    let binding = config["stepContext"] as? String
+    // Never carry a composing range or first responder over to a different record.
+    let rebuilt = newKind != kind || (newKind == "text" && stepContext != binding)
     let choicesChanged = rebuilt || options != nextOptions
     let oldSelection = selected
     let nextRadio = config["inlineIndicator"] as? String == "radio"
@@ -140,8 +145,10 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     kind = newKind
     options = nextOptions
     selected = config["value"] as? String
-    stepContext = config["stepContext"] as? String
+    stepContext = binding
     if rebuilt {
+      textEventCount = 0
+      (widget as? UITextField)?.delegate = nil
       sliderID = nil
       sliderTouchValue = nil
       pendingSliderValue = nil
@@ -208,9 +215,17 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     case let field as UITextField:
       let border: UITextField.BorderStyle = config["inlineLabel"] as? Bool == true ? .none : .roundedRect
       if field.borderStyle != border { field.borderStyle = border }
-      if field.markedTextRange == nil, field.text != selected { field.text = selected }
+      let acknowledged = (config["textEventCount"] as? NSNumber)?.intValue ?? textEventCount
+      if acknowledged >= textEventCount, field.markedTextRange == nil, field.text != selected {
+        field.text = selected
+      }
       field.placeholder = config["placeholder"] as? String
-      field.isSecureTextEntry = config["secureTextEntry"] as? Bool == true
+      let secure = config["secureTextEntry"] as? Bool == true
+      if field.isSecureTextEntry != secure { field.isSecureTextEntry = secure }
+      if !enabled {
+        focusOnMount = false
+        if field.isFirstResponder { field.resignFirstResponder() }
+      }
       (field as? SystemTextEditor)?.readOnly = config["readOnly"] as? Bool == true
       switch config["keyboardType"] as? String {
       case "decimal-pad": field.keyboardType = .decimalPad
@@ -431,10 +446,53 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
 
   private func focusFieldIfNeeded() {
     guard focusOnMount, window != nil, let field = widget as? UITextField else { return }
-    focusOnMount = false
-    DispatchQueue.main.async { [weak field] in
-      if let field, field.window != nil, field.isEnabled { field.becomeFirstResponder() }
+    DispatchQueue.main.async { [weak self, weak field] in
+      guard let self, self.focusOnMount, let field, self.widget === field, field.window != nil else { return }
+      self.focusOnMount = false
+      if field.isEnabled { field.becomeFirstResponder() }
     }
+  }
+
+  func focusEditor(_ binding: String) {
+    guard binding == stepContext, let field = widget as? UITextField, field.isEnabled else { return }
+    focusOnMount = field.window == nil
+    if !focusOnMount { field.becomeFirstResponder() }
+  }
+
+  func blurEditor(_ binding: String) {
+    guard binding == stepContext, let field = widget as? UITextField else { return }
+    focusOnMount = false
+    field.resignFirstResponder()
+  }
+
+  func selectEditor(_ binding: String, start: Int, end: Int) {
+    guard binding == stepContext, let field = widget as? UITextField, field.isEnabled,
+          field.markedTextRange == nil else { return }
+    let origin = field.beginningOfDocument
+    let length = field.offset(from: origin, to: field.endOfDocument)
+    guard let lower = field.position(from: origin, offset: min(length, max(0, min(start, end)))),
+          let upper = field.position(from: origin, offset: min(length, max(0, max(start, end)))) else { return }
+    field.selectedTextRange = field.textRange(from: lower, to: upper)
+    textFieldDidChangeSelection(field)
+  }
+
+  func textFieldDidBeginEditing(_ textField: UITextField) {
+    guard widget === textField, let stepContext else { return }
+    focusChanged?(stepContext, true)
+    textFieldDidChangeSelection(textField)
+  }
+
+  func textFieldDidEndEditing(_ textField: UITextField) {
+    guard widget === textField, let stepContext else { return }
+    focusChanged?(stepContext, false)
+  }
+
+  func textFieldDidChangeSelection(_ textField: UITextField) {
+    guard widget === textField, !applying, let stepContext,
+          let range = textField.selectedTextRange else { return }
+    let origin = textField.beginningOfDocument
+    selectionChanged?(stepContext, textField.offset(from: origin, to: range.start),
+                      textField.offset(from: origin, to: range.end))
   }
 
   func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
@@ -555,6 +613,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   func changeEvent(_ value: Any) -> [String: Any] {
     var event = ["value": value]
     if let stepContext { event["stepContext"] = stepContext }
+    if kind == "text" { event["textEventCount"] = textEventCount }
     if let sliderID {
       event["sliderID"] = sliderID
       event["sliderEventCount"] = sliderEventCount
@@ -570,7 +629,10 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     guard sender === widget else { return }
     switch sender {
     case is UIButton where kind == "checkbox": emit(selected != "true")
-    case let field as UITextField: emit(field.text ?? "")
+    case let field as SystemTextEditor:
+      guard !applying, field.isEnabled, !field.readOnly else { return }
+      textEventCount += 1
+      emit(field.text ?? "")
     case let segments as UISegmentedControl where options.indices.contains(segments.selectedSegmentIndex):
       emit(options[segments.selectedSegmentIndex].value)
     case let date as UIDatePicker: emit(date.date.timeIntervalSince1970 * 1000)

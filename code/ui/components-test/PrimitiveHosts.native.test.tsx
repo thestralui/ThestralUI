@@ -74,6 +74,7 @@ test.each(['1', null])(
       })
       expect(Alert.alert).not.toHaveBeenCalled()
       expect(alert).toHaveBeenCalledExactlyOnceWith({
+        id: expect.any(String),
         title: 'Remove trip?',
         message: 'This cannot be undone.',
         cancelable: true,

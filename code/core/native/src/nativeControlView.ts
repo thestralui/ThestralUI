@@ -1,6 +1,7 @@
 import type { NativeControl } from '@thestralui/constants'
 import { createElement, Fragment, type ComponentType, type ReactNode } from 'react'
 import { controlHost } from './controlHost'
+import { NativeLayer, type NativeLayerProps } from './NativeLayer'
 
 /** Declare the component once. Resolve its native registration when first mounted
  * so importing a barrel does not initialize every unrelated platform integration. */
@@ -8,6 +9,11 @@ export function nativeControlView<Props extends object = any>(
   name: NativeControl
 ): ComponentType<Props> {
   function LinkedControl(props: Props) {
+    // A drawn layer shares its escape responder with portaled descendants.
+    // Ordinary application shortcuts still pass directly to the native host.
+    if (name === 'CommandScope' && 'layer' in props) {
+      return createElement(NativeLayer, props as Props & NativeLayerProps)
+    }
     const Host = controlHost<Props>(name)
     if (Host) return createElement(Host, props)
     // The missing manager has already been reported. A material is only

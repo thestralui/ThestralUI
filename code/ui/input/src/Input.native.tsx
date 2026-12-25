@@ -19,7 +19,7 @@ import {
   type GetProps,
   styled,
 } from '@thestralui/core'
-import { useFieldInputLabel } from '@thestralui/field'
+import { useFieldControl, useFieldInputLabel } from '@thestralui/field'
 import { registerFocusable } from '@thestralui/focusable'
 import { useNativeInputRef } from '@thestralui/element'
 import { resolveMultilineInputSize, styledBody } from './shared'
@@ -43,6 +43,14 @@ export type InputExtraProps = Omit<
 }
 
 const Field = nativeControlView('Input')
+
+type EditorDraft = {
+  key: string
+  text?: string
+  focused?: boolean
+  selection?: { start: number; end: number }
+  host?: 'drawn' | 'plain' | 'system' | 'hidden'
+}
 
 const NativeTextInput: React.ComponentType<
   RNTextInputProps & React.RefAttributes<TextInputInstance>
@@ -171,10 +179,7 @@ export const Input = createStyledHOC(
     // The platform and multiline hosts can replace one another. Keep the
     // draft with the logical editor, outside either host's lifetime.
     const bindingKey = JSON.stringify([id, name, rest.testID])
-    const draft = React.useMemo<{ key: string; text?: string }>(
-      () => ({ key: bindingKey }),
-      [bindingKey]
-    )
+    const draft = React.useMemo<EditorDraft>(() => ({ key: bindingKey }), [bindingKey])
     const disabled = useConfiguration().fieldsetDisabled || ownDisabled
     const { ref, composedRef } = useNativeInputRef(forwardedRef)
     const { fontScale } = useWindowDimensions()
@@ -209,18 +214,6 @@ export const Input = createStyledHOC(
           inputMode = 'search'
           break
       }
-    }
-
-    // Android's phone input class has no password variation. Keep all phone
-    // punctuation available on the secure text keyboard until the platform
-    // editor can mask a phone keypad independently of its input class.
-    if (
-      isAndroid &&
-      secureTextEntry &&
-      (keyboardType === 'phone-pad' || inputMode === 'tel')
-    ) {
-      keyboardType = 'default'
-      inputMode = undefined
     }
 
     // Use explicit returnKeyType if provided, otherwise convert enterKeyHint
@@ -271,12 +264,87 @@ export const Input = createStyledHOC(
           ? 'none'
           : autoCapitalizeProp
 
-    // Register focusable
+    const platform = !hidden && shouldRenderNativePlatform(native)
+    // Keep the existing renderer for public editor events and explicit selection.
+    const requiresEditor =
+      multiline ||
+      returnKeyType != null ||
+      selection != null ||
+      props.maxLength != null ||
+      onKeyDown ||
+      onKeyPressProp ||
+      onSubmitEditing ||
+      onSelectionChange ||
+      onEndEditing ||
+      onContentSizeChange ||
+      onScroll ||
+      props.onFocus ||
+      props.onBlur
+    const host = hidden
+      ? 'hidden'
+      : !platform
+        ? 'drawn'
+        : requiresEditor
+          ? 'plain'
+          : 'system'
+
+    if (isAndroid && (keyboardType === 'phone-pad' || inputMode === 'tel')) {
+      // Only Material supplies its own password transformation for TYPE_CLASS_PHONE.
+      if (host === 'system') keyboardType = 'phone-pad'
+      else if (secureTextEntry) {
+        keyboardType = 'default'
+        inputMode = undefined
+      }
+    }
+
+    // The active field outlives an individual renderer. Retire callbacks from
+    // its old host before applying focus and the UTF-16 range on the new one.
+    const listener = React.useMemo(
+      () => ({
+        draft,
+        host: host as EditorDraft['host'],
+        mounted: false,
+        pendingFocus: false,
+        range: undefined as EditorDraft['selection'],
+      }),
+      [draft, host]
+    )
+    React.useLayoutEffect(() => {
+      const { draft, host } = listener
+      listener.mounted = true
+      if (hidden || disabled) {
+        draft.focused = false
+        listener.pendingFocus = false
+        listener.range = undefined
+      } else if (draft.focused && draft.host !== host) {
+        // Fabric may still be mounting the new editor. Keep the old range
+        // separate from the initial caret the replacement reports on focus.
+        listener.pendingFocus = true
+        listener.range = selection ? undefined : draft.selection
+        draft.focused = false
+      }
+      draft.host = host
+      return () => {
+        listener.mounted = false
+      }
+    }, [listener, hidden, disabled, selection])
+
+    // Standalone labels use the supplied id. Field.Label and Form use the
+    // association's control id, even when the editor has no explicit id.
+    const field = useFieldControl()
+    const fieldId = field.ariaProps.id
     React.useEffect(() => {
-      if (!id || disabled || hidden) return
+      if ((!id && !fieldId) || disabled || field.disabled || hidden) return
       const focus = () => ref.current?.focus?.()
-      return registerFocusable(id, { focusAndSelect: focus, focus })
-    }, [id, disabled, hidden, ref])
+      const target = { focusAndSelect: focus, focus }
+      const unregister = id ? registerFocusable(id, target) : undefined
+      const unlink =
+        fieldId && fieldId !== id ? registerFocusable(fieldId, target) : undefined
+      return () => {
+        unregister?.()
+        unlink?.()
+      }
+    }, [id, fieldId, field.disabled, disabled, hidden, ref])
 
     // Some keyboards report a key press and a submit for the same Enter.
     // Keep the decision only for this editor and its next submit.
@@ -288,7 +356,7 @@ export const Input = createStyledHOC(
 
     // Handle web onChange/onInput -> native onChangeText
     const handleChangeText = (text: string) => {
-      if (disabled || readOnly) return
+      if (!listener.mounted || disabled || readOnly) return
       pendingEnter.current = undefined
       if (rest.value === undefined) draft.text = text
       onChangeText?.(text)
@@ -332,11 +400,6 @@ export const Input = createStyledHOC(
       onSubmitEditing?.(e)
     }
 
-    // Handle selection change
-    const handleSelectionChange = (e: any) => {
-      onSelectionChange?.(e)
-    }
-
     const finalProps: any = {
       ...rest,
       defaultValue: draft.text ?? rest.defaultValue,
@@ -362,7 +425,34 @@ export const Input = createStyledHOC(
       onChangeText: handleChangeText,
       onKeyPress: onKeyPressProp || onKeyDown ? handleKeyPress : undefined,
       onSubmitEditing: onKeyDown || onSubmitEditing ? handleSubmitEditing : undefined,
-      onSelectionChange: onSelectionChange ? handleSelectionChange : undefined,
+      onLayout: (e: any) => {
+        if (listener.mounted && listener.pendingFocus && !disabled) {
+          listener.pendingFocus = false
+          ref.current?.focus()
+        }
+        rest.onLayout?.(e)
+      },
+      onFocus: (e: any) => {
+        if (!listener.mounted || disabled) return
+        draft.focused = true
+        listener.pendingFocus = false
+        const range = listener.range
+        listener.range = undefined
+        if (range && !selection) ref.current?.setSelection(range.start, range.end)
+        rest.onFocus?.(e)
+      },
+      onBlur: (e: any) => {
+        if (!listener.mounted) return
+        listener.pendingFocus = false
+        listener.range = undefined
+        draft.focused = false
+        rest.onBlur?.(e)
+      },
+      onSelectionChange: (e: any) => {
+        if (!listener.mounted) return
+        draft.selection = e.nativeEvent.selection
+        onSelectionChange?.(e)
+      },
       onEndEditing,
       onContentSizeChange,
       onScroll,
@@ -444,24 +534,7 @@ export const Input = createStyledHOC(
     }
     if (type === 'password') finalProps.textContentType ??= 'password'
     if (readOnly) finalProps.selectTextOnFocus ??= true
-    const platform = shouldRenderNativePlatform(native)
     if (platform) {
-      // The system decoration exposes text changes but no range, key or
-      // submit events. Keep the actual React Native editor for these APIs.
-      const requiresEditor =
-        multiline ||
-        returnKeyType != null ||
-        selection != null ||
-        props.maxLength != null ||
-        onKeyDown ||
-        onKeyPressProp ||
-        onSubmitEditing ||
-        onSelectionChange ||
-        onEndEditing ||
-        onContentSizeChange ||
-        onScroll ||
-        props.onFocus ||
-        props.onBlur
       if (requiresEditor) {
         if (process.env.NODE_ENV !== 'production' && render !== 'textarea') {
           console.warn(
@@ -470,6 +543,7 @@ export const Input = createStyledHOC(
         }
         return resolveControl('TextArea').kind === 'native' ? (
           <NativeTextInput
+            key={draft.key}
             ref={composedRef}
             {...finalProps}
             accessibilityLabel={finalProps.accessibilityLabel ?? label}
@@ -482,21 +556,47 @@ export const Input = createStyledHOC(
           {...finalProps}
           label={label}
           fontScale={fontScale}
+          draft={draft}
           ref={composedRef}
         />
       )
     }
     if (!guardDrawnControl('Input', 'same-style Input', 'same-style')) return null
-    return <StyledInput ref={composedRef} {...finalProps} />
+    return <StyledInput key={draft.key} ref={composedRef} {...finalProps} />
   }
 )
 
+type SystemEditorHandle = Pick<
+  TextInputInstance,
+  | 'focus'
+  | 'blur'
+  | 'setSelection'
+  | 'getNativeRef'
+  | 'isFocused'
+  | 'measure'
+  | 'measureInWindow'
+  | 'measureLayout'
+>
+
+type NativeEditor = {
+  focus(binding: string): void
+  blur(binding: string): void
+  setSelection(binding: string, start: number, end: number): void
+  getNativeRef: TextInputInstance['getNativeRef']
+}
+
+type EditorEvent<Name extends 'onFocus' | 'onBlur' | 'onSelectionChange'> = Parameters<
+  NonNullable<RNTextInputProps[Name]>
+>[0] & { nativeEvent: { stepContext: string } }
+
 function SystemEditor({
   ref,
+  draft,
   fontScale,
   ...props
 }: RNTextInputProps & {
-  ref?: React.Ref<TextInputInstance>
+  ref?: React.Ref<SystemEditorHandle>
+  draft: EditorDraft
   disabled?: boolean
   fontScale: number
   label?: string
@@ -510,14 +610,38 @@ function SystemEditor({
       mounted.current = false
     }
   }, [])
-  const [value, setValue] = React.useState(props.defaultValue ?? '')
-  const [revision, reconcile] = React.useReducer((n: number) => n + 1, 0)
+  const field = React.useRef<NativeEditor>(null)
+  const disabled = props.disabled
+  React.useImperativeHandle(
+    ref,
+    () => ({
+      focus: () => {
+        if (!disabled) field.current?.focus(binding)
+      },
+      blur: () => field.current?.blur(binding),
+      setSelection: (start, end) => {
+        if (!disabled) field.current?.setSelection(binding, start, end)
+      },
+      isFocused: () => !!draft.focused,
+      getNativeRef: () => field.current?.getNativeRef(),
+      measure: (...args) => field.current?.getNativeRef()?.measure(...args),
+      measureInWindow: (...args) =>
+        field.current?.getNativeRef()?.measureInWindow(...args),
+      measureLayout: (...args) => field.current?.getNativeRef()?.measureLayout(...args),
+    }),
+    [binding, disabled, draft]
+  )
+  const latest = React.useRef(0)
+  const [edit, setEdit] = React.useState({
+    value: props.defaultValue ?? '',
+    textEventCount: 0,
+  })
   const android = getNativeCapabilities().platform === 'android'
   const fieldLabel = useFieldInputLabel(props.label == null)
   const label = props.label ?? fieldLabel
   return (
     <Field
-      ref={ref}
+      ref={field}
       testID={android ? props.testID : undefined}
       accessible={false}
       onLayout={props.onLayout}
@@ -534,9 +658,9 @@ function SystemEditor({
       ]}
       configuration={{
         kind: 'text',
-        ...(!android && { stepContext: binding }),
-        revision,
-        value: props.value ?? value,
+        stepContext: binding,
+        textEventCount: edit.textEventCount,
+        value: props.value ?? edit.value,
         testID: props.testID,
         label: props['aria-label'] ?? props.accessibilityLabel ?? label,
         floatingLabel: android ? label : undefined,
@@ -558,20 +682,38 @@ function SystemEditor({
             : props.autoComplete,
         ...(android && { dark: scheme === 'dark' }),
       }}
+      onInputFocus={(event: EditorEvent<'onFocus'>) => {
+        if (mounted.current && event.nativeEvent.stepContext === binding && !disabled)
+          props.onFocus?.(event)
+      }}
+      onInputBlur={(event: EditorEvent<'onBlur'>) => {
+        if (mounted.current && event.nativeEvent.stepContext === binding)
+          props.onBlur?.(event)
+      }}
+      onInputSelection={(event: EditorEvent<'onSelectionChange'>) => {
+        if (mounted.current && event.nativeEvent.stepContext === binding)
+          props.onSelectionChange?.(event)
+      }}
       onInputChange={({
         nativeEvent,
       }: {
-        nativeEvent: { value: string; stepContext?: string }
+        nativeEvent: { value: string; stepContext?: string; textEventCount?: number }
       }) => {
         if (
           !mounted.current ||
           (nativeEvent.stepContext != null && nativeEvent.stepContext !== binding)
         )
           return
-        if (props.disabled || props.readOnly) return
-        setValue(nativeEvent.value)
-        props.onChangeText?.(nativeEvent.value)
-        reconcile()
+        // A ref also orders multiple native events batched into one React render.
+        const count = nativeEvent.textEventCount ?? latest.current + 1
+        if (count <= latest.current) return
+        latest.current = count
+        const blocked = props.disabled || props.readOnly
+        setEdit((previous) => ({
+          value: blocked ? previous.value : nativeEvent.value,
+          textEventCount: count,
+        }))
+        if (!blocked) props.onChangeText?.(nativeEvent.value)
       }}
     />
   )

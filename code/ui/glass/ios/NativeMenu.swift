@@ -6,11 +6,42 @@ final class NativeMenu {
   typealias Action = (String) -> Void
   typealias Deferred = (String, String) -> Void
 
-  var items: Items = []
+  var items: Items = [] {
+    didSet { revision += 1 }
+  }
+  private var single = false
+  private var revision = 0
   private static var requests: [String: (Items) -> Void] = [:]
 
   static func resolve(_ request: String, items: Items) {
     requests.removeValue(forKey: request)?(items)
+  }
+
+  // UIKit can update the title and checkmark after invoking the action. Bind
+  // both callbacks to this menu so a later prop commit wins the race.
+  func install(on button: UIButton, singleSelection: Bool, onAction: @escaping Action,
+               onDeferred: @escaping Deferred, reconcile: @escaping () -> Void) -> () -> Void {
+    // An action may refresh the same menu before UIKit finishes dismissal.
+    // Only new props retire the callback for that presentation.
+    if single != singleSelection {
+      single = singleSelection
+      revision += 1
+    }
+    let installed = revision
+    let restore = { [weak self] in
+      guard singleSelection else { return }
+      DispatchQueue.main.async { [weak self] in
+        if self?.revision == installed { reconcile() }
+      }
+    }
+    button.changesSelectionAsPrimaryAction = singleSelection && !items.isEmpty
+    button.menu = items.isEmpty ? nil : makeMenu(singleSelection: singleSelection,
+      onAction: { [weak self] id in
+        guard !singleSelection || self?.revision == installed else { return }
+        onAction(id)
+        restore()
+      }, onDeferred: onDeferred)
+    return restore
   }
 
   func makeMenu(singleSelection: Bool = false, onAction: @escaping Action,
