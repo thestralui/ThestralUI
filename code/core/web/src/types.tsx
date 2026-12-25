@@ -693,6 +693,7 @@ export type ThestralUIComponentStateRef = {
   attachedForwardedRef?: React.Ref<ThestralUIElement>
   willHydrate?: boolean
   hasMeasured?: boolean
+  containerLayout?: WidthHeight
   hasAnimated?: boolean
   shouldRegisterPresence?: boolean
   didFinalizeInitialStyleFrame?: boolean

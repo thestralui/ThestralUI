@@ -37,3 +37,10 @@ test('measured zero axes stay zero', () => {
   expect(resolveNativeUnits('width', '100cqi', state(0, 0))).toBe(0)
   expect(resolveNativeUnits('height', '100cqb', state(0, 0))).toBe(0)
 })
+test('renaming a container retains its last measured dimensions', () => {
+  const { size, layout, screen } = setup()
+  layout(1040)
+  expect(size('leaf')).toBe(520)
+  screen.rerender(scene('tiles'))
+  expect(size('leaf')).toBe(520)
+})

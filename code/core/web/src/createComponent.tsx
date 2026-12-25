@@ -946,6 +946,7 @@ export function createComponent<
       const entry: SingleGroupContext = {
         state: {
           pseudo: defaultComponentStateMounted,
+          layout: isContainer ? stateRef.current.containerLayout : undefined,
         },
         subscribe: (listener) => {
           const dispose = stateRef.current.group?.subscribe(listener)
@@ -1644,6 +1645,7 @@ export function createComponent<
           )
             return
           const layout = e.nativeEvent.layout
+          if (isContainer) stateRef.current.containerLayout = layout
           groupContext.state.layout = layout
           stateRef.current.group?.emit({
             layout,
