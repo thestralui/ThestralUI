@@ -9,6 +9,7 @@ import {
   SystemDisclosure,
   Text,
 } from '@thestralui/core'
+import { useComposedRefs } from '@thestralui/compose-refs'
 import type { AnimatePresenceProps } from '@thestralui/animate-presence'
 import { AnimatePresence, ResetPresence } from '@thestralui/animate-presence'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
@@ -28,6 +29,7 @@ type ScopedProps<P> = P & { __scopeCollapsible?: string }
 
 type CollapsibleContextValue = {
   contentId: string
+  triggerRef: React.RefObject<ThestralUIElement | null>
   disclosure?: 'Accordion' | 'Collapsible'
   direction?: 'ltr' | 'rtl'
   disabled?: boolean
@@ -70,6 +72,7 @@ const _Collapsible = createRefComponent<
 
   const platform = shouldRenderNativePlatform(native)
   const contentId = React.useId()
+  const triggerRef = React.useRef<ThestralUIElement>(null)
   const onOpenToggle = React.useCallback(
     () => setOpen((prevOpen) => !prevOpen),
     [setOpen]
@@ -87,6 +90,7 @@ const _Collapsible = createRefComponent<
       direction={collapsibleProps.dir}
       disabled={disabled}
       contentId={contentId}
+      triggerRef={triggerRef}
       open={open}
       onOpenToggle={onOpenToggle}
     >
@@ -140,6 +144,7 @@ const CollapsibleTrigger = createStyledHOC(
   (props: ScopedProps<CollapsibleTriggerProps>, forwardedRef) => {
     const { __scopeCollapsible, children, ...triggerProps } = props
     const context = useCollapsibleContext(__scopeCollapsible)
+    const triggerRef = useComposedRefs(forwardedRef, context.triggerRef)
     const content =
       typeof children === 'function' ? children({ open: context.open }) : children
     if (context.disclosure) {
@@ -154,7 +159,7 @@ const CollapsibleTrigger = createStyledHOC(
           ...frame
         } = triggerProps
         return (
-          <View alignSelf="stretch" {...frame} asChild ref={forwardedRef}>
+          <View alignSelf="stretch" {...frame} asChild ref={triggerRef}>
             <SystemControlFrame>
               <SystemDisclosure
                 component={context.disclosure}
@@ -190,7 +195,7 @@ const CollapsibleTrigger = createStyledHOC(
         data-disabled={context.disabled ? '' : undefined}
         {...(triggerProps as any)}
         disabled={context.disabled || triggerProps.disabled}
-        ref={forwardedRef}
+        ref={triggerRef}
         onPress={
           context.disabled || triggerProps.disabled
             ? undefined
@@ -242,6 +247,13 @@ const CollapsibleContent = createStyledHOC(
     } = props
     const context = useCollapsibleContext(__scopeCollapsible)
 
+    const focused = React.useRef(false)
+    React.useLayoutEffect(() => {
+      if (context.open || !focused.current) return
+      focused.current = false
+      context.triggerRef.current?.focus?.()
+    }, [context.open, context.triggerRef])
+
     return (
       <AnimatePresence
         mode={mode}
@@ -256,6 +268,14 @@ const CollapsibleContent = createStyledHOC(
             id={context.contentId}
             ref={forwardedRef}
             {...contentProps}
+            onFocus={(event) => {
+              focused.current = true
+              contentProps.onFocus?.(event)
+            }}
+            onBlur={(event) => {
+              focused.current = false
+              contentProps.onBlur?.(event)
+            }}
           >
             {contentProps.asChild ? (
               nativeContent(children)
