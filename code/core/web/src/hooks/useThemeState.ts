@@ -158,7 +158,6 @@ export const useThemeState = (
             if (
               process.env.THESTRALUI_TARGET === 'native' &&
               !forced &&
-              !r.props.name &&
               r.props.nativeUpdate?.(next)
             ) {
               return
@@ -244,7 +243,7 @@ type SnapshotRef = {
   committedKey?: string
   id: string
   parentId: string
-  props: UseThemeWithStateProps
+  props: UseThemeWithStateProps & { _needsStyleUpdate?: () => boolean }
   propsKey: string
   isRoot: boolean
   keys: MutableRefObject<Set<string> | null>
@@ -269,7 +268,8 @@ const shouldSubscribeToTheme = (r: ThemeStateRef, cascadeOnChange: boolean): boo
     cascadeOnChange ||
     hasThemeUpdatingProps(r.props) ||
     r.keys.current?.size ||
-    r.props.needsUpdate?.()
+    r.props.needsUpdate ||
+    r.props._needsStyleUpdate?.()
   )
 
 function cleanupThemeState(r: ThemeStateRef) {
@@ -329,9 +329,18 @@ const getSnapshotImpl = (r: SnapshotRef, pendingUpdate?: true | 'force'): ThemeS
       props.name === 'dark' ||
       props.name === null ||
       r.committedKey === undefined ||
-      (!canSkipForSchemeChange && (!!keys.current?.size || props.needsUpdate?.())))
+      (!canSkipForSchemeChange && (!!keys.current?.size || props._needsStyleUpdate?.())))
 
-  const [rerender, nextRaw] = getNextState(r, parentState, needsUpdate, pendingUpdate)
+  // Public subscription decisions must run even when another reason to
+  // render (tracked keys, an authored name, or first-render mode) is present.
+  // Style listeners are additive and forced refreshes always reconnect.
+  const requested = pendingUpdate === true ? props.needsUpdate?.() : undefined
+  const [rerender, nextRaw] = getNextState(
+    r,
+    parentState,
+    requested ?? needsUpdate,
+    pendingUpdate
+  )
 
   let next = nextRaw
   if (props._themeUpdate && nextRaw?.theme) {
@@ -344,7 +353,11 @@ const getSnapshotImpl = (r: SnapshotRef, pendingUpdate?: true | 'force'): ThemeS
 
   // The previous provider snapshot may still be visible through scope.current.
   // Publish a fresh object even when only its parent or layer changed.
-  if (!local || rerender || (!pendingUpdate && r.scope?.current === local)) {
+  if (
+    !local ||
+    (rerender && requested !== false) ||
+    (!pendingUpdate && r.scope?.current === local)
+  ) {
     local = { ...next }
     r.state = local
   } else if (next !== local) {

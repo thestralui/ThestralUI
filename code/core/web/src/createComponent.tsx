@@ -752,7 +752,9 @@ export function createComponent<
 
     if (!isProd && process.env.NODE_ENV === 'development' && time) time`theme-props`
 
-    const themeStateProps: UseThemeWithStateProps = {
+    const themeStateProps: UseThemeWithStateProps & {
+      _needsStyleUpdate?: () => boolean
+    } = {
       disable: disableTheme,
       shallow: props.themeShallow,
       debug: debugProp,
@@ -767,7 +769,7 @@ export function createComponent<
       // this ensures components with dark/light theme clauses re-render on
       // theme change even when using raw colors (not tokens), since
       // isListeningToTheme is set after useSplitStyles.
-      themeStateProps.needsUpdate =
+      themeStateProps._needsStyleUpdate =
         stateRef.current.themeNeedsUpdate ||
         (stateRef.current.themeNeedsUpdate = () => !!stateRef.current.isListeningToTheme)
     }
