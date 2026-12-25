@@ -1,4 +1,4 @@
-import type { ThestralUIElement, ViewProps } from '@thestralui/web'
+import type { FlatStyleValue, ThestralUIElement, ViewProps } from '@thestralui/web'
 import type {
   ImageResizeMode,
   ImageSourcePropType,
@@ -18,7 +18,7 @@ type ImageHandler<Key extends 'onLoad' | 'onError'> = {
   ): void
 }['handle']
 
-export type ImageProps = Omit<ViewProps, 'style' | 'onLoad' | 'onError'> & {
+export type ImageProps = Omit<ViewProps, 'style' | 'onLoad' | 'onError' | 'objectFit'> & {
   ref?: React.Ref<ThestralUIElement>
   onLoad?: ImageHandler<'onLoad'>
   onError?: ImageHandler<'onError'>
@@ -46,7 +46,7 @@ export type ImageProps = Omit<ViewProps, 'style' | 'onLoad' | 'onError'> & {
      * How the image should be resized to fit its container.
      * Maps to CSS object-fit on web and resizeMode on native.
      */
-    objectFit?: React.CSSProperties['objectFit']
+    objectFit?: FlatStyleValue<React.CSSProperties['objectFit']>
     /**
      * How the image should be positioned within its container.
      * Maps to CSS object-position on web.

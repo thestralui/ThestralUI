@@ -1,11 +1,11 @@
-import type { ThestralUIElement, ViewProps } from '@thestralui/web';
+import type { FlatStyleValue, ThestralUIElement, ViewProps } from '@thestralui/web';
 import type { ImageResizeMode, ImageSourcePropType, Image as RNImage, ImageAndroid as RNImageAndroid, ImageProps as RNImageProps } from '@thestralui/react-native-types';
 type RNImageType = typeof RNImage;
 type KeyofViewProps = keyof ViewProps;
 type ImageHandler<Key extends 'onLoad' | 'onError'> = {
     handle(event: Parameters<NonNullable<RNImageProps[Key]>>[0] | React.SyntheticEvent<HTMLImageElement>): void;
 }['handle'];
-export type ImageProps = Omit<ViewProps, 'style' | 'onLoad' | 'onError'> & {
+export type ImageProps = Omit<ViewProps, 'style' | 'onLoad' | 'onError' | 'objectFit'> & {
     ref?: React.Ref<ThestralUIElement>;
     onLoad?: ImageHandler<'onLoad'>;
     onError?: ImageHandler<'onError'>;
@@ -30,7 +30,7 @@ export type ImageProps = Omit<ViewProps, 'style' | 'onLoad' | 'onError'> & {
      * How the image should be resized to fit its container.
      * Maps to CSS object-fit on web and resizeMode on native.
      */
-    objectFit?: React.CSSProperties['objectFit'];
+    objectFit?: FlatStyleValue<React.CSSProperties['objectFit']>;
     /**
      * How the image should be positioned within its container.
      * Maps to CSS object-position on web.

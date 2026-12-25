@@ -1,4 +1,4 @@
-import { createStyledHOC, styled, View, Text } from '@thestralui/web'
+import { createStyledHOC, styled, stylePropsView, View, Text } from '@thestralui/web'
 import { isAndroid } from '@thestralui/constants'
 import { wrapChildrenInText } from '@thestralui/text'
 import type { ComponentType } from 'react'
@@ -6,6 +6,8 @@ import type { ImageResizeMode } from '@thestralui/react-native-types'
 import type { ImageProps, ImageStatics } from './types'
 import { resolveSourceSet } from './resolveSourceSet'
 import { fitImage, isNativeImage, IntrinsicImage } from './fitImage'
+
+const imageStyles = { ...stylePropsView, objectFit: true, objectPosition: true }
 
 type GetProps<T> = T extends ComponentType<infer P> ? P : never
 
@@ -107,7 +109,7 @@ export function createImage<C extends ComponentType<any>>(
 ): ImageAdapter<C> {
   const {
     Component,
-    mapObjectFitToResizeMode = defaultObjectFitMap,
+    mapObjectFitToResizeMode,
     resizeModePropName = 'resizeMode',
     objectPositionPropName,
     transformSource = defaultTransformSource,
@@ -143,6 +145,26 @@ export function createImage<C extends ComponentType<any>>(
       ...rest,
       source: transformSource({ src, source, width: frame.width, height: frame.height }),
       style: frame,
+    }
+    // Native style expansion lowers CSS fit to RN resizeMode. Convert back
+    // for adapters that take CSS values instead of a native resize mode.
+    const mode = frame.resizeMode
+    const fit =
+      frame.objectFit ??
+      (mode === 'stretch' ? 'fill' : mode === 'center' ? 'scale-down' : mode)
+    if (fit) {
+      finalProps[resizeModePropName] = mapObjectFitToResizeMode
+        ? mapObjectFitToResizeMode(fit)
+        : resizeModePropName === 'contentFit'
+          ? fit
+          : (mode ?? defaultObjectFitMap(fit))
+    }
+    if (objectPositionPropName && frame.objectPosition != null) {
+      finalProps[objectPositionPropName] = frame.objectPosition
+    }
+    if (process.env.THESTRALUI_TARGET === 'native') {
+      delete frame.resizeMode
+      delete frame.objectPosition
     }
     if (rest.srcSet) resolveSourceSet?.(Component, finalProps)
     fitImage?.(Component, finalProps)
@@ -191,7 +213,7 @@ export function createImage<C extends ComponentType<any>>(
   const StyledImage = styled(
     ImageHost,
     { displayName: 'Image' },
-    { inlineProps: inlinePropsSet }
+    { inlineProps: inlinePropsSet, validStyles: imageStyles }
   )
 
   const ImageComponent = createStyledHOC(StyledImage, (props: ImageProps, ref) => {
@@ -217,16 +239,6 @@ export function createImage<C extends ComponentType<any>>(
       ...(process.env.THESTRALUI_TARGET === 'web' &&
         fetchPriority != null && { fetchPriority }),
       style: [{ objectFit, objectPosition, tintColor }, style],
-    }
-
-    // Set resize mode / content fit
-    if (objectFit) {
-      finalProps[resizeModePropName] = mapObjectFitToResizeMode(objectFit)
-    }
-
-    // Add object position if supported (e.g. expo-image's contentPosition)
-    if (objectPositionPropName && objectPosition) {
-      finalProps[objectPositionPropName] = objectPosition
     }
 
     // Overlay the browser fields without copying or mutating the native
