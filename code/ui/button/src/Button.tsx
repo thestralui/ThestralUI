@@ -22,13 +22,11 @@ import { fitButtonTitle } from './fitButtonTitle'
 export const ButtonFrame = styled(View, {
   // role is the cross-platform one; render only lands on web
   role: 'button',
-  // Only the built-in host supplies the fallback type. A custom target can
-  // be a link or submit button, and owns both its type and accessible name.
+  // Keep the intrinsic tag available to animated drivers. This is a template
+  // for the built-in host. useButton supplies the label and children at render time.
   render:
     process.env.THESTRALUI_TARGET === 'web'
-      ? createElement(function ButtonHost(props: React.ComponentPropsWithRef<'button'>) {
-          return <button type="button" {...props} />
-        })
+      ? createElement('button', { type: 'button' })
       : undefined,
   tabIndex: 0,
   alignItems: 'center',

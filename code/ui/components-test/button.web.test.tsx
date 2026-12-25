@@ -2,6 +2,8 @@ import '@testing-library/jest-dom'
 import 'vitest-axe/extend-expect'
 
 import { Button } from 'thestralui'
+import { ButtonFrame } from '@thestralui/button'
+import { SelectTriggerFrame } from '@thestralui/select'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { View, ThestralUIProvider, createThestralUI, styled } from '@thestralui/core'
 import type { RenderResult } from '@testing-library/react'
@@ -74,6 +76,26 @@ describe('Button basic functionality', () => {
   it('should display button text', () => {
     const { getByText } = render(<ButtonTest>Click me</ButtonTest>)
     expect(getByText('Click me')).toBeTruthy()
+  })
+
+  it('keeps intrinsic button templates for animated drivers and names the mounted hosts', () => {
+    for (const Frame of [ButtonFrame, SelectTriggerFrame]) {
+      expect(Frame.staticConfig.defaultProps?.render).toMatchObject({
+        type: 'button',
+        props: { type: 'button' },
+      })
+    }
+    const page = render(
+      <ThestralUIProvider config={conf} defaultTheme="light">
+        <ButtonFrame aria-label="Add" />
+        <SelectTriggerFrame>Language</SelectTriggerFrame>
+      </ThestralUIProvider>
+    )
+    expect(page.getByRole('button', { name: 'Add' })).toHaveAttribute('type', 'button')
+    expect(page.getByRole('button', { name: 'Language' })).toHaveAttribute(
+      'type',
+      'button'
+    )
   })
 
   it('keeps the default type on the built-in host and respects custom render targets', () => {

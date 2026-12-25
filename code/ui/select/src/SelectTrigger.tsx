@@ -25,15 +25,11 @@ export const SelectTriggerFrame = styled(View, {
   displayName: TRIGGER_NAME,
   alignItems: 'center',
   flexDirection: 'row',
-  // Only the built-in host supplies the fallback type. A custom target can
-  // be a link or submit button, and owns both its type and accessible name.
+  // Keep the intrinsic tag available to animated drivers. This is a template
+  // for the built-in host. SelectTrigger supplies the label and children at render time.
   render:
     process.env.THESTRALUI_TARGET === 'web'
-      ? React.createElement(function TriggerHost(
-          props: React.ComponentPropsWithRef<'button'>
-        ) {
-          return <button type="button" {...props} />
-        })
+      ? React.createElement('button', { type: 'button' })
       : undefined,
 })
 
