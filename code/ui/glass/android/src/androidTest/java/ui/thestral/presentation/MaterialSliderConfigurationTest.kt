@@ -104,20 +104,21 @@ class MaterialSliderConfigurationTest {
   }
 
   @Test fun keyboardEntryAndRebindingSkipLockedEndpointsInBothDirections() = onMain { context ->
-    val range = MaterialMultiThumbSlider(context) { error("Focus must not edit a value") }
-    fun bind(vararg locked: Int) = range.bind(context.input("value" to "[20,50,80]",
-      "step" to 1.0, "disabledThumbs" to locked.toList()))
-    bind(0)
-    range.layoutSlider()
-    range.isFocusableInTouchMode = true
-    assertTrue(range.requestFocus(View.FOCUS_FORWARD))
-    assertEquals(1, range.focusedThumbIndex)
-    bind(0, 1)
-    assertEquals(2, range.focusedThumbIndex)
-    range.clearFocus()
-    bind(2)
-    assertTrue(range.requestFocus(View.FOCUS_BACKWARD))
-    assertEquals(1, range.focusedThumbIndex)
+    fun config(vararg locked: Int) = context.input("value" to "[20,50,80]",
+      "step" to 1.0, "disabledThumbs" to locked.toList())
+    fun enter(direction: Int, locked: Int) =
+      MaterialMultiThumbSlider(context) { error("Focus must not edit a value") }.apply {
+        bind(config(locked))
+        layoutSlider()
+        isFocusableInTouchMode = true
+        assertTrue(requestFocus(direction))
+      }
+    val forward = enter(View.FOCUS_FORWARD, 0)
+    assertEquals(1, forward.focusedThumbIndex)
+    forward.bind(config(0, 1))
+    assertEquals(2, forward.focusedThumbIndex)
+    val backward = enter(View.FOCUS_BACKWARD, 2)
+    assertEquals(1, backward.focusedThumbIndex)
   }
 
   @Test fun lockedHandlesRejectDragsKeysAndReaderEditsBeforeTheFirstSample() = onMain { context ->
@@ -134,7 +135,12 @@ class MaterialSliderConfigurationTest {
     touch(MotionEvent.ACTION_MOVE, 0.3f)
     assertEquals(listOf(20f, 50f, 80f), range.values)
     touch(MotionEvent.ACTION_UP, 0.3f)
+    // Material's virtual focus setter requests host focus too. Enter first
+    // so this reproduces a stale virtual focus without a second entry.
+    range.isFocusableInTouchMode = true
+    assertTrue(range.requestFocus(View.FOCUS_FORWARD))
     range.focusedThumbIndex = 0
+    assertEquals(0, range.focusedThumbIndex)
     fun key(code: Int) = range.onKeyDown(code, KeyEvent(KeyEvent.ACTION_DOWN, code))
     key(KeyEvent.KEYCODE_ENTER)
     key(KeyEvent.KEYCODE_DPAD_RIGHT)
