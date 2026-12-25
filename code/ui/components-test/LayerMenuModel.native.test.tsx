@@ -1,6 +1,7 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, styled, ThestralUIProvider } from '@thestralui/core'
 import { createNativeMenu } from '@thestralui/create-menu'
+import { ContextMenu } from '@thestralui/context-menu'
 import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
 import { Menu as DrawnMenu } from '@thestralui/menu'
 import { PortalProvider } from '@thestralui/portal'
@@ -193,3 +194,57 @@ test('uncontrolled iOS menus with visibility observers report each edge through 
   await act(async () => host().onMenuDismiss())
   expect(change.mock.calls).toEqual([[true], [false]])
 })
+
+test.each([
+  ['menu', DrawnMenu],
+  ['context menu', ContextMenu],
+] as const)(
+  'wrapped %s radio choices retain their group, labels and callbacks',
+  async (_name, Root) => {
+    const Host = vi.fn((_props: ExpoMenuViewProps) => null)
+    registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView: Host }))
+    const choose = vi.fn()
+    function Option({ value, title }: { value: string; title: string }) {
+      return (
+        <Root.RadioItem value={value} key={value}>
+          <Root.ItemTitle>{title}</Root.ItemTitle>
+        </Root.RadioItem>
+      )
+    }
+    function Choices() {
+      return (
+        <Root.RadioGroup value="a" onValueChange={choose}>
+          <Option value="a" title="First" />
+          <Option value="b" title="Second" />
+        </Root.RadioGroup>
+      )
+    }
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <Root native open>
+            <Root.Trigger>
+              <View />
+            </Root.Trigger>
+            <Root.Content>
+              <Choices />
+            </Root.Content>
+          </Root>
+        </ThestralUIProvider>
+      )
+    })
+    const menu = Host.mock.lastCall![0]
+    expect(menu.actions).toMatchObject([
+      {
+        subactions: [
+          { title: 'First', state: 'on' },
+          { title: 'Second', state: 'off' },
+        ],
+      },
+    ])
+    const [first, second] = menu.actions[0].subactions!
+    expect(first.id).not.toBe(second.id)
+    menu.onPressAction!({ nativeEvent: { event: second.id } })
+    expect(choose).toHaveBeenCalledExactlyOnceWith('b')
+  }
+)

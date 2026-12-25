@@ -501,6 +501,10 @@ const CONTENT_NAME = 'DialogContent'
 // interpolation.
 export const DialogContentFrame = styled(YStack, {
   displayName: CONTENT_NAME,
+  // A centered card can extend past both edges of the fixed overlay.
+  // Keep its actions reachable when the document itself cannot scroll.
+  maxHeight: 'web:100dvh',
+  overflowY: 'web:auto',
   zIndex: 2,
   position: 'relative',
   // Ensure content receives pointer events (fixes React 19 + display:contents inheritance)

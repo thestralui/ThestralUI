@@ -60,14 +60,18 @@ export declare function createContextMenu(): import("@thestralui/web").Combined<
         ref?: React.Ref<import("@thestralui/web").ThestralUIElement> | undefined;
     }, "ref"> & {
         scope?: string;
-    } & import("@thestralui/web").RefProp<import("@thestralui/react-native-types").ViewInstance | (HTMLElement & import("@thestralui/web").ThestralUIElementMethods)> & Partial<Omit<unknown, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioGroupProps>>>;
+    } & import("@thestralui/web").RefProp<import("@thestralui/react-native-types").ViewInstance | (HTMLElement & import("@thestralui/web").ThestralUIElementMethods)> & Partial<Omit<{
+        children: React.ReactNode;
+    }, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioGroupProps>>>;
     RadioItem: React.FC<Omit<Omit<import("@thestralui/web").ViewProps, "scope" | keyof import("@thestralui/create-menu").MenuRadioItemProps> & import("@thestralui/create-menu").MenuRadioItemProps & {
         scope?: string;
     } & {
         ref?: React.Ref<import("@thestralui/web").ThestralUIElement> | undefined;
     }, "ref"> & {
         scope?: string;
-    } & import("@thestralui/web").RefProp<import("@thestralui/web").ThestralUIElement> & Partial<Omit<any, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioItemProps>>>;
+    } & import("@thestralui/web").RefProp<import("@thestralui/web").ThestralUIElement> & Partial<Omit<{
+        children: React.ReactNode;
+    }, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioItemProps>>>;
     ItemIndicator: React.FC<Omit<Omit<import("@thestralui/web").ViewProps, "scope" | keyof import("@thestralui/create-menu").MenuItemIndicatorProps> & import("@thestralui/create-menu").MenuItemIndicatorProps & {
         scope?: string;
     }, "scope" | keyof import("@thestralui/create-menu").MenuItemIndicatorProps> & Omit<Omit<import("@thestralui/web").ViewProps, "scope" | keyof import("@thestralui/create-menu").MenuItemIndicatorProps> & import("@thestralui/create-menu").MenuItemIndicatorProps & {

@@ -446,7 +446,10 @@ export const createNativeMenu = (
 
       // Native adapters share a checkbox primitive, so emit a CheckboxItem whose
       // 'on'/'off' state is derived from the enclosing RadioGroup's value.
-      if (displayName.includes('RadioItem') && radioContext) {
+      if (displayName.includes('RadioItem')) {
+        // A standalone choice has no owner. Do not collect the same
+        // published marker again as an opaque command source.
+        if (!radioContext) return
         const {
           value: itemValue,
           children: rChildren,
@@ -629,11 +632,16 @@ export const createNativeMenu = (
   const Arrow: FC<NativeMenuArrowProps> = () => null
   Arrow.displayName = 'Arrow'
 
-  const RadioGroup: FC<{ children: React.ReactNode }> = ({ children }) => <>{children}</>
-  RadioGroup.displayName = `${MenuType}RadioGroup`
-
-  const RadioItem: FC<{ children: React.ReactNode }> = ({ children }) => <>{children}</>
-  RadioItem.displayName = `${MenuType}RadioItem`
+  // Publish the group itself when a custom component renders it. Flattening
+  // its children here would lose the selected value and change handler.
+  const RadioGroup = lazyAdapter<{ children: React.ReactNode }>(
+    'Group',
+    `${MenuType}RadioGroup`
+  )
+  const RadioItem = lazyAdapter<{ children: React.ReactNode }>(
+    'CheckboxItem',
+    `${MenuType}RadioItem`
+  )
 
   const CheckboxItem = lazyAdapter<NativeMenuCheckboxItemProps>('CheckboxItem')
 

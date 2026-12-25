@@ -537,19 +537,22 @@ export function createBaseMenu() {
   // its frozen exit child still carries each change to the destination.
   function MenuPortalHost({
     children,
-    modal,
-    close,
+    scope,
   }: {
     children: React.ReactNode
-    modal: boolean
-    close: () => void
+    scope: string
   }) {
     const presence = React.useContext(PresenceContext)
+    // Animate can keep a frozen child through exit. Read the live menu
+    // owners so the page is released as soon as the menu closes.
+    const root = useMenuRootContext(scope)
+    const menu = useMenuContext(scope)
+    const open = root.open && menu.open
     return (
       <PortalPrimitive
         stackZIndex
-        accessibilityViewIsModal={modal}
-        onRequestClose={close}
+        accessibilityViewIsModal={root.modal && open}
+        onRequestClose={open ? () => menu.onOpenChange(false) : undefined}
       >
         <PresenceContext.Provider value={presence}>{children}</PresenceContext.Provider>
       </PortalPrimitive>
@@ -590,10 +593,7 @@ export function createBaseMenu() {
 
     return (
       <Animate type="presence" present={isPresent}>
-        <MenuPortalHost
-          modal={!isWeb && rootContext.modal && menuContext.open}
-          close={() => menuContext.onOpenChange(false)}
-        >
+        <MenuPortalHost scope={scope}>
           <PortalProvider scope={scope} forceMount={forceMount}>
             <View zIndex={zIndex || 100} inset={0} position="absolute">
               {!!menuContext.open && !isWeb && (
@@ -654,13 +654,6 @@ export function createBaseMenu() {
     const context = useMenuContext(scope)
     const ref = React.useRef<MenuRootContentTypeElement>(null)
     const composedRefs = useComposedRefs(forwardedRef, ref)
-
-    // Hide everything from ARIA except the `MenuContent`
-    // React.useEffect(() => {
-    //   const content = ref.current
-    //   // FIXME: find a solution for native
-    //   if (content && isWeb) return hideOthers(content as HTMLElement)
-    // }, [])
 
     return (
       <MenuContentImpl

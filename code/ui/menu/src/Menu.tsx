@@ -81,12 +81,12 @@ export function createMenu() {
   const RadioGroup = withNativeMenu({
     ...COMMON_PARAMS,
     Component: NonNativeMenu.RadioGroup,
-    NativeComponent: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+    NativeComponent: NativeMenuRoot.RadioGroup,
   })
   const RadioItem = withNativeMenu({
     ...COMMON_PARAMS,
     Component: NonNativeMenu.RadioItem,
-    NativeComponent: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+    NativeComponent: NativeMenuRoot.RadioItem,
   })
   const ItemIndicator = withNativeMenu({
     ...COMMON_PARAMS,

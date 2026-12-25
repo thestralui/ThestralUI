@@ -199,6 +199,12 @@ export function createNonNativeContextMenu() {
           current: {
             getBoundingClientRect: () => {
               if (isWeb) {
+                // A programmatic open has no pointer coordinates. The trigger
+                // already reports viewport coordinates, including page scroll.
+                const trigger = context.triggerRef.current
+                if (!pointRef.current && trigger && 'getBoundingClientRect' in trigger) {
+                  return trigger.getBoundingClientRect()
+                }
                 // Subtract scroll offset because floating-ui adds it back for absolute positioning
                 const scrollX = window.scrollX || document.documentElement.scrollLeft
                 const scrollY = window.scrollY || document.documentElement.scrollTop
