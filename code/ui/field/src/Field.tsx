@@ -8,6 +8,7 @@ import {
   styled,
   Text,
   useIsomorphicLayoutEffect,
+  useEvent,
   useMessages,
   useConfiguration,
   View,
@@ -831,7 +832,11 @@ const FieldComponent = createStyledHOC(
 
         if (result instanceof Promise) {
           const pending = validationCommitterRef.current!.run(
-            result.then(makeValidityData)
+            result.then(makeValidityData, (reason: unknown) => {
+              const message =
+                reason instanceof Error ? reason.message : String(reason ?? '')
+              return makeValidityData([message])
+            })
           )
           // An edit, unmount or newer validation can supersede a pending submit.
           return Promise.resolve(pending).then((data) => validityDataRef.current === data)
@@ -1029,6 +1034,10 @@ const FieldComponent = createStyledHOC(
         : getRepresentativeControl()
     }, [formElementRef, getRepresentativeControl])
 
+    // Keep the position in Form's ordered registry when the validator changes.
+    const validateField = useEvent(() => {
+      if (!disabledRef.current) return validateValue(readField(), true)
+    })
     const formRegistration = React.useMemo<FormFieldRegistration>(
       () => ({
         get controlRef() {
@@ -1042,11 +1051,9 @@ const FieldComponent = createStyledHOC(
           return focusTarget()?.id ?? association.controlId
         },
         getValue: readField,
-        validate() {
-          if (!disabledRef.current) return validateValue(readField(), true)
-        },
+        validate: validateField,
       }),
-      [association.controlId, readField, focusTarget, validateValue]
+      [association.controlId, readField, focusTarget, validateField]
     )
 
     useIsomorphicLayoutEffect(() => {

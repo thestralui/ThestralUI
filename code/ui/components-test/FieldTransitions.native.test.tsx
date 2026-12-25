@@ -650,3 +650,41 @@ test('label activation focuses its local editor without a separate registry entr
   await act(async () => label.props.onPress({}))
   expect(focus).toHaveBeenCalledOnce()
 })
+
+test('changing a validator preserves first-invalid order', async () => {
+  const first = vi.fn(),
+    last = vi.fn()
+  const app = () => (
+    <Form>
+      <Field validate={() => 'Error'}>
+        <Editor id="first" focus={first} />
+      </Field>
+      <Field>
+        <Editor id="last" focus={last} required value="" />
+      </Field>
+    </Form>
+  )
+  await mount(app())
+  await mount(app())
+  await send()
+  expect(first).toHaveBeenCalledOnce()
+  expect(last).not.toHaveBeenCalled()
+})
+
+test('rejected field validators report the error and block submission', async () => {
+  await mount(
+    <Form onSubmit={submit}>
+      <Field
+        validate={async () => {
+          throw new Error('Service unavailable')
+        }}
+      >
+        <Editor />
+      </Field>
+    </Form>
+  )
+  await send()
+  expect(state().valid).toBe(false)
+  expect(state().error).toBe('Service unavailable')
+  expect(submit).not.toHaveBeenCalled()
+})
