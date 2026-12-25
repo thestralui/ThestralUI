@@ -59,6 +59,18 @@ test('disabled conditions tint the real action style', async () => {
   expect(style.opacity).toBe(0.4)
 })
 
+if (!android)
+  test('the glass group installs a responder for press activation', async () => {
+    const onPress = vi.fn()
+    scene = await loadGlass({ GlassView: 'GlassView' }, 'light', 'regular', (Glass) => (
+      <Glass.Group testID="target" onPress={onPress} />
+    ))
+    const group = scene.tree.root.find(
+      (n) => typeof n.type === 'string' && n.props.testID === 'target'
+    )
+    expect(group.props.onResponderRelease ?? group.props.onClick).toBeTypeOf('function')
+  })
+
 test('drawn string button children are placed in a text host', async () => {
   const { find } = await button({ children: 'Continue', filled: true }, true)
   expect(find('Text').some((n) => n.children.includes('Continue'))).toBe(true)

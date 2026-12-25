@@ -38,18 +38,14 @@ const LiquidFrame = materialFrame(
   true
 )
 
-const LiquidGroup = styled(
-  function NativeGlassGroup({ style, ...props }: any) {
-    return (
-      <GlassContainer
-        {...props}
-        style={nativeGlassLayout(StyleSheet.flatten(style) ?? {})}
-      />
-    )
-  },
-  { displayName: 'GlassGroup' },
-  { inlineProps: new Set(['spacing']) }
-)
+function NativeGlassGroup({ style, ...props }: any) {
+  return (
+    <GlassContainer
+      {...props}
+      style={nativeGlassLayout(StyleSheet.flatten(style) ?? {})}
+    />
+  )
+}
 
 function MaterialGroup(props: React.ComponentProps<typeof Group>) {
   const entry = resolveControl('GlassGroup')
@@ -62,13 +58,17 @@ const GlassGroup = createStyledHOC(Group, ({ spacing, ...rest }: GlassGroupProps
   isAndroid ? (
     <MaterialGroup {...rest} ref={ref as any} />
   ) : (
-    <LiquidGroup
+    <Group
       {...rest}
-      ref={ref}
-      spacing={
-        typeof spacing === 'string'
-          ? getTokenValue(spacing as Token, 'space')
-          : (spacing ?? 0)
+      ref={ref as any}
+      render={
+        <NativeGlassGroup
+          spacing={
+            typeof spacing === 'string'
+              ? getTokenValue(spacing as Token, 'space')
+              : (spacing ?? 0)
+          }
+        />
       }
     />
   )
