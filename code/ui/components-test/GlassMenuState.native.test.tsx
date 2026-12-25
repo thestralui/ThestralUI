@@ -82,6 +82,18 @@ async function presented() {
   }
 }
 
+if (!android)
+  test('the generated iPad anchor identifies its actual trigger', async () => {
+    scene = await loadSameStyle({}, 'light', 'regular', async () => {
+      const { GlassButton } = await import('@thestralui/glass/same-style')
+      return <GlassButton title="Open menu" menu={[action]} />
+    })
+    const trigger = scene.tree.root.find(
+      (n) => typeof n.type === 'string' && n.props['aria-haspopup'] === 'menu'
+    )
+    expect(trigger.props.testID).toBeTruthy()
+  })
+
 test('dismissed presentations cannot call even the current menu snapshot', async () => {
   const { onPress, events, event } = await presented()
   events.onMenuDismiss?.()

@@ -8,6 +8,7 @@ import type { GlassButtonProps } from './types'
 import { isGlassEnabled } from './material'
 
 type TriggerProps = {
+  testID?: string
   id?: string
   nativeID?: string
   'aria-haspopup': 'menu'
@@ -73,7 +74,10 @@ function MenuFallbackContent({
       {children({
         ...(isWeb
           ? { id: elementID ?? (button.testID ? undefined : localID) }
-          : { nativeID: elementID ?? (button.testID ? undefined : localID) }),
+          : {
+              nativeID: elementID ?? localID,
+              ...(!isAndroid && !button.testID && { testID: anchorID }),
+            }),
         'aria-haspopup': 'menu',
         'aria-expanded': isAndroid && !enabled ? undefined : open,
         ...(actions && {
