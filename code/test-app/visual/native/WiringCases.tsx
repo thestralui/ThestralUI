@@ -146,7 +146,7 @@ function Field({ name }: { name: WiringCase }) {
       return (
         <Dialog native open>
           <Dialog.Portal>
-            <Dialog.Content>
+            <Dialog.Content padding={0}>
               <Body />
             </Dialog.Content>
           </Dialog.Portal>

@@ -52,6 +52,7 @@ import { H2, Paragraph } from '@thestralui/text'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import { StackZIndexContext } from '@thestralui/z-index-stack'
 import * as React from 'react'
+import { dialogContentInset, dialogDetent, dialogTitleStyle } from './dialogPresentation'
 import { useDialogBack } from './useDialogBack'
 import { useNativeFocusReturn } from './useNativeFocusReturn'
 
@@ -578,10 +579,13 @@ const DialogContent = createStyledHOC(
       const { theme, ...frame } = props
       delete frame.forceUnmount
       for (const key of systemOwnedContentProps) delete frame[key]
+      const snapPoints = dialogDetent(frame.height)
+      if (snapPoints) delete frame.height
       return (
         <Theme name={theme}>
           <SystemPresentation
             kind="dialog"
+            snapPoints={snapPoints}
             open={!!context.open}
             onOpenChange={context.onOpenChange}
             dismissible={context.cancelable}
@@ -592,6 +596,7 @@ const DialogContent = createStyledHOC(
           >
             <YStack
               maxWidth="100%"
+              {...dialogContentInset}
               {...frame}
               ref={forwardedRef}
               id={context.contentId}
@@ -944,7 +949,14 @@ const DialogTitle = createStyledHOC(
     const { scope, ...titleProps } = props
     const context = useDialogContext(scope)
     useDialogLabel(context.setTitlePresent)
-    return <DialogTitleFrame id={context.titleId} {...titleProps} ref={forwardedRef} />
+    return (
+      <DialogTitleFrame
+        id={context.titleId}
+        {...(context.native && dialogTitleStyle)}
+        {...titleProps}
+        ref={forwardedRef}
+      />
+    )
   }
 )
 

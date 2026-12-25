@@ -180,7 +180,7 @@ function MountedPresentation({
           dismissOnOverlayPress={dismissOnOverlayPress}
           open={open && (!needsAnchor || anchorTag !== undefined)}
           revision={revision}
-          snapPoints={kind === 'dialog' ? [{ type: 'fit' }] : snapPoints}
+          snapPoints={snapPoints ?? (kind === 'dialog' ? [{ type: 'fit' }] : undefined)}
           position={Math.max(0, position)}
           fitHeight={fitHeight ?? measuredHeight}
           dismissible={dismissible}

@@ -146,6 +146,43 @@ test('native popovers inset their content inside rounded corners and allow full-
   }
 })
 
+test('native dialogs use platform titles and resolve iOS percentage heights against the sheet', async () => {
+  const scene = (height: '50%' | '75%' | 156, custom = false) => (
+    <Dialog native defaultOpen>
+      <Dialog.Content height={height} testID="panel">
+        <Dialog.Title testID="title" {...(custom && { fontSize: 21 })}>
+          Details
+        </Dialog.Title>
+      </Dialog.Content>
+    </Dialog>
+  )
+  const app = await mount(scene('50%'))
+  const style = (id: string) =>
+    Object.assign({}, ...[app.byId(id)[0].props.style].flat(Infinity))
+  expect(style('title')).toMatchObject({
+    fontSize: android ? 24 : 17,
+    fontWeight: 400,
+    ...(!android && { textAlign: 'center' }),
+  })
+  for (const value of [50, 75] as const) {
+    if (value === 75) await app.update(scene('75%'))
+    if (android)
+      expect(style('panel')).toMatchObject({
+        height: `${value}%`,
+        paddingTop: 24,
+        paddingLeft: 24,
+      })
+    else {
+      expect(app.hosts()[0].props.snapPoints).toEqual([{ type: 'percent', value }])
+      expect(style('panel').height).toBeUndefined()
+    }
+  }
+  await app.update(scene(156, true))
+  expect(style('title').fontSize).toBe(21)
+  expect(style('panel').height).toBe(156)
+  if (!android) expect(app.hosts()[0].props.snapPoints).toEqual([{ type: 'fit' }])
+})
+
 test('native non-modal requests warn and use the registered modal presentation', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
   onTestFinished(() => {
