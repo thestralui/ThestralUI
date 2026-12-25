@@ -49,3 +49,15 @@ test('Expo composes trigger and child touch handlers', async () => {
   expect(inner).toHaveBeenCalledOnce()
   expect(outer).toHaveBeenCalledOnce()
 })
+test('the Expo trigger receives its accessible name and hint', async () => {
+  const { Menu, render } = menu()
+  const { children } = await render(<Menu.Item key="a">A</Menu.Item>, {
+    'aria-label': 'Actions',
+    accessibilityHint: 'Edit this document',
+  })
+  if (!isValidElement(children)) throw Error('no trigger')
+  expect(children.props).toMatchObject({
+    'aria-label': 'Actions',
+    accessibilityHint: 'Edit this document',
+  })
+})

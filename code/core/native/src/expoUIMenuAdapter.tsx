@@ -334,6 +334,14 @@ export function createExpoUIMenuAdapter({
       const forwarded: Record<string, unknown> = {}
       if (React.isValidElement<MarkerProps>(child)) {
         for (const [key, value] of Object.entries(trigger.props)) {
+          if (
+            /^(aria-|accessibility)/.test(key) ||
+            key === 'accessible' ||
+            key === 'testID'
+          ) {
+            forwarded[key] = value
+            continue
+          }
           if (!/^on(Touch|Responder|Press)/.test(key) || typeof value !== 'function')
             continue
           const own = child.props[key]
