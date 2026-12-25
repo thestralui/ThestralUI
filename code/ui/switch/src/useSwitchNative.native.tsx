@@ -115,10 +115,11 @@ export function useSwitchNative(
     if (!id) return
     if (disabled || (renderNative && !switchRef.current)) return
 
-    return registerFocusable(id, {
+    const control = {
       activate: activateLabel,
       focus: () => switchRef.current?.focus?.(),
-    })
+    }
+    return registerFocusable(id, control)
   }, [id, disabled, renderNative, activateLabel])
 
   if (renderNative === 'android' || renderNative === 'ios') {

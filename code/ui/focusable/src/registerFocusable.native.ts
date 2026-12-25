@@ -35,7 +35,8 @@ export const focusFocusable = (id: string, select?: boolean) => {
   }
   // An omitted argument is a label activation. Explicit false always
   // focuses without toggling, including first-invalid form navigation.
-  if (select === undefined && input.activate) input.activate()
+  if (select === undefined && 'activate' in input && typeof input.activate === 'function')
+    input.activate()
   else if (select && input.focusAndSelect) input.focusAndSelect()
   else input.focus()
 }

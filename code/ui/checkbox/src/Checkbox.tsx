@@ -128,12 +128,13 @@ const CheckboxComponent = createStyledHOC(
       if (process.env.THESTRALUI_TARGET !== 'native' || !props.id || props.disabled)
         return
 
-      return registerFocusable(props.id, {
+      const control = {
         activate: () => {
           setChecked((value) => (isIndeterminate(value) ? true : !value))
         },
         focus: () => {},
-      })
+      }
+      return registerFocusable(props.id, control)
     }, [props.id, props.disabled, setChecked])
 
     const memoizedContext = useMemo(
