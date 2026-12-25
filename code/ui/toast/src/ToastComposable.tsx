@@ -918,7 +918,7 @@ export type ToastItemProps = GetProps<typeof ToastItemFrame> & {
 const ToastItemInner = createStyledHOC(
   ToastItemFrame,
   function ToastItem(props: ToastItemProps, ref) {
-    const { toast, index, children, ...rest } = props
+    const { toast, index, children, onLayout, onKeyDown, ...rest } = props
     const ctx = useToastContext('Toast.Item')
 
     const [mounted, setMounted] = React.useState(false)
@@ -1074,12 +1074,13 @@ const ToastItemInner = createStyledHOC(
     const { expanded, setToastHeight } = ctx
     const handleLayout = React.useCallback(
       (event: any) => {
+        onLayout?.(event)
         if (removed) return
         if ((!measureExpanded || !expanded) && index !== 0) return
         const { height } = event.nativeEvent.layout
         setToastHeight(toast.id, height)
       },
-      [toast.id, setToastHeight, index, expanded, measureExpanded, removed]
+      [toast.id, setToastHeight, index, expanded, measureExpanded, removed, onLayout]
     )
 
     // remove height on unmount
@@ -1120,6 +1121,13 @@ const ToastItemInner = createStyledHOC(
         data-removed={String(removed)}
         data-swipe-out={String(swipeOut)}
         data-visible={String(isVisible)}
+        {...(!isVisible &&
+          (isWeb
+            ? { inert: true, 'aria-hidden': true }
+            : {
+                accessibilityElementsHidden: true,
+                importantForAccessibility: 'no-hide-descendants' as const,
+              }))}
         data-front={String(isFront)}
         data-index={String(index)}
         data-type={toastType}
@@ -1172,10 +1180,13 @@ const ToastItemInner = createStyledHOC(
                 ? { 'aria-live': liveRegion }
                 : { accessibilityLiveRegion: liveRegion })}
               aria-atomic
-              tabIndex={0}
+              tabIndex={isVisible ? 0 : -1}
               onLayout={handleLayout}
+              onKeyDown={onKeyDown}
               {...(isWeb && {
-                onKeyDown: (event: React.KeyboardEvent) => {
+                onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
+                  onKeyDown?.(event)
+                  if (event.defaultPrevented) return
                   if (event.key === 'Escape' && dismissible) {
                     // move focus to the next toast before dismissing
                     const current = event.currentTarget as HTMLElement
