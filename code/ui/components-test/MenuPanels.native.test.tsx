@@ -1,3 +1,8 @@
+import { useState } from 'react'
+import { createBaseMenu } from '@thestralui/create-menu'
+vi.hoisted(() => {
+  vi.stubEnv('TEST_NATIVE_PLATFORM', 'ios')
+})
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
 import { Menu } from '@thestralui/menu'
@@ -357,4 +362,46 @@ test('each menu item has minimum native tap dimensions', async () => {
   )
   for (const key of ['minWidth', 'minHeight'])
     expect(style('one')[key]).toBeGreaterThanOrEqual(44)
+})
+
+test('changing modality preserves a mounted editor', async () => {
+  const init = vi.fn()
+  function Editor() {
+    useState(init)
+    return <View />
+  }
+  const panel = (modal: boolean) => (
+    <Menu native={false} modal={modal} open>
+      <Menu.Content>
+        <Editor />
+      </Menu.Content>
+    </Menu>
+  )
+  await mount(panel(true))
+  await mount(panel(false))
+  expect(init).toHaveBeenCalledOnce()
+})
+test('the modal backdrop offers a cancellable outside press and nonmodal menus do not block siblings', async () => {
+  const change = vi.fn(),
+    outside = vi.fn((e: { cancel(): void }) => e.cancel())
+  const { Menu: Base } = createBaseMenu()
+  const panel = (modal: boolean) => (
+    <Base modal={modal} open onOpenChange={change}>
+      <Base.Portal>
+        <Base.Content onPointerDownOutside={outside}>
+          <View />
+        </Base.Content>
+      </Base.Portal>
+    </Base>
+  )
+  await mount(panel(true))
+  const backdrop = () =>
+    tree!.root
+      .findAll((n) => n.props['aria-label'] === 'Dismiss menu' && n.props.onPress)
+      .at(-1)
+  await act(async () => backdrop()!.props.onPress({}))
+  expect(outside).toHaveBeenCalledOnce()
+  expect(change).not.toHaveBeenCalled()
+  await mount(panel(false))
+  expect(backdrop()).toBeUndefined()
 })

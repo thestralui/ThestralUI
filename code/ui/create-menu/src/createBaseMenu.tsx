@@ -26,6 +26,7 @@ import {
   type GetRef,
   type ViewProps,
   composeEventHandlers,
+  createChangeEventDetails,
   composeRefs,
   createStyledContext,
   isAndroid,
@@ -117,7 +118,11 @@ interface MenuAnchorProps extends PopperAnchorProps {}
  * MenuPortal
  * -----------------------------------------------------------------------------------------------*/
 
-type PortalContextValue = { forceMount?: boolean; portaled?: boolean }
+type PortalContextValue = {
+  forceMount?: boolean
+  portaled?: boolean
+  outside?: React.RefObject<(() => void) | null>
+}
 
 interface MenuPortalProps {
   children?: React.ReactNode
@@ -570,6 +575,7 @@ export function createBaseMenu() {
     const popperContext = PopperPrimitive.usePopperContext(scope)
     const menuSubContext = useMenuSubContext(scope)
     const themeName = useThemeName()
+    const outside = React.useRef<(() => void) | null>(null)
 
     const themedChildren = (
       <Theme forceClassName name={themeName}>
@@ -598,7 +604,12 @@ export function createBaseMenu() {
     return (
       <Animate type="presence" present={isPresent}>
         <MenuPortalHost scope={scope}>
-          <PortalProvider scope={scope} forceMount={forceMount} portaled>
+          <PortalProvider
+            scope={scope}
+            forceMount={forceMount}
+            portaled
+            outside={outside}
+          >
             <View
               zIndex={zIndex || 100}
               inset={0}
@@ -610,8 +621,13 @@ export function createBaseMenu() {
                     : ('none' as const),
               })}
             >
-              {!!menuContext.open && !isWeb && (
-                <MenuDismissLayer onDismiss={() => menuContext.onOpenChange(false)} />
+              {rootContext.modal && rootContext.open && menuContext.open && !isWeb && (
+                <MenuDismissLayer
+                  onDismiss={() => {
+                    if (outside.current) outside.current()
+                    else menuContext.onOpenChange(false)
+                  }}
+                />
               )}
               {content}
             </View>
@@ -650,11 +666,7 @@ export function createBaseMenu() {
       return (
         <Collection.Provider scope={scope}>
           <Collection.Slot scope={scope}>
-            {rootContext.modal ? (
-              <MenuRootContentModal {...contentProps} ref={forwardedRef} />
-            ) : (
-              <MenuRootContentNonModal {...contentProps} ref={forwardedRef} />
-            )}
+            <MenuRootContent {...contentProps} ref={forwardedRef} />
           </Collection.Slot>
         </Collection.Provider>
       )
@@ -663,12 +675,13 @@ export function createBaseMenu() {
 
   /* ---------------------------------------------------------------------------------------------- */
 
-  const MenuRootContentModal = createRefComponent<
+  const MenuRootContent = createRefComponent<
     MenuRootContentTypeElement,
     ScopedProps<MenuRootContentTypeProps>
   >((props, forwardedRef) => {
     const scope = props.scope || MENU_CONTEXT
     const context = useMenuContext(scope)
+    const { modal } = useMenuRootContext(scope)
     const ref = React.useRef<MenuRootContentTypeElement>(null)
     const composedRefs = useComposedRefs(forwardedRef, ref)
 
@@ -679,37 +692,20 @@ export function createBaseMenu() {
         ref={composedRefs}
         // we make sure we're not trapping once it's been closed
         // (closed !== unmounted when animating out)
-        trapFocus={context.open}
+        trapFocus={modal && context.open}
         // make sure to only disable pointer events when open
         // this avoids blocking interactions while animating out
-        disableOutsidePointerEvents={context.open}
+        disableOutsidePointerEvents={modal && context.open}
         disableOutsideScroll={false}
         // When focus is trapped, a `focusout` event may still happen.
         // We make sure we don't trigger our `onDismiss` in such case.
         onFocusOutside={composeEventHandlers(
           props.onFocusOutside,
-          (event) => event.cancel(),
+          (event) => {
+            if (modal) event.cancel()
+          },
           { checkDefaultPrevented: false }
         )}
-        onDismiss={() => context.onOpenChange(false)}
-      />
-    )
-  })
-
-  const MenuRootContentNonModal = createRefComponent<
-    MenuRootContentTypeElement,
-    ScopedProps<MenuRootContentTypeProps>
-  >((props, forwardedRef) => {
-    const scope = props.scope || MENU_CONTEXT
-    const context = useMenuContext(scope)
-    return (
-      <MenuContentImpl
-        {...props}
-        scope={scope}
-        ref={forwardedRef}
-        trapFocus={false}
-        disableOutsidePointerEvents={false}
-        disableOutsideScroll={false}
         onDismiss={() => context.onOpenChange(false)}
       />
     )
@@ -737,6 +733,24 @@ export function createBaseMenu() {
       ...contentProps
     } = props
 
+    const { outside } = usePortalContext(scope)
+    React.useLayoutEffect(() => {
+      if (isWeb || !outside) return
+      const dispatch = () => {
+        const details = createChangeEventDetails<
+          'outside-press',
+          PointerEvent,
+          { interaction: 'pointer' }
+        >('outside-press', undefined, undefined, { interaction: 'pointer' })
+        onPointerDownOutside?.(details)
+        onInteractOutside?.(details)
+        if (!details.isCanceled) onDismiss?.(details)
+      }
+      outside.current = dispatch
+      return () => {
+        if (outside.current === dispatch) outside.current = null
+      }
+    }, [outside, onPointerDownOutside, onInteractOutside, onDismiss])
     const context = useMenuContext(scope)
     const rootContext = useMenuRootContext(scope)
     const popperContext = PopperPrimitive.usePopperContext(scope)
