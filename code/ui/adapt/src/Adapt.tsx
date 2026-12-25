@@ -479,8 +479,7 @@ export const Adapt = withStaticProperties(
     let output: React.ReactNode
 
     if (isRenderCallback) {
-      const Component = context?.Contents
-      output = children(Component ? <Component scope={context.scopeName} /> : null, {
+      output = children(<AdaptContents scope={context.scopeName} />, {
         active: enabled,
         ...adaptTarget(context),
       })
