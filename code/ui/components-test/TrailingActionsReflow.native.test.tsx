@@ -265,6 +265,24 @@ test('custom Select shows the whole selected value and option and preserves expl
   }
 })
 
+test('a narrow button makes room for enlarged Arabic clusters and restores its inset', async () => {
+  const title = 'احفظ التغييرات التي أجريتها على إعدادات الإشعارات لجميع أعضاء الفريق'
+  const setScale = await mount(
+    <Button testID="arabic" width={80}>
+      {title}
+    </Button>
+  )
+  for (const scale of [1, 2, 1]) {
+    await setScale(scale)
+    const frame = style(host('arabic'))
+    const inset = scale === 2 ? 8 : 16
+    expect(frame.paddingStart ?? frame.paddingLeft).toBe(inset)
+    expect(frame.paddingEnd ?? frame.paddingRight).toBe(inset)
+    expect(frame.width).toBe(80)
+    expect(label(title).props.numberOfLines).toBeUndefined()
+  }
+})
+
 test('horizontal tabs can wrap at every text size while vertical tabs and caller dimensions stay intact', async () => {
   const setScale = await mount(
     <>
