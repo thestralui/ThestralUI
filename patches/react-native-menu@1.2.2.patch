@@ -1,7 +1,28 @@
 diff --git a/android/src/main/java/com/reactnativemenu/MenuView.kt b/android/src/main/java/com/reactnativemenu/MenuView.kt
 --- a/android/src/main/java/com/reactnativemenu/MenuView.kt
 +++ b/android/src/main/java/com/reactnativemenu/MenuView.kt
-@@ -224,7 +224,7 @@
+@@ -47,11 +47,13 @@
+     prepareMenu()
+   }
+-
+-  override fun setHitSlopRect(rect: Rect?) {
+-    super.setHitSlopRect(rect)
+-    mHitSlopRect = rect
+-    updateTouchDelegate()
+-  }
+-
++
++  override var hitSlopRect: Rect?
++    get() = super.hitSlopRect
++    set(value) {
++      super.hitSlopRect = value
++      mHitSlopRect = value
++      updateTouchDelegate()
++    }
++
+   override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+     return true
+@@ -224,7 +226,7 @@
        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
          mPopupMenu.gravity = when (mIsAnchoredToRight) {
            true -> Gravity.RIGHT
@@ -10,3 +31,27 @@ diff --git a/android/src/main/java/com/reactnativemenu/MenuView.kt b/android/src
          }
        }
        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+diff --git a/android/src/main/java/com/reactnativemenu/MenuViewManagerBase.kt b/android/src/main/java/com/reactnativemenu/MenuViewManagerBase.kt
+--- a/android/src/main/java/com/reactnativemenu/MenuViewManagerBase.kt
++++ b/android/src/main/java/com/reactnativemenu/MenuViewManagerBase.kt
+@@ -122,11 +122,10 @@
+   @ReactProp(name = "hitSlop")
+   fun setHitSlop(view: ReactViewGroup, @Nullable hitSlop: ReadableMap?) {
+     if (hitSlop == null) {
+-      // We should keep using setters as `Val cannot be reassigned`
+-      view.setHitSlopRect(null)
++      view.hitSlopRect = null
+     } else {
+-      view.setHitSlopRect(
++      view.hitSlopRect =
+               Rect(
+                       if (hitSlop.hasKey("left"))
+                               PixelUtil.toPixelFromDIP(hitSlop.getDouble("left")).toInt()
+                       else 0,
+@@ -140,6 +139,5 @@
+                               PixelUtil.toPixelFromDIP(hitSlop.getDouble("bottom")).toInt()
+                       else 0
+               )
+-      )
+     }
+   }
