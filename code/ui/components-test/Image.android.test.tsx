@@ -70,10 +70,14 @@ test('Android passes srcSet dimensions to the loader and resolves relative frame
       )
     })
     const [sized, relative, inline] = renderer.root.findAllByType(Host)
-    expect(sized.props).toMatchObject({ width: 120, height: 60, srcSet: pair })
+    expect(sized.props.srcSet).toBeUndefined()
+    expect(sized.props.source).toEqual([
+      { uri: 'asset:/matrix.png', scale: 1, width: 120, height: 60 },
+      { uri: 'asset:/matrix2.png', scale: 2, width: 120, height: 60 },
+    ])
     expect(relative.props.srcSet).toBeUndefined()
-    expect(relative.props.src).toBe('asset:/matrix2.png')
-    expect(inline.props.src).toBe(data)
+    expect(relative.props.source).toEqual({ uri: 'asset:/matrix2.png', scale: 2 })
+    expect(inline.props.source).toEqual([{ uri: data, scale: 1, width: 120, height: 60 }])
   } finally {
     await act(async () => renderer?.unmount())
   }

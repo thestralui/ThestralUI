@@ -2,6 +2,7 @@ import { createStyledHOC, getTokenValue, styled } from '@thestralui/web'
 import type { ComponentType } from 'react'
 import type { ImageResizeMode } from '@thestralui/react-native-types'
 import type { ImageProps, ImageType } from './types'
+import { resolveSourceSet } from './resolveSourceSet'
 
 type GetProps<T> = T extends ComponentType<infer P> ? P : never
 
@@ -208,6 +209,8 @@ export function createImage<C extends ComponentType<any>>(
           ...(objectPosition !== undefined && { objectPosition }),
         },
       }
+
+      if (finalProps.srcSet) resolveSourceSet?.(Component, finalProps)
 
       // Set resize mode / content fit
       if (objectFit) {
