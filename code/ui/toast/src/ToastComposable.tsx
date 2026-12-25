@@ -557,20 +557,22 @@ const ToastViewport = createStyledHOC(
             marginBottom: edgeOffset('bottom'),
           }
 
-    const sideProps = isWeb
-      ? xPosition === 'left'
-        ? { left: 'safe' as const, marginLeft }
-        : xPosition === 'right'
-          ? { right: 'safe' as const, marginRight }
-          : null
-      : // native: always set both left + right so viewport fills screen
-        // (no fixed width on native — left/right offsets define the width)
-        {
-          left: 'safe' as const,
-          marginLeft,
-          right: 'safe' as const,
-          marginRight,
-        }
+    const sideProps =
+      isWeb || rest.width != null
+        ? xPosition === 'left'
+          ? { left: 'safe' as const, marginLeft }
+          : xPosition === 'right'
+            ? { right: 'safe' as const, marginRight }
+            : isWeb
+              ? null
+              : { alignSelf: 'center' as const }
+        : // Without an explicit width the native viewport fills both safe edges.
+          {
+            left: 'safe' as const,
+            marginLeft,
+            right: 'safe' as const,
+            marginRight,
+          }
 
     // web center keeps its 50% + translate centering (margins would uncenter it)
     const centerStyle =
