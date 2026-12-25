@@ -258,30 +258,30 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, WebScrollViewProps>
       }
     }, [tracksScroll])
 
-    const scrollTo = (options?: { x?: number; y?: number; animated?: boolean }) => {
-      const node = scrollNodeRef.current
-      if (node == null) return
-      const { x = 0, y = 0, animated = true } = options || {}
-      if (typeof node.scroll === 'function') {
-        node.scroll({ top: y, left: x, behavior: animated ? 'smooth' : 'auto' })
-      } else {
-        node.scrollLeft = x
-        node.scrollTop = y
-      }
-    }
-
-    const scrollToEnd = (options?: { animated?: boolean }) => {
-      const node = scrollNodeRef.current
-      if (node == null) return
-      const animated = (options && options.animated) !== false
-      const rtl = horizontal && getComputedStyle(node).direction === 'rtl'
-      const x = horizontal ? node.scrollWidth * (rtl ? -1 : 1) : 0
-      const y = horizontal ? 0 : node.scrollHeight
-      scrollTo({ x, y, animated })
-    }
-
     const setScrollNodeRef = React.useCallback(
       (node: any) => {
+        const scrollTo = (options?: { x?: number; y?: number; animated?: boolean }) => {
+          const node = scrollNodeRef.current
+          if (node == null) return
+          const { x = 0, y = 0, animated = true } = options || {}
+          if (typeof node.scroll === 'function') {
+            node.scroll({ top: y, left: x, behavior: animated ? 'smooth' : 'auto' })
+          } else {
+            node.scrollLeft = x
+            node.scrollTop = y
+          }
+        }
+
+        const scrollToEnd = (options?: { animated?: boolean }) => {
+          const node = scrollNodeRef.current
+          if (node == null) return
+          const animated = (options && options.animated) !== false
+          const rtl = horizontal && getComputedStyle(node).direction === 'rtl'
+          const x = horizontal ? node.scrollWidth * (rtl ? -1 : 1) : 0
+          const y = horizontal ? 0 : node.scrollHeight
+          scrollTo({ x, y, animated })
+        }
+
         scrollNodeRef.current = node
         if (node != null) {
           node.getScrollResponder = () => node

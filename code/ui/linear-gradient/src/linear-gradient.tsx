@@ -40,12 +40,18 @@ export function LinearGradient({
   initialHeight,
   ...props
 }: LinearGradientProps) {
-  const normalizedStart = start
-    ? Array.isArray(start)
-      ? start
-      : [start.x, start.y]
-    : [0.5, 0]
-  const normalizedEnd = end ? (Array.isArray(end) ? end : [end.x, end.y]) : [0.5, 1]
+  const startX = Array.isArray(start) ? start[0] : start?.x
+  const startY = Array.isArray(start) ? start[1] : start?.y
+  const endX = Array.isArray(end) ? end[0] : end?.x
+  const endY = Array.isArray(end) ? end[1] : end?.y
+  const normalizedStart = React.useMemo<NativeLinearGradientPoint>(
+    () => [startX ?? 0.5, startY ?? 0],
+    [startX, startY]
+  )
+  const normalizedEnd = React.useMemo<NativeLinearGradientPoint>(
+    () => [endX ?? 0.5, endY ?? 1],
+    [endX, endY]
+  )
 
   // Keep measuring even during an axis-aligned phase. A later diagonal
   // can reuse the same host without receiving another layout event.
@@ -57,8 +63,8 @@ export function LinearGradient({
     return getLinearGradientBackgroundImage(
       colors,
       locations,
-      normalizedStart as NativeLinearGradientPoint,
-      normalizedEnd as NativeLinearGradientPoint,
+      normalizedStart,
+      normalizedEnd,
       width,
       height
     )
