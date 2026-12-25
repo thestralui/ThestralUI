@@ -2951,6 +2951,7 @@
         "@thestralui/native": "workspace:*",
         "@thestralui/stacks": "workspace:*",
         "@thestralui/use-controllable-state": "workspace:*",
+        "@thestralui/use-direction": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",

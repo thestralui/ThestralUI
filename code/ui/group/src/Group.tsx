@@ -10,9 +10,11 @@ import type { Scope } from '@thestralui/create-context'
 import { createContextScope } from '@thestralui/create-context'
 import { withStaticProperties } from '@thestralui/helpers'
 import { YStack } from '@thestralui/stacks'
+import { useDirection } from '@thestralui/use-direction'
 import React from 'react'
 import { controlGroupActions } from './controlGroup'
 import { buttonGroupGap } from './buttonGroupGap'
+import { mirrorGroupEdges } from './mirrorGroupEdges'
 import { useIndex, useIndexedChildren } from './useIndexedChildren'
 
 interface GroupContextValue {
@@ -23,6 +25,7 @@ interface GroupContextValue {
   reportLine?: (index: number, line: number) => void
   vertical: boolean
   reversed: boolean
+  mirror: boolean
   disabled?: boolean
 }
 
@@ -79,6 +82,11 @@ function createGroup(verticalDefault: boolean) {
         ...restProps
       } = props
 
+      const localDirection = props.direction ?? ('dir' in props ? props.dir : undefined)
+      const inlineDirection = useDirection(
+        localDirection === 'ltr' || localDirection === 'rtl' ? localDirection : undefined,
+        null
+      )
       const direction =
         props.flexDirection ?? (orientation === 'vertical' ? 'column' : 'row')
       const vertical = direction === 'column' || direction === 'column-reverse'
@@ -126,11 +134,13 @@ function createGroup(verticalDefault: boolean) {
           separated={separated}
           vertical={vertical}
           reversed={reversed}
+          mirror={mirrorGroupEdges(inlineDirection)}
           disabled={disabled}
           scope={__scopeGroup}
         >
           <GroupFrame
             ref={ref}
+            direction={inlineDirection}
             flexDirection={vertical ? 'column' : 'row'}
             flexWrap={vertical ? undefined : 'wrap'}
             gap={materialGap}
@@ -194,9 +204,7 @@ function GroupItem(
       index === (placed ? row.at(-1) : treeIndex.maxIndexPath[context.depth]))
 
   // zero out border radius on connecting sides
-  const radiusStyles = context.separated
-    ? {}
-    : getZeroedRadius(isFirst, isLast, context.vertical, context.reversed)
+  const radiusStyles = context.separated ? {} : getZeroedRadius(isFirst, isLast, context)
 
   // start with forwarded props (from parent Slot via asChild)
   // then merge in group-specific props (radius styles, disabled)
@@ -255,9 +263,7 @@ export const useGroupItem = (
     (!forcePlacement &&
       treeIndex.indexPath[context.depth] === treeIndex.maxIndexPath[context.depth])
 
-  const radiusStyles = context.separated
-    ? {}
-    : getZeroedRadius(isFirst, isLast, context.vertical, context.reversed)
+  const radiusStyles = context.separated ? {} : getZeroedRadius(isFirst, isLast, context)
 
   return {
     disabled: childrenProps.disabled ?? context.disabled,
@@ -279,8 +285,7 @@ export const XGroup = createGroup(false)
 function getZeroedRadius(
   first: boolean,
   last: boolean,
-  vertical: boolean,
-  reversed: boolean
+  { vertical, reversed, mirror }: GroupContextValue
 ) {
   const isFirst = reversed ? last : first
   const isLast = reversed ? first : last
@@ -291,6 +296,14 @@ function getZeroedRadius(
         ? null
         : { borderTopLeftRadius: 0, borderTopRightRadius: 0, borderTopWidth: 0 }),
       ...(isLast ? null : { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }),
+    }
+  }
+  if (mirror) {
+    return {
+      ...(isFirst
+        ? null
+        : { borderTopRightRadius: 0, borderBottomRightRadius: 0, borderRightWidth: 0 }),
+      ...(isLast ? null : { borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }),
     }
   }
   // horizontal: zero right radius of non-last items, zero left radius of non-first items

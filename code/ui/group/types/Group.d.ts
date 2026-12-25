@@ -30,6 +30,13 @@ export declare const useGroupItem: (childrenProps: {
     borderBottomRightRadius?: number | undefined;
 } | {
     disabled: boolean | undefined;
+    borderTopRightRadius?: number | undefined;
+    borderBottomRightRadius?: number | undefined;
+    borderRightWidth?: number | undefined;
+    borderTopLeftRadius?: number | undefined;
+    borderBottomLeftRadius?: number | undefined;
+} | {
+    disabled: boolean | undefined;
     borderTopLeftRadius?: number | undefined;
     borderBottomLeftRadius?: number | undefined;
     borderLeftWidth?: number | undefined;
