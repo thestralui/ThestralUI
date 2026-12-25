@@ -28,3 +28,22 @@ func inputHardwareKey(_ input: String, modifiers: UIKeyModifierFlags) -> [String
           "ctrlKey": modifiers.contains(.control), "altKey": modifiers.contains(.alternate),
           "metaKey": modifiers.contains(.command)]
 }
+
+// UIKit omits a modifier-only press from charactersIgnoringModifiers.
+// Preserve printable input after the layout and Shift have been applied.
+@MainActor func inputKeyCharacters(_ key: UIKey) -> String {
+  switch key.keyCode {
+  case .keyboardLeftShift, .keyboardRightShift: return "Shift"
+  case .keyboardLeftControl, .keyboardRightControl: return "Control"
+  case .keyboardLeftAlt, .keyboardRightAlt: return "Alt"
+  case .keyboardLeftGUI, .keyboardRightGUI: return "Meta"
+  case .keyboardCapsLock: return "CapsLock"
+  case .keyboardDeleteForward: return "Delete"
+  case .keyboardPageUp: return "PageUp"
+  case .keyboardPageDown: return "PageDown"
+  default:
+    let text = key.characters
+    if !text.isEmpty, text.rangeOfCharacter(from: .controlCharacters) == nil { return text }
+    return key.charactersIgnoringModifiers.isEmpty ? "Unidentified" : key.charactersIgnoringModifiers
+  }
+}

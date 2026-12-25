@@ -154,7 +154,7 @@ private final class ChoiceCell: UICollectionViewListCell {
   override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
     // Observe before UICollectionView consumes navigation and activation.
     for press in presses {
-      if let key = press.key { keyDown?(key.charactersIgnoringModifiers, key.modifierFlags) }
+      if let key = press.key { keyDown?(inputKeyCharacters(key), key.modifierFlags) }
     }
     super.pressesBegan(presses, with: event)
   }
