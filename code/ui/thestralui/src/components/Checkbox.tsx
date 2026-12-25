@@ -1,3 +1,4 @@
+import { cloneElement, isValidElement, type ReactNode } from 'react'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { Checkbox as CheckboxBehavior, CheckboxStyledContext } from '@thestralui/checkbox'
@@ -25,9 +26,35 @@ const getCheckboxSize = styled.dynamic<CheckboxSize>((val, env) => {
   }
 })
 
+// Only the standard, single-glyph indicator inherits a size. Preserve
+// explicit icon sizes and arbitrary custom indicator content.
+function sizeIndicator(children: ReactNode, width: unknown) {
+  if (
+    typeof width !== 'number' ||
+    !isValidElement<{ children?: ReactNode }>(children) ||
+    children.type !== CheckboxIndicator
+  )
+    return children
+  const icon = children.props.children
+  if (
+    !isValidElement<{ size?: number }>(icon) ||
+    typeof icon.type === 'string' ||
+    icon.props.size != null
+  )
+    return children
+  return cloneElement(
+    children,
+    undefined,
+    cloneElement(icon, { size: Math.max(1, Math.floor(width * 0.75)) })
+  )
+}
+
 const CheckboxControl = nativeControlTarget.host
   ? createStyledHOC(CheckboxBehavior, function CheckboxControl(props, ref) {
       const context = CheckboxStyledContext.useStyledContext()
+      const frame: GetProps<typeof CheckboxBehavior> = props
+      const layers: unknown[] = [frame.style]
+      const width = frame.width ?? Object.assign({}, ...layers.flat(Infinity)).width
       // Keep the behavior mounted when the native mode or indicator changes.
       return (
         <CheckboxStyledContext.Provider {...context} Indicator={ControlSymbol}>
@@ -35,6 +62,7 @@ const CheckboxControl = nativeControlTarget.host
             backgroundColor="background press:background-press disabled:background/45"
             {...(!props.asChild && nativeControlTarget.host)}
             {...props}
+            children={sizeIndicator(frame.children, width)}
             ref={ref}
           />
         </CheckboxStyledContext.Provider>
