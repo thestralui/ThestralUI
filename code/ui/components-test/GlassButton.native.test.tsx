@@ -299,6 +299,8 @@ test('a native Button uses UIKit height inside its touch target unless sized exp
     'regular',
     async () => {
       const { Button } = await import('thestralui/button')
+      const { GlassButton } = await import('@thestralui/glass/action')
+      const menu = [{ id: 'save', title: 'Save', onPress: vi.fn() }]
       return (
         <>
           <Button native width="100%">
@@ -310,15 +312,19 @@ test('a native Button uses UIKit height inside its touch target unless sized exp
           <Button native circular>
             Go
           </Button>
+          <GlassButton title="Actions" menu={menu} />
+          <GlassButton title="Tools" menu={menu} height={48} />
         </>
       )
     }
   )
   try {
-    const [natural, sized, circular] = find('GlassButtonView')
+    const [natural, sized, circular, actions, tools] = find('GlassButtonView')
     expect(natural.props.usesIntrinsicHeight).toBe(true)
     expect(sized.props.usesIntrinsicHeight).toBe(false)
     expect(circular.props.usesIntrinsicHeight).toBe(false)
+    expect(actions.props.usesIntrinsicHeight).toBe(true)
+    expect(tools.props.usesIntrinsicHeight).toBe(false)
     for (const height of [34, 62]) {
       await act(async () => {
         for (const button of [natural, sized]) {

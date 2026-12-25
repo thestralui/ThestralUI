@@ -14,6 +14,18 @@ let liquidGlassActive: Bool = {
 }()
 
 extension UIView {
+  // Auto Layout places an intrinsic control on the display's pixel grid. A
+  // manually centered face can otherwise fall halfway between two pixels
+  // when its size and the surrounding touch target have different parity.
+  func centeredControlFrame(_ size: CGSize) -> CGRect {
+    let scale = traitCollection.displayScale
+    func align(_ point: CGFloat) -> CGFloat {
+      scale > 0 ? (point * scale).rounded() / scale : point
+    }
+    return CGRect(origin: CGPoint(x: align(bounds.midX - size.width / 2),
+                                  y: align(bounds.midY - size.height / 2)), size: size)
+  }
+
   // A navigation bar can clamp its own trait to Large. A text role follows the window
   // supplying the app's RN text, including a scene-specific Dynamic Type preference.
   func controlTypographyTraits(category: UIContentSizeCategory? = nil) -> UITraitCollection {

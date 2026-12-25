@@ -358,6 +358,15 @@ struct SystemInputTests {
     host.apply(["kind":"progress", "value":0.75])
     precondition((host.widget as? UIProgressView)?.progress == 0.75)
     host.bounds = CGRect(x: 0, y: 0, width: 44, height: 44)
+    let referenceHost = UIView(frame: host.frame)
+    let referenceCheck = UIButton(type: .system)
+    window.addSubview(referenceHost)
+    referenceHost.addSubview(referenceCheck)
+    referenceCheck.translatesAutoresizingMaskIntoConstraints = false
+    NSLayoutConstraint.activate([
+      referenceCheck.centerXAnchor.constraint(equalTo: referenceHost.centerXAnchor),
+      referenceCheck.centerYAnchor.constraint(equalTo: referenceHost.centerYAnchor),
+    ])
     for (value, symbol) in [("mixed", "minus.square"), ("false", "square"), ("true", "checkmark.square.fill")] {
       host.apply(["kind":"checkbox", "value":value, "label":"Mark"])
       let checkbox = host.widget as! UIButton
@@ -366,7 +375,10 @@ struct SystemInputTests {
       precondition(checkbox.image(for: .normal) == UIImage(systemName: symbol))
       precondition(checkbox.accessibilityLabel == "Mark" && checkbox.accessibilityValue == value)
       precondition(checkbox.bounds.size == checkbox.sizeThatFits(host.bounds.size))
-      precondition(checkbox.center == CGPoint(x: 22, y: 22))
+      referenceCheck.setImage(UIImage(systemName: symbol), for: .normal)
+      referenceCheck.isSelected = value == "true"
+      referenceHost.layoutIfNeeded()
+      precondition(checkbox.frame == referenceCheck.frame, "Checkbox \(checkbox.frame) differs from UIKit \(referenceCheck.frame)")
       precondition(host.hitTest(CGPoint(x: 1, y: 1), with: nil) === checkbox)
       precondition(host.hitTest(CGPoint(x: -1, y: 1), with: nil) == nil)
       for target in checkbox.allTargets {
@@ -376,6 +388,7 @@ struct SystemInputTests {
       }
       precondition(event() as? Bool == (value != "true"))
     }
+    referenceHost.removeFromSuperview()
     host.apply(["kind":"checkbox", "value":"true", "disabled":true])
     precondition(host.hitTest(CGPoint(x: 1, y: 1), with: nil) !== host.widget)
     let limited: [[String: Any]] = [["label":"One","value":"one"], ["label":"Two","value":"two","disabled":true]]

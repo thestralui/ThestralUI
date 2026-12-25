@@ -860,8 +860,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     case let button as UIButton where kind == "checkbox":
       // Stretching the system button also stretches its selected background.
       // Reserve the full tap target in the host and center the native image.
-      button.frame = CGRect(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2,
-                            width: size.width, height: size.height)
+      button.frame = centeredControlFrame(size)
       size.width = max(size.width, PlatformLayout.minimumHitTarget)
       size.height = max(size.height, PlatformLayout.minimumHitTarget)
     case let button as UIButton:

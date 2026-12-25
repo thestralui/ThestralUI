@@ -78,6 +78,18 @@ struct GlassButtonLayoutTests {
     let bookmark = GlassControlButton(type: .system)
     let host = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 44))
     window.addSubview(host)
+    let stock = UIButton(configuration: .filled())
+    stock.setTitle("Continue", for: .normal)
+    host.addSubview(stock)
+    stock.translatesAutoresizingMaskIntoConstraints = false
+    NSLayoutConstraint.activate([
+      stock.centerXAnchor.constraint(equalTo: host.centerXAnchor),
+      stock.centerYAnchor.constraint(equalTo: host.centerYAnchor),
+    ])
+    host.layoutIfNeeded()
+    let centered = host.centeredControlFrame(stock.intrinsicContentSize)
+    precondition(centered == stock.frame, "Centered button \(centered) differs from UIKit \(stock.frame)")
+    stock.removeFromSuperview()
     host.addSubview(bookmark)
     for symbol in ["bookmark", "chevron.right", "phone", "arrow.triangle.turn.up.right.diamond"] {
       var compact = UIButton.Configuration.prominentGlass()

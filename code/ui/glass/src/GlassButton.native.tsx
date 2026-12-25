@@ -105,10 +105,10 @@ const SystemButton = styled(
         {...(menu?.length ? nativeMenu : {})}
         accessible={false}
         measureInitialSize={measureInitialSize}
-        // A native Button can have a smaller face than its minimum touch area.
-        // Keep explicit heights and circular buttons under the caller's control.
+        // UIKit anchors menus to the visible button, including when its
+        // intrinsic height is smaller than the surrounding touch target.
         usesIntrinsicHeight={
-          !!props.buttonVariant &&
+          (!!props.buttonVariant || !!menu?.length) &&
           !!props.title &&
           props.controlShape !== 'circle' &&
           (frame.height == null || frame.height === 'auto')
