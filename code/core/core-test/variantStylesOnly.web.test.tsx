@@ -7,27 +7,19 @@ import { simplifiedGetSplitStyles } from './utils'
 
 createThestralUI(getDefaultThestralUIConfig('web'))
 
-// variants hold styles and aria/data attributes. anything else a variant sets
-// is dropped, both on a plain styled view and on a styled HOC, which would
-// otherwise pass it down
+// Inject a non-style property as a JavaScript caller can. The matching
+// static rejection is covered in web/src/variantStyleOnly.test-d.ts.
+const plainStyle = { 'aria-label': 'accent', 'data-accent': 'on', width: 10 }
+const wrappedStyle = { width: 10 }
+for (const style of [plainStyle, wrappedStyle]) Object.assign(style, { theme: 'red' })
 
 const Plain = styled(View, {
-  variants: {
-    accent: {
-      // @ts-expect-error not a style
-      true: { theme: 'red', 'aria-label': 'accent', 'data-accent': 'on', width: 10 },
-    },
-  } as const,
+  variants: { accent: { true: plainStyle } },
 })
 
 const Wrapped = createStyledHOC(View, (props, ref) => <View ref={ref} {...props} />)
 const Skin = styled(Wrapped, {
-  variants: {
-    accent: {
-      // @ts-expect-error not a style
-      true: { theme: 'red', width: 10 },
-    },
-  } as const,
+  variants: { accent: { true: wrappedStyle } },
 })
 
 test('a variant keeps its styles and attributes and drops everything else', () => {
