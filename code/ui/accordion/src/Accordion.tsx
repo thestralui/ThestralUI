@@ -722,9 +722,11 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
       position="relative"
       {...rest}
       transition={fixed && contentPresent ? transition : undefined}
-      height="auto"
+      // Clamp only the block axis during transitions. Keeping the inner
+      // view in flow lets it contribute its intrinsic width while measuring.
+      height={fixed && contentPresent && canAnimate ? 0 : 'auto'}
       minHeight={minHeight}
-      overflow="hidden"
+      overflow={!open || (fixed && canAnimate) ? 'hidden' : rest.overflow}
       {...(!open &&
         !contentPresent &&
         (isWeb
@@ -768,10 +770,8 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
     >
       <View
         ref={innerRef}
-        position={fixed ? 'absolute' : 'relative'}
-        top={fixed ? 0 : undefined}
-        left={fixed ? 0 : undefined}
-        right={fixed ? 0 : undefined}
+        position="relative"
+        flexShrink={0}
         onLayout={({ nativeEvent }) => recordContentHeight(nativeEvent.layout.height)}
       >
         <AccordionHeightAnimatorContext.Provider
