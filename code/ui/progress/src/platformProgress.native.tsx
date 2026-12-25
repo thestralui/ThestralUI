@@ -59,7 +59,7 @@ export function renderSystemProgress(
     }
   }
   return (
-    <YStack alignSelf="stretch" {...frame} asChild ref={ref}>
+    <YStack alignSelf="stretch" width="100%" flexShrink={1} {...frame} asChild ref={ref}>
       {/* The platform owns the track, including its translucent gaps. */}
       <SystemControlFrame style={{ backgroundColor: 'transparent' }}>
         <NativeProgress

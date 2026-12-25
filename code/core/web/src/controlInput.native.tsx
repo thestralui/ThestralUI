@@ -202,6 +202,9 @@ export function ControlInput({
     width: stretch
       ? undefined
       : (size?.width ?? (picker ? 160 : component === 'Switch' ? 56 : 48)),
+    // Stretch alone sizes the cross axis. An inline radio beside its
+    // caption still needs a measurable width before UIKit reports a size.
+    ...(radio && !android && { minWidth: targetHeight }),
     alignSelf: stretch ? 'stretch' : 'auto',
     maxWidth: '100%',
   }

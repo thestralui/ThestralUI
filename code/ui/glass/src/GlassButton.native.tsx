@@ -58,7 +58,13 @@ const SystemButton = styled(
     const theme = useTheme()
     const [size, setSize] = useState<Size>()
     const resolved = StyleSheet.flatten(style) ?? {}
-    const frame = nativeGlassLayout(resolved, true)
+    const frame = { ...nativeGlassLayout(resolved, true) }
+    // The native size is a preference. Keep it inside the available column
+    // and let rows share the available space with adjacent actions.
+    if (frame.width == null) {
+      frame.maxWidth ??= '100%'
+      frame.flexShrink ??= 1
+    }
     // Group.Item supplies a pair of square corners on each shared edge.
     // The system button can only round all four corners together. Let the
     // host draw this frame and keep the native control for touch and focus.
