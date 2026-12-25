@@ -175,15 +175,17 @@ export const VisuallyHidden: ThestralUIComponent<
     }
   }
 
-  // a11y semantics: visually hidden but still announced.
-  // - web: aria-hidden=false so the SR reads the content
-  // - native: accessible=true to ensure the SR focuses the node
-  // - android: importantForAccessibility="yes" to override any ancestor "no-hide-descendants"
+  // Android text managers map accessible to keyboard focusability. Keep
+  // passive annotations available separately to TalkBack, without creating
+  // an invisible stop for external keyboards or grouping named children.
+  const passive =
+    isAndroid && !rest.onPress && !rest.onLongPress && rest.accessible !== false
   const a11yProps = isWeb
     ? ({ 'aria-hidden': false } as any)
     : ({
-        accessible: true,
+        accessible: !passive,
         ...(isAndroid && { importantForAccessibility: 'yes' as const }),
+        ...(passive && { screenReaderFocusable: true }),
       } as any)
 
   if (!isWeb && !rest.preserveDimensions) {
