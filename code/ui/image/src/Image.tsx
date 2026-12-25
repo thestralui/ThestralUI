@@ -38,10 +38,12 @@ export const Image = createStyledHOC(
     const image = <StyledImage ref={ref} {...rest} />
     if (children == null || typeof children === 'boolean') return image
     return (
-      <span style={{ display: 'inline-grid', position: 'relative' }}>
+      <View render="span" display="inline-grid" position="relative">
         {image}
-        <span style={{ position: 'absolute', inset: 0 }}>{children}</span>
-      </span>
+        <View render="span" position="absolute" inset={0} pointerEvents="box-none">
+          {children}
+        </View>
+      </View>
     )
   },
   {
