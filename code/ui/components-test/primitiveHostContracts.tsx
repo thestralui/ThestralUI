@@ -5,7 +5,7 @@ import { AlertDialog } from '@thestralui/alert-dialog'
 import { Checkbox } from '@thestralui/checkbox'
 import { Dialog } from '@thestralui/dialog'
 import { Input, TextArea } from '@thestralui/input'
-import { ListItem } from 'thestralui'
+import { Group, ListItem } from 'thestralui'
 import { Button } from 'thestralui/button'
 import { Select as StyledSelect } from 'thestralui/select'
 import { PortalProvider } from '@thestralui/portal'
@@ -119,6 +119,37 @@ test('Button routes only requested platforms to one system action and keeps its 
     button.props.onIntrinsicSize({ nativeEvent: { width: 320, height: 55 } })
   )
   expect(style(button)).toMatchObject({ width: 320, height: 55, maxWidth: '100%' })
+})
+
+test('Group spaces native Material buttons and preserves custom and drawn layouts', async () => {
+  const actions = (native: boolean) =>
+    ['Day', 'Week'].map((label) => (
+      <Group.Item key={label}>
+        <Button native={native}>{label}</Button>
+      </Group.Item>
+    ))
+  const root = await mount(
+    <View>
+      <Group testID="platform" orientation="horizontal">
+        {actions(true)}
+      </Group>
+      <Group testID="custom" orientation="horizontal" gap={8}>
+        {actions(true)}
+      </Group>
+      <Group testID="drawn" orientation="horizontal">
+        {actions(false)}
+      </Group>
+    </View>
+  )
+  const gap = (id: string) => {
+    const frame = root.find(
+      (node) => typeof node.type === 'string' && node.props.testID === id
+    )
+    return Object.assign({}, ...[frame.props.style].flat(Infinity)).gap
+  }
+  expect(gap('platform')).toBe(android ? 12 : undefined)
+  expect(gap('custom')).toBe(8)
+  expect(gap('drawn')).toBeUndefined()
 })
 
 test('native Button maps every named variant to a platform configuration', async () => {
