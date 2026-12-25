@@ -1,19 +1,9 @@
-import { createElement, memo, type ComponentType, type ReactNode } from 'react'
+import { createElement, memo, type ComponentType } from 'react'
 import * as Native from 'react-native'
 
 export * from '@thestralui/react-native-use-responder-events'
 import { getResponderConfigIfDefined } from '@thestralui/react-native-use-responder-events'
-import {
-  Text as BaseText,
-  View as BaseView,
-  type TextProps,
-  type ViewProps,
-  type ThestralUIComponent,
-  type TextNonStyleProps,
-  type TextStylePropsBase,
-  type StackNonStyleProps,
-  type StackStyleBase,
-} from '@thestralui/web'
+export { View, Text } from './Hosts'
 export {
   Animated,
   Dimensions,
@@ -23,24 +13,6 @@ export {
   StyleSheet,
 } from 'react-native'
 export type { DisplayMetrics } from './Dimensions'
-
-type WithChildren<Props> = Omit<Props, 'children'> & { children?: ReactNode }
-
-export type View = BaseView
-export const View: ThestralUIComponent<
-  WithChildren<ViewProps>,
-  View,
-  WithChildren<StackNonStyleProps>,
-  StackStyleBase
-> = BaseView
-
-export type Text = BaseText
-export const Text: ThestralUIComponent<
-  WithChildren<TextProps>,
-  Text,
-  WithChildren<TextNonStyleProps>,
-  TextStylePropsBase
-> = BaseText
 
 export type PressResponderConfig = Pick<
   Native.PressabilityConfig,
