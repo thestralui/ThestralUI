@@ -849,22 +849,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "9e5e07d1d4fecaaa39b4f9d2592f1b434a94282484e43fe8956a802681413da6",
-      "path": "code/core/use-escape-keydown/src/index.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `handleKeyDown`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "59ccf928a97495a05bb4e023ef886b2a628bffa8fe9f4dc72c34877547812c43",
-      "path": "code/core/use-escape-keydown/src/index.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `handleKeyDown`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ff457f607db495d2c68b4792800892140c6019a02dea11107021634a83ef2ab9",
       "path": "code/core/web/src/_withStableStyle.tsx",
       "rule": "eslint-disable-next-line",
@@ -2137,22 +2121,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0f8302ca5e37aa6b0601b9ccaac842f274a22251aa090df3a50730d9d61f2dc1",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `if (!event.currentTarget?.contains(event.target)) {`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0f5846fabb74198876e17a0451142b2698dcd93b3b49f81bb5a4982d0d9ccac0",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `if (event.currentTarget?.contains(target) && pointerXHasChanged) {`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "05e6229b2a5f044d1c6f1d87b14f04bfe92058979d3e7ee96293481b99b7da64",
       "path": "code/ui/create-menu/src/createBaseMenu.tsx",
       "rule": "@ts-ignore",
@@ -2169,27 +2137,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "fb98424deb62206fecd571237bb51c56e2c3267f8fe401b59ffe8cdefd867707",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `if (!isPointerDownRef.current) event.currentTarget?.click()`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "4216b083d07f26bc800be180fbf799068b45df8d054f14409730ef30b57e8fca",
       "path": "code/ui/create-menu/src/createBaseMenu.tsx",
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `event.currentTarget?.click()`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "46a183e8ff3e22700c1f3eb28f4b69705b1018617ebe73896f6b50d287a11574",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `setTextContent((menuItem.textContent ?? '').trim())`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
     },
     {
@@ -2297,35 +2249,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d8215f0f67396d7d038442db7454513b02dccc8e97d90277fd156b2f7f0ca6b8",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `subContext.trigger?.focus({ focusVisible: true })`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "1c0d1395eff0816ab7750cb7114c7edfc0afcc9a9fb46575e35f4272ddf24078",
       "path": "code/ui/create-menu/src/createBaseMenu.tsx",
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `const isKeyDownInside = event.currentTarget.contains(`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1cc58f114505cc7783904b22fc9d43621b315547a28a112a09a94003f4cf6258",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `subContext.trigger?.focus({ focusVisible: true })`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e605edb1d7ee53a99bcf0e42a60e3eb1260f1bea350a86aedbed367582ab10f3",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `candidate.focus({ preventScroll: true, focusVisible: options?.focusVisible })`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
     },
     {
@@ -2401,22 +2329,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "24034f5c211d5b49955e4021bac6111e249c1c833f4b13a0c9082c62ead9605e",
-      "path": "code/ui/roving-focus/src/RovingFocusGroup.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `onMouseDown={composeEventHandlers(props.onMouseDown, () => {`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "205a635f2d1cbdf11133eca3cac8931e7126368d6caedda362ba8d41464380de",
-      "path": "code/ui/roving-focus/src/RovingFocusGroup.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `onBlur={composeEventHandlers((props as any).onBlur, () =>`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "068495da0af5fad7fcaa81d280e55459bc4a6d4793fefedb914614347f84203e",
       "path": "code/ui/select/src/Select.tsx",
       "rule": "@ts-ignore",
@@ -2430,14 +2342,6 @@
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `'aria-hidden': true,`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d0867f992c728c22c8120c345fb7ec514f9620cec3d226546102ab964a272f35",
-      "path": "code/ui/select/src/Select.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `value={context.value}`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
     },
     {
@@ -2558,22 +2462,6 @@
       "rule": "@ts-expect-error",
       "owner": "thestral-ui",
       "reason": "The negative compile-time test intentionally rejects `export const SheetControlledOpenTypeTest = () => <Sheet.Controlled open />`.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1b4aeb16f1ac07a51424accdfb7c05a39d16ffd3d4657add1f3318654638b68d",
-      "path": "code/ui/slider/src/Slider.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `const node = sliderRef.current as HTMLElement`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "96d44216829de0a1a66d9a924bafa28c6905c998958cac4c57a7edf12b6ccd15",
-      "path": "code/ui/switch-headless/src/useSwitch.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `<input`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
     },
     {

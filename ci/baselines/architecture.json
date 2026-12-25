@@ -49,14 +49,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d03322cab54e2d3786ffabdf7b2f6b1ed586373a4cbb539788031ae9eac32bde",
-      "path": "code/ui/context-menu/src/createNonNativeContextMenu.tsx",
-      "rule": "S-10",
-      "owner": "thestral-ui",
-      "reason": "The context-menu trigger requests a span on a user-substitutable component. Preserve its inline layout and the forwarded trigger ref before moving host ownership.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ac89ef3fc283ab8074e48a809d2fbade3b6df7433155a1e37985d3b281316f3f",
       "path": "code/ui/create-menu/src/createBaseMenu.tsx",
       "rule": "S-10",
@@ -345,38 +337,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "25bb70684aacedbc7f3d330b5add7b54058694fd6cfb75166cc988fd8d0f1d36",
-      "path": "code/core/theme/src/_mutateTheme.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared runtime maintains browser stylesheets and computed CSS on the web path. Isolate stylesheet access while retaining theme injection and class resolution. Site: native DOM access: document.createElement",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "345134a94821d26aa9e00c422d32eff8e7511378a70cf8f5bdd258919a779e70",
-      "path": "code/core/theme/src/_mutateTheme.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared runtime maintains browser stylesheets and computed CSS on the web path. Isolate stylesheet access while retaining theme injection and class resolution. Site: native DOM access: document.querySelector",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "34960d89c6723b8c6cfc3f0400d213d13d5cf10391c00d1986e2dd7b42690282",
-      "path": "code/core/theme/src/_mutateTheme.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared runtime maintains browser stylesheets and computed CSS on the web path. Isolate stylesheet access while retaining theme injection and class resolution. Site: native DOM access: document.createTextNode",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d7df19d64d51f9549cffac21e1fe9bf8f6680e764c09d4737864eca9b4bdb4c8",
-      "path": "code/core/theme/src/_mutateTheme.ts",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared runtime maintains browser stylesheets and computed CSS on the web path. Isolate stylesheet access while retaining theme injection and class resolution. Site: native DOM access: document.head",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "768db1e3ccf6354ed4f3077438d9ec6c913c9830fc32f8f1987c40136d99257f",
       "path": "code/core/use-element-layout/src/index.tsx",
       "rule": "S-11",
@@ -553,14 +513,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "290e3d26d3cd47da0583b3f16f9012065bb0bbd5def90e31cc125eda3612ee1e",
-      "path": "code/ui/checkbox-headless/src/BubbleInput.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The headless control's form bridge calls the HTMLInputElement setter for browser change propagation. Isolate the DOM bridge while preserving form and native selection behavior. Site: native DOM access: window.HTMLInputElement",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "8c61b0b7f05b39dc1dacc7dfb0ab074143a483ff21450f95dd2917ecc7fc4ae9",
       "path": "code/ui/context-menu/src/createNonNativeContextMenu.tsx",
       "rule": "S-11",
@@ -609,14 +561,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d2e5a47777dc8a2a8ff211f1f9be5344da0c903490e6830a0f17fde7608f42c4",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The cross-platform menu shares browser typeahead, pointer timers and keyboard focus callbacks with native render paths. Split the callbacks and verify native adapter and browser interaction behavior. Site: native DOM access: document.activeElement",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "d0ba4e14f9d21072a2687f15afffd7e5570ebf3e5e09a79fae7411cfee0f73c5",
       "path": "code/ui/create-menu/src/createNativeMenu/createNativeMenu.tsx",
       "rule": "S-11",
@@ -654,30 +598,6 @@
       "rule": "S-11",
       "owner": "thestral-ui",
       "reason": "The remaining fallback-menu access belongs to browser keyboard focus or close-autofocus handlers. Separate these callbacks while retaining focus restoration and multi-trigger navigation. Site: native DOM access: document.body",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "76affc1f0aac029fa8914e23abf2418b8da3bd7dfa565bee575f68cb56cee8dc",
-      "path": "code/ui/menu/src/createNonNativeMenu.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The remaining fallback-menu access belongs to browser keyboard focus or close-autofocus handlers. Separate these callbacks while retaining focus restoration and multi-trigger navigation. Site: native DOM access: document .getElementById",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "406eeaf37f05a3b934789f35c921ecd0dbd24db346ec2ca7ff44a0c593aebf77",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared popper module contains browser-only anchoring, repositioning and synchronous ReactDOM updates. Split these paths without changing focus, hover or native positioning. Site: native DOM access: window.removeEventListener",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "78688d9525b5ad200347af15e3406e9fdd87ae59ef0791b23cd7d399e908e2c0",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared popper module contains browser-only anchoring, repositioning and synchronous ReactDOM updates. Split these paths without changing focus, hover or native positioning. Site: native DOM access: window.addEventListener",
       "expires": "2027-03-01"
     },
     {
@@ -721,14 +641,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c35a6ce7d99a71d6238c6592d0002ab3c6acc544265ef634c4e470ee30730249",
-      "path": "code/ui/radio-headless/src/BubbleInput.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The headless control's form bridge calls the HTMLInputElement setter for browser change propagation. Isolate the DOM bridge while preserving form and native selection behavior. Site: native DOM access: window.HTMLInputElement",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "d864d7e5beff1163daea2090bb73a1122c39ac2824cb44f1ba23b11b9c1bfe32",
       "path": "code/ui/select/src/context.tsx",
       "rule": "S-11",
@@ -766,14 +678,6 @@
       "rule": "S-11",
       "owner": "thestral-ui",
       "reason": "This shared positioning or gesture module keeps browser-only callbacks alongside native behavior. Split at the renderer boundary and retain both implementations' interaction coverage. Site: native DOM access: window.removeEventListener",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "49c1525b7a2e656ea3e8b0b073f6a81b9fcd2c3c1f25c640b1a65eeee484ed1c",
-      "path": "code/ui/switch-headless/src/useSwitch.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The headless control's form bridge calls the HTMLInputElement setter for browser change propagation. Isolate the DOM bridge while preserving form and native selection behavior. Site: native DOM access: window.HTMLInputElement",
       "expires": "2027-03-01"
     },
     {
@@ -1585,22 +1489,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c372ff32decc723405d0e116599b0291ed51d8ab60ca850720353fdae6d9dd34",
-      "path": "code/ui/focus-guard/src/index.tsx",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/focus-guard entry reaches useFocusGuards in code/ui/focus-guard/src/FocusGuard.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cf57a15b02b8c2790564043f0f88d80d646a72f1b107cb7a30da6da1eab1a095",
-      "path": "code/ui/focus-scope/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/focus-scope entry reaches useFocusScopeControllerContext in code/ui/focus-scope/src/FocusScope.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ceed07d54d5739c5cb828205b71afd424c8123d5bf5e23dc6af73b00b3cfe56d",
       "path": "code/ui/focusable/src/index.ts",
       "rule": "S-17",
@@ -1614,14 +1502,6 @@
       "rule": "S-17",
       "owner": "thestral-ui",
       "reason": "The public @thestralui/form entry reaches createContext in code/ui/form/src/Form.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0e97416e57f2ba81b154e512842b57431109ed44ff30eef0963235f27987e1ad",
-      "path": "code/ui/image/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/image entry reaches useContext in code/core/use-did-finish-ssr/src/index.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
       "expires": "2027-03-01"
     },
     {
@@ -1734,22 +1614,6 @@
       "rule": "S-17",
       "owner": "thestral-ui",
       "reason": "The public @thestralui/scroll-view/web entry reaches useRef in code/ui/scroll-view/src/WebScrollView.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f68611445beb0e145d3376f34d009b4ad468e5958a009b2eabeb1d0f2a14b51b",
-      "path": "code/ui/select/src/index.tsx",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/select entry reaches useSelectContext in code/ui/select/src/Select.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7201c47eefa150b3a8c249b39f829a9092097f283359b9904071443ca2ed061c",
-      "path": "code/ui/shapes/src/index.ts",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/shapes entry reaches useContext in code/core/use-did-finish-ssr/src/index.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
       "expires": "2027-03-01"
     },
     {
