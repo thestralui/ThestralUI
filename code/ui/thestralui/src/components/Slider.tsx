@@ -118,13 +118,17 @@ const SliderRoot = createRefComponent<
   React.ComponentProps<typeof UiSlider>
 >(function Slider(props, ref) {
   const size = resolveSliderSize(props.size)
+  const crossSize = Math.max(24, sliderThumbSize[size].width)
   return (
     <SliderSizeContext.Provider
       size={size}
       orientation={props.orientation ?? 'horizontal'}
     >
       <UiSlider
-        {...nativeControlTarget.minimumFrame}
+        {...(nativeControlTarget.minimumFrame ??
+          (props.orientation === 'vertical'
+            ? { minWidth: crossSize }
+            : { minHeight: crossSize }))}
         {...props}
         // the behavior thumb positions itself by px before its first layout
         size={sliderThumbSize[size].width}

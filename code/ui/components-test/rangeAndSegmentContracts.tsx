@@ -437,7 +437,7 @@ test.each(['ltr', 'rtl'] as const)(
   }
 )
 
-test('vertical Material tracks and groups use the native axis, and UIKit reports its horizontal fallback', async () => {
+test('vertical sliders use the native axis on Material and a rotated UISlider on UIKit', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
   const change = vi.fn()
   const { host } = await card(
@@ -474,7 +474,20 @@ test('vertical Material tracks and groups use the native axis, and UIKit reports
   expect(change).not.toHaveBeenCalled()
   if (android) expect(styles(host('slider'))).toMatchObject({ width: 48, height: 160 })
   else {
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('UISlider'))
+    const slider = host('slider')
+    expect(styles(slider)).toMatchObject({
+      width: 160,
+      height: 44,
+      transform: [{ rotate: '-90deg' }],
+    })
+    let parent = slider.parent
+    while (parent && typeof parent.type !== 'string') parent = parent.parent
+    expect(styles(parent!)).toMatchObject({ width: 44, height: 160 })
+    await act(async () =>
+      parent!.props.onLayout({ nativeEvent: { layout: { height: 180 } } })
+    )
+    expect(styles(slider)).toMatchObject({ width: 180, maxWidth: 180, height: 44 })
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('UISlider'))
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('UISegmentedControl'))
   }
 })

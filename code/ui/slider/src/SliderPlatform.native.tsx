@@ -2,6 +2,7 @@ import {
   ControlInput,
   shouldRenderNativePlatform,
   useThemeScheme,
+  View,
 } from '@thestralui/core'
 import * as React from 'react'
 import { useSliderContext } from './constants'
@@ -14,7 +15,6 @@ export const iosRangeThumbSize = 28
 export function useSliderPlatform(props: SliderProps, count: number) {
   const platform = shouldRenderNativePlatform(props.native)
   const { onSlideStart, onSlideMove, onSlideEnd } = props
-  const isHorizontal = props.orientation !== 'vertical'
   const range = count > 1
   const iosRange = platform === 'ios' && range
   const systemSlider = !!platform && !iosRange
@@ -35,17 +35,12 @@ export function useSliderPlatform(props: SliderProps, count: number) {
       )
     }
     if (!systemSlider) return
-    if (platform === 'ios' && !isHorizontal) {
-      console.warn(
-        '[ThestralUI] UISlider only supports a horizontal track. Using horizontal orientation.'
-      )
-    }
     if (unsupportedGestures) {
       console.warn(
         '[ThestralUI] Native Slider delivers onValueChange. Omit native for onSlideStart, onSlideMove and onSlideEnd.'
       )
     }
-  }, [systemSlider, platform, isHorizontal, unsupportedGestures, customParts])
+  }, [systemSlider, unsupportedGestures, customParts])
 
   return platform
 }
@@ -94,6 +89,48 @@ export function IOSRangeParts({
   )
 }
 
+// UIKit provides a horizontal UISlider. Reserve the vertical layout box
+// before rotating the real control so hit testing follows the track. Read
+// the resolved height for percentage sizes and parent layout changes.
+function VerticalUISlider({
+  frame,
+  children,
+}: {
+  frame: SliderProps
+  children: React.ReactElement<React.ComponentProps<typeof ControlInput>>
+}) {
+  const [length, setLength] = React.useState(
+    typeof frame.height === 'number' ? frame.height : 160
+  )
+  return (
+    <View
+      width={frame.width ?? 44}
+      height={frame.height ?? 160}
+      minWidth={44}
+      maxWidth="100%"
+      justifyContent="center"
+      style={frame.style}
+      onLayout={(event) => {
+        const { height } = event.nativeEvent.layout
+        if (height > 0) setLength(height)
+        frame.onLayout?.(event)
+      }}
+    >
+      {React.cloneElement(children, {
+        onLayout: undefined,
+        direction: 'ltr',
+        style: {
+          width: length,
+          maxWidth: length,
+          height: 44,
+          alignSelf: 'center',
+          transform: [{ rotate: '-90deg' }],
+        },
+      })}
+    </View>
+  )
+}
+
 export function renderSystemSlider({
   sliderProps,
   composedRefs,
@@ -129,7 +166,7 @@ export function renderSystemSlider({
   // Coalesce samples at the same step within this binding. The owner's
   // rendered value can lag the drag, including when the thumb returns to it.
   let proposed: number | undefined
-  return (
+  const control = (
     <ControlInput
       component={range ? 'SliderRange' : 'Slider'}
       ref={composedRefs}
@@ -188,5 +225,10 @@ export function renderSystemSlider({
         }
       }}
     />
+  )
+  return platform === 'ios' && orientation === 'vertical' ? (
+    <VerticalUISlider frame={sliderProps}>{control}</VerticalUISlider>
+  ) : (
+    control
   )
 }
