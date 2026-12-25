@@ -1,3 +1,5 @@
+'use client'
+
 import { setRef } from '@thestralui/compose-refs'
 import { isAndroid, isIos } from '@thestralui/constants'
 import React, { use } from 'react'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useRef, type MutableRefObject } from 'react'
 import { isOptimizedForFirstRender } from './isOptimizedForFirstRender'
 import type { ThemeParsed, ThemeState, UseThemeWithStateProps } from '../types'

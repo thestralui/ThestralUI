@@ -1,7 +1,7 @@
 import { stylePropsTextOnly, validStyles } from '@thestralui/helpers'
 
 import type { StaticConfig } from '../types'
-import { textStaticConfig } from '../views/Text'
+import { textStaticConfig } from '../views/textStaticConfig'
 
 /**
  * The static configs for the regular-ThestralUI `html` namespace (see the

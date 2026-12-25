@@ -1,3 +1,5 @@
+'use client'
+
 import { useConfiguration } from '../contexts/ComponentContext'
 import type {
   AnimationDriver,

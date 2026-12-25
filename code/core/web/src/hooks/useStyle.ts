@@ -1,3 +1,5 @@
+'use client'
+
 import { useContext, useSyncExternalStore } from 'react'
 import type { TextStyle as NativeTextStyle } from '@thestralui/react-native-types'
 import { MISSING_THEME_MESSAGE } from '../constants/constants'

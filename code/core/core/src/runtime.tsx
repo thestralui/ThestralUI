@@ -11,71 +11,20 @@
  * the `@thestralui/web` root, so a frontend package that only needs setup does not also
  * pull in the regular inline-style frontend's public bindings.
  */
-import { useIsomorphicLayoutEffect } from '@thestralui/constants'
-import { useContext } from 'react'
-import {
-  measure,
-  measureInWindow,
-  measureLayout,
-  enable,
-  useElementLayout,
-} from '@thestralui/use-element-layout'
+import { measure, measureInWindow, measureLayout } from '@thestralui/use-element-layout'
 import type {
-  ThestralUIProviderProps,
   createThestralUI as createThestralUIWebType,
   setupHooks as setupWebHooks,
 } from '@thestralui/web'
 import {
-  ThestralUIProvider as WebThestralUIProvider,
   createThestralUI as createThestralUIWeb,
   setupHooks,
 } from '@thestralui/web/internal-runtime'
-import { createOptimizedView } from './createOptimizedView'
 import { getBaseViews } from './getBaseViews'
+import { useChildren, usePropsTransform } from './runtimeHooks'
 import { setupMedia } from './setupMedia'
 
-type GestureEnabledFreezeState = {
-  frozen: boolean
-  enabled: boolean
-  warned: boolean
-}
-
-const GESTURE_STATE_KEY = '__thestralui_gesture__'
-const GESTURE_ENABLED_FREEZE_KEY = '__thestralui_gesture_enabled_freeze__'
-
-function freezeGestureHandlerEnabledMode() {
-  const g = globalThis as typeof globalThis & {
-    [GESTURE_STATE_KEY]?: { enabled?: boolean }
-    [GESTURE_ENABLED_FREEZE_KEY]?: GestureEnabledFreezeState
-  }
-
-  const freezeState = (g[GESTURE_ENABLED_FREEZE_KEY] ??= {
-    frozen: false,
-    enabled: false,
-    warned: false,
-  })
-
-  if (freezeState.frozen) {
-    return
-  }
-
-  freezeState.frozen = true
-  freezeState.enabled = Boolean(g[GESTURE_STATE_KEY]?.enabled)
-  freezeState.warned = false
-}
-
-// adds useElementLayout enable
-export const ThestralUIProvider = (props: ThestralUIProviderProps) => {
-  if (process.env.THESTRALUI_TARGET === 'native') {
-    freezeGestureHandlerEnabledMode()
-  }
-
-  useIsomorphicLayoutEffect(() => {
-    enable()
-  }, [])
-
-  return <WebThestralUIProvider {...props} />
-}
+export { ThestralUIProvider } from './runtimeHooks'
 
 // automate using the react native media driver
 export const createThestralUI: typeof createThestralUIWebType = (conf) => {
@@ -85,12 +34,6 @@ export const createThestralUI: typeof createThestralUIWebType = (conf) => {
     setupMedia(conf.media ?? {})
   return createThestralUIWeb(conf)
 }
-
-const baseViews = process.env.THESTRALUI_TARGET === 'native' ? getBaseViews() : undefined
-
-// DOM hosts handle layout separately and do not accept native responder callbacks.
-const nativeHostProp =
-  /^(?:collapsable|focusable|accessible|accessibilityDisabled|on(?:Responder(?:End|Grant|Move|Reject|Release|Start|Terminate|TerminationRequest)|(?:Move|Scroll|SelectionChange|Start)ShouldSetResponder(?:Capture)?))$/
 
 // setup internal hooks:
 
@@ -108,58 +51,6 @@ setupHooks({
     }
   },
 
-  usePropsTransform:
-    process.env.THESTRALUI_TARGET === 'web'
-      ? function usePropsTransform(elementType, propsIn, stateRef) {
-          const domProps = typeof elementType === 'string' && propsIn
-
-          const { onLayout, hrefAttrs, ...plainDOMProps } = domProps || {}
-          useElementLayout(stateRef, onLayout)
-          if (!domProps) return
-
-          for (const key in plainDOMProps) {
-            if (nativeHostProp.test(key)) delete plainDOMProps[key]
-          }
-          // TODO move into getSplitStyles
-          if (plainDOMProps.href && hrefAttrs) {
-            const { download, rel, target } = hrefAttrs
-            if (download != null) {
-              plainDOMProps.download = download
-            }
-            if (rel) {
-              plainDOMProps.rel = rel
-            }
-            if (typeof target === 'string') {
-              plainDOMProps.target = target[0] === '_' ? target : `_${target}`
-            }
-          }
-          return plainDOMProps
-        }
-      : () => undefined,
-
-  // attempt at properly fixing RN input, but <Pressable><TextInput /> just doesnt work on RN
-  ...(process.env.THESTRALUI_TARGET === 'native' && {
-    useChildren(elementType, children, viewProps) {
-      // hook: read TextAncestor before ANY per-render branch — elementType and
-      // isPassthrough change between renders (Adapt/Popover toggle passThrough)
-      // and must not change the hook count. baseViews resolves once at module
-      // load, so the TextAncestor presence branch is constant for the app's
-      // lifetime (rules-of-hooks safe, same pattern as the isAndroid-gated
-      // NativeMenuContext read in createComponent).
-      const isInText = baseViews.TextAncestor
-        ? // eslint-disable-next-line react-hooks/rules-of-hooks
-          Boolean(useContext(baseViews.TextAncestor))
-        : false
-
-      if (process.env.NODE_ENV === 'test') {
-        // test mode - just use regular views since optimizations cause weirdness
-        return
-      }
-
-      if (elementType === baseViews.View && baseViews.TextAncestor) {
-        // optimize view
-        return createOptimizedView(children, viewProps, baseViews, isInText)
-      }
-    },
-  }),
+  usePropsTransform,
+  ...(process.env.THESTRALUI_TARGET === 'native' && { useChildren }),
 } satisfies Parameters<typeof setupWebHooks>[0])

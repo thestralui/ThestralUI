@@ -1,3 +1,5 @@
+'use client'
+
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { ClientOnly } from '@thestralui/use-did-finish-ssr'
 import React, { useEffect } from 'react'

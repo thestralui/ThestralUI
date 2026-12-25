@@ -1,3 +1,5 @@
+'use client'
+
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { useId } from 'react'
 import { highContrastName } from '../helpers/themes'

@@ -1,3 +1,5 @@
+'use client'
+
 import type { Context, ReactNode } from 'react'
 import React from 'react'
 import type { StyledContext, StyledContextOptions } from '../types'

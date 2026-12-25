@@ -1,0 +1,43 @@
+'use client'
+
+import { FONT_DATA_ATTRIBUTE_NAME } from '../constants/constants'
+
+// Keep CSSOM operations out of the server's per-request rule store and font parser.
+export function getDocumentSheets() {
+  if (typeof document === 'undefined') return []
+  return document.styleSheets || []
+}
+
+export function getRootStyle() {
+  if (typeof document === 'undefined' || typeof getComputedStyle !== 'function')
+    return null
+  return getComputedStyle(document.documentElement)
+}
+
+export function createRuntimeSheet(nonce: string) {
+  if (typeof document === 'undefined' || !document.head) return null
+  const styleTag = document.createElement('style')
+  styleTag.id = '_thestralui-styles'
+  if (nonce) {
+    styleTag.nonce = nonce
+  }
+  const rootSheet = document.head.appendChild(styleTag).sheet
+  const layer = process.env.THESTRALUI_CSS_LAYER
+  if (rootSheet && layer) {
+    const index = rootSheet.insertRule(`@layer ${layer} {}`, rootSheet.cssRules.length)
+    const layerRule = rootSheet.cssRules[index]
+    if ('cssRules' in layerRule && 'insertRule' in layerRule)
+      return layerRule as CSSGroupingRule
+  }
+  return rootSheet
+}
+
+export function writeFontStyle(name: string, fontVars: string[]) {
+  if (typeof document === 'undefined') return
+  const styleElement: HTMLStyleElement =
+    document.querySelector(`style[${FONT_DATA_ATTRIBUTE_NAME}="${name}"]`) ||
+    document.createElement('style')
+  styleElement.innerText = `:root .font_${name} {${fontVars.join(';')}}`
+  styleElement.setAttribute(FONT_DATA_ATTRIBUTE_NAME, name)
+  document.head.appendChild(styleElement)
+}

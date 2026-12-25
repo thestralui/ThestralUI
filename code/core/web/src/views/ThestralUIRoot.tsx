@@ -1,3 +1,5 @@
+'use client'
+
 import React from 'react'
 import { useDidFinishSSR } from '@thestralui/use-did-finish-ssr'
 import { getConfig, getSetting } from '../config'

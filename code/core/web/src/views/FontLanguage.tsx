@@ -1,3 +1,5 @@
+'use client'
+
 import { createContext, useContext } from 'react'
 import { getThemedChildren } from './Theme'
 import type { FontLanguageProps } from '../types'

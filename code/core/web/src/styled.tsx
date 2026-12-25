@@ -1,3 +1,5 @@
+'use client'
+
 import { stylePropsInput, stylePropsText } from '@thestralui/helpers'
 
 import { createComponent } from './createComponent'

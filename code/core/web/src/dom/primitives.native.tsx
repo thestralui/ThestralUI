@@ -32,8 +32,8 @@ import type {
   DOMViewProps,
 } from './contract'
 import { createComponent } from '../createComponent'
-import { textStaticConfig } from '../views/Text'
-import { viewStaticConfig } from '../views/View'
+import { textStaticConfig } from '../views/textStaticConfig'
+import { viewStaticConfig } from '../views/viewStaticConfig'
 import { ComponentContext } from '../contexts/ComponentContext'
 import { getConfig } from '../config'
 import { NativeTextBinding } from '../helpers/NativeTextBinding'

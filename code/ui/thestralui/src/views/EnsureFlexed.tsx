@@ -1,3 +1,5 @@
+'use client'
+
 import { createStyledHOC, Text, styled, useConfiguration, isWeb } from '@thestralui/core'
 
 // Keep the measurement span aligned to its container without reserving

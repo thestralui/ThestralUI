@@ -281,8 +281,8 @@ export {
   configureMedia,
   mediaKeyMatch,
   updateMediaListeners,
-  useMedia,
 } from './hooks/useMedia'
+export { useMedia } from './hooks/useMediaSubscription'
 export { mediaObjectToString } from './helpers/mediaObjectToString'
 export {
   getMedia,
@@ -301,7 +301,7 @@ export { useTheme } from './hooks/useTheme'
 export { usePortalThemeState } from './hooks/usePortalThemeState'
 export { useThemeName, useThemeScheme } from './hooks/useThemeName'
 export { forceUpdateThemes, getThemeProviderChainSizes } from './hooks/themeRegistry'
-export { resolveThemeName } from './hooks/useThemeState'
+export { resolveThemeName } from './helpers/resolveThemeName'
 
 export { html } from './dom/html'
 export { Configuration } from './views/Configuration'
@@ -309,10 +309,12 @@ export { ThestralUIRoot } from './views/ThestralUIRoot'
 export { FontLanguage } from './views/FontLanguage'
 export { Slot, Slottable } from './views/Slot'
 export { ThestralUIProvider } from './views/ThestralUIProvider'
-export { Text, textStaticConfig } from './views/Text'
+export { Text } from './views/Text'
+export { textStaticConfig } from './views/textStaticConfig'
 export { Theme } from './views/Theme'
 export { ThemeProvider } from './views/ThemeProvider'
-export { View, viewStaticConfig, type ViewProps, type ViewStyle } from './views/View'
+export { View, type ViewProps, type ViewStyle } from './views/View'
+export { viewStaticConfig } from './views/viewStaticConfig'
 
 export {
   currentPlatform,

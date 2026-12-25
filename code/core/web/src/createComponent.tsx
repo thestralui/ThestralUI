@@ -1,3 +1,5 @@
+'use client'
+
 import { useTypographyOptions } from './typographyOptions'
 import { composeRefs, setRef } from '@thestralui/compose-refs'
 import {
@@ -52,7 +54,8 @@ import { getReducedMotion } from './hooks/useReducedMotion'
 import { useComponentState } from './hooks/useComponentState'
 import { useInsideNativeMenu } from './hooks/useNativePressSemantics'
 import { useSplitStyles } from './hooks/useSplitStyles'
-import { setMediaShouldUpdate, useMedia } from './hooks/useMedia'
+import { setMediaShouldUpdate } from './hooks/useMedia'
+import { useMedia } from './hooks/useMediaSubscription'
 import { useThemeWithState } from './hooks/useTheme'
 import type { ThestralUIComponentEvents } from './interfaces/ThestralUIComponentEvents'
 import { hooks } from './setupHooks'

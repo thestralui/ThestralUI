@@ -1,3 +1,5 @@
+'use client'
+
 import { RenderTheme } from './RenderTheme'
 import { createRefComponent, useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'

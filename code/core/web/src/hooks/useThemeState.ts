@@ -24,7 +24,8 @@ import type {
   ThemeState,
   UseThemeWithStateProps,
 } from '../types'
-import { getAuthoredThemeScheme, highContrastName } from '../helpers/themes'
+import { getAuthoredThemeScheme } from '../helpers/themes'
+import { resolveThemeName } from '../helpers/resolveThemeName'
 import {
   updateNativeStyleScope,
   removeNativeStyleScope,
@@ -133,6 +134,13 @@ export const useThemeState = (
   draft.parentScope = parentScope
   draft.providesTheme = providesTheme
 
+  // Finish the render snapshot before passing the draft to commit effects.
+  // A disconnected scope retains its previous palette until it reconnects.
+  const deferred = !disable && r.disconnected && r.lastSnap
+  if (deferred) draft.deferred = true
+  const rendered = disable || deferred ? undefined : getSnapshotImpl(draft)
+  if (rendered) draft.lastSnap = rendered
+
   const [, forceUpdate] = useReducer(incReducer, 0)
   useEffect(() => {
     if (disable) return
@@ -211,7 +219,6 @@ export const useThemeState = (
 
   // Publish only committed renders. Keeping the context object stable allows
   // consumers that read no theme keys to skip palette changes.
-  let rendered: ThemeState | undefined
   useInsertionEffect(() => {
     if (draft !== r) Object.assign(r, draft)
     if (providesTheme && rendered && r.scope) {
@@ -220,19 +227,16 @@ export const useThemeState = (
     }
   })
 
-  if (cascadeOnChange) {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    useIsomorphicLayoutEffect(() => {
-      if (disable) return
-      if (
-        r.committedKey !== undefined &&
-        (r.committedKey !== propsKey || r.committedConfig !== config)
-      )
-        scheduleUpdate(id)
-      r.committedKey = propsKey
-      r.committedConfig = config
-    }, [disable, id, r, propsKey, config])
-  }
+  useIsomorphicLayoutEffect(() => {
+    if (!cascadeOnChange || disable) return
+    if (
+      r.committedKey !== undefined &&
+      (r.committedKey !== propsKey || r.committedConfig !== config)
+    )
+      scheduleUpdate(id)
+    r.committedKey = propsKey
+    r.committedConfig = config
+  }, [cascadeOnChange, disable, id, r, propsKey, config])
 
   if (disable) {
     return (
@@ -244,13 +248,7 @@ export const useThemeState = (
     )
   }
 
-  if (r.disconnected && r.lastSnap) {
-    draft.deferred = true
-    return r.lastSnap
-  }
-  rendered = getSnapshotImpl(draft)
-  draft.lastSnap = rendered
-  return rendered
+  return rendered ?? r.lastSnap!
 }
 
 type SnapshotRef = {
@@ -604,43 +602,6 @@ export function getNewThemeName(
 }
 
 export const getThemeNameCacheSize = () => themeNameCache.size
-
-export function resolveThemeName(
-  parentName: string,
-  name: string | undefined,
-  themes: Record<string, any>,
-  forceUpdate = false
-): string | null {
-  if (!name) return null
-  let found: string | null = null
-  if (!getScheme(name)) {
-    let base = parentName
-    let scheme: 'light' | 'dark' | undefined
-    while (base) {
-      if (themes[base]) scheme ??= getAuthoredThemeScheme(themes[base])
-      const candidate = `${base}_${name}`
-      if (candidate in themes) {
-        found = candidate
-        break
-      }
-      base = base.substring(0, base.lastIndexOf('_'))
-    }
-    if (!found && scheme && scheme + '_' + name in themes) found = scheme + '_' + name
-  }
-  if (!found && name in themes) {
-    const variant =
-      process.env.THESTRALUI_TARGET === 'native' &&
-      parentName.split('_')[1] === 'highContrast' &&
-      highContrastName(name)
-    found = variant && variant in themes ? variant : name
-  }
-
-  if (!forceUpdate && found === parentName && found !== 'light' && found !== 'dark') {
-    return null
-  }
-
-  return found
-}
 
 const hasThemeUpdatingProps = (props: UseThemeWithStateProps) =>
   'name' in props || 'forceClassName' in props || '_themeUpdate' in props

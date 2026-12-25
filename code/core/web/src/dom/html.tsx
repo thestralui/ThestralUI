@@ -2,6 +2,8 @@
 // that package. Run `bun run generate:html` there after changing a table.
 // Do not edit by hand.
 
+'use client'
+
 import type {
   StrictDOMAnchorProps,
   StrictDOMButtonProps,
