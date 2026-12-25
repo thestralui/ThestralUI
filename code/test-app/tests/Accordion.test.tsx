@@ -2,6 +2,26 @@ import { expect, test } from '@playwright/test'
 
 import { setupPage } from './test-utils'
 
+test('the open trigger names its authored panel and the closed trigger has no dangling reference', async ({
+  page,
+}) => {
+  await setupPage(page, { name: 'AccordionDefaultOpenCase', type: 'useCase' })
+  const first = page.getByTestId('def-trigger')
+  const second = page.getByTestId('def-trigger2')
+  await expect(first).toHaveAttribute('aria-controls', 'def-content')
+  await expect(page.getByTestId('def-content')).toHaveAttribute(
+    'aria-labelledby',
+    'def-trigger'
+  )
+  await expect(second).not.toHaveAttribute('aria-controls')
+  await second.click()
+  await expect(second).toHaveAttribute('aria-controls', 'def-content2')
+  await expect(page.getByTestId('def-content2')).toHaveAttribute(
+    'aria-labelledby',
+    'def-trigger2'
+  )
+})
+
 // regression: Accordion.HeightAnimator used height:'auto' for the open-but-not-
 // yet-measured state. with a transition set, the CSS animation driver writes
 // height inline and cannot tween out of 'auto', so the wrapper froze at
