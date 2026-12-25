@@ -21,13 +21,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MaterialContentDialogTest {
-  @Test fun anchoredContentOpensBelowItsTriggerAndClosesWithoutCancelling() {
+  @Test fun anchoredContentFollowsTheResizedTriggerAndClosesWithoutCancelling() {
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
       val runner = InstrumentationRegistry.getInstrumentation()
       lateinit var window: MaterialDialogWindow
       lateinit var trigger: Button
       lateinit var body: Button
       var dismissed = 0
+      var initialTop = 0
+      val growth = 48
       scenario.onActivity { activity ->
         trigger = Button(activity).apply { text = "Open" }
         activity.setContentView(trigger, android.view.ViewGroup.LayoutParams(
@@ -48,6 +50,13 @@ class MaterialContentDialogTest {
           assertTrue(body.isShown)
           assertTrue(content[1] >= source[1] + trigger.height)
           assertTrue(body.width < activity.window.decorView.width)
+          initialTop = content[1]
+          trigger.layoutParams = trigger.layoutParams.apply { height = trigger.height + growth }
+        }
+        runner.waitForIdleSync()
+        scenario.onActivity { activity ->
+          val updated = IntArray(2).also { body.getLocationOnScreen(it) }
+          assertEquals(initialTop + growth, updated[1])
           window.update(activity, open = false, dark = false, cancelable = false, outside = false)
           assertEquals(1, dismissed)
           assertTrue(body.parent == null)

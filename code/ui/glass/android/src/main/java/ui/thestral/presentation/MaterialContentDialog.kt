@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.PopupWindow
@@ -40,6 +41,7 @@ internal fun AlertDialog.configureContentDismissal(cancelable: Boolean, outside:
 private class ContentPopup(context: Context) : PopupWindow(context) {
   var cancelable = true
   var outside = true
+  private var stopTracking: (() -> Unit)? = null
 
   init {
     isFocusable = true
@@ -56,7 +58,37 @@ private class ContentPopup(context: Context) : PopupWindow(context) {
     if (cancelable) super.dismiss()
   }
 
-  fun close() = super.dismiss()
+  fun showAnchored(anchor: View) {
+    showAsDropDown(anchor)
+    // Fabric can resize or move the trigger after its first intrinsic measurement.
+    // A popup follows scroll changes itself, but a React layout need not scroll.
+    val observer = anchor.viewTreeObserver
+    val location = IntArray(2)
+    var left = Int.MIN_VALUE
+    var bottom = Int.MIN_VALUE
+    var width = 0
+    val listener = ViewTreeObserver.OnPreDrawListener {
+      if (isShowing && anchor.isAttachedToWindow) {
+        anchor.getLocationInWindow(location)
+        val edge = location[1] + anchor.height
+        if (left != location[0] || bottom != edge || width != anchor.width) {
+          left = location[0]
+          bottom = edge
+          width = anchor.width
+          update(anchor, -1, -1)
+        }
+      }
+      true
+    }
+    observer.addOnPreDrawListener(listener)
+    stopTracking = { if (observer.isAlive) observer.removeOnPreDrawListener(listener) }
+  }
+
+  fun close() {
+    stopTracking?.invoke()
+    stopTracking = null
+    super.dismiss()
+  }
 }
 
 /** A React open request can outlive its window, or finish before one attaches. */
@@ -114,7 +146,7 @@ internal class MaterialDialogWindow(
           finish()
         }
       }
-      if (anchorRect == null) host.showAsDropDown(anchor)
+      if (anchorRect == null) host.showAnchored(anchor)
       else {
         val density = anchor.resources.displayMetrics.density
         fun pixels(key: String) = ((anchorRect[key] ?: 0.0) * density).roundToInt()
