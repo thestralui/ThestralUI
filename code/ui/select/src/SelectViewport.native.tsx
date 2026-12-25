@@ -42,7 +42,7 @@ export const SelectViewport = createStyledHOC(
       </Theme>
     )
 
-    if (!context.open) {
+    if (!context.open && (!isAdapted || adaptContext.targetFullyHidden)) {
       if (context.lazyMount && context.renderValue) return null
       return <SelectViewportFrame display="none">{contents}</SelectViewportFrame>
     }
