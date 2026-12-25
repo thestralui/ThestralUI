@@ -1,3 +1,4 @@
+import { View, type ThestralUIElement } from '@thestralui/core'
 import { PortalHost, PortalItem } from '@thestralui/portal'
 import React from 'react'
 
@@ -26,16 +27,17 @@ export function useAdaptContent(
   name: string | undefined,
   active: boolean
 ) {
-  const origin = React.useRef<HTMLSpanElement>(null)
-  const attach = React.useCallback((node: HTMLSpanElement | null) => {
+  const origin = React.useRef<ThestralUIElement>(null)
+  const attach = React.useCallback((node: ThestralUIElement | null) => {
     const source = origin.current
-    const host = source?.firstElementChild
-    if (!node || !source || !(host instanceof HTMLElement)) return
+    if (!(source instanceof HTMLElement) || !(node instanceof HTMLElement)) return
+    const host = source.firstElementChild
+    if (!(host instanceof HTMLElement)) return
     moveHost(host, node)
     return () => moveHost(host, source)
   }, [])
   const destination = React.useMemo(
-    () => <span ref={attach} style={contents} />,
+    () => <View ref={attach} style={contents} />,
     [attach]
   )
   if (!name || typeof document === 'undefined')
@@ -43,9 +45,9 @@ export function useAdaptContent(
   return {
     inline: (
       <>
-        <span ref={origin} style={contents}>
+        <View ref={origin} style={contents}>
           <PortalHost name={name} />
-        </span>
+        </View>
         <PortalItem hostName={name}>{children}</PortalItem>
       </>
     ),
