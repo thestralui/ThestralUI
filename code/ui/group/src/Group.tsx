@@ -8,6 +8,7 @@ import React from 'react'
 import { useIndex, useIndexedChildren } from './useIndexedChildren'
 
 interface GroupContextValue {
+  depth: number
   vertical: boolean
   disabled?: boolean
 }
@@ -42,10 +43,16 @@ function createGroup(verticalDefault: boolean) {
       } = props
 
       const vertical = orientation === 'vertical'
+      const depth = useIndex()?.indexPath.length ?? 0
       const indexedChildren = useIndexedChildren(React.Children.toArray(childrenProp))
 
       return (
-        <GroupProvider vertical={vertical} disabled={disabled} scope={__scopeGroup}>
+        <GroupProvider
+          depth={depth}
+          vertical={vertical}
+          disabled={disabled}
+          scope={__scopeGroup}
+        >
           <GroupFrame
             ref={ref}
             flexDirection={vertical ? 'column' : 'row'}
@@ -84,10 +91,12 @@ function GroupItem(props: ScopedProps<GroupItemProps & Record<string, any>>) {
   }
 
   const isFirst =
-    forcePlacement === 'first' || (forcePlacement !== 'last' && treeIndex.index === 0)
+    forcePlacement === 'first' ||
+    (!forcePlacement && treeIndex.indexPath[context.depth] === 0)
   const isLast =
     forcePlacement === 'last' ||
-    (forcePlacement !== 'first' && treeIndex.index === treeIndex.maxIndex)
+    (!forcePlacement &&
+      treeIndex.indexPath[context.depth] === treeIndex.maxIndexPath[context.depth])
 
   // zero out border radius on connecting sides
   const radiusStyles = getZeroedRadius(isFirst, isLast, context.vertical)
@@ -123,10 +132,12 @@ export const useGroupItem = (
   }
 
   const isFirst =
-    forcePlacement === 'first' || (forcePlacement !== 'last' && treeIndex.index === 0)
+    forcePlacement === 'first' ||
+    (!forcePlacement && treeIndex.indexPath[context.depth] === 0)
   const isLast =
     forcePlacement === 'last' ||
-    (forcePlacement !== 'first' && treeIndex.index === treeIndex.maxIndex)
+    (!forcePlacement &&
+      treeIndex.indexPath[context.depth] === treeIndex.maxIndexPath[context.depth])
 
   const radiusStyles = getZeroedRadius(isFirst, isLast, context.vertical)
 

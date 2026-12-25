@@ -2,6 +2,7 @@ import { createStyledContext } from '@thestralui/core'
 import type { TabsProps } from './Tabs'
 
 export type TabsContextValue = {
+  rootScope?: string
   baseId: string
   native?: boolean
   value?: string
@@ -15,4 +16,4 @@ export type TabsContextValue = {
 }
 
 export const { Provider: TabsProvider, useStyledContext: useTabsContext } =
-  createStyledContext<TabsContextValue>()
+  createStyledContext<TabsContextValue>(undefined, 'Tabs')

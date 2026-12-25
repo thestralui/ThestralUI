@@ -63,7 +63,7 @@ export function useIndexedChildren(children: React.ReactNode) {
   const childrenCount = React.Children.count(children)
   const maxIndexPath = React.useMemo(
     () => parentMaxIndexPath.concat(childrenCount - 1),
-    [childrenCount]
+    [childrenCount, parentMaxIndexPath]
   )
 
   return (

@@ -72,7 +72,7 @@ const RovingFocusGroupImpl = createRefComponent<
   const getItems = useCollection(__scopeRovingFocusGroup || ROVING_FOCUS_GROUP_CONTEXT)
   const isClickFocusRef = React.useRef(false)
   const pendingFocusDetailsRef = React.useRef<RovingFocusChangeDetails | null>(null)
-  // Null keeps the entry stop until the first client registration pass, including SSR.
+  // Only expose the entry stop once it can forward focus to registered items.
   const [focusableItemsCount, changeFocusableCount] = React.useReducer(
     (count: number | null, delta: number) => (count ?? 0) + delta,
     null
@@ -105,7 +105,7 @@ const RovingFocusGroupImpl = createRefComponent<
       changeFocusableCount={changeFocusableCount}
     >
       <Comp
-        tabIndex={isTabbingBackOut || focusableItemsCount === 0 ? -1 : 0}
+        tabIndex={isTabbingBackOut || !focusableItemsCount ? -1 : 0}
         data-orientation={orientation}
         {...groupProps}
         ref={forwardedRef}
@@ -184,6 +184,7 @@ const RovingFocusGroupItem = createRefComponent<
   const collectionScope = __scopeRovingFocusGroup || ROVING_FOCUS_GROUP_CONTEXT
   const getItems = useCollection(collectionScope)
   const skipNextFocusRequestRef = React.useRef(false)
+  const pendingMove = React.useRef<HTMLElement | null>(null)
 
   const { changeFocusableCount } = context
 
@@ -242,13 +243,12 @@ const RovingFocusGroupItem = createRefComponent<
               if (focusIntent !== undefined) {
                 event.preventDefault()
                 const candidates = getItems().filter((item) => item.focusable)
+                const origin = pendingMove.current ?? event.currentTarget
 
                 if (focusIntent === 'last' || focusIntent === 'prev') candidates.reverse()
                 if (focusIntent === 'prev' || focusIntent === 'next') {
                   const next =
-                    candidates.findIndex(
-                      (item) => item.ref.current === event.currentTarget
-                    ) + 1
+                    candidates.findIndex((item) => item.ref.current === origin) + 1
                   const before = candidates.splice(0, next)
                   if (context.loop) candidates.push(...before)
                 }
@@ -262,8 +262,11 @@ const RovingFocusGroupItem = createRefComponent<
                   event,
                   event.currentTarget
                 )
-                const origin = event.currentTarget
+                const destination = candidates[0]?.ref.current
+                if (!destination) return
+                pendingMove.current = destination
                 setTimeout(() => {
+                  if (pendingMove.current === destination) pendingMove.current = null
                   // drop a move that is stale: when the timer runs late, the user
                   // may already have tabbed away, and focus must not jump back
                   if (origin.ownerDocument.activeElement !== origin) return

@@ -59,9 +59,12 @@ type FormTriggerContextValue = {
   onSubmit?: (event?: unknown) => unknown
 }
 
-export const FormContext = createStyledContext<FormTriggerContextValue>({
-  onSubmit: undefined,
-})
+export const FormContext = createStyledContext<FormTriggerContextValue>(
+  {
+    onSubmit: undefined,
+  },
+  'Form'
+)
 
 export const { useStyledContext: useFormContext, Provider: FormProvider } = FormContext
 

@@ -34,7 +34,7 @@ const TOGGLE_GROUP_CONTEXT = 'ToggleGroup'
  * -----------------------------------------------------------------------------------------------*/
 
 const { Provider: ToggleGroupContext, useStyledContext: useToggleGroupContext } =
-  createStyledContext<ToggleGroupContextValue>({})
+  createStyledContext<ToggleGroupContextValue>({}, TOGGLE_GROUP_CONTEXT)
 
 type ToggleGroupItemExtraProps = {
   activeStyle?: ToggleProps['activeStyle']
@@ -70,19 +70,16 @@ const ToggleGroupItem = createStyledHOC(
         {...itemProps}
         active={active}
         disabled={disabled}
-        onActiveChange={(pressed) => {
-          if (pressed) valueContext.onItemActivate(value)
-          else valueContext.onItemDeactivate(value)
-        }}
+        onActiveChange={() => valueContext.toggle(value)}
       />
     )
 
     return (
-      <ToggleContext.Provider color={color} active={active}>
+      <ToggleContext.Provider scope={__scopeToggleGroup} color={color} active={active}>
         {context.rovingFocus ? (
           <RovingFocusGroup.Item
             asChild="except-style"
-            __scopeRovingFocusGroup={__scopeToggleGroup || TOGGLE_GROUP_CONTEXT}
+            __scopeRovingFocusGroup={context.rovingScope || TOGGLE_GROUP_CONTEXT}
             tabIndex={disabled ? -1 : 0}
             active={active}
           >
@@ -163,14 +160,13 @@ ToggleGroup.displayName = TOGGLE_GROUP_NAME
 type ToggleGroupValueContextValue = {
   type: 'single' | 'multiple'
   value: string[]
-  onItemActivate(value: string): void
-  onItemDeactivate(value: string): void
+  toggle(value: string): void
 }
 
 const {
   Provider: ToggleGroupValueProvider,
   useStyledContext: useToggleGroupValueContext,
-} = createStyledContext<ToggleGroupValueContextValue>()
+} = createStyledContext<ToggleGroupValueContextValue>(undefined, TOGGLE_GROUP_CONTEXT)
 
 interface ToggleGroupImplSingleProps extends ToggleGroupImplProps {
   /** The controlled stateful value of the item that is pressed. */
@@ -202,8 +198,9 @@ const ToggleGroupImplSingle = createRefComponent<
     onChange: onValueChange,
   })
 
-  const deactivate = React.useCallback(
-    () => (disableDeactivation ? null : setValue('')),
+  const toggle = React.useCallback(
+    (item: string) =>
+      setValue((previous) => (previous === item && !disableDeactivation ? '' : item)),
     [setValue, disableDeactivation]
   )
   if (!isWeb && shouldRenderNativePlatform(native)) {
@@ -223,8 +220,7 @@ const ToggleGroupImplSingle = createRefComponent<
       scope={props.__scopeToggleGroup}
       type="single"
       value={value ? [value] : []}
-      onItemActivate={setValue}
-      onItemDeactivate={deactivate}
+      toggle={toggle}
     >
       <ToggleGroupImpl {...toggleGroupSingleProps} ref={forwardedRef} />
     </ToggleGroupValueProvider>
@@ -260,14 +256,13 @@ const ToggleGroupImplMultiple = createRefComponent<
     onChange: onValueChange,
   })
 
-  const handleButtonActivate = React.useCallback(
-    (itemValue: string) => setValue((prevValue = []) => [...prevValue, itemValue]),
-    [setValue]
-  )
-
-  const handleButtonDeactivate = React.useCallback(
-    (itemValue: string) =>
-      setValue((prevValue = []) => prevValue.filter((value) => value !== itemValue)),
+  const toggle = React.useCallback(
+    (item: string) =>
+      setValue((previous = []) =>
+        previous.includes(item)
+          ? previous.filter((value) => value !== item)
+          : [...previous, item]
+      ),
     [setValue]
   )
 
@@ -287,8 +282,7 @@ const ToggleGroupImplMultiple = createRefComponent<
       scope={props.__scopeToggleGroup}
       type="multiple"
       value={value}
-      onItemActivate={handleButtonActivate}
-      onItemDeactivate={handleButtonDeactivate}
+      toggle={toggle}
     >
       <ToggleGroupImpl {...toggleGroupMultipleProps} ref={forwardedRef} />
     </ToggleGroupValueProvider>
@@ -298,6 +292,7 @@ const ToggleGroupImplMultiple = createRefComponent<
 /* -----------------------------------------------------------------------------------------------*/
 
 type ToggleGroupContextValue = {
+  rovingScope?: string
   rovingFocus?: boolean
   disabled?: boolean
 }
@@ -355,10 +350,11 @@ const ToggleGroupImpl = createStyledHOC(
     return (
       <ToggleGroupContext
         scope={__scopeToggleGroup}
+        rovingScope={__scopeToggleGroup}
         rovingFocus={rovingFocus}
         disabled={disabled}
       >
-        <ToggleContext.Provider color={color}>
+        <ToggleContext.Provider scope={__scopeToggleGroup} color={color}>
           {rovingFocus ? (
             <RovingFocusGroup
               asChild="except-style"

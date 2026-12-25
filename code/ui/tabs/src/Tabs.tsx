@@ -1,4 +1,4 @@
-import { composeRefs } from '@thestralui/compose-refs'
+import { useComposedRefs } from '@thestralui/compose-refs'
 import { isIos, isWeb as runtimeIsWeb } from '@thestralui/constants'
 import {
   controlLabel,
@@ -13,7 +13,13 @@ import {
 import { Group, useGroupItem } from '@thestralui/group'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
 import { RovingFocusGroup, type RovingFocusGroupProps } from '@thestralui/roving-focus'
-import { useTab, useTabContent, useTabs, useTabsList } from '@thestralui/tabs-headless'
+import {
+  makeTriggerId,
+  useTab,
+  useTabContent,
+  useTabs,
+  useTabsList,
+} from '@thestralui/tabs-headless'
 import type { GetProps, StylePiece, ThestralUIElement } from '@thestralui/web'
 import { isEqualShallow, useEvent } from '@thestralui/web'
 import * as React from 'react'
@@ -127,7 +133,10 @@ type TabsContentExtraProps = TabsScopeProps & {
 
 export type TabsContentProps = GetProps<typeof TabsContentFrame> & TabsContentExtraProps
 
-const TabsListDisabledContext = React.createContext(false)
+const TabsListContext = React.createContext<{
+  disabled: boolean
+  groupScope?: Parameters<typeof useGroupItem>[2]
+}>({ disabled: false })
 
 // The platform owns the whole strip. If one trigger needs its own host, keep
 // the whole React list so roving focus and custom indicators still work.
@@ -234,9 +243,11 @@ export const TabsList = createStyledHOC(
     }
 
     return (
-      <TabsListDisabledContext.Provider value={disabled}>
+      <TabsListContext.Provider
+        value={{ disabled, groupScope: (listProps as any).__scopeGroup }}
+      >
         <RovingFocusGroup
-          __scopeRovingFocusGroup={__scopeTabs || TABS_CONTEXT}
+          __scopeRovingFocusGroup={context.rootScope || TABS_CONTEXT}
           orientation={context.orientation}
           dir={context.dir}
           loop={loop}
@@ -249,7 +260,7 @@ export const TabsList = createStyledHOC(
             {...listProps}
           />
         </RovingFocusGroup>
-      </TabsListDisabledContext.Provider>
+      </TabsListContext.Provider>
     )
   }
 )
@@ -275,21 +286,23 @@ export const TabsTab = createStyledHOC(
       ...triggerProps
     } = props
     const context = useTabsContext(__scopeTabs)
-    const listDisabled = React.useContext(TabsListDisabledContext)
+    const { disabled: listDisabled, groupScope } = React.useContext(TabsListContext)
     // interaction logic needs one boolean; a conditional flat value (clause
     // string or object) can't drive focus/activation, so only literal true counts
     const disabled = (disabledProp ?? listDisabled) === true
     // the list is a Group, so this drops the connecting border and the interior
     // corners on every tab but the first
-    const groupItemProps = useGroupItem({ disabled })
+    const groupItemProps = useGroupItem({ disabled }, undefined, groupScope)
     const { isSelected, tabProps } = useTab({
       ...context,
       value,
       selectedValue: context.value,
+      keyboardNavigation: false,
       disabled,
     })
     const [layout, setLayout] = React.useState<TabLayout | null>(null)
-    const triggerRef = React.useRef<ThestralUIElement>(null)
+    const [host, setHost] = React.useState<ThestralUIElement | null>(null)
+    const triggerRef = useComposedRefs(forwardedRef, isWeb ? setHost : undefined)
     const emitInteraction = useEvent(onInteraction)
 
     const { registerTrigger, unregisterTrigger } = context
@@ -299,9 +312,9 @@ export const TabsTab = createStyledHOC(
     }, [registerTrigger, unregisterTrigger])
 
     React.useEffect(() => {
-      if (!triggerRef.current || !isWeb) return
+      if (!host || !isWeb) return
 
-      const element = triggerRef.current as unknown as HTMLElement
+      const element = host as unknown as HTMLElement
 
       function updateTriggerSize() {
         const next = {
@@ -328,8 +341,18 @@ export const TabsTab = createStyledHOC(
         observer.observe(offsetParent)
       }
 
-      return () => observer.disconnect()
-    }, [context.triggersCount])
+      const positions = new MutationObserver(updateTriggerSize)
+      const list = element.closest('[role="tablist"]') ?? element.parentElement
+      if (list) positions.observe(list, { childList: true, subtree: true })
+      return () => {
+        positions.disconnect()
+        observer.disconnect()
+      }
+    }, [host, context.triggersCount])
+
+    React.useLayoutEffect(() => {
+      if (isSelected) return () => emitInteraction('select', null)
+    }, [isSelected, emitInteraction])
 
     React.useEffect(() => {
       if (isSelected && layout) {
@@ -339,7 +362,7 @@ export const TabsTab = createStyledHOC(
 
     return (
       <RovingFocusGroup.Item
-        __scopeRovingFocusGroup={__scopeTabs || TABS_CONTEXT}
+        __scopeRovingFocusGroup={context.rootScope || TABS_CONTEXT}
         asChild
         tabIndex={disabled ? -1 : 0}
         active={isSelected}
@@ -366,7 +389,7 @@ export const TabsTab = createStyledHOC(
           {...triggerProps}
           // after triggerProps so active styles beat base styles from styled() skins
           style={[triggerProps.style, isSelected && activeStyle]}
-          ref={composeRefs(forwardedRef, triggerRef)}
+          ref={triggerRef}
           onPress={composeEventHandlers(onPress, tabProps.onPress as any)}
           {...(isWeb && {
             onKeyDown: composeEventHandlers(onKeyDown, tabProps.onKeyDown),
@@ -403,6 +426,15 @@ export const TabsContent = createStyledHOC(
       forceMount,
     })
 
+    const restoreFocus = React.useRef<Document | null>(null)
+    React.useLayoutEffect(() => {
+      const doc = restoreFocus.current
+      if (!doc || shouldMount) return
+      restoreFocus.current = null
+      if (doc.activeElement === doc.body && context.value) {
+        doc.getElementById(makeTriggerId(context.baseId, context.value))?.focus()
+      }
+    }, [shouldMount, context.value, context.baseId])
     if (!shouldMount) {
       return null
     }
@@ -413,6 +445,16 @@ export const TabsContent = createStyledHOC(
         // @ts-ignore hidden is a web-only accessibility attribute
         {...headlessContentProps}
         {...contentProps}
+        {...(isWeb && {
+          onFocusCapture: (event: React.FocusEvent<HTMLElement>) => {
+            restoreFocus.current = event.currentTarget.ownerDocument
+            ;(contentProps as any).onFocusCapture?.(event)
+          },
+          onBlurCapture: (event: React.FocusEvent<HTMLElement>) => {
+            restoreFocus.current = null
+            ;(contentProps as any).onBlurCapture?.(event)
+          },
+        })}
         ref={forwardedRef}
       />
     )
@@ -448,6 +490,7 @@ const TabsComponent = createStyledHOC(
     return (
       <TabsProvider
         scope={__scopeTabs}
+        rootScope={__scopeTabs}
         {...context}
         native={nativeTabs}
         onChange={setValue}
