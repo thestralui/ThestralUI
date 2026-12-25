@@ -33,6 +33,30 @@ export type GroupExtraProps = {
 
 export type GroupProps = GetProps<typeof GroupFrame> & GroupExtraProps
 
+function flattenSlots(children: React.ReactNode): React.ReactNode[] {
+  return React.Children.toArray(children).flatMap((child) => {
+    if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return [child]
+    if (child.type === React.Fragment) return flattenSlots(child.props.children)
+    if (child.type !== GroupItem) return [child]
+    const content = child.props.children
+    if (
+      !Array.isArray(content) &&
+      !(React.isValidElement(content) && content.type === React.Fragment)
+    )
+      return [child]
+    return flattenSlots(content).map((leaf, index) =>
+      React.cloneElement(
+        child,
+        {
+          key:
+            child.key + ':' + (React.isValidElement(leaf) ? (leaf.key ?? index) : index),
+        },
+        leaf
+      )
+    )
+  })
+}
+
 function createGroup(verticalDefault: boolean) {
   return withStaticProperties(
     createStyledHOC(GroupFrame, (propsIn: ScopedProps<GroupExtraProps>, ref) => {
@@ -47,7 +71,7 @@ function createGroup(verticalDefault: boolean) {
 
       const vertical = orientation === 'vertical'
       const depth = useIndex()?.indexPath.length ?? 0
-      const children = React.Children.toArray(childrenProp)
+      const children = flattenSlots(childrenProp)
       const indexedChildren = useIndexedChildren(children)
       const materialGap = buttonGroupGap(children, GroupItem)
       // Material spaces native buttons apart. Only connected controls
