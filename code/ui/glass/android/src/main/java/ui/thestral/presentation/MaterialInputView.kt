@@ -26,6 +26,7 @@ import com.facebook.react.uimanager.ReactPointerEventsView
 import kotlin.math.ceil
 import android.view.ContextThemeWrapper
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -609,6 +610,21 @@ class MaterialInputView(context: Context, appContext: AppContext) :
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean =
     touches.dispatchControl(this, event) { super.dispatchTouchEvent(it) }
+
+  private val onInputKeyDown by EventDispatcher<Map<String, Any>>()
+  internal var sendRadioKey: (Map<String, Any>) -> Unit = { onInputKeyDown(it) }
+
+  override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    val view = control
+    if (view is MaterialRadioButton && view.isEnabled && hasFocus()) {
+      // ReactRootView cannot target an untagged inner button. When the
+      // tagged host has focus and RN handles keys, let it deliver the event.
+      if (findFocus()?.id == View.NO_ID || !com.facebook.react.internal.featureflags.ReactNativeFeatureFlags.enableKeyEvents()) {
+        event.inputHardwareKey()?.let(sendRadioKey)
+      }
+    }
+    return super.dispatchKeyEvent(event)
+  }
 
   private val onInputChange by EventDispatcher<Map<String, String>>()
   private val onInputSlide by EventDispatcher<Map<String, Any>>()

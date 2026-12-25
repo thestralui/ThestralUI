@@ -140,6 +140,16 @@ private final class ChoiceWheelValue: UIAccessibilityElement {
 }
 
 private final class ChoiceCell: UICollectionViewListCell {
+  var keyDown: ((String, UIKeyModifierFlags) -> Void)?
+
+  override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+    // Observe before UICollectionView consumes navigation and activation.
+    for press in presses {
+      if let key = press.key { keyDown?(key.charactersIgnoringModifiers, key.modifierFlags) }
+    }
+    super.pressesBegan(presses, with: event)
+  }
+
   var caption: (() -> String?)?
   override var accessibilityLabel: String? {
     get { caption?() ?? super.accessibilityLabel }
@@ -150,6 +160,14 @@ private final class ChoiceCell: UICollectionViewListCell {
 /// Contains the system widget. UIKit owns tracking, accessibility, and any picker it presents.
 final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDelegate,
   UICollectionViewDataSource, UICollectionViewDelegate, UITextFieldDelegate {
+  var keyDown: (([String: Any]) -> Void)?
+
+  func radioKeyDown(_ input: String, modifiers: UIKeyModifierFlags) {
+    guard radioIndicators, widget?.isUserInteractionEnabled == true,
+          let event = inputHardwareKey(input, modifiers: modifiers) else { return }
+    keyDown?(event)
+  }
+
   var slide: (([String: Any]) -> Void)?
   private var slideID: String?
   private var radioLabelID: String?
@@ -961,10 +979,15 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     if !collectionView.isUserInteractionEnabled || option.disabled { content.textProperties.color = .tertiaryLabel }
     cell.contentConfiguration = content
     cell.accessibilityIdentifier = option.id
+    cell.keyDown = nil
     cell.caption = nil
     cell.accessibilityLabel = option.label
     cell.accessibilityValue = nil
     if radioIndicators {
+      cell.keyDown = { [weak self, weak collectionView] input, modifiers in
+        guard let self, self.widget === collectionView else { return }
+        self.radioKeyDown(input, modifiers: modifiers)
+      }
       cell.caption = { [weak self] in self?.radioCaption() ?? self?.radioLabel }
       cell.accessibilityValue = radioPosition
     }

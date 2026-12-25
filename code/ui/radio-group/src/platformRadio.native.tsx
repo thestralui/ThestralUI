@@ -144,9 +144,10 @@ export function renderPlatformRadio(
       testID={props.testID}
       onLayout={props.onLayout}
       hostProps={Object.fromEntries(
-        Object.entries({ ...props }).filter(
+        Object.entries({ ...props, onInputKeyDown: frameAttrs.onKeyDown }).filter(
           ([key]) =>
             (android && key === 'onKeyDown') ||
+            key === 'onInputKeyDown' ||
             /^(onFocus|onBlur|accessibilityHint|accessibilityState|accessibilityLanguage|accessibilityLabelledBy|aria-required|aria-labelledby|aria-describedby|focusable)$/.test(
               key
             )
