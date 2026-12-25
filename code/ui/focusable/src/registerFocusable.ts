@@ -8,6 +8,6 @@ export const unregisterFocusable = (id: string) => {
   // noop focus is handed natively
 }
 
-export const focusFocusable = (id: string) => {
+export const focusFocusable = (id: string, select = false) => {
   // noop focus is handed natively
 }

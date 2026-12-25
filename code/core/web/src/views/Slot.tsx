@@ -5,13 +5,14 @@ import { composeRefs } from '@thestralui/compose-refs'
 import { isWeb } from '@thestralui/constants'
 import type { ReactNode } from 'react'
 import { Children, cloneElement, isValidElement, memo } from 'react'
+import type { ViewNonStyleProps } from './View'
 import { mergeSlotStyleProps } from '../helpers/mergeSlotStyleProps'
 
 /* -------------------------------------------------------------------------------------------------
  * Slot
  * -----------------------------------------------------------------------------------------------*/
 
-interface SlotProps {
+interface SlotProps extends ViewNonStyleProps {
   children: ReactNode
 }
 

@@ -40,7 +40,7 @@ import type {
 export type { AnimatedTextChannel, NativeTextMetrics } from './helpers/nativeTextMetrics'
 import type { StyleFrontend } from './helpers/styleFrontend'
 import type { CSSColorNames } from './interfaces/CSSColorNames'
-import type { RNOnlyProps } from './interfaces/RNExclusiveTypes'
+import type { RNOnlyProps, RNTextProps } from './interfaces/RNExclusiveTypes'
 
 export type SizeKeys =
   | 'width'
@@ -3028,6 +3028,7 @@ export type StackStyle = WithThemeAndShorthands<StackStyleBase>
 
 export interface TextNonStyleProps
   extends
+    Pick<RNTextProps, 'onLayout' | 'onTextLayout'>,
     Omit<
       ReactTextProps,
       | 'children'
@@ -3225,7 +3226,7 @@ export type ThestralUIProviderProps = Omit<
   'children' | 'defaultTheme'
 > & {
   defaultTheme?: ThemeProviderProps['defaultTheme']
-  config?: ThestralUIInternalConfig
+  config: ThestralUIInternalConfig
   disableInjectCSS?: boolean
   children?: ReactNode
   insets?: { top: number; right: number; bottom: number; left: number }

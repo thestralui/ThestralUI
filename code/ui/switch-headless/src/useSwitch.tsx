@@ -81,7 +81,7 @@ const BubbleInput = (props: BubbleInputProps) => {
   )
 }
 
-export function useSwitch<R extends View, P extends SwitchProps>(
+export function useSwitch<R extends View | HTMLButtonElement, P extends SwitchProps>(
   props: P,
   [checked, setChecked]: [SwitchState, React.Dispatch<React.SetStateAction<SwitchState>>],
   ref: React.Ref<R>
@@ -103,7 +103,7 @@ export function useSwitch<R extends View, P extends SwitchProps>(
     const hasConsumerStoppedPropagationRef = React.useRef(false)
 
     const [button, setButton] = React.useState<HTMLButtonElement | null>(null)
-    const composedRefs = useComposedRefs<View>(ref, setButton as any)
+    const composedRefs = useComposedRefs<R>(ref, setButton as React.RefCallback<R>)
     // We set this to true by default so that events bubble to forms without JS (SSR)
     const isFormControl = isWeb
       ? button

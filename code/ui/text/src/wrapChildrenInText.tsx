@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { getConfig } from '@thestralui/web'
+import { getConfigMaybe } from '@thestralui/web/static-resolve'
 import { textParentProps, type TextParentStyles } from './types'
 
 type Props = TextParentStyles & {
@@ -23,7 +23,7 @@ export function wrapChildrenInText(
     ...extraProps,
   }
 
-  const shorthands = getConfig().shorthands
+  const shorthands = getConfigMaybe()?.shorthands
   for (const key in propsIn) {
     if (key === 'textProps' || key === 'noTextWrap') continue
     if (key === 'size' || Object.hasOwn(textParentProps, shorthands?.[key] ?? key)) {
