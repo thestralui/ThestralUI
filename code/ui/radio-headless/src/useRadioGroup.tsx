@@ -131,6 +131,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
   const isFormControl = isWeb && (!button || !!button.closest('form'))
 
   const checked = groupValue === value
+  const isDisabled = disabled || itemDisabled
 
   const labelId = useLabelContext(button)
   const caption = useNativeControlLabel(id)
@@ -166,8 +167,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
 
   if (process.env.THESTRALUI_TARGET === 'native') {
     useEffect(() => {
-      if (!id) return
-      if (disabled) return
+      if (!id || isDisabled) return
 
       return registerFocusable(id, {
         activate: () => {
@@ -175,10 +175,9 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
         },
         focus: () => {},
       })
-    }, [id, value, disabled])
+    }, [id, value, isDisabled, onChange])
   }
 
-  const isDisabled = disabled || itemDisabled
   const selectItem = () => {
     if (!checked) onChange?.(value)
   }

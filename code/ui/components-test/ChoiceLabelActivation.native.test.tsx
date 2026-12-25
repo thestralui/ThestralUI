@@ -1,0 +1,33 @@
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { test, expect, vi } from 'vitest'
+import { Checkbox } from '@thestralui/checkbox'
+import { RadioGroup } from '@thestralui/radio-group'
+import { focusFocusable } from '@thestralui/focusable'
+import { render, act } from '@testing-library/react-native'
+const config = createThestralUI(getDefaultThestralUIConfig('native'))
+const mount = (children: React.ReactNode) =>
+  render(<ThestralUIProvider config={config}>{children}</ThestralUIProvider>)
+
+test('a label selects a mixed drawn checkbox', () => {
+  const onCheckedChange = vi.fn()
+  mount(
+    <Checkbox
+      defaultChecked="indeterminate"
+      id="mixed"
+      onCheckedChange={onCheckedChange}
+    />
+  )
+  act(() => focusFocusable('mixed'))
+  expect(onCheckedChange).toHaveBeenCalledWith(true)
+})
+test('a disabled radio rejects a label press', () => {
+  const onValueChange = vi.fn()
+  mount(
+    <RadioGroup onValueChange={onValueChange}>
+      <RadioGroup.Item id="locked" disabled value="no" />
+    </RadioGroup>
+  )
+  act(() => focusFocusable('locked'))
+  expect(onValueChange).not.toHaveBeenCalled()
+})

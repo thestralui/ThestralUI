@@ -129,11 +129,11 @@ const CheckboxComponent = createStyledHOC(
 
       return registerFocusable(props.id, {
         activate: () => {
-          setChecked((value) => (mobile && isIndeterminate(value) ? true : !value))
+          setChecked((value) => (isIndeterminate(value) ? true : !value))
         },
         focus: () => {},
       })
-    }, [props.id, props.disabled, setChecked, mobile])
+    }, [props.id, props.disabled, setChecked])
 
     const memoizedContext = useMemo(
       () => ({
