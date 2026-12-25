@@ -8,6 +8,7 @@ import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { FocusScope } from '@thestralui/focus-scope'
 import {
   useComposedRefs,
+  createChangeEventDetails,
   LayoutMeasurementController,
   View as ThestralUIView,
   useAnimationDriver,
@@ -133,6 +134,28 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
     const state = useSheetOpenState(props)
     const isListboxTarget = useSheetListboxTarget()
     const adapted = useAdaptedOverlay()
+    const requestDismiss = useEvent((event?: KeyboardEvent) => {
+      const details = createChangeEventDetails('escape-key', event, event?.target)
+      adapted?.onEscapeKeyDown?.(details)
+      if (!details.isCanceled) state.setOpen(false)
+    })
+    const focusOwner = useEvent((enter: boolean) => {
+      if (enter)
+        adapted?.onOpenAutoFocus?.(
+          createChangeEventDetails<'trigger-focus', Event>('trigger-focus')
+        )
+      else if (adapted?.onCloseAutoFocus)
+        adapted.onCloseAutoFocus(
+          createChangeEventDetails<'focus-out', Event>('focus-out')
+        )
+    })
+    const ownsNativeFocus =
+      !isWeb && state.open && !!adapted && !adapted.disableFocusScope
+    React.useEffect(() => {
+      if (!ownsNativeFocus) return
+      focusOwner(true)
+      return () => focusOwner(false)
+    }, [ownsNativeFocus, focusOwner])
 
     const providerProps = useSheetProviderProps(props, state)
     const {
@@ -1023,7 +1046,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
           // doesn't take its parent down with it
           if (sheetEscapeLayers[sheetEscapeLayers.length - 1] === layer) {
             event.preventDefault()
-            state.setOpen(false)
+            requestDismiss(event)
           }
         }
       }
@@ -1037,7 +1060,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
         }
         window.removeEventListener('keydown', onKeyDown)
       }
-    }, [modal, open, shouldHideParentSheet, state.setOpen])
+    }, [modal, open, shouldHideParentSheet, requestDismiss])
 
     // gesture handler hook for RNGH-based gesture coordination
     const { panGesture, panGestureRef, gestureHandlerEnabled } = useGestureHandlerPan({
@@ -1251,6 +1274,24 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
                     adapted?.['aria-labelledby']
                   }
                   aria-describedby={adapted?.['aria-describedby']}
+                  {...(isWeb &&
+                    (adapted?.onFocusOutside || adapted?.onInteractOutside) && {
+                      onBlur: (event: React.FocusEvent<HTMLElement>) => {
+                        if (
+                          !event.relatedTarget ||
+                          event.currentTarget.contains(event.relatedTarget)
+                        )
+                          return
+                        const details = createChangeEventDetails(
+                          'focus-out',
+                          event.nativeEvent,
+                          event.relatedTarget,
+                          { interaction: 'focus' as const }
+                        )
+                        adapted.onFocusOutside?.(details)
+                        adapted.onInteractOutside?.(details)
+                      },
+                    })}
                   {...(!isWeb && {
                     accessibilityElementsHidden: hideInlineContent || undefined,
                     importantForAccessibility: hideInlineContent
@@ -1345,15 +1386,21 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
           hidden={!isVisuallyActive}
           accessibilityElementsHidden={hideFromReader || undefined}
           accessibilityViewIsModal={!hideFromReader}
-          onRequestClose={() => state.setOpen(false)}
+          onRequestClose={() => requestDismiss()}
           {...portalProps}
         >
           {isWeb ? (
             <FocusScope
               loop
               focusOnIdle={false}
-              enabled={open && !shouldHideParentSheet}
-              trapped={open && !shouldHideParentSheet}
+              enabled={open && !shouldHideParentSheet && !adapted?.disableFocusScope}
+              trapped={open && !shouldHideParentSheet && adapted?.trapFocus !== false}
+              onMountAutoFocus={adapted?.onOpenAutoFocus}
+              onUnmountAutoFocus={
+                adapted?.onCloseAutoFocus === false
+                  ? (event) => event.cancel()
+                  : adapted?.onCloseAutoFocus
+              }
               forceUnmount={!open}
             >
               {gestureContents}

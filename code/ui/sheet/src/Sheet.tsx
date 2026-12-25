@@ -6,6 +6,7 @@ import {
 import { getNativeCapabilities, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import {
   useComposedRefs,
+  createChangeEventDetails,
   composeEventHandlers,
   withStaticProperties,
   useDidFinishSSR,
@@ -33,6 +34,7 @@ import {
   SHEET_OVERLAY_MARKER,
   SHEET_OVERLAY_NAME,
 } from './constants'
+import { useAdaptedOverlay } from './useAdaptedOverlay'
 import { getNativeSheet } from './nativeSheet'
 import {
   SheetOverlayLayerContext,
@@ -170,6 +172,7 @@ export const SheetOverlay = createStyledHOC(
   (propsIn: SheetScopedProps<{}>, ref) => {
     const { scope, ...props }: SheetViewProps = propsIn
     const context = useSheetContext(scope)
+    const adapted = useAdaptedOverlay()
     const registerOverlay = useContext(SheetOverlayLayerContext)
     const messages = useMessages()
     const didWarn = useRef(false)
@@ -204,8 +207,16 @@ export const SheetOverlay = createStyledHOC(
         onPress={composeEventHandlers(
           props.onPress,
           context.dismissOnOverlayPress
-            ? () => {
-                context.setOpen(false)
+            ? (event) => {
+                const details = createChangeEventDetails(
+                  'outside-press',
+                  event,
+                  event.target,
+                  { interaction: 'pointer' as const }
+                )
+                adapted?.onPointerDownOutside?.(details)
+                adapted?.onInteractOutside?.(details)
+                if (!details.isCanceled) context.setOpen(false)
               }
             : undefined
         )}

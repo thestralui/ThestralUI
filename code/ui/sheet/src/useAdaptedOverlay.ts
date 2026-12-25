@@ -1,4 +1,6 @@
 import { useAdaptContext, useAdaptTargetScope } from '@thestralui/adapt'
+import type { ThestralUIChangeEventDetails } from '@thestralui/core'
+import type { FocusScopeProps } from '@thestralui/focus-scope'
 import { Children, isValidElement, type ReactNode } from 'react'
 
 type OverlayContent = {
@@ -8,6 +10,16 @@ type OverlayContent = {
   'aria-labelledby'?: string
   'aria-describedby'?: string
   accessibilityLabel?: string
+  trapFocus?: boolean
+  disableFocusScope?: boolean
+  onOpenAutoFocus?: FocusScopeProps['onMountAutoFocus']
+  onCloseAutoFocus?: FocusScopeProps['onUnmountAutoFocus'] | false
+  onEscapeKeyDown?: (details: ThestralUIChangeEventDetails<'escape-key'>) => void
+  onPointerDownOutside?: (details: ThestralUIChangeEventDetails<'outside-press'>) => void
+  onFocusOutside?: (details: ThestralUIChangeEventDetails<'focus-out'>) => void
+  onInteractOutside?: (
+    details: ThestralUIChangeEventDetails<'outside-press' | 'focus-out'>
+  ) => void
 }
 
 type Overlay = {
