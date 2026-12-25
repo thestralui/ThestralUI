@@ -272,6 +272,15 @@ final class SystemLabelView: ExpoView {
         if fit.height == natural.height,
            sequence(first: self as UIResponder, next: { $0.next })
              .first(where: { $0 is UIViewController }) is PresentationContentController {
+          if label.accessibilityTraits.contains(.header),
+             natural.height <= ceil(label.font.lineHeight), natural.width <= lineFrame.width {
+            // A centered title and a centered line of text can land on
+            // different fractional pixels. Position the entire label once.
+            label.textAlignment = .natural
+            label.sizeToFit()
+            label.center = CGPoint(x: lineFrame.midX, y: lineFrame.midY)
+            return
+          }
           lineFrame.origin.y = lineFrame.midY - natural.height / 2
           lineFrame.size.height = natural.height
         }
