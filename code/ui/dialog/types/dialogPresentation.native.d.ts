@@ -1,3 +1,5 @@
+import { type ReactElement } from 'react';
+export declare function dialogViewport(children: ReactElement, open: boolean): ReactElement;
 export declare const dialogContentInset: {
     padding: number;
 } | {

@@ -266,3 +266,103 @@ test('keyboard frames clear on offscreen movement and resubscribe when timing ch
   emit('keyboardDidShow', 500)
   expect(hook.result.current?.screenY).toBe(500)
 })
+
+test('a floating keyboard above the action does not consume the clear footer', () => {
+  const form = renderForm(100, 700)
+  emit('keyboardWillShow', 220, { height: 140 })
+  expect(form.bottomInset()).toBe(0)
+  emit('keyboardWillChangeFrame', 680, { height: 140 })
+  expect(form.bottomInset()).toBe(120)
+})
+
+test('a local safe-area provider wins over the last modal frame', () => {
+  const insets = { top: 0, left: 0, right: 0, bottom: 34 }
+  safeArea.set({
+    enabled: true,
+    useSafeAreaInsets: () => insets,
+    useSafeAreaFrame: () => frame,
+    initialMetrics: { insets, frame: { ...frame, height: 280 } },
+  })
+  const form = renderForm(0, 800)
+  expect(form.bottomInset()).toBe(34)
+})
+
+test('a custom render host still measures and avoids the keyboard', () => {
+  const measureInWindow = vi.fn(
+    (done: (x: number, y: number, w: number, h: number) => void) => done(0, 0, 390, 800)
+  )
+  const tree = render(
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <KeyboardAvoidingView render={<View testID="custom" />}>
+        <View testID="submit" />
+      </KeyboardAvoidingView>
+    </ThestralUIProvider>,
+    { createNodeMock: () => ({ measureInWindow }) }
+  )
+  expect(tree.getByTestId('custom')).toBeTruthy()
+  emit('keyboardWillShow', 500)
+  expect(measureInWindow).toHaveBeenCalled()
+  expect(submitInset(tree)).toBe(300)
+})
+
+test('an ancestor can move the form without issuing a child layout event', () => {
+  vi.useFakeTimers()
+  let y = 100
+  const measureInWindow = vi.fn(
+    (done: (x: number, y: number, w: number, h: number) => void) => done(0, y, 390, 400)
+  )
+  const tree = render(
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <KeyboardAvoidingView>
+        <View testID="submit" />
+      </KeyboardAvoidingView>
+    </ThestralUIProvider>,
+    { createNodeMock: () => ({ measureInWindow }) }
+  )
+  try {
+    emit('keyboardWillShow', 500)
+    y = 200
+    act(() => {
+      vi.advanceTimersByTime(120)
+    })
+    expect(submitInset(tree)).toBe(100)
+    emit('keyboardWillHide', 800)
+    measureInWindow.mockClear()
+    act(() => {
+      vi.advanceTimersByTime(200)
+    })
+    expect(measureInWindow).not.toHaveBeenCalled()
+  } finally {
+    tree.unmount()
+    vi.useRealTimers()
+  }
+})
+
+function submitInset(tree: ReturnType<typeof render>) {
+  let content = tree.getByTestId('submit').parent
+  while (content && typeof content.type !== 'string') content = content.parent
+  return Object.assign({}, ...[content?.props.style].flat(Infinity)).marginBottom ?? 0
+}
+
+test('a docked keyboard still covers a form extending just below the screen', () => {
+  const form = renderForm(10, 800)
+  emit('keyboardWillShow', 500)
+  expect(form.bottomInset()).toBe(310)
+})
+
+test('polls cannot starve slower native measurement callbacks', () => {
+  vi.useFakeTimers()
+  try {
+    const pending: (() => void)[] = []
+    const form = renderForm(0, 800, 390, pending)
+    act(() => pending.splice(0).forEach((measure) => measure()))
+    emit('keyboardWillShow', 500)
+    act(() => {
+      vi.advanceTimersByTime(140)
+      pending.shift()!()
+    })
+    expect(form.bottomInset()).toBe(300)
+  } finally {
+    vi.useRealTimers()
+  }
+})

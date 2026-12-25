@@ -2408,14 +2408,11 @@ export function createComponent<
       )
     }
 
-    // containers provide the same context channel groups do. Mount the
-    // provider whenever the resolved component establishes either capability
-    // so descendant clauses can subscribe.
-    if (groupName || isContainer) {
-      content = (
-        <GroupContext.Provider value={allGroupContexts}>{content}</GroupContext.Provider>
-      )
-    }
+    // Removing the last boundary must not replace the subtree. Outside a
+    // group, allGroupContexts is the inherited value and introduces no scope.
+    content = (
+      <GroupContext.Provider value={allGroupContexts}>{content}</GroupContext.Provider>
+    )
 
     if (process.env.THESTRALUI_TARGET === 'native') {
       const textMetrics =

@@ -1,6 +1,7 @@
 import { createNativeMenu, withNativeMenu } from '@thestralui/create-menu'
 import { isWeb, withStaticProperties } from '@thestralui/web'
 import React from 'react'
+import { MenuViewport } from './MenuViewport'
 import { DROPDOWN_MENU_CONTEXT, createNonNativeMenu } from './createNonNativeMenu'
 
 export function createMenu() {
@@ -118,9 +119,10 @@ export function createMenu() {
     NativeComponent: NativeMenuRoot.SubContent,
   })
 
-  // on native, ScrollView is just a passthrough since native menus handle overflow
+  // System adapters flatten this part while collecting commands. A drawn
+  // mobile menu needs an actual viewport, including after window resizes.
   const NativeScrollView = ({ children }: { children: React.ReactNode }) => (
-    <>{children}</>
+    <MenuViewport>{children}</MenuViewport>
   )
   NativeScrollView.displayName = 'MenuScrollView'
   const ScrollView = isWeb ? NonNativeMenu.ScrollView : NativeScrollView

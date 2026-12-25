@@ -44,6 +44,9 @@
       "path": "../remove-scroll"
     },
     {
+      "path": "../scroll-view"
+    },
+    {
       "path": "../sheet"
     },
     {

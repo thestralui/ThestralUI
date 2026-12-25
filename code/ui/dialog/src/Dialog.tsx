@@ -57,6 +57,7 @@ import {
   dialogDetent,
   dialogSystemTitle,
   dialogTitleStyle,
+  dialogViewport,
 } from './dialogPresentation'
 import { useDialogBack } from './useDialogBack'
 import { useNativeFocusReturn } from './useNativeFocusReturn'
@@ -895,7 +896,7 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
     )
 
     if (!isWeb) {
-      return contents
+      return dialogViewport(contents, !!context.open)
     }
 
     return (

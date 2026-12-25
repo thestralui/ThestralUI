@@ -5,4 +5,5 @@ export declare function dialogDetent(_height: unknown): {
 export declare const dialogTitleStyle: {};
 export declare const dialogContentInset: {};
 export declare const dialogSystemTitle: typeof import('./dialogPresentation.native.js').dialogSystemTitle;
+export declare const dialogViewport: typeof import('./dialogPresentation.native.js').dialogViewport;
 //# sourceMappingURL=dialogPresentation.d.ts.map

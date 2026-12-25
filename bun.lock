@@ -2725,6 +2725,7 @@
         "@thestralui/polyfill-dev": "workspace:*",
         "@thestralui/portal": "workspace:*",
         "@thestralui/remove-scroll": "workspace:*",
+        "@thestralui/scroll-view": "workspace:*",
         "@thestralui/sheet": "workspace:*",
         "@thestralui/stacks": "workspace:*",
         "@thestralui/text": "workspace:*",

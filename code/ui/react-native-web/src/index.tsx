@@ -7,7 +7,13 @@ import { View, Text } from '@thestralui/web'
 
 export * from './Dimensions'
 
-export { Platform } from './Platform'
+export const Platform = {
+  OS: 'web',
+
+  select(obj) {
+    return obj.web
+  },
+}
 
 export const StyleSheet = {
   create(obj) {
