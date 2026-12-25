@@ -3,7 +3,13 @@ import type { PortalProps } from './PortalProps'
 
 export const getStackedZIndexProps = (propsIn: PortalProps) => {
   return {
-    stackZIndex: propsIn.stackZIndex,
+    stackZIndex:
+      propsIn.open === false ||
+      propsIn.hidden ||
+      propsIn.accessibilityElementsHidden ||
+      propsIn.passThrough
+        ? false
+        : propsIn.stackZIndex,
     zIndex: resolveViewZIndex(propsIn.zIndex),
   }
 }

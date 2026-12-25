@@ -26,7 +26,8 @@ export function useStackedZIndex(props: StackingProps) {
   const path = stackZIndex === 'global' ? undefined : branch?.path
   const rootDepth = stackZIndex === 'global' ? 0 : (branch?.depth ?? depth)
   const order = useLayerOrder()
-  const hardcoded = useContext(ZIndexHardcodedContext)
+  const inherited = useContext(ZIndexHardcodedContext)
+  const hardcoded = stackZIndex === 'global' ? undefined : inherited
   // A pin establishes the start of a branch, not a fixed value shared by
   // every descendant. All automatic children of a pin compete for slots.
   const layer = legacy
@@ -35,7 +36,7 @@ export function useStackedZIndex(props: StackingProps) {
       ? rootDepth
       : `pin:${hardcoded}`
   const base = legacy ? 0 : (hardcoded ?? rootDepth * 5000)
-  const enabled = !!stackZIndex
+  const enabled = typeof stackZIndex === 'number' || !!stackZIndex
   const offset = typeof stackZIndex === 'number' ? stackZIndex : 0
   const fixed = zIndexProp
 
