@@ -92,7 +92,7 @@ function GridFrame({
     const rect = node?.getBoundingClientRect?.().width
     const next = rect != null && Math.round(rect) === rounded ? rect : rounded
     if (next !== width) setMeasurement({ width: next, basis, confirmed: false })
-  })
+  }, [basis, width, confirmed, props.style, children])
   const number = (value: unknown) => {
     if (typeof value === 'number' && Number.isFinite(value)) return value
     if (typeof value === 'string' && value.endsWith('%')) {

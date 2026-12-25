@@ -46,13 +46,11 @@ test('adapted Select opens on ArrowDown and moves to enabled ends of the list', 
   )
   const press = (id: string, key: string) =>
     act(() =>
-      page
-        .getByTestId(id)
-        .props.onKeyDown({
-          nativeEvent: { key },
-          preventDefault: vi.fn(),
-          stopPropagation: vi.fn(),
-        })
+      page.getByTestId(id).props.onKeyDown({
+        nativeEvent: { key },
+        preventDefault: vi.fn(),
+        stopPropagation: vi.fn(),
+      })
     )
   press('opener', 'ArrowDown')
   expect(opened).toHaveBeenCalledWith(
