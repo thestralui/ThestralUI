@@ -1881,9 +1881,9 @@ export function createComponent<
     // work for the same record.
     // Track tap and hold independently. Either action can disappear or
     // become available while the other keeps the same responder attached.
-    const androidPressActions = isAndroid ? (onPress ? 1 : 0) | (onLongPress ? 2 : 0) : 0
+    const androidPressActions = !isWeb ? (onPress ? 1 : 0) | (onLongPress ? 2 : 0) : 0
     const androidPressTarget = androidPressActions ? viewProps.testID : undefined
-    const androidNativeID = isAndroid && pressAction ? viewProps.nativeID : undefined
+    const androidNativeID = !isWeb && pressAction ? viewProps.nativeID : undefined
     const hasRealPressEvents = Boolean(pressAction || onPressOut || onPressIn)
     const needsPressState = Boolean(hasDynamicGroupChildren || runtimePressStyle)
     const attachPress = Boolean(
@@ -2126,7 +2126,7 @@ export function createComponent<
       // A press clause can keep the observer attached when the actual
       // action goes away. A new action must start with a fresh contact.
       const actionChanged =
-        isAndroid &&
+        !isWeb &&
         (current.androidPressActions !== androidPressActions ||
           current.androidPressTarget !== androidPressTarget ||
           current.androidNativeID !== androidNativeID)
@@ -2162,6 +2162,7 @@ export function createComponent<
       Object.assign(events, {
         androidPressActions,
         androidPressTarget,
+        observePressOnly: !hasRealPressEvents,
         androidMenuHold: isAndroid ? componentContext.androidMenuHold : undefined,
         cancelable: !viewProps.rejectResponderTermination,
         disabled: disabled,

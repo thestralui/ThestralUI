@@ -1588,6 +1588,9 @@ export function createBaseMenu() {
             const event = eventIn as any as React.PointerEvent
 
             clearOpenTimer()
+            // Native hosts can have bounding boxes without any DOM dataset.
+            // Pointer grace triangles apply only to browser hover menus.
+            if (!isWeb) return
 
             // Moving diagonally toward the submenu should keep it open. Use the
             // measured bounds when available and estimate them from the trigger
