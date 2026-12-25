@@ -2217,94 +2217,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "02137557a1c71be2b98ad74b38ea51a059f50b71a2930eea1ff9c3801aa66e68",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "onValueChange, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1b60d293091cf5eebfdca7e94c5e75ae9b5e2948264623ec21cbfcc8f36e486a",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "androidIconName, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1e87cbc156ef4c38ce2c04aa02b85d897086db9492c130b84e35f652d606c76e",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "androidIconName, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2c79090142ec408368976ce8eadfea7978908504dab8a7e67d946d452be2e599",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "value, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5a7712b7651553170147b8ff21f3daee055da9469433c9aed2f552bec52ea2cc",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "dir, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "82f6c9ff92e45f96b3600bdbcfba4885c84d76cf7de15f84aa24bc5e950e0add",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "androidIconName, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ae3cca4de41242aa5f06fc94d7855253333d1d60c3915c4d455fcfb7add951fd",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "android, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "aee95aca97cc8d9a0f2f76510e4b908798f8e939f221c0be380c7ac6f3041b2d",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "ios, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d446b9ab9cb97c9a011de0fc26d12e8a6dfd81f9657b2147d209a9c3345d83ee",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "ios, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f0f8332726129350ba9943f2f6cf38ffc191d9d8ccfe12169fb5b5165f7508b9",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "context.onOpenChange(false) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7b3b754fbf6d1bffda34ca41e7055d74414b97a790dd4093f3b83785faa7efff",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "React.useEffect(() => { — Menu behavior selects a renderer-specific event path. Validate native and web menu interactions before moving this hook.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "76de228c4426bd0319cc3dcbfd92609a8ab6030f85cf6685f7db1dcc4800ec94",
       "path": "code/ui/dialog/src/Dialog.tsx",
       "rule": "react-hooks(exhaustive-deps)",
@@ -2494,30 +2406,6 @@
       "rule": "react-hooks(exhaustive-deps)",
       "owner": "thestral-ui",
       "reason": "}, [colors, locations, normalizedStart, normalizedEnd, width, height]) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3bbd1580225e45a765c1f28bc883869a7df9499c2e0a38272fd4759b75fe0bf8",
-      "path": "code/ui/menu/src/createNonNativeMenu.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "type MenuSeparatorProps = BaseMenuSeparatorProps — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a74f59d278da22a4d95da1fb8a8c384cc2930c2714f650e6e4ff0ec8b8252246",
-      "path": "code/ui/menu/src/createNonNativeMenu.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "type MenuRadioGroupElement = ThestralUIElement — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dbfa320d5c6e7db8d960da074ed9b7d7cf8e24840923f05dd4280f8566bc1fbe",
-      "path": "code/ui/menu/src/createNonNativeMenu.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "openRef.current = open — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
       "expires": "2027-03-01"
     },
     {
