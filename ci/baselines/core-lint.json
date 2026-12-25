@@ -3113,38 +3113,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "7daf47fc7de83a831061ef55c2d009bfac601929d067f7a3ea9fd27671991e1a",
-      "path": "code/core/use-debounce/src/index.ts",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "}, [options.leading, ...mountArgs]) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c812c6dbb999861fc7d0a412cabc55fe0414b67b1d1fd929cd9a24e7a2291598",
-      "path": "code/core/use-debounce/src/index.ts",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "}, amt) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f3c57fc5c3696f3b3a162e3afca7d9df61c02f9711b0027c104dcede0773419f",
-      "path": "code/core/use-debounce/src/index.ts",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "dbEffect.current = debounce(fn, wait, options.leading) as unknown as DebouncedFn — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5e8cb2320554342e48879d17b2d06912d5dc0f5de71d9eb379c330b4251266eb",
-      "path": "code/core/use-debounce/src/index.ts",
-      "rule": "react(use-memo)",
-      "owner": "thestral-ui",
-      "reason": "}, [options.leading, ...mountArgs]) — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f18c83dac032a69eb3664818588b0fa11bb4d1a65851c2594239a3a79734780a",
       "path": "code/core/use-event/src/useGet.ts",
       "rule": "react-hooks(exhaustive-deps)",
