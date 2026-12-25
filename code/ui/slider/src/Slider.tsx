@@ -393,6 +393,7 @@ const SliderTrack = createStyledHOC(
     const context = useSliderContext(__scopeSlider)
     return (
       <SliderTrackFrame
+        {...(isWeb && { 'data-slider-track': '' })}
         data-disabled={context.disabled ? '' : undefined}
         data-orientation={context.orientation}
         orientation={context.orientation}
@@ -434,6 +435,7 @@ const SliderActive = createStyledHOC(
 
     return (
       <SliderActiveFrame
+        {...(isWeb && { 'data-slider-fill': '' })}
         orientation={context.orientation}
         data-orientation={context.orientation}
         data-disabled={context.disabled ? '' : undefined}
@@ -926,21 +928,6 @@ const SliderComponent = createRefComponent(
       direction,
     ])
 
-    if (isWeb) {
-      React.useEffect(() => {
-        // @ts-ignore
-        const node = sliderRef.current as HTMLElement
-        if (!node) return
-        const preventDefault = (e: TouchEvent) => {
-          e.preventDefault()
-        }
-        node.addEventListener('touchstart', preventDefault)
-        return () => {
-          node.removeEventListener('touchstart', preventDefault)
-        }
-      }, [])
-    }
-
     function updateThumbFocus(focusIndex: number) {
       // Thumbs are not focusable on native
       if (!isWeb) return
@@ -1122,8 +1109,13 @@ const SliderComponent = createRefComponent(
                 }
           }
           onSlideMove={disabled ? undefined : handleSlideMove}
-          onHomeKeyDown={() => !disabled && updateValues(min, 0)}
-          onEndKeyDown={() => !disabled && updateValues(max, values.length - 1)}
+          onHomeKeyDown={() =>
+            !disabled && updateValues(min, isWeb ? valueIndexToChangeRef.current : 0)
+          }
+          onEndKeyDown={() =>
+            !disabled &&
+            updateValues(max, isWeb ? valueIndexToChangeRef.current : values.length - 1)
+          }
           onStepKeyDown={({ event, direction: stepDirection }) => {
             if (!disabled) {
               const isPageKey = PAGE_KEYS.includes(event.key)
@@ -1137,12 +1129,33 @@ const SliderComponent = createRefComponent(
         {isWeb &&
           name &&
           values.map((value, index) => (
-            <input key={index} type="hidden" name={name} value={value} />
+            <SliderInput key={index} disabled={disabled} name={name} value={value} />
           ))}
       </SliderProvider>
     )
   }
 )
+
+function SliderInput({
+  value,
+  ...props
+}: {
+  name: string
+  value: number
+  disabled?: boolean
+}) {
+  const ref = React.useRef<HTMLInputElement>(null)
+  const previous = React.useRef(value)
+  React.useLayoutEffect(() => {
+    if (value === previous.current) return
+    previous.current = value
+    if (props.disabled) return
+    const input = ref.current!
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  }, [value, props.disabled])
+  return <input {...props} ref={ref} type="hidden" value={value} />
+}
 
 const Slider = withStaticProperties(SliderComponent, {
   Track: SliderTrack,

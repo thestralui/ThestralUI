@@ -4,6 +4,7 @@ type SwitchBaseProps = ViewProps & Pick<PressableProps, 'onPress'>;
 export type SwitchExtraProps = {
     labeledBy?: string;
     disabled?: boolean;
+    form?: string;
     name?: string;
     value?: string;
     checked?: boolean;
@@ -53,10 +54,10 @@ export declare function useSwitch<View extends ViewInstance | HTMLButtonElement,
         accessibilityLabelledBy?: undefined;
         accessibilityLabel?: undefined;
         'aria-disabled'?: undefined;
-        role: "switch";
+        role: import("@thestralui/react-native-types").Role;
         'aria-checked': boolean;
         'aria-required'?: boolean | undefined;
-        tabIndex?: 0 | undefined;
+        tabIndex?: -1 | 0 | undefined;
         'data-state'?: string | undefined;
         'data-disabled'?: string | undefined;
         disabled?: boolean | undefined;

@@ -39,6 +39,7 @@ import { ThestralUIProvider as ThestralUIProviderImpl } from './views/ThestralUI
 import { textStaticConfig } from './views/Text'
 import { viewStaticConfig } from './views/View'
 
+export { DocumentMarker } from './dom/DocumentMarker'
 export { mergeFrontendCondition, regularStyleFrontend } from './helpers/styleFrontend'
 export type * from './internalRuntimeTypes'
 
@@ -184,3 +185,15 @@ export {
 } from './helpers/nativeControlLabels'
 
 export { useKeyboardTarget, type TargetKey } from './helpers/keyboardTarget'
+
+import {
+  ChoiceInput as ChoiceInputImpl,
+  listenForReset as listenForResetImpl,
+  type ChoiceInputProps,
+} from './helpers/choiceInput'
+
+export const ChoiceInput: FunctionComponent<ChoiceInputProps> = ChoiceInputImpl
+export const listenForReset: (
+  input: HTMLInputElement | HTMLSelectElement,
+  reset: (event: Event) => void
+) => (() => void) | undefined = listenForResetImpl
