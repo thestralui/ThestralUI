@@ -112,3 +112,7 @@ test('a closed select updates a styled label even when its text stays the same',
   await mount(scene(22))
   expect(new Set(sizes())).toEqual(new Set([22]))
 })
+test('a long caption can shrink next to a control', async () => {
+  await mount(<Label testID="target">A caption with several long words</Label>)
+  expect(flat()).toMatchObject({ minWidth: 0, flexShrink: 1 })
+})

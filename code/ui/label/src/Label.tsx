@@ -29,6 +29,7 @@ export const LabelFrame = /* @__PURE__ */ styled(SizableText, {
   render: 'label',
   backgroundColor: 'transparent',
   display: 'flex',
+  ...(!isWeb && { minWidth: 0, flexShrink: 1 }),
   alignItems: 'center',
   userSelect: 'none',
   cursor: 'default',
