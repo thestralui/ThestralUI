@@ -14,7 +14,7 @@ import { withPlainLabel } from '@thestralui/text/internal-runtime'
 
 const LabelFrame = styled(UiLabel, {
   displayName: 'Label',
-  color: 'color press:color-press',
+  color: isWeb ? 'color press:color-press' : 'color',
 })
 
 export type LabelProps = GetProps<typeof LabelFrame> & { htmlFor?: string }
@@ -34,7 +34,10 @@ export const Label = isWeb
           !props.fontFamily
         return (
           <LabelFrame
-            {...(interactive && nativeControlTarget.minimumFrame)}
+            {...(interactive && {
+              ...nativeControlTarget.minimumFrame,
+              color: 'color press:color-press',
+            })}
             {...(plain && labelText)}
             {...(plain && isAndroid && { color: getBodyTextColor() })}
             {...props}

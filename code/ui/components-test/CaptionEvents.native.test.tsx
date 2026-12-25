@@ -73,3 +73,42 @@ test('zero spacing replaces the wrapper default', () => {
     0
   )
 })
+test('passive captions do not intercept presses', async () => {
+  await mount(<Label testID="target">Caption</Label>)
+  const p = host().props
+  expect(p.onPress ?? p.onResponderRelease).toBeUndefined()
+})
+test('passive captions do not advertise a button', async () => {
+  await mount(<Label testID="target">Caption</Label>)
+  expect(host().props.role ?? host().props.accessibilityRole).not.toBe('button')
+})
+test('a closed select updates a styled label even when its text stays the same', async () => {
+  const scene = (fontSize: number) => (
+    <PortalProvider shouldAddRootHost>
+      <Select value="apple">
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Content>
+          <Select.Viewport>
+            <Select.Item value="apple">
+              <Select.ItemText>
+                <Text testID="target" fontSize={fontSize}>
+                  Apple
+                </Text>
+              </Select.ItemText>
+            </Select.Item>
+          </Select.Viewport>
+        </Select.Content>
+      </Select>
+    </PortalProvider>
+  )
+  await mount(scene(15))
+  const sizes = () =>
+    tree!.root
+      .findAll((n) => typeof n.type === 'string' && n.props.testID === 'target')
+      .map((n) => Object.assign({}, ...[n.props.style].flat(Infinity)).fontSize)
+  expect(new Set(sizes())).toEqual(new Set([15]))
+  await mount(scene(22))
+  expect(new Set(sizes())).toEqual(new Set([22]))
+})

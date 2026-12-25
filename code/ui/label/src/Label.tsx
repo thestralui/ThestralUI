@@ -132,32 +132,40 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
             },
           })}
         ref={composedRefs as any}
-        onMouseDown={(event) => {
-          props.onMouseDown?.(event)
-          // prevent text selection when double clicking label
-          if (!event.defaultPrevented && event.detail > 1) {
-            event.preventDefault()
-          }
-        }}
-        onPress={(event) => {
-          props.onPress?.(event)
+        onMouseDown={
+          isWeb
+            ? (event) => {
+                props.onMouseDown?.(event)
+                // prevent text selection when double clicking label
+                if (!event.defaultPrevented && event.detail > 1) {
+                  event.preventDefault()
+                }
+              }
+            : props.onMouseDown
+        }
+        onPress={
+          isWeb || htmlFor || props.onPress
+            ? (event) => {
+                props.onPress?.(event)
 
-          if (isWeb) {
-            const control = controlRef.current
-            if (
-              control?.isConnected &&
-              !htmlFor &&
-              !event.defaultPrevented &&
-              event.isTrusted === true &&
-              !control.contains(event.target as unknown as Node)
-            ) {
-              control.click()
-              control.focus()
-            }
-          } else if (htmlFor && !event.defaultPrevented) {
-            focusFocusable(htmlFor)
-          }
-        }}
+                if (isWeb) {
+                  const control = controlRef.current
+                  if (
+                    control?.isConnected &&
+                    !htmlFor &&
+                    !event.defaultPrevented &&
+                    event.isTrusted === true &&
+                    !control.contains(event.target as unknown as Node)
+                  ) {
+                    control.click()
+                    control.focus()
+                  }
+                } else if (htmlFor && !event.defaultPrevented) {
+                  focusFocusable(htmlFor)
+                }
+              }
+            : undefined
+        }
       />
     </LabelProvider>
   )
