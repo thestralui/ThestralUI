@@ -127,13 +127,17 @@ test('a native menu documents unsupported visibility and custom display props on
 function host(id: string) {
   return tree!.root.find((n) => typeof n.type === 'string' && n.props.testID === id)
 }
-test('drawn mobile triggers expose a button role to the native renderer', async () => {
+test('drawn mobile triggers retain the combobox role and button accessibility fallback', async () => {
   await mount(
     <Select>
       <Select.Trigger testID="toggle" />
     </Select>
   )
-  expect(host('toggle').props.role).toBe('button')
+  expect(host('toggle').props).toMatchObject({
+    role: 'combobox',
+    accessibilityRole: 'button',
+    accessible: true,
+  })
 })
 test('drawn direction reaches the trigger and native viewport', async () => {
   await mount(
