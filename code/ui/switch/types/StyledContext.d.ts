@@ -1,8 +1,11 @@
-export declare const SwitchStyledContext: import("@thestralui/core").StyledContext<{
+type SwitchStyleProps = {
     active?: boolean;
     disabled?: boolean;
     frameWidth?: number;
-    rtl?: boolean;
     size?: string | number | boolean;
-}, "active" | "disabled" | "frameWidth" | "rtl" | "size">;
+};
+export declare const SwitchStyledContext: import("@thestralui/core").StyledContext<SwitchStyleProps & {
+    rtl?: boolean;
+}, keyof SwitchStyleProps>;
+export {};
 //# sourceMappingURL=StyledContext.d.ts.map

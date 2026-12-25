@@ -1,6 +1,6 @@
 import { getNativeCapabilities } from '@thestralui/constants'
 import { loadGlassModules } from '@thestralui/native'
-import { useReducer, useState } from 'react'
+import { type ComponentType, useReducer, useState } from 'react'
 import { PixelRatio, processColor, StyleSheet } from 'react-native'
 import { View, type ViewProps } from './views/View'
 import { useThemeScheme } from './hooks/useThemeName'
@@ -9,10 +9,13 @@ import type {
   DisclosureProps,
   SystemCardProps,
   SystemControlFrameProps,
+  SystemEmptyProps,
   SystemListItemProps,
   SystemProgressProps,
   SystemSeparatorProps,
+  SystemShapeProps,
   SystemTabsProps,
+  SystemTextPlaceholderProps,
 } from './systemComponents'
 
 const {
@@ -26,7 +29,15 @@ const {
   NativeSegments,
 } = loadGlassModules()
 
-export const { SystemEmpty, SystemShape, SystemTextPlaceholder } = loadGlassModules()
+export const {
+  SystemEmpty,
+  SystemShape,
+  SystemTextPlaceholder,
+}: {
+  SystemEmpty: ComponentType<SystemEmptyProps>
+  SystemShape: ComponentType<SystemShapeProps>
+  SystemTextPlaceholder: ComponentType<SystemTextPlaceholderProps>
+} = loadGlassModules()
 
 // Yoga must lay out the inset content box. Padding on an Expo view alone
 // cannot inset a UIKit or Material control that fills the view's bounds.

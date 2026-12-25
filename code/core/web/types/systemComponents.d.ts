@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode, Ref } from 'react';
+import type { GestureResponderEvent } from '@thestralui/react-native-types';
 type Frame = {
     testID?: string;
     style?: unknown;
@@ -41,6 +42,43 @@ export type SystemListItemProps = Interactive & {
     checked?: boolean;
     separator?: boolean;
 };
+export type SystemEmptyProps = Frame & {
+    accessible?: boolean;
+    configuration: {
+        title: string;
+        description?: string;
+        symbol?: string;
+        symbolSize?: number;
+        dark?: boolean;
+        actions?: readonly {
+            title: string;
+            disabled?: boolean;
+            testID?: string;
+        }[];
+    };
+    onInputSize?: (event: {
+        nativeEvent: {
+            height: number;
+        };
+    }) => void;
+    onActivate?: (event: GestureResponderEvent & {
+        nativeEvent: {
+            index: number;
+        };
+    }) => void;
+};
+export type SystemShapeProps = Frame & {
+    configuration: {
+        circle: boolean;
+        dark?: boolean;
+    };
+};
+export type SystemTextPlaceholderProps = Frame & {
+    configuration: {
+        label: string;
+        dark?: boolean;
+    };
+};
 export type SystemProgressProps = Frame & {
     value: number | null;
     label?: string;
@@ -63,9 +101,9 @@ export declare function SystemControlFrame(_props: SystemControlFrameProps): Rea
 export declare function SystemProgress(_props: SystemProgressProps): ReactElement | null;
 export declare function SystemDisclosure(_props: DisclosureProps): ReactElement | null;
 export declare function SystemListItem(_props: SystemListItemProps): ReactElement | null;
-export declare function SystemEmpty(_props: any): ReactElement | null;
-export declare function SystemShape(_props: any): ReactElement | null;
-export declare function SystemTextPlaceholder(_props: any): ReactElement | null;
+export declare function SystemEmpty(_props: SystemEmptyProps): ReactElement | null;
+export declare function SystemShape(_props: SystemShapeProps): ReactElement | null;
+export declare function SystemTextPlaceholder(_props: SystemTextPlaceholderProps): ReactElement | null;
 export declare function SystemSeparator(_props: SystemSeparatorProps): ReactElement | null;
 export declare function SystemCard(_props: SystemCardProps): ReactElement | null;
 export declare function SystemTabs(_props: SystemTabsProps): ReactElement | null;

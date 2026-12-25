@@ -3,13 +3,11 @@ import type { SwitchComponent as SwitchFrameComponent, SwitchSharedProps, Switch
 export declare const SwitchThumbFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
     active?: boolean | undefined;
     frameWidth?: number | undefined;
-    rtl?: boolean | undefined;
     size?: string | number | boolean | undefined;
 }, import("@thestralui/core").StaticConfigPublic>;
 export declare const SwitchFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
     active?: boolean | undefined;
     frameWidth?: number | undefined;
-    rtl?: boolean | undefined;
     size?: string | number | boolean | undefined;
 }, import("@thestralui/core").StaticConfigPublic>;
 export declare function createSwitch(createProps: {
@@ -27,19 +25,16 @@ export declare function createSwitch(createProps: {
 } & import("./types.js").SwitchFrameActiveStyleProps & SwitchSharedProps, import("@thestralui/core").StackStyleBase, Omit<{
     active?: boolean | undefined;
     frameWidth?: number | undefined;
-    rtl?: boolean | undefined;
     size?: string | number | boolean | undefined;
 }, "dir" | "native" | "nativeProps" | "size" | keyof import("@thestralui/switch-headless").SwitchExtraProps | keyof import("./types.js").SwitchFrameActiveStyleProps>, import("@thestralui/core").StaticConfigPublic>, {
     Frame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
         active?: boolean | undefined;
         frameWidth?: number | undefined;
-        rtl?: boolean | undefined;
         size?: string | number | boolean | undefined;
     }, import("@thestralui/core").StaticConfigPublic>;
     Thumb: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "activeStyle" | "size"> & SwitchSharedProps & SwitchThumbActiveStyleProps, import("@thestralui/core").StackStyleBase, Omit<{
         active?: boolean | undefined;
         frameWidth?: number | undefined;
-        rtl?: boolean | undefined;
         size?: string | number | boolean | undefined;
     }, "activeStyle" | "size">, import("@thestralui/core").StaticConfigPublic>;
 }>;
@@ -50,26 +45,22 @@ export declare const Switch: import("@thestralui/core").Combined<import("@thestr
 } & import("./types.js").SwitchFrameActiveStyleProps & SwitchSharedProps, import("@thestralui/core").StackStyleBase, Omit<{
     active?: boolean | undefined;
     frameWidth?: number | undefined;
-    rtl?: boolean | undefined;
     size?: string | number | boolean | undefined;
 }, "dir" | "native" | "nativeProps" | "size" | keyof import("@thestralui/switch-headless").SwitchExtraProps | keyof import("./types.js").SwitchFrameActiveStyleProps>, import("@thestralui/core").StaticConfigPublic>, {
     Frame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
         active?: boolean | undefined;
         frameWidth?: number | undefined;
-        rtl?: boolean | undefined;
         size?: string | number | boolean | undefined;
     }, import("@thestralui/core").StaticConfigPublic>;
     Thumb: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "activeStyle" | "size"> & SwitchSharedProps & SwitchThumbActiveStyleProps, import("@thestralui/core").StackStyleBase, Omit<{
         active?: boolean | undefined;
         frameWidth?: number | undefined;
-        rtl?: boolean | undefined;
         size?: string | number | boolean | undefined;
     }, "activeStyle" | "size">, import("@thestralui/core").StaticConfigPublic>;
 }>;
 export declare const SwitchThumb: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "activeStyle" | "size"> & SwitchSharedProps & SwitchThumbActiveStyleProps, import("@thestralui/core").StackStyleBase, Omit<{
     active?: boolean | undefined;
     frameWidth?: number | undefined;
-    rtl?: boolean | undefined;
     size?: string | number | boolean | undefined;
 }, "activeStyle" | "size">, import("@thestralui/core").StaticConfigPublic>;
 //# sourceMappingURL=Switch.d.ts.map

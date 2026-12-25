@@ -30,12 +30,12 @@ AlertDialog = AlertDialog: import("@thestralui/helpers").Combined<React.FC<Alert
     Destructive: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "displayWhenAdapted" | "scope" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<DialogCloseProps, "scope"> & {
         scope?: AlertDialogScopes;
     }, import("@thestralui/core").StackStyleBase, Omit<{}, "displayWhenAdapted" | "scope" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase>, import("@thestralui/core").StaticConfigPublic>;
-    Title: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope" | "size" | "unstyled" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase> & Omit<DialogTitleProps, "scope"> & {
+    Title: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, Omit<import("@thestralui/core").RNThestralUITextNonStyleProps, "scope" | "size" | "unstyled" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase> & Omit<DialogTitleProps, "scope"> & {
         scope?: AlertDialogScopes;
-    }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope" | "size" | "unstyled" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase>, import("@thestralui/core").StaticConfigPublic>;
-    Description: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope" | "size" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase> & Omit<DialogDescriptionProps, "scope"> & {
+    }, import("@thestralui/core").TextStylePropsBase, Omit<{}, "scope" | "size" | "unstyled" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase>, import("@thestralui/core").StaticConfigPublic>;
+    Description: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, Omit<import("@thestralui/core").RNThestralUITextNonStyleProps, "scope" | "size" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase> & Omit<DialogDescriptionProps, "scope"> & {
         scope?: AlertDialogScopes;
-    }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope" | "size" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase>, import("@thestralui/core").StaticConfigPublic>;
+    }, import("@thestralui/core").TextStylePropsBase, Omit<{}, "scope" | "size" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase>, import("@thestralui/core").StaticConfigPublic>;
 }>
 AlertDialogAction = AlertDialogAction: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "displayWhenAdapted" | "scope" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<DialogCloseProps, "scope"> & {
     scope?: AlertDialogScopes;
@@ -52,9 +52,9 @@ AlertDialogContent = AlertDialogContent: import("@thestralui/core").ThestralUICo
     elevate?: boolean | undefined;
 }, "bordered" | "branches" | "disableOutsidePointerEvents" | "elevate" | "forceUnmount" | "onCloseAutoFocus" | "onEscapeKeyDown" | "onFocusOutside" | "onOpenAutoFocus" | "scope" | "trapFocus" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase>, import("@thestralui/core").StaticConfigPublic>
 AlertDialogContentProps = type AlertDialogContentProps = ScopedProps<Omit<DialogContentProps, 'onPointerDownOutside' | 'onInteractOutside'>>;
-AlertDialogDescription = AlertDialogDescription: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope" | "size" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase> & Omit<DialogDescriptionProps, "scope"> & {
+AlertDialogDescription = AlertDialogDescription: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, Omit<import("@thestralui/core").RNThestralUITextNonStyleProps, "scope" | "size" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase> & Omit<DialogDescriptionProps, "scope"> & {
     scope?: AlertDialogScopes;
-}, import("@thestralui/core").StackStyleBase, Omit<{}, "scope" | "size" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase>, import("@thestralui/core").StaticConfigPublic>
+}, import("@thestralui/core").TextStylePropsBase, Omit<{}, "scope" | "size" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase>, import("@thestralui/core").StaticConfigPublic>
 AlertDialogDescriptionProps = type AlertDialogDescriptionProps = ScopedProps<DialogDescriptionProps>;
 AlertDialogDestructive = AlertDialogDestructive: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "displayWhenAdapted" | "scope" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<DialogCloseProps, "scope"> & {
     scope?: AlertDialogScopes;
@@ -76,9 +76,9 @@ AlertDialogProps = type AlertDialogProps = ScopedProps<DialogProps> & {
     native?: boolean;
 };
 AlertDialogScopes = export type AlertDialogScopes = string;
-AlertDialogTitle = AlertDialogTitle: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope" | "size" | "unstyled" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase> & Omit<DialogTitleProps, "scope"> & {
+AlertDialogTitle = AlertDialogTitle: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, Omit<import("@thestralui/core").RNThestralUITextNonStyleProps, "scope" | "size" | "unstyled" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase> & Omit<DialogTitleProps, "scope"> & {
     scope?: AlertDialogScopes;
-}, import("@thestralui/core").StackStyleBase, Omit<{}, "scope" | "size" | "unstyled" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase>, import("@thestralui/core").StaticConfigPublic>
+}, import("@thestralui/core").TextStylePropsBase, Omit<{}, "scope" | "size" | "unstyled" | keyof import("@thestralui/core").TextNonStyleProps | keyof import("@thestralui/core").TextStylePropsBase>, import("@thestralui/core").StaticConfigPublic>
 AlertDialogTitleProps = type AlertDialogTitleProps = ScopedProps<DialogTitleProps>;
 AlertDialogTrigger = AlertDialogTrigger: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope" | keyof import("@thestralui/core").StackNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<DialogTriggerProps, "scope"> & {
     scope?: AlertDialogScopes;

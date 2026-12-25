@@ -134,6 +134,12 @@ function MySwitch({ defaultChecked, onCheckedChange, ...props }) {
       description: `A named size ("xs" to "xl", default "md") is a rung in the sizing ladder: the track is the ladder's square stretched 1.9 wide, and the thumb insets 2px on every side.`,
     },
     {
+      name: 'dir',
+      type: '"ltr" | "rtl"',
+      required: false,
+      description: 'Sets the direction of thumb travel on the styled switch. An explicit direction style takes precedence.',
+    },
+    {
       name: 'labeledBy',
       type: 'string',
       description: `Set aria-labeled-by.`,
@@ -274,6 +280,12 @@ const { switchProps, switchRef, bubbleInput } = useSwitch(
       name: 'labeledBy',
       type: 'string',
       description: `Set aria-labelledby for accessibility.`,
+    },
+    {
+      name: 'dir',
+      type: '"ltr" | "rtl"',
+      required: false,
+      description: 'When building a headless switch, apply dir to your track and use it to position the thumb. The hook handles the checked state and leaves layout to you.',
     },
     {
       name: 'disabled',

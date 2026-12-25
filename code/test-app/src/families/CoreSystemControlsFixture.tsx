@@ -1,12 +1,17 @@
 import {
+  getNativeCapabilities,
   isWeb,
   SystemCard,
   SystemControlFrame,
   SystemDisclosure,
+  SystemEmpty,
+  SystemLabel,
   SystemListItem,
   SystemProgress,
   SystemSeparator,
+  SystemShape,
   SystemTabs,
+  SystemTextPlaceholder,
 } from '@thestralui/core'
 import { useId, useState } from 'react'
 
@@ -15,13 +20,45 @@ const filters = [
   { label: 'Remaining', value: 'remaining' },
 ]
 
-export function CoreSystemControlsFixture() {
+export function CoreSystemControlsFixture({
+  status,
+}: { status?: 'loading' | 'empty' } = {}) {
   const filterId = useId()
   const chargerId = useId()
   const [filter, setFilter] = useState('all')
   const [expanded, setExpanded] = useState(true)
   const [packed, setPacked] = useState(false)
   const showCharger = filter === 'all' || !packed
+  if (status) {
+    const message = status === 'loading' ? 'Loading items' : 'No items to pack'
+    if (isWeb) return <p role="status">{message}</p>
+    const { modules } = getNativeCapabilities()
+    const components = modules.ThestralComponents
+    return (
+      <SystemControlFrame>
+        {components?.systemShapes && (
+          <SystemShape
+            configuration={{ circle: true }}
+            style={{ width: 12, height: 12 }}
+          />
+        )}
+        <SystemLabel text="Packing list" typography="bodyLarge" heading />
+        {status === 'loading' && components?.textRedaction ? (
+          <SystemTextPlaceholder
+            configuration={{ label: message }}
+            style={{ height: 22 }}
+          />
+        ) : status === 'empty' && components?.contentUnavailable ? (
+          <SystemEmpty
+            configuration={{ title: message, symbol: 'backpack' }}
+            style={{ height: 160 }}
+          />
+        ) : (
+          <SystemLabel text={message} />
+        )}
+      </SystemControlFrame>
+    )
+  }
   // The platform hosts render nothing on web. The browser owns the controls there.
   if (isWeb) {
     return (

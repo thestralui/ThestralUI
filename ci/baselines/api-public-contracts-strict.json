@@ -16905,14 +16905,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "6563c1815547c3d24021fb9bb408b78841cd987637b79dc72c79c03d1e28e920",
-      "path": "code/ui/ui/src/index.ts",
-      "rule": "TS2305",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Module '\"@thestralui/core\"' has no exported member 'SpecificTokens'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5b2036cfcac6aeb0f8f873502f7d5098421ed61c7a540cd7aa7506b2d805a85b",
       "path": "scripts/check-advisories.ts",
       "rule": "TS1375",

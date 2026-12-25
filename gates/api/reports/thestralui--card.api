@@ -15,3 +15,13 @@ CardFrame = CardFrame: typeof NativeCardFrame
 CardHeader = CardHeader: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, import("@thestralui/web").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/web").StackStyleBase, {}, import("@thestralui/web").StaticConfigPublic>
 CardHeaderProps = export type CardHeaderProps = GetProps<typeof CardHeader>;
 CardProps = export type CardProps = GetProps<typeof CardFrame>;
+[./surface types] types/surface.d.ts
+SurfaceCardProps = export type SurfaceCardProps = Omit<CardProps, 'variant' | 'rounded'> & {
+    filled?: FlatStyleValue<boolean>;
+    rounded?: boolean;
+    elevated?: FlatStyleValue<boolean>;
+    outlined?: FlatStyleValue<boolean>;
+    interactive?: FlatStyleValue<boolean>;
+};
+getSurfaceCardProps = export declare function getSurfaceCardProps(_props: SurfaceCardProps): CardProps | null;
+getSurfaceFill = export declare function getSurfaceFill(_props: SurfaceCardProps): `${string} dark:${string}` | undefined;

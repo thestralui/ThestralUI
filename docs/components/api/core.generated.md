@@ -72,6 +72,36 @@
 | `expanded` | `boolean` |
 | `label` | `string` |
 
+## `@thestralui/core:SystemEmpty`
+
+| Property | Type |
+| --- | --- |
+| `accessible?` | `boolean \| undefined` |
+| `onActivate?` | `((event: Readonly<Omit<Readonly<{ bubbles: boolean \| undefined; cancelable: boolean \| undefined; currentTarget: number \| ReactNativeElement; defaultPrevented: boolean \| undefined; dispatchConfig: Readonly<{ registrationName: string; }>; eventPhase: number \| undefined; preventDefault: () => void; isDefaultPrevented: () => boolean; stopPropagation: () => void; isPropagationStopped: () => boolean; isTrusted: boolean \| undefined; nativeEvent: Readonly<{ changedTouches: readonly Readonly<any>[]; force?: number \| undefined; identifier: number; locationX: number; locationY: number; pageX: number; pageY: number; target: number \| undefined; timestamp: number; touches: readonly Readonly<any>[]; }>; persist: () => void; target: number \| ReactNativeElement \| undefined; timeStamp: number; type: string \| undefined; }>, "touchHistory"> & { touchHistory: Readonly<{ indexOfSingleActiveTouch: number; mostRecentTimeStamp: number; numberActiveTouches: number; touchBank: readonly Readonly<{ touchActive: boolean; startPageX: number; startPageY: number; startTimeStamp: number; currentPageX: number; currentPageY: number; currentTimeStamp: number; previousPageX: number; previousPageY: number; previousTimeStamp: number; }>[]; }>; }> & { nativeEvent: { index: number; }; }) => void) \| undefined` |
+| `onInputSize?` | `((event: { nativeEvent: { height: number; }; }) => void) \| undefined` |
+| `onLayout?` | `((event: any) => void) \| undefined` |
+| `ref?` | `Ref<any> \| undefined` |
+| `style?` | `unknown` |
+| `testID?` | `string \| undefined` |
+| `configuration` | `{ title: string; description?: string \| undefined; symbol?: string \| undefined; symbolSize?: number \| undefined; dark?: boolean \| undefined; actions?: readonly { title: string; disabled?: boolean \| undefined; testID?: string \| undefined; }[] \| undefined; }` |
+
+## `@thestralui/core:SystemLabel`
+
+| Property | Type |
+| --- | --- |
+| `accessibilityLabel?` | `string \| undefined` |
+| `accessible?` | `boolean \| undefined` |
+| `dark?` | `boolean \| undefined` |
+| `heading?` | `boolean \| undefined` |
+| `href?` | `string \| undefined` |
+| `nativeID?` | `string \| undefined` |
+| `onLayout?` | `((event: any) => void) \| undefined` |
+| `ref?` | `Ref<any> \| undefined` |
+| `style?` | `unknown` |
+| `testID?` | `string \| undefined` |
+| `typography?` | `"body" \| "link" \| "badge" \| "bodyLarge" \| undefined` |
+| `text` | `string` |
+
 ## `@thestralui/core:SystemListItem`
 
 | Property | Type |
@@ -116,6 +146,16 @@
 | `testID?` | `string \| undefined` |
 | `vertical?` | `boolean \| undefined` |
 
+## `@thestralui/core:SystemShape`
+
+| Property | Type |
+| --- | --- |
+| `onLayout?` | `((event: any) => void) \| undefined` |
+| `ref?` | `Ref<any> \| undefined` |
+| `style?` | `unknown` |
+| `testID?` | `string \| undefined` |
+| `configuration` | `{ circle: boolean; dark?: boolean \| undefined; }` |
+
 ## `@thestralui/core:SystemTabs`
 
 | Property | Type |
@@ -133,3 +173,13 @@
 | `onValueChange` | `(value: string) => void` |
 | `options` | `readonly { label: string; value: string; disabled?: boolean \| undefined; testID?: string \| undefined; }[]` |
 | `value` | `string` |
+
+## `@thestralui/core:SystemTextPlaceholder`
+
+| Property | Type |
+| --- | --- |
+| `onLayout?` | `((event: any) => void) \| undefined` |
+| `ref?` | `Ref<any> \| undefined` |
+| `style?` | `unknown` |
+| `testID?` | `string \| undefined` |
+| `configuration` | `{ label: string; dark?: boolean \| undefined; }` |

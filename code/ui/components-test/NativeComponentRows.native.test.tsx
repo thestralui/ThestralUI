@@ -77,7 +77,7 @@ test('omitted and platform-excluded native props preserve drawn content', async 
 test('the thin native progress track exposes its label without laying out visible text', async () => {
   const root = await mount(
     <Progress native aria-label="Save" value={50}>
-      <Progress.Indicator bg="color" />
+      <Progress.Indicator backgroundColor="color" />
     </Progress>
   )
   const control = root.findByType(progress as never)

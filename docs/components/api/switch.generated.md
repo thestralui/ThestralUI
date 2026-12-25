@@ -11,6 +11,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `activeTheme?` | `string \| null \| undefined` |
 | `checked?` | `boolean \| undefined` |
 | `defaultChecked?` | `boolean \| undefined` |
+| `dir?` | `"ltr" \| "rtl" \| undefined` |
 | `frameWidth?` | `FlatStyleValue<number> \| undefined` |
 | `labeledBy?` | `string \| undefined` |
 | `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
@@ -46,7 +47,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
-| `value` | `{ active?: boolean \| undefined; disabled?: boolean \| undefined; frameWidth?: number \| undefined; size?: string \| number \| boolean \| undefined; }` |
+| `value` | `SwitchStyleProps & { rtl?: boolean \| undefined; }` |
 
 ## `@thestralui/switch:SwitchStyledContext.Provider`, `@thestralui/ui:SwitchStyledContext.Provider`, `thestralui:SwitchStyledContext.Provider`
 
@@ -56,15 +57,16 @@ Inherits [thestralui:View](base-view.generated.md).
 | `children?` | `ReactNode` |
 | `disabled?` | `boolean \| undefined` |
 | `frameWidth?` | `number \| undefined` |
+| `rtl?` | `boolean \| undefined` |
 | `scope?` | `string \| undefined` |
 | `size?` | `string \| number \| boolean \| undefined` |
-| `value` | `{ active?: boolean \| undefined; disabled?: boolean \| undefined; frameWidth?: number \| undefined; size?: string \| number \| boolean \| undefined; }` |
+| `value` | `SwitchStyleProps & { rtl?: boolean \| undefined; }` |
 
 ## `@thestralui/switch:SwitchStyledContext.Consumer`, `@thestralui/ui:SwitchStyledContext.Consumer`, `thestralui:SwitchStyledContext.Consumer`
 
 | Property | Type |
 | --- | --- |
-| `children` | `(value: { active?: boolean \| undefined; disabled?: boolean \| undefined; frameWidth?: number \| undefined; size?: string \| number \| boolean \| undefined; }) => ReactNode` |
+| `children` | `(value: SwitchStyleProps & { rtl?: boolean \| undefined; }) => ReactNode` |
 
 ## `thestralui:SwitchFrame`
 

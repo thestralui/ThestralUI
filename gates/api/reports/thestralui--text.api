@@ -56,6 +56,8 @@ TextParentStyles = export type TextParentStyles = TextParentStyleProps & Pick<Wi
     textProps?: Partial<SizableTextProps>;
     noTextWrap?: boolean;
 };
+getBodyTextColor = export declare function getBodyTextColor(): 'color' | `${string} dark:${string}`;
+labelText = labelText: {}
 textParentInlineProps = textParentInlineProps: Set<string>
 textParentProps = textParentProps: {
     readonly WebkitBoxOrient: true;
@@ -94,3 +96,16 @@ textParentProps = textParentProps: {
     readonly textProps: true;
 }
 wrapChildrenInText = export declare function wrapChildrenInText(TextComponent: any, propsIn: Props & {}, extraProps?: Record<string, any>): React.ReactNode[];
+[./internal-runtime types] types/BodyTextProvider.d.ts
+BodyTextProvider = export declare function BodyTextProvider({ children, }: {
+    children?: ReactNode;
+    surface?: boolean;
+}): ReactNode;
+plainSystemLabel = export declare function plainSystemLabel(_props: Record<string, any>, _typography?: 'body' | 'bodyLarge' | 'link', _href?: string): ReactNode;
+useBodyTextStyle = export declare function useBodyTextStyle(): {
+    inline?: boolean;
+    render: typeof plainSystemLabel;
+    style: {};
+} | undefined;
+useInlineText = export declare function useInlineText(): boolean;
+withPlainLabel = export declare function withPlainLabel<P extends Record<string, any>, R>(fallback: (props: P, ref: R) => ReactNode): (props: P, ref: R) => ReactNode;

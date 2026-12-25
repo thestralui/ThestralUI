@@ -31,7 +31,9 @@ export function getSurfaceCardProps({
 
 // A square Material Surface has neither the Card shape nor its container tint.
 // Preserve the generic facets for composed, interactive or custom renderers.
-export function getSurfaceFill(props: SurfaceCardProps): string | undefined {
+export function getSurfaceFill(
+  props: SurfaceCardProps
+): `${string} dark:${string}` | undefined {
   if (
     !props.native ||
     props.filled !== true ||

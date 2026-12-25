@@ -5,7 +5,7 @@ const materialText = { family: 'sans-serif', size: 14 } as const
 
 // The native host might not exist when a component module is first imported.
 // Resolve the appearance at render time and inherit the app's fonts and sizes.
-export function getBodyTextColor(): string {
+export function getBodyTextColor(): 'color' | `${string} dark:${string}` {
   const palette = getNativeCapabilities().modules.ThestralMaterialControls
   const light = palette?.systemColors?.(false)?.systemSecondaryLabel
   const dark = palette?.systemColors?.(true)?.systemSecondaryLabel

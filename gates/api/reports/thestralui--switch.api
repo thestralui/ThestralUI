@@ -1,14 +1,15 @@
 # @thestralui/switch
 
 [. types] types/index.d.ts
-Switch = Switch: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "native" | "nativeProps" | "size" | keyof import("@thestralui/switch-headless").SwitchExtraProps | keyof import("./types.js").SwitchFrameActiveStyleProps> & import("@thestralui/switch-headless").SwitchExtraProps & {
+Switch = Switch: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "dir" | "native" | "nativeProps" | "size" | keyof import("@thestralui/switch-headless").SwitchExtraProps | keyof import("./types.js").SwitchFrameActiveStyleProps> & import("@thestralui/switch-headless").SwitchExtraProps & {
+    dir?: 'ltr' | 'rtl';
     native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
     nativeProps?: import("@thestralui/react-native-types").SwitchProps;
 } & import("./types.js").SwitchFrameActiveStyleProps & SwitchSharedProps, import("@thestralui/core").StackStyleBase, Omit<{
     active?: boolean | undefined;
     frameWidth?: number | undefined;
     size?: string | number | boolean | undefined;
-}, "native" | "nativeProps" | "size" | keyof import("@thestralui/switch-headless").SwitchExtraProps | keyof import("./types.js").SwitchFrameActiveStyleProps>, import("@thestralui/core").StaticConfigPublic>, {
+}, "dir" | "native" | "nativeProps" | "size" | keyof import("@thestralui/switch-headless").SwitchExtraProps | keyof import("./types.js").SwitchFrameActiveStyleProps>, import("@thestralui/core").StaticConfigPublic>, {
     Frame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
         active?: boolean | undefined;
         frameWidth?: number | undefined;
@@ -23,6 +24,7 @@ Switch = Switch: import("@thestralui/core").Combined<import("@thestralui/core").
 SwitchBaseProps = export type SwitchBaseProps = ViewProps & SwitchSharedProps;
 SwitchComponent = export type SwitchComponent = (props: any) => any;
 SwitchExtraProps = export type SwitchExtraProps = HeadlessSwitchExtraProps & {
+    dir?: 'ltr' | 'rtl';
     native?: NativeValue<'mobile' | 'ios' | 'android'>;
     nativeProps?: NativeSwitchProps;
 } & SwitchFrameActiveStyleProps;
@@ -40,12 +42,9 @@ SwitchSharedProps = export type SwitchSharedProps = {
     /** a skin-owned size name (or px), threaded to the skin frames for styling */
     size?: string | number | boolean;
 };
-SwitchStyledContext = SwitchStyledContext: import("@thestralui/core").StyledContext<{
-    active?: boolean;
-    disabled?: boolean;
-    frameWidth?: number;
-    size?: string | number | boolean;
-}, "active" | "disabled" | "frameWidth" | "size">
+SwitchStyledContext = SwitchStyledContext: import("@thestralui/core").StyledContext<SwitchStyleProps & {
+    rtl?: boolean;
+}, keyof SwitchStyleProps>
 SwitchThumb = SwitchThumb: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "activeStyle" | "size"> & SwitchSharedProps & SwitchThumbActiveStyleProps, import("@thestralui/core").StackStyleBase, Omit<{
     active?: boolean | undefined;
     frameWidth?: number | undefined;
@@ -64,6 +63,7 @@ SwitchThumbFrame = SwitchThumbFrame: import("@thestralui/core").ThestralUICompon
 SwitchThumbProps = export type SwitchThumbProps = SwitchThumbBaseProps & SwitchSharedProps & SwitchThumbActiveStyleProps;
 UseSwitchNativeProps = export type UseSwitchNativeProps = {
     id?: string;
+    hasNativeOverrides?: boolean;
     disabled?: boolean;
     native?: NativeValue<'mobile' | 'ios' | 'android'>;
     nativeProps?: NativeSwitchProps;
@@ -78,14 +78,15 @@ createSwitch = export declare function createSwitch(createProps: {
      * thumb move together. the `activeTheme` prop overrides it per instance.
      */
     activeTheme?: ThemeProps['name'];
-}): import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "native" | "nativeProps" | "size" | keyof import("@thestralui/switch-headless").SwitchExtraProps | keyof import("./types.js").SwitchFrameActiveStyleProps> & import("@thestralui/switch-headless").SwitchExtraProps & {
+}): import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "dir" | "native" | "nativeProps" | "size" | keyof import("@thestralui/switch-headless").SwitchExtraProps | keyof import("./types.js").SwitchFrameActiveStyleProps> & import("@thestralui/switch-headless").SwitchExtraProps & {
+    dir?: 'ltr' | 'rtl';
     native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
     nativeProps?: import("@thestralui/react-native-types").SwitchProps;
 } & import("./types.js").SwitchFrameActiveStyleProps & SwitchSharedProps, import("@thestralui/core").StackStyleBase, Omit<{
     active?: boolean | undefined;
     frameWidth?: number | undefined;
     size?: string | number | boolean | undefined;
-}, "native" | "nativeProps" | "size" | keyof import("@thestralui/switch-headless").SwitchExtraProps | keyof import("./types.js").SwitchFrameActiveStyleProps>, import("@thestralui/core").StaticConfigPublic>, {
+}, "dir" | "native" | "nativeProps" | "size" | keyof import("@thestralui/switch-headless").SwitchExtraProps | keyof import("./types.js").SwitchFrameActiveStyleProps>, import("@thestralui/core").StaticConfigPublic>, {
     Frame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
         active?: boolean | undefined;
         frameWidth?: number | undefined;

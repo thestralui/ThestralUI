@@ -7,8 +7,9 @@ import {
   createThestralUI,
 } from '@thestralui/core'
 import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import { useContext } from 'react'
 import { Dimensions } from 'react-native'
-import { ListItem } from 'thestralui'
+import { ListItem, ListItemAccessoryContext } from 'thestralui'
 import TestRenderer, { act } from 'react-test-renderer'
 import { describe, expect, test, vi } from 'vitest'
 import { isNativeHost } from './nativeRendererHost'
@@ -109,12 +110,16 @@ function findWrappedText(rendered: TestRenderer.ReactTestRenderer) {
 describe('ListItem native composition', () => {
   test('iOS custom accessories keep the system title and row insets unless authored', async () => {
     if (process.env.TEST_NATIVE_PLATFORM === 'android') return
+    function RowIcon() {
+      const isAccessory = useContext(ListItemAccessoryContext)
+      return <View testID={isAccessory ? 'accessory' : 'icon'} width={16} />
+    }
     const rendered = await renderListItem(
       <>
-        <ListItem testID="trailing" title="Saved" iconAfter={<View width={16} />} />
+        <ListItem testID="trailing" title="Saved" iconAfter={<RowIcon />} />
         <ListItem
           testID="leading"
-          icon={<View width={16} />}
+          icon={<RowIcon />}
           title="Unread"
           fontSize={19}
           paddingBlock={8}
@@ -130,6 +135,8 @@ describe('ListItem native composition', () => {
         )
       const title = (id: string) =>
         flattenStyle(row(id).find((node) => isNativeHost(node, 'Text')).props.style)
+      expect(row('trailing').findByProps({ testID: 'accessory' })).toBeDefined()
+      expect(row('leading').findByProps({ testID: 'icon' })).toBeDefined()
       expect(flattenStyle(row('trailing').props.style)).toMatchObject({
         minHeight: 44,
         paddingTop: 15,
