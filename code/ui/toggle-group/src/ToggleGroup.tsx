@@ -73,7 +73,6 @@ const ToggleGroupItem = createStyledHOC(
     const inner = (
       <Toggle
         ref={forwardedRef}
-        {...(valueContext.type === 'single' && { 'aria-pressed': undefined })}
         // on the roving path the group owns the tab order, so the item carries no
         // tabIndex of its own: Slot overlays child props over the roving Item's,
         // so a tabIndex here wins the merge and puts every toggle back in the tab

@@ -186,3 +186,22 @@ test('a dialog close gets the default label only without readable text', () => {
   expect(name('explicit')).toBe('Dismiss')
   expect(name('explicit-word')).toBe('Dismiss editor')
 })
+
+test('drawn thumbs announce the slider name and localized endpoint unless explicitly named', () => {
+  render(
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <MessageProvider messages={{ 'slider.minimum': 'Début' }}>
+        <Slider aria-label="Volume" value={[40]}>
+          <Slider.Thumb />
+        </Slider>
+        <Slider aria-label="Prix" value={[10, 20]}>
+          <Slider.Thumb index={0} />
+          <Slider.Thumb index={1} aria-label="Limite" />
+        </Slider>
+      </MessageProvider>
+    </ThestralUIProvider>
+  )
+  for (const name of ['Volume', 'Prix, Début', 'Limite']) {
+    expect(screen.getByRole('slider', { name })).toBeVisible()
+  }
+})

@@ -16,7 +16,7 @@ import { getSize } from '@thestralui/get-token'
 import { withStaticProperties } from '@thestralui/helpers'
 import { YStack } from '@thestralui/stacks'
 import { useState } from 'react'
-import { progressDirection } from './progressDirection'
+import { useProgressDirection } from './progressDirection'
 import { renderSystemProgress } from './platformProgress'
 
 const PROGRESS_NAME = 'Progress'
@@ -66,7 +66,8 @@ const ProgressIndicator = createStyledHOC(
     if (isWeb) {
       // web: use percentage-based translateX for SSR-friendly rendering
       // formula: -100% + (progressRatio * 50%) since translateX % is relative to element width
-      x = `${-100 + progressRatio * 50}%`
+      const distance = 100 - progressRatio * 50
+      x = `${context.rtl ? distance : -distance}%`
     } else {
       // native: use pixel-based transform (RN doesn't support percentage transforms reliably)
       const baseWidth = context.width || 0
@@ -210,6 +211,11 @@ const Progress = withStaticProperties(
 
       // only needed for native where we can't use percentage-based transforms
       const [width, setWidth] = useState(0)
+      const { direction, trackRef } = useProgressDirection(
+        progressProps.direction,
+        progressProps.style,
+        forwardedRef
+      )
 
       if (
         process.env.THESTRALUI_TARGET === 'native' &&
@@ -231,7 +237,6 @@ const Progress = withStaticProperties(
             '[ThestralUI] Progress native requires a standard indicator without asChild. Using drawn Progress.'
           )
       }
-      const direction = progressDirection(progressProps.direction, progressProps.style)
       return (
         <ProgressProvider
           rtl={direction === 'rtl'}
@@ -262,7 +267,7 @@ const Progress = withStaticProperties(
                 progressProps.onLayout?.(e)
               },
             })}
-            ref={forwardedRef}
+            ref={trackRef}
           />
         </ProgressProvider>
       )

@@ -967,11 +967,7 @@ const SliderComponent = createRefComponent(
         disabled={disabled}
         min={min}
         max={max}
-        label={
-          isWeb || iosRange
-            ? undefined
-            : (props['aria-label'] ?? props.accessibilityLabel)
-        }
+        label={iosRange ? undefined : (props['aria-label'] ?? props.accessibilityLabel)}
         valueIndexToChangeRef={valueIndexToChangeRef}
         thumbs={thumbRefs.current}
         {...(isAndroid && { androidDrag })}

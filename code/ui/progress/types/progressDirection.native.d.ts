@@ -1,2 +1,5 @@
-export declare function progressDirection(direction: unknown, style: unknown): "ltr" | "rtl";
+export declare function useProgressDirection<T>(direction: unknown, style: unknown, trackRef: T): {
+    direction: "ltr" | "rtl";
+    trackRef: T;
+};
 //# sourceMappingURL=progressDirection.native.d.ts.map

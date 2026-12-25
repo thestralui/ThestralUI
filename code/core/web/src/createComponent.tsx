@@ -2274,8 +2274,16 @@ export function createComponent<
         return React.createElement(
           Layer,
           {
-            style: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
-            ...(!isWeb && { pointerEvents: 'box-none' }),
+            style: {
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: 0,
+              ...(isWeb && { pointerEvents: 'none' }),
+            },
+            // The shared box-none rule restores hit testing on actual children.
+            ...(isWeb ? { className: '_pe-boxnone' } : { pointerEvents: 'box-none' }),
           },
           child
         )
