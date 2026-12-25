@@ -136,7 +136,21 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
       detach()
       controlRef.current = null
     }
-  }, [id, htmlFor])
+  }, [id, htmlFor, props.asChild, props.render])
+
+  const disabled =
+    props.disabled ||
+    props.accessibilityState?.disabled ||
+    props['aria-disabled'] === true
+  useIsomorphicLayoutEffect(() => {
+    // Disabled styled hosts can omit their press handler. The HTML label
+    // still has a default action, including for programmatic activation.
+    const caption = ref.current as HTMLElement | null
+    if (!isWeb || !disabled || !caption) return
+    const prevent = (event: Event) => event.preventDefault()
+    caption.addEventListener('click', prevent)
+    return () => caption.removeEventListener('click', prevent)
+  }, [disabled, props.asChild, props.render])
 
   return (
     <LabelProvider id={id} controlRef={controlRef}>
@@ -169,7 +183,14 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
             ? (event) => {
                 props.onMouseDown?.(event)
                 // prevent text selection when double clicking label
-                if (!event.defaultPrevented && event.detail > 1) {
+                const target = event.target as unknown as Element
+                if (
+                  !event.defaultPrevented &&
+                  event.detail > 1 &&
+                  !target.closest?.('input,textarea,[contenteditable]') &&
+                  props.userSelect !== 'text' &&
+                  props.userSelect !== 'all'
+                ) {
                   event.preventDefault()
                 }
               }
@@ -178,30 +199,49 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
         onPress={
           isWeb || htmlFor || props.onPress
             ? (event) => {
-                props.onPress?.(event)
-
-                if (isWeb) {
-                  const control = controlRef.current
-                  if (
-                    htmlFor &&
-                    control?.isConnected &&
-                    control.getAttribute('role') === 'slider' &&
-                    !event.defaultPrevented
-                  ) {
-                    control.focus()
-                  } else if (
-                    control?.isConnected &&
-                    !htmlFor &&
-                    !event.defaultPrevented &&
-                    event.isTrusted === true &&
-                    !control.contains(event.target as unknown as Node)
-                  ) {
-                    control.click()
-                    control.focus()
-                  }
-                } else if (htmlFor && !event.defaultPrevented) {
-                  focusFocusable(htmlFor)
+                if (!isWeb) {
+                  props.onPress?.(event)
+                  if (htmlFor && !event.defaultPrevented) focusFocusable(htmlFor)
+                  return
                 }
+
+                const caption = ref.current as HTMLLabelElement | null
+                const target = event.target as unknown as Element
+                const control = controlRef.current ?? caption?.control
+                // React portals bubble through the component tree. Browser
+                // label activation only originates in the label's own tree.
+                if (event.currentTarget && !caption?.contains(target)) return
+                if (control?.contains(target) || caption?.control?.contains(target))
+                  return
+                const interactive = target.closest?.(
+                  'a[href], button, input, textarea, select, [contenteditable], [role="button"], [role="link"]'
+                )
+                if (
+                  interactive &&
+                  interactive !== caption &&
+                  caption?.contains(interactive)
+                )
+                  return
+                if (
+                  disabled ||
+                  control?.matches(':disabled,[aria-disabled="true"],[inert]')
+                ) {
+                  event.preventDefault()
+                  return
+                }
+                props.onPress?.(event)
+                if (
+                  !control?.isConnected ||
+                  event.defaultPrevented ||
+                  caption?.control === control
+                )
+                  return
+                // A registered custom host is not a labelable HTML element.
+                // Suppress any unrelated native default and leave focus where
+                // its own action (such as opening a dialog) puts it.
+                event.preventDefault?.()
+                control.focus()
+                if (control.getAttribute('role') !== 'slider') control.click()
               }
             : undefined
         }

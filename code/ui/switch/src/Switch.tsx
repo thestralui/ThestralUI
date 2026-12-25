@@ -123,6 +123,7 @@ function createSwitch(createProps: SwitchFactoryProps) {
         checked: checkedProp,
         defaultChecked,
         onCheckedChange,
+        labeledBy,
         activeStyle,
         activeTheme = createProps.activeTheme,
         ...props
@@ -147,7 +148,12 @@ function createSwitch(createProps: SwitchFactoryProps) {
       const measureRef = useComposedRefs(frame, trackRef)
       const [frameWidth, setFrameInnerWidth] = React.useState(0)
       const { switchProps, bubbleInput, switchRef } = useSwitch(
-        { ...props, disabled } as any,
+        {
+          ...props,
+          disabled,
+          labeledBy,
+          ...(isWeb && { checked: checkedProp, defaultChecked }),
+        } as any,
         [checked, setChecked],
         // @ts-ignore TODO thestralui react 19 type error
         forwardedRef

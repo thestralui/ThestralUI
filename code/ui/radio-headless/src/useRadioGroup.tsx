@@ -1,4 +1,4 @@
-import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
+import { ChoiceInput, useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb } from '@thestralui/constants'
 import { registerFocusable } from '@thestralui/focusable'
@@ -7,13 +7,15 @@ import { useLabelContext } from '@thestralui/label'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import type { ViewProps } from '@thestralui/web'
 import type { ReactElement } from 'react'
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useId, useRef, useState } from 'react'
 import type {
   GestureResponderEvent,
   PressableProps,
 } from '@thestralui/react-native-types'
 import { BubbleInput } from './BubbleInput'
 import { getState } from './utils'
+
+const resetRadioGroup = Symbol('resetRadioGroup')
 
 interface UseRadioGroupParams {
   value?: string
@@ -39,6 +41,7 @@ export function useRadioGroup(params: UseRadioGroupParams) {
     accentColor,
     orientation,
   } = params
+  const fallbackName = useId()
   const [value, setValue] = useControllableState({
     notifyOnEdit: true,
     prop: valueProp,
@@ -46,17 +49,22 @@ export function useRadioGroup(params: UseRadioGroupParams) {
     onChange: onValueChange,
   })
 
+  const providerValue = {
+    value,
+    onChange: setValue,
+    required,
+    disabled,
+    name: isWeb ? name || fallbackName : name,
+    native,
+    accentColor,
+    orientation,
+  }
+  // Reset is private coordination between this hook and its item hook.
+  if (isWeb && valueProp === undefined) {
+    Object.assign(providerValue, { [resetRadioGroup]: () => setValue(defaultValue!) })
+  }
   return {
-    providerValue: {
-      value,
-      onChange: setValue,
-      required,
-      disabled,
-      name,
-      native,
-      accentColor,
-      orientation,
-    },
+    providerValue,
     frameAttrs: {
       role: 'radiogroup' as any,
       'aria-orientation': orientation,
@@ -118,19 +126,27 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
     disabled,
     required,
     onChange,
+    [resetRadioGroup]: reset,
     name,
     native,
     accentColor,
     orientation,
-  } = useContext(radioGroupContext)
+  }: RadioGroupContextValue & { [resetRadioGroup]?: () => void } = useContext(
+    radioGroupContext
+  )
 
   const [button, setButton] = useState<HTMLButtonElement | null>(null)
-  const hasConsumerStoppedPropagationRef = useRef(false)
+  const activation = useRef(false)
   const composedRefs = useComposedRefs<any>(refProp, setButton)
   const isArrowKeyPressedRef = useRef(false)
 
-  const isFormControl = isWeb && (!button || !!button.closest('form'))
+  const isFormControl = isWeb && (!button || !!button.closest?.('form'))
 
+  const handleKeyDown: import('@thestralui/helpers').EventHandler<
+    RadioEvent<'onKeyDown'>
+  > = (event) => {
+    if ('key' in event) onKeyDown?.(event)
+  }
   const checked = groupValue === value
   const isDisabled = disabled || itemDisabled
 
@@ -142,10 +158,18 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
   }
 
   useEffect(() => {
-    if (isWeb) {
+    if (isWeb && button) {
+      const group = button.closest?.('[role="radiogroup"]')
+      if (!group) return
       let clearArrow: ReturnType<typeof setTimeout> | undefined
-      const trackArrow = (event: KeyboardEvent) => {
-        if (!ARROW_KEYS.includes(event.key)) return
+      const trackArrow = (event: Event) => {
+        const origin = event.target as HTMLElement
+        if (
+          !ARROW_KEYS.includes((event as KeyboardEvent).key) ||
+          origin.closest('[role="radiogroup"]') !== group ||
+          origin.getAttribute('role') !== 'radio'
+        )
+          return
         clearTimeout(clearArrow)
         if (event.type === 'keydown') {
           isArrowKeyPressedRef.current = true
@@ -156,15 +180,15 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
           })
         }
       }
-      document.addEventListener('keydown', trackArrow)
-      document.addEventListener('keyup', trackArrow)
+      group.addEventListener('keydown', trackArrow)
+      group.addEventListener('keyup', trackArrow)
       return () => {
         clearTimeout(clearArrow)
-        document.removeEventListener('keydown', trackArrow)
-        document.removeEventListener('keyup', trackArrow)
+        group.removeEventListener('keydown', trackArrow)
+        group.removeEventListener('keyup', trackArrow)
       }
     }
-  }, [])
+  }, [button])
 
   useEffect(() => {
     if (process.env.THESTRALUI_TARGET !== 'native' || !id) return
@@ -190,22 +214,30 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
     },
     checked,
     isFormControl,
-    bubbleInput: (
+    bubbleInput: native ? (
       <BubbleInput
-        isHidden={!native}
-        bubbles={!hasConsumerStoppedPropagationRef.current}
         name={name}
         value={value}
         checked={checked}
         required={required}
         disabled={isDisabled}
-        {...(isWeb &&
-          native && {
-            accentColor,
-            id,
-            onChange: selectItem,
-            ...labelProps,
-          })}
+        accentColor={accentColor}
+        id={id}
+        onChange={selectItem}
+        reset={reset}
+        {...labelProps}
+      />
+    ) : (
+      <ChoiceInput
+        type="radio"
+        control={button}
+        name={name}
+        activation={activation}
+        value={value}
+        checked={checked}
+        required={required}
+        disabled={isDisabled}
+        reset={reset}
       />
     ),
     native,
@@ -224,27 +256,20 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
         selectItem()
 
         if (isFormControl) {
-          hasConsumerStoppedPropagationRef.current = event.isPropagationStopped()
-          // if radio is in a form, stop propagation from the button so that we only propagate
-          // one click event (from the input). We propagate changes from an input so that native
-          // form validation works and form events reflect radio updates.
-          if (!hasConsumerStoppedPropagationRef.current) event.stopPropagation()
+          activation.current = true
+          event.stopPropagation?.()
+          queueMicrotask(() => {
+            activation.current = false
+          })
         }
       }),
 
       ...(isWeb && {
         type: 'button',
         value,
-        onKeyDown: composeEventHandlers(
-          (event: RadioEvent<'onKeyDown'>) => {
-            if ('key' in event) onKeyDown?.(event)
-          },
-          (event) => {
-            // react-native-web and native expose the key on nativeEvent.
-            const { key } = event.nativeEvent
-            if (key === 'Enter' || key === ' ') selectItem()
-          }
-        ),
+        // HTML buttons already activate on Enter and Space. The press path
+        // owns selection so an inner editor or a canceled press cannot edit.
+        onKeyDown: handleKeyDown,
         onFocus: composeEventHandlers(
           (event: RadioEvent<'onFocus'>) => {
             if ('relatedTarget' in event) onFocus?.(event)
@@ -256,6 +281,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
              * of updating `context.value`) so that the radio change event fires.
              */
             if (isArrowKeyPressedRef.current) {
+              isArrowKeyPressedRef.current = false
               button?.click()
             }
           }
