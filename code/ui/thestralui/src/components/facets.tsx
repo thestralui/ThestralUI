@@ -42,14 +42,14 @@ export const outlined = {
 } as const
 
 export const elevated = {
-  // A native box shadow follows the panel outline even without an opaque fill.
-  true: isWeb
-    ? ({
-        shadowColor: 'shadow-color',
-        shadowRadius: 8,
-        shadowOffset: { width: 0, height: 2 },
-      } as const)
-    : ({ boxShadow: '0 2px 8px shadow-color' } as const),
+  true: {
+    shadowColor: 'shadow-color',
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    // Keep the public shadow parameters available for custom variants.
+    // Paint only the outline shadow on native, even on transparent panels.
+    ...(!isWeb && ({ shadowOpacity: 0, boxShadow: '0 2px 8px shadow-color' } as const)),
+  },
 } as const
 
 export const rounded = {

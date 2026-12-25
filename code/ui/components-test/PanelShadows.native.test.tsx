@@ -27,3 +27,13 @@ if (process.env.TEST_NATIVE_PLATFORM === 'android') {
     expect(p.boxShadow ?? p.backgroundColor).toBeTruthy()
   })
 }
+
+test('the composable elevation facet retains its public shadow parameters', async () => {
+  const { elevated } = await import('thestralui/facets')
+  expect(elevated.true).toMatchObject({
+    shadowColor: 'shadow-color',
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 8,
+    shadowOpacity: 0,
+  })
+})
