@@ -234,10 +234,11 @@ export function useTab(props: UseTabProps) {
       },
       ...(web && {
         ...(keyboardNavigation && {
-          tabIndex: !disabled && isSelected ? 0 : -1,
-          ref: (node: HTMLElement | null) => syncTabStop(node),
+          tabIndex: !disabled && isSelected ? (0 as const) : (-1 as const),
+          ref: (node: unknown) => syncTabStop(node as HTMLElement | null),
         }),
-        onKeyDown: (event: React.KeyboardEvent) => {
+        onKeyDown: (event: React.KeyboardEvent | { nativeEvent: unknown }) => {
+          if (!('key' in event)) return
           if (!disabled && keyboardNavigation) moveFocus(event, dir)
           if (!disabled && [' ', 'Enter'].includes(event.key)) {
             requestSelection()
