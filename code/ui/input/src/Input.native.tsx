@@ -631,7 +631,6 @@ export const Input = createStyledHOC(
         enablesReturnKeyAutomatically != null ||
         returnKeyLabel != null ||
         selectTextOnFocus != null ||
-        readOnlyProp ||
         keyboardAppearance != null ||
         allowFontScaling != null ||
         maxFontSizeMultiplier != null ||
@@ -737,6 +736,7 @@ function SystemEditor({
         autoFocus: !!props.autoFocus,
         autoCorrect: props.autoCorrect,
         readOnly: props.readOnly,
+        selectTextOnFocus: props.selectTextOnFocus,
         secureTextEntry: props.secureTextEntry,
         caretHidden: props.caretHidden,
         keyboardType: props.keyboardType,

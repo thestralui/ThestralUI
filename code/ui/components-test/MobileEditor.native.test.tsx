@@ -367,9 +367,12 @@ test('positioning and visibility reach the system field', async () => {
   expect(flat(props)).toMatchObject({ position: 'absolute', top: 7, opacity: 0 })
 })
 
-test('select on focus and the read-only default reach TextInput', async () => {
+test('the mobile editor receives explicit and default selection on focus', async () => {
   expect((await editor({ selectTextOnFocus: true })).selectTextOnFocus).toBe(true)
-  expect((await editor({ readOnly: true })).selectTextOnFocus).toBe(true)
+  expect((await editor({ readOnly: true })).configuration).toMatchObject({
+    readOnly: true,
+    selectTextOnFocus: true,
+  })
 })
 
 if (!android)
