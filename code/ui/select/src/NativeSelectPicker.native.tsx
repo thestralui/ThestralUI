@@ -1,6 +1,13 @@
 import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { isIos } from '@thestralui/constants'
-import { ControlInput, Text, useConfiguration, useMessages, View } from '@thestralui/core'
+import {
+  splitStyleProps,
+  ControlInput,
+  Text,
+  useConfiguration,
+  useMessages,
+  View,
+} from '@thestralui/core'
 import { controlHost } from '@thestralui/native'
 import { Children, isValidElement, type ReactNode } from 'react'
 import { getSelectLabelText } from './selectionController'
@@ -23,6 +30,8 @@ type Content = {
   'aria-label'?: string
   accessibilityLabel?: string
   placeholder?: ReactNode
+  style?: unknown
+  onLayout?: (event: unknown) => void
   textValue?: string
   testID?: string
 }
@@ -66,6 +75,8 @@ export function NativeSelectPicker({
   let label: string | undefined
   let placeholder: string | undefined
   let testID = id
+  let triggerStyle: unknown
+  let onLayout: Content['onLayout']
   let disabled = !!useConfiguration().fieldsetDisabled
   let groupID = 0
   function read(parts: ReactNode, group?: Group) {
@@ -91,6 +102,15 @@ export function NativeSelectPicker({
       }
       if (name === 'SelectTrigger') {
         label = accessibleName
+        onLayout = props.onLayout
+        const [layout] = splitStyleProps(props, {
+          expandShorthands: true,
+          filter: (key) =>
+            /^(width|height|minWidth|maxWidth|minHeight|maxHeight|alignSelf|flex|margin)/.test(
+              key
+            ),
+        })
+        triggerStyle = [layout, props.style]
         testID = props.testID ?? testID
         disabled ||= !!unavailable
       }
@@ -192,6 +212,8 @@ export function NativeSelectPicker({
   return (
     <ControlInput
       component="Select"
+      onLayout={onLayout}
+      style={triggerStyle}
       {...(!isIos && { accessibilityLabel: spoken })}
       value={selected[0] ?? ''}
       options={options}
