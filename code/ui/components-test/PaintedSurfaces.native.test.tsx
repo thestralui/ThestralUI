@@ -8,6 +8,8 @@ import {
 } from '@thestralui/core'
 import { Spinner } from '@thestralui/spinner'
 import { LinearGradient } from '@thestralui/linear-gradient'
+import { normalizeCSSColor } from '@thestralui/normalize-css-color'
+import * as ReactNative from 'react-native'
 import { Card, CardHeader, CardFooter, Button } from 'thestralui'
 import {
   act,
@@ -15,7 +17,7 @@ import {
   type ReactTestRenderer,
   type ReactTestInstance,
 } from 'react-test-renderer'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 import { createElement } from 'react'
 vi.hoisted(() => {
   require('react-native').Platform.OS = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
@@ -195,6 +197,78 @@ test('prototype names cannot crash gradient token resolution', async () => {
 test('the private gradient paint ignores pointer events', async () => {
   const { paint, style } = await gradient({ pointerEvents: 'box-none' })
   expect(paint.props.pointerEvents ?? style.pointerEvents).toBe('none')
+})
+
+for (const brush of android ? [false, true] : [false]) {
+  test(`a gradient clips only the rounded fill, leaving keyboard focus visible (brush ${brush})`, async () => {
+    capabilities.linearBrush = brush
+    if (brush) {
+      // The renderer's identity stub would skip the Android brush. Like RN,
+      // pass its view manager numeric ARGB colors.
+      const process = vi
+        .spyOn(ReactNative, 'processColor')
+        .mockImplementation((value) => {
+          const color = typeof value === 'string' ? normalizeCSSColor(value) : null
+          return color == null ? null : ((color << 24) | (color >>> 8)) >>> 0
+        })
+      onTestFinished(() => process.mockRestore())
+    }
+    const root = await mount(
+      <LinearGradient
+        testID="frame"
+        width={100}
+        height={44}
+        borderRadius={12}
+        style={[{ borderTopLeftRadius: 6 }]}
+        colors={['#ff0000', '#00ff00']}
+      >
+        <View
+          testID="action"
+          width={100}
+          height={44}
+          role="button"
+          tabIndex={0}
+          onPress={vi.fn()}
+          outlineWidth="focus:2px"
+          outlineStyle="focus:solid"
+          outlineColor="focus:#111111"
+          outlineOffset={2}
+        />
+      </LinearGradient>
+    )
+    const action = host(root, 'action')
+    expect(flat(action).outlineWidth ?? 0).toBe(0)
+    await act(async () => action.props.onFocus({ target: action, currentTarget: action }))
+    expect(flat(action)).toMatchObject({ outlineWidth: 2, outlineOffset: 2 })
+    const frame = host(root, 'frame')
+    expect(flat(frame).overflow ?? 'visible').toBe('visible')
+    const mask = frame.find(
+      (node) => typeof node.type === 'string' && flat(node).overflow === 'hidden'
+    )
+    for (const node of [frame, mask]) {
+      const style = flat(node)
+      expect(
+        ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(
+          (corner) => style[`border${corner}Radius`] ?? style.borderRadius
+        )
+      ).toEqual([6, 12, 12, 12])
+    }
+    expect(mask.findAllByProps({ testID: 'action' })).toHaveLength(0)
+    expect(
+      mask.findAll(
+        (node) =>
+          typeof node.type === 'string' &&
+          !!(brush
+            ? node.props.configuration?.colors
+            : flat(node).experimental_backgroundImage)
+      )
+    ).toHaveLength(1)
+  })
+}
+
+test('a gradient still honors explicit clipping on the frame', async () => {
+  const { frame } = await gradient({ overflow: 'hidden' })
+  expect(flat(frame).overflow).toBe('hidden')
 })
 
 test('an explicit spinner theme controls theme token lookup', async () => {

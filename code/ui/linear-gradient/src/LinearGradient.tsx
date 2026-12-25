@@ -2,6 +2,7 @@ import { androidMediaSize } from '@thestralui/web/internal-runtime'
 import type { ColorTokens, GetProps, ThemeTokens } from '@thestralui/core'
 import {
   createStyledHOC,
+  getConfig,
   getTokens,
   getVariableValue,
   isWeb,
@@ -31,7 +32,6 @@ export type LinearGradientExtraProps = {
 
 const LinearGradientFrame = styled(YStack, {
   displayName: 'LinearGradient',
-  overflow: 'hidden',
   position: 'relative',
   ...(isWeb && { isolation: 'isolate' }),
 })
@@ -65,6 +65,7 @@ export const LinearGradient = createStyledHOC(
         {...(width && { width: width.size })}
       >
         <GradientPaint
+          corners={isWeb ? undefined : gradientCorners(stackProps)}
           pointerEvents="none"
           start={start}
           end={end}
@@ -85,11 +86,33 @@ export const LinearGradient = createStyledHOC(
   { staticConfig: { inlineProps: new Set(['start', 'end']) } }
 )
 
+// Native views cannot inherit the frame's corners. Keep the radius inputs
+// on a private clipping layer so the brush stays rounded without clipping
+// a sibling's focus ring. A square fill needs no additional native view.
+function gradientCorners(frame: GetProps<typeof LinearGradientFrame>) {
+  const aliases: Readonly<Record<string, string>> = getConfig().shorthands
+  let corners: Record<string, unknown> | undefined
+  const sources: unknown[] = [frame, frame.style]
+  for (const source of sources.flat(Infinity)) {
+    if (!source || typeof source !== 'object') continue
+    for (const prop of Object.keys(source)) {
+      const key = Object.hasOwn(aliases, prop) ? aliases[prop] : prop
+      if (key.startsWith('border') && key.endsWith('Radius')) {
+        corners ??= {}
+        corners[key] = Reflect.get(source, prop)
+      }
+    }
+  }
+  return corners
+}
+
 function GradientPaint({
+  corners,
   colors: colorsProp,
   locations,
   ...rest
 }: Omit<React.ComponentProps<typeof GradientBackground>, 'colors'> & {
+  corners?: Record<string, unknown>
   colors: NonNullable<LinearGradientExtraProps['colors']>
 }) {
   const theme = useTheme()
@@ -131,7 +154,14 @@ function GradientPaint({
     }
   }
 
-  return <GradientBackground {...rest} colors={colors} locations={stops} />
+  const paint = <GradientBackground {...rest} colors={colors} locations={stops} />
+  return corners ? (
+    <YStack {...corners} pointerEvents="none" overflow="hidden" style={gradientStyle}>
+      {paint}
+    </YStack>
+  ) : (
+    paint
+  )
 }
 
 export type LinearGradientProps = GetProps<typeof LinearGradient>

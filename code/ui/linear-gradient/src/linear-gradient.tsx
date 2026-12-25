@@ -72,7 +72,10 @@ export function LinearGradient({
       {...props}
       {...(isWeb
         ? {
-            style: [props.style, { backgroundImage: linearGradientBackgroundImage }],
+            style: [
+              props.style,
+              { backgroundImage: linearGradientBackgroundImage, borderRadius: 'inherit' },
+            ],
           }
         : { backgroundImage: linearGradientBackgroundImage })}
       onLayout={(event) => {
