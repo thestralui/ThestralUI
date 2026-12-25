@@ -70,23 +70,29 @@ function GridFrame({
   const layout = StyleSheet.flatten(props.style) ?? {}
   const host = useRef<ThestralUIElement>(null)
   const composedRef = useComposedRefs(host, ref)
-  const [measurement, setMeasurement] = useState<{ width: number; basis: unknown }>()
+  const [measurement, setMeasurement] = useState<{
+    width: number
+    basis: unknown
+    confirmed: boolean
+  }>()
   const basis = layout.width
-  const width =
-    measurement && measurement.basis === basis
-      ? measurement.width
-      : typeof basis === 'number'
-        ? basis
-        : 0
-  // Fabric exposes the freshly laid-out bounds in the commit, before the
-  // bridge delivers onLayout. Older hosts still use the event below.
+  const current = measurement?.basis === basis ? measurement : undefined
+  const width = current?.width ?? (typeof basis === 'number' ? basis : 0)
+  const confirmed = current?.confirmed ?? typeof basis === 'number'
+  // Fabric rounds offsetWidth but excludes transforms. The rectangle can supply
+  // the missing fraction only if it agrees with that unscaled layout box.
   useLayoutEffect(() => {
     const node = host.current as {
+      offsetWidth?: number
       getBoundingClientRect?: () => { width: number }
     } | null
-    const next = node?.getBoundingClientRect?.().width
-    if (next != null && next > 0 && next !== width) setMeasurement({ width: next, basis })
-  }, [basis, width, props.style, children])
+    const rounded = node?.offsetWidth
+    if (rounded == null || !(rounded > 0)) return
+    if (confirmed && Math.round(width) === rounded) return
+    const rect = node?.getBoundingClientRect?.().width
+    const next = rect != null && Math.round(rect) === rounded ? rect : rounded
+    if (next !== width) setMeasurement({ width: next, basis, confirmed: false })
+  })
   const number = (value: unknown) => {
     if (typeof value === 'number' && Number.isFinite(value)) return value
     if (typeof value === 'string' && value.endsWith('%')) {
@@ -113,7 +119,8 @@ function GridFrame({
       {...(hostRender && { render: hostRender })}
       onLayout={(event: Parameters<NonNullable<ViewProps['onLayout']>>[0]) => {
         const next = event.nativeEvent.layout.width
-        if (next !== width) setMeasurement({ width: next, basis })
+        if (!confirmed || next !== width)
+          setMeasurement({ width: next, basis, confirmed: true })
         onLayout?.(event)
       }}
     >

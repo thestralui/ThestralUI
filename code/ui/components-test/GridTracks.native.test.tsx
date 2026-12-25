@@ -136,9 +136,14 @@ test('the visible grid child fills the row height without overriding an explicit
   expect(styleOf('fixed').flexGrow).not.toBe(1)
 })
 
-test('an auto-width grid reads Fabric layout before paint and responds to its next commit', async () => {
+async function checkFabricGrid(scale: number) {
   let width = 400
-  const read = vi.fn(() => ({ width }))
+  const host = {
+    get offsetWidth() {
+      return Math.round(width)
+    },
+    getBoundingClientRect: () => ({ width: width * scale }),
+  }
   const scene = (name: string) => (
     <ThestralUIProvider config={config}>
       <ResponsiveGrid testID="grid" minColumnWidth={120} gap={10}>
@@ -149,9 +154,7 @@ test('an auto-width grid reads Fabric layout before paint and responds to its ne
   await act(async () => {
     tree = create(scene('child'), {
       createNodeMock: ({ props }) =>
-        (props as { testID?: string }).testID === 'grid'
-          ? { getBoundingClientRect: read }
-          : null,
+        (props as { testID?: string }).testID === 'grid' ? host : null,
     })
   })
   const track = () =>
@@ -162,4 +165,108 @@ test('an auto-width grid reads Fabric layout before paint and responds to its ne
     tree!.update(scene('changed'))
   })
   expect(style(track()).width).toBe(145)
+}
+
+test('an auto-width grid reads Fabric layout before paint and responds to its next commit', () => {
+  return checkFabricGrid(1)
 })
+
+test('a scaled ancestor does not halve the grid width on initial layout or resize', () => {
+  return checkFabricGrid(0.5)
+})
+
+test('an authored fractional width takes precedence over both host approximations', async () => {
+  await act(async () => {
+    tree = create(
+      <ThestralUIProvider config={config}>
+        <ResponsiveGrid testID="grid" width={301.2} minColumnWidth={100.4} gap={0}>
+          <YStack testID="child" />
+        </ResponsiveGrid>
+      </ThestralUIProvider>,
+      {
+        createNodeMock: () => ({
+          offsetWidth: 301,
+          getBoundingClientRect: () => ({ width: 301.1 }),
+        }),
+      }
+    )
+  })
+  const cell = tree!.root.find(
+    (node) => typeof node.type === 'string' && !node.props.testID
+  )
+  expect(style(cell).width).toBe(301.2 / 3)
+})
+
+test('an unscaled fractional Fabric width fits before onLayout and yields to the exact event', async () => {
+  let rect = 301.2
+  const scene = (name: string) => (
+    <ThestralUIProvider config={config}>
+      <ResponsiveGrid testID="grid" minColumnWidth={100.4} gap={0}>
+        <YStack testID={name} />
+      </ResponsiveGrid>
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    tree = create(scene('first'), {
+      createNodeMock: () => ({
+        offsetWidth: 301,
+        getBoundingClientRect: () => ({ width: rect }),
+      }),
+    })
+  })
+  const cell = () =>
+    tree!.root.find((node) => typeof node.type === 'string' && !node.props.testID)
+  expect(style(cell()).width).toBe(301.2 / 3)
+  rect = 301.1
+  act(() => tree!.update(scene('narrower parent')))
+  expect(style(cell()).width).toBe(301.1 / 2)
+  const frame = tree!.root.find(
+    (node) => typeof node.type === 'string' && node.props.testID === 'grid'
+  )
+  act(() => frame.props.onLayout({ nativeEvent: { layout: { width: 301.2 } } }))
+  act(() => tree!.update(scene('confirmed')))
+  expect(style(cell()).width).toBe(301.2 / 3)
+})
+
+test.each([true, false])(
+  'a scaled grid keeps fractional layout measurements with offsetWidth available=%s',
+  async (synchronous) => {
+    let width = 301.2
+    const host = {
+      get offsetWidth() {
+        return synchronous ? Math.round(width) : undefined
+      },
+      getBoundingClientRect: () => ({ width: width * 0.5 }),
+    }
+    const scene = (name: string) => (
+      <ThestralUIProvider config={config}>
+        <ResponsiveGrid testID="grid" minColumnWidth={100.4} gap={0}>
+          <YStack testID={name} />
+        </ResponsiveGrid>
+      </ThestralUIProvider>
+    )
+    await act(async () => {
+      tree = create(scene('first'), {
+        createNodeMock: ({ props }) =>
+          (props as { testID?: string }).testID === 'grid' ? host : null,
+      })
+    })
+    const cell = () =>
+      tree!.root.find((node) => typeof node.type === 'string' && !node.props.testID)
+    const layout = () => {
+      const frame = tree!.root.find(
+        (node) => typeof node.type === 'string' && node.props.testID === 'grid'
+      )
+      frame.props.onLayout({ nativeEvent: { layout: { width } } })
+    }
+    act(layout)
+    expect(style(cell()).width).toBe(301.2 / 3)
+    act(() => tree!.update(scene('same layout')))
+    expect(style(cell()).width).toBe(301.2 / 3)
+    width = 401.6
+    act(() => tree!.update(scene('wider parent')))
+    if (synchronous) expect(style(cell()).width).toBe(402 / 4)
+    act(layout)
+    expect(style(cell()).width).toBe(401.6 / 4)
+  }
+)
