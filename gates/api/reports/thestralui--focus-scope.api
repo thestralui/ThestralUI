@@ -64,7 +64,7 @@ FocusScopeProps = export interface FocusScopeProps {
 }
 createFocusScopeControllerScope = createFocusScopeControllerScope: import("@thestralui/create-context").CreateScope
 useFocusScope = export declare function useFocusScope(props: FocusScopeProps, forwardedRef?: React.Ref<FocusScopeElement>): {
-    ref: (node: HTMLElement) => void;
+    ref: (node: HTMLElement) => (() => void) | undefined;
     onKeyDown: (event: React.KeyboardEvent) => void;
 };
 useFocusScopeControllerContext = useFocusScopeControllerContext: (consumerName: string, scope: import("@thestralui/create-context").Scope<FocusScopeControllerContextValue | undefined>, options?: {

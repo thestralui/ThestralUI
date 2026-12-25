@@ -115,6 +115,7 @@ type ComponentMap = Pick<NativeMenuModule, MappedComponentType>
 type TriggerPressBoundaryHandlers = {
   claim(debugName?: string | null): void
   release(debugName?: string | null): void
+  resolveParts(element: React.ReactElement): React.ReactNode
 }
 
 export type NativeMenuComponents = {
@@ -159,10 +160,39 @@ function getComponentType(displayName: string): MappedComponentType | null {
   return null
 }
 
-function isItemLike(props: Record<string, unknown>, displayName: string): boolean {
-  if (getComponentType(displayName)) return false
-  return 'onSelect' in props || 'textValue' in props
+// A named styled part still declares its base component in staticConfig.
+function partName(type: unknown): string {
+  const component = type as {
+    displayName?: string
+    staticConfig?: { Component?: unknown }
+  }
+  const base = component.staticConfig?.Component
+  return base && base !== type
+    ? partName(base) || component.displayName || ''
+    : component.displayName || ''
 }
+
+// Opaque components may use hooks and context to decide which commands to
+// expose. Let React render them, then collect only their mounted menu parts.
+type RegisterPart = (key: string, part: React.ReactElement | null) => void
+const PartContext = React.createContext<RegisterPart | null>(null)
+const PartSource = React.memo(function PartSource({
+  source,
+  register,
+}: {
+  source: React.ReactElement
+  register: (
+    source: React.ReactElement,
+    key: string,
+    part: React.ReactElement | null
+  ) => void
+}) {
+  const publish = React.useCallback<RegisterPart>(
+    (key, part) => register(source, key, part),
+    [register, source]
+  )
+  return <PartContext.Provider value={publish}>{source}</PartContext.Provider>
+})
 
 function isPortalLike(displayName: string): boolean {
   return displayName === 'Portal' || displayName.includes('Portal')
@@ -175,13 +205,33 @@ function isTriggerLike(displayName: string): boolean {
 function menuTrigger(children: React.ReactNode): MenuTriggerProps | undefined {
   for (const child of React.Children.toArray(children)) {
     if (!React.isValidElement<MenuTriggerProps>(child)) continue
-    const name = (child.type as { displayName?: string }).displayName ?? ''
+    const name = partName(child.type)
     if (isTriggerLike(name)) return child.props
-    if (isPortalLike(name) || name.includes('ScrollView')) {
+    if (
+      child.type === React.Fragment ||
+      isPortalLike(name) ||
+      name.includes('ScrollView')
+    ) {
       const trigger = menuTrigger(child.props.children)
       if (trigger) return trigger
     }
   }
+}
+
+// Each mounted menu owns one press token. Only the trigger callbacks and
+// lifecycle cleanup may claim or release it, never model construction.
+function createTriggerBoundary() {
+  let owner: object | null = null
+  const release = (debugName?: string | null) => {
+    if (!owner) return
+    unstable_releaseExternalPressOwnership(owner, debugName)
+    owner = null
+  }
+  const claim = (debugName?: string | null) => {
+    release(debugName)
+    owner = unstable_claimExternalPressOwnership(debugName)
+  }
+  return { claim, release }
 }
 
 function composeHandlers<T extends (...args: any[]) => void>(first?: T, second?: T) {
@@ -309,11 +359,11 @@ export const createNativeMenu = (
         return
       }
 
-      const displayName = (child.type as { displayName?: string })?.displayName || ''
+      const displayName = partName(child.type)
       const props = child.props as Record<string, any>
 
       // flatten portal wrappers
-      if (isPortalLike(displayName)) {
+      if (child.type === React.Fragment || isPortalLike(displayName)) {
         const inner = transformChildren(
           menu,
           map,
@@ -396,7 +446,10 @@ export const createNativeMenu = (
 
       // Native adapters share a checkbox primitive, so emit a CheckboxItem whose
       // 'on'/'off' state is derived from the enclosing RadioGroup's value.
-      if (displayName.includes('RadioItem') && radioContext) {
+      if (displayName.includes('RadioItem')) {
+        // A standalone choice has no owner. Do not collect the same
+        // published marker again as an opaque command source.
+        if (!radioContext) return
         const {
           value: itemValue,
           children: rChildren,
@@ -504,21 +557,16 @@ export const createNativeMenu = (
         return
       }
 
-      // convert Item-like components to adapter Items
-      if (isItemLike(props, displayName)) {
-        const { children: itemChildren, ...itemProps } = props
+      if (typeof child.type !== 'string' && triggerBoundaryHandlers) {
+        const parts = triggerBoundaryHandlers.resolveParts(child)
         result.push(
-          React.createElement(
-            menu.Item,
-            { ...itemProps, key: child.key } as any,
-            transformChildren(
-              menu,
-              map,
-              itemChildren as React.ReactNode,
-              false,
-              triggerBoundaryHandlers,
-              radioContext
-            )
+          transformChildren(
+            menu,
+            map,
+            parts,
+            false,
+            triggerBoundaryHandlers,
+            radioContext
           )
         )
         return
@@ -547,6 +595,14 @@ export const createNativeMenu = (
     displayName?: string
   ): FC<P> {
     const Comp: FC<P> = (props) => {
+      const publish = React.useContext(PartContext)
+      const id = React.useId()
+      React.useLayoutEffect(() => {
+        if (!publish) return
+        publish(id, React.createElement(Comp, { ...props, key: id }))
+        return () => publish(id, null)
+      }, [publish, id, props])
+      if (publish) return null
       const z = resolve()
       if (!z) return null
       return React.createElement(z.menu[name] as FC<any>, props)
@@ -576,14 +632,18 @@ export const createNativeMenu = (
   const Arrow: FC<NativeMenuArrowProps> = () => null
   Arrow.displayName = 'Arrow'
 
-  const RadioGroup: FC<{ children: React.ReactNode }> = ({ children }) => <>{children}</>
-  RadioGroup.displayName = `${MenuType}RadioGroup`
+  // Publish the group itself when a custom component renders it. Flattening
+  // its children here would lose the selected value and change handler.
+  const RadioGroup = lazyAdapter<{ children: React.ReactNode }>(
+    'Group',
+    `${MenuType}RadioGroup`
+  )
+  const RadioItem = lazyAdapter<{ children: React.ReactNode }>(
+    'CheckboxItem',
+    `${MenuType}RadioItem`
+  )
 
-  const RadioItem: FC<{ children: React.ReactNode }> = ({ children }) => <>{children}</>
-  RadioItem.displayName = `${MenuType}RadioItem`
-
-  const CheckboxItem: FC<NativeMenuCheckboxItemProps> = () => null
-  CheckboxItem.displayName = 'CheckboxItem'
+  const CheckboxItem = lazyAdapter<NativeMenuCheckboxItemProps>('CheckboxItem')
 
   const Preview: FC<ContextMenuPreviewProps> = isContextMenu
     ? lazyAdapter<ContextMenuPreviewProps>('Preview', `${MenuType}Preview`)
@@ -606,19 +666,8 @@ export const createNativeMenu = (
     onOpenWillChange,
   }) => {
     const direction = useDirection(dir, null)
-    const triggerOwnerRef = React.useRef<object | null>(null)
-    const claimTriggerBoundary = React.useCallback((debugName?: string | null) => {
-      if (triggerOwnerRef.current) {
-        unstable_releaseExternalPressOwnership(triggerOwnerRef.current, debugName)
-      }
-      triggerOwnerRef.current = unstable_claimExternalPressOwnership(debugName)
-    }, [])
-
-    const releaseTriggerBoundary = React.useCallback((debugName?: string | null) => {
-      if (!triggerOwnerRef.current) return
-      unstable_releaseExternalPressOwnership(triggerOwnerRef.current, debugName)
-      triggerOwnerRef.current = null
-    }, [])
+    const [{ claim: claimTriggerBoundary, release: releaseTriggerBoundary }] =
+      React.useState(createTriggerBoundary)
 
     React.useEffect(() => releaseTriggerBoundary, [releaseTriggerBoundary])
 
@@ -642,6 +691,24 @@ export const createNativeMenu = (
       [onOpenWillChange, releaseTriggerBoundary]
     )
 
+    const [parts, setParts] = React.useState(
+      () => new Map<React.ReactElement, Map<string, React.ReactElement>>()
+    )
+    const register = React.useCallback(
+      (source: React.ReactElement, key: string, part: React.ReactElement | null) => {
+        setParts((previous) => {
+          const next = new Map(previous)
+          const entries = new Map(previous.get(source))
+          if (part) entries.set(key, part)
+          else entries.delete(key)
+          if (entries.size) next.set(source, entries)
+          else next.delete(source)
+          return next
+        })
+      },
+      []
+    )
+    const sources: React.ReactNode[] = []
     const z = resolve()
     if (!z) return null
 
@@ -649,7 +716,7 @@ export const createNativeMenu = (
       open,
       defaultOpen,
       dir: direction,
-      onOpenChange: handleOpenChange,
+      onOpenChange: onOpenChange ? handleOpenChange : undefined,
     }
     if (isContextMenu && onOpenWillChange) {
       rootProps.onOpenWillChange = handleOpenWillChange
@@ -664,13 +731,21 @@ export const createNativeMenu = (
           trigger.action === 'longPress' || (trigger.action !== 'press' && isContextMenu)
         )) ||
       z.menu
+    const model = transformChildren(z.menu, z.componentMap, children, false, {
+      claim: claimTriggerBoundary,
+      release: releaseTriggerBoundary,
+      resolveParts(source) {
+        sources.push(
+          <PartSource key={sources.length} source={source} register={register} />
+        )
+        return Array.from(parts.get(source)?.values() ?? [])
+      },
+    })
     const content = (
-      <activeMenu.Root {...rootProps}>
-        {transformChildren(z.menu, z.componentMap, children, false, {
-          claim: claimTriggerBoundary,
-          release: releaseTriggerBoundary,
-        })}
-      </activeMenu.Root>
+      <>
+        {sources}
+        <activeMenu.Root {...rootProps}>{model}</activeMenu.Root>
+      </>
     )
 
     if (isAndroid) {

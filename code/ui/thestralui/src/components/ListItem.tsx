@@ -16,6 +16,7 @@ import {
   styled,
   withStaticProperties,
 } from '@thestralui/core'
+import { Children, Fragment, isValidElement } from 'react'
 import { useGetThemedIcon } from '@thestralui/helpers-thestralui'
 import {
   type ListItemBehaviorProps,
@@ -27,7 +28,7 @@ import {
   ListItemTitle as ListItemBehaviorTitle,
   useListItem,
 } from '@thestralui/list-item'
-import { textParentInlineProps } from '@thestralui/text'
+import { textParentInlineProps, wrapChildrenInText } from '@thestralui/text'
 
 export type ListItemSize = ComponentSize | boolean
 
@@ -167,7 +168,10 @@ export const ListItemIcon = ({
     color: context.color,
   })
 
-  return getThemedIcon(children)
+  const icons = Children.map(children, (child) =>
+    isValidElement(child) && child.type !== Fragment ? getThemedIcon(child) : child
+  )
+  return <>{wrapChildrenInText(ListItemText, { children: icons })}</>
 }
 
 const ListItemComponent = createStyledHOC(

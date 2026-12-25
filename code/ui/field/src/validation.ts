@@ -87,7 +87,7 @@ function normalizeSchemaResult(
     | { issues: ReadonlyArray<StandardSchemaIssue> }
 ) {
   return 'issues' in result && result.issues
-    ? result.issues.map((issue) => issue.message).filter(Boolean)
+    ? result.issues.map((issue) => issue.message)
     : []
 }
 

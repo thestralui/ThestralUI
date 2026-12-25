@@ -5,7 +5,7 @@ export declare function useMenuBarDirection(localDir: Direction | undefined, for
     dir: "ltr" | "rtl";
     frameProps: {
         dir: ("ltr" | "rtl") | undefined;
-        ref: (node: unknown) => void;
+        ref: (node: unknown) => (() => void) | undefined;
     };
 };
 export {};

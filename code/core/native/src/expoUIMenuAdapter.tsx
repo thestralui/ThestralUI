@@ -142,17 +142,23 @@ export function createExpoUIMenuAdapter({
       if (preview || auxiliary) {
         warnUnsupported('context-menu previews or auxiliary views')
       }
-      if (!trigger || !content) {
-        throw new Error('ThestralUI native menus require one Trigger and one Content')
-      }
+      // Content can be conditional. Keep the trigger in place without a
+      // recognizer while there is no panel or the trigger is disabled.
+      if (!trigger) return null
+      if (!content || trigger.props.disabled) return <>{trigger.props.children}</>
 
       let nextId = 0
       const handlers = new Map<string, () => void>()
 
-      function actionId(element: ReactElement<MarkerProps>): string {
-        return element.key == null
-          ? `thestralui-menu-${nextId++}`
-          : String(element.key).replace(/^\.\$/, '')
+      // React keys are scoped to siblings. The OS sends back a single ID
+      // for the entire menu, including all its groups and submenus.
+      const ids = new Set<string>()
+      function actionId(element?: ReactElement<MarkerProps>): string {
+        const key = element?.key == null ? '' : String(element.key).replace(/^\.\$/, '')
+        let id = key
+        while (!id || ids.has(id)) id = `thestralui-menu-${nextId++}`
+        ids.add(id)
+        return id
       }
 
       function itemTitle(element: ReactElement<MarkerProps>): string {
@@ -209,7 +215,7 @@ export function createExpoUIMenuAdapter({
             return
           }
           actions.push({
-            id: `thestralui-menu-section-${nextId++}`,
+            id: actionId(),
             title: '',
             subactions: section,
             displayInline: true,
@@ -240,11 +246,7 @@ export function createExpoUIMenuAdapter({
           if (isMarkerType(child.type, Sub)) {
             const subTrigger = elementOfType(child.props.children, SubTrigger)
             const subContent = elementOfType(child.props.children, SubContent)
-            if (!subTrigger || !subContent) {
-              throw new Error(
-                'ThestralUI native submenus require one SubTrigger and SubContent'
-              )
-            }
+            if (!subTrigger || !subContent) continue
             append({
               id: actionId(child),
               title: itemTitle(subTrigger),
@@ -289,7 +291,9 @@ export function createExpoUIMenuAdapter({
 
           const onSelect = child.props.onSelect
           if (typeof onSelect === 'function') {
-            handlers.set(id, () => onSelect())
+            handlers.set(id, () =>
+              onSelect(new Event('menu.itemSelect', { cancelable: true }))
+            )
           }
           append({
             id,
@@ -317,14 +321,22 @@ export function createExpoUIMenuAdapter({
             triggerAction === 'longPress' || (triggerAction !== 'press' && isContextMenu)
           }
           onPressAction={(event) => handlers.get(event.nativeEvent.event)?.()}
-          onOpenMenu={() => {
-            onOpenWillChange?.(true)
-            onOpenChange?.(true)
-          }}
-          onCloseMenu={() => {
-            onOpenWillChange?.(false)
-            onOpenChange?.(false)
-          }}
+          onOpenMenu={
+            onOpenWillChange || onOpenChange
+              ? () => {
+                  onOpenWillChange?.(true)
+                  onOpenChange?.(true)
+                }
+              : undefined
+          }
+          onCloseMenu={
+            onOpenWillChange || onOpenChange
+              ? () => {
+                  onOpenWillChange?.(false)
+                  onOpenChange?.(false)
+                }
+              : undefined
+          }
         >
           {trigger.props.children}
         </NativeMenuView>

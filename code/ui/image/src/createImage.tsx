@@ -1,9 +1,10 @@
-import { createStyledHOC, getTokenValue, styled } from '@thestralui/web'
+import { createStyledHOC, getTokenValue, styled, View, Text } from '@thestralui/web'
+import { wrapChildrenInText } from '@thestralui/text'
 import type { ComponentType } from 'react'
 import type { ImageResizeMode } from '@thestralui/react-native-types'
 import type { ImageProps, ImageType } from './types'
 import { resolveSourceSet } from './resolveSourceSet'
-import { fitImage } from './fitImage'
+import { fitImage, isNativeImage } from './fitImage'
 
 type GetProps<T> = T extends ComponentType<infer P> ? P : never
 
@@ -226,30 +227,73 @@ export function createImage<C extends ComponentType<any>>(
         finalProps[objectPositionPropName] = objectPosition
       }
 
-      // Normalize onLoad event
+      // Overlay the browser fields without copying or mutating the native
+      // synthetic event. Keep its payload, currentTarget and event methods.
+      // Custom hosts may call either callback without an event.
+      const normalizedEvent = (event: any, type: string, target?: object) =>
+        Object.create(event && typeof event === 'object' ? event : null, {
+          type: { value: type, enumerable: true },
+          ...(target && { target: { value: target, enumerable: true } }),
+        })
+
       if (onLoad) {
         finalProps.onLoad = (e: any) => {
           const source = e?.nativeEvent?.source || e?.source || {}
-          onLoad({
-            target: {
+          onLoad(
+            normalizedEvent(e, 'load', {
               naturalHeight: source?.height,
               naturalWidth: source?.width,
-            },
-            type: 'load',
-          } as any)
+            })
+          )
         }
       }
 
-      // Normalize onError event
       if (onError) {
-        finalProps.onError = () => {
-          onError({
-            type: 'error',
-          } as any)
-        }
+        finalProps.onError = (event: unknown) => onError(normalizedEvent(event, 'error'))
       }
 
       fitImage?.(Component, finalProps)
+      // RN Image is a leaf. Keep custom loaders in control of their own
+      // children, and resolve the source against the actual frame first.
+      if (
+        isNativeImage?.(Component) &&
+        finalProps.children != null &&
+        typeof finalProps.children !== 'boolean'
+      ) {
+        const { children, style, w, h, ...loader } = finalProps
+        const {
+          width,
+          height,
+          objectFit,
+          objectPosition,
+          tintColor,
+          resizeMode,
+          ...frame
+        } = style
+        return (
+          <View width={width ?? w} height={height ?? h} style={frame}>
+            <StyledImage
+              {...loader}
+              ref={ref}
+              style={{
+                objectFit,
+                objectPosition,
+                tintColor,
+                resizeMode,
+                borderRadius: frame.borderRadius,
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '100%',
+                height: '100%',
+              }}
+            />
+            {wrapChildrenInText(Text, { children })}
+          </View>
+        )
+      }
+      if (typeof finalProps.children === 'boolean' && isNativeImage?.(Component))
+        delete finalProps.children
       return <StyledImage ref={ref} {...finalProps} />
     }
   ) as unknown as ImageType & React.FC<CombinedProps>

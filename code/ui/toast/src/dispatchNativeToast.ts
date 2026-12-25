@@ -10,6 +10,7 @@ function dispatchNativeToast(
   toast: ToastT,
   opts: {
     duration: number
+    closeLabel?: string
     usesDefaultDuration?: boolean
     burntOptions?: Omit<BurntToastOptions, 'title' | 'message' | 'duration'>
     notificationOptions?: NotificationOptions
@@ -45,7 +46,7 @@ function dispatchNativeToast(
 
 export interface NativeToastQueue {
   dispatch: typeof dispatchNativeToast
-  dismiss(id: ToastT['id']): void
+  dismiss(id: ToastT['id'], notify?: boolean): void
   dispose(): void
 }
 

@@ -73,13 +73,16 @@ const ToggleGroupItem = createStyledHOC(
     const inner = (
       <Toggle
         ref={forwardedRef}
-        {...(valueContext.type === 'single' && { 'aria-pressed': undefined })}
         // on the roving path the group owns the tab order, so the item carries no
         // tabIndex of its own: Slot overlays child props over the roving Item's,
         // so a tabIndex here wins the merge and puts every toggle back in the tab
         // order. off that path nothing else makes the toggle focusable.
         {...(context.rovingFocus ? null : { tabIndex: disabled ? -1 : 0 })}
         {...itemProps}
+        {...(!isWeb && {
+          'aria-selected': active,
+          accessibilityState: { ...itemProps.accessibilityState, selected: active },
+        })}
         active={active}
         disabled={disabled}
         onActiveChange={() => valueContext.toggle(value)}
@@ -155,8 +158,18 @@ const ToggleGroup = withStaticProperties(
       }
 
       if (type === 'multiple') {
-        const multipleProps = toggleGroupProps as ToggleGroupImplMultipleProps
-        return <ToggleGroupImplMultiple {...multipleProps} ref={forwardedRef} />
+        const { value, defaultValue, ...rest } =
+          toggleGroupProps as ToggleGroupImplMultipleProps
+        return (
+          <ToggleGroupImplMultiple
+            {...rest}
+            value={typeof value === 'string' ? [value] : value}
+            defaultValue={
+              typeof defaultValue === 'string' ? [defaultValue] : defaultValue
+            }
+            ref={forwardedRef}
+          />
+        )
       }
 
       throw new Error(`Missing prop \`type\` expected on \`${TOGGLE_GROUP_NAME}\``)

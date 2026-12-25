@@ -4,6 +4,14 @@ import { mergeHitSlop } from './pressTarget'
 
 const isEventHandler = /^on[A-Z]/
 
+function appendWebStyle(merged: Record<string, unknown>, style: unknown) {
+  if (Array.isArray(style)) {
+    for (const part of style) appendWebStyle(merged, part)
+  } else if (style && typeof style === 'object') {
+    Object.assign(merged, style)
+  }
+}
+
 /**
  * Merges props with special handling for style, className, ref, and event handlers.
  * Used by Slot and render prop implementations.
@@ -16,15 +24,37 @@ export function mergeSlotStyleProps(
   base: Record<string, any>,
   overlay: Record<string, any>
 ): Record<string, any> {
+  return mergeHostProps(base, overlay, true)
+}
+
+// A JSX render target supplies the base props, while a Slot target supplies
+// the overlay. The target always receives the event before the owner.
+export function mergeHostProps(
+  base: Record<string, any>,
+  overlay: Record<string, any>,
+  targetIsOverlay: boolean
+): Record<string, any> {
   for (const key in overlay) {
     const baseVal = base[key]
     const overlayVal = overlay[key]
 
-    if (overlayVal === undefined) continue
+    // A render callback can spread the supplied props back onto its target.
+    // Those values already belong to the owner and must be composed only once.
+    if (overlayVal === undefined || (!targetIsOverlay && baseVal === overlayVal)) continue
 
     if (key === 'style') {
-      base.style =
-        baseVal && overlayVal ? { ...baseVal, ...overlayVal } : overlayVal || baseVal
+      if (baseVal == null || overlayVal == null) {
+        base.style = overlayVal ?? baseVal
+      } else if (
+        Array.isArray(baseVal) ||
+        Array.isArray(overlayVal) ||
+        (process.env.THESTRALUI_TARGET === 'native' &&
+          (typeof baseVal === 'number' || typeof overlayVal === 'number'))
+      ) {
+        base.style = [baseVal, overlayVal]
+      } else {
+        base.style = { ...baseVal, ...overlayVal }
+      }
     } else if (
       process.env.THESTRALUI_TARGET === 'native' &&
       key === 'hitSlop' &&
@@ -42,12 +72,20 @@ export function mergeSlotStyleProps(
       typeof baseVal === 'function' &&
       typeof overlayVal === 'function'
     ) {
-      base[key] = composeEventHandlers(baseVal, overlayVal)
+      base[key] = targetIsOverlay
+        ? composeEventHandlers(overlayVal, baseVal)
+        : composeEventHandlers(baseVal, overlayVal)
     } else {
       // overlay wins for regular props
       base[key] = overlayVal
     }
   }
 
+  // DOM style takes one object. Preserve native arrays and numeric style IDs.
+  if (process.env.THESTRALUI_TARGET === 'web' && Array.isArray(base.style)) {
+    const style = {}
+    appendWebStyle(style, base.style)
+    base.style = style
+  }
   return base
 }

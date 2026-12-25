@@ -2,6 +2,7 @@ import { guardDrawnControl } from '@thestralui/core'
 import type { GetProps } from '@thestralui/core'
 import {
   useComposedRefs,
+  useConfiguration,
   composeEventHandlers,
   createStyledHOC,
   getVariableValue,
@@ -114,6 +115,11 @@ export function createSwitch(createProps: {
         activeTheme,
         ...props
       } = _props
+      const disabled =
+        useConfiguration().fieldsetDisabled ||
+        props.disabled ||
+        props.accessibilityState?.disabled ||
+        props['aria-disabled'] === true
       const [checked, setChecked] = useControllableState({
         prop: checkedProp,
         defaultProp: defaultChecked || false,
@@ -128,21 +134,25 @@ export function createSwitch(createProps: {
       const measureRef = useComposedRefs(frame, trackRef)
       const [frameWidth, setFrameInnerWidth] = React.useState(0)
       const { switchProps, bubbleInput, switchRef } = useSwitch(
-        props as any,
+        { ...props, disabled } as any,
         [checked, setChecked],
         // @ts-ignore TODO thestralui react 19 type error
         forwardedRef
       )
-      const nativeSwitch = useSwitchNative({
+      const nativeOptions = {
+        ref: forwardedRef,
         id: props.id,
         hasNativeOverrides: nativeProps != null,
-        disabled: props.disabled,
+        disabled,
         native,
         nativeProps:
           process.env.THESTRALUI_TARGET === 'native' && native
             ? {
                 testID: props.testID,
-                accessibilityLabel: props['aria-label'] ?? props.accessibilityLabel,
+                accessibilityLabel:
+                  props['aria-label'] ??
+                  props.accessibilityLabel ??
+                  switchProps.accessibilityLabel,
                 accessibilityLabelledBy:
                   props['aria-labelledby'] ?? props.accessibilityLabelledBy,
                 hitSlop: props.hitSlop ?? undefined,
@@ -151,7 +161,8 @@ export function createSwitch(createProps: {
             : nativeProps,
         checked,
         setChecked,
-      })
+      }
+      const nativeSwitch = useSwitchNative(nativeOptions)
 
       if (!isWeb && shouldRenderNativePlatform(native)) {
         return nativeSwitch
@@ -165,7 +176,6 @@ export function createSwitch(createProps: {
         )
       )
         return null
-      const disabled = props.disabled
       const size = styledContext.size ?? props.size ?? true
 
       const handleLayout = (event: LayoutChangeEvent) => {

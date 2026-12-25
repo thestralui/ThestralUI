@@ -178,32 +178,53 @@ export function createNonNativeContextMenu() {
       } = props
       delete triggerProps.action
       const context = useContextMenuContext(scope)
-      const pointRef = React.useRef<Point>({ x: 0, y: 0 })
+      const pointRef = React.useRef<Point | null>(null)
+      React.useLayoutEffect(() => {
+        if (!context.open) pointRef.current = null
+      }, [context.open])
+      const measureAnchor = React.useCallback(
+        (done: (x: number, y: number, width: number, height: number) => void) => {
+          const point = pointRef.current
+          if (point) return done(point.x, point.y, 0, 0)
+          // A controlled or default-open menu has no long-press coordinates.
+          // Measure on demand so ancestor scrolling cannot stale the anchor.
+          const trigger = context.triggerRef.current
+          if (trigger?.measureInWindow) return trigger.measureInWindow(done)
+          done(0, 0, 0, 0)
+        },
+        [context.triggerRef]
+      )
       const virtualRef = React.useMemo(
         () => ({
           current: {
             getBoundingClientRect: () => {
               if (isWeb) {
+                // A programmatic open has no pointer coordinates. The trigger
+                // already reports viewport coordinates, including page scroll.
+                const trigger = context.triggerRef.current
+                if (!pointRef.current && trigger && 'getBoundingClientRect' in trigger) {
+                  return trigger.getBoundingClientRect()
+                }
                 // Subtract scroll offset because floating-ui adds it back for absolute positioning
                 const scrollX = window.scrollX || document.documentElement.scrollLeft
                 const scrollY = window.scrollY || document.documentElement.scrollTop
                 return DOMRect.fromRect({
                   width: 0,
                   height: 0,
-                  x: pointRef.current.x - scrollX,
-                  y: pointRef.current.y - scrollY,
+                  x: (pointRef.current?.x ?? 0) - scrollX,
+                  y: (pointRef.current?.y ?? 0) - scrollY,
                 })
               }
               return { width: 0, height: 0, top: 0, left: 0, ...pointRef.current }
             },
             ...(!isWeb && {
-              measure: (c: any) => c(pointRef.current.x, pointRef.current.y, 0, 0),
-              measureInWindow: (c: any) =>
-                c(pointRef.current.x, pointRef.current.y, 0, 0),
+              nativeTrigger: context.triggerRef,
+              measure: measureAnchor,
+              measureInWindow: measureAnchor,
             }),
           },
         }),
-        [pointRef.current.x, pointRef.current.y]
+        [measureAnchor, context.triggerRef, pointRef.current?.x, pointRef.current?.y]
       )
       const longPressTimerRef = React.useRef(0)
       const clearLongPress = React.useCallback(

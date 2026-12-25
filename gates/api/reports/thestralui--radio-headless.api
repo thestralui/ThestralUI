@@ -56,7 +56,7 @@ useRadioGroupItem = useRadioGroupItem: (params: UseRadioItemParams) => {
         'aria-checked': boolean;
         'aria-required': boolean | undefined;
         disabled: boolean | undefined;
-        ref: (node: any) => void;
+        ref: (node: any) => (() => void) | undefined;
         id: string | undefined;
         onPress: import("@thestralui/helpers").EventHandler<Readonly<Omit<Readonly<{
             bubbles: boolean | undefined;

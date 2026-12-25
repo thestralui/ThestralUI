@@ -10,6 +10,10 @@ import {
   type MutableRefObject,
 } from 'react'
 import { getThemeScheme as getScheme } from '@thestralui/helpers'
+import {
+  themeUpdateStateKey,
+  type ThemeUpdateLayerInfo,
+} from '../helpers/themeUpdateState'
 import { getConfig, getSetting } from '../config'
 import { MISSING_THEME_MESSAGE } from '../constants/constants'
 import type {
@@ -91,7 +95,7 @@ export const useThemeState = (
   }
 
   const id = useId()
-  const propsKey = `${props._outerTheme ? props._outerTheme + '/' : ''}${props.name || ''}${props.forceClassName || ''}${props._themeUpdate?.key || ''}`
+  const propsKey = `${props.passThrough ? '/' : ''}${props._outerTheme ? props._outerTheme + '/' : ''}${props.name || ''}${props.forceClassName || ''}${props._themeUpdate?.key || ''}`
 
   const providesTheme = !disable && (cascadeOnChange || !!props.name)
   const ref = useRef<ThemeStateRef>(null as any)
@@ -236,6 +240,7 @@ type SnapshotRef = {
   providesTheme: boolean
   parentScope: ID | ThemeScope | ThemeState
   state?: ThemeState
+  parentTheme?: ThemeParsed
   committedKey?: string
   id: string
   parentId: string
@@ -287,6 +292,7 @@ const getSnapshotImpl = (r: SnapshotRef, pendingUpdate?: true | 'force'): ThemeS
   if (local && !pendingUpdate) {
     if (
       parentState &&
+      r.parentTheme === parentState.theme &&
       local.parentName === parentState.name &&
       local.rootScheme === parentState.rootScheme &&
       (local as any)._parentSchemeAuthored === parentState.schemeAuthored &&
@@ -347,6 +353,7 @@ const getSnapshotImpl = (r: SnapshotRef, pendingUpdate?: true | 'force'): ThemeS
   if (nextRaw === parentState && !props.passThrough) local.isNew = false
   local.id = id
   local.parentId = parentId
+  r.parentTheme = parentState?.theme
   local.parentName = parentState?.name
   // scheme intent can change while the resolved name stays the same.
   ;(local as any)._parentSchemeAuthored = parentState?.schemeAuthored
@@ -435,7 +442,7 @@ const getNextState = (
     resolvedName === parentState.name &&
     schemeAuthored === parentSchemeAuthored
   ) {
-    return [shouldRerender, !shouldRerender && sameAsLast ? lastState : parentState]
+    return [shouldRerender, parentState]
   }
 
   if (!resolvedName) {
@@ -458,7 +465,16 @@ const getNextState = (
   const nextState: ThemeState = {
     id,
     name: resolvedName,
-    theme: themes[resolvedName],
+    theme:
+      parentState && resolvedName === parentState.name
+        ? parentState.theme
+        : parentState && resolvedName.startsWith(parentState.name + '_')
+          ? inheritThemeOverrides(
+              themes[resolvedName],
+              themes[parentState.name],
+              parentState.theme
+            )
+          : themes[resolvedName],
     scheme,
     inverses,
     isInverse,
@@ -467,6 +483,33 @@ const getNextState = (
   }
 
   return [pendingUpdate === 'force' || !sameAsLast, nextState]
+}
+
+// Config expansion copies each inherited variable by reference. A distinct
+// variable belongs to the subtheme and must win over an outer inline value.
+function inheritThemeOverrides(
+  theme: ThemeParsed,
+  base: ThemeParsed,
+  parent: ThemeParsed
+) {
+  const layer = (parent as Record<string, unknown>)[themeUpdateStateKey] as
+    | ThemeUpdateLayerInfo
+    | undefined
+  if (!layer || !base) return theme
+
+  let result: ThemeParsed | undefined
+  const overridden = new Set<string>()
+  for (const key of layer.overridden) {
+    if (theme[key] !== base[key]) continue
+    result ||= { ...theme }
+    result[key] = parent[key]
+    overridden.add(key)
+  }
+  if (!result) return theme
+  Object.defineProperty(result, themeUpdateStateKey, {
+    value: { ...layer, key: '', overridden },
+  })
+  return result
 }
 
 export function getNewThemeName(

@@ -532,6 +532,8 @@ Input = Input: import("@thestralui/core").ThestralUIComponent<import("@thestralu
     onKeyDown?: (event: {
         key: string;
         type: 'keydown';
+        readonly defaultPrevented: boolean;
+        preventDefault(): void;
     }) => void;
 }, import("@thestralui/core").TextStylePropsBase, Omit<{
     disabled?: boolean | undefined;
@@ -635,6 +637,8 @@ InputExtraProps = export type InputExtraProps = Omit<SharedInputExtraProps, Clip
     onKeyDown?: (event: {
         key: string;
         type: 'keydown';
+        readonly defaultPrevented: boolean;
+        preventDefault(): void;
     }) => void;
 };
 InputIOSProps = export interface InputIOSProps {
@@ -906,6 +910,8 @@ TextArea = TextArea: import("@thestralui/web").ThestralUIComponent<import("@thes
     onKeyDown?: (event: {
         key: string;
         type: 'keydown';
+        readonly defaultPrevented: boolean;
+        preventDefault(): void;
     }) => void;
 }, import("@thestralui/web").TextStylePropsBase, Omit<{
     disabled?: boolean | undefined;

@@ -1,6 +1,10 @@
-import { useContext, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
 import { ZIndexHardcodedContext, ZIndexStackContext } from './context'
-import { ZIndexRegistryContext } from './scopedZIndices'
+import {
+  useLayerOrder,
+  ZIndexBranchContext,
+  ZIndexRegistryContext,
+} from './scopedZIndices'
 
 export function StackZIndexRoot({ children }: { children: React.ReactNode }) {
   const [registry] = useState(() => ({}))
@@ -8,7 +12,9 @@ export function StackZIndexRoot({ children }: { children: React.ReactNode }) {
     <ZIndexRegistryContext.Provider value={registry}>
       <ZIndexStackContext.Provider value={1}>
         <ZIndexHardcodedContext.Provider value={undefined}>
-          {children}
+          <ZIndexBranchContext.Provider value={null}>
+            {children}
+          </ZIndexBranchContext.Provider>
         </ZIndexHardcodedContext.Provider>
       </ZIndexStackContext.Provider>
     </ZIndexRegistryContext.Provider>
@@ -24,19 +30,24 @@ export const StackZIndexContext = ({
 }) => {
   const existing = useContext(ZIndexStackContext)
 
-  let content = (
-    <ZIndexStackContext.Provider value={existing + 1}>
-      {children}
-    </ZIndexStackContext.Provider>
+  const parent = useContext(ZIndexBranchContext)
+  const inheritedPin = useContext(ZIndexHardcodedContext)
+  const order = useLayerOrder()
+  const branch = useMemo(
+    () => ({
+      depth: parent?.depth ?? existing,
+      path: [...(parent?.path ?? []), order],
+    }),
+    [parent, existing, order]
   )
 
-  if (typeof zIndex !== 'undefined') {
-    content = (
-      <ZIndexHardcodedContext.Provider value={zIndex}>
-        {content}
+  return (
+    <ZIndexBranchContext.Provider value={branch}>
+      <ZIndexHardcodedContext.Provider value={zIndex ?? inheritedPin}>
+        <ZIndexStackContext.Provider value={existing + 1}>
+          {children}
+        </ZIndexStackContext.Provider>
       </ZIndexHardcodedContext.Provider>
-    )
-  }
-
-  return content
+    </ZIndexBranchContext.Provider>
+  )
 }

@@ -79,10 +79,13 @@ export const ThemeUpdate: RefComponent<unknown, ThemeUpdateProps> = createRefCom
       if (rulesToInsert) insertStyleRules(rulesToInsert)
     }, [css?.identifier])
 
-    if (!values) return props.children
-
     return (
-      <Theme ref={ref} _themeUpdate={createThemeUpdateState(values, css?.identifier)}>
+      <Theme
+        ref={ref}
+        _themeUpdate={
+          values ? createThemeUpdateState(values, css?.identifier) : undefined
+        }
+      >
         {props.children}
       </Theme>
     )

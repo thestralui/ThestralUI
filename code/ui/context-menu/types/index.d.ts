@@ -60,14 +60,18 @@ export declare const ContextMenu: import("@thestralui/helpers").Combined<import(
         ref?: import("react").Ref<import("@thestralui/web").ThestralUIElement> | undefined;
     }, "ref"> & {
         scope?: string;
-    } & import("@thestralui/compose-refs").RefProp<import("@thestralui/react-native-types").ViewInstance | (HTMLElement & import("@thestralui/web").ThestralUIElementMethods)> & Partial<Omit<unknown, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioGroupProps>>>;
+    } & import("@thestralui/compose-refs").RefProp<import("@thestralui/react-native-types").ViewInstance | (HTMLElement & import("@thestralui/web").ThestralUIElementMethods)> & Partial<Omit<{
+        children: React.ReactNode;
+    }, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioGroupProps>>>;
     RadioItem: import("react").FC<Omit<Omit<import("@thestralui/web").ViewProps, "scope" | keyof import("@thestralui/create-menu").MenuRadioItemProps> & import("@thestralui/create-menu").MenuRadioItemProps & {
         scope?: string;
     } & {
         ref?: import("react").Ref<import("@thestralui/web").ThestralUIElement> | undefined;
     }, "ref"> & {
         scope?: string;
-    } & import("@thestralui/compose-refs").RefProp<import("@thestralui/web").ThestralUIElement> & Partial<Omit<any, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioItemProps>>>;
+    } & import("@thestralui/compose-refs").RefProp<import("@thestralui/web").ThestralUIElement> & Partial<Omit<{
+        children: React.ReactNode;
+    }, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioItemProps>>>;
     ItemIndicator: import("react").FC<Omit<Omit<import("@thestralui/web").ViewProps, "scope" | keyof import("@thestralui/create-menu").MenuItemIndicatorProps> & import("@thestralui/create-menu").MenuItemIndicatorProps & {
         scope?: string;
     }, "scope" | keyof import("@thestralui/create-menu").MenuItemIndicatorProps> & Omit<Omit<import("@thestralui/web").ViewProps, "scope" | keyof import("@thestralui/create-menu").MenuItemIndicatorProps> & import("@thestralui/create-menu").MenuItemIndicatorProps & {

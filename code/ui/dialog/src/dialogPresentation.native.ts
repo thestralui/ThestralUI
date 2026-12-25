@@ -1,6 +1,28 @@
 import { getNativeCapabilities, isAndroid, isIos } from '@thestralui/constants'
 import { SystemLabel } from '@thestralui/core'
-import { createElement } from 'react'
+import { createElement, type ReactElement } from 'react'
+import { ScrollView } from '@thestralui/scroll-view'
+
+// Bound the drawn card at the portal frame. A system dialog and an adapted
+// sheet already own their scrolling viewport.
+export function dialogViewport(children: ReactElement, open: boolean): ReactElement {
+  return createElement(
+    ScrollView,
+    {
+      style: {
+        zIndex: 2,
+        maxWidth: '100%',
+        maxHeight: '100%',
+        flexGrow: 0,
+        flexShrink: 1,
+      },
+      keyboardShouldPersistTaps: 'handled',
+      bounces: false,
+      pointerEvents: open ? 'auto' : 'none',
+    },
+    children
+  )
+}
 
 // UIKit already insets its scrolling body. Material owns the window, but
 // leaves all spacing inside a custom dialog view to the application.

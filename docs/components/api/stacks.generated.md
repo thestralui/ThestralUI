@@ -11,6 +11,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
+| `children?` | `ReactNode` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
 ## `@thestralui/stacks:ButtonNestingContext`, `@thestralui/stacks:ButtonNestingContext.Provider`, `@thestralui/ui:ButtonNestingContext`, `@thestralui/ui:ButtonNestingContext.Provider`, `thestralui:ButtonNestingContext`, `thestralui:ButtonNestingContext.Provider`

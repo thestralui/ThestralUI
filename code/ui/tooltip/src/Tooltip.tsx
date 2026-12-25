@@ -185,6 +185,7 @@ function TooltipComponent(props: TooltipProps) {
   } = props
   // The mobile renderer consumes this option. Keep it off the web popper.
   void native
+  const inheritedZIndex = React.useContext(TooltipZIndexContext)
   const triggerRef = React.useRef<HTMLButtonElement>(null)
   const closeReasonRef = React.useRef<OpenChangeReason | undefined>(undefined)
   const [hasCustomAnchor, setHasCustomAnchor] = React.useState(false)
@@ -276,21 +277,13 @@ function TooltipComponent(props: TooltipProps) {
     </FloatingOverrideContext.Provider>
   )
 
-  const wrappedContent = (
-    <TooltipInstantContext.Provider value={isInstant}>
-      {content}
-    </TooltipInstantContext.Provider>
+  return (
+    <TooltipZIndexContext.Provider value={zIndex ?? inheritedZIndex}>
+      <TooltipInstantContext.Provider value={isInstant}>
+        {content}
+      </TooltipInstantContext.Provider>
+    </TooltipZIndexContext.Provider>
   )
-
-  if (zIndex !== undefined) {
-    return (
-      <TooltipZIndexContext.Provider value={zIndex}>
-        {wrappedContent}
-      </TooltipZIndexContext.Provider>
-    )
-  }
-
-  return wrappedContent
 }
 
 const TooltipTrigger = createRefComponent(function TooltipTrigger(

@@ -575,7 +575,8 @@ test('a Material reopen during dismissal keeps edits and a refused native dismis
     act(() => host().onNativeDismiss({}))
     expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
     act(() => host().onDidDisappear({}))
-    expect(mounted).toHaveBeenCalledTimes(2)
+    expect(mounted).toHaveBeenCalledOnce()
+    expect(app.UNSAFE_root.findByType(NativeText).props.children).toBe('3')
     expect(onDismiss).not.toHaveBeenCalled()
   } finally {
     app.unmount()

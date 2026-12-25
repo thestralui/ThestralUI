@@ -12,7 +12,7 @@ import type { TextInputInstance as TextInput } from '@thestralui/react-native-ty
  */
 export declare function useNativeRef(forwardedRef?: React.ForwardedRef<any>): {
     ref: React.RefObject<import("@thestralui/react-native-types").ViewInstance | null>;
-    composedRef: (node: import("@thestralui/react-native-types").ViewInstance | null) => void;
+    composedRef: (node: import("@thestralui/react-native-types").ViewInstance | null) => (() => void) | undefined;
 };
 /**
  * Creates a ref for native TextInput components.
@@ -26,6 +26,6 @@ export declare function useNativeRef(forwardedRef?: React.ForwardedRef<any>): {
  */
 export declare function useNativeInputRef(forwardedRef?: React.ForwardedRef<any>): {
     ref: React.RefObject<TextInput | null>;
-    composedRef: (node: TextInput | null) => void;
+    composedRef: (node: TextInput | null) => (() => void) | undefined;
 };
 //# sourceMappingURL=useNativeRef.d.ts.map

@@ -2213,6 +2213,8 @@ type AnimationDriverBase<A extends AnimationConfig = AnimationConfig> = {
     /** How the driver outputs styles: 'css' (className-based) or 'inline' (style object) */
     outputStyle?: 'css' | 'inline';
     needsCustomComponent?: boolean;
+    /** Native drivers wrap an explicit host (for example Image) with its own ref and props. */
+    createAnimatedComponent?: (host: ComponentType<any>) => ComponentType<any>;
     avoidReRenders?: boolean;
     onMount?: () => void;
     animations: A;

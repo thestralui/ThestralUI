@@ -48,6 +48,7 @@ export function createExpoUIMenuView({
     const { subactions, displayInline, state, attributes, image, title } = action
     const systemImage = typeof image === 'string' ? image : undefined
 
+    const itemModifiers = attributes?.disabled ? [modifiers.disabled(true)] : undefined
     if (subactions && subactions.length > 0) {
       const children = subactions.map((sub) => renderAction(sub, onPressAction))
       if (displayInline) {
@@ -58,14 +59,18 @@ export function createExpoUIMenuView({
         )
       }
       return (
-        <Menu key={action.id} label={title} systemImage={systemImage}>
+        <Menu
+          key={action.id}
+          label={title}
+          systemImage={systemImage}
+          modifiers={itemModifiers}
+        >
           {children}
         </Menu>
       )
     }
 
     const fire = () => onPressAction?.({ nativeEvent: { event: action.id } })
-    const itemModifiers = attributes?.disabled ? [modifiers.disabled(true)] : undefined
 
     if (state === 'on' || state === 'off') {
       return (

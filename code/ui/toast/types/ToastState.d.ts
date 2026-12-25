@@ -33,6 +33,10 @@ export interface ToastToDismiss {
     id: string | number;
     dismiss: true;
 }
+export type ToastUpdate = ToastT | ToastToDismiss | {
+    id: ToastT['id'];
+    move: true;
+};
 export type ExternalToast = Omit<ToastT, 'id' | 'title' | 'type' | 'delete' | 'promise'> & {
     id?: string | number;
 };
@@ -50,14 +54,14 @@ type TitleT = React.ReactNode | (() => React.ReactNode);
  * Follows the pattern from Sonner for a clean, decoupled architecture.
  */
 declare class Observer {
-    subscribers: Array<(toast: ToastT | ToastToDismiss) => void>;
+    subscribers: Array<(toast: ToastUpdate) => void>;
     toasts: ToastT[];
     dismissedToasts: Set<string | number>;
     /**
      * Subscribe to toast state changes.
      * Returns an unsubscribe function.
      */
-    subscribe: (subscriber: (toast: ToastT | ToastToDismiss) => void) => () => void;
+    subscribe: (subscriber: (toast: ToastUpdate) => void) => () => void;
     /**
      * Publish a toast to all subscribers
      */

@@ -69,7 +69,7 @@ export const SliderResponder = ({
       style={{
         // SliderHorizontal already resolves the logical edges and gesture
         // direction. Keep Yoga from mirroring those physical positions again.
-        direction: isAndroid ? 'ltr' : undefined,
+        direction: 'ltr',
         inset: 0,
         position: 'absolute',
         justifyContent: 'center',

@@ -1,5 +1,3 @@
-// TODO
-
 export * from '@thestralui/react-native-use-responder-events'
 export * from '@thestralui/react-native-use-pressable'
 export { View, Text } from '@thestralui/web'
@@ -21,39 +19,23 @@ export const StyleSheet = {
   },
 }
 
-export const Pressable = () => {
-  return null
-}
+export {
+  Pressable,
+  ScrollView,
+  Image,
+  ActivityIndicator,
+  TextInput,
+  Switch,
+} from './Controls'
 
 export const Animated = {
   View,
   Text,
 }
 
-export const ActivityIndicator = () => {
-  return null
-}
-
 export const PanResponder = () => {
   return null
 }
 
-export const Switch = () => {
-  return null
-}
-
-export const TextInput = () => {
-  return null
-}
-
-export const ScrollView = () => {
-  return null
-}
-
 export const Keyboard = {}
-
-export const Image = () => {
-  return null
-}
-
 export const Linking = {}

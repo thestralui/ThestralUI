@@ -5,3 +5,6 @@ export function useNativeFocusReturn(
   _open: boolean | undefined,
   _trigger: React.RefObject<ThestralUIElement | null>
 ) {}
+
+export const useNativeFocusEnter: typeof import('./useNativeFocusReturn.native').useNativeFocusEnter =
+  () => {}

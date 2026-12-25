@@ -2725,6 +2725,7 @@
         "@thestralui/polyfill-dev": "workspace:*",
         "@thestralui/portal": "workspace:*",
         "@thestralui/remove-scroll": "workspace:*",
+        "@thestralui/scroll-view": "workspace:*",
         "@thestralui/sheet": "workspace:*",
         "@thestralui/stacks": "workspace:*",
         "@thestralui/text": "workspace:*",
@@ -2965,6 +2966,7 @@
         "@thestralui/constants": "workspace:*",
         "@thestralui/core": "workspace:*",
         "@thestralui/react-native-types": "workspace:*",
+        "@thestralui/text": "workspace:*",
         "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
@@ -3300,8 +3302,10 @@
       "name": "@thestralui/react-native-web",
       "version": "4.0.0",
       "dependencies": {
+        "@thestralui/react-native-types": "workspace:*",
         "@thestralui/react-native-use-pressable": "workspace:*",
         "@thestralui/react-native-use-responder-events": "workspace:*",
+        "@thestralui/react-native-web-lite": "workspace:*",
         "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
@@ -3390,6 +3394,7 @@
         "@thestralui/use-controllable-state": "workspace:*",
         "@thestralui/use-debounce": "workspace:*",
         "@thestralui/use-event": "workspace:*",
+        "@thestralui/web": "workspace:*",
         "@thestralui/z-index-stack": "workspace:*",
       },
       "devDependencies": {
@@ -3595,6 +3600,7 @@
         "@thestralui/label": "workspace:*",
         "@thestralui/react-native-types": "workspace:*",
         "@thestralui/use-previous": "workspace:*",
+        "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",

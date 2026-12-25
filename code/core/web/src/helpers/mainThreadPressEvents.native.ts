@@ -70,7 +70,7 @@ export function useMainThreadPressEvents(
 ) {
   const active = enabled && Boolean(events)
   const pressTarget = events?.androidPressTarget
-  const nativeID = isAndroid ? viewProps.nativeID : undefined
+  const nativeID = viewProps.nativeID
   const pressActions = events?.androidPressActions
   // Null lets React Native skip allocation for inert views. After the first
   // activation a disabled config must replace the last live handlers.
@@ -159,7 +159,6 @@ export function useMainThreadPressEvents(
   // Losing a hold handler after it fired must also terminate the grant.
   // Otherwise Pressability can send a second action to the remaining tap.
   useLayoutEffect(() => {
-    if (!isAndroid && active && !events?.disabled) return
     const grant = contact.current
     if (active && !grant) return
     contact.current = null
@@ -209,9 +208,35 @@ export function useMainThreadPressEvents(
     }
   }
 
-  responderProps.onStartShouldSetResponder = (e: GestureResponderEvent) =>
-    userStartShouldSet?.(e) ||
-    (!unstable_hasExternalPressOwnership() && handlers.onStartShouldSetResponder())
+  // Feedback-only views observe bubbling touches without taking the grant
+  // away from an actionable ancestor. Android cannot use an RNGH Manual
+  // observer here, and the same policy applies without RNGH installed.
+  if (events.observePressOnly) {
+    const start = viewProps.onTouchStart
+    const end = viewProps.onTouchEnd
+    const cancel = viewProps.onTouchCancel
+    responderProps.onTouchStart = (e) => {
+      start?.(e)
+      if (!unstable_hasExternalPressOwnership()) events.onPressIn?.(e)
+    }
+    responderProps.onTouchEnd = (e) => {
+      end?.(e)
+      events.onPressOut?.(e)
+    }
+    responderProps.onTouchCancel = (e) => {
+      cancel?.(e)
+      events.onPressOut?.(e)
+    }
+  }
+  responderProps.onStartShouldSetResponder = (e: GestureResponderEvent) => {
+    // Passive observers have no opinion about responder negotiation. Preserve
+    // the host's explicit answer, including absence of a claim.
+    if (events.observePressOnly) return userStartShouldSet?.(e)
+    return (
+      userStartShouldSet?.(e) ||
+      (!unstable_hasExternalPressOwnership() && handlers.onStartShouldSetResponder())
+    )
+  }
 
   responderProps.onResponderGrant = (e: GestureResponderEvent) => {
     hold.current = null

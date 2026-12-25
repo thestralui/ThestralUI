@@ -1,13 +1,16 @@
 import { controlHost, nativeControlView } from '@thestralui/native'
+import { PortalProvider } from '@thestralui/portal'
 import {
   getNativeCapabilities,
   resolveControl,
   nativeControlFailure,
   useComposedRefs,
+  useEvent,
 } from '@thestralui/core'
 import {
   useCallback,
   useContext,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -78,6 +81,7 @@ export function MaterialSheet({
 }: NativeSheetRendererProps & {
   Host: React.ComponentType<FormSheetProps & { skipNextAnimation?: boolean }>
 }) {
+  const portalId = useId()
   const entry = useContext(SheetNativeSystemContext)
   const { height, width, scale } = useWindowDimensions()
   const dragHandleHeight = showsGrabber ? MATERIAL_TOUCH_TARGET : 0
@@ -153,28 +157,39 @@ export function MaterialSheet({
       ? Math.min(width, layout.maxWidth)
       : undefined
   const openRef = useRef(open)
+  const notifyDismiss = useEvent(onDismiss)
   const nativeDismissal = useRef<'requested' | 'exited' | null>(null)
-  // A swipe to STATE_HIDDEN can deliver the request and disappearance
-  // together. Reconcile the owner's next open prop before replacing a
-  // window whose dismissal was refused.
-  if (frameState === 'exited') {
-    if (open || unmountChildrenWhenHidden) {
-      setFrameState(open ? 'initial' : 'dismissed')
-      setGeneration((current) => current + 1)
-    } else {
-      setFrameState('mounted')
-    }
+  // When the request and disappearance arrive in one batch, the committed
+  // owner prop determines whether this visit ended or must be re-presented.
+  if (frameState === 'exited' && !open) {
+    setFrameState(unmountChildrenWhenHidden ? 'dismissed' : 'mounted')
+    if (unmountChildrenWhenHidden) setGeneration((current) => current + 1)
   }
+  // Screens changes its internal target to closed on native dismissal.
+  // Commit isOpen=false before reasserting a refused request. Replacing the
+  // host would also replace the live editor and discard its draft.
   useLayoutEffect(() => {
     const changed = openRef.current !== open
     openRef.current = open
     if (nativeDismissal.current === 'exited') {
+      if (open) {
+        // Fabric can combine consecutive JS commits before applying the
+        // view props. Leave a complete frame for Screens to observe closed
+        // before issuing the distinct reopen that shows its dialog again.
+        let frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(() => {
+            nativeDismissal.current = null
+            setFrameState('mounted')
+          })
+        })
+        return () => cancelAnimationFrame(frame)
+      }
       nativeDismissal.current = null
-      if (!open) onDismiss()
+      notifyDismiss()
     } else if (changed) {
       nativeDismissal.current = null
     }
-  }, [open, generation, onDismiss])
+  }, [open, frameState, notifyDismiss])
   const detents = useMemo(() => {
     if (snapPoints.length === 1 && snapPoints[0].type === 'fit')
       return 'fitToContents' as const
@@ -267,7 +282,7 @@ export function MaterialSheet({
       }
       prefersGrabberVisible={showsGrabber}
       onDidAppear={() => {
-        // A refused swipe can remount the native host for the same logical open.
+        // A refused swipe presents again for the same logical open.
         setAppearedEntry(entry)
         setDidAppear(true)
       }}
@@ -349,7 +364,7 @@ export function MaterialSheet({
           }
           style={{ position: 'absolute', width: 0, height: 0 }}
         />
-        {children}
+        <PortalProvider rootHostName={`sheet-${portalId}`}>{children}</PortalProvider>
       </SheetFrame>
     </Host>
   )

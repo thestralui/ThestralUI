@@ -14,6 +14,6 @@ import type { ThestralUIElement } from './types.js';
  */
 export declare function useWebRef<T extends ThestralUIElement | HTMLElement>(forwardedRef?: React.ForwardedRef<any>): {
     ref: React.RefObject<T | null>;
-    composedRef: (node: T | null) => void;
+    composedRef: (node: T | null) => (() => void) | undefined;
 };
 //# sourceMappingURL=useWebRef.d.ts.map

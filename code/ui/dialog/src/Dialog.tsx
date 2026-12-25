@@ -38,12 +38,7 @@ import { Dismissable } from '@thestralui/dismissable'
 import type { FocusScopeProps } from '@thestralui/focus-scope'
 import { FocusScope, FocusScopeController } from '@thestralui/focus-scope'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
-import {
-  needsPortalRepropagation,
-  Portal,
-  PortalItem,
-  resolveViewZIndex,
-} from '@thestralui/portal'
+import { needsPortalRepropagation, Portal, resolveViewZIndex } from '@thestralui/portal'
 import { SystemPresentation } from '@thestralui/sheet/system-presentation'
 import { RemoveScroll } from '@thestralui/remove-scroll'
 import type { YStackProps } from '@thestralui/stacks'
@@ -57,9 +52,10 @@ import {
   dialogDetent,
   dialogSystemTitle,
   dialogTitleStyle,
+  dialogViewport,
 } from './dialogPresentation'
 import { useDialogBack } from './useDialogBack'
-import { useNativeFocusReturn } from './useNativeFocusReturn'
+import { useNativeFocusEnter, useNativeFocusReturn } from './useNativeFocusReturn'
 
 // Dist folds the target at build time. Source consumers can resolve prebuilt constants.
 const isWeb =
@@ -250,7 +246,15 @@ const DialogPortalItem = ({
   return isAdapted ? (
     <AdaptPortalContents scope={context.adaptScope}>{content}</AdaptPortalContents>
   ) : context.modal ? (
-    <PortalItem hostName="root">{content}</PortalItem>
+    <Portal
+      accessibilityViewIsModal={!!context.open}
+      accessibilityElementsHidden={!context.open}
+      onRequestClose={() => {
+        if (context.cancelable !== false) context.onOpenChange(false)
+      }}
+    >
+      {content}
+    </Portal>
   ) : (
     content
   )
@@ -497,6 +501,10 @@ const CONTENT_NAME = 'DialogContent'
 // interpolation.
 export const DialogContentFrame = styled(YStack, {
   displayName: CONTENT_NAME,
+  // A centered card can extend past both edges of the fixed overlay.
+  // Keep its actions reachable when the document itself cannot scroll.
+  maxHeight: 'web:100dvh',
+  overflowY: 'web:auto',
   zIndex: 2,
   position: 'relative',
   // Ensure content receives pointer events (fixes React 19 + display:contents inheritance)
@@ -837,6 +845,9 @@ type DialogContentImplExtraProps = Omit<DismissableProps, 'onDismiss'> & {
 
 type DialogContentImplProps = DialogContentFrameProps & DialogContentImplExtraProps
 
+const NativeDialogTitleRef =
+  React.createContext<React.RefObject<ThestralUIElement | null> | null>(null)
+
 const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImplProps>(
   (props, forwardedRef) => {
     const {
@@ -858,6 +869,13 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
     const composedRefs = useComposedRefs(forwardedRef, contentRef)
     const adaptContext = useAdaptContext(context.adaptScope)
     const isAdapted = adaptContext.active
+    const titleRef = React.useRef<ThestralUIElement>(null)
+    useNativeFocusEnter(
+      !!context.open && !context.native && !isAdapted,
+      titleRef,
+      contentRef,
+      onOpenAutoFocus
+    )
 
     // TODO this will re-parent, ideally we would not change tree structure
 
@@ -895,7 +913,22 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
     )
 
     if (!isWeb) {
-      return contents
+      return (
+        <Dismissable
+          forceUnmount={!context.open || forceUnmount}
+          onEscapeKeyDown={onEscapeKeyDown}
+          onDismiss={() => {
+            if (context.cancelable !== false) context.onOpenChange(false)
+          }}
+        >
+          {dialogViewport(
+            <NativeDialogTitleRef.Provider value={titleRef}>
+              {contents}
+            </NativeDialogTitleRef.Provider>,
+            !!context.open
+          )}
+        </Dismissable>
+      )
     }
 
     return (
@@ -960,6 +993,8 @@ const DialogTitle = createStyledHOC(
     const { scope, ...titleProps } = props
     const context = useDialogContext(scope)
     useDialogLabel(context.setTitlePresent)
+    const titleRef = React.useContext(NativeDialogTitleRef)
+    const composed = useComposedRefs(forwardedRef, titleRef)
     if (context.native && !forwardedRef) {
       const label = dialogSystemTitle(titleProps, context.titleId)
       if (label) return label
@@ -969,7 +1004,7 @@ const DialogTitle = createStyledHOC(
         id={context.titleId}
         {...(context.native && dialogTitleStyle)}
         {...titleProps}
-        ref={forwardedRef}
+        ref={titleRef ? composed : forwardedRef}
       />
     )
   }

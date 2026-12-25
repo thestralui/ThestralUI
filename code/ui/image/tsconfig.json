@@ -16,6 +16,9 @@
       "path": "../../core/react-native-types"
     },
     {
+      "path": "../text"
+    },
+    {
       "path": "../../core/web"
     }
   ]

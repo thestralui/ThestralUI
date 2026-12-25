@@ -194,8 +194,8 @@ const AlertDialogContent = createStyledHOC(
             onOpenAutoFocus={composeEventHandlers(
               contentProps.onOpenAutoFocus,
               (event) => {
-                event.cancel()
                 if (isWeb) {
+                  event.cancel()
                   cancelRef.current?.focus({ preventScroll: true })
                 }
               }

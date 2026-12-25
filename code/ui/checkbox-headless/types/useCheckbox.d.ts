@@ -27,9 +27,12 @@ export declare function useCheckbox<R, P extends CheckboxBehaviorProps>(props: P
     React.Dispatch<React.SetStateAction<CheckedState>>
 ], ref: React.Ref<R> | undefined): {
     bubbleInput: React.JSX.Element | null;
-    checkboxRef: (node: R | null) => void;
+    checkboxRef: (node: R | null) => (() => void) | undefined;
     checkboxProps: {
         accessible?: true | undefined;
+        disabled?: boolean | undefined;
+        'aria-disabled'?: boolean | undefined;
+        accessibilityLabel?: string | undefined;
         role: "checkbox";
         'aria-labelledby': string | undefined;
         'aria-checked': "mixed" | boolean;

@@ -561,7 +561,8 @@ function SelectInner(
     pendingSelection.current = selectedValues
   })
 
-  usePlatformFocus(id, requestOpenChange)
+  const fieldsetDisabled = useConfiguration().fieldsetDisabled
+  usePlatformFocus(fieldsetDisabled ? undefined : id, requestOpenChange)
 
   // the active index is a ref plus an emitter, never React state: hover and
   // arrow keys must not re-render the list. an item that has to react (focus,

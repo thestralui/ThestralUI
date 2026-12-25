@@ -2,3 +2,5 @@
 export const fitImage:
   | ((component: unknown, props: Record<string, any>) => void)
   | undefined = undefined
+
+export const isNativeImage: ((component: unknown) => boolean) | undefined = undefined

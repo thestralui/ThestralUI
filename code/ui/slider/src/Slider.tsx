@@ -16,6 +16,7 @@ import {
   resolveTextMetrics,
   styled,
   useCreateShallowSetState,
+  useConfiguration,
   useEvent,
   useMessages,
 } from '@thestralui/core'
@@ -112,7 +113,7 @@ function removeActiveSliderMeasureListener(listener: Function) {
 // need no offset at all - which is why onSlideStart was already correct. that also
 // closes the window where the cached offset is stale: nothing re-measures on scroll,
 // only on resize, an IntersectionObserver threshold crossing, and a 1s interval.
-// On Android, a parent scroll changes the page origin without a new layout.
+// On native, a parent scroll changes the page origin without a new layout.
 // Move and release can hit different children, so only trust the local position
 // on grant and keep one page origin for the entire contact.
 function useSlideHandlers(
@@ -137,14 +138,14 @@ function useSlideHandlers(
   // A contact is tied to a physical frame. Once the rail moves or
   // resizes, samples in the previous coordinate system are stale.
   useNativeBinding(() => {
-    if (isAndroid && contact.current) contact.current = 'cancelled'
+    if (!isWeb && contact.current) contact.current = 'cancelled'
   }, [size, offset])
   function getValue(event: GestureReponderEvent, target?: 'track' | 'thumb') {
     const touch = event.nativeEvent
     const page = isWeb ? 0 : touch[horizontal ? 'pageX' : 'pageY']
     let position =
       isWeb || target ? touch[horizontal ? 'locationX' : 'locationY'] : page - offset
-    if (isAndroid && target) {
+    if (!isWeb && target) {
       if (!(size > 0)) {
         contact.current = 'cancelled'
         return
@@ -163,20 +164,22 @@ function useSlideHandlers(
         const value = context.values[context.valueIndexToChangeRef.current]
         if (value === undefined) return
         const percent = convertValueToPercentage(value, context.min, context.max)
-        position = ((range[0] === context.min ? percent : 100 - percent) * size) / 100
+        position =
+          edge +
+          ((range[0] === context.min ? percent : 100 - percent) * (size - 2 * edge)) / 100
       } else if (measured !== undefined) {
         position = page - measured
       }
       contact.current = Number.isFinite(page)
         ? { page, position, local: measured === undefined ? position : page - measured }
         : null
-    } else if (isAndroid && !target && contact.current) {
+    } else if (!isWeb && !target && contact.current) {
       const start = contact.current
       if (start === 'cancelled') return
       const delta = page - start.page
       // An inset or off-center grip leaves a different amount of physical
       // travel to each edge. Map that distance to the remaining value range.
-      const end = delta < 0 ? 0 : size
+      const end = delta < 0 ? edge : size - edge
       const travel = end - start.local
       position =
         start.position === start.local || delta * travel <= 0
@@ -185,8 +188,8 @@ function useSlideHandlers(
     }
     // Preserve continuous values inside the rail. A gesture can finish
     // well beyond either edge, even though the committed tick is bounded.
-    if (isAndroid && !Number.isFinite(position)) return
-    const value = scale(isAndroid ? clamp(position, [0, size]) : position)
+    if (!isWeb && !Number.isFinite(position)) return
+    const value = scale(!isWeb ? clamp(position, [0, size]) : position)
     return size > 0 && Number.isFinite(value) ? value : undefined
   }
   return {
@@ -200,7 +203,7 @@ function useSlideHandlers(
     },
     onSlideEnd(event) {
       const value = getValue(event)
-      if (isAndroid) contact.current = null
+      if (!isWeb) contact.current = null
       if (value !== undefined) onSlideEnd?.(event, value)
     },
   }
@@ -585,7 +588,12 @@ const SliderThumb = createStyledHOC(
         ? formatter.format(valueStyle === 'percent' ? percent / 100 : value)
         : thumbProps['aria-valuetext']
     const messages = useMessages()
-    const label = getLabel(index, context.values.length, messages)
+    const endpoint = getLabel(index, context.values.length, messages)
+    const label = context.label
+      ? endpoint
+        ? `${context.label}, ${endpoint}`
+        : context.label
+      : endpoint
     const sizeIn = (sizeProp ?? context.size ?? true) as string | number | boolean
     // for SSR
     const [dimensions, setDimensions] = React.useState(() => {
@@ -809,6 +817,7 @@ const SliderComponent = createRefComponent(
           )
         : max
     const disabled =
+      useConfiguration().fieldsetDisabled ||
       disabledProp ||
       !values.length ||
       !(lastTick > min) ||
@@ -958,6 +967,7 @@ const SliderComponent = createRefComponent(
         disabled={disabled}
         min={min}
         max={max}
+        label={iosRange ? undefined : (props['aria-label'] ?? props.accessibilityLabel)}
         valueIndexToChangeRef={valueIndexToChangeRef}
         thumbs={thumbRefs.current}
         {...(isAndroid && { androidDrag })}

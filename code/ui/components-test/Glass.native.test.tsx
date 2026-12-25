@@ -1,3 +1,4 @@
+import { assertReducedGlass } from './assertReducedGlass'
 import { Profiler, useState } from 'react'
 import { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
@@ -8,7 +9,6 @@ import {
 import {
   a11y,
   expectCapsuleAfterResize,
-  expectSolidSurfaces,
   hostChildren,
   layoutFrame,
   loadGlass,
@@ -917,7 +917,8 @@ test.each(materials)(
     })
     expect(tintLayers(inner)).toHaveLength(1)
     expect(style(tintLayers(inner)[0])).toMatchObject({
-      backgroundColor: white,
+      backgroundColor:
+        theme === 'dark' && glassStyle === 'regular' ? 'rgba(0,0,0,0.6)' : white,
       pointerEvents: 'none',
     })
     await act(async () => tree.unmount())
@@ -976,11 +977,11 @@ test.each([
     a11y.initial = true
     const glass = await loadSameStyle(nativeBlur, theme)
     try {
-      expectSolidSurfaces(glass, ink, background)
+      assertReducedGlass(glass, ink, background)
       await act(async () => a11y.change(false))
       expect(glass.find('BlurView')).toHaveLength(2)
       await act(async () => a11y.change(true))
-      expectSolidSurfaces(glass, ink, background)
+      assertReducedGlass(glass, ink, background)
     } finally {
       await act(async () => glass.tree.unmount())
     }
@@ -991,7 +992,7 @@ test('same-style Reduce Transparency restores the dark solid surfaces after blur
   const glass = await loadSameStyle(nativeBlur, 'dark')
   expect(glass.find('BlurView')).toHaveLength(2)
   await act(async () => a11y.change(true))
-  expectSolidSurfaces(glass, '#f6f6f6', '#000')
+  assertReducedGlass(glass, '#f6f6f6', '#000')
   await act(async () => glass.tree.unmount())
 })
 
@@ -1046,7 +1047,7 @@ test('same-style contrast and transparency adapt a fallback without an opaque ca
     await act(async () => a11y.contrastEvents.get(a11y.contrastEvent)!(true))
     expect(overlay()).toBe('rgba(246,246,246,0.7)')
     await act(async () => a11y.change(true))
-    expectSolidSurfaces(glass, '#f6f6f6', '#000')
+    assertReducedGlass(glass, '#f6f6f6', '#000')
     await act(async () => a11y.change(false))
     expect(overlay()).toBe('rgba(246,246,246,0.7)')
     await act(async () => a11y.contrastEvents.get(a11y.contrastEvent)!(false))

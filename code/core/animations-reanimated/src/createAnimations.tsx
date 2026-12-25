@@ -1148,6 +1148,7 @@ export function createAnimations<A extends AnimationsConfig>(
 ): AnimationDriverWithAnimatedNumbers<A> {
   return {
     needsCustomComponent: true,
+    createAnimatedComponent: (host) => Animated.createAnimatedComponent(host),
     View: isWeb ? AnimatedView : Animated.View,
     Text: isWeb ? AnimatedText : Animated.Text,
     inputStyle: 'value',

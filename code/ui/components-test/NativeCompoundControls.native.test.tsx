@@ -845,3 +845,24 @@ test('native checkbox updates enabled state without replacing the checked value'
   await act(async () => uncheck())
   expect(change).toHaveBeenCalledExactlyOnceWith(false)
 })
+
+test('a native tooltip keeps the same trigger while its stacking override changes', async () => {
+  const hint = (zIndex?: number) => (
+    <Tooltip native zIndex={zIndex}>
+      <Tooltip.Trigger>
+        <View testID="draft" />
+      </Tooltip.Trigger>
+      <Tooltip.Content>More details</Tooltip.Content>
+    </Tooltip>
+  )
+  const root = await mount(hint())
+  const draft = root.findByProps({ testID: 'draft' })
+  expect(root.findByType(tooltip as never).props.text).toBe('More details')
+  await act(async () => tree!.update(scene(hint(100))))
+  expect(root.findByProps({ testID: 'draft' }) === draft).toBe(true)
+  expect(draft.props.accessibilityHint).toBe('More details')
+  expect(root.findByType(tooltip as never).props.text).toBe('')
+  await act(async () => tree!.update(scene(hint())))
+  expect(root.findByProps({ testID: 'draft' }) === draft).toBe(true)
+  expect(root.findByType(tooltip as never).props.text).toBe('More details')
+})

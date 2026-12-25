@@ -296,6 +296,7 @@ export function createAnimations<A extends AnimationsConfig>(
     avoidReRenders: true,
     animations,
     needsCustomComponent: true,
+    createAnimatedComponent: (host) => Animated.createAnimatedComponent(host),
     View: AnimatedView,
     Text: AnimatedText,
     useAnimatedNumber,

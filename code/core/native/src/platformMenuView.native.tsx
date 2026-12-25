@@ -174,8 +174,13 @@ export function platformMenuView(
 
   return function PlatformMenu(props) {
     const [width, setWidth] = useState<number>()
+    // SwiftUI's Menu lacks visibility callbacks. Observed presentations
+    // need the same host as controlled ones, even for a user-driven open.
     const command = ios
-      ? props.open !== undefined || !!props.defaultOpen
+      ? props.open !== undefined ||
+        !!props.defaultOpen ||
+        !!props.onOpenMenu ||
+        !!props.onCloseMenu
       : material && !props.shouldOpenOnLongPress
     const items = command ? menuItems(props.actions, material) : null
     // Expo hosts the label in another native view hierarchy, so that label

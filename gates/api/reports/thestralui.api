@@ -732,14 +732,18 @@ ContextMenu = ContextMenu: import("@thestralui/helpers").Combined<import("react"
         ref?: import("react").Ref<import("@thestralui/web").ThestralUIElement> | undefined;
     }, "ref"> & {
         scope?: string;
-    } & import("@thestralui/compose-refs").RefProp<import("@thestralui/react-native-types").ViewInstance | (HTMLElement & import("@thestralui/web").ThestralUIElementMethods)> & Partial<Omit<unknown, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioGroupProps>>>;
+    } & import("@thestralui/compose-refs").RefProp<import("@thestralui/react-native-types").ViewInstance | (HTMLElement & import("@thestralui/web").ThestralUIElementMethods)> & Partial<Omit<{
+        children: React.ReactNode;
+    }, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioGroupProps>>>;
     RadioItem: import("react").FC<Omit<Omit<import("@thestralui/web").ViewProps, "scope" | keyof import("@thestralui/create-menu").MenuRadioItemProps> & import("@thestralui/create-menu").MenuRadioItemProps & {
         scope?: string;
     } & {
         ref?: import("react").Ref<import("@thestralui/web").ThestralUIElement> | undefined;
     }, "ref"> & {
         scope?: string;
-    } & import("@thestralui/compose-refs").RefProp<import("@thestralui/web").ThestralUIElement> & Partial<Omit<any, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioItemProps>>>;
+    } & import("@thestralui/compose-refs").RefProp<import("@thestralui/web").ThestralUIElement> & Partial<Omit<{
+        children: React.ReactNode;
+    }, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioItemProps>>>;
     ItemIndicator: import("react").FC<Omit<Omit<import("@thestralui/web").ViewProps, "scope" | keyof import("@thestralui/create-menu").MenuItemIndicatorProps> & import("@thestralui/create-menu").MenuItemIndicatorProps & {
         scope?: string;
     }, "scope" | keyof import("@thestralui/create-menu").MenuItemIndicatorProps> & Omit<Omit<import("@thestralui/web").ViewProps, "scope" | keyof import("@thestralui/create-menu").MenuItemIndicatorProps> & import("@thestralui/create-menu").MenuItemIndicatorProps & {
@@ -5005,7 +5009,7 @@ closeOpenTooltips = closeOpenTooltips: () => void
 composeEventHandlers = export declare function composeEventHandlers<E extends Events>(og?: EventHandler<E> | null, next?: EventHandler<E> | null, { checkDefaultPrevented }?: {
     checkDefaultPrevented?: boolean | undefined;
 }): EventHandler<E> | undefined;
-composeRefs = export declare function composeRefs<T>(...refs: PossibleRef<T>[]): (node: T) => void;
+composeRefs = export declare function composeRefs<T>(...refs: PossibleRef<T>[]): (node: T) => (() => void) | undefined;
 configureInitialWindowDimensions = export declare function configureInitialWindowDimensions(next: WindowSize): void;
 contentColumnStyle = contentColumnStyle: {
     readonly alignSelf: 'center';
@@ -8232,7 +8236,7 @@ useButton = export declare function useButton<Props extends ButtonBehaviorProps>
     props: UseButtonProps<Props>;
 };
 useClientValue = export declare function useClientValue<Value>(value?: Value): FunctionOrValue<Value> | undefined;
-useComposedRefs = export declare function useComposedRefs<T>(...refs: PossibleRef<T>[]): (node: T) => void;
+useComposedRefs = export declare function useComposedRefs<T>(...refs: PossibleRef<T>[]): (node: T) => (() => void) | undefined;
 useConfiguration = useConfiguration: () => ComponentContextValue
 useControllableState = export declare function useControllableState<
 	T,
@@ -8300,11 +8304,11 @@ useListItem = export declare function useListItem<Props extends ListItemBehavior
 useMedia = export declare function useMedia(emitter?: MediaEmitter, debug?: DebugProp, uid?: object): UseMediaState;
 useNativeInputRef = export declare function useNativeInputRef(forwardedRef?: React.ForwardedRef<any>): {
     ref: React.RefObject<TextInput | null>;
-    composedRef: (node: TextInput | null) => void;
+    composedRef: (node: TextInput | null) => (() => void) | undefined;
 };
 useNativeRef = export declare function useNativeRef(forwardedRef?: React.ForwardedRef<any>): {
     ref: React.RefObject<import("@thestralui/react-native-types").ViewInstance | null>;
-    composedRef: (node: import("@thestralui/react-native-types").ViewInstance | null) => void;
+    composedRef: (node: import("@thestralui/react-native-types").ViewInstance | null) => (() => void) | undefined;
 };
 usePopoverContext = usePopoverContext: (scope?: string) => PopoverContextValue
 usePopoverOpen = export declare function usePopoverOpen(scope?: string): boolean;
@@ -8362,7 +8366,7 @@ useToggleGroupItem = useToggleGroupItem: () => {
 }
 useWebRef = export declare function useWebRef<T extends ThestralUIElement | HTMLElement>(forwardedRef?: React.ForwardedRef<any>): {
     ref: React.RefObject<T | null>;
-    composedRef: (node: T | null) => void;
+    composedRef: (node: T | null) => (() => void) | undefined;
 };
 useWindowDimensions = export declare function useWindowDimensions({ serverValue }?: {
 	serverValue?: WindowSize;
@@ -9853,7 +9857,7 @@ ListItemFrame = ListItemFrame: import("@thestralui/core").ThestralUIComponent<im
     size?: string | boolean | undefined;
     variant?: "outlined" | undefined;
 }, import("@thestralui/core").StaticConfigPublic>
-ListItemIcon = ListItemIcon: ({ children, size, scaleIcon, }: ListItemBehaviorIconProps) => any
+ListItemIcon = ListItemIcon: ({ children, size, scaleIcon, }: ListItemBehaviorIconProps) => import("react").JSX.Element
 ListItemProps = export type ListItemProps = GetProps<typeof ListItemComponent>;
 ListItemSize = export type ListItemSize = ComponentSize | boolean;
 ListItemSubtitle = ListItemSubtitle: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, import("@thestralui/core").TextNonStyleProps, import("@thestralui/core").TextStylePropsBase, {
@@ -11195,14 +11199,18 @@ ContextMenu = ContextMenu: import("@thestralui/helpers").Combined<import("react"
         ref?: import("react").Ref<import("@thestralui/web").ThestralUIElement> | undefined;
     }, "ref"> & {
         scope?: string;
-    } & import("@thestralui/compose-refs").RefProp<import("@thestralui/react-native-types").ViewInstance | (HTMLElement & import("@thestralui/web").ThestralUIElementMethods)> & Partial<Omit<unknown, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioGroupProps>>>;
+    } & import("@thestralui/compose-refs").RefProp<import("@thestralui/react-native-types").ViewInstance | (HTMLElement & import("@thestralui/web").ThestralUIElementMethods)> & Partial<Omit<{
+        children: React.ReactNode;
+    }, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioGroupProps>>>;
     RadioItem: import("react").FC<Omit<Omit<import("@thestralui/web").ViewProps, "scope" | keyof import("@thestralui/create-menu").MenuRadioItemProps> & import("@thestralui/create-menu").MenuRadioItemProps & {
         scope?: string;
     } & {
         ref?: import("react").Ref<import("@thestralui/web").ThestralUIElement> | undefined;
     }, "ref"> & {
         scope?: string;
-    } & import("@thestralui/compose-refs").RefProp<import("@thestralui/web").ThestralUIElement> & Partial<Omit<any, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioItemProps>>>;
+    } & import("@thestralui/compose-refs").RefProp<import("@thestralui/web").ThestralUIElement> & Partial<Omit<{
+        children: React.ReactNode;
+    }, "ref" | "scope" | keyof import("@thestralui/create-menu").MenuRadioItemProps>>>;
     ItemIndicator: import("react").FC<Omit<Omit<import("@thestralui/web").ViewProps, "scope" | keyof import("@thestralui/create-menu").MenuItemIndicatorProps> & import("@thestralui/create-menu").MenuItemIndicatorProps & {
         scope?: string;
     }, "scope" | keyof import("@thestralui/create-menu").MenuItemIndicatorProps> & Omit<Omit<import("@thestralui/web").ViewProps, "scope" | keyof import("@thestralui/create-menu").MenuItemIndicatorProps> & import("@thestralui/create-menu").MenuItemIndicatorProps & {
@@ -15049,7 +15057,7 @@ closeOpenTooltips = closeOpenTooltips: () => void
 composeEventHandlers = export declare function composeEventHandlers<E extends Events>(og?: EventHandler<E> | null, next?: EventHandler<E> | null, { checkDefaultPrevented }?: {
     checkDefaultPrevented?: boolean | undefined;
 }): EventHandler<E> | undefined;
-composeRefs = export declare function composeRefs<T>(...refs: PossibleRef<T>[]): (node: T) => void;
+composeRefs = export declare function composeRefs<T>(...refs: PossibleRef<T>[]): (node: T) => (() => void) | undefined;
 configureInitialWindowDimensions = export declare function configureInitialWindowDimensions(next: WindowSize): void;
 contentColumnStyle = contentColumnStyle: {
     readonly alignSelf: 'center';
@@ -18124,7 +18132,7 @@ useButton = export declare function useButton<Props extends ButtonBehaviorProps>
     props: UseButtonProps<Props>;
 };
 useClientValue = export declare function useClientValue<Value>(value?: Value): FunctionOrValue<Value> | undefined;
-useComposedRefs = export declare function useComposedRefs<T>(...refs: PossibleRef<T>[]): (node: T) => void;
+useComposedRefs = export declare function useComposedRefs<T>(...refs: PossibleRef<T>[]): (node: T) => (() => void) | undefined;
 useConfiguration = useConfiguration: () => ComponentContextValue
 useControllableState = export declare function useControllableState<
 	T,
@@ -18191,11 +18199,11 @@ useListItem = export declare function useListItem<Props extends ListItemBehavior
 useMedia = export declare function useMedia(emitter?: MediaEmitter, debug?: DebugProp, uid?: object): UseMediaState;
 useNativeInputRef = export declare function useNativeInputRef(forwardedRef?: React.ForwardedRef<any>): {
     ref: React.RefObject<TextInput | null>;
-    composedRef: (node: TextInput | null) => void;
+    composedRef: (node: TextInput | null) => (() => void) | undefined;
 };
 useNativeRef = export declare function useNativeRef(forwardedRef?: React.ForwardedRef<any>): {
     ref: React.RefObject<import("@thestralui/react-native-types").ViewInstance | null>;
-    composedRef: (node: import("@thestralui/react-native-types").ViewInstance | null) => void;
+    composedRef: (node: import("@thestralui/react-native-types").ViewInstance | null) => (() => void) | undefined;
 };
 usePopoverContext = usePopoverContext: (scope?: string) => PopoverContextValue
 usePopoverOpen = export declare function usePopoverOpen(scope?: string): boolean;
@@ -18252,7 +18260,7 @@ useToggleGroupItem = useToggleGroupItem: () => {
 }
 useWebRef = export declare function useWebRef<T extends ThestralUIElement | HTMLElement>(forwardedRef?: React.ForwardedRef<any>): {
     ref: React.RefObject<T | null>;
-    composedRef: (node: T | null) => void;
+    composedRef: (node: T | null) => (() => void) | undefined;
 };
 useWindowDimensions = export declare function useWindowDimensions({ serverValue }?: {
 	serverValue?: WindowSize;

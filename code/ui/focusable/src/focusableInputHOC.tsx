@@ -31,28 +31,20 @@ export function useFocusable({
     }
   }, [])
 
-  const registerFocusableHandler = React.useCallback(
+  const inputRef = React.useCallback(
     (input: any) => {
+      unregisterFocusable.current?.()
+      unregisterFocusable.current = undefined
       if (!id || !input) return
 
-      unregisterFocusable.current?.()
       unregisterFocusable.current = registerFocusable(id, {
-        focus: input.focus,
+        focus: () => input.focus(),
         ...(isInput && {
           focusAndSelect: () => focusAndSelect(input),
         }),
       })
     },
     [id, isInput, focusAndSelect]
-  )
-
-  const inputRef = React.useCallback(
-    (input: any) => {
-      if (input) {
-        registerFocusableHandler(input)
-      }
-    },
-    [registerFocusableHandler]
   )
 
   const handleChangeText = useEvent((value: string) => {

@@ -57,6 +57,7 @@
     "@thestralui/use-controllable-state": "workspace:*",
     "@thestralui/use-debounce": "workspace:*",
     "@thestralui/use-event": "workspace:*",
+    "@thestralui/web": "workspace:*",
     "@thestralui/z-index-stack": "workspace:*"
   },
   "devDependencies": {

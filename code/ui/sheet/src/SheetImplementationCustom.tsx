@@ -994,9 +994,12 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
       if (released && frameSize && screenSize && !isHidden && open) animateTo(position)
     }, [isDragging, frameSize, screenSize, isHidden, open, position, animateTo])
 
-    // dismiss keyboard when sheet closes
+    // A hidden sheet still hears the keyboard events of unrelated editors.
+    const previouslyOpen = React.useRef(open)
     React.useEffect(() => {
-      if (!open && isKeyboardVisible) {
+      const closing = previouslyOpen.current && !open
+      previouslyOpen.current = open
+      if (closing && isKeyboardVisible) {
         dismissKeyboard()
         // if the sheet was closed mid-drag the keyboard-hide handler was paused
         // and a hide could be left pending — clear it so isKeyboardVisible can't
@@ -1331,6 +1334,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
           hidden={!isVisuallyActive}
           accessibilityElementsHidden={hideFromReader || undefined}
           accessibilityViewIsModal={!hideFromReader}
+          onRequestClose={() => state.setOpen(false)}
           {...portalProps}
         >
           {isWeb ? (

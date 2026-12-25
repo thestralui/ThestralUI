@@ -4,6 +4,7 @@ import {
   createStyledHOC,
   isWeb,
   styled,
+  useConfiguration,
   View,
 } from '@thestralui/core'
 import { focusFocusable } from '@thestralui/focusable'
@@ -86,6 +87,7 @@ export const FormTrigger = createStyledHOC(
   (props: FormTriggerProps, forwardedRef) => {
     const { scope, children, onPress, ...triggerProps } = props
     const context = useFormContext(scope)
+    const disabled = useConfiguration().fieldsetDisabled || triggerProps.disabled
 
     return (
       <FormTriggerFrame
@@ -93,7 +95,10 @@ export const FormTrigger = createStyledHOC(
         {...(isWeb && !triggerProps.asChild && { minWidth: 24, minHeight: 24 })}
         {...triggerProps}
         ref={forwardedRef}
-        onPress={composeEventHandlers(onPress, context.onSubmit as any)}
+        {...(disabled && { disabled: true, 'aria-disabled': true })}
+        onPress={
+          disabled ? undefined : composeEventHandlers(onPress, context.onSubmit as any)
+        }
       >
         {children}
       </FormTriggerFrame>
@@ -222,7 +227,8 @@ const FormComponent = createStyledHOC(
         }
 
         if (!isWeb && field.controlId) {
-          focusFocusable(field.controlId)
+          // Request focus only. The default label action can toggle a control.
+          focusFocusable(field.controlId, true)
           return true
         }
 
@@ -235,20 +241,38 @@ const FormComponent = createStyledHOC(
       return hasInvalid
     }, [])
 
+    const submitSequence = React.useRef(0)
+    React.useEffect(
+      () => () => {
+        submitSequence.current++
+      },
+      []
+    )
+
     const performSubmit = React.useCallback(
       (details: FormSubmitEventDetails) => {
         submitAttemptedRef.current = true
 
+        const sequence = ++submitSequence.current
+        const pending: Promise<unknown>[] = []
         for (const field of registryRef.current.values()) {
-          field.validate()
+          // Third-party registrations may validate synchronously. Field returns
+          // a promise for async validators, resolving false if superseded.
+          const validation: unknown = field.validate()
+          if (validation instanceof Promise) pending.push(validation)
         }
 
-        if (focusFirstInvalid()) {
-          return
+        function finish() {
+          if (sequence !== submitSequence.current || focusFirstInvalid()) return
+          submittedRef.current = true
+          void onSubmitRef.current?.(getValues(), details)
         }
 
-        submittedRef.current = true
-        void onSubmitRef.current?.(getValues(), details)
+        if (!pending.length) finish()
+        else
+          void Promise.all(pending).then((committed) => {
+            if (!committed.includes(false)) finish()
+          })
       },
       [focusFirstInvalid, getValues]
     )

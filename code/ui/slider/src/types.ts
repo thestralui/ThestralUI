@@ -80,6 +80,7 @@ export interface SliderProps
 }
 
 export type SliderContextValue = {
+  label?: string
   size?: string | number | boolean | null
   disabled?: boolean
   min: number

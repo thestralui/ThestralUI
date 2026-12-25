@@ -4,7 +4,7 @@ import { findNodeHandle, Image, type ImageLoadEvent } from 'react-native'
 
 // Keep custom image hosts in charge of their own sizing and loader events.
 export function fitImage(component: unknown, props: Record<string, any>) {
-  if (!isAndroid || component !== Image) return
+  if (!isAndroid || !isNativeImage(component)) return
 
   const { style } = props
   const width = androidMediaSize(style.width, props)
@@ -45,4 +45,8 @@ export function fitImage(component: unknown, props: Record<string, any>) {
     if (tag != null) void host.fitImage(tag).catch(() => {})
     onLoad?.(event)
   }
+}
+
+export function isNativeImage(component: unknown) {
+  return component === Image
 }

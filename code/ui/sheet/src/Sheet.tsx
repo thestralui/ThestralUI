@@ -252,30 +252,36 @@ export const SheetContainer = createStyledHOC(
           ? undefined
           : stableFrameSize.current || undefined
         : frameSize
+    const adjust = !onlyContainer && adjustPaddingForOffscreenContent
     const sheetContents = (
-      <SheetContainerFrame
-        ref={composedContentRef}
-        flex={hasFit && (open || onlyContainer) ? 0 : 1}
-        flexBasis={hasFit ? 'auto' : undefined}
-        flexShrink={hasFit && !onlyContainer ? 1 : undefined}
-        maxHeight={onlyContainer && hasFit ? undefined : '100%'}
-        height={height}
-        pointerEvents={open ? 'auto' : 'none'}
-        data-state={open ? 'open' : 'closed'}
-        {...props}
-        {...(onlyContainer && {
-          onLayout: composeEventHandlers(props.onLayout, (event) => {
-            context.setFrameSize(event.nativeEvent.layout.height)
-          }),
-        })}
-      >
-        <StackZIndexContext zIndex={resolveViewZIndex(props.zIndex)}>
-          {children}
-        </StackZIndexContext>
-        {!onlyContainer && adjustPaddingForOffscreenContent && (
-          <View data-sheet-offscreen-pad height={offscreenSize} width="100%" />
-        )}
-      </SheetContainerFrame>
+      <StackZIndexContext zIndex={resolveViewZIndex(props.zIndex)}>
+        <SheetContainerFrame
+          ref={composedContentRef}
+          flex={hasFit && (open || onlyContainer) ? 0 : 1}
+          flexBasis={hasFit ? 'auto' : undefined}
+          flexShrink={hasFit && !onlyContainer ? 1 : undefined}
+          maxHeight={onlyContainer && hasFit ? undefined : '100%'}
+          height={height}
+          pointerEvents={open ? 'auto' : 'none'}
+          {...(props.asChild && adjust && { paddingBottom: offscreenSize })}
+          data-state={open ? 'open' : 'closed'}
+          {...props}
+          {...(onlyContainer && {
+            onLayout: composeEventHandlers(props.onLayout, (event) => {
+              context.setFrameSize(event.nativeEvent.layout.height)
+            }),
+          })}
+        >
+          {props.asChild || !adjust ? (
+            children
+          ) : (
+            <>
+              {children}
+              <View data-sheet-offscreen-pad height={offscreenSize} width="100%" />
+            </>
+          )}
+        </SheetContainerFrame>
+      </StackZIndexContext>
     )
 
     if (context.onlyShowContainer) return sheetContents

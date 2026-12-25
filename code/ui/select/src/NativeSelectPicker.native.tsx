@@ -1,5 +1,6 @@
+import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { isIos } from '@thestralui/constants'
-import { ControlInput, Text, useMessages, View } from '@thestralui/core'
+import { ControlInput, Text, useConfiguration, useMessages, View } from '@thestralui/core'
 import { controlHost } from '@thestralui/native'
 import { Children, isValidElement, type ReactNode } from 'react'
 import { getSelectLabelText } from './selectionController'
@@ -59,12 +60,13 @@ export function NativeSelectPicker({
   dir,
 }: NativeSelectPickerProps) {
   const messages = useMessages()
+  const caption = useNativeControlLabel(id)
   const options: Choice[] = []
   let selectedTitle: string | undefined
   let label: string | undefined
   let placeholder: string | undefined
   let testID = id
-  let disabled = false
+  let disabled = !!useConfiguration().fieldsetDisabled
   let groupID = 0
   function read(parts: ReactNode, group?: Group) {
     Children.forEach(parts, (part) => {
@@ -90,7 +92,7 @@ export function NativeSelectPicker({
       if (name === 'SelectTrigger') {
         label = accessibleName
         testID = props.testID ?? testID
-        disabled = !!unavailable
+        disabled ||= !!unavailable
       }
       if (name === 'SelectValue' && props.placeholder)
         placeholder = getSelectLabelText(props.placeholder)
@@ -118,6 +120,7 @@ export function NativeSelectPicker({
     })
   }
   read(children)
+  label ??= caption
   if (process.env.NODE_ENV !== 'production') {
     if (!options.length)
       console.warn(

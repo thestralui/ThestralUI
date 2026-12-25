@@ -71,7 +71,13 @@ export const Input = createStyledHOC(
       props
     const { autoCapitalize, autoCorrect } = hostProps
     const multiline = props.multiline ?? (props.rows ?? props.numberOfLines ?? 1) > 1
-    if (multiline && hostProps.render == null) {
+    // A textarea ignores type and would expose both password and hidden values.
+    const type = props.type?.toLowerCase()
+    if (type === 'hidden' || type === 'password' || props.secureTextEntry) {
+      hostProps.render = styledBody[0].render
+      hostProps.type = type === 'hidden' ? 'hidden' : 'password'
+      delete hostProps.rows
+    } else if (multiline && hostProps.render == null) {
       hostProps.render = 'textarea'
       hostProps.rows ??= props.numberOfLines
     }
@@ -115,20 +121,22 @@ export const Input = createStyledHOC(
     const start = selection?.start
     const end = selection?.end ?? start
     React.useEffect(() => {
-      if (start !== undefined && end !== undefined) {
-        ref.current?.setSelectionRange(start, end)
+      const node = ref.current
+      // Fields without a text selection API expose null and reject setSelectionRange.
+      if (node?.selectionStart != null && start !== undefined && end !== undefined) {
+        node.setSelectionRange(start, end)
       }
-    }, [ref, start, end, hostProps.render])
+    }, [ref, start, end, hostProps.render, hostProps.type])
 
     if (onSubmitEditing) {
       hostProps.onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        props.onKeyDown?.(e)
         const composing = e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229
-        if (e.key === 'Enter' && !composing) {
+        if (e.key === 'Enter' && !composing && !e.defaultPrevented) {
           // A submit action may transfer focus, so consume the original key.
           if (e.currentTarget.tagName === 'INPUT') e.preventDefault()
           onSubmitEditing({ nativeEvent: { text: (e.target as HTMLInputElement).value } })
         }
-        props.onKeyDown?.(e)
       }
     }
     if (onChangeText) {

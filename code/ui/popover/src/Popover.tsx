@@ -62,6 +62,7 @@ import { useControllableState } from '@thestralui/use-controllable-state'
 import * as React from 'react'
 import { popoverContentInset, ResponsivePopover } from './ResponsivePopover'
 import { useFloatingContext } from './useFloatingContext'
+import { usePopoverFocus } from './usePopoverFocus'
 
 // adapted from radix-ui popover
 
@@ -677,8 +678,8 @@ export const PopoverContent = createStyledHOC(
             trapFocus={trapFocus ?? open}
             disableOutsidePointerEvents
             onCloseAutoFocus={
-              props.onCloseAutoFocus === false
-                ? undefined
+              !isWeb || props.onCloseAutoFocus === false
+                ? props.onCloseAutoFocus
                 : composeEventHandlers(props.onCloseAutoFocus, (event) => {
                     if (event.isCanceled) return
                     event.cancel()
@@ -703,7 +704,7 @@ export const PopoverContent = createStyledHOC(
             onFocusOutside={composeEventHandlers(
               props.onFocusOutside,
               (event) => {
-                if (trapFocus ?? open) event.cancel()
+                if (context.disableDismissable || (trapFocus ?? open)) event.cancel()
               },
               { checkDefaultPrevented: false }
             )}
@@ -816,6 +817,13 @@ function PopoverPortal({
       stackZIndex
       zIndex={zIndex}
       hidden={!visuallyActive}
+      {...(!isWeb && {
+        accessibilityViewIsModal: open && !passThrough,
+        accessibilityElementsHidden: !open,
+        onRequestClose: () => {
+          if (!context.disableDismissable) context.onOpenChange(false, 'press')
+        },
+      })}
     >
       {/* forceClassName avoids forced re-mount renders for some reason... see the HeadMenu as you change tints a few times */}
       {/* without this you'll see the site menu re-rendering. It must be something in wrapping children in Theme */}
@@ -823,8 +831,13 @@ function PopoverPortal({
         <YStack
           position="absolute"
           inset={0}
-          {...(!isWeb && { 'aria-label': messages['popover.close'] })}
-          onPress={composeEventHandlers(onPress as any, context.onOpenToggle)}
+          {...(!isWeb &&
+            !context.disableDismissable && { 'aria-label': messages['popover.close'] })}
+          onPress={
+            context.disableDismissable
+              ? undefined
+              : composeEventHandlers(onPress as any, context.onOpenToggle)
+          }
         />
       )}
 
@@ -921,6 +934,18 @@ const PopoverContentImpl = createRefComponent<
   } = props
 
   const { disableDismissable } = context
+  // A lazy Animate subtree can attach its panel after the opening effect.
+  // Observe the mounted host so that focus follows the panel in either order.
+  const [nativeTarget, setNativeTarget] =
+    React.useState<PopoverContentImplElement | null>(null)
+  const nativeRef = useComposedRefs(forwardedRef, setNativeTarget)
+  usePopoverFocus(
+    !!open && !context.breakpointActive && !disableFocusScope && !alwaysDisable?.focus,
+    nativeTarget,
+    context.triggerRef,
+    onOpenAutoFocus,
+    onCloseAutoFocus
+  )
   const keepChildrenMounted = context.keepChildrenMounted || forceMount
 
   const handleExitComplete = React.useCallback(() => {
@@ -1002,7 +1027,7 @@ const PopoverContentImpl = createRefComponent<
         key={context.contentId}
         data-state={getState(open)}
         id={context.contentId}
-        ref={forwardedRef}
+        ref={isWeb ? forwardedRef : nativeRef}
         passThrough={context.breakpointActive}
         {...contentProps}
       >

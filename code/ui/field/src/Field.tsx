@@ -9,6 +9,7 @@ import {
   Text,
   useIsomorphicLayoutEffect,
   useMessages,
+  useConfiguration,
   View,
   withStaticProperties,
 } from '@thestralui/core'
@@ -130,7 +131,7 @@ type FieldRootContextValue = {
   rootDisabled: boolean
   registerControl: (
     registration: FieldControlRegistration,
-    reportDisabled?: boolean
+    controlDisabled?: () => boolean
   ) => () => void
   onFocus: (id: string) => void
   onBlur: (id: string, value?: unknown) => void
@@ -333,7 +334,10 @@ function useControlContext(
           return registrationDisabledRef.current || registration.disabled
         },
       }
-      const unregisterControl = registerWithRoot(nextRegistration, !isItem)
+      const unregisterControl = registerWithRoot(
+        nextRegistration,
+        isItem ? undefined : () => !!registration.disabled
+      )
 
       return () => {
         unregisterControl()
@@ -461,7 +465,7 @@ const FieldComponent = createStyledHOC(
   function Field(
     {
       name: nameProp,
-      disabled: disabledProp = false,
+      disabled: ownDisabled = false,
       invalid = false,
       validate,
       validationMode: validationModeProp,
@@ -472,6 +476,7 @@ const FieldComponent = createStyledHOC(
     forwardedRef
   ) {
     const messages = useMessages()
+    const disabledProp = useConfiguration().fieldsetDisabled || ownDisabled
     const form = useFormRegistryContext()
     const {
       clearErrors: clearFormErrors,
@@ -490,7 +495,7 @@ const FieldComponent = createStyledHOC(
     const fieldId = `field-${reactId}`
     const controlsRef = React.useRef(new Map<symbol, FieldControlRegistration>())
     const reportsDisabledRef = React.useRef(
-      new WeakMap<FieldControlRegistration, boolean>()
+      new WeakMap<FieldControlRegistration, () => boolean>()
     )
     const activeControlRef = React.useRef<FieldControlRegistration | undefined>(undefined)
     const activeValidationControlRef = React.useRef<FieldControlRegistration | undefined>(
@@ -603,12 +608,31 @@ const FieldComponent = createStyledHOC(
       return active
     }, [formElementRef])
 
+    const readControl = React.useCallback((control: FieldControlRegistration) => {
+      // A getter is authoritative even for an explicit null or undefined.
+      if (control.getValue) return control.getValue()
+      return control.id && drafts.current.has(control.id)
+        ? drafts.current.get(control.id)
+        : control.value
+    }, [])
+
+    const readField = React.useCallback(() => {
+      if (!controlsRef.current.size) return valueRef.current
+      const values: unknown[] = []
+      for (const control of controlsRef.current.values()) {
+        if (isEligibleRegistration(control, formElementRef.current)) {
+          values.push(readControl(control))
+        }
+      }
+      return values.length > 1 ? values : values[0]
+    }, [formElementRef, readControl])
+
     const syncControlDisabled = React.useCallback(() => {
       let nextDisabled = false
       for (const registration of controlsRef.current.values()) {
-        if (reportsDisabledRef.current.get(registration)) {
-          nextDisabled = Boolean(registration.disabled)
-        }
+        // Never feed the inherited disabled state back into the parent.
+        const ownDisabled = reportsDisabledRef.current.get(registration)
+        if (ownDisabled) nextDisabled = ownDisabled()
       }
       setControlDisabled(nextDisabled)
     }, [])
@@ -622,13 +646,17 @@ const FieldComponent = createStyledHOC(
           continue
         }
         fallback ??= registration
-        if (canValidateInput(input) && !input.validity.valid) {
+        if (
+          canValidateInput(input)
+            ? !input.validity.valid
+            : registration.required && !isFilled(readControl(registration))
+        ) {
           return registration
         }
       }
 
       return fallback ?? getActiveControl()
-    }, [formElementRef, getActiveControl])
+    }, [formElementRef, getActiveControl, readControl])
 
     const clearCustomValidity = React.useCallback(() => {
       for (const registration of controlsRef.current.values()) {
@@ -697,19 +725,16 @@ const FieldComponent = createStyledHOC(
         if (canValidateInput(input)) {
           nativeState = getNativeValidity(input, showValueMissing)
           nativeMessage = nativeState.valid === false ? input.validationMessage : ''
-        } else {
-          const required = Array.from(controlsRef.current.values()).some(
-            (registration) =>
-              registration.required &&
-              isEligibleRegistration(registration, formElementRef.current)
-          )
-          if (required && !isFilled(value) && showValueMissing) {
-            nativeState = {
-              ...createDefaultValidityState(false),
-              valueMissing: true,
-            }
-            nativeMessage = messages['field.required']
+        } else if (
+          representative?.required &&
+          showValueMissing &&
+          !isFilled(readControl(representative))
+        ) {
+          nativeState = {
+            ...createDefaultValidityState(false),
+            valueMissing: true,
           }
+          nativeMessage = messages['field.required']
         }
 
         const initialValue = initialValueRef.current
@@ -757,18 +782,20 @@ const FieldComponent = createStyledHOC(
           : []
 
         if (result instanceof Promise) {
-          void validationCommitterRef.current!.run(
-            result.then((customErrors) => makeValidityData(customErrors))
+          const pending = validationCommitterRef.current!.run(
+            result.then(makeValidityData)
           )
+          // An edit, unmount or newer validation can supersede a pending submit.
+          return Promise.resolve(pending).then((data) => validityDataRef.current === data)
         } else {
           validationCommitterRef.current!.run(makeValidityData(result))
         }
       },
       [
         clearCustomValidity,
-        formElementRef,
         getFormValues,
         getRepresentativeControl,
+        readControl,
         messages,
         submitAttemptedRef,
         validate,
@@ -776,10 +803,10 @@ const FieldComponent = createStyledHOC(
     )
 
     const registerControl = React.useCallback(
-      (registration: FieldControlRegistration, reportDisabled = true) => {
+      (registration: FieldControlRegistration, controlDisabled?: () => boolean) => {
         const source = Symbol()
         controlsRef.current.set(source, registration)
-        reportsDisabledRef.current.set(registration, reportDisabled)
+        if (controlDisabled) reportsDisabledRef.current.set(registration, controlDisabled)
         activeControlRef.current = getActiveControl()
         formControlRef.current = activeControlRef.current?.controlRef.current ?? null
         const value = getRegistrationValue(registration)
@@ -959,17 +986,12 @@ const FieldComponent = createStyledHOC(
             association.controlId
           )
         },
-        getValue() {
-          return getRegistrationValue(getActiveControl()) ?? valueRef.current
-        },
+        getValue: readField,
         validate() {
-          validateValue(
-            getRegistrationValue(getActiveControl()) ?? valueRef.current,
-            true
-          )
+          if (!disabledRef.current) return validateValue(readField(), true)
         },
       }),
-      [association.controlId, getActiveControl, getRepresentativeControl, validateValue]
+      [association.controlId, readField, getRepresentativeControl, validateValue]
     )
 
     React.useEffect(() => {

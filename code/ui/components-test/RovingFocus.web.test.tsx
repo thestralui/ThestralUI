@@ -94,3 +94,21 @@ test('a late arrow-key move does not pull focus back after it left the group', a
   })
   expect(after).toHaveFocus()
 })
+
+test('single-choice toggle buttons announce which choice is pressed', () => {
+  const { getByRole } = render(
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <ToggleGroup type="single" defaultValue="map">
+        <ToggleGroup.Item value="map">Map</ToggleGroup.Item>
+        <ToggleGroup.Item value="list">List</ToggleGroup.Item>
+      </ToggleGroup>
+    </ThestralUIProvider>
+  )
+  const map = getByRole('button', { name: 'Map' })
+  const list = getByRole('button', { name: 'List' })
+  expect(map).toHaveAttribute('aria-pressed', 'true')
+  expect(list).toHaveAttribute('aria-pressed', 'false')
+  fireEvent.click(list)
+  expect(map).toHaveAttribute('aria-pressed', 'false')
+  expect(list).toHaveAttribute('aria-pressed', 'true')
+})

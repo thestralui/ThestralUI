@@ -293,6 +293,7 @@ export function createComponent<
   let resolvedDefaultProps: Record<string, any> | undefined
   let resolvedStyleRevision = -1
   let resolvedStyleStaticConfig: StyleStaticConfig | undefined
+  let animatedHosts: WeakMap<AnimationDriverLike, React.ComponentType<any>> | undefined
 
   const { Component, isText, isHOC } = staticConfig
 
@@ -693,7 +694,23 @@ export function createComponent<
       animationDriver && isAnimated && animationDriver.needsCustomComponent
 
     if (isAnimatedCustomComponent) {
-      elementType = animationDriver[isText ? 'Text' : 'View'] || elementType
+      if (
+        process.env.THESTRALUI_TARGET === 'native' &&
+        Component &&
+        !isHOC &&
+        typeof Component !== 'string'
+      ) {
+        // A View or Text substitution cannot display a photo or preserve an
+        // editor. Create the animated host once per driver and component.
+        let host = animatedHosts?.get(animationDriver)
+        if (!host && animationDriver.createAnimatedComponent) {
+          host = animationDriver.createAnimatedComponent(Component)
+          ;(animatedHosts ||= new WeakMap()).set(animationDriver, host)
+        }
+        elementType = host ?? Component
+      } else {
+        elementType = animationDriver[isText ? 'Text' : 'View'] || elementType
+      }
     }
 
     // internal use only. it says "a theme is already mounted above you, don't
@@ -1086,11 +1103,12 @@ export function createComponent<
               sr.nativeMediaQueued = true
               queueMicrotask(() => {
                 sr.nativeMediaQueued = false
-                if (!sr.nativeLink) return
-                sr.nativePushedStates!.clear()
+                if (!sr.nativeLink || !sr.nativePushedStates || !sr.nativeStyleUpdate)
+                  return
+                sr.nativePushedStates.clear()
                 // the same state name must recompute under the new media values
                 sr.nativeActiveState = undefined
-                if (!sr.nativeStyleUpdate!(sr.nativeThemeState || themeState)) {
+                if (!sr.nativeStyleUpdate(sr.nativeThemeState || themeState)) {
                   // couldn't commit natively after all: fall back to the
                   // re-render this update path had skipped
                   onMiss?.()
@@ -1863,9 +1881,9 @@ export function createComponent<
     // work for the same record.
     // Track tap and hold independently. Either action can disappear or
     // become available while the other keeps the same responder attached.
-    const androidPressActions = isAndroid ? (onPress ? 1 : 0) | (onLongPress ? 2 : 0) : 0
+    const androidPressActions = !isWeb ? (onPress ? 1 : 0) | (onLongPress ? 2 : 0) : 0
     const androidPressTarget = androidPressActions ? viewProps.testID : undefined
-    const androidNativeID = isAndroid && pressAction ? viewProps.nativeID : undefined
+    const androidNativeID = !isWeb && pressAction ? viewProps.nativeID : undefined
     const hasRealPressEvents = Boolean(pressAction || onPressOut || onPressIn)
     const needsPressState = Boolean(hasDynamicGroupChildren || runtimePressStyle)
     const attachPress = Boolean(
@@ -2108,7 +2126,7 @@ export function createComponent<
       // A press clause can keep the observer attached when the actual
       // action goes away. A new action must start with a fresh contact.
       const actionChanged =
-        isAndroid &&
+        !isWeb &&
         (current.androidPressActions !== androidPressActions ||
           current.androidPressTarget !== androidPressTarget ||
           current.androidNativeID !== androidNativeID)
@@ -2144,6 +2162,7 @@ export function createComponent<
       Object.assign(events, {
         androidPressActions,
         androidPressTarget,
+        observePressOnly: !hasRealPressEvents,
         androidMenuHold: isAndroid ? componentContext.androidMenuHold : undefined,
         cancelable: !viewProps.rejectResponderTermination,
         disabled: disabled,
@@ -2201,8 +2220,9 @@ export function createComponent<
 
     if (asChild && !isHOC) {
       elementType = Slot
-      // on native this is already merged into viewProps in useEvents
-      if (process.env.THESTRALUI_TARGET === 'web') {
+      if (disabled) {
+        viewProps.disabled = true
+      } else if (process.env.THESTRALUI_TARGET === 'web') {
         const webStyleEvents = asChild === 'web' || asChild === 'except-style-web'
         Object.assign(
           viewProps,
@@ -2239,7 +2259,36 @@ export function createComponent<
       (isWeb
         ? typeof elementType === 'string'
         : !Component && !renderProp && !isAnimatedCustomComponent)
-    const rawChildren = isPassthrough ? propsIn.children : children
+    let rawChildren = isPassthrough ? propsIn.children : children
+    if (staticConfig.isZStack && !isPassthrough && !asChild) {
+      // Keep the first layer in normal flow to give an unsized stack its
+      // intrinsic height. Later layers fill it without claiming empty space.
+      let first = true
+      const Layer = isWeb ? 'div' : BaseViewComponent
+      rawChildren = React.Children.map(rawChildren, (child) => {
+        if (child == null) return child
+        if (first) {
+          first = false
+          return child
+        }
+        return React.createElement(
+          Layer,
+          {
+            style: {
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: 0,
+              ...(isWeb && { pointerEvents: 'none' }),
+            },
+            // The shared box-none rule restores hit testing on actual children.
+            ...(isWeb ? { className: '_pe-boxnone' } : { pointerEvents: 'box-none' }),
+          },
+          child
+        )
+      })
+    }
     const hostChildren =
       plainHost && rawChildren && typeof rawChildren === 'object' ? (
         <ThemeStateContext.Provider value={scopeId}>
@@ -2389,14 +2438,11 @@ export function createComponent<
       )
     }
 
-    // containers provide the same context channel groups do. Mount the
-    // provider whenever the resolved component establishes either capability
-    // so descendant clauses can subscribe.
-    if (groupName || isContainer) {
-      content = (
-        <GroupContext.Provider value={allGroupContexts}>{content}</GroupContext.Provider>
-      )
-    }
+    // Removing the last boundary must not replace the subtree. Outside a
+    // group, allGroupContexts is the inherited value and introduces no scope.
+    content = (
+      <GroupContext.Provider value={allGroupContexts}>{content}</GroupContext.Provider>
+    )
 
     if (process.env.THESTRALUI_TARGET === 'native') {
       const textMetrics =

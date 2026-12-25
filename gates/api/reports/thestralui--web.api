@@ -1017,7 +1017,7 @@ clamp = export declare function clamp(value: number, [min, max]: [number, number
 composeEventHandlers = export declare function composeEventHandlers<E extends Events>(og?: EventHandler<E> | null, next?: EventHandler<E> | null, { checkDefaultPrevented }?: {
     checkDefaultPrevented?: boolean | undefined;
 }): EventHandler<E> | undefined;
-composeRefs = export declare function composeRefs<T>(...refs: PossibleRef<T>[]): (node: T) => void;
+composeRefs = export declare function composeRefs<T>(...refs: PossibleRef<T>[]): (node: T) => (() => void) | undefined;
 configureMedia = configureMedia: (config: ThestralUIInternalConfig) => void
 containsThemeRef = export declare function containsThemeRef(value: unknown): boolean;
 controlLabel = export declare function controlLabel(node: ReactNode, disclosure?: boolean): string | undefined;
@@ -3997,7 +3997,7 @@ useAnimatedNumberStyle = useAnimatedNumberStyle: UseAnimatedNumberStyle
 useAnimatedNumbersStyle = useAnimatedNumbersStyle: UseAnimatedNumbersStyle
 useAnimationDriver = export declare function useAnimationDriver(): AnimationDriver;
 useClientValue = export declare function useClientValue<Value>(value?: Value): FunctionOrValue<Value> | undefined;
-useComposedRefs = export declare function useComposedRefs<T>(...refs: PossibleRef<T>[]): (node: T) => void;
+useComposedRefs = export declare function useComposedRefs<T>(...refs: PossibleRef<T>[]): (node: T) => (() => void) | undefined;
 useConfiguration = useConfiguration: () => ComponentContextValue
 useCreateShallowSetState = export declare function useCreateShallowSetState<State extends Record<string, unknown>>(setter: CallbackSetState<State>, debug?: DebugProp): React.Dispatch<React.SetStateAction<Partial<State>>>;
 useDidFinishSSR = useDidFinishSSR: () => boolean
@@ -4929,10 +4929,12 @@ parseFont = parseFont: (definition: Record<string, any>) => any
 plainValueToPayload = plainValueToPayload: (value: unknown, property: string) => string | null
 proxyThemeToParents = proxyThemeToParents: (themeName: string, theme: any) => any
 registerFontVariables = registerFontVariables: (parsedFont: any) => string[]
+registerNativeControlLabel = export declare function registerNativeControlLabel(id: string, text: string): () => void;
 regularStyleFrontend = regularStyleFrontend: StyleFrontend
 setupHooks = setupHooks: (hooks: Record<string, any>) => void
 styleToCSS = styleToCSS: (style: Record<string, any>) => void
 transformsToString = transformsToString: (transforms: object[]) => string
+useNativeControlLabel = useNativeControlLabel: typeof useNativeCaption
 useThemeWithState = useThemeWithState: (props: any, isRoot?: boolean, forThemeView?: boolean) => [any, any]
 [./keyboard-frame types] types/keyboard-frame.d.ts
 useKeyboardFrame = export declare function useKeyboardFrame(_beforeAnimation?: boolean): KeyboardMetrics | undefined;

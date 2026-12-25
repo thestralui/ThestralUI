@@ -1,9 +1,15 @@
-import { createRefComponent } from '@thestralui/core'
+import {
+  createRefComponent,
+  createChangeEventDetails,
+  useEvent,
+  getNativeCapabilities,
+} from '@thestralui/core'
 import React from 'react'
+import * as ReactNative from 'react-native'
 
 import type { DismissableBranchProps, DismissableProps } from './DismissableProps'
 
-// stubs for native - dismissable is a web-only concept
+// DOM layer inspection and custom event dispatch have no native equivalents.
 export function dispatchDiscreteCustomEvent<E extends CustomEvent>(
   _target: E['target'],
   _event: E
@@ -30,7 +36,43 @@ export function useDismissableLayersAbove(
 }
 
 export const Dismissable = createRefComponent((props: DismissableProps, _ref) => {
-  return props.children as any
+  const escape = useEvent(() => {
+    const details = createChangeEventDetails<'escape-key', React.KeyboardEvent>(
+      'escape-key'
+    )
+    props.onEscapeKeyDown?.(details)
+    if (!details.isCanceled) props.onDismiss?.(details)
+  })
+  const active = !props.forceUnmount && !!(props.onDismiss || props.onEscapeKeyDown)
+  React.useEffect(() => {
+    // Modal windows deliver Back through onRequestClose. Some embedded
+    // renderers provide that path without a global activity BackHandler.
+    if (
+      !active ||
+      getNativeCapabilities().platform !== 'android' ||
+      !('BackHandler' in ReactNative)
+    )
+      return
+    const subscription = ReactNative.BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        escape()
+        return true
+      }
+    )
+    return () => subscription.remove()
+  }, [active, escape])
+  const child = props.children
+  if (
+    !active ||
+    !React.isValidElement<{ onAccessibilityEscape?: () => void }>(child) ||
+    child.type === React.Fragment
+  ) {
+    return child
+  }
+  return React.cloneElement(child, {
+    onAccessibilityEscape: child.props.onAccessibilityEscape ?? escape,
+  })
 })
 
 export const DismissableBranch = createRefComponent(

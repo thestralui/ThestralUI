@@ -1,3 +1,4 @@
+import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { guardDrawnControl, isAndroid } from '@thestralui/core'
 import React from 'react'
 import { nativeControlView } from '@thestralui/native'
@@ -10,6 +11,7 @@ import {
 } from 'react-native'
 import type { TextInputInstance } from '@thestralui/react-native-types'
 import {
+  useConfiguration,
   getNativeCapabilities,
   resolveControl,
   shouldRenderNativePlatform,
@@ -32,7 +34,12 @@ export type InputExtraProps = Omit<
   children?: React.ReactNode
   onChange?: (event: { target: { value: string }; type: 'change' }) => void
   onInput?: (event: { target: { value: string }; type: 'input' }) => void
-  onKeyDown?: (event: { key: string; type: 'keydown' }) => void
+  onKeyDown?: (event: {
+    key: string
+    type: 'keydown'
+    readonly defaultPrevented: boolean
+    preventDefault(): void
+  }) => void
 }
 
 const Field = nativeControlView('Input')
@@ -61,11 +68,12 @@ export const Input = createStyledHOC(
   ) => {
     const {
       // Web props we need to convert
-      type,
+      type: inputType,
       native,
       label,
-      disabled,
-      readOnly,
+      disabled: ownDisabled,
+      readOnly: readOnlyProp,
+      editable,
       id,
       rows,
       autoComplete,
@@ -156,6 +164,18 @@ export const Input = createStyledHOC(
       ...rest
     } = props
 
+    const type = inputType?.toLowerCase()
+    const hidden = type === 'hidden'
+    const caption = useNativeControlLabel(hidden ? undefined : id)
+    const readOnly = readOnlyProp || editable === false
+    // The platform and multiline hosts can replace one another. Keep the
+    // draft with the logical editor, outside either host's lifetime.
+    const bindingKey = JSON.stringify([id, name, rest.testID])
+    const draft = React.useMemo<{ key: string; text?: string }>(
+      () => ({ key: bindingKey }),
+      [bindingKey]
+    )
+    const disabled = useConfiguration().fieldsetDisabled || ownDisabled
     const { ref, composedRef } = useNativeInputRef(forwardedRef)
     const { fontScale } = useWindowDimensions()
 
@@ -191,6 +211,18 @@ export const Input = createStyledHOC(
       }
     }
 
+    // Android's phone input class has no password variation. Keep all phone
+    // punctuation available on the secure text keyboard until the platform
+    // editor can mask a phone keypad independently of its input class.
+    if (
+      isAndroid &&
+      secureTextEntry &&
+      (keyboardType === 'phone-pad' || inputMode === 'tel')
+    ) {
+      keyboardType = 'default'
+      inputMode = undefined
+    }
+
     // Use explicit returnKeyType if provided, otherwise convert enterKeyHint
     let returnKeyType: RNTextInputProps['returnKeyType'] = returnKeyTypeProp
     if (!returnKeyType && enterKeyHint) {
@@ -216,9 +248,12 @@ export const Input = createStyledHOC(
       }
     }
 
-    // Determine multiline
-    const multiline = multilineProp ?? (render === 'textarea' || (rows && rows > 1))
-    const numberOfLines = numberOfLinesProp ?? rows
+    // React Native cannot mask a multiline editor. Keep private text in a
+    // single-line password host even when requested through TextArea.
+    const multiline = secureTextEntry
+      ? false
+      : (multilineProp ?? (render === 'textarea' || (rows && rows > 1)))
+    const numberOfLines = secureTextEntry ? undefined : (numberOfLinesProp ?? rows)
 
     // convert web-style autoCorrect string to native boolean
     const autoCorrect =
@@ -238,15 +273,24 @@ export const Input = createStyledHOC(
 
     // Register focusable
     React.useEffect(() => {
-      if (!id || disabled) return
-      return registerFocusable(id, {
-        focusAndSelect: () => ref.current?.focus(),
-        focus: () => ref.current?.focus(),
-      })
-    }, [id, disabled])
+      if (!id || disabled || hidden) return
+      const focus = () => ref.current?.focus?.()
+      return registerFocusable(id, { focusAndSelect: focus, focus })
+    }, [id, disabled, hidden, ref])
+
+    // Some keyboards report a key press and a submit for the same Enter.
+    // Keep the decision only for this editor and its next submit.
+    const pendingEnter = React.useRef<boolean | undefined>(undefined)
+    React.useLayoutEffect(() => {
+      pendingEnter.current = undefined
+    }, [draft, hidden, disabled, multiline])
+    if (hidden) return null
 
     // Handle web onChange/onInput -> native onChangeText
     const handleChangeText = (text: string) => {
+      if (disabled || readOnly) return
+      pendingEnter.current = undefined
+      if (rest.value === undefined) draft.text = text
       onChangeText?.(text)
       if (onChange) {
         onChange({ target: { value: text }, type: 'change' })
@@ -256,23 +300,35 @@ export const Input = createStyledHOC(
       }
     }
 
-    // Handle onKeyDown via onKeyPress + onSubmitEditing
-    const handleKeyPress = (e: any) => {
-      // call user's onKeyPress first
-      onKeyPressProp?.(e)
-      // then handle web onKeyDown compat
-      if (onKeyDown) {
-        const { key } = e.nativeEvent
-        if (typeof key === 'string' && key) {
-          onKeyDown({ key, type: 'keydown' })
-        }
+    const dispatchKey = (
+      e: { defaultPrevented?: boolean; preventDefault?(): void },
+      key: string
+    ) => {
+      const event = {
+        key,
+        type: 'keydown' as const,
+        defaultPrevented: !!e.defaultPrevented,
+        preventDefault() {
+          event.defaultPrevented = true
+          e.preventDefault?.()
+        },
       }
+      onKeyDown?.(event)
+      return event.defaultPrevented
+    }
+    const handleKeyPress = (e: any) => {
+      onKeyPressProp?.(e)
+      pendingEnter.current = undefined
+      const key = e.nativeEvent.key
+      if (typeof key !== 'string' || !key) return
+      const canceled = dispatchKey(e, key)
+      if (key === 'Enter') pendingEnter.current = canceled
     }
 
     const handleSubmitEditing = (e: any) => {
-      if (onKeyDown) {
-        onKeyDown({ key: 'Enter', type: 'keydown' })
-      }
+      const canceled = pendingEnter.current
+      pendingEnter.current = undefined
+      if (disabled || e.defaultPrevented || (canceled ?? dispatchKey(e, 'Enter'))) return
       onSubmitEditing?.(e)
     }
 
@@ -283,6 +339,9 @@ export const Input = createStyledHOC(
 
     const finalProps: any = {
       ...rest,
+      defaultValue: draft.text ?? rest.defaultValue,
+      accessibilityLabel:
+        rest.accessibilityLabel ?? rest['aria-label'] ?? label ?? caption,
       id,
       disabled,
       editable: !disabled && !readOnly,
@@ -419,6 +478,7 @@ export const Input = createStyledHOC(
       }
       return (
         <SystemEditor
+          key={draft.key}
           {...finalProps}
           label={label}
           fontScale={fontScale}
@@ -442,6 +502,14 @@ function SystemEditor({
   label?: string
 }) {
   const scheme = useColorScheme()
+  const binding = React.useId()
+  const mounted = React.useRef(false)
+  React.useLayoutEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
   const [value, setValue] = React.useState(props.defaultValue ?? '')
   const [revision, reconcile] = React.useReducer((n: number) => n + 1, 0)
   const android = getNativeCapabilities().platform === 'android'
@@ -466,6 +534,7 @@ function SystemEditor({
       ]}
       configuration={{
         kind: 'text',
+        ...(!android && { stepContext: binding }),
         revision,
         value: props.value ?? value,
         testID: props.testID,
@@ -481,10 +550,24 @@ function SystemEditor({
         caretHidden: props.caretHidden,
         keyboardType: props.keyboardType,
         textContentType: props.textContentType,
-        autoComplete: props.autoComplete,
+        autoComplete:
+          android &&
+          (props.importantForAutofill === 'no' ||
+            props.importantForAutofill === 'noExcludeDescendants')
+            ? 'off'
+            : props.autoComplete,
         ...(android && { dark: scheme === 'dark' }),
       }}
-      onInputChange={({ nativeEvent }: { nativeEvent: { value: string } }) => {
+      onInputChange={({
+        nativeEvent,
+      }: {
+        nativeEvent: { value: string; stepContext?: string }
+      }) => {
+        if (
+          !mounted.current ||
+          (nativeEvent.stepContext != null && nativeEvent.stepContext !== binding)
+        )
+          return
         if (props.disabled || props.readOnly) return
         setValue(nativeEvent.value)
         props.onChangeText?.(nativeEvent.value)

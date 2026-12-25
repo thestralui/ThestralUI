@@ -16,6 +16,7 @@ import { getSize } from '@thestralui/get-token'
 import { withStaticProperties } from '@thestralui/helpers'
 import { YStack } from '@thestralui/stacks'
 import { useState } from 'react'
+import { useProgressDirection } from './progressDirection'
 import { renderSystemProgress } from './platformProgress'
 
 const PROGRESS_NAME = 'Progress'
@@ -26,6 +27,7 @@ type ProgressContextValue = {
   value: number | null
   max: number
   width: number
+  rtl: boolean
 }
 
 const [ProgressProvider, useProgressContext] =
@@ -64,11 +66,15 @@ const ProgressIndicator = createStyledHOC(
     if (isWeb) {
       // web: use percentage-based translateX for SSR-friendly rendering
       // formula: -100% + (progressRatio * 50%) since translateX % is relative to element width
-      x = `${-100 + progressRatio * 50}%`
+      const distance = 100 - progressRatio * 50
+      x = `${context.rtl ? distance : -distance}%`
     } else {
       // native: use pixel-based transform (RN doesn't support percentage transforms reliably)
       const baseWidth = context.width || 0
-      x = Math.ceil(-baseWidth * (2 - progressRatio))
+      // Yoga puts the start of the oversized indicator on the right in RTL.
+      // Translate toward that same edge to hide its unfilled portion.
+      const distance = Math.floor(baseWidth * (2 - progressRatio))
+      x = context.rtl ? distance : -distance
     }
 
     return (
@@ -201,10 +207,15 @@ const Progress = withStaticProperties(
       } = props
 
       const max = isValidMaxNumber(maxProp) ? maxProp : DEFAULT_MAX
-      const value = isValidValueNumber(valueProp, max) ? Math.round(valueProp) : null
+      const value = isValidValueNumber(valueProp, max) ? valueProp : null
 
       // only needed for native where we can't use percentage-based transforms
       const [width, setWidth] = useState(0)
+      const track = useProgressDirection(
+        progressProps.direction,
+        progressProps.style,
+        forwardedRef
+      )
 
       if (
         process.env.THESTRALUI_TARGET === 'native' &&
@@ -226,9 +237,17 @@ const Progress = withStaticProperties(
             '[ThestralUI] Progress native requires a standard indicator without asChild. Using drawn Progress.'
           )
       }
+      const { direction, trackRef } = track
       return (
-        <ProgressProvider scope={__scopeProgress} value={value} max={max} width={width}>
+        <ProgressProvider
+          rtl={direction === 'rtl'}
+          scope={__scopeProgress}
+          value={value}
+          max={max}
+          width={width}
+        >
           <ProgressFrame
+            {...(!isWeb && { accessible: true, direction })}
             aria-valuemax={max}
             aria-valuemin={0}
             aria-valuenow={isNumber(value) ? value : undefined}
@@ -249,7 +268,7 @@ const Progress = withStaticProperties(
                 progressProps.onLayout?.(e)
               },
             })}
-            ref={forwardedRef}
+            ref={trackRef}
           />
         </ProgressProvider>
       )

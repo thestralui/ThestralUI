@@ -3,6 +3,7 @@ import {
   getNativeCapabilities,
   shouldRenderNativePlatform,
   View,
+  useComposedRefs,
   resolveControl,
 } from '@thestralui/core'
 import { registerFocusable } from '@thestralui/focusable'
@@ -14,11 +15,25 @@ import type { UseSwitchNativeProps } from './types'
 /**
  * native version - handles registerFocusable and renders NativeSwitch when appropriate
  */
-export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | null {
-  const { id, disabled, native, nativeProps, checked, setChecked } = props
+export function useSwitchNative(
+  props: UseSwitchNativeProps & {
+    ref?: React.Ref<React.ComponentRef<typeof NativeSwitch>>
+  }
+): React.ReactNode | null {
+  const { id, native, nativeProps, checked, setChecked } = props
+  const renderNative = shouldRenderNativePlatform(native)
+  const disabled = !!(
+    props.disabled ||
+    (renderNative &&
+      (nativeProps?.disabled ||
+        nativeProps?.accessibilityState?.disabled ||
+        nativeProps?.['aria-disabled'] === true))
+  )
   const [frame, setFrame] = React.useState<LayoutRectangle>()
   const [origin, setOrigin] = React.useState({ x: 0, y: 0 })
   const switchRef = React.useRef<React.ComponentRef<typeof NativeSwitch>>(null)
+
+  const composedRef = useComposedRefs(switchRef, props.ref)
 
   React.useEffect(() => {
     if (!id) return
@@ -32,15 +47,17 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
     })
   }, [id, disabled, setChecked])
 
-  const renderNative = shouldRenderNativePlatform(native)
   if (renderNative === 'android' || renderNative === 'ios') {
     const { hitSlop, onLayout, ...switchProps } = {
+      ...nativeProps,
       disabled,
       value: checked,
-      onValueChange: setChecked,
-      ...nativeProps,
+      onValueChange(next: boolean) {
+        if (disabled) return
+        setChecked(next)
+        nativeProps?.onValueChange?.(next)
+      },
     }
-    const inactive = switchProps.disabled ?? switchProps.accessibilityState?.disabled
     if (resolveControl('Switch').kind !== 'native') return null
     const android = renderNative === 'android'
     const labelledBy =
@@ -70,7 +87,7 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
     }
     return (
       <>
-        {frame && !inactive && (!systemToggle || hitSlop != null) && (
+        {frame && !disabled && (!systemToggle || hitSlop != null) && (
           <View
             position="absolute"
             left={0}
@@ -102,9 +119,10 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
         )}
         {systemToggle ? (
           <ControlInput
+            key={id}
             component="Switch"
-            ref={switchRef}
-            disabled={inactive}
+            ref={composedRef}
+            disabled={disabled}
             value={!!switchProps.value}
             onLayout={hitSlop ? measure : onLayout}
             labelledBy={Array.isArray(labelledBy) ? labelledBy[0] : labelledBy}
@@ -123,7 +141,7 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
           />
         ) : (
           <NativeSwitch
-            ref={switchRef}
+            ref={composedRef}
             {...switchProps}
             onLayout={measure}
             // RN forces flex-start to prevent a stretched UISwitch. Once UIKit

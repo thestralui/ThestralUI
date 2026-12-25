@@ -1,14 +1,17 @@
-import { useState } from 'react'
-import { Modal, StatusBar, useColorScheme } from 'react-native'
+import { createContext, useContext, useId, useLayoutEffect, useState } from 'react'
+import * as ReactNative from 'react-native'
+import { StatusBar, useColorScheme } from 'react-native'
 import {
   getNativeCapabilities,
   resolveControl,
   useThemeScheme,
+  useEvent,
   View,
 } from '@thestralui/core'
 import { getPortal, NativePortal } from '@thestralui/native'
 import { useStackedZIndex } from '@thestralui/z-index-stack'
 import { GorhomPortalItem } from './GorhomPortalItem'
+import { PortalProvider } from './GorhomPortal'
 import { getStackedZIndexProps } from './helpers'
 import { usePortalHostName } from './portalRoot'
 import type { PortalProps } from './PortalProps'
@@ -19,8 +22,14 @@ import type { PortalProps } from './PortalProps'
 // app content. Clamp so "as high as possible" stays as high as possible.
 const MAX_INT32_Z_INDEX = 2147483647
 
+// Back is delivered to the enclosing Android Modal rather than BackHandler.
+// Keep the open descendants in presentation order, local to each window.
+type CloseRequest = () => void
+const ParentRequests = createContext<Set<CloseRequest> | null>(null)
+
 export const Portal = (propsIn: PortalProps) => {
   const hostName = usePortalHostName()
+  const windowId = useId()
   const stackedZIndex = useStackedZIndex(getStackedZIndexProps(propsIn))
   const zIndex = Math.min(stackedZIndex, MAX_INT32_Z_INDEX)
   const {
@@ -29,6 +38,23 @@ export const Portal = (propsIn: PortalProps) => {
     accessibilityElementsHidden: hidden,
     accessibilityViewIsModal,
   } = propsIn
+
+  const parent = useContext(ParentRequests)
+  const [requests] = useState(() => new Set<CloseRequest>())
+  const dismiss = useEvent(() => {
+    const child = Array.from(requests).at(-1)
+    if (child) child()
+    else propsIn.onRequestClose?.()
+  })
+  const active =
+    !hidden && !passThrough && propsIn.open !== false && !!propsIn.onRequestClose
+  useLayoutEffect(() => {
+    if (!parent || !active) return
+    parent.add(dismiss)
+    return () => {
+      parent.delete(dismiss)
+    }
+  }, [active, dismiss, parent])
 
   const contents = (
     <View
@@ -39,10 +65,11 @@ export const Portal = (propsIn: PortalProps) => {
       zIndex={zIndex}
       passThrough={passThrough}
       accessibilityViewIsModal={accessibilityViewIsModal}
+      onAccessibilityEscape={active ? dismiss : undefined}
       accessibilityElementsHidden={hidden}
       importantForAccessibility={hidden ? 'no-hide-descendants' : undefined}
     >
-      {children}
+      <ParentRequests.Provider value={requests}>{children}</ParentRequests.Provider>
     </View>
   )
 
@@ -52,22 +79,23 @@ export const Portal = (propsIn: PortalProps) => {
     !passThrough &&
     !hidden &&
     getNativeCapabilities().platform === 'android' &&
-    resolveControl('Portal').kind === 'native'
+    resolveControl('Portal').kind === 'native' &&
+    'Modal' in ReactNative
   const open = modal && propsIn.open !== false
   const [shown, setShown] = useState(false)
   // A portal may stay mounted between presentations. Each window needs its own onShow.
   if (!open && shown) setShown(false)
   if (modal) {
     return open ? (
-      <Modal
+      <ReactNative.Modal
         transparent
         visible
-        onRequestClose={propsIn.onRequestClose}
+        onRequestClose={dismiss}
         onShow={() => setShown(true)}
       >
         {shown && <ModalStatusBar />}
-        {contents}
-      </Modal>
+        <PortalProvider rootHostName={`modal-${windowId}`}>{contents}</PortalProvider>
+      </ReactNative.Modal>
     ) : null
   }
   const portalState = getPortal().state

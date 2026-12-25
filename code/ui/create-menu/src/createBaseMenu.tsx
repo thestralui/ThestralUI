@@ -41,6 +41,7 @@ import {
 import * as React from 'react'
 import { useId } from 'react'
 import { MenuDismissLayer } from './MenuDismissLayer'
+import { useMenuFocus } from './useMenuFocus'
 
 const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||
@@ -534,10 +535,25 @@ export function createBaseMenu() {
 
   // Gorhom renders children in another tree. Read presence inside Animate so
   // its frozen exit child still carries each change to the destination.
-  function MenuPortalHost({ children }: { children: React.ReactNode }) {
+  function MenuPortalHost({
+    children,
+    scope,
+  }: {
+    children: React.ReactNode
+    scope: string
+  }) {
     const presence = React.useContext(PresenceContext)
+    // Animate can keep a frozen child through exit. Read the live menu
+    // owners so the page is released as soon as the menu closes.
+    const root = useMenuRootContext(scope)
+    const menu = useMenuContext(scope)
+    const open = root.open && menu.open
     return (
-      <PortalPrimitive stackZIndex>
+      <PortalPrimitive
+        stackZIndex
+        accessibilityViewIsModal={root.modal && open}
+        onRequestClose={open ? () => menu.onOpenChange(false) : undefined}
+      >
         <PresenceContext.Provider value={presence}>{children}</PresenceContext.Provider>
       </PortalPrimitive>
     )
@@ -577,7 +593,7 @@ export function createBaseMenu() {
 
     return (
       <Animate type="presence" present={isPresent}>
-        <MenuPortalHost>
+        <MenuPortalHost scope={scope}>
           <PortalProvider scope={scope} forceMount={forceMount}>
             <View zIndex={zIndex || 100} inset={0} position="absolute">
               {!!menuContext.open && !isWeb && (
@@ -638,13 +654,6 @@ export function createBaseMenu() {
     const context = useMenuContext(scope)
     const ref = React.useRef<MenuRootContentTypeElement>(null)
     const composedRefs = useComposedRefs(forwardedRef, ref)
-
-    // Hide everything from ARIA except the `MenuContent`
-    // React.useEffect(() => {
-    //   const content = ref.current
-    //   // FIXME: find a solution for native
-    //   if (content && isWeb) return hideOthers(content as HTMLElement)
-    // }, [])
 
     return (
       <MenuContentImpl
@@ -715,6 +724,11 @@ export function createBaseMenu() {
     const rootContext = useMenuRootContext(scope)
     const popperContext = PopperPrimitive.usePopperContext(scope)
     const getItems = useCollection(scope)
+    useMenuFocus(
+      context.open && rootContext.open,
+      getItems,
+      popperContext.refs?.reference
+    )
     const [currentItemId, setCurrentItemId] = React.useState<string | null>(null)
     const contentRef = React.useRef<ThestralUIElement>(null)
     const composedRefs = useComposedRefs(
@@ -921,6 +935,7 @@ export function createBaseMenu() {
             onUnmountAutoFocus={onCloseAutoFocus}
           >
             <DismissableLayer
+              forceUnmount={!isWeb && !(context.open && rootContext.open)}
               disableOutsidePointerEvents={disableOutsidePointerEvents}
               onEscapeKeyDown={onEscapeKeyDown}
               onPointerDownOutside={onPointerDownOutside}
@@ -1007,10 +1022,11 @@ export function createBaseMenu() {
               rootContext.onClose()
             }
           } else {
-            // TODO: find a better way to handle this on native
-            onSelect?.({ target: menuItem } as unknown as Event)
+            const selection = new Event(ITEM_SELECT, { cancelable: true })
+            Object.defineProperty(selection, 'target', { value: menuItem })
+            onSelect?.(selection)
             isPointerDownRef.current = false
-            if (!preventCloseOnSelect) {
+            if (!selection.defaultPrevented && !preventCloseOnSelect) {
               rootContext.onClose()
             }
           }
@@ -1587,6 +1603,9 @@ export function createBaseMenu() {
             const event = eventIn as any as React.PointerEvent
 
             clearOpenTimer()
+            // Native hosts can have bounding boxes without any DOM dataset.
+            // Pointer grace triangles apply only to browser hover menus.
+            if (!isWeb) return
 
             // Moving diagonally toward the submenu should keep it open. Use the
             // measured bounds when available and estimate them from the trigger

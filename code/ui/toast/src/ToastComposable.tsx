@@ -5,6 +5,7 @@ import { isIos, isWeb as runtimeIsWeb } from '@thestralui/constants'
 import { getGestureHandler } from '@thestralui/native'
 import type { GetProps, NativeValue, ThestralUIElement } from '@thestralui/core'
 import {
+  Slottable,
   createStyledContext,
   styled,
   shouldRenderNativePlatform,
@@ -19,10 +20,10 @@ import {
 import { withStaticProperties } from '@thestralui/helpers'
 import { Portal } from '@thestralui/portal'
 import { XStack, YStack } from '@thestralui/stacks'
-import { SizableText } from '@thestralui/text'
+import { SizableText, wrapChildrenInText } from '@thestralui/text'
 import * as React from 'react'
 import type { SwipeDirection } from './types'
-import type { ExternalToast, ToastT, ToastToDismiss } from './ToastState'
+import type { ExternalToast, ToastT, ToastUpdate } from './ToastState'
 import { ToastInsetObserver } from './ToastInsetObserver'
 import { ToastState } from './ToastState'
 import type { BurntToastOptions } from './types'
@@ -261,6 +262,7 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
     } = props
 
     const native = !!shouldRenderNativePlatform(requestedNative)
+    const messages = useMessages()
     const accessibleLayout = !!useConfiguration().largeText
     const systemReducedMotion = useReducedMotion()
     const reducedMotion = reducedMotionProp ?? systemReducedMotion
@@ -324,8 +326,16 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
       () => (native ? createNativeToastQueue() : null),
       [native]
     )
-    React.useEffect(() => () => queue?.dispose(), [queue])
-    const receiveToast = useEvent((toast: ToastT | ToastToDismiss) => {
+    const lastChannel = React.useRef(toasterId)
+    React.useLayoutEffect(() => {
+      if (lastChannel.current !== toasterId) {
+        lastChannel.current = toasterId
+        setToasts([])
+        setHeights({})
+      }
+      return () => queue?.dispose()
+    }, [queue, toasterId])
+    const receiveToast = useEvent((toast: ToastUpdate) => {
       if ('dismiss' in toast) {
         queue?.dismiss(toast.id)
         setToasts((toasts) =>
@@ -333,9 +343,20 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
         )
         return
       }
+      if ('move' in toast) {
+        queue?.dismiss(toast.id, false)
+        setToasts((items) =>
+          items.some((item) => item.id === toast.id)
+            ? items.filter((item) => item.id !== toast.id)
+            : items
+        )
+        removeToastHeight(toast.id)
+        return
+      }
       if (toast.toasterId !== toasterId) return
       if (queue) {
         const handled = queue.dispatch(toast, {
+          closeLabel: messages['toast.close'],
           duration,
           ...(process.env.NODE_ENV !== 'production' && {
             usesDefaultDuration: props.duration == null,
@@ -1148,53 +1169,53 @@ const ToastItemInner = createStyledHOC(
           AnimatedView={AnimatedView}
           dragRef={dragRef}
         >
-          <ToastItemFrame
-            ref={ref}
-            role={toastType === 'error' ? 'alert' : 'status'}
-            {...(nativeIos && { accessible: false })}
-            {...(isWeb
-              ? { 'aria-live': liveRegion }
-              : { accessibilityLiveRegion: liveRegion })}
-            aria-atomic
-            tabIndex={0}
-            onLayout={handleLayout}
-            {...(isWeb && {
-              onKeyDown: (event: React.KeyboardEvent) => {
-                if (event.key === 'Escape' && dismissible) {
-                  // move focus to the next toast before dismissing
-                  const current = event.currentTarget as HTMLElement
-                  const container = current.closest('[aria-label]') as HTMLElement
-                  if (container) {
-                    const focusables = container.querySelectorAll('[tabindex="0"]')
-                    const arr = Array.from(focusables)
-                    const idx = arr.indexOf(current)
-                    const next = arr[idx + 1] || arr[idx - 1]
-                    ;(next as HTMLElement)?.focus()
+          <ToastItemContext.Provider value={itemContextValue}>
+            <ToastItemFrame
+              ref={ref}
+              role={toastType === 'error' ? 'alert' : 'status'}
+              {...(nativeIos && { accessible: false })}
+              {...(isWeb
+                ? { 'aria-live': liveRegion }
+                : { accessibilityLiveRegion: liveRegion })}
+              aria-atomic
+              tabIndex={0}
+              onLayout={handleLayout}
+              {...(isWeb && {
+                onKeyDown: (event: React.KeyboardEvent) => {
+                  if (event.key === 'Escape' && dismissible) {
+                    // move focus to the next toast before dismissing
+                    const current = event.currentTarget as HTMLElement
+                    const container = current.closest('[aria-label]') as HTMLElement
+                    if (container) {
+                      const focusables = container.querySelectorAll('[tabindex="0"]')
+                      const arr = Array.from(focusables)
+                      const idx = arr.indexOf(current)
+                      const next = arr[idx + 1] || arr[idx - 1]
+                      ;(next as HTMLElement)?.focus()
+                    }
+                    handleClose()
                   }
-                  handleClose()
-                }
-              },
-            })}
-            // native stacks in a column, so a card sized to the front toast only
-            // shrinks to that height when it fills it (web stretches in its row)
-            {...(!isWeb && stackHeight != null && { flex: 1 })}
-            {...rest}
-          >
-            {/* gap filler to prevent hover flicker */}
-            {gapFillerHeight > 0 && (
-              <View
-                position="absolute"
-                left={0}
-                right={0}
-                height={gapFillerHeight}
-                pointerEvents="auto"
-                {...(isTop ? { top: '100%' } : { bottom: '100%' })}
-              />
-            )}
-            <ToastItemContext.Provider value={itemContextValue}>
-              {children}
-            </ToastItemContext.Provider>
-          </ToastItemFrame>
+                },
+              })}
+              // native stacks in a column, so a card sized to the front toast only
+              // shrinks to that height when it fills it (web stretches in its row)
+              {...(!isWeb && stackHeight != null && { flex: 1 })}
+              {...rest}
+            >
+              {/* gap filler to prevent hover flicker */}
+              {gapFillerHeight > 0 && (
+                <View
+                  position="absolute"
+                  left={0}
+                  right={0}
+                  height={gapFillerHeight}
+                  pointerEvents="auto"
+                  {...(isTop ? { top: '100%' } : { bottom: '100%' })}
+                />
+              )}
+              {rest.asChild ? <Slottable>{children}</Slottable> : children}
+            </ToastItemFrame>
+          </ToastItemContext.Provider>
         </DragWrapper>
       </ToastPositionWrapper>
     )
@@ -1228,6 +1249,7 @@ const ToastClose = createStyledHOC(ToastCloseFrame, function ToastClose(props, r
   const item = React.useContext(ToastItemContext)
   const ctx = useToastContext('Toast.Close')
   const messages = useMessages()
+  const mark = props.children ?? ctx.icons?.close ?? <DefaultCloseIcon />
 
   return (
     <ToastCloseFrame
@@ -1236,7 +1258,9 @@ const ToastClose = createStyledHOC(ToastCloseFrame, function ToastClose(props, r
       onPress={item?.handleClose}
       {...props}
     >
-      {props.children ?? ctx.icons?.close ?? <DefaultCloseIcon />}
+      {isWeb || props.asChild
+        ? mark
+        : wrapChildrenInText(SizableText, { children: mark })}
     </ToastCloseFrame>
   )
 })
@@ -1264,7 +1288,7 @@ function ToastIcon(_props: { children?: React.ReactNode }) {
 
   return (
     <View flexShrink={0} marginTop="0-5">
-      {icon}
+      {isWeb ? icon : wrapChildrenInText(SizableText, { children: icon })}
     </View>
   )
 }

@@ -6,13 +6,14 @@ import type { BurntToastOptions } from './types.js';
  */
 declare function dispatchNativeToast(toast: ToastT, opts: {
     duration: number;
+    closeLabel?: string;
     usesDefaultDuration?: boolean;
     burntOptions?: Omit<BurntToastOptions, 'title' | 'message' | 'duration'>;
     notificationOptions?: NotificationOptions;
 }): boolean;
 export interface NativeToastQueue {
     dispatch: typeof dispatchNativeToast;
-    dismiss(id: ToastT['id']): void;
+    dismiss(id: ToastT['id'], notify?: boolean): void;
     dispose(): void;
 }
 export declare function createNativeToastQueue(): NativeToastQueue;

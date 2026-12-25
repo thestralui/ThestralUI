@@ -120,7 +120,7 @@ export function renderPlatformRadio(
     }
     return null
   }
-  const label = props['aria-label'] ?? props.accessibilityLabel ?? value
+  const label = frameAttrs['aria-label'] ?? props.accessibilityLabel ?? value
   const android = getNativeCapabilities().platform === 'android'
   return (
     <ControlInput

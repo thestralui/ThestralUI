@@ -10,7 +10,7 @@ export declare function useFocusable({ isInput, props, ref, }: {
     props: FocusableProps;
     ref?: React.Ref<any>;
 }): {
-    ref: (node: any) => void;
+    ref: (node: any) => (() => void) | undefined;
     onChangeText: (value: string) => void;
 };
 export {};

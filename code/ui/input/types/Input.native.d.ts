@@ -21,6 +21,8 @@ export type InputExtraProps = Omit<SharedInputExtraProps, ClipboardHandler | 'in
     onKeyDown?: (event: {
         key: string;
         type: 'keydown';
+        readonly defaultPrevented: boolean;
+        preventDefault(): void;
     }) => void;
 };
 /**
@@ -47,6 +49,8 @@ export declare const Input: import("@thestralui/core").ThestralUIComponent<impor
     onKeyDown?: (event: {
         key: string;
         type: 'keydown';
+        readonly defaultPrevented: boolean;
+        preventDefault(): void;
     }) => void;
 }, import("@thestralui/core").TextStylePropsBase, Omit<{
     disabled?: boolean | undefined;

@@ -19,7 +19,7 @@ export declare const ListItemSubtitle: import("@thestralui/core").ThestralUIComp
     size?: string | number | boolean | undefined;
     variant?: "outlined" | undefined;
 }, import("@thestralui/core").StaticConfigPublic>;
-export declare const ListItemIcon: ({ children, size, scaleIcon, }: ListItemBehaviorIconProps) => any;
+export declare const ListItemIcon: ({ children, size, scaleIcon, }: ListItemBehaviorIconProps) => import("react").JSX.Element;
 declare const ListItemComponent: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").StackNonStyleProps, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
     dir?: 'ltr' | 'rtl';
     native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;

@@ -23,7 +23,8 @@ export const useNativeAlertDialog = (
   const messages = useMessages()
   // Alert has no programmatic dismiss API. Keep ownership until the operating
   // system finishes the alert, even when the requested renderer changes.
-  const active = React.useRef(false)
+  const active = React.useRef<{ revoked: boolean } | null>(null)
+  const [retry, restart] = React.useReducer((revision: number) => revision + 1, 0)
   const [presenting, setPresenting] = React.useState(false)
   const mounted = React.useRef(false)
   useIsomorphicLayoutEffect(() => {
@@ -105,9 +106,40 @@ export const useNativeAlertDialog = (
               ? 'destructive'
               : 'cancel'
         const text = textFor(child) || messages[`alertDialog.${part}`]
+        const owner = child.props as {
+          asChild?: boolean | string
+          disabled?: boolean
+          'aria-disabled'?: boolean | 'true' | 'false'
+          accessibilityState?: { disabled?: boolean }
+          children?: React.ReactNode
+          onPress?: (event: object) => void
+        }
+        const target =
+          owner.asChild && React.isValidElement<typeof owner>(owner.children)
+            ? owner.children.props
+            : undefined
+        // Alert.alert has no per-button disabled state. Never register an
+        // unavailable command with any of the native alert presenters.
+        if (
+          [owner, target].some(
+            (button) =>
+              button?.disabled ||
+              button?.accessibilityState?.disabled ||
+              button?.['aria-disabled'] === true ||
+              button?.['aria-disabled'] === 'true'
+          )
+        )
+          return false
         const onPress = () => {
-          const childProps = child.props as any
-          childProps?.onPress?.({ native: true })
+          const event = {
+            native: true,
+            defaultPrevented: false,
+            preventDefault() {
+              this.defaultPrevented = true
+            },
+          }
+          target?.onPress?.(event)
+          if (!event.defaultPrevented) owner.onPress?.(event)
           setOpen(false)
         }
         buttons.push({
@@ -136,18 +168,23 @@ export const useNativeAlertDialog = (
 
   const valid = !!(title || description) && !opaque
   useIsomorphicLayoutEffect(() => {
+    if (!open && active.current) active.current.revoked = true
     if (!open || !native || !valid || active.current) return
     const control = resolveControl('AlertDialog')
     if (control.kind !== 'native') return
-    active.current = true
+    const session = { revoked: false }
+    active.current = session
     setPresenting(true)
     let completed = false
     const complete = (action: () => void) => {
       if (completed || !mounted.current) return
       completed = true
-      active.current = false
+      active.current = null
       setPresenting(false)
-      action()
+      // A close followed by a reopen can race the OS dismissal callback.
+      // A revoked action must never reach either logical presentation.
+      if (session.revoked) restart()
+      else action()
     }
     const finish = () => complete(() => setOpen(false))
     const actions = buttons.map((button) => ({
@@ -202,7 +239,7 @@ export const useNativeAlertDialog = (
       cancelable,
       onDismiss: finish,
     })
-  }, [native, open, valid])
+  }, [native, open, valid, retry])
 
   if ((native && valid) || presenting) {
     return triggerElement ? (

@@ -57,6 +57,7 @@
 | `animationDriver?` | `AnimationDriver<AnimationConfig> \| null \| undefined` |
 | `children?` | `ReactNode` |
 | `disableSSR?` | `boolean \| undefined` |
+| `fieldsetDisabled?` | `boolean \| undefined` |
 | `inText?` | `boolean \| undefined` |
 | `insets?` | `{ top: number; right: number; bottom: number; left: number; } \| null \| undefined` |
 | `language?` | `Partial<{ [x: string]: FontLanguages; }> \| null \| undefined` |

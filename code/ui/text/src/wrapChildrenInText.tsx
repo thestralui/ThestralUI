@@ -12,10 +12,10 @@ export function wrapChildrenInText(
   TextComponent: any,
   propsIn: Props & {},
   extraProps?: Record<string, any>
-) {
+): React.ReactNode[] {
   const { children, textProps, noTextWrap } = propsIn
 
-  if (noTextWrap || !children) {
+  if (noTextWrap || children == null || typeof children === 'boolean') {
     return [children]
   }
 
@@ -60,7 +60,24 @@ export function wrapChildrenInText(
       return
     }
     flushRun()
-    out.push(child)
+    if (
+      React.isValidElement<{ children?: React.ReactNode }>(child) &&
+      child.type === React.Fragment
+    ) {
+      out.push(
+        React.cloneElement(
+          child,
+          undefined,
+          wrapChildrenInText(
+            TextComponent,
+            { children: child.props.children, textProps },
+            props
+          )
+        )
+      )
+    } else {
+      out.push(child)
+    }
   })
   flushRun()
 

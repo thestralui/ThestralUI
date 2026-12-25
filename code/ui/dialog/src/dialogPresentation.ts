@@ -8,3 +8,6 @@ export const dialogTitleStyle = {}
 export const dialogContentInset = {}
 export const dialogSystemTitle: typeof import('./dialogPresentation.native').dialogSystemTitle =
   () => undefined
+
+export const dialogViewport: typeof import('./dialogPresentation.native').dialogViewport =
+  (children) => children

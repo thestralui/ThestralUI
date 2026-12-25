@@ -95,12 +95,12 @@ export function createContextMenu() {
   const RadioGroup = withNativeMenu({
     ...COMMON_PARAMS,
     Component: NonNativeContextMenu.RadioGroup,
-    NativeComponent: () => null,
+    NativeComponent: NativeMenuRoot.RadioGroup,
   })
   const RadioItem = withNativeMenu({
     ...COMMON_PARAMS,
     Component: NonNativeContextMenu.RadioItem,
-    NativeComponent: ({ children }) => children,
+    NativeComponent: NativeMenuRoot.RadioItem,
   })
   const ItemIndicator = withNativeMenu({
     ...COMMON_PARAMS,

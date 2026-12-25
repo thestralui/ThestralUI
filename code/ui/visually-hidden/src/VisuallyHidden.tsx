@@ -48,6 +48,10 @@ const VisuallyHiddenFrame = styled(Text, {
         position: 'relative',
         width: 'auto',
         height: 'auto',
+        ...(!isWeb && { color: 'transparent' }),
+        // Android draws an explicitly colored span over its parent's ink.
+        // Filter the painted paragraph while keeping the accessible host opaque.
+        ...(isAndroid && { filter: 'opacity(0)' }),
       },
     },
 
@@ -62,6 +66,8 @@ const VisuallyHiddenFrame = styled(Text, {
         zIndex: 1,
         overflow: 'visible',
         opacity: 1,
+        ...(!isWeb && { color: 'color' }),
+        ...(isAndroid && { filter: 'none' }),
         pointerEvents: 'auto',
         ...(isWeb && {
           clip: 'auto' as any,
@@ -71,6 +77,18 @@ const VisuallyHiddenFrame = styled(Text, {
       },
     },
   } as const,
+})
+
+// Native nested Text contributes an attributed run inside the accessible
+// paragraph. Hide its ink and shadow without zeroing the paragraph's alpha,
+// which would also remove the focus target from the accessibility tree.
+const HiddenRun = styled(Text, {
+  opacity: 0,
+  textShadowColor: 'transparent',
+  textShadowRadius: 0,
+  variants: {
+    visible: { true: { opacity: 1 } },
+  },
 })
 
 export const VisuallyHidden: ThestralUIComponent<
@@ -86,8 +104,8 @@ export const VisuallyHidden: ThestralUIComponent<
   const { visible, ...rest } = props as any
 
   // When `visible` is true the user opted out of hiding entirely — pass through.
-  if (visible) {
-    return <VisuallyHiddenFrame ref={forwardedRef} visible {...rest} />
+  if (visible === true) {
+    return <VisuallyHiddenFrame ref={forwardedRef} {...rest} visible />
   }
 
   // a11y semantics: visually hidden but still announced.
@@ -101,5 +119,10 @@ export const VisuallyHidden: ThestralUIComponent<
         ...(isAndroid && { importantForAccessibility: 'yes' as const }),
       } as any)
 
-  return <VisuallyHiddenFrame ref={forwardedRef} {...a11yProps} {...rest} />
+  if (!isWeb && rest.preserveDimensions) {
+    rest.children = <HiddenRun visible={visible}>{rest.children}</HiddenRun>
+  }
+  return (
+    <VisuallyHiddenFrame ref={forwardedRef} {...a11yProps} {...rest} visible={visible} />
+  )
 }) as any

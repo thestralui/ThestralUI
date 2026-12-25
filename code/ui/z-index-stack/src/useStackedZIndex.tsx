@@ -10,7 +10,13 @@ import {
 import { ZIndexHardcodedContext, ZIndexStackContext } from './context'
 import type { StackZIndexProp } from './types'
 
-import { ZIndexRegistryContext, registerScopedZIndex } from './scopedZIndices'
+import {
+  useLayerOrder,
+  getLayerPath,
+  ZIndexBranchContext,
+  ZIndexRegistryContext,
+  registerScopedZIndex,
+} from './scopedZIndices'
 
 // old stacking style
 const CurrentPortalZIndices: Record<string, number> = {}
@@ -48,32 +54,41 @@ function useScopedZIndex(props: StackingProps) {
   const { stackZIndex, zIndex: zIndexProp } = props
   const registry = useContext(ZIndexRegistryContext)
   const depth = useContext(ZIndexStackContext)
-  const layer = stackZIndex === 'global' ? 0 : depth
+  const branch = useContext(ZIndexBranchContext)
+  const path = stackZIndex === 'global' ? undefined : branch?.path
+  const rootDepth = stackZIndex === 'global' ? 0 : (branch?.depth ?? depth)
+  const order = useLayerOrder()
   const hardcoded = useContext(ZIndexHardcodedContext)
+  // A pin establishes the start of a branch, not a fixed value shared by
+  // every descendant. All automatic children of a pin compete for slots.
+  const layer = hardcoded === undefined ? rootDepth : `pin:${hardcoded}`
+  const base = hardcoded ?? rootDepth * 5000
   const enabled = !!stackZIndex
   const offset = typeof stackZIndex === 'number' ? stackZIndex : 0
-  const fixed = zIndexProp ?? (hardcoded ? hardcoded + 1 : undefined)
+  const fixed = zIndexProp
 
   // Server and hydrating renders must agree before consulting live registrations.
-  const [slot, setSlot] = useState(layer * 5000 + 1)
+  const [slot, setSlot] = useState(base + 1)
   const registration = useRef<ReturnType<typeof registerScopedZIndex> | null>(null)
 
   useLayoutEffect(() => {
     if (!enabled) return
-    const entry = registerScopedZIndex(registry, layer, setSlot)
+    const position = getLayerPath([...(path ?? []), order])
+    const entry = registerScopedZIndex(registry, layer, base, position, setSlot)
     registration.current = entry
     return () => {
+      order.active = undefined
       registration.current = null
       entry.remove()
     }
-  }, [registry, layer, enabled])
+  }, [registry, layer, base, enabled, path, order])
 
   // Value changes retain the slot. A new lifetime, including Activity restore,
   // gets a new one after any siblings that remained visible.
   useLayoutEffect(() => {
     const entry = registration.current
-    if (entry) entry.update(fixed ?? entry.slot + offset)
-  }, [registry, layer, enabled, fixed, offset])
+    if (entry) entry.update(offset, fixed)
+  }, [registry, layer, enabled, fixed, offset, path])
 
   return enabled ? (fixed ?? slot + offset) : (zIndexProp ?? 1)
 }
