@@ -32,7 +32,8 @@ export const SelectViewport = createStyledHOC(
   SelectViewportFrame,
   function SelectViewport(propsIn: SelectViewportExtraProps, forwardedRef) {
     const props: SelectViewportProps = propsIn
-    const { scope, children, disableScroll, size: _skinSize, ...viewportProps } = props
+    const { scope, children, disableScroll, ...viewportProps } = props
+    delete viewportProps.size
     const context = useSelectContext(scope)
     const itemContext = useSelectItemParentContext(scope)
     const isAdapted = useAdaptIsActive(context.adaptScope)

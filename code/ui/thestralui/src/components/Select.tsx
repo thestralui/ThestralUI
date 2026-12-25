@@ -79,18 +79,18 @@ const selectNativeSizing = selectSizing((rung) => {
   }
 })
 
-const selectNativeBase = {
+const SelectNative = styled(SizableText, {
+  displayName: 'SelectNative',
   render: 'select',
   backgroundColor: 'background hover:background-hover disabled:background/45',
   borderColor: 'border-color disabled:border-color-disabled',
   borderWidth: 1,
   color: 'color disabled:placeholder-color',
   userSelect: 'none',
-} as const
+})
 
-const SelectNative = styled(SizableText, {
-  ...selectNativeBase,
-  displayName: 'SelectNative',
+const SelectNativeSingle = styled(SelectNative, {
+  displayName: 'SelectNativeSingle',
   backgroundImage: `linear-gradient(45deg, ${chevronStops}), linear-gradient(-45deg, ${chevronStops})`,
   backgroundRepeat: 'no-repeat',
   backgroundSize: '5px 5px',
@@ -98,8 +98,7 @@ const SelectNative = styled(SizableText, {
 })
 
 // A multiple select is a listbox. It has no collapsed disclosure arrow.
-const SelectNativeMultiple = styled(SizableText, {
-  ...selectNativeBase,
+const SelectNativeMultiple = styled(SelectNative, {
   displayName: 'SelectNativeMultiple',
   backgroundImage: 'none',
   ...selectSizing((rung) => ({
@@ -252,7 +251,7 @@ export function SelectRoot<
 >({ size = true, ...props }: SelectRootProps<Value, Multiple>) {
   return (
     <SelectNativeComponentContext.Provider
-      value={props.multiple ? SelectNativeMultiple : SelectNative}
+      value={props.multiple ? SelectNativeMultiple : SelectNativeSingle}
     >
       <SelectContext.Provider size={size}>
         <SelectBehavior.Root<Value, Multiple> size={size} {...props} />
