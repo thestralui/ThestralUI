@@ -12,10 +12,11 @@ import {
   useDidFinishSSR,
 } from 'thestralui'
 
-const families = ['silkscreen', 'mono', 'heading']
+const families = ['silkscreen', 'mono', 'heading'] as const
+type Family = (typeof families)[number]
 
 export const HeroTypography = memo(() => {
-  const [family, setFamily] = useState(`silkscreen`)
+  const [family, setFamily] = useState<Family>(families[0])
   const ref = useRef<any>(undefined)
   const isIntersecting = false
 
@@ -164,7 +165,7 @@ const AnimatedHeading = memo(
     ...rest
   }: {
     disableAnimation?: boolean
-    family: string
+    family: Family
     Component: typeof Heading
     children: any
     index: number
@@ -177,7 +178,6 @@ const AnimatedHeading = memo(
           y="0 enter:-10px exit:10px"
           pr="1 sm:0"
           my="1"
-          // @ts-ignore
           fontFamily={family}
           textShadowColor="shadow-2"
           textShadowRadius={3}

@@ -39,7 +39,7 @@ const AnimatedHeading = memo(
     index: _index,
     ...rest
   }: {
-    family: string
+    family: 'mono'
     Component: typeof Heading
     children: any
     index: number
@@ -52,7 +52,6 @@ const AnimatedHeading = memo(
           y="0 enter:-100px exit:100px"
           pr="1"
           my="1"
-          // @ts-ignore
           fontFamily={family}
           textShadowColor="shadow-2"
           textShadowRadius={3}

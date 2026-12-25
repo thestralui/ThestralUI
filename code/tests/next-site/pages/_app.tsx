@@ -21,10 +21,9 @@ Error.stackTraceLimit = Number.POSITIVE_INFINITY
 // prevent next.js from prefetching stuff
 if (typeof navigator !== 'undefined') {
   try {
-    // @ts-ignore
-    navigator.connection = navigator.connection || {}
-    // @ts-ignore
-    navigator.connection['saveData'] = true
+    const browser = navigator as Navigator & { connection?: { saveData?: boolean } }
+    browser.connection = browser.connection || {}
+    browser.connection.saveData = true
   } catch {
     // ignore err
   }
@@ -51,7 +50,7 @@ export default function App(props: AppProps) {
 
   const inner = useMemo(
     () => <AppContents {...props} theme={theme} setTheme={setTheme} />,
-    [theme, props]
+    [theme, props, setTheme]
   )
 
   return (

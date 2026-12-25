@@ -57,46 +57,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c18823aa54ae8834609d49537dd7ca007beddb3b72c06bdb43cb63b73fb1a222",
-      "path": "code/tests/next-site/components/HeroTypography.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `fontFamily={family}`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6d22a5ab0291dd6513af6c1fff54d272b499c1cdd3085a81d3e9c9047aa4b2c8",
-      "path": "code/tests/next-site/pages/_app.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `navigator.connection = navigator.connection || {}`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2032541ba02c04034d8d8785e7594a311aba7a9be7d90e1aa7cfa90b2cb2ff47",
-      "path": "code/tests/next-site/pages/_app.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `navigator.connection['saveData'] = true`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "12cccf11690c7283e3fcb44dad8cee2eecaa6c25aff47068e017d2d55273af73",
-      "path": "code/tests/next-site/pages/_document.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `const rnwStyle = StyleSheet.getSheet()`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bbbf0007b07884a0c29f9f7e36fd3fb2ac4e23a83562a3ac90294867589dc0f0",
-      "path": "code/tests/next-site/pages/test.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `fontFamily={family}`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "4467f69c1232d92357060d3ea812365c33ed838c63e184a74b786478c5c02f3c",
       "path": "code/tests/next-turbopack/app/provider.tsx",
       "rule": "@ts-ignore",

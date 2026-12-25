@@ -81,14 +81,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f2bf612b1640b911db6fa0726ef1b6300b20ebd0658ed83dc5755ac57d2aa81c",
-      "path": "code/tests/next-site/pages/_app.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "() => <AppContents {...props} theme={theme} setTheme={setTheme} />, — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "c7eca667337d187e149a8b15d9ff3cf356af90d2a9d7e6ccd01d450bd3c59f21",
       "path": "code/tests/next-turbopack/src/ThemeButtons.tsx",
       "rule": "react(set-state-in-effect)",

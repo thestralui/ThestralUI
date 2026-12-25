@@ -6,8 +6,11 @@ export default class Document extends NextDocument {
   static async getInitialProps({ renderPage }) {
     const page = await renderPage()
 
-    // @ts-ignore RN doesn't have this type
-    const rnwStyle = StyleSheet.getSheet()
+    // The web alias provides the server sheet in addition to the native API.
+    const webSheet = StyleSheet as typeof StyleSheet & {
+      getSheet(): { id: string; textContent: string }
+    }
+    const rnwStyle = webSheet.getSheet()
 
     return {
       ...page,
