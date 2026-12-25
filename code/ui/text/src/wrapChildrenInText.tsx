@@ -1,29 +1,19 @@
 import React from 'react'
 
-import type { TextParentStyles } from './types'
+import { getConfig } from '@thestralui/web'
+import { textParentProps, type TextParentStyles } from './types'
 
 type Props = TextParentStyles & {
   children?: React.ReactNode
   size?: unknown
 }
 
-const inheritedTextProps = [
-  'color',
-  'fontFamily',
-  'fontSize',
-  'fontWeight',
-  'letterSpacing',
-  'textAlign',
-  'size',
-  'fontStyle',
-] as const
-
 export function wrapChildrenInText(
   TextComponent: any,
   propsIn: Props & {},
   extraProps?: Record<string, any>
 ) {
-  const { children, textProps, noTextWrap, ellipsis, maxFontSizeMultiplier } = propsIn
+  const { children, textProps, noTextWrap } = propsIn
 
   if (noTextWrap || !children) {
     return [children]
@@ -33,12 +23,14 @@ export function wrapChildrenInText(
     ...extraProps,
   }
 
-  for (const key of inheritedTextProps) {
-    const value = propsIn[key]
-    if (value) props[key] = value
+  const shorthands = getConfig().shorthands
+  for (const key in propsIn) {
+    if (key === 'textProps' || key === 'noTextWrap') continue
+    if (key === 'size' || Object.hasOwn(textParentProps, shorthands?.[key] ?? key)) {
+      const value = propsIn[key]
+      if (value != null) props[key] = value
+    }
   }
-  if (ellipsis !== undefined) props.ellipsis = ellipsis
-  if (maxFontSizeMultiplier != null) props.maxFontSizeMultiplier = maxFontSizeMultiplier
 
   // adjacent text children are joined into ONE TextComponent. `<Button>hi {name}</Button>`
   // is two children ('hi ', name), and wrapping each separately renders them as sibling

@@ -16,7 +16,7 @@
 // Generics-only: never references the color scale (colorN) directly, so it
 // restyles under any re-bound level. Single definition; the registry item is
 // generated from this file.
-import { type GetProps, styled, Theme } from '@thestralui/core'
+import { type GetProps, type GetRef, styled, Theme } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 import { forwardRef } from 'react'
 
@@ -44,11 +44,10 @@ export type SurfaceProps = Omit<
   rounded?: boolean
 }
 
-export const Surface = forwardRef<any, SurfaceProps>(function Surface(
-  { level, rounded, ...props },
-  ref
-) {
-  const frame = <SurfaceFrame ref={ref} roundedFacet={rounded} {...props} />
-  if (!level || level === 1) return frame
-  return <Theme name={`level${level}` as 'level2' | 'level3' | 'level4'}>{frame}</Theme>
-})
+export const Surface = forwardRef<GetRef<typeof SurfaceFrame>, SurfaceProps>(
+  function Surface({ level, rounded, ...props }, ref) {
+    const frame = <SurfaceFrame ref={ref} roundedFacet={rounded} {...props} />
+    if (!level || level === 1) return frame
+    return <Theme name={`level${level}` as 'level2' | 'level3' | 'level4'}>{frame}</Theme>
+  }
+)
