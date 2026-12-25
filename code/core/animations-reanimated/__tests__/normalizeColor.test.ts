@@ -1,5 +1,6 @@
+/// <reference path="../src/normalize-colors.d.ts" />
 import { expect, test } from 'bun:test'
-import nativeColor from '@react-native/normalize-colors'
+import nativeColor from '../src/normalizeColor.native'
 import webColor from '../src/normalizeColor'
 
 // An unrecognized animated color is painted immediately instead of interpolated.
