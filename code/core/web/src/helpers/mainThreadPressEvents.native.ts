@@ -336,7 +336,17 @@ export function useMainThreadPressEvents(
 
   responderProps.onClick = (e: GestureResponderEvent) => {
     userClick?.(e)
-    if (!unstable_hasExternalPressOwnership()) handlers.onClick(e)
+    if (unstable_hasExternalPressOwnership()) return
+    // An accessibility activation or hardware click has no timed contact.
+    // Keep a short touchscreen tap inert on long-press-only actions.
+    if (
+      events.androidPressActions === 2 &&
+      events.onLongPress &&
+      e.target === e.currentTarget &&
+      !('pointerType' in e.nativeEvent)
+    ) {
+      events.onLongPress(e)
+    } else handlers.onClick(e)
   }
   return responderProps
 }

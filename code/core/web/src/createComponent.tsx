@@ -20,7 +20,7 @@ import { didGetVariableValue, setDidGetVariableValue } from './createVariable'
 import { defaultComponentStateMounted } from './defaultComponentState'
 import { getWebEvents, useEvents, wrapWithGestureDetector } from './eventHandling'
 import { componentDisplayName } from './helpers/componentDisplayName'
-import { getPressLabel } from './helpers/getPressLabel'
+import { containsAction, getPressLabel } from './helpers/getPressLabel'
 import { getSplitStyles } from './helpers/getSplitStyles'
 import { fitNativeBorder, needsNativeRadiusLayout } from './helpers/nativeRadii'
 import { applyNativePressTarget } from './helpers/pressTarget'
@@ -1414,6 +1414,16 @@ export function createComponent<
           splitStyles.viewProps.style = splitStyles.style
         }
         splitStyles.style.opacity = 0
+        if (!isWeb) {
+          splitStyles.style.pointerEvents = 'none'
+          Object.assign(splitStyles.viewProps, {
+            accessible: false,
+            accessibilityElementsHidden: true,
+            importantForAccessibility: 'no-hide-descendants',
+            tabIndex: -1,
+            pointerEvents: 'none',
+          })
+        }
       }
     }
 
@@ -1690,6 +1700,12 @@ export function createComponent<
           stateRef.current.group?.emit({
             layout,
           })
+          if (
+            !isWeb &&
+            props.untilMeasured === 'hide' &&
+            !(layout.width > 0 && layout.height > 0)
+          )
+            return
           // force re-render if measure strategy is hide
           if (!stateRef.current.hasMeasured && props.untilMeasured === 'hide') {
             setState((prev) => ({ ...prev }))
@@ -1993,13 +2009,19 @@ export function createComponent<
 
     if (pressTarget) {
       if (process.env.THESTRALUI_TARGET === 'native') {
-        applyNativePressTarget(viewProps, splitStyles?.style, stateRef.current)
+        applyNativePressTarget(
+          viewProps,
+          splitStyles?.style,
+          stateRef.current,
+          undefined,
+          componentContext.pressAxis
+        )
         // Android maps "accessible" to keyboard focus. Setting it implicitly on
         // a skipped target can scroll a hidden carousel copy into view on mount.
         // Keep the reading label and respect an explicit accessibility choice.
         const skipFocus =
           isAndroid && viewProps.tabIndex === -1 && viewProps.accessible == null
-        viewProps.accessible ??= !skipFocus
+        viewProps.accessible ??= !skipFocus && (!!asChild || !containsAction(children))
         if (skipFocus) viewProps.importantForAccessibility ??= 'yes'
         if (
           (viewProps.accessible || skipFocus) &&
@@ -2581,10 +2603,23 @@ export function createComponent<
           textMetrics.lineHeight !== componentContext.parentLineHeight ||
           animatedText !== componentContext.animatedText)
       const provideFocus = conditionalStates?.has('focus-within')
-      if (provideText || provideFocus) {
+      const siblings = Array.isArray(children) && children.length > 1
+      const adjacentActions = siblings && children.filter(containsAction).length > 1
+      const pressAxis = adjacentActions
+        ? splitStyles?.style?.flexDirection?.startsWith('row')
+          ? 'row'
+          : 'column'
+        : undefined
+      if (
+        provideText ||
+        provideFocus ||
+        adjacentActions ||
+        (componentContext.pressAxis && typeof children === 'object')
+      ) {
         content = (
           <ComponentContext.Provider
             {...componentContext}
+            pressAxis={pressAxis}
             inText={provideText || componentContext.inText}
             parentFontSize={textMetrics?.fontSize ?? componentContext.parentFontSize}
             parentLineHeight={

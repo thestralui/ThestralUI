@@ -104,6 +104,7 @@ import { isThestralUIElement } from './isThestralUIElement'
 import { parseNativeStyle } from './parseNativeStyle'
 import { parseNativeTransform } from './parseNativeTransform'
 import { isRemValue, resolveRem } from './resolveRem'
+import { containsAction } from './getPressLabel'
 import { resolveNativeUnits } from './resolveNativeUnits'
 import { resolveVariableValue } from './resolveVariableValue'
 import { HOC_CLASSNAME_MARKER, skipProps } from './skipProps'
@@ -1450,8 +1451,14 @@ export const getSplitStyles: StyleSplitter = (
         viewProps.tabIndex = -1
       }
     }
-    // set accessible when tabIndex is 0 (issue #3350)
-    if (viewProps.tabIndex === 0) {
+    // Focus navigation and accessibility grouping are separate. A labeled
+    // graphic is a leaf, while a keyboard container can hold other actions.
+    const role = viewProps.role ?? viewProps.accessibilityRole
+    if (
+      (viewProps.tabIndex === 0 && !containsAction(viewProps.children)) ||
+      ((role === 'img' || role === 'image') &&
+        (viewProps['aria-label'] || viewProps.accessibilityLabel))
+    ) {
       viewProps.accessible ??= true
     }
 

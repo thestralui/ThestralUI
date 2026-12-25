@@ -43,7 +43,7 @@ export function useNativePressSemantics(
   setNativePressRole(viewProps, config.Component)
   if (
     isAndroid &&
-    viewProps.onPress &&
+    (viewProps.onPress || viewProps.onLongPress) &&
     !disabled &&
     !config.isInput &&
     !viewProps.asChild &&

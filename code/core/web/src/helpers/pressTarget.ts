@@ -50,7 +50,8 @@ export function applyNativePressTarget(
   props: PressProps,
   style: { width?: unknown; height?: unknown } | null | undefined,
   state: ThestralUIComponentStateRef & { pressInsets?: { x: number; y: number } },
-  density?: number
+  density?: number,
+  adjacent?: 'row' | 'column'
 ) {
   if (process.env.THESTRALUI_TARGET === 'web') return
   // A clipped grid can give each cell an exact hit and release boundary.
@@ -66,7 +67,14 @@ export function applyNativePressTarget(
 
   // Keep the supplied insets until layout has resolved the actual frame.
   if (measured || requested == null) {
-    props.hitSlop = mergeHitSlop({ left: x, right: x, top: y, bottom: y }, requested)
+    // Adjacent actions share the layout axis. Only expand automatically
+    // perpendicular to that axis, retaining explicit owner-provided insets.
+    const horizontal = adjacent === 'row' ? 0 : x
+    const vertical = adjacent === 'column' ? 0 : y
+    props.hitSlop = mergeHitSlop(
+      { left: horizontal, right: horizontal, top: vertical, bottom: vertical },
+      requested
+    )
   }
 
   const onLayout = props.onLayout
