@@ -51,7 +51,8 @@ export function applyNativePressTarget(
   style: { width?: unknown; height?: unknown } | null | undefined,
   state: ThestralUIComponentStateRef & { pressInsets?: { x: number; y: number } },
   density?: number,
-  adjacent?: 'row' | 'column'
+  adjacent?: 'row' | 'column',
+  gap = 0
 ) {
   if (process.env.THESTRALUI_TARGET === 'web') return
   // A clipped grid can give each cell an exact hit and release boundary.
@@ -67,10 +68,11 @@ export function applyNativePressTarget(
 
   // Keep the supplied insets until layout has resolved the actual frame.
   if (measured || requested == null) {
-    // Adjacent actions share the layout axis. Only expand automatically
-    // perpendicular to that axis, retaining explicit owner-provided insets.
-    const horizontal = adjacent === 'row' ? 0 : x
-    const vertical = adjacent === 'column' ? 0 : y
+    // Adjacent controls can each claim half the available gutter. At
+    // zero spacing only the perpendicular axis can expand automatically.
+    const halfGap = Math.max(0, gap / 2)
+    const horizontal = adjacent === 'row' ? Math.min(x, halfGap) : x
+    const vertical = adjacent === 'column' ? Math.min(y, halfGap) : y
     props.hitSlop = mergeHitSlop(
       { left: horizontal, right: horizontal, top: vertical, bottom: vertical },
       requested

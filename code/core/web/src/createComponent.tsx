@@ -2034,7 +2034,8 @@ export function createComponent<
           splitStyles?.style,
           stateRef.current,
           undefined,
-          componentContext.pressAxis
+          componentContext.pressAxis,
+          componentContext.pressGap
         )
         // Android maps "accessible" to keyboard focus. Setting it implicitly on
         // a skipped target can scroll a hidden carousel copy into view on mount.
@@ -2630,6 +2631,10 @@ export function createComponent<
           ? 'row'
           : 'column'
         : undefined
+      const pressGap =
+        pressAxis &&
+        (splitStyles?.style?.[pressAxis === 'row' ? 'columnGap' : 'rowGap'] ??
+          splitStyles?.style?.gap)
       if (
         provideText ||
         provideFocus ||
@@ -2640,6 +2645,7 @@ export function createComponent<
           <ComponentContext.Provider
             {...componentContext}
             pressAxis={pressAxis}
+            pressGap={typeof pressGap === 'number' ? pressGap : undefined}
             inText={provideText || componentContext.inText}
             parentFontSize={textMetrics?.fontSize ?? componentContext.parentFontSize}
             parentLineHeight={

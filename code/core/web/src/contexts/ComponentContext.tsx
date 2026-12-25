@@ -6,6 +6,7 @@ import type { ComponentContextI, ThestralUIElement } from '../types'
 type ComponentContextValue = ComponentContextI & {
   fieldsetDisabled?: boolean
   pressAxis?: 'row' | 'column'
+  pressGap?: number
   nativeOverlayRoot?: React.RefObject<ThestralUIElement | null>
 }
 

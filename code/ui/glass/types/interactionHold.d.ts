@@ -23,6 +23,7 @@ export declare function InteractionHold({ value, children, }: {
 } & {
     fieldsetDisabled?: boolean;
     pressAxis?: 'row' | 'column';
+    pressGap?: number;
     nativeOverlayRoot?: React.RefObject<import("@thestralui/core").ThestralUIElement | null>;
 }> & {
     children?: ReactNode;
