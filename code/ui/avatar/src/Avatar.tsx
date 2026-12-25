@@ -120,6 +120,8 @@ const AvatarImage = createRefComponent<ThestralUIElement, AvatarImageProps>(
         position="absolute"
         inset={0}
         zIndex={1}
+        {...(process.env.THESTRALUI_TARGET === 'web' &&
+          status === 'error' && { display: 'none' as const })}
         pointerEvents={status === 'loaded' ? 'auto' : 'none'}
       >
         <Image
