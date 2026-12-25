@@ -13,6 +13,7 @@ import type {
 } from '@thestralui/web'
 import {
   createStyledHOC,
+  useComposedRefs,
   createStyledContext,
   isThestralUIElement,
   shouldRenderNativePlatform,
@@ -146,18 +147,20 @@ const ToggleGroup = withStaticProperties(
         toggleGroupProps.disabled = true
       }
 
+      const frame = React.useRef<ThestralUIElement>(null)
+      const ref = useComposedRefs(forwardedRef, frame)
       if (!isWeb) {
         React.useEffect(() => {
-          if (!props.id) return
+          if (!props.id || toggleGroupProps.disabled) return
           return registerFocusable(props.id, {
-            focus: () => {},
+            focus: () => frame.current?.focus?.(),
           })
-        }, [props.id])
+        }, [props.id, toggleGroupProps.disabled])
       }
 
       if (type === 'single') {
         const singleProps = toggleGroupProps as ToggleGroupImplSingleProps
-        return <ToggleGroupImplSingle {...singleProps} ref={forwardedRef} />
+        return <ToggleGroupImplSingle {...singleProps} ref={ref} />
       }
 
       if (type === 'multiple') {
@@ -170,7 +173,7 @@ const ToggleGroup = withStaticProperties(
             defaultValue={
               typeof defaultValue === 'string' ? [defaultValue] : defaultValue
             }
-            ref={forwardedRef}
+            ref={ref}
           />
         )
       }
@@ -383,6 +386,7 @@ const ToggleGroupImpl = createStyledHOC(
     const content = (
       <ToggleGroupFrame
         role="group"
+        {...(!isWeb && { focusable: !!toggleGroupProps.id && !disabled })}
         {...(dir && (isWeb ? { dir } : { direction: dir }))}
         ref={forwardedRef}
         data-disabled={disabled ? '' : undefined}
