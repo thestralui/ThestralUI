@@ -1,4 +1,11 @@
-import { createStyledHOC, styled, useTheme, useThemeScheme, View } from '@thestralui/core'
+import {
+  createStyledHOC,
+  styled,
+  useMessages,
+  useTheme,
+  useThemeScheme,
+  View,
+} from '@thestralui/core'
 import { SystemSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { YStack } from '@thestralui/stacks'
 import { useState } from 'react'
@@ -8,7 +15,7 @@ import { useButtonTypography } from './useControlTypography'
 import { getNativeCapabilities, isAndroid } from '@thestralui/constants'
 import { controlText, nativeControlView } from '@thestralui/native'
 import { isGlassEnabled } from './material'
-import { nativeGlassLayout, useMaterialColor } from './nativeAppearance'
+import { materialARGB, nativeGlassLayout, useMaterialColor } from './nativeAppearance'
 import { loadGlassModules } from './nativeModules'
 import type { GlassButtonProps } from './types'
 
@@ -29,6 +36,11 @@ const SystemButton = styled(
     joined,
     materialColor,
     labelColor,
+    disabledLabelColor,
+    highlightColor,
+    controlChecked,
+    controlBusy,
+    controlLabelledBy,
     symbolColor,
     menu,
     onMenuOpenChange,
@@ -53,6 +65,25 @@ const SystemButton = styled(
     const nativeMenu = useNativeMenu(menu, undefined, props.menuSelection === 'single')
     const controlTint = useMaterialColor(materialColor)
     const foregroundColor = useMaterialColor(labelColor)
+    const disabledForegroundColor = useMaterialColor(disabledLabelColor)
+    const highlightedTint = useMaterialColor(highlightColor)
+    const messages = useMessages()
+    const controlValue =
+      min != null || max != null || now != null || text != null
+        ? {
+            min: min ?? accessibilityValue?.min,
+            max: max ?? accessibilityValue?.max,
+            now: now ?? accessibilityValue?.now,
+            text: text ?? accessibilityValue?.text,
+          }
+        : accessibilityValue
+    const actions = onAccessibilityAction ? accessibilityActions : undefined
+    const role = props.role ?? props.accessibilityRole
+    const adjustment = actions?.some(
+      (action: { name: string }) =>
+        action.name === 'increment' || action.name === 'decrement'
+    )
+    const controlRole = role === 'adjustable' && !adjustment ? 'button' : role
     const systemImageColor = useMaterialColor(symbolColor)
     const scheme = useThemeScheme()
     const theme = useTheme()
@@ -123,8 +154,18 @@ const SystemButton = styled(
           configuration={{
             title: props.title,
             buttonVariant,
-            controlSize: props.buttonVariant ? props.controlSize : undefined,
-            systemImageSize: props.buttonVariant ? props.systemImageSize : undefined,
+            controlSize: props.controlSize,
+            controlShape: props.controlShape,
+            compactHeight: props.compactHeight,
+            compactWidth: props.compactWidth,
+            typography: props.typography,
+            systemImageSize: props.systemImageSize,
+            foregroundColor: materialARGB(foregroundColor),
+            disabledForegroundColor: materialARGB(disabledForegroundColor),
+            highlightedTint: materialARGB(highlightedTint),
+            delayPressIn: props.delayPressIn,
+            delayPressOut: props.delayPressOut,
+            pressRetentionOffset: props.pressRetentionOffset,
             systemImage: props.systemImage ?? (leading || undefined),
             leadingSystemImage: props.filterChip ? props.leadingSystemImage : undefined,
             imagePlacement:
@@ -134,7 +175,12 @@ const SystemButton = styled(
             accessible: props.controlAccessible,
             focusable: props.controlFocusable,
             hint: props.controlHint,
-            role: props.role ?? props.accessibilityRole,
+            role: controlRole,
+            labelledBy: controlLabelledBy,
+            value: controlValue,
+            checked: controlChecked == null ? undefined : String(controlChecked),
+            busy: controlBusy,
+            actions,
             expanded: props.controlExpanded ?? (menu?.length ? menuOpen : undefined),
             selected: props.controlSelected,
             disabled: props.controlDisabled,
@@ -156,8 +202,7 @@ const SystemButton = styled(
               onMenuOpenChange?.(false)
             },
           })}
-          accessibilityActions={accessibilityActions}
-          onAccessibilityAction={onAccessibilityAction}
+          onControlAction={onAccessibilityAction}
           onActivate={props.onActivate}
           onLayout={props.onLayout}
           style={accessory ? { width: '100%', height: '100%' } : [dimensions, frame]}
@@ -216,19 +261,25 @@ const SystemButton = styled(
           (frame.height == null || frame.height === 'auto')
         }
         preferredWidthInLayout={(size ?? minimumSize).width}
-        controlRole={props.role ?? props.accessibilityRole}
-        controlActions={accessibilityActions}
+        controlRole={controlRole}
+        controlActions={actions}
         onControlAction={onAccessibilityAction}
-        controlValue={
-          min != null || max != null || now != null || text != null
-            ? {
-                min: min ?? accessibilityValue?.min,
-                max: max ?? accessibilityValue?.max,
-                now: now ?? accessibilityValue?.now,
-                text: text ?? accessibilityValue?.text,
-              }
-            : accessibilityValue
-        }
+        controlStatus={[
+          ...(controlChecked == null
+            ? []
+            : [
+                messages[
+                  controlChecked === 'mixed'
+                    ? 'checkbox.mixed'
+                    : controlChecked
+                      ? 'checkbox.checked'
+                      : 'checkbox.unchecked'
+                ],
+              ]),
+          ...(controlBusy ? [messages['skeleton.loading']] : []),
+        ]}
+        controlValue={controlValue}
+        highlightedTint={highlightedTint}
         controlTint={controlTint}
         foregroundColor={foregroundColor}
         systemImageColor={systemImageColor}
@@ -270,6 +321,14 @@ const SystemButton = styled(
       'materialAppearance',
       'materialColor',
       'labelColor',
+      'disabledLabelColor',
+      'highlightColor',
+      'controlChecked',
+      'controlBusy',
+      'controlLabelledBy',
+      'delayPressIn',
+      'delayPressOut',
+      'pressRetentionOffset',
       'symbolColor',
       'controlLabel',
       'controlAccessible',
@@ -309,6 +368,13 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
     tint,
     foregroundColor,
     disabledForegroundColor,
+    highlightedTint,
+    pressRetentionOffset,
+    accessibilityLabelledBy,
+    'aria-labelledby': by,
+    'aria-busy': busy,
+    'aria-checked': checked,
+    'aria-selected': ariaSelected,
     onPress,
     menu,
     menuTrigger,
@@ -357,10 +423,7 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
     accessibilityState,
     passThrough: rest.passThrough,
   })
-  const selected =
-    (isAndroid && props.filterChip ? rest['aria-selected'] : undefined) ??
-    accessibilityState?.selected ??
-    pressed === true
+  const selected = ariaSelected ?? accessibilityState?.selected ?? pressed === true
   // A selected UIKit glass button can request inverse title ink while the
   // transparent material still shows a light page. Supply a matched pair
   // when the caller has left both colors to the theme.
@@ -380,7 +443,16 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
     tint == null &&
     foregroundColor == null &&
     systemImageColor == null
-  delete rest.highlightedTint
+  const labelledBy = by ?? accessibilityLabelledBy
+  const retention =
+    typeof pressRetentionOffset === 'number'
+      ? {
+          top: pressRetentionOffset,
+          right: pressRetentionOffset,
+          bottom: pressRetentionOffset,
+          left: pressRetentionOffset,
+        }
+      : pressRetentionOffset
   delete rest.size
   delete rest.typographyRole
   delete rest.surface
@@ -409,7 +481,13 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
       symbolColor={systemImageColor}
       symbolEffect={symbolEffect}
       compactHeight={compactHeight}
-      compactWidth={compactWidth}
+      compactWidth={
+        compactWidth ??
+        (!title && (systemImage || leadingSystemImage) ? compactHeight : undefined)
+      }
+      pressRetentionOffset={retention}
+      highlightColor={highlightedTint}
+      disabledLabelColor={disabledForegroundColor}
       imagePlacement={imagePlacement}
       controlShape={shape ?? 'automatic'}
       materialAppearance={materialAppearance}
@@ -417,7 +495,7 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
       filled={filled}
       materialColor={selectedPalette ? 'background-press' : tint}
       labelColor={
-        !enabled && disabledForegroundColor != null
+        !isAndroid && !enabled && disabledForegroundColor != null
           ? disabledForegroundColor
           : selectedPalette || defaultChipInk
             ? 'color'
@@ -435,8 +513,17 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
           ? title
           : undefined)
       }
-      controlAccessible={props.accessible ?? Number(props.tabIndex) !== -1}
-      controlFocusable={Number(props.tabIndex) !== -1}
+      controlAccessible={
+        !props['aria-hidden'] && (props.accessible ?? Number(props.tabIndex) !== -1)
+      }
+      controlFocusable={!props['aria-hidden'] && Number(props.tabIndex) !== -1}
+      controlChecked={checked ?? accessibilityState?.checked}
+      controlBusy={busy ?? accessibilityState?.busy}
+      controlLabelledBy={
+        typeof labelledBy === 'string'
+          ? labelledBy.split(/\s+/).filter(Boolean)
+          : labelledBy
+      }
       controlID={testID}
       controlHint={accessibilityHint}
       controlSelected={selected}

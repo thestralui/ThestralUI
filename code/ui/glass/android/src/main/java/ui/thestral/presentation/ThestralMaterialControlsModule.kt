@@ -179,7 +179,16 @@ class ThestralMaterialControlsModule : Module() {
       Prop("dark") { view: MaterialBackdropView, dark: Boolean -> view.setAppearance(dark) }
       GroupView<MaterialBackdropView> {}
     }
+    Constant("tintedBlur") { true }
+    View(MaterialBlurView::class) {
+      Prop("overlayColor") { view: MaterialBlurView, color: Int? -> view.overlayColor = color }
+      GroupView<MaterialBlurView> {}
+    }
     View(MaterialSurfaceView::class) {
+      Prop("tintColor") { view: MaterialSurfaceView, color: Int? -> view.tintColor = color }
+      Prop("surfaceColor") { view: MaterialSurfaceView, color: Int? -> view.surfaceColor = color }
+      Prop("materialCorners") { view: MaterialSurfaceView, values: List<Double>? -> view.materialCorners = values }
+      Prop("reduced") { view: MaterialSurfaceView, value: Boolean -> view.reduced = value }
       Prop("dark") { view: MaterialSurfaceView, dark: Boolean -> view.dark = dark }
       Prop("elevated") { view: MaterialSurfaceView, value: Boolean -> view.elevated = value }
       OnViewDidUpdateProps { view: MaterialSurfaceView -> view.updateSurface() }
@@ -203,7 +212,7 @@ class ThestralMaterialControlsModule : Module() {
       OnViewDidUpdateProps { view: MaterialSelectableTextView -> view.update() }
     }
     View(MaterialActionView::class) {
-      Events("onActivate", "onIntrinsicSize", "onMenuAction", "onMenuDisplay", "onMenuDismiss", "onMenuDeferred")
+      Events("onActivate", "onControlAction", "onIntrinsicSize", "onMenuAction", "onMenuDisplay", "onMenuDismiss", "onMenuDeferred")
       Prop("configuration") { view: MaterialActionView, config: MaterialActionConfig -> view.configure(config) }
       Prop("menuItems") { view: MaterialActionView, items: String? -> view.menu.items = items }
     }

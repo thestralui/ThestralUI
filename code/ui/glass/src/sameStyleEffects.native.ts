@@ -1,5 +1,7 @@
 import { getNativeCapabilities } from '@thestralui/constants'
-import type { ComponentType } from 'react'
+import { createElement, type ComponentType } from 'react'
+import { StyleSheet } from 'react-native'
+import { optionalNativeView } from './optionalNativeView'
 
 type Effects = {
   BlurView?: ComponentType<any>
@@ -10,9 +12,38 @@ let effects: Effects | undefined
 
 export function loadStyleEffects(): Effects {
   if (effects) return effects
-  if (!getNativeCapabilities().modules.ExpoBlur) return (effects = {})
+  const { platform, modules } = getNativeCapabilities()
+  if (!modules.ExpoBlur) return (effects = {})
   try {
-    return (effects = require('expo-blur'))
+    const expo: Effects = require('expo-blur')
+    const Blur = expo.BlurView
+    const Frame = optionalNativeView(
+      platform === 'android' && modules.ThestralMaterialControls?.tintedBlur,
+      'ThestralMaterialControls',
+      'MaterialBlurView'
+    )
+    if (!Frame || !Blur) return (effects = expo)
+    // Expo samples the sibling target. The native frame paints its tint immediately
+    // after the effect, before any interactive React children, including on reuse.
+    return (effects = {
+      BlurTargetView: expo.BlurTargetView,
+      BlurView({ intensity, blurMethod, blurTarget, tint, children, ...props }) {
+        return createElement(
+          Frame,
+          props,
+          createElement(Blur, {
+            intensity,
+            blurMethod,
+            blurTarget,
+            tint,
+            pointerEvents: 'none',
+            collapsable: false,
+            style: StyleSheet.absoluteFill,
+          }),
+          children
+        )
+      },
+    })
   } catch {
     return (effects = {})
   }

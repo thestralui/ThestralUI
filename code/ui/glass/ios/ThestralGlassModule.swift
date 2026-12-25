@@ -20,6 +20,7 @@ public final class ThestralGlassModule: Module {
       Prop("text") { (view, text: String?) in view.text = text ?? "" }
     }
     View(SystemMaterialView.self) {
+      Prop("materialCorners") { (view, values: [Double]?) in view.materialCorners = values ?? [] }
       Prop("glassEffectStyle") { (view, style: String?) in
         view.material.effect = UIBlurEffect(style: style == "clear" ? .systemUltraThinMaterial : .systemMaterial)
       }
@@ -71,7 +72,15 @@ public final class ThestralGlassModule: Module {
       Prop("controlRole") { (view, role: String?) in view.button.setControlRole(role) }
       Prop("controlSize") { (view, size: String?) in view.controlSize = size }
       Prop("buttonVariant") { (view, variant: String?) in view.buttonVariant = variant }
-      Prop("compactHeight") { (view, height: CGFloat?) in view.compact = (height ?? .zero) > .zero }
+      Prop("compactHeight") { (view, height: CGFloat?) in view.compactHeight = height }
+      Prop("compactWidth") { (view, width: CGFloat?) in view.compactWidth = width }
+      Prop("highlightedTint") { (view, color: UIColor?) in view.highlightedTint = color }
+      Prop("delayPressIn") { (view, delay: Double?) in view.button.delayPressIn = delay ?? 0 }
+      Prop("delayPressOut") { (view, delay: Double?) in view.button.delayPressOut = delay ?? 0 }
+      Prop("pressRetentionOffset") { (view, offsets: [String: Double]?) in view.button.retention = offsets }
+      Prop("controlAccessible") { (view, enabled: Bool?) in view.button.isAccessibilityElement = enabled ?? true }
+      Prop("controlFocusable") { (view, enabled: Bool?) in view.button.controlFocusable = enabled ?? true }
+      Prop("controlStatus") { (view, words: [String]?) in view.button.controlStatus = words ?? [] }
       Prop("systemImageSize") { (view, size: CGFloat?) in view.symbolSize = size }
       Prop("imagePlacement") { (view, placement: String?) in view.placement = placement }
       Prop("filterChip") { (view, chip: Bool) in view.filterChip = chip }
@@ -209,6 +218,9 @@ final class SystemMaterialGroupView: ExpoView {}
 // Keep the blur behind React content regardless of the order Fabric mounts children.
 final class SystemMaterialView: ExpoView {
   let material = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
+  var materialCorners: [Double] = [] {
+    didSet { if oldValue != materialCorners { setNeedsLayout() } }
+  }
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
@@ -219,6 +231,7 @@ final class SystemMaterialView: ExpoView {
   override func layoutSubviews() {
     super.layoutSubviews()
     material.frame = bounds
+    material.applyMaterialCorners(materialCorners)
     sendSubviewToBack(material)
   }
 }
@@ -264,7 +277,9 @@ final class GlassButtonView: ExpoView {
   var controlSize: String?
   var buttonVariant: String?
   var usesIntrinsicHeight = false
-  var compact = false
+  var compactHeight: CGFloat?
+  var compactWidth: CGFloat?
+  var highlightedTint: UIColor?
   var placement: String?
   var prominent = false
   var filled = false
@@ -319,16 +334,20 @@ final class GlassButtonView: ExpoView {
     case "sm": config.buttonSize = .small
     case "md": config.buttonSize = .medium
     case "lg", "xl": config.buttonSize = .large
-    default: if compact { config.buttonSize = .small }
+    default: if (compactHeight ?? .zero) > .zero { config.buttonSize = .small }
     }
     let titleFont = typography?.buttonFont(for: controlTypographyTraits(category: typographyCategory)) ?? .preferredFont(forTextStyle: .body, compatibleWith: traitCollection)
     config.setGlassTitle(title, leadingSymbol: symbol == nil ? nil : leadingSymbol, dotted: dottedTitle, font: titleFont)
     config.image = (symbol ?? leadingSymbol).flatMap { UIImage(systemName: $0) }
-    if buttonVariant != nil, symbol != nil, config.image == nil {
+    if (symbol ?? leadingSymbol) != nil, config.image == nil {
       #if DEBUG
       NSLog("[ThestralUI] Button has no matching system symbol. Using its title or accessible label.")
       #endif
-      if !config.hasGlassTitle { config.title = button.accessibilityLabel }
+      if !config.hasGlassTitle {
+        let label = button.accessibilityLabel?.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let label, !label.isEmpty { config.title = label }
+        else { config.image = UIImage(systemName: "questionmark.circle") }
+      }
     }
     config.imagePlacement = placement == "trailing" ? .trailing : placement == "top" ? .top : .leading
     if config.image != nil && config.hasGlassTitle { config.imagePadding = PlatformLayout.buttonImageGap }
@@ -349,7 +368,8 @@ final class GlassButtonView: ExpoView {
     }
     #endif
     button.applySymbolChange(imageViewEffect, image: config.image) {
-      button.setGlassConfiguration(config)
+      let regular = !filled && !prominent && !filterChip && (buttonVariant == nil || buttonVariant == "glass")
+      button.setGlassConfiguration(config, highlight: highlightedTint, contrastOnPress: regular)
     }
     button.showsMenuAsPrimaryAction = !menu.items.isEmpty && menuTrigger != "longPress"
     if menuChanged {
@@ -374,16 +394,14 @@ final class GlassButtonView: ExpoView {
   override func layoutSubviews() {
     super.layoutSubviews()
     let natural = button.sizeThatFits(CGSize(width: bounds.width, height: .greatestFiniteMagnitude))
-    let height = compact || filterChip || usesIntrinsicHeight ? min(bounds.height, natural.height) : bounds.height
-    let width = shape == "circle" ? min(bounds.width, height) : bounds.width
-    button.expandsHitTarget = height < bounds.height || width < bounds.width
-    if usesIntrinsicHeight {
-      button.frame = centeredControlFrame(CGSize(width: width, height: height),
-                                         intrinsicWidth: button.intrinsicContentSize.width)
-    } else {
-      button.frame = CGRect(x: bounds.midX - width / 2, y: bounds.midY - height / 2, width: width,
-                            height: shape == "circle" ? width : height)
-    }
+    let face = button.faceSize(in: bounds.size, natural: natural,
+      compactWidth: compactWidth, compactHeight: compactHeight,
+      intrinsicHeight: filterChip || usesIntrinsicHeight, circle: shape == "circle")
+    button.expandsHitTarget = face.height < bounds.height || face.width < bounds.width
+    button.frame = usesIntrinsicHeight
+      ? centeredControlFrame(face, intrinsicWidth: button.intrinsicContentSize.width)
+      : CGRect(x: bounds.midX - face.width / 2, y: bounds.midY - face.height / 2,
+               width: face.width, height: face.height)
     let size = button.glassContentSize(availableWidth: bounds.width, circle: shape == "circle",
                                       preferredWidthInLayout: preferredWidthInLayout)
     if size != lastSize && window != nil {

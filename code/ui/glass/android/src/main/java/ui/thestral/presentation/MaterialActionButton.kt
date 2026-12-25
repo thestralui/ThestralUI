@@ -17,6 +17,50 @@ internal class MaterialActionButton(
   style: Int = M.attr.materialButtonStyle
 ) : MaterialButton(theme, null, style) {
   var roleClassName: String? = null
+  var delayPressIn = 0L
+  var delayPressOut = 0L
+  private var pending: Runnable? = null
+  private var showPress = false
+
+  // The framework needs its real pressed flag to deliver clicks and long presses.
+  // Delay only the drawable state, including the pressed fill and ripple.
+  override fun setPressed(pressed: Boolean) {
+    pending?.let { removeCallbacks(it) }
+    pending = null
+    val delay = if (pressed) delayPressIn else delayPressOut
+    if (delay <= 0 || !isAttachedToWindow) showPress = pressed
+    else if (showPress != pressed) {
+      val work = Runnable {
+        pending = null
+        showPress = pressed && isEnabled
+        refreshDrawableState()
+      }
+      pending = work
+      postDelayed(work, delay)
+    }
+    super.setPressed(pressed)
+  }
+
+  override fun onCreateDrawableState(extraSpace: Int): IntArray {
+    val delayed = delayPressIn > 0 || delayPressOut > 0
+    if (!delayed) return super.onCreateDrawableState(extraSpace)
+    val state = super.onCreateDrawableState(extraSpace + 1)
+    val index = state.indexOf(android.R.attr.state_pressed)
+    if (showPress && isEnabled && index == -1) mergeDrawableStates(state, intArrayOf(android.R.attr.state_pressed))
+    else if ((!showPress || !isEnabled) && index >= 0) {
+      state.copyInto(state, index, index + 1)
+      state[state.lastIndex] = 0
+    }
+    return state
+  }
+
+  override fun onDetachedFromWindow() {
+    super.onDetachedFromWindow()
+    pending?.let { removeCallbacks(it) }
+    pending = null
+    showPress = false
+    refreshDrawableState()
+  }
 
   override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
     super.onInitializeAccessibilityNodeInfo(info)
@@ -69,6 +113,7 @@ internal fun materialActionButton(
         setTextColor(colors)
       }
     }
+    config.typography?.applyTo(this)
     val density = resources.displayMetrics.density
     val target = when (config.controlSize) {
       "lg" -> PlatformLayout.largeButtonTarget
@@ -79,8 +124,53 @@ internal fun materialActionButton(
       minimumHeight = maxOf(minimumHeight, (target * density).roundToInt())
       if (iconOnly) minimumWidth = minimumHeight
     }
+    if ((config.compactHeight ?: 0.0) > 0 || config.controlShape == "circle") {
+      insetTop = PlatformLayout.zero
+      insetBottom = PlatformLayout.zero
+      setPaddingRelative(if (iconOnly) PlatformLayout.zero else paddingStart, PlatformLayout.zero,
+        if (iconOnly) PlatformLayout.zero else paddingEnd, PlatformLayout.zero)
+    }
     config.systemImageSize?.takeIf { it > 0 && it.isFinite() }?.let {
       iconSize = (it * density).roundToInt()
+    }
+  }
+}
+
+/** Keep the style's original state lists, including a variant's disabled palette. */
+internal class MaterialActionAppearance(private val button: MaterialButton) {
+  private val text = button.textColors
+  private val icon = button.iconTint
+  private val background = button.backgroundTintList
+  private val shape = button.shapeAppearanceModel
+
+  fun apply(config: MaterialActionConfig) {
+    val ink = config.foregroundColor
+    val disabledInk = config.disabledForegroundColor
+    fun colors(original: ColorStateList?): ColorStateList? {
+      if (ink == null && disabledInk == null) return original
+      val stock = original ?: text
+      val disabled = intArrayOf(-android.R.attr.state_enabled)
+      return ColorStateList(arrayOf(disabled, intArrayOf()), intArrayOf(
+        disabledInk ?: stock.getColorForState(disabled, stock.defaultColor), ink ?: stock.defaultColor))
+    }
+    button.setTextColor(requireNotNull(colors(text)))
+    button.iconTint = colors(icon)
+    val pressed = config.highlightedTint
+    button.backgroundTintList = if (pressed == null) background else {
+      val disabled = intArrayOf(-android.R.attr.state_enabled)
+      val base = background?.defaultColor ?: android.graphics.Color.TRANSPARENT
+      ColorStateList(arrayOf(disabled, intArrayOf(android.R.attr.state_pressed), intArrayOf()),
+        intArrayOf(background?.getColorForState(disabled, base) ?: base, pressed, base))
+    }
+    button.shapeAppearanceModel = when (config.controlShape) {
+      "capsule", "circle" -> shape.withCornerSize(com.google.android.material.shape.RelativeCornerSize(0.5f))
+      "roundedRectangle" -> {
+        val token = TypedValue()
+        if (button.context.theme.resolveAttribute(M.attr.shapeAppearanceSmallComponent, token, true) && token.resourceId != 0)
+          com.google.android.material.shape.ShapeAppearanceModel.builder(button.context, token.resourceId, 0).build()
+        else shape
+      }
+      else -> shape
     }
   }
 }
