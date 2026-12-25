@@ -1270,6 +1270,18 @@ export const getSplitStyles: StyleSplitter = (
       ) {
         styleState.fontFamily = baseValue
       }
+      // Font-aware variants run before the call-site style pass. Resolve
+      // their metrics against the authored family from the outset.
+      if (
+        process.env.THESTRALUI_TARGET === 'native' &&
+        isText &&
+        baseVariantProps &&
+        Object.hasOwn(baseVariantProps, key) &&
+        typeof processedProps.fontFamily === 'string'
+      ) {
+        const family = processedProps.fontFamily.replace(/^\$/, '')
+        if (Object.hasOwn(conf.fontsParsed, family)) styleState.fontFamily = family
+      }
       const piece = styleStaticConfig.baseStylePieces?.[key]
       if (piece && canGenerateCSS && styleState.flatShouldDoClasses) {
         if (!appliedBaseStylePieces?.has(piece)) {
@@ -1468,6 +1480,21 @@ export const getSplitStyles: StyleSplitter = (
   let nativeSystemFont = false
   // native: swap out the right family based on weight/style
   if (process.env.THESTRALUI_TARGET === 'native') {
+    if (
+      isText &&
+      (processedProps['aria-valuemin'] != null ||
+        processedProps['aria-valuemax'] != null ||
+        processedProps['aria-valuenow'] != null ||
+        processedProps['aria-valuetext'] != null)
+    ) {
+      const value = { ...viewProps.accessibilityValue }
+      for (const key of ['min', 'max', 'now', 'text']) {
+        const attribute = 'aria-value' + key
+        if (processedProps[attribute] != null) value[key] = processedProps[attribute]
+        delete viewProps[attribute]
+      }
+      viewProps.accessibilityValue = value
+    }
     // Resolve visibility once, after precedence. Lowering hidden earlier
     // loses the original opacity and pointer policy on a visible override.
     const visibility = styleState.style?.visibility
@@ -1543,7 +1570,9 @@ export const getSplitStyles: StyleSplitter = (
       const faceInfo = (font ?? getFont(style.fontFamily as string))?.face
       const weight = style.fontWeight as FontWeightValues
       const faceStyle = (style.fontStyle || 'normal') as 'normal' | 'italic'
-      const overrideFace = getVariableValue(faceInfo?.[weight]?.[faceStyle])
+      const faceWeight =
+        weight === 'bold' ? '700' : !weight || weight === 'normal' ? '400' : weight
+      const overrideFace = getVariableValue(faceInfo?.[faceWeight]?.[faceStyle])
       if (
         styleProps.isStatic &&
         font &&

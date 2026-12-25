@@ -97,3 +97,44 @@ test('text direction reaches the native writing direction', async () => {
   )
   expect(flat().writingDirection).toBe('rtl')
 })
+test('native range descriptions merge with accessibilityValue', async () => {
+  await mount(
+    <Text
+      testID="target"
+      aria-valuemin={0}
+      aria-valuemax={20}
+      aria-valuenow={3}
+      aria-valuetext="Three"
+    >
+      Read
+    </Text>
+  )
+  expect(host().props.accessibilityValue).toEqual({
+    min: 0,
+    max: 20,
+    now: 3,
+    text: 'Three',
+  })
+})
+test('semantic bold and implicit normal select registered native faces', async () => {
+  await mount(
+    <>
+      <Text fontFamily="body" fontWeight="bold" testID="bold">
+        Bold
+      </Text>
+      <Text fontFamily="body" fontStyle="italic" testID="italic">
+        Italic
+      </Text>
+    </>
+  )
+  expect(flat('bold').fontFamily).toBe('AuditBodyBold')
+  expect(flat('italic').fontFamily).toBe('AuditBodyItalic')
+})
+test('the family override keeps the heading level scale', async () => {
+  await mount(
+    <H1 testID="target" fontFamily="other">
+      Title
+    </H1>
+  )
+  expect(flat().fontSize).toBe(50)
+})

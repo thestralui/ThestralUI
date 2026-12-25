@@ -13,6 +13,9 @@ const SizableTextFrame = styled(Text, {
 })
 
 export const SizableText = SizableTextFrame.resolve((props, env) => {
+  // Native size variants already use the authored family. Running the
+  // inherited size again would erase heading and responsive overrides.
+  if (process.env.THESTRALUI_TARGET === 'native') return {}
   if (props.fontFamily === 'inherit') {
     return { fontFamily: 'inherit' }
   }
