@@ -84,6 +84,7 @@ export const CardHeader = styled(YStack, {
 
 export const CardFooter = styled(CardHeader, {
   displayName: 'CardFooter',
+  flexWrap: 'wrap',
   wordBreak: 'web:break-word',
   zIndex: 5,
   flexDirection: 'row',

@@ -45,7 +45,14 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
     circular,
     value: null,
     tint: color,
-    style: { alignSelf: 'center', width: diameter, height: diameter },
+    style: {
+      alignSelf: 'center',
+      width: diameter,
+      height: diameter,
+      maxWidth: '100%',
+      maxHeight: '100%',
+      flexShrink: 1,
+    },
   }
   return (
     <YStack
@@ -59,6 +66,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
         <ActivityIndicator
           size={size}
           color={color ?? null}
+          style={{ maxWidth: '100%', maxHeight: '100%', flexShrink: 1 }}
           animating
           hidesWhenStopped={false}
         />

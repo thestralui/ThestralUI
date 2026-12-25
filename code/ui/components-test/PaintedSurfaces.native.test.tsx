@@ -90,3 +90,22 @@ test('the spinner slots its caller host around the indicator', async () => {
   const outer = root.findByType('custom-host' as never)
   expect(outer.findAllByType('ActivityIndicator' as never)).toHaveLength(1)
 })
+
+test('the card footer wraps actions when a row is too narrow', async () => {
+  const root = await mount(
+    <Card.Footer width={80} testID="footer">
+      <View width={60} />
+      <View width={60} />
+    </Card.Footer>
+  )
+  expect(flat(host(root, 'footer')).flexWrap).toBe('wrap')
+})
+
+test('large circular progress respects narrow native bounds', async () => {
+  capabilities.circularProgress = true
+  const root = await mount(<Spinner size="large" width={18} height={18} />)
+  const style = flat(
+    root.findByType((android ? 'MaterialProgressView' : 'SystemProgressView') as never)
+  )
+  expect(style).toMatchObject({ maxWidth: '100%', maxHeight: '100%' })
+})
