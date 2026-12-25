@@ -28,6 +28,9 @@ struct TooltipCalloutTests {
     trigger.updateTraitsIfNeeded()
     let below = TooltipCallout.show("Details about this station and departure times", from: trigger)!
     precondition(below.frame.minY > trigger.frame.maxY && below.frame.minX >= 8)
+    let largeEffect = below.subviews.first as! UIVisualEffectView
+    let largeLabel = largeEffect.contentView.subviews.first as! UILabel
+    precondition(largeLabel.font.pointSize > label.font.pointSize)
     precondition(below.bounds.height > above.bounds.height)
     precondition(below.layer.shadowPath!.contains(CGPoint(x: trigger.center.x - below.frame.minX, y: 2)))
     below.removeFromSuperview()
