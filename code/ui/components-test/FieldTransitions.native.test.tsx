@@ -478,3 +478,106 @@ test('submitting a field named __proto__ retains its value as an own property', 
   expect(Object.hasOwn(values, '__proto__')).toBe(true)
   expect(values.__proto__).toBe('ok')
 })
+
+test('a disabled item cannot replace the eligible editor name, value or filled flag', async () => {
+  await mount(
+    <Form onSubmit={submit}>
+      <Field>
+        <Field.Item>
+          <Editor id="a" name="city" value="Paris" />
+        </Field.Item>
+        <Field.Item disabled>
+          <Editor id="b" name="wrong" value="" />
+        </Field.Item>
+      </Field>
+    </Form>
+  )
+  expect(state('a')).toMatchObject({ value: 'Paris', name: 'city', filled: true })
+  await send()
+  expect(submit.mock.calls[0][0]).toEqual({ city: 'Paris' })
+})
+
+test('a nested Field starts a new item-disabled boundary', async () => {
+  await mount(
+    <Field>
+      <Field.Item disabled>
+        <Field invalid>
+          <Field.Error>Inner problem</Field.Error>
+          <Editor />
+        </Field>
+      </Field.Item>
+    </Field>
+  )
+  expect(JSON.stringify(tree!.toJSON())).toContain('Inner problem')
+})
+
+test('child disabled notifications disable only the owning item and its label', async () => {
+  await mount(
+    <Form onSubmit={submit}>
+      <Field name="choice">
+        <Field.Item>
+          <Field.Label testID="choice-label">Choice</Field.Label>
+          <Editor id="a" required value="" />
+        </Field.Item>
+        <Field.Item>
+          <Editor id="b" value="other" />
+        </Field.Item>
+      </Field>
+    </Form>
+  )
+  await act(async () => control('a').onDisabledChange(true))
+  expect(control('a').disabled).toBe(true)
+  expect(control('b').disabled).toBe(false)
+  expect(
+    tree!.root.find(
+      (node) => typeof node.type === 'string' && node.props.testID === 'choice-label'
+    ).props.accessibilityState.disabled
+  ).toBe(true)
+  await send()
+  expect(submit.mock.calls[0][0]).toEqual({ choice: 'other' })
+})
+
+test('disabled fields skip validators and drop pending results before re-enable', async () => {
+  let finish!: (error: string) => void
+  const validate = vi.fn(
+    () =>
+      new Promise<string>((resolve) => {
+        finish = resolve
+      })
+  )
+  const app = (disabled: boolean) => (
+    <Form>
+      <Field disabled={disabled} validate={validate}>
+        <Editor value="abc" />
+      </Field>
+    </Form>
+  )
+  await mount(app(false))
+  await send()
+  await mount(app(true))
+  await send()
+  expect(validate).toHaveBeenCalledOnce()
+  await act(async () => finish('stale'))
+  await mount(app(false))
+  expect(state().errors).toEqual([])
+})
+
+test('a pending validation cannot publish after replacing the rule', async () => {
+  let finish!: (error: string) => void
+  const validate = () =>
+    new Promise<string>((resolve) => {
+      finish = resolve
+    })
+  const app = (rule: typeof validate | (() => null)) => (
+    <Form>
+      <Field validate={rule}>
+        <Editor value="abc" />
+      </Field>
+    </Form>
+  )
+  await mount(app(validate))
+  await send()
+  await mount(app(() => null))
+  await act(async () => finish('stale'))
+  expect(state().errors).toEqual([])
+})
