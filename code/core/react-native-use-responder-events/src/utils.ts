@@ -20,12 +20,16 @@ export const getBoundingClientRect = (node: HTMLElement | null): void | DOMRect 
   }
 }
 
+function selectionDocument(domEvent: any): Document {
+  // selectionchange also bubbles from input and textarea elements.
+  return domEvent.target.ownerDocument ?? domEvent.target
+}
+
 function getEventPath(domEvent: any): Array<any> {
-  // The 'selectionchange' event always has the 'document' as the target.
   // Use the anchor node as the initial target to reconstruct a path.
   // (We actually only need the first "responder" node in practice.)
   if (domEvent.type === 'selectionchange') {
-    const target = domEvent.target.getSelection()?.anchorNode
+    const target = selectionDocument(domEvent).getSelection()?.anchorNode
     return composedPathFallback(target)
   }
   const path =
@@ -159,7 +163,7 @@ export function hasTargetTouches(target: any, touches: any): boolean {
  */
 export function hasValidSelection(domEvent: any): boolean {
   if (domEvent.type === 'selectionchange') {
-    return isSelectionValid(domEvent.target)
+    return isSelectionValid(selectionDocument(domEvent))
   }
   return domEvent.type === 'select'
 }

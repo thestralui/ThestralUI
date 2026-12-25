@@ -1,6 +1,9 @@
 import {
   Dimensions,
+  getResponderPaths,
+  hasValidSelection,
   isSelectionValid,
+  setResponderId,
   usePressEvents,
   useResponderEvents,
 } from '@thestralui/react-native-web'
@@ -30,6 +33,22 @@ test('selection and Dimensions tolerate a window shim without a document', () =>
     Dimensions.addEventListener('change', vi.fn()).remove()
   } finally {
     vi.unstubAllGlobals()
+  }
+})
+
+test('selection changes from text fields use the host document for paths and selection', () => {
+  const doc = frame().document
+  const selected = doc.createElement('span')
+  selected.textContent = 'Selected'
+  setResponderId(selected, 1)
+  doc.body.append(selected)
+  const range = doc.createRange()
+  range.selectNodeContents(selected.firstChild!)
+  doc.getSelection()!.addRange(range)
+  for (const target of [doc, doc.createElement('input'), doc.createElement('textarea')]) {
+    const event = { type: 'selectionchange', target }
+    expect(getResponderPaths(event).nodePath).toEqual([selected])
+    expect(hasValidSelection(event)).toBe(true)
   }
 })
 
