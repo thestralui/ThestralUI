@@ -2,7 +2,8 @@
 
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
-import { type Plugin, defineConfig } from 'vite'
+import type { Plugin } from 'vite'
+import { defineConfig } from 'vitest/config'
 
 export const requireResolve =
   'url' in import.meta ? createRequire(import.meta.url).resolve : require.resolve
