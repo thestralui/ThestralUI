@@ -691,14 +691,10 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
     if (naturalHeight != null && naturalHeight >= 0) recordContentHeight(naturalHeight)
   })
 
-  // Without a driver there will be no end event. Release once layout has
-  // reached the closed target, even when padding prevents a zero-sized box.
+  // A transition can be disabled while the panel is closing.
   useIsomorphicLayoutEffect(() => {
     if (open || !contentPresent || pinned) return
-    const host = outerRef.current as HTMLElement | null
-    if (!canAnimate || (isWeb && host && getComputedStyle(host).minHeight === '0px')) {
-      setContentPresent(false)
-    }
+    if (!canAnimate) setContentPresent(false)
   }, [open, contentPresent, pinned, canAnimate])
 
   const minHeight = pinnedHeight ?? (open ? contentHeight : 0)
@@ -708,12 +704,15 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
       ref={composedRef}
       position="relative"
       {...rest}
-      transition={fixed ? transition : undefined}
+      transition={fixed && contentPresent ? transition : undefined}
       height="auto"
       minHeight={minHeight}
       overflow="hidden"
       {...(!open &&
-        !contentPresent && { display: 'none', ...(isWeb && { hidden: true }) })}
+        !contentPresent &&
+        (isWeb
+          ? { visibility: 'hidden', padding: 0, borderWidth: 0, borderStyle: 'none' }
+          : { display: 'none' }))}
       {...(!open && { pointerEvents: 'none', 'aria-hidden': true })}
       onLayout={({ nativeEvent }) => {
         const outerHeight = nativeEvent.layout.height
@@ -733,11 +732,12 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
         }
       }}
       onTransition={(event) => {
-        // the close transition is an in-place minHeight update; drop the
-        // content only once it fully finished so the collapse stays animated
+        // Web drivers cancel the pinning update when the actual close starts.
+        // On native a canceled update may be the last callback we receive.
         if (
           event.phase === 'end' &&
           event.cause === 'update' &&
+          (event.finished || !isWeb) &&
           !prevOpenRef.current &&
           !pinned
         ) {

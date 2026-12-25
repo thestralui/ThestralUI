@@ -87,6 +87,9 @@ test('scoped HeightAnimator belongs to its own item and does not mount a nested 
   expect(page.queryByText('inner body')).toBeNull()
   page.rerender(scene(false))
   expect(page.getByTestId('panel')).not.toBeVisible()
+  const collapsed = getComputedStyle(page.getByTestId('panel'))
+  expect(collapsed.paddingTop).toBe('0px')
+  expect(collapsed.borderTopWidth).toBe('0px')
   expect(page.container.querySelector('[role="region"]')).toBeNull()
 })
 
