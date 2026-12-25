@@ -79,3 +79,56 @@ test('a drawn Sheet stays open when its owner declines a close request', async (
     await act(async () => tree?.unmount())
   }
 })
+
+import { createChangeEventDetails } from '@thestralui/core'
+test.each([
+  ['escape-key', false, 'escape-key'],
+  ['keyboard', false, 'keyboard'],
+  ['outside-press', false, 'outside-press'],
+  ['trigger-press', true, 'trigger-press'],
+  ['item-press', false, 'item-press'],
+  ['sheet-snap', false, 'outside-press'],
+  ['native-dismiss', false, 'outside-press'],
+  ['native-change', true, 'trigger-press'],
+] as const)(
+  'an adapted Select preserves %s and its cancellation',
+  async (cause, nextOpen, reason) => {
+    const onOpenChange = vi.fn((_open, details) => details.cancel())
+    const sheet = createRef<ReturnType<typeof useSheetOpenState>>()
+    function Target() {
+      const state = useSheetOpenState({})
+      useImperativeHandle(sheet, () => state, [state])
+      return null
+    }
+    let tree!: ReactTestRenderer
+    try {
+      await act(async () => {
+        tree = create(
+          <ThestralUIProvider config={config}>
+            <Select defaultOpen={!nextOpen} onOpenChange={onOpenChange}>
+              <Adapt when>
+                <Target />
+              </Adapt>
+            </Select>
+          </ThestralUIProvider>
+        )
+      })
+      const event = { type: cause }
+      const trigger = { id: 'sheet' }
+      const details = createChangeEventDetails(cause, event, trigger)
+      await act(async () => sheet.current!.setOpen(nextOpen, details))
+      expect(onOpenChange).toHaveBeenCalledWith(
+        nextOpen,
+        expect.objectContaining({
+          reason,
+          event: cause === reason ? event : details,
+          trigger,
+        })
+      )
+      expect(details.isCanceled).toBe(true)
+      expect(sheet.current!.open).toBe(!nextOpen)
+    } finally {
+      await act(async () => tree?.unmount())
+    }
+  }
+)

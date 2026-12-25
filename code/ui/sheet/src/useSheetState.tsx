@@ -1,5 +1,5 @@
 import React from 'react'
-import type { ThestralUIElement } from '@thestralui/core'
+import { createChangeEventDetails, type ThestralUIElement } from '@thestralui/core'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import type { SheetProps } from './types'
 import type { SheetOpenState } from './useSheetOpenState'
@@ -42,18 +42,18 @@ export function useSheetState(props: SheetProps, state: SheetOpenState) {
   )
   const position = state.open === false ? -1 : openingAtDismiss ? 0 : position_
 
-  const { open } = state
+  const { open, setOpen } = state
 
   const setPosition = React.useCallback(
     (next: number) => {
       // close on dismissOnSnapToBottom (and set position so it animates)
       if (props.dismissOnSnapToBottom && next === snapPoints.length - 1) {
-        state.setOpen(false)
+        setOpen(false, createChangeEventDetails('sheet-snap'))
       } else {
         setPositionImmediate(next)
       }
     },
-    [props.dismissOnSnapToBottom, snapPoints.length, setPositionImmediate, state.setOpen]
+    [props.dismissOnSnapToBottom, snapPoints.length, setPositionImmediate, setOpen]
   )
 
   if (process.env.NODE_ENV === 'development') {

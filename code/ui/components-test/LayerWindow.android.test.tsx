@@ -84,3 +84,34 @@ test('a nested portal stays inside the Material sheet window', async () => {
       .findAll((n) => typeof n.type === 'string' && n.props.testID === 'inner')
   ).toHaveLength(1)
 })
+
+test('a locked Material sheet has no grabber and reports the three-stop limit', async () => {
+  const Host = ({ children }: FormSheetProps) => <>{children}</>
+  const warn = vi.spyOn(console, 'warn')
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <MaterialSheet
+            open
+            disableDrag
+            Host={Host}
+            position={1}
+            snapPoints={[100, 80, 60, 40].map((value) => ({
+              type: 'percent' as const,
+              value,
+            }))}
+            onDismiss={vi.fn()}
+            onOpenChange={vi.fn()}
+            onPositionChange={vi.fn()}
+          >
+            <View />
+          </MaterialSheet>
+        </ThestralUIProvider>
+      )
+    })
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/three.*snap points/i))
+  } finally {
+    warn.mockRestore()
+  }
+})

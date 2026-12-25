@@ -131,8 +131,7 @@ function MountedPresentation({
   // UIKit acknowledges a cancelled pre-layout request through onRemoved,
   // which releases the retained body and returns focus to its trigger.
   const waitingForBody =
-    kind === 'dialog' &&
-    !onDismiss &&
+    ((kind === 'dialog' && !onDismiss) || (kind === 'sheet' && !!snapPoints)) &&
     children != null &&
     (!snapPoints || snapPoints[position]?.type === 'fit') &&
     fitHeight == null &&
@@ -280,7 +279,7 @@ function MountedPresentation({
           revision={revision}
           snapPoints={snapPoints ?? (kind === 'dialog' ? [{ type: 'fit' }] : undefined)}
           position={Math.max(0, position)}
-          fitHeight={fitHeight ?? measuredHeight ?? (kind === 'dialog' ? undefined : 0)}
+          fitHeight={fitHeight ?? measuredHeight ?? (kind === 'popover' ? 0 : undefined)}
           dismissible={dismissible}
           disableDrag={disableDrag}
           anchorID={anchorID}

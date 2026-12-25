@@ -191,6 +191,28 @@ test('a fitted sheet without a container does not wait for a layout callback', a
   expect(host.props.open).toBe(true)
 })
 
+test('UIKit fits direct content to its measured body without a Sheet.Container', async () => {
+  await act(async () => {
+    rendered.push(
+      TestRenderer.create(
+        <ThestralUIProvider config={config}>
+          <Sheet native defaultOpen snapPointsMode="fit">
+            <View height={155} />
+          </Sheet>
+        </ThestralUIProvider>
+      )
+    )
+  })
+  const host = rendered[0].root.findByType('PresentationContentView' as never)
+  const viewport = host.find(
+    (node) =>
+      typeof node.type === 'string' &&
+      typeof node.props.onContentSizeChange === 'function'
+  )
+  await act(async () => viewport.props.onContentSizeChange(300, 155))
+  expect(host.props).toMatchObject({ open: true, fitHeight: 155 })
+})
+
 test('a canceled fit presentation unmounts hidden content and measures the next mount', async () => {
   const element = (open: boolean) => (
     <ThestralUIProvider config={config} defaultTheme="light">

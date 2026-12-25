@@ -8440,7 +8440,7 @@ useSheetController = useSheetController: (scope?: string) => {
 useSheetOffscreenSize = useSheetOffscreenSize: (context: SheetContextValue) => number
 useSheetOpenState = useSheetOpenState: (props: SheetProps, strategy?: 'prop-wins' | 'most-recent-wins') => {
     open: boolean;
-    setOpen: import("@thestralui/use-controllable-state").ControllableStateSetter<boolean, import("@thestralui/web").ThestralUIChangeEventDetails>;
+    setOpen: import("@thestralui/use-controllable-state").ControllableStateSetter<boolean, ThestralUIChangeEventDetails>;
     isHidden: boolean | undefined;
     controller: SheetControllerContextValue | null;
     strategy: "most-recent-wins" | "prop-wins";
@@ -18804,7 +18804,7 @@ useSheetController = useSheetController: (scope?: string) => {
 useSheetOffscreenSize = useSheetOffscreenSize: (context: SheetContextValue) => number
 useSheetOpenState = useSheetOpenState: (props: SheetProps, strategy?: 'prop-wins' | 'most-recent-wins') => {
     open: boolean;
-    setOpen: import("@thestralui/use-controllable-state").ControllableStateSetter<boolean, import("@thestralui/web").ThestralUIChangeEventDetails>;
+    setOpen: import("@thestralui/use-controllable-state").ControllableStateSetter<boolean, ThestralUIChangeEventDetails>;
     isHidden: boolean | undefined;
     controller: SheetControllerContextValue | null;
     strategy: "most-recent-wins" | "prop-wins";

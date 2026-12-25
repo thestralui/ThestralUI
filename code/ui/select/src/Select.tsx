@@ -2,7 +2,7 @@ import { guardDrawnControl } from '@thestralui/core'
 import { Adapt, AdaptParent, useAdaptIsActive } from '@thestralui/adapt'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isIos, isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
-import type { GetProps } from '@thestralui/core'
+import type { GetProps, ThestralUIChangeEventDetails } from '@thestralui/core'
 import {
   createChangeEventDetails,
   shouldRenderNativePlatform,
@@ -415,13 +415,27 @@ export function SelectRoot<
   })
 
   const handleAdaptOpenChange = React.useCallback(
-    (nextOpen: boolean) => {
-      requestOpenChange(
-        nextOpen,
-        createChangeEventDetails(
-          nextOpen ? 'trigger-press' : 'outside-press'
-        ) as SelectOpenChangeDetails
-      )
+    (nextOpen: boolean, details?: ThestralUIChangeEventDetails) => {
+      switch (details?.reason) {
+        case 'escape-key':
+        case 'keyboard':
+        case 'outside-press':
+        case 'trigger-press':
+        case 'item-press':
+          requestOpenChange(nextOpen, details as SelectOpenChangeDetails)
+          break
+        default: {
+          // Keep Select's closed reason union. A sheet snap or system dismissal
+          // is the source event, so callers can inspect its exact cause.
+          const change = createChangeEventDetails(
+            nextOpen ? 'trigger-press' : 'outside-press',
+            details,
+            details?.trigger
+          )
+          requestOpenChange(nextOpen, change)
+          if (change.isCanceled) details?.cancel()
+        }
+      }
     },
     [requestOpenChange]
   )

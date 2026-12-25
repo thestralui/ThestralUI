@@ -220,7 +220,7 @@ export const SheetOverlay = createStyledHOC(
                 )
                 adapted?.onPointerDownOutside?.(details)
                 adapted?.onInteractOutside?.(details)
-                if (!details.isCanceled) context.setOpen(false)
+                if (!details.isCanceled) context.setOpen(false, details)
               }
             : undefined
         )}

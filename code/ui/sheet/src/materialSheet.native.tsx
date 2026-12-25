@@ -194,6 +194,13 @@ export function MaterialSheet({
   const mixedFit =
     snapPoints.length > 1 && snapPoints.some((point) => point.type === 'fit')
   const [naturalHeight, setNaturalHeight] = useState<number>()
+  const exceedsLimit = snapPoints.length > 3
+  useLayoutEffect(() => {
+    if (process.env.NODE_ENV !== 'production' && exceedsLimit)
+      console.warn(
+        '[ThestralUI] Android supports three native snap points at a time. The sheet keeps both endpoints and the selected middle stop.'
+      )
+  }, [exceedsLimit])
   const detents = useMemo(() => {
     if (snapPoints.length === 1 && snapPoints[0].type === 'fit')
       return 'fitToContents' as const

@@ -8473,14 +8473,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "536add3b4e93d3a613f0ccd161764562c1772d844e7bce7ebbfdd55ee7dc28c8",
-      "path": "code/ui/sheet/src/useSheetState.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "state.setOpen(false) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "72ef539d843113795b7db5c7fec6371269f719860b37c6828a0df61d300827ce",
       "path": "code/ui/sheet/src/useSheetState.tsx",
       "rule": "react-hooks(exhaustive-deps)",

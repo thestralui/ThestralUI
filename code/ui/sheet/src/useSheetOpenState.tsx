@@ -1,5 +1,6 @@
 import { useAdaptContext, useAdaptTarget, useAdaptTargetScope } from '@thestralui/adapt'
 import React from 'react'
+import type { ThestralUIChangeEventDetails } from '@thestralui/core'
 import { useControllableState } from '@thestralui/use-controllable-state'
 
 import type { SheetProps } from './types'
@@ -53,13 +54,16 @@ export const useSheetOpenState = (
   }, [adapt, adaptContext, isHidden, shouldUseAdapt, skipNextAnimation])
 
   const controller = adaptController ?? legacyController
-  const controllerOnOpenChange =
-    (shouldUseAdapt && adaptContext.active ? adaptContext.onOpenChange : undefined) ??
-    legacyController?.onOpenChange
-
-  const onOpenChangeInternal = (val: boolean) => {
-    controllerOnOpenChange?.(val)
-    props.onOpenChange?.(val)
+  const onOpenChangeInternal = (val: boolean, details?: ThestralUIChangeEventDetails) => {
+    if (shouldUseAdapt && adaptContext.active && adaptContext.onOpenChange) {
+      // Select consumes the cause of an adapted dismissal. Ordinary Adapt
+      // consumers continue to receive the public boolean callback.
+      const notify: (open: boolean, details?: ThestralUIChangeEventDetails) => void =
+        adaptContext.onOpenChange
+      if (details) notify(val, details)
+      else notify(val)
+    } else legacyController?.onOpenChange?.(val)
+    if (!details?.isCanceled) props.onOpenChange?.(val)
   }
 
   const propVal = props.preferAdaptParentOpenState
