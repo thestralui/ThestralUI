@@ -40,3 +40,7 @@ test('raw platform colors keep their identity and distinct cache keys', () => {
     expect(apply({ color }).color.val).toBe(color)
   }
 })
+test('a dropped key cannot shadow a configured token or create a cycle', () => {
+  expect(apply({ width: '8', '8': 999 }).width.val).toBe(80)
+  expect(apply({ color: 'unknown', unknown: 'color' }).color.val).toBe('unknown')
+})

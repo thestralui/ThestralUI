@@ -199,7 +199,10 @@ const warnOnUnknownThemeBucket = (name: string, conf: ThestralUIInternalConfig) 
 // web and native stay identical regardless of the active theme. buckets can
 // only co-occur when their names form a prefix chain (blue, blue_surface1),
 // plus at most one scheme bucket, so those are exactly the maps checked.
-const getCycleDroppedKeys = (props: InlineValues): Set<string> | null => {
+const getCycleDroppedKeys = (
+  props: InlineValues,
+  allowed?: Set<string>
+): Set<string> | null => {
   const values = props.values as Record<string, VariableValIn> | undefined
   const themes = props.themes as
     | Record<string, Record<string, VariableValIn> | undefined>
@@ -211,6 +214,7 @@ const getCycleDroppedKeys = (props: InlineValues): Set<string> | null => {
 
   const check = (map: Record<string, VariableValIn>) => {
     for (const key in map) {
+      if (allowed && !allowed.has(key)) continue
       const path: string[] = []
       const pathSet = new Set<string>()
       let current = key
@@ -227,7 +231,7 @@ const getCycleDroppedKeys = (props: InlineValues): Set<string> | null => {
         const value = map[current]
         if (typeof value !== 'string') break
         const next = value
-        if (!(next in map)) break
+        if (!(next in map) || (allowed && !allowed.has(next))) break
         current = next
       }
     }
@@ -752,8 +756,8 @@ export function getMergedInlineTheme(
   }
   const effective = { ...base, ...(activeScheme === 'dark' ? dark : light) }
   const opposite = { ...base, ...(activeScheme === 'dark' ? light : dark) }
-  const dropped = getCycleDroppedKeys(inline)
   const keySet = getThemeKeySet(conf)
+  const dropped = getCycleDroppedKeys(inline, keySet)
 
   // resolve one key within an effective map to a raw value (fixed-point over
   // sibling refs, then parent theme, then tokens); undefined = drop
@@ -762,7 +766,7 @@ export function getMergedInlineTheme(
     let value: VariableValIn | undefined = map[key]
     while (typeof value === 'string') {
       const name = value
-      if (name in map && !dropped?.has(name)) {
+      if (keySet.has(name) && Object.hasOwn(map, name) && !dropped?.has(name)) {
         key = name
         value = map[name]
         continue
