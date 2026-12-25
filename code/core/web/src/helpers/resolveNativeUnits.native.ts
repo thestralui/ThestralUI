@@ -175,6 +175,7 @@ function evaluateCalc(expr: string, ctx: UnitContext): number {
   }
 
   function parsePrimary(): number {
+    if (peek()?.toLowerCase() === 'calc' && tokens[pos + 1] === '(') consume()
     if (peek() === '(') {
       consume()
       const val = parseExpression()

@@ -56,3 +56,8 @@ test('calc percentages resolve against the corresponding measured dimension', ()
   expect(resolveNativeUnits('height', 'calc(100% - 8px)', state(240, 160))).toBe(152)
   expect(resolveNativeUnits('width', '50%', state(240, 160))).toBe('50%')
 })
+test('nested calc operands retain grouping and precedence', () => {
+  expect(
+    resolveNativeUnits('width', 'calc(2 * calc(40px + 8px) + 3px)', state(240, 160))
+  ).toBe(99)
+})
