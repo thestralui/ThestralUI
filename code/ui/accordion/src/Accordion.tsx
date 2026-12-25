@@ -141,7 +141,10 @@ const AccordionImplSingle = createRefComponent<
   const [value, setValue] = useControllableState({
     prop: valueProp,
     defaultProp: defaultValue || '',
-    onChange: onValueChange,
+    onChange(next) {
+      onValueChange?.(next)
+      control?.(next ? [next] : [])
+    },
   })
 
   return (
@@ -150,7 +153,7 @@ const AccordionImplSingle = createRefComponent<
       value={value ? [value] : []}
       onItemOpen={setValue}
       onItemClose={React.useCallback(
-        () => collapsible && setValue(''),
+        (item) => collapsible && setValue((current) => (current === item ? '' : current)),
         [setValue, collapsible]
       )}
     >
@@ -190,13 +193,17 @@ const AccordionImplMultiple = createRefComponent<
     value: valueProp,
     defaultValue,
     onValueChange,
+    control,
     ...accordionMultipleProps
   } = props
 
   const [value, setValue] = useControllableState({
     prop: valueProp,
     defaultProp: defaultValue || [],
-    onChange: onValueChange,
+    onChange(next) {
+      onValueChange?.(next)
+      control?.(next)
+    },
   })
 
   const handleItemOpen = React.useCallback(
@@ -721,7 +728,9 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
           ? { visibility: 'hidden', padding: 0, borderWidth: 0, borderStyle: 'none' }
           : { display: 'none' }))}
       {...(!open && { pointerEvents: 'none', 'aria-hidden': true })}
-      onLayout={({ nativeEvent }) => {
+      onLayout={(event) => {
+        props.onLayout?.(event)
+        const { nativeEvent } = event
         const outerHeight = nativeEvent.layout.height
         lastOuterHeightRef.current = outerHeight
         if (!open && contentPresent && outerHeight < 1) {
@@ -739,6 +748,7 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
         }
       }}
       onTransition={(event) => {
+        props.onTransition?.(event)
         if (event.cause !== 'update' || prevOpenRef.current || pinned) return
         closeRunning.current = event.phase === 'start'
         if (event.phase === 'end') {
