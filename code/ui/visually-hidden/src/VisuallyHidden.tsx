@@ -45,7 +45,14 @@ const VisuallyHiddenFrame = styled(Text, {
 
   variants: {
     preserveDimensions: {
+      false: {
+        position: 'absolute',
+        width: 1,
+        height: 1,
+        margin: -1,
+      },
       true: {
+        margin: 0,
         position: 'relative',
         width: 'auto',
         height: 'auto',
