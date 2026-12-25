@@ -2,6 +2,7 @@ import type { ColorTokens, ThemeTokens } from '@thestralui/core'
 import {
   createStyledHOC,
   getTokens,
+  useDidFinishSSR,
   useReducedMotion,
   useTheme,
   variableToString,
@@ -16,8 +17,7 @@ type SpinnerExtraProps = {
   color?: (ColorTokens | ThemeTokens | (string & {})) | null
 }
 
-export type SpinnerProps = Omit<YStackProps, 'children' | keyof SpinnerExtraProps> &
-  SpinnerExtraProps
+export type SpinnerProps = Omit<YStackProps, keyof SpinnerExtraProps> & SpinnerExtraProps
 
 /**
  * The same two circles react-native-web draws, at the same sizes and the same
@@ -41,17 +41,19 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
     color = variableToString(token)
   }
 
-  const svg = React.useRef<SVGSVGElement>(null)
-
+  const hydrated = useDidFinishSSR()
   const reducedMotion = useReducedMotion()
-  React.useEffect(() => {
-    if (reducedMotion) return
-    const animation = svg.current?.animate?.(
-      [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
-      { duration: 750, iterations: Number.POSITIVE_INFINITY, easing: 'linear' }
-    )
-    return () => animation?.cancel()
-  }, [reducedMotion])
+  const svg = React.useCallback(
+    (node: SVGSVGElement | null) => {
+      if (!node || !hydrated || reducedMotion) return
+      const animation = node.animate?.(
+        [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
+        { duration: 750, iterations: Number.POSITIVE_INFINITY, easing: 'linear' }
+      )
+      return () => animation?.cancel()
+    },
+    [hydrated, reducedMotion]
+  )
 
   const { diameter: px } = spinnerSize(size)
 
@@ -84,6 +86,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
           strokeDashoffset={60}
         />
       </svg>
+      {props.children}
     </YStack>
   )
 })

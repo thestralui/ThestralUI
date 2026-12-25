@@ -15,8 +15,7 @@ type SpinnerExtraProps = {
   color?: (ColorTokens | ThemeTokens | (string & {})) | null
 }
 
-export type SpinnerProps = Omit<YStackProps, 'children' | keyof SpinnerExtraProps> &
-  SpinnerExtraProps
+export type SpinnerProps = Omit<YStackProps, keyof SpinnerExtraProps> & SpinnerExtraProps
 
 export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   const { size, color: colorProp, ...stackProps } = props
@@ -30,6 +29,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   return (
     <YStack ref={ref} role="progressbar" {...stackProps}>
       <ActivityIndicator size={size} color={color} animating hidesWhenStopped={false} />
+      {props.children}
     </YStack>
   )
 })
