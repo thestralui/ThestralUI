@@ -965,6 +965,8 @@ export function createBaseMenu() {
         scope = MENU_CONTEXT,
         // filter out native-only props that shouldn't reach the DOM
         // @ts-ignore
+        destructive,
+        // @ts-ignore
         hidden,
         // @ts-ignore
         androidIconName,
@@ -1064,9 +1066,10 @@ export function createBaseMenu() {
       className,
       disabled = false,
       textValue,
-      destructive: _nativeDestructive,
       ...itemProps
     } = props
+    // Submenu triggers enter here without passing through MenuItem.
+    delete itemProps.destructive
     const contentContext = useMenuContentContext(scope)
     const ref = React.useRef<ThestralUIElement>(null)
     const composedRefs = useComposedRefs(forwardedRef, ref)

@@ -1,6 +1,6 @@
 import { getNativeCapabilities } from '@thestralui/constants'
 import React, { type ComponentType, useLayoutEffect, useRef, useState } from 'react'
-import { View } from 'react-native'
+import { PressBoundary } from './PressBoundary'
 import type { ExpoMenuAction, ExpoMenuViewProps } from './expoUIMenuAdapter'
 import { nativeControlView } from './nativeControlView'
 
@@ -88,14 +88,12 @@ export function platformMenuView(
       menu.current?.show()
       programmatic.current = false
     }, [open])
-    useLayoutEffect(() => {
-      // The Expo Android handle exposes show() only. Drop its popup session
-      // on an external close (or if the parent declined a user open request).
-      if (open === false && expanded) {
-        setExpanded(false)
-        setSession((previous) => previous + 1)
-      }
-    }, [open, expanded])
+    // The Expo Android handle exposes show() only. Reset the popup session
+    // before committing an external close or a declined user open request.
+    if (open === false && expanded) {
+      setExpanded(false)
+      setSession((previous) => previous + 1)
+    }
 
     return (
       <MenuView
@@ -111,15 +109,21 @@ export function platformMenuView(
           onCloseMenu?.()
         }}
       >
-        <View style={{ maxWidth: width, direction: dir }}>{children}</View>
+        <PressBoundary style={{ maxWidth: width, direction: dir }}>
+          {children}
+        </PressBoundary>
       </MenuView>
     )
   }
 
   return function PlatformMenu(props) {
     const [width, setWidth] = useState<number>()
+    const command = ios && (props.open !== undefined || !!props.defaultOpen)
+    // Expo hosts the label in another native view hierarchy, so that label
+    // owns its press there. UIKit commands use the enclosing boundary.
     return (
-      <View
+      <PressBoundary
+        enabled={command}
         style={{
           maxWidth: '100%',
           alignSelf: 'stretch',
@@ -129,12 +133,8 @@ export function platformMenuView(
         }}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       >
-        {ios && (props.open !== undefined || props.defaultOpen) ? (
-          <CommandMenu {...props} />
-        ) : (
-          <ExpoTrigger {...props} width={width} />
-        )}
-      </View>
+        {command ? <CommandMenu {...props} /> : <ExpoTrigger {...props} width={width} />}
+      </PressBoundary>
     )
   }
 }

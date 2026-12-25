@@ -20,11 +20,11 @@ export const Image = createStyledHOC(
       onPartialLoad,
       progressiveRenderingEnabled,
       resizeMethod,
-      resizeMultiplier,
-      internal_analyticTag,
       tintColor,
       ...rest
     } = inProps
+    delete rest.resizeMultiplier
+    delete rest.internal_analyticTag
     return <StyledImage ref={ref} {...rest} />
   },
   {

@@ -174,9 +174,9 @@ export function createNonNativeContextMenu() {
         disabled = false,
         asChild,
         children,
-        action: _nativeAction,
         ...triggerProps
       } = props
+      delete triggerProps.action
       const context = useContextMenuContext(scope)
       const pointRef = React.useRef<Point>({ x: 0, y: 0 })
       const virtualRef = React.useMemo(

@@ -448,11 +448,11 @@ export function createNonNativeMenu() {
         asChild,
         children,
         disabled = false,
-        action: _nativeAction,
         onKeydown,
         onKeyDown = onKeydown,
         ...triggerProps
       } = props
+      delete triggerProps.action
       const context = useMenuContext(scope)
       const group = React.useContext(TriggerGroupContext)
       const popperCtx = usePopperContextSlow(scope || DROPDOWN_MENU_CONTEXT)
