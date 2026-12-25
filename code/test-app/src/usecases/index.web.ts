@@ -76,6 +76,7 @@ const loaders: Record<string, () => ComponentType<any>> = {
   FieldModesCase: () => require('./KeyboardContractsCase').FieldModesCase,
   BrowserInteractionsCase: () =>
     require('./BrowserInteractionsCase').BrowserInteractionsCase,
+  ControlBoundsCase: () => require('./ControlBoundsCase').ControlBoundsCase,
   CombinedFormScreen: () => require('./CombinedFormScreen').CombinedFormScreen,
   ...nativeCrossPlatformLoaders,
   MenuTriggerGroupCase: () => require('./MenuTriggerGroupCase').MenuTriggerGroupCase,
