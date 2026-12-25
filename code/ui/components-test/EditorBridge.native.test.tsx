@@ -296,3 +296,177 @@ test('a retained multiline host hands focus and selection to the system editor a
   await act(async () => input().onInputFocus({ nativeEvent: { stepContext } }))
   expect(platform.setSelection).toHaveBeenCalledExactlyOnceWith(stepContext, 2, 4)
 })
+
+test('proposed UTF-16 edits and marked text events belong to the active editor', async () => {
+  const events = vi.fn()
+  const scene = (name: string, readOnly = false) => (
+    <Input
+      native
+      name={name}
+      readOnly={readOnly}
+      onBeforeInput={events}
+      onCompositionStart={events}
+      onCompositionUpdate={events}
+      onCompositionEnd={events}
+    />
+  )
+  await render(scene('one'))
+  const { stepContext } = input().configuration
+  const range = { start: 1, end: 3 }
+  const eventsSent = [
+    ['beforeinput', 'に'],
+    ['compositionstart', 'に'],
+    ['compositionupdate', '日本'],
+    ['compositionend', '日本'],
+  ]
+  const emit = (type: string, data: string) =>
+    input().onInputEdit({ nativeEvent: { stepContext, range, type, data } })
+  await act(async () => {
+    for (const [type, data] of eventsSent) emit(type, data)
+  })
+  expect(
+    events.mock.calls.map(([{ type, data, nativeEvent }]) => [
+      type,
+      data,
+      nativeEvent.range,
+    ])
+  ).toEqual(eventsSent.map(([type, data]) => [type, data, range]))
+  await render(scene('one', true))
+  await act(async () => emit('beforeinput', 'blocked'))
+  await render(scene('two'))
+  await act(async () => emit('compositionend', 'retired'))
+  expect(events).toHaveBeenCalledTimes(4)
+})
+
+test('a controlled reset preserves the revision, binding and keyboard policy during composition', async () => {
+  const scene = (value: string) => (
+    <Input native value={value} selectTextOnFocus={false} showSoftInputOnFocus={false} />
+  )
+  await render(scene('draft'))
+  const { stepContext } = input().configuration
+  await act(async () => {
+    input().onInputChange({
+      nativeEvent: { stepContext, textEventCount: 7, value: 'に' },
+    })
+  })
+  await render(scene(''))
+  expect(input().configuration).toMatchObject({
+    stepContext,
+    value: '',
+    textEventCount: 7,
+    selectTextOnFocus: false,
+    showSoftInputOnFocus: false,
+  })
+})
+
+if (process.env.TEST_NATIVE_PLATFORM === 'android') {
+  test.each(['visible-password', 'decimal-pad', 'number-pad'] as const)(
+    'Material keeps %s, touch height, selection and IME policies on the same editor',
+    async (keyboardType) => {
+      const secureTextEntry = keyboardType !== 'visible-password'
+      const scene = (readOnly: boolean) => (
+        <Input
+          native
+          keyboardType={keyboardType}
+          secureTextEntry={secureTextEntry}
+          style={{ height: 100 }}
+          readOnly={readOnly}
+          disableFullscreenUI
+          showSoftInputOnFocus={!readOnly}
+          selectTextOnFocus
+        />
+      )
+      await render(scene(false))
+      const { stepContext } = input().configuration
+      expect(input().configuration).toMatchObject({
+        keyboardType,
+        secureTextEntry,
+        disableFullscreenUI: true,
+        showSoftInputOnFocus: true,
+        selectTextOnFocus: true,
+      })
+      expect(Object.assign({}, ...input().style.flat(Infinity))).toMatchObject({
+        height: 100,
+      })
+      await render(scene(true))
+      expect(input().configuration).toMatchObject({
+        stepContext,
+        readOnly: true,
+        showSoftInputOnFocus: false,
+        selectTextOnFocus: true,
+      })
+    }
+  )
+  test('a palette change keeps the Material binding and latest input revision', async () => {
+    const app = (theme: string) => (
+      <ThestralUIProvider config={config} defaultTheme={theme}>
+        <Input native showSoftInputOnFocus={false} />
+      </ThestralUIProvider>
+    )
+    await act(async () => {
+      tree = create(app('light'))
+    })
+    const { stepContext } = input().configuration
+    await act(async () =>
+      input().onInputChange({
+        nativeEvent: { stepContext, textEventCount: 4, value: '中' },
+      })
+    )
+    await act(async () => tree!.update(app('dark')))
+    expect(input().configuration).toMatchObject({
+      stepContext,
+      textEventCount: 4,
+      value: '中',
+      dark: true,
+      showSoftInputOnFocus: false,
+    })
+  })
+} else {
+  test('iOS updates special keyboard traits and withdraws queued focus in place', async () => {
+    await render(<Input native autoFocus autoCorrect={false} spellCheck />)
+    const { stepContext } = input().configuration
+    for (const keyboardType of [
+      'ascii-capable',
+      'numbers-and-punctuation',
+      'name-phone-pad',
+      'twitter',
+      'web-search',
+      'ascii-capable-number-pad',
+    ] as const) {
+      await render(
+        <Input
+          native
+          keyboardType={keyboardType}
+          autoFocus={false}
+          autoCorrect={false}
+          spellCheck
+        />
+      )
+      expect(input().configuration).toMatchObject({
+        stepContext,
+        keyboardType,
+        autoCorrect: false,
+        spellCheck: true,
+        autoFocus: false,
+      })
+    }
+    await render(<Input native autoCorrect spellCheck={false} />)
+    expect(input().configuration).toMatchObject({ autoCorrect: true, spellCheck: false })
+  })
+
+  test('iOS keeps enough space for the measured Dynamic Type line and can shrink back', async () => {
+    await render(<Input native />)
+    const height = () => Object.assign({}, ...input().style.flat(Infinity)).height
+    expect(height()).toBe(36)
+    await act(async () => input().onInputSize({ nativeEvent: { height: 72 } }))
+    expect(height()).toBe(72)
+    await act(async () => input().onInputSize({ nativeEvent: { height: 34 } }))
+    expect(height()).toBe(36)
+    await render(
+      <SystemTextField label="Recipient" value="name" onValueChange={vi.fn()} />
+    )
+    expect(height()).toBe(44)
+    await act(async () => input().onInputSize({ nativeEvent: { height: 72 } }))
+    expect(height()).toBe(72)
+  })
+}

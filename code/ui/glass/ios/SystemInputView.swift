@@ -8,6 +8,7 @@ final class SystemInputView: ExpoView {
   let onInputFocus = EventDispatcher()
   let onInputBlur = EventDispatcher()
   let onInputSelection = EventDispatcher()
+  let onInputEdit = EventDispatcher()
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
@@ -17,6 +18,7 @@ final class SystemInputView: ExpoView {
       guard let self else { return }
       self.onInputChange(self.input.changeEvent(value))
     }
+    input.editorEvent = { [weak self] event in self?.onInputEdit(event) }
     input.focusChanged = { [weak self] binding, focused in
       if focused { self?.onInputFocus(["stepContext": binding]) }
       else { self?.onInputBlur(["stepContext": binding]) }

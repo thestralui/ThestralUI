@@ -337,5 +337,5 @@ export interface InputNativeProps extends InputIOSProps, InputAndroidProps {
 }
 export type InputDataDetectorTypes = 'phoneNumber' | 'link' | 'address' | 'calendarEvent' | 'trackingNumber' | 'flightNumber' | 'lookupSuggestion' | 'none' | 'all';
 export type InputReturnKeyType = 'done' | 'go' | 'next' | 'search' | 'send' | 'default' | 'google' | 'join' | 'route' | 'yahoo' | 'emergency-call' | 'none' | 'previous';
-export type InputKeyboardType = 'default' | 'number-pad' | 'decimal-pad' | 'numeric' | 'email-address' | 'phone-pad' | 'url' | 'ascii-capable' | 'numbers-and-punctuation' | 'name-phone-pad' | 'twitter' | 'web-search' | 'visible-password';
+export type InputKeyboardType = 'default' | 'number-pad' | 'decimal-pad' | 'numeric' | 'email-address' | 'phone-pad' | 'url' | 'ascii-capable' | 'ascii-capable-number-pad' | 'numbers-and-punctuation' | 'name-phone-pad' | 'twitter' | 'web-search' | 'visible-password';
 //# sourceMappingURL=InputNativeProps.d.ts.map

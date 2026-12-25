@@ -108,7 +108,7 @@ public final class ThestralGlassModule: Module {
     }
 
     View(SystemInputView.self) {
-      Events("onInputChange", "onInputSize", "onInputFocus", "onInputBlur", "onInputSelection")
+      Events("onInputChange", "onInputSize", "onInputFocus", "onInputBlur", "onInputSelection", "onInputEdit")
       Prop("configuration") { (view, config: [String: Any]) in view.input.apply(config) }
       AsyncFunction("focus") { (view: SystemInputView, binding: String) in
         MainActor.assumeIsolated { view.input.focusEditor(binding) }

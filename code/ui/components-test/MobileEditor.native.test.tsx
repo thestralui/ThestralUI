@@ -376,7 +376,9 @@ test('positioning and visibility reach the system field', async () => {
 })
 
 test('the mobile editor receives explicit and default selection on focus', async () => {
-  expect((await editor({ selectTextOnFocus: true })).selectTextOnFocus).toBe(true)
+  expect(
+    (await editor({ selectTextOnFocus: true })).configuration.selectTextOnFocus
+  ).toBe(true)
   expect((await editor({ readOnly: true })).configuration).toMatchObject({
     readOnly: true,
     selectTextOnFocus: true,

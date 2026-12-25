@@ -1,3 +1,4 @@
+import { getNativeCapabilities } from '@thestralui/constants'
 import React from 'react'
 import * as ReactNative from 'react-native'
 import {
@@ -9,19 +10,33 @@ import {
 } from 'react-native'
 
 function createKeyboardFrameStore(beforeAnimation: boolean) {
-  let frame = Keyboard.metrics?.() ?? undefined
+  const bridge = getNativeCapabilities().modules.ThestralBehaviours
+  let frame: (KeyboardMetrics & { windowID?: string }) | undefined =
+    bridge?.activeKeyboardWindow ? undefined : (Keyboard.metrics?.() ?? undefined)
   return {
     getSnapshot: () => frame,
     subscribe(notify: () => void) {
-      frame = Keyboard.metrics?.() ?? undefined
-      const show = (event: KeyboardEvent) => {
-        frame = event.endCoordinates
+      let revision = 0
+      const update = (metrics?: KeyboardMetrics) => {
+        const request = ++revision
+        if (metrics && bridge?.activeKeyboardWindow) {
+          // Resolve the responder's scene at the event, not later when
+          // the form happens to be measured. Ignore late answers after hide.
+          const publish = (windowID?: string) => {
+            if (request !== revision) return
+            frame = windowID ? { ...metrics, windowID } : undefined
+            notify()
+          }
+          bridge.activeKeyboardWindow().then(publish, () => publish())
+          return
+        }
+        frame = metrics
         notify()
       }
-      const hide = () => {
-        frame = undefined
-        notify()
-      }
+      const refresh = () => update(Keyboard.metrics?.() ?? undefined)
+      const show = (event: KeyboardEvent) => update(event.endCoordinates)
+      const hide = () => update()
+      refresh()
       const subscriptions = [
         Keyboard.addListener('keyboardDidShow', show),
         Keyboard.addListener('keyboardDidHide', hide),
@@ -51,10 +66,6 @@ function createKeyboardFrameStore(beforeAnimation: boolean) {
         )
       }
       if (Platform.OS === 'android') {
-        const refresh = () => {
-          frame = Keyboard.metrics?.() ?? undefined
-          notify()
-        }
         const resize = Dimensions.addEventListener?.('change', refresh)
         const resume =
           'AppState' in ReactNative &&
@@ -64,7 +75,10 @@ function createKeyboardFrameStore(beforeAnimation: boolean) {
         if (resize) subscriptions.push(resize)
         if (resume) subscriptions.push(resume)
       }
-      return () => subscriptions.forEach((subscription) => subscription.remove())
+      return () => {
+        revision++
+        subscriptions.forEach((subscription) => subscription.remove())
+      }
     },
   }
 }

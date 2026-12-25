@@ -7,6 +7,12 @@ public final class ThestralBehavioursModule: Module {
   public func definition() -> ModuleDefinition {
     Name("ThestralBehaviours")
     Events("onUndoReplay")
+    AsyncFunction("activeKeyboardWindow") { () -> String? in
+      UIWindow.keyboardOwner()?.windowScene?.session.persistentIdentifier
+    }.runOnQueue(.main)
+    AsyncFunction("keyboardWindow") { (tag: Int) -> [String: Any]? in
+      self.appContext?.findView(withTag: tag, ofType: UIView.self)?.window?.keyboardWindowMetrics
+    }.runOnQueue(.main)
     AsyncFunction("registerUndo") { (owner: Int, id: Int, title: String) -> Bool in
       guard let manager = self.appContext?.utilities?.currentViewController()?.view.window?.undoManager,
             manager.isUndoRegistrationEnabled else { return false }

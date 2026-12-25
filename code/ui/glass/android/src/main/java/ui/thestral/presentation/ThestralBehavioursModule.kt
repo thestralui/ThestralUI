@@ -22,6 +22,7 @@ import androidx.core.view.ViewCompat
 import com.facebook.react.uimanager.RootView
 import com.google.android.material.behavior.SwipeDismissBehavior
 import expo.modules.kotlin.AppContext
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.viewevent.EventDispatcher
@@ -34,6 +35,10 @@ private data class LocalCard(val value: String, val source: CardInteractionView)
 class ThestralBehavioursModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ThestralBehaviours")
+    AsyncFunction("activeKeyboardWindow") {
+      appContext.currentActivity?.window?.decorView?.keyboardWindowId()
+    }.runOnQueue(Queues.MAIN)
+    AsyncFunction("keyboardWindow") { view: View -> view.keyboardWindowMetrics() }.runOnQueue(Queues.MAIN)
     View(CommandScopeView::class) {
       Events("onInvoke")
       Prop("commands") { view: CommandScopeView, commands: List<KeyboardCommand> -> view.commands = commands }

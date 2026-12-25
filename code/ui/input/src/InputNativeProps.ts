@@ -409,6 +409,7 @@ export type InputKeyboardType =
   | 'url'
   // ios only
   | 'ascii-capable'
+  | 'ascii-capable-number-pad'
   | 'numbers-and-punctuation'
   | 'name-phone-pad'
   | 'twitter'

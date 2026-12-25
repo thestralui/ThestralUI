@@ -347,7 +347,7 @@ class ThestralMaterialModule : Module() {
 
     View(MaterialTextFieldView::class) {
       Name("MaterialTextFieldView")
-      Events("onInputChange", "onInputFocus", "onInputBlur", "onInputSelection")
+      Events("onInputChange", "onInputFocus", "onInputBlur", "onInputSelection", "onInputEdit")
       Prop("configuration") { view: MaterialTextFieldView, config: TextFieldConfiguration -> view.applyConfig(config) }
       AsyncFunction("focus") { view: MaterialTextFieldView, binding: String ->
         view.editor.focusEditor(binding)
