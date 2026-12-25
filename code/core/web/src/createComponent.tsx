@@ -704,7 +704,18 @@ export function createComponent<
         // editor. Create the animated host once per driver and component.
         let host = animatedHosts?.get(animationDriver)
         if (!host && animationDriver.createAnimatedComponent) {
-          host = animationDriver.createAnimatedComponent(Component)
+          // A style adapter needs the driver on its inner host. Animating the
+          // adapter itself would replace the native ref and image methods.
+          const adapter = Component as {
+            createAnimatedHost?: (
+              wrap: NonNullable<AnimationDriverLike['createAnimatedComponent']>
+            ) => React.ComponentType<any>
+          }
+          host = adapter.createAnimatedHost
+            ? adapter.createAnimatedHost((view) =>
+                animationDriver.createAnimatedComponent!(view)
+              )
+            : animationDriver.createAnimatedComponent(Component)
           ;(animatedHosts ||= new WeakMap()).set(animationDriver, host)
         }
         elementType = host ?? Component
