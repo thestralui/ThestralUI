@@ -37,6 +37,7 @@ export type MenuWireItem = {
 
 // Only data crosses the Expo bridge. Keep callbacks on the owner of this menu.
 export function createMenuModel(items: readonly MenuItem[], snapshot: string) {
+  const requests = new Map<string, string>()
   const actions = new Map<string, () => void>()
   const loaders = new Map<string, Extract<MenuItem, { type: 'deferred' }>['load']>()
   function encode(nodes: readonly MenuItem[], parent: string): MenuWireItem[] {
@@ -73,14 +74,23 @@ export function createMenuModel(items: readonly MenuItem[], snapshot: string) {
     snapshot,
     items: encode(items, snapshot),
     select: (id: string) => actions.get(id)?.(),
+    cancelLoads: () => requests.clear(),
     async load(id: string, request: string) {
       const loader = loaders.get(id)
       if (!loader) return []
       // An uncached element may be requested again. Replace its old callbacks.
-      for (const map of [actions, loaders]) {
+      for (const map of [actions, loaders, requests]) {
         for (const key of map.keys()) if (key.startsWith(id + '/')) map.delete(key)
       }
-      return encode(await loader(), id + '/' + request)
+      // Slots load independently. An earlier presentation can finish after
+      // this same model has reopened, even when its item IDs did not change.
+      requests.set(id, request)
+      try {
+        const children = await loader()
+        return requests.get(id) === request ? encode(children, id + '/' + request) : []
+      } finally {
+        if (requests.get(id) === request) requests.delete(id)
+      }
     },
   }
 }
