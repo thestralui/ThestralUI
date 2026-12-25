@@ -2,6 +2,7 @@ package ui.thestral.presentation
 
 import android.app.Activity
 import android.content.Context
+import android.graphics.Rect
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -64,17 +65,15 @@ private class ContentPopup(context: Context) : PopupWindow(context) {
     // A popup follows scroll changes itself, but a React layout need not scroll.
     val observer = anchor.viewTreeObserver
     val location = IntArray(2)
-    var left = Int.MIN_VALUE
-    var bottom = Int.MIN_VALUE
-    var width = 0
+    val previousBounds = Rect()
+    val currentBounds = Rect()
     val listener = ViewTreeObserver.OnPreDrawListener {
       if (isShowing && anchor.isAttachedToWindow) {
         anchor.getLocationInWindow(location)
-        val edge = location[1] + anchor.height
-        if (left != location[0] || bottom != edge || width != anchor.width) {
-          left = location[0]
-          bottom = edge
-          width = anchor.width
+        val (x, y) = location
+        currentBounds.set(x, y, x + anchor.width, y + anchor.height)
+        if (currentBounds != previousBounds) {
+          previousBounds.set(currentBounds)
           update(anchor, -1, -1)
         }
       }
