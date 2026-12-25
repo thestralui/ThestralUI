@@ -8,7 +8,7 @@ export function useProgressDirection<T>(direction: unknown, style: unknown, trac
     get direction(): 'rtl' | 'ltr' {
       const dir =
         direction ?? StyleSheet.flatten(style as StyleProp<ViewStyle>)?.direction
-      return dir === 'rtl' || (dir !== 'ltr' && I18nManager.isRTL) ? 'rtl' : 'ltr'
+      return dir === 'rtl' || (dir !== 'ltr' && I18nManager?.isRTL) ? 'rtl' : 'ltr'
     },
   }
 }
