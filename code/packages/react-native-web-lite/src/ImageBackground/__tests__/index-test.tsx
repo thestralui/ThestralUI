@@ -7,10 +7,13 @@
 
 import { render } from '@testing-library/react'
 import React from 'react'
-import { expect, test } from 'vitest'
 
 import Text from '../../Text'
 import ImageBackground from '..'
+
+declare const describe: typeof import('@jest/globals').describe
+declare const expect: typeof import('@jest/globals').expect
+declare const test: typeof import('@jest/globals').test
 
 function findImage(container) {
   return container.firstChild.firstChild
