@@ -22,18 +22,12 @@ const ellipsisStyle =
         whiteSpace: 'nowrap',
       }
     : {
-        numberOfLines: 1,
-        lineBreakMode: 'clip',
+        textOverflow: 'ellipsis',
       }
 
-/**
- * Shared by every frontend's Text — see the note on `viewStaticConfig`.
- */
-export const textStaticConfig: StaticConfig = {
+const textConfig: StaticConfig & { variantStyleResolver: typeof resolveVariantStyle } = {
   acceptsClassName: true,
-  ...(process.env.THESTRALUI_TARGET === 'web' && {
-    variantStyleResolver: resolveVariantStyle,
-  }),
+  variantStyleResolver: resolveVariantStyle,
   isText: true,
 
   defaultProps:
@@ -94,6 +88,11 @@ export const textStaticConfig: StaticConfig = {
     ...stylePropsTextOnly,
   },
 }
+
+/**
+ * Shared by every frontend's Text — see the note on `viewStaticConfig`.
+ */
+export const textStaticConfig: StaticConfig = textConfig
 
 export const Text = createComponent<
   TextProps,
