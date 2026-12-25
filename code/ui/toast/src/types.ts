@@ -78,3 +78,4 @@ export type CreateNativeToastsFn = (
       nativeToastRef?: NativeToastRef
     }
   | boolean
+  | Promise<void>

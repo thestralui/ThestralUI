@@ -131,34 +131,58 @@ export function createNativeToastQueue(): NativeToastQueue {
             ...(action ? [{ text: action.label, onPress: () => complete(action) }] : []),
           ])
         } else {
-          createNativeToast(message, {
-            message: description || undefined,
-            // Burnt accepts a finite number of seconds. Keep a loading
-            // notice until explicitly dismissed or replaced by its result.
-            duration: Number.isFinite(duration) ? duration : 2_147_483_647,
-            burntOptions: {
-              preset: type === 'error' ? 'error' : type === 'success' ? 'done' : 'none',
-              haptic:
-                type === 'error' || type === 'success' || type === 'warning'
-                  ? type
-                  : 'none',
-              ...options.burntOptions,
-              ...toast.burntOptions,
-              shouldDismissByDrag:
-                toast.dismissible === false
-                  ? false
-                  : (toast.burntOptions?.shouldDismissByDrag ??
-                    options.burntOptions?.shouldDismissByDrag ??
-                    toast.dismissible),
-            },
-          })
+          const present = () =>
+            createNativeToast(message, {
+              message: description || undefined,
+              // Burnt accepts a finite number of seconds. Keep a loading
+              // notice until explicitly dismissed or replaced by its result.
+              duration: Number.isFinite(duration) ? duration : 2_147_483_647,
+              burntOptions: {
+                preset: type === 'error' ? 'error' : type === 'success' ? 'done' : 'none',
+                haptic:
+                  type === 'error' || type === 'success' || type === 'warning'
+                    ? type
+                    : 'none',
+                ...options.burntOptions,
+                ...toast.burntOptions,
+                shouldDismissByDrag:
+                  toast.dismissible === false
+                    ? false
+                    : (toast.burntOptions?.shouldDismissByDrag ??
+                      options.burntOptions?.shouldDismissByDrag ??
+                      toast.dismissible),
+              },
+            })
           burntOwner = current
           current.close = () => {
             if (burntOwner !== current) return
             burntOwner = undefined
             getBurnt().state.dismissAllAlerts?.()
           }
-          if (Number.isFinite(duration)) current.timer = setTimeout(complete, duration)
+          const shown = () => {
+            if (active.get(id) === current && Number.isFinite(duration)) {
+              current.timer = setTimeout(complete, duration)
+            }
+          }
+          const failed = (error: unknown) => {
+            if (active.get(id) !== current) return
+            active.delete(id)
+            if (burntOwner === current) burntOwner = undefined
+            ToastState.retire(toast)
+            // A rejection arrives outside the caller's stack. Report it
+            // without throwing a second, unhandled promise rejection.
+            if (process.env.NODE_ENV !== 'production') {
+              console.error('[ThestralUI] Toast presentation failed', error)
+            } else nativeControlFailure('Toast', String(error))
+          }
+          try {
+            const result = present()
+            if (result instanceof Promise) result.then(shown, failed)
+            else if (result === false) failed('Burnt could not present the notification.')
+            else shown()
+          } catch (error) {
+            failed(error)
+          }
         }
       } else if (material?.showToast && material.dismissToast) {
         if (process.env.NODE_ENV !== 'production' && toast.jsx) {
