@@ -7,14 +7,16 @@
   "files": [
     {
       "path": "components/thestralui/Label.tsx",
-      "content": "// Styled Label = the unstyled @thestralui/ui Label behavior (label element, flex\n// alignment, selection/cursor resets, the size-derived font mechanism, and the\n// htmlFor/aria wiring) + the default v2-look skin (theme text color + the press\n// color feedback). Single skin definition; the shadcn registry item is generated\n// from this file.\nimport { type GetProps, styled } from '@thestralui/core'\nimport { Label as UiLabel } from '@thestralui/label'\n\nexport const Label = styled(UiLabel, {\n  displayName: 'Label',\n  color: 'color press:color-press',\n})\n\nexport type LabelProps = GetProps<typeof Label> & {\n  htmlFor?: string\n}\n",
+      "content": "// Standalone mobile captions use the platform body appearance. An associated\n// or interactive label keeps the same hit target as its control.\nimport { createStyledHOC, type GetProps, isWeb, styled } from '@thestralui/core'\nimport { nativeControlTarget } from '@thestralui/helpers-thestralui'\nimport { Label as UiLabel } from '@thestralui/label'\nimport { labelText } from '@thestralui/text'\n\nconst LabelFrame = styled(UiLabel, {\n  displayName: 'Label',\n  color: 'color press:color-press',\n})\n\nexport type LabelProps = GetProps<typeof LabelFrame> & { htmlFor?: string }\n\nexport const Label = isWeb\n  ? LabelFrame\n  : createStyledHOC(LabelFrame, (props: LabelProps, ref) => {\n      const interactive = props.htmlFor || props.onPress || props.onLongPress\n      return (\n        <LabelFrame\n          {...(interactive\n            ? nativeControlTarget.minimumFrame\n            : !props.size && !props.fontFamily && labelText)}\n          {...props}\n          ref={ref}\n        />\n      )\n    })\n",
       "type": "registry:ui",
       "target": "components/thestralui/Label.tsx"
     }
   ],
   "dependencies": [
     "@thestralui/core",
-    "@thestralui/label"
+    "@thestralui/helpers-thestralui",
+    "@thestralui/label",
+    "@thestralui/text"
   ],
   "categories": [
     "form"

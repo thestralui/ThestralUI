@@ -200,7 +200,9 @@
       "description": "v2-look Label: theme text color + press color feedback, over the unstyled @thestralui/ui Label behavior (label element, flex alignment, selection/cursor resets, the size-derived font mechanism, and the htmlFor/aria wiring).",
       "dependencies": [
         "@thestralui/core",
-        "@thestralui/label"
+        "@thestralui/helpers-thestralui",
+        "@thestralui/label",
+        "@thestralui/text"
       ],
       "categories": [
         "form"

@@ -8,4 +8,5 @@ export type SurfaceCardProps = Omit<CardProps, 'variant'> & {
     interactive?: FlatStyleValue<boolean>;
 };
 export declare function getSurfaceCardProps(_props: SurfaceCardProps): CardProps | null;
+export declare function getSurfaceFill(_props: SurfaceCardProps): string | undefined;
 //# sourceMappingURL=surface.d.ts.map

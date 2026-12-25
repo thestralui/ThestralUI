@@ -1,16 +1,28 @@
-// Styled Label = the unstyled @thestralui/ui Label behavior (label element, flex
-// alignment, selection/cursor resets, the size-derived font mechanism, and the
-// htmlFor/aria wiring) + the default v2-look skin (theme text color + the press
-// color feedback). Single skin definition; the shadcn registry item is generated
-// from this file.
-import { type GetProps, styled } from '@thestralui/core'
+// Standalone mobile captions use the platform body appearance. An associated
+// or interactive label keeps the same hit target as its control.
+import { createStyledHOC, type GetProps, isWeb, styled } from '@thestralui/core'
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { Label as UiLabel } from '@thestralui/label'
+import { labelText } from '@thestralui/text'
 
-export const Label = styled(UiLabel, {
+const LabelFrame = styled(UiLabel, {
   displayName: 'Label',
   color: 'color press:color-press',
 })
 
-export type LabelProps = GetProps<typeof Label> & {
-  htmlFor?: string
-}
+export type LabelProps = GetProps<typeof LabelFrame> & { htmlFor?: string }
+
+export const Label = isWeb
+  ? LabelFrame
+  : createStyledHOC(LabelFrame, (props: LabelProps, ref) => {
+      const interactive = props.htmlFor || props.onPress || props.onLongPress
+      return (
+        <LabelFrame
+          {...(interactive
+            ? nativeControlTarget.minimumFrame
+            : !props.size && !props.fontFamily && labelText)}
+          {...props}
+          ref={ref}
+        />
+      )
+    })

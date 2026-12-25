@@ -20,8 +20,8 @@ test('a native link uses the light link tint and accepts explicit text styling',
   expect(style('default')).toMatchObject({
     minHeight: 44,
     fontSize: 17,
-    color: '#0059cd',
-    textDecorationLine: 'underline',
+    color: require('react-native').PlatformColor?.('systemBlueColor') ?? '#0088ff',
+    textDecorationLine: 'none',
   })
   expect(style('custom')).toMatchObject({ color: '#123456', fontSize: 20 })
 })

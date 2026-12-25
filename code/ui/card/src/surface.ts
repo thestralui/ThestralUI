@@ -12,3 +12,7 @@ export type SurfaceCardProps = Omit<CardProps, 'variant'> & {
 export function getSurfaceCardProps(_props: SurfaceCardProps): CardProps | null {
   return null
 }
+
+export function getSurfaceFill(_props: SurfaceCardProps): string | undefined {
+  return undefined
+}

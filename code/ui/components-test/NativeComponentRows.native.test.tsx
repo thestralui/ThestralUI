@@ -269,6 +269,7 @@ test('Surface delegates a complete rounded panel to the requested platform card'
         <View testID="content" />
       </Surface>
       <Surface native testID="bare" />
+      <Surface native filled testID="plane" backgroundColor="#123456" />
       <Surface native={android ? 'ios' : 'android'} filled rounded testID="excluded" />
       <Surface native filled rounded outlined elevated testID="custom" />
     </>
@@ -288,6 +289,7 @@ test('Surface delegates a complete rounded panel to the requested platform card'
     })
   }
   expect(flattenStyle(host('bare').props.style).backgroundColor).toBeUndefined()
+  expect(flattenStyle(host('plane').props.style).backgroundColor).toBe('#123456')
   expect(flattenStyle(host('excluded').props.style).borderCurve).toBeUndefined()
   const custom = flattenStyle(host('custom').props.style)
   expect(custom.borderWidth ?? custom.borderLeftWidth).toBe(1)

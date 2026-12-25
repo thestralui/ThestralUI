@@ -71,7 +71,7 @@ test('the Android reader opens a telephone link once and leaves other actions in
     minHeight: 48,
     paddingTop: 14,
     paddingBottom: 14,
-    fontSize: 16,
+    fontSize: 14,
     textDecorationLine: 'underline',
   })
   expect(phone().accessibilityActions).toContainEqual({ name: 'activate' })

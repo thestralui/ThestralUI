@@ -1,4 +1,4 @@
-import { shouldRenderNativePlatform } from '@thestralui/web'
+import { getNativeCapabilities, shouldRenderNativePlatform } from '@thestralui/web'
 import type { CardProps } from './Card'
 import type { SurfaceCardProps } from './surface'
 
@@ -27,4 +27,25 @@ export function getSurfaceCardProps({
     return null
   const variant = elevated ? 'elevated' : outlined ? 'outlined' : 'filled'
   return { ...frame, native, variant }
+}
+
+// A square Material Surface has neither the Card shape nor its container tint.
+// Preserve the generic facets for composed, interactive or custom renderers.
+export function getSurfaceFill(props: SurfaceCardProps): string | undefined {
+  if (
+    !props.native ||
+    props.filled !== true ||
+    props.rounded ||
+    props.interactive ||
+    props.elevated ||
+    props.outlined ||
+    props.asChild ||
+    props.render ||
+    shouldRenderNativePlatform(props.native) !== 'android'
+  )
+    return
+  const controls = getNativeCapabilities().modules.ThestralMaterialControls
+  const light = controls?.systemColors?.(false)?.systemSurface
+  const dark = controls?.systemColors?.(true)?.systemSurface
+  return light && dark ? `${light} dark:${dark}` : undefined
 }

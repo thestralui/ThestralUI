@@ -21,8 +21,8 @@ export type AnchorProps = SizableTextProps & AnchorExtraProps
 const AnchorFrame = styled(SizableText, {
   displayName: 'Anchor',
   ...nativeControlTarget.minimumFrame,
-  size: Platform.OS === 'android' ? 16 : 17,
-  textDecorationLine: 'underline',
+  size: Platform.OS === 'android' ? 14 : 17,
+  textDecorationLine: Platform.OS === 'android' ? 'underline' : 'none',
   paddingVertical: Platform.OS === 'android' ? 14 : 12,
   className: 'tm-anchor',
   render: 'a',
@@ -37,9 +37,8 @@ export const Anchor = createStyledHOC(
       Platform.OS === 'android'
         ? (getNativeCapabilities().modules.ThestralMaterialControls?.systemColors?.(dark)
             ?.systemLink ?? (dark ? '#d0bcff' : '#6750a4'))
-        : dark
-          ? '#65aaff'
-          : '#0059cd'
+        : (require('react-native').PlatformColor?.('systemBlueColor') ??
+          (dark ? '#0091ff' : '#0088ff'))
     const activate: NonNullable<AnchorProps['onPress']> = (event) => {
       props.onPress?.(event)
       if (
