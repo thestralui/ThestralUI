@@ -1436,6 +1436,20 @@ export const getSplitStyles: StyleSplitter = (
   let nativeSystemFont = false
   // native: swap out the right family based on weight/style
   if (process.env.THESTRALUI_TARGET === 'native') {
+    // Resolve visibility once, after precedence. Lowering hidden earlier
+    // loses the original opacity and pointer policy on a visible override.
+    const visibility = styleState.style?.visibility
+    if (visibility !== undefined && styleState.style) {
+      delete styleState.style.visibility
+      if (visibility === 'hidden') {
+        styleState.style.opacity = 0
+        styleState.style.pointerEvents = 'none'
+        viewProps.accessible = false
+        viewProps.accessibilityElementsHidden = true
+        viewProps.importantForAccessibility = 'no-hide-descendants'
+        viewProps.tabIndex = -1
+      }
+    }
     // set accessible when tabIndex is 0 (issue #3350)
     if (viewProps.tabIndex === 0) {
       viewProps.accessible ??= true

@@ -143,18 +143,6 @@ export function expandStyle(
         }
         return
       }
-      case 'visibility': {
-        // native has no visibility; map hidden -> opacity:0 + pointerEvents:none
-        // visible/collapse are dropped (collapse is web-only via CSS)
-        if (value === 'hidden') {
-          return [
-            ['opacity', 0],
-            ['pointerEvents', 'none'],
-          ]
-        }
-        // strip the prop entirely on native (returning [] iterates 0 times in normalizeStyle)
-        return []
-      }
       case 'backgroundImage': {
         // RN 0.76+ uses experimental_backgroundImage. a STRING stays on the
         // `backgroundImage` key so it flows whole into the program engine —
