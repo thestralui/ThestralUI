@@ -1,4 +1,4 @@
-import { createRefComponent } from '@thestralui/core'
+import { createRefComponent, useThemeScheme } from '@thestralui/core'
 import type { ViewInstance as View } from '@thestralui/react-native-types'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { getMaterialSheet } from './materialSheet.native'
@@ -216,6 +216,7 @@ function IOSSheet({
     <SystemPresentation
       {...props}
       kind="sheet"
+      appearance={useThemeScheme()}
       dismissible={dismissOnSnapToBottom ?? !disableDrag}
       disableDrag={disableDrag}
       dismissOnOverlayPress={dismissOnOverlayPress}

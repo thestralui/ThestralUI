@@ -66,6 +66,7 @@ function ownsVerticalScroll(children: ReactNode): boolean {
 function MountedPresentation({
   kind,
   showsGrabber,
+  appearance,
   dismissOnOverlayPress: overlayPress,
   label,
   onAppear,
@@ -95,9 +96,7 @@ function MountedPresentation({
   const dismissOnOverlayPress = overlayPress ?? (kind === 'sheet' || dismissible)
   const deviceScheme = useColorScheme()
   const scheme = useThemeScheme() ?? deviceScheme
-  // Dialogs and anchored popups both reparent their body into an Android window.
-  const dialogWindow = kind === 'dialog' || (android && kind === 'popover')
-  const dark = (dialogWindow ? scheme : deviceScheme) === 'dark'
+  const dark = scheme === 'dark'
   const portalId = useId()
   const parent = useConfiguration()
   const overlayRoot = useRef<ThestralUIElement>(null)
@@ -248,7 +247,7 @@ function MountedPresentation({
           kind={kind === 'dialog' ? 'sheet' : kind}
           prefersFormSheet={kind === 'dialog'}
           skipNextAnimation={kind === 'sheet' && open && !!entry?.skipNextAnimation}
-          appearance={kind === 'dialog' ? scheme : undefined}
+          appearance={kind === 'dialog' ? scheme : (appearance ?? undefined)}
           fitWidth={(kind === 'popover' && intrinsicWidth) || measuredWidth}
           showsGrabber={showsGrabber}
           dismissOnOverlayPress={dismissOnOverlayPress}

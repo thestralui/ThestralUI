@@ -4,6 +4,7 @@ import type { NativeSheetSnapPoint } from './types'
 
 export type SystemPresentationProps = {
   kind: 'sheet' | 'popover' | 'dialog'
+  appearance?: 'dark' | 'light' | null
   showsGrabber?: boolean
   dismissOnOverlayPress?: boolean
   label?: string

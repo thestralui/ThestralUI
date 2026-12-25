@@ -23,6 +23,7 @@ import {
   useCreateShallowSetState,
   useEvent,
   useMessages,
+  useThemeScheme,
   getPressLabelProps,
   View,
 } from '@thestralui/core'
@@ -560,6 +561,7 @@ export const PopoverContent = createStyledHOC(
       ...contentImplProps
     } = props
 
+    const appearance = useThemeScheme()
     const context = usePopoverContext(scope)
     const adaptContext = useAdaptContext(context.adaptScope)
     const zIndexFromContext = React.useContext(PopoverZIndexContext)
@@ -613,6 +615,7 @@ export const PopoverContent = createStyledHOC(
       return (
         <SystemPresentation
           kind="popover"
+          appearance={appearance}
           open={open}
           onOpenChange={(next) => context.onOpenChange(next, 'press')}
           onDismiss={() => setIsFullyHidden(true)}

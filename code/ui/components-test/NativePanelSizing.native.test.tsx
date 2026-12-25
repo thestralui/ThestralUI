@@ -131,3 +131,22 @@ test('a system popover does not pass app entry and exit transitions into its bod
     false
   )
 })
+
+test('a requested dark scheme reaches sheets and popovers over a light device', async () => {
+  await mount(
+    <Sheet native open>
+      <Sheet.Container>
+        <View />
+      </Sheet.Container>
+    </Sheet>
+  )
+  expect(host().props.appearance).toBe('dark')
+  await mount(
+    <Popover native open anchorID="save">
+      <Popover.Content>
+        <View />
+      </Popover.Content>
+    </Popover>
+  )
+  expect(host().props.appearance).toBe('dark')
+})
