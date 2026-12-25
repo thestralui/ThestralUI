@@ -327,13 +327,13 @@ export const AdaptParent = ({
   }, [adaptChildren, children, scope])
   const matches = useAdaptMatcher()
   const matchingIndex = targets.findIndex(matches)
-  const previousIndex = React.useRef(0)
+  const [previousIndex, setPreviousIndex] = React.useState(0)
   useIsomorphicLayoutEffect(() => {
-    if (matchingIndex >= 0) previousIndex.current = matchingIndex
+    if (matchingIndex >= 0) setPreviousIndex(matchingIndex)
   }, [matchingIndex])
   // Keep the exiting target until it reports that its close has finished.
   const staticConfig =
-    targets[matchingIndex < 0 ? previousIndex.current : matchingIndex] ?? targets[0]
+    targets[matchingIndex < 0 ? previousIndex : matchingIndex] ?? targets[0]
   const [publishedConfig, setPublishedConfig] = React.useState<AdaptConfig | null>(null)
   const config = staticConfig ?? publishedConfig
   const rawActive = matches(config)
