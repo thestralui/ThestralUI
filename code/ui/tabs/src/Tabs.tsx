@@ -192,8 +192,9 @@ export const TabsList = createStyledHOC(
     const props: TabsListProps = propsIn
     const { __scopeTabs, loop = true, disabled = false, ...listProps } = props
     const context = useTabsContext(__scopeTabs)
+    const orientation = listProps.orientation ?? context.orientation
     const { listProps: headlessListProps } = useTabsList({
-      orientation: context.orientation,
+      orientation,
       disabled,
     })
 
@@ -206,9 +207,7 @@ export const TabsList = createStyledHOC(
         ...frame
       } = listProps
       const options =
-        context.orientation !== 'vertical' && !listProps.asChild
-          ? tabOptions(children)
-          : null
+        orientation !== 'vertical' && !listProps.asChild ? tabOptions(children) : null
       if (options) {
         // UIKit extends one point beyond the alignment rectangle.
         return (
@@ -246,14 +245,14 @@ export const TabsList = createStyledHOC(
       >
         <RovingFocusGroup
           __scopeRovingFocusGroup={context.rootScope || TABS_CONTEXT}
-          orientation={context.orientation}
+          orientation={orientation}
           dir={context.dir}
           loop={loop}
           asChild
         >
           <TabsListFrame
             {...headlessListProps}
-            orientation={context.orientation}
+            orientation={orientation}
             ref={forwardedRef}
             {...listProps}
           />
@@ -417,7 +416,11 @@ export const TabsContent = createStyledHOC(
     const props: TabsContentProps = propsIn
     const { __scopeTabs, value, forceMount, ...contentProps } = props
     const context = useTabsContext(__scopeTabs)
-    const { shouldMount, contentProps: headlessContentProps } = useTabContent({
+    const {
+      isSelected,
+      shouldMount,
+      contentProps: headlessContentProps,
+    } = useTabContent({
       ...context,
       value,
       selectedValue: context.value,
@@ -427,12 +430,12 @@ export const TabsContent = createStyledHOC(
     const restoreFocus = React.useRef<Document | null>(null)
     React.useLayoutEffect(() => {
       const doc = restoreFocus.current
-      if (!doc || shouldMount) return
+      if (!doc || isSelected) return
       restoreFocus.current = null
       if (doc.activeElement === doc.body && context.value) {
         doc.getElementById(makeTriggerId(context.baseId, context.value))?.focus()
       }
-    }, [shouldMount, context.value, context.baseId])
+    }, [isSelected, context.value, context.baseId])
     if (!shouldMount) {
       return null
     }
@@ -443,6 +446,7 @@ export const TabsContent = createStyledHOC(
         // @ts-ignore hidden is a web-only accessibility attribute
         {...headlessContentProps}
         {...contentProps}
+        {...(!isSelected && { display: 'none' as const, 'aria-hidden': true })}
         {...(isWeb && {
           onFocusCapture: (event: React.SyntheticEvent | { currentTarget: unknown }) => {
             restoreFocus.current = (event.currentTarget as HTMLElement).ownerDocument

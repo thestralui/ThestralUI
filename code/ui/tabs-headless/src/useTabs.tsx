@@ -11,12 +11,18 @@ export type Direction = 'ltr' | 'rtl'
 
 // the skinned Tabs and any headless consumer must derive the same ids, or
 // aria-controls / aria-labelledby stop pointing at each other
+// Android treats commas in aria-labelledby as separators. Escape the escape
+// character too, so an authored "%2C" cannot alias an actual comma.
+function tabIdPart(value: string) {
+  return web ? value : value.replace(/%/g, '%25').replace(/,/g, '%2C')
+}
+
 export function makeTriggerId(baseId: string, value: string) {
-  return `${baseId}-trigger-${value}`
+  return `${baseId}-trigger-${tabIdPart(value)}`
 }
 
 export function makeContentId(baseId: string, value: string) {
-  return `${baseId}-content-${value}`
+  return `${baseId}-content-${tabIdPart(value)}`
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -285,7 +291,7 @@ export function useTabContent(props: UseTabContentProps) {
       'aria-labelledby': makeTriggerId(baseId, value),
       'data-state': isSelected ? ('active' as const) : ('inactive' as const),
       'data-orientation': orientation,
-      hidden: !shouldMount,
+      hidden: !isSelected,
       // A focusable native panel groups its children into one accessibility element.
       tabIndex: web ? 0 : -1,
     },
