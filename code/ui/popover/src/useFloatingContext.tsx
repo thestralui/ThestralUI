@@ -64,23 +64,10 @@ export const useFloatingContext = ({
   'use no memo'
 
   const openRef = React.useRef(open)
-  openRef.current = open
-  const hoverableRef = React.useRef(hoverable)
-  hoverableRef.current = hoverable
-  const disableRef = React.useRef(disable)
-  disableRef.current = disable
-  const disableFocusRef = React.useRef(disableFocus)
-  disableFocusRef.current = disableFocus
-  const roleRef = React.useRef(roleProp)
-  roleRef.current = roleProp
-  const focusRef = React.useRef(focusProp)
-  focusRef.current = focusProp
-  const groupIdRef = React.useRef(groupId)
-  groupIdRef.current = groupId
-  const delayRef = React.useRef(delayProp)
-  delayRef.current = delayProp
-  const restMsRef = React.useRef(restMsProp)
-  restMsRef.current = restMsProp
+  // Delayed hover callbacks need the last committed value after rerenders.
+  React.useInsertionEffect(() => {
+    openRef.current = open
+  }, [open])
 
   const events = React.useMemo(() => createFloatingEvents(), [])
   const triggerElements = React.useMemo(() => new PopupTriggerMap(), [])
@@ -95,7 +82,7 @@ export const useFloatingContext = ({
   }, [open, events, closeReasonRef])
 
   return React.useCallback(
-    (props?: UseFloatingOptions) => {
+    function useFloatingInteractions(props?: UseFloatingOptions) {
       const onTriggerRef = React.useRef(false)
       const restTimerRef = React.useRef<ReturnType<typeof setTimeout>>(undefined)
       const graceRef = React.useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -136,11 +123,13 @@ export const useFloatingContext = ({
 
       // pass open so floating-ui resets isPositioned on close — without this,
       // isPositioned stays true and the animation driver slides from old position
-      const floating = useFloatingRaw({ ...props, open: openRef.current }) as any
-      const currentHoverable = hoverableRef.current
+      const floating = useFloatingRaw({ ...props, open }) as any
+      const currentHoverable = hoverable
 
       const dataRef = React.useRef<{ openEvent?: Event; placement?: string }>({})
-      dataRef.current.placement = floating.placement
+      React.useInsertionEffect(() => {
+        dataRef.current.placement = floating.placement
+      }, [floating.placement])
 
       // use getters so useHover's event handlers read live ref values
       // instead of stale snapshots. without this, elements.floating is null
@@ -151,7 +140,7 @@ export const useFloatingContext = ({
       const nullRef = { current: null }
 
       const interactionContext: FloatingInteractionContext = {
-        open: openRef.current,
+        open,
         onOpenChange,
         refs: {
           reference: floatingRefs?.reference || nullRef,
@@ -178,7 +167,7 @@ export const useFloatingContext = ({
       // delay group coordination — no-op when no FloatingDelayGroup provider exists
       const { delay: groupDelay, currentId: groupCurrentId } = useDelayGroup(
         interactionContext,
-        { id: groupIdRef.current }
+        { id: groupId }
       )
 
       // compute effective delay:
@@ -186,15 +175,15 @@ export const useFloatingContext = ({
       // 2. else use explicit delay prop if provided
       // 3. else parse from hoverable config
       const isInActiveGroup =
-        groupIdRef.current && groupCurrentId != null && typeof groupDelay === 'object'
+        groupId && groupCurrentId != null && typeof groupDelay === 'object'
       let delay: Delay
       let restMs: number
       if (isInActiveGroup) {
         delay = groupDelay
         restMs = 0
-      } else if (delayRef.current !== undefined) {
-        delay = delayRef.current
-        restMs = restMsRef.current ?? 0
+      } else if (delayProp !== undefined) {
+        delay = delayProp
+        restMs = restMsProp ?? 0
       } else {
         delay =
           currentHoverable && typeof currentHoverable === 'object'
@@ -206,31 +195,34 @@ export const useFloatingContext = ({
             : 0
       }
 
-      const currentRole = roleRef.current
-      const currentFocus = focusRef.current
+      const currentRole = roleProp
+      const currentFocus = focusProp
 
       const { getReferenceProps, getFloatingProps: getFloatingPropsInner } =
         useInteractions([
-          currentHoverable
-            ? useHover(interactionContext, {
-                enabled: !disableRef.current && !!currentHoverable,
-                delay,
-                restMs,
-                handleClose: safePolygon({
-                  requireIntent: true,
-                  buffer: 1,
-                  __debug:
-                    typeof window !== 'undefined' &&
-                    new URLSearchParams(window.location.search).get('debug') ===
-                      'safePolygon',
-                }),
-                ...(typeof currentHoverable === 'object' && currentHoverable),
-              })
-            : useHover(interactionContext, {
-                enabled: false,
-              }),
+          useHover(
+            interactionContext,
+            currentHoverable
+              ? {
+                  enabled: !disable && !!currentHoverable,
+                  delay,
+                  restMs,
+                  handleClose: safePolygon({
+                    requireIntent: true,
+                    buffer: 1,
+                    __debug:
+                      typeof window !== 'undefined' &&
+                      new URLSearchParams(window.location.search).get('debug') ===
+                        'safePolygon',
+                  }),
+                  ...(typeof currentHoverable === 'object' && currentHoverable),
+                }
+              : {
+                  enabled: false,
+                }
+          ),
           useFocus(interactionContext, {
-            enabled: !disableRef.current && !disableFocusRef.current,
+            enabled: !disable && !disableFocus,
             visibleOnly: true,
             ...currentFocus,
           }),
@@ -293,7 +285,7 @@ export const useFloatingContext = ({
 
       return {
         ...floating,
-        open: openRef.current,
+        open,
         triggerElements,
         getReferenceProps,
         getFloatingProps,
@@ -349,6 +341,20 @@ export const useFloatingContext = ({
           : undefined,
       }
     },
-    [setOpen, closeReasonRef]
+    [
+      open,
+      setOpen,
+      closeReasonRef,
+      events,
+      triggerElements,
+      hoverable,
+      groupId,
+      delayProp,
+      restMsProp,
+      roleProp,
+      focusProp,
+      disable,
+      disableFocus,
+    ]
   )
 }
