@@ -1,3 +1,4 @@
+export { controlText as dialogTitleText } from '@thestralui/native'
 import { Keyboard, useWindowDimensions } from 'react-native'
 import { useState, useEffect, useSyncExternalStore } from 'react'
 import { getSafeArea } from '@thestralui/native'

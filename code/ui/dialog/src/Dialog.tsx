@@ -1,4 +1,3 @@
-import { controlText } from '@thestralui/native'
 import { guardDrawnControl } from '@thestralui/constants'
 import {
   Adapt,
@@ -54,6 +53,7 @@ import {
   dialogContentInset,
   dialogDetent,
   dialogSystemTitle,
+  dialogTitleText,
   dialogTitleStyle,
   dialogViewport,
 } from './dialogPresentation'
@@ -599,7 +599,8 @@ const systemOwnedContentProps = [
 function nativeDialogName(children: React.ReactNode): string | undefined {
   for (const child of React.Children.toArray(children)) {
     if (!React.isValidElement<{ children?: React.ReactNode }>(child)) continue
-    if (child.type === DialogTitle) return controlText(child.props.children) || undefined
+    if (child.type === DialogTitle)
+      return dialogTitleText(child.props.children) || undefined
     if (child.type === Dialog) continue
     const nested = nativeDialogName(child.props.children)
     if (nested) return nested
