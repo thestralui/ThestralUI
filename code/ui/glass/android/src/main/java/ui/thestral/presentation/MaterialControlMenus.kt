@@ -172,7 +172,10 @@ internal class MaterialMenuSession(
     palette = context
     val popupMenu = PopupMenu(context, anchor, android.view.Gravity.START)
     popup = popupMenu
-    if (submenuPath != null) context.navigate = { position -> navigate(popupMenu.menu, position) }
+    if (submenuPath != null) {
+      popupMenu.setForceShowIcon(true)
+      context.navigate = { position -> navigate(popupMenu.menu, position) }
+    }
     populate(popupMenu.menu, single, context)
     popupMenu.setOnDismissListener {
       if (popup === popupMenu) {
@@ -254,7 +257,7 @@ internal class MaterialMenuSession(
           if (submenuPath != null) {
             val row = menu.add(group, itemID, order, title)
             row.isEnabled = !entry.optBoolean("disabled")
-            if (symbol != 0) row.setIcon(symbol)
+            row.setIcon(if (symbol != 0) symbol else R.drawable.thestral_arrow_forward)
             navigationItem(row, levelPath + id)
             continue
           }
