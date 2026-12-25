@@ -32,6 +32,7 @@
     "detox:run:ios": "./run-detox.sh ios",
     "detox:run:android": "./run-detox.sh android",
     "visual:native": "bun visual/native/run.ts all",
+    "visual:native:components": "bun visual/native/run.ts components",
     "visual:native:ios": "bun visual/native/run.ts ios",
     "visual:native:android": "bun visual/native/run.ts android",
     "visual:native:update": "bun visual/native/run.ts update",

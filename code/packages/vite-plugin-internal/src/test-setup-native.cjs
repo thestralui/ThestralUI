@@ -81,6 +81,7 @@ try {
 // the entire registry before importing an entry to model an unlinked binary.
 if (process.cwd().endsWith('/code/ui/components-test')) {
   const modules = {
+    ThestralComponents: {},
     ThestralMaterial: {},
     ThestralMaterialControls: {},
     ThestralGlass: { liquidGlassActive: false },

@@ -1,12 +1,14 @@
-import { guardDrawnControl } from '@thestralui/core'
 // forked from Radix UI
 // https://github.com/radix-ui/primitives/blob/main/packages/react/progress/src/Progress.tsx
 
 import type { ComponentSize, GetProps, SizeTokens } from '@thestralui/core'
-import { ControlInput } from '@thestralui/core'
 import {
   createStyledHOC,
   getVariableValue,
+  SystemControlFrame,
+  SystemProgress,
+  useTheme,
+  type ColorTokens,
   isWeb,
   styled,
   shouldRenderNativePlatform,
@@ -16,7 +18,7 @@ import { createContextScope } from '@thestralui/create-context'
 import { getSize } from '@thestralui/get-token'
 import { withStaticProperties } from '@thestralui/helpers'
 import { YStack } from '@thestralui/stacks'
-import { useState } from 'react'
+import { isValidElement, useState } from 'react'
 
 const PROGRESS_NAME = 'Progress'
 
@@ -156,7 +158,6 @@ const getProgressSize = styled.dynamic<ProgressSize>((val) => {
   const size = resolveProgressSize(val)
   return {
     height: size,
-    minWidth: size * 20,
     width: '100%',
   }
 })
@@ -174,13 +175,28 @@ export const ProgressFrame = styled(YStack, {
 })
 
 export interface ProgressExtraProps {
-  native?: import('@thestralui/core').NativeValue
+  native?: import('@thestralui/core').NativeValue<'mobile' | 'ios' | 'android'>
+  tintColor?: ColorTokens | string
+  trackColor?: ColorTokens | string
   value?: number | null | undefined
   max?: number
   getValueLabel?(value: number, max: number): string
 }
 
 export type ProgressProps = GetProps<typeof ProgressFrame> & ProgressExtraProps
+
+function NativeProgress({
+  tint,
+  track,
+  ...props
+}: React.ComponentProps<typeof SystemProgress>) {
+  const theme = useTheme()
+  const resolve = (token?: string) =>
+    token == null
+      ? undefined
+      : String(theme[token]?.val ?? getVariableValue(token, 'color'))
+  return <SystemProgress {...props} tint={resolve(tint)} track={resolve(track)} />
+}
 
 const Progress = withStaticProperties(
   createStyledHOC(
@@ -190,6 +206,8 @@ const Progress = withStaticProperties(
       const {
         __scopeProgress,
         native,
+        tintColor,
+        trackColor,
         value: valueProp,
         max: maxProp,
         getValueLabel = defaultGetValueLabel,
@@ -199,38 +217,59 @@ const Progress = withStaticProperties(
 
       const max = isValidMaxNumber(maxProp) ? maxProp : DEFAULT_MAX
       const value = isValidValueNumber(valueProp, max) ? Math.round(valueProp) : null
-      const valueLabel = isNumber(value) ? getValueLabel(value, max) : undefined
 
       // only needed for native where we can't use percentage-based transforms
       const [width, setWidth] = useState(0)
 
-      if (!isWeb && shouldRenderNativePlatform(native)) {
-        return (
-          <ControlInput
-            component="Progress"
-            ref={forwardedRef}
-            testID={progressProps.testID}
-            label={progressProps['aria-label'] ?? progressProps.accessibilityLabel}
-            value={isValidValueNumber(valueProp, max) ? valueProp / max : 0}
-            style={progressProps.style}
-          />
-        )
+      const platform = !isWeb && shouldRenderNativePlatform(native)
+      if (platform) {
+        const {
+          children: indicator,
+          testID,
+          'aria-label': ariaLabel,
+          accessibilityLabel,
+          ...frame
+        } = progressProps
+        const custom =
+          indicator != null &&
+          (!isValidElement<Record<string, unknown>>(indicator) ||
+            Object.keys(indicator.props).length > 0 ||
+            (indicator.type !== ProgressIndicator &&
+              (indicator.type as { staticConfig?: { displayName?: string } }).staticConfig
+                ?.displayName !== INDICATOR_NAME))
+        if (!custom && !progressProps.asChild) {
+          return (
+            <YStack alignSelf="stretch" {...frame} asChild ref={forwardedRef}>
+              {/* The system track owns its fill, including its translucent gaps. */}
+              <SystemControlFrame style={{ backgroundColor: 'transparent' }}>
+                <NativeProgress
+                  testID={testID}
+                  label={ariaLabel ?? accessibilityLabel}
+                  value={isValidValueNumber(valueProp, max) ? valueProp / max : null}
+                  valueLabel={
+                    isValidValueNumber(valueProp, max)
+                      ? getValueLabel(valueProp, max)
+                      : undefined
+                  }
+                  tint={tintColor}
+                  track={trackColor}
+                />
+              </SystemControlFrame>
+            </YStack>
+          )
+        }
+        if (process.env.NODE_ENV !== 'production')
+          console.warn(
+            '[ThestralUI] Progress native requires a standard indicator without asChild. Using drawn Progress.'
+          )
       }
-      if (
-        !guardDrawnControl(
-          'Progress',
-          'same-style Progress',
-          shouldRenderNativePlatform(native) ? 'native' : 'same-style'
-        )
-      )
-        return null
       return (
         <ProgressProvider scope={__scopeProgress} value={value} max={max} width={width}>
           <ProgressFrame
             aria-valuemax={max}
             aria-valuemin={0}
             aria-valuenow={isNumber(value) ? value : undefined}
-            aria-valuetext={valueLabel}
+            aria-valuetext={isNumber(value) ? getValueLabel(value, max) : undefined}
             // @ts-ignore
             role="progressbar"
             data-state={getProgressState(value, max)}

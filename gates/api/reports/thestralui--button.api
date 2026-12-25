@@ -30,5 +30,6 @@ UseButtonProps = export type UseButtonProps<Props> = Omit<Omit<Props, keyof Text
 };
 useButton = export declare function useButton<Props extends ButtonBehaviorProps>(propsIn: Props, { Text, iconColor, iconSize: iconSizeOption, textProps: textPropsOption, }?: UseButtonOptions): {
     isNested: boolean;
+    isNative?: boolean;
     props: UseButtonProps<Props>;
 };

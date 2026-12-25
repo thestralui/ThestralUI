@@ -25,6 +25,8 @@ const loaders: Record<string, () => ComponentType<any>> = {
   ChipFixture: () => require('../families/ChipFixture').ChipFixture,
   ContextMenuFixture: () => require('../families/ContextMenuFixture').ContextMenuFixture,
   CoreInputFixture: () => require('../families/CoreInputFixture').CoreInputFixture,
+  CoreSystemControlsFixture: () =>
+    require('../families/CoreSystemControlsFixture').CoreSystemControlsFixture,
   DialogFixture: () => require('../families/DialogFixture').DialogFixture,
   EmptyFixture: () => require('../families/EmptyFixture').EmptyFixture,
   FieldFixture: () => require('../families/FieldFixture').FieldFixture,
@@ -142,6 +144,7 @@ const loaders: Record<string, () => ComponentType<any>> = {
   ComplexVariants: () => require('./ComplexVariants').ComplexVariants,
   ControlSizesCase: () => require('./ControlSizesCase').ControlSizesCase,
   PressTargetCase: () => require('./PressTargetCase').PressTargetCase,
+  NativeControlCardCase: () => require('./NativeControlCardCase').NativeControlCardCase,
   NativeFormTargetsCase: () => require('./NativeFormTargetsCase').NativeFormTargetsCase,
   PressPartsCase: () => require('./PressPartsCase').PressPartsCase,
   CrashAdaptSheet: () => require('./CrashAdaptSheet').CrashAdaptSheet,
@@ -282,6 +285,7 @@ const loaders: Record<string, () => ComponentType<any>> = {
   OverlayStyled: () => require('./OverlayStyled').OverlayStyled,
   PlaceholderTextColor: () => require('./PlaceholderTextColor').PlaceholderTextColor,
   PointerEventsCase: () => require('./PointerEventsCase').PointerEventsCase,
+  NativeComponentsFit: () => require('./NativeComponentsFit').NativeComponentsFit,
   ProgressFirstPaint: () => require('./ProgressFirstPaint').ProgressFirstPaint,
   PopoverAdaptSheetUnmountCase: () =>
     require('./PopoverAdaptSheetUnmountCase').PopoverAdaptSheetUnmountCase,

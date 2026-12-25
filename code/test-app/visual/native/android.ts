@@ -13,18 +13,12 @@ const sdk =
 const adb = join(sdk, 'platform-tools/adb')
 const avd = 'Pixel_6_API_31'
 
-function consolePort() {
-  const port = Number(process.env.NATIVE_VISUAL_ANDROID_PORT || 5584)
+export function consolePort(value = process.env.NATIVE_VISUAL_ANDROID_PORT ?? '5726') {
   assert.ok(
-    Number.isInteger(port) &&
-      port >= 5554 &&
-      port <= 5682 &&
-      port % 2 === 0 &&
-      port !== 5560 &&
-      port !== 5566,
-    'Choose a free, unreserved even Android emulator port'
+    /^57[0-9][02468]$/.test(value),
+    'Expected an even emulator port from 5700 to 5798'
   )
-  return port
+  return Number(value)
 }
 
 function checkPort(port: number) {
@@ -87,8 +81,8 @@ export async function withAndroid(run: (serial: string) => Promise<void>) {
     [
       '-avd',
       avd,
-      '-port',
-      String(port),
+      '-ports',
+      `${port},${port + 1}`,
       '-read-only',
       '-no-snapshot',
       '-no-window',

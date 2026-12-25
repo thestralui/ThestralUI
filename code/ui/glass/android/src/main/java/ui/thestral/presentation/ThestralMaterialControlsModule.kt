@@ -124,6 +124,7 @@ class ThestralMaterialControlsModule : Module() {
       Events("onRequestClose", "onDismiss", "onViewport")
       Prop("dark") { view: MaterialDialogView, value: Boolean -> view.dark = value }
       Prop("open") { view: MaterialDialogView, value: Boolean -> view.open = value }
+      Prop("revision") { view: MaterialDialogView, _: Int -> view.acknowledge() }
       Prop("cancelable") { view: MaterialDialogView, value: Boolean -> view.cancelable = value }
       Prop("dismissOnTouchOutside") { view: MaterialDialogView, value: Boolean -> view.dismissOnTouchOutside = value }
       OnViewDidUpdateProps { view: MaterialDialogView -> view.update() }

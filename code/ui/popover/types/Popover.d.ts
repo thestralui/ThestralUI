@@ -1,6 +1,6 @@
 import '@thestralui/polyfill-dev';
 import type { OpenChangeReason, UseHoverProps } from '@thestralui/floating';
-import type { ThestralUIElement, ViewProps } from '@thestralui/core';
+import type { NativeValue, ThestralUIElement, ViewProps } from '@thestralui/core';
 import { type DismissableProps } from '@thestralui/dismissable';
 import type { FocusScopeProps } from '@thestralui/focus-scope';
 import { type PopperArrowExtraProps, type PopperArrowProps, type PopperContentProps, type PopperProps } from '@thestralui/popper';
@@ -16,7 +16,7 @@ export declare const closeLastOpenedPopover: () => boolean;
 type PopoverVia = 'hover' | 'press';
 export type PopoverProps = ScopedPopoverProps<PopperProps> & {
     /** Use the platform presentation, anchored on regular-width iOS and adaptive on iPhone. */
-    native?: boolean;
+    native?: NativeValue;
     /** Identifier of an external initiating control, such as a native toolbar item. */
     anchorID?: string;
     open?: boolean;

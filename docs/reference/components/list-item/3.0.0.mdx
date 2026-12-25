@@ -35,6 +35,14 @@ import { ListItem } from 'thestralui'
 styled `ListItem` of its own. Import from it when you are building your own
 list item rather than using ours; see [Build your own](#build-your-own).
 
+## Native rendering
+
+Set `native` to use a UIKit table row with `UIListContentConfiguration` on iOS or a Material 3 row with headline and supporting text, ripple and divider on Android. Supply `title` or a text child, optional `subTitle`, and an optional `systemImage` such as `star`. An unavailable symbol warns in development and leaves the native row without an image. The `accessory` choices are `disclosure`, `detail`, `checkmark` and `none`. A checked row defaults to a checkmark. Set `separator={false}` to hide the divider.
+
+The OS controls insets, fonts and highlights. The row grows with wrapped text and system font size. It follows the device’s reading direction unless you supply `dir`. Layout props apply to the outer frame, so padding insets the native row without changing its system text margins. Rich or additional children, custom React icons, the outlined variant, `asChild` and long-press handlers warn in development and use the drawn row. Use `onPress` for the native action.
+
+Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select platforms. Web and unselected platforms retain the default rendering.
+
 ## Usage
 
 Basic usage involves providing children or using the `title` and `subTitle` props.
@@ -244,11 +252,42 @@ ListItem extends View, inheriting all the
 
 <PropsTable
   data={[
+    {
+      name: 'native',
+      type: 'NativeValue<"android" | "ios" | "mobile">',
+      default: 'false',
+      description: 'Use a UIKit table row on iOS or a Material list row on Android for text content.',
+    },
+    {
+      name: 'dir',
+      type: '"ltr" | "rtl"',
+      description: 'Override the reading direction of the row.',
+    },
+    {
+      name: 'systemImage',
+      type: 'string',
+      description: 'Name of the leading system symbol on a native row.',
+    },
+    {
+      name: 'accessory',
+      type: '"none" | "checkmark" | "disclosure" | "detail"',
+      description: 'Trailing native accessory. Checked rows show a checkmark by default.',
+    },
+    {
+      name: 'separator',
+      type: 'boolean',
+      default: 'true',
+      description: 'Show the divider below the native row.',
+    },
+    {
+      name: 'onLayout',
+      type: '((event: any) => void)',
+      description: 'Called when the row first lays out or its layout changes.',
+    },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
     { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    { name: 'native', type: 'boolean', description: 'Use the platform selection control for the item on native.' },
     {
       name: 'onHoverIn',
       required: false,

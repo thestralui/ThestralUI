@@ -183,6 +183,41 @@ test('a canceled fit presentation unmounts hidden content and measures the next 
   expect(host.props.open).toBe(false)
 })
 
+test.each([
+  { disableDrag: true },
+  { dismissOnSnapToBottom: false },
+  { disableDrag: true, dismissOnOverlayPress: false },
+])(
+  'overlay taps are independent of native sheet drag settings %j',
+  async (props: SheetProps) => {
+    const changed = vi.fn()
+    await act(async () => {
+      rendered.push(
+        TestRenderer.create(
+          <ThestralUIProvider config={config} defaultTheme="light">
+            <Sheet native defaultOpen onOpenChange={changed} {...props}>
+              <Sheet.Container>
+                <View />
+              </Sheet.Container>
+            </Sheet>
+          </ThestralUIProvider>
+        )
+      )
+    })
+    const host = rendered[0].root.findByType('PresentationContentView' as never)
+    const acceptsTap = props.dismissOnOverlayPress !== false
+    expect(host.props).toMatchObject({
+      open: true,
+      dismissible: false,
+      dismissOnOverlayPress: acceptsTap,
+    })
+    await act(async () => host.props.onRemoved({ nativeEvent: { interactive: true } }))
+    if (acceptsTap) expect(changed).toHaveBeenCalledExactlyOnceWith(false)
+    else expect(changed).not.toHaveBeenCalled()
+    expect(host.props.open).toBe(!acceptsTap)
+  }
+)
+
 async function mountSheet(props: SheetProps) {
   let current: NativeSheetRendererProps
   const mounted = vi.fn()

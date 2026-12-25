@@ -36,6 +36,7 @@ public final class ThestralAppearanceModule: Module {
     }
     View(SystemSymbolView.self) {
       Prop("symbolName") { (view, name: String?) in view.symbol.name = name }
+      Prop("fitToFrame") { (view, value: Bool?) in view.fitToFrame = value ?? false }
       Prop("pointSize") { (view, size: CGFloat?) in view.size = size }
       Prop("ink") { (view, ink: UIColor?) in view.imageView.tintColor = ink ?? .label }
       Prop("weight") { (view, value: String?) in
@@ -86,6 +87,7 @@ public final class ThestralAppearanceModule: Module {
 final class SystemSymbolView: ExpoView {
   let imageView = UIImageView()
   var symbol = SymbolState()
+  var fitToFrame = false
   var size: CGFloat?
   var weight: UIImage.SymbolWeight = .regular
   var effect: String?
@@ -104,7 +106,7 @@ final class SystemSymbolView: ExpoView {
     let font = UIFont.preferredFont(forTextStyle: .body, compatibleWith: traitCollection)
     let points = size.map { UIFontMetrics(forTextStyle: .body).scaledValue(for: $0, compatibleWith: traitCollection) }
     let config = UIImage.SymbolConfiguration(pointSize: points ?? font.pointSize, weight: weight)
-    let image = symbol.name.flatMap { UIImage(systemName: $0, withConfiguration: config) }
+    let image = symbol.image(configuration: config, fitToFrame: fitToFrame)
     if let image {
       // An explicit square is an authored image frame. With no supplied size,
       // preserve the symbol's natural aspect and let it follow Dynamic Type.

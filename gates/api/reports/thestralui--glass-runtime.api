@@ -67,8 +67,11 @@ EditMenuProps = export type EditMenuProps = InteractionProps & {
 };
 GlassButton = export declare function GlassButton(props: GlassButtonProps): import("react").JSX.Element;
 GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive' | 'size' | 'glassStyle' | 'onPress' | 'onPressIn' | 'onPressOut' | 'onLongPress' | 'onClick'> & {
+    ref?: React.Ref<ThestralUIElement>;
     /** Select the title's semantic size while preserving the native minimum touch target. */
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    /** System configuration selected by Button. Omit to retain the glass action style. */
+    buttonVariant?: 'filled' | 'tinted' | 'bordered' | 'plain' | 'destructive' | 'glass';
     /** Use the compact system filter style for a native chip. */
     filterChip?: boolean;
     /** Override the title role. Native buttons use the platform font by default. */
@@ -373,6 +376,7 @@ RowAction = export interface RowAction {
 }
 SwipeActionRow = export declare function SwipeActionRow({ fallback, onOpen }: SwipeActionProps): import("react").JSX.Element;
 SymbolEffect = export type SymbolEffect = 'bounce' | 'pulse' | 'replace';
+SystemCard = export declare function SystemCard(_props: SystemCardProps): ReactElement | null;
 SystemColorWell = export declare function SystemColorWell(props: SystemColorWellProps): import("react").JSX.Element;
 SystemColorWellProps = export type SystemColorWellProps = ControlProps<string> & {
     /** Size the Material button to its swatch and value in a wrapping row. */
@@ -385,6 +389,8 @@ SystemDatePickerProps = export type SystemDatePickerProps = ControlProps<Date> &
     minimumDate?: Date;
     maximumDate?: Date;
 };
+SystemDisclosure = export declare function SystemDisclosure(_props: DisclosureProps): ReactElement | null;
+SystemListItem = export declare function SystemListItem(_props: SystemListItemProps): ReactElement | null;
 SystemPicker = export declare function SystemPicker(props: SystemPickerProps): import("react").JSX.Element;
 SystemPickerOption = export type SystemPickerOption = {
     disabled?: boolean;
@@ -399,6 +405,7 @@ SystemPickerProps = export type SystemPickerProps = Omit<SystemSegmentedControlP
     /** Use a persistent radio indicator for each inline list choice. */
     inlineIndicator?: 'checkmark' | 'radio';
 };
+SystemProgress = export declare function SystemProgress(_props: SystemProgressProps): ReactElement | null;
 SystemSegmentedControl = export declare function SystemSegmentedControl(props: SystemSegmentedControlProps): import("react").JSX.Element;
 SystemSegmentedControlProps = export type SystemSegmentedControlProps = ControlProps<string> & {
     /** Extend the segmented bar to its container on web, as on iOS. */
@@ -407,6 +414,7 @@ SystemSegmentedControlProps = export type SystemSegmentedControlProps = ControlP
     iosSelectionStyle?: 'standard' | 'highContrast';
     options: readonly SystemPickerOption[];
 };
+SystemSeparator = export declare function SystemSeparator(_props: SystemSeparatorProps): ReactElement | null;
 SystemServiceButton = export declare function SystemServiceButton({ fallback }: SystemServiceButtonProps): import("react").JSX.Element;
 SystemServiceButtonProps = export type SystemServiceButtonProps = {
     style?: import('react-native').StyleProp<import('react-native').ViewStyle>;
@@ -439,6 +447,7 @@ SystemSymbolProps = export type SystemSymbolProps = {
     trigger?: string | number | boolean;
     children?: ReactNode;
 };
+SystemTabs = export declare function SystemTabs(_props: SystemTabsProps): ReactElement | null;
 SystemTextField = export declare function SystemTextField({ label, style, secureTextEntry, onValueChange, ...input }: SystemTextFieldProps): import("react").JSX.Element;
 SystemTextFieldProps = export type SystemTextFieldProps = Omit<ControlProps<string>, 'typographyRole' | 'direction'> & {
     placeholder?: string;
@@ -544,7 +553,7 @@ systemColorTokens = export declare function systemColorTokens(scheme: 'light' | 
     systemLink: string;
 };
 useMaterialSelectionReveal = export declare function useMaterialSelectionReveal(_value?: string, _related?: readonly RefObject<ThestralUIElement | null>[]): RefObject<ThestralUIElement | null> | undefined;
-usePullToRefresh = export declare function usePullToRefresh(_reload?: () => Promise<void>): undefined;
+usePullToRefresh = export declare function usePullToRefresh(_reload?: () => Promise<void>, _onRefreshError?: (error: unknown) => void): undefined;
 useSystemPreferences = useSystemPreferences: () => {
     boldText: boolean;
     buttonShapes: boolean;

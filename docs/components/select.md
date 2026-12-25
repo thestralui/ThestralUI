@@ -18,6 +18,17 @@
 
 Show a menu of items that users can select from
 
+### Native controls
+
+`<Select native>` uses a UIKit pop-up button with a `UIMenu` on iOS, a Material
+button with an anchored single-choice menu on Android, and an HTML select on
+web. Use `native="mobile"` or a platform name to narrow that choice. Omit
+`native` to keep the composable trigger, viewport and optional sheet.
+Native menus read `Select.Item` children, including disabled options and
+groups. Use `textValue` for non-text labels. Mobile multiple selection uses
+native checkboxes because the system menus select a single value. Tap the
+checkbox or its label to toggle an enabled choice.
+
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/select/3.0.0.mdx).
 
 ## Slots

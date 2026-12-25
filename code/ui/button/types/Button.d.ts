@@ -1,3 +1,5 @@
+import { type NativeValue } from '@thestralui/core';
+import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol';
 import type { TextParentStyles } from '@thestralui/text';
 import { textParentProps } from '@thestralui/text';
 import type { GetProps, RNViewProps, ThestralUIComponentPropsBaseBase } from '@thestralui/web';
@@ -13,7 +15,7 @@ export type ButtonIconProps = {
     scaleIcon?: number;
     size?: number;
 };
-type ButtonIconInput = JSX.Element | FunctionComponent<{
+type ButtonIconInput = React.ComponentProps<typeof ControlSymbol>['name'] | JSX.Element | FunctionComponent<{
     color?: any;
     size?: any;
 }> | ((props: {
@@ -30,6 +32,9 @@ export declare const ButtonIcon: (props: ButtonIconProps) => ReturnType<typeof T
  */
 type ButtonConsumedProps = {
     children?: ReactNode;
+    native?: NativeValue<'mobile' | 'ios' | 'android'>;
+    /** Native symbol to use in place of a custom React icon. */
+    systemImage?: string;
     disabled?: boolean;
     render?: ThestralUIComponentPropsBaseBase['render'];
     icon?: ButtonIconInput;
@@ -81,6 +86,7 @@ export type UseButtonOptions = {
  */
 export declare function useButton<Props extends ButtonBehaviorProps>(propsIn: Props, { Text, iconColor, iconSize: iconSizeOption, textProps: textPropsOption, }?: UseButtonOptions): {
     isNested: boolean;
+    isNative?: boolean;
     props: UseButtonProps<Props>;
 };
 export type ButtonFrameProps = GetProps<typeof ButtonFrame>;

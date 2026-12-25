@@ -33,6 +33,14 @@ Progress is already installed in `thestralui`, or you can install it independent
 npm install @thestralui/progress
 ```
 
+## Native rendering
+
+Use `<Progress native value={60} />` for UIKit’s `UIProgressView` on iOS and Material 3’s `LinearProgressIndicator` on Android. The track fills the available width inside the frame’s padding, including in cards narrower than 180 points. Set width, margins and flex on `Progress` to position that frame. On iOS, the track sits in a 24-point accessibility frame. Both platforms use their theme’s colors. Pass theme tokens or literal colors to `tintColor` and `trackColor` to override them.
+
+Omit `value` or pass `null` for an indeterminate bar. UIKit has no indeterminate flag, so a filled system segment travels along the native track and rests in the center with Reduce Motion. Android runs its built-in indeterminate animation. The OS owns thickness and motion. A plain `Progress.Indicator` is optional. Indicator props, custom children and `asChild` warn in development and use the drawn bar.
+
+Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select platforms. Web and unselected platforms retain the default rendering.
+
 ## Usage
 
 The `value` property controls the percent, but you can override it by adjusting the `x` property.
@@ -55,11 +63,26 @@ Progress extends [YStack](/docs/components/stacks), getting [ThestralUI standard
 
 <PropsTable
   data={[
+    {
+      name: 'native',
+      type: 'NativeValue<"android" | "ios" | "mobile">',
+      default: 'false',
+      description: 'Use the platform progress bar on the selected mobile platforms.',
+    },
+    {
+      name: 'tintColor',
+      type: 'Color',
+      description: 'Color of the filled part of the native progress bar.',
+    },
+    {
+      name: 'trackColor',
+      type: 'Color',
+      description: 'Color of the track behind the native progress indicator.',
+    },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
     { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    { name: 'native', type: 'NativeValue<NativePlatform>', description: 'Use the platform progress bar on the selected mobile platforms.' },
     {
       name: 'onHoverIn',
       required: false,

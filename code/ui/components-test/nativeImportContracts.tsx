@@ -3,7 +3,11 @@ import { Module } from 'node:module'
 import { join } from 'node:path'
 import { act, create } from 'react-test-renderer'
 import { afterAll, expect, onTestFinished, test, vi } from 'vitest'
-import { collectNativeFailures, nativeFailureSignal } from './nativeControlDiagnostics'
+import {
+  collectNativeFailures,
+  expectRedactedRenderFailure,
+  nativeFailureSignal,
+} from './nativeControlDiagnostics'
 
 // Discover the actual package exports, including the umbrella's subpaths and
 // the standalone action, presentation, navigation and same-style entries.
@@ -80,7 +84,7 @@ test('the public entries expose the same styled components before any host is li
 })
 
 test('native controls report their own missing host on render', async () => {
-  const { ThestralUIProvider, createThestralUI, Glass, GlassButton } =
+  const { ThestralUIProvider, createThestralUI, Glass, GlassButton, Button } =
     await import('thestralui')
   const { getDefaultThestralUIConfig } = await import('@thestralui/config-default')
   const { getNativeCapabilities } = await import('@thestralui/constants')
@@ -118,6 +122,11 @@ test('native controls report their own missing host on render', async () => {
   const missing = (name: string) =>
     `Missing native module ${name}. Link it and rebuild the app.`
   await expectMissing(<Glass />, 'Glass', missing(surface))
+  await expectMissing(
+    <Button native>Save</Button>,
+    'Button',
+    missing(android ? 'ThestralMaterialControls' : 'ThestralGlass')
+  )
   await expectMissing(
     <GlassButton title="Save" />,
     'GlassButton',
@@ -173,6 +182,44 @@ test('native controls report their own missing host on render', async () => {
       ? missing('ThestralMaterialControls')
       : "Missing native module Burnt. Import '@thestralui/native/setup-burnt' and rebuild the app."
   )
+})
+
+test('production multiple Select leaves no labels or press targets without its native checkboxes', async () => {
+  // The first production failure is replayed to later listeners on the same registry.
+  vi.resetModules()
+  vi.stubGlobal('expo', { modules: {} })
+  const report = vi.spyOn(console, 'error').mockImplementation(() => {})
+  let tree: ReturnType<typeof create> | undefined
+  try {
+    const { Select } = await import('@thestralui/select')
+    const { ThestralUIProvider, createThestralUI } = await import('@thestralui/core')
+    const { getDefaultThestralUIConfig } = await import('@thestralui/config-default')
+    const config = createThestralUI(getDefaultThestralUIConfig('native'))
+    vi.stubEnv('NODE_ENV', 'production')
+    const failures = await collectNativeFailures()
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config} defaultTheme="light">
+          <Select native multiple defaultValue={['a']}>
+            <Select.Item value="a">Home</Select.Item>
+            <Select.Item value="b">Work</Select.Item>
+          </Select>
+        </ThestralUIProvider>
+      )
+    })
+    const bridge = platform === 'android' ? 'ThestralMaterial' : 'ThestralGlass'
+    expect(failures).toEqual([
+      `[ThestralUI] Checkbox on ${platform}: Missing native module ${bridge}. Link it and rebuild the app.`,
+    ])
+    expectRedactedRenderFailure(report.mock.calls)
+    expect(tree!.toJSON()).toBeNull()
+  } finally {
+    await act(async () => tree?.unmount())
+    report.mockRestore()
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+    vi.resetModules()
+  }
 })
 
 test('a linked CommandScope gives a flex-only navigator the full screen', async () => {

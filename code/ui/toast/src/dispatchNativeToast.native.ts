@@ -52,7 +52,7 @@ export function createNativeToastQueue(): NativeToastQueue {
     dispatch(toast, options) {
       const { id, action, cancel, type } = toast
       dismiss(id, false)
-      if (type === 'loading') return true
+      if (ios && type === 'loading') return true
       const title = controlText(
         typeof toast.title === 'function' ? toast.title() : toast.title
       )
@@ -98,15 +98,56 @@ export function createNativeToastQueue(): NativeToastQueue {
           if (Number.isFinite(duration)) current.timer = setTimeout(complete, duration)
         }
       } else if (material?.showToast && material.dismissToast) {
+        const message = title.trim() ? title : controlText(toast.jsx)
+        if (process.env.NODE_ENV !== 'production' && toast.jsx) {
+          console.warn(
+            '[ThestralUI] Android displays only the text of a custom toast. Omit native for custom views.'
+          )
+        }
+        if (!message.trim() && !description.trim()) {
+          nativeControlFailure(
+            'Toast',
+            'A native toast needs displayable text in its title or description.'
+          )
+          return true
+        }
         active.set(id, current)
+        if (process.env.NODE_ENV !== 'production' && action && cancel) {
+          console.warn(
+            '[ThestralUI] Android Snackbar supports one action. Using action instead of cancel.'
+          )
+        }
         const selected = action ?? cancel
+        // ToastState merges a promise result into its loading record, including
+        // the indefinite loading duration. The result uses the root timeout.
+        const requestedDuration =
+          type !== 'loading' && toast.promise && toast.duration === Infinity
+            ? undefined
+            : toast.duration
+        const snackbarDuration =
+          requestedDuration ?? (type === 'loading' ? Infinity : options.duration)
+        if (
+          process.env.NODE_ENV !== 'production' &&
+          type !== 'loading' &&
+          !description.trim() &&
+          !selected?.label?.trim() &&
+          (requestedDuration != null || !options.usesDefaultDuration) &&
+          snackbarDuration !== 2000 &&
+          snackbarDuration !== 3500
+        ) {
+          console.warn(
+            '[ThestralUI] Android Toast supports only short (about 2000 ms) and long (about 3500 ms) durations. Add a description or action to use a Snackbar with a custom duration.'
+          )
+        }
         current.close = () => material.dismissToast(String(id))
         material
           .showToast({
             id: String(id),
-            title,
+            title: message,
             description: description || undefined,
-            duration,
+            // Snackbar.LENGTH_INDEFINITE. Infinity cannot cross an integer bridge.
+            duration: Number.isFinite(snackbarDuration) ? snackbarDuration : -2,
+            ...(type === 'loading' && { loading: true }),
             action: selected?.label,
           })
           .then(

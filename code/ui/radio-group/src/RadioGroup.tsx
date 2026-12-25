@@ -1,6 +1,5 @@
 import type { GetProps, StylePiece } from '@thestralui/core'
 import {
-  ControlInput,
   createStyledHOC,
   guardDrawnControl,
   isWeb as runtimeIsWeb,
@@ -9,7 +8,6 @@ import {
   View,
   withStaticProperties,
 } from '@thestralui/core'
-import { LabelFrame } from '@thestralui/label'
 import type {
   RadioGroupContextValue,
   RadioGroupItemContextValue,
@@ -21,6 +19,7 @@ import {
 } from '@thestralui/radio-headless'
 import { RovingFocusGroup, type RovingFocusGroupProps } from '@thestralui/roving-focus'
 import React from 'react'
+import { renderPlatformRadio } from './platformRadio'
 
 const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||
@@ -163,15 +162,7 @@ const RadioGroupItem = createStyledHOC(
       ...rest
     } = props
 
-    const {
-      providerValue,
-      checked,
-      bubbleInput,
-      rovingFocusGroupAttrs,
-      frameAttrs,
-      isFormControl,
-      native,
-    } = useRadioGroupItem({
+    const item = useRadioGroupItem({
       radioGroupContext: RadioGroupContext,
       ref,
       value,
@@ -186,45 +177,51 @@ const RadioGroupItem = createStyledHOC(
       onFocus,
     })
 
-    if (!isWeb && native) {
-      return (
-        <ControlInput
-          component="RadioGroup"
-          ref={frameAttrs.ref}
-          testID={rest.testID}
-          label={rest['aria-label'] ?? rest.accessibilityLabel ?? value}
-          value={checked}
-          disabled={frameAttrs.disabled}
-          onChange={() => frameAttrs.onPress?.({ nativeEvent: { value } } as any)}
-        />
-      )
-    }
-    if (isWeb && native) {
-      return (
-        <LabelFrame display="inline-flex" className="t_press_target">
-          {bubbleInput}
-        </LabelFrame>
-      )
-    }
+    const {
+      providerValue,
+      checked,
+      bubbleInput,
+      rovingFocusGroupAttrs,
+      frameAttrs,
+      isFormControl,
+      native,
+    } = item
 
-    if (
-      !isWeb &&
-      !guardDrawnControl(
-        'RadioGroup',
-        'same-style RadioGroup',
-        native ? 'native' : 'same-style'
-      )
-    )
+    if (native) {
+      const control = renderPlatformRadio(props, item, RADIO_GROUP_INDICATOR_NAME)
+      if (control) return control
+    }
+    const mobile = !isWeb && native
+    if (!isWeb && !guardDrawnControl('RadioGroup', 'same-style RadioGroup', 'same-style'))
       return null
     return (
       <RadioGroupItemContext.Provider value={providerValue}>
         <RovingFocusGroup.Item {...rovingFocusGroupAttrs}>
           <RadioGroupItemFrame
             theme={checked ? (activeTheme ?? null) : null}
+            {...(mobile && {
+              width: 28,
+              height: 28,
+              borderWidth: 1,
+              borderRadius: 100,
+              borderColor: 'color',
+            })}
             {...frameAttrs}
             {...rest}
             style={[rest.style, checked && activeStyle]}
-          />
+          >
+            {mobile && !rest.children && checked ? (
+              <View
+                pointerEvents="none"
+                width="50%"
+                height="50%"
+                borderRadius={100}
+                backgroundColor="color"
+              />
+            ) : (
+              rest.children
+            )}
+          </RadioGroupItemFrame>
         </RovingFocusGroup.Item>
         {isFormControl && bubbleInput}
       </RadioGroupItemContext.Provider>

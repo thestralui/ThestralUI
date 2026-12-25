@@ -16,6 +16,20 @@ struct SystemSymbolTests {
     let repeated = SymbolState(name: "bookmark", trigger: "1")
     precondition(repeated.change(from: outline, effect: "replace", reduceMotion: false, crossFade: false) == nil)
     precondition(repeated.change(from: outline, effect: "pulse", reduceMotion: false, crossFade: false) == "pulse")
+    for size: CGFloat in [14, 16] {
+      let host = UIView(frame: CGRect(x: 0, y: 0, width: size, height: size))
+      let mark = UIImageView()
+      mark.constrainSymbol(to: host)
+      let close = SymbolState(name: "xmark")
+      let configuration = UIImage.SymbolConfiguration(pointSize: size, weight: .regular)
+      mark.image = close.image(configuration: configuration, fitToFrame: true)
+      host.layoutIfNeeded()
+      precondition(mark.image != nil && mark.frame == host.bounds)
+      mark.image = close.image(configuration: configuration, fitToFrame: false)
+      host.layoutIfNeeded()
+      let standard = UIImage(systemName: "xmark", withConfiguration: configuration)
+      precondition(mark.image?.alignmentRectInsets == standard?.alignmentRectInsets)
+    }
     for name in ["star.fill", "heart.fill", "plus.circle.fill"] {
       let image = UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 42))
       let reference = UIImageView(image: image)

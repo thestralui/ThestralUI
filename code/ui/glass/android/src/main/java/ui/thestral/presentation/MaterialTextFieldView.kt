@@ -20,6 +20,7 @@ import expo.modules.kotlin.views.ExpoView
 class TextFieldConfiguration : Record {
   @Field var value = ""
   @Field var placeholder: String? = null
+  @Field var floatingLabel: String? = null
   @Field var label: String? = null
   @Field var disabled = false
   @Field var autoFocus = false
@@ -101,9 +102,22 @@ class MaterialTextFieldView(context: Context, appContext: AppContext) : ExpoView
         }
         editor.setAutofillHints(*listOfNotNull(hint).toTypedArray())
       }
-      getChildAt(0).isEnabled = !next.disabled
+      val field = getChildAt(0) as TextInputLayout
+      field.isEnabled = !next.disabled
       editor.isCursorVisible = !next.caretHidden && !next.readOnly
-      editor.hint = next.placeholder
+      val floatingLabel = next.floatingLabel?.takeIf { it.isNotBlank() }
+      if (floatingLabel == null) {
+        if (field.isHintEnabled) {
+          field.isHintEnabled = false
+          field.placeholderText = null
+        }
+        editor.hint = next.placeholder
+      } else {
+        editor.hint = null
+        field.isHintEnabled = true
+        field.hint = floatingLabel
+        field.placeholderText = next.placeholder
+      }
       editor.contentDescription = next.label
       if (editor.text.toString() != next.value) {
         val caret = editor.selectionStart.takeIf { it >= 0 && editor.hasFocus() }

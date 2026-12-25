@@ -30,6 +30,34 @@ ToggleGroup is already installed in `thestralui`, or you can install it independ
 npm install @thestralui/toggle-group
 ```
 
+## Native rendering
+
+Pass `native` to use `UISegmentedControl` on iOS or a Material
+`MaterialButtonToggleGroup` on Android for `type="single"`. With `type="multiple"`,
+Android enables multiple selection on the same control. UIKit has no multi-select
+segmented control, so iOS draws independently pressable segments in the iOS style.
+Omit `native` to keep the authored buttons. Web keeps the authored buttons in both
+modes. You can also scope the opt-in to `"ios"`, `"android"` or `['mobile']`.
+
+```tsx
+<ToggleGroup native type="single" defaultValue="day" aria-label="Period">
+  <ToggleGroup.Item value="day">Day</ToggleGroup.Item>
+  <ToggleGroup.Item value="week">Week</ToggleGroup.Item>
+</ToggleGroup>
+```
+
+Use `value` or `defaultValue` with `onValueChange`. A single selection is a
+string and multiple selections are an array. Set `disabled` on the group or an item.
+Give each `ToggleGroup.Item` a text title. For custom content the native control
+uses the accessible label, then the item value as a last resort. Custom active
+styles and per-item press callbacks require the authored buttons. Unsupported
+custom content and callbacks produce a development warning.
+
+Android supports vertical groups and lets a second tap clear the selection unless
+`disableDeactivation` is set. UIKit single selection always stays horizontal and
+keeps the selected segment on a second tap. Requesting vertical layout or explicitly
+setting `disableDeactivation={false}` there produces a development warning.
+
 ## Usage
 
 ToggleGroup handles the toggle state logic. For visual grouping with border radius, compose with `XGroup` or `YGroup`. Use `activeStyle` to customize the active state appearance:
@@ -94,10 +122,21 @@ ToggleGroup manages toggle state and keyboard navigation. It does not render any
 
 <PropsTable
   data={[
+    {
+      name: 'onLayout',
+      type: 'OnLayout',
+      description: 'Called when the group first lays out or its layout changes.',
+    },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
     { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
+    {
+      name: 'native',
+      type: 'NativeValue',
+      default: 'false',
+      description: 'Use the platform control on the requested mobile platforms.',
+    },
     {
       name: 'onHoverIn',
       required: false,

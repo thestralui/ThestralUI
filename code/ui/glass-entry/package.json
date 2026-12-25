@@ -39,6 +39,15 @@
       "require": "./a.cjs",
       "default": "./a.js"
     },
+    "./native-button": {
+      "types": "./native-button.d.ts",
+      "react-native": "./a.js",
+      "browser": "./native-button.js",
+      "module": "./native-button.js",
+      "import": "./native-button.js",
+      "require": "./native-button.cjs",
+      "default": "./native-button.js"
+    },
     "./package.json": "./package.json",
     "./same-style": {
       "react-native": "./same-style.js",

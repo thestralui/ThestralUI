@@ -11,8 +11,10 @@ export function compareScreenshots(
   expectedPath: string,
   actualPath: string,
   diffPath: string,
-  masks: readonly Mask[] = []
+  masks: readonly Mask[] = [],
+  exact = false
 ) {
+  const tolerance = exact ? 0 : channelTolerance
   const reference = readFileSync(expectedPath)
   const captured = readFileSync(actualPath)
   const expected = PNG.sync.read(reference)
@@ -63,10 +65,10 @@ export function compareScreenshots(
         x >= actual.width ||
         y >= expected.height ||
         y >= actual.height ||
-        Math.abs(a[j] - b[k]) > channelTolerance ||
-        Math.abs(a[j + 1] - b[k + 1]) > channelTolerance ||
-        Math.abs(a[j + 2] - b[k + 2]) > channelTolerance ||
-        Math.abs(a[j + 3] - b[k + 3]) > channelTolerance
+        Math.abs(a[j] - b[k]) > tolerance ||
+        Math.abs(a[j + 1] - b[k + 1]) > tolerance ||
+        Math.abs(a[j + 2] - b[k + 2]) > tolerance ||
+        Math.abs(a[j + 3] - b[k + 3]) > tolerance
       ) {
         changed++
         diff.data.writeUInt32BE(0xff0055ff, i)
@@ -79,7 +81,7 @@ export function compareScreenshots(
     }
   }
   if (!total) throw Error('Native visual masks cover the entire screenshot')
-  const passed = sameSize && changed / total <= maxChangedShare
+  const passed = sameSize && (exact ? changed === 0 : changed / total <= maxChangedShare)
   if (passed) {
     rmSync(diffPath, { force: true })
   } else {

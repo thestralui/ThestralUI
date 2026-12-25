@@ -28,7 +28,7 @@ Spinner is already installed in `thestralui`, or you can install it independentl
 npm install @thestralui/spinner
 ```
 
-Spinner draws an SVG on web and uses React Native’s [ActivityIndicator](https://reactnative.dev/docs/activityindicator) on native. Both platforms accept `small` and `large` and respect reduced motion.
+Spinner draws an SVG on web and uses React Native’s [ActivityIndicator](https://reactnative.dev/docs/activityindicator) on native. Spinner already uses a system control on mobile, with no `native` prop required. ActivityIndicator hosts UIActivityIndicatorView on iOS and an indeterminate ProgressBar on Android. The same indicator stays mounted with reduced motion enabled so the system controls its animation. The web SVG stops turning under reduced motion.
 
 ## Usage
 

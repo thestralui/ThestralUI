@@ -174,7 +174,13 @@ export const ProvideAdaptContext = ({
   ...context
 }: AdaptParentContextI & { children: any }) => {
   const scope = context.scopeName || ''
-  const lastScope = useContext(LastAdaptContextScope) || context.lastScope
+  const hostScope = useContext(LastAdaptContextScope)
+  // A portal can land under a different Adapt parent (e.g. a Select sheet
+  // inside Dialog). Keep the scope captured with its content and slot.
+  const lastScope =
+    process.env.THESTRALUI_TARGET === 'web'
+      ? hostScope || context.lastScope
+      : context.lastScope || hostScope
 
   return (
     <LastAdaptContextScope value={lastScope || ''}>

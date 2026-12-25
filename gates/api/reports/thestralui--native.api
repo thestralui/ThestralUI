@@ -160,6 +160,7 @@ getSafeArea = export declare function getSafeArea(): SafeAreaAccessor;
 getWorklets = export declare function getWorklets(): WorkletsAccessor;
 hasSafeAreaSetup = export declare function hasSafeAreaSetup(): boolean;
 isKeyboardControllerEnabled = export declare function isKeyboardControllerEnabled(): boolean;
+loadGlassModules = export declare function loadGlassModules(): GlassHosts;
 nativeControlView = export declare function nativeControlView<Props extends object = any>(name: NativeControl): ComponentType<Props>;
 registerNativeMenuAdapter = export declare function registerNativeMenuAdapter(adapter: NativeMenuAdapter): void;
 requireNativeMenu = export declare function requireNativeMenu(name: "Menu" | "ContextMenuRoot"): NativeMenuModule | null;

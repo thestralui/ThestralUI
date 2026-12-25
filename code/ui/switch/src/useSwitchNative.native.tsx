@@ -1,5 +1,9 @@
-import { ControlInput } from '@thestralui/core'
-import { shouldRenderNativePlatform, View, resolveControl } from '@thestralui/core'
+import {
+  ControlInput,
+  shouldRenderNativePlatform,
+  View,
+  resolveControl,
+} from '@thestralui/core'
 import { registerFocusable } from '@thestralui/focusable'
 import * as React from 'react'
 import { findNodeHandle, Switch as NativeSwitch } from 'react-native'
@@ -37,30 +41,27 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
     }
     const inactive = switchProps.disabled ?? switchProps.accessibilityState?.disabled
     if (resolveControl('Switch').kind !== 'native') return null
-    if (renderNative === 'android') {
-      return (
-        <ControlInput
-          component="Switch"
-          ref={switchRef}
-          disabled={inactive}
-          value={!!switchProps.value}
-          onLayout={onLayout}
-          label={switchProps['aria-label'] ?? switchProps.accessibilityLabel}
-          testID={switchProps.testID}
-          style={switchProps.style}
-          onChange={(value) => {
-            const next = value === true || value === 'true'
-            const target = findNodeHandle(switchRef.current)
-            if (target != null)
-              switchProps.onChange?.({ nativeEvent: { target, value: next } } as any)
-            switchProps.onValueChange?.(next)
-          }}
-        />
+    const android = renderNative === 'android'
+    const labelledBy =
+      switchProps['aria-labelledby'] ?? switchProps.accessibilityLabelledBy
+    if (
+      android &&
+      process.env.NODE_ENV !== 'production' &&
+      (switchProps.thumbColor != null ||
+        switchProps.trackColor != null ||
+        switchProps.ios_backgroundColor != null)
+    ) {
+      console.warn(
+        '[ThestralUI] Native Switch on Android uses Material track and thumb colors. Use the styled switch for custom colors.'
       )
+    }
+    const measure: NonNullable<typeof onLayout> = (event) => {
+      setFrame(event.nativeEvent.layout)
+      onLayout?.(event)
     }
     return (
       <>
-        {frame && !inactive && (
+        {frame && !inactive && (!android || hitSlop != null) && (
           <View
             position="absolute"
             left={0}
@@ -90,14 +91,28 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
             }}
           />
         )}
-        <NativeSwitch
-          ref={switchRef}
-          {...switchProps}
-          onLayout={(event) => {
-            setFrame(event.nativeEvent.layout)
-            onLayout?.(event)
-          }}
-        />
+        {android ? (
+          <ControlInput
+            component="Switch"
+            ref={switchRef}
+            disabled={inactive}
+            value={!!switchProps.value}
+            onLayout={hitSlop ? measure : onLayout}
+            labelledBy={Array.isArray(labelledBy) ? labelledBy[0] : labelledBy}
+            label={switchProps['aria-label'] ?? switchProps.accessibilityLabel}
+            testID={switchProps.testID}
+            style={switchProps.style}
+            onChange={(value) => {
+              const next = value === true || value === 'true'
+              const target = findNodeHandle(switchRef.current)
+              if (target != null)
+                switchProps.onChange?.({ nativeEvent: { target, value: next } } as any)
+              switchProps.onValueChange?.(next)
+            }}
+          />
+        ) : (
+          <NativeSwitch ref={switchRef} {...switchProps} onLayout={measure} />
+        )}
       </>
     )
   }

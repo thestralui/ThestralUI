@@ -11,7 +11,9 @@ Progress = Progress: import("@thestralui/helpers").Combined<import("@thestralui/
     }, import("@thestralui/core").StackStyleBase, Omit<{}, "__scopeProgress">, import("@thestralui/core").StaticConfigPublic>;
 }>
 ProgressExtraProps = export interface ProgressExtraProps {
-    native?: import('@thestralui/core').NativeValue;
+    native?: import('@thestralui/core').NativeValue<'mobile' | 'ios' | 'android'>;
+    tintColor?: ColorTokens | string;
+    trackColor?: ColorTokens | string;
     value?: number | null | undefined;
     max?: number;
     getValueLabel?(value: number, max: number): string;

@@ -1,6 +1,6 @@
 import '@thestralui/polyfill-dev';
 import { type Delay } from '@thestralui/floating';
-import type { ThestralUIElement } from '@thestralui/core';
+import type { NativeValue, ThestralUIElement } from '@thestralui/core';
 import type { PopoverAnchorProps, PopoverContentProps, PopoverTriggerProps } from '@thestralui/popover';
 import type { PopperArrowProps, PopperProps } from '@thestralui/popper';
 import * as React from 'react';
@@ -10,6 +10,7 @@ type ScopedProps<P> = Omit<P, 'scope'> & {
 };
 export type TooltipContentProps = ScopedProps<PopoverContentProps>;
 export type TooltipProps = ScopedProps<PopperProps & {
+    native?: NativeValue<'mobile' | 'ios' | 'android'>;
     open?: boolean;
     children?: React.ReactNode;
     onOpenChange?: (open: boolean) => void;

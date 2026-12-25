@@ -1,7 +1,8 @@
+import { SystemTabs } from '@thestralui/web'
 import { useControlTypography } from './useControlTypography'
 import { nativeControlView } from '@thestralui/native'
 import { useDirection } from '@thestralui/use-direction'
-import { useReducer, useState } from 'react'
+import { useId, useReducer, useState } from 'react'
 import {
   I18nManager,
   StyleSheet,
@@ -25,7 +26,6 @@ const inputControls = {
   menu: Picker,
   wheel: Picker,
   inline: Picker,
-  segments: nativeControlView('SystemSegmentedControl'),
   date: nativeControlView('SystemDatePicker'),
   slider: nativeControlView('SystemSlider'),
   stepper: nativeControlView('SystemStepper'),
@@ -55,7 +55,7 @@ function InputHost<T extends Value>({
     min?: number
     max?: number
   } & Record<string, unknown>
-  change: (value: T) => void
+  change: (value: T, sliderEventCount?: number) => void
   initial: Size
   stretch?: boolean
 }) {
@@ -93,7 +93,15 @@ function InputHost<T extends Value>({
             : { width: nativeEvent.width, height: nativeEvent.height }
         )
       }
-      onInputChange={({ nativeEvent }: NativeSyntheticEvent<{ value: T }>) => {
+      onInputChange={({
+        nativeEvent,
+      }: NativeSyntheticEvent<{
+        value: T
+        sliderID?: string
+        sliderEventCount?: number
+      }>) => {
+        if (nativeEvent.sliderID != null && nativeEvent.sliderID !== config.sliderID)
+          return
         if (
           !disabled &&
           (!config.options ||
@@ -101,9 +109,10 @@ function InputHost<T extends Value>({
               (item) => item.value === nativeEvent.value && !item.disabled
             ))
         ) {
-          change(nativeEvent.value)
+          if (nativeEvent.sliderEventCount == null) change(nativeEvent.value)
+          else change(nativeEvent.value, nativeEvent.sliderEventCount)
         }
-        reconcile()
+        if (nativeEvent.sliderEventCount == null) reconcile()
       }}
     />
   )
@@ -131,19 +140,14 @@ export function SystemPicker(props: SystemPickerProps) {
 }
 
 export function SystemSegmentedControl(props: SystemSegmentedControlProps) {
+  const typography = useControlTypography(props.typographyRole)
+  const direction = useDirection(props.direction, I18nManager.isRTL ? 'rtl' : 'ltr')
   return (
-    <InputHost
-      kind="segments"
-      common={props}
-      config={{
-        value: props.value,
-        options: props.options,
-        fullWidth: props.fullWidth,
-        iosSelectionStyle: props.iosSelectionStyle,
-      }}
-      initial={{ width: 180, height: 44 }}
-      stretch
-      change={props.onValueChange}
+    <SystemTabs
+      {...props}
+      direction={direction}
+      typography={props.typographyRole ? typography.token : undefined}
+      style={nativeGlassLayout(StyleSheet.flatten(props.style) ?? {}, true)}
     />
   )
 }
@@ -180,16 +184,31 @@ export function SystemDatePicker(props: SystemDatePickerProps) {
 
 export function SystemSlider(props: SystemSliderProps) {
   const range = inputRange(props.value, props.min, props.max, props.step)
+  const sliderID = useId()
+  // Capture the acknowledgement with the owner's value. Measuring the
+  // native input must not acknowledge an edit on the owner's behalf.
+  const [events] = useState(() => {
+    let count = 0
+    return {
+      get count() {
+        return count
+      },
+      record(next: number) {
+        count = next
+      },
+    }
+  })
   return (
     <InputHost
       kind="slider"
       common={props}
-      config={range}
+      config={{ ...range, sliderID, sliderEventCount: events.count }}
       stretch
       initial={{ width: 180, height: 44 }}
-      change={(value) =>
+      change={(value, eventCount) => {
+        if (eventCount != null) events.record(eventCount)
         props.onValueChange(inputRange(value, range.min, range.max, range.step).value)
-      }
+      }}
     />
   )
 }

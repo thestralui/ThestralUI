@@ -1,0 +1,190 @@
+import { isIos } from '@thestralui/constants'
+import { ControlInput, Text, View } from '@thestralui/core'
+import { controlHost } from '@thestralui/native'
+import { Children, isValidElement, type ReactNode } from 'react'
+import { getSelectLabelText } from './selectionController'
+import type { NativeSelectPickerProps } from './NativeSelectPicker'
+
+type Choice = {
+  value: string
+  label: string
+  disabled?: boolean
+  testID?: string
+  group?: number
+  groupLabel?: string
+}
+type Group = { id: number; label?: string; disabled: boolean }
+type Content = {
+  children?: ReactNode
+  value?: string
+  disabled?: boolean
+  'aria-disabled'?: boolean
+  'aria-label'?: string
+  accessibilityLabel?: string
+  placeholder?: ReactNode
+  textValue?: string
+  testID?: string
+}
+
+function partName(part: React.ReactElement) {
+  const type = part.type as {
+    displayName?: string
+    staticConfig?: { componentName?: string; displayName?: string }
+  }
+  return (
+    type.staticConfig?.componentName ?? type.staticConfig?.displayName ?? type.displayName
+  )
+}
+
+function itemLabel(children: ReactNode): string {
+  let label = ''
+  Children.forEach(children, (part) => {
+    if (!isValidElement<Content>(part)) {
+      label += getSelectLabelText(part)
+      return
+    }
+    if (partName(part) !== 'SelectItemIndicator') label += itemLabel(part.props.children)
+  })
+  return label
+}
+
+// Select and SystemPicker use the same glass input host. Read the compound
+// parts without mounting a second trigger, popup, or adapted sheet.
+export function NativeSelectPicker({
+  children,
+  selected,
+  multiple,
+  onChoose,
+  id,
+  dir,
+}: NativeSelectPickerProps) {
+  const options: Choice[] = []
+  let label: string | undefined
+  let placeholder: string | undefined
+  let testID = id
+  let disabled = false
+  let groupID = 0
+  function read(parts: ReactNode, group?: Group) {
+    Children.forEach(parts, (part) => {
+      if (!isValidElement<Content>(part)) return
+      const { props } = part
+      const name = partName(part)
+      const unavailable = props.disabled ?? props['aria-disabled']
+      const accessibleName = props['aria-label'] ?? props.accessibilityLabel
+      if (name === 'SelectGroup') {
+        label ??= accessibleName
+        testID ??= props.testID
+        read(props.children, {
+          id: ++groupID,
+          label: accessibleName,
+          disabled: !!(group?.disabled || unavailable),
+        })
+        return
+      }
+      if (name === 'SelectLabel' && group) {
+        group.label = accessibleName || getSelectLabelText(props.children)
+        return
+      }
+      if (name === 'SelectTrigger') {
+        label = accessibleName
+        testID = props.testID ?? testID
+        disabled = !!unavailable
+      }
+      if (name === 'SelectValue' && props.placeholder)
+        placeholder = getSelectLabelText(props.placeholder)
+      if (name === 'SelectItem' && typeof props.value === 'string') {
+        const title = props.textValue || itemLabel(props.children) || accessibleName
+        if (process.env.NODE_ENV !== 'production' && !title)
+          console.warn(
+            'A native Select.Item without a text label uses its value. Set textValue for custom content.'
+          )
+        options.push({
+          value: props.value,
+          label: title || props.value,
+          testID: props.testID,
+          disabled: group?.disabled || unavailable,
+          ...(group &&
+            (!isIos || group.label?.trim()) && {
+              group: group.id,
+              groupLabel: group.label,
+            }),
+        })
+        return
+      }
+      read(props.children, group)
+    })
+  }
+  read(children)
+  if (process.env.NODE_ENV !== 'production') {
+    if (!options.length)
+      console.warn(
+        'A native Select needs Select.Item children. An empty menu is disabled.'
+      )
+    if (multiple)
+      console.warn(
+        'Native Select menus allow one choice. Multiple selection uses native checkboxes.'
+      )
+  }
+  if (multiple) {
+    // An unlinked checkbox must not leave its sibling label active on its own.
+    if (!options.length || !controlHost('Checkbox')) return null
+    return (
+      <>
+        {options.map((option) => {
+          const unavailable = disabled || option.disabled
+          const choose = unavailable ? undefined : () => onChoose(option.value)
+          return (
+            <View
+              key={option.value}
+              direction={dir}
+              flexDirection="row"
+              alignItems="center"
+              maxWidth="100%"
+              minHeight={48}
+            >
+              <ControlInput
+                component="Checkbox"
+                direction={dir}
+                label={option.label}
+                testID={option.testID}
+                value={selected.includes(option.value)}
+                disabled={unavailable}
+                onChange={choose}
+              />
+              {/* Sibling touch regions keep a checkbox tap from bubbling into
+                  a second toggle. Only the native checkbox receives focus. */}
+              <View
+                aria-hidden
+                accessible={false}
+                tabIndex={-1}
+                alignSelf="stretch"
+                justifyContent="center"
+                flexGrow={1}
+                flexShrink={1}
+                minWidth={0}
+                onPress={choose}
+              >
+                <Text color="$color" opacity={unavailable ? 0.5 : 1}>
+                  {option.label}
+                </Text>
+              </View>
+            </View>
+          )
+        })}
+      </>
+    )
+  }
+  return (
+    <ControlInput
+      component="Select"
+      value={selected[0] ?? ''}
+      options={options}
+      direction={dir}
+      label={label ?? placeholder}
+      placeholder={placeholder}
+      testID={testID}
+      disabled={disabled || !options.some((option) => !option.disabled)}
+      onChange={(value) => onChoose(String(value))}
+    />
+  )
+}

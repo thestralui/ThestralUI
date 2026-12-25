@@ -24,8 +24,9 @@ CheckboxIndicatorFrame = CheckboxIndicatorFrame: import("@thestralui/core").Thes
 }, import("@thestralui/core").StaticConfigPublic>
 CheckboxIndicatorProps = export type CheckboxIndicatorProps = GetProps<typeof CheckboxIndicatorFrame> & CheckboxIndicatorExtraProps & CheckboxIndicatorActiveStyleProps;
 CheckboxProps = export type CheckboxProps = GetProps<typeof CheckboxFrame> & CheckboxExtraProps & CheckboxFrameActiveStyleProps;
-CheckboxStyledContext = CheckboxStyledContext: import("@thestralui/core").StyledContext<{
-    active?: boolean;
-    disabled?: boolean;
-}, "active" | "disabled">
+CheckboxStyledContext = CheckboxStyledContext: import("@thestralui/core").StyledContext<CheckboxStyle & {
+    Indicator?: React.ComponentType<{
+        name: 'check' | 'minus';
+    }>;
+}, keyof CheckboxStyle>
 CheckedState = export type CheckedState = boolean | 'indeterminate';

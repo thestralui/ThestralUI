@@ -9,19 +9,47 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { PNG } from 'pngjs'
 import {
   proveGateRejection,
   runFixtureGate,
   withSourceFixture,
 } from '../../../../ci/probes/self-test'
+import { componentExamples } from '../../src/usecases/nativeComponentNames'
 import { families, schemes } from '../matrix'
+import { consolePort } from './android'
 import { androidCaretVisible } from './androidControls'
 import { compareScreenshots } from './compare'
-import { dimensions, masksFor, screenshots } from './config'
+import { compareWiring } from './compareWiring'
+import {
+  captureCases,
+  dimensions,
+  masksFor,
+  screenshots,
+  supplementalBaselines,
+} from './config'
 import { pendingIOSFrame } from './iosFrame'
 import { nativeCases } from './roster'
+import { wiringCases } from './wiringRoster'
+
+test('visual devices only use even Studio emulator ports', () => {
+  for (const port of ['5700', '5726', '5798'])
+    expect(consolePort(port)).toBe(Number(port))
+  for (const port of [
+    '5554',
+    '5560',
+    '5566',
+    '5592',
+    '5682',
+    '5698',
+    '5701',
+    '5800',
+    '0x165c',
+  ]) {
+    expect(() => consolePort(port)).toThrow('even emulator port')
+  }
+})
 
 test('native comparison checks RGBA tolerance and the changed share outside masks', () => {
   const dir = mkdtempSync(join(tmpdir(), 'native-visual-pixels-'))
@@ -38,7 +66,14 @@ test('native comparison checks RGBA tolerance and the changed share outside mask
       total: 10000,
       passed: true,
     })
-    tile.data[0] -= 8
+    tile.data[0] -= 1
+    writeFileSync(actual, PNG.sync.write(tile))
+    expect(compareScreenshots(expected, actual, diff, [], true)).toEqual({
+      changed: 1,
+      total: 10000,
+      passed: false,
+    })
+    tile.data[0] -= 7
     tile.data[4] -= 9
     writeFileSync(actual, PNG.sync.write(tile))
     expect(compareScreenshots(expected, actual, diff)).toEqual({
@@ -86,7 +121,46 @@ test('native comparison checks RGBA tolerance and the changed share outside mask
   }
 })
 
-test('native visual gate checks both rosters and rejects stale configurations', () => {
+test('wiring checks each measured channel and only accepts a complete bare host match', () => {
+  const root = mkdtempSync(join(tmpdir(), 'native-visual-wiring-'))
+  try {
+    const save = (file: string, red: number, green: number, alpha = 255) => {
+      const frame = new PNG({ width: 2, height: 1 })
+      frame.data.set([red, 0, 0, 255, 0, green, 0, alpha])
+      writeFileSync(join(root, file), PNG.sync.write(frame))
+    }
+    const diff = join(root, 'diff.png')
+    const check = () =>
+      compareWiring(root, 'reference.png', join(root, 'actual.png'), diff, {
+        reference: ['alternate.png'],
+        bare: ['bare.png', 'other.png'],
+      })
+    save('reference.png', 10, 20)
+    save('alternate.png', 20, 10)
+    save('bare.png', 5, 11)
+    save('other.png', 16, 8)
+    save('actual.png', 15, 15)
+    expect(check().passed).toBe(true)
+    save('actual.png', 9, 15)
+    expect(check()).toEqual({ passed: false, changed: 1, total: 2 })
+    expect(existsSync(diff)).toBe(true)
+    save('actual.png', 20, 10, 254)
+    expect(check()).toEqual({ passed: false, changed: 1, total: 2 })
+    save('actual.png', 5, 8)
+    expect(check()).toEqual({ passed: false, changed: 2, total: 2 })
+    save('actual.png', 5, 11)
+    expect(check().passed).toBe(true)
+    expect(existsSync(diff)).toBe(false)
+    save('actual.png', 5, 12)
+    expect(check().passed).toBe(false)
+    rmSync(join(root, 'alternate.png'))
+    expect(check).toThrow(/alternate.png/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('native visual gate checks all four rosters and rejects stale configurations', () => {
   const gate = 'native-visual'
   withSourceFixture(gate, (root) => {
     const app = join(root, 'code/test-app')
@@ -104,6 +178,13 @@ test('native visual gate checks both rosters and rejects stale configurations', 
     // Specify the expected product independently of the gate and capture manifest.
     const rosters = [
       ['native', nativeCases, ['ios-glass', 'ios-compat', 'android']],
+      ['components', componentExamples, ['ios-glass', 'android']],
+      [
+        'wiring',
+        wiringCases.filter((name) => name !== 'NativeToast' && name !== 'NativePopover'),
+        ['ios-glass'],
+      ],
+      ['wiring', wiringCases, ['android']],
       ['styled', Object.keys(families), ['ios', 'android']],
     ] as const
     const paths = new Set<string>()
@@ -122,8 +203,15 @@ test('native visual gate checks both rosters and rejects stale configurations', 
         }
       }
     }
-    expect(screenshots).toHaveLength(paths.size)
-    for (const { set, config, name, scheme, path } of screenshots) {
+    expect(captureCases.filter(({ set }) => set === 'wiring')).toHaveLength(44)
+    expect(supplementalBaselines).toHaveLength(53)
+    for (const { config, path } of supplementalBaselines) {
+      mkdirSync(dirname(join(baselines, path)), { recursive: true })
+      linkSync(join(app, config + '.png'), join(baselines, path))
+    }
+    expect(captureCases).toHaveLength(paths.size)
+    expect(screenshots).toEqual([...captureCases, ...supplementalBaselines])
+    for (const { set, config, name, scheme, path } of captureCases) {
       expect(path).toBe(`${set}/${config}/${name}-${scheme}.png`)
       expect(paths.delete(path)).toBe(true)
     }
@@ -132,7 +220,11 @@ test('native visual gate checks both rosters and rejects stale configurations', 
       expect(before.output).toContain('native-comparison-probe')
     }
     rmSync(join(baselines, 'native/ios-compat/Glass-dark.png'))
+    rmSync(join(baselines, 'components/android/Progress-dark.png'))
     rmSync(join(baselines, 'styled/ios/Avatar-dark.png'))
+    rmSync(join(baselines, 'wiring/ios-glass/NativeSelect-light.png'))
+    rmSync(join(baselines, 'wiring/ios-glass/NativeSpinner-light/reference1.png'))
+    rmSync(join(baselines, 'wiring/android/NativeSpinner-dark/bare.png'))
     for (const [path, wrongTile] of [
       ['native/ios-glass/GlassButton-light.png', 'android.png'],
       ['styled/android/Button-light.png', 'ios.png'],
@@ -145,7 +237,13 @@ test('native visual gate checks both rosters and rejects stale configurations', 
     linkSync(join(app, 'ios.png'), join(baselines, 'styled/ios-plain/Avatar-dark.png'))
     const after = runFixtureGate(root, [gate])
     proveGateRejection(gate, before, after, /Missing native\/ios-compat\/Glass-dark\.png/)
+    expect(after.output).toContain('Missing components/android/Progress-dark.png')
     expect(after.output).toContain('Missing styled/ios/Avatar-dark.png')
+    expect(after.output).toContain('Missing wiring/ios-glass/NativeSelect-light.png')
+    expect(after.output).toContain(
+      'Missing wiring/ios-glass/NativeSpinner-light/reference1.png'
+    )
+    expect(after.output).toContain('Missing wiring/android/NativeSpinner-dark/bare.png')
     expect(after.output).toContain('Unreferenced native/android/Extra-dark.png')
     expect(after.output).toContain('Unreferenced styled/ios-plain/Avatar-dark.png')
     expect(after.output).toMatch(
@@ -159,7 +257,7 @@ test('native visual gate checks both rosters and rejects stale configurations', 
 }, 30_000)
 
 test('Android compares the entire frame and captures both blinking fields with the caret visible', () => {
-  for (const { config, name } of screenshots) {
+  for (const { config, name } of captureCases) {
     if (config === 'android') expect(masksFor(config, name)).toEqual([])
   }
   for (const [field, x, y] of [
@@ -189,7 +287,7 @@ test('MapKit labels and the center pin are included in both iOS comparisons', ()
 })
 
 test('every pixel including both system bars is checked on every device', () => {
-  for (const { config, name } of screenshots) {
+  for (const { config, name } of captureCases) {
     expect(masksFor(config, name)).toEqual([])
   }
 })

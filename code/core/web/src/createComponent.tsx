@@ -2561,6 +2561,18 @@ export function createComponent<
   // let hasLogged = false
 
   res = component as any
+  // Keep native host selection outside the hookful renderer. Switching the
+  // prop can then mount or unmount it safely. Web uses the plain renderer.
+  if (process.env.THESTRALUI_TARGET === 'native' && staticConfig.renderNative) {
+    const renderNative = staticConfig.renderNative
+    res = function NativeHost(props: any) {
+      if (props.native) {
+        const host = renderNative(props)
+        if (host) return host
+      }
+      return React.createElement(component, props)
+    } as any
+  }
 
   // we now have avoid re-renders in many more cases so imo this is way more worth it
   // Text/Button/string taking components

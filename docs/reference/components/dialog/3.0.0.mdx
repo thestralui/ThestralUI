@@ -110,7 +110,37 @@ export default () => (
 
 Note that the `Trigger` scope ties to the `Dialog` scope.
 
-## Dismissal behavior
+## Native presentation
+
+Use `<Dialog native>` with the Glass module linked to show your React content
+inside a system window. iOS uses a page sheet at compact widths and a form
+sheet at regular widths. Android uses a Material 3 alert dialog with a
+scrollable content area. Each system provides the surface, dimming and motion.
+The system replaces the default decorative frame and `Dialog.Overlay`.
+The surface follows the light or dark theme surrounding the dialog or set on
+`Dialog.Content`. Author layout, padding, gap, background, borders and `style`
+on the content itself. These affect the React body within the window’s bounds,
+not the size or shape of the system window. Portals opened from the content
+render in the same window, including Select and Popover overlays.
+
+Native windows are modal. Setting `modal={false}` with `native` on mobile
+warns in development and presents a modal window. Omit `native` for a
+non-modal presentation. Web and platforms outside the selected set use
+the styled Dialog.
+
+`cancelable={false}` prevents system dismissal by outside taps, gestures,
+Escape and Android Back. `Dialog.Close` can still close the window. A
+controlled owner receives a dismissal request through `onOpenChange(false)`
+and can keep the dialog open. Nested dialogs return focus to their own triggers.
+
+The OS manages focus and outside interactions. Native `Dialog.Content`
+ignores `trapFocus`, `disableOutsidePointerEvents`, `onOpenAutoFocus`,
+`onCloseAutoFocus`, `onEscapeKeyDown`, `onPointerDownOutside`, `onFocusOutside`
+and `onInteractOutside`. These props and the unsupported outer frame options
+`bordered`, `elevate`, `transition`, `enterStyle`, `exitStyle` and `onTransition`
+warn in development. Omit `native` to customize the window or use web handlers.
+
+## Styled dialog dismissal behavior
 
 By default, dialogs can be dismissed by:
 
@@ -157,13 +187,23 @@ Contains every component for the dialog. Beyond
 
 <PropsTable
   data={[
-    { name: 'native', type: 'boolean', description: 'Present the dialog in the platform window.' },
-    { name: 'cancelable', type: 'boolean', description: 'Allow system Back and outside taps to dismiss the dialog.' },
     {
       name: 'children',
       type: 'React.ReactNode',
       required: true,
       description: `Must contain Dialog.Content`,
+    },
+    {
+      name: 'native',
+      type: 'NativeValue<"android" | "ios" | "mobile">',
+      default: 'false',
+      description: 'Host React content in a UIKit sheet or a Material 3 dialog window on the selected platforms.',
+    },
+    {
+      name: 'cancelable',
+      type: 'boolean',
+      default: 'true',
+      description: 'Allow the system to dismiss the dialog, including Android Back and taps outside the native window.',
     },
     {
       name: 'scope',

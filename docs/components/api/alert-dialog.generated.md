@@ -10,7 +10,7 @@
 | `disableRemoveScroll?` | `boolean \| undefined` |
 | `keepChildrenMounted?` | `boolean \| undefined` |
 | `modal?` | `boolean \| undefined` |
-| `native?` | `boolean \| undefined` |
+| `native?` | `(NativeValue<"android" \| "ios" \| "mobile"> & boolean) \| undefined` |
 | `onAnimationComplete?` | `((info: { open: boolean; }) => void) \| undefined` |
 | `onOpenChange?` | `((open: boolean) => void) \| undefined` |
 | `open?` | `boolean \| undefined` |
@@ -172,7 +172,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `disableRemoveScroll?` | `boolean \| undefined` |
 | `keepChildrenMounted?` | `boolean \| undefined` |
 | `modal?` | `boolean \| undefined` |
-| `native?` | `boolean \| undefined` |
+| `native?` | `(NativeValue<"android" \| "ios" \| "mobile"> & boolean) \| undefined` |
 | `onAnimationComplete?` | `((info: { open: boolean; }) => void) \| undefined` |
 | `onOpenChange?` | `((open: boolean) => void) \| undefined` |
 | `open?` | `boolean \| undefined` |

@@ -387,6 +387,20 @@ export function SelectRoot<
   Multiple extends boolean | undefined = false,
 >(props: SelectScopedProps<SelectProps<Value, Multiple>>) {
   const adaptScope = `AdaptSelect${props.scope || ''}`
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    !isWeb &&
+    shouldRenderNativePlatform(props.native) &&
+    (props.open != null ||
+      props.defaultOpen != null ||
+      props.onOpenChange ||
+      props.onActiveChange ||
+      props.renderValue)
+  ) {
+    console.warn(
+      'A native Select uses system menu visibility and item labels. Omit native for controlled opening, active-item events or renderValue.'
+    )
+  }
 
   // open state lives here (above AdaptParent) so the Adapt handoff can drive
   // the adapted Sheet's open/close and unmount timing directly, mirroring Dialog

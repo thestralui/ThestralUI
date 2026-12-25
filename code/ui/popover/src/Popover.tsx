@@ -14,11 +14,12 @@ import { Animate } from '@thestralui/animate'
 import { ResetPresence } from '@thestralui/animate-presence'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb as runtimeIsWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
-import type { GetRef, ThestralUIElement, ViewProps } from '@thestralui/core'
+import type { GetRef, NativeValue, ThestralUIElement, ViewProps } from '@thestralui/core'
 import {
   createStyledHOC,
   createRefComponent,
   createStyledContext,
+  shouldRenderNativePlatform,
   useCreateShallowSetState,
   useEvent,
   View,
@@ -99,7 +100,7 @@ type PopoverVia = 'hover' | 'press'
 
 export type PopoverProps = ScopedPopoverProps<PopperProps> & {
   /** Use the platform presentation, anchored on regular-width iOS and adaptive on iPhone. */
-  native?: boolean
+  native?: NativeValue
   /** Identifier of an external initiating control, such as a native toolbar item. */
   anchorID?: string
   open?: boolean
@@ -515,6 +516,19 @@ export interface PopoverContentTypeProps extends Omit<
 
 export type PopoverContentProps = PopoverContentTypeProps
 
+const systemOwnedContentProps = [
+  'onOpenAutoFocus',
+  'onCloseAutoFocus',
+  'trapFocus',
+  'disableFocusScope',
+  'onEscapeKeyDown',
+  'onPointerDownOutside',
+  'onFocusOutside',
+  'onInteractOutside',
+  'animatePosition',
+  'enableRemoveScroll',
+] as const
+
 export const PopoverContent = createStyledHOC(
   PopperContentFrame,
   function PopoverContent(props: PopoverContentProps, forwardedRef) {
@@ -548,7 +562,18 @@ export const PopoverContent = createStyledHOC(
       }
     }, [open, isFullyHidden])
 
-    if (context.native && hasSystemPresentation('Popover')) {
+    const ignored =
+      process.env.NODE_ENV !== 'production' && !isWeb && context.native
+        ? systemOwnedContentProps.filter((key) => props[key] != null).join(', ')
+        : ''
+    React.useEffect(() => {
+      if (process.env.NODE_ENV !== 'production' && ignored)
+        console.warn(
+          `[ThestralUI] Popover.Content ignores ${ignored} in a native presentation. Use disableDismissable and onOpenChange for dismissal, or omit native for custom focus and positioning.`
+        )
+    }, [ignored])
+
+    if (!isWeb && context.native && hasSystemPresentation('Popover')) {
       return (
         <SystemPresentation
           kind="popover"
@@ -1241,7 +1266,7 @@ const PopoverInner = createRefComponent<
         scope={scope}
         open={open}
         onOpenChange={handleOpenChange}
-        native={native}
+        native={!!shouldRenderNativePlatform(native)}
         anchorID={anchorID}
         onOpenToggle={onOpenToggle}
         triggerRef={triggerRef}

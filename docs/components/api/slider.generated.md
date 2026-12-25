@@ -66,8 +66,10 @@ Inherits [thestralui:View](base-view.generated.md).
 | `androidDrag?` | `{ index: number \| null; locked: Set<number>; } \| undefined` |
 | `children?` | `ReactNode` |
 | `disabled?` | `boolean \| undefined` |
+| `iosRange?` | `boolean \| undefined` |
 | `max?` | `number \| undefined` |
 | `min?` | `number \| undefined` |
+| `onRangeLayout?` | `OnLayout` |
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
 | `scope?` | `string \| undefined` |
 | `size?` | `string \| number \| boolean \| null \| undefined` |

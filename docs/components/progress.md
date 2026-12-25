@@ -20,6 +20,14 @@ Show percent completion with a progress bar
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/progress/3.0.0.mdx).
 
+### Native rendering
+
+Use `<Progress native value={60} />` for UIKit’s `UIProgressView` on iOS and Material 3’s `LinearProgressIndicator` on Android. The track fills the available width inside the frame’s padding, including in cards narrower than 180 points. Set width, margins and flex on `Progress` to position that frame. On iOS, the track sits in a 24-point accessibility frame. Both platforms use their theme’s colors. Pass theme tokens or literal colors to `tintColor` and `trackColor` to override them.
+
+Omit `value` or pass `null` for an indeterminate bar. UIKit has no indeterminate flag, so a filled system segment travels along the native track and rests in the center with Reduce Motion. Android runs its built-in indeterminate animation. The OS owns thickness and motion. A plain `Progress.Indicator` is optional. Indicator props, custom children and `asChild` warn in development and use the drawn bar.
+
+Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select platforms. Web and unselected platforms retain the default rendering.
+
 ## Slots
 
 | Slot | Requirement | Omission |

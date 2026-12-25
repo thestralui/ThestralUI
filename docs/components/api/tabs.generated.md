@@ -10,6 +10,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `activationMode?` | `"manual" \| "automatic" \| undefined` |
 | `defaultValue?` | `string \| undefined` |
 | `dir?` | `Direction \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `onValueChange?` | `((value: string) => void) \| undefined` |
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
 | `value?` | `string \| undefined` |
@@ -70,6 +71,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `baseId?` | `string \| undefined` |
 | `children?` | `ReactNode` |
 | `dir?` | `Direction \| undefined` |
+| `native?` | `boolean \| undefined` |
 | `onChange?` | `((value: string) => void) \| undefined` |
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
 | `registerTrigger?` | `(() => void) \| undefined` |
@@ -97,6 +99,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `activationMode?` | `"manual" \| "automatic" \| undefined` |
 | `defaultValue?` | `string \| undefined` |
 | `dir?` | `Direction \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `onValueChange?` | `((value: string) => void) \| undefined` |
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<TabsSize \| undefined>> \| undefined` |

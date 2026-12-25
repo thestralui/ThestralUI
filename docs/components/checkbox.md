@@ -20,6 +20,12 @@ Toggle state in forms
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/checkbox/3.0.0.mdx).
 
+### Native controls
+
+Set `native` on `Checkbox` to use a Material 3 `MaterialCheckBox` on Android or an HTML checkbox on web. On iOS, UIKit has no checkbox, so a button draws the corresponding SF Symbol. All three support `checked="indeterminate"`. Use `onCheckedChange` for changes. On mobile, a custom indicator, `forceMount`, a custom active style or theme, a long-press handler or `asChild` uses the drawn React checkbox and warns in development.
+
+Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the request to specific platforms.
+
 ## Slots
 
 | Slot | Requirement | Omission |

@@ -1,6 +1,7 @@
 import type { TextParentStyles } from '@thestralui/text';
 import { textParentProps } from '@thestralui/text';
-import type { ColorTokens, GetProps } from '@thestralui/web';
+import type { ColorTokens, GetProps, NativeValue, SystemListItem } from '@thestralui/web';
+import { View } from '@thestralui/web';
 import type { FunctionComponent, JSX, ReactNode } from 'react';
 type IconProp = JSX.Element | FunctionComponent<{
     color?: any;
@@ -43,8 +44,12 @@ export type ListItemIconProps = {
  * The props `useListItem` reads and replaces, so exactly what its result omits.
  */
 type ListItemConsumedProps = {
-    /** A controlled choice row with a platform selection accessory. */
-    native?: boolean;
+    dir?: 'ltr' | 'rtl';
+    native?: NativeValue<'mobile' | 'ios' | 'android'>;
+    /** A platform symbol name in the leading image slot. */
+    systemImage?: string;
+    accessory?: 'disclosure' | 'checkmark' | 'detail' | 'none';
+    separator?: boolean;
     checked?: boolean;
     children?: ReactNode;
     icon?: IconProp;
@@ -55,6 +60,7 @@ type ListItemConsumedProps = {
     title?: ReactNode;
 };
 export type ListItemBehaviorProps = TextParentStyles & ListItemConsumedProps & {
+    onLayout?: React.ComponentProps<typeof SystemListItem>['onLayout'];
     color?: ColorTokens | string;
     size?: string | boolean;
 };
@@ -69,6 +75,9 @@ export type UseListItemProps<Props extends ListItemBehaviorProps> = Omit<Omit<Pr
 };
 export declare function useListItem<Props extends ListItemBehaviorProps>(propsIn: Props): {
     props: UseListItemProps<Props>;
+    nativeProps?: React.ComponentProps<typeof SystemListItem> & {
+        frame: GetProps<typeof View>;
+    };
 };
 export type ListItemFrameProps = GetProps<typeof ListItemFrame>;
 export {};

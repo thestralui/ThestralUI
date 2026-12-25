@@ -30,6 +30,34 @@ Slider is already installed in `thestralui`, or you can install it independently
 npm install @thestralui/slider
 ```
 
+## Native rendering
+
+Pass `native` to use a UIKit `UISlider` on iOS or a Material `Slider` on Android.
+With two or more values, Android uses a single Material `RangeSlider`. UIKit has no
+multiple-thumb slider, so iOS draws a system-style track with individually adjustable
+thumbs. Omit `native` to compose your own track and thumbs. Web keeps that composition.
+Use `native="ios"`, `native="android"` or `native={['mobile']}` to target platforms.
+
+```tsx
+<Slider
+  native
+  aria-label="Price range"
+  defaultValue={[20, 80]}
+  min={0}
+  max={100}
+  step={5}
+/>
+```
+
+Values are arrays in both modes. Use `defaultValue` for initial positions, or
+`value` and `onValueChange` to control them. Set `min`, `max`, `step`,
+`minStepsBetweenThumbs` and `disabled` on the root. Both Material controls support
+vertical orientation. A vertical single-thumb request on iOS warns in development
+and uses the horizontal UIKit slider. Omit `native` for a vertical single-thumb
+slider on iOS, custom thumb or track styling, or gesture callbacks
+(`onSlideStart`, `onSlideMove`, `onSlideEnd`). System controls report edits through
+`onValueChange` and warn in development when gesture callbacks are supplied.
+
 ## Usage
 
 Slider comes as multiple components that ship with default styles and are sizable. The `size` prop on `<Slider />` will automatically pass size down to all the sub-components.
@@ -120,7 +148,12 @@ Contains every component for the slider.
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
     { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    { name: 'native', type: 'NativeValue<NativePlatform>', description: 'Use the platform slider on the selected mobile platforms.' },
+    {
+      name: 'native',
+      type: 'NativeValue<NativePlatform>',
+      default: 'false',
+      description: 'Use the platform control on the requested mobile platforms.',
+    },
     {
       name: 'onHoverIn',
       required: false,

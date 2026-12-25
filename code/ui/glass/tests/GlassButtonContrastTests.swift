@@ -44,6 +44,52 @@ struct GlassButtonContrastTests {
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 260, height: 100))
     let actual = GlassControlButton(type: .system)
     let reference = UIButton(type: .system)
+    for variant in ["filled", "tinted", "bordered", "plain", "destructive"] {
+      let config = actual.glassConfiguration(prominent: false, variant: variant,
+        tint: variant == "bordered" ? .systemBlue : nil, foreground: nil)
+      switch variant {
+      case "destructive": precondition(config.baseBackgroundColor == .systemRed)
+      case "bordered": precondition(config.background.strokeWidth == 1 && config.background.strokeColor == .systemBlue)
+      case "plain": precondition(config.background == UIButton.Configuration.plain().background)
+      case "tinted": precondition(config.background == UIButton.Configuration.tinted().background)
+      default: precondition(config.background == UIButton.Configuration.filled().background)
+      }
+      actual.frame = CGRect(x: 0, y: 0, width: 160, height: 48)
+      var layout = config
+      layout.title = "Save"
+      layout.image = UIImage(systemName: "checkmark")
+      actual.setGlassConfiguration(layout)
+      actual.layoutIfNeeded()
+      precondition(actual.bounds.contains(actual.titleLabel!.frame))
+      precondition(actual.bounds.contains(actual.imageView!.frame))
+    }
+    let outlined = GlassControlButton(type: .system)
+    window.addSubview(outlined)
+    func configureOutline() {
+      outlined.setGlassConfiguration(outlined.glassConfiguration(prominent: false,
+        variant: "bordered", tint: nil, foreground: nil))
+    }
+    func checkOutline() {
+      let background = outlined.configuration!.background
+      precondition(background.strokeWidth == 1)
+      precondition(background.resolvedStrokeColor(for: outlined.tintColor) == outlined.tintColor)
+    }
+    configureOutline()
+    for style: UIUserInterfaceStyle in [.light, .dark] {
+      window.overrideUserInterfaceStyle = style
+      window.updateTraitsIfNeeded()
+      window.tintColor = .magenta
+      checkOutline()
+      window.tintColor = .systemGreen
+      checkOutline()
+      outlined.tintAdjustmentMode = .dimmed
+      checkOutline()
+      configureOutline()
+      outlined.tintAdjustmentMode = .automatic
+      checkOutline()
+    }
+    outlined.removeFromSuperview()
+    window.tintColor = nil
     let tints: [UIColor?] = [.white, .black, .systemBlue, .red, .magenta, .gray,
                              .white.withAlphaComponent(0.5), nil]
     for button in [actual, reference] {

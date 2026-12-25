@@ -7,12 +7,13 @@ import { getPortal, NativePortal } from '@thestralui/native'
 import { Theme, useThemeName } from '@thestralui/web'
 import { useEffect, useId, useRef } from 'react'
 import { usePortal } from './GorhomPortal'
+import { usePortalHostName } from './portalRoot'
 import type { PortalItemProps } from './types'
 
 export const GorhomPortalItem = (props: PortalItemProps) => {
   const {
     name: _providedName,
-    hostName = 'root',
+    hostName: requestedHost,
     handleOnMount: _providedHandleOnMount,
     handleOnUnmount: _providedHandleOnUnmount,
     handleOnUpdate: _providedHandleOnUpdate,
@@ -20,6 +21,7 @@ export const GorhomPortalItem = (props: PortalItemProps) => {
     passThrough,
   } = props
 
+  const hostName = usePortalHostName(requestedHost)
   const portalState = getPortal().state
 
   // use teleport if available - it preserves context so we can skip the Gorhom system

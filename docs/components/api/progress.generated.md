@@ -9,8 +9,10 @@ Inherits [thestralui:View](base-view.generated.md).
 | `__scopeProgress?` | `Scope` |
 | `getValueLabel?` | `((value: number, max: number) => string) \| undefined` |
 | `max?` | `number \| undefined` |
-| `native?` | `NativeValue<NativePlatform> \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<ProgressSize \| undefined>> \| undefined` |
+| `tintColor?` | `Color \| undefined` |
+| `trackColor?` | `Color \| undefined` |
 | `value?` | `number \| null \| undefined` |
 
 ## `@thestralui/progress:Progress.Indicator`, `@thestralui/progress:ProgressIndicator`, `@thestralui/ui:Progress.Indicator`, `@thestralui/ui:ProgressIndicator`
@@ -43,8 +45,10 @@ Inherits [thestralui:View](base-view.generated.md).
 | `__scopeProgress?` | `Scope<any>` |
 | `getValueLabel?` | `((value: number, max: number) => string) \| undefined` |
 | `max?` | `number \| undefined` |
-| `native?` | `NativeValue<NativePlatform> \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<ProgressSize \| undefined>> \| undefined` |
+| `tintColor?` | `Color \| undefined` |
+| `trackColor?` | `Color \| undefined` |
 | `value?` | `number \| null \| undefined` |
 
 ## `thestralui:Progress.Indicator`, `thestralui:ProgressIndicator`

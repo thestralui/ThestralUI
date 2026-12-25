@@ -3,10 +3,11 @@ import { createStyledHOC, createRefComponent } from '@thestralui/core'
 import { AnimatePresence } from '@thestralui/animate-presence'
 import { isIos, isWeb as runtimeIsWeb } from '@thestralui/constants'
 import { getGestureHandler } from '@thestralui/native'
-import type { GetProps, ThestralUIElement } from '@thestralui/core'
+import type { GetProps, NativeValue, ThestralUIElement } from '@thestralui/core'
 import {
   createStyledContext,
   styled,
+  shouldRenderNativePlatform,
   useComposedRefs,
   useConfiguration,
   useEvent,
@@ -200,10 +201,10 @@ export interface ToastRootProps {
    */
   reducedMotion?: boolean
   /**
-   * Uses Material Snackbar on Android and the optional Burnt host on iOS.
+   * Uses Android Toast for titles, Material Snackbar for actions or descriptions, and Burnt on iOS.
    * @default false
    */
-  native?: boolean
+  native?: NativeValue
   /**
    * Options for Burnt toasts on iOS
    */
@@ -253,12 +254,13 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
       closeButton = false,
       expand = false,
       reducedMotion: reducedMotionProp,
-      native = false,
+      native: requestedNative,
       burntOptions,
       notificationOptions,
       icons,
     } = props
 
+    const native = !!shouldRenderNativePlatform(requestedNative)
     const accessibleLayout = !!useConfiguration().largeText
     const systemReducedMotion = useReducedMotion()
     const reducedMotion = reducedMotionProp ?? systemReducedMotion
@@ -335,6 +337,9 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
       if (queue) {
         const handled = queue.dispatch(toast, {
           duration,
+          ...(process.env.NODE_ENV !== 'production' && {
+            usesDefaultDuration: props.duration == null,
+          }),
           burntOptions,
           notificationOptions,
         })

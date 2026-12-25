@@ -4,6 +4,13 @@ struct SymbolState: Equatable {
   var name: String?
   var trigger: String?
 
+  func image(configuration: UIImage.SymbolConfiguration, fitToFrame: Bool) -> UIImage? {
+    let image = name.flatMap { UIImage(systemName: $0, withConfiguration: configuration) }
+    // An authored skin measures the drawing frame. Other symbols align by
+    // their optical bounds, just like an image in a UIKit stack.
+    return fitToFrame ? image?.withAlignmentRectInsets(.zero) : image
+  }
+
   /// A state refresh or the first draw must never replay feedback.
   func change(from previous: Self?, effect: String?, reduceMotion: Bool, crossFade: Bool) -> String? {
     guard !reduceMotion, !crossFade, let previous, previous != self else { return nil }

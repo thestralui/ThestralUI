@@ -1,3 +1,5 @@
+import { ComponentCard, ComponentLayout } from '../../src/usecases/NativeComponentsFit'
+import { componentExamples } from '../../src/usecases/nativeComponentNames'
 import { Glass, isSystemGlassPlatform } from '@thestralui/glass'
 import {
   ActionPresentationProvider,
@@ -45,6 +47,9 @@ import {
 } from 'react-native'
 import { useThemeName, YStack } from 'thestralui'
 import { LinearGradient } from 'thestralui/linear-gradient'
+import { AndroidCenter } from './AndroidCenter'
+import { DialogPortals, SliderFlick, WiringCases } from './WiringCases'
+import { wiringCases } from './wiringRoster'
 import { NavigationCases } from './NavigationCases'
 import { InputCases } from './InputCases'
 import { FixtureArtwork, MaterialLabel } from './FixtureArtwork'
@@ -75,40 +80,6 @@ const menu: MenuItem[] = [
     onPress: noop,
   },
 ]
-
-// Android FrameLayout centers a child with integer division. Yoga rounds
-// half pixels up instead. Preserve the native origin for odd-pixel widths.
-function AndroidCenter({
-  children,
-  horizontal = true,
-  vertical = false,
-}: {
-  children: React.ReactNode
-  horizontal?: boolean
-  vertical?: boolean
-}) {
-  const [shift, setShift] = useState({ translateX: 0, translateY: 0 })
-  if (Platform.OS !== 'android') return children
-  return (
-    <View
-      collapsable={false}
-      onLayout={({ nativeEvent }) => {
-        const floorOffset = (size: number) =>
-          -(PixelRatio.getPixelSizeForLayoutSize(size) % 2) / PixelRatio.get()
-        setShift({
-          translateX: horizontal ? floorOffset(nativeEvent.layout.width) : 0,
-          translateY: vertical ? floorOffset(nativeEvent.layout.height) : 0,
-        })
-      }}
-      style={{
-        alignItems: 'center',
-        transform: [{ translateX: shift.translateX }, { translateY: shift.translateY }],
-      }}
-    >
-      {children}
-    </View>
-  )
-}
 
 function AndroidContextLabel({ backgroundColor }: { backgroundColor: string }) {
   const [intrinsic, setIntrinsic] = useState({ width: 240, height: 80 })
@@ -728,12 +699,23 @@ const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: 24 },
 })
 
+const componentRoutes = [...componentExamples, 'Layout'] as const
+const captureCases = [
+  ...nativeCases,
+  ...wiringCases,
+  'DialogPortals',
+  'SliderFlick',
+] as const
+
 export function NativeControlsCases() {
   const initial = Platform.OS === 'ios' && Settings.get('visualCase')
+  const [component, setComponent] = useState(() =>
+    componentRoutes.find((row) => row === initial)
+  )
   const explicitStatusBar = initial === popupWithStatusBar
-  const [name, setName] = useState<NativeCase | undefined>(() => {
+  const [name, setName] = useState<(typeof captureCases)[number] | undefined>(() => {
     if (explicitStatusBar) return 'PopUpButton'
-    return nativeCases.find((row) => row === initial)
+    return captureCases.find((row) => row === initial)
   })
   const [motion, setMotion] = useState(false)
   const scheme = useThemeName().split('_')[0]
@@ -746,11 +728,39 @@ export function NativeControlsCases() {
   useEffect(() => {
     const sub = Linking.addEventListener('url', ({ url }) => {
       const key = /^thestralui-test-app:\/\/controls\/(\w+)$/.exec(url)?.[1]
-      setName(nativeCases.find((row) => row === key))
+      setComponent(componentRoutes.find((row) => row === key))
+      setName(captureCases.find((row) => row === key))
     })
     void AccessibilityInfo.isReduceMotionEnabled().then(setMotion)
     return () => sub.remove()
   }, [])
+  if (component) {
+    return (
+      <View
+        testID={`component-${component}-${scheme}`}
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor:
+            scheme === 'dark' ? (Platform.OS === 'ios' ? '#1c1b1e' : '#000') : '#fff',
+        }}
+      >
+        {Platform.OS === 'android' && (
+          <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
+        )}
+        <AndroidCenter vertical key={component}>
+          {component === 'Layout' ? (
+            <ComponentLayout />
+          ) : (
+            <ComponentCard name={component} Center={AndroidCenter} />
+          )}
+        </AndroidCenter>
+      </View>
+    )
+  }
+  const control = nativeCases.find((key) => key === name)
+  const wiring = wiringCases.find((key) => key === name)
   const navigation = navigationCases.find((key) => key === name)
   return (
     <YStack
@@ -788,7 +798,10 @@ export function NativeControlsCases() {
             <NavigationCases name={navigation} />
           ) : (
             <View style={[styles.screen, styles.center]}>
-              <Control name={name} />
+              {name === 'DialogPortals' && <DialogPortals />}
+              {name === 'SliderFlick' && <SliderFlick />}
+              {wiring && <WiringCases name={wiring} />}
+              {control && <Control name={control} />}
             </View>
           )}
         </View>

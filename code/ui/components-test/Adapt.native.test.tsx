@@ -4,6 +4,8 @@ import {
   AdaptParent,
   AdaptPortalContents,
   type AdaptTarget,
+  ProvideAdaptContext,
+  useAdaptContext,
   useAdaptTarget,
   useAdaptedCapabilities,
 } from '@thestralui/adapt'
@@ -32,6 +34,35 @@ afterEach(() => {
 })
 
 describe('Adapt native live slot contents', () => {
+  test('restores the originating slot under a different dialog adaptation scope', async () => {
+    function ReparentedContents() {
+      const source = useAdaptContext()
+      return (
+        <AdaptParent scope="DialogAdapt">
+          <ProvideAdaptContext {...source}>
+            <Adapt.Contents />
+          </ProvideAdaptContext>
+        </AdaptParent>
+      )
+    }
+    let tree!: TestRenderer.ReactTestRenderer
+    try {
+      await act(async () => {
+        tree = TestRenderer.create(
+          <AdaptParent scope="AdaptSelect">
+            <Adapt when>
+              <ReparentedContents />
+            </Adapt>
+            <AdaptPortalContents scope="AdaptSelect">Pear</AdaptPortalContents>
+          </AdaptParent>
+        )
+      })
+      expect(tree.toJSON()).toBe('Pear')
+    } finally {
+      await act(async () => tree?.unmount())
+    }
+  })
+
   test('keeps active published children mounted across parent re-renders', async () => {
     enableTeleport()
 

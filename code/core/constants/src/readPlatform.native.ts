@@ -1,7 +1,11 @@
 import { Platform } from 'react-native'
 import type { ControlPlatform } from './controlCapabilities'
 
-export function readPlatform(): { platform: ControlPlatform; version: number | string } {
+export function readPlatform(): {
+  platform: ControlPlatform
+  version: number | string
+  isPad?: boolean
+} {
   const os = Platform?.OS
   return {
     platform:
@@ -9,5 +13,6 @@ export function readPlatform(): { platform: ControlPlatform; version: number | s
         ? 'android'
         : 'ios',
     version: Platform?.Version ?? 0,
+    isPad: os === 'ios' ? Platform.isPad : undefined,
   }
 }

@@ -11,6 +11,8 @@ private struct InputOption: Equatable {
   let label: String
   let id: String?
   let disabled: Bool
+  let group: Int?
+  let groupLabel: String?
 
   init?(_ row: [String: Any]) {
     guard let value = row["value"] as? String, let label = row["label"] as? String else { return nil }
@@ -18,6 +20,11 @@ private struct InputOption: Equatable {
     self.label = label
     id = row["testID"] as? String
     disabled = row["disabled"] as? Bool == true
+    // Select.Group also wraps ordinary, unsectioned pop-ups. Only a title
+    // warrants a submenu and giving up UIKit's automatic single selection.
+    let title = (row["groupLabel"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+    group = title?.isEmpty == false ? (row["group"] as? NSNumber)?.intValue : nil
+    groupLabel = group == nil ? nil : title
   }
 }
 
@@ -101,11 +108,16 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   private var stepperStack: UIStackView?
   private var compactDateHeight: NSLayoutConstraint?
   private var normalizedSliderRange: ClosedRange<Double>?
+  private var sliderID: String?
+  private var sliderEventCount = 0
+  private var sliderTouchValue: Float?
+  private var pendingSliderValue: Float?
   private var wheelValue: ChoiceWheelValue?
   private var typography: ControlTypography?
   private var kind = ""
   private var options: [InputOption] = []
   private var selected: String?
+  private var stepContext: String?
   private var radioIndicators = false
   private var focusOnMount = false
   private var applying = false
@@ -128,7 +140,11 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     kind = newKind
     options = nextOptions
     selected = config["value"] as? String
+    stepContext = config["stepContext"] as? String
     if rebuilt {
+      sliderID = nil
+      sliderTouchValue = nil
+      pendingSliderValue = nil
       stepperStack?.removeFromSuperview()
       stepperStack = nil
       stepperValue?.removeFromSuperview()
@@ -256,19 +272,14 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       do {
         // UIKit requires a default item when automatic selection is enabled.
         // A controlled value can disappear while the choices are reloading.
-        button.changesSelectionAsPrimaryAction = index != nil
-        button.menu = options.isEmpty ? nil : UIMenu(options: .singleSelection, children: options.map { option in
-          let action = UIAction(title: option.label, attributes: option.disabled ? [.disabled] : [], state: option.value == selected ? .on : .off) { [weak self, weak button] _ in
-            guard let self, let button, self.widget === button,
-                  self.options.contains(where: { $0.value == option.value && !$0.disabled }) else { return }
-            self.emit(option.value)
-          }
-          action.accessibilityIdentifier = option.id
-          return action
-        })
+        // Automatic selection only understands the immediate actions of a
+        // pop-up. Keep the checked action in a section tied to the owner value.
+        let grouped = options.contains { $0.group != nil }
+        button.changesSelectionAsPrimaryAction = index != nil && !grouped
+        button.menu = choiceMenu(for: button, grouped: grouped)
       }
       let current = index.map { options[$0].label }
-      button.configuration?.title = current ?? label
+      button.configuration?.title = current ?? config["placeholder"] as? String ?? label
       button.accessibilityValue = current
     case let segments as UISegmentedControl:
       let selectionTint: UIColor? = config["iosSelectionStyle"] as? String == "highContrast" ? .label : nil
@@ -384,6 +395,37 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     focusFieldIfNeeded()
   }
 
+  private func choiceMenu(for button: UIButton, grouped: Bool) -> UIMenu? {
+    guard !options.isEmpty else { return nil }
+    // UIKit can retain a presented menu after React has rebound this view.
+    let binding = stepContext
+    func action(_ option: InputOption) -> UIAction {
+      let item = UIAction(title: option.label, attributes: option.disabled ? [.disabled] : [],
+                          state: option.value == selected ? .on : .off) { [weak self, weak button] _ in
+        guard let self, let button, self.widget === button, self.stepContext == binding,
+              self.options.contains(where: { $0.value == option.value && !$0.disabled }) else { return }
+        self.emit(option.value)
+      }
+      item.accessibilityIdentifier = option.id
+      return item
+    }
+    var children: [UIMenuElement] = []
+    var index = options.startIndex
+    while index < options.endIndex {
+      let option = options[index]
+      guard let group = option.group else {
+        children.append(action(option))
+        index += 1
+        continue
+      }
+      let start = index
+      while index < options.count, options[index].group == group { index += 1 }
+      children.append(UIMenu(title: option.groupLabel ?? "", options: .displayInline,
+                             children: options[start..<index].map(action)))
+    }
+    return UIMenu(options: grouped ? [] : .singleSelection, children: children)
+  }
+
   private func focusFieldIfNeeded() {
     guard focusOnMount, window != nil, let field = widget as? UITextField else { return }
     focusOnMount = false
@@ -492,7 +534,10 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       return field
     case "segments": control = UISegmentedControl(items: [])
     case "date": control = UIDatePicker()
-    case "slider": control = UISlider()
+    case "slider":
+      control = UISlider()
+      control.addTarget(self, action: #selector(sliderBegan(_:)), for: .touchDown)
+      control.addTarget(self, action: #selector(sliderEnded(_:)), for: [.touchUpInside, .touchUpOutside, .touchCancel])
     case "stepper": control = UIStepper()
     case "toggle": control = AccessibleSwitch()
     case "color":
@@ -503,6 +548,16 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     }
     control.addTarget(self, action: #selector(didChange(_:)), for: .valueChanged)
     return control
+  }
+
+  func changeEvent(_ value: Any) -> [String: Any] {
+    var event = ["value": value]
+    if let stepContext { event["stepContext"] = stepContext }
+    if let sliderID {
+      event["sliderID"] = sliderID
+      event["sliderEventCount"] = sliderEventCount
+    }
+    return event
   }
 
   private func emit(_ value: Any) {
@@ -518,6 +573,10 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       emit(options[segments.selectedSegmentIndex].value)
     case let date as UIDatePicker: emit(date.date.timeIntervalSince1970 * 1000)
     case let slider as UISlider:
+      guard !applying, slider.isUserInteractionEnabled else { return }
+      if sliderTouchValue != nil { sliderTouchValue = slider.value }
+      pendingSliderValue = nil
+      if sliderID != nil { sliderEventCount += 1 }
       let fraction = Double(slider.value)
       guard let range = normalizedSliderRange else { emit(fraction); return }
       if fraction == 0 { emit(range.lowerBound); return }
@@ -533,6 +592,34 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       if let color = well.selectedColor.flatMap(Self.hex) { emit(color) }
     default: break
     }
+  }
+
+  @objc private func sliderBegan(_ slider: UISlider) {
+    guard slider === widget else { return }
+    sliderTouchValue = slider.value
+  }
+
+  @objc private func sliderEnded(_ slider: UISlider) {
+    guard slider === widget else { return }
+    let last = sliderTouchValue
+    sliderTouchValue = nil
+    if let last, last != slider.value {
+      // A release can move the thumb without a final valueChanged action.
+      didChange(slider)
+    } else if pendingSliderValue != nil {
+      // A controlled owner may already have rejected or rounded this sample.
+      // UIKit can still be tracking while it dispatches the touch-up action.
+      if !slider.isTracking { applySliderValue(slider); return }
+      DispatchQueue.main.async { [weak self, weak slider] in
+        if let self, let slider, slider === self.widget { self.applySliderValue(slider) }
+      }
+    }
+  }
+
+  private func applySliderValue(_ slider: UISlider) {
+    guard !slider.isTracking, sliderTouchValue == nil, let value = pendingSliderValue else { return }
+    pendingSliderValue = nil
+    if slider.value != value { slider.setValue(value, animated: false) }
   }
 
   private func configureSlider(_ slider: UISlider, config: [String: Any]) {
@@ -580,7 +667,18 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       if slider.trackConfiguration != track { slider.trackConfiguration = track }
     }
     #endif
-    if slider.value != value { slider.setValue(value, animated: false) }
+    // A commit for an earlier position can arrive even after touch-up.
+    let owner = config["sliderID"] as? String
+    let acknowledged = (config["sliderEventCount"] as? NSNumber)?.intValue
+    if owner != sliderID {
+      sliderID = owner
+      sliderEventCount = acknowledged ?? 0
+      pendingSliderValue = nil
+    }
+    if acknowledged == nil || acknowledged == sliderEventCount {
+      pendingSliderValue = value
+      applySliderValue(slider)
+    }
     // A zero-length track has a value but no percentage.
     slider.accessibilityValue = lower == upper ? Self.numberText(lower) : nil
   }

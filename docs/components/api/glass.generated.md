@@ -34,6 +34,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `aria-pressed?` | `boolean \| undefined` |
+| `buttonVariant?` | `"filled" \| "bordered" \| "destructive" \| "glass" \| "plain" \| "tinted" \| undefined` |
 | `children?` | `ReactNode` |
 | `compactHeight?` | `number \| undefined` |
 | `compactWidth?` | `number \| undefined` |
@@ -66,4 +67,4 @@ Inherits [thestralui:View](base-view.generated.md).
 | `title?` | `string \| undefined` |
 | `titleUnderline?` | `"dotted" \| undefined` |
 | `typographyRole?` | `"display" \| "body" \| "caption" \| "label" \| "title" \| "footnote" \| "subheadline" \| "eyebrow" \| "hero" \| undefined` |
-| Excluded inherited properties | `onClick`, `onLongPress`, `onPressIn`, `onPressOut`, `ref` |
+| Excluded inherited properties | `onClick`, `onLongPress`, `onPressIn`, `onPressOut` |

@@ -90,7 +90,7 @@ isTeleportEnabled = isTeleportEnabled: () => boolean
 needsPortalRepropagation = needsPortalRepropagation: () => boolean
 portalListeners = portalListeners: Record<string, Set<Function>>
 resolveViewZIndex = resolveViewZIndex: (zIndex: ViewProps['zIndex']) => any
-usePortal = usePortal: (hostName?: string) => {
+usePortal = usePortal: (name?: string) => {
     registerHost: () => void;
     deregisterHost: () => void;
     addPortal: (name: string, node: ReactNode, owner?: symbol) => void;

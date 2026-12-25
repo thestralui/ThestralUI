@@ -8,7 +8,6 @@ import {
 } from '@thestralui/constants'
 import type { GestureReponderEvent, GetProps, ThestralUIElement } from '@thestralui/core'
 import {
-  ControlInput,
   createStyledHOC,
   createRefComponent,
   getConfig,
@@ -16,7 +15,6 @@ import {
   getVariableValue,
   resolveTextMetrics,
   styled,
-  shouldRenderNativePlatform,
   useCreateShallowSetState,
   useEvent,
   useMessages,
@@ -54,6 +52,12 @@ import {
   snapValueToStep,
 } from './helpers'
 import { SliderFrame, SliderImpl } from './SliderImpl'
+import {
+  iosRangeThumbSize,
+  IOSRangeParts,
+  renderSystemSlider,
+  useSliderPlatform,
+} from './SliderPlatform'
 import type {
   ScopedProps,
   SliderContextValue,
@@ -128,7 +132,8 @@ function useSlideHandlers(
     { page: number; local: number; position: number } | 'cancelled' | null
   >(null)
   const horizontal = orientation === 'horizontal'
-  const scale = linearScale([0, size], range)
+  const edge = !isWeb && context.iosRange ? Math.min(iosRangeThumbSize / 2, size / 2) : 0
+  const scale = linearScale([edge, size - edge], range)
   // A contact is tied to a physical frame. Once the rail moves or
   // resizes, samples in the previous coordinate system are stale.
   useNativeBinding(() => {
@@ -545,8 +550,9 @@ const SliderThumb = createStyledHOC(
 
     // We cast because index could be `-1` which would return undefined
     const value = context.values[index] as number | undefined
-    const percent =
+    const position =
       value === undefined ? 0 : convertValueToPercentage(value, context.min, context.max)
+    const percent = !isWeb && context.iosRange ? clamp(position, [0, 100]) : position
     // Native range metadata truncates fractional values to integers. Preserve the
     // actual spoken position when that metadata cannot describe the range.
     let valueStyle: 'decimal' | 'percent' | undefined
@@ -631,6 +637,10 @@ const SliderThumb = createStyledHOC(
       horizontal && size
         ? getThumbInBoundsOffset(size, percent, isAndroid ? 1 : orientation.direction)
         : 0
+    if (!isWeb && context.iosRange) {
+      // Keep the complete knob inside both ends of the track, including RTL.
+      inset = (0.5 - percent / 100) * size
+    }
     if (isAndroid && orientation.size > 0) {
       const length = orientation.size
       const position = (percent / 100) * length
@@ -748,6 +758,8 @@ const SliderComponent = createRefComponent(
       onSlideStart,
       ...sliderProps
     } = props
+    // The platform hook reads the original props. Keep native off the DOM track.
+    void native
     const sliderRef = React.useRef<View>(null)
     const composedRefs = useComposedRefs(sliderRef, forwardedRef)
     const thumbRefs = React.useRef<SliderContextValue['thumbs']>(new Map())
@@ -778,12 +790,15 @@ const SliderComponent = createRefComponent(
       },
     })
 
+    const platform = useSliderPlatform(props, values.length)
+    const iosRange = !isWeb && platform === 'ios' && values.length > 1
+
     // The last partial interval has no additional tick. Clamping a rounded
     // step to the raw maximum would emit an off-grid value. Keep the
     // authored bounds for rendering and continuous gesture coordinates.
     const decimalCount = Math.max(getDecimalCount(min), getDecimalCount(step))
     const lastTick =
-      isAndroid && max > min && step > 0
+      !isWeb && (isAndroid || platform) && max > min && step > 0
         ? Math.min(
             max,
             roundValue(snapValueToStep(max, min, step, 'floor'), decimalCount)
@@ -853,6 +868,11 @@ const SliderComponent = createRefComponent(
       onSlideMove?.(event, value)
     }
 
+    function snappedValue(requested: number) {
+      const snapped = roundValue(snapValueToStep(requested, min, step), decimalCount)
+      return clamp(snapped, [min, lastTick])
+    }
+
     function updateValues(
       value: number | ((previous: number) => number | undefined),
       atIndex: number
@@ -863,8 +883,7 @@ const SliderComponent = createRefComponent(
         }
         const requested = typeof value === 'function' ? value(prevValues[atIndex]) : value
         if (requested === undefined) return prevValues
-        const snapToStep = roundValue(snapValueToStep(requested, min, step), decimalCount)
-        const nextValue = clamp(snapToStep, [min, lastTick])
+        const nextValue = snappedValue(requested)
         const nextValues = getNextSortedValues(prevValues, nextValue, atIndex)
         // Sorting a moving thumb past a locked neighbour changes that
         // neighbour's bound value even when it wasn't the active thumb.
@@ -901,45 +920,30 @@ const SliderComponent = createRefComponent(
       }, index)
     })
 
-    if (!isWeb && shouldRenderNativePlatform(native)) {
-      return (
-        <>
-          {values.map((current, index) => (
-            <ControlInput
-              key={index}
-              component="Slider"
-              ref={index === 0 ? composedRefs : undefined}
-              label={sliderProps['aria-label'] ?? sliderProps.accessibilityLabel ?? name}
-              testID={index === 0 ? sliderProps.testID : undefined}
-              style={sliderProps.style}
-              disabled={disabled}
-              value={current}
-              min={index > 0 ? values[index - 1] + minStepsBetweenThumbs * step : min}
-              max={
-                index < values.length - 1
-                  ? values[index + 1] - minStepsBetweenThumbs * step
-                  : max
-              }
-              step={step}
-              direction={direction}
-              onChange={(next) => {
-                valueIndexToChangeRef.current = index
-                updateValues(Number(next), index)
-              }}
-            />
-          ))}
-        </>
-      )
+    if (!isWeb && platform && !iosRange) {
+      return renderSystemSlider({
+        sliderProps: props,
+        composedRefs,
+        values,
+        disabled,
+        min,
+        lastTick,
+        step,
+        minStepsBetweenThumbs,
+        direction,
+        platform,
+        snappedValue,
+        updateValues,
+        setValues,
+      })
     }
-    if (
-      !isWeb &&
-      !guardDrawnControl(
-        'Slider',
-        'same-style Slider',
-        shouldRenderNativePlatform(native) ? 'native' : 'same-style'
-      )
-    )
-      return null
+    if (!isWeb) {
+      if (iosRange) {
+        if (!guardDrawnControl('SliderRange', 'UIKit has no multi-thumb slider.'))
+          return null
+      } else if (!guardDrawnControl('Slider', 'same-style Slider', 'same-style'))
+        return null
+    }
     const SliderOriented = isHorizontal ? SliderHorizontal : SliderVertical
 
     return (
@@ -951,6 +955,7 @@ const SliderComponent = createRefComponent(
         valueIndexToChangeRef={valueIndexToChangeRef}
         thumbs={thumbRefs.current}
         {...(isAndroid && { androidDrag })}
+        {...(iosRange && { iosRange, onRangeLayout: sliderProps.onLayout })}
         values={values}
         stepThumb={stepThumb}
         orientation={orientation}
@@ -960,6 +965,20 @@ const SliderComponent = createRefComponent(
           aria-disabled={disabled}
           data-disabled={disabled ? '' : undefined}
           {...sliderProps}
+          {...(iosRange && {
+            maxWidth: '100%',
+            opacity: disabled ? 0.4 : 1,
+            ...(isHorizontal
+              ? { height: sliderProps.height ?? 44, alignSelf: 'stretch' as const }
+              : { width: sliderProps.width ?? 44, height: sliderProps.height ?? 160 }),
+            children: (
+              <IOSRangeParts
+                parts={Slider}
+                scope={props.__scopeSlider}
+                count={values.length}
+              />
+            ),
+          })}
           dir={isHorizontal ? direction : sliderProps.dir}
           ref={composedRefs as any}
           min={min}

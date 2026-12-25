@@ -4,11 +4,12 @@
 ControlCapabilities = export type ControlCapabilities = Readonly<{
 	platform: ControlPlatform;
 	version: number;
+	isPad?: boolean;
 	liquidGlassActive: boolean;
 	modules: Readonly<Record<string, any>>;
 }>;
 ControlPlatform = export type ControlPlatform = "ios" | "android" | "web";
-NativeControl = export type NativeControl = "Glass" | "GlassGroup" | "GlassBackdrop" | "GlassButton" | "SystemFilterChip" | "PullDownButton" | "PopUpButton" | "Menu" | "ContextMenuRoot" | "ContextMenu" | "EditMenu" | "SelectableText" | "Alert" | "AlertTextField" | "ActionSheet" | "ShareSheet" | "NavigationBar" | "NavigationLargeTitle" | "NavigationSearchField" | "NavigationToolbar" | "NavigationTabs" | "NavigationHeaderCircle" | "NavigationAccessoryButton" | "NavigationPortrait" | "NavigationSidebar" | "NavigationSplitView" | "Sheet" | "SheetFrame" | "SheetBackdrop" | "Popover" | "SystemToggle" | "SystemSlider" | "SystemStepper" | "SystemSegmentedControl" | "SystemPicker" | "SystemDatePicker" | "SystemColorWell" | "SystemColorPicker" | "SystemTextField" | "PageIndicator" | "PageAdjustment" | "Gauge" | "GaugeGroup" | "Chart" | "WebView" | "SystemSymbol" | "ControlSymbol" | "SwipeActionRow" | "CardInteraction" | "CommandScope" | "ScrollFocusRegion" | "SectionScrollView" | "ReaderRevealGroup" | "SystemWindowTint" | "SystemServiceButton" | "Map" | "LivePhoto" | "Select" | "Slider" | "Switch" | "Spinner" | "Input" | "TextArea" | "AlertDialog" | "Toast" | "PullToRefresh" | "Checkbox" | "RadioGroup" | "Progress" | "ListItem" | "Tooltip" | "Breadcrumbs" | "Dialog" | "Anchor" | "Portal" | "PresentationPortal";
+NativeControl = export type NativeControl = "Glass" | "GlassGroup" | "GlassBackdrop" | "GlassButton" | "Button" | "SystemFilterChip" | "PullDownButton" | "PopUpButton" | "Menu" | "ContextMenuRoot" | "ContextMenu" | "EditMenu" | "SelectableText" | "Alert" | "AlertTextField" | "ActionSheet" | "ShareSheet" | "NavigationBar" | "NavigationLargeTitle" | "NavigationSearchField" | "NavigationToolbar" | "NavigationTabs" | "NavigationHeaderCircle" | "NavigationAccessoryButton" | "NavigationPortrait" | "NavigationSidebar" | "NavigationSplitView" | "Sheet" | "SheetFrame" | "SheetBackdrop" | "Popover" | "SystemToggle" | "SystemSlider" | "SystemStepper" | "SystemSegmentedControl" | "SystemPicker" | "SystemDatePicker" | "SystemColorWell" | "SystemColorPicker" | "SystemTextField" | "PageIndicator" | "PageAdjustment" | "Gauge" | "GaugeGroup" | "Chart" | "WebView" | "SystemSymbol" | "ControlSymbol" | "SwipeActionRow" | "CardInteraction" | "CommandScope" | "ScrollFocusRegion" | "SectionScrollView" | "ReaderRevealGroup" | "SystemWindowTint" | "SystemServiceButton" | "Map" | "LivePhoto" | "Select" | "Slider" | "SliderRange" | "ToggleGroup" | "ToggleGroupMultiple" | "Switch" | "Spinner" | "Input" | "TextArea" | "AlertDialog" | "Toast" | "PullToRefresh" | "Checkbox" | "RadioGroup" | "Progress" | "Accordion" | "Collapsible" | "Separator" | "Card" | "Tabs" | "ListItem" | "Tooltip" | "Breadcrumbs" | "Dialog" | "Anchor" | "Portal" | "PresentationPortal";
 PlatformDriver = export interface PlatformDriver {
 	pseudo?: {
 		/**
@@ -24,7 +25,7 @@ PlatformDriverPseudoState = export interface PlatformDriverPseudoState {
 	hovered: boolean;
 	pressed: boolean;
 }
-controlCapabilities = export declare function controlCapabilities(platform: ControlPlatform, osVersion: number | string, registry?: Record<string, any>): ControlCapabilities;
+controlCapabilities = export declare function controlCapabilities(platform: ControlPlatform, osVersion: number | string, registry?: Record<string, any>, isPad?: boolean): ControlCapabilities;
 controlImplementations = controlImplementations: Readonly<Record<NativeControl, Table>>
 currentPlatform = currentPlatform: "web" | "ios" | "native" | "android"
 getNativeCapabilities = export declare function getNativeCapabilities(): ControlCapabilities;

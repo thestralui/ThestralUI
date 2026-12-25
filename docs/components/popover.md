@@ -20,6 +20,21 @@ Show content with a trigger in a floating pane
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/popover/3.0.0.mdx).
 
+### Native presentation
+
+`<Popover native>` presents the content in a UIKit popover on regular-width
+iOS screens and adapts to a sheet at compact widths. Android presents a
+Material 3 dialog window with a scrollable React body. Android uses the
+system's centered dialog placement and scrim. `disableDismissable` locks
+Back and outside taps. Web uses the responsive anchored panel or compact
+sheet. Omit `native` for the styled Popover, or pass a platform name or array
+to request the system presentation selectively.
+
+On mobile, `Popover.Content` styles apply to the React body. The system
+positions the window and manages focus. Custom focus, outside-interaction
+and position animation props warn in development. Use `onOpenChange` for
+dismissal requests or omit `native` to use the web event handlers.
+
 ## Slots
 
 | Slot | Requirement | Omission |

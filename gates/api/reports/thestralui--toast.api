@@ -200,12 +200,12 @@ ToastRootProps = export interface ToastRootProps {
      */
     reducedMotion?: boolean;
     /**
-     * When true, uses burnt native OS toasts on mobile instead of RN views.
+     * Uses Android Toast for titles, Material Snackbar for actions or descriptions, and Burnt on iOS.
      * @default false
      */
-    native?: boolean;
+    native?: NativeValue;
     /**
-     * Options for burnt native toasts on mobile
+     * Options for Burnt toasts on iOS
      */
     burntOptions?: Omit<BurntToastOptions, 'title' | 'message' | 'duration'>;
     /**

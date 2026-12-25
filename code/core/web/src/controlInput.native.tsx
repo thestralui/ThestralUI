@@ -1,8 +1,10 @@
 import { getNativeCapabilities } from '@thestralui/constants'
 import { nativeControlView } from '@thestralui/native'
+import type { GestureResponderEvent } from '@thestralui/react-native-types'
 import {
   useId,
   useLayoutEffect,
+  useMemo,
   useReducer,
   useRef,
   useState,
@@ -17,20 +19,43 @@ type HostProps = Pick<
 > & {
   configuration: object
   onInputSize: (event: { nativeEvent: { height: number; width?: number } }) => void
-  onInputChange: (event: {
-    nativeEvent: { value: InputValue; stepContext?: string; inputID?: string }
-  }) => void
+  onInputChange: (
+    event: GestureResponderEvent & {
+      nativeEvent: {
+        value: InputValue
+        previousValue?: string
+        stepContext?: string
+        inputID?: string
+        sliderID?: string
+        sliderEventCount?: number
+      }
+    }
+  ) => void
 }
 
 const inputHosts = {
   Select: nativeControlView<HostProps>('Select'),
   Slider: nativeControlView<HostProps>('Slider'),
+  SliderRange: nativeControlView<HostProps>('SliderRange'),
+  ToggleGroup: nativeControlView<HostProps>('ToggleGroup'),
+  ToggleGroupMultiple: nativeControlView<HostProps>('ToggleGroupMultiple'),
   Switch: nativeControlView<HostProps>('Switch'),
   Checkbox: nativeControlView<HostProps>('Checkbox'),
   RadioGroup: nativeControlView<HostProps>('RadioGroup'),
-  ListItem: nativeControlView<HostProps>('ListItem'),
-  Progress: nativeControlView<HostProps>('Progress'),
 } satisfies Record<InputProps['component'], React.ComponentType<HostProps>>
+
+// Like the native search field, record the latest edit without scheduling a render.
+function createSliderEvents() {
+  let count = 0
+  return {
+    get count() {
+      return count
+    },
+    record(next: number) {
+      count = next
+    },
+  }
+}
 
 /** Shared by the composable UI primitives, which must not import their skins. */
 export function ControlInput({
@@ -39,77 +64,131 @@ export function ControlInput({
   onLayout,
   style,
   pointerEvents,
-  onChange,
+  onChange: listener,
+  onPress,
   ...props
 }: InputProps): ReactElement | null {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light'
   const Host = inputHosts[component]
   const android = getNativeCapabilities().platform === 'android'
-  const { value, disabled, testID, options } = props
+  const { disabled, testID, options } = props
   const [size, setSize] = useState<{ height: number; width?: number }>()
   const [revision, reconcile] = useReducer((n: number) => n + 1, 0)
-  const current = useRef('')
-  const identity = JSON.stringify([
+  const current = useRef<{
+    token: string
+    field: string
+    onChange: InputProps['onChange']
+  } | null>(null)
+  const queued =
+    android && (component === 'SliderRange' || component === 'ToggleGroupMultiple')
+  const field = JSON.stringify([
     component,
     testID,
     disabled,
-    value,
     options,
     props.min,
     props.max,
     props.step,
-    revision,
+    props.orientation,
+    props.minStepsBetweenThumbs,
+    props.allowDeselect,
+    queued && props.direction,
   ])
   const instance = useId()
-  const [binding, setBinding] = useState({ identity, generation: 0 })
-  if (binding.identity !== identity)
-    setBinding({ identity, generation: binding.generation + 1 })
+  const sliderID = !android && component === 'Slider' ? instance + ':' + field : undefined
+  const [sliderEvents] = useState(createSliderEvents)
+  // Slider supplies a new listener with each owner render, including when
+  // it rejects an edit. Size and appearance updates keep the previous pair.
+  const { value, onChange, sliderEventCount } = useMemo(
+    () => ({
+      value: props.value,
+      onChange: listener,
+      sliderEventCount: sliderEvents.count,
+    }),
+    [props.value, listener, sliderEvents]
+  )
+  const [binding, setBinding] = useState({ field, value, revision, generation: 0 })
+  if (
+    binding.field !== field ||
+    !Object.is(binding.value, value) ||
+    binding.revision !== revision
+  )
+    setBinding({ field, value, revision, generation: binding.generation + 1 })
   const token = instance + ':' + binding.generation
+  const edits = useRef<
+    | {
+        field: string
+        token: string
+        previous: Map<string, string>
+        proposed?: string
+        onChange: InputProps['onChange']
+      }
+    | undefined
+  >(undefined)
   useLayoutEffect(() => {
-    current.current = token
+    current.current = { token, field, onChange }
+    if (queued) {
+      const prior = edits.current
+      if (prior?.token === token) {
+        prior.onChange = onChange
+      } else {
+        // Material may have already emitted the rest of the gesture before
+        // receiving this commit. A veto or a different field ends the chain.
+        const previous =
+          prior?.field === field && prior.proposed === value
+            ? prior.previous
+            : new Map<string, string>()
+        previous.set(token, String(value))
+        edits.current = { field, token, previous, onChange }
+      }
+    } else edits.current = undefined
     return () => {
-      current.current = ''
+      current.current = null
     }
-  }, [token])
+  }, [token, field, value, queued, onChange])
   const radio = component === 'RadioGroup'
-  const accessory = component === 'ListItem' && !android
-  const checkbox = component === 'Checkbox' || (component === 'ListItem' && android)
+  const checkbox = component === 'Checkbox'
   const picker = component === 'Select'
-  const progress = component === 'Progress'
-  const stretch = component === 'Slider' || progress || radio
-  const kind = picker
-    ? android
-      ? 'picker'
-      : 'menu'
-    : radio
-      ? android
-        ? 'radio'
-        : 'inline'
-      : checkbox
-        ? 'checkbox'
-        : progress
-          ? 'progress'
-          : component === 'Switch'
-            ? 'toggle'
-            : 'slider'
+  const slider = component === 'Slider' || component === 'SliderRange'
+  const vertical = slider && android && props.orientation === 'vertical'
+  const segments = component === 'ToggleGroup' || component === 'ToggleGroupMultiple'
+  const stretch = (slider && !vertical) || segments || (radio && !android)
+  const kind = {
+    Select: android ? 'picker' : 'menu',
+    Slider: 'slider',
+    SliderRange: 'range',
+    ToggleGroup: 'segments',
+    ToggleGroupMultiple: 'multiSegments',
+    Switch: 'toggle',
+    Checkbox: 'checkbox',
+    RadioGroup: android ? 'radio' : 'inline',
+  }[component]
   const configuration = {
     ...props,
     ...(android && { dark: scheme === 'dark', scheme }),
     kind,
     revision,
     stepContext: token,
-    ...(picker && { presentation: 'menu' }),
-    ...(progress && { fraction: value, variant: 'linear' }),
+    ...(sliderID && { sliderID, sliderEventCount }),
+    ...(picker && { presentation: android ? 'dropdown' : 'menu' }),
     value: android || checkbox ? String(value) : value,
-    ...((accessory || (radio && !android)) && {
-      kind: 'inline',
-      inlineIndicator: accessory ? 'checkmark' : 'radio',
-      options: [{ label: props.label ?? '', value: 'true', disabled }],
-      value: value ? 'true' : '',
-    }),
+    ...(radio &&
+      !android && {
+        inlineIndicator: 'radio',
+        options: [{ label: props.label ?? '', value: 'true', disabled }],
+        value: value ? 'true' : '',
+      }),
   }
+  // A compact title can be shorter than the platform tap target. Keep the
+  // menu anchor large enough to tap, and grow it for a wrapped title.
+  const targetHeight = android ? 48 : 44
+  const measuredHeight = size?.height ?? targetHeight
   const frame = {
-    height: size?.height ?? (progress ? 8 : android ? 48 : 44),
+    height: vertical
+      ? 160
+      : picker
+        ? Math.max(targetHeight, measuredHeight)
+        : measuredHeight,
     width: stretch
       ? undefined
       : (size?.width ?? (picker ? 160 : component === 'Switch' ? 56 : 48)),
@@ -119,7 +198,7 @@ export function ControlInput({
   return (
     <Host
       ref={ref}
-      testID={testID}
+      testID={!android && (radio || checkbox) ? undefined : testID}
       onLayout={onLayout}
       pointerEvents={pointerEvents}
       configuration={configuration}
@@ -130,19 +209,63 @@ export function ControlInput({
             prev?.height === height && prev?.width === width ? prev : { width, height }
           )
       }}
-      onInputChange={({ nativeEvent: event }) => {
+      onInputChange={(input) => {
+        const event = input.nativeEvent
+        if (event.inputID != null && event.inputID !== (testID ?? '')) return
+        const committed = current.current
+        if (!committed || committed.field !== field) return
+        if (sliderID && event.stepContext != null) {
+          // UISlider emits absolute positions continuously. A commit of the
+          // previous sample must not invalidate the rest of the same drag.
+          if (event.sliderID != null && event.sliderID !== sliderID) return
+          // Acknowledge with the owner's next render. Rendering here would
+          // send its old value back as an accepted correction after release.
+          if (event.sliderEventCount != null) sliderEvents.record(event.sliderEventCount)
+          if (!disabled) committed.onChange?.(event.value)
+          return
+        }
+        if (queued && event.stepContext != null) {
+          const live = edits.current
+          const source = event.stepContext
+          if (!live || live.field !== field || !live.previous.has(source)) return
+          if (
+            event.previousValue == null
+              ? source !== live.token
+              : event.previousValue !== live.previous.get(source)
+          )
+            return
+          // Once Android has echoed a newer binding, earlier ones are stale.
+          for (const key of live.previous.keys()) {
+            if (key === source) break
+            live.previous.delete(key)
+          }
+          live.previous.set(source, String(event.value))
+          live.proposed = undefined
+          reconcile()
+          if (!disabled)
+            live.onChange?.(event.value, (next) => {
+              live.proposed = next
+            })
+          return
+        }
         if (
-          current.current !== token ||
+          committed.token !== token ||
           (event.stepContext != null && event.stepContext !== token)
         )
           return
-        if (event.inputID != null && event.inputID !== (testID ?? '')) return
         reconcile()
         if (
           disabled ||
-          (options && !options.some((x) => x.value === event.value && !x.disabled))
+          (options &&
+            component !== 'ToggleGroupMultiple' &&
+            !(props.allowDeselect && event.value === '') &&
+            !options.some((x) => x.value === event.value && !x.disabled))
         )
           return
+        if (onPress) {
+          onPress(input)
+          if (input.defaultPrevented) return
+        }
         onChange?.(event.value)
       }}
     />

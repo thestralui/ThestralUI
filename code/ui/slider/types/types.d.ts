@@ -67,6 +67,8 @@ export type SliderContextValue = {
     stepThumb(index: number, steps: number): void;
     valueIndexToChangeRef: React.MutableRefObject<number>;
     thumbs: Map<ThestralUIElement, number>;
+    iosRange?: boolean;
+    onRangeLayout?: SliderProps['onLayout'];
     androidDrag?: {
         index: number | null;
         locked: Set<number>;

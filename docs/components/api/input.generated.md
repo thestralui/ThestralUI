@@ -117,6 +117,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `itemType?` | `string \| undefined` |
 | `keyboardAppearance?` | `"default" \| "dark" \| "light" \| undefined` |
 | `keyboardType?` | `InputKeyboardType \| undefined` |
+| `label?` | `string \| undefined` |
 | `lang?` | `string \| undefined` |
 | `lineBreakModeIOS?` | `"clip" \| "head" \| "middle" \| "tail" \| "wordWrapping" \| "char" \| undefined` |
 | `lineBreakStrategyIOS?` | `"none" \| "standard" \| "hangul-word" \| "push-out" \| undefined` |
@@ -129,7 +130,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `minLength?` | `number \| undefined` |
 | `multiline?` | `boolean \| undefined` |
 | `multiple?` | `boolean \| undefined` |
-| `native?` | `boolean \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `nonce?` | `string \| undefined` |
 | `numberOfLines?` | `number \| undefined` |
 | `onAbort?` | `ReactEventHandler<HTMLInputElement> \| undefined` |
@@ -486,6 +487,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `itemType?` | `string \| undefined` |
 | `keyboardAppearance?` | `"default" \| "dark" \| "light" \| undefined` |
 | `keyboardType?` | `InputKeyboardType \| undefined` |
+| `label?` | `string \| undefined` |
 | `lang?` | `string \| undefined` |
 | `lineBreakModeIOS?` | `"clip" \| "head" \| "middle" \| "tail" \| "wordWrapping" \| "char" \| undefined` |
 | `lineBreakStrategyIOS?` | `"none" \| "standard" \| "hangul-word" \| "push-out" \| undefined` |
@@ -498,7 +500,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `minLength?` | `number \| undefined` |
 | `multiline?` | `boolean \| undefined` |
 | `multiple?` | `boolean \| undefined` |
-| `native?` | `boolean \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `nonce?` | `string \| undefined` |
 | `numberOfLines?` | `number \| undefined` |
 | `onAbort?` | `ReactEventHandler<HTMLInputElement> \| undefined` |

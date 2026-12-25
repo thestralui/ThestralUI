@@ -12,7 +12,7 @@ import {
   type GetProps,
   type ThestralUIElement,
 } from '@thestralui/core'
-import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
+import { CloseMark } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { RovingFocusGroup } from '@thestralui/roving-focus'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import * as React from 'react'
@@ -274,7 +274,7 @@ export const Chip = createRefComponent<ThestralUIElement, ChipProps>(
                 {messages.removeMark}
               </Label>
             ) : (
-              <ControlSymbol name="close" size={14} />
+              <CloseMark size={14} />
             )}
           </Action>
         )}

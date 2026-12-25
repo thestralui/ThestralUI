@@ -1,6 +1,6 @@
 ---
 title: Tooltip
-description: A tooltip on web, with only accessibility output on native
+description: Short descriptions for pointer, long-press and screen reader interactions
 name: tooltip
 component: Tooltip
 package: tooltip
@@ -22,8 +22,6 @@ package: tooltip
 />
 
 Tooltip displays contextual information when hovering over an element. It waits for your mouse to stop moving before appearing, supports animations, and [automatically stacks](/docs/components/z-index) above other content.
-
-<Notice>Note that Tooltip doesn't render on native platforms.</Notice>
 
 ## Installation
 
@@ -49,6 +47,14 @@ export default () => (
 )
 ```
 
+## Native controls
+
+`Tooltip` and `TooltipSimple` use the system interaction by default on mobile. Android shows a tooltip on long press or hover. A long press that opens the tooltip cancels the trigger’s press. A regular tap still activates the trigger. On iPad, `UIToolTipInteraction` shows the tooltip when a pointer hovers. iPhone has no touch tooltip. The trigger keeps its accessibility hint on all mobile devices. Web keeps the positioned React tooltip.
+
+Set `native` to request a plain text tooltip with system visibility, timing and placement. In this mode custom graphics, size, content styles, placement, timing or visibility options use only the spoken hint and warn in development. Without a text label the trigger remains usable and no popup appears.
+
+Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the request to specific platforms. Unselected mobile platforms keep only the spoken hint. Use `native={false}` for that behavior on both platforms.
+
 ## API reference
 
 ### Tooltip
@@ -57,6 +63,12 @@ Contains every component for the tooltip.
 
 <PropsTable
   data={[
+    {
+      name: 'native',
+      required: false,
+      type: 'NativeValue<"android" | "ios" | "mobile">',
+      description: 'Request a plain text system tooltip on selected platforms. Omit to keep the default Android and iPad interactions. Pass false for the spoken hint alone.',
+    },
     {
       name: 'children',
       type: 'React.ReactNode',
@@ -139,12 +151,6 @@ Contains every component for the tooltip.
     },
   ]}
 />
-
-<Notice theme="blue">
-  On native, pair modal tooltips with [native portal
-  setup](/docs/components/portal#native-portal-setup-recommended) to preserve React context
-  inside Tooltip content.
-</Notice>
 
 ### Tooltip.Trigger
 

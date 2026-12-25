@@ -94,8 +94,11 @@ EditMenuProps = export type EditMenuProps = InteractionProps & {
 };
 GlassButton = export declare function GlassButton(props: GlassButtonProps): import("react").JSX.Element;
 GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive' | 'size' | 'glassStyle' | 'onPress' | 'onPressIn' | 'onPressOut' | 'onLongPress' | 'onClick'> & {
+    ref?: React.Ref<ThestralUIElement>;
     /** Select the title's semantic size while preserving the native minimum touch target. */
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    /** System configuration selected by Button. Omit to retain the glass action style. */
+    buttonVariant?: 'filled' | 'tinted' | 'bordered' | 'plain' | 'destructive' | 'glass';
     /** Use the compact system filter style for a native chip. */
     filterChip?: boolean;
     /** Override the title role. Native buttons use the platform font by default. */
@@ -279,8 +282,11 @@ EditMenuProps = export type EditMenuProps = InteractionProps & {
 };
 GlassButton = export declare function GlassButton(props: GlassButtonProps): import("react").JSX.Element;
 GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive' | 'size' | 'glassStyle' | 'onPress' | 'onPressIn' | 'onPressOut' | 'onLongPress' | 'onClick'> & {
+    ref?: React.Ref<ThestralUIElement>;
     /** Select the title's semantic size while preserving the native minimum touch target. */
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    /** System configuration selected by Button. Omit to retain the glass action style. */
+    buttonVariant?: 'filled' | 'tinted' | 'bordered' | 'plain' | 'destructive' | 'glass';
     /** Use the compact system filter style for a native chip. */
     filterChip?: boolean;
     /** Override the title role. Native buttons use the platform font by default. */
@@ -585,6 +591,7 @@ RowAction = export interface RowAction {
 }
 SwipeActionRow = export declare function SwipeActionRow({ fallback, onOpen }: SwipeActionProps): import("react").JSX.Element;
 SymbolEffect = export type SymbolEffect = 'bounce' | 'pulse' | 'replace';
+SystemCard = export declare function SystemCard(_props: SystemCardProps): ReactElement | null;
 SystemColorWell = export declare function SystemColorWell(props: SystemColorWellProps): import("react").JSX.Element;
 SystemColorWellProps = export type SystemColorWellProps = ControlProps<string> & {
     /** Size the Material button to its swatch and value in a wrapping row. */
@@ -597,6 +604,8 @@ SystemDatePickerProps = export type SystemDatePickerProps = ControlProps<Date> &
     minimumDate?: Date;
     maximumDate?: Date;
 };
+SystemDisclosure = export declare function SystemDisclosure(_props: DisclosureProps): ReactElement | null;
+SystemListItem = export declare function SystemListItem(_props: SystemListItemProps): ReactElement | null;
 SystemPicker = export declare function SystemPicker(props: SystemPickerProps): import("react").JSX.Element;
 SystemPickerOption = export type SystemPickerOption = {
     disabled?: boolean;
@@ -611,6 +620,7 @@ SystemPickerProps = export type SystemPickerProps = Omit<SystemSegmentedControlP
     /** Use a persistent radio indicator for each inline list choice. */
     inlineIndicator?: 'checkmark' | 'radio';
 };
+SystemProgress = export declare function SystemProgress(_props: SystemProgressProps): ReactElement | null;
 SystemSegmentedControl = export declare function SystemSegmentedControl(props: SystemSegmentedControlProps): import("react").JSX.Element;
 SystemSegmentedControlProps = export type SystemSegmentedControlProps = ControlProps<string> & {
     /** Extend the segmented bar to its container on web, as on iOS. */
@@ -619,6 +629,7 @@ SystemSegmentedControlProps = export type SystemSegmentedControlProps = ControlP
     iosSelectionStyle?: 'standard' | 'highContrast';
     options: readonly SystemPickerOption[];
 };
+SystemSeparator = export declare function SystemSeparator(_props: SystemSeparatorProps): ReactElement | null;
 SystemServiceButton = export declare function SystemServiceButton({ fallback }: SystemServiceButtonProps): import("react").JSX.Element;
 SystemServiceButtonProps = export type SystemServiceButtonProps = {
     style?: import('react-native').StyleProp<import('react-native').ViewStyle>;
@@ -651,6 +662,7 @@ SystemSymbolProps = export type SystemSymbolProps = {
     trigger?: string | number | boolean;
     children?: ReactNode;
 };
+SystemTabs = export declare function SystemTabs(_props: SystemTabsProps): ReactElement | null;
 SystemTextField = export declare function SystemTextField({ label, style, secureTextEntry, onValueChange, ...input }: SystemTextFieldProps): import("react").JSX.Element;
 SystemTextFieldProps = export type SystemTextFieldProps = Omit<ControlProps<string>, 'typographyRole' | 'direction'> & {
     placeholder?: string;
@@ -756,7 +768,7 @@ systemColorTokens = export declare function systemColorTokens(scheme: 'light' | 
     systemLink: string;
 };
 useMaterialSelectionReveal = export declare function useMaterialSelectionReveal(_value?: string, _related?: readonly RefObject<ThestralUIElement | null>[]): RefObject<ThestralUIElement | null> | undefined;
-usePullToRefresh = export declare function usePullToRefresh(_reload?: () => Promise<void>): undefined;
+usePullToRefresh = export declare function usePullToRefresh(_reload?: () => Promise<void>, _onRefreshError?: (error: unknown) => void): undefined;
 useSystemPreferences = useSystemPreferences: () => {
     boldText: boolean;
     buttonShapes: boolean;
@@ -945,6 +957,7 @@ RowAction = export interface RowAction {
 }
 SwipeActionRow = export declare function SwipeActionRow({ fallback, onOpen }: SwipeActionProps): import("react").JSX.Element;
 SymbolEffect = export type SymbolEffect = 'bounce' | 'pulse' | 'replace';
+SystemCard = export declare function SystemCard(_props: SystemCardProps): ReactElement | null;
 SystemColorWell = export declare function SystemColorWell(props: SystemColorWellProps): import("react").JSX.Element;
 SystemColorWellProps = export type SystemColorWellProps = ControlProps<string> & {
     /** Size the Material button to its swatch and value in a wrapping row. */
@@ -957,6 +970,8 @@ SystemDatePickerProps = export type SystemDatePickerProps = ControlProps<Date> &
     minimumDate?: Date;
     maximumDate?: Date;
 };
+SystemDisclosure = export declare function SystemDisclosure(_props: DisclosureProps): ReactElement | null;
+SystemListItem = export declare function SystemListItem(_props: SystemListItemProps): ReactElement | null;
 SystemPicker = export declare function SystemPicker(props: SystemPickerProps): import("react").JSX.Element;
 SystemPickerOption = export type SystemPickerOption = {
     disabled?: boolean;
@@ -971,6 +986,7 @@ SystemPickerProps = export type SystemPickerProps = Omit<SystemSegmentedControlP
     /** Use a persistent radio indicator for each inline list choice. */
     inlineIndicator?: 'checkmark' | 'radio';
 };
+SystemProgress = export declare function SystemProgress(_props: SystemProgressProps): ReactElement | null;
 SystemSegmentedControl = export declare function SystemSegmentedControl(props: SystemSegmentedControlProps): import("react").JSX.Element;
 SystemSegmentedControlProps = export type SystemSegmentedControlProps = ControlProps<string> & {
     /** Extend the segmented bar to its container on web, as on iOS. */
@@ -979,6 +995,7 @@ SystemSegmentedControlProps = export type SystemSegmentedControlProps = ControlP
     iosSelectionStyle?: 'standard' | 'highContrast';
     options: readonly SystemPickerOption[];
 };
+SystemSeparator = export declare function SystemSeparator(_props: SystemSeparatorProps): ReactElement | null;
 SystemServiceButton = export declare function SystemServiceButton({ fallback }: SystemServiceButtonProps): import("react").JSX.Element;
 SystemServiceButtonProps = export type SystemServiceButtonProps = {
     style?: import('react-native').StyleProp<import('react-native').ViewStyle>;
@@ -1011,6 +1028,7 @@ SystemSymbolProps = export type SystemSymbolProps = {
     trigger?: string | number | boolean;
     children?: ReactNode;
 };
+SystemTabs = export declare function SystemTabs(_props: SystemTabsProps): ReactElement | null;
 SystemTextField = export declare function SystemTextField({ label, style, secureTextEntry, onValueChange, ...input }: SystemTextFieldProps): import("react").JSX.Element;
 SystemTextFieldProps = export type SystemTextFieldProps = Omit<ControlProps<string>, 'typographyRole' | 'direction'> & {
     placeholder?: string;
@@ -1116,7 +1134,7 @@ systemColorTokens = export declare function systemColorTokens(scheme: 'light' | 
     systemLink: string;
 };
 useMaterialSelectionReveal = export declare function useMaterialSelectionReveal(_value?: string, _related?: readonly RefObject<ThestralUIElement | null>[]): RefObject<ThestralUIElement | null> | undefined;
-usePullToRefresh = export declare function usePullToRefresh(_reload?: () => Promise<void>): undefined;
+usePullToRefresh = export declare function usePullToRefresh(_reload?: () => Promise<void>, _onRefreshError?: (error: unknown) => void): undefined;
 useSystemPreferences = useSystemPreferences: () => {
     boldText: boolean;
     buttonShapes: boolean;
@@ -1132,6 +1150,66 @@ useUndoHistory = export declare function useUndoHistory(): {
     canUndo: boolean;
     canRedo: boolean;
 };
+[./native-button browser] native-button.d.ts
+GlassButton = GlassButton: typeof import('./a.js').GlassButton | undefined
+GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive' | 'size' | 'glassStyle' | 'onPress' | 'onPressIn' | 'onPressOut' | 'onLongPress' | 'onClick'> & {
+    ref?: React.Ref<ThestralUIElement>;
+    /** Select the title's semantic size while preserving the native minimum touch target. */
+    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    /** System configuration selected by Button. Omit to retain the glass action style. */
+    buttonVariant?: 'filled' | 'tinted' | 'bordered' | 'plain' | 'destructive' | 'glass';
+    /** Use the compact system filter style for a native chip. */
+    filterChip?: boolean;
+    /** Override the title role. Native buttons use the platform font by default. */
+    typographyRole?: TypographyRole;
+    /** Localized title drawn by the system button. */
+    title?: string;
+    /** SF Symbol used by the iOS button. Supply children for custom fallback content. */
+    systemImage?: string;
+    /** Additional leading SF Symbol in a title with a trailing disclosure. */
+    leadingSystemImage?: string;
+    /** Decoration applied to the title text of an inline choice. */
+    titleUnderline?: 'dotted';
+    /** Preferred SF Symbol size in points. Icon-only controls fit the symbol inside their content margins. */
+    systemImageSize?: number;
+    /** Ink for the iOS button's SF Symbol when it differs from its title. Prominent glass uses the system foreground. */
+    systemImageColor?: GlassProps['tint'];
+    /** Animate a changed symbol or selection through the system button. */
+    symbolEffect?: SymbolEffect;
+    /** Optical height of the iOS button, solid title or Android material inside its touch target. */
+    compactHeight?: number;
+    /** Optical width with compactHeight. Icons default to a square. Android rectangular titles may grow beyond this width. */
+    compactWidth?: number;
+    /** Stretch the Android circular icon's touch target to its row, keeping its face centered. */
+    matchRowHeight?: boolean;
+    imagePlacement?: 'leading' | 'trailing' | 'top';
+    'aria-pressed'?: boolean;
+    /** Override the system Dynamic Type category for an app-requested accessibility size. */
+    contentSizeCategory?: 'accessibilityExtraExtraExtraLarge';
+    shape?: 'capsule' | 'roundedRectangle' | 'circle';
+    /** Override the iOS system button's material appearance over fixed artwork. Defaults to the current theme. */
+    materialAppearance?: 'light' | 'dark';
+    /** Backing tint of regular iOS glass or an Android material button while pressed. */
+    highlightedTint?: GlassProps['tint'];
+    /** Native prominent glass adjusts its tint for legibility and uses the system title color. */
+    prominent?: boolean;
+    /** Use an opaque system fill for a solid action alongside glass controls. */
+    filled?: boolean;
+    /** Regular and drawn button content color. On prominent iOS glass UIKit selects the foreground for contrast. */
+    foregroundColor?: GlassProps['tint'];
+    /** Preserve a disabled iOS title or a filled Android action's ink without fading its surface. Custom children supply their own ink. */
+    disabledForegroundColor?: GlassProps['tint'];
+    /** Menu owned by the button. The primary action opens it by default. */
+    menu?: readonly MenuItem[];
+    menuTrigger?: 'press' | 'longPress';
+    menuSelection?: 'single';
+    onPress?: () => void;
+};
+[./native-button default] native-button.d.ts
+[./native-button import] native-button.d.ts
+[./native-button module] native-button.d.ts
+[./native-button react-native] a.d.ts
+[./native-button types] native-button.d.ts
 [./same-style browser] same-style.d.ts
 ActionPresentationProvider = export declare function ActionPresentationProvider({ children }: PropsWithChildren): import("react").JSX.Element;
 ContextMenu = ContextMenu: (props: ContextMenuProps) => import("react").JSX.Element

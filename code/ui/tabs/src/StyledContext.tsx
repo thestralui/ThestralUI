@@ -3,6 +3,7 @@ import type { TabsProps } from './Tabs'
 
 export type TabsContextValue = {
   baseId: string
+  native?: boolean
   value?: string
   onChange: (value: string) => void
   orientation?: TabsProps['orientation']

@@ -182,10 +182,10 @@ toast.promise(saveData(), {
     },
     {
       name: 'native',
-      type: 'boolean',
+      type: 'NativeValue',
       default: 'false',
       description:
-        'Use the native OS toast on iOS/Android instead of in-app views. Requires burnt.',
+        'Use Burnt on iOS. Android shows a system toast for a title alone and a Material Snackbar for a description or action.',
     },
   ]}
 />

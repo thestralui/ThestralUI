@@ -1,6 +1,6 @@
 import { Chip, TagGroup } from '@thestralui/chip'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { ThestralUIProvider, createThestralUI, isAndroid } from '@thestralui/core'
 import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
 import type { ReactElement } from 'react'
 import TestRenderer, { act, type ReactTestInstance } from 'react-test-renderer'
@@ -124,4 +124,25 @@ it('updates single selection and wraps native tags without grouping their touch 
   expect(change).toHaveBeenCalledWith('sage')
   expect(control('Mint').props.accessibilityState.selected).toBe(false)
   expect(control('Sage').props.accessibilityState.selected).toBe(true)
+})
+
+it('fits the decorative remove symbol to the Chip skin', async () => {
+  await mount(
+    <Chip removeLabel="Remove mint" onRemove={vi.fn()}>
+      Mint
+    </Chip>
+  )
+  const mark = control('Remove mint').find(
+    (node) => typeof node.type === 'string' && node.props.testID === 'symbol-close'
+  )
+  if (isAndroid) {
+    expect(mark.props.symbolName).toBeUndefined()
+    expect(mark.children).toHaveLength(2)
+  } else {
+    expect(mark.props).toMatchObject({
+      symbolName: 'xmark',
+      pointSize: 14,
+      fitToFrame: true,
+    })
+  }
 })

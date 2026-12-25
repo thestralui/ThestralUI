@@ -18,6 +18,14 @@
 
 Public Collapsible bindings for thestralui.
 
+### Native controls
+
+Set `native` on `Collapsible` to use SwiftUI’s `DisclosureGroup` on iOS. Android has no system disclosure control, so the trigger uses a drawn Material 3 row with a ripple and an expand or collapse icon. React keeps the content and controls expansion.
+
+Both rows grow as text wraps or system font size increases. Set `dir` to override the device’s reading direction. Mark any decorative chevron with `aria-hidden`. A custom graphic, a trigger without a text label, `asChild` or `onLongPress` uses the original React trigger and warns in development. Web keeps the drawn control.
+
+Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the request to specific platforms.
+
 ## Slots
 
 | Slot | Requirement | Omission |

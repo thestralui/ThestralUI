@@ -112,6 +112,58 @@ struct SystemInputTests {
     actions[1].state = .off
     host.apply(choice)
     precondition((button.menu!.children as! [UIAction]).map(\.state) == [.off, .on])
+    precondition(host.changeEvent("one")["stepContext"] == nil)
+    var bound = choice
+    bound["stepContext"] = "first"
+    host.apply(bound)
+    let retained = button.menu!.children[0] as! UIAction
+    button.sendAction(retained)
+    let queued = host.changeEvent(event())
+    bound["stepContext"] = "replacement"
+    host.apply(bound)
+    button.sendAction(retained)
+    precondition(events.isEmpty, "A retained action cannot select the same value in a replacement field")
+    precondition(queued["value"] as? String == "one" && queued["stepContext"] as? String == "first")
+    button.sendAction(button.menu!.children[0] as! UIAction)
+    precondition(host.changeEvent(event())["stepContext"] as? String == "replacement")
+    host.apply(choice)
+
+    var wrapped = choice
+    wrapped["options"] = [
+      ["value": "one", "label": "First", "group": 1],
+      ["value": "two", "label": "Second", "group": 1, "groupLabel": "  "]
+    ] as [[String: Any]]
+    host.apply(wrapped)
+    precondition(button.changesSelectionAsPrimaryAction && button.menu!.options.contains(.singleSelection))
+    precondition((button.menu!.children as! [UIAction]).map(\.state) == [.off, .on])
+
+    var grouped = choice
+    grouped["options"] = [
+      ["value": "one", "label": "First", "group": 1.0, "groupLabel": "Recent", "disabled": true],
+      ["value": "two", "label": "Second", "group": 2, "groupLabel": "All"],
+      ["value": "three", "label": "Third", "group": 2, "groupLabel": "All"]
+    ] as [[String: Any]]
+    host.frame = CGRect(x: 0, y: 0, width: 160, height: 44)
+    host.apply(grouped)
+    host.layoutIfNeeded()
+    precondition(!button.changesSelectionAsPrimaryAction && !button.menu!.options.contains(.singleSelection))
+    let sections = button.menu!.children as! [UIMenu]
+    precondition(host.bounds.contains(button.frame))
+    precondition(sections.map(\.title) == ["Recent", "All"])
+    precondition(sections.allSatisfy { $0.options.contains(.displayInline) })
+    let unavailable = sections[0].children[0] as! UIAction
+    precondition(unavailable.attributes.contains(.disabled))
+    button.sendAction(unavailable)
+    precondition(events.isEmpty)
+    let available = sections[1].children as! [UIAction]
+    precondition(available.map(\.state) == [.on, .off])
+    button.sendAction(available[1])
+    precondition(event() as? String == "three")
+    grouped["value"] = ""
+    grouped["placeholder"] = "Choose"
+    host.apply(grouped)
+    precondition(button.configuration?.title == "Choose" && button.accessibilityLabel == "Seats")
+    host.apply(choice)
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
     window.addSubview(host)
     host.frame = CGRect(x: 0, y: 0, width: 78, height: 44)
@@ -132,6 +184,9 @@ struct SystemInputTests {
     choice["kind"] = "segments"
     host.apply(choice)
     let segments = host.widget as! UISegmentedControl
+    host.frame = CGRect(x: 0, y: 0, width: 160, height: 44)
+    host.layoutIfNeeded()
+    precondition(segments.bounds.width > 0 && segments.frame.minX >= 0 && segments.frame.maxX <= host.bounds.maxX)
     precondition(segments.selectedSegmentIndex == 1 && !segments.apportionsSegmentWidthsByContent)
     choice["fullWidth"] = true
     host.apply(choice)
@@ -179,6 +234,9 @@ struct SystemInputTests {
 
     host.apply(["kind":"slider","min":1.0,"max":10.0,"value":3.0])
     let slider = host.widget as! UISlider
+    host.frame = CGRect(x: 0, y: 0, width: 160, height: 44)
+    host.layoutIfNeeded()
+    precondition(slider.bounds.width > 0 && slider.frame.minX >= 0 && slider.frame.maxX <= host.bounds.maxX)
     precondition(slider.value == 3 && slider.minimumValue == 1 && slider.maximumValue == 10 && slider.isContinuous)
     if #available(iOS 26, *) { precondition(slider.sliderStyle == .default) }
     if #available(iOS 26, *), liquidGlassActive {
@@ -190,6 +248,43 @@ struct SystemInputTests {
     slider.value = 4.5
     slider.dispatchValueChanged()
     precondition(event() as? Double == 4.5)
+
+    var drag: [String: Any] = ["kind": "slider", "min": 0.0, "max": 100.0, "value": 40.0,
+                               "stepContext": "first", "sliderID": "volume", "sliderEventCount": 0]
+    host.apply(drag)
+    slider.dispatch(.touchDown)
+    slider.value = 75
+    slider.dispatchValueChanged()
+    let middle = host.changeEvent(event())
+    precondition(middle["sliderID"] as? String == "volume" && middle["sliderEventCount"] as? Int == 1)
+    precondition(middle["value"] as? Double == 75)
+    drag["sliderEventCount"] = 1.0
+    host.apply(drag)
+    precondition(slider.value == 75, "Even an acknowledged correction must wait for touch-up")
+    slider.value = 100
+    slider.dispatch(.touchUpOutside)
+    let released = host.changeEvent(event())
+    precondition(released["value"] as? Double == 100 && released["sliderEventCount"] as? Int == 2)
+    host.apply(drag)
+    precondition(slider.value == 100, "An earlier commit cannot undo the release")
+    drag["sliderEventCount"] = 2
+    host.apply(drag)
+    precondition(slider.value == 40, "A controlled owner can reject the final edit")
+    // Make 40, 60 and 55 exact binary fractions of this continuous track.
+    // UISlider stores the position as a Float fraction of its span.
+    drag["max"] = 80.0
+    host.apply(drag)
+    slider.dispatch(.touchDown)
+    slider.value = 60
+    slider.dispatchValueChanged()
+    let moved = event() as? Double
+    precondition(moved == 60, "Expected 60, got \(String(describing: moved)) at slider value \(slider.value)")
+    drag["sliderEventCount"] = 3
+    drag["value"] = 55.0
+    host.apply(drag)
+    precondition(slider.value == 60)
+    slider.dispatch(.touchUpInside)
+    precondition(events.isEmpty && slider.value == 55, "Apply the owner's correction without a duplicate edit")
 
     host.apply(["kind":"stepper","min":200.0,"max":220.0,"step":2.0,"value":208.0])
     let stepper = host.widget as! UIStepper
@@ -397,9 +492,13 @@ private extension UIControl {
   // The standalone simulator executable has no UIApplication responder chain.
   // Dispatch the actual target/action registered for this UIControl event.
   func dispatchValueChanged() {
+    dispatch(.valueChanged)
+  }
+
+  func dispatch(_ event: UIControl.Event) {
     for target in allTargets {
       guard let receiver = target.base as? NSObject else { continue }
-      for name in actions(forTarget: receiver, forControlEvent: .valueChanged) ?? [] {
+      for name in actions(forTarget: receiver, forControlEvent: event) ?? [] {
         receiver.perform(NSSelectorFromString(name), with: self)
       }
     }

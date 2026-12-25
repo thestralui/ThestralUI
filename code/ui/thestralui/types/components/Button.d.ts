@@ -1,35 +1,36 @@
 import { type ButtonIconProps as ButtonBehaviorIconProps } from '@thestralui/button';
 import { type ComponentSize, type GetProps, type ThemeProps } from '@thestralui/core';
-import type React from 'react';
 export type ButtonSize = ComponentSize | boolean;
 export declare const ButtonFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").StackNonStyleProps, import("@thestralui/core").StackStyleBase, {
     circular?: boolean | undefined;
     disabled?: boolean | undefined;
     size?: ButtonSize | undefined;
-    variant?: "outlined" | "quiet" | "soft" | undefined;
+    variant?: "bordered" | "destructive" | "filled" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "text" | "tinted" | undefined;
 }, import("@thestralui/core").StaticConfigPublic>;
 export declare const ButtonText: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, import("@thestralui/core").TextNonStyleProps, import("@thestralui/core").TextStylePropsBase, {
     size?: ButtonSize | undefined;
 }, import("@thestralui/core").StaticConfigPublic>;
 export declare const ButtonIcon: ({ size, ...props }: ButtonBehaviorIconProps) => React.JSX.Element;
 declare const ButtonComponent: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").StackNonStyleProps, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | "theme" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
-    children?: React.ReactNode;
+    children?: import("react").ReactNode;
+    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
+    systemImage?: string;
     disabled?: boolean;
     render?: import("@thestralui/core").ThestralUIComponentPropsBaseBase['render'];
-    icon?: React.JSX.Element | React.FunctionComponent<{
+    icon?: "check" | "close" | "down" | "left" | "minus" | "more" | "plus" | "right" | "up" | import("react").JSX.Element | import("react").FunctionComponent<{
         color?: any;
         size?: any;
     }> | ((props: {
         color?: any;
         size?: any;
-    }) => React.ReactNode) | null;
-    iconAfter?: React.JSX.Element | React.FunctionComponent<{
+    }) => import("react").ReactNode) | null;
+    iconAfter?: "check" | "close" | "down" | "left" | "minus" | "more" | "plus" | "right" | "up" | import("react").JSX.Element | import("react").FunctionComponent<{
         color?: any;
         size?: any;
     }> | ((props: {
         color?: any;
         size?: any;
-    }) => React.ReactNode) | null;
+    }) => import("react").ReactNode) | null;
     iconSize?: number;
     scaleIcon?: number;
 } | keyof {
@@ -53,23 +54,25 @@ declare const ButtonComponent: import("@thestralui/core").ThestralUIComponent<im
     textProps?: Partial<import("@thestralui/text").SizableTextProps>;
     noTextWrap?: boolean;
 } & {
-    children?: React.ReactNode;
+    children?: import("react").ReactNode;
+    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
+    systemImage?: string;
     disabled?: boolean;
     render?: import("@thestralui/core").ThestralUIComponentPropsBaseBase['render'];
-    icon?: React.JSX.Element | React.FunctionComponent<{
+    icon?: "check" | "close" | "down" | "left" | "minus" | "more" | "plus" | "right" | "up" | import("react").JSX.Element | import("react").FunctionComponent<{
         color?: any;
         size?: any;
     }> | ((props: {
         color?: any;
         size?: any;
-    }) => React.ReactNode) | null;
-    iconAfter?: React.JSX.Element | React.FunctionComponent<{
+    }) => import("react").ReactNode) | null;
+    iconAfter?: "check" | "close" | "down" | "left" | "minus" | "more" | "plus" | "right" | "up" | import("react").JSX.Element | import("react").FunctionComponent<{
         color?: any;
         size?: any;
     }> | ((props: {
         color?: any;
         size?: any;
-    }) => React.ReactNode) | null;
+    }) => import("react").ReactNode) | null;
     iconSize?: number;
     scaleIcon?: number;
 } & {
@@ -95,25 +98,27 @@ declare const ButtonComponent: import("@thestralui/core").ThestralUIComponent<im
     circular?: boolean | undefined;
     disabled?: boolean | undefined;
     size?: ButtonSize | undefined;
-    variant?: "outlined" | "quiet" | "soft" | undefined;
+    variant?: "bordered" | "destructive" | "filled" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "text" | "tinted" | undefined;
 }, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | "theme" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
-    children?: React.ReactNode;
+    children?: import("react").ReactNode;
+    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
+    systemImage?: string;
     disabled?: boolean;
     render?: import("@thestralui/core").ThestralUIComponentPropsBaseBase['render'];
-    icon?: React.JSX.Element | React.FunctionComponent<{
+    icon?: "check" | "close" | "down" | "left" | "minus" | "more" | "plus" | "right" | "up" | import("react").JSX.Element | import("react").FunctionComponent<{
         color?: any;
         size?: any;
     }> | ((props: {
         color?: any;
         size?: any;
-    }) => React.ReactNode) | null;
-    iconAfter?: React.JSX.Element | React.FunctionComponent<{
+    }) => import("react").ReactNode) | null;
+    iconAfter?: "check" | "close" | "down" | "left" | "minus" | "more" | "plus" | "right" | "up" | import("react").JSX.Element | import("react").FunctionComponent<{
         color?: any;
         size?: any;
     }> | ((props: {
         color?: any;
         size?: any;
-    }) => React.ReactNode) | null;
+    }) => import("react").ReactNode) | null;
     iconSize?: number;
     scaleIcon?: number;
 } | keyof {
@@ -134,23 +139,25 @@ declare const ButtonComponent: import("@thestralui/core").ThestralUIComponent<im
     value?: string | readonly string[] | number;
 }>, import("@thestralui/core").StaticConfigPublic>;
 export declare const Button: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").StackNonStyleProps, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | "theme" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
-    children?: React.ReactNode;
+    children?: import("react").ReactNode;
+    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
+    systemImage?: string;
     disabled?: boolean;
     render?: import("@thestralui/core").ThestralUIComponentPropsBaseBase['render'];
-    icon?: React.JSX.Element | React.FunctionComponent<{
+    icon?: "check" | "close" | "down" | "left" | "minus" | "more" | "plus" | "right" | "up" | import("react").JSX.Element | import("react").FunctionComponent<{
         color?: any;
         size?: any;
     }> | ((props: {
         color?: any;
         size?: any;
-    }) => React.ReactNode) | null;
-    iconAfter?: React.JSX.Element | React.FunctionComponent<{
+    }) => import("react").ReactNode) | null;
+    iconAfter?: "check" | "close" | "down" | "left" | "minus" | "more" | "plus" | "right" | "up" | import("react").JSX.Element | import("react").FunctionComponent<{
         color?: any;
         size?: any;
     }> | ((props: {
         color?: any;
         size?: any;
-    }) => React.ReactNode) | null;
+    }) => import("react").ReactNode) | null;
     iconSize?: number;
     scaleIcon?: number;
 } | keyof {
@@ -174,23 +181,25 @@ export declare const Button: import("@thestralui/core").Combined<import("@thestr
     textProps?: Partial<import("@thestralui/text").SizableTextProps>;
     noTextWrap?: boolean;
 } & {
-    children?: React.ReactNode;
+    children?: import("react").ReactNode;
+    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
+    systemImage?: string;
     disabled?: boolean;
     render?: import("@thestralui/core").ThestralUIComponentPropsBaseBase['render'];
-    icon?: React.JSX.Element | React.FunctionComponent<{
+    icon?: "check" | "close" | "down" | "left" | "minus" | "more" | "plus" | "right" | "up" | import("react").JSX.Element | import("react").FunctionComponent<{
         color?: any;
         size?: any;
     }> | ((props: {
         color?: any;
         size?: any;
-    }) => React.ReactNode) | null;
-    iconAfter?: React.JSX.Element | React.FunctionComponent<{
+    }) => import("react").ReactNode) | null;
+    iconAfter?: "check" | "close" | "down" | "left" | "minus" | "more" | "plus" | "right" | "up" | import("react").JSX.Element | import("react").FunctionComponent<{
         color?: any;
         size?: any;
     }> | ((props: {
         color?: any;
         size?: any;
-    }) => React.ReactNode) | null;
+    }) => import("react").ReactNode) | null;
     iconSize?: number;
     scaleIcon?: number;
 } & {
@@ -216,25 +225,27 @@ export declare const Button: import("@thestralui/core").Combined<import("@thestr
     circular?: boolean | undefined;
     disabled?: boolean | undefined;
     size?: ButtonSize | undefined;
-    variant?: "outlined" | "quiet" | "soft" | undefined;
+    variant?: "bordered" | "destructive" | "filled" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "text" | "tinted" | undefined;
 }, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | "theme" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
-    children?: React.ReactNode;
+    children?: import("react").ReactNode;
+    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
+    systemImage?: string;
     disabled?: boolean;
     render?: import("@thestralui/core").ThestralUIComponentPropsBaseBase['render'];
-    icon?: React.JSX.Element | React.FunctionComponent<{
+    icon?: "check" | "close" | "down" | "left" | "minus" | "more" | "plus" | "right" | "up" | import("react").JSX.Element | import("react").FunctionComponent<{
         color?: any;
         size?: any;
     }> | ((props: {
         color?: any;
         size?: any;
-    }) => React.ReactNode) | null;
-    iconAfter?: React.JSX.Element | React.FunctionComponent<{
+    }) => import("react").ReactNode) | null;
+    iconAfter?: "check" | "close" | "down" | "left" | "minus" | "more" | "plus" | "right" | "up" | import("react").JSX.Element | import("react").FunctionComponent<{
         color?: any;
         size?: any;
     }> | ((props: {
         color?: any;
         size?: any;
-    }) => React.ReactNode) | null;
+    }) => import("react").ReactNode) | null;
     iconSize?: number;
     scaleIcon?: number;
 } | keyof {
@@ -258,7 +269,7 @@ export declare const Button: import("@thestralui/core").Combined<import("@thestr
         circular?: boolean | undefined;
         disabled?: boolean | undefined;
         size?: ButtonSize | undefined;
-        variant?: "outlined" | "quiet" | "soft" | undefined;
+        variant?: "bordered" | "destructive" | "filled" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "text" | "tinted" | undefined;
     }, import("@thestralui/core").StaticConfigPublic>;
     Icon: typeof ButtonIcon;
     Text: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, import("@thestralui/core").TextNonStyleProps, import("@thestralui/core").TextStylePropsBase, {

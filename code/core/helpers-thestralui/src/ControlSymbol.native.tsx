@@ -1,6 +1,6 @@
 'use client'
 
-import { useTheme } from '@thestralui/web'
+import { isAndroid, useTheme, View } from '@thestralui/web'
 import type { ControlSymbolProps } from './controlSymbolTypes'
 import { SystemSymbol } from './SystemSymbol.native'
 
@@ -19,12 +19,55 @@ const symbols = {
   minus: 'minus',
 } as const
 
-export function ControlSymbol({ name, size = 16, color = 'color' }: ControlSymbolProps) {
+// A removable Chip or Toast reserves an exact square for its decorative mark.
+export function CloseMark({
+  size = 16,
+  color = 'color',
+}: Omit<ControlSymbolProps, 'name'>) {
+  if (!isAndroid)
+    return <ControlGlyph name="close" size={size} color={color} fitToFrame />
+  // This is the skin's decoration, independent of the native control icon set.
+  const stroke = {
+    position: 'absolute',
+    width: size * 0.78,
+    height: Math.max(1, size / 9),
+    backgroundColor: color,
+  } as const
+  return (
+    <View
+      testID="symbol-close"
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      pointerEvents="none"
+      width={size}
+      height={size}
+      flexShrink={0}
+      alignItems="center"
+      justifyContent="center"
+    >
+      <View {...stroke} rotate="45deg" />
+      <View {...stroke} rotate="-45deg" />
+    </View>
+  )
+}
+
+export function ControlSymbol(props: ControlSymbolProps) {
+  return <ControlGlyph {...props} />
+}
+
+function ControlGlyph({
+  name,
+  size = 16,
+  color = 'color',
+  fitToFrame,
+}: ControlSymbolProps & { fitToFrame?: boolean }) {
   const theme = useTheme()
   const ink = typeof color === 'string' ? (theme[color]?.val ?? color) : color
   return (
     <SystemSymbol
       name={symbols[name]}
+      fitToFrame={fitToFrame}
       size={size}
       color={ink}
       testID={'symbol-' + name}

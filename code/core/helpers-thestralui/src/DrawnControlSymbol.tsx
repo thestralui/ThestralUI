@@ -18,6 +18,10 @@ const chevron = {
 const ellipsis = { gap: 1 / 8, dot: 1.8 } as const
 const angles = { right: '-45deg', down: '45deg', left: '135deg', up: '-135deg' } as const
 
+export function CloseMark(props: Omit<ControlSymbolProps, 'name'>) {
+  return <DrawnControlSymbol {...props} name="close" />
+}
+
 /** Decorative, scalable geometry for control skins that run without an icon font or SVG module. */
 export function DrawnControlSymbol({
   name,

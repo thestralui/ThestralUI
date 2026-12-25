@@ -4,14 +4,15 @@ import { useState } from 'react'
 import { StyleSheet, type NativeSyntheticEvent } from 'react-native'
 import { useNativeMenu } from './useNativeMenu'
 import { useButtonTypography } from './useControlTypography'
-import { isAndroid } from '@thestralui/constants'
-import { nativeControlView } from '@thestralui/native'
+import { getNativeCapabilities, isAndroid } from '@thestralui/constants'
+import { controlText, nativeControlView } from '@thestralui/native'
 import { isGlassEnabled } from './material'
 import { nativeGlassLayout, useMaterialColor } from './nativeAppearance'
 import { loadGlassModules } from './nativeModules'
 import type { GlassButtonProps } from './types'
 
 const { NativeButton } = loadGlassModules()
+const Action = nativeControlView('Button')
 const Chip = nativeControlView('SystemFilterChip')
 const PullDown = nativeControlView('PullDownButton')
 const PopUp = nativeControlView('PopUpButton')
@@ -43,7 +44,9 @@ const SystemButton = styled(
         ? props.menuSelection === 'single'
           ? PopUp
           : PullDown
-        : NativeButton
+        : props.buttonVariant && props.buttonVariant !== 'glass'
+          ? Action
+          : NativeButton
     const nativeMenu = useNativeMenu(menu)
     const controlTint = useMaterialColor(materialColor)
     const foregroundColor = useMaterialColor(labelColor)
@@ -63,6 +66,9 @@ const SystemButton = styled(
           accessible={false}
           configuration={{
             title: props.title,
+            buttonVariant: props.buttonVariant,
+            controlSize: props.buttonVariant ? props.controlSize : undefined,
+            systemImageSize: props.buttonVariant ? props.systemImageSize : undefined,
             systemImage: props.systemImage,
             leadingSystemImage: props.leadingSystemImage,
             imagePlacement: props.imagePlacement,
@@ -129,6 +135,7 @@ const SystemButton = styled(
     ownsNativePress: 'controlShape',
     inlineProps: new Set([
       'title',
+      'buttonVariant',
       'typography',
       'contentSizeCategory',
       'systemImage',
@@ -167,7 +174,8 @@ const SystemButton = styled(
 export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref) => {
   const typography = useButtonTypography(props)
   const {
-    title,
+    title: authoredTitle,
+    buttonVariant,
     systemImage,
     leadingSystemImage,
     titleUnderline,
@@ -203,6 +211,29 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
   delete rest.accessible
   delete rest.matchRowHeight
   const label = ariaLabel ?? accessibilityLabel
+  const title = buttonVariant
+    ? controlText(props.children) || authoredTitle || (!systemImage ? label : undefined)
+    : authoredTitle
+  if (process.env.NODE_ENV !== 'production' && buttonVariant) {
+    if (buttonVariant === 'glass' && !getNativeCapabilities().liquidGlassActive)
+      console.warn(
+        'Button uses the standard system style where Liquid Glass is unavailable.'
+      )
+    if (
+      isAndroid &&
+      systemImage &&
+      getNativeCapabilities().modules.ThestralMaterialControls?.hasSymbol?.(
+        systemImage
+      ) === false
+    )
+      console.warn(
+        'This Button icon has no Material equivalent. The button uses its title or accessible label.'
+      )
+    if (!title && !systemImage)
+      console.warn(
+        'A native Button needs a text child, system symbol or accessible label.'
+      )
+  }
   const enabled = isGlassEnabled({
     disabled,
     'aria-disabled': ariaDisabled,
@@ -223,6 +254,7 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
       }
       {...rest}
       ref={ref}
+      buttonVariant={buttonVariant}
       title={title}
       controlSize={props.size}
       typography={props.typographyRole ? typography.token : undefined}

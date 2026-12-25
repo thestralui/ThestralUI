@@ -14,6 +14,26 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+test('a web popover opens from a 160 px card without exceeding the compact viewport', async () => {
+  vi.stubGlobal('visualViewport', undefined)
+  vi.stubGlobal('innerWidth', 160)
+  const app = render(
+    <ThestralUIProvider config={config}>
+      <div style={{ width: 160 }}>
+        <Popover native="web" defaultOpen>
+          <Popover.Trigger>Options</Popover.Trigger>
+          <Popover.Content aria-label="Options">
+            <button type="button">Edit</button>
+          </Popover.Content>
+        </Popover>
+      </div>
+    </ThestralUIProvider>
+  )
+  const panel = await app.findByRole('dialog', { name: 'Options' })
+  await waitFor(() => expect(panel.style.width).toBe('160px'))
+  expect(panel.style.left).toBe('0px')
+})
+
 test('an external anchor opens an adaptive modal, locks the page and receives focus after Escape', async () => {
   function Menu() {
     const [open, setOpen] = useState(false)

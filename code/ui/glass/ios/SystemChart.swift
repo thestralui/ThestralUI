@@ -128,6 +128,12 @@ struct SystemChart: View {
     .environment(\.layoutDirection, series.rtl ? .rightToLeft : .leftToRight)
   }
 
+  private func categoryLabel(for key: String) -> String? {
+    if series.uniqueLabels { return key }
+    guard let index = Int(key), series.points.indices.contains(index) else { return nil }
+    return series.points[index].label
+  }
+
   @ViewBuilder private var categories: some View {
     if series.uniqueLabels && font == nil {
       chart
@@ -137,11 +143,10 @@ struct SystemChart: View {
         AxisMarks { tick in
           AxisGridLine()
           AxisTick()
-          if let key = tick.as(String.self) {
-            if series.uniqueLabels {
-              AxisValueLabel { axisLabel(key) }
-            } else if let index = Int(key), series.points.indices.contains(index) {
-              AxisValueLabel { axisLabel(series.points[index].label) }
+          if let key = tick.as(String.self), let label = categoryLabel(for: key) {
+            // Fit complete labels and let Charts omit overlapping ticks.
+            AxisValueLabel(collisionResolution: .greedy(minimumSpacing: PlatformLayout.chartAxisSpacing)) {
+              axisLabel(label).fixedSize(horizontal: true, vertical: false)
             }
           }
         }

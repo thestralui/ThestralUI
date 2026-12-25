@@ -1,13 +1,79 @@
 import { YStack } from '@thestralui/stacks'
 import type { GetProps } from '@thestralui/web'
-import { styled, withStaticProperties } from '@thestralui/web'
+import {
+  styled,
+  withStaticProperties,
+  createStyledHOC,
+  isWeb,
+  type NativeValue,
+  shouldRenderNativePlatform,
+  SystemCard,
+  guardDrawnControl,
+} from '@thestralui/web'
 
-// Unstyled Card frame: structural layout only. Radius, padding, and the theme
-// background live in the thestralui skin (code/ui/thestralui/src/components/Card.tsx).
-export const CardFrame = styled(YStack, {
+// The base frame provides layout and explicitly selected surfaces. The skin
+// supplies the default background, radius and section padding.
+const DrawnCard = styled(YStack, {
   displayName: 'Card',
   position: 'relative',
+  variants: {
+    variant: {
+      filled: { backgroundColor: 'background' },
+      elevated: {
+        backgroundColor: 'background',
+        boxShadow: '0 2px 6px rgba(0,0,0,0.18)',
+      },
+      outlined: {
+        backgroundColor: 'background',
+        borderWidth: 1,
+        borderColor: 'border-color',
+      },
+    },
+  } as const,
 })
+
+type CardOptions = {
+  native?: NativeValue<'mobile' | 'ios' | 'android'>
+  variant?: 'filled' | 'elevated' | 'outlined'
+}
+
+const NativeCardFrame = createStyledHOC(
+  DrawnCard,
+  function Card(options: CardOptions, ref) {
+    const { native, variant, ...props }: CardOptions & GetProps<typeof DrawnCard> =
+      options
+    const platform = shouldRenderNativePlatform(native)
+    if (platform === 'ios' && !guardDrawnControl('Card', 'UIKit has no card control.'))
+      return null
+    if (platform === 'android' || platform === 'ios') {
+      if (!props.asChild && !props.render) {
+        const { children, ...frame } = props
+        return (
+          <YStack {...frame} asChild ref={ref}>
+            <SystemCard variant={variant ?? 'filled'}>{children}</SystemCard>
+          </YStack>
+        )
+      }
+      if (process.env.NODE_ENV !== 'production')
+        console.warn(
+          '[ThestralUI] Card native cannot replace a custom render target or asChild. Using the drawn card.'
+        )
+    }
+    return <DrawnCard {...props} variant={variant} ref={ref} />
+  }
+)
+
+// A styled HOC receives web interaction handlers from the skin, making the
+// card itself a keyboard target ahead of its buttons. Keep the plain web frame
+// and consume the platform option without forwarding it to the DOM.
+export const CardFrame = (
+  isWeb
+    ? styled(DrawnCard, {
+        displayName: 'Card',
+        variants: { native: {} },
+      })
+    : NativeCardFrame
+) as typeof NativeCardFrame
 
 export const CardHeader = styled(YStack, {
   displayName: 'CardHeader',

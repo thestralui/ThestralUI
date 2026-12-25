@@ -45,7 +45,7 @@
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
-| `value` | `ComponentContextI` |
+| `value` | `ComponentContextValue` |
 
 ## `@thestralui/core:ComponentContext.Provider`, `@thestralui/ui:ComponentContext.Provider`, `thestralui:ComponentContext.Provider`
 
@@ -60,17 +60,18 @@
 | `insets?` | `{ top: number; right: number; bottom: number; left: number; } \| null \| undefined` |
 | `language?` | `Partial<{ [x: string]: FontLanguages; }> \| null \| undefined` |
 | `largeText?` | `boolean \| undefined` |
+| `nativeOverlayRoot?` | `RefObject<ThestralUIElement \| null> \| undefined` |
 | `parentFontSize?` | `number \| undefined` |
 | `parentLineHeight?` | `` number \| "normal" \| `${number}px` \| undefined `` |
 | `scope?` | `string \| undefined` |
 | `setParentFocusState?` | `ComponentSetStateShallow \| null \| undefined` |
-| `value` | `ComponentContextI` |
+| `value` | `ComponentContextValue` |
 
 ## `@thestralui/core:ComponentContext.Consumer`, `@thestralui/ui:ComponentContext.Consumer`, `thestralui:ComponentContext.Consumer`
 
 | Property | Type |
 | --- | --- |
-| `children` | `(value: ComponentContextI) => ReactNode` |
+| `children` | `(value: ComponentContextValue) => ReactNode` |
 
 ## `@thestralui/core:Configuration`, `@thestralui/ui:Configuration`, `thestralui:Configuration`
 

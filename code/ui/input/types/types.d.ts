@@ -25,7 +25,9 @@ export type InputExtraProps = Omit<HTMLInputProps, 'size' | 'color' | 'style' | 
      * <Input autoCorrect="off" />
      * ```
      */
-    native?: boolean;
+    native?: import('@thestralui/web').NativeValue<'mobile' | 'ios' | 'android'>;
+    /** Floating label for the native Android outlined field. */
+    label?: string;
     autoCorrect?: boolean | 'on' | 'off';
     /**
      * Controls automatic text capitalization.

@@ -20,6 +20,14 @@ A vertically stacked set of interactive headings with content
 
 Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/accordion/2.0.0.mdx).
 
+### Native controls
+
+Set `native` on a vertical `Accordion` to use SwiftUI’s `DisclosureGroup` on iOS. Android has no system disclosure control, so the trigger uses a drawn Material 3 row with a ripple and an expand or collapse icon. React keeps the content and the single or multiple selection state. The heading stays enabled when single selection prevents closing the open item.
+
+Both rows grow as text wraps or system font size increases. Set `dir` to override the device’s reading direction. Use text in `Accordion.Trigger` and mark any decorative chevron with `aria-hidden`. Horizontal accordions, custom graphics, triggers without a text label, `asChild` and `onLongPress` use the original React controls and warn in development. If a trigger render function returns no label, the trigger keeps its usual skin. Web keeps the drawn accordion.
+
+Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the request to specific platforms.
+
 ## Slots
 
 | Slot | Requirement | Omission |

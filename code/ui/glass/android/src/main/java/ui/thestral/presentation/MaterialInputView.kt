@@ -18,6 +18,7 @@ import android.text.style.LineHeightSpan
 import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
 import android.util.TypedValue
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.widget.TextViewCompat
 import com.facebook.react.common.assets.ReactFontManager
 import com.facebook.react.uimanager.PointerEvents
@@ -328,6 +329,8 @@ internal class MaterialRangeSlider(context: Context, emit: MaterialRangeSlider.(
 // needs to discover these fields through Kotlin reflection.
 @OptimizedRecord
 class InputChoice : Record {
+  @Field var group: Int? = null
+  @Field var groupLabel: String? = null
   @Field var disabled = false
   @Field var label = ""
   @Field var value = ""
@@ -461,14 +464,20 @@ internal class MaterialWheel(base: Context, role: MaterialTypography?, labels: A
 
 @OptimizedRecord
 class InputConfiguration : Record {
+  @Field var placeholder: String? = null
+  @Field var labelledBy: String? = null
   @Field var typography: MaterialTypography? = null
   @Field var titleTypography: MaterialTypography? = null
   @Field var kind = ""
   @Field var label = ""
+  @Field var accessibilityLabel: String? = null
   @Field var value = ""
   @Field var options: List<InputChoice> = emptyList()
   @Field var presentation = ""
   @Field var fullWidth = false
+  @Field var allowDeselect = false
+  @Field var orientation = "horizontal"
+  @Field var minStepsBetweenThumbs = 0.0
   @Field var inlineIndicator: String? = null
   @Field var androidInlineColumns = 1
   @Field var androidFitContent = false
@@ -490,7 +499,8 @@ class InputConfiguration : Record {
 private class InputIdentifierDelegate(
   original: View.AccessibilityDelegate,
   var identifier: String?,
-  var revealOnFocus: Boolean
+  var revealOnFocus: Boolean,
+  var labelledBy: String?
 ) : AccessibilityDelegateCompat(original) {
   override fun sendAccessibilityEvent(host: View, eventType: Int) {
     super.sendAccessibilityEvent(host, eventType)
@@ -524,22 +534,30 @@ private class InputIdentifierDelegate(
     if (host is MaterialButton && host.parent is MaterialButtonToggleGroup) info.isSelected = host.isChecked
     if (host is MaterialRadioButton && host.parent is RadioGroup) info.isSelected = host.isChecked
     identifier?.let { info.viewIdResourceName = it }
+    labelledBy?.let { id ->
+      com.facebook.react.uimanager.util.ReactFindViewUtil.findView(host.rootView, id)?.let { info.setLabeledBy(it) }
+    }
   }
 }
 
-internal fun View.inputIdentifier(identifier: String?, revealOnFocus: Boolean = false) {
+internal fun View.inputIdentifier(
+  identifier: String?,
+  revealOnFocus: Boolean = false,
+  labelledBy: String? = null
+) {
   // A menu recycles its rows. Rebind a single delegate, including when the
   // new option has no identifier, so the old action never follows the row.
   val existing = ViewCompat.getAccessibilityDelegate(this)
   if (existing is InputIdentifierDelegate) {
     existing.identifier = identifier
     existing.revealOnFocus = revealOnFocus
+    existing.labelledBy = labelledBy
     return
   }
-  if (identifier == null && !revealOnFocus && this !is MaterialButton && this !is MaterialRadioButton) return
+  if (identifier == null && labelledBy == null && !revealOnFocus && this !is MaterialButton && this !is MaterialRadioButton) return
   val original = if (android.os.Build.VERSION.SDK_INT >= 29) accessibilityDelegate
     else if (existing != null) return else null
-  ViewCompat.setAccessibilityDelegate(this, InputIdentifierDelegate(original ?: View.AccessibilityDelegate(), identifier, revealOnFocus))
+  ViewCompat.setAccessibilityDelegate(this, InputIdentifierDelegate(original ?: View.AccessibilityDelegate(), identifier, revealOnFocus, labelledBy))
 }
 
 class MaterialInputView(context: Context, appContext: AppContext) :
@@ -560,6 +578,7 @@ class MaterialInputView(context: Context, appContext: AppContext) :
   private lateinit var themed: Context
   private var control: View? = null
   private val dialogs = MaterialInputDialogHost(this) { emitEdit(it, dialog = true) }
+  private var dropdown: PopupMenu? = null
   private val datePresentation = MaterialDatePresentation(this)
   private val edits = MaterialInputEdits()
   private val stepper = MaterialStepperEdits()
@@ -581,6 +600,7 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     val previous = if (::config.isInitialized) config else null
     val rebuild = previous == null || previous.kind != next.kind || previous.dark != next.dark ||
       previous.presentation != next.presentation || previous.testID != next.testID ||
+      previous.orientation != next.orientation || previous.allowDeselect != next.allowDeselect ||
       previous.fullWidth != next.fullWidth || previous.inlineIndicator != next.inlineIndicator ||
       (next.presentation == "inline" && previous.androidInlineColumns != next.androidInlineColumns) ||
       (control is MaterialDateInput && (previous.mode != next.mode || previous.min != next.min || previous.max != next.max)) ||
@@ -589,7 +609,8 @@ class MaterialInputView(context: Context, appContext: AppContext) :
       previous.options.size != next.options.size || next.options.indices.any { index ->
         val a = previous.options[index]
         val b = next.options[index]
-        a.value != b.value || a.label != b.label || a.testID != b.testID || a.disabled != b.disabled
+        a.value != b.value || a.label != b.label || a.testID != b.testID || a.disabled != b.disabled ||
+          a.group != b.group || a.groupLabel != b.groupLabel
       }
     if (rebuild || next.disabled || previous?.min != next.min || previous?.max != next.max ||
       previous?.step != next.step || (previous?.value != next.value && previous?.revision == next.revision)) {
@@ -610,7 +631,7 @@ class MaterialInputView(context: Context, appContext: AppContext) :
         removeAllViews()
         themed = (appContext.currentActivity ?: context).materialTheme(config.dark)
         control = makeControl().also {
-          if (next.kind !in listOf("segments", "stepper")) {
+          if (next.kind !in listOf("segments", "multiSegments", "stepper")) {
             it.inputIdentifier(next.testID)
           }
           if (it is MaterialSwitch || it is MaterialCheckBox) addView(it, LayoutParams(wrap, wrap).apply { gravity = Gravity.CENTER_HORIZONTAL })
@@ -620,6 +641,7 @@ class MaterialInputView(context: Context, appContext: AppContext) :
       updateControl()
       if (config.disabled) closeDialogs()
       else if ((next.kind == "picker" || next.kind == "color") && previous?.value != next.value) {
+        dismissDropdown()
         dialogs.dismissShowing()
       }
     } finally {
@@ -666,19 +688,8 @@ class MaterialInputView(context: Context, appContext: AppContext) :
   }
 
   private fun makeControl(): View = when (config.kind) {
-    "segments" -> {
-      val group = materialSegmentGroup(themed)
-      config.options.forEach { option ->
-        val button = materialSegmentButton(themed).apply {
-          id = View.generateViewId()
-          text = option.label
-          setOnClickListener { if (ownsAction(it)) emit(option.value) }
-        }
-        if (config.fullWidth) group.addView(button, LinearLayout.LayoutParams(PlatformLayout.zero, wrap, 1f))
-        else group.addView(button)
-        group.getChildAt(group.childCount - 1).inputIdentifier(option.testID)
-      }
-      group
+    "segments", "multiSegments" -> materialInputSegments(themed, config) { action, value ->
+      if (ownsAction(action)) emit(value)
     }
     "picker" -> when (config.presentation) {
       "inline" -> if (config.inlineIndicator == "checkmark" && config.androidInlineColumns != 2) ListView(themed).apply {
@@ -733,7 +744,10 @@ class MaterialInputView(context: Context, appContext: AppContext) :
       gravity = Gravity.CENTER_VERTICAL or Gravity.START
       setOnCheckedChangeListener { toggle, checked -> if (ownsAction(toggle)) emit(checked.toString()) }
     }
-    "slider" -> MaterialRangeSlider(themed) { if (ownsAction(this)) emit(it) }
+    "slider" -> MaterialRangeSlider(themed) { if (ownsAction(this)) emit(it) }.apply {
+      if (config.orientation == "vertical") setOrientation(LinearLayout.VERTICAL)
+    }
+    "range" -> MaterialMultiThumbSlider(themed) { if (ownsAction(this)) emit(it) }
     "stepper" -> LinearLayout(themed).apply {
       gravity = Gravity.CENTER_VERTICAL or Gravity.START
       isBaselineAligned = false
@@ -766,22 +780,11 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     val view = control ?: return
     val enabled = !config.disabled
     view.isEnabled = enabled
-    view.contentDescription = config.label
+    view.contentDescription = config.accessibilityLabel ?: config.label
     val index = config.options.indexOfFirst { it.value == config.value }
     when (view) {
-      is MaterialButtonToggleGroup -> {
-        val group = view
-        // A required Material group rechecks the last button when cleared
-        // through a child. The owner may reset the field while loading.
-        if (index < 0 && group.checkedButtonId != View.NO_ID) group.clearChecked()
-        for (i in config.options.indices) {
-          val item = group.getChildAt(i) as MaterialButton
-          config.typography?.applyTo(item)
-          item.isEnabled = enabled && !config.options[i].disabled
-          item.isChecked = i == index
-          item.isSelected = i == index
-        }
-      }
+      is MaterialButtonToggleGroup -> view.bindInputSegments(config)
+      is MaterialMultiThumbSlider -> view.bind(config)
       is NumberPicker -> {
         view.isEnabled = enabled && config.options.isNotEmpty()
         val selected = index.coerceAtLeast(view.minValue)
@@ -811,14 +814,17 @@ class MaterialInputView(context: Context, appContext: AppContext) :
         view.text = config.label
         view.isChecked = config.value == "true"
       }
-      is MaterialSwitch -> view.isChecked = config.value == "true"
+      is MaterialSwitch -> {
+        view.inputIdentifier(config.testID, labelledBy = config.labelledBy)
+        view.isChecked = config.value == "true"
+      }
       is MaterialRangeSlider -> view.applyRange(numericRange(), numericValue(), enabled, config.androidValueText)
       is MaterialButton -> {
         config.typography?.applyTo(view)
         val title = when (config.kind) {
           "date" -> inputDateLabel(context, config)
           "color" -> config.value.uppercase()
-          else -> config.options.getOrNull(index)?.label ?: config.label
+          else -> config.options.getOrNull(index)?.label ?: config.placeholder ?: config.label
         }
         view.text = title
         view.contentDescription = "${config.label}, $title"
@@ -876,6 +882,13 @@ class MaterialInputView(context: Context, appContext: AppContext) :
       child.measure(free, free)
       child.measuredWidth
     } else 0
+    // Material measures a vertical slider's travel from the height spec.
+    if ((child is MaterialRangeSlider || child is MaterialMultiThumbSlider) &&
+      config.orientation == "vertical") {
+      child.measure(MeasureSpec.makeMeasureSpec(measuredWidth, MeasureSpec.EXACTLY),
+        MeasureSpec.makeMeasureSpec(measuredHeight, MeasureSpec.EXACTLY))
+      return
+    }
     // Radio lists and wheels can be taller than their initial Yoga frame.
     // ListView measures one row under UNSPECIFIED. Give it the screen as an
     // upper bound so a short inline list wraps and a longer one can scroll.
@@ -897,6 +910,18 @@ class MaterialInputView(context: Context, appContext: AppContext) :
   }
 
   private fun showChoices() {
+    if (config.presentation == "dropdown") {
+      val anchor = control ?: return
+      dismissDropdown()
+      lateinit var popup: PopupMenu
+      popup = materialChoiceDropdown(themed, anchor, config) {
+        if (dropdown === popup && ownsAction(anchor)) emitEdit(it, dialog = true)
+      }
+      dropdown = popup
+      popup.setOnDismissListener { if (dropdown === popup) dropdown = null }
+      popup.show()
+      return
+    }
     dialogs.open(control) { commit ->
       createInputChoiceDialog(themed, config, commit).also {
         val decor = appContext.currentActivity?.window?.decorView
@@ -917,13 +942,21 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     dialogs.open(control) { commit -> showInputColor(themed, config, commit) }
   }
 
+  private fun dismissDropdown() {
+    val previous = dropdown
+    dropdown = null
+    previous?.dismiss()
+  }
+
   private fun closeDialogs() {
+    dismissDropdown()
     dialogs.dismiss()
     datePresentation.dismiss()
   }
 
   override fun onDetachedFromWindow() {
     stepper.clear()
+    dismissDropdown()
     dialogs.onDetach()
     datePresentation.onDetach()
     super.onDetachedFromWindow()

@@ -20,6 +20,7 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.checkbox.MaterialCheckBox
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.navigationrail.NavigationRailView
 import com.google.android.material.radiobutton.MaterialRadioButton
 import com.google.android.material.textfield.TextInputEditText
@@ -169,6 +170,29 @@ class MaterialPlatformContractTest {
       }
       assertTrue(photo.getChildAt(0) is MaterialCardView)
       assertEquals("Station entrance", photo.allViews.filterIsInstance<TextView>().single().text.toString())
+    }
+  }
+
+  @Test fun nativeToggleIsAMaterialSwitchThatFitsANarrowCard() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    runner.runOnMainSync {
+      val context = runner.targetContext
+      val host = app(context)
+      val react = requireNotNull(host.reactContext) as ReactApplicationContext
+      val input = MaterialInputView(com.facebook.react.uimanager.ThemedReactContext(react, context, null, 1), host)
+      val width = (160 * context.resources.displayMetrics.density).toInt()
+      input.applyConfig(InputConfiguration().apply {
+        kind = "toggle"
+        value = "true"
+        disabled = true
+      })
+      input.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+      input.layout(0, 0, width, input.measuredHeight)
+      val toggle = input.allViews.filterIsInstance<MaterialSwitch>().single()
+      assertTrue(toggle.isChecked)
+      assertFalse(toggle.isEnabled)
+      assertTrue(toggle.width > 0 && toggle.left >= 0 && toggle.right <= width)
     }
   }
 

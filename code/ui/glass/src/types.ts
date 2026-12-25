@@ -70,8 +70,11 @@ export type GlassButtonProps = Omit<
   | 'onLongPress'
   | 'onClick'
 > & {
+  ref?: React.Ref<ThestralUIElement>
   /** Select the title's semantic size while preserving the native minimum touch target. */
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+  /** System configuration selected by Button. Omit to retain the glass action style. */
+  buttonVariant?: 'filled' | 'tinted' | 'bordered' | 'plain' | 'destructive' | 'glass'
   /** Use the compact system filter style for a native chip. */
   filterChip?: boolean
   /** Override the title role. Native buttons use the platform font by default. */

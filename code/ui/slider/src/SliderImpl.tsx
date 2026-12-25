@@ -94,6 +94,13 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
       <SliderFrame
         ref={forwardedRef as any}
         {...sliderProps}
+        {...(!isWeb &&
+          context.onRangeLayout && {
+            onLayout: (event) => {
+              sliderProps.onLayout?.(event)
+              context.onRangeLayout?.(event)
+            },
+          })}
         data-orientation={sliderProps.orientation}
         {...(isWeb && {
           onKeyDown: (event) => {

@@ -17,6 +17,7 @@ TooltipGroup = TooltipGroup: ({ children, delay, preventAnimation, timeoutMs, }:
     timeoutMs?: number;
 }) => React.JSX.Element
 TooltipProps = export type TooltipProps = ScopedProps<PopperProps & {
+    native?: NativeValue<'mobile' | 'ios' | 'android'>;
     open?: boolean;
     children?: React.ReactNode;
     onOpenChange?: (open: boolean) => void;

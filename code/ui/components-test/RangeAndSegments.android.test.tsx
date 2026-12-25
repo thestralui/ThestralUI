@@ -1,0 +1,109 @@
+import './rangeAndSegmentContracts'
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { Slider } from '@thestralui/slider'
+import { ToggleGroup } from '@thestralui/toggle-group'
+import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+import { expect, test, vi } from 'vitest'
+
+const config = createThestralUI(getDefaultThestralUIConfig('native'))
+
+test.each([
+  {
+    name: 'range',
+    initial: '[0,100]',
+    first: '[2.2,100]',
+    accepted: '[2,100]',
+    next: '[4,100]',
+  },
+  {
+    name: 'multi-select',
+    initial: '["two"]',
+    first: '["one","two"]',
+    accepted: '["two","one"]',
+    next: '["one"]',
+  },
+])(
+  '$name keeps the next queued Material edit only after an accepted proposal',
+  async ({ name, initial, first, accepted, next }) => {
+    const change = vi.fn()
+    const field = (id: string, controlled = false) => (
+      <ThestralUIProvider config={config}>
+        {name === 'range' ? (
+          <Slider
+            native
+            testID={id}
+            step={2}
+            {...(controlled ? { value: [0, 100] } : { defaultValue: [0, 100] })}
+            onValueChange={change}
+          />
+        ) : (
+          <ToggleGroup
+            native
+            testID={id}
+            type="multiple"
+            {...(controlled ? { value: ['two'] } : { defaultValue: ['two'] })}
+            onValueChange={change}
+          >
+            <ToggleGroup.Item value="one">One</ToggleGroup.Item>
+            <ToggleGroup.Item value="two">Two</ToggleGroup.Item>
+          </ToggleGroup>
+        )}
+      </ThestralUIProvider>
+    )
+    let tree!: ReactTestRenderer
+    await act(async () => {
+      tree = create(field('first'))
+    })
+    try {
+      const host = () =>
+        tree.root.find((node) => String(node.type) === 'MaterialInputView')
+      const current = () => host().props.configuration
+      const send = (
+        stepContext: string,
+        previousValue: string,
+        value: string,
+        listener = host().props.onInputChange
+      ) =>
+        act(async () =>
+          listener({
+            nativeEvent: { stepContext, previousValue, value, inputID: 'first' },
+          })
+        )
+      const original = current().stepContext
+      const listener = host().props.onInputChange
+      await send(original, initial, first)
+      expect(current().value).toBe(accepted)
+      expect(current().stepContext).not.toBe(original)
+      await send(original, initial, next)
+      expect(change).toHaveBeenCalledTimes(1)
+      await send(original, first, initial, name === 'range' ? listener : undefined)
+      expect(current().value).toBe(initial)
+      expect(change.mock.calls).toEqual([[JSON.parse(accepted)], [JSON.parse(initial)]])
+
+      await act(async () => tree.update(field('other')))
+      await act(async () => tree.update(field('first')))
+      await send(original, initial, first)
+      expect(change).toHaveBeenCalledTimes(2)
+    } finally {
+      await act(async () => tree.unmount())
+    }
+    await act(async () => {
+      tree = create(field('first', true))
+    })
+    try {
+      const host = tree.root.find((node) => String(node.type) === 'MaterialInputView')
+      const { stepContext } = host.props.configuration
+      const send = (previousValue: string, value: string) =>
+        act(async () =>
+          host.props.onInputChange({ nativeEvent: { stepContext, previousValue, value } })
+        )
+      await send(initial, first)
+      expect(host.props.configuration.value).toBe(initial)
+      await send(first, next)
+      expect(change).toHaveBeenCalledTimes(3)
+    } finally {
+      await act(async () => tree.unmount())
+    }
+  }
+)

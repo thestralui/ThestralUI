@@ -12,6 +12,7 @@ import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb as runtimeIsWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import type {
   GetProps,
+  NativeValue,
   OnTransition,
   ThestralUIElement,
   ViewProps,
@@ -22,6 +23,7 @@ import {
   createRefComponent,
   getExpandedShorthand,
   LayoutMeasurementController,
+  shouldRenderNativePlatform,
   styled,
   Theme,
   getPressLabelProps,
@@ -64,7 +66,7 @@ type ScopedProps<P> = P & { scope?: DialogScopes }
 
 type DialogProps = ScopedProps<{
   /** Host the content in the platform's own presentation window. */
-  native?: boolean
+  native?: NativeValue<'mobile' | 'ios' | 'android'>
   /** Allow dismissal from system Back and outside taps. */
   cancelable?: boolean
   children?: React.ReactNode
@@ -519,10 +521,35 @@ type DialogContentExtraProps = ScopedProps<
 
 type DialogContentProps = DialogContentFrameProps & DialogContentExtraProps
 
+// Older skins may still pass transition styles at runtime. Keep them out of
+// the native window without adding them to the public Content API.
+type DialogContentInput = DialogContentProps & {
+  enterStyle?: unknown
+  exitStyle?: unknown
+}
+
+// The operating system owns the outer frame, focus and transitions.
+const systemOwnedContentProps = [
+  'onOpenAutoFocus',
+  'onCloseAutoFocus',
+  'trapFocus',
+  'disableOutsidePointerEvents',
+  'onEscapeKeyDown',
+  'onPointerDownOutside',
+  'onFocusOutside',
+  'onInteractOutside',
+  'onTransition',
+  'bordered',
+  'elevate',
+  'transition',
+  'enterStyle',
+  'exitStyle',
+] as const satisfies readonly (keyof DialogContentInput)[]
+
 const DialogContent = createStyledHOC(
   DialogContentFrame,
   function DialogContent(propsIn: DialogContentExtraProps, forwardedRef) {
-    const { scope, ...props }: DialogContentProps = propsIn
+    const { scope, ...props }: DialogContentInput = propsIn
     const context = useDialogContext(scope)
     const isAdapted = useAdaptIsActive(context.adaptScope)
     const reporter = useDialogAnimationReporter(context)
@@ -538,28 +565,52 @@ const DialogContent = createStyledHOC(
     )
     const presence = useDialogPartPresence(
       context,
-      isAdapted,
+      isAdapted && !context.native,
       context.forceMount,
       reporter.onExitComplete
     )
+    const ignored =
+      process.env.NODE_ENV !== 'production' && context.native
+        ? systemOwnedContentProps.filter((key) => props[key] != null).join(', ')
+        : ''
+    React.useEffect(() => {
+      if (process.env.NODE_ENV !== 'production' && ignored)
+        console.warn(
+          `[ThestralUI] Dialog.Content ignores ${ignored} in a native presentation. Use cancelable and onOpenChange for dismissal, or omit native for custom focus, window shape and transitions.`
+        )
+    }, [ignored])
 
     if (!isWeb && context.native) {
       if (!presence.shouldRender) return null
+      const { theme, ...frame } = props
+      for (const key of systemOwnedContentProps) delete frame[key]
       return (
-        <SystemPresentation
-          kind="dialog"
-          open={!!context.open}
-          onOpenChange={context.onOpenChange}
-          dismissible={context.cancelable}
-          dismissOnOverlayPress={context.cancelable}
-          onDismiss={presence.onExitComplete}
-          onAppear={reporter.onEnterComplete}
-          label={props['aria-label'] ?? props.accessibilityLabel}
-        >
-          <YStack ref={forwardedRef} testID={props.testID} accessibilityViewIsModal>
-            {props.children}
-          </YStack>
-        </SystemPresentation>
+        <Theme name={theme}>
+          <SystemPresentation
+            kind="dialog"
+            open={!!context.open}
+            onOpenChange={context.onOpenChange}
+            dismissible={context.cancelable}
+            dismissOnOverlayPress={context.cancelable}
+            onDismiss={presence.onExitComplete}
+            onAppear={reporter.onEnterComplete}
+            label={props['aria-label'] ?? props.accessibilityLabel}
+          >
+            <YStack
+              maxWidth="100%"
+              {...frame}
+              ref={forwardedRef}
+              id={context.contentId}
+              role="dialog"
+              aria-modal
+              aria-labelledby={context.titlePresent ? context.titleId : undefined}
+              aria-describedby={
+                context.descriptionPresent ? context.descriptionId : undefined
+              }
+              accessibilityViewIsModal
+            />
+          </SystemPresentation>
+        </Theme>
       )
     }
     if (
@@ -1105,7 +1156,15 @@ const Dialog = withStaticProperties(
       onChange: onOpenChange,
     })
 
-    useDialogBack(!!open && modal && !native, setOpen, cancelable)
+    const systemModal = !isWeb && !!shouldRenderNativePlatform(native)
+    React.useEffect(() => {
+      if (process.env.NODE_ENV !== 'production' && systemModal && !modal) {
+        console.warn(
+          '[ThestralUI] Dialog native always presents modally. Omit native for a non-modal dialog.'
+        )
+      }
+    }, [systemModal, modal])
+    useDialogBack(!!open && modal && !systemModal, setOpen, cancelable)
     useNativeFocusReturn(!!open || presentPartCount > 0, triggerRef)
 
     const onOpenToggle = React.useCallback(() => {
@@ -1123,7 +1182,7 @@ const Dialog = withStaticProperties(
 
     const context = {
       dialogScope: scope,
-      native: !isWeb && native,
+      native: systemModal,
       cancelable,
       adaptScope,
       triggerRef,
@@ -1138,7 +1197,7 @@ const Dialog = withStaticProperties(
       open,
       onOpenChange: setOpen,
       onOpenToggle,
-      modal,
+      modal: systemModal || modal,
       keepChildrenMounted,
       disableRemoveScroll,
       hasPresentParts: presentPartCount > 0,

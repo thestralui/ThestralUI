@@ -1,0 +1,15 @@
+import { LabelFrame } from '@thestralui/label'
+import type { useRadioGroupItem } from '@thestralui/radio-headless'
+import type { RadioGroupItemProps } from './RadioGroup'
+
+export function renderPlatformRadio(
+  _props: RadioGroupItemProps,
+  { bubbleInput }: ReturnType<typeof useRadioGroupItem>,
+  _indicatorName: string
+) {
+  return (
+    <LabelFrame display="inline-flex" className="t_press_target">
+      {bubbleInput}
+    </LabelFrame>
+  )
+}

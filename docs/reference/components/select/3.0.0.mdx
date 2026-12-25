@@ -212,7 +212,7 @@ Contains every component for the select:
     {
       name: 'native',
       type: 'NativeValue',
-      description: `If passed, will render a native component instead of the custom one. Currently only \`web\` is supported.`,
+      description: `Use the iOS pop-up menu, Android Material dropdown, or HTML select. A platform name or array limits the choice to matching platforms.`,
     },
     {
       name: 'renderValue',
@@ -357,6 +357,21 @@ On web it includes `data-state="open" | "closed"`.
 ### Select.Group
 
 Extends [YStack](/docs/components/stacks). Use only when grouping together items, alongside a Label as the first child.
+
+With `native` on mobile, iOS shows groups as inline sections of the UIKit
+pop-up menu. Android separates groups in the Material dropdown and includes
+the group label in the accessible name of each choice. Place `Select.Item`
+elements directly in the tree, including within fragments or groups, so the
+platform can read their labels and disabled states before opening. Use
+`textValue` if a custom item has no text children. A disabled trigger or a
+list with no enabled choices disables the control. The system owns the
+trigger, open state, styling and menu layout. Omit `native` for a custom
+trigger, adapted sheet or custom value renderer.
+
+Use `defaultValue` for an initial selection or `value` with `onValueChange`
+for a controlled field. A mobile menu accepts a single choice. With
+`multiple`, mobile shows native checkboxes with tappable labels. Each row has
+one accessible checkbox. Web uses an HTML multiple select.
 
 ### Select.Label
 

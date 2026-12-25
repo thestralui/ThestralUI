@@ -10,6 +10,7 @@ function dispatchNativeToast(
   toast: ToastT,
   opts: {
     duration: number
+    usesDefaultDuration?: boolean
     burntOptions?: Omit<BurntToastOptions, 'title' | 'message' | 'duration'>
     notificationOptions?: NotificationOptions
   }

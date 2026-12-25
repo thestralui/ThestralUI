@@ -20,6 +20,12 @@ Use in pages to manage sub-pages
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/tabs/3.0.0.mdx).
 
+### Native controls
+
+Set `native` on `Tabs` to render a horizontal `Tabs.List` as a UIKit `UISegmentedControl` on iOS or a Material 3 `TabLayout` on Android. Apply width, margins and padding to `Tabs.List` to size the frame around the system control. Use text labels and put `onValueChange` on the root. `Tabs.Content` stays in React. Vertical lists, custom indicators, triggers without text, `asChild`, active styles or themes and per-tab interaction, layout or press handlers use the drawn list and warn in development. Web keeps its keyboard-navigable tab list.
+
+Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the request to specific platforms.
+
 ## Slots
 
 | Slot | Requirement | Omission |

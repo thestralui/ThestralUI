@@ -40,5 +40,6 @@ export { NativePortal, NativePortalHost, NativePortalProvider } from "./componen
 export { controlHost } from "./controlHost.js";
 export { nativeControlView } from "./nativeControlView.js";
 export { controlText } from "./controlText.js";
+export { loadGlassModules } from "./loadGlassModules.js";
 
 //# sourceMappingURL=index.d.ts.map

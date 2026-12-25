@@ -123,6 +123,9 @@ internal class MaterialMenuSession(
 @OptimizedRecord
 class MaterialActionConfig : Record {
   @Field var title: String? = null
+  @Field var buttonVariant: String? = null
+  @Field var controlSize: String? = null
+  @Field var systemImageSize: Double? = null
   @Field var systemImage: String? = null
   @Field var leadingSystemImage: String? = null
   @Field var focusable: Boolean = true
@@ -159,11 +162,14 @@ class MaterialActionView(context: Context, appContext: AppContext) : MaterialCon
     val iconOnly = next.title.isNullOrEmpty() && icon != 0
     val previousIconOnly = old != null && old.title.isNullOrEmpty() && materialIcon(old.systemImage) != 0
     if (old == null || next.dark != old.dark || next.testID != old.testID ||
+      next.buttonVariant != old.buttonVariant || next.controlSize != old.controlSize ||
+      next.systemImageSize != old.systemImageSize ||
       next.filterChip != old.filterChip || iconOnly != previousIconOnly) {
       menu.close()
       val theme = themed(next.dark)
       replace(when {
         next.filterChip -> LayoutInflater.from(theme).inflate(R.layout.thestral_filter_chip, this, false)
+        next.buttonVariant != null -> materialActionButton(theme, next, iconOnly)
         iconOnly -> MaterialButton(theme, null, M.attr.materialIconButtonFilledStyle)
         else -> MaterialButton(theme)
       })
@@ -199,12 +205,27 @@ class MaterialActionView(context: Context, appContext: AppContext) : MaterialCon
     if (next.longPress) control.setOnLongClickListener {
       if (menu.items == null) false else { menu.show(it, next.single); true }
     } else control.isLongClickable = false
-    // Fabric applies the authored Yoga size after the control reports its natural size.
+    reportSize(control)
+  }
+
+  override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+    super.onSizeChanged(w, h, oldw, oldh)
+    if (w != oldw && config?.buttonVariant != null) {
+      (getChildAt(0) as? MaterialButton)?.let { reportSize(it) }
+    }
+  }
+
+  private fun reportSize(control: TextView) {
+    // Keep the intrinsic width for Yoga, but allow a constrained title to wrap.
     post {
       if (!isAttachedToWindow || control.parent !== this) return@post
       val unconstrained = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
       control.measure(unconstrained, unconstrained)
-      val natural = control.measuredWidth to control.measuredHeight
+      val naturalWidth = control.measuredWidth
+      if (config?.buttonVariant != null && width in 1 until naturalWidth) {
+        control.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), unconstrained)
+      }
+      val natural = naturalWidth to control.measuredHeight
       if (size != natural) {
         size = natural
         val density = resources.displayMetrics.density.toDouble()

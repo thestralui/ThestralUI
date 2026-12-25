@@ -20,6 +20,16 @@ Sizable, themeable cards with a flexible API
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/card/3.0.0.mdx).
 
+### Native rendering
+
+Set `native` for an Android Material 3 `MaterialCardView`. Choose `variant="filled"` (the default), `"elevated"` or `"outlined"`. The Material theme supplies the shape, elevation and surface colors. React still lays out the children, including headers and footers.
+
+UIKit has no card control. On iOS, `native` draws an inset-grouped section with the dynamic secondary grouped background and continuous corners. Outlined sections use the system separator and elevated sections add a shadow.
+
+On web and the default drawn path, `variant` selects a filled surface, an outline in the theme border color or a shadow. Custom render targets and `asChild` warn in development when native rendering is requested on mobile and keep this drawn variant.
+
+Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select platforms. Web and unselected platforms retain the default rendering.
+
 ## Slots
 
 | Slot | Requirement | Omission |

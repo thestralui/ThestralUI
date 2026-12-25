@@ -4,12 +4,16 @@ import { getThemedIconSize, useGetThemedIcon } from '@thestralui/helpers-thestra
 import { YStack } from '@thestralui/stacks'
 import type { TextParentStyles } from '@thestralui/text'
 import { SizableText, textParentProps, wrapChildrenInText } from '@thestralui/text'
-import type { ColorTokens, ComponentSize, GetProps } from '@thestralui/web'
+import type {
+  ColorTokens,
+  ComponentSize,
+  GetProps,
+  NativeValue,
+  SystemListItem,
+} from '@thestralui/web'
 import {
-  ControlInput,
   createStyledContext,
   getConfig,
-  guardDrawnControl,
   isAndroid as runtimeIsAndroid,
   resolveSizing,
   splitStyleProps,
@@ -18,6 +22,8 @@ import {
 } from '@thestralui/web'
 import type { FunctionComponent, JSX, ReactNode } from 'react'
 import { Children, useId } from 'react'
+
+import { getNativeListItemProps } from './nativeListItem'
 
 const isAndroid = process.env.THESTRALUI_TARGET !== 'web' && runtimeIsAndroid
 
@@ -95,8 +101,12 @@ export type ListItemIconProps = {
  * The props `useListItem` reads and replaces, so exactly what its result omits.
  */
 type ListItemConsumedProps = {
-  /** A controlled choice row with a platform selection accessory. */
-  native?: boolean
+  dir?: 'ltr' | 'rtl'
+  native?: NativeValue<'mobile' | 'ios' | 'android'>
+  /** A platform symbol name in the leading image slot. */
+  systemImage?: string
+  accessory?: 'disclosure' | 'checkmark' | 'detail' | 'none'
+  separator?: boolean
   checked?: boolean
   children?: ReactNode
   icon?: IconProp
@@ -109,6 +119,7 @@ type ListItemConsumedProps = {
 
 export type ListItemBehaviorProps = TextParentStyles &
   ListItemConsumedProps & {
+    onLayout?: React.ComponentProps<typeof SystemListItem>['onLayout']
     // read to theme an `icon` prop, then passed through untouched: the frame
     // declares the styled context, so it is what publishes these to the parts
     color?: ColorTokens | string
@@ -148,7 +159,12 @@ const toIconFontKey = (size: IconSizeInput): IconSizeInput => {
 
 export function useListItem<Props extends ListItemBehaviorProps>(
   propsIn: Props
-): { props: UseListItemProps<Props> } {
+): {
+  props: UseListItemProps<Props>
+  nativeProps?: React.ComponentProps<typeof SystemListItem> & {
+    frame: GetProps<typeof View>
+  }
+} {
   const [wrappedTextProps, listItemProps] = splitStyleProps(propsIn, {
     expandShorthands: true,
     filter: textParentProps,
@@ -157,6 +173,10 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     children,
     checked,
     native,
+    dir,
+    systemImage,
+    accessory,
+    separator,
     icon,
     iconAfter,
     iconSize,
@@ -205,12 +225,32 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   )
 
   return {
+    nativeProps:
+      process.env.THESTRALUI_TARGET === 'web'
+        ? undefined
+        : getNativeListItemProps(
+            {
+              native,
+              systemImage,
+              accessory,
+              separator,
+              dir,
+              checked,
+              title,
+              subTitle,
+              children,
+              icon,
+              iconAfter,
+            },
+            host
+          ),
     props: {
       ...(labelChoice && {
         flexDirection: 'row' as const,
         alignItems: 'center' as const,
       }),
       ...frameProps,
+      ...(dir && { dir }),
       ...(process.env.THESTRALUI_TARGET === 'native' &&
         !host.role &&
         !host.accessibilityRole &&
@@ -269,50 +309,31 @@ export function useListItem<Props extends ListItemBehaviorProps>(
             wrappedChildren
           )}
           {iconAfter ? getThemedIcon(iconAfter) : null}
-          {checked !== undefined &&
-          native &&
-          process.env.THESTRALUI_TARGET === 'native' ? (
-            <View aria-hidden accessible={false} pointerEvents="none">
-              <ControlInput
-                component="ListItem"
-                value={checked}
-                disabled={!!host.disabled}
-                pointerEvents="none"
-              />
+          {checked !== undefined && (
+            <View
+              aria-hidden
+              accessible={false}
+              pointerEvents="none"
+              width={20}
+              height={20}
+              flexShrink={0}
+              alignItems="center"
+              justifyContent="center"
+              {...(process.env.THESTRALUI_TARGET !== 'web' && {
+                borderWidth: isAndroid ? 2 : 0,
+                borderRadius: isAndroid ? '1' : 0,
+                borderColor: 'color',
+                backgroundColor: isAndroid && checked ? 'color' : 'transparent',
+              })}
+            >
+              {checked && (
+                <ControlSymbol
+                  name="check"
+                  color={isAndroid ? 'background' : 'color'}
+                  size={isAndroid ? 14 : 20}
+                />
+              )}
             </View>
-          ) : (
-            checked !== undefined &&
-            (process.env.THESTRALUI_TARGET === 'web' ||
-              guardDrawnControl(
-                'ListItem',
-                'same-style checked accessory',
-                native ? 'native' : 'same-style'
-              )) && (
-              <View
-                aria-hidden
-                accessible={false}
-                pointerEvents="none"
-                width={20}
-                height={20}
-                flexShrink={0}
-                alignItems="center"
-                justifyContent="center"
-                {...(process.env.THESTRALUI_TARGET !== 'web' && {
-                  borderWidth: isAndroid ? 2 : 0,
-                  borderRadius: isAndroid ? '1' : 0,
-                  borderColor: 'color',
-                  backgroundColor: isAndroid && checked ? 'color' : 'transparent',
-                })}
-              >
-                {checked && (
-                  <ControlSymbol
-                    name="check"
-                    color={isAndroid ? 'background' : 'color'}
-                    size={isAndroid ? 14 : 20}
-                  />
-                )}
-              </View>
-            )
           )}
         </>
       ),

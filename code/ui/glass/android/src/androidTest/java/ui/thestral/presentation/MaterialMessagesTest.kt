@@ -1,0 +1,283 @@
+package ui.thestral.presentation
+
+import android.app.Activity
+import android.view.View
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.core.view.allViews
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import expo.modules.kotlin.Promise
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MaterialMessagesTest {
+  private fun awaitWindowFrame(scenario: ActivityScenario<Activity>) {
+    val frame = CountDownLatch(1)
+    scenario.onActivity { it.window.decorView.postOnAnimation { frame.countDown() } }
+    assertTrue("Activity window frame", frame.await(5, TimeUnit.SECONDS))
+    InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+  }
+
+  private class Result : Promise {
+    val events = mutableListOf<Any?>()
+    private val finished = CountDownLatch(1)
+    override fun resolve(value: Any?) { events.add(value); finished.countDown() }
+    fun awaitDismissal() = assertTrue("Snackbar dismissal callback", finished.await(5, TimeUnit.SECONDS))
+    override fun reject(code: String?, message: String?, cause: Throwable?) = error(message ?: "Rejected")
+  }
+
+  @Test fun droppedPlainToastIsCancelledAndSettlesExactlyOnceWithoutAnyCallbacks() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      val result = Result()
+      val plain = PlainToasts()
+      var cancels = 0
+      scenario.onActivity { activity ->
+        val dropped = object : Toast(activity) {
+          override fun show() {}
+          override fun cancel() { cancels++ }
+        }
+        plain.enqueue("save", dropped, result, queueTimeout = 0, legacyView = null)
+        assertTrue(result.events.isEmpty())
+      }
+      result.awaitDismissal()
+      scenario.onActivity {
+        plain.close()
+        assertEquals(1, cancels)
+        assertEquals(listOf("dismissed"), result.events)
+      }
+    }
+  }
+
+  @Test fun legacyToastWaitsForItsOwnWindowToDetachEvenAfterTheQueueDeadline() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      awaitWindowFrame(scenario)
+      val result = Result()
+      val plain = PlainToasts()
+      scenario.onActivity { activity ->
+        val toast = object : Toast(activity) {
+          override fun show() {}
+          override fun cancel() = error("The visible toast must not time out")
+        }
+        val view = View(activity)
+        plain.enqueue("saved", toast, result, queueTimeout = 0, legacyView = view)
+        assertTrue(result.events.isEmpty())
+        activity.setContentView(view)
+        assertTrue(view.isAttachedToWindow)
+      }
+      InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+      scenario.onActivity { activity ->
+        assertTrue(result.events.isEmpty())
+        activity.setContentView(View(activity))
+        assertEquals(listOf("dismissed"), result.events)
+        plain.close()
+        assertEquals(listOf("dismissed"), result.events)
+      }
+    }
+  }
+
+  @Test fun visibleCancellationWaitsForRemovalAndCannotCompleteAReplacementWithTheSameId() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      val first = Result()
+      val next = Result()
+      val plain = PlainToasts()
+      awaitWindowFrame(scenario)
+      scenario.onActivity { activity ->
+        var cancels = 0
+        fun enqueue(result: Result): View {
+          val toast = object : Toast(activity) {
+            override fun show() {}
+            override fun cancel() { cancels++ }
+          }
+          val view = View(activity)
+          plain.enqueue("save", toast, result, queueTimeout = 1000, legacyView = view)
+          return view
+        }
+        activity.setContentView(enqueue(first))
+        val replacement = enqueue(next)
+        assertEquals(1, cancels)
+        assertTrue(first.events.isEmpty())
+        activity.setContentView(replacement)
+        assertEquals(listOf("dismissed"), first.events)
+        assertTrue(next.events.isEmpty())
+        plain.close()
+        assertEquals(2, cancels)
+        assertTrue(next.events.isEmpty())
+        activity.setContentView(View(activity))
+        assertEquals(listOf("dismissed"), next.events)
+        assertEquals(listOf("dismissed"), first.events)
+      }
+    }
+  }
+
+  @Test fun onlyATitleUsesAnAndroidToastAndReplacementSettlesOnce() {
+    val note = MaterialToast().apply { id = "save"; title = "Saved" }
+    assertTrue(note.isPlain)
+    val first = Result()
+    val next = Result()
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      val messages = MaterialMessages()
+      scenario.onActivity { activity ->
+        messages.show(activity, note, first)
+        assertFalse(activity.window.decorView.allViews.any { it is TextView && it.text == note.title })
+        note.description = "To Library"
+        assertFalse(note.isPlain)
+        messages.show(activity, note, next)
+        assertEquals(listOf("dismissed"), first.events)
+      }
+      InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+      scenario.onActivity { activity ->
+        assertTrue(activity.window.decorView.allViews.any { it is TextView && it.text == "Saved\nTo Library" })
+        messages.dismiss(note.id)
+        messages.close()
+      }
+      next.awaitDismissal()
+      assertEquals(listOf("dismissed"), next.events)
+      assertEquals(listOf("dismissed"), first.events)
+    }
+  }
+
+  @Test fun rapidRichUpdatesSettleEveryMessageIncludingTheDisplacedOne() {
+    val results = List(3) { Result() }
+    val runner = InstrumentationRegistry.getInstrumentation()
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      val messages = MaterialMessages()
+      scenario.onActivity { activity ->
+        for ((index, result) in results.withIndex()) {
+          val request = MaterialToast().apply {
+            id = "$index"
+            title = "Saving $index"
+            loading = true
+            duration = -2
+          }
+          assertFalse(request.isPlain)
+          messages.show(activity, request, result)
+        }
+        assertEquals(listOf("dismissed"), results[1].events)
+      }
+      results.first().awaitDismissal()
+      runner.waitForIdleSync()
+      scenario.onActivity { activity ->
+        assertTrue(activity.window.decorView.allViews.any { it is TextView && it.text == "Saving 2" })
+        messages.close()
+      }
+      runner.waitForIdleSync()
+      results.forEach { it.awaitDismissal() }
+      results.forEach { assertEquals(listOf("dismissed"), it.events) }
+    }
+  }
+
+  @Test fun actionsStayAboveTheFocusedDialog() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      lateinit var dialog: AlertDialog
+      val focused = CountDownLatch(1)
+      val messages = MaterialMessages()
+      scenario.onActivity { activity ->
+        dialog = createMaterialContentDialog(activity.materialTheme(false), View(activity)) { _, _ -> }
+        dialog.show()
+        val decor = requireNotNull(dialog.window).decorView
+        decor.viewTreeObserver.addOnWindowFocusChangeListener { if (it) focused.countDown() }
+        if (decor.hasWindowFocus()) focused.countDown()
+      }
+      try {
+        assertTrue(focused.await(5, TimeUnit.SECONDS))
+        runner.waitForIdleSync()
+        scenario.onActivity { activity ->
+          assertTrue(focusedMaterialWindow(activity.window.decorView) === dialog.window!!.decorView)
+          val note = MaterialToast().apply { title = "Saved"; action = "Undo" }
+          messages.show(activity, note, Result())
+        }
+        awaitWindowFrame(scenario)
+        scenario.onActivity { activity ->
+          assertTrue(dialog.window!!.decorView.allViews.any { it is TextView && it.text == "Undo" })
+          assertFalse(activity.window.decorView.allViews.any { it is TextView && it.text == "Undo" })
+        }
+      } finally {
+        scenario.onActivity { messages.close(); dialog.dismiss() }
+      }
+    }
+  }
+
+  @Test fun snackbarFollowsTheActivityWhenItsFocusedDialogClosesDuringPresentation() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      lateinit var dialog: AlertDialog
+      val focused = CountDownLatch(1)
+      val messages = MaterialMessages()
+      val result = Result()
+      scenario.onActivity { activity ->
+        dialog = createMaterialContentDialog(activity.materialTheme(false), View(activity)) { _, _ -> }
+        dialog.show()
+        val decor = requireNotNull(dialog.window).decorView
+        decor.viewTreeObserver.addOnWindowFocusChangeListener { if (it) focused.countDown() }
+        if (decor.hasWindowFocus()) focused.countDown()
+      }
+      try {
+        assertTrue(focused.await(5, TimeUnit.SECONDS))
+        runner.waitForIdleSync()
+        for (close in listOf(false, true)) {
+          val cancelled = Result()
+          scenario.onActivity { activity ->
+            val note = MaterialToast().apply { id = "save"; title = "Old"; action = "Cancel" }
+            messages.show(activity, note, cancelled)
+            if (close) messages.close() else messages.dismiss(note.id)
+          }
+          awaitWindowFrame(scenario)
+          assertEquals(listOf("dismissed"), cancelled.events)
+          scenario.onActivity { activity ->
+            for (decor in listOf(dialog.window!!.decorView, activity.window.decorView)) {
+              assertFalse(decor.allViews.any { it is TextView && it.text == "Old" })
+            }
+          }
+        }
+        scenario.onActivity { activity ->
+          assertTrue(focusedMaterialWindow(activity.window.decorView) === dialog.window!!.decorView)
+          val note = MaterialToast().apply {
+            id = "save"
+            title = "Saved"
+            description = "To Library"
+            action = "Undo"
+          }
+          messages.show(activity, note, result)
+          dialog.dismiss()
+        }
+        awaitWindowFrame(scenario)
+        scenario.onActivity { activity ->
+          assertTrue(result.events.isEmpty())
+          val labels = activity.window.decorView.allViews.filterIsInstance<TextView>()
+          assertTrue(labels.any { it.text == "Saved\nTo Library" })
+          assertTrue(labels.single { it.text == "Undo" }.performClick())
+        }
+        result.awaitDismissal()
+        assertEquals(listOf("action"), result.events)
+      } finally {
+        scenario.onActivity { messages.close(); dialog.dismiss() }
+      }
+    }
+  }
+
+  @Test fun actionWithoutDescriptionStillUsesAnInteractiveSnackbar() {
+    val note = MaterialToast().apply { title = "Saved"; action = "Undo" }
+    assertFalse(note.isPlain)
+    val result = Result()
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      val messages = MaterialMessages()
+      scenario.onActivity { messages.show(it, note, result) }
+      val runner = InstrumentationRegistry.getInstrumentation()
+      runner.waitForIdleSync()
+      scenario.onActivity { activity ->
+        val action = activity.window.decorView.allViews.filterIsInstance<TextView>().single { it.text == "Undo" }
+        assertTrue(action.performClick())
+      }
+      runner.waitForIdleSync()
+      result.awaitDismissal()
+      assertEquals(listOf("action"), result.events)
+    }
+  }
+}

@@ -63,23 +63,24 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `children?` | `ReactNode` |
-| `value` | `{ active?: boolean \| undefined; disabled?: boolean \| undefined; }` |
+| `value` | `CheckboxStyle & { Indicator?: ComponentType<{ name: "check" \| "minus"; }> \| undefined; }` |
 
 ## `@thestralui/checkbox:CheckboxStyledContext.Provider`, `@thestralui/ui:CheckboxStyledContext.Provider`, `thestralui:CheckboxStyledContext.Provider`
 
 | Property | Type |
 | --- | --- |
+| `Indicator?` | `ComponentType<{ name: "check" \| "minus"; }> \| undefined` |
 | `active?` | `boolean \| undefined` |
 | `children?` | `ReactNode` |
 | `disabled?` | `boolean \| undefined` |
 | `scope?` | `string \| undefined` |
-| `value` | `{ active?: boolean \| undefined; disabled?: boolean \| undefined; }` |
+| `value` | `CheckboxStyle & { Indicator?: ComponentType<{ name: "check" \| "minus"; }> \| undefined; }` |
 
 ## `@thestralui/checkbox:CheckboxStyledContext.Consumer`, `@thestralui/ui:CheckboxStyledContext.Consumer`, `thestralui:CheckboxStyledContext.Consumer`
 
 | Property | Type |
 | --- | --- |
-| `children` | `(value: { active?: boolean \| undefined; disabled?: boolean \| undefined; }) => ReactNode` |
+| `children` | `(value: CheckboxStyle & { Indicator?: ComponentType<{ name: "check" \| "minus"; }> \| undefined; }) => ReactNode` |
 
 ## `thestralui:Checkbox`, `thestralui:CheckboxFrame`
 
