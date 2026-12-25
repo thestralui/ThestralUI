@@ -122,14 +122,7 @@ function GradientPaint({
       }) || []
 
   if (process.env.NODE_ENV !== 'production') {
-    if (
-      colors.some((c) => {
-        const normalized = normalizeColor(c)
-        if (!normalized) {
-          return true
-        }
-      })
-    ) {
+    if (colors.some((color) => !normalizeColor(color))) {
       console.error(
         `LinearGradient: "colors" prop contains invalid color tokens: ${colors} fallback to default colors: ["#000", "#fff"]`
       )
