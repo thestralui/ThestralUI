@@ -114,6 +114,16 @@ function textFromNode(node: ReactNode): string {
   return React.Children.toArray(node.props.children).map(textFromNode).join('')
 }
 
+function tracksSubmenus(action: ExpoMenuAction): boolean {
+  return (
+    !!action.subactions &&
+    (action.open !== undefined ||
+      action.defaultOpen !== undefined ||
+      !!action.onOpenChange ||
+      action.subactions.some(tracksSubmenus))
+  )
+}
+
 export function createExpoUIMenuAdapter({
   MenuView,
 }: ExpoUIMenuAdapterOptions): NativeMenuAdapter {
@@ -174,7 +184,6 @@ export function createExpoUIMenuAdapter({
       if (!trigger) return null
       if (!content || trigger.props.disabled) return <>{trigger.props.children}</>
 
-      let tracksSubmenus = false
       let nextId = 0
       const handlers = new Map<string, () => void>()
 
@@ -327,7 +336,6 @@ export function createExpoUIMenuAdapter({
             if (typeof defaultOpen === 'boolean') state.defaultOpen = defaultOpen
             if (typeof onOpenChange === 'function')
               state.onOpenChange = (value) => onOpenChange(value)
-            if (Object.keys(state).length) tracksSubmenus = true
             append({
               id: actionId(child.key?.toString().startsWith('.$') ? child : subTrigger),
               ...state,
@@ -488,7 +496,11 @@ export function createExpoUIMenuAdapter({
           {opener}
         </NativeMenuView>
       )
-      return tracksSubmenus ? <SubmenuNavigation>{menu}</SubmenuNavigation> : menu
+      return actions.some(tracksSubmenus) ? (
+        <SubmenuNavigation>{menu}</SubmenuNavigation>
+      ) : (
+        menu
+      )
     }
 
     return {
