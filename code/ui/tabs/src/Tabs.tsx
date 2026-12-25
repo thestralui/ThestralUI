@@ -8,6 +8,7 @@ import {
   styled,
   SystemControlFrame,
   SystemTabs,
+  Text,
   View,
 } from '@thestralui/core'
 import { Group, useGroupItem } from '@thestralui/group'
@@ -20,6 +21,7 @@ import {
   useTabs,
   useTabsList,
 } from '@thestralui/tabs-headless'
+import { wrapChildrenInText } from '@thestralui/text'
 import type { GetProps, StylePiece, ThestralUIElement } from '@thestralui/web'
 import { isEqualShallow, useEvent } from '@thestralui/web'
 import * as React from 'react'
@@ -466,6 +468,11 @@ export const TabsTab = createStyledHOC(
           theme={isSelected ? (activeTheme ?? null) : null}
           {...groupItemProps}
           {...triggerProps}
+          children={
+            isWeb || triggerProps.asChild
+              ? triggerProps.children
+              : wrapChildrenInText(Text, { children: triggerProps.children })
+          }
           // after triggerProps so active styles beat base styles from styled() skins
           style={[triggerProps.style, isSelected && activeStyle]}
           ref={triggerRef}
@@ -526,6 +533,11 @@ export const TabsContent = createStyledHOC(
         // @ts-ignore hidden is a web-only accessibility attribute
         {...headlessContentProps}
         {...contentProps}
+        children={
+          isWeb || contentProps.asChild
+            ? contentProps.children
+            : wrapChildrenInText(Text, { children: contentProps.children })
+        }
         {...(!isSelected && { display: 'none' as const, 'aria-hidden': true })}
         {...(isWeb && {
           onFocusCapture: (event: React.SyntheticEvent | { currentTarget: unknown }) => {
