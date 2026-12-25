@@ -99,8 +99,34 @@ export function usePointerEvents(props: any, viewProps: any) {
   if (!enabled) return
   const bag = (ref.current ??= { contacts: new Map(), width: 0, height: 0 })
   const { contacts } = bag
-  const inside = ({ locationX: x, locationY: y }: any) =>
-    x >= 0 && x <= bag.width && y >= 0 && y <= bag.height
+  function inside(event: any) {
+    const { currentTarget, target, nativeEvent: touch } = event
+    let { locationX: x, locationY: y } = touch
+    // React Native reports location relative to the deepest touched child.
+    // Fabric measures the receiving parent in the same root as pageX/Y.
+    if (
+      currentTarget !== target &&
+      Number.isFinite(touch.pageX) &&
+      Number.isFinite(touch.pageY)
+    ) {
+      currentTarget?.measure?.(
+        (
+          _x: number,
+          _y: number,
+          width: number,
+          height: number,
+          left: number,
+          top: number
+        ) => {
+          if (width > 0 && height > 0 && Number.isFinite(left) && Number.isFinite(top)) {
+            x = touch.pageX - left
+            y = touch.pageY - top
+          }
+        }
+      )
+    }
+    return x >= 0 && x <= bag.width && y >= 0 && y <= bag.height
+  }
   const targetOf = (e: any) =>
     e.target && typeof e.target === 'object' ? e.target : e.currentTarget
   function normalize(e: any, phase: 'start' | 'move' | 'end') {
@@ -139,7 +165,7 @@ export function usePointerEvents(props: any, viewProps: any) {
     endTouch(contacts, id)
     const contact: Contact = {
       primary: contacts.size === 0,
-      inside: inside(e.nativeEvent),
+      inside: inside(e),
       hosts: new Set(),
       notify(captured, host) {
         const handler = captured ? onGotPointerCapture : onLostPointerCapture
@@ -185,7 +211,7 @@ export function usePointerEvents(props: any, viewProps: any) {
       const id = e.nativeEvent.identifier ?? 0
       const contact = contacts.get(id)
       const owner = owners.get(id)?.host
-      const within = inside(e.nativeEvent)
+      const within = inside(e)
       const event = normalize(e, 'move')
       if (!owner && contact && contact.inside !== within) {
         contact.inside = within
