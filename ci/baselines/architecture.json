@@ -713,22 +713,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "77dcf42162c0add1bf4bee978af82a2204140c11008d606cbfedc6e5c07eb4ba",
-      "path": "code/compiler/analyzer-spike/src/harness/measure.ts",
-      "rule": "S-13",
-      "owner": "thestral-ui",
-      "reason": "The private analyzer-spike measure.ts benchmark loads its corpus through ../fixture. Retire this edge when the benchmark harness moves out of the production source directory.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d2e604054843a2172a9c4167123693eea2c93b1f7ed567a80b1364fe05a39cca",
-      "path": "code/compiler/analyzer-spike/src/harness/run.ts",
-      "rule": "S-13",
-      "owner": "thestral-ui",
-      "reason": "The private analyzer-spike run.ts benchmark loads its corpus through ../fixture. Retire this edge when the benchmark harness moves out of the production source directory.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "2eb70c454cb9a24bbcba73a1ed0dd6d2290f7692a76d4ed09864c2664d4d9681",
       "path": "code/core/tailwind/package.json",
       "rule": "S-15",

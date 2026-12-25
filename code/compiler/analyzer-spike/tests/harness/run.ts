@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process'
 
 import { yukuFactory, type CandidateFactory } from '@thestralui/compiler-core'
 import { loadFixtureProject, loadHostFixtureProject } from '../fixture'
-import { assertCandidateCorrectness } from './correctness'
+import { assertCandidateCorrectness } from '../../src/harness/correctness'
 import {
   measureCandidateMemory,
   measureCandidateTiming,
@@ -87,7 +87,7 @@ async function main(): Promise<void> {
       bunVersion: (process.versions as Record<string, string | undefined>).bun ?? null,
       cpu: cpus()[0]?.model ?? 'unknown',
       cpuCount: cpus().length,
-      command: 'bun --expose-gc src/harness/run.ts',
+      command: 'bun --expose-gc tests/harness/run.ts',
     },
     packageVersions: {
       yukuAnalyzer: '0.6.1',
