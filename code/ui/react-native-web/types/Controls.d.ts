@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, RefAttributes, ReactElement } from 'react';
+import type { InputHTMLAttributes, RefAttributes, ReactElement, SyntheticEvent } from 'react';
 import type { ImageProps, PressableProps, ScrollViewProps, SwitchProps, ViewProps } from '@thestralui/react-native-types';
 type BrowserViewProps = Pick<ViewProps, 'accessibilityLabel' | 'id' | 'nativeID' | 'onLayout' | 'style' | 'testID'>;
 type ScrollHost = HTMLElement & {
@@ -16,7 +16,9 @@ type ScrollHost = HTMLElement & {
 type InputHost = HTMLInputElement | HTMLTextAreaElement;
 export declare const Pressable: {
     (): null;
-    (props: Omit<BrowserViewProps, "style"> & Pick<PressableProps, "accessibilityRole" | "accessibilityState" | "aria-disabled" | "children" | "delayLongPress" | "disabled" | "onBlur" | "onFocus" | "onHoverIn" | "onHoverOut" | "onLongPress" | "onPress" | "onPressIn" | "onPressMove" | "onPressOut" | "style"> & RefAttributes<HTMLElement>): ReactElement;
+    (props: Omit<BrowserViewProps, "style"> & Pick<PressableProps, "accessibilityRole" | "accessibilityState" | "aria-disabled" | "children" | "delayLongPress" | "disabled" | "onBlur" | "onFocus" | "onHoverIn" | "onHoverOut" | "onLongPress" | "onPressIn" | "onPressMove" | "onPressOut" | "style"> & {
+        onPress?: (event: SyntheticEvent<HTMLElement>) => void;
+    } & RefAttributes<HTMLElement>): ReactElement;
 };
 export declare const ScrollView: {
     (): null;

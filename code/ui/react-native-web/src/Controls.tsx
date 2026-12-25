@@ -6,6 +6,7 @@ import type {
   KeyboardEvent,
   RefAttributes,
   ReactElement,
+  SyntheticEvent,
 } from 'react'
 import type {
   ImageProps,
@@ -41,12 +42,13 @@ type BrowserPressableProps = Omit<BrowserViewProps, 'style'> &
     | 'onHoverIn'
     | 'onHoverOut'
     | 'onLongPress'
-    | 'onPress'
     | 'onPressIn'
     | 'onPressMove'
     | 'onPressOut'
     | 'style'
-  >
+  > & {
+    onPress?: (event: SyntheticEvent<HTMLElement>) => void
+  }
 
 const PressableControl: BrowserControl<BrowserPressableProps> = ({
   accessibilityRole = 'button',
