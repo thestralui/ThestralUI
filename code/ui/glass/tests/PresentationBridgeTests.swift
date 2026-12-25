@@ -91,6 +91,40 @@ final class PresentationBridgeTests: XCTestCase {
     await waitFor { root.presentedViewController == nil }
   }
 
+  @MainActor func testSheetBackgroundInteractionFollowsLiveModalityAndInstalledDetents() async throws {
+    let (window, root) = makeWindow()
+    defer { window.isHidden = true }
+    let owner = PresentationContentView(appContext: nil)
+    let page = UIButton(type: .system)
+    page.frame = CGRect(x: 40, y: 110, width: 180, height: 48)
+    page.setTitle("Page action", for: .normal)
+    root.view.addSubview(page)
+    let location = page.convert(CGPoint(x: 60, y: 20), to: window)
+    owner.points = PresentationDetents([["type": "percent", "value": 100], ["type": "percent", "value": 50]])
+    owner.position = 1
+    owner.allowBackgroundInteraction = true
+    owner.skipNextAnimation = true
+    owner.wantsOpen = true
+    root.view.addSubview(owner)
+    owner.commitProps()
+    await waitFor { root.presentedViewController?.viewIfLoaded?.window != nil }
+    let sheet = try XCTUnwrap(root.presentedViewController?.sheetPresentationController)
+    XCTAssertEqual(sheet.largestUndimmedDetentIdentifier, .large)
+    await waitFor { window.hitTest(location, with: nil)?.isDescendant(of: page) == true }
+    owner.locked = true
+    owner.commitProps()
+    await waitFor { sheet.detents.count == 1 }
+    XCTAssertEqual(sheet.largestUndimmedDetentIdentifier, .medium)
+    owner.allowBackgroundInteraction = false
+    owner.commitProps()
+    await waitFor { sheet.largestUndimmedDetentIdentifier == nil }
+    await waitFor { window.hitTest(location, with: nil)?.isDescendant(of: page) == false }
+    XCTAssertTrue(root.presentedViewController?.sheetPresentationController === sheet)
+    owner.wantsOpen = false
+    owner.commitProps()
+    await waitFor { root.presentedViewController == nil }
+  }
+
   @MainActor func testEachRequestedSidePointsItsArrowBackAtTheTrigger() {
     XCTAssertEqual(SystemPresentations.arrow(for: "top"), .down)
     XCTAssertEqual(SystemPresentations.arrow(for: "bottom"), .up)

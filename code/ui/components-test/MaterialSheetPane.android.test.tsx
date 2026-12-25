@@ -24,6 +24,7 @@ test('Material sheet names its pane without repeating the heading as a focusable
     const scene = (title?: string) => (
       <ThestralUIProvider config={config}>
         <MaterialSheet
+          modal
           Host={Host}
           open
           position={0}

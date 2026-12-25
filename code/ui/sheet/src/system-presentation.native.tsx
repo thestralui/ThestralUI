@@ -96,6 +96,8 @@ function MountedPresentation({
   anchorRef,
   anchorID,
   placement,
+  modal,
+  disableRemoveScroll,
   anchorRect,
   snapPoints,
   fitHeight,
@@ -104,7 +106,11 @@ function MountedPresentation({
   disableDrag = false,
   children,
   ref,
-}: SystemPresentationProps & { placement?: string }) {
+}: SystemPresentationProps & {
+  placement?: string
+  modal?: boolean
+  disableRemoveScroll?: boolean
+}) {
   const capabilities = getNativeCapabilities()
   const entry = useContext(SheetNativeSystemContext)
   const android = capabilities.platform === 'android'
@@ -286,6 +292,9 @@ function MountedPresentation({
           appearance={kind === 'dialog' ? scheme : (appearance ?? undefined)}
           fitWidth={(fitPopoverWidth && intrinsicWidth) || measuredWidth}
           showsGrabber={showsGrabber}
+          allowBackgroundInteraction={
+            kind === 'sheet' && (!modal || !!disableRemoveScroll)
+          }
           dismissOnOverlayPress={dismissOnOverlayPress}
           open={open && !waitingForBody && (!needsAnchor || anchorTag !== undefined)}
           revision={revision}

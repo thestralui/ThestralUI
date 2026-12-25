@@ -71,6 +71,8 @@ export function MaterialSheet({
   onPositionChange,
   onDismiss,
   moveOnKeyboardChange,
+  modal,
+  disableRemoveScroll,
   disableDrag,
   dismissOnOverlayPress,
   dismissOnSnapToBottom,
@@ -82,6 +84,7 @@ export function MaterialSheet({
 }: NativeSheetRendererProps & {
   Host: React.ComponentType<FormSheetProps & { skipNextAnimation?: boolean }>
 }) {
+  const allowBackgroundInteraction = !modal || !!disableRemoveScroll
   const portalId = useId()
   const entry = useContext(SheetNativeSystemContext)
   const { height, width, scale } = useWindowDimensions()
@@ -323,7 +326,7 @@ export function MaterialSheet({
       <SheetFrame
         ref={frameRef}
         collapsable={false}
-        accessibilityViewIsModal
+        accessibilityViewIsModal={!allowBackgroundInteraction}
         style={
           fit
             ? {
@@ -346,10 +349,13 @@ export function MaterialSheet({
         }
       >
         <BackdropAnchor
+          allowBackgroundInteraction={allowBackgroundInteraction}
           fitToContents={fit}
           disableDrag={!!disableDrag}
           cancelable={dismissOnOverlayPress !== false || dismissOnSnapToBottom !== false}
-          dismissOnTouchOutside={dismissOnOverlayPress !== false}
+          dismissOnTouchOutside={
+            !allowBackgroundInteraction && dismissOnOverlayPress !== false
+          }
           hideable={dismissOnSnapToBottom !== false}
           // Give Material the intended initial state before it measures its
           // first frame. Starting at peek can settle toward an obsolete top.

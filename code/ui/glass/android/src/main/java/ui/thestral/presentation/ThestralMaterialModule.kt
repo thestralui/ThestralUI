@@ -355,6 +355,9 @@ class ThestralMaterialModule : Module() {
       Events("onPeekInset", "onKeyboardViewport")
       Prop("paneTitle") { view: MaterialSheetBackdropAnchor, title: String? -> view.paneTitle = title }
       Prop("cancelable") { view: MaterialSheetBackdropAnchor, value: Boolean -> view.cancelable = value }
+      Prop("allowBackgroundInteraction") { view: MaterialSheetBackdropAnchor, allowed: Boolean ->
+        view.allowBackgroundInteraction = allowed
+      }
       Prop("dismissOnTouchOutside") { view: MaterialSheetBackdropAnchor, value: Boolean -> view.dismissOnTouchOutside = value }
       Prop("disableDrag") { view: MaterialSheetBackdropAnchor, value: Boolean -> view.disableDrag = value }
       Prop("hideable") { view: MaterialSheetBackdropAnchor, value: Boolean -> view.hideable = value }

@@ -22,6 +22,7 @@ public final class ThestralPresentationModule: Module {
         view.points = PresentationDetents(points ?? [])
       }
       Prop("position") { (view, value: Int) in view.position = value }
+      Prop("allowBackgroundInteraction") { (view, allowed: Bool?) in view.allowBackgroundInteraction = allowed ?? false }
       Prop("dismissOnOverlayPress") { (view, allowed: Bool?) in view.dismissOnOverlayPress = allowed ?? true }
       Prop("dismissible") { (view, value: Bool) in view.dismissible = value }
       Prop("disableDrag") { (view, value: Bool) in view.locked = value }
@@ -322,6 +323,7 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
   var locked = false
   var dismissible = true
   var dismissOnOverlayPress = true
+  var allowBackgroundInteraction = false
   var placement: String?
   var anchorID: String?
   var anchorTag: Int?
@@ -480,6 +482,13 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
       }
     } else if !isPopover && sheet.selectedDetentIdentifier != detents.identifier(target) {
       sheet.animateChanges { sheet.selectedDetentIdentifier = detents.identifier(target) }
+    }
+    // UIKit uses the highest permitted identifier for both dimming and
+    // hit testing. A locked sheet installs only its selected stop.
+    let interactiveBackground = allowBackgroundInteraction && !isPopover && !prefersFormSheet
+    let undimmed = interactiveBackground ? sheet.detents.last?.identifier : nil
+    if sheet.largestUndimmedDetentIdentifier != undimmed {
+      sheet.largestUndimmedDetentIdentifier = undimmed
     }
     sheet.prefersGrabberVisible = !locked && (showsGrabber ?? (detents.points.count > 1))
     if appliedHeight != fitHeight {

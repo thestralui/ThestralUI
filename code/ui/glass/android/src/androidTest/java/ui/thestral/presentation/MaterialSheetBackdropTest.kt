@@ -12,9 +12,11 @@ import android.view.ContextThemeWrapper
 import android.view.InputDevice
 import android.view.View
 import android.view.WindowInsetsController
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.TextView
+import android.widget.ScrollView
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -290,6 +292,65 @@ class MaterialSheetBackdropTest {
       val direct = solid().apply { forceHasOverlappingRendering(false) }
       attach(direct).restore()
       assertFalse(direct.getHasOverlappingRendering())
+    }
+  }
+
+  @Test fun interactiveSheetPassesASwipeToThePageAndRestoresItsModalScrim() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      lateinit var page: ScrollView
+      lateinit var dialog: BottomSheetDialog
+      lateinit var scrim: FrameLayout
+      val dim = WindowManager.LayoutParams.FLAG_DIM_BEHIND
+      scenario.onActivity { activity ->
+        page = ScrollView(activity).apply {
+          addView(View(activity), FrameLayout.LayoutParams.MATCH_PARENT, resources.displayMetrics.heightPixels * 3)
+        }
+        activity.setContentView(page)
+        val context = ContextThemeWrapper(activity, R.style.Theme_Material3_DayNight_NoActionBar)
+        dialog = BottomSheetDialog(context)
+        dialog.setContentView(TextView(context).apply { text = "Quick settings" })
+        dialog.show()
+        val panel = requireNotNull(dialog.findViewById<View>(R.id.design_bottom_sheet))
+        val parent = panel.parent as CoordinatorLayout
+        scrim = FrameLayout(activity).apply {
+          setBackgroundColor(Color.BLACK)
+          alpha = 0.3f
+          setOnClickListener { dialog.dismiss() }
+        }
+        val fill = CoordinatorLayout.LayoutParams.MATCH_PARENT
+        parent.addView(scrim, parent.indexOfChild(panel), CoordinatorLayout.LayoutParams(fill, fill))
+        requireNotNull(dialog.window).clearFlags(dim)
+      }
+      try {
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        scenario.onActivity { activity ->
+          val window = requireNotNull(dialog.window)
+          val bounds = requireNotNull(MaterialSheetBackdropBounds.find(window.decorView))
+          bounds.configure(true, false, false, true, activity.window.decorView)
+          bounds.update()
+          assertEquals(0, window.attributes.flags and dim)
+          assertEquals(Color.TRANSPARENT, (scrim.background as ColorDrawable).color)
+          val now = android.os.SystemClock.uptimeMillis()
+          fun touch(action: Int, step: Int, y: Float) {
+            val event = MotionEvent.obtain(now, now + step * 30L, action, scrim.width / 2f, scrim.height * y, 0)
+            try { assertTrue(scrim.dispatchTouchEvent(event)) } finally { event.recycle() }
+          }
+          touch(MotionEvent.ACTION_DOWN, 0, 0.75f)
+          touch(MotionEvent.ACTION_MOVE, 1, 0.60f)
+          touch(MotionEvent.ACTION_MOVE, 2, 0.45f)
+          touch(MotionEvent.ACTION_UP, 3, 0.35f)
+          assertTrue("The original page received a full scroll gesture", page.scrollY > 0)
+          assertTrue(dialog.isShowing)
+          bounds.configure(true, true, false, true)
+          bounds.update()
+          assertTrue("Modal dimming was restored", window.attributes.flags and dim != 0)
+          assertTrue(scrim.performClick())
+          assertFalse(dialog.isShowing)
+          bounds.restore()
+        }
+      } finally {
+        scenario.onActivity { dialog.dismiss() }
+      }
     }
   }
 

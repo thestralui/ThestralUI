@@ -15,6 +15,7 @@ import android.view.ViewTreeObserver
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inspector.WindowInspector
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -187,6 +188,62 @@ internal class MaterialPeekInsetEvents(private val confirmZero: Boolean = false)
   }
 }
 
+// A Screens dialog covers the entire window, even above a short detent.
+// FLAG_NOT_TOUCH_MODAL cannot pass a gesture inside that full-screen decor.
+// Forward the whole pointer stream to the preceding window in the same app.
+private class SheetBackgroundTouches(val activity: View) : View.OnTouchListener {
+  private var receiver: View? = null
+  private var last: MotionEvent? = null
+  private val source = IntArray(2)
+  private val target = IntArray(2)
+
+  private fun precedingWindow(scrim: View): View {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return activity
+    val token = (activity.layoutParams as? WindowManager.LayoutParams)?.token ?: return activity
+    val windows = WindowInspector.getGlobalWindowViews()
+    val index = windows.indexOf(scrim.rootView)
+    if (index <= 0) return activity
+    return windows.subList(0, index).lastOrNull {
+      it.isShown && it.isAttachedToWindow && (it.layoutParams as? WindowManager.LayoutParams)?.token == token
+    } ?: activity
+  }
+
+  override fun onTouch(view: View, event: MotionEvent): Boolean {
+    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+      cancel()
+      receiver = precedingWindow(view)
+    }
+    val window = receiver ?: return true
+    view.getLocationOnScreen(source)
+    window.getLocationOnScreen(target)
+    val copy = MotionEvent.obtain(event)
+    try {
+      copy.offsetLocation((source[0] - target[0]).toFloat(), (source[1] - target[1]).toFloat())
+      last?.recycle()
+      val ended = event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL
+      last = if (ended) null else MotionEvent.obtainNoHistory(copy)
+      if (ended) receiver = null
+      window.dispatchTouchEvent(copy)
+    } finally {
+      copy.recycle()
+    }
+    return true
+  }
+
+  fun cancel() {
+    val window = receiver
+    receiver = null
+    val event = last ?: return
+    last = null
+    try {
+      event.action = MotionEvent.ACTION_CANCEL
+      window?.dispatchTouchEvent(event)
+    } finally {
+      event.recycle()
+    }
+  }
+}
+
 /** Preserve the single native scrim across all exposed edges. The reader needs
  * a single unobstructed focus rectangle, including on a centered tablet sheet. */
 internal class MaterialSheetBackdropBounds(
@@ -278,6 +335,7 @@ internal class MaterialSheetBackdropBounds(
   private val scrimImportance = scrim.importantForAccessibility
   private val dialog = sheet.rootView.findViewTreeLifecycleOwner() as? BottomSheetDialog
   private var dismissal: List<Boolean>? = null
+  private var touches: SheetBackgroundTouches? = null
 
   // Screens clears FLAG_DIM_BEHIND and animates an ordinary black view
   // between 0 and .30. Keep its gestures and interpolation, but let the
@@ -287,6 +345,12 @@ internal class MaterialSheetBackdropBounds(
   private val dimAmount = dimWindow?.attributes?.dimAmount
   private val originalScrim = (scrim.background as? ColorDrawable)?.color
   private fun updateDimming() {
+    if (touches != null) {
+      val window = dialog?.window
+      if (window != null && window.attributes.flags and dimFlag != 0) window.clearFlags(dimFlag)
+      if ((scrim.background as? ColorDrawable)?.color != Color.TRANSPARENT) scrim.setBackgroundColor(Color.TRANSPARENT)
+      return
+    }
     val window = dimWindow ?: return
     val fraction = (scrim.alpha / SCREENS_MAX_DIM).coerceIn(0f, 1f)
     val amount = requireNotNull(dimAmount) * fraction
@@ -295,16 +359,24 @@ internal class MaterialSheetBackdropBounds(
     if ((scrim.background as? ColorDrawable)?.color != Color.TRANSPARENT) scrim.setBackgroundColor(Color.TRANSPARENT)
   }
 
-  fun configure(cancelable: Boolean, outsideTap: Boolean, disableDrag: Boolean, hideable: Boolean) {
+  fun configure(
+    cancelable: Boolean, outsideTap: Boolean, disableDrag: Boolean, hideable: Boolean,
+    background: View? = null
+  ) {
     if (parent.getTag(thestral_sheet_backdrop) !== this) return
     val next = listOf(cancelable, outsideTap, disableDrag, hideable)
     val behavior = (sheet.layoutParams as? CoordinatorLayout.LayoutParams)?.behavior as? BottomSheetBehavior<*>
-    if (next != dismissal) {
+    if (next != dismissal || touches?.activity !== background) {
       dismissal = next
+      if (touches?.activity !== background) {
+        touches?.cancel()
+        touches = background?.let(::SheetBackgroundTouches)
+        if (background == null && dimWindow == null) originalScrim?.let(scrim::setBackgroundColor)
+      }
       dialog?.setCancelable(cancelable)
       // Screens draws its own dimming layer above Material's touch_outside.
       // Let it handle native taps unless the owner has disabled that action.
-      scrim.setOnTouchListener(if (outsideTap) null else View.OnTouchListener { _, _ -> true })
+      scrim.setOnTouchListener(touches ?: if (outsideTap) null else View.OnTouchListener { _, _ -> true })
     }
     if (behavior != null) {
       if (behavior.isDraggable == disableDrag) behavior.isDraggable = !disableDrag
@@ -382,6 +454,9 @@ internal class MaterialSheetBackdropBounds(
       it.setDimAmount(requireNotNull(dimAmount))
       originalScrim?.let(scrim::setBackgroundColor)
     }
+    if (touches != null && dimWindow == null) originalScrim?.let(scrim::setBackgroundColor)
+    touches?.cancel()
+    touches = null
     scrim.setOnTouchListener(null)
     scrim.importantForAccessibility = scrimImportance
     outside.isClickable = outsideClickable
@@ -479,6 +554,11 @@ class MaterialSheetBackdropAnchor(context: Context, appContext: AppContext) : Ex
       pane?.update(value)
     }
   internal var cancelable = true
+  internal var allowBackgroundInteraction = false
+    set(value) {
+      field = value
+      if (isAttachedToWindow) rootView.postInvalidateOnAnimation()
+    }
   internal var dismissOnTouchOutside = true
   internal var disableDrag = false
   internal var hideable = true
@@ -535,7 +615,8 @@ class MaterialSheetBackdropAnchor(context: Context, appContext: AppContext) : Ex
     if (current != null && insets != null &&
       current.fitPanel(insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom, fitToContents)) return false
     val entrySettled = current?.checkEntry(didAppear, animatorsEnabled, fitToContents) ?: didAppear
-    current?.configure(cancelable, dismissOnTouchOutside, disableDrag, hideable)
+    current?.configure(cancelable, dismissOnTouchOutside, disableDrag, hideable,
+      if (allowBackgroundInteraction) appContext.currentActivity?.window?.decorView else null)
     current?.update()
     val first = opening
     val waitingForLayout = if (first != null && insets != null) {
