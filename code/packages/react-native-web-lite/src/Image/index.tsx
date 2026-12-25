@@ -30,6 +30,11 @@ const IDLE = 'IDLE'
 type ImageState = typeof IDLE | typeof LOADING | typeof LOADED | typeof ERRORED
 type RequestEvent = 'start' | 'load' | 'error'
 
+// The web implementation calls onLoadStart and onLoadEnd without an event.
+function notifyLoad(callback?: (event?: undefined) => void) {
+  if (callback) callback()
+}
+
 function imageState(_state: ImageState, event: RequestEvent): ImageState {
   switch (event) {
     case 'start':
@@ -261,9 +266,7 @@ const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
 
     if (uri != null) {
       dispatch('start')
-      if (onLoadStart) {
-        onLoadStart(undefined)
-      }
+      notifyLoad(onLoadStart)
 
       requestRef.current = ImageLoader.load(
         uri,
@@ -272,9 +275,7 @@ const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
           if (onLoad) {
             onLoad(e)
           }
-          if (onLoadEnd) {
-            onLoadEnd(undefined)
-          }
+          notifyLoad(onLoadEnd)
         },
         function error() {
           dispatch('error')
@@ -285,9 +286,7 @@ const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
               },
             })
           }
-          if (onLoadEnd) {
-            onLoadEnd(undefined)
-          }
+          notifyLoad(onLoadEnd)
         }
       )
     }
