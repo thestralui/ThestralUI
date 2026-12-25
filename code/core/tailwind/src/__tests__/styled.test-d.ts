@@ -1,13 +1,15 @@
 import { describe, expectTypeOf, test } from 'vitest'
 
 import { Text, View, styled } from '../index'
-import type {
-  TailwindTextProps,
-  TailwindViewProps,
-  TailwindVariantDefinitions,
-} from '../types'
+import type { TailwindTextProps, TailwindViewProps } from '../types'
 
 type HasKey<T, K> = K extends keyof T ? true : false
+
+// Infer T from the surrounding call, independently of the valid sample.
+function checkInferred<T>(sample: NoInfer<T>, check: (value: T) => void): T {
+  check(sample)
+  return sample
+}
 
 describe('the tailwind style surface is className only', () => {
   test('className is the styling prop', () => {
@@ -69,9 +71,16 @@ describe('class-first styled()', () => {
   })
 
   test('variant values must be class strings', () => {
-    expectTypeOf<{
-      tone: { warn: { backgroundColor: 'red' } }
-    }>().not.toExtend<TailwindVariantDefinitions>()
+    styled(View, 'p-4', {
+      variants: {
+        tone: {
+          warn: checkInferred('bg-red-500', (style) => {
+            expectTypeOf<'bg-red-500'>().toExtend<typeof style>()
+            expectTypeOf<{ backgroundColor: 'red' }>().not.toExtend<typeof style>()
+          }),
+        },
+      },
+    })
   })
 
   test('a child styled component inherits its parent variants', () => {

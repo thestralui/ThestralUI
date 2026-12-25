@@ -4,7 +4,6 @@ import {
   createThemes,
   type ThemeDefinitionContext,
   type ThemeNames,
-  type ThemeInputValue,
 } from '../src/createThemes'
 
 const tokens = {
@@ -16,44 +15,26 @@ const tokens = {
 } as const
 
 type LevelParent = Record<string, unknown> & { level?: number }
-type LevelChildren<Depth extends number> = Depth extends 4
-  ? {
-      level2: LevelDefinition<3>
-      level3: LevelDefinition<3>
-      level4: LevelDefinition<3>
-    }
-  : Depth extends 3
-    ? {
-        level2: LevelDefinition<2>
-        level3: LevelDefinition<2>
-        level4: LevelDefinition<2>
-      }
-    : Depth extends 2
-      ? {
-          level2: LevelDefinition<1>
-          level3: LevelDefinition<1>
-          level4: LevelDefinition<1>
-        }
-      : Depth extends 1
-        ? {
-            level2: LevelDefinition<0>
-            level3: LevelDefinition<0>
-            level4: LevelDefinition<0>
-          }
-        : {}
-
-type LevelDefinition<Depth extends number> = (
-  context: ThemeDefinitionContext<LevelParent>
-) => { level: number; children: LevelChildren<Depth> } | null
-
-const levels = (): LevelChildren<4> => {
-  const raise = (by: number): LevelDefinition<3> =>
-    (({ parent }) => ({
+function layers<Children extends object>(children: Children) {
+  const raise =
+    (by: number) =>
+    ({
+      parent,
+    }: ThemeDefinitionContext<LevelParent>): {
+      level: number
+      children: Children
+    } | null => ({
       level: Math.min((parent.level ?? 1) + by, 4),
-      children: levels() as LevelChildren<3>,
-    })) as LevelDefinition<3>
-
+      children,
+    })
   return { level2: raise(1), level3: raise(2), level4: raise(3) }
+}
+const levels = layers(layers(layers(layers({}))))
+
+// Infer T from the surrounding call, independently of the valid sample.
+function checkInferred<T>(sample: NoInfer<T>, check: (value: T) => void): T {
+  check(sample)
+  return sample
 }
 
 describe('createThemes types', () => {
@@ -62,8 +43,8 @@ describe('createThemes types', () => {
       light: { scheme: 'light', palette: 'gray' },
       dark: { scheme: 'dark', palette: 'gray' },
       children: {
-        ...levels(),
-        red: { palette: 'red', children: levels() },
+        ...levels,
+        red: { palette: 'red', children: levels },
       },
     } as const
 
@@ -75,7 +56,7 @@ describe('createThemes types', () => {
     const themes = createThemes(tokens, tree, {
       getTheme: ({ recipe }) => ({
         background: recipe.scheme === 'light' ? 'white' : 'black',
-        color: recipe.palette === 'red' ? 'red' : 'black',
+        color: recipe.palette === 'gray' ? 'black' : 'red',
       }),
     })
 
@@ -100,13 +81,17 @@ describe('createThemes types', () => {
     expectTypeOf<Tree<MissingToken>>().not.toExtend<AcceptedTree<MissingToken>>()
     expectTypeOf<Tree<UnknownKey>>().not.toExtend<AcceptedTree<UnknownKey>>()
 
-    type Recipe = Parameters<
-      typeof createThemes<
-        typeof tokens,
-        { light: {}; dark: {} },
-        Record<string, ThemeInputValue<typeof tokens>>
-      >
-    >[2]['getTheme']
-    expectTypeOf<() => { background: 'missing' }>().not.toExtend<Recipe>()
+    createThemes(
+      tokens,
+      { light: {}, dark: {} },
+      {
+        getTheme: () => ({
+          background: checkInferred('white', (color) => {
+            expectTypeOf<'white'>().toExtend<typeof color>()
+            expectTypeOf<'missing'>().not.toExtend<typeof color>()
+          }),
+        }),
+      }
+    )
   })
 })
