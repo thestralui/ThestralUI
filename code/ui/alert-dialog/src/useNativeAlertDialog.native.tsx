@@ -72,7 +72,14 @@ export const useNativeAlertDialog = (
       })
     }
     collect(attrs.children)
-    const explicit = attrs['aria-label'] || attrs.accessibilityLabel
+    const childLabel = React.isValidElement<typeof attrs>(attrs.children)
+      ? attrs.children.props
+      : undefined
+    const explicit =
+      attrs['aria-label'] ||
+      attrs.accessibilityLabel ||
+      childLabel?.['aria-label'] ||
+      childLabel?.accessibilityLabel
     if (needsRender && !explicit) opaque = true
     return (needsRender ? explicit : text || explicit) || ''
   }

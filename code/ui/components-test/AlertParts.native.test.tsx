@@ -1,0 +1,92 @@
+import { AlertDialog as AlertUI } from '@thestralui/alert-dialog'
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider, View, Text } from '@thestralui/core'
+import { PortalProvider } from '@thestralui/portal'
+import { Alert } from 'react-native'
+import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+import { afterEach, expect, test, vi } from 'vitest'
+import { createRef, type ReactNode } from 'react'
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  AccessibilityInfo: { sendAccessibilityEvent: vi.fn() },
+  Alert: { alert: vi.fn() },
+}))
+const config = createThestralUI(getDefaultThestralUIConfig('native'))
+let tree: ReactTestRenderer
+const calls = () => vi.mocked(Alert.alert).mock.calls
+async function mount(parts: ReactNode, options: Record<string, unknown> = {}) {
+  await act(async () => {
+    tree = create(
+      <ThestralUIProvider config={config}>
+        <PortalProvider>
+          <AlertUI native defaultOpen {...options}>
+            {parts}
+          </AlertUI>
+        </PortalProvider>
+      </ThestralUIProvider>,
+      {
+        createNodeMock: (n) => ({
+          id: (n.props as { testID?: string }).testID,
+          focus: vi.fn(),
+        }),
+      }
+    )
+  })
+}
+function host(id: string) {
+  return tree.root.find((n) => typeof n.type === 'string' && n.props.testID === id)
+}
+afterEach(async () => {
+  await act(async () => tree?.unmount())
+  vi.clearAllMocks()
+})
+test('a native slotted opener receives its ref without dropping the actual view', async () => {
+  const ref = createRef<React.ComponentRef<typeof View>>()
+  await mount(
+    <>
+      <AlertUI.Trigger ref={ref} asChild>
+        <View testID="caller" />
+      </AlertUI.Trigger>
+      <AlertUI.Title>Delete?</AlertUI.Title>
+    </>,
+    { defaultOpen: false }
+  )
+  expect(ref.current).toMatchObject({ id: 'caller' })
+})
+test('slotted icon actions use the inner accessible label', async () => {
+  await mount(
+    <>
+      <AlertUI.Title>Delete?</AlertUI.Title>
+      <AlertUI.Action asChild>
+        <View aria-label="Confirm deletion" />
+      </AlertUI.Action>
+    </>
+  )
+  expect(calls()[0][2]![0].text).toBe('Confirm deletion')
+})
+test('drawn alert controls expose button roles without custom children', async () => {
+  await mount(
+    <>
+      <AlertUI.Trigger testID="open">
+        <Text>Open</Text>
+      </AlertUI.Trigger>
+      <AlertUI.Portal>
+        <AlertUI.Content>
+          <AlertUI.Title>Delete?</AlertUI.Title>
+          <AlertUI.Action testID="save">
+            <Text>Save</Text>
+          </AlertUI.Action>
+          <AlertUI.Destructive testID="remove">
+            <Text>Delete</Text>
+          </AlertUI.Destructive>
+          <AlertUI.Cancel testID="cancel">
+            <Text>Cancel</Text>
+          </AlertUI.Cancel>
+        </AlertUI.Content>
+      </AlertUI.Portal>
+    </>,
+    { native: false }
+  )
+  for (const id of ['open', 'save', 'remove', 'cancel'])
+    expect(host(id).props.role ?? host(id).props.accessibilityRole).toBe('button')
+})

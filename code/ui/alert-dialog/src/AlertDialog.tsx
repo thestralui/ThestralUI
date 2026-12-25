@@ -78,6 +78,7 @@ const AlertDialogTrigger = createStyledHOC(
       return (
         <NativeAlertDialogTriggerFrame
           {...rest}
+          ref={forwardedRef}
           onPress={composeEventHandlers(onPress, __onPress)}
         />
       )
