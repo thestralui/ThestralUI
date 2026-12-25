@@ -2,12 +2,16 @@ import {
   createRefComponent,
   createChangeEventDetails,
   useEvent,
+  useMessages,
   getNativeCapabilities,
 } from '@thestralui/core'
+import { nativeControlView } from '@thestralui/native'
 import React from 'react'
 import * as ReactNative from 'react-native'
 
 import type { DismissableBranchProps, DismissableProps } from './DismissableProps'
+
+const LayerScope = nativeControlView('CommandScope')
 
 // DOM layer inspection and custom event dispatch have no native equivalents.
 export function dispatchDiscreteCustomEvent<E extends CustomEvent>(
@@ -36,6 +40,7 @@ export function useDismissableLayersAbove(
 }
 
 export const Dismissable = createRefComponent((props: DismissableProps, _ref) => {
+  const messages = useMessages()
   const escape = useEvent(() => {
     const details = createChangeEventDetails<'escape-key', React.KeyboardEvent>(
       'escape-key'
@@ -63,16 +68,23 @@ export const Dismissable = createRefComponent((props: DismissableProps, _ref) =>
     return () => subscription.remove()
   }, [active, escape])
   const child = props.children
-  if (
-    !active ||
-    !React.isValidElement<{ onAccessibilityEscape?: () => void }>(child) ||
-    child.type === React.Fragment
-  ) {
-    return child
-  }
-  return React.cloneElement(child, {
-    onAccessibilityEscape: child.props.onAccessibilityEscape ?? escape,
-  })
+  const content =
+    active &&
+    React.isValidElement<{ onAccessibilityEscape?: () => void }>(child) &&
+    child.type !== React.Fragment
+      ? React.cloneElement(child, {
+          onAccessibilityEscape: child.props.onAccessibilityEscape ?? escape,
+        })
+      : child
+  return (
+    <LayerScope
+      layer="inline"
+      title={messages['dialog.close']}
+      onEscape={active ? escape : undefined}
+    >
+      {content}
+    </LayerScope>
+  )
 })
 
 export const DismissableBranch = createRefComponent(

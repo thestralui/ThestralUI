@@ -5,6 +5,9 @@ final class SystemInputView: ExpoView {
   let input = SystemInputContent()
   let onInputChange = EventDispatcher()
   let onInputSize = EventDispatcher()
+  let onInputFocus = EventDispatcher()
+  let onInputBlur = EventDispatcher()
+  let onInputSelection = EventDispatcher()
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
@@ -13,6 +16,13 @@ final class SystemInputView: ExpoView {
     input.changed = { [weak self] value in
       guard let self else { return }
       self.onInputChange(self.input.changeEvent(value))
+    }
+    input.focusChanged = { [weak self] binding, focused in
+      if focused { self?.onInputFocus(["stepContext": binding]) }
+      else { self?.onInputBlur(["stepContext": binding]) }
+    }
+    input.selectionChanged = { [weak self] binding, start, end in
+      self?.onInputSelection(["stepContext": binding, "selection": ["start": start, "end": end]])
     }
     input.measured = { [weak self] size in self?.onInputSize(["width": size.width, "height": size.height]) }
     addSubview(input)

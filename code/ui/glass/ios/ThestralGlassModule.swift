@@ -108,8 +108,17 @@ public final class ThestralGlassModule: Module {
     }
 
     View(SystemInputView.self) {
-      Events("onInputChange", "onInputSize")
+      Events("onInputChange", "onInputSize", "onInputFocus", "onInputBlur", "onInputSelection")
       Prop("configuration") { (view, config: [String: Any]) in view.input.apply(config) }
+      AsyncFunction("focus") { (view: SystemInputView, binding: String) in
+        MainActor.assumeIsolated { view.input.focusEditor(binding) }
+      }
+      AsyncFunction("blur") { (view: SystemInputView, binding: String) in
+        MainActor.assumeIsolated { view.input.blurEditor(binding) }
+      }
+      AsyncFunction("setSelection") { (view: SystemInputView, binding: String, start: Int, end: Int) in
+        MainActor.assumeIsolated { view.input.selectEditor(binding, start: start, end: end) }
+      }
     }
 
     View(GaugeTrackView.self) {
@@ -237,6 +246,7 @@ final class GlassButtonView: ExpoView {
   let onMenuDeferred = EventDispatcher()
   let menu = NativeMenu()
   var menuChanged = false
+  private var reconcileMenu: () -> Void = {}
   var menuTrigger: String?
   var menuSelection: String? {
     didSet { if menuSelection != oldValue { menuChanged = true } }
@@ -279,7 +289,6 @@ final class GlassButtonView: ExpoView {
     isAccessibilityElement = false
     button.addTarget(self, action: #selector(activate), for: .primaryActionTriggered)
     button.addTarget(self, action: #selector(displayMenu), for: .menuActionTriggered)
-    button.menuDidClose = { [weak self] in self?.onMenuDismiss() }
     addSubview(button)
     if #available(iOS 17.0, *) {
       registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) {
@@ -293,6 +302,11 @@ final class GlassButtonView: ExpoView {
   }
 
   @objc private func displayMenu() {
+    button.menuDidClose = { [weak self, reconcileMenu] animator in
+      self?.onMenuDismiss()
+      if let animator { animator.addCompletion(reconcileMenu) }
+      else { reconcileMenu() }
+    }
     if let id = menu.items.first?["id"] as? String { onMenuDisplay(["id": id]) }
   }
 
@@ -338,14 +352,15 @@ final class GlassButtonView: ExpoView {
       button.setGlassConfiguration(config)
     }
     button.showsMenuAsPrimaryAction = !menu.items.isEmpty && menuTrigger != "longPress"
-    button.changesSelectionAsPrimaryAction = !menu.items.isEmpty && menuSelection == "single"
     if menuChanged {
       menuChanged = false
-      button.menu = menu.items.isEmpty ? nil : menu.makeMenu(
-        singleSelection: menuSelection == "single",
+      reconcileMenu = menu.install(on: button, singleSelection: menuSelection == "single",
         onAction: { [weak self] id in self?.onMenuAction(["id": id]) },
-        onDeferred: { [weak self] id, request in self?.onMenuDeferred(["id": id, "request": request]) }
-      )
+        onDeferred: { [weak self] id, request in self?.onMenuDeferred(["id": id, "request": request]) },
+        reconcile: { [weak self] in
+          self?.menuChanged = true
+          self?.applyConfiguration()
+        })
     }
     button.titleLabel?.numberOfLines = 0
     if measureInitialSize, title?.isEmpty == false, window != nil {

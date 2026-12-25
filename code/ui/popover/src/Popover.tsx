@@ -681,6 +681,7 @@ export const PopoverContent = createStyledHOC(
 
     return (
       <PopoverPortal
+        disableEscape={contentImplProps.alwaysDisable?.dismiss}
         passThrough={context.breakpointActive}
         context={context}
         open={open}
@@ -818,7 +819,9 @@ function PopoverPortal({
   passThrough,
   children,
   onPress,
+  disableEscape,
 }: Pick<PopoverContentProps, 'zIndex' | 'passThrough' | 'children' | 'onPress'> & {
+  disableEscape?: boolean
   context: PopoverContextValue
   open: boolean
   // true while open or still animating out - hides the portal host when false
@@ -850,7 +853,8 @@ function PopoverPortal({
         accessibilityViewIsModal: open && !passThrough,
         accessibilityElementsHidden: !open,
         onRequestClose: () => {
-          if (!context.disableDismissable) context.onOpenChange(false, 'press')
+          if (context.disableDismissable || disableEscape) return
+          context.onOpenChange(false, 'press')
         },
       })}
     >
@@ -1023,26 +1027,46 @@ const PopoverContentImpl = createRefComponent<
           </RemoveScroll>
         )
       }
-
-      if (!alwaysDisable || !alwaysDisable.dismiss) {
-        contents = (
-          <Dismissable
-            branches={context.branches}
-            forceUnmount={disableDismissable || (forceUnmount ?? !open)}
-            onEscapeKeyDown={onEscapeKeyDown}
-            onPointerDownOutside={onPointerDownOutside}
-            onFocusOutside={onFocusOutside}
-            onInteractOutside={onInteractOutside}
-            onDismiss={handleDismiss}
-          >
-            {contents}
-          </Dismissable>
-        )
-      }
     }
   }
 
   const directSlot = contentProps.asChild && !context.breakpointActive
+  const dismissSlot = !isWeb && directSlot
+  const wrapDismissable = (child: React.ReactElement) =>
+    context.breakpointActive || alwaysDisable?.dismiss ? (
+      child
+    ) : (
+      <Dismissable
+        branches={context.branches}
+        forceUnmount={disableDismissable || (forceUnmount ?? !open)}
+        onEscapeKeyDown={onEscapeKeyDown}
+        onPointerDownOutside={onPointerDownOutside}
+        onFocusOutside={onFocusOutside}
+        onInteractOutside={onInteractOutside}
+        onDismiss={handleDismiss}
+      >
+        {child}
+      </Dismissable>
+    )
+  // A slotted panel needs its own child as the host. Keep the native
+  // Escape scope outside that panel so the child still receives its ref.
+  const panel = (
+    <PopperContent
+      scope={scope}
+      key={context.contentId}
+      data-state={getState(open)}
+      id={context.contentId}
+      ref={isWeb ? forwardedRef : nativeRef}
+      passThrough={context.breakpointActive}
+      {...contentProps}
+    >
+      {directSlot ? (
+        children
+      ) : (
+        <PortalAdaptSafe context={context}>{wrapDismissable(contents)}</PortalAdaptSafe>
+      )}
+    </PopperContent>
+  )
   return (
     <Animate
       type="presence"
@@ -1052,21 +1076,7 @@ const PopoverContentImpl = createRefComponent<
       lazyMount={lazyMount}
       passThrough={context.breakpointActive}
     >
-      <PopperContent
-        scope={scope}
-        key={context.contentId}
-        data-state={getState(open)}
-        id={context.contentId}
-        ref={isWeb ? forwardedRef : nativeRef}
-        passThrough={context.breakpointActive}
-        {...contentProps}
-      >
-        {directSlot ? (
-          children
-        ) : (
-          <PortalAdaptSafe context={context}>{contents}</PortalAdaptSafe>
-        )}
-      </PopperContent>
+      {dismissSlot ? wrapDismissable(panel) : panel}
     </Animate>
   )
 })

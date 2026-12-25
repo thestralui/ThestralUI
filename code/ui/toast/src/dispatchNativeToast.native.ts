@@ -6,10 +6,11 @@ import {
   validateNativeControls,
 } from '@thestralui/constants'
 import { controlText, getBurnt } from '@thestralui/native'
-import { Alert } from 'react-native'
 import { ToastState, type ToastT } from './ToastState'
 import type { NativeToastQueue } from './dispatchNativeToast'
 import { createNativeToast } from './createNativeToast'
+
+let nextToast = 0
 
 type ActiveToast = {
   toast: ToastT
@@ -118,18 +119,42 @@ export function createNativeToastQueue(): NativeToastQueue {
         for (const previous of active.keys()) dismiss(previous)
         active.set(id, current)
         if (action || cancel) {
-          Alert.alert(message, description, [
-            ...(cancel || options.closeLabel
-              ? [
-                  {
-                    text: cancel?.label ?? options.closeLabel,
-                    style: 'cancel' as const,
-                    onPress: () => complete(cancel),
-                  },
-                ]
-              : []),
-            ...(action ? [{ text: action.label, onPress: () => complete(action) }] : []),
-          ])
+          const presenter = getNativeCapabilities().modules.ThestralPresentation
+          if (!presenter?.alert || !presenter.dismissAlert) {
+            active.delete(id)
+            ToastState.retire(toast)
+            nativeControlFailure(
+              'Toast',
+              'Action toasts require ThestralPresentation.alert and dismissAlert. Rebuild the app.'
+            )
+            return true
+          }
+          // The public id may be reused while UIKit is still dismissing its predecessor.
+          const token = `toast-${++nextToast}`
+          current.close = () => void presenter.dismissAlert(token)
+          const actions: { id: string; title: string; role?: string }[] = []
+          const cancelTitle = cancel?.label ?? options.closeLabel
+          if (cancelTitle != null)
+            actions.push({ id: 'cancel', title: cancelTitle, role: 'cancel' })
+          if (action) actions.push({ id: 'action', title: action.label })
+          void presenter
+            .alert({
+              id: token,
+              title: message,
+              message: description || undefined,
+              actions,
+            })
+            .then(
+              (result: { action: string | null }) =>
+                complete(
+                  result.action === 'action'
+                    ? action
+                    : result.action === 'cancel'
+                      ? cancel
+                      : undefined
+                ),
+              () => complete()
+            )
         } else {
           const present = () =>
             createNativeToast(message, {

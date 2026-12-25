@@ -203,7 +203,7 @@ class ThestralMaterialControlsModule : Module() {
       OnViewDidUpdateProps { view: MaterialSelectableTextView -> view.update() }
     }
     View(MaterialActionView::class) {
-      Events("onActivate", "onIntrinsicSize", "onMenuAction", "onMenuDisplay", "onMenuDeferred")
+      Events("onActivate", "onIntrinsicSize", "onMenuAction", "onMenuDisplay", "onMenuDismiss", "onMenuDeferred")
       Prop("configuration") { view: MaterialActionView, config: MaterialActionConfig -> view.configure(config) }
       Prop("menuItems") { view: MaterialActionView, items: String? -> view.menu.items = items }
     }

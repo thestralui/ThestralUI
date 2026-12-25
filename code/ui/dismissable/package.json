@@ -36,6 +36,7 @@
     "@thestralui/compose-refs": "workspace:*",
     "@thestralui/core": "workspace:*",
     "@thestralui/helpers": "workspace:*",
+    "@thestralui/native": "workspace:*",
     "@thestralui/use-escape-keydown": "workspace:*",
     "@thestralui/use-event": "workspace:*"
   },

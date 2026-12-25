@@ -10,7 +10,7 @@ type DeferredEvent = {
         request: string;
     };
 };
-export declare function useNativeMenu(items?: readonly MenuItem[], onCommit?: () => void): {
+export declare function useNativeMenu(items?: readonly MenuItem[], onCommit?: () => void, singleSelection?: boolean): {
     onCommit?: (() => void) | undefined;
     menuItems: string | MenuWireItem[];
     onMenuDisplay: ({ nativeEvent: { id } }: MenuEvent) => void;

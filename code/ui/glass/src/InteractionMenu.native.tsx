@@ -73,5 +73,10 @@ export function ContextMenu(props: ContextMenuProps) {
 }
 
 export function EditMenu(props: EditMenuProps) {
-  return <SystemInteraction key={props.testID} {...props} mode="edit" />
+  // A floating Copy command belongs to the passage that opened it. Retire
+  // the Android selection when a recycled row displays different text.
+  const key = isAndroid
+    ? JSON.stringify([props.testID, props.selectedText])
+    : props.testID
+  return <SystemInteraction key={key} {...props} mode="edit" />
 }

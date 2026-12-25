@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react-native'
 import { getBurnt, getGestureHandler } from '@thestralui/native'
-import { Alert } from 'react-native'
+import { getNativeCapabilities } from '@thestralui/constants'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { createNativeToastQueue } from '../toast/src/dispatchNativeToast.native'
 import { useAnimatedDragGesture } from '../toast/src/useAnimatedDragGesture.native'
@@ -8,7 +8,6 @@ import { useAnimatedDragGesture } from '../toast/src/useAnimatedDragGesture.nati
 vi.mock('react-native', async (load) => ({
   ...(await load<typeof import('react-native')>()),
   Platform: { OS: 'ios', Version: 26 },
-  Alert: { alert: vi.fn() },
 }))
 
 const original = { ...getBurnt().state }
@@ -33,25 +32,43 @@ test('a locked message overrides root drag dismissal', () => {
   queue.dispose()
 })
 
-test('preventing a native action keeps its notification available', () => {
+test('preventing a native action keeps its notification available', async () => {
   const queue = createNativeToastQueue()
   const onDismiss = vi.fn()
-  const alert = vi.mocked(Alert.alert)
-  queue.dispatch(
-    {
-      id: 'action',
-      title: 'Ready',
-      onDismiss,
-      action: { label: 'Retry', onClick: (event) => event.preventDefault() },
-    },
-    { duration: 2000 }
+  const host = getNativeCapabilities().modules.ThestralPresentation
+  const before = { alert: host.alert, dismissAlert: host.dismissAlert }
+  const alert = vi.fn(
+    (_request: { id: string; actions: { id: string }[] }) => new Promise(() => {})
   )
-  alert.mock.calls[0][2]![0].onPress?.()
-  expect(onDismiss).not.toHaveBeenCalled()
-  expect(alert).toHaveBeenCalledTimes(2)
-  queue.dismiss('action')
-  expect(onDismiss).toHaveBeenCalledOnce()
-  queue.dispose()
+  const dismissAlert = vi.fn().mockResolvedValue(undefined)
+  const first = Promise.withResolvers<{ action: string }>()
+  alert.mockReturnValueOnce(first.promise)
+  try {
+    Object.assign(host, { alert, dismissAlert })
+    queue.dispatch(
+      {
+        id: 'action',
+        title: 'Ready',
+        onDismiss,
+        action: { label: 'Retry', onClick: (event) => event.preventDefault() },
+      },
+      { duration: 2000 }
+    )
+    const request = alert.mock.calls[0][0]
+    first.resolve({ action: request.actions[0].id })
+    await first.promise
+    expect(onDismiss).not.toHaveBeenCalled()
+    expect(alert).toHaveBeenCalledTimes(2)
+    const retry = alert.mock.calls[1][0]
+    expect(retry.id).not.toBe(request.id)
+    expect(retry.actions).toEqual(request.actions)
+    queue.dismiss('action')
+    expect(dismissAlert).toHaveBeenCalledExactlyOnceWith(retry.id)
+    expect(onDismiss).toHaveBeenCalledOnce()
+  } finally {
+    queue.dispose()
+    Object.assign(host, before)
+  }
 })
 
 test('a short swipe threshold activates the gesture before ten points', () => {

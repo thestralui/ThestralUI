@@ -6,9 +6,10 @@ import {
   resolveControl,
   useThemeScheme,
   useEvent,
+  useMessages,
   View,
 } from '@thestralui/core'
-import { getPortal, NativePortal } from '@thestralui/native'
+import { getPortal, nativeControlView, NativePortal } from '@thestralui/native'
 import { useStackedZIndex, ZIndexHardcodedContext } from '@thestralui/z-index-stack'
 import { GorhomPortalItem } from './GorhomPortalItem'
 import { PortalProvider } from './GorhomPortal'
@@ -30,6 +31,7 @@ const MAX_INT32_Z_INDEX = 2147483647
 // Keep the open descendants in presentation order, local to each window.
 type CloseRequest = () => void
 const ParentRequests = createContext<Set<CloseRequest> | null>(null)
+const LayerScope = nativeControlView('CommandScope')
 
 export const Portal = (propsIn: PortalProps) => {
   const hostName = usePortalHostName()
@@ -45,26 +47,23 @@ export const Portal = (propsIn: PortalProps) => {
     accessibilityViewIsModal,
   } = propsIn
 
+  const visible = !hidden && !passThrough && propsIn.open !== false
   const markModal = useContext(ManagedHostsContext)?.markModal
-  const isolateHost =
-    teleport &&
-    accessibilityViewIsModal &&
-    !hidden &&
-    !passThrough &&
-    propsIn.open !== false
+  const isolateHost = teleport && accessibilityViewIsModal && visible
   useLayoutEffect(() => {
     if (isolateHost) return markModal?.(hostName)
   }, [markModal, hostName, isolateHost])
 
+  const messages = useMessages()
   const parent = useContext(ParentRequests)
+  const [handlers] = useState(() => new Set<CloseRequest>())
   const [requests] = useState(() => new Set<CloseRequest>())
   const dismiss = useEvent(() => {
-    const child = Array.from(requests).at(-1)
+    const child = Array.from(requests).at(-1) ?? Array.from(handlers).at(-1)
     if (child) child()
     else propsIn.onRequestClose?.()
   })
-  const active =
-    !hidden && !passThrough && propsIn.open !== false && !!propsIn.onRequestClose
+  const active = visible && !!propsIn.onRequestClose
   useLayoutEffect(() => {
     if (!parent || !active) return
     parent.add(dismiss)
@@ -73,6 +72,11 @@ export const Portal = (propsIn: PortalProps) => {
     }
   }, [active, dismiss, parent])
 
+  const content = (
+    <ZIndexHardcodedContext.Provider value={zIndex}>
+      <ParentRequests.Provider value={requests}>{children}</ParentRequests.Provider>
+    </ZIndexHardcodedContext.Provider>
+  )
   const contents = (
     <View
       pointerEvents="box-none"
@@ -86,9 +90,20 @@ export const Portal = (propsIn: PortalProps) => {
       accessibilityElementsHidden={hidden}
       importantForAccessibility={hidden ? 'no-hide-descendants' : undefined}
     >
-      <ZIndexHardcodedContext.Provider value={zIndex}>
-        <ParentRequests.Provider value={requests}>{children}</ParentRequests.Provider>
-      </ZIndexHardcodedContext.Provider>
+      {!passThrough && (accessibilityViewIsModal != null || propsIn.onRequestClose) ? (
+        <LayerScope
+          layer="portal"
+          // Frozen children stay under this inactive owner throughout exit.
+          handlers={!visible || propsIn.onRequestClose ? handlers : undefined}
+          title={messages['dialog.close']}
+          onEscape={active ? dismiss : undefined}
+          containsFocus={visible && accessibilityViewIsModal}
+        >
+          {content}
+        </LayerScope>
+      ) : (
+        content
+      )}
     </View>
   )
 

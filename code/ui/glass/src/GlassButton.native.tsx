@@ -50,13 +50,14 @@ const SystemButton = styled(
         : props.buttonVariant && props.buttonVariant !== 'glass'
           ? Action
           : NativeButton
-    const nativeMenu = useNativeMenu(menu)
+    const nativeMenu = useNativeMenu(menu, undefined, props.menuSelection === 'single')
     const controlTint = useMaterialColor(materialColor)
     const foregroundColor = useMaterialColor(labelColor)
     const systemImageColor = useMaterialColor(symbolColor)
     const scheme = useThemeScheme()
     const theme = useTheme()
     const [size, setSize] = useState<Size>()
+    const [menuOpen, setMenuOpen] = useState(false)
     const resolved = StyleSheet.flatten(style) ?? {}
     const frame = { ...nativeGlassLayout(resolved, true) }
     // The native size is a preference. Keep it inside the available column
@@ -101,10 +102,13 @@ const SystemButton = styled(
     const measureInitialSize =
       !!props.title && !size && frame.width == null && frame.height == null
     if (isAndroid) {
-      // MaterialButton has a single image slot. Chips already handle two
-      // symbols, while single-selection menus suppress the action icon.
+      // A titled single-selection menu suppresses its native image. An
+      // icon-only trigger owns that slot and needs no duplicate accessory.
       const leading = !props.filterChip && props.leadingSystemImage
-      const accessory = leading && (props.systemImage || props.menuSelection === 'single')
+      const accessory =
+        leading &&
+        (props.systemImage || (props.title && props.menuSelection === 'single'))
+      if (props.title && !props.filterChip && frame.height === 'auto') delete frame.height
       const dimensions = size ?? { width: 48, height: 48 }
       const action = (
         <Host
@@ -131,7 +135,7 @@ const SystemButton = styled(
             focusable: props.controlFocusable,
             hint: props.controlHint,
             role: props.role ?? props.accessibilityRole,
-            expanded: props.controlExpanded,
+            expanded: props.controlExpanded ?? (menu?.length ? menuOpen : undefined),
             selected: props.controlSelected,
             disabled: props.controlDisabled,
             testID: props.controlID,
@@ -139,7 +143,19 @@ const SystemButton = styled(
             single: props.menuSelection === 'single',
             longPress: props.menuTrigger === 'longPress',
           }}
-          {...(menu?.length ? nativeMenu : {})}
+          {...(menu?.length && {
+            ...nativeMenu,
+            onMenuDisplay: (event: Parameters<typeof nativeMenu.onMenuDisplay>[0]) => {
+              nativeMenu.onMenuDisplay(event)
+              setMenuOpen(true)
+              onMenuOpenChange?.(true)
+            },
+            onMenuDismiss: () => {
+              nativeMenu.onMenuDismiss()
+              setMenuOpen(false)
+              onMenuOpenChange?.(false)
+            },
+          })}
           accessibilityActions={accessibilityActions}
           onAccessibilityAction={onAccessibilityAction}
           onActivate={props.onActivate}
@@ -314,7 +330,7 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
   const label = ariaLabel ?? accessibilityLabel
   const title = buttonVariant
     ? controlText(props.children) || authoredTitle || (!systemImage ? label : undefined)
-    : (authoredTitle ?? controlText(props.children))
+    : (authoredTitle ?? (controlText(props.children) || undefined))
   if (process.env.NODE_ENV !== 'production' && buttonVariant) {
     if (buttonVariant === 'glass' && !getNativeCapabilities().liquidGlassActive)
       console.warn(
@@ -341,7 +357,10 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
     accessibilityState,
     passThrough: rest.passThrough,
   })
-  const selected = accessibilityState?.selected ?? pressed === true
+  const selected =
+    (isAndroid && props.filterChip ? rest['aria-selected'] : undefined) ??
+    accessibilityState?.selected ??
+    pressed === true
   // A selected UIKit glass button can request inverse title ink while the
   // transparent material still shows a light page. Supply a matched pair
   // when the caller has left both colors to the theme.
