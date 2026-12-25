@@ -16,7 +16,10 @@ type Registration = { id: string; node: any }
 
 function getResponderDebugValue(ref: React.RefObject<Registration | null>) {
   return {
-    isResponder: !!ref.current && ref.current.node === ResponderSystem.getResponderNode(),
+    isResponder:
+      !!ref.current &&
+      ref.current.node ===
+        ResponderSystem.getResponderNode(ref.current.node.ownerDocument),
   }
 }
 

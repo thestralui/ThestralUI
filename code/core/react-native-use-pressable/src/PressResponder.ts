@@ -166,6 +166,7 @@ export class PressResponder {
   _touchState = NOT_RESPONDER
   _config = null as any
   _eventHandlers = null as any
+  private removeKeyUp?: () => void
 
   constructor(config) {
     this.configure(config)
@@ -179,6 +180,8 @@ export class PressResponder {
    */
 
   reset() {
+    this.removeKeyUp?.()
+    this._touchState = NOT_RESPONDER
     this._cancelLongPressDelayTimeout()
 
     this._cancelPressDelayTimeout()
@@ -199,6 +202,7 @@ export class PressResponder {
 
   _createEventHandlers() {
     const start = (event, shouldDelay?: boolean) => {
+      this.removeKeyUp?.()
       event.persist()
 
       this._cancelPressOutDelayTimeout()
@@ -244,7 +248,6 @@ export class PressResponder {
 
       if (this._touchState !== NOT_RESPONDER && isValidKeyPress(event)) {
         end(event)
-        document.removeEventListener('keyup', keyupHandler)
         const role = target.getAttribute('role')
         const elementType = target.tagName.toLowerCase()
         const isNativeInteractiveElement =
@@ -282,10 +285,15 @@ export class PressResponder {
 
         if (!disabled && isValidKeyPress(event)) {
           if (this._touchState === NOT_RESPONDER) {
-            start(event, false) // Listen to 'keyup' on document to account for situations where
-            // focus is moved to another element during 'keydown'.
-
-            document.addEventListener('keyup', keyupHandler)
+            // Focus may move to another element before the key is released.
+            const doc =
+              event.currentTarget?.ownerDocument ?? target.ownerDocument ?? document
+            start(event, false)
+            doc.addEventListener('keyup', keyupHandler)
+            this.removeKeyUp = () => {
+              doc.removeEventListener('keyup', keyupHandler)
+              this.removeKeyUp = undefined
+            }
           }
 
           const role = target.getAttribute('role')
@@ -432,6 +440,7 @@ export class PressResponder {
 
   _performTransitionSideEffects(prevState, nextState, signal, event) {
     if (isTerminalSignal(signal)) {
+      this.removeKeyUp?.()
       // Pressable suppression of contextmenu on windows.
       // On Windows, the contextmenu is displayed after pointerup.
       // https://github.com/necolas/react-native-web/issues/2296

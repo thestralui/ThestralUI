@@ -13,105 +13,106 @@ type DimensionsValue = {
 type DimensionKey = 'window' | 'screen'
 type DimensionEventListenerType = 'change'
 
-const dimensions = {
-  window: {
-    fontScale: 1,
-    height: 0,
-    scale: 1,
-    width: 0,
-  },
-  screen: {
-    fontScale: 1,
-    height: 0,
-    scale: 1,
-    width: 0,
-  },
+type Listener = (value: DimensionsValue) => void
+
+const initial = { fontScale: 1, height: 0, scale: 1, width: 0 }
+const server = { window: { ...initial }, screen: { ...initial } }
+const stores = new WeakMap<Window, ReturnType<typeof createStore>>()
+
+function createStore(win: Window) {
+  const listeners = new Set<Listener>()
+  let value: DimensionsValue
+
+  function read() {
+    const root = win.document.documentElement
+    const scale = win.devicePixelRatio || 1
+    if (
+      !value ||
+      value.window.scale !== scale ||
+      value.window.height !== root.clientHeight ||
+      value.window.width !== root.clientWidth ||
+      value.screen.height !== win.screen.height ||
+      value.screen.width !== win.screen.width
+    ) {
+      value = {
+        window: {
+          fontScale: 1,
+          height: root.clientHeight,
+          scale,
+          width: root.clientWidth,
+        },
+        screen: {
+          fontScale: 1,
+          height: win.screen.height,
+          scale,
+          width: win.screen.width,
+        },
+      }
+    }
+    return value
+  }
+
+  function resize() {
+    const next = read()
+    listeners.forEach((handler) => handler(next))
+  }
+
+  return { listeners, read, resize }
 }
 
-const listeners = {}
-
-const canUseDOM = typeof window !== 'undefined'
-let shouldInit = canUseDOM
-
-function update() {
-  if (!canUseDOM) {
-    return
+function storeFor(win: Window) {
+  let store = stores.get(win)
+  if (!store) {
+    store = createStore(win)
+    stores.set(win, store)
   }
-
-  const win = window
-  const docEl = win.document.documentElement
-
-  dimensions.window = {
-    fontScale: 1,
-    height: docEl.clientHeight,
-    scale: win.devicePixelRatio || 1,
-    width: docEl.clientWidth,
-  }
-
-  dimensions.screen = {
-    fontScale: 1,
-    height: win.screen.height,
-    scale: win.devicePixelRatio || 1,
-    width: win.screen.width,
-  }
-}
-
-function handleResize() {
-  update()
-  if (Array.isArray(listeners['change'])) {
-    listeners['change'].forEach((handler) => handler(dimensions))
-  }
+  return store
 }
 
 export const Dimensions = {
-  get(dimension: DimensionKey): DisplayMetrics {
-    if (shouldInit) {
-      shouldInit = false
-      update()
-    }
-    if (dimensions[dimension] === undefined)
+  get(
+    dimension: DimensionKey,
+    owner: Window | undefined = globalThis.window
+  ): DisplayMetrics {
+    const value = owner ? storeFor(owner).read() : server
+    if (value[dimension] === undefined)
       throw new Error(`No dimension set for key ${dimension}`)
-    return dimensions[dimension]
+    return value[dimension]
   },
 
   set(initialDimensions: DimensionsValue | null): void {
     if (initialDimensions) {
-      if (canUseDOM) {
+      if (typeof window !== 'undefined') {
         throw new Error('Dimensions cannot be set in the browser')
       }
-      if (initialDimensions.screen != null) {
-        dimensions.screen = initialDimensions.screen
-      }
-      if (initialDimensions.window != null) {
-        dimensions.window = initialDimensions.window
-      }
+      if (initialDimensions.screen != null) server.screen = initialDimensions.screen
+      if (initialDimensions.window != null) server.window = initialDimensions.window
     }
   },
 
   addEventListener(
     type: DimensionEventListenerType,
-    handler: (dimensionsValue: DimensionsValue) => void
+    handler: Listener,
+    owner: Window | undefined = globalThis.window
   ) {
-    listeners[type] = listeners[type] || []
-    listeners[type].push(handler)
-
-    return {
-      remove: () => {
-        this.removeEventListener(type, handler)
-      },
+    if (owner) {
+      const { listeners, resize } = storeFor(owner)
+      if (!listeners.size) owner.addEventListener('resize', resize)
+      listeners.add(handler)
     }
+    return { remove: () => Dimensions.removeEventListener(type, handler, owner) }
   },
 
   removeEventListener(
-    type: DimensionEventListenerType,
-    handler: (dimensionsValue: DimensionsValue) => void
+    _type: DimensionEventListenerType,
+    handler: Listener,
+    owner: Window | undefined = globalThis.window
   ): void {
-    if (Array.isArray(listeners[type])) {
-      listeners[type] = listeners[type].filter((_handler) => _handler !== handler)
+    if (owner) {
+      const { listeners, resize } = storeFor(owner)
+      if (listeners.delete(handler) && !listeners.size) {
+        owner.removeEventListener('resize', resize)
+      }
     }
   },
-}
-
-if (canUseDOM) {
-  window.addEventListener('resize', handleResize, false)
 }
