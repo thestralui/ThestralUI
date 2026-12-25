@@ -53,6 +53,11 @@ test('asChild uses the supplied editor host', async () => {
   expect(root.findAllByType('custom-editor' as never)).toHaveLength(1)
 })
 
+test('a noninteractive editor passes touches to the next layer', async () => {
+  const input = await editor({ pointerEvents: 'none' })
+  expect(input.pointerEvents ?? flat(input).pointerEvents).toBe('none')
+})
+
 test('a multiline editor resolves flat geometry and line height', async () => {
   const input = await editor({ rows: 4, width: 120, lineHeight: '20px' })
   expect(flat(input)).toMatchObject({ width: 120, height: 80 })

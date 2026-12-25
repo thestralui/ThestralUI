@@ -525,6 +525,7 @@ function SystemEditor({
       testID={android ? props.testID : undefined}
       accessible={false}
       onLayout={props.onLayout}
+      pointerEvents={props.pointerEvents}
       style={[
         {
           width: '100%',
