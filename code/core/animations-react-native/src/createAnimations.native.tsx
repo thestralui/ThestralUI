@@ -284,6 +284,36 @@ export const useAnimatedNumbersStyle = (
   return getStyle(...vals.map((v) => v.getInstance()))
 }
 
+// Keep the last committed animation plan for equivalent serialized styles.
+// Runners close over the graph they were built for, so replacing the plan
+// on each new style object would restart an animation in flight.
+function createPlanCache<T>() {
+  let current: { inputs: readonly unknown[]; plan: T } | undefined
+  return {
+    read(inputs: readonly unknown[]) {
+      const entry = current
+      if (
+        entry &&
+        entry.inputs.length === inputs.length &&
+        inputs.every((value, i) => Object.is(entry.inputs[i], value))
+      )
+        return entry.plan
+    },
+    commit(inputs: readonly unknown[], plan: T) {
+      current = { inputs, plan }
+    },
+  }
+}
+
+function useAnimationPlan<T>(build: () => T, inputs: readonly unknown[]): T {
+  const [cache] = React.useState(createPlanCache<T>)
+  const plan = cache.read(inputs) ?? build()
+  useIsomorphicLayoutEffect(() => {
+    cache.commit(inputs, plan)
+  })
+  return plan
+}
+
 export function createAnimations<A extends AnimationsConfig>(
   animations: A,
   options?: CreateAnimationsOptions
@@ -532,7 +562,7 @@ export function createAnimations<A extends AnimationsConfig>(
         inheritedText,
       ]
 
-      const res = React.useMemo(() => {
+      const res = useAnimationPlan(() => {
         const runners: (() => Promise<void>)[] = []
 
         // Determine animation state for enter/exit transitions
@@ -1024,7 +1054,7 @@ export function createAnimations<A extends AnimationsConfig>(
 
       // avoidReRenders: receive style changes imperatively from thestralui
       // and update Animated.Values directly without React re-renders
-      // reuses the same update() + runner pattern as the useMemo path
+      // reuses the same update() + runner pattern as the render path
       // the fourth argument is the emitted style's own nativeTextMetrics: the
       // emitter re-runs getSplitStyles outside render, so the ratio that
       // describes the style it hands over is never the ratio the last render

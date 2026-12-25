@@ -198,7 +198,6 @@ export function createAnimations<A extends AnimationsConfig>(
     inputStyle: 'css',
     outputStyle: 'css',
 
-    // @ts-ignore - styleState is added by createComponent
     useAnimations: ({
       props,
       presence,
@@ -467,7 +466,8 @@ export function createAnimations<A extends AnimationsConfig>(
       // className map. only computed when a listener is attached.
       const styleSignature = onTransition
         ? (() => {
-            const { transition: _t, ...rest } = style
+            const rest = { ...style }
+            delete rest.transition
             return `${JSON.stringify(styleState?.classNames ?? null)}|${JSON.stringify(rest)}`
           })()
         : ''

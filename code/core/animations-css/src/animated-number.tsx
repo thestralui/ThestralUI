@@ -44,34 +44,47 @@ function notifyAnimatedNumber(instance: CSSAnimatedNumberInstance, value: number
   })
 }
 
+// Claim the transition host only for a committed style. Other styles follow live values.
+function subscribeStyles(
+  instances: CSSAnimatedNumberInstance[],
+  token: object,
+  listener: () => void
+) {
+  for (const instance of instances) {
+    instance.styleHost ??= token
+    if (instance.styleHost !== token) instance.listeners.add(listener)
+  }
+  return () => {
+    for (const instance of instances) {
+      instance.listeners.delete(listener)
+      if (instance.styleHost === token) instance.styleHost = null
+    }
+  }
+}
+
 function useAnimatedNumberStyles(
   values: CSSAnimatedNumber[],
   getStyle: (...current: number[]) => any
 ) {
-  const token = React.useRef<object>(null)
-  token.current ||= {}
+  const [token] = React.useState(() => ({}))
   const [, renderLinkedValue] = React.useReducer((value) => value + 1, 0)
-  const instances = values.map((value) => value.getInstance())
-  for (const instance of instances) {
-    if (!instance.styleHost) instance.styleHost = token.current
-  }
-
-  React.useEffect(() => {
-    const listener = () => renderLinkedValue()
-    for (const instance of instances) {
-      if (instance.styleHost !== token.current) instance.listeners.add(listener)
-    }
-    return () => {
-      for (const instance of instances) {
-        instance.listeners.delete(listener)
-        if (instance.styleHost === token.current) instance.styleHost = null
-      }
-    }
-  }, instances)
+  const next = values.map((value) => value.getInstance())
+  const [previous, setPrevious] = React.useState(next)
+  const instances =
+    previous.length === next.length && next.every((entry, i) => previous[i] === entry)
+      ? previous
+      : next
+  if (instances !== previous) setPrevious(instances)
+  React.useInsertionEffect(
+    () => subscribeStyles(instances, token, renderLinkedValue),
+    [instances, token]
+  )
 
   return getStyle(
     ...instances.map((instance) =>
-      instance.styleHost === token.current ? instance.target : instance.current
+      !instance.styleHost || instance.styleHost === token
+        ? instance.target
+        : instance.current
     )
   )
 }
@@ -135,92 +148,90 @@ function springSampler(
 
 export function useAnimatedNumber(initial: number): CSSAnimatedNumber {
   const [, renderTarget] = React.useReducer((value) => value + 1, 0)
-  const instanceRef = React.useRef<CSSAnimatedNumberInstance>(null)
+  const [number] = React.useState(() => createAnimatedNumber(initial, renderTarget))
+  React.useEffect(() => () => number.stop(), [number])
+  return number
+}
 
-  if (!instanceRef.current) {
-    instanceRef.current = {
-      current: initial,
-      target: initial,
-      listeners: new Set(),
-      styleHost: null,
-      raf: null,
-      finish: null,
-      renderTarget,
-      cancel() {
-        if (this.raf !== null) cancelAnimationFrame(this.raf)
-        this.raf = null
-        this.finish = null
-      },
-    }
+function createAnimatedNumber(
+  initial: number,
+  renderTarget: () => void
+): CSSAnimatedNumber {
+  const instance: CSSAnimatedNumberInstance = {
+    current: initial,
+    target: initial,
+    listeners: new Set(),
+    styleHost: null,
+    raf: null,
+    finish: null,
+    renderTarget,
+    cancel() {
+      if (this.raf !== null) cancelAnimationFrame(this.raf)
+      this.raf = null
+      this.finish = null
+    },
   }
 
-  const instance = instanceRef.current
-  instance.renderTarget = renderTarget
-  React.useEffect(() => () => instance.cancel(), [instance])
+  return {
+    getInstance() {
+      return instance
+    },
+    getValue() {
+      return instance.current
+    },
+    setValue(next, config = { type: 'spring' }, onFinish) {
+      instance.cancel()
+      const from = instance.current
+      instance.target = next
+      if (instance.styleHost) instance.renderTarget()
 
-  return React.useMemo(
-    () => ({
-      getInstance() {
-        return instance
-      },
-      getValue() {
-        return instance.current
-      },
-      setValue(next, config = { type: 'spring' }, onFinish) {
-        instance.cancel()
-        const from = instance.current
-        instance.target = next
-        if (instance.styleHost) instance.renderTarget()
+      if (
+        !hasRAF ||
+        config.type === 'direct' ||
+        (config.type === 'timing' && config.duration === 0) ||
+        from === next
+      ) {
+        notifyAnimatedNumber(instance, next)
+        onFinish?.()
+        return
+      }
 
-        if (
-          !hasRAF ||
-          config.type === 'direct' ||
-          (config.type === 'timing' && config.duration === 0) ||
-          from === next
-        ) {
-          notifyAnimatedNumber(instance, next)
-          onFinish?.()
-          return
-        }
+      // css transitions interpolate the host. js only ticks when a
+      // reaction, linked style, or completion callback needs live values.
+      if (instance.listeners.size === 0 && !onFinish) {
+        instance.current = next
+        return
+      }
 
-        // css transitions interpolate the host. js only ticks when a
-        // reaction, linked style, or completion callback needs live values.
-        if (instance.listeners.size === 0 && !onFinish) {
-          instance.current = next
-          return
-        }
+      instance.finish = onFinish ?? null
+      const settle = () => {
+        instance.raf = null
+        notifyAnimatedNumber(instance, next)
+        const finish = instance.finish
+        instance.finish = null
+        finish?.()
+      }
 
-        instance.finish = onFinish ?? null
-        const settle = () => {
-          instance.raf = null
-          notifyAnimatedNumber(instance, next)
-          const finish = instance.finish
-          instance.finish = null
-          finish?.()
-        }
-
-        const sample =
-          config.type === 'timing'
-            ? (elapsed: number) => {
-                const progress = Math.min(1, elapsed / config.duration)
-                if (progress !== 1) return from + (next - from) * progress
-              }
-            : springSampler(from, next, config)
-        const startedAt = performance.now()
-        const tick = () => {
-          const value = sample(performance.now() - startedAt)
-          if (value === undefined) return settle()
-          notifyAnimatedNumber(instance, value)
-          instance.raf = requestAnimationFrame(tick)
-        }
+      const sample =
+        config.type === 'timing'
+          ? (elapsed: number) => {
+              const progress = Math.min(1, elapsed / config.duration)
+              if (progress !== 1) return from + (next - from) * progress
+            }
+          : springSampler(from, next, config)
+      const startedAt = performance.now()
+      const tick = () => {
+        const value = sample(performance.now() - startedAt)
+        if (value === undefined) return settle()
+        notifyAnimatedNumber(instance, value)
         instance.raf = requestAnimationFrame(tick)
-      },
-      stop() {
-        instance.cancel()
-      },
-    }),
-    [instance]
-  )
+      }
+      instance.raf = requestAnimationFrame(tick)
+    },
+    stop() {
+      instance.cancel()
+    },
+  }
 }
 
 export const useAnimatedNumberReaction: UseAnimatedNumberReaction = (
@@ -228,7 +239,9 @@ export const useAnimatedNumberReaction: UseAnimatedNumberReaction = (
   onValue
 ) => {
   const onValueRef = React.useRef(onValue)
-  onValueRef.current = onValue
+  React.useInsertionEffect(() => {
+    onValueRef.current = onValue
+  }, [onValue])
   React.useEffect(() => {
     const instance = value.getInstance() as CSSAnimatedNumberInstance
     const listener = (current: number) => onValueRef.current(current)

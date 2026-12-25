@@ -970,7 +970,8 @@ function createWebAnimatedComponent(defaultTag: 'div' | 'span') {
         stateRef as any,
         false
       )
-      const { nativeID, ...webProps } = transformedProps ?? viewProps
+      const webProps = { ...(transformedProps ?? viewProps) }
+      delete webProps.nativeID
 
       return <Element {...webProps} ref={composedRefs} />
     })
@@ -1123,6 +1124,31 @@ function getStyleKeys(style: Record<string, unknown>): Set<string> {
 // =============================================================================
 // Animation Driver Factory
 // =============================================================================
+
+type NumberStyleHook = AnimationDriverWithAnimatedNumbers['useAnimatedNumberStyle']
+
+const useWebNumberStyle: NumberStyleHook = (val, getStyle) => {
+  const instance = val.getInstance()
+  // Web runs without the worklet compiler and needs explicit dependencies.
+  return useAnimatedStyle(() => {
+    'worklet'
+    return getStyle(instance.value)
+  }, [instance, getStyle])
+}
+
+const useNativeNumberStyle: NumberStyleHook = (val, getStyle) => {
+  const instance = val.getInstance()
+  const styleVal = useDerivedValue(() => {
+    'worklet'
+    return getStyle(instance.value)
+  })
+  const animatedStyle = useAnimatedStyle(() => {
+    'worklet'
+    return styleVal.value
+  })
+  silenceAnimatedComponentDevCheck(animatedStyle)
+  return animatedStyle
+}
 
 /**
  * Create a Reanimated-based animation driver for ThestralUI.
@@ -1282,31 +1308,7 @@ export function createAnimations<A extends AnimationsConfig>(
     // =========================================================================
     // useAnimatedNumberStyle - Create animated styles from values
     // =========================================================================
-    useAnimatedNumberStyle(val, getStyle) {
-      const instance = val.getInstance()
-
-      if (isWeb) {
-        // web: must pass explicit deps (no babel plugin)
-        return useAnimatedStyle(() => {
-          'worklet'
-          return getStyle(instance.value)
-        }, [instance, getStyle])
-      }
-
-      const styleVal = useDerivedValue(() => {
-        'worklet'
-        return getStyle(instance.value)
-      })
-
-      const animatedStyle = useAnimatedStyle(() => {
-        'worklet'
-        return styleVal.value
-      })
-
-      silenceAnimatedComponentDevCheck(animatedStyle)
-
-      return animatedStyle
-    },
+    useAnimatedNumberStyle: isWeb ? useWebNumberStyle : useNativeNumberStyle,
 
     useAnimatedNumbersStyle(vals, getStyle) {
       const instances = vals.map((v) => v.getInstance())
