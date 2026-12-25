@@ -56,16 +56,8 @@ function cappedExit(delta: number): number {
 }
 
 export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
-  const {
-    direction,
-    threshold,
-    disabled,
-    expanded,
-    onDragMove,
-    onDragStart,
-    onDismiss,
-    onCancel,
-  } = options
+  const { direction, threshold, disabled, onDragMove, onDragStart, onDismiss, onCancel } =
+    options
 
   const [isDragging, setIsDragging] = React.useState(false)
 
@@ -198,7 +190,7 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
       // directly update animated values (no React state update during drag)
       onDragMove(offsetX, offsetY)
     },
-    [disabled, direction, expanded, isHorizontal, isVertical, onDragMove]
+    [disabled, direction, onDragMove]
   )
 
   const handlePointerUp = React.useCallback(
