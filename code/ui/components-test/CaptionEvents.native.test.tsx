@@ -116,3 +116,31 @@ test('a long caption can shrink next to a control', async () => {
   await mount(<Label testID="target">A caption with several long words</Label>)
   expect(flat()).toMatchObject({ minWidth: 0, flexShrink: 1 })
 })
+test('a caption keeps its external native identifier', async () => {
+  await mount(
+    <Label testID="target" nativeID="external">
+      Caption
+    </Label>
+  )
+  expect(host().props.nativeID).toBe('external')
+})
+test('a held caption cannot activate a replacement row', async () => {
+  const focus = vi.fn()
+  const remove = registerFocusable('replacement', { focus })
+  const row = (htmlFor: string) => (
+    <Label htmlFor={htmlFor} testID="target">
+      Name
+    </Label>
+  )
+  try {
+    await mount(row('old'))
+    const old = host()
+    await act(async () => old.props.onResponderGrant(pressEvent()))
+    await mount(row('replacement'))
+    await act(async () => host().props.onResponderRelease?.(pressEvent()))
+    expect(focus).not.toHaveBeenCalled()
+    expect(host() === old).toBe(false)
+  } finally {
+    remove()
+  }
+})
