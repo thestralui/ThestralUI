@@ -116,3 +116,8 @@ if (!android)
     expect(Math.max(style.width ?? 0, style.minWidth ?? 0)).toBeGreaterThanOrEqual(44)
     expect(Math.max(style.height ?? 0, style.minHeight ?? 0)).toBeGreaterThanOrEqual(44)
   })
+
+test('the drawn material honors its own dark appearance', async () => {
+  const { find } = await material({ materialAppearance: 'dark' }, true)
+  expect(find('BlurView')[0].props.tint).toBe('systemUltraThinMaterialDark')
+})

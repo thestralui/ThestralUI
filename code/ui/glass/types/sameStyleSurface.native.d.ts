@@ -34,6 +34,6 @@ export declare const SolidFrame: import("@thestralui/core").ThestralUIComponent<
     inlineProps: Set<string>;
 }>;
 export declare function FallbackGlass(props: Parameters<typeof FallbackGlassContent>[0]): import("react").JSX.Element | null;
-declare function FallbackGlassContent({ glassStyle, tint, opaqueTint, interactive, surface, children, ref, ...rest }: GlassProps & RefProp<ThestralUIElement>): import("react").JSX.Element;
+declare function FallbackGlassContent({ glassStyle, tint, opaqueTint, interactive, surface, materialAppearance, children, ref, ...rest }: GlassProps & RefProp<ThestralUIElement>): import("react").JSX.Element;
 export {};
 //# sourceMappingURL=sameStyleSurface.native.d.ts.map

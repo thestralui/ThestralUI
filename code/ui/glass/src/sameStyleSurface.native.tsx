@@ -96,6 +96,7 @@ function FallbackGlassContent({
   opaqueTint,
   interactive,
   surface,
+  materialAppearance,
   children,
   ref,
   ...rest
@@ -109,7 +110,8 @@ function FallbackGlassContent({
       theme[tint]?.val ?? getVariableValue(tint, 'color'),
       opaqueTint
     )
-  const scheme = useThemeScheme()
+  const inheritedScheme = useThemeScheme()
+  const scheme = materialAppearance ?? inheritedScheme
   const isAndroid = getNativeCapabilities().platform === 'android'
   const target = useContext(BlurTargetContext)
   const outline = high
