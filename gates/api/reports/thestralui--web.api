@@ -4936,6 +4936,9 @@ getThemeCSSRules = getThemeCSSRules: (props: {
     hasDarkLight?: boolean;
     useMutatedVariables?: boolean;
 }) => string[]
+htmlHosts = htmlHosts: {
+    readonly [K in TagName]: K;
+}
 mergeFrontendCondition = export declare function mergeFrontendCondition(previous: unknown, value: unknown, condition: string | undefined): unknown;
 normalizeValueWithProperty = normalizeValueWithProperty: (value: any, property?: string) => any
 parseFont = parseFont: (definition: Record<string, any>) => any

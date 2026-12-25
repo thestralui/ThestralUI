@@ -16,6 +16,7 @@ import type { TagName } from '@thestralui/dom'
 import { createComponent } from './createComponent'
 import { createVariables as createVariablesImpl } from './createVariables'
 import { html } from './dom/html'
+import { htmlHosts as domHosts } from './dom/htmlHosts'
 import { fixStyles as fixStylesImpl } from './helpers/expandStyles'
 import { styleToCSS as styleToCSSImpl } from './helpers/styleToCSS'
 import { getThemeCSSRules as getThemeCSSRulesImpl } from './helpers/getThemeCSSRules'
@@ -39,7 +40,7 @@ import { ThestralUIProvider as ThestralUIProviderImpl } from './views/ThestralUI
 import { textStaticConfig } from './views/textStaticConfig'
 import { viewStaticConfig } from './views/viewStaticConfig'
 
-export { htmlHosts } from './dom/htmlHosts'
+export const htmlHosts: { readonly [K in TagName]: K } = domHosts
 export { mergeFrontendCondition, regularStyleFrontend } from './helpers/styleFrontend'
 export type * from './internalRuntimeTypes'
 

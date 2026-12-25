@@ -11,7 +11,9 @@ import type { FunctionComponent } from 'react';
 export declare const getStyleNonce: () => string;
 import type { TagName } from '@thestralui/dom';
 import type { FrontendComponent, StyleFrontend } from './helpers/styleFrontend.js';
-export { htmlHosts } from './dom/htmlHosts.js';
+export declare const htmlHosts: {
+    readonly [K in TagName]: K;
+};
 export { mergeFrontendCondition, regularStyleFrontend } from './helpers/styleFrontend.js';
 export type * from './internalRuntimeTypes.js';
 export declare const createVariables: (tokens: Record<string, any>, parentPath?: string, isFont?: boolean) => any;
