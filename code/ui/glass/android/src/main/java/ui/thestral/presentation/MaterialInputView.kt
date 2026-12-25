@@ -282,6 +282,29 @@ internal class MaterialRangeSlider(context: Context, emit: MaterialRangeSlider.(
   }
   private lateinit var range: MaterialInputRange
   private var reader: MaterialSliderAccessibility? = null
+  var thumb: SliderThumbMetadata? = null
+    private set
+  private val defaults = MaterialSliderStyle(thumbWidth, thumbHeight, trackHeight, thumbTintList,
+    trackActiveTintList, trackInactiveTintList)
+  private var appearance = defaults
+
+  fun bind(config: InputConfiguration) {
+    thumb = config.thumbs.firstOrNull()
+    val next = defaults.resolve(config, resources.displayMetrics.density)
+    if (appearance != next) {
+      appearance = next
+      thumbWidth = next.width
+      thumbHeight = next.height
+      trackHeight = next.trackHeight
+      thumbTintList = next.thumb
+      trackActiveTintList = next.active
+      trackInactiveTintList = next.inactive
+    }
+    val min = config.min ?: 0.0
+    applyRange(MaterialInputRange(min, config.max ?: 100.0, config.step),
+      config.value.toDoubleOrNull() ?: min, !config.disabled, thumb?.valueText ?: config.androidValueText)
+  }
+
   private var reading: String? = null
   private var boundPosition = 0f
   // A drag can advance ahead of its controlled render. Never attach an old
@@ -516,6 +539,13 @@ class InputConfiguration : Record {
   @Field var showValue = true
   @Field var androidValueText: String? = null
   @Field var thumbLabels: List<String> = emptyList()
+  @Field var thumbs: List<SliderThumbMetadata> = emptyList()
+  @Field var disabledThumbs: List<Int> = emptyList()
+  @Field var thumbSize: Double? = null
+  @Field var trackHeight: Double? = null
+  @Field var sliderThumbTint: Int? = null
+  @Field var sliderTrackTint: Int? = null
+  @Field var sliderActiveTint: Int? = null
   @Field var decreaseLabel: String? = null
   @Field var increaseLabel: String? = null
   @Field var revision = 0
@@ -739,7 +769,8 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     // A service can cache the virtual slider thumb and stepper buttons
     // independently. Refresh the field only after all children are bound.
     if (previous != null && (previous.disabled != next.disabled || previous.androidValueText != next.androidValueText ||
-      previous.thumbLabels != next.thumbLabels ||
+      previous.thumbLabels != next.thumbLabels || previous.disabledThumbs != next.disabledThumbs ||
+      previous.thumbs != next.thumbs ||
       (control is MaterialWheel && previous.value != next.value)) &&
       isAttachedToWindow &&
       context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)?.isEnabled == true) {
@@ -947,7 +978,7 @@ class MaterialInputView(context: Context, appContext: AppContext) :
         view.inputIdentifier(config.testID, labelledBy = config.labelledBy)
         view.isChecked = config.value == "true"
       }
-      is MaterialRangeSlider -> view.applyRange(numericRange(), numericValue(), enabled, config.androidValueText)
+      is MaterialRangeSlider -> view.bind(config)
       is MaterialButton -> {
         config.typography?.applyTo(view)
         val title = when (config.kind) {

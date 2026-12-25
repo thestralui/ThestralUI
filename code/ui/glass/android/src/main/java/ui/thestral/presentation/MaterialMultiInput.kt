@@ -2,9 +2,13 @@ package ui.thestral.presentation
 
 import android.content.Context
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS
+import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD
+import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD
 import android.view.accessibility.AccessibilityNodeProvider
 import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
@@ -36,6 +40,13 @@ internal class MaterialMultiThumbSlider(context: Context, emit: MaterialMultiThu
   private lateinit var range: MaterialInputRange
   private var cancelling = false
   private var thumbLabels: List<String> = emptyList()
+  private var metadata: List<SliderThumbMetadata> = emptyList()
+  private var boundPositions: List<Float> = emptyList()
+  private var locked: Set<Int> = emptySet()
+  private var rejectedTouch = false
+  private val defaults = MaterialSliderStyle(thumbWidth, thumbHeight, trackHeight, thumbTintList,
+    trackActiveTintList, trackInactiveTintList)
+  private var appearance = defaults
   private var reader: ThumbProvider? = null
   // Capture Material's helper before inputIdentifier wraps the host delegate.
   private val focusHelper = ViewCompat.getAccessibilityDelegate(this) as? ExploreByTouchHelper
@@ -53,9 +64,19 @@ internal class MaterialMultiThumbSlider(context: Context, emit: MaterialMultiThu
       if (id == HOST_VIEW_ID) return original.createAccessibilityNodeInfo(id)
       val position = values.getOrNull(id) ?: return null
       val node = original.createAccessibilityNodeInfo(id) ?: return null
-      thumbDescription(thumbLabels, id)?.let { label ->
-        node.contentDescription = label
-        AccessibilityNodeInfoCompat.wrap(node).stateDescription = materialNumberText(range.amount(position))
+      val thumb = metadata.getOrNull(id)
+      thumb?.describe(this@MaterialMultiThumbSlider, node)
+      val name = thumbDescription(thumbLabels, id)
+      val reading = thumb?.valueText?.takeIf { it.isNotBlank() && position == boundPositions.getOrNull(id) }
+      if (name != null || reading != null) {
+        node.contentDescription = name ?: contentDescription
+        AccessibilityNodeInfoCompat.wrap(node).stateDescription = reading ?: materialNumberText(range.amount(position))
+      }
+      if (!isEnabled || id in locked) {
+        node.isEnabled = false
+        node.removeAction(ACTION_SET_PROGRESS)
+        node.removeAction(ACTION_SCROLL_FORWARD)
+        node.removeAction(ACTION_SCROLL_BACKWARD)
       }
       return node
     }
@@ -67,8 +88,13 @@ internal class MaterialMultiThumbSlider(context: Context, emit: MaterialMultiThu
       return createAccessibilityNodeInfo(id)
     }
 
-    override fun performAction(id: Int, action: Int, args: Bundle?) =
-      (id == HOST_VIEW_ID || id in values.indices) && original.performAction(id, action, args)
+    override fun performAction(id: Int, action: Int, args: Bundle?): Boolean {
+      if (id == HOST_VIEW_ID) return original.performAction(id, action, args)
+      if (id !in values.indices) return false
+      if ((!isEnabled || id in locked) && (action == ACTION_SET_PROGRESS.id ||
+        action == ACTION_SCROLL_FORWARD.id || action == ACTION_SCROLL_BACKWARD.id)) return false
+      return original.performAction(id, action, args)
+    }
 
     override fun addExtraDataToAccessibilityNodeInfo(id: Int, node: AccessibilityNodeInfo, key: String, args: Bundle?) {
       original.addExtraDataToAccessibilityNodeInfo(id, node, key, args)
@@ -91,12 +117,25 @@ internal class MaterialMultiThumbSlider(context: Context, emit: MaterialMultiThu
 
   fun bind(config: InputConfiguration) {
     thumbLabels = config.thumbLabels
+    metadata = config.thumbs
+    locked = config.disabledThumbs.toSet()
+    val next = defaults.resolve(config, resources.displayMetrics.density)
+    if (appearance != next) {
+      appearance = next
+      thumbWidth = next.width
+      thumbHeight = next.height
+      trackHeight = next.trackHeight
+      thumbTintList = next.thumb
+      trackActiveTintList = next.active
+      trackInactiveTintList = next.inactive
+    }
     val min = config.min ?: 0.0
     range = MaterialInputRange(min, config.max ?: 100.0, config.step).sliderTrack()
     val positions = JSONArray(config.value)
     val thumbs = List(positions.length()) { range.position(positions.optDouble(it, min)) }
     val minimumSteps = ceil(config.minStepsBetweenThumbs.coerceAtLeast(0.0)).toFloat()
-    isEnabled = !config.disabled && range.editable &&
+    boundPositions = thumbs
+    isEnabled = !config.disabled && range.editable && thumbs.indices.any { it !in locked } &&
       (!range.discrete || minimumSteps * (thumbs.size - 1) <= range.trackEnd)
     setOrientation(if (config.orientation == "vertical") LinearLayout.VERTICAL else LinearLayout.HORIZONTAL)
     stepSize = 0f
@@ -106,9 +145,38 @@ internal class MaterialMultiThumbSlider(context: Context, emit: MaterialMultiThu
     if (values != thumbs) values = thumbs
   }
 
+  // Material chooses a thumb lazily inside scroll containers. A drag that
+  // starts over a locked endpoint must not start editing its sibling later.
+  override fun pickActiveThumb(): Boolean {
+    if (rejectedTouch || !super.pickActiveThumb()) return false
+    if (activeThumbIndex !in locked) return true
+    setActiveThumbIndex(-1)
+    rejectedTouch = true
+    return false
+  }
+
+  override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+    if (locked.isEmpty() || !isEnabled) return super.onKeyDown(keyCode, event)
+    if (activeThumbIndex in locked) setActiveThumbIndex(-1)
+    if (focusedThumbIndex in locked &&
+      (keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_DPAD_CENTER)) return false
+    val previous = focusedThumbIndex
+    val handled = super.onKeyDown(keyCode, event)
+    if (focusedThumbIndex !in locked || focusedThumbIndex == previous) return handled
+    val step = if (focusedThumbIndex > previous) 1 else -1
+    var candidate = focusedThumbIndex
+    while (candidate in locked) candidate += step
+    val found = candidate in values.indices
+    focusedThumbIndex = if (found) candidate else previous
+    if (activeThumbIndex >= 0) setActiveThumbIndex(focusedThumbIndex)
+    return found && handled
+  }
+
   // Like Material's single slider, CANCEL may carry coordinates from
   // an intercepting parent. Discard that final sample for every thumb.
   override fun onTouchEvent(event: MotionEvent): Boolean {
+    if (event.actionMasked == MotionEvent.ACTION_DOWN) rejectedTouch = false
+    if (rejectedTouch) return false
     if (event.actionMasked != MotionEvent.ACTION_CANCEL) return super.onTouchEvent(event)
     val last = values
     cancelling = true
