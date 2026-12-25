@@ -525,6 +525,34 @@ test('contiguous iOS radio rows share the UIKit list and its selection', async (
   expect(list.props.configuration.value).toBe('am')
 })
 
+test('native radio groups distinguish no selection from an empty value and reject disabled edits', async () => {
+  const change = vi.fn()
+  const choices = (disabled: boolean) => (
+    <RadioGroup native disabled={disabled} onValueChange={change}>
+      <RadioGroup.Item value="" aria-label="None" />
+      <RadioGroup.Item value="all" aria-label="All" />
+    </RadioGroup>
+  )
+  const root = await mount(choices(false))
+  const controls = root.findAllByType(input as never)
+  expect(controls).toHaveLength(android ? 2 : 1)
+  const [none] = controls
+  expect(none.props.configuration.value).toBe(android ? 'false' : false)
+  await act(async () =>
+    none.props.onInputChange({ nativeEvent: { value: android ? 'true' : '' } })
+  )
+  expect(change).toHaveBeenCalledExactlyOnceWith('')
+  expect(none.props.configuration.value).toBe(android ? 'true' : '')
+  await act(async () => tree!.update(scene(choices(true))))
+  const all = android ? controls[1] : none
+  expect(all.props.configuration.disabled).toBe(true)
+  await act(async () =>
+    all.props.onInputChange({ nativeEvent: { value: android ? 'true' : 'all' } })
+  )
+  expect(change).toHaveBeenCalledTimes(1)
+  expect(none.props.configuration.value).toBe(android ? 'true' : '')
+})
+
 test('default compound tooltips keep the platform interaction and original label priority', async () => {
   const root = await mount(
     <>

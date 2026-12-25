@@ -504,16 +504,31 @@ test('native controls preserve mixed, selected, disabled and fractional state', 
     </>
   )
   const controls = root.findAllByType(input as never)
-  const [box, small, large] = controls
+  const [box, radios] = controls
   expect(box.props.configuration).toMatchObject({ kind: 'checkbox', value: 'mixed' })
-  expect(small.props.configuration).toMatchObject({
-    kind: android ? 'radio' : 'inline',
-    value: 'true',
-  })
-  expect(large.props.configuration).toMatchObject({
-    ...(android ? { accessibilityLabel: 'Large' } : { label: 'Large' }),
-    value: android ? 'false' : '',
-  })
+  if (android) {
+    expect(radios.props.configuration).toMatchObject({
+      kind: 'radio',
+      accessibilityLabel: 'Small',
+      value: 'true',
+    })
+    expect(controls[2].props.configuration).toMatchObject({
+      kind: 'radio',
+      accessibilityLabel: 'Large',
+      value: 'false',
+    })
+  } else {
+    expect(controls).toHaveLength(2)
+    expect(radios.props.configuration).toMatchObject({
+      kind: 'inline',
+      inlineIndicator: 'radio',
+      value: 'small',
+      options: [
+        { label: 'Small', value: 'small' },
+        { label: 'Large', value: 'large' },
+      ],
+    })
+  }
   const row = root.findByType(
     (android ? 'MaterialListItemView' : 'SystemListItemView') as never
   )
@@ -525,9 +540,13 @@ test('native controls preserve mixed, selected, disabled and fractional state', 
   await act(async () =>
     box.props.onInputChange({ nativeEvent: { value: android ? 'true' : true } })
   )
-  await act(async () => large.props.onInputChange({ nativeEvent: { value: 'true' } }))
+  const large = android ? controls[2] : radios
+  await act(async () =>
+    large.props.onInputChange({ nativeEvent: { value: android ? 'true' : 'large' } })
+  )
   expect(check).toHaveBeenCalledExactlyOnceWith(true)
   expect(select).toHaveBeenCalledExactlyOnceWith('large')
+  expect(radios.props.configuration.value).toBe(android ? 'true' : 'small')
   const progress = root.findByType(
     (android ? 'MaterialProgressView' : 'SystemProgressView') as never
   )
