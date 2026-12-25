@@ -69,6 +69,25 @@ keeps them from colliding, any combination composes with zero coordination.
 There are no preset combinations. The Material-style border-minus-fill look is just
 `outlined` without `filled`: a documented composition, not a separate facet.
 
+## Platform card styling
+
+Add `native` to a filled, rounded panel to use a Material card on Android
+or a grouped panel drawn with system colors and continuous corners on iOS.
+UIKit has no standalone card control.
+
+```tsx
+import { Surface, Text } from 'thestralui'
+
+<Surface native filled rounded padding={16}>
+  <Text>Trip details</Text>
+</Surface>
+```
+
+The panel uses the filled card style by default. Add either `outlined` or
+`elevated` to select that card variant. Combining both, setting `interactive`,
+using `render` or `asChild`, or omitting `filled` or `rounded` keeps the
+regular facet layout. The web always uses that layout.
+
 ## Build your own
 
 Most apps just import Surface. Copy it into your own component layer when you
@@ -89,10 +108,12 @@ That installs `components/thestralui/Surface.tsx` plus its sibling
 `Surface.tsx` imports them through a relative `./facets` import, so keep the two
 files together and adjust the path if your tree puts them elsewhere.
 
-Surface is generated from a single definition. The `level` wrapper and the facet
-set are all it is:
+The component selects a card frame when the requested facets support one.
+The `level` wrapper applies to either frame.
 
 ```tsx
+import { CardFrame } from '@thestralui/card'
+import { getSurfaceCardProps, type SurfaceCardProps } from '@thestralui/card/surface'
 import { type GetProps, styled, Theme } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 import { forwardRef } from 'react'
@@ -119,13 +140,19 @@ export type SurfaceProps = Omit<
   level?: 1 | 2 | 3 | 4
   /** add the default component radius without depending on config shorthands. */
   rounded?: boolean
+  native?: SurfaceCardProps['native']
 }
 
 export const Surface = forwardRef<any, SurfaceProps>(function Surface(
-  { level, rounded, ...props },
+  { level, rounded, native, ...props },
   ref
 ) {
-  const frame = <SurfaceFrame ref={ref} roundedFacet={rounded} {...props} />
+  const card = native && getSurfaceCardProps({ ...props, native, rounded })
+  const frame = card ? (
+    <CardFrame {...card} ref={ref} />
+  ) : (
+    <SurfaceFrame ref={ref} roundedFacet={rounded} {...props} />
+  )
   if (!level || level === 1) return frame
   return <Theme name={`level${level}` as 'level2' | 'level3' | 'level4'}>{frame}</Theme>
 })
@@ -200,6 +227,12 @@ A `YStack` with a `level` prop and composable facets, plus all the
       required: false,
       type: '1 | 2 | 3 | 4',
       description: `Shift the subtree through a relative level theme.`,
+    },
+    {
+      name: 'native',
+      required: false,
+      type: 'boolean | "mobile" | "ios" | "android" | ("mobile" | "ios" | "android")[]',
+      description: 'Use platform card styling for a filled, rounded panel on the selected mobile platforms.',
     },
     {
       name: 'filled',

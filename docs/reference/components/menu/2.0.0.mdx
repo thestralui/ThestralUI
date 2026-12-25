@@ -118,6 +118,34 @@ export default () => (
 )
 ```
 
+## Creating a native menu
+
+For a mobile-only component, `createNativeMenu` returns a new set of menu
+parts that use the registered native adapter. Call the factory once outside
+your render function. Import `Menu` directly when sharing the component with
+the web.
+
+```tsx
+import { Button, createNativeMenu } from 'thestralui'
+
+const { Menu: FileMenu } = createNativeMenu('Menu')
+
+export function FileActions({ onShare }: { onShare: () => void }) {
+  return (
+    <FileMenu>
+      <FileMenu.Trigger asChild>
+        <Button native>File actions</Button>
+      </FileMenu.Trigger>
+      <FileMenu.Content>
+        <FileMenu.Item key="share" onSelect={onShare}>
+          <FileMenu.ItemTitle>Share</FileMenu.ItemTitle>
+        </FileMenu.Item>
+      </FileMenu.Content>
+    </FileMenu>
+  )
+}
+```
+
 ## API reference
 
 ### Menu
