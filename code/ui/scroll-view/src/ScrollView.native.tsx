@@ -65,12 +65,12 @@ const ScrollViewNative = React.forwardRef<ScrollViewInstance, NativeScrollViewPr
         ? (contentContainerStyle as StylePiece)
         : undefined
     const resolved = useStyle(piece)
-    const region =
+    const [Region] = React.useState(() =>
       Platform.OS === 'android' &&
       getNativeCapabilities().modules.ThestralMaterial?.requestReaderFocus
         ? controlHost('ScrollFocusRegion')
         : null
-    const Region = region
+    )
     // The outer region receives native reader-focus events from the scroll
     // pane. Keep parent-facing dimensions and margins on that region only.
     let frame: ReactNativeScrollViewProps['style']
