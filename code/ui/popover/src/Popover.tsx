@@ -414,6 +414,7 @@ const PopoverTriggerComponent = createRefComponent<
 >(function PopoverTrigger(props, forwardedRef) {
   const { scope, disablePressTrigger, ...rest } = props
   const triggerContext = usePopoverTriggerContext(scope)
+  const { hoverable } = usePopoverContext(scope)
   const popperContext = usePopperContextSlow(scope)
   const triggerId = React.useId()
   const [open, setOpen] = React.useState(false)
@@ -480,7 +481,7 @@ const PopoverTriggerComponent = createRefComponent<
       // @ts-ignore
       ref={composedTriggerRef}
       onPress={composeEventHandlers(rest.onPress as any, () => {
-        if (disablePressTrigger) return
+        if (disablePressTrigger && (isWeb || !hoverable)) return
         activateSelf()
         triggerContext.onOpenToggle()
       })}

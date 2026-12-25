@@ -119,3 +119,22 @@ test('retained dialog and popover panels both hide descendants from the reader w
     expect(node).not.toBeNull()
   }
 })
+function press(id: string) {
+  const target = tree!.root
+    .findAll((n) => n.props.testID === id && n.props.onPress)
+    .at(-1)
+  expect(target).toBeDefined()
+  return act(async () => target!.props.onPress({ preventDefault() {} }))
+}
+test('a hover-only trigger still opens on a touch device', async () => {
+  const change = vi.fn()
+  await mount(
+    <Popover hoverable onOpenChange={change}>
+      <Popover.Trigger testID="open" disablePressTrigger>
+        <View />
+      </Popover.Trigger>
+    </Popover>
+  )
+  await press('open')
+  expect(change).toHaveBeenCalledWith(true, 'press')
+})
