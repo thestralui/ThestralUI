@@ -152,6 +152,10 @@ class MaterialComponentsTest {
       assertTrue(row.isClickable)
       assertEquals("Inbox, Unread", row.contentDescription)
       assertEquals(listOf("Inbox", "Unread"), row.allViews.filterIsInstance<MaterialTextView>().map { it.text }.toList())
+      for (label in row.allViews.filterIsInstance<MaterialTextView>()) {
+        assertFalse(label.includeFontPadding)
+        assertTrue(label.minHeight >= label.lineHeight)
+      }
       val images = row.allViews.filterIsInstance<ImageView>().filter { it.visibility == View.VISIBLE }.toList()
       assertEquals(2, images.size)
       assertTrue(images.all { it.drawable != null && it.left >= 0 && it.right <= row.width })

@@ -81,9 +81,22 @@ private class MaterialListRow(context: Context) : FrameLayout(context) {
 
   private fun label(appearance: Int, color: Int) = MaterialTextView(context).apply {
     val attributes = context.obtainStyledAttributes(intArrayOf(appearance))
-    setTextAppearance(attributes.getResourceId(0, 0))
+    val role = attributes.getResourceId(0, 0)
     attributes.recycle()
+    setTextAppearance(role)
+    if (role == M.style.TextAppearance_Material3_BodyMedium) {
+      // Compose's medium body style uses 0.2sp tracking. Keep the fractional
+      // font size in physical pixels and respect custom text appearances.
+      textSize = PlatformLayout.bodyMediumSize.toFloat()
+      letterSpacing = 0.2f / PlatformLayout.bodyMediumSize
+    }
     setTextColor(MaterialColors.getColor(this, color))
+    // Compose ListItem uses a complete typescale line box for each role.
+    // TextView otherwise discards the last line's extra leading and adds
+    // font padding at the top and bottom of each individual label.
+    includeFontPadding = false
+    gravity = Gravity.CENTER_VERTICAL
+    minHeight = lineHeight
     setSingleLine(false)
   }
 
