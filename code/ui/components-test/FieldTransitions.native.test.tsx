@@ -688,3 +688,20 @@ test('rejected field validators report the error and block submission', async ()
   expect(state().error).toBe('Service unavailable')
   expect(submit).not.toHaveBeenCalled()
 })
+
+test('function-valued data remains opaque during registration, change and blur', async () => {
+  const initial = vi.fn(),
+    updated = vi.fn()
+  await mount(
+    <Field validationMode="onBlur">
+      <Editor value={initial} />
+    </Field>
+  )
+  await act(async () => {
+    control().onChange(updated)
+    control().onBlur()
+  })
+  expect(initial).not.toHaveBeenCalled()
+  expect(updated).not.toHaveBeenCalled()
+  expect(state().value).toBe(updated)
+})

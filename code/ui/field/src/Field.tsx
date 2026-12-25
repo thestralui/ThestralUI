@@ -739,7 +739,7 @@ const FieldComponent = createStyledHOC(
             ? false
             : data.state.valid
         validityDataRef.current = data
-        setCurrentValue(data.value)
+        setCurrentValue(() => data.value)
         setValidityData(data)
       },
       [clearCustomValidity, setCustomValidity]
@@ -869,7 +869,7 @@ const FieldComponent = createStyledHOC(
       const active = getActiveControl()
       const value = active ? readControl(active) : undefined
       valueRef.current = value
-      setCurrentValue(value)
+      setCurrentValue(() => value)
       setFilled(isFilled(value))
       if (!nameProp) setRegisteredName(active?.name)
       if (active && !hasInitialValueRef.current) {
@@ -910,7 +910,7 @@ const FieldComponent = createStyledHOC(
       if (active.id) drafts.current.delete(active.id)
       if (Object.is(value, valueRef.current)) return
       valueRef.current = value
-      setCurrentValue(value)
+      setCurrentValue(() => value)
       setFilled(isFilled(value))
     }, [children, getActiveControl])
 
@@ -923,7 +923,7 @@ const FieldComponent = createStyledHOC(
       (id: string, value: unknown) => {
         drafts.current.set(id, value)
         valueRef.current = value
-        setCurrentValue(value)
+        setCurrentValue(() => value)
         editedRef.current = true
         cancelValidation()
         setDirty(!sameValue(value, initialValueRef.current))
@@ -1014,7 +1014,7 @@ const FieldComponent = createStyledHOC(
       initialValueRef.current = value
       hasInitialValueRef.current = controlsRef.current.size > 0
       valueRef.current = value
-      setCurrentValue(value)
+      setCurrentValue(() => value)
       setFilled(isFilled(value))
       setDirty(false)
       setTouched(false)
