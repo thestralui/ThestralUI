@@ -21,11 +21,15 @@ import {
   View,
 } from '@thestralui/web'
 import type { FunctionComponent, JSX, ReactNode } from 'react'
-import { Children, useId } from 'react'
+import { Children, createContext, useId } from 'react'
 
 import { getNativeListItemProps, useChoiceFrame } from './nativeListItem'
 
 const isAndroid = process.env.THESTRALUI_TARGET !== 'web' && runtimeIsAndroid
+
+// A trailing accessory can use a different presentation from the same
+// component in the row title, leading image or outside the list.
+export const ListItemAccessoryContext = createContext(false)
 
 type IconProp = JSX.Element | FunctionComponent<{ color?: any; size?: any }> | null
 
@@ -320,7 +324,11 @@ export function useListItem<Props extends ListItemBehaviorProps>(
         <>
           {icon ? getThemedIcon(icon) : null}
           {choiceFrame?.wrapLabels ? choiceFrame.wrapLabels(labels) : labels}
-          {iconAfter ? getThemedIcon(iconAfter) : null}
+          {iconAfter ? (
+            <ListItemAccessoryContext.Provider value>
+              {getThemedIcon(iconAfter)}
+            </ListItemAccessoryContext.Provider>
+          ) : null}
           {checked !== undefined && (
             <View
               aria-hidden

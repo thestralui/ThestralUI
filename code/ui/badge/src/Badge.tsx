@@ -69,7 +69,7 @@ export const Badge = createStyledHOC(
   (
     {
       variant = 'solid',
-      size = 'medium',
+      size: requestedSize,
       count,
       overflowLabel = english['badge.overflow'],
       dot = false,
@@ -82,8 +82,14 @@ export const Badge = createStyledHOC(
     }: BadgeProps,
     ref
   ) => {
+    // Icon slots supply a numeric glyph size. Badge owns a distinct set of
+    // named sizes, so an inherited pixel size must not index this table.
+    const size = typeof requestedSize === 'string' ? requestedSize : 'medium'
     const { font, padding, diameter } = sizes[size]
-    const countStyle = useCountStyle(size)
+    const countStyle = useCountStyle(
+      size,
+      !props.placement && props.backgroundColor == null && props.style == null
+    )
     const numbered = !dot && count != null && variant === 'solid' && props.theme == null
     const label =
       ariaLabel ??

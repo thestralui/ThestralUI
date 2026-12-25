@@ -7,6 +7,7 @@ import {
   Theme,
   ThestralUIProvider,
 } from '@thestralui/core'
+import { ListItem } from 'thestralui'
 import type { ReactNode } from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, expect, test } from 'vitest'
@@ -166,4 +167,43 @@ test('sizes dots with the configured tokens and uses logical native overlay edge
   expect(style(host('small'))).toMatchObject({ top: 0, start: 0, position: 'absolute' })
   expect(style(host('large'))).toMatchObject({ top: 0, end: 0, position: 'absolute' })
   expect(style(host('medium')).position).not.toBe('absolute')
+})
+
+test('an iOS row count uses secondary text only in the trailing accessory', async () => {
+  await renderBadges(
+    <>
+      <ListItem title="Saved" iconAfter={<Badge testID="accessory" count={3} />} />
+      <ListItem title="Unread" icon={<Badge testID="leading" count={2} />} />
+      <ListItem
+        title="Inbox"
+        iconAfter={<Badge testID="overlay" count={8} placement="top-end" />}
+      />
+      <ListItem
+        title="Notes"
+        iconAfter={<Badge testID="custom" count={4} variant="outline" />}
+      />
+      <Theme name="dark">
+        <ListItem title="All" iconAfter={<Badge testID="darkCount" count={124} />} />
+      </Theme>
+    </>
+  )
+  expect(style(host('accessory'))).toMatchObject({
+    alignSelf: 'center',
+    backgroundColor: 'transparent',
+    paddingLeft: 0,
+  })
+  expect(style(label('accessory'))).toMatchObject({
+    fontSize: 17,
+    lineHeight: 22,
+    fontWeight: 400,
+    color: 'rgba(0,0,0,0.5)',
+  })
+  expect(style(label('darkCount')).color).toBe('rgba(255,255,255,0.5)')
+  expect(host('darkCount').props.accessibilityLabel).toBe('124')
+  expect(label('darkCount').children).toEqual(['99+'])
+  for (const id of ['leading', 'overlay']) {
+    expect(style(host(id)).backgroundColor).toBe('#ff383c')
+    expect(style(label(id)).fontSize).toBe(13)
+  }
+  expect(style(host('custom')).borderTopWidth).toBe(1)
 })

@@ -3,6 +3,7 @@ import { textParentProps } from '@thestralui/text';
 import type { ColorTokens, GetProps, NativeValue, SystemListItem } from '@thestralui/web';
 import { View } from '@thestralui/web';
 import type { FunctionComponent, JSX, ReactNode } from 'react';
+export declare const ListItemAccessoryContext: import("react").Context<boolean>;
 type IconProp = JSX.Element | FunctionComponent<{
     color?: any;
     size?: any;
