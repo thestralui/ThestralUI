@@ -1,0 +1,92 @@
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import {
+  createThestralUI,
+  ThestralUIProvider,
+  View,
+  getNativeCapabilities,
+  Text,
+} from '@thestralui/core'
+import { Spinner } from '@thestralui/spinner'
+import { LinearGradient } from '@thestralui/linear-gradient'
+import { Card, CardHeader, CardFooter, Button } from 'thestralui'
+import {
+  act,
+  create,
+  type ReactTestRenderer,
+  type ReactTestInstance,
+} from 'react-test-renderer'
+import { afterEach, expect, test, vi } from 'vitest'
+import { createElement } from 'react'
+vi.hoisted(() => {
+  require('react-native').Platform.OS = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
+})
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  ActivityIndicator: 'ActivityIndicator',
+}))
+const android = process.env.TEST_NATIVE_PLATFORM === 'android'
+const defaults = getDefaultThestralUIConfig('native')
+const config = createThestralUI({
+  ...defaults,
+  shorthands: { ...defaults.shorthands, ink: 'color' },
+  themes: { ...defaults.themes, dark: { ...defaults.themes.dark, signal: '#660011' } },
+})
+const capabilities = getNativeCapabilities().modules.ThestralComponents
+const originalBrush = capabilities.linearBrush,
+  originalProgress = capabilities.circularProgress
+let tree: ReactTestRenderer | undefined
+async function mount(child: React.ReactNode, theme: 'light' | 'dark' = 'light') {
+  const app = (
+    <ThestralUIProvider config={config} defaultTheme={theme}>
+      {child}
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    if (tree) tree.update(app)
+    else tree = create(app)
+  })
+  return tree!.root
+}
+afterEach(async () => {
+  await act(async () => tree?.unmount())
+  tree = undefined
+  capabilities.linearBrush = originalBrush
+  capabilities.circularProgress = originalProgress
+})
+const host = (root: ReactTestInstance, id: string) =>
+  root.find((n) => typeof n.type === 'string' && n.props.testID === id)
+const flat = (node: ReactTestInstance) =>
+  Object.assign({}, ...[node.props.style].flat(Infinity))
+async function spinner(
+  props: Record<string, unknown>,
+  theme: 'light' | 'dark' = 'light'
+) {
+  capabilities.circularProgress = false
+  const root = await mount(<Spinner testID="frame" {...props} />, theme)
+  return {
+    frame: host(root, 'frame'),
+    graphic: root.findByType('ActivityIndicator' as never),
+  }
+}
+async function gradient(props: Record<string, unknown> = {}) {
+  capabilities.linearBrush = false
+  const root = await mount(
+    <LinearGradient
+      testID="frame"
+      colors={['#ff0000', '#00ff00']}
+      width={100}
+      height={100}
+      {...props}
+    />
+  )
+  const frame = host(root, 'frame')
+  const paint = frame.findAll((n) => typeof n.type === 'string' && n !== frame)[0]!
+  return { frame, paint, style: flat(paint) }
+}
+
+test('the spinner slots its caller host around the indicator', async () => {
+  capabilities.circularProgress = false
+  const root = await mount(<Spinner asChild>{createElement('custom-host')}</Spinner>)
+  const outer = root.findByType('custom-host' as never)
+  expect(outer.findAllByType('ActivityIndicator' as never)).toHaveLength(1)
+})

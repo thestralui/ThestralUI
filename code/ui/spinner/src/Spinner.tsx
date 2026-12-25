@@ -1,6 +1,7 @@
 import type { ColorTokens, ThemeTokens } from '@thestralui/core'
 import {
   createStyledHOC,
+  Slottable,
   getTokens,
   useDidFinishSSR,
   useReducedMotion,
@@ -86,7 +87,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
           strokeDashoffset={60}
         />
       </svg>
-      {props.children}
+      {stackProps.asChild ? <Slottable>{props.children}</Slottable> : props.children}
     </YStack>
   )
 })

@@ -1,6 +1,7 @@
 import type { ColorTokens, ThemeTokens } from '@thestralui/core'
 import {
   createStyledHOC,
+  Slottable,
   getNativeCapabilities,
   getTokens,
   SystemProgress,
@@ -62,7 +63,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
           hidesWhenStopped={false}
         />
       )}
-      {props.children}
+      {stackProps.asChild ? <Slottable>{props.children}</Slottable> : props.children}
     </YStack>
   )
 })
