@@ -194,16 +194,9 @@ export function MaterialSheet({
   const mixedFit =
     snapPoints.length > 1 && snapPoints.some((point) => point.type === 'fit')
   const [naturalHeight, setNaturalHeight] = useState<number>()
-  const exceedsLimit = snapPoints.length > 3
-  useLayoutEffect(() => {
-    if (process.env.NODE_ENV !== 'production' && exceedsLimit)
-      console.warn(
-        '[ThestralUI] Android supports three native snap points at a time. The sheet keeps both endpoints and the selected middle stop.'
-      )
-  }, [exceedsLimit])
-  const detents = useMemo(() => {
+  const { detents, exceedsLimit } = useMemo(() => {
     if (snapPoints.length === 1 && snapPoints[0].type === 'fit')
-      return 'fitToContents' as const
+      return { detents: 'fitToContents' as const, exceedsLimit: false }
     // Rotation can put several fixed heights above the new window. Screens
     // rejects the entire list if any fractions coincide. Keep the selected
     // authored index for a shared stop until the heights separate again.
@@ -225,7 +218,8 @@ export function MaterialSheet({
     )
     // Android supports at most three independent stops. Keep both endpoints
     // and the selected middle stop, or the median when an endpoint is selected.
-    if (sorted.length > 3) {
+    const exceedsLimit = sorted.length > 3
+    if (exceedsLimit) {
       const selected = sorted.findIndex((item) => item.index === position)
       const middle =
         selected > 0 && selected < sorted.length - 1
@@ -239,8 +233,14 @@ export function MaterialSheet({
       if (sorted[1].index === position) sorted[2].index = position
       sorted.splice(1, 1)
     }
-    return sorted
+    return { detents: sorted, exceedsLimit }
   }, [snapPoints, dialogHeight, position, naturalHeight, dragHandleHeight])
+  useLayoutEffect(() => {
+    if (process.env.NODE_ENV !== 'production' && exceedsLimit)
+      console.warn(
+        '[ThestralUI] Android supports three native snap points at a time. The sheet keeps both endpoints and one middle stop.'
+      )
+  }, [exceedsLimit])
   const fit = detents === 'fitToContents'
   // A fractional detent positions a window over the maximum Yoga frame. Bound
   // React content to the current detent, including the native grabber and bars,
