@@ -10,7 +10,12 @@ import {
 import { PortalProvider } from '@thestralui/portal'
 import { ScrollView } from '@thestralui/scroll-view'
 import { useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react'
-import { findNodeHandle, useWindowDimensions, useColorScheme } from 'react-native'
+import {
+  findNodeHandle,
+  PlatformColor,
+  useWindowDimensions,
+  useColorScheme,
+} from 'react-native'
 import type { SystemPresentationProps } from './system-presentation'
 
 export function hasSystemPresentation(control: 'Sheet' | 'Popover' = 'Sheet') {
@@ -207,7 +212,13 @@ function MountedPresentation({
             ref={dialogWindow ? overlayRoot : undefined}
             collapsable={false}
             accessibilityLabel={label}
-            style={{ width, height }}
+            style={{
+              width,
+              height,
+              ...(kind === 'dialog' && {
+                backgroundColor: PlatformColor('systemBackgroundColor'),
+              }),
+            }}
           >
             {contents}
           </View>

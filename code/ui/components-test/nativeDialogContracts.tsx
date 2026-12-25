@@ -175,7 +175,17 @@ test('native dialogs use platform titles and resolve iOS percentage heights agai
         paddingLeft: 24,
       })
     else {
-      expect(app.hosts()[0].props.snapPoints).toEqual([{ type: 'percent', value }])
+      const host = app.hosts()[0]
+      expect(host.props.snapPoints).toEqual([{ type: 'percent', value }])
+      const viewport = host.find(
+        (node) =>
+          typeof node.type === 'string' &&
+          node.props.collapsable === false &&
+          node.props.style?.width === 390
+      )
+      expect(viewport.props.style.backgroundColor).toEqual({
+        semantic: ['systemBackgroundColor'],
+      })
       expect(style('panel').height).toBeUndefined()
     }
   }
