@@ -48,6 +48,7 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
+    "@thestralui/native": "workspace:*",
     "@thestralui/react-native-types": "workspace:*",
     "@thestralui/web": "workspace:*"
   },

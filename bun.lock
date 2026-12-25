@@ -3357,6 +3357,7 @@
       "name": "@thestralui/scroll-view",
       "version": "4.0.0",
       "dependencies": {
+        "@thestralui/native": "workspace:*",
         "@thestralui/react-native-types": "workspace:*",
         "@thestralui/web": "workspace:*",
       },
