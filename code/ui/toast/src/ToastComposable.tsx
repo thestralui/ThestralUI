@@ -1270,7 +1270,7 @@ const ToastItemInner = createStyledHOC(
               aria-atomic
               tabIndex={isVisible ? 0 : -1}
               onLayout={handleLayout}
-              onKeyDown={onKeyDown}
+              {...(!isWeb && { onKeyDown })}
               {...(isWeb && {
                 onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
                   onKeyDown?.(event)
