@@ -137,6 +137,7 @@ function ResolvedRadioAxis({
 const RadioPositions = React.createContext<{
   id: string
   accentColor?: string
+  onKeyDown?: RadioGroupProps['onKeyDown']
   items: Map<string, number>
 } | null>(null)
 
@@ -205,6 +206,7 @@ const RadioGroupInner = createStyledHOC(
         ? {
             id: rest.id ?? rest.nativeID ?? groupID,
             accentColor,
+            onKeyDown: rest.onKeyDown,
             items: radioPositions(rest.children),
           }
         : null
@@ -321,7 +323,10 @@ const RadioGroupItem = createStyledHOC(
         // A child component can render an item absent from the static list.
         // It still belongs to this group and inherits the same mark color.
         return React.cloneElement(control, {
-          ...(!isWeb && { accentColor: positions.accentColor }),
+          ...(!isWeb && {
+            accentColor: positions.accentColor,
+            onGroupKeyDown: positions.onKeyDown,
+          }),
           ...(index != null && {
             radioGroupID: positions.id,
             radioIndex: index,

@@ -233,7 +233,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   var keyDown: (([String: Any]) -> Void)?
 
   func radioKeyDown(_ input: String, modifiers: UIKeyModifierFlags) {
-    guard radioIndicators, widget?.isUserInteractionEnabled == true,
+    guard radioKeyEvents, widget?.isUserInteractionEnabled == true,
           let event = inputHardwareKey(input, modifiers: modifiers) else { return }
     keyDown?(event)
   }
@@ -270,6 +270,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   private var checkboxProposal = "false"
   private var checkboxPrevious = "false"
   private var radioIndicators = false
+  private var radioKeyEvents = false
   private enum FocusRequest { case automatic, explicit }
   private var focusOnMount: FocusRequest?
   private var applying = false
@@ -303,6 +304,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     if slideID != nextSlideID { sliderTouchValue = nil }
     slideID = nextSlideID
     radioIndicators = nextRadio
+    radioKeyEvents = nextRadio || config["radioKeyEvents"] as? Bool == true
     let nextTypography = ControlTypography(config["typography"] as? [String: Any])
     let typeChanged = typography != nextTypography
     typography = nextTypography
@@ -1085,11 +1087,13 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     cell.caption = nil
     cell.accessibilityLabel = option.label
     cell.accessibilityValue = nil
-    if radioIndicators {
+    if !option.disabled {
       cell.keyDown = { [weak self, weak collectionView] input, modifiers in
         guard let self, self.widget === collectionView else { return }
         self.radioKeyDown(input, modifiers: modifiers)
       }
+    }
+    if radioIndicators {
       cell.caption = { [weak self] in self?.inputCaption(self?.radioLabelID) ?? self?.radioLabel }
       cell.accessibilityValue = radioPosition
     }

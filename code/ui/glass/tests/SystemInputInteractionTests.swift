@@ -18,23 +18,26 @@ private final class RadioPress: UIPress {
 
 final class SystemInputInteractionTests: XCTestCase {
   @MainActor func testRadioCellBubblesAShiftedHardwarePressExactlyOnce() throws {
-    let input = SystemInputContent()
-    input.frame = CGRect(x: 0, y: 0, width: 320, height: 100)
-    input.apply(["kind": "inline", "inlineIndicator": "radio", "value": "true",
-                 "options": [["label": "Zone", "value": "true"]]])
-    input.layoutIfNeeded()
-    let list = try XCTUnwrap(input.widget as? UICollectionView)
-    let cell = try XCTUnwrap(list.cellForItem(at: IndexPath(item: 0, section: 0)))
-    let press = RadioPress()
-    press.testKey = ShiftedRadioKey()
-    var events: [[String: Any]] = []
-    input.keyDown = { events.append($0) }
-    cell.pressesBegan([press], with: nil)
-    XCTAssertEqual(events.count, 1)
-    let event = try XCTUnwrap(events.first)
-    XCTAssertEqual(event["key"] as? String, "A")
-    XCTAssertEqual(event["code"] as? String, "KeyA")
-    XCTAssertEqual(event["shiftKey"] as? Bool, true)
+    for indicator in ["radio", "checkmark"] {
+      let input = SystemInputContent()
+      input.frame = CGRect(x: 0, y: 0, width: 320, height: 100)
+      input.apply(["kind": "inline", "inlineIndicator": indicator, "value": "true",
+                   "radioKeyEvents": indicator == "checkmark",
+                   "options": [["label": "Zone", "value": "true"]]])
+      input.layoutIfNeeded()
+      let list = try XCTUnwrap(input.widget as? UICollectionView)
+      let cell = try XCTUnwrap(list.cellForItem(at: IndexPath(item: 0, section: 0)))
+      let press = RadioPress()
+      press.testKey = ShiftedRadioKey()
+      var events: [[String: Any]] = []
+      input.keyDown = { events.append($0) }
+      cell.pressesBegan([press], with: nil)
+      XCTAssertEqual(events.count, 1)
+      let event = try XCTUnwrap(events.first)
+      XCTAssertEqual(event["key"] as? String, "A")
+      XCTAssertEqual(event["code"] as? String, "KeyA")
+      XCTAssertEqual(event["shiftKey"] as? Bool, true)
+    }
   }
 
   @MainActor func testTwoCheckboxTapsAdvanceBeforeRenderAndLateEchoCannotRewind() throws {
