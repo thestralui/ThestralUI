@@ -187,6 +187,7 @@ export function createImage<C extends ComponentType<any>>(
         isAndroid && IntrinsicImage && (loader.resizeMode ?? style.resizeMode) === 'none'
           ? IntrinsicImage
           : Host
+      if (Loader === IntrinsicImage) loader.imageHost = Host
       if (children != null && typeof children !== 'boolean') {
         const {
           width,
