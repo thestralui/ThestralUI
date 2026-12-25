@@ -5,7 +5,8 @@ import {
 } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { cloneElement, isValidElement, type ReactNode } from 'react'
 
-const systemFamily = 'System'
+const titleStyle = { family: 'System', leading: 6 } as const
+const detailStyle = { family: 'System', leading: 5 } as const
 const headings: Record<string, number> = { xs: 17, sm: 18, md: 20, lg: 22, xl: 24 }
 const descriptions: Record<string, number> = { xs: 12, sm: 13, md: 14, lg: 15, xl: 17 }
 const iosColor = isAndroid ? undefined : require('react-native').PlatformColor
@@ -25,8 +26,8 @@ export function emptyTitle(size: ResolvedSizing, theme: unknown) {
   return fontSize
     ? {
         fontSize,
-        lineHeight: `${fontSize + 6}px`,
-        ...(!isAndroid && { fontFamily: systemFamily, ...labelStyle(theme, label) }),
+        lineHeight: `${fontSize + titleStyle.leading}px`,
+        ...(!isAndroid && { fontFamily: titleStyle.family, ...labelStyle(theme, label) }),
       }
     : { fontSize: size.fontSize, lineHeight: size.lineHeight }
 }
@@ -37,9 +38,9 @@ export function emptyDescription(size: ResolvedSizing, theme: unknown) {
     return { fontSize: size.fontSize, lineHeight: size.lineHeight }
   return {
     ...labelStyle(theme, secondary),
-    fontFamily: systemFamily,
+    fontFamily: detailStyle.family,
     fontSize,
-    lineHeight: `${fontSize + 5}px`,
+    lineHeight: `${fontSize + detailStyle.leading}px`,
   }
 }
 

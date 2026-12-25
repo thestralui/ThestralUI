@@ -4,7 +4,7 @@ export declare function emptyTitle(size: ResolvedSizing, theme: unknown): {
     color?: object | undefined;
     fontSize: number;
     lineHeight: string;
-    fontFamily?: string | undefined;
+    fontFamily?: "System" | undefined;
 } | {
     fontSize: string;
     lineHeight: string;
@@ -14,7 +14,7 @@ export declare function emptyDescription(size: ResolvedSizing, theme: unknown): 
     lineHeight: string;
 } | {
     color?: object | undefined;
-    fontFamily: string;
+    fontFamily: "System";
     fontSize: number;
     lineHeight: string;
 };
