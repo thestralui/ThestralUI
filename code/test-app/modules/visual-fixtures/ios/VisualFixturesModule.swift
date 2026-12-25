@@ -89,13 +89,16 @@ private final class FixtureArtworkView: ExpoView {
     rule.isHidden = !row
     switch kind {
     case "clock", "clockText": label.font = .boldSystemFont(ofSize: 76)
+    case "paneTitle":
+      label.font = .systemFont(ofSize: 17)
+      label.textColor = .label
     case "book", "bookTitle": label.font = .systemFont(ofSize: 17)
     case "option", "station", "swipe": label.font = .systemFont(ofSize: 14)
     default: label.font = .systemFont(ofSize: 14, weight: .semibold)
     }
     let leading = row || kind == "swipe"
     label.textAlignment = leading ? .natural : .center
-    if leading {
+    if leading || kind == "paneTitle" {
       NSLayoutConstraint.deactivate(centering)
       label.translatesAutoresizingMaskIntoConstraints = true
     } else {
@@ -116,7 +119,10 @@ private final class FixtureArtworkView: ExpoView {
     card.frame = bounds
     gradient.frame = card.bounds
     CATransaction.commit()
-    if kind == "swipe" {
+    if kind == "paneTitle" {
+      label.sizeToFit()
+      label.center = CGPoint(x: bounds.midX, y: bounds.midY)
+    } else if kind == "swipe" {
       label.frame = bounds.insetBy(dx: 16, dy: 0)
     } else if kind == "book" || kind == "bookTitle" {
       label.sizeToFit()

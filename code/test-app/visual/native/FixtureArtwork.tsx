@@ -13,6 +13,7 @@ type ArtworkProps = ViewProps & {
     | 'bookTitle'
     | 'clock'
     | 'clockText'
+    | 'paneTitle'
     | 'option'
     | 'caption'
     | 'station'

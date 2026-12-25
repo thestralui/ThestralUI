@@ -155,7 +155,17 @@ function Details({ name }: { name: ReviewName }) {
         <Dialog.Portal>
           <Dialog.Content height="50%" aria-label="Details">
             <View style={{ height: 160, alignItems: 'center', justifyContent: 'center' }}>
-              <Dialog.Title style={centeredTitle}>Details</Dialog.Title>
+              {/* UILabel participates in the sheet's automatic text vibrancy. */}
+              <Dialog.Title
+                render={
+                  FixtureArtwork ? (
+                    <FixtureArtwork kind="paneTitle" text="Details" />
+                  ) : undefined
+                }
+                {...(ios && { width: '100%', height: '100%' })}
+              >
+                Details
+              </Dialog.Title>
             </View>
           </Dialog.Content>
         </Dialog.Portal>
