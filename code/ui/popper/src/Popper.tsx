@@ -388,6 +388,27 @@ export function Popper(props: PopperProps) {
             })
           : (null as any),
         arrowEl ? arrow({ element: arrowEl }) : (null as any),
+        !isWeb && resize
+          ? {
+              name: 'viewportBounds',
+              async fn({ platform, elements }: Parameters<Middleware['fn']>[0]) {
+                const rect = await platform.getClippingRect({
+                  element: elements.floating,
+                  boundary: 'clippingAncestors',
+                  rootBoundary: 'viewport',
+                  strategy: 'absolute',
+                })
+                const padding = typeof resize === 'object' ? resize.padding : undefined
+                const amount = typeof padding === 'number' ? padding : 10
+                return {
+                  data: {
+                    maxWidth: Math.max(0, rect.width - amount * 2),
+                    maxHeight: Math.max(0, rect.height - amount * 2),
+                  },
+                }
+              },
+            }
+          : null,
         checkFloating,
         isWeb ? hideMiddleware() : null,
         process.env.THESTRALUI_TARGET !== 'native' && resize
@@ -871,6 +892,7 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
               'data-strategy': strategy,
               ...style,
               ...transformOriginStyle,
+              ...(!isWeb && context.middlewareData?.viewportBounds),
               ...(!isWeb && { direction: contentDirection }),
               ...rest,
             })}

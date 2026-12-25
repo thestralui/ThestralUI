@@ -125,3 +125,23 @@ test('shift clips to the current safe area on every screen edge', async () => {
     await middleware('shift').fn({ ...state, x: 399, y: 799 } as never)
   ).toMatchObject({ x: 314, y: 720 })
 })
+test('positions are localized to an inline native parent in window coordinates', async () => {
+  await show()
+  expect(
+    await middleware('overlayPosition').fn({
+      x: 96,
+      y: 101,
+      middlewareData: {},
+      elements,
+    } as never)
+  ).toMatchObject({ x: 62, y: 50 })
+})
+test('native resize constrains an oversized drawn surface to its available frame', async () => {
+  await show({ resize: true })
+  const bounds = await middleware('viewportBounds').fn({
+    platform: { getClippingRect: () => ({ x: 0, y: 0, width: 330, height: 420 }) },
+    middlewareData: {},
+    elements,
+  } as never)
+  expect(bounds.data).toMatchObject({ maxWidth: 310, maxHeight: 400 })
+})

@@ -1316,7 +1316,14 @@ const PopoverInner = createRefComponent<
   const onCustomAnchorRemove = React.useCallback(() => setHasCustomAnchor(false), [])
 
   const contents = (
-    <Popper open={open} passThrough={isAdapted} scope={scope} stayInFrame {...restProps}>
+    <Popper
+      open={open}
+      passThrough={isAdapted}
+      scope={scope}
+      stayInFrame
+      resize={!isWeb}
+      {...restProps}
+    >
       <PopoverContextProvider
         scope={scope}
         open={open}

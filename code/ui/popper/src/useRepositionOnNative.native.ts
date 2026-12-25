@@ -92,9 +92,25 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
     }
     const local: Middleware = {
       name: 'overlayPosition',
-      fn({ x, y, middlewareData }) {
+      async fn({ x, y, middlewareData, elements }) {
         const frame = middlewareData.overlayFrame
-        return frame ? { x: x - frame.x, y: y - frame.y } : {}
+        if (frame) return { x: x - frame.x, y: y - frame.y }
+        // Fabric exposes parentElement for inline (non-portaled) content.
+        // Do not mix viewport-relative coordinates with the parent's origin.
+        const parent = (
+          elements.floating as unknown as {
+            parentElement?: {
+              measureInWindow?: (read: (x: number, y: number) => void) => void
+            }
+          }
+        ).parentElement
+        if (!parent?.measureInWindow) return {}
+        return new Promise<{ x: number; y: number }>((resolve) =>
+          parent.measureInWindow!((left, top) => {
+            const status = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0
+            resolve({ x: x - left, y: y - top - status })
+          })
+        )
       },
     }
     const bounded = (props.middleware ?? [])
