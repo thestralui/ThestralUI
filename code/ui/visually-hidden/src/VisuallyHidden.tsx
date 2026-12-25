@@ -146,6 +146,13 @@ export const VisuallyHidden: ThestralUIComponent<
         ...(isAndroid && { importantForAccessibility: 'yes' as const }),
       } as any)
 
+  if (!isWeb && !rest.preserveDimensions) {
+    rest.minWidth = 0
+    rest.minHeight = 0
+    rest.backgroundColor = 'transparent'
+    rest.borderWidth = 0
+    rest.color = 'transparent'
+  }
   if (isAndroid) rest.focusable = false
   if (!isWeb && !rest.render) {
     rest.children = <HiddenRun visible={visible}>{rest.children}</HiddenRun>
