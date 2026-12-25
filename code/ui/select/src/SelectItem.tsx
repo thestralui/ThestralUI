@@ -209,30 +209,47 @@ export const SelectItem = createStyledHOC(
     const handleKeyDown = React.useCallback(
       (event: any) => {
         if (disabled) return
-        if (event.key === 'Enter' || event.key === ' ') {
+        const key = event.key ?? event.nativeEvent?.key
+        if (!getItemProps && (key === 'Home' || key === 'End')) {
+          event.preventDefault()
+          event.stopPropagation()
+          const index = registry.nextEnabledIndex(null, key === 'Home' ? 1 : -1)
+          if (index >= 0) {
+            setActiveIndex(
+              index,
+              activeChangeDetails('keyboard', index, event.nativeEvent || event)
+            )
+          }
+          return
+        }
+        if (key === 'Enter' || key === ' ') {
           event.preventDefault()
           handleSelect(event, 'keyboard')
           return
         }
-        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (key === 'ArrowDown' || key === 'ArrowUp') {
           event.preventDefault()
           event.stopPropagation()
-          moveActive(event.key === 'ArrowDown' ? 1 : -1, event.nativeEvent || event)
+          moveActive(key === 'ArrowDown' ? 1 : -1, event.nativeEvent || event)
           return
         }
-        if (
-          !getItemProps &&
-          event.key?.length === 1 &&
-          !event.metaKey &&
-          !event.ctrlKey
-        ) {
-          search(event.key, event.nativeEvent || event)
+        if (!getItemProps && key?.length === 1 && !event.metaKey && !event.ctrlKey) {
+          search(key, event.nativeEvent || event)
         }
         if (allowSelectRef) {
           allowSelectRef.current = true
         }
       },
-      [allowSelectRef, disabled, handleSelect, getItemProps, moveActive, search]
+      [
+        allowSelectRef,
+        disabled,
+        handleSelect,
+        getItemProps,
+        moveActive,
+        registry,
+        search,
+        setActiveIndex,
+      ]
     )
 
     function getSelectItemProps() {

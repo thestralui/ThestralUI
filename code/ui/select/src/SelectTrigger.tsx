@@ -149,7 +149,12 @@ export const SelectTrigger = createStyledHOC(
             onKeyDown: composeEventHandlers(
               triggerProps.onKeyDown as any,
               (event: any) => {
-                if (event.key === 'Enter' || event.key === ' ') {
+                const key = event.key ?? event.nativeEvent?.key
+                if (
+                  key === 'Enter' ||
+                  key === ' ' ||
+                  (key === 'ArrowDown' && !context.open)
+                ) {
                   event.preventDefault()
                   toggleOpen(event, 'keyboard')
                 }

@@ -592,6 +592,7 @@ function SelectInner(
       if (typeof index === 'number') {
         const item = registry.getItems()[index]
         if (item && details) {
+          if (!isWeb && details.reason === 'keyboard') listRef.current[index]?.focus?.()
           onActiveChange?.(item.value, details)
         }
       }
