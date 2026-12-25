@@ -17,6 +17,7 @@ type SwiftUIModule = {
 };
 type SwiftUIModifiersModule = {
 	disabled: (value: boolean) => unknown;
+	accessibilityHidden?: (hidden: boolean) => unknown;
 	imageScale?: (scale: string) => unknown;
 	font?: (props: {
 		weight: string;

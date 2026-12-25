@@ -32,6 +32,7 @@ type SwiftUIModule = {
 
 type SwiftUIModifiersModule = {
   disabled: (value: boolean) => unknown
+  accessibilityHidden?: (hidden: boolean) => unknown
   imageScale?: (scale: string) => unknown
   font?: (props: { weight: string }) => unknown
   foregroundStyle?: (color: string) => unknown
@@ -55,14 +56,17 @@ export function createExpoUIMenuView({
     const { subactions, displayInline, state, attributes, image, title } = action
     const systemImage = typeof image === 'string' ? image : undefined
 
-    const { Image, Label } = swiftUI
+    const { Image: SwiftUIImage, Label } = swiftUI
+    // SwiftUI.Label provides the spoken title. Do not read its icon twice.
+    const decoration =
+      title && modifiers.accessibilityHidden ? [modifiers.accessibilityHidden(true)] : []
     const uri =
       image && typeof image === 'object' && 'uri' in image ? image.uri : undefined
     // SwiftUI.Image.uiImage synchronously reads a local file. Never send
     // a network URL to that loader.
     const icon =
-      Image && typeof uri === 'string' && uri.startsWith('file://') ? (
-        <Image uiImage={uri} />
+      SwiftUIImage && typeof uri === 'string' && uri.startsWith('file://') ? (
+        <SwiftUIImage uiImage={uri} modifiers={decoration} />
       ) : undefined
     const symbol = action.symbol
     const treatments: unknown[] = []
@@ -74,8 +78,11 @@ export function createExpoUIMenuView({
     if (tint && modifiers.foregroundStyle)
       treatments.push(modifiers.foregroundStyle(tint))
     const symbolIcon =
-      symbol && Image ? (
-        <Image systemName={symbol.name} modifiers={treatments} />
+      symbol && SwiftUIImage ? (
+        <SwiftUIImage
+          systemName={symbol.name}
+          modifiers={[...decoration, ...treatments]}
+        />
       ) : undefined
     const customLabel =
       (icon || symbolIcon) && Label ? (

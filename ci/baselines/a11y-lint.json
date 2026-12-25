@@ -1,14 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "8f69a68a2b86ff66c093a67ffc79600e5381ab911817191d0a80b755126c0c3b",
-      "path": "code/core/native/src/expoUIMenuView.tsx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "The Expo SwiftUI Button takes its accessible title from the native label prop. The web Button mapping cannot see it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "90fefb131d6f94987febf94029e95a2af9a1342285c49016348734abcd0fcde1",
       "path": "code/test-app/src/usecases/AdaptFirstCommitCase.tsx",
       "rule": "local/form-control-has-label",
