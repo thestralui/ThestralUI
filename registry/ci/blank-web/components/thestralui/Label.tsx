@@ -9,7 +9,8 @@ import {
 } from '@thestralui/core'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { Label as UiLabel } from '@thestralui/label'
-import { getBodyTextColor, labelText, withPlainLabel } from '@thestralui/text'
+import { getBodyTextColor, labelText } from '@thestralui/text'
+import { withPlainLabel } from '@thestralui/text/internal-runtime'
 
 const LabelFrame = styled(UiLabel, {
   displayName: 'Label',

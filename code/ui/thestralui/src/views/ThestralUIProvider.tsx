@@ -1,6 +1,6 @@
 import type { ThestralUIProviderProps } from '@thestralui/core'
 import { ThestralUIProvider as OGProvider } from '@thestralui/core'
-import { BodyTextProvider } from '@thestralui/text'
+import { BodyTextProvider } from '@thestralui/text/internal-runtime'
 import { PortalProvider } from '@thestralui/portal'
 import { ZIndexStackContext } from '@thestralui/z-index-stack'
 

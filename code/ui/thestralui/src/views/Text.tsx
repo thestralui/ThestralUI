@@ -6,7 +6,7 @@ import {
   styled,
   type TextProps,
 } from '@thestralui/core'
-import { useBodyTextStyle } from '@thestralui/text'
+import { useBodyTextStyle } from '@thestralui/text/internal-runtime'
 
 const TextFrame = styled(ThestralUIText, { color: 'color' })
 

@@ -23,7 +23,7 @@ import {
   type SurfaceCardProps,
 } from '@thestralui/card/surface'
 import { type GetProps, styled, Theme } from '@thestralui/core'
-import { BodyTextProvider } from '@thestralui/text'
+import { BodyTextProvider } from '@thestralui/text/internal-runtime'
 import { YStack } from '@thestralui/stacks'
 import { forwardRef } from 'react'
 

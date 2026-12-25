@@ -9,7 +9,8 @@ import {
 } from '@thestralui/core'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import type { SizableTextProps } from '@thestralui/text'
-import { plainSystemLabel, SizableText, useInlineText } from '@thestralui/text'
+import { SizableText } from '@thestralui/text'
+import { plainSystemLabel, useInlineText } from '@thestralui/text/internal-runtime'
 import { Linking, type AccessibilityActionEvent } from 'react-native'
 
 export interface AnchorExtraProps {
