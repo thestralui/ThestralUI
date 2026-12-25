@@ -153,8 +153,11 @@ interface ImageStatics {
 }
 
 const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
+  // A web label must reach both the background and the image's alternative text.
+  const imageProps: ImageProps & Pick<React.AriaAttributes, 'aria-label'> = props
   const {
-    accessibilityLabel,
+    'aria-label': label,
+    accessibilityLabel = label,
     blurRadius,
     defaultSource,
     draggable,
@@ -167,7 +170,7 @@ const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
     source,
     style,
     ...rest
-  } = props
+  } = imageProps
 
   if (process.env.NODE_ENV !== 'production') {
     if (props.children) {

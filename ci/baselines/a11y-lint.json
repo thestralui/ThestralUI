@@ -33,14 +33,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "b668ca1e382c49fe2aa03a18422fbcdc43e8e17a7372512bc4fdbcc1d61e6684",
-      "path": "code/packages/react-native-web-lite/src/ImageBackground/index.tsx",
-      "rule": "jsx-a11y/alt-text",
-      "owner": "thestral-ui",
-      "reason": "ImageBackground forwards accessibilityLabel to its React Native Web Image, which supplies the img alt attribute at render time.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "fafc4275f2203cc15784f8907a0edbc2fade65ea33ac504fce89c27822f8c136",
       "path": "code/ui/button/src/Button.tsx",
       "rule": "jsx-a11y/control-has-associated-label",

@@ -16,6 +16,15 @@ function findImage(container) {
 }
 
 describe('components/ImageBackground', () => {
+  test('uses the background label as alternative text and leaves decoration silent', () => {
+    const { container, rerender } = render(
+      <ImageBackground defaultSource="/cover.jpg" accessibilityLabel="Book cover" />
+    )
+    expect(container.querySelector('img')?.getAttribute('alt')).toBe('Book cover')
+    rerender(<ImageBackground defaultSource="/cover.jpg" />)
+    expect(container.querySelector('img')?.getAttribute('alt')).toBe('')
+  })
+
   describe('prop "children"', () => {
     test('render child content', () => {
       const { getByText } = render(
