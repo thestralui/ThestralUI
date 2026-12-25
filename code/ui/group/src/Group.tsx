@@ -203,7 +203,8 @@ function GroupItem(
   // child's own props win via mergeSlotStyleProps
   const groupProps: Record<string, any> = {
     ...forwardedProps,
-    ...(isThestralUIElement(children)
+    ...(isThestralUIElement(children) ||
+    (process.env.THESTRALUI_TARGET !== 'native' && typeof children.type !== 'string')
       ? radiusStyles
       : {
           style: mergeSlotStyleProps(
