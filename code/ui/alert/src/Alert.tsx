@@ -2,6 +2,7 @@ import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { isWeb } from '@thestralui/constants'
 import { getConfig, styled, Text, Theme, View, type GetProps } from '@thestralui/core'
 import { useState, type ReactElement } from 'react'
+import { useAlertStyle } from './alertStyle'
 import { english } from './messages/en'
 
 export type AlertSize = 'sm' | 'md' | 'lg'
@@ -70,7 +71,6 @@ const hues = {
   warning: 'yellow',
   danger: 'red',
 } as const
-const fontSize = { sm: '3', md: '5', lg: '7' } as const
 
 export function createAlert(
   useAnnouncement: (message: string, live: 'assertive' | 'polite') => void
@@ -91,6 +91,7 @@ export function createAlert(
     'aria-label': label = accessibilityLabel,
     ...frameProps
   }: AlertProps) {
+    const layout = useAlertStyle(size, variant)
     const [dismissed, setDismissed] = useState(false)
     const live = role === 'alert' ? 'assertive' : 'polite'
     const message = label ?? [title, description].filter(Boolean).join('. ')
@@ -103,9 +104,10 @@ export function createAlert(
       variant === 'info' && 'light_blue' in getConfig().themes ? 'blue' : hues[variant]
     const frame = (
       <AlertFrame
+        size={size}
+        {...layout.frame}
         {...frameProps}
         theme={hue}
-        size={size}
         {...(isWeb && {
           role,
           'aria-label': label,
@@ -125,8 +127,9 @@ export function createAlert(
             {icon}
           </View>
         )}
-        <View flex={1} minWidth={0} gap="1">
+        <View flex={1} minWidth={0} {...layout.content}>
           <View
+            {...layout.message}
             {...(!isWeb && {
               role,
               accessible: true,
@@ -135,19 +138,16 @@ export function createAlert(
               accessibilityLiveRegion: live,
             })}
           >
-            {title && (
-              <MessageText fontWeight="700" fontSize={fontSize[size]}>
-                {title}
-              </MessageText>
-            )}
+            {title && <MessageText {...layout.title}>{title}</MessageText>}
             {description && (
-              <MessageText fontSize={fontSize[size]}>{description}</MessageText>
+              <MessageText {...layout.description}>{description}</MessageText>
             )}
           </View>
           {action}
         </View>
         {onDismiss && (
           <DismissButton
+            {...layout.dismiss}
             {...(isWeb
               ? { render: <button type="button" aria-label={dismissLabel} /> }
               : { accessibilityLabel: dismissLabel })}
@@ -157,9 +157,18 @@ export function createAlert(
             }}
           >
             {messages?.dismissMark === undefined ? (
-              <ControlSymbol name="close" />
+              <ControlSymbol
+                name="close"
+                size={layout.closeSize}
+                color={layout.closeColor}
+              />
             ) : (
-              <MessageText accessible={false} aria-hidden fontSize="7">
+              <MessageText
+                accessible={false}
+                aria-hidden
+                fontSize="7"
+                color={layout.closeColor}
+              >
                 {messages.dismissMark}
               </MessageText>
             )}

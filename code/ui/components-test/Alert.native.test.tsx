@@ -173,6 +173,8 @@ test('scales the banner padding and lays out a row in the requested reading dire
   const frame = () => style(host(tree.root, (node) => node.props.testID === 'banner'))
   try {
     expect(frame()).toMatchObject({ direction: 'rtl', flexDirection: 'row' })
+    expect(frame().borderTopWidth).toBe(0)
+    expect(frame().borderTopLeftRadius).toBeGreaterThanOrEqual(12)
     const defaultPadding = frame().paddingTop
     const paddings: number[] = []
     for (const size of ['sm', 'md', 'lg'] as const) {

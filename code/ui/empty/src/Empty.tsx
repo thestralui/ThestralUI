@@ -1,3 +1,4 @@
+import { emptyTitle, titleWeight, emptyIcon, emptyActions } from './emptyStyle'
 import { isWeb } from '@thestralui/constants'
 import {
   type ComponentSize,
@@ -35,6 +36,7 @@ const EmptyFrame = styled(View, {
 
 const EmptyIcon = styled(View, {
   displayName: 'EmptyIcon',
+  ...emptyIcon,
   context: EmptyContext,
   ...(isWeb
     ? { 'aria-hidden': true }
@@ -77,7 +79,13 @@ const EmptyTitle = styled(Text, {
   displayName: 'EmptyTitle',
   ...(isWeb ? { render: 'h2' } : { accessibilityRole: 'header' }),
   fontFamily: 'heading',
-  fontWeight: '600',
+  fontWeight: titleWeight,
+  variants: {
+    size: styled.dynamic<EmptySize>((value, env) => {
+      const size = resolveSizing(value, env)
+      if (size) return emptyTitle(size)
+    }),
+  },
 })
 
 const EmptyDescription = styled(Text, {
@@ -89,6 +97,7 @@ const EmptyDescription = styled(Text, {
 
 const EmptyActions = styled(View, {
   displayName: 'EmptyActions',
+  ...emptyActions,
   context: EmptyContext,
   flexDirection: 'row',
   flexWrap: 'wrap',
