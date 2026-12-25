@@ -12,6 +12,7 @@ final class GlassControlButton: UIButton {
     menuDidClose?(animator)
   }
 
+  var controlAccessible = true { didSet { isAccessibilityElement = controlAccessible } }
   var controlFocusable = true
   override var canBecomeFocused: Bool { controlFocusable && super.canBecomeFocused }
   private var controlRole: String?

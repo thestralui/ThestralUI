@@ -128,11 +128,12 @@ final class GlassActionBridgeTests: XCTestCase {
   @MainActor func testAccessibleChildTracksFocusStateAndOnlySupportedAdjustments() {
     let button = GlassControlButton(type: .system)
     button.controlFocusable = false
-    button.isAccessibilityElement = false
+    button.controlAccessible = false
     XCTAssertFalse(button.canBecomeFocused)
     XCTAssertFalse(button.isAccessibilityElement)
     button.controlFocusable = true
-    button.isAccessibilityElement = true
+    button.controlAccessible = true
+    XCTAssertTrue(button.isAccessibilityElement)
     button.setControlValue(["text": "Two"])
     button.controlStatus = ["Partially checked", "Loading"]
     XCTAssertEqual(button.accessibilityValue, "Two, Partially checked, Loading")

@@ -79,7 +79,7 @@ public final class ThestralGlassModule: Module {
       Prop("delayPressIn") { (view, delay: Double?) in view.button.delayPressIn = delay ?? 0 }
       Prop("delayPressOut") { (view, delay: Double?) in view.button.delayPressOut = delay ?? 0 }
       Prop("pressRetentionOffset") { (view, offsets: [String: Double]?) in view.button.retention = offsets }
-      Prop("controlAccessible") { (view, enabled: Bool?) in view.button.isAccessibilityElement = enabled ?? true }
+      Prop("controlAccessible") { (view, enabled: Bool?) in view.button.controlAccessible = enabled ?? true }
       Prop("controlFocusable") { (view, enabled: Bool?) in view.button.controlFocusable = enabled ?? true }
       Prop("controlStatus") { (view, words: [String]?) in view.button.controlStatus = words ?? [] }
       Prop("systemImageSize") { (view, size: CGFloat?) in view.symbolSize = size }

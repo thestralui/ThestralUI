@@ -124,7 +124,7 @@ internal fun materialActionButton(
       minimumHeight = maxOf(minimumHeight, (target * density).roundToInt())
       if (iconOnly) minimumWidth = minimumHeight
     }
-    if ((config.compactHeight ?: 0.0) > 0 || config.controlShape == "circle") {
+    if (config.compactHeight?.let { it.isFinite() && it > PlatformLayout.zero } == true || config.controlShape == "circle") {
       insetTop = PlatformLayout.zero
       insetBottom = PlatformLayout.zero
       setPaddingRelative(if (iconOnly) PlatformLayout.zero else paddingStart, PlatformLayout.zero,
