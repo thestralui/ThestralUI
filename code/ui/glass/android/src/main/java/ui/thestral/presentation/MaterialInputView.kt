@@ -1001,8 +1001,11 @@ class MaterialInputView(context: Context, appContext: AppContext) :
       }
       is MaterialSwitch -> {
         val thumb = config.thumbColor ?: switchResource("thumb")
-        val checked = config.trackColor?.get("true") ?: switchResource("true")
-        val unchecked = config.trackColor?.get("false") ?: switchResource("false")
+        // Expo can retain nested JS numbers as Double even for a Map<String, Int>.
+        // Read through Number before unboxing the signed ARGB values.
+        val track: Map<String, Number>? = config.trackColor
+        val checked = track?.get("true")?.toInt() ?: switchResource("true")
+        val unchecked = track?.get("false")?.toInt() ?: switchResource("false")
         val thumbTint = switchThumbTint.withEnabledTints(thumb, thumb)
         val trackTint = switchTrackTint.withEnabledTints(checked, unchecked)
         if (view.thumbTintList !== thumbTint) view.thumbTintList = thumbTint
