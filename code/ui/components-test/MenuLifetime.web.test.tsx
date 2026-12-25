@@ -1,0 +1,58 @@
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { Menu } from '@thestralui/menu'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+
+const config = createThestralUI(getDefaultThestralUIConfig('web'))
+afterEach(cleanup)
+
+function openMenu(withContent = true) {
+  const onOpenChange = vi.fn()
+  const scene = (trigger = true, content = withContent) => (
+    <ThestralUIProvider config={config}>
+      <Menu onOpenChange={onOpenChange}>
+        {trigger && (
+          <Menu.Trigger asChild>
+            <button>Actions</button>
+          </Menu.Trigger>
+        )}
+        {content && (
+          <Menu.Content>
+            <Menu.Item>Item</Menu.Item>
+          </Menu.Content>
+        )}
+      </Menu>
+    </ThestralUIProvider>
+  )
+  const view = render(scene())
+  const trigger = view.getByRole('button')
+  fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+  expect(onOpenChange).toHaveBeenCalledWith(true)
+  return { view, scene, trigger, onOpenChange }
+}
+
+test('removing the active trigger closes its panel', async () => {
+  const { view, scene, onOpenChange } = openMenu()
+  view.rerender(scene(false))
+  await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+})
+
+test.each(['Escape', 'outside press'])(
+  '%s dismisses a menu awaiting asynchronous content',
+  (action) => {
+    const { onOpenChange } = openMenu(false)
+    if (action === 'Escape') fireEvent.keyDown(document, { key: 'Escape' })
+    else fireEvent.pointerDown(document.body)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  }
+)
+
+test('removing open content restores focus to the activating trigger', async () => {
+  const { view, scene, trigger } = openMenu()
+  const item = view.getByRole('menuitem')
+  item.focus()
+  expect(document.activeElement).toBe(item)
+  view.rerender(scene(true, false))
+  await waitFor(() => expect(document.activeElement).toBe(trigger))
+})
