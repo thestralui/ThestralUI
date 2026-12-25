@@ -1,3 +1,5 @@
 export function getDefaultDirection(): 'rtl' | 'ltr' {
-  return 'ltr' as const
+  return typeof document !== 'undefined' && document.documentElement.dir === 'rtl'
+    ? 'rtl'
+    : 'ltr'
 }

@@ -5,7 +5,7 @@ async function open(page: Page, mode: string) {
   await page.addInitScript(() => {
     document.addEventListener('DOMContentLoaded', () => {
       const mode = new URLSearchParams(location.search).get('mode')
-      if (mode !== 'edge' && mode !== 'dom-menu') {
+      if (mode !== 'edge') {
         document.documentElement.dir = 'rtl'
       }
     })
@@ -20,8 +20,13 @@ async function open(page: Page, mode: string) {
 test('a menubar inherits HTML direction for both layout and arrow keys', async ({
   page,
 }) => {
-  await open(page, 'dom-menu')
-  const bar = page.getByTestId('bar')
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.dir = 'rtl'
+    })
+  })
+  await setupPage(page, { name: 'MenuTriggerGroupCase', type: 'useCase' })
+  const bar = page.getByTestId('group-primary')
   const file = bar.getByRole('menuitem', { name: 'File' })
   const edit = bar.getByRole('menuitem', { name: 'Edit' })
   await expect(bar).toHaveCSS('direction', 'rtl')

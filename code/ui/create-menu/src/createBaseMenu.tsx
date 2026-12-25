@@ -401,8 +401,6 @@ const MenuImageFrame = styled(ThestralUIImage, {
 export function createBaseMenu() {
   const MenuComp = (props: ScopedProps<MenuBaseProps>) => {
     const direction = useDirection(props.dir)
-    // default placement: bottom-start for LTR, bottom-end for RTL
-    const defaultPlacement = isWeb && direction === 'rtl' ? 'bottom-end' : 'bottom-start'
     const {
       scope = MENU_CONTEXT,
       open = false,
@@ -412,7 +410,8 @@ export function createBaseMenu() {
       modal = true,
       allowFlip = { padding: 10 },
       stayInFrame = { padding: 10 },
-      placement = defaultPlacement,
+      // Floating UI resolves logical alignment from the panel direction.
+      placement = 'bottom-start',
       resize = true,
       offset = 10,
       ...rest

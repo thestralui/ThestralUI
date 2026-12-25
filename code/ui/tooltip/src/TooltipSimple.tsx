@@ -29,7 +29,6 @@ export const TooltipSimple: React.FC<TooltipSimpleProps> = createRefComponent(
 
     return (
       <Tooltip
-        disableRTL
         offset={15}
         delay={isGrouped ? undefined : 40}
         // ensure tooltips appear above dialogs and other portaled content
