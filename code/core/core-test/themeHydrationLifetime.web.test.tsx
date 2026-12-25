@@ -12,7 +12,7 @@ import {
   installThestralUIConfig,
 } from '../web/src'
 import { getThemeProxied } from '../web/src/hooks/getThemeProxied'
-import { ThemeStateContext } from '../web/src/hooks/useThemeState'
+import { forceUpdateThemes, ThemeStateContext } from '../web/src/hooks/useThemeState'
 import { scanAllSheets, updateRules } from '../web/src/helpers/insertStyleRule'
 const base = getDefaultThestralUIConfig()
 const key = 'theme key with spaces and a very long name that must be hashed'
@@ -113,11 +113,11 @@ test('suspended palette changes never publish into a committed scope', async () 
     if (suspend) throw pending
     return <b>Ready</b>
   }
-  const tree = (next: boolean) => (
+  const tree = (next: boolean, suspend = next) => (
     <ThestralUIProvider disableInjectCSS config={config}>
       <Suspense fallback="waiting">
         <Theme name={next ? 'dark' : 'light'}>
-          <Reader suspend={next} />
+          <Reader suspend={suspend} />
         </Theme>
       </Suspense>
     </ThestralUIProvider>
@@ -129,6 +129,15 @@ test('suspended palette changes never publish into a committed scope', async () 
   })
   expect(committed.current.name).toBe('light')
   expect(view.container.textContent).toBe('Ready')
+  // A live subscription can fire before React retries the suspended transition.
+  // Check the value synchronously, before a new render could mask a leak.
+  act(() => {
+    forceUpdateThemes()
+    expect(committed.current.name).toBe('light')
+  })
+  expect(committed.current.name).toBe('light')
+  view.rerender(tree(true, false))
+  expect(committed.current.name).toBe('dark')
 })
 test('document theme paints before hydration and SVG, table, select and language hosts survive parsing', async () => {
   const tree = (

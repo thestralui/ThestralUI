@@ -100,15 +100,20 @@ export const useThemeState = (
     optimizeForFirstRender,
     checkedAt: themeRevision,
   } as ThemeStateRef)
-  r.props = props
-  r.propsKey = propsKey
-  r.isRoot = isRoot
-  r.keys = keys
-  if (process.env.THESTRALUI_TARGET === 'native') r.schemeKeys = schemeKeys
-  if (r.parentId !== parentId) r.state = undefined
-  r.parentId = parentId
-  r.parentScope = parentScope
-  r.providesTheme = providesTheme
+  // A suspended provider still has a live subscription. Shadow its render
+  // inputs until commit so notifications continue to use the visible tree.
+  // Only own properties are copied back, leaving subscription lifetime alone.
+  const draft: ThemeStateRef =
+    r.lastSnap && (r.providesTheme || providesTheme) ? Object.create(r) : r
+  draft.props = props
+  draft.propsKey = propsKey
+  draft.isRoot = isRoot
+  draft.keys = keys
+  if (process.env.THESTRALUI_TARGET === 'native') draft.schemeKeys = schemeKeys
+  if (draft.parentId !== parentId) draft.state = undefined
+  draft.parentId = parentId
+  draft.parentScope = parentScope
+  draft.providesTheme = providesTheme
 
   const [, forceUpdate] = useReducer(incReducer, 0)
   useEffect(() => {
@@ -191,6 +196,7 @@ export const useThemeState = (
   // consumers that read no theme keys to skip palette changes.
   let rendered: ThemeState | undefined
   useInsertionEffect(() => {
+    if (draft !== r) Object.assign(r, draft)
     if (providesTheme && rendered && r.scope) {
       r.scope.current = rendered
       r.scope.layer = props._themeUpdate
@@ -217,11 +223,11 @@ export const useThemeState = (
   }
 
   if (r.disconnected && r.lastSnap) {
-    r.deferred = true
+    draft.deferred = true
     return r.lastSnap
   }
-  rendered = getSnapshotImpl(r)
-  r.lastSnap = rendered
+  rendered = getSnapshotImpl(draft)
+  draft.lastSnap = rendered
   return rendered
 }
 
@@ -330,16 +336,9 @@ const getSnapshotImpl = (r: SnapshotRef, pendingUpdate?: true | 'force'): ThemeS
     }
   }
 
-  const newScope =
-    r.providesTheme &&
-    !pendingUpdate &&
-    !!local &&
-    (local.theme !== next.theme ||
-      local.name !== next.name ||
-      local.parentScope !== r.parentScope ||
-      r.scope?.layer !== props._themeUpdate ||
-      local.schemeAuthored !== next.schemeAuthored)
-  if (!local || rerender || newScope) {
+  // The previous provider snapshot may still be visible through scope.current.
+  // Publish a fresh object even when only its parent or layer changed.
+  if (!local || rerender || (!pendingUpdate && r.scope?.current === local)) {
     local = { ...next }
     r.state = local
   } else if (next !== local) {
