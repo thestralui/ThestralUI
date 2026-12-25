@@ -17,14 +17,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2557cfdc4a9768dd0f50fb847670eddc4b1f836715bf0ead23c47fd93484a201",
-      "path": "code/comparisons/profile-getsplitstyles.ts",
-      "rule": "eslint(array-callback-return)",
-      "owner": "thestral-ui",
-      "reason": "...[...typesOfRuns].map((name) => { — Verify the absent-value path of this array callback before making every return explicit.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "62874be83a7cd921890ff600d17ea2b255e2b3f207d4c8bc003509ec3c7ced2d",
       "path": "code/comparisons/tailwind-coverage/rivals.cjs",
       "rule": "eslint(no-unused-expressions)",
@@ -334,14 +326,6 @@
       "rule": "eslint(no-loop-func)",
       "owner": "thestral-ui",
       "reason": "projectMarkers.some((marker) => existsSync(join(directory, marker))) || — Verify closure behavior across successive iterations before changing the captured value.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "73961bc0270f419c2dde9a1ced59a248320c2f74f25c8eb53cb06e53695944a0",
-      "path": "code/core/react-native-media-driver/src/matchQuery.ts",
-      "rule": "eslint(array-callback-return)",
-      "owner": "thestral-ui",
-      "reason": "return parseQuery(mediaQuery).some((query) => { — Verify the absent-value path of this array callback before making every return explicit.",
       "expires": "2027-03-01"
     },
     {
@@ -1814,14 +1798,6 @@
       "rule": "react(immutability)",
       "owner": "thestral-ui",
       "reason": "supportedProps.ref = setRef — This code mutates renderer or application state. Verify its ownership and update propagation before replacing the mutation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7e4da5721f14c1b7fdec0e4a1e0e6cbf8e676cd3320132a68c696ae95b923fb8",
-      "path": "code/packages/timer/src/index.ts",
-      "rule": "eslint(array-callback-return)",
-      "owner": "thestral-ui",
-      "reason": "...[...typesOfRuns].map((name) => { — Verify the absent-value path of this array callback before making every return explicit.",
       "expires": "2027-03-01"
     },
     {

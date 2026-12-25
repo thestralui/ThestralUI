@@ -89,7 +89,7 @@ async function profileScenario(scenario: Scenario) {
       const out = [
         `Ran ${typeRuns} per-type, ${runs} total`,
         ...[...typesOfRuns].map((name) => {
-          if (name.endsWith('(ignore)')) return
+          if (name.endsWith('(ignore)')) return ''
           const avg = `avg ${`${timings[name] / typeRuns}`.slice(0, 9).padEnd(9)}ms`
           const total = timings[name]
           totalTime += total
