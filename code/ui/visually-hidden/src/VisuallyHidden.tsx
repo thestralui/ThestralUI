@@ -1,5 +1,6 @@
 'use client'
 
+import { isValidElement, type ReactNode } from 'react'
 import { isAndroid, isWeb } from '@thestralui/constants'
 import {
   createStyledHOC,
@@ -102,6 +103,13 @@ export const VisuallyHidden: ThestralUIComponent<
   }
 > = createStyledHOC(VisuallyHiddenFrame, function VisuallyHidden(props, forwardedRef) {
   const { visible, ...rest } = props as any
+  // asChild omits a styled component's defaults. Rendering the supplied
+  // element instead keeps the hiding rules and merges the same host props.
+  if (rest.asChild && isValidElement<{ children?: ReactNode }>(rest.children)) {
+    rest.render = rest.children
+    rest.children = rest.children.props.children
+    delete rest.asChild
+  }
 
   // When `visible` is true the user opted out of hiding entirely — pass through.
   if (visible === true) {
