@@ -49,14 +49,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "89a307cc3f2443ef93b06aec6526f2f968a90a72bec038b5297a3eea6b038131",
-      "path": "docs/reference/components/adapt/3.0.0.mdx",
-      "rule": "a11y-example-parse",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/adapt/3.0.0 example is a partial code excerpt. Supply a parseable JSX example to check its accessibility. Parser diagnostic: Unexpected token.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "e27e29d83d1ab3d3244ea40c3a25c072e3aee6eafe7e96866fd444b56c854c68",
       "path": "docs/reference/components/checkbox/1.3.0.mdx",
       "rule": "local/form-control-has-label",
@@ -777,22 +769,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3821ae1f450e1a40f16b1577c54df3fcdc5f8ab458b0094d8acd2020031ee097",
-      "path": "docs/reference/components/sheet/1.116.0.mdx",
-      "rule": "a11y-example-parse",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/sheet/1.116.0 example is a partial code excerpt. Supply a parseable JSX example to check its accessibility. Parser diagnostic: Unexpected token.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a74d5e492faf9586959366623866aaad11943911aaa873ae09a30311c62578bd",
-      "path": "docs/reference/components/sheet/1.59.0.mdx",
-      "rule": "a11y-example-parse",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/sheet/1.59.0 example is a partial code excerpt. Supply a parseable JSX example to check its accessibility. Parser diagnostic: Unexpected token.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "6558474fae6cc047e39f5a8a9263876f755b6fc147be072646b4d9d04df50ffc",
       "path": "docs/reference/components/slider/1.0.0.mdx",
       "rule": "local/form-control-has-label",
@@ -929,54 +905,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e2833cfee18863da82d8f909102d4de56d3fbacac7c003d384dbe09362bd44c2",
-      "path": "docs/reference/components/toast/1.11.3.mdx",
-      "rule": "a11y-example-parse",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/toast/1.11.3 example is a partial code excerpt. Supply a parseable JSX example to check its accessibility. Parser diagnostic: Unexpected token.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "41f9e85072cbef29688abe13dac261aa9fc58883329e60212218604026f38bcb",
-      "path": "docs/reference/components/toast/1.13.0.mdx",
-      "rule": "a11y-example-parse",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/toast/1.13.0 example is a partial code excerpt. Supply a parseable JSX example to check its accessibility. Parser diagnostic: Unexpected token.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dfd98599b3a4af51e8722cb2d5f3f386c222d5629498cfe78a335d202940eaca",
-      "path": "docs/reference/components/toast/1.15.15.mdx",
-      "rule": "a11y-example-parse",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/toast/1.15.15 example is a partial code excerpt. Supply a parseable JSX example to check its accessibility. Parser diagnostic: Unexpected token.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ff863d5083866a57318d4af5f6ff2d06de4dec392eb3f82e2cc1204dc2fcd354",
-      "path": "docs/reference/components/toast/1.83.0.mdx",
-      "rule": "a11y-example-parse",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/toast/1.83.0 example is a partial code excerpt. Supply a parseable JSX example to check its accessibility. Parser diagnostic: Unexpected token.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2548b2a6adbd53991fe6e82bd7bfa02739f04b114c948a2b0d4d1c2f6e1477a2",
-      "path": "docs/reference/components/toast/1.9.1.mdx",
-      "rule": "a11y-example-parse",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/toast/1.9.1 example is a partial code excerpt. Supply a parseable JSX example to check its accessibility. Parser diagnostic: Unexpected token.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3d4cbc002b708226d8edafa09b1103e0eff45e909280e3faa9b6d92dc2a25b69",
-      "path": "docs/reference/components/toast/2.0.0.mdx",
-      "rule": "a11y-example-parse",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/toast/2.0.0 example is a partial code excerpt. Supply a parseable JSX example to check its accessibility. Parser diagnostic: Unexpected token.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "45fbb44992789aa271e7b7ef487c27420722f1b4ac8e1e94849703542a800913",
       "path": "docs/reference/components/tooltip/2.0.0.mdx",
       "rule": "jsx-a11y/control-has-associated-label",
@@ -998,14 +926,6 @@
       "rule": "jsx-a11y/alt-text",
       "owner": "thestral-ui",
       "reason": "Published docs/core/animate-presence example retains this existing alt-text finding for review with its surrounding content. Missing `alt` attribute.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e1939951579f8d8538b477cb0ffe64b66670bc99552784a04da6c828da3baaef",
-      "path": "docs/reference/core/animations.mdx",
-      "rule": "a11y-example-parse",
-      "owner": "thestral-ui",
-      "reason": "Published docs/core/animations example is a partial code excerpt. Supply a parseable JSX example to check its accessibility. Parser diagnostic: Unexpected token.",
       "expires": "2027-03-01"
     },
     {
@@ -1054,22 +974,6 @@
       "rule": "jsx-a11y/control-has-associated-label",
       "owner": "thestral-ui",
       "reason": "Published docs/core/tokens example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "da7b3e1994c6f2bbac62de4125b9639d8bc1c3ab61fd8a2ea95d3250a489c187",
-      "path": "docs/reference/guides/how-to-upgrade.mdx",
-      "rule": "a11y-example-parse",
-      "owner": "thestral-ui",
-      "reason": "Published docs/guides/how-to-upgrade example is a partial code excerpt. Supply a parseable JSX example to check its accessibility. Parser diagnostic: Unexpected token.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b76b72afeecf9553511ab95a7484b21958f00cf26f216c36003024be7dca36bc",
-      "path": "docs/reference/guides/how-to-upgrade.mdx",
-      "rule": "a11y-example-parse",
-      "owner": "thestral-ui",
-      "reason": "Published docs/guides/how-to-upgrade example is a partial code excerpt. Supply a parseable JSX example to check its accessibility. Parser diagnostic: Expected a semicolon or an implicit semicolon after a statement, but found none.",
       "expires": "2027-03-01"
     },
     {

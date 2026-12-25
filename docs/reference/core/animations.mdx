@@ -417,7 +417,7 @@ type TransitionEvent = {
   finished?: boolean                 // on 'end': false when interrupted
 }
 
-<html.div transition="quick" onTransition={(e) => { ... }} />
+<html.div transition="quick" onTransition={(e) => console.log(e.phase)} />
 ```
 
 `cause` is `enter` when the component mounts into an [AnimatePresence](/docs/core/animate-presence),

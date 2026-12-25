@@ -86,17 +86,19 @@ same component.
 neither set, Adapt is never active.
 
 ```tsx
-{/* active below the md breakpoint */}
-<Adapt when="max-md">
+<>
+  {/* active below the md breakpoint */}
+  <Adapt when="max-md" />
 
-{/* active on any touch device, at any width */}
-<Adapt platform="touch">
+  {/* active on any touch device, at any width */}
+  <Adapt platform="touch" />
 
-{/* active only on a touch device below md */}
-<Adapt when="max-md" platform="touch">
+  {/* active only on a touch device below md */}
+  <Adapt when="max-md" platform="touch" />
 
-{/* always active */}
-<Adapt when={true}>
+  {/* always active */}
+  <Adapt when={true} />
+</>
 ```
 
 `when` takes any media query key from your config, or a boolean. `platform`

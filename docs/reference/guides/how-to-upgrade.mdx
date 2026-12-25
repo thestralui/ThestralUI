@@ -652,10 +652,14 @@ you combine the two calls:
 
 ```tsx
 // before
-const Card = createStyledHOC(CardFrame)<CardProps>((props, ref) => ...)
+const LegacyCard = createStyledHOC(CardFrame)<CardProps>((props, ref) => (
+  <CardFrame {...props} ref={ref} />
+))
 
 // after
-const Card = createStyledHOC(CardFrame, (props: CardProps, ref) => ...)
+const Card = createStyledHOC(CardFrame, (props: CardProps, ref) => (
+  <CardFrame {...props} ref={ref} />
+))
 ```
 
 Spread, resolver-name, and type-key variants have no runtime matching in v3. A
@@ -666,14 +670,14 @@ reads for manual migration:
 
 ```tsx
 // before
-variants: {
+const legacyVariants = {
   size: {
     '...size': (val, { tokens }) => ({ padding: tokens.size[val] }),
   },
 } as const
 
 // after
-variants: {
+const variants = {
   size: styled.dynamic<SizeTokens>((val, { tokens }) => ({
     padding: tokens.size[val],
   })),
