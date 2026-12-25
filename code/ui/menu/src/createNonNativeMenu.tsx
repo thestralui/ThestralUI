@@ -64,7 +64,7 @@ type TriggerGroupContextValue = {
   dir: Direction
   tabStopId: string | null
   register(entry: TriggerGroupEntry): () => void
-  activate(entry: TriggerGroupEntry): void
+  activate(entry: TriggerGroupEntry): boolean
   isOpen(): boolean
   isActive(openRef: React.RefObject<boolean>): boolean
   contains(target: EventTarget | null): boolean
@@ -87,6 +87,7 @@ const MenuTriggerGroup = createStyledHOC(
     const { dir, frameProps } = useMenuBarDirection(dirProp, forwardedRef)
     const entries = React.useRef(new Map<string, TriggerGroupEntry>())
     const active = React.useRef<TriggerGroupEntry | null>(null)
+    const [handoff, setHandoff] = React.useState<TriggerGroupEntry | null>(null)
     const [tabStopId, setTabStopId] = React.useState<string | null>(null)
     const register = useEvent((entry: TriggerGroupEntry) => {
       entries.current.set(entry.id, entry)
@@ -103,13 +104,35 @@ const MenuTriggerGroup = createStyledHOC(
     })
     const activate = useEvent((entry: TriggerGroupEntry) => {
       const previous = active.current
+      if (!isWeb) {
+        const owner = previous?.openRef.current
+          ? previous
+          : [...entries.current.values()].find((item) => item.openRef.current)
+        if (owner && owner.openRef !== entry.openRef) {
+          // A controlled owner can reject a close. Check its committed state
+          // before transferring the anchor or requesting the next panel.
+          setHandoff(entry)
+          owner.onOpenChange(false)
+          return false
+        }
+      }
       active.current = entry
       setTabStopId(entry.id)
       if (previous && previous.openRef !== entry.openRef && previous.openRef.current) {
         previous.onOpenChange(false)
       }
       entry.activate()
+      return true
     })
+    React.useLayoutEffect(() => {
+      if (!handoff) return
+      setHandoff(null)
+      if (handoff.disabled || !entries.current.has(handoff.id)) return
+      for (const item of entries.current.values()) {
+        if (item.openRef.current) return
+      }
+      if (activate(handoff)) handoff.onOpenChange(true)
+    }, [activate, handoff])
     const isOpen = useEvent(() => Boolean(active.current?.openRef.current))
     const isActive = useEvent(
       (openRef: React.RefObject<boolean>) => active.current?.openRef === openRef
@@ -562,12 +585,13 @@ export function createNonNativeMenu() {
       const registerGroup = group?.register
       React.useEffect(() => registerGroup?.(entry.current), [registerGroup])
       const openSelf = () => {
-        if (group) group.activate(entry.current)
-        else activateSelf()
+        if (group) return group.activate(entry.current)
+        activateSelf()
+        return true
       }
 
       const toggleSelf = () => {
-        if (!context.openRef.current) openSelf()
+        if (!context.openRef.current && !openSelf()) return
         context.onOpenToggle()
       }
 
