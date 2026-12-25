@@ -236,7 +236,12 @@ const AlertDialogTitle = createStyledHOC(
   AlertDialogTitleFrame,
   function AlertDialogTitle(props: AlertDialogTitleProps, forwardedRef) {
     const { scope, ...titleProps } = props
-    if (isWeb && 'textAlignVertical' in titleProps) delete titleProps.textAlignVertical
+    if (isWeb) {
+      // selectionColor is an input style on web, and both properties are
+      // native-only on static text. Keep them off the underlying heading.
+      if ('selectionColor' in titleProps) delete titleProps.selectionColor
+      if ('textAlignVertical' in titleProps) delete titleProps.textAlignVertical
+    }
     return (
       <DialogTitle
         scope={getAlertDialogScope(scope)}
@@ -264,8 +269,11 @@ const AlertDialogDescription = createStyledHOC(
   AlertDialogDescriptionFrame,
   function AlertDialogDescription(props: AlertDialogDescriptionProps, forwardedRef) {
     const { scope, ...descriptionProps } = props
-    if (isWeb && 'textAlignVertical' in descriptionProps)
-      delete descriptionProps.textAlignVertical
+    if (isWeb) {
+      if ('selectionColor' in descriptionProps) delete descriptionProps.selectionColor
+      if ('textAlignVertical' in descriptionProps)
+        delete descriptionProps.textAlignVertical
+    }
     return (
       <DialogDescription
         scope={getAlertDialogScope(scope)}

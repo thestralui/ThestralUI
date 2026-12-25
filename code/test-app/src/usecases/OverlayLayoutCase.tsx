@@ -1,5 +1,14 @@
 import { DirectionProvider } from '@thestralui/use-direction'
-import { Button, Menu, Popover, Select, Text, Tooltip, YStack } from 'thestralui'
+import {
+  AlertDialog,
+  Button,
+  Menu,
+  Popover,
+  Select,
+  Text,
+  Tooltip,
+  YStack,
+} from 'thestralui'
 
 function SelectExample() {
   return (
@@ -47,7 +56,21 @@ export function OverlayLayoutCase() {
   return (
     <DirectionProvider dir={dir}>
       <div dir={dir} style={{ padding: 12 }}>
-        {mode === 'menu' ? (
+        {mode === 'alert' ? (
+          <AlertDialog open>
+            <AlertDialog.Portal>
+              <AlertDialog.Content>
+                <AlertDialog.Title selectionColor="red">Details</AlertDialog.Title>
+                <AlertDialog.Description selectionColor="blue" textAlignVertical="bottom">
+                  Saved
+                </AlertDialog.Description>
+                <AlertDialog.Cancel asChild>
+                  <Button>Cancel</Button>
+                </AlertDialog.Cancel>
+              </AlertDialog.Content>
+            </AlertDialog.Portal>
+          </AlertDialog>
+        ) : mode === 'menu' ? (
           <YStack width={80}>
             <Menu open>
               <Menu.TriggerGroup testID="bar">

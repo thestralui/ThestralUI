@@ -82,3 +82,20 @@ for (const mode of ['edge', 'lazy']) {
       })
   })
 }
+
+test('alert labels consume native-only text props before browser style validation', async ({
+  page,
+}) => {
+  const warnings: string[] = []
+  page.on('console', (message) => {
+    if (['warning', 'error'].includes(message.type())) warnings.push(message.text())
+  })
+  await open(page, 'alert')
+  const alert = page.getByRole('alertdialog')
+  await expect(alert).toBeVisible()
+  await expect(alert).toHaveAccessibleDescription('Saved')
+  await expect(page.getByText('Saved')).not.toHaveAttribute('textAlignVertical')
+  expect(warnings.join(' ')).not.toMatch(
+    /selectionColor|textAlignVertical|requires a description/
+  )
+})
