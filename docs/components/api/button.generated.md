@@ -56,7 +56,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `noTextWrap?` | `boolean \| undefined` |
 | `numberOfLines?` | `FlatStyleValue<number \| "unset" \| undefined>` |
 | `scaleIcon?` | `number \| undefined` |
-| `size?` | `ButtonSize \| undefined` |
+| `size?` | `FlatStyleValue<ButtonSize> \| undefined` |
 | `systemImage?` | `string \| undefined` |
 | `textAlign?` | `FlatStyleValue<"left" \| "right" \| "start" \| "end" \| "unset" \| "center" \| "auto" \| "justify" \| undefined>` |
 | `textDecoration?` | `FlatStyleValue<string \| undefined>` |

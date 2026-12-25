@@ -423,7 +423,7 @@ ResolvedSizing = export type ResolvedSizing = {
     /** the square controls: checkbox box, radio circle, switch track height */
     square: number;
 };
-Role = export type Role = 'alert' | 'alertdialog' | 'application' | 'article' | 'banner' | 'button' | 'cell' | 'checkbox' | 'columnheader' | 'combobox' | 'complementary' | 'contentinfo' | 'definition' | 'dialog' | 'directory' | 'document' | 'feed' | 'figure' | 'form' | 'grid' | 'group' | 'heading' | 'img' | 'link' | 'list' | 'listitem' | 'log' | 'main' | 'marquee' | 'math' | 'menu' | 'menubar' | 'menuitem' | 'menuitemcheckbox' | 'meter' | 'navigation' | 'none' | 'note' | 'option' | 'presentation' | 'progressbar' | 'radio' | 'radiogroup' | 'region' | 'row' | 'rowgroup' | 'rowheader' | 'scrollbar' | 'searchbox' | 'separator' | 'slider' | 'spinbutton' | 'status' | 'summary' | 'switch' | 'tab' | 'table' | 'tablist' | 'tabpanel' | 'term' | 'timer' | 'toolbar' | 'tooltip' | 'tree' | 'treegrid' | 'treeitem';
+Role = export type Role = 'alert' | 'alertdialog' | 'application' | 'article' | 'banner' | 'button' | 'cell' | 'checkbox' | 'columnheader' | 'combobox' | 'complementary' | 'contentinfo' | 'definition' | 'dialog' | 'directory' | 'document' | 'feed' | 'figure' | 'form' | 'grid' | 'group' | 'heading' | 'img' | 'link' | 'list' | 'listitem' | 'log' | 'main' | 'marquee' | 'math' | 'menu' | 'menubar' | 'menuitem' | 'menuitemcheckbox' | 'menuitemradio' | 'meter' | 'navigation' | 'none' | 'note' | 'option' | 'presentation' | 'progressbar' | 'radio' | 'radiogroup' | 'region' | 'row' | 'rowgroup' | 'rowheader' | 'scrollbar' | 'searchbox' | 'separator' | 'slider' | 'spinbutton' | 'status' | 'summary' | 'switch' | 'tab' | 'table' | 'tablist' | 'tabpanel' | 'term' | 'timer' | 'toolbar' | 'tooltip' | 'tree' | 'treegrid' | 'treeitem';
 Shorthands = export type Shorthands = ThestralUIConfig['shorthands'];
 Size = export type Size = ThemeValueFallbackSize | GetTokenString<keyof Tokens['size']> | OpenStyleString | true;
 SizeKeys = export type SizeKeys = 'width' | 'height' | 'minWidth' | 'minHeight' | 'maxWidth' | 'maxHeight' | 'shadowRadius';
@@ -922,16 +922,20 @@ ThestralUIProjectInfo = export type ThestralUIProjectInfo = {
 ThestralUIProvider = ThestralUIProvider: (props: ThestralUIProviderProps) => import("react").JSX.Element
 ThestralUIProviderProps = export type ThestralUIProviderProps = Omit<ThemeProviderProps, 'children' | 'defaultTheme'> & {
     defaultTheme?: ThemeProviderProps['defaultTheme'];
-    config: ThestralUIInternalConfig;
     disableInjectCSS?: boolean;
-    children?: ReactNode;
     insets?: {
         top: number;
         right: number;
         bottom: number;
         left: number;
     };
-};
+} & ({
+    config: ThestralUIInternalConfig;
+    children?: ReactNode;
+} | {
+    config?: undefined;
+    children: ReactNode;
+});
 ThestralUIRoot = export declare function ThestralUIRoot({ children, theme, isRootRoot, passThrough, ref, style, }: {
     children: React.ReactNode;
     theme: ThemeName;

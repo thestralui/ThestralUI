@@ -35,11 +35,15 @@ ListItemTitle = ListItemTitle: import("@thestralui/web").ThestralUIComponent<imp
     size?: import("@thestralui/get-font-sized").GetFontSizedInput | undefined;
     variant?: "outlined" | undefined;
 }, import("@thestralui/web").StaticConfigPublic>
-UseListItemProps = export type UseListItemProps<Props extends ListItemBehaviorProps> = Omit<Omit<Props, keyof TextParentStyles | keyof typeof textParentProps>, keyof ListItemConsumedProps> & {
+UseListItemProps = export type UseListItemProps<Props extends ListItemBehaviorProps> = Omit<Omit<Props, keyof TextParentStyles | keyof typeof textParentProps>, keyof ListItemConsumedProps> & Partial<Pick<ListItemFrameProps, 'role' | 'tabIndex' | 'onKeyDown' | 'aria-checked' | 'aria-labelledby' | 'id' | 'accessibilityState'>> & {
     children: ReactNode;
     color?: Props['color'];
 };
-useListItem = export declare function useListItem<Props extends ListItemBehaviorProps>(propsIn: Props): {
+useListItem = export declare function useListItem<Props extends ListItemBehaviorProps>(propsIn: Props, { Title, Subtitle, Text, }?: {
+    Title?: ElementType;
+    Subtitle?: ElementType;
+    Text?: ElementType;
+}): {
     props: UseListItemProps<Props>;
     nativeProps?: React.ComponentProps<typeof SystemListItem> & {
         frame: GetProps<typeof View>;

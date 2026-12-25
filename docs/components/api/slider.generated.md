@@ -68,9 +68,9 @@ Inherits [thestralui:View](base-view.generated.md).
 | `disabled?` | `boolean \| undefined` |
 | `iosRange?` | `boolean \| undefined` |
 | `label?` | `string \| undefined` |
+| `lockedThumbs?` | `Set<number> \| undefined` |
 | `max?` | `number \| undefined` |
 | `min?` | `number \| undefined` |
-| `onRangeLayout?` | `OnLayout` |
 | `orientation?` | `"horizontal" \| "vertical" \| undefined` |
 | `scope?` | `string \| undefined` |
 | `size?` | `string \| number \| boolean \| null \| undefined` |

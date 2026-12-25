@@ -393,8 +393,22 @@ hasValidSelection = export declare function hasValidSelection(domEvent: any): bo
 isPrimaryPointerDown = export declare function isPrimaryPointerDown(domEvent: any): boolean;
 isSelectionValid = export declare function isSelectionValid(doc?: Document): boolean;
 setResponderId = export declare function setResponderId(node: any, id: any, previousId?: any): void;
-usePressEvents = export declare function usePressEvents(_: any, config?: any): any;
-useResponderEvents = export declare function useResponderEvents(hostRef: any, configIn?: ResponderSystem.ResponderConfig): void;
+usePressEvents = export declare function usePressEvents(_hostRef: unknown, config?: PressResponderConfig): Readonly<{
+    onBlur: (event: Native.BlurEvent) => void;
+    onClick: (event: Native.GestureResponderEvent) => void;
+    onFocus: (event: Native.FocusEvent) => void;
+    onMouseEnter?: ((event: Native.MouseEvent) => void) | undefined;
+    onMouseLeave?: ((event: Native.MouseEvent) => void) | undefined;
+    onPointerEnter?: ((event: Native.PointerEvent) => void) | undefined;
+    onPointerLeave?: ((event: Native.PointerEvent) => void) | undefined;
+    onResponderGrant: (event: Native.GestureResponderEvent) => void | boolean;
+    onResponderMove: (event: Native.GestureResponderEvent) => void;
+    onResponderRelease: (event: Native.GestureResponderEvent) => void;
+    onResponderTerminate: (event: Native.GestureResponderEvent) => void;
+    onResponderTerminationRequest: () => boolean;
+    onStartShouldSetResponder: () => boolean;
+}> | null;
+useResponderEvents = export declare function useResponderEvents(_hostRef: unknown, config?: Native.GestureResponderHandlers): Native.GestureResponderHandlers;
 [. types] types/index.d.ts
 ActivityIndicator = ActivityIndicator: {
     (): null;
@@ -406,8 +420,16 @@ ActivityIndicator = ActivityIndicator: {
     } & RefAttributes<HTMLElement>): ReactElement;
 }
 Animated = Animated: {
-    View: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").ViewProps, import("@thestralui/web").ThestralUIElement, import("@thestralui/web").StackNonStyleProps, import("@thestralui/web").StackStyleBase, {}, {}>;
-    Text: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TextProps, import("@thestralui/web").ThestralUITextElement, import("@thestralui/web").TextNonStyleProps, import("@thestralui/web").TextStylePropsBase, {}, {}>;
+    View: import("@thestralui/web").ThestralUIComponent<Omit<import("@thestralui/web").ViewProps, "children"> & {
+        children?: import("react").ReactNode;
+    }, import("@thestralui/web").ThestralUIElement, Omit<import("@thestralui/web").StackNonStyleProps, "children"> & {
+        children?: import("react").ReactNode;
+    }, import("@thestralui/web").StackStyleBase>;
+    Text: import("@thestralui/web").ThestralUIComponent<Omit<import("@thestralui/web").TextProps, "children"> & {
+        children?: import("react").ReactNode;
+    }, import("@thestralui/web").ThestralUITextElement, Omit<import("@thestralui/web").TextNonStyleProps, "children"> & {
+        children?: import("react").ReactNode;
+    }, import("@thestralui/web").TextStylePropsBase>;
 }
 Dimensions = Dimensions: {
     get(dimension: DimensionKey, owner?: Window | undefined): DisplayMetrics;
@@ -444,7 +466,19 @@ Platform = Platform: {
     OS: string;
     select(obj: any): any;
 }
-PressResponderConfig = export type PressResponderConfig = any;
+PressResponderConfig = export type PressResponderConfig = {
+    cancelable?: boolean | null;
+    disabled?: boolean | null;
+    delayLongPress?: number | null;
+    delayPressStart?: number | null;
+    delayPressEnd?: number | null;
+    onPress?: PressHandler;
+    onLongPress?: PressHandler;
+    onPressMove?: PressHandler;
+    onPressStart?: PressHandler;
+    onPressEnd?: PressHandler;
+    onPressChange?: (active: boolean) => void;
+};
 Pressable = Pressable: {
     (): null;
     (props: Omit<BrowserViewProps, "style"> & Pick<PressableProps, "accessibilityRole" | "accessibilityState" | "aria-disabled" | "children" | "delayLongPress" | "disabled" | "onBlur" | "onFocus" | "onHoverIn" | "onHoverOut" | "onLongPress" | "onPressIn" | "onPressMove" | "onPressOut" | "style"> & {
@@ -511,8 +545,8 @@ Switch = Switch: {
         }) => void;
     } & RefAttributes<HTMLElement>): ReactElement;
 }
-Text = export type Text = ThestralUITextElement;
-Text: import("../index.js").ThestralUIComponent<TextProps, ThestralUITextElement, TextNonStyleProps, TextStylePropsBase, {}>
+Text = export type Text = BaseText;
+Text: ThestralUIComponent<WithChildren<TextProps>, Text, WithChildren<TextNonStyleProps>, TextStylePropsBase>
 TextInput = TextInput: {
     (): null;
     (props: Pick<InputHTMLAttributes<InputHost>, "autoComplete" | "autoFocus" | "defaultValue" | "disabled" | "inputMode" | "maxLength" | "onBlur" | "onChange" | "onFocus" | "placeholder" | "readOnly" | "value"> & Pick<ViewProps, "accessibilityLabel" | "id" | "style" | "testID"> & {
@@ -528,8 +562,8 @@ TouchHistory = export type TouchHistory = {
     numberActiveTouches: number;
     touchBank: Array<TouchRecord>;
 };
-View = export type View = ThestralUIElement;
-View: import("../index.js").ThestralUIComponent<ViewProps, ThestralUIElement, StackNonStyleProps, StackStyleBase, {}>
+View = export type View = BaseView;
+View: ThestralUIComponent<WithChildren<ViewProps>, View, WithChildren<StackNonStyleProps>, StackStyleBase>
 canUseDOM = canUseDOM: boolean
 getBoundingClientRect = getBoundingClientRect: (node: HTMLElement | null) => void | DOMRect
 getLowestCommonAncestor = export declare function getLowestCommonAncestor(pathA: Array<any>, pathB: Array<any>): any;
