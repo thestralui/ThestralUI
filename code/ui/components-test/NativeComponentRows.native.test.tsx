@@ -72,6 +72,19 @@ test('omitted and platform-excluded native props preserve drawn content', async 
     ).toHaveLength(1)
 })
 
+test('the thin native progress track exposes its label without laying out visible text', async () => {
+  const root = await mount(
+    <Progress native aria-label="Save" value={50}>
+      <Progress.Indicator bg="color" />
+    </Progress>
+  )
+  const control = root.findByType(progress as never)
+  expect(control.props.configuration).toMatchObject({ label: 'Save', value: 0.5 })
+  expect(control.props.tint).toBeDefined()
+  expect(control.children).toHaveLength(0)
+  expect(root.findAllByType('GaugeTrackView' as never)).toHaveLength(0)
+})
+
 test('Progress preserves fractions, theme colors, custom spoken values and indeterminate state', async () => {
   const root = await mount(
     <>
