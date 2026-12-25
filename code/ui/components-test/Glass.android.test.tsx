@@ -1,3 +1,4 @@
+import { assertReducedGlass } from './assertReducedGlass'
 import { useLayoutEffect, useState } from 'react'
 import type { Token } from '@thestralui/core'
 import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
@@ -292,13 +293,18 @@ test('Android clips the native blur itself with physical RTL radii and adds no t
 
 test('same-style Android keeps the child press target directly on native blur and the solid fallback', async () => {
   const pressed = vi.fn()
-  const { tree, find } = await loadSameStyle(blur, 'light', 'clear', (Glass, View) => (
-    <Glass.Group>
-      <Glass testID="surface" tint="color/50" interactive>
-        <View accessibilityRole="button" accessibilityLabel="Save" onPress={pressed} />
-      </Glass>
-    </Glass.Group>
-  ))
+  const { tree, find, style } = await loadSameStyle(
+    blur,
+    'light',
+    'clear',
+    (Glass, View) => (
+      <Glass.Group>
+        <Glass testID="surface" tint="color/50" interactive>
+          <View accessibilityRole="button" accessibilityLabel="Save" onPress={pressed} />
+        </Glass>
+      </Glass.Group>
+    )
+  )
   try {
     const [effect] = find('BlurView')
     const [action] = hostChildren(effect)
@@ -307,9 +313,12 @@ test('same-style Android keeps the child press target directly on native blur an
     expect(action.props.accessibilityLabel).toBe('Save')
     await pressControl(action)
     await act(async () => a11y.change(true))
-    expect(find('BlurView')).toHaveLength(0)
-    const solid = find('View').find((node) => node.props.testID === 'surface')!
-    const [solidAction] = hostChildren(solid)
+    const [solid] = find('BlurView')
+    expect(solid).toBe(effect)
+    expect(solid.props).toMatchObject({ intensity: 0, blurMethod: 'none' })
+    const [mask, solidAction] = hostChildren(solid)
+    expect(style(mask).pointerEvents).toBe('none')
+    expect(solidAction).toBe(action)
     expect(solidAction.props.accessibilityLabel).toBe('Save')
     await pressControl(solidAction)
     expect(pressed).toHaveBeenCalledTimes(2)
@@ -356,7 +365,7 @@ test.each(themes)(
 
     a11y.initial = true
     const reduced = await loadSameStyle(blur, theme)
-    expectSolidSurfaces(reduced, surface, background)
+    assertReducedGlass(reduced, surface, background)
     await act(async () => a11y.change(false))
     expect(reduced.find('BlurView')).toHaveLength(2)
     await act(async () => reduced.tree.unmount())
@@ -793,7 +802,9 @@ test.each(themes)(
       for (const reduced of [false, true]) {
         if (reduced) await act(async () => a11y.change(true))
         const idle = screen.tintLayers(face()).length
-        expect(idle).toBe(0)
+        expect(idle).toBe(reduced ? 1 : 0)
+        if (reduced)
+          expect(face().props).toMatchObject({ intensity: 0, blurMethod: 'none' })
         await act(async () => action.props.onResponderGrant(pressEvent()))
         expect(screen.tintLayers(face())).toHaveLength(idle + 1)
         const state = screen.tintLayers(face())[idle]
@@ -817,7 +828,8 @@ test.each(themes)(
       }
       await pressControl(action)
       expect(activate).toHaveBeenCalledOnce()
-      expect(screen.tintLayers(face())).toHaveLength(0)
+      expect(screen.tintLayers(face())).toHaveLength(1)
+      expect(screen.style(screen.tintLayers(face())[0]).opacity).toBeUndefined()
     } finally {
       await act(async () => screen.tree.unmount())
     }
@@ -905,9 +917,11 @@ test('Android keeps a compact circular material inside one full-size selection t
     expect(material.findByProps({ testID: 'glyph' })).toBeTruthy()
     await pressControl(action)
     await act(async () => a11y.change(true))
-    expect(screen.find('BlurView')).toHaveLength(0)
-    const solid = screen.find('View').find((node) => screen.style(node).width === 32)!
-    expect(screen.style(solid)).toMatchObject({ height: 32, backgroundColor: '#f6f6f6' })
+    const [solid] = screen.find('BlurView')
+    expect(solid).toBe(material)
+    expect(solid.props).toMatchObject({ intensity: 0, blurMethod: 'none' })
+    expect(screen.style(solid)).toMatchObject({ height: 32, width: 32 })
+    expect(screen.style(screen.tintLayers(solid)[0]).backgroundColor).toBe('#f6f6f6')
     await pressControl(action)
     expect(activate).toHaveBeenCalledTimes(2)
   } finally {
@@ -929,12 +943,30 @@ test('Android honors the window blur switch even when React Native reports no tr
   try {
     const { tree, find } = await loadSameStyle(blur, 'light')
     try {
-      expect(find('BlurView')).toHaveLength(0)
+      expect(
+        find('BlurView').map((n) => [
+          n.props.intensity,
+          n.props.blurMethod,
+          n.props.blurTarget,
+        ])
+      ).toEqual([
+        [0, 'none', undefined],
+        [0, 'none', undefined],
+      ])
       expect(addListener).toHaveBeenCalledOnce()
       await act(async () => changed({ reduced: false }))
-      expect(find('BlurView')).toHaveLength(2)
+      expect(find('BlurView').map((n) => n.props.intensity)).toEqual([80, 80])
       await act(async () => changed({ reduced: true }))
-      expect(find('BlurView')).toHaveLength(0)
+      expect(
+        find('BlurView').map((n) => [
+          n.props.intensity,
+          n.props.blurMethod,
+          n.props.blurTarget,
+        ])
+      ).toEqual([
+        [0, 'none', undefined],
+        [0, 'none', undefined],
+      ])
     } finally {
       await act(async () => tree.unmount())
     }
@@ -1393,7 +1425,7 @@ test('Android reserves the compact rectangular icon width beside a wrapping RTL 
     for (const reduced of [false, true]) {
       if (reduced) await act(async () => a11y.change(true))
       const material = screen
-        .find(reduced ? 'View' : 'BlurView')
+        .find('BlurView')
         .find((node) => screen.style(node).height === 32)!
       expect(screen.style(material)).toMatchObject({ width: 32, minWidth: 32 })
       expect(screen.style(material).maxWidth).toBeUndefined()

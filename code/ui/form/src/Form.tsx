@@ -222,7 +222,8 @@ const FormComponent = createStyledHOC(
         }
 
         if (!isWeb && field.controlId) {
-          focusFocusable(field.controlId)
+          // Request focus only. The default label action can toggle a control.
+          focusFocusable(field.controlId, true)
           return true
         }
 

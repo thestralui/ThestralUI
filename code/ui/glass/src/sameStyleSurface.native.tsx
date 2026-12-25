@@ -119,7 +119,11 @@ function FallbackGlassContent({
       } as const)
     : undefined
   const responds = interactive && hasGlassAction(rest, children) && isGlassEnabled(rest)
-  if (!reduce && (!isAndroid || target) && loadStyleEffects().BlurView) {
+  const solid = surface ?? (isAndroid && theme.surface ? 'surface' : 'background')
+  // Keep one content host for the lifetime of the backdrop. A null target
+  // means the provider is mounted but the sampling view isn't attached yet.
+  if ((!isAndroid || target !== undefined) && loadStyleEffects().BlurView) {
+    const opaque = reduce || (isAndroid && !target)
     const baseTint =
       scheme === 'dark' && glassStyle === 'regular'
         ? 'rgba(0,0,0,0.6)'
@@ -130,14 +134,17 @@ function FallbackGlassContent({
         ref={ref}
         {...outline}
         {...withPressFeedback(rest, responds)}
-        {...(isAndroid && { blurTarget: target, blurMethod: 'dimezisBlurViewSdk31Plus' })}
+        {...(isAndroid && {
+          blurTarget: opaque ? undefined : (target ?? undefined),
+          blurMethod: opaque ? 'none' : 'dimezisBlurViewSdk31Plus',
+        })}
         tint={
           scheme === 'dark'
             ? 'systemUltraThinMaterialDark'
             : 'systemUltraThinMaterialLight'
         }
-        intensity={blurIntensity[glassStyle]}
-        materialColor={overlay}
+        intensity={opaque ? 0 : blurIntensity[glassStyle]}
+        materialColor={opaque ? solid : overlay}
       >
         {children}
       </BlurFrame>
@@ -149,7 +156,7 @@ function FallbackGlassContent({
       ref={ref}
       {...outline}
       {...withPressFeedback(rest, responds)}
-      backgroundColor={surface ?? (isAndroid && theme.surface ? 'surface' : 'background')}
+      backgroundColor={solid}
     >
       {children}
     </SolidFrame>
