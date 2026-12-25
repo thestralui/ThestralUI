@@ -6,6 +6,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.EditText
 import androidx.fragment.app.FragmentActivity
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
@@ -22,17 +23,22 @@ class MaterialDialogLifecycleTest {
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
       val events = mutableListOf<String>()
       lateinit var window: MaterialDialogWindow
-      lateinit var body: View
+      lateinit var body: EditText
       lateinit var removed: CountDownLatch
       lateinit var appeared: CountDownLatch
       scenario.onActivity { activity ->
-        body = View(activity).apply { minimumHeight = 90 }
+        body = EditText(activity).apply { minimumHeight = 90 }
         window = MaterialDialogWindow(body, { error("Unexpected cancellation") }, {
           events.add("removed")
           removed.countDown()
         }) { _, _ -> }
         window.onAppear = {
           assertTrue(body.isShown)
+          assertTrue(body.requestFocus())
+          assertSame(body, body.rootView.findFocus())
+          val flags = (body.rootView.layoutParams as WindowManager.LayoutParams).flags
+          assertEquals(0, flags and WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
+          body.clearFocus()
           events.add("appeared")
           appeared.countDown()
         }

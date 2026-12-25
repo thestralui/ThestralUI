@@ -129,6 +129,8 @@ final class PresentationBridgeTests: XCTestCase {
     let (window, root) = makeWindow()
     defer { window.isHidden = true }
     let owner = dialog(in: root, height: 180)
+    let editor = UITextField(frame: CGRect(x: 20, y: 20, width: 200, height: 44))
+    owner.mountChildComponentView(editor, index: 0)
     var events: [String] = []
     owner.onTransition.onEventSent = { data in
       let end = data["finished"] as? Bool
@@ -137,6 +139,10 @@ final class PresentationBridgeTests: XCTestCase {
     }
     owner.onAppear.onEventSent = { _ in
       XCTAssertFalse(root.presentedViewController?.isBeingPresented ?? true)
+      XCTAssertTrue(editor.becomeFirstResponder())
+      XCTAssertTrue(editor.isFirstResponder)
+      editor.insertText("a")
+      XCTAssertTrue(editor.resignFirstResponder())
       events.append("appeared")
     }
     owner.onRemoved.onEventSent = { _ in events.append("removed") }
@@ -152,6 +158,7 @@ final class PresentationBridgeTests: XCTestCase {
     }
     let expected = ["enter start", "enter end true", "appeared", "exit start", "exit end true", "removed"]
     XCTAssertEqual(events, expected + expected)
+    XCTAssertEqual(editor.text, "aa")
   }
 
   @MainActor func testInterruptedEntranceDoesNotReportAppearance() async {
