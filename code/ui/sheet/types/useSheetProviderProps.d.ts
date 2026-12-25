@@ -10,7 +10,7 @@ export type SheetContextValue = (ReturnType<typeof useSheetProviderProps> & {
     onlyShowContainer: true;
     scrollBridge?: undefined;
 });
-export declare function useSheetProviderProps(props: SheetProps, state: SheetOpenState): {
+export declare function useSheetProviderProps(props: SheetProps, state: SheetOpenState, adaptedScrollLock?: boolean): {
     modal: boolean;
     open: boolean;
     setOpen: import("@thestralui/use-controllable-state").ControllableStateSetter<boolean, import("@thestralui/core").ThestralUIChangeEventDetails>;

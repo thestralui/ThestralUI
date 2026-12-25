@@ -1023,7 +1023,9 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
           onPointerDownOutside={onPointerDownOutside}
           onFocusOutside={onFocusOutside}
           onInteractOutside={onInteractOutside}
-          onDismiss={() => context?.onOpenChange?.(false)}
+          onDismiss={() => {
+            if (context.cancelable !== false) context.onOpenChange(false)
+          }}
         >
           <FocusScope
             loop

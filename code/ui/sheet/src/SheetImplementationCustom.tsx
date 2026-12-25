@@ -1,3 +1,4 @@
+import { nextDismissalOrder, ownsDismissal, registerDismissal } from './dismissalOrder'
 import { useAdaptedOverlay } from './useAdaptedOverlay'
 import { getNativeCapabilities, guardDrawnControl } from '@thestralui/constants'
 import { ProvideAdaptContext, useAdaptContext } from '@thestralui/adapt'
@@ -97,11 +98,6 @@ const hiddenSize = 10_000.1
 const rnghRootStyleOpen = { width: '100%', height: '100%' } as const
 const rnghRootStyleClosed = { width: '100%', height: 0 } as const
 
-// stack of open modal sheets on web so escape only closes the top-most one.
-// pushed on open (child sheets mount their effect after the parent, so the
-// deepest sheet sits last), popped on close/unmount.
-const sheetEscapeLayers: object[] = []
-
 const SameStyleSheet = createRefComponent<View, SheetProps>(
   function SameStyleSheet(props, forwardedRef) {
     const parentSheet = React.useContext(ParentSheetContext)
@@ -157,7 +153,11 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
       return () => focusOwner(false)
     }, [ownsNativeFocus, focusOwner])
 
-    const providerProps = useSheetProviderProps(props, state)
+    const providerProps = useSheetProviderProps(
+      props,
+      state,
+      isWeb && !!adapted?.enableRemoveScroll && !adapted.alwaysDisable?.['remove-scroll']
+    )
     const {
       frameSize,
       setFrameSize,
@@ -1034,33 +1034,33 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
       }
     }, [open, isKeyboardVisible, pauseKeyboardHandler, flushPendingHide, dismissKeyboard])
 
+    const escapeOrder = React.useMemo(
+      () => (isWeb && modal && open ? nextDismissalOrder() : 0),
+      [modal, open]
+    )
+    const contentRef = providerProps.contentRef
     React.useEffect(() => {
-      if (!isWeb || !modal || !open || shouldHideParentSheet) return
-
-      const layer = {}
-      sheetEscapeLayers.push(layer)
-
+      if (!isWeb || !escapeOrder || shouldHideParentSheet) return
+      const doc = (contentRef.current as HTMLElement | null)?.ownerDocument ?? document
+      const release = registerDismissal(doc, escapeOrder)
       const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key === 'Escape' && !event.defaultPrevented) {
-          // only the top-most open modal sheet responds so a nested sheet
-          // doesn't take its parent down with it
-          if (sheetEscapeLayers[sheetEscapeLayers.length - 1] === layer) {
-            event.preventDefault()
-            requestDismiss(event)
-          }
+        if (
+          event.key === 'Escape' &&
+          !event.defaultPrevented &&
+          !event.isComposing &&
+          event.keyCode !== 229 &&
+          ownsDismissal(doc, escapeOrder)
+        ) {
+          event.preventDefault()
+          requestDismiss(event)
         }
       }
-
-      // A dialog inside the sheet handles Escape at document level first.
-      window.addEventListener('keydown', onKeyDown)
+      doc.defaultView?.addEventListener('keydown', onKeyDown)
       return () => {
-        const index = sheetEscapeLayers.indexOf(layer)
-        if (index > -1) {
-          sheetEscapeLayers.splice(index, 1)
-        }
-        window.removeEventListener('keydown', onKeyDown)
+        release()
+        doc.defaultView?.removeEventListener('keydown', onKeyDown)
       }
-    }, [modal, open, shouldHideParentSheet, requestDismiss])
+    }, [escapeOrder, contentRef, shouldHideParentSheet, requestDismiss])
 
     // gesture handler hook for RNGH-based gesture coordination
     const { panGesture, panGestureRef, gestureHandlerEnabled } = useGestureHandlerPan({
@@ -1263,6 +1263,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
                   id={adapted?.id}
                   role={adapted?.role ?? (isWeb && modal ? 'dialog' : undefined)}
                   aria-hidden={isWeb && hideFromReader ? true : undefined}
+                  {...(isWeb && !modal && hideFromReader && { inert: true })}
                   aria-modal={isWeb && modal ? true : undefined}
                   aria-label={
                     (isWeb && modal ? ariaLabel : undefined) ??
@@ -1423,7 +1424,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
       )
     }
 
-    return contents
+    return isWeb && !shouldMountChildren ? null : contents
   }
 )
 
