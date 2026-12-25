@@ -221,25 +221,45 @@ export function SystemCard({ variant, style, ...props }: SystemCardProps) {
       borderBottomRightRadius: 10,
       borderCurve: 'continuous' as const,
     }
+    const backgroundColor = PlatformColor('secondarySystemGroupedBackgroundColor')
+    const elevated = variant === 'elevated'
     return (
       <SystemControlFrame
         {...props}
         style={[
           style,
           corners,
-          { backgroundColor: PlatformColor('secondarySystemGroupedBackgroundColor') },
+          { backgroundColor: elevated ? 'transparent' : backgroundColor },
           variant === 'outlined' && {
             borderWidth: StyleSheet.hairlineWidth,
             borderColor: PlatformColor('separatorColor'),
           },
-          variant === 'elevated' && {
+          elevated && {
             shadowColor: 'black',
             shadowOpacity: 0.18,
             shadowOffset: { width: 0, height: 2 },
             shadowRadius: 6,
           },
         ]}
-      />
+      >
+        {/* Fabric sets a circular shadowPath for opaque views, even with a
+            continuous border curve. Let UIKit shadow the actual fill instead. */}
+        {elevated && (
+          <SystemControlFrame
+            style={{
+              ...corners,
+              position: 'absolute',
+              top: 0,
+              right: 0,
+              bottom: 0,
+              left: 0,
+              backgroundColor,
+              pointerEvents: 'none',
+            }}
+          />
+        )}
+        {props.children}
+      </SystemControlFrame>
     )
   }
   return (

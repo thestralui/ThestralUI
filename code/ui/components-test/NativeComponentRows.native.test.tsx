@@ -326,7 +326,9 @@ test('the iOS inset-grouped section and drawn Card render the selected variant',
         <>
           <Card native testID="ios-filled" />
           <Card native testID="ios-outline" variant="outlined" />
-          <Card native testID="ios-shadow" variant="elevated" />
+          <Card native testID="ios-shadow" variant="elevated">
+            <View testID="card-content" />
+          </Card>
         </>
       )}
     </>
@@ -343,15 +345,35 @@ test('the iOS inset-grouped section and drawn Card render the selected variant',
   expect(warning).toHaveBeenCalledWith(expect.stringContaining('Card native'))
   expect(card('drawn-shadow').boxShadow).toBeDefined()
   if (android) return
-  for (const id of ['ios-filled', 'ios-outline', 'ios-shadow']) {
-    const style = card(id)
+  const shadow = root.find(
+    (n) => typeof n.type === 'string' && n.props.testID === 'ios-shadow'
+  )
+  const fill = shadow.find(
+    (n) =>
+      typeof n.type === 'string' && flattenStyle(n.props.style).pointerEvents === 'none'
+  )
+  const underlay = flattenStyle(fill.props.style)
+  expect(underlay).toMatchObject({
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  })
+  expect(shadow.findByProps({ testID: 'card-content' })).toBeDefined()
+  for (const style of [card('ios-filled'), card('ios-outline'), underlay]) {
     expect(JSON.stringify(style.backgroundColor)).toContain(
       'secondarySystemGroupedBackgroundColor'
     )
     expect(style).toMatchObject({ borderCurve: 'continuous', borderRadius: 10 })
   }
   expect(JSON.stringify(card('ios-outline').borderColor)).toContain('separatorColor')
-  expect(card('ios-shadow')).toMatchObject({ shadowOpacity: 0.18, shadowRadius: 6 })
+  expect(card('ios-shadow')).toMatchObject({
+    backgroundColor: 'transparent',
+    shadowOpacity: 0.18,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+  })
 })
 
 test('custom row content stays interactive in the documented fallback', async () => {
