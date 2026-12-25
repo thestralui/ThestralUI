@@ -31,13 +31,12 @@ function Decoration() {
 function Trigger({ scope, children, 'aria-label': label, testID }: Parts) {
   const { hint, mode } = Hint.useStyledContext(scope)
   const native = mode === 'native'
-  const text = (native && hint) || label || hint
+  const text = hint || label
   if (process.env.NODE_ENV !== 'production' && native && !text) {
     console.warn(
       '[ThestralUI] Tooltip native needs text content or an aria-label. Keeping the trigger without a popup.'
     )
   }
-  const explanation = hint || text
   function withHint(content: ReactNode): ReactNode {
     return Children.map(content, (child) => {
       if (typeof child === 'string' || typeof child === 'number')
@@ -71,7 +70,7 @@ function Trigger({ scope, children, 'aria-label': label, testID }: Parts) {
         return cloneElement(child, undefined, withHint(child.props.children))
       return text
         ? cloneElement(child, {
-            accessibilityHint: child.props.accessibilityHint ?? explanation,
+            accessibilityHint: child.props.accessibilityHint ?? text,
             ...(label &&
               !child.props['aria-label'] &&
               !child.props.accessibilityLabel && { 'aria-label': label }),

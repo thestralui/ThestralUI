@@ -580,7 +580,7 @@ test('native radio groups distinguish no selection from an empty value and rejec
   expect(none.props.configuration.value).toBe(android ? 'true' : '')
 })
 
-test('default compound tooltips keep the platform interaction and original label priority', async () => {
+test('default compound tooltips show the explanation and preserve the accessible trigger name', async () => {
   const root = await mount(
     <>
       <Tooltip delay={150}>
@@ -606,7 +606,10 @@ test('default compound tooltips keep the platform interaction and original label
     </>
   )
   const hosts = root.findAllByType(tooltip as never)
-  expect(hosts.map((host) => host.props.text)).toEqual(['Open', 'Edit', 'Delete'])
+  expect(hosts.map((host) => host.props.text)).toEqual(['Open', 'Edit item', 'Delete'])
+  const edit = hosts[1].findByProps({ testID: 'edit' }).props
+  expect(edit['aria-label'] ?? edit.accessibilityLabel).toBe('Edit')
+  expect(edit.accessibilityHint).toBe('Edit item')
   expect(hosts[0].findByProps({ testID: 'open' }).props.accessibilityHint).toBe('Open')
   expect(root.findByProps({ testID: 'hidden' }).props.accessibilityHint).toBe('Hidden')
 })
