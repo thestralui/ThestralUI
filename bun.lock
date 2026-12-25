@@ -2291,6 +2291,7 @@
         "@thestralui/text": "workspace:*",
         "@thestralui/use-controllable-state": "workspace:*",
         "@thestralui/use-direction": "workspace:*",
+        "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",

@@ -18,6 +18,7 @@ import { YStack } from '@thestralui/stacks'
 import { H1, wrapChildrenInText } from '@thestralui/text'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import { useDirection } from '@thestralui/use-direction'
+import { useKeyboardTarget } from '@thestralui/web/internal-runtime'
 import * as React from 'react'
 
 type Direction = 'ltr' | 'rtl'
@@ -34,7 +35,7 @@ const ACCORDION_KEYS = {
 
 const [Collection, useCollection] = createCollection<
   AccordionTrigger,
-  { disabled?: boolean }
+  { disabled?: boolean; focusNative?: () => void }
 >(ACCORDION_NAME)
 
 type ScopedProps<P> = P & { __scopeAccordion?: string }
@@ -246,6 +247,7 @@ const AccordionImplMultiple = createRefComponent<
 type AccordionImplContextValue = {
   native?: 'ios' | 'android'
   disabled?: boolean
+  onTriggerKey: NonNullable<AccordionImplProps['onKeyDown']>
   direction: AccordionImplProps['dir']
   orientation: AccordionImplProps['orientation']
 }
@@ -348,11 +350,17 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
       }
 
       const clampedIndex = (nextIndex + triggerCount) % triggerCount
-      triggerCollection[clampedIndex].ref.current?.focus()
+      const next = triggerCollection[clampedIndex]
+      if (event.nativeEvent && 'focusedTag' in event.nativeEvent && next.focusNative) {
+        next.focusNative()
+      } else {
+        next.ref.current?.focus()
+      }
     })
 
     return (
       <AccordionImplProvider
+        onTriggerKey={handleKeyDown}
         scope={__scopeAccordion}
         native={
           platform && platform !== 'web' && !horizontalDisclosure ? platform : undefined
@@ -556,13 +564,43 @@ const AccordionTrigger = createStyledHOC(
         : undefined
     const labelId =
       slot?.id ?? slot?.nativeID ?? triggerProps.id ?? triggerProps.nativeID ?? defaultId
+    const disabled = !!itemContext.disabled || !!triggerProps.disabled
+    const [host, setHost] = React.useState<ThestralUIElement | null>(null)
+    const ref = useComposedRefs(forwardedRef, isWeb ? undefined : setHost)
+    const focusNative = useKeyboardTarget(
+      disabled ? null : host,
+      accordionContext.orientation === 'horizontal'
+        ? 'accordion-horizontal'
+        : 'accordion-vertical',
+      false,
+      (key) => {
+        if (disabled || !host) return
+        let cancelled = false
+        const event = {
+          ...key,
+          target: host,
+          currentTarget: host,
+          type: 'keydown',
+          nativeEvent: key,
+          get defaultPrevented() {
+            return cancelled
+          },
+          preventDefault() {
+            cancelled = true
+          },
+        } as unknown as Parameters<NonNullable<AccordionImplProps['onKeyDown']>>[0]
+        triggerProps.onKeyDown?.(event)
+        if (!cancelled) accordionContext.onTriggerKey(event)
+      }
+    )
     const { registerLabel } = itemContext
     useIsomorphicLayoutEffect(() => registerLabel(labelId), [labelId, registerLabel])
 
     return (
       <Collection.ItemSlot
         scope={__scopeAccordion || ACCORDION_CONTEXT}
-        disabled={!!itemContext.disabled || !!triggerProps.disabled}
+        disabled={disabled}
+        focusNative={focusNative}
       >
         <AccordionTriggerFrame
           //   @ts-ignore
@@ -573,7 +611,7 @@ const AccordionTrigger = createStyledHOC(
           data-orientation={accordionContext.orientation}
           {...triggerProps}
           id={labelId}
-          ref={forwardedRef}
+          ref={ref}
         />
       </Collection.ItemSlot>
     )

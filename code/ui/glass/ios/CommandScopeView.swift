@@ -254,6 +254,8 @@ final class KeyboardTarget: UIView {
     case UIKeyCommand.inputRightArrow: key = "ArrowRight"
     case UIKeyCommand.inputUpArrow: key = "ArrowUp"
     case UIKeyCommand.inputDownArrow: key = "ArrowDown"
+    case UIKeyCommand.inputHome: key = "Home"
+    case UIKeyCommand.inputEnd: key = "End"
     case UIKeyCommand.inputEscape: key = "Escape"
     case "\r", "\n": key = "Enter"
     case "\t": key = "Tab"
@@ -261,8 +263,9 @@ final class KeyboardTarget: UIView {
     }
     let arrow: Bool
     switch key {
-    case "ArrowLeft", "ArrowRight": arrow = axis != "vertical"
-    case "ArrowUp", "ArrowDown": arrow = axis != "horizontal"
+    case "ArrowLeft", "ArrowRight": arrow = axis != "vertical" && axis != "accordion-vertical"
+    case "ArrowUp", "ArrowDown": arrow = axis != "horizontal" && axis != "accordion-horizontal"
+    case "Home", "End": arrow = axis.hasPrefix("accordion-")
     default: arrow = false
     }
     let move = arrow && modifiers.intersection([.command, .control, .alternate, .shift]).isEmpty

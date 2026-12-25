@@ -139,6 +139,18 @@ class CommandScopeTest {
           assertTrue(editor.requestFocus())
           assertFalse(typing.dispatch(right))
           assertEquals(4, events.size)
+          val heading = KeyboardTarget(thumb, window, 17, "accordion-vertical", false) { events.add(it) }
+          try {
+            heading.focus()
+            assertFalse(heading.dispatch(right))
+            for (key in listOf(KeyEvent.KEYCODE_MOVE_HOME, KeyEvent.KEYCODE_MOVE_END, KeyEvent.KEYCODE_DPAD_DOWN)) {
+              assertTrue(window.callback.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, key)))
+            }
+            assertEquals(listOf("Home", "End", "ArrowDown"), events.drop(4).map { it["key"] })
+            assertTrue(events.drop(4).all { it["focusedTag"] == 40 && it["binding"] == 17 })
+          } finally {
+            heading.release()
+          }
         } finally {
           slider.release()
           choice.release()

@@ -188,6 +188,8 @@ internal class KeyboardTarget(
     if (event.action != KeyEvent.ACTION_DOWN || !view.isFocused || !view.isEnabled ||
         !view.isShown || view.onCheckIsTextEditor() || scope.focusedKeyDown == null) return false
     val key = when (event.keyCode) {
+      KeyEvent.KEYCODE_MOVE_HOME -> "Home"
+      KeyEvent.KEYCODE_MOVE_END -> "End"
       KeyEvent.KEYCODE_DPAD_LEFT -> "ArrowLeft"
       KeyEvent.KEYCODE_DPAD_RIGHT -> "ArrowRight"
       KeyEvent.KEYCODE_DPAD_UP -> "ArrowUp"
@@ -205,8 +207,9 @@ internal class KeyboardTarget(
       }
     }
     val arrow = when (key) {
-      "ArrowLeft", "ArrowRight" -> axis != "vertical"
-      "ArrowUp", "ArrowDown" -> axis != "horizontal"
+      "ArrowLeft", "ArrowRight" -> axis != "vertical" && axis != "accordion-vertical"
+      "ArrowUp", "ArrowDown" -> axis != "horizontal" && axis != "accordion-horizontal"
+      "Home", "End" -> axis.startsWith("accordion-")
       else -> false
     }
     val move = arrow && event.hasNoModifiers()

@@ -158,3 +158,31 @@ if (process.env.TEST_NATIVE_PLATFORM === 'android') {
     ])
   })
 }
+
+test('the focused accordion trigger sends Home, End and arrows through its native binding', async () => {
+  const { Accordion } = await import('@thestralui/accordion')
+  const change = vi.fn()
+  mount(
+    <Accordion type="single" onKeyDown={change}>
+      {['21', '22', '23'].map((value) => (
+        <Accordion.Item key={value} value={value} disabled={value === '22'}>
+          <Accordion.Trigger testID={value}>{value}</Accordion.Trigger>
+        </Accordion.Item>
+      ))}
+    </Accordion>
+  )
+  expect(targets.has(21)).toBe(true)
+  expect(targets.has(22)).toBe(false)
+  expect(targets.has(23)).toBe(true)
+  press(21, 'ArrowDown')
+  press(23, 'Home')
+  press(21, 'End')
+  press(23, 'ArrowDown')
+  expect(focus.mock.calls.map(([binding]) => binding)).toEqual([
+    targets.get(23),
+    targets.get(21),
+    targets.get(23),
+    targets.get(21),
+  ])
+  expect(change).toHaveBeenCalledTimes(4)
+})
