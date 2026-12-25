@@ -1,13 +1,31 @@
 import ExpoModulesCore
+import React
 import UIKit
 
 public final class ThestralBehavioursModule: Module {
+  @MainActor private lazy var images = ImagePrefetches()
   private var keyboardTargets: [Int: KeyboardTarget] = [:]
   private var registrations: [Int: SystemUndoRegistration] = [:]
 
   public func definition() -> ModuleDefinition {
     Name("ThestralBehaviours")
     Events("onUndoReplay", "onKeyboardTarget")
+    AsyncFunction("prefetchImage") { (uri: String, id: Int, promise: Promise) in
+      guard let url = URL(string: uri),
+            let loader: RCTImageLoader = self.appContext?.nativeModule(named: "RCTImageLoader") else {
+        promise.reject("E_PREFETCH_FAILURE", "Could not start the image request.")
+        return
+      }
+      self.images.start(id) { finish in
+        loader.loadImage(with: URLRequest(url: url), priority: .prefetch) { error, _ in finish(error) }
+      } complete: { result in
+        switch result {
+        case .success(let loaded): promise.resolve(loaded)
+        case .failure(let error): promise.reject(error)
+        }
+      }
+    }.runOnQueue(.main)
+    AsyncFunction("abortImagePrefetch") { (id: Int) in self.images.abort(id) }.runOnQueue(.main)
     AsyncFunction("registerKeyboardTarget") { (tag: Int, id: Int, axis: String, observe: Bool) in
       self.keyboardTargets.removeValue(forKey: id)?.removeFromSuperview()
       guard let host = self.appContext?.findView(withTag: tag, ofType: UIView.self) else { return }
@@ -47,6 +65,7 @@ public final class ThestralBehavioursModule: Module {
     }.runOnQueue(.main)
     OnDestroy {
       DispatchQueue.main.async {
+        self.images.abortAll()
         for registration in self.registrations.values { registration.clear() }
         self.registrations.removeAll()
         for target in self.keyboardTargets.values { target.removeFromSuperview() }
