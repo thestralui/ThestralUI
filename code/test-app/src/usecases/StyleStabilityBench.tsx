@@ -4,7 +4,7 @@ import {
   View as NativeView,
   Text as NativeText,
   StyleSheet,
-} from 'react-native'
+} from '../components/fixtureHosts'
 import { Text, View, YStack, isWeb, styled, useTheme } from 'thestralui'
 
 const rows = Array.from({ length: 500 }, (_, n) => n)

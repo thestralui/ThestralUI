@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Appearance } from 'react-native'
+import { Appearance } from '../components/fixtureHosts'
 import {
   Button,
   Square,

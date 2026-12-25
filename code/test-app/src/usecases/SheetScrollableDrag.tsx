@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { getGestureHandler } from '@thestralui/native'
+import { hasNativeGestureHandler } from '../components/fixtureHosts'
 import { Text, YStack } from 'thestralui'
 import { Button } from '../components/Button'
 import { Sheet } from '../components/Sheet'
@@ -43,7 +43,7 @@ export function SheetScrollableDrag() {
       <SheetIntegrationStatus
         testID="sheet-scrollable-drag-rngh-status"
         name="RNGH"
-        enabled={getGestureHandler().isEnabled}
+        enabled={hasNativeGestureHandler()}
         showState
       />
       <Text testID="sheet-scrollable-drag-instructions">

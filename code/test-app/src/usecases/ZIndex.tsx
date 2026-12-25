@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { Modal, StyleSheet, Text, View, type ModalProps } from 'react-native'
+import {
+  Modal,
+  StyleSheet,
+  Text,
+  View,
+  type ModalProps,
+} from '../components/fixtureHosts'
 import { Button, TooltipSimple, YStack } from 'thestralui'
 
 function ModalLevel({

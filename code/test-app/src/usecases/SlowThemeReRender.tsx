@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { View as NativeView } from 'react-native'
+import { View as NativeView } from '../components/fixtureHosts'
 import { Button, Square, Theme, XStack, YStack } from 'thestralui'
 
 export function SlowThemeReRender() {
