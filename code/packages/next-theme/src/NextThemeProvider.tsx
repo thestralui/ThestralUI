@@ -32,19 +32,6 @@ export const NextThemeProvider: React.FunctionComponent<ThemeProviderProps> = me
     const [resolvedTheme, setResolvedTheme] = useState(() => getTheme(storageKey))
     const attrs = !value ? themes : Object.values(value)
 
-    const handleMediaQuery = useEvent((e?) => {
-      const _ = getSystemTheme(e)
-      const update = () => setResolvedTheme(_)
-      if (disableTransitionOnChange) {
-        update()
-      } else {
-        React.startTransition(() => update())
-      }
-      if (theme === 'system' && !forcedTheme) {
-        handleChangeTheme(_, false)
-      }
-    })
-
     const handleChangeTheme = useEvent(
       (theme, updateStorage = true, updateDOM = true) => {
         let name = value?.[theme] || theme
@@ -75,6 +62,19 @@ export const NextThemeProvider: React.FunctionComponent<ThemeProviderProps> = me
         }
       }
     )
+
+    const handleMediaQuery = useEvent((e?) => {
+      const _ = getSystemTheme(e)
+      const update = () => setResolvedTheme(_)
+      if (disableTransitionOnChange) {
+        update()
+      } else {
+        React.startTransition(() => update())
+      }
+      if (theme === 'system' && !forcedTheme) {
+        handleChangeTheme(_, false)
+      }
+    })
 
     useIsomorphicLayoutEffect(() => {
       // Always listen to System preference
@@ -262,20 +262,13 @@ const ThemeScript = memo(
 
     // skipNextHead returns raw script for useServerInsertedHTML usage
     if (skipNextHead) {
-      return (
-        <script
-          key="next-themes-script"
-          dangerouslySetInnerHTML={{ __html: scriptContent }}
-        />
-      )
+      return <script key="next-themes-script">{scriptContent}</script>
     }
 
     return (
-      <Script
-        id="next-themes-script"
-        strategy="beforeInteractive"
-        dangerouslySetInnerHTML={{ __html: scriptContent }}
-      />
+      <Script id="next-themes-script" strategy="beforeInteractive">
+        {scriptContent}
+      </Script>
     )
   },
   (prevProps, nextProps) => {

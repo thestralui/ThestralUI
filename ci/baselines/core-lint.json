@@ -81,30 +81,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "567bd7f7216a2c76c471198beb99404a1fe1dc0a6add32d2e39c581d6b0add90",
-      "path": "code/packages/next-theme/src/NextThemeProvider.tsx",
-      "rule": "react(immutability)",
-      "owner": "thestral-ui",
-      "reason": "handleChangeTheme(_, false) — This code mutates renderer or application state. Verify its ownership and update propagation before replacing the mutation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "675b712619a496fe999b4b9ddd7a0bdc29fa592b50b0d15e898386ff0c2c148b",
-      "path": "code/packages/next-theme/src/NextThemeProvider.tsx",
-      "rule": "react(no-danger)",
-      "owner": "thestral-ui",
-      "reason": "dangerouslySetInnerHTML={{ __html: scriptContent }} — Preserve the CSS/HTML embedding contract and verify the content origin before replacing direct HTML insertion.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d9236b6a72d77d0bb15712e9aae5bd5221506cc4f64439afb85820472e5a748f",
-      "path": "code/packages/next-theme/src/NextThemeProvider.tsx",
-      "rule": "react(no-danger)",
-      "owner": "thestral-ui",
-      "reason": "dangerouslySetInnerHTML={{ __html: scriptContent }} — Preserve the CSS/HTML embedding contract and verify the content origin before replacing direct HTML insertion.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f2bf612b1640b911db6fa0726ef1b6300b20ebd0658ed83dc5755ac57d2aa81c",
       "path": "code/tests/next-site/pages/_app.tsx",
       "rule": "react-hooks(exhaustive-deps)",
