@@ -58,6 +58,13 @@ test('a noninteractive editor passes touches to the next layer', async () => {
   expect(input.pointerEvents ?? flat(input).pointerEvents).toBe('none')
 })
 
+test('an explicit submit policy stays on the focused editor', async () => {
+  expect(await editor({ submitBehavior: 'submit', blurOnSubmit: false })).toMatchObject({
+    submitBehavior: 'submit',
+    blurOnSubmit: false,
+  })
+})
+
 test('a multiline editor resolves flat geometry and line height', async () => {
   const input = await editor({ rows: 4, width: 120, lineHeight: '20px' })
   expect(flat(input)).toMatchObject({ width: 120, height: 80 })
