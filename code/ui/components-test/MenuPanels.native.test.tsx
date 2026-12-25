@@ -229,3 +229,15 @@ test('an explicit RTL menubar lays out its children from the right', async () =>
   )
   expect(style('bar').direction).toBe('rtl')
 })
+
+test('style-excluding trigger slots preserve the authored child style', async () => {
+  await mount(
+    <Menu native={false}>
+      <Menu.Trigger asChild="except-style" style={{ width: 127 }}>
+        <View testID="child" style={{ height: 30 }} />
+      </Menu.Trigger>
+    </Menu>
+  )
+  expect(style('child').height).toBe(30)
+  expect(style('child').width).not.toBe(127)
+})

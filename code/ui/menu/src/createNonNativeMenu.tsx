@@ -25,7 +25,6 @@ import {
   composeRefs,
   createStyledContext,
   isWeb,
-  Slot,
   styled,
   type ThestralUIElement,
   useComposedRefs,
@@ -494,7 +493,6 @@ export function createNonNativeMenu() {
       const context = useMenuContext(scope)
       const group = React.useContext(TriggerGroupContext)
       const popperCtx = usePopperContextSlow(scope || DROPDOWN_MENU_CONTEXT)
-      const Comp = asChild ? Slot : View
       const isTouchDevice = useIsTouchDevice()
       const triggerElRef = React.useRef<ThestralUIElement>(null)
 
@@ -572,7 +570,8 @@ export function createNonNativeMenu() {
           className={`is_${TRIGGER_NAME}`}
           scope={scope || DROPDOWN_MENU_CONTEXT}
         >
-          <Comp
+          <View
+            asChild={asChild}
             {...(group && { minWidth: 0, maxWidth: '100%', flexShrink: 1 })}
             role={group ? 'menuitem' : 'button'}
             tabIndex={group ? (group.tabStopId === triggerId ? 0 : -1) : undefined}
@@ -665,7 +664,7 @@ export function createNonNativeMenu() {
             })}
           >
             {children}
-          </Comp>
+          </View>
         </MenuTriggerFrame>
       )
     }
