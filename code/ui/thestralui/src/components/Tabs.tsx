@@ -3,6 +3,7 @@ import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   type ComponentSize,
   createStyledContext,
+  isThestralUIElement,
   resolveSizing,
   createStyledHOC,
   Text,
@@ -69,7 +70,7 @@ const TabsTabFrame = styled(TabsBehavior.Tab, {
         borderWidth: 0,
         cursor: 'pointer',
         flexDirection: 'row',
-        flexWrap: 'nowrap',
+        flexWrap: 'wrap',
         userSelect: 'none',
         outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
         outlineStyle: 'focus-visible:solid',
@@ -125,6 +126,24 @@ const activeSurface =
     ? style({ backgroundColor: 'background' })
     : undefined
 
+function fitTabLabel(child: React.ReactNode): React.ReactNode {
+  if (
+    React.isValidElement<{ children?: React.ReactNode }>(child) &&
+    child.type === React.Fragment
+  ) {
+    return React.cloneElement(
+      child,
+      undefined,
+      React.Children.map(child.props.children, fitTabLabel)
+    )
+  }
+  if (!isThestralUIElement(child) || !child.type.staticConfig.isText) return child
+  return React.cloneElement(child, {
+    flexShrink: child.props.flexShrink ?? 1,
+    maxWidth: child.props.maxWidth ?? '100%',
+  })
+}
+
 export const TabsTab = createStyledHOC(
   TabsTabFrame,
   function TabsTab(props, ref) {
@@ -156,7 +175,16 @@ export const TabsTab = createStyledHOC(
       >
         {wrapChildrenInText(
           TabsTabText,
-          { ...text, size: frameProps.size, children },
+          {
+            ...text,
+            size: frameProps.size,
+            children:
+              process.env.THESTRALUI_TARGET === 'native' &&
+              !frameProps.asChild &&
+              !props.unstyled
+                ? React.Children.map(children, fitTabLabel)
+                : children,
+          },
           process.env.THESTRALUI_TARGET === 'native' &&
             (frameProps['aria-label'] || frameProps.accessibilityLabel)
             ? { 'aria-hidden': true }
