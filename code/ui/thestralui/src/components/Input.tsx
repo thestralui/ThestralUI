@@ -6,7 +6,7 @@
 import {
   type ComponentSize,
   createStyledHOC,
-  defaultSizing,
+  resolveSizing,
   type GetProps,
   isWeb as runtimeIsWeb,
   shouldRenderNativePlatform,
@@ -23,12 +23,8 @@ const isWeb =
 
 export type InputSize = ComponentSize | boolean
 
-type NamedSize = keyof typeof defaultSizing.sizes
-
-const fieldSize = styled.dynamic<NamedSize | boolean>((value) => {
-  const key = value === true ? 'md' : value
-  if (typeof key !== 'string') return
-  const preset = defaultSizing.sizes[key]
+const fieldSize = styled.dynamic<InputSize>((value, env) => {
+  const preset = resolveSizing(value, env)
   if (!preset?.fontSize) return
   const { paddingInline, paddingBlock, radius, fontSize } = preset
   return {
@@ -57,7 +53,7 @@ const inputSkin = {
     size: fieldSize,
   },
   defaultVariants: {
-    size: 'md',
+    size: true,
   },
 } as const
 
@@ -73,7 +69,7 @@ const InputFrame = styled(UiInput, {
   // An authored width can set the block axis under inherited vertical writing.
   if (
     !isWeb ||
-    props.size !== 'xs' ||
+    (props.size === true ? env.sizing.default : props.size) !== 'xs' ||
     props.multiline ||
     (props.rows ?? 0) > 1 ||
     (props.numberOfLines ?? 0) > 1 ||
@@ -83,7 +79,7 @@ const InputFrame = styled(UiInput, {
   for (const key in props) {
     if (customFieldBox.test(key)) return
   }
-  const inset = env.tokens.space[defaultSizing.sizes.xs.paddingBlock]?.variable
+  const inset = env.tokens.space[env.sizing.sizes.xs.paddingBlock]?.variable
   if (inset) return { maxBlockSize: `calc(1lh + 2 * ${inset} + 2px)` }
 })
 
