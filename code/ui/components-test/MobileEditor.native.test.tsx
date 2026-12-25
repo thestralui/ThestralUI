@@ -124,6 +124,32 @@ test('Android keeps external label references and native ids', async () => {
   ).toMatchObject({ accessibilityLabelledBy: 'caption', nativeID: 'editor' })
 })
 
+test('the editor keeps its role and supplied state', async () => {
+  expect(
+    await editor({
+      accessibilityRole: 'search',
+      accessibilityState: { busy: true },
+      'aria-invalid': true,
+    })
+  ).toMatchObject({
+    accessibilityRole: 'search',
+    accessibilityState: { busy: true },
+    'aria-invalid': true,
+  })
+})
+
+test('the editor can be hidden from assistive technology', async () => {
+  expect(
+    await editor({
+      accessibilityElementsHidden: true,
+      importantForAccessibility: 'no-hide-descendants',
+    })
+  ).toMatchObject({
+    accessibilityElementsHidden: true,
+    importantForAccessibility: 'no-hide-descendants',
+  })
+})
+
 test('the decorated field follows the provider scheme', async () => {
   const props = await editor()
   expect(android ? props.configuration.dark : props.configuration.scheme).toBe(

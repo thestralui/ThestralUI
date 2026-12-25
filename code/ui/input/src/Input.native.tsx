@@ -495,6 +495,13 @@ export const Input = createStyledHOC(
         props.accessibilityLabelledBy != null ||
         props['aria-labelledby'] != null ||
         props.nativeID != null ||
+        props.accessibilityRole != null ||
+        props.accessibilityState != null ||
+        props['aria-invalid'] != null ||
+        props.accessibilityElementsHidden != null ||
+        props.importantForAccessibility != null ||
+        props['aria-hidden'] != null ||
+        props.accessible != null ||
         props.asChild ||
         multiline ||
         returnKeyType != null ||
