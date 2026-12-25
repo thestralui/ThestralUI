@@ -40,6 +40,7 @@ export const Fieldset = styled(FieldsetStack, {
     horizontal: {
       true: {
         flexDirection: 'row',
+        flexWrap: 'wrap',
         alignItems: 'center',
       },
     },

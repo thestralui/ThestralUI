@@ -17,3 +17,20 @@ test('native fieldset wraps literal runs in text hosts', () => {
   )
   expect(screen.getByText('Contact 2').type).toBe('Text')
 })
+const style = (node: { props: { style?: unknown } }) =>
+  Object.assign({}, ...[node.props.style].flat(Infinity))
+
+test('native horizontal fieldsets can wrap wide localized controls', () => {
+  const screen = render(
+    <ThestralUIProvider config={config}>
+      <Fieldset horizontal testID="group" width={150}>
+        <View width={110} />
+        <View width={110} />
+      </Fieldset>
+    </ThestralUIProvider>
+  )
+  expect(style(screen.getByTestId('group'))).toMatchObject({
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  })
+})
