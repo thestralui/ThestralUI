@@ -25,6 +25,21 @@ import { useNativeInputRef } from '@thestralui/element'
 import { resolveMultilineInputSize, styledBody } from './shared'
 import type { InputExtraProps as SharedInputExtraProps } from './types'
 
+type MobileKey = {
+  shiftKey?: boolean
+  altKey?: boolean
+  metaKey?: boolean
+  ctrlKey?: boolean
+}
+
+type MobileKeySource = {
+  target?: unknown
+  currentTarget?: unknown
+  nativeEvent?: MobileKey
+  defaultPrevented?: boolean
+  preventDefault?(): void
+}
+
 type ClipboardHandler = `on${'Copy' | 'Cut' | 'Paste'}${'' | 'Capture'}`
 
 export type InputExtraProps = Omit<
@@ -43,12 +58,15 @@ export type InputExtraProps = Omit<
     children?: React.ReactNode
     onChange?: (event: { target: { value: string }; type: 'change' }) => void
     onInput?: (event: { target: { value: string }; type: 'input' }) => void
-    onKeyDown?: (event: {
-      key: string
-      type: 'keydown'
-      readonly defaultPrevented: boolean
-      preventDefault(): void
-    }) => void
+    onKeyDown?: (
+      event: MobileKey &
+        Pick<MobileKeySource, 'target' | 'currentTarget'> & {
+          key: string
+          type: 'keydown'
+          readonly defaultPrevented: boolean
+          preventDefault(): void
+        }
+    ) => void
   }
 
 const Field = nativeControlView('Input')
@@ -60,7 +78,7 @@ const NativeTextInput: React.ComponentType<
 const StyledInput = styled(
   NativeTextInput,
   { ...styledBody[0], outlineWidth: 0 },
-  styledBody[1]
+  { ...styledBody[1], neverSkipProps: { onKeyPress: 1 } }
 ).resolve(resolveMultilineInputSize)
 
 /**
@@ -312,12 +330,15 @@ export const Input = createStyledHOC(
       }
     }
 
-    const dispatchKey = (
-      e: { defaultPrevented?: boolean; preventDefault?(): void },
-      key: string
-    ) => {
+    const dispatchKey = (e: MobileKeySource, key: string) => {
       const event = {
         key,
+        target: e.target,
+        currentTarget: e.currentTarget,
+        shiftKey: e.nativeEvent?.shiftKey,
+        metaKey: e.nativeEvent?.metaKey,
+        altKey: e.nativeEvent?.altKey,
+        ctrlKey: e.nativeEvent?.ctrlKey,
         type: 'keydown' as const,
         defaultPrevented: !!e.defaultPrevented,
         preventDefault() {
@@ -463,6 +484,13 @@ export const Input = createStyledHOC(
       const requiresEditor =
         submitBehavior != null ||
         blurOnSubmit != null ||
+        props.nextFocusUp != null ||
+        props.nextFocusDown != null ||
+        props.nextFocusLeft != null ||
+        props.nextFocusRight != null ||
+        props.nextFocusForward != null ||
+        inputAccessoryViewID != null ||
+        inputAccessoryViewButtonLabel != null ||
         props.asChild ||
         multiline ||
         returnKeyType != null ||

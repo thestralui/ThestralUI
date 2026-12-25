@@ -70,6 +70,48 @@ test('a multiline editor resolves flat geometry and line height', async () => {
   expect(flat(input)).toMatchObject({ width: 120, height: 80 })
 })
 
+if (android)
+  test('Android keeps hardware focus order on the editor', async () => {
+    expect(await editor({ nextFocusDown: 33, nextFocusForward: 44 })).toMatchObject({
+      nextFocusDown: 33,
+      nextFocusForward: 44,
+    })
+  })
+
+if (!android)
+  test('iOS attaches a named keyboard accessory', async () => {
+    expect(
+      await editor({
+        inputAccessoryViewID: 'done',
+        inputAccessoryViewButtonLabel: 'Done',
+      })
+    ).toMatchObject({
+      inputAccessoryViewID: 'done',
+      inputAccessoryViewButtonLabel: 'Done',
+    })
+  })
+
+test('keydown preserves the native target and reported modifiers', async () => {
+  const onKeyDown = vi.fn()
+  const input = await editor({ onKeyDown })
+  const preventDefault = vi.fn()
+  input.onKeyPress({
+    target: 17,
+    currentTarget: 17,
+    preventDefault,
+    nativeEvent: { key: 'K', shiftKey: true, metaKey: true },
+  })
+  expect(onKeyDown.mock.calls[0][0]).toMatchObject({
+    key: 'K',
+    target: 17,
+    currentTarget: 17,
+    shiftKey: true,
+    metaKey: true,
+  })
+  onKeyDown.mock.calls[0][0].preventDefault()
+  expect(preventDefault).toHaveBeenCalledOnce()
+})
+
 test('the decorated field follows the provider scheme', async () => {
   const props = await editor()
   expect(android ? props.configuration.dark : props.configuration.scheme).toBe(
@@ -82,4 +124,18 @@ test('native onLayout reaches the application', async () => {
   const props = await editor({ onLayout })
   props.onLayout({ nativeEvent: { layout: { width: 40, height: 20, x: 0, y: 0 } } })
   expect(onLayout).toHaveBeenCalledOnce()
+})
+
+test('native keypress and keydown listeners receive the typed key', async () => {
+  const onKeyPress = vi.fn(),
+    onKeyDown = vi.fn()
+  const props = await editor({ onKeyPress, onKeyDown })
+  props.onKeyPress({ nativeEvent: { key: 'T' } })
+  expect(onKeyPress).toHaveBeenCalledOnce()
+  expect(onKeyDown).toHaveBeenCalledWith(expect.objectContaining({ key: 'T' }))
+})
+
+test('decorated native width stays capped by the parent', async () => {
+  const input = await editor({ style: { width: 1000 } })
+  expect(flat(input).maxWidth).toBe('100%')
 })

@@ -26,14 +26,23 @@ function createKeyboardFrameStore(beforeAnimation: boolean) {
         Keyboard.addListener('keyboardDidHide', hide),
       ]
       if (beforeAnimation && Platform.OS === 'ios') {
+        const animate = (event: KeyboardEvent) => {
+          // Interactive moves have zero duration and already track the finger.
+          if (event.duration > 0) Keyboard.scheduleLayoutAnimation?.(event)
+        }
+        const move = (event: KeyboardEvent) => {
+          animate(event)
+          const { height, screenY } = event.endCoordinates
+          if (height <= 0 || screenY >= Dimensions.get('screen').height) hide()
+          else show(event)
+        }
         subscriptions.push(
-          Keyboard.addListener('keyboardWillShow', show),
-          Keyboard.addListener('keyboardWillChangeFrame', (event) => {
-            const { height, screenY } = event.endCoordinates
-            if (height <= 0 || screenY >= Dimensions.get('screen').height) hide()
-            else show(event)
-          }),
-          Keyboard.addListener('keyboardWillHide', hide)
+          Keyboard.addListener('keyboardWillShow', move),
+          Keyboard.addListener('keyboardWillChangeFrame', move),
+          Keyboard.addListener('keyboardWillHide', (event) => {
+            animate(event)
+            hide()
+          })
         )
       }
       return () => subscriptions.forEach((subscription) => subscription.remove())
