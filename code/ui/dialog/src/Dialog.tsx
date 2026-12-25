@@ -567,6 +567,10 @@ const DialogContent = createStyledHOC(
     const context = useDialogContext(scope)
     const isAdapted = useAdaptIsActive(context.adaptScope)
     const reporter = useDialogAnimationReporter(context)
+    useIsomorphicLayoutEffect(() => {
+      if (context.open && (isAdapted || (!context.native && !props.transition)))
+        reporter.onEnterComplete()
+    }, [context.open, context.native, isAdapted, props.transition, reporter])
     const onTransitionProp = props.onTransition
     const onTransition = React.useCallback<OnTransition>(
       (event) => {
