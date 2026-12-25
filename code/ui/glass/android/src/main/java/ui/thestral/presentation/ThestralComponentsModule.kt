@@ -7,6 +7,7 @@ import expo.modules.kotlin.modules.ModuleDefinition
 class ThestralComponentsModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ThestralComponents")
+    Constant("circularProgress") { true }
     View(MaterialProgressView::class) {
       Prop("configuration") { view: MaterialProgressView, config: ProgressConfiguration -> view.configuration = config }
       Prop("tint") { view: MaterialProgressView, color: Int? -> view.tint = color }

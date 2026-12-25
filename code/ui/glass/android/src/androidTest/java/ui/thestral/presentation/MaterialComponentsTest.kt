@@ -21,6 +21,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.divider.MaterialDivider
+import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.radiobutton.MaterialRadioButton
 import com.google.android.material.tabs.TabLayout
@@ -96,6 +97,26 @@ class MaterialComponentsTest {
       assertEquals(reference.trackColor, bar.trackColor)
       assertEquals(reference.indicatorColor.first(), bar.indicatorColor.first())
     }
+  }
+
+  @Test fun circularProgressUsesTheMaterialRingAndCanReturnToALinearTrack() = onMain { context, app ->
+    val host = MaterialProgressView(context, app)
+    host.configuration = ProgressConfiguration().apply { circular = "large"; indeterminate = true }
+    host.update()
+    val ring = host.getChildAt(0) as CircularProgressIndicator
+    assertTrue(ring.isIndeterminate)
+    val reference = CircularProgressIndicator(context.materialTheme(false))
+    assertEquals(reference.indicatorSize, ring.indicatorSize)
+    assertEquals(reference.indicatorColor.first(), ring.indicatorColor.first())
+    host.configuration.circular = "small"
+    host.tint = Color.BLUE
+    host.update()
+    val compact = host.getChildAt(0) as CircularProgressIndicator
+    assertTrue(compact.indicatorSize < ring.indicatorSize)
+    assertEquals(Color.BLUE, compact.indicatorColor.first())
+    host.configuration.circular = null
+    host.update()
+    assertTrue(host.getChildAt(0) is LinearProgressIndicator)
   }
 
   @Test fun horizontalAndVerticalDividersUseMaterialThicknessAndOutlineVariant() = onMain { context, app ->

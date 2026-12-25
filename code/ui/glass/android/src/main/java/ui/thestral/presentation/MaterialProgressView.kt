@@ -3,7 +3,10 @@ package ui.thestral.presentation
 import android.content.Context
 import android.view.Gravity
 import androidx.core.view.ViewCompat
+import com.google.android.material.R as M
 import com.google.android.material.divider.MaterialDivider
+import com.google.android.material.progressindicator.BaseProgressIndicator
+import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.records.Field
@@ -16,6 +19,7 @@ class ProgressConfiguration : Record {
   @Field var dark = false
   @Field var value: Double? = null
   @Field var indeterminate = false
+  @Field var circular: String? = null
   @Field var label: String? = null
   @Field var valueLabel: String? = null
   @Field var testID: String? = null
@@ -25,23 +29,35 @@ class MaterialProgressView(context: Context, appContext: AppContext) : MaterialC
   var configuration = ProgressConfiguration()
   var tint: Int? = null
   var track: Int? = null
-  private var appearance: Boolean? = null
+  private var appearance: Pair<Boolean, String?>? = null
   private lateinit var originalTint: IntArray
   private var originalTrack = 0
 
   fun update() {
     val config = configuration
-    if (appearance != config.dark) {
-      appearance = config.dark
-      val indicator = LinearProgressIndicator(themed(config.dark)).apply {
-        indicatorDirection = LinearProgressIndicator.INDICATOR_DIRECTION_START_TO_END
-        max = 10000
+    val next = config.dark to config.circular
+    if (appearance != next) {
+      appearance = next
+      val theme = themed(config.dark)
+      val indicator = if (config.circular != null) {
+        CircularProgressIndicator(theme).apply {
+          if (config.circular == "small") {
+            indicatorSize = resources.getDimensionPixelSize(M.dimen.mtrl_progress_circular_size_extra_small)
+            indicatorInset = resources.getDimensionPixelSize(M.dimen.mtrl_progress_circular_inset_extra_small)
+            trackThickness = resources.getDimensionPixelSize(M.dimen.mtrl_progress_circular_track_thickness_extra_small)
+          }
+        }
+      } else {
+        LinearProgressIndicator(theme).apply {
+          indicatorDirection = LinearProgressIndicator.INDICATOR_DIRECTION_START_TO_END
+        }
       }
+      indicator.max = 10000
       originalTint = indicator.indicatorColor
       originalTrack = indicator.trackColor
       replace(indicator)
     }
-    val indicator = getChildAt(0) as LinearProgressIndicator
+    val indicator = getChildAt(0) as BaseProgressIndicator<*>
     indicator.inputIdentifier(config.testID)
     indicator.contentDescription = config.label
     ViewCompat.setStateDescription(indicator, config.valueLabel)

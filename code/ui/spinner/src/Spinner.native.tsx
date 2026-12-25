@@ -1,7 +1,9 @@
 import type { ColorTokens, ThemeTokens } from '@thestralui/core'
 import {
   createStyledHOC,
+  getNativeCapabilities,
   getTokens,
+  SystemProgress,
   resolveControl,
   useTheme,
   variableToString,
@@ -27,9 +29,29 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   if (token) {
     color = variableToString(token)
   }
+  const { platform, modules } = getNativeCapabilities()
+  const circular = size ?? 'small'
+  // Material reserves 4dp around its standard 40dp ring and 2dp around
+  // the compact 20dp ring. Older hosts still use the system indicator.
+  const diameter = circular === 'large' ? 48 : 24
+  const progress = {
+    circular,
+    value: null,
+    tint: color,
+    style: { alignSelf: 'center', width: diameter, height: diameter },
+  }
   return (
     <YStack ref={ref} role="progressbar" {...stackProps}>
-      <ActivityIndicator size={size} color={color} animating hidesWhenStopped={false} />
+      {platform === 'android' && modules.ThestralComponents?.circularProgress ? (
+        <SystemProgress {...progress} />
+      ) : (
+        <ActivityIndicator
+          size={size}
+          color={color ?? null}
+          animating
+          hidesWhenStopped={false}
+        />
+      )}
     </YStack>
   )
 })

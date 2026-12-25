@@ -566,6 +566,7 @@ test('native controls preserve mixed, selected, disabled and fractional state', 
       disabled: true,
     })
   expect(root.findByType('ActivityIndicator' as never).props).toMatchObject({
+    color: null,
     animating: true,
     hidesWhenStopped: false,
   })
@@ -619,6 +620,35 @@ test('a 160 point card uses the native switch only on the requested platform and
   expect(change).toHaveBeenCalledExactlyOnceWith(true)
   expect(card.findByType('ActivityIndicator' as never).props.size).toBe('large')
 })
+
+test.runIf(android)(
+  'a linked Material spinner uses the circular progress host at both sizes',
+  async () => {
+    const host = getNativeCapabilities().modules.ThestralComponents
+    const previous = host.circularProgress
+    host.circularProgress = true
+    try {
+      const root = await mount(
+        <>
+          <Spinner />
+          <Spinner size="large" color="#ff0000" />
+        </>
+      )
+      const rings = root.findAllByType('MaterialProgressView' as never)
+      expect(rings).toHaveLength(2)
+      for (const [index, circular] of ['small', 'large'].entries()) {
+        const { configuration, style } = rings[index].props
+        expect(configuration).toMatchObject({ circular, indeterminate: true })
+        const side = index ? 48 : 24
+        expect(Object.assign({}, ...style)).toMatchObject({ width: side, height: side })
+      }
+      expect(rings[0].props.tint).toBeUndefined()
+      expect(rings[1].props.tint).toBeDefined()
+    } finally {
+      host.circularProgress = previous
+    }
+  }
+)
 
 test('native switches keep their external label and extended touch area', async () => {
   const change = vi.fn()
