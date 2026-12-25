@@ -89,14 +89,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "15c44465ffab838987a44763487cce90985692432f7c48e1b8290e9e62779594",
-      "path": "code/core/core/src/runtime.tsx",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line react-hooks/rules-of-hooks` applies at `Boolean(useContext(baseViews.TextAncestor))`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "463515a1af61edb74dc40e465c6b85462ccbf04a33ace6cd56754457e62d2d2c",
       "path": "code/core/create-theme/tests/createThemes.test-d.ts",
       "rule": "@ts-expect-error",
@@ -150,22 +142,6 @@
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `...props.middleware,`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3610adf6bbcc08604a0d2b830c81e0865c0c018eb5e7a6310cdbaac7dcad629c",
-      "path": "code/core/font/src/index.ts",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `process.env.NODE_ENV === 'development' ? config.cssStyleSeparator || ' ' : ''`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d6555ad8f9c0538eb1fa05e71786351a9a7f28141694e0f8670cb50099eb857f",
-      "path": "code/core/helpers-thestralui/src/getIcon.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `...el.props,`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
     },
     {
@@ -377,30 +353,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "ff457f607db495d2c68b4792800892140c6019a02dea11107021634a83ef2ab9",
-      "path": "code/core/web/src/_withStableStyle.tsx",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line react-hooks/rules-of-hooks` applies at `const theme = hasThemeKeys && parentId ? useTheme() : null`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1fb27312f20eddea8ae159667442285e1997fda37c8a2c15d8bea07c89052cd1",
-      "path": "code/core/web/src/_withStableStyle.tsx",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line react-hooks/rules-of-hooks` applies at `const media = hasMediaKeys ? useMedia() : null`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "38d1a10c002203729fdf9d08c01f984d91578120740065eae5d424b1561c3329",
-      "path": "code/core/web/src/_withStableStyle.tsx",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line react-hooks/rules-of-hooks` applies at `const componentContext = textMetrics ? useContext(ComponentContext) : null`. Recheck this code under the enabled rules before removal.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "6389361acc4d721af79a53f0a861b64dacc4b59623de5f7d1d20ee96dc9ed3df",
       "path": "code/core/web/src/helpers/createStyledContext.tsx",
       "rule": "@ts-expect-error",
@@ -486,14 +438,6 @@
       "rule": "@ts-ignore",
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `precedence=\"default\"`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e5a6f872022932252748abbebb9aca77712f8f20dcc1d3e5567388ad85e789f7",
-      "path": "code/core/web/src/hooks/useThemeState.ts",
-      "rule": "eslint-disable-next-line",
-      "owner": "thestral-ui",
-      "reason": "The existing lint directive `eslint-disable-next-line react-hooks/rules-of-hooks` applies at `useIsomorphicLayoutEffect(() => {`. Recheck this code under the enabled rules before removal.",
       "expires": "2027-03-01"
     },
     {

@@ -905,14 +905,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "9890207921b8bd507530475d4e79e69cd200ae631210fd753cf365be85db37e1",
-      "path": "code/core/web/src/_withStableStyle.tsx",
-      "rule": "eslint(no-unreachable-loop)",
-      "owner": "thestral-ui",
-      "reason": "for (const k in themes) { — The current loop selects its first matching element or key; retain selection and empty-input behavior when simplifying.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "39d6be7765d40b95a91b88ce2c20c40c7d4f9021aed322c78b6edc5202563598",
       "path": "code/core/web/src/createThestralUI.ts",
       "rule": "eslint(no-unused-vars)",
@@ -1353,75 +1345,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d13b3c0fe57af578512ca8decfcad1376843ecf85bf3ecd5f8d2bc4e13801c73",
-      "path": "code/core/web/src/hooks/useMedia.tsx",
-      "rule": "eslint(no-loop-func)",
-      "owner": "thestral-ui",
-      "reason": "get(this: { [refSlot]: MediaRefSlot }) { — Verify closure behavior across successive iterations before changing the captured value.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "d67e09304c9a4d34e390048dea01254d53827c6573f535ccb7ecf29b7fcf19ab",
       "path": "code/core/web/src/hooks/useSplitStyles.tsx",
       "rule": "react-hooks(rules-of-hooks)",
       "owner": "thestral-ui",
       "reason": "useInsertEffectCompat(() => { — CSS insertion runs only on the web build. Preserve stylesheet insertion timing before moving the platform guard.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "178c75c48ad62014189d202393104cd6c6122afae9cae4fb8427d84ecb494a1f",
-      "path": "code/core/web/src/hooks/useTheme.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": ": getThemeProxied(props, themeState, keys, schemeKeys, optimizeForFirstRender) — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2c15943595ef2ad56c7f325e2bb63e9561dc923c5387c444cec261db83dc66cd",
-      "path": "code/core/web/src/hooks/useTheme.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "if (!bag.current) { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3369cab1502bd600bbfc7de0c0220de90434089d8c200ec9dc518b490c986234",
-      "path": "code/core/web/src/hooks/useTheme.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": ": getThemeProxied(props, themeState, keys, schemeKeys, optimizeForFirstRender) — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9baf31d945b1e70973ef3be1ea45291f518e003d42d827df9e9ea36b8219601e",
-      "path": "code/core/web/src/hooks/useTheme.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "optimizeForFirstRender — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b30ca4b5dbed461d0b6bfdd604543ab7503beee4e0656f8f7639d4e4642d799a",
-      "path": "code/core/web/src/hooks/useTheme.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": ": getThemeProxied(props, themeState, keys, schemeKeys, optimizeForFirstRender) — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "decc729ee11cbda5b4a48acd6e38944254a93bb28f13c1db71b4e263055da56d",
-      "path": "code/core/web/src/hooks/useTheme.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "keys, — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fa45e5539050ead594bdbd5149363eafeb3ef9e1a79139b6f0b13dada5122f3b",
-      "path": "code/core/web/src/hooks/useTheme.tsx",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "schemeKeys, — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
       "expires": "2027-03-01"
     },
     {
