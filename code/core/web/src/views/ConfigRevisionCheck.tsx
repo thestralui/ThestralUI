@@ -1,3 +1,4 @@
+import { htmlHosts } from '../dom/htmlHosts'
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import React from 'react'
 import {
@@ -57,7 +58,7 @@ export function ConfigRevisionCheck({ config }: { config: ThestralUIInternalConf
   const { ref, client, clientParts } = marker
 
   return (
-    <span
+    <htmlHosts.span
       ref={ref}
       aria-hidden
       hidden

@@ -17,6 +17,7 @@ import {
   styled,
   withStaticProperties,
 } from '@thestralui/core'
+import { htmlHosts } from '@thestralui/web/internal-runtime'
 import {
   Select as SelectBehavior,
   SelectNativeComponentContext,
@@ -81,7 +82,7 @@ const selectNativeSizing = selectSizing((rung) => {
 
 const SelectNative = styled(SizableText, {
   displayName: 'SelectNative',
-  render: 'select',
+  render: htmlHosts.select,
   backgroundColor: 'background hover:background-hover disabled:background/45',
   borderColor: 'border-color disabled:border-color-disabled',
   borderWidth: 1,

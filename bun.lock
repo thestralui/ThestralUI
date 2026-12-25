@@ -2736,6 +2736,7 @@
         "@thestralui/stacks": "workspace:*",
         "@thestralui/text": "workspace:*",
         "@thestralui/use-controllable-state": "workspace:*",
+        "@thestralui/web": "workspace:*",
         "@thestralui/z-index-stack": "workspace:*",
       },
       "devDependencies": {
@@ -3775,6 +3776,7 @@
         "@thestralui/use-force-update": "workspace:*",
         "@thestralui/use-window-dimensions": "workspace:*",
         "@thestralui/visually-hidden": "workspace:*",
+        "@thestralui/web": "workspace:*",
         "@thestralui/z-index-stack": "workspace:*",
       },
       "devDependencies": {
@@ -3812,6 +3814,7 @@
         "@thestralui/scroll-view": "workspace:*",
         "@thestralui/stacks": "workspace:*",
         "@thestralui/text": "workspace:*",
+        "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",

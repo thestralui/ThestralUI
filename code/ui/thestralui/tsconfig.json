@@ -63,6 +63,9 @@
       "path": "../../core/use-window-dimensions"
     },
     {
+      "path": "../../core/web"
+    },
+    {
       "path": "../../packages/element"
     },
     {

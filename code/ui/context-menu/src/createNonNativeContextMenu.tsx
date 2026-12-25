@@ -1,4 +1,5 @@
 import { useMessages } from '@thestralui/core'
+import { htmlHosts } from '@thestralui/web/internal-runtime'
 import { createRefComponent } from '@thestralui/compose-refs'
 import type * as BaseMenuTypes from '@thestralui/create-menu'
 import { createBaseMenu } from '@thestralui/create-menu'
@@ -318,7 +319,7 @@ export function createNonNativeContextMenu() {
       return (
         <Menu.Anchor asChild scope={scope || CONTEXTMENU_CONTEXT} virtualRef={virtualRef}>
           <Comp
-            render="span"
+            render={htmlHosts.span}
             className={`is_${TRIGGER_NAME} ${className || ''}`.trim()}
             id={context.triggerId}
             data-state={context.open ? 'open' : 'closed'}

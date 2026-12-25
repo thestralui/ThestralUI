@@ -185,6 +185,11 @@ describe('flat value program SSR', () => {
     container.innerHTML = html
     document.body.appendChild(container)
 
+    const marker = container.querySelector('span[data-thestralui-config-revision]')
+    expect(marker?.hasAttribute('hidden')).toBe(true)
+    expect(marker?.getAttribute('aria-hidden')).toBe('true')
+    expect(marker?.className).toBe('')
+
     const clientConfig = createThestralUI({
       ...base,
       themes: {
@@ -206,6 +211,7 @@ describe('flat value program SSR', () => {
       })
     })
 
+    expect(container.querySelector('[data-thestralui-config-revision]')).toBe(marker)
     expect(
       consoleError.mock.calls
         .flat()

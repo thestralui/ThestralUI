@@ -1,3 +1,4 @@
+import { htmlHosts } from '../dom/htmlHosts'
 import { useDidFinishSSR } from '@thestralui/use-did-finish-ssr'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -56,7 +57,11 @@ function DevelopmentThemeDebug({
     if (node) document.body.appendChild(node)
   }, [node])
 
-  if (themeProps['disable-child-theme'] || !isHydrated || !node) {
+  if (
+    !isHydrated ||
+    !node ||
+    ('disable-child-theme' in themeProps && themeProps['disable-child-theme'])
+  ) {
     return children
   }
 
@@ -67,7 +72,7 @@ function DevelopmentThemeDebug({
   return (
     <>
       {createPortal(
-        <code
+        <htmlHosts.code
           style={{
             whiteSpace: 'pre',
             maxWidth: 250,
@@ -94,11 +99,11 @@ function DevelopmentThemeDebug({
             null,
             2
           )}
-        </code>,
+        </htmlHosts.code>,
         node
       )}
 
-      <div style={{ color: 'red' }}>{themeState.id}</div>
+      <htmlHosts.div style={{ color: 'red' }}>{themeState.id}</htmlHosts.div>
 
       {children}
     </>

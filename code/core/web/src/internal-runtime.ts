@@ -39,6 +39,7 @@ import { ThestralUIProvider as ThestralUIProviderImpl } from './views/ThestralUI
 import { textStaticConfig } from './views/textStaticConfig'
 import { viewStaticConfig } from './views/viewStaticConfig'
 
+export { htmlHosts } from './dom/htmlHosts'
 export { mergeFrontendCondition, regularStyleFrontend } from './helpers/styleFrontend'
 export type * from './internalRuntimeTypes'
 

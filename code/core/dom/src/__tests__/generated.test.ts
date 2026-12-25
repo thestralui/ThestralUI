@@ -6,6 +6,7 @@ import { describe, expect, test } from 'vitest'
 import {
   generateDomEventPropsNative,
   generateHtml,
+  generateHtmlHosts,
   generateHtmlNative,
   generateHtmlReset,
 } from '../../scripts/generate-html'
@@ -66,6 +67,7 @@ describe('the generated html namespace', () => {
 
   test('is what the tables produce right now, on both platforms', () => {
     expect(generateDomEventPropsNative()).toBe(read('domEventProps.native.ts'))
+    expect(generateHtmlHosts()).toBe(read('htmlHosts.ts'))
     expect(generateHtml()).toBe(read('html.tsx'))
     expect(generateHtmlNative()).toBe(read('html.native.tsx'))
     expect(generateHtmlReset()).toBe(read('htmlReset.ts'))

@@ -53,6 +53,7 @@
     "@thestralui/stacks": "workspace:*",
     "@thestralui/text": "workspace:*",
     "@thestralui/use-controllable-state": "workspace:*",
+    "@thestralui/web": "workspace:*",
     "@thestralui/z-index-stack": "workspace:*"
   },
   "devDependencies": {
