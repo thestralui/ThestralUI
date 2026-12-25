@@ -103,6 +103,10 @@ const SystemButton = styled(
           testID={props.controlID}
           nativeID={props.nativeID}
           accessible={false}
+          importantForAccessibility={
+            props.importantForAccessibility ??
+            (props['aria-hidden'] ? 'no-hide-descendants' : undefined)
+          }
           configuration={{
             title: props.title,
             buttonVariant,

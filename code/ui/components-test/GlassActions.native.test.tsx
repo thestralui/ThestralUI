@@ -73,3 +73,23 @@ test('a decorative child cannot displace the spoken glass title', async () => {
   )
   expect(props.accessibilityLabel ?? props['aria-label']).toBe('Download')
 })
+
+if (android)
+  test('hidden Android controls exclude the complete accessibility subtree', async () => {
+    const { props } = await button({
+      title: 'Save',
+      importantForAccessibility: 'no-hide-descendants',
+    })
+    expect(props.importantForAccessibility).toBe('no-hide-descendants')
+  })
+
+if (!android)
+  test('a small measured UIKit action retains its touch target', async () => {
+    const { host } = await button({ title: 'Go' })
+    await act(async () =>
+      host.props.onIntrinsicSize({ nativeEvent: { width: 22, height: 22 } })
+    )
+    const style = scene!.style(host)
+    expect(Math.max(style.width ?? 0, style.minWidth ?? 0)).toBeGreaterThanOrEqual(44)
+    expect(Math.max(style.height ?? 0, style.minHeight ?? 0)).toBeGreaterThanOrEqual(44)
+  })
