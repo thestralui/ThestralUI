@@ -1,6 +1,7 @@
 package ui.thestral.presentation
 
 import android.content.Context
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -18,6 +19,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.slider.RangeSlider
 import org.json.JSONArray
+import kotlin.math.abs
 import kotlin.math.ceil
 
 /** All thumbs share one gesture, track, and controlled revision. */
@@ -153,6 +155,23 @@ internal class MaterialMultiThumbSlider(context: Context, emit: MaterialMultiThu
     if (range.discrete) stepSize = 1f
     setMinSeparationValue(if (range.discrete && isEnabled) minimumSteps else 0f)
     if (values != thumbs) values = thumbs
+    if (isFocused) focusEditableThumb()
+  }
+
+  override fun onFocusChanged(gainFocus: Boolean, direction: Int, previous: Rect?) {
+    super.onFocusChanged(gainFocus, direction, previous)
+    if (gainFocus) focusEditableThumb()
+  }
+
+  // Keep Material's directional entry point, moving inward only if the
+  // chosen endpoint is locked. A touch already picked its own target.
+  private fun focusEditableThumb() {
+    val current = focusedThumbIndex
+    if (!isEnabled || current !in locked) return
+    val active = activeThumbIndex
+    val target = if (active >= 0 && active !in locked) active else
+      values.indices.filterNot { it in locked }.minByOrNull { abs(it - current) } ?: return
+    focusedThumbIndex = target
   }
 
   // Material chooses a thumb lazily inside scroll containers. A drag that

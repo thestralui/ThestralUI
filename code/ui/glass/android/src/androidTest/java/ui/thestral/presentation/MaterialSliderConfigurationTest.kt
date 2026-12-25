@@ -103,6 +103,23 @@ class MaterialSliderConfigurationTest {
     assertTrue(second().hintText.isNullOrEmpty())
   }
 
+  @Test fun keyboardEntryAndRebindingSkipLockedEndpointsInBothDirections() = onMain { context ->
+    val range = MaterialMultiThumbSlider(context) { error("Focus must not edit a value") }
+    fun bind(vararg locked: Int) = range.bind(context.input("value" to "[20,50,80]",
+      "step" to 1.0, "disabledThumbs" to locked.toList()))
+    bind(0)
+    range.layoutSlider()
+    range.isFocusableInTouchMode = true
+    assertTrue(range.requestFocus(View.FOCUS_FORWARD))
+    assertEquals(1, range.focusedThumbIndex)
+    bind(0, 1)
+    assertEquals(2, range.focusedThumbIndex)
+    range.clearFocus()
+    bind(2)
+    assertTrue(range.requestFocus(View.FOCUS_BACKWARD))
+    assertEquals(1, range.focusedThumbIndex)
+  }
+
   @Test fun lockedHandlesRejectDragsKeysAndReaderEditsBeforeTheFirstSample() = onMain { context ->
     val events = mutableListOf<String>()
     val range = MaterialMultiThumbSlider(context) { events.add(it) }
