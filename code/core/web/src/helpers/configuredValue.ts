@@ -6,6 +6,7 @@ import { isVariable, resolveVariableValue } from './resolveVariableValue'
 import { getStyleFonts } from './styleFonts'
 import { THEME_REF_PREFIX } from './themeRef'
 import { warnOnce } from './warnOnce'
+import { qualifiedToken } from './variableValue'
 
 const isProd = process.env.NODE_ENV === 'production'
 type ValueMaps = { direct: Map<string, any>; embedded?: Map<string, any> }
@@ -170,7 +171,7 @@ export function createConfiguredValueResolver(grammar: ConfigRevisionState) {
         const font =
           fonts[state.fontFamily || state.conf.defaultFontToken] ||
           fonts[state.conf.defaultFontToken]
-        value = font?.[fontKey]?.[lookupName]
+        value = qualifiedToken(tokens, lookupName) ?? font?.[fontKey]?.[lookupName]
       } else {
         const category = grammar.tokenCategory(property)
         const dot = lookupName.indexOf('.')
