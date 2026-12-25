@@ -563,6 +563,7 @@ export function createNonNativeMenu() {
         }
       })
       const focusContent = useEvent(() => {
+        if (typeof document === 'undefined') return
         document
           .getElementById(context.contentId)
           ?.querySelector<HTMLElement>('[role^="menuitem"]:not([data-disabled])')
@@ -788,6 +789,7 @@ export function createNonNativeMenu() {
                   (target?.group && !target.group.isActive(context.openRef))
                 )
                   return
+                if (typeof document === 'undefined') return
                 const activeEl = document.activeElement
                 if (!activeEl || activeEl === document.body) {
                   const trigger = target?.trigger ?? context.triggerRef

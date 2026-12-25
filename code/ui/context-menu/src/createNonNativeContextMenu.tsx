@@ -258,7 +258,7 @@ export function createNonNativeContextMenu() {
       )
       const longPressTimerRef = React.useRef(0)
       const clearLongPress = React.useCallback(
-        () => window.clearTimeout(longPressTimerRef.current),
+        () => clearTimeout(longPressTimerRef.current),
         []
       )
       const createOpenChangeEvent = (): ContextMenuOpenChangeEvent => {

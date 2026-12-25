@@ -113,70 +113,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "290e3d26d3cd47da0583b3f16f9012065bb0bbd5def90e31cc125eda3612ee1e",
-      "path": "code/ui/checkbox-headless/src/BubbleInput.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The headless control's form bridge calls the HTMLInputElement setter for browser change propagation. Isolate the DOM bridge while preserving form and native selection behavior. Site: native DOM access: window.HTMLInputElement",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8c61b0b7f05b39dc1dacc7dfb0ab074143a483ff21450f95dd2917ecc7fc4ae9",
-      "path": "code/ui/context-menu/src/createNonNativeContextMenu.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The cross-platform menu shares browser typeahead, pointer timers and keyboard focus callbacks with native render paths. Split the callbacks and verify native adapter and browser interaction behavior. Site: native DOM access: window.clearTimeout",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "03df8a393b3af8c86911473bbb1135f17b1bcc674e8b6b2141115531dd3854f9",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The cross-platform menu shares browser typeahead, pointer timers and keyboard focus callbacks with native render paths. Split the callbacks and verify native adapter and browser interaction behavior. Site: native DOM access: document.activeElement",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "112180d92b6c4180c2a82809875b03df0cdc65c8d38835ddc1b13a39c19c5398",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The cross-platform menu shares browser typeahead, pointer timers and keyboard focus callbacks with native render paths. Split the callbacks and verify native adapter and browser interaction behavior. Site: native DOM access: document.activeElement",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3ebf7c067ffe7934e0a639bb9887b61605c2e37df28742e0cb3d7a1435a75855",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The cross-platform menu shares browser typeahead, pointer timers and keyboard focus callbacks with native render paths. Split the callbacks and verify native adapter and browser interaction behavior. Site: native DOM access: window.clearTimeout",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "82bb125f1aa80eaca47c21acc964e9411a993ff1532a9d6722089c353e542c4d",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The cross-platform menu shares browser typeahead, pointer timers and keyboard focus callbacks with native render paths. Split the callbacks and verify native adapter and browser interaction behavior. Site: native DOM access: window.clearTimeout",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ac0aad09ae4449789ddcacb6c06f9eff427c1ab2a438a28308f0b67c0493158a",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The cross-platform menu shares browser typeahead, pointer timers and keyboard focus callbacks with native render paths. Split the callbacks and verify native adapter and browser interaction behavior. Site: native DOM access: window.setTimeout",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d2e5a47777dc8a2a8ff211f1f9be5344da0c903490e6830a0f17fde7608f42c4",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The cross-platform menu shares browser typeahead, pointer timers and keyboard focus callbacks with native render paths. Split the callbacks and verify native adapter and browser interaction behavior. Site: native DOM access: document.activeElement",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "d0ba4e14f9d21072a2687f15afffd7e5570ebf3e5e09a79fae7411cfee0f73c5",
       "path": "code/ui/create-menu/src/createNativeMenu/createNativeMenu.tsx",
       "rule": "S-11",
@@ -190,62 +126,6 @@
       "rule": "S-11",
       "owner": "thestral-ui",
       "reason": "The shared component consults the optional native adapter registry, whose web condition exports accessors as well. Separate registry access from native setup without changing registration behavior. Site: web imports @thestralui/native",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a8ecb8c284fd7f56771f45af869d2f20765a529dc2de3d9e7f90d2b871ff03fe",
-      "path": "code/ui/dialog/src/Dialog.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "Dismissable.native returns its children without invoking the browser outside-interaction handler. Keep the dialog's focus and outside-click lifecycle when extracting the web callback. Site: native DOM access: trigger instanceof HTMLElement",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1fe4bb52d8c56102c3f394da561cc1dd27b43ec0636ef476d26a29a3366c425f",
-      "path": "code/ui/menu/src/createNonNativeMenu.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The remaining fallback-menu access belongs to browser keyboard focus or close-autofocus handlers. Separate these callbacks while retaining focus restoration and multi-trigger navigation. Site: native DOM access: document.activeElement",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2347ddfd7ebbd8d55796ac56fec5e9e0ef4ccf27fb19c6432dc03fae3b4b5d2f",
-      "path": "code/ui/menu/src/createNonNativeMenu.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The remaining fallback-menu access belongs to browser keyboard focus or close-autofocus handlers. Separate these callbacks while retaining focus restoration and multi-trigger navigation. Site: native DOM access: document.body",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "76affc1f0aac029fa8914e23abf2418b8da3bd7dfa565bee575f68cb56cee8dc",
-      "path": "code/ui/menu/src/createNonNativeMenu.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The remaining fallback-menu access belongs to browser keyboard focus or close-autofocus handlers. Separate these callbacks while retaining focus restoration and multi-trigger navigation. Site: native DOM access: document .getElementById",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "406eeaf37f05a3b934789f35c921ecd0dbd24db346ec2ca7ff44a0c593aebf77",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared popper module contains browser-only anchoring, repositioning and synchronous ReactDOM updates. Split these paths without changing focus, hover or native positioning. Site: native DOM access: window.removeEventListener",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "78688d9525b5ad200347af15e3406e9fdd87ae59ef0791b23cd7d399e908e2c0",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared popper module contains browser-only anchoring, repositioning and synchronous ReactDOM updates. Split these paths without changing focus, hover or native positioning. Site: native DOM access: window.addEventListener",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ca69f8104c87ba16be24e7fab990c4b0f5e67272047e791d7661d969b280de65",
-      "path": "code/ui/popper/src/Popper.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The shared popper module contains browser-only anchoring, repositioning and synchronous ReactDOM updates. Split these paths without changing focus, hover or native positioning. Site: native imports react-dom",
       "expires": "2027-03-01"
     },
     {
@@ -281,14 +161,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c35a6ce7d99a71d6238c6592d0002ab3c6acc544265ef634c4e470ee30730249",
-      "path": "code/ui/radio-headless/src/BubbleInput.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The headless control's form bridge calls the HTMLInputElement setter for browser change propagation. Isolate the DOM bridge while preserving form and native selection behavior. Site: native DOM access: window.HTMLInputElement",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "d864d7e5beff1163daea2090bb73a1122c39ac2824cb44f1ba23b11b9c1bfe32",
       "path": "code/ui/select/src/context.tsx",
       "rule": "S-11",
@@ -302,38 +174,6 @@
       "rule": "S-11",
       "owner": "thestral-ui",
       "reason": "The shared component consults the optional native adapter registry, whose web condition exports accessors as well. Separate registry access from native setup without changing registration behavior. Site: web imports @thestralui/native",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6166c393199d9d3e1a06129675263e2301fc4ec9bd7806c361e84e014a51a09b",
-      "path": "code/ui/slider/src/Slider.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "This shared positioning or gesture module keeps browser-only callbacks alongside native behavior. Split at the renderer boundary and retain both implementations' interaction coverage. Site: native DOM access: window.addEventListener",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6c6f18fdcd42836d4bb037a528f3a57ed5bbd1ee8f985f826d7ecbe270386879",
-      "path": "code/ui/slider/src/Slider.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "This shared positioning or gesture module keeps browser-only callbacks alongside native behavior. Split at the renderer boundary and retain both implementations' interaction coverage. Site: native DOM access: new IntersectionObserver( (entries) => { debouncedMeasure() if (entries?.[0].isIntersecting) { addActiveSliderMeasureListener(debouncedMeasure) } else { removeActiveSliderMeasureListener(debouncedMeasure) } }, { root: null, rootMargin: '0px', threshold: [0, 0.5, 1.0], } )",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b700eeb70bcf28e649a13409a6cfb7b11357a4c215f70835d42cecf2b1907276",
-      "path": "code/ui/slider/src/Slider.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "This shared positioning or gesture module keeps browser-only callbacks alongside native behavior. Split at the renderer boundary and retain both implementations' interaction coverage. Site: native DOM access: window.removeEventListener",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "49c1525b7a2e656ea3e8b0b073f6a81b9fcd2c3c1f25c640b1a65eeee484ed1c",
-      "path": "code/ui/switch-headless/src/useSwitch.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The headless control's form bridge calls the HTMLInputElement setter for browser change propagation. Isolate the DOM bridge while preserving form and native selection behavior. Site: native DOM access: window.HTMLInputElement",
       "expires": "2027-03-01"
     },
     {

@@ -334,7 +334,7 @@ function useSliderMeasure(sliderRef: React.RefObject<View | null>, measure: () =
   const measureLayout = useEvent(measure)
   React.useEffect(() => {
     const node = sliderRef.current as any as HTMLDivElement
-    if (!node) return
+    if (!node || typeof window === 'undefined') return
 
     let measureTm: ReturnType<typeof setTimeout> | undefined
     const debouncedMeasure = () => {
@@ -342,30 +342,33 @@ function useSliderMeasure(sliderRef: React.RefObject<View | null>, measure: () =
       measureTm = setTimeout(measureLayout, 200)
     }
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        debouncedMeasure()
-        if (entries?.[0].isIntersecting) {
-          addActiveSliderMeasureListener(debouncedMeasure)
-        } else {
-          removeActiveSliderMeasureListener(debouncedMeasure)
-        }
-      },
-      {
-        root: null,
-        rootMargin: '0px',
-        threshold: [0, 0.5, 1.0],
-      }
-    )
+    const io =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              debouncedMeasure()
+              if (entries?.[0].isIntersecting) {
+                addActiveSliderMeasureListener(debouncedMeasure)
+              } else {
+                removeActiveSliderMeasureListener(debouncedMeasure)
+              }
+            },
+            {
+              root: null,
+              rootMargin: '0px',
+              threshold: [0, 0.5, 1.0],
+            }
+          )
 
-    io.observe(node)
+    io?.observe(node)
     window.addEventListener('resize', debouncedMeasure)
 
     return () => {
       clearTimeout(measureTm)
       window.removeEventListener('resize', debouncedMeasure)
       removeActiveSliderMeasureListener(debouncedMeasure)
-      io.disconnect()
+      io?.disconnect()
     }
   }, [sliderRef, measureLayout])
 }

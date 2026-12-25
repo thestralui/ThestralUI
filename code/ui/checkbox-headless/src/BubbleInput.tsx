@@ -23,8 +23,10 @@ export const BubbleInput: (props: BubbleInputProps) => React.JSX.Element = ({
   const prevChecked = usePrevious(checked)
   // Bubble checked change to parents (e.g form change event)
   React.useEffect(() => {
-    const input = ref.current!
-    const inputProto = window.HTMLInputElement.prototype
+    const input = ref.current
+    const view = input?.ownerDocument?.defaultView
+    if (!input || !view) return
+    const inputProto = view.HTMLInputElement.prototype
     const descriptor = Object.getOwnPropertyDescriptor(
       inputProto,
       'checked'
@@ -32,7 +34,7 @@ export const BubbleInput: (props: BubbleInputProps) => React.JSX.Element = ({
     const setChecked = descriptor.set
 
     if (prevChecked !== checked && setChecked) {
-      const event = new Event('click', { bubbles })
+      const event = new view.Event('click', { bubbles })
       input.indeterminate = isIndeterminate(checked)
       setChecked.call(input, isIndeterminate(checked) ? false : checked)
       input.dispatchEvent(event)

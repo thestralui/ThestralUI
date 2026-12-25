@@ -17,14 +17,16 @@ export const BubbleInput = (props: BubbleInputProps) => {
   React.useEffect(() => {
     if (!isHidden || previous.current === checked) return
     previous.current = checked
-    const input = ref.current!
+    const input = ref.current
+    const view = input?.ownerDocument?.defaultView
+    if (!input || !view) return
     const setChecked = Object.getOwnPropertyDescriptor(
-      window.HTMLInputElement.prototype,
+      view.HTMLInputElement.prototype,
       'checked'
     )?.set
     if (setChecked) {
       setChecked.call(input, checked)
-      input.dispatchEvent(new Event('click', { bubbles }))
+      input.dispatchEvent(new view.Event('click', { bubbles }))
     }
   }, [checked, bubbles, isHidden])
 

@@ -895,7 +895,12 @@ const DialogContentNonModal = createRefComponent<
         // focus on pointer down, creating the same issue.
         const target = event.event?.target as HTMLElement | null
         const trigger = props.context.triggerRef.current
-        if (!target || !(trigger instanceof HTMLElement)) return
+        if (
+          !target ||
+          typeof HTMLElement === 'undefined' ||
+          !(trigger instanceof HTMLElement)
+        )
+          return
         if (trigger.contains(target)) event.cancel()
       }}
     />

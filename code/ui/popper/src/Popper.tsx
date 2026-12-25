@@ -1,5 +1,5 @@
 // adapted from radix-ui popper
-import { flushSync } from 'react-dom'
+import { flushSync } from './flushSync'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb as runtimeIsWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import type { ThestralUIElement, ViewProps } from '@thestralui/core'
@@ -315,14 +315,15 @@ function thestraluiAutoUpdate(
   const refAncestors = isDomElement(reference) ? getOverflowAncestors(reference) : []
   const ancestors = new Set([...refAncestors, ...getOverflowAncestors(floating)])
   for (const node of ancestors) node.addEventListener('scroll', update, { passive: true })
-  window.addEventListener('resize', update)
+  const view = typeof window === 'undefined' ? undefined : window
+  view?.addEventListener('resize', update)
 
   return () => {
     if (rafId) cancelAnimationFrame(rafId)
     releaseReference?.()
     sizeObserver?.disconnect()
     for (const node of ancestors) node.removeEventListener('scroll', update)
-    window.removeEventListener('resize', update)
+    view?.removeEventListener('resize', update)
   }
 }
 

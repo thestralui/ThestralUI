@@ -780,7 +780,7 @@ export function createBaseMenu() {
     const handleTypeaheadSearch = (key: string) => {
       const search = searchRef.current + key
       const items = getItems().filter((item) => !item.disabled)
-      const currentItem = document.activeElement
+      const currentItem = typeof document === 'undefined' ? null : document.activeElement
       const currentMatch = items.find(
         (item) => item.ref.current === currentItem
       )?.textValue
@@ -1593,7 +1593,7 @@ export function createBaseMenu() {
     const subContext = useMenuSubContext(scope)
     const contentContext = useMenuContentContext(scope)
     const popperContext = PopperPrimitive.usePopperContext(scope)
-    const openTimerRef = React.useRef<number | null>(null)
+    const openTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
     const { pointerGraceTimerRef, onPointerGraceIntentChange } = contentContext
     const { onSelect, ...triggerProps } = props as typeof props & {
       onSelect?: (event: Event) => void
@@ -1611,7 +1611,7 @@ export function createBaseMenu() {
     const effectiveDir: Direction = rootContext.dir
 
     const clearOpenTimer = React.useCallback(() => {
-      if (openTimerRef.current) window.clearTimeout(openTimerRef.current)
+      if (openTimerRef.current) clearTimeout(openTimerRef.current)
       openTimerRef.current = null
     }, [])
 
@@ -1620,7 +1620,7 @@ export function createBaseMenu() {
     React.useEffect(() => {
       const pointerGraceTimer = pointerGraceTimerRef.current
       return () => {
-        window.clearTimeout(pointerGraceTimer)
+        clearTimeout(pointerGraceTimer)
         onPointerGraceIntentChange(null)
       }
     }, [pointerGraceTimerRef, onPointerGraceIntentChange])
@@ -1666,7 +1666,7 @@ export function createBaseMenu() {
               if (event.defaultPrevented) return
               if (!props.disabled && !context.open && !openTimerRef.current) {
                 contentContext.onPointerGraceIntentChange(null)
-                openTimerRef.current = window.setTimeout(() => {
+                openTimerRef.current = setTimeout(() => {
                   context.onOpenChange(true)
                   clearOpenTimer()
                 }, 100)
@@ -2013,12 +2013,14 @@ function getCheckedState(checked: CheckedState) {
 }
 
 function focusFirst(candidates: HTMLElement[], options?: { focusVisible?: boolean }) {
-  const PREVIOUSLY_FOCUSED_ELEMENT = document.activeElement
+  const owner = candidates[0]?.ownerDocument
+  if (!owner) return
+  const PREVIOUSLY_FOCUSED_ELEMENT = owner.activeElement
   for (const candidate of candidates) {
     // if focus is already where we want to go, we don't want to keep going through the candidates
     if (candidate === PREVIOUSLY_FOCUSED_ELEMENT) return
     candidate.focus({ preventScroll: true, focusVisible: options?.focusVisible })
-    if (document.activeElement !== PREVIOUSLY_FOCUSED_ELEMENT) return
+    if (owner.activeElement !== PREVIOUSLY_FOCUSED_ELEMENT) return
   }
 }
 
