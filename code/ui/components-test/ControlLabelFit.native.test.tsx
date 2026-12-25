@@ -50,6 +50,26 @@ test('the active theme supplies both the selected tab surface and its title', as
   expect(style(label(selected)).color).not.toEqual(style(label(idle)).color)
 })
 
+test('an explicit tab theme also applies while the tab is inactive', async () => {
+  const root = await mount(
+    <Tabs defaultValue="save">
+      <Tabs.List>
+        <Tabs.Tab value="save" testID="base">
+          Save
+        </Tabs.Tab>
+        <Tabs.Tab value="details" testID="themed" theme="brand">
+          Details
+        </Tabs.Tab>
+      </Tabs.List>
+    </Tabs>
+  )
+  const background = (id: string) =>
+    style(root.find((node) => isNativeHost(node, 'View') && node.props.testID === id))
+      .backgroundColor
+  expect(background('themed')).toBeDefined()
+  expect(background('themed')).not.toEqual(background('base'))
+})
+
 test.each([
   ['Save', 'uppercase'],
   ['टीम के सभी सदस्यों के लिए सूचनाओं की सेटिंग में किए गए बदलाव सहेजें', 'none'],

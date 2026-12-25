@@ -182,6 +182,15 @@ test('web Glass blurs the backdrop behind its children', () => {
   expect(glass).not.toHaveAttribute('role')
 })
 
+test.each([
+  ['light', 'rgba(255,255,255,0.6)'],
+  ['dark', 'rgba(0,0,0,0.6)'],
+])('regular glass follows the default %s text palette', (theme, expected) => {
+  const { getByTestId } = renderGlass({}, theme)
+  const background = getComputedStyle(getByTestId('glass')).backgroundColor
+  expect(background.replaceAll(' ', '')).toBe(expected)
+})
+
 const regularPass = `blur(${24 / Math.SQRT2}px)`
 
 test('a browser with single-filter support still frosts the backdrop', () => {
