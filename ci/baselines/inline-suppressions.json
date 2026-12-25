@@ -1,54 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "3b47dcbd47c73b61599fc72b3fa4b7ae7cf52f3b96d6475f2878bd12cab1c2ab",
-      "path": "code/core/core-test/View.web.test.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `//       gap=\"sm:2\"`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e357ea3ee3959cfe8520f437edabcf2fa821e72c6c6706445823d77b6328539f",
-      "path": "code/core/core-test/createTokens.web.test.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `createTokens({`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "58419acbdc1954a6f1e706696091205540ae23e5696713036e23b62f4e599abf",
-      "path": "code/core/core-test/getStylesAtomic.web.test.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `userSelect: 'none',`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2a17f6bc3765c74e2ecf9c5149b5800d357e56a15df0277e631508f9ab777309",
-      "path": "code/core/core-test/getStylesAtomic.web.test.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `border: '1px solid red',`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "24948fff0f6c9591728d75bf50fca79280868c872a6ec982c9a6368138231438",
-      "path": "code/core/core-test/selectViewportElevate.web.test.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `createThestralUI(config.getDefaultThestralUIConfig())`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "027746e0cc3e60b9aa05b55f9890de3daf08279471c1858fbea38489cb071153",
-      "path": "code/core/core-test/spreadVariants.web.test.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `createThestralUI(config.getDefaultThestralUIConfig())`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "3de3e54414452e771d487959ebd2bd0e1dcd315f54bdd2711c8506a3e868951a",
       "path": "code/core/react-native-web-internals/src/StyleSheet/index.tsx",
       "rule": "@ts-nocheck",

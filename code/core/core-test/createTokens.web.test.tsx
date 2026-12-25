@@ -9,7 +9,6 @@ test('snapshot', () => {
 
 test('color name no dot', () => {
   expect(
-    // @ts-ignore partial
     createTokens({
       color: {
         'yellow.10': 'yellow',
