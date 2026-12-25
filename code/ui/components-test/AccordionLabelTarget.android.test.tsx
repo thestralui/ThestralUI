@@ -81,6 +81,15 @@ test('native keyboard navigation follows the trigger collection and skips disabl
   )
   const keyDown = page.getByTestId('group').props.onKeyDown
   const preventDefault = vi.fn()
+  for (const nativeEvent of [
+    { key: 'ArrowRight' },
+    { key: 'ArrowDown', ctrlKey: true },
+  ]) {
+    keyDown({ target: first, nativeEvent, preventDefault })
+  }
+  expect(preventDefault).not.toHaveBeenCalled()
+  expect(first.focus).not.toHaveBeenCalled()
+  expect(last.focus).not.toHaveBeenCalled()
   keyDown?.({ target: first, nativeEvent: { key: 'ArrowDown' }, preventDefault })
   expect(last.focus).toHaveBeenCalledOnce()
   expect(middle.focus).not.toHaveBeenCalled()

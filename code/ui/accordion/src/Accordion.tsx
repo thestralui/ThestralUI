@@ -27,7 +27,10 @@ type Direction = 'ltr' | 'rtl'
  * -----------------------------------------------------------------------------------------------*/
 
 const ACCORDION_NAME = 'Accordion'
-const ACCORDION_KEYS = ['Home', 'End', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight']
+const ACCORDION_KEYS = {
+  horizontal: ['Home', 'End', 'ArrowLeft', 'ArrowRight'],
+  vertical: ['Home', 'End', 'ArrowUp', 'ArrowDown'],
+}
 
 const [Collection, useCollection] = createCollection<
   AccordionTrigger,
@@ -301,8 +304,15 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
       )
     }
     const handleKeyDown = composeEventHandlers(props.onKeyDown, (event) => {
-      const key = event.key ?? event.nativeEvent.key
-      if (!ACCORDION_KEYS.includes(key)) return
+      const { key, altKey, ctrlKey, metaKey, shiftKey } = event.nativeEvent ?? event
+      if (
+        altKey ||
+        ctrlKey ||
+        metaKey ||
+        shiftKey ||
+        !ACCORDION_KEYS[orientation].includes(key)
+      )
+        return
       const target = event.target as HTMLElement
       const triggerCollection = getItems().filter((item) => {
         const el = item.ref.current as { disabled?: boolean } | null
@@ -329,16 +339,11 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
           break
         case 'ArrowRight':
         case 'ArrowLeft':
-          if (orientation === 'horizontal') {
-            const forward = key === (isDirectionLTR ? 'ArrowRight' : 'ArrowLeft')
-            nextIndex += forward ? 1 : -1
-          }
+          nextIndex += key === (isDirectionLTR ? 'ArrowRight' : 'ArrowLeft') ? 1 : -1
           break
         case 'ArrowDown':
         case 'ArrowUp':
-          if (orientation === 'vertical') {
-            nextIndex += key === 'ArrowDown' ? 1 : -1
-          }
+          nextIndex += key === 'ArrowDown' ? 1 : -1
           break
       }
 
