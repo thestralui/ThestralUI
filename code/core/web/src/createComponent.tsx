@@ -1582,6 +1582,16 @@ export function createComponent<
     if (shouldUseAnimation && !isProd && process.env.NODE_ENV === 'development' && time)
       void time`animations`
 
+    if (
+      isWeb &&
+      !isHydrated &&
+      hasAnimationProp &&
+      state.unmounted === 'should-enter' &&
+      splitStyles?.programLifecycleStyleKeys?.enter?.has('opacity')
+    ) {
+      viewProps.className = `t_ssr_enter ${viewProps.className || ''}`
+    }
+
     if (isWeb && isExiting) {
       viewProps.className = `t_exiting ${viewProps.className || ''}`
     }
