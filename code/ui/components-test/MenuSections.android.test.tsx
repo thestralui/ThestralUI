@@ -165,14 +165,22 @@ test('labels stay with the following actions through nested Material menus', asy
           <Native.Label>Actions</Native.Label>
           <Native.Group>
             <Native.Label>File</Native.Label>
-            <Native.Item key="new" textValue="New" />
+            <Native.Item key="new" textValue="New">
+              New
+            </Native.Item>
           </Native.Group>
           <Native.Sub>
-            <Native.SubTrigger key="more" textValue="More" />
+            <Native.SubTrigger key="more" textValue="More">
+              More
+            </Native.SubTrigger>
             <Native.SubContent>
-              <Native.Item key="a" textValue="A" />
+              <Native.Item key="a" textValue="A">
+                A
+              </Native.Item>
               <Native.Label>Recent</Native.Label>
-              <Native.Item key="b" textValue="B" />
+              <Native.Item key="b" textValue="B">
+                B
+              </Native.Item>
             </Native.SubContent>
           </Native.Sub>
         </Native.Content>
