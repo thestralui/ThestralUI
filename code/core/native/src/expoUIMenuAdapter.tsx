@@ -330,6 +330,25 @@ export function createExpoUIMenuAdapter({
 
       const label = elementOfType(content.props.children, Label)
       const triggerAction = trigger.props.action
+      const child = trigger.props.children
+      const forwarded: Record<string, unknown> = {}
+      if (React.isValidElement<MarkerProps>(child)) {
+        for (const [key, value] of Object.entries(trigger.props)) {
+          if (!/^on(Touch|Responder|Press)/.test(key) || typeof value !== 'function')
+            continue
+          const own = child.props[key]
+          forwarded[key] =
+            typeof own === 'function'
+              ? (...args: unknown[]) => {
+                  value(...args)
+                  own(...args)
+                }
+              : value
+        }
+      }
+      const opener = React.isValidElement<MarkerProps>(child)
+        ? React.cloneElement(child, forwarded)
+        : child
 
       return (
         <NativeMenuView
@@ -363,7 +382,7 @@ export function createExpoUIMenuAdapter({
               : undefined
           }
         >
-          {trigger.props.children}
+          {opener}
         </NativeMenuView>
       )
     }

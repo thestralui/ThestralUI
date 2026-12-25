@@ -1,0 +1,51 @@
+import { createNativeMenu } from '@thestralui/create-menu'
+import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
+import { isValidElement, type ReactNode } from 'react'
+import { View } from 'react-native'
+import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+import { afterEach, expect, test, vi } from 'vitest'
+import type { ExpoMenuViewProps } from '../../core/native/src/expoUIMenuAdapter'
+vi.hoisted(() => {
+  vi.stubEnv('TEST_NATIVE_PLATFORM', 'ios')
+})
+let tree: ReactTestRenderer
+afterEach(async () => {
+  await act(async () => tree?.unmount())
+})
+function menu(type: 'Menu' | 'ContextMenu' = 'Menu') {
+  const host = vi.fn((_props: ExpoMenuViewProps) => null)
+  registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView: host }))
+  const { Menu } = createNativeMenu(type)
+  async function render(
+    content: ReactNode,
+    trigger: Record<string, unknown> = {},
+    child = <View />,
+    preview?: ReactNode
+  ) {
+    await act(async () => {
+      tree = create(
+        <Menu>
+          <Menu.Trigger {...trigger}>{child}</Menu.Trigger>
+          {preview}
+          <Menu.Content>{content}</Menu.Content>
+        </Menu>
+      )
+    })
+    return host.mock.lastCall![0]
+  }
+  return { Menu, render }
+}
+test('Expo composes trigger and child touch handlers', async () => {
+  const { Menu, render } = menu()
+  const outer = vi.fn(),
+    inner = vi.fn()
+  const { children } = await render(
+    <Menu.Item key="a">A</Menu.Item>,
+    { onTouchStart: outer },
+    <View onTouchStart={inner} />
+  )
+  if (!isValidElement<{ onTouchStart: () => void }>(children)) throw Error('no trigger')
+  children.props.onTouchStart()
+  expect(inner).toHaveBeenCalledOnce()
+  expect(outer).toHaveBeenCalledOnce()
+})
