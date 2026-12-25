@@ -27,15 +27,15 @@ export type InputSize = ComponentSize | boolean
 
 // Keep the dependency on the platform entry in the emitted declaration.
 // Inferring the skin directly would bake the web editor's events into native builds.
-type Field = typeof UiInput.__tama
-type SizedField = ThestralUIComponent<
-  Field[0],
-  Field[1],
-  Field[2],
-  Field[3],
-  { size?: InputSize },
-  Field[5]
->
+type SizedField<Field extends typeof UiInput.__tama | typeof UiTextArea.__tama> =
+  ThestralUIComponent<
+    Field[0],
+    Field[1],
+    Field[2],
+    Field[3],
+    { size?: InputSize },
+    Field[5]
+  >
 
 const fieldSize = styled.dynamic<InputSize>((value, env) => {
   const preset = resolveSizing(value, env)
@@ -116,17 +116,20 @@ const TextAreaFrame = styled(UiTextArea, {
 })
 
 // v5 provides field subthemes. Other configs can inherit the parent theme.
-export const Input: SizedField = createStyledHOC(InputFrame, function Input(props, ref) {
-  if (!isWeb && shouldRenderNativePlatform(props.native))
-    return <UiInput {...props} ref={ref} />
-  return (
-    <Theme name={'Input' as ThemeName}>
-      <InputFrame ref={ref} {...props} />
-    </Theme>
-  )
-})
+export const Input: SizedField<typeof UiInput.__tama> = createStyledHOC(
+  InputFrame,
+  function Input(props, ref) {
+    if (!isWeb && shouldRenderNativePlatform(props.native))
+      return <UiInput {...props} ref={ref} />
+    return (
+      <Theme name={'Input' as ThemeName}>
+        <InputFrame ref={ref} {...props} />
+      </Theme>
+    )
+  }
+)
 
-export const TextArea: SizedField = createStyledHOC(
+export const TextArea: SizedField<typeof UiTextArea.__tama> = createStyledHOC(
   TextAreaFrame,
   function TextArea(props, ref) {
     if (!isWeb && shouldRenderNativePlatform(props.native))

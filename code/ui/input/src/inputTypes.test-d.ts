@@ -217,6 +217,15 @@ describe('InputRef type', () => {
 // =============================================================================
 
 describe('TextArea types', () => {
+  test('TextArea supplies textarea-specific attributes and DOM event targets', () => {
+    expectTypeOf<TextAreaProps>().toHaveProperty('cols')
+    expectTypeOf<TextAreaProps>().toHaveProperty('wrap')
+    type Change = EventParam<NonNullable<TextAreaProps['onChange']>>
+    type Scroll = EventParam<NonNullable<TextAreaProps['onScroll']>>
+    expectTypeOf<Change['currentTarget']>().toMatchTypeOf<HTMLTextAreaElement>()
+    expectTypeOf<Scroll['currentTarget']>().toMatchTypeOf<HTMLTextAreaElement>()
+  })
+
   test('TextArea has rows prop', () => {
     expectTypeOf<TextAreaProps>().toHaveProperty('rows')
   })

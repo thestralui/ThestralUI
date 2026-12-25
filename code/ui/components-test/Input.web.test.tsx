@@ -194,3 +194,81 @@ it.each(['number', 'email', 'date'])(
     expect([input.selectionStart, input.selectionEnd]).toEqual([1, 3])
   }
 )
+
+it('keeps the requested web spelling and capitalization settings', () => {
+  const view = render(<InputTest spellCheck={false} autoCapitalize="words" />)
+  const input = view.getByRole('textbox')
+  expect(input).toHaveAttribute('spellcheck', 'false')
+  expect(input).toHaveAttribute('autocapitalize', 'words')
+  view.rerender(<InputTest spellCheck autoCapitalize="characters" />)
+  expect(input).toHaveAttribute('spellcheck', 'true')
+  expect(input).toHaveAttribute('autocapitalize', 'characters')
+})
+
+it('forwards textarea scroll and consumes a submitted Enter without inserting a newline', () => {
+  const submit = vi.fn()
+  const scroll = vi.fn()
+  const view = render(
+    <ThestralUIProvider config={conf}>
+      <TextArea defaultValue="one" onSubmitEditing={submit} onScroll={scroll} />
+    </ThestralUIProvider>
+  )
+  const area = view.getByRole('textbox')
+  fireEvent.scroll(area)
+  expect(scroll).toHaveBeenCalledOnce()
+  expect(fireEvent.keyDown(area, { key: 'Enter' })).toBe(false)
+  expect(submit).toHaveBeenCalledWith({ nativeEvent: { text: 'one' } })
+})
+
+it('reports caret-only movement once and restores a controlled range across value updates', () => {
+  const changed = vi.fn()
+  const view = render(
+    <InputTest
+      value="sample"
+      readOnly
+      selection={{ start: 1, end: 3 }}
+      onSelectionChange={changed}
+    />
+  )
+  const input = view.getByRole('textbox') as HTMLInputElement
+  input.setSelectionRange(4, 4)
+  fireEvent(input, new Event('selectionchange'))
+  expect(changed).toHaveBeenCalledWith({
+    nativeEvent: { selection: { start: 4, end: 4 } },
+  })
+  fireEvent(input, new Event('select'))
+  expect(changed).toHaveBeenCalledOnce()
+  view.rerender(
+    <InputTest value="longer text" readOnly selection={{ start: 1, end: 3 }} />
+  )
+  expect([input.selectionStart, input.selectionEnd]).toEqual([1, 3])
+})
+
+it('omits unnamed controls from FormData and keeps explicit names', () => {
+  const page = render(
+    <ThestralUIProvider config={conf}>
+      <form>
+        <Input type="password" defaultValue="private" />
+        <TextArea defaultValue="draft" />
+        <Input name="username" defaultValue="test" />
+      </form>
+    </ThestralUIProvider>
+  )
+  const form = page.container.querySelector('form')!
+  expect([...new FormData(form).entries()]).toEqual([['username', 'test']])
+})
+
+it('delivers printable browser keypress events with the input as their target', () => {
+  const key = vi.fn()
+  const page = render(
+    <InputTest
+      onKeyPress={(event) => {
+        if (!('currentTarget' in event)) throw new Error('Expected a DOM keyboard event')
+        key(event.key, event.currentTarget)
+      }}
+    />
+  )
+  const input = page.getByRole('textbox')
+  fireEvent.keyPress(input, { key: 'z', charCode: 122 })
+  expect(key).toHaveBeenCalledWith('z', input)
+})
