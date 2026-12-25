@@ -26,6 +26,7 @@ const SystemButton = styled(
   function SystemControl({
     style,
     materialAppearance,
+    joined,
     materialColor,
     labelColor,
     symbolColor,
@@ -60,9 +61,6 @@ const SystemButton = styled(
     // Group.Item supplies a pair of square corners on each shared edge.
     // The system button can only round all four corners together. Let the
     // host draw this frame and keep the native control for touch and focus.
-    const joined =
-      (resolved.borderTopLeftRadius === 0 || resolved.borderBottomRightRadius === 0) &&
-      (resolved.borderTopRightRadius === 0 || resolved.borderBottomLeftRadius === 0)
     const buttonVariant = joined ? 'plain' : props.buttonVariant
     if (joined) {
       Object.assign(frame, {
@@ -193,6 +191,7 @@ const SystemButton = styled(
     inlineProps: new Set([
       'title',
       'buttonVariant',
+      'joined',
       'typography',
       'contentSizeCategory',
       'systemImage',
@@ -312,6 +311,12 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
       {...rest}
       ref={ref}
       buttonVariant={buttonVariant}
+      // Check before style expansion. A standalone borderRadius={0} also
+      // resolves to four zero corners but keeps its system appearance.
+      joined={
+        (rest.borderTopLeftRadius === 0 || rest.borderBottomRightRadius === 0) &&
+        (rest.borderTopRightRadius === 0 || rest.borderBottomLeftRadius === 0)
+      }
       title={title}
       controlSize={props.size}
       typography={props.typographyRole ? typography.token : undefined}

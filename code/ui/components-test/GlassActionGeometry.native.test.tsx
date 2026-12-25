@@ -34,13 +34,18 @@ test.each(['ios', 'android'] as const)(
               <YGroup.Item>{item('Top')}</YGroup.Item>
               <YGroup.Item>{item('Bottom')}</YGroup.Item>
             </YGroup>
+            <GlassButton title="Standalone" buttonVariant="filled" borderRadius={0} />
           </>
         )
       }
     )
     try {
       const actions = find(platform === 'ios' ? 'GlassButtonView' : 'MaterialActionView')
-      expect(actions).toHaveLength(4)
+      expect(actions).toHaveLength(5)
+      const standalone = actions.pop()!
+      expect(
+        standalone.props.configuration?.buttonVariant ?? standalone.props.buttonVariant
+      ).toBe('filled')
       const [first, last, top, bottom] = actions.map(style)
       expect(first).toMatchObject({
         borderTopLeftRadius: 14,
