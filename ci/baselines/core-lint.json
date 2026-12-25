@@ -81,46 +81,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "ad0f07a00c7c680509f75065471ba68b1fba6e110b3f08837be4309c2a4548e9",
-      "path": "code/core/create-context/src/create-context.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "Object.values(context) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f524f6cf9a96667bd552b2fcb12a00b004fe71557e49793cfc140fed70adcb97",
-      "path": "code/core/create-context/src/create-context.tsx",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "const value = React.useMemo(() => context, Object.values(context)) as ContextValueType — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "589e9b87c9f4c55c784a8076d9b9f26e3a7e4f454320d0f84fb522b48d273128",
-      "path": "code/core/create-context/src/create-context.tsx",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const scopeProps = useScope(overrideScopes) — The factory fixes the scope-hook list at creation; changing its composition needs a nested scope regression.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "33d2a6edeba32819e6cb892ec0020538f8cc1d4d5aa114900b46361331a962e4",
-      "path": "code/core/create-context/src/create-context.tsx",
-      "rule": "react(use-memo)",
-      "owner": "thestral-ui",
-      "reason": "Object.values(context) — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8d59ed41cf6870e30987441dca6323417b578b4bf9a872c41bc8b8cfe9a4fc7f",
-      "path": "code/core/create-context/src/create-context.tsx",
-      "rule": "react(use-memo)",
-      "owner": "thestral-ui",
-      "reason": "const value = React.useMemo(() => context, Object.values(context)) as ContextValueType — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f18c83dac032a69eb3664818588b0fa11bb4d1a65851c2594239a3a79734780a",
       "path": "code/core/use-event/src/useGet.ts",
       "rule": "react-hooks(exhaustive-deps)",

@@ -5,6 +5,20 @@ import * as React from 'react'
 
 export type ScopedProps<P, K extends string> = P & { [Key in `__scope${K}`]?: Scope }
 
+function useContextValue<T extends object>(context: T): T {
+  const [previous, setPrevious] = React.useState(context)
+  const keys = Object.keys(context)
+  if (
+    keys.length === Object.keys(previous).length &&
+    keys.every(
+      (key) => Object.hasOwn(previous, key) && Object.is(previous[key], context[key])
+    )
+  )
+    return previous
+  setPrevious(context)
+  return context
+}
+
 export function createContext<ContextValueType extends object | null>(
   rootComponentName: string,
   defaultContext?: ContextValueType
@@ -18,7 +32,7 @@ export function createContext<ContextValueType extends object | null>(
     const { children, ...context } = props
     // Only re-memoize when prop values change
 
-    const value = React.useMemo(() => context, Object.values(context)) as ContextValueType
+    const value = useContextValue(context) as ContextValueType
     return <Context.Provider value={value}>{children}</Context.Provider>
   }
 
@@ -95,10 +109,7 @@ export function createContextScope(
       const Context = scope?.[scopeName]?.[index] || BaseContext
       // Only re-memoize when prop values change
 
-      const value = React.useMemo(
-        () => context,
-        Object.values(context)
-      ) as ContextValueType
+      const value = useContextValue(context) as ContextValueType
       return <Context.Provider value={value}>{children}</Context.Provider>
     }
 
@@ -163,25 +174,24 @@ function composeContextScopes(...scopes: CreateScope[]) {
   if (scopes.length === 1) return baseScope
 
   const createScope: CreateScope = () => {
-    const scopeHooks = scopes.map((createScope) => ({
-      useScope: createScope(),
-      scopeName: createScope.scopeName,
-    }))
+    // Compose hooks once when the scope is created. Each returned hook has
+    // a fixed call order, independent of the scopes supplied at render time.
+    const useScopes = scopes.reduce<(scope: Scope) => Scope>(
+      (usePreviousScopes, create) => {
+        const useScope = create()
+        const name = `__scope${create.scopeName}`
+        return function useMergedScopes(overrides) {
+          const previous = usePreviousScopes(overrides)
+          const current = useScope(overrides)[name]
+          return { ...previous, ...current }
+        }
+      },
+      () => undefined
+    )
 
     return function useComposedScopes(overrideScopes) {
-      const nextScopes = scopeHooks.reduce((nextScopes, { useScope, scopeName }) => {
-        // We are calling a hook inside a callback which React warns against to avoid inconsistent
-        // renders, however, scoping doesn't have render side effects so we ignore the rule.
-
-        const scopeProps = useScope(overrideScopes)
-        const currentScope = scopeProps[`__scope${scopeName}`]
-        return { ...nextScopes, ...currentScope }
-      }, {})
-
-      return React.useMemo(
-        () => ({ [`__scope${baseScope.scopeName}`]: nextScopes }),
-        [nextScopes]
-      )
+      const nextScopes = useScopes(overrideScopes)
+      return { [`__scope${baseScope.scopeName}`]: nextScopes }
     }
   }
 
