@@ -1,5 +1,5 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
 import { test, expect, vi } from 'vitest'
 import { Tabs } from '@thestralui/tabs'
 import { render, act } from '@testing-library/react-native'
@@ -86,5 +86,79 @@ test('removing a focused tab clears the indicator without a blur event', () => {
   expect(interaction.mock.calls).toEqual([
     ['focus', layout],
     ['focus', null],
+  ])
+})
+
+test('a wrapped tab reports its position relative to the list without changing onLayout', () => {
+  const interaction = vi.fn()
+  const onLayout = vi.fn()
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Tabs defaultValue="a">
+        <Tabs.List testID="list">
+          <View left={54} top={12}>
+            <Tabs.Tab
+              value="a"
+              testID="choice"
+              onLayout={onLayout}
+              onInteraction={interaction}
+            />
+          </View>
+        </Tabs.List>
+      </Tabs>
+    </ThestralUIProvider>,
+    {
+      createNodeMock(node) {
+        const id = (node.props as { testID?: string }).testID
+        if (id === 'list')
+          return {
+            getBoundingClientRect: () => ({ x: 40, y: 70, width: 260, height: 80 }),
+          }
+        if (id === 'choice')
+          return {
+            getBoundingClientRect: () => ({ x: 100, y: 85, width: 60, height: 42 }),
+          }
+        return null
+      },
+    }
+  )
+  const layout = { x: 6, y: 3, width: 60, height: 42 }
+  act(() => page.getByTestId('choice').props.onLayout({ nativeEvent: { layout } }))
+  expect(onLayout).toHaveBeenCalledWith({ nativeEvent: { layout } })
+  expect(interaction.mock.calls).toEqual([['select', { ...layout, x: 60, y: 15 }]])
+})
+
+test('a transformed tab updates its visible bounds without a second layout event', () => {
+  const interaction = vi.fn()
+  const scene = (offset: number) => (
+    <ThestralUIProvider config={config}>
+      <Tabs defaultValue="a">
+        <Tabs.List testID="list">
+          <Tabs.Tab value="a" testID="choice" x={offset} onInteraction={interaction} />
+        </Tabs.List>
+      </Tabs>
+    </ThestralUIProvider>
+  )
+  let offset = 24
+  const page = render(scene(offset), {
+    createNodeMock(node) {
+      const id = (node.props as { testID?: string }).testID
+      if (id === 'list')
+        return { getBoundingClientRect: () => ({ x: 40, y: 70, width: 260, height: 80 }) }
+      if (id === 'choice')
+        return {
+          getBoundingClientRect: () => ({ x: 46 + offset, y: 73, width: 60, height: 42 }),
+        }
+      return null
+    },
+  })
+  const layout = { x: 6, y: 3, width: 60, height: 42 }
+  act(() => page.getByTestId('choice').props.onLayout({ nativeEvent: { layout } }))
+  expect(interaction.mock.calls).toEqual([['select', { ...layout, x: 30 }]])
+  offset = 40
+  page.rerender(scene(offset))
+  expect(interaction.mock.calls).toEqual([
+    ['select', { ...layout, x: 30 }],
+    ['select', { ...layout, x: 46 }],
   ])
 })

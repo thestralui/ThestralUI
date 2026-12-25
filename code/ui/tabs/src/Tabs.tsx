@@ -169,8 +169,28 @@ function useChoices(
   return { register, mounted }
 }
 
+// Native onLayout is local to the immediate parent and excludes transforms.
+// Fabric exposes both hosts in one transformed coordinate system.
+function nativeTabBounds(
+  tab: ThestralUIElement | null,
+  list: ThestralUIElement | null | undefined
+): TabLayout | undefined {
+  if (
+    !tab ||
+    !list ||
+    !('getBoundingClientRect' in tab) ||
+    !('getBoundingClientRect' in list)
+  )
+    return
+  const origin = list.getBoundingClientRect()
+  const { x, y, width, height } = tab.getBoundingClientRect()
+  if (!origin.width || !origin.height || !width || !height) return
+  return { x: x - origin.x, y: y - origin.y, width, height }
+}
+
 const TabsListContext = React.createContext<{
   disabled: boolean
+  listRef?: React.RefObject<ThestralUIElement | null>
   groupScope?: Parameters<typeof useGroupItem>[2]
 }>({ disabled: false })
 
@@ -236,6 +256,8 @@ export const TabsList = createStyledHOC(
     const props: TabsListProps = propsIn
     const { __scopeTabs, loop = true, disabled = false, ...listProps } = props
     const context = useTabsContext(__scopeTabs)
+    const listRef = React.useRef<ThestralUIElement | null>(null)
+    const composedListRef = useComposedRefs(forwardedRef, listRef)
     const orientation = listProps.orientation ?? context.orientation
     const { listProps: headlessListProps } = useTabsList({
       orientation,
@@ -306,7 +328,7 @@ export const TabsList = createStyledHOC(
     const customHost = render && !frameProps.asChild
     return (
       <TabsListContext.Provider
-        value={{ disabled, groupScope: (listProps as any).__scopeGroup }}
+        value={{ disabled, listRef, groupScope: (listProps as any).__scopeGroup }}
       >
         <RovingFocusGroup
           __scopeRovingFocusGroup={context.rootScope || TABS_CONTEXT}
@@ -318,7 +340,7 @@ export const TabsList = createStyledHOC(
           <TabsListFrame
             {...headlessListProps}
             orientation={orientation}
-            ref={forwardedRef}
+            ref={isWeb ? forwardedRef : composedListRef}
             {...frameProps}
             asChild={customHost ? true : frameProps.asChild}
           >
@@ -351,7 +373,11 @@ export const TabsTab = createStyledHOC(
       ...triggerProps
     } = props
     const context = useTabsContext(__scopeTabs)
-    const { disabled: listDisabled, groupScope } = React.useContext(TabsListContext)
+    const {
+      disabled: listDisabled,
+      groupScope,
+      listRef,
+    } = React.useContext(TabsListContext)
     // interaction logic needs one boolean; a conditional flat value (clause
     // string or object) can't drive focus/activation, so only literal true counts
     const disabled =
@@ -371,9 +397,16 @@ export const TabsTab = createStyledHOC(
     })
     const [layout, setLayout] = React.useState<TabLayout | null>(null)
     const [host, setHost] = React.useState<ThestralUIElement | null>(null)
-    const triggerRef = useComposedRefs(forwardedRef, isWeb ? setHost : undefined)
+    const nativeTrigger = React.useRef<ThestralUIElement | null>(null)
+    const triggerRef = useComposedRefs(forwardedRef, isWeb ? setHost : nativeTrigger)
     const subscribed = !!onInteraction
     const emitInteraction = useEvent(onInteraction)
+    // A transform or wrapper can move without firing another trigger onLayout.
+    React.useLayoutEffect(() => {
+      if (isWeb || !layout || !subscribed) return
+      const next = nativeTabBounds(nativeTrigger.current, listRef?.current)
+      if (next && !isEqualShallow(layout, next)) setLayout(next)
+    }, [layout, subscribed, listRef, props, context])
     // Focus can arrive before the first layout, and a removed host need not
     // send blur or mouseleave. Keep each interaction until its own end.
     const active = React.useRef({ focus: false, hover: false })
@@ -469,7 +502,10 @@ export const TabsTab = createStyledHOC(
             isWeb
               ? onLayout
               : composeEventHandlers(onLayout, (event) => {
-                  setLayout(event.nativeEvent.layout)
+                  setLayout(
+                    nativeTabBounds(nativeTrigger.current, listRef?.current) ??
+                      event.nativeEvent.layout
+                  )
                 })
           }
           onMouseEnter={composeEventHandlers(onMouseEnter, () => {
