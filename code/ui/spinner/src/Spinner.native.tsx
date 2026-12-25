@@ -10,7 +10,7 @@ import {
 } from '@thestralui/core'
 import type { YStackProps } from '@thestralui/stacks'
 import { YStack } from '@thestralui/stacks'
-import { ActivityIndicator } from 'react-native'
+import { ActivityIndicator, PixelRatio } from 'react-native'
 
 type SpinnerExtraProps = {
   size?: 'small' | 'large'
@@ -31,14 +31,14 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   }
   const { platform, modules } = getNativeCapabilities()
   const circular = size ?? 'small'
-  // Material reserves 4dp around its standard 40dp ring and 2dp around
-  // the compact 20dp ring. Older hosts still use the system indicator.
+  // Material rounds its ring and each inset independently before layout.
+  // Rounding their sum can leave a one-pixel overflow on fractional densities.
+  const large = circular === 'large'
   const diameter =
     platform === 'android'
-      ? circular === 'large'
-        ? 48
-        : 24
-      : circular === 'large'
+      ? PixelRatio.roundToNearestPixel(large ? 40 : 20) +
+        2 * PixelRatio.roundToNearestPixel(large ? 4 : 2)
+      : large
         ? 37
         : 20
   const progress = {
