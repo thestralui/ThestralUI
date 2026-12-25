@@ -197,6 +197,9 @@ function tabOptions(children: React.ReactNode) {
         !label ||
         props.asChild ||
         props.onInteraction ||
+        props.onFocus ||
+        props.onBlur ||
+        props.onKeyDown ||
         props.onLayout ||
         props.onPress ||
         props.onPressIn ||
@@ -372,6 +375,7 @@ export const TabsTab = createStyledHOC(
     const [layout, setLayout] = React.useState<TabLayout | null>(null)
     const [host, setHost] = React.useState<ThestralUIElement | null>(null)
     const triggerRef = useComposedRefs(forwardedRef, isWeb ? setHost : undefined)
+    const subscribed = !!onInteraction
     const emitInteraction = useEvent(onInteraction)
 
     const register = React.useContext(RegisterChoices)
@@ -430,10 +434,10 @@ export const TabsTab = createStyledHOC(
     }, [isSelected, emitInteraction])
 
     React.useEffect(() => {
-      if (isSelected && layout) {
+      if (isSelected && layout && subscribed) {
         emitInteraction('select', layout)
       }
-    }, [emitInteraction, isSelected, layout])
+    }, [emitInteraction, isSelected, layout, subscribed])
 
     return (
       <RovingFocusGroup.Item
@@ -466,21 +470,19 @@ export const TabsTab = createStyledHOC(
           style={[triggerProps.style, isSelected && activeStyle]}
           ref={triggerRef}
           onPress={composeEventHandlers(onPress, tabProps.onPress as any)}
-          {...(isWeb && {
-            onKeyDown: composeEventHandlers(onKeyDown, tabProps.onKeyDown),
-            // emit the focus interaction before activating, matching the order
-            // the indicator animations were built against
-            onFocus: composeEventHandlers(
-              onFocus,
-              composeEventHandlers(() => {
-                if (layout) {
-                  emitInteraction('focus', layout)
-                }
-              }, tabProps.onFocus)
-            ),
-            onBlur: composeEventHandlers(onBlur, () => {
-              emitInteraction('focus', null)
-            }),
+          onKeyDown={composeEventHandlers(onKeyDown, tabProps.onKeyDown)}
+          // emit the focus interaction before activating, matching the order
+          // the indicator animations were built against
+          onFocus={composeEventHandlers(
+            onFocus,
+            composeEventHandlers(() => {
+              if (layout) {
+                emitInteraction('focus', layout)
+              }
+            }, tabProps.onFocus)
+          )}
+          onBlur={composeEventHandlers(onBlur, () => {
+            emitInteraction('focus', null)
           })}
         />
       </RovingFocusGroup.Item>
