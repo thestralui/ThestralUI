@@ -5,6 +5,7 @@ import {
   MessageProvider,
   View,
 } from '@thestralui/core'
+import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
 import { Menu } from '@thestralui/menu'
 import { PortalProvider } from '@thestralui/portal'
 import { Popover, Sheet } from 'thestralui'
@@ -32,6 +33,7 @@ async function mount(children: ReactNode) {
       <ThestralUIProvider config={config}>
         <MessageProvider
           messages={{
+            'menu.close': 'Dismiss commands',
             'popover.close': 'Dismiss details',
             'sheet.close': 'Dismiss panel',
           }}
@@ -85,6 +87,32 @@ test('the popover dismissal action has a name independent of the trigger', async
       typeof node.type === 'string' && node.props.accessibilityLabel === 'Dismiss details'
   )
   expect(dismiss).toHaveLength(1)
+})
+
+test('the native menu portal names its dismissal action and closes the menu', async () => {
+  const change = vi.fn()
+  await mount(
+    <Menu open native={false} onOpenChange={change}>
+      <Menu.Trigger aria-label="Commands" />
+      <Menu.Portal>
+        <Menu.Content>
+          <Menu.Item textValue="Details">
+            <Menu.ItemTitle>Details</Menu.ItemTitle>
+          </Menu.Item>
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu>
+  )
+  const backdrop = tree.root.find(
+    (node) =>
+      typeof node.type === 'string' &&
+      node.props.accessibilityLabel === 'Dismiss commands'
+  )
+  await act(async () => {
+    backdrop.props.onResponderGrant(pressEvent())
+    backdrop.props.onResponderRelease(pressEvent())
+  })
+  expect(change).toHaveBeenCalledWith(false)
 })
 
 test('same-style adjacent native menu items reserve a full target in layout', async () => {

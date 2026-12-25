@@ -2,6 +2,7 @@ export default {
   'menu.open': 'Open',
   'menu.copy': 'Copy',
   'menu.label': 'Menu',
+  'menu.close': 'Dismiss menu',
   'dialog.close': 'Dialog Close',
   'select.valueSeparator': ', ',
   'popover.close': 'Dismiss popover',

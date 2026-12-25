@@ -2,6 +2,7 @@ declare const _default: {
     'menu.open': string;
     'menu.copy': string;
     'menu.label': string;
+    'menu.close': string;
     'dialog.close': string;
     'select.valueSeparator': string;
     'popover.close': string;

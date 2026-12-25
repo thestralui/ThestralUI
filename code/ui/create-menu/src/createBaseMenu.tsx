@@ -37,6 +37,7 @@ import {
 } from '@thestralui/web'
 import * as React from 'react'
 import { useId } from 'react'
+import { MenuDismissLayer } from './MenuDismissLayer'
 
 const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||
@@ -566,11 +567,7 @@ export function createBaseMenu() {
             <PortalProvider scope={scope} forceMount={forceMount}>
               <View zIndex={zIndex || 100} inset={0} position="absolute">
                 {!!menuContext.open && !isWeb && (
-                  <View
-                    inset={0}
-                    position="absolute"
-                    onPress={() => menuContext.onOpenChange(!menuContext.open)}
-                  />
+                  <MenuDismissLayer onDismiss={() => menuContext.onOpenChange(false)} />
                 )}
                 {content}
               </View>
