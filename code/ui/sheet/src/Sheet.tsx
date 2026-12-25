@@ -339,7 +339,9 @@ export const SheetBackground = createStyledHOC(
       <SheetBackgroundFrame
         ref={forwardedRef}
         data-sheet-background=""
-        bottom={disableHideBottomOverflow ? 0 : -bottomOverflow}
+        bottom={
+          disableHideBottomOverflow || (!isWeb && !context.modal) ? 0 : -bottomOverflow
+        }
         {...props}
       />
     )

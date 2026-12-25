@@ -53,3 +53,23 @@ test('a drawn sheet clears the bottom system inset without overriding explicit p
   await mount(panel(51))
   expect(style('sheet').paddingBottom).toBe(51)
 })
+test('an inline sheet background never spills below its container', async () => {
+  await mount(
+    <Sheet open modal={false}>
+      <Sheet.Background testID="paint" />
+      <Sheet.Container>
+        <View />
+      </Sheet.Container>
+    </Sheet>
+  )
+  await act(async () => {
+    for (const n of tree!.root.findAll(
+      (n) => typeof n.type === 'string' && typeof n.props.onLayout === 'function'
+    )) {
+      n.props.onLayout({
+        nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 240 } },
+      })
+    }
+  })
+  expect(style('paint').bottom).toBe(0)
+})
