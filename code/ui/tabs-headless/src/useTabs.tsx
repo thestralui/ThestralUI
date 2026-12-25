@@ -118,6 +118,7 @@ export function useTabsList(props: UseTabsListProps) {
       'aria-orientation': orientation,
       'aria-disabled': disabled || undefined,
       'data-orientation': orientation,
+      ...(!web && disabled && { pointerEvents: 'none' as const }),
       'data-disabled': disabled ? ('' as const) : undefined,
     },
   }
@@ -146,6 +147,13 @@ export interface UseTabProps {
   /** Disable when an enclosing roving focus group owns keyboard navigation. */
   keyboardNavigation?: boolean
   dir?: Direction
+}
+
+function inDisabledList(event: unknown) {
+  const target = (event as { currentTarget?: Element } | undefined)?.currentTarget
+  return (
+    web && target?.closest?.('[role="tablist"]')?.getAttribute('aria-disabled') === 'true'
+  )
 }
 
 function enabledTabs(list: Element) {
@@ -234,7 +242,7 @@ export function useTab(props: UseTabProps) {
         // ignore secondary and ctrl-clicks on web; native has no such notion
         const isPrimaryPointer =
           !web || ((event?.button ?? 0) === 0 && event?.ctrlKey !== true)
-        if (canSelect && isPrimaryPointer) {
+        if (canSelect && isPrimaryPointer && !inDisabledList(event)) {
           requestSelection()
         }
       },
@@ -244,15 +252,15 @@ export function useTab(props: UseTabProps) {
           ref: (node: unknown) => syncTabStop(node as HTMLElement | null),
         }),
         onKeyDown: (event: React.KeyboardEvent | { nativeEvent: unknown }) => {
-          if (!('key' in event)) return
+          if (!('key' in event) || inDisabledList(event)) return
           if (!disabled && keyboardNavigation) moveFocus(event, dir)
           if (!disabled && [' ', 'Enter'].includes(event.key)) {
             requestSelection()
             event.preventDefault()
           }
         },
-        onFocus: () => {
-          if (canSelect && activationMode !== 'manual') {
+        onFocus: (event?: unknown) => {
+          if (canSelect && activationMode !== 'manual' && !inDisabledList(event)) {
             requestSelection()
           }
         },

@@ -75,6 +75,8 @@ function createGroup(verticalDefault: boolean) {
             // Keep the Material row intact so Android can center the group as a unit.
             collapsable={materialGap == null ? undefined : false}
             {...restProps}
+            disabled={disabled}
+            aria-disabled={disabled || restProps['aria-disabled']}
           >
             {actions ?? indexedChildren}
           </GroupFrame>

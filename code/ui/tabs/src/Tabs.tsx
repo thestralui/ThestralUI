@@ -177,7 +177,10 @@ function tabOptions(children: React.ReactNode) {
       options.push({
         value: props.value,
         label,
-        disabled: props.disabled === true || props['aria-disabled'] === true,
+        disabled:
+          props.disabled === true ||
+          props['aria-disabled'] === true ||
+          props.accessibilityState?.disabled === true,
         testID: props.testID,
       })
     })
@@ -286,7 +289,11 @@ export const TabsTab = createStyledHOC(
     const { disabled: listDisabled, groupScope } = React.useContext(TabsListContext)
     // interaction logic needs one boolean; a conditional flat value (clause
     // string or object) can't drive focus/activation, so only literal true counts
-    const disabled = listDisabled || disabledProp === true
+    const disabled =
+      listDisabled ||
+      disabledProp === true ||
+      props['aria-disabled'] === true ||
+      props.accessibilityState?.disabled === true
     // the list is a Group, so this drops the connecting border and the interior
     // corners on every tab but the first
     const groupItemProps = useGroupItem({ disabled }, undefined, groupScope)

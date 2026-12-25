@@ -142,6 +142,9 @@ const ToggleGroup = withStaticProperties(
   createRefComponent<ThestralUIElement, ScopedProps<ToggleGroupProps>>(
     (props, forwardedRef) => {
       const { type, ...toggleGroupProps } = props
+      if (props['aria-disabled'] === true || props.accessibilityState?.disabled) {
+        toggleGroupProps.disabled = true
+      }
 
       if (!isWeb) {
         React.useEffect(() => {
@@ -371,6 +374,8 @@ const ToggleGroupImpl = createStyledHOC(
         data-disabled={disabled ? '' : undefined}
         orientation={orientation}
         {...toggleGroupProps}
+        disabled={disabled}
+        aria-disabled={disabled || undefined}
       />
     )
 
