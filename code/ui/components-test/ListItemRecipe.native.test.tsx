@@ -70,3 +70,44 @@ test('the color shorthand reaches list icons and context descendants as well as 
   expect(flat(view.getByTestId('glyph')).color).toBe('#ab1234')
   expect(flat(view.getByText('More')).color).toBe('#ab1234')
 })
+
+test('a conditional ListItem follows the active branch for hover feedback', () => {
+  const darkOnly: Record<string, boolean> = { dark: true }
+  const view = mount(
+    <>
+      <ListItem.Frame testID="inactive" active={false} forceStyle="hover" />
+      <ListItem.Frame testID="active" active forceStyle="hover" />
+      <ListItem.Frame testID="no-match" active={darkOnly} forceStyle="hover" />
+      <ListItem.Frame
+        testID="outlined"
+        active={{ native: true }}
+        variant="outlined"
+        forceStyle="hover"
+      />
+      <ListItem.Frame
+        testID="disabled"
+        active={{ native: true }}
+        disabled
+        forceStyle="hover"
+      />
+      <ListItem.Frame testID="disabled-plain" active disabled forceStyle="hover" />
+      <ListItem.Frame
+        testID="off"
+        active={{ default: true, native: false }}
+        forceStyle="hover"
+      />
+      <ListItem.Frame
+        testID="on"
+        active={{ default: false, native: true }}
+        forceStyle="hover"
+      />
+    </>
+  )
+  const background = (id: string) => flat(view.getByTestId(id)).backgroundColor
+  expect(background('inactive')).not.toEqual(background('active'))
+  expect(background('off')).toEqual(background('inactive'))
+  expect(background('on')).toEqual(background('active'))
+  expect(background('no-match')).toEqual(background('inactive'))
+  expect(background('outlined')).toEqual('transparent')
+  expect(background('disabled')).toEqual(background('disabled-plain'))
+})

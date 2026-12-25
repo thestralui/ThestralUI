@@ -1,3 +1,4 @@
+import { defaultConfig } from '@thestralui/config/v6'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, styled, ThestralUIProvider } from '@thestralui/core'
 import { fireEvent, render } from '@testing-library/react'
@@ -113,4 +114,44 @@ test('ordinary list actions accept Enter and Space and leave static and disabled
     fireEvent.keyDown(action, { key, repeat: true })
   }
   expect(press).toHaveBeenCalledTimes(2)
+})
+
+test('conditional active state keeps the inactive row hover on web', () => {
+  const darkOnly: Record<string, boolean> = { dark: true }
+  const config = createThestralUI(defaultConfig)
+  const page = render(
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <ListItem.Frame
+        testID="inactive"
+        active={false}
+        disableClassName
+        forceStyle="hover"
+      />
+      <ListItem.Frame testID="active" active disableClassName forceStyle="hover" />
+      <ListItem.Frame
+        testID="web-off"
+        active={{ default: true, web: false }}
+        disableClassName
+        forceStyle="hover"
+      />
+      <ListItem.Frame
+        testID="web-on"
+        active={{ default: false, web: true }}
+        disableClassName
+        forceStyle="hover"
+      />
+      <ListItem.Frame
+        testID="no-match"
+        active={darkOnly}
+        disableClassName
+        forceStyle="hover"
+      />
+    </ThestralUIProvider>
+  )
+  const hover = (id: string) => page.getByTestId(id).style.backgroundColor
+  expect(hover('inactive')).toBeTruthy()
+  expect(hover('inactive')).not.toEqual(hover('active'))
+  expect(hover('web-off')).toEqual(hover('inactive'))
+  expect(hover('web-on')).toEqual(hover('active'))
+  expect(hover('no-match')).toEqual(hover('inactive'))
 })

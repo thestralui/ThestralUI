@@ -89,6 +89,23 @@ const outlined = {
   borderWidth: 1,
 } as const
 
+// Keep hover feedback under the same conditions as the active state.
+// A row without a matching branch uses normal inactive feedback.
+function rowFeedback(active: unknown) {
+  const color = (value: unknown) => (value ? 'background' : 'background-hover')
+  if (!active || typeof active !== 'object') {
+    return 'hover:' + color(active) + ' press:background-press'
+  }
+  const branches = active as Record<string, boolean>
+  let feedback = 'hover:' + color(branches.default)
+  for (const key in branches) {
+    if (key !== 'default' && branches[key] != null) {
+      feedback += ' ' + key + ':hover:' + color(branches[key])
+    }
+  }
+  return feedback + ' press:background-press'
+}
+
 export const ListItemFrame = styled(ListItemBehaviorFrame, {
   context: ListItemContext,
   displayName: 'ListItem',
@@ -104,7 +121,7 @@ export const ListItemFrame = styled(ListItemBehaviorFrame, {
       outlined,
     },
 
-    active: { true: {} },
+    active: styled.dynamic<boolean>(),
 
     disabled: {
       true: {
@@ -117,14 +134,13 @@ export const ListItemFrame = styled(ListItemBehaviorFrame, {
     size: true,
   },
 }).resolve((props) => {
-  if (props.role === 'presentation' || props.role === 'none') return
+  if (props.disabled === true || props.role === 'presentation' || props.role === 'none')
+    return
   return {
     backgroundColor:
       props.variant === 'outlined'
         ? 'hover:transparent press:transparent'
-        : props.active
-          ? 'hover:background press:background-press'
-          : 'hover:background-hover press:background-press',
+        : rowFeedback(props.active),
     borderColor: 'hover:border-color-hover press:border-color-press',
   }
 })
