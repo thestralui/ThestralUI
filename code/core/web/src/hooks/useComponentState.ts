@@ -113,11 +113,7 @@ export const useComponentState = (
 
   const animatePresenceOptIn =
     willBeAnimated && !isHOC && props['animatePresence'] !== false
-  if (animatePresenceOptIn) {
-    curStateRef.shouldRegisterPresence = true
-  } else {
-    curStateRef.shouldRegisterPresence ??= false
-  }
+  curStateRef.shouldRegisterPresence = animatePresenceOptIn
 
   const presenceResult = animationDriver?.usePresence?.(curStateRef) || null
   const presence = animatePresenceOptIn ? presenceResult : null
@@ -144,7 +140,7 @@ export const useComponentState = (
       ? { ...componentState }
       : componentState
   if (!curStateRef.didFinalizeInitialStyleFrame && !isHOC) {
-    state.unmounted = true
+    state.unmounted = presenceState?.initial !== false
   }
   if (initialStyleFrameUnmounted !== undefined) {
     state.unmounted = initialStyleFrameUnmounted
@@ -196,7 +192,13 @@ export const useComponentState = (
   if (presenceState && isAnimated && isHydrated && staticConfig.variants) {
     const { custom } = presenceState
     if (isObj(custom)) {
-      outProps = { ...props, ...custom }
+      // Presence supplies defaults for declared variants only. It must not
+      // replace authored values or leak arbitrary props onto every frame.
+      for (const key of Object.keys(custom)) {
+        if (key in props || !Object.hasOwn(staticConfig.variants, key)) continue
+        if (outProps === props) outProps = { ...props }
+        outProps[key] = custom[key]
+      }
     }
   }
 
@@ -261,6 +263,7 @@ export const useComponentState = (
         curStateRef.didFinalizeInitialStyleFrame = true
         const shouldEnter =
           !isHOC &&
+          presenceState?.initial !== false &&
           (hasEnterStyle ||
             isEntering ||
             hasAnimationThatNeedsHydrate ||

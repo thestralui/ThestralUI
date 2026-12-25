@@ -19,7 +19,7 @@ export type AnimateProps = BaseProps & PresenceProps;
 * Note that this does avoid reconciling the children even when present={false}
 * so no extra cost to perf over AnimatePresence.
 *
-* type: 'presence' with keepChildrenMounted true *always* render the children so you pay
+* type: 'presence' with keepChildrenMounted renders even closed children (after a lazy mount), so you pay
 * the cost up-front to mount them, but then you avoid the mount cost at the start
 * of the animation.
 *

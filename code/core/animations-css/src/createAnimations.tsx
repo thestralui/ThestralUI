@@ -17,7 +17,11 @@ import React from 'react'
 const hasRAF = typeof requestAnimationFrame !== 'undefined'
 
 // CSS transitions register after style recalc. A rejected animation may have a replacement.
-function waitForAnimations(node: HTMLElement, onFinish: (finished: boolean) => void) {
+function waitForAnimations(
+  node: HTMLElement,
+  onFinish: (finished: boolean) => void,
+  transitionsOnly = false
+) {
   let wait: { node: HTMLElement; onFinish: typeof onFinish } | undefined = {
     node,
     onFinish,
@@ -30,7 +34,11 @@ function waitForAnimations(node: HTMLElement, onFinish: (finished: boolean) => v
   }
   const check = () => {
     frame = undefined
-    const animations = wait?.node.getAnimations()
+    // Only CSS transitions belong to this driver. Keyframes and WAAPI
+    // animations on the same node can continue indefinitely.
+    const animations = wait?.node
+      .getAnimations()
+      .filter((animation) => !transitionsOnly || 'transitionProperty' in animation)
     if (!animations?.length) return finish(true)
     Promise.all(animations.map((animation) => animation.finished)).then(
       () => finish(true),
@@ -39,7 +47,11 @@ function waitForAnimations(node: HTMLElement, onFinish: (finished: boolean) => v
         if (
           wait.node
             .getAnimations()
-            .some((animation) => animation.playState === 'running' || animation.pending)
+            .some(
+              (animation) =>
+                (!transitionsOnly || 'transitionProperty' in animation) &&
+                (animation.playState === 'running' || animation.pending)
+            )
         )
           check()
         else finish(false)
@@ -401,9 +413,9 @@ export function createAnimations<A extends AnimationsConfig>(
         }
 
         // wait for the browser's concrete animations. this covers `all`,
-        // transform aliases, delays, and concurrent WAAPI animations without
+        // transform aliases and delays without
         // guessing property names or maintaining a duration timer.
-        const cancelWait = waitForAnimations(node, completeExit)
+        const cancelWait = waitForAnimations(node, completeExit, true)
 
         return () => {
           cancelWait()

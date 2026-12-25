@@ -1,153 +1,122 @@
-import { useInsertionEffect } from 'react'
 import { useConstant } from '@thestralui/use-constant'
 import { useForceUpdate } from '@thestralui/use-force-update'
 import type { FunctionComponent, PropsWithChildren, ReactElement, ReactNode } from 'react'
-import { Children, isValidElement, useContext, useMemo, useRef, useState } from 'react'
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  useContext,
+  useInsertionEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { LayoutGroupContext } from './LayoutGroupContext'
 import { PresenceChild } from './PresenceChild'
 import type { AnimatePresenceProps } from './types'
 
 type ComponentKey = string | number
 
-const getChildKey = (child: ReactElement<any>): ComponentKey => {
-  return child.key ?? ''
-}
+const getChildKey = (child: ReactElement<any>): ComponentKey => child.key ?? ''
 
 function onlyElements(children: ReactNode): ReactElement<any>[] {
   const filtered: ReactElement<any>[] = []
-  // We use forEach here instead of map as map mutates the component key by preprending `.$`
-  Children.forEach(children, (child) => {
-    if (isValidElement(child)) filtered.push(child)
+  Children.forEach(children, (child, index) => {
+    if (isValidElement(child) && child.key != null) filtered.push(child)
+    else if (child != null)
+      filtered.push(<Fragment key={`unkeyed-${index}`}>{child}</Fragment>)
   })
   return filtered
 }
 
 export const AnimatePresence: FunctionComponent<
   PropsWithChildren<AnimatePresenceProps>
-> = (props) => {
-  return props.passThrough ? <>{props.children}</> : <TrackedPresence {...props} />
-}
-
-function TrackedPresence({
+> = ({
   children,
   initial = true,
   onExitComplete,
   mode = 'sync',
   presenceAffectsLayout = true,
   custom,
-}: PropsWithChildren<AnimatePresenceProps>) {
-  /**
-   * Filter any children that aren't ReactElements. We can only track components
-   * between renders with a props.key.
-   * IMPORTANT: useMemo ensures reference stability for the comparison below
-   */
-  const presentChildren = useMemo(() => onlyElements(children), [children])
-
-  /**
-   * Track the keys of the currently rendered children.
-   */
-  const presentKeys = presentChildren.map(getChildKey)
-
-  /**
-   * If `initial={false}` we only want to pass this to components in the first render.
-   */
+  passThrough = false,
+  present = true,
+}) => {
+  const presentChildren = useMemo(
+    () => onlyElements(children),
+    [children, passThrough, mode]
+  )
+  const presentKeys = new Set(presentChildren.map(getChildKey))
   const isInitialRender = useRef(true)
-
-  /**
-   * Freeze custom prop for exiting children so direction doesn't reverse mid-exit.
-   */
-  const frozenCustomRef = useRef(new Map<ComponentKey, any>())
-
-  /**
-   * A ref containing the currently present children. When all exit animations
-   * are complete, we use this to re-render with the latest children *committed*
-   * rather than the latest children *rendered*.
-   */
+  const wasPassThrough = useRef(passThrough)
   const pendingPresentChildren = useRef(presentChildren)
-
-  /**
-   * Track which exiting children have finished animating out.
-   */
-  const exitComplete = useConstant(() => new Map<ComponentKey, boolean>())
-
-  /**
-   * Save children to render as React state. To ensure this component is concurrent-safe,
-   * we check for exiting children via an effect.
-   */
+  const exits = useConstant(
+    () => new Map<ComponentKey, { complete: boolean; custom: unknown }>()
+  )
+  const retained = useConstant(() => new Set<ComponentKey>())
   const [diffedChildren, setDiffedChildren] = useState(presentChildren)
   const [renderedChildren, setRenderedChildren] = useState(presentChildren)
-
-  /**
-   * If we've been provided a forceRender function by the LayoutGroupContext,
-   * we can use it to force a re-render amongst all surrounding components once
-   * all components have finished animating out.
-   */
   const localForceRender = useForceUpdate()
   const forceRender = useContext(LayoutGroupContext).forceRender ?? localForceRender
 
-  // useInsertionEffect runs before ALL useLayoutEffects (including children's)
-  // this ensures pendingPresentChildren and exitComplete are set before
-  // animation drivers call sendExitComplete() in their layout effects
-  // (critical for immediate completions like `transition="none"`)
+  function finishBatch() {
+    if (!exits.size) return
+    for (const exit of exits.values()) {
+      if (!exit.complete) return
+    }
+    if (!present) {
+      for (const child of pendingPresentChildren.current) retained.add(getChildKey(child))
+    }
+    exits.clear()
+    forceRender()
+    setRenderedChildren(pendingPresentChildren.current)
+    onExitComplete?.()
+  }
+
+  // Commit the batch before any driver's layout effect can complete an exit.
+  // A suspended render must not freeze a custom value or cancel an exit.
   useInsertionEffect(() => {
     isInitialRender.current = false
+    wasPassThrough.current = passThrough
     pendingPresentChildren.current = presentChildren
-
-    /**
-     * Update complete status of exiting children.
-     */
-    for (let i = 0; i < renderedChildren.length; i++) {
-      const key = getChildKey(renderedChildren[i])
-
-      if (!presentKeys.includes(key)) {
-        if (exitComplete.get(key) !== true) {
-          exitComplete.set(key, false)
-        }
-      } else {
-        exitComplete.delete(key)
-        frozenCustomRef.current.delete(key)
-      }
+    if (passThrough) {
+      exits.clear()
+      retained.clear()
+      return
     }
-  }, [renderedChildren, presentKeys.length, presentKeys.join('-')])
+    for (const key of retained) {
+      if (present || !presentKeys.has(key)) retained.delete(key)
+    }
+    for (const child of renderedChildren) {
+      const key = getChildKey(child)
+      if (present && presentKeys.has(key)) exits.delete(key)
+      else if (!retained.has(key) && !exits.has(key))
+        exits.set(key, { complete: false, custom })
+    }
+  })
+
+  // Re-entry can cancel the sole remaining unfinished exit.
+  useLayoutEffect(finishBatch)
 
   if (presentChildren !== diffedChildren) {
     let nextChildren = [...presentChildren]
-
-    /**
-     * Loop through all the currently rendered components and decide which
-     * are exiting.
-     */
-    for (let i = 0; i < renderedChildren.length; i++) {
-      const child = renderedChildren[i]
-      const key = getChildKey(child)
-
-      if (!presentKeys.includes(key)) {
-        nextChildren.splice(i, 0, child)
-        // freeze custom at the moment of exit so direction doesn't reverse
-        if (!frozenCustomRef.current.has(key)) {
-          frozenCustomRef.current.set(key, custom)
+    if (!passThrough && !wasPassThrough.current) {
+      const previousKeys = new Set(renderedChildren.map(getChildKey))
+      let exiting = false
+      renderedChildren.forEach((child, index) => {
+        if (!presentKeys.has(getChildKey(child)) && !retained.has(getChildKey(child))) {
+          nextChildren.splice(index, 0, child)
+          exiting = true
         }
+      })
+      if (mode === 'wait' && exiting) {
+        nextChildren = nextChildren.filter((child) =>
+          previousKeys.has(getChildKey(child))
+        )
       }
     }
-
-    /**
-     * If we're in "wait" mode, and we have exiting children, we want to
-     * only render these until they've all exited.
-     */
-    const exitingChildren = renderedChildren.filter(
-      (child) => !presentKeys.includes(getChildKey(child))
-    )
-    if (mode === 'wait' && exitingChildren.length) {
-      nextChildren = exitingChildren
-    }
-
-    setRenderedChildren(onlyElements(nextChildren))
+    setRenderedChildren(nextChildren)
     setDiffedChildren(presentChildren)
-
-    /**
-     * Early return to ensure once we've set state with the latest diffed
-     * children, we can immediately re-render.
-     */
     return null
   }
 
@@ -155,36 +124,26 @@ function TrackedPresence({
     <>
       {renderedChildren.map((child) => {
         const key = getChildKey(child)
-        const isPresent =
-          presentChildren === renderedChildren || presentKeys.includes(key)
-
-        const onExit = () => {
-          if (exitComplete.has(key)) {
-            exitComplete.set(key, true)
-          } else {
-            return
-          }
-
-          let isEveryExitComplete = true
-          exitComplete.forEach((isExitComplete) => {
-            if (!isExitComplete) isEveryExitComplete = false
-          })
-
-          if (isEveryExitComplete) {
-            forceRender?.()
-            setRenderedChildren(pendingPresentChildren.current)
-            onExitComplete?.()
-          }
-        }
-
+        const isPresent = passThrough || (present && presentKeys.has(key))
+        const exit = exits.get(key)
         return (
           <PresenceChild
             key={key}
             isPresent={isPresent}
+            passThrough={passThrough}
             initial={!isInitialRender.current || initial ? undefined : false}
-            custom={isPresent ? custom : (frozenCustomRef.current.get(key) ?? custom)}
+            custom={!isPresent && exit ? exit.custom : custom}
             presenceAffectsLayout={presenceAffectsLayout}
-            onExitComplete={isPresent ? undefined : onExit}
+            onExitComplete={
+              isPresent
+                ? undefined
+                : () => {
+                    const pending = exits.get(key)
+                    if (!pending) return
+                    pending.complete = true
+                    finishBatch()
+                  }
+            }
           >
             {child}
           </PresenceChild>
