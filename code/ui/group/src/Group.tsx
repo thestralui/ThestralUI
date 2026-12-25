@@ -49,6 +49,7 @@ function createGroup(verticalDefault: boolean) {
           <GroupFrame
             ref={ref}
             flexDirection={vertical ? 'column' : 'row'}
+            flexWrap={vertical ? undefined : 'wrap'}
             {...restProps}
           >
             {indexedChildren}

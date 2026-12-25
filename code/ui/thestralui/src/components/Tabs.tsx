@@ -10,7 +10,7 @@ import {
   withStaticProperties,
 } from '@thestralui/core'
 import { wrapChildrenInText } from '@thestralui/text'
-import { Tabs as TabsBehavior } from '@thestralui/tabs'
+import { Tabs as TabsBehavior, useTabsContext } from '@thestralui/tabs'
 
 export type TabsSize = ComponentSize | boolean
 
@@ -95,9 +95,13 @@ const TabsTabText = styled(Text, {
 })
 
 export const TabsTab = createStyledHOC(TabsTabFrame, function TabsTab(props, ref) {
-  const { children, ...frameProps } = props
+  const { children, activeTheme, ...frameProps } = props
+  // Resolve the skin's fill and the title in the same theme. Waiting until
+  // the behavior frame would keep the parent fill on the selected tab.
+  const context = useTabsContext(props.__scopeTabs)
+  const theme = context.value === props.value ? activeTheme : null
   return (
-    <TabsTabFrame {...frameProps} ref={ref}>
+    <TabsTabFrame {...frameProps} theme={theme} ref={ref}>
       {wrapChildrenInText(
         TabsTabText,
         { children },

@@ -51,7 +51,8 @@ const getButtonFrameSize = styled.dynamic<ButtonSize>((val, env) => {
   if (!sizing) return
   const borderedHeight = sizing.height + 2
   return {
-    paddingInline: sizing.paddingInline,
+    // Leave room for enlarged glyph clusters before the text has to wrap.
+    paddingInline: env.largeText ? sizing.paddingBlock : sizing.paddingInline,
     paddingBlock: sizing.paddingBlock,
     borderRadius: sizing.radius,
     gap: sizing.gap,
@@ -239,6 +240,12 @@ const ButtonComponent = createStyledHOC(
     const context = ButtonContext.useStyledContext()
     const button = useButton(props, {
       Text: ButtonText,
+      // Give a lone title the available width. An intrinsic-width text node
+      // can wrap again after the platform shapes or transforms the label.
+      textProps:
+        !props.icon && !props.iconAfter && typeof props.children === 'string'
+          ? { flexGrow: 1, textAlign: 'center' }
+          : undefined,
       iconSize: buttonIconSize(props.size ?? context?.size ?? 'md'),
     })
     // Build-time targeting removes this branch from the package. The platform

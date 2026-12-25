@@ -285,6 +285,7 @@ const loaders: Record<string, () => ComponentType<any>> = {
   OverlayStyled: () => require('./OverlayStyled').OverlayStyled,
   PlaceholderTextColor: () => require('./PlaceholderTextColor').PlaceholderTextColor,
   PointerEventsCase: () => require('./PointerEventsCase').PointerEventsCase,
+  NarrowControlLabels: () => require('./NarrowControlLabels').NarrowControlLabels,
   NativeComponentsFit: () => require('./NativeComponentsFit').NativeComponentsFit,
   ProgressFirstPaint: () => require('./ProgressFirstPaint').ProgressFirstPaint,
   PopoverAdaptSheetUnmountCase: () =>
