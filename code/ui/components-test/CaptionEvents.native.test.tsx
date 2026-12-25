@@ -144,3 +144,16 @@ test('a held caption cannot activate a replacement row', async () => {
     remove()
   }
 })
+test('a wrapped checkbox activates when the caption is pressed', async () => {
+  const onCheckedChange = vi.fn()
+  await mount(
+    <Label testID="target">
+      Email <Checkbox onCheckedChange={onCheckedChange} />
+    </Label>
+  )
+  await act(async () => {
+    host().props.onResponderGrant(pressEvent())
+    host().props.onResponderRelease(pressEvent())
+  })
+  expect(onCheckedChange).toHaveBeenCalledWith(true)
+})

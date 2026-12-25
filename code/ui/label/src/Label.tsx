@@ -40,12 +40,38 @@ export type LabelProps = GetProps<typeof LabelFrame> & {
 }
 
 export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, outerRef) {
-  const { htmlFor, id: idProp, ...labelProps } = props
+  const { htmlFor: explicitTarget, id: idProp, ...labelProps } = props
   const controlRef = React.useRef<HTMLElement | null>(null)
   const ref = React.useRef<any>(null)
   const composedRefs = useComposedRefs(outerRef, ref)
   const backupId = React.useId()
   const id = idProp ?? backupId
+  let htmlFor = explicitTarget
+  // Native hosts do not associate a label with its nested control.
+  // Only the first labelable child owns the implicit association.
+  if (!isWeb && !htmlFor && typeof props.children === 'object') {
+    const visit = (children: React.ReactNode): React.ReactNode =>
+      React.Children.map(children, (child) => {
+        if (
+          htmlFor ||
+          !React.isValidElement<{ id?: string; children?: React.ReactNode }>(child)
+        )
+          return child
+        if (child.type === React.Fragment)
+          return React.cloneElement(child, {}, visit(child.props.children))
+        const type = child.type as { staticConfig?: { displayName?: string } }
+        const name = type.staticConfig?.displayName
+        if (
+          !name ||
+          !['Checkbox', 'Switch', 'Input', 'TextArea', 'RadioGroupItem'].includes(name)
+        )
+          return child
+        htmlFor = child.props.id ?? backupId + '-control'
+        return child.props.id ? child : React.cloneElement(child, { id: htmlFor })
+      })
+    const children = visit(props.children)
+    if (htmlFor) labelProps.children = children
+  }
   const [rendered, setRendered] = React.useState<{
     children: React.ReactNode
     text: string
