@@ -14,11 +14,10 @@ import {
   useState,
 } from 'react'
 import { DeviceInfo, Dimensions, UIManager, useWindowDimensions } from 'react-native'
-import { SafeAreaFrameContext } from 'react-native-safe-area-context'
 import type { FormSheetProps } from 'react-native-screens/experimental'
 import type { NativeSheetRenderer, NativeSheetRendererProps } from './types'
 import { MATERIAL_TOUCH_TARGET } from './constants'
-import { useSafeAreaInsets } from './useSafeAreaInsets'
+import { SafeAreaFrameContext, useSafeAreaInsets } from './useSafeAreaInsets.native'
 
 // A standalone Material FormSheet measures its React content for a fit detent,
 // then places its native drag handle inside that same height. Reserve the

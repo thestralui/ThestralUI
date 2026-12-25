@@ -70,6 +70,11 @@ export const Input = createStyledHOC(
     const { onChangeText, onSubmitEditing, onSelectionChange, selection, ...hostProps } =
       props
     const { autoCapitalize, autoCorrect } = hostProps
+    const multiline = props.multiline ?? (props.rows ?? props.numberOfLines ?? 1) > 1
+    if (multiline && hostProps.render == null) {
+      hostProps.render = 'textarea'
+      hostProps.rows ??= props.numberOfLines
+    }
 
     for (const key in hostProps) {
       if (nativeProps.has(key)) delete hostProps[key as keyof typeof hostProps]
@@ -102,14 +107,14 @@ export const Input = createStyledHOC(
 
       node.addEventListener('select', handleSelectionChange)
       return () => node.removeEventListener('select', handleSelectionChange)
-    }, [onSelectionChange])
+    }, [onSelectionChange, hostProps.render])
 
     // Sync selection prop
     React.useEffect(() => {
       if (selection && ref.current) {
         ref.current.setSelectionRange(selection.start, selection.end ?? selection.start)
       }
-    }, [selection?.start, selection?.end])
+    }, [selection?.start, selection?.end, hostProps.render])
 
     if (onSubmitEditing) {
       hostProps.onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
