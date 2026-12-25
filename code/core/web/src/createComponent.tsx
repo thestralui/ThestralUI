@@ -1322,11 +1322,15 @@ export function createComponent<
     // hide strategy will set this opacity = 0 until measured
     if (splitStyles) {
       if (
-        props.group &&
+        !isPassthrough &&
+        groupContext &&
         props.untilMeasured === 'hide' &&
         !stateRef.current.hasMeasured
       ) {
-        splitStyles.style = splitStyles.style || {}
+        if (!splitStyles.style) {
+          splitStyles.style = {}
+          splitStyles.viewProps.style = splitStyles.style
+        }
         splitStyles.style.opacity = 0
       }
     }
@@ -1542,10 +1546,10 @@ export function createComponent<
       !isProd &&
       process.env.NODE_ENV === 'development' &&
       props.untilMeasured &&
-      !isContainer
+      !groupContext
     ) {
       console.warn(
-        `You set untilMeasured without establishing a container. Set it on the parent with container or container="name", not on the child using a container clause.`
+        `Set untilMeasured on a group or query container so it can receive layout measurements.`
       )
     }
 
@@ -1553,8 +1557,8 @@ export function createComponent<
 
     if (
       !isPassthrough &&
-      groupContext && // avoids onLayout if we don't need it
-      isContainer
+      groupContext &&
+      (isContainer || props.untilMeasured === 'hide')
     ) {
       nonThestralUIProps.onLayout = composeEventHandlers(
         nonThestralUIProps.onLayout,
