@@ -1,5 +1,13 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, View, createFont, createThestralUI } from '@thestralui/core'
+import {
+  ComponentContext,
+  ThestralUIProvider,
+  View,
+  createFont,
+  createThestralUI,
+} from '@thestralui/core'
+import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import { Dimensions } from 'react-native'
 import { ListItem } from 'thestralui'
 import TestRenderer, { act } from 'react-test-renderer'
 import { describe, expect, test, vi } from 'vitest'
@@ -189,6 +197,63 @@ describe('ListItem native composition', () => {
       await act(async () => rendered.unmount())
     } finally {
       warn.mockRestore()
+    }
+  })
+
+  test('a narrow iOS row can scroll the full accessibility-size label without losing its action', async () => {
+    const onLayout = vi.fn()
+    const onPress = vi.fn()
+    const viewport = vi.spyOn(Dimensions, 'get').mockReturnValue({
+      width: 402,
+      height: 874,
+      scale: 3,
+      fontScale: 3.571,
+    })
+    const rendered = await renderListItem(
+      <ComponentContext.Provider largeText>
+        <ListItem
+          testID="enlarged"
+          title="احفظ التغييرات التي أجريتها على إعدادات الإشعارات لجميع أعضاء الفريق"
+          subTitle="Details"
+          onLayout={onLayout}
+          onPress={onPress}
+        />
+      </ComponentContext.Provider>
+    )
+    try {
+      const row = () =>
+        rendered.root.find(
+          (node) => typeof node.type === 'string' && node.props.testID === 'enlarged'
+        )
+      const scrolls = () =>
+        row().findAll((node) => (node.type as string) === 'ScrollView')
+      const layout = (width: number, height: number) =>
+        act(async () =>
+          row().props.onLayout({ nativeEvent: { layout: { width, height } } })
+        )
+      await layout(80, 120)
+      expect(scrolls()).toHaveLength(0)
+      await layout(80, 1351)
+      if (process.env.TEST_NATIVE_PLATFORM === 'ios') {
+        expect(scrolls()).toHaveLength(1)
+        expect(scrolls()[0].props.disableScrollViewPanResponder).toBe(true)
+        expect(flattenStyle(row().props.style).maxHeight).toBe(874)
+        await layout(80, 874)
+        expect(scrolls()).toHaveLength(1)
+      } else {
+        expect(scrolls()).toHaveLength(0)
+      }
+      await act(async () => row().props.onClick(pressEvent()))
+      expect(onPress).toHaveBeenCalledTimes(1)
+      await layout(320, 280)
+      expect(scrolls()).toHaveLength(0)
+      expect(flattenStyle(row().props.style).maxHeight).toBeUndefined()
+      expect(onLayout).toHaveBeenCalledTimes(
+        process.env.TEST_NATIVE_PLATFORM === 'ios' ? 4 : 3
+      )
+    } finally {
+      viewport.mockRestore()
+      await act(async () => rendered.unmount())
     }
   })
 

@@ -187,7 +187,15 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   } = listItemProps
   const { noTextWrap, textProps, ...textStyleProps } = wrappedTextProps
   const host: GetProps<typeof ListItemFrame> = frameProps
-  const choiceFrame = useChoiceFrame(checked !== undefined && !!(icon || iconAfter), host)
+  const choiceFrame = useChoiceFrame(
+    checked !== undefined && !!(icon || iconAfter),
+    host,
+    typeof title === 'string' &&
+      (subTitle == null || typeof subTitle === 'string') &&
+      children == null &&
+      !textProps?.ellipsis &&
+      !textProps?.numberOfLines
+  )
   const labelChoice =
     checked !== undefined &&
     !icon &&
@@ -224,6 +232,29 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     textStyleProps
   )
 
+  const labels =
+    title || subTitle || labelChoice ? (
+      <YStack flexGrow={1} flexShrink={1} minWidth={0}>
+        {typeof title === 'string' ? (
+          <ListItemTitle {...textStyleProps} {...textProps}>
+            {title}
+          </ListItemTitle>
+        ) : (
+          title
+        )}
+        {typeof subTitle === 'string' ? (
+          <ListItemSubtitle {...textStyleProps} {...textProps}>
+            {subTitle}
+          </ListItemSubtitle>
+        ) : (
+          subTitle
+        )}
+        {wrappedChildren}
+      </YStack>
+    ) : (
+      wrappedChildren
+    )
+
   return {
     nativeProps:
       process.env.THESTRALUI_TARGET === 'web'
@@ -250,7 +281,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
         alignItems: 'center' as const,
       }),
       ...frameProps,
-      ...choiceFrame,
+      ...choiceFrame?.frame,
       ...(dir && { dir }),
       ...(process.env.THESTRALUI_TARGET === 'native' &&
         !host.role &&
@@ -291,27 +322,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
       children: (
         <>
           {icon ? getThemedIcon(icon) : null}
-          {title || subTitle || labelChoice ? (
-            <YStack flexGrow={1} flexShrink={1} minWidth={0}>
-              {typeof title === 'string' ? (
-                <ListItemTitle {...textStyleProps} {...textProps}>
-                  {title}
-                </ListItemTitle>
-              ) : (
-                title
-              )}
-              {typeof subTitle === 'string' ? (
-                <ListItemSubtitle {...textStyleProps} {...textProps}>
-                  {subTitle}
-                </ListItemSubtitle>
-              ) : (
-                subTitle
-              )}
-              {wrappedChildren}
-            </YStack>
-          ) : (
-            wrappedChildren
-          )}
+          {choiceFrame?.wrapLabels ? choiceFrame.wrapLabels(labels) : labels}
           {iconAfter ? getThemedIcon(iconAfter) : null}
           {checked !== undefined && (
             <View

@@ -1,6 +1,10 @@
-import { useState } from 'react'
+import { createElement, useState, type ReactNode } from 'react'
+import { Dimensions } from 'react-native'
+import { ScrollView } from '@thestralui/scroll-view'
 import {
   getNativeCapabilities,
+  isIos,
+  useConfiguration,
   shouldRenderNativePlatform,
   type GetProps,
 } from '@thestralui/web'
@@ -82,28 +86,65 @@ export function getNativeListItemProps(
 // leave the accessory outside Yoga's measured height.
 const choiceRowWidth = 2 * 16 + 2 * 8 + 16 + 20 + 48
 
+type RowFrame = GetProps<typeof ListItemFrame> & Pick<ListItemBehaviorProps, 'onLayout'>
+
+function scrollLabels(labels: ReactNode) {
+  return createElement(
+    ScrollView,
+    {
+      alwaysBounceVertical: false,
+      disableScrollViewPanResponder: true,
+      keyboardShouldPersistTaps: 'always',
+      scrollsToTop: false,
+      style: { flexGrow: 0, flexShrink: 1 },
+    },
+    labels
+  )
+}
+
 export function useChoiceFrame(
   customChoice: boolean,
-  host: GetProps<typeof ListItemFrame> & Pick<ListItemBehaviorProps, 'onLayout'>
+  host: RowFrame,
+  autoLabels: boolean
 ):
-  | (Pick<
-      GetProps<typeof ListItemFrame>,
-      'flexDirection' | 'alignItems' | 'paddingInline'
-    > &
-      Pick<ListItemBehaviorProps, 'onLayout'>)
+  | {
+      frame: Pick<
+        RowFrame,
+        'flexDirection' | 'alignItems' | 'paddingInline' | 'maxHeight' | 'onLayout'
+      >
+      wrapLabels?: (labels: ReactNode) => ReactNode
+    }
   | undefined {
+  const { largeText } = useConfiguration()
   const [narrow, setNarrow] = useState(false)
-  if (!customChoice) return
+  const [limit, setLimit] = useState<number>()
+  const canScroll = isIos && largeText && autoLabels && !host.height && !host.maxHeight
+  if (!customChoice && !canScroll) return
   const measure: NonNullable<ListItemBehaviorProps['onLayout']> = (event) => {
-    setNarrow(event.nativeEvent.layout.width < choiceRowWidth)
+    const { width, height } = event.nativeEvent.layout
+    const compact = width < choiceRowWidth
+    setNarrow(compact)
+    if (canScroll) {
+      // TextKit clips a paragraph to its first constrained measurement.
+      // Measure the full stack in a native viewport only if the row already
+      // consumes a screen. Leave regular rows in the surrounding list.
+      const viewport = Dimensions.get('window').height
+      setLimit(compact && height >= viewport - 0.5 ? viewport : undefined)
+    }
     host.onLayout?.(event)
   }
+  const scroll = !!(canScroll && limit)
   return {
-    onLayout: measure,
-    ...(narrow && {
-      flexDirection: host.flexDirection ?? ('column' as const),
-      alignItems: host.alignItems ?? ('stretch' as const),
-      paddingInline: host.paddingInline ?? ('1' as const),
-    }),
+    frame: {
+      onLayout: measure,
+      ...(scroll && { maxHeight: limit }),
+      ...(customChoice &&
+        narrow && {
+          flexDirection: host.flexDirection ?? 'column',
+          alignItems: host.alignItems ?? 'stretch',
+          paddingInline: host.paddingInline ?? '1',
+        }),
+    },
+    wrapLabels: scroll ? scrollLabels : undefined,
   }
 }
