@@ -31,14 +31,6 @@
       "owner": "thestral-ui",
       "reason": "SelectAndroidOnPress test-app fixture uses Select.Trigger without a statically verified name. Review the rendered control and associate its intended label.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8e472d5e52f0792430f559606d83ed172903e5fd94bed2f44fda4ba6b666958d",
-      "path": "code/ui/select/src/SelectTrigger.tsx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "SelectTrigger merges the caller’s label and children into this styled button template at render time.",
-      "expires": "2027-03-01"
     }
   ]
 }
