@@ -11,7 +11,6 @@ import {
   withStaticProperties,
 } from '@thestralui/core'
 import { wrapChildrenInText } from '@thestralui/text'
-import { createContext, useContext } from 'react'
 import { Tabs as TabsBehavior } from '@thestralui/tabs'
 
 export type TabsSize = ComponentSize | boolean
@@ -37,7 +36,7 @@ export const TabsFrame = styled(TabsBehavior, {
   context: TabsContext,
 })
 
-const ListDisabled = createContext(false)
+const ListState = createStyledContext({ disabled: false })
 
 const TabsListFrame = styled(TabsBehavior.List, {
   displayName: 'TabsList',
@@ -45,9 +44,9 @@ const TabsListFrame = styled(TabsBehavior.List, {
 
 export const TabsList = createStyledHOC(TabsListFrame, function TabsList(props, ref) {
   return (
-    <ListDisabled.Provider value={props.disabled === true}>
+    <ListState.Provider disabled={props.disabled === true}>
       <TabsListFrame {...props} ref={ref} />
-    </ListDisabled.Provider>
+    </ListState.Provider>
   )
 })
 
@@ -115,7 +114,7 @@ const activeSurface =
 
 export const TabsTab = createStyledHOC(TabsTabFrame, function TabsTab(props, ref) {
   const { children, ...frameProps } = props
-  const listDisabled = useContext(ListDisabled)
+  const { disabled: listDisabled } = ListState.useStyledContext()
   return (
     <TabsTabFrame
       activeStyle={props.activeTheme && !props.unstyled ? activeSurface : undefined}
