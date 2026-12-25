@@ -1,11 +1,9 @@
 import React from 'react'
 import { useDidFinishSSR } from '@thestralui/use-did-finish-ssr'
-import { getConfig, getSetting } from '../config'
+import { useThemeConfig } from '../contexts/ThemeConfigContext'
 import { ThemeName } from '../types'
 import { LanguageClasses } from './FontLanguage'
 import { getThemedChildren, Theme } from './Theme'
-
-let defaultFontClass = ''
 
 /**
  * Applies default font class and CSS variable inheritance via display:contents.
@@ -26,17 +24,10 @@ export function ThestralUIRoot({
   ref?: React.Ref<HTMLSpanElement>
   style?: React.CSSProperties
 }) {
-  // cache the font class name
-  if (!defaultFontClass) {
-    const config = getConfig()
-    const defaultFont = config.defaultFont
-    if (defaultFont) {
-      defaultFontClass = `font_${defaultFont}`
-    }
-  }
-
+  const config = useThemeConfig()
+  const defaultFontClass = config.defaultFont ? `font_${config.defaultFont}` : ''
   const hydrated = useDidFinishSSR()
-  const documentTheme = getSetting('addThemeClassName')
+  const documentTheme = config.settings.addThemeClassName
   const paintTheme =
     isRootRoot && !hydrated && (documentTheme === 'body' || documentTheme === 'html')
       ? ` t_${theme}`
@@ -60,7 +51,7 @@ export function ThestralUIRoot({
   }
 
   return (
-    <Theme passThrough={passThrough} contain forceClassName name={theme}>
+    <Theme passThrough={passThrough} forceClassName name={theme}>
       {Object.keys(languages).length
         ? getThemedChildren(contents, {
             languageClassName: Object.values(languages).join(' '),

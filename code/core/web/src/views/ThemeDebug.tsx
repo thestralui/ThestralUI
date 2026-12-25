@@ -1,12 +1,51 @@
-import { useDidFinishSSR } from '@thestralui/use-did-finish-ssr'
-import { useEffect } from 'react'
+import { useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { getThemeState } from '../hooks/useThemeState'
 import type { ThemeProps, ThemeState } from '../types'
 
 const isProd = process.env.NODE_ENV === 'production'
 
-let node
+// Multiple debug scopes share the inspector. The last scope to leave
+// releases the DOM node, including on development effect replays.
+let host: HTMLDivElement | undefined
+let users = 0
+
+function createInspector() {
+  const node = document.createElement('div')
+  Object.assign(node.style, {
+    height: '200px',
+    overflowY: 'scroll',
+    position: 'fixed',
+    zIndex: '10000000',
+    bottom: '30px',
+    left: '30px',
+    right: '30px',
+    display: 'flex',
+    border: '1px solid #888',
+    flexDirection: 'row',
+    background: 'var(--background)',
+  })
+  return node
+}
+
+const readHost = () => host
+const serverHost = () => undefined
+
+// The host exists precisely while subscribed. Creating it on commit avoids
+// retaining a detached node when a concurrent render is abandoned.
+function subscribe() {
+  if (isProd || process.env.NODE_ENV !== 'development') return () => {}
+  if (users++ === 0) {
+    host = createInspector()
+    host.ownerDocument.body.appendChild(host)
+  }
+  return () => {
+    if (--users === 0) {
+      host?.remove()
+      host = undefined
+    }
+  }
+}
 
 export function ThemeDebug({
   themeState,
@@ -17,83 +56,54 @@ export function ThemeDebug({
   themeProps: ThemeProps
   children: any
 }) {
-  if (!isProd && process.env.NODE_ENV === 'development') {
-    const isHydrated = useDidFinishSSR()
-
-    if (
-      !isProd &&
-      process.env.NODE_ENV === 'development' &&
-      typeof document !== 'undefined'
-    ) {
-      if (!node) {
-        node = document.createElement('div')
-        node.style.height = '200px'
-        node.style.overflowY = 'scroll'
-        node.style.position = 'fixed'
-        node.style.zIndex = 10000000
-        node.style.bottom = '30px'
-        node.style.left = '30px'
-        node.style.right = '30px'
-        node.style.display = 'flex'
-        node.style.border = '1px solid #888'
-        node.style.flexDirection = 'row'
-        node.style.background = 'var(--background)'
-      }
-    }
-
-    useEffect(() => {
-      document.body.appendChild(node)
-    }, [])
-
-    if (themeProps['disable-child-theme'] || !isHydrated) {
-      return children
-    }
-
-    const parentState = themeState.parentId ? getThemeState(themeState.parentId) : null
-
-    // hsla(0, 0%, 9%, 1)
-
-    return (
-      <>
-        {createPortal(
-          <code
-            style={{
-              whiteSpace: 'pre',
-              maxWidth: 250,
-              overflow: 'auto',
-              padding: 5,
-            }}
-          >
-            &lt;Theme {themeState.id} /&gt;&nbsp;
-            {JSON.stringify(
-              {
-                name: themeState.name,
-                'color-1': themeState.theme['color-1'].val,
-                parentId: themeState.parentId,
-                // inverses: themeState.inverses,
-                isNew: themeState.isNew,
-                themeProps: {
-                  name: themeProps.name,
-                },
-                parentState: {
-                  name: parentState?.name,
-                  isNew: parentState?.isNew,
-                },
-              },
-              null,
-              2
-            )}
-          </code>,
-          node
-        )}
-
-        <div style={{ color: 'red' }}>{themeState.id}</div>
-
-        {children}
-      </>
-    )
+  const node = useSyncExternalStore(subscribe, readHost, serverHost)
+  if (
+    !node ||
+    ('disable-child-theme' in themeProps && themeProps['disable-child-theme'])
+  ) {
+    return children
   }
-  return children
+
+  const parentState = themeState.parentId ? getThemeState(themeState.parentId) : null
+
+  return (
+    <>
+      {createPortal(
+        <code
+          style={{
+            whiteSpace: 'pre',
+            maxWidth: 250,
+            overflow: 'auto',
+            padding: 5,
+          }}
+        >
+          &lt;Theme {themeState.id} /&gt;&nbsp;
+          {JSON.stringify(
+            {
+              name: themeState.name,
+              'color-1': themeState.theme['color-1']?.val,
+              parentId: themeState.parentId,
+              isNew: themeState.isNew,
+              themeProps: {
+                name: themeProps.name,
+              },
+              parentState: {
+                name: parentState?.name,
+                isNew: parentState?.isNew,
+              },
+            },
+            null,
+            2
+          )}
+        </code>,
+        node
+      )}
+
+      <div style={{ color: 'red' }}>{themeState.id}</div>
+
+      {children}
+    </>
+  )
 }
 
 ThemeDebug['displayName'] = 'ThemeDebug'

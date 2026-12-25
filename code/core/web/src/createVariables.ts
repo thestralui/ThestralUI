@@ -34,7 +34,12 @@ export const createVariables = <A extends DeepTokenObject>(
       res[key] = val
       continue
     }
-    const niceKey = simpleHash(key, 1000)
+    // Dots already serialize as two hyphens. Keep that established spelling
+    // and give literal double hyphens a distinct escaped namespace.
+    const niceKey =
+      isWeb && key.includes('--')
+        ? 'key-' + simpleHash(key, 'strict')
+        : simpleHash(key, 1000)
     const name =
       parentPath && parentPath !== 't-color' ? `${parentPath}-${niceKey}` : `c-${niceKey}`
 

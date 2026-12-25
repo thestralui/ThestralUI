@@ -124,10 +124,9 @@ describe('getVariablesCSSRules', () => {
     const cls = inlineSelector(res.identifier)
     expect(res.rules[0]).toBe(`:root ${cls} {--accent:#111;}`)
     const darkRule = res.rules.find((rule) => rule.includes('.t_dark'))!
-    expect(darkRule).toContain(`:root .t_dark ${cls}`)
-    expect(darkRule).toContain(`:root.t_dark ${cls}`)
-    expect(darkRule).toContain(`:root .t_light .t_dark ${cls}`)
-    expect(darkRule).toContain('--accent:#eee;')
+    expect(darkRule).toBe(
+      `@scope (.t_dark) to (.t_light) { :scope.t_dark ${cls} {--accent:#eee;} }`
+    )
     // shouldAddPrefersColorThemes is on in the default test config
     expect(
       res.rules.some((rule) => rule.startsWith('@media (prefers-color-scheme:dark)'))
@@ -138,7 +137,7 @@ describe('getVariablesCSSRules', () => {
     expect(getVariablesCSSRules({ values: { notAKey: 'red' } as any }, conf)).toBe(null)
   })
 
-  test('non-scheme theme buckets emit plain theme-class-scoped rules', () => {
+  test('named theme buckets stop at the next unrelated palette', () => {
     const res = getVariablesCSSRules(
       {
         values: { accent: '#111' },
@@ -150,12 +149,11 @@ describe('getVariablesCSSRules', () => {
     expect(res.rules[0]).toBe(`:root ${cls} {--accent:#111;}`)
     const blueIndex = res.rules.findIndex((rule) => rule.includes('.t_blue'))
     expect(res.rules[blueIndex]).toBe(
-      `:root .t_blue ${cls}, :root.t_blue ${cls} {--accent:#00f;}`
+      `@scope (.t_blue) to (.t_sub_theme:not(.t_blue)) { :scope.t_blue ${cls} {--accent:#00f;} }`
     )
     // no inversion selectors or media duplication for non-scheme names
     expect(res.rules.filter((rule) => rule.includes('.t_blue')).length).toBe(1)
-    // scheme rules come after non-scheme rules so schemes win overlap ties,
-    // consistent with the dark inversion selector outranking them anyway
+    // Scheme rules come after named rules to break ties in the same scope.
     const darkIndex = res.rules.findIndex((rule) => rule.includes('.t_dark'))
     expect(blueIndex).toBeLessThan(darkIndex)
   })
@@ -459,12 +457,12 @@ describe('<ThemeUpdate> values', () => {
     expect(css).toContain(`:root ${inlineSelector(identifier)} {--surfaceBorder:red;}`)
     expect(css).toMatch(
       new RegExp(
-        `:root \\.t_dark \\.${identifier}:not\\(#t_theme_full_name\\)[^{]*\\{--surfaceBorder:blue;\\}`
+        `:scope\\.t_dark \\.${identifier}:not\\(#t_theme_full_name\\)[^{]*\\{--surfaceBorder:blue;\\}`
       )
     )
     expect(css).toMatch(
       new RegExp(
-        `:root \\.t_blue \\.${identifier}:not\\(#t_theme_full_name\\)[^{]*\\{--surfaceBorder:green;\\}`
+        `:scope\\.t_blue \\.${identifier}:not\\(#t_theme_full_name\\)[^{]*\\{--surfaceBorder:green;\\}`
       )
     )
   })

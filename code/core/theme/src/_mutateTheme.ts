@@ -119,7 +119,22 @@ export function _mutateTheme(props: MutateThemeOptions & MutateOneThemeProps) {
   return response
 }
 
+// The initial stylesheet remains mounted when a theme is replaced. Retain
+// the original table for each config, even across silent and repeated edits.
+// Never publish CSS reset values into the theme data read by components.
+const initialThemes = new WeakMap<object, Record<string, ThemeParsed>>()
+
+function originalThemes(config: ReturnType<typeof getConfig>) {
+  let themes = initialThemes.get(config)
+  if (!themes) {
+    themes = config.themes
+    initialThemes.set(config, themes)
+  }
+  return themes
+}
+
 function publishThemeChange(change: { commit(): void }) {
+  if (process.env.THESTRALUI_TARGET === 'web') originalThemes(getConfig())
   change.commit()
   // Refresh the grammar snapshot once, after replacing the whole table.
   updateConfig('themes', {})
@@ -132,7 +147,8 @@ function insertThemeCSS(themes: Record<string, PartialTheme>, batch: Batch = fal
   }
 
   const config = getConfig()
-  let cssRules: string[] = []
+  const original = originalThemes(config)
+  const cssRules: string[] = []
 
   for (const themeName in themes) {
     const theme = themes[themeName]
@@ -147,7 +163,25 @@ function insertThemeCSS(themes: Record<string, PartialTheme>, batch: Batch = fal
       useMutatedVariables: true,
     })
 
-    cssRules = [...cssRules, ...rules]
+    // Omission alone would expose the old declaration at equal specificity.
+    // Restore CSS inheritance for removed keys in both explicit and automatic
+    // color-scheme selectors, leaving any contrast or selection rules intact.
+    let resets = ''
+    for (const key of Object.keys(original[themeName] ?? {})) {
+      if (!(key in theme)) {
+        const prefix = process.env.THESTRALUI_CSS_VARIABLE_PREFIX || ''
+        resets += `--${prefix}${simpleHash(key, 40)}:inherit;`
+      }
+    }
+    if (resets) {
+      for (let i = 0; i < rules.length; i++) {
+        const rule = rules[i]
+        if (i !== 0 && !rule.startsWith('@media(prefers-color-scheme:')) continue
+        const start = rule.lastIndexOf('{') + 1
+        rules[i] = rule.slice(0, start) + resets + rule.slice(start)
+      }
+    }
+    cssRules.push(...rules)
 
     if (!batch) {
       updateStyle(`t_theme_style_${themeName}`, rules)
@@ -162,7 +196,9 @@ function insertThemeCSS(themes: Record<string, PartialTheme>, batch: Batch = fal
   }
 
   if (batch) {
-    const id = typeof batch == 'string' ? batch : simpleHash(Object.keys(themes).join(''))
+    // Preserve boundaries between names, including names containing separators.
+    const id =
+      typeof batch === 'string' ? batch : 'batch:' + JSON.stringify(Object.keys(themes))
     updateStyle(`t_theme_style_${id}`, cssRules)
   }
 
@@ -170,11 +206,14 @@ function insertThemeCSS(themes: Record<string, PartialTheme>, batch: Batch = fal
 }
 
 function updateStyle(id: string, rules: string[]) {
-  const existing = document.querySelector(`#${id}`)
+  if (typeof document === 'undefined') return
+  const existing = document.getElementById(id)
   const style = document.createElement('style')
   style.id = id
   if (getStyleNonce()) style.nonce = getStyleNonce()
-  style.appendChild(document.createTextNode(rules.join('\n')))
+  const css = rules.join('\n')
+  const layer = process.env.THESTRALUI_CSS_LAYER
+  style.textContent = layer && css ? `@layer ${layer} {\n${css}\n}` : css
   document.head.appendChild(style)
   if (existing) {
     existing.parentElement?.removeChild(existing)

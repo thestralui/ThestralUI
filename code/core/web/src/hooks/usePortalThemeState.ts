@@ -2,7 +2,7 @@ import { useContext } from 'react'
 
 import { getThemeProviderScope, ThemeStateContext } from './useThemeState'
 import { useThemeName } from './useThemeName'
-import type { ThemeUpdateState } from '../helpers/themeUpdateState'
+import { themeUpdateStateKey, type ThemeUpdateState } from '../helpers/themeUpdateState'
 
 export type PortalThemeState = {
   name: string
@@ -24,7 +24,18 @@ export function usePortalThemeState(): PortalThemeState {
   let cursor = getThemeProviderScope(scope)
   while (cursor) {
     if (cursor.layer) layers.unshift(cursor.layer)
-    cursor = getThemeProviderScope(cursor.current.parentScope ?? '')
+    const parent = getThemeProviderScope(cursor.current.parentScope ?? '')
+    // A named palette can reset inline values inherited from its parent.
+    // Only cross that boundary when the resolved subtheme retained overrides.
+    if (
+      process.env.THESTRALUI_TARGET === 'web' &&
+      parent &&
+      cursor.current.name !== parent.current.name &&
+      !cursor.current.theme?.[themeUpdateStateKey]
+    ) {
+      break
+    }
+    cursor = parent
   }
   return { name, layers }
 }

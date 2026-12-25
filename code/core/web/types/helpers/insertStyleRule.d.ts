@@ -15,6 +15,7 @@ export declare function scanAllSheets(collectThemes?: boolean, tokens?: TokensPa
 export declare function getThemeNameFromSelector(selector: string): string | undefined;
 export declare function stopAccumulatingRules(): () => void;
 export declare function updateRules(identifier: string, rules: string[]): boolean;
+export declare function registerLiveRules(identifier: string, rules: string[]): () => void;
 declare let nonce: string;
 export { nonce as styleNonce };
 export declare function setNonce(_: string): void;

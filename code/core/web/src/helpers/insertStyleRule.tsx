@@ -438,7 +438,7 @@ const getIdentifierFromThestralUISelector = (selector: string) => {
   return selector.slice(7)
 }
 
-let sheet: Pick<CSSStyleSheet, 'cssRules' | 'insertRule'> | null = null
+let sheet: Pick<CSSStyleSheet, 'cssRules' | 'insertRule' | 'deleteRule'> | null = null
 
 let mountedProviders = 0
 export function stopAccumulatingRules() {
@@ -455,6 +455,21 @@ export function updateRules(identifier: string, rules: string[]) {
     store.sorted = undefined
   }
   return true
+}
+
+// Mounted theme edits need to appear in getCSS() while they are live.
+// Their last consumer also owns removal from the extraction store.
+export function registerLiveRules(identifier: string, rules: string[]) {
+  const store = ruleStore(true)
+  const entry: [string, string[]] = [rules.join(' '), rules]
+  store.rules[identifier] = entry
+  store.sorted = undefined
+  return () => {
+    if (store.rules[identifier] === entry) {
+      delete store.rules[identifier]
+      store.sorted = undefined
+    }
+  }
 }
 
 let nonce = ''
@@ -499,15 +514,18 @@ export function insertStyleRules(rulesToInsert: RulesToInsert) {
     }
 
     const rules = styleObject[StyleObjectRules]
-    allSelectors[identifier] = rules.join('\n')
-    totalSelectorsInserted[identifier] = (totalSelectorsInserted[identifier] || 0) + 1
-    updateRules(identifier, rules)
-
+    const start = sheet.cssRules.length
     try {
       for (const rule of rules) {
         sheet.insertRule(rule, sheet.cssRules.length)
       }
+      allSelectors[identifier] = rules.join('\n')
+      totalSelectorsInserted[identifier] = (totalSelectorsInserted[identifier] || 0) + 1
+      updateRules(identifier, rules)
     } catch (err) {
+      // A multi-rule style is one insertion. A later valid attempt must not
+      // see either the partial CSS or a successful insertion count.
+      while (sheet.cssRules.length > start) sheet.deleteRule(start)
       if (!isProd && process.env.NODE_ENV === 'development') {
         const rule = rules[0] || ''
         const selectorEnd = rule.indexOf('{')
