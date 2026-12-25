@@ -49,7 +49,7 @@ export default () => (
 
 ## Native controls
 
-`Tooltip` and `TooltipSimple` use the system interaction by default on mobile. Android shows a tooltip on long press or hover. A long press that opens the tooltip cancels the trigger’s press. A regular tap still activates the trigger. On iPad, `UIToolTipInteraction` shows the tooltip when a pointer hovers. iPhone has no touch tooltip. The trigger keeps its accessibility hint on all mobile devices. Web keeps the positioned React tooltip.
+`Tooltip` and `TooltipSimple` use the system interaction by default on mobile. Android shows a tooltip on long press or hover. A long press that opens the tooltip cancels the trigger’s press. A regular tap still activates the trigger. On iPhone and iPad, a long press does not show a system tooltip. Apple documents [visible UIKit tooltips](https://developer.apple.com/documentation/uikit/uitooltipinteraction) for apps running on macOS or visionOS. The trigger keeps its accessibility hint on all mobile devices. Web keeps the positioned React tooltip.
 
 Set `native` to request a plain text tooltip with system visibility, timing and placement. In this mode custom graphics, size, content styles, placement, timing or visibility options use only the spoken hint and warn in development. Without a text label the trigger remains usable and no popup appears.
 
@@ -67,7 +67,7 @@ Contains every component for the tooltip.
       name: 'native',
       required: false,
       type: 'NativeValue<"mobile" | "ios" | "android">',
-      description: 'Request a plain text system tooltip on selected platforms. Omit to keep the default Android and iPad interactions. Pass false for the spoken hint alone.',
+      description: 'Request a plain text system tooltip on selected platforms. Omit to keep the default system interaction. Pass false for the spoken hint alone.',
     },
     {
       name: 'children',
