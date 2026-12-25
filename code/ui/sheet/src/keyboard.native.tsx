@@ -176,6 +176,8 @@ const KeyboardViewport = forwardRef<
           : y
       const crossesKeyboard =
         keyboard &&
+        width > 0 &&
+        keyboard.width > 0 &&
         keyboard.height > 0 &&
         x < keyboard.screenX + keyboard.width &&
         x + width > keyboard.screenX &&

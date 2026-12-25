@@ -1,2 +1,6 @@
-export const RemoveScroll = (props: any): any => props.children
-export const getAllowedScrollableNode = (): any => {}
+import type { ReactNode } from 'react'
+import type { RemoveScrollProps } from './RemoveScroll'
+
+export type { RemoveScrollProps } from './RemoveScroll'
+
+export const RemoveScroll = (props: RemoveScrollProps): ReactNode => props.children
