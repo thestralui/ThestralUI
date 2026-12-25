@@ -1,3 +1,5 @@
+'use client'
+
 // Facets — the composable Surface chrome + interaction variants, shipped in the
 // copied layer beside the skins (registry item `facets`). Imported by Surface and
 // any skin that wants them; forkable like every copy. Core contributes only the
