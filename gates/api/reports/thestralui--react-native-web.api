@@ -396,7 +396,12 @@ setResponderId = export declare function setResponderId(node: any, id: any, prev
 usePressEvents = export declare function usePressEvents(_: any, config?: any): any;
 useResponderEvents = export declare function useResponderEvents(hostRef: any, configIn?: ResponderSystem.ResponderConfig): void;
 [. types] types/index.d.ts
-ActivityIndicator = ActivityIndicator: () => null
+ActivityIndicator = ActivityIndicator: BrowserControl<BrowserViewProps & {
+    animating?: boolean;
+    color?: string;
+    hidesWhenStopped?: boolean;
+    size?: 'small' | 'large' | number;
+}>
 Animated = Animated: {
     View: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").ViewProps, import("@thestralui/web").ThestralUIElement, import("@thestralui/web").StackNonStyleProps, import("@thestralui/web").StackStyleBase, {}, {}>;
     Text: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TextProps, import("@thestralui/web").ThestralUITextElement, import("@thestralui/web").TextNonStyleProps, import("@thestralui/web").TextStylePropsBase, {}, {}>;
@@ -415,7 +420,7 @@ DisplayMetrics = export type DisplayMetrics = {
     scale: number;
     width: number;
 };
-Image = Image: () => null
+Image = Image: BrowserControl<BrowserImageProps>
 Keyboard = Keyboard: {}
 Linking = Linking: {}
 PanResponder = PanResponder: () => null
@@ -424,7 +429,7 @@ Platform = Platform: {
     select(obj: any): any;
 }
 PressResponderConfig = export type PressResponderConfig = any;
-Pressable = Pressable: () => null
+Pressable = Pressable: BrowserControl<BrowserPressableProps>
 ResponderConfig = export type ResponderConfig = {
     onResponderEnd?: ((e: ResponderEvent) => void) | null;
     onResponderGrant?: ((e: ResponderEvent) => void | boolean) | null;
@@ -467,14 +472,14 @@ ResponderEvent = export type ResponderEvent = {
     timeStamp: number;
     touchHistory: TouchHistory;
 };
-ScrollView = ScrollView: () => null
+ScrollView = ScrollView: BrowserControl<BrowserScrollProps, ScrollHost>
 StyleSheet = StyleSheet: {
     create(obj: any): any;
 }
-Switch = Switch: () => null
+Switch = Switch: BrowserControl<BrowserSwitchProps>
 Text = export type Text = ThestralUITextElement;
 Text: import("../index.js").ThestralUIComponent<TextProps, ThestralUITextElement, TextNonStyleProps, TextStylePropsBase, {}>
-TextInput = TextInput: () => null
+TextInput = TextInput: BrowserControl<BrowserInputProps, InputHost>
 TouchHistory = export type TouchHistory = {
     indexOfSingleActiveTouch: number;
     mostRecentTimeStamp: number;
