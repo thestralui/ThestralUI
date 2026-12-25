@@ -26,7 +26,7 @@ export function nativeGlassLayout(style: ViewStyle, button = false): ViewStyle {
   const frame = { ...style }
   for (const property of Object.keys(frame) as (keyof ViewStyle)[]) {
     if (
-      /^(background|experimental_background|outline|shadow|boxShadow|elevation|filter|backdropFilter)/.test(
+      /^(background|experimental_background|shadow|boxShadow|elevation|filter|backdropFilter)/.test(
         property
       ) ||
       (button &&

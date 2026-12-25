@@ -343,7 +343,7 @@ function FallbackButtonContent({
         events.alignSelf = 'stretch'
       }
       return (
-        <View {...layout} opacity={interaction.opacity} {...events} {...feedback}>
+        <View {...layout} {...interaction} {...events} {...feedback}>
           <MaterialIconFrame
             pressedInk={iconFeedback && pressed ? (systemImageColor ?? color) : undefined}
             {...paint}

@@ -71,6 +71,30 @@ if (!android)
     expect(group.props.onResponderRelease ?? group.props.onClick).toBeTypeOf('function')
   })
 
+if (android)
+  test('the compact drawn material action exposes keyboard focus outlines', async () => {
+    const { host } = await button(
+      {
+        shape: 'circle',
+        compactHeight: 24,
+        children: createElement('icon'),
+        onPress: vi.fn(),
+      },
+      true
+    )
+    expect(host.props.onFocus).toBeTypeOf('function')
+  })
+
+test('explicit focus outlines survive native material filtering', async () => {
+  const { style } = await button({
+    title: 'Open',
+    outlineWidth: 3,
+    outlineStyle: 'solid',
+    outlineColor: '#112233',
+  })
+  expect(style.outlineWidth).toBe(3)
+})
+
 test('drawn string button children are placed in a text host', async () => {
   const { find } = await button({ children: 'Continue', filled: true }, true)
   expect(find('Text').some((n) => n.children.includes('Continue'))).toBe(true)
