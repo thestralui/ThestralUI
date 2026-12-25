@@ -1,7 +1,7 @@
 import { createRefComponent, type RefComponent } from '@thestralui/compose-refs'
 import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import React from 'react'
-import { getConfig } from '../config'
+import { useThemeConfig } from '../contexts/ThemeConfigContext'
 import {
   insertStyleRules,
   shouldInsertStyleRules,
@@ -59,7 +59,7 @@ export const ThemeUpdate: RefComponent<unknown, ThemeUpdateProps> = createRefCom
   function ThemeUpdate(props: ThemeUpdateProps, ref) {
     'use no memo'
 
-    const config = getConfig()
+    const config = useThemeConfig()
     const values = getInlineValuesFromProps(props, config)
     const css =
       process.env.THESTRALUI_RUNTIME === 'island' ||

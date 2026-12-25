@@ -20,7 +20,9 @@ const config = createThestralUI({
 function apply(
   props: Record<string, unknown>,
   name = 'light',
-  parent = config.themes[name]
+  parent: Parameters<typeof getMergedInlineTheme>[0] = (
+    config.themes as Record<string, typeof config.themes.light>
+  )[name]
 ) {
   return getMergedInlineTheme(
     parent,

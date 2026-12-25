@@ -1,6 +1,7 @@
 import { supportsDynamicColorIOS } from '@thestralui/constants'
 import type { MutableRefObject } from 'react'
-import { getConfig, getSetting } from '../config'
+import { getConfig } from '../config'
+import { isThemeDeoptimized } from './useThemeState'
 import { getVariable } from '../createVariable'
 import { getDynamicVal } from '../helpers/getDynamicVal'
 import {
@@ -81,6 +82,7 @@ export function getThemeProxied(
     return emptyObject
   }
 
+  const curDeopt = _props.deopt || isThemeDeoptimized(_state)
   const cached = readers.get(_keys)
   if (
     cached &&
@@ -88,7 +90,7 @@ export function getThemeProxied(
     cached.name === _state.name &&
     cached.rootScheme === _state.rootScheme &&
     cached.inverses === _state.inverses &&
-    cached.deopt === _props.deopt &&
+    cached.deopt === curDeopt &&
     cached.untracked === optimizeForFirstRender
   ) {
     return cached.proxy
@@ -96,7 +98,6 @@ export function getThemeProxied(
   const curKeys = _keys
   const curSchemeKeys = _schemeKeys
   const curDebug = _props.debug
-  const curDeopt = _props.deopt
   const curName = _state.name
   const curScheme = _state.scheme
   const curRootScheme = _state.rootScheme
@@ -128,11 +129,17 @@ export function getThemeProxied(
     }
   }
 
-  const config = getConfig()
+  const config =
+    (_state as ThemeState & { config?: ReturnType<typeof getConfig> }).config ??
+    getConfig()
 
   const proxied = Object.fromEntries(
     Object.entries(_state.theme).flatMap(([key, value]) => {
       const get = (platform?: 'web') => {
+        if (process.env.THESTRALUI_TARGET === 'native' && typeof value.val !== 'string') {
+          if (!optimizeForFirstRender) track(key)
+          return value.val
+        }
         const outVal = getVariable(value)
         const name = curName
         const scheme = curScheme
@@ -146,7 +153,7 @@ export function getThemeProxied(
           // wrong: a sub-theme keeping its parent's forced scheme (dark_blue under a forced dark,
           // light root) has isInverse=false yet must NOT optimize, or iOS would pick the OS-scheme
           // value (light) instead of the forced dark value.
-          const fastSchemeChange = getSetting('fastSchemeChange')
+          const fastSchemeChange = config.settings.fastSchemeChange
           const rootMatchesSystem = doesRootSchemeMatchSystem(curRootScheme)
           const shouldOptimize =
             scheme &&
@@ -192,7 +199,14 @@ export function getThemeProxied(
 
           if (shouldOptimize && !inlineOverridden) {
             const oppositeScheme = scheme === 'dark' ? 'light' : 'dark'
-            const oppositeName = name.replace(scheme, oppositeScheme)
+            const oppositeName = name.replace(/^(light|dark)(?=_|$)/, oppositeScheme)
+            if (
+              name === oppositeName ||
+              typeof config.themes[oppositeName]?.[key]?.val !== 'string'
+            ) {
+              if (!optimizeForFirstRender) track(key)
+              return outVal
+            }
             const color = getVariable(config.themes[name]?.[key])
             const oppositeColor = getVariable(config.themes[oppositeName]?.[key])
 

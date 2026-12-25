@@ -1,7 +1,8 @@
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { ClientOnly } from '@thestralui/use-did-finish-ssr'
 import React, { useEffect } from 'react'
-import { getConfig, getSetting } from '../config'
+import { getSetting } from '../config'
+import { ThemeConfigContext, useThemeConfig } from '../contexts/ThemeConfigContext'
 import { ComponentContext } from '../contexts/ComponentContext'
 import { stopAccumulatingRules, styleNonce } from '../helpers/insertStyleRule'
 import { useAccessibleLayout } from '../hooks/useAccessibleLayout'
@@ -23,11 +24,14 @@ export function ThestralUIProvider({
   insets,
   isSubtreeRoot,
 }: ThestralUIProviderProps) {
-  // fall back to first theme when defaultTheme is null/undefined
-  // (e.g. useColorScheme() returns null on first render in RN 0.83+)
+  const inherited = useThemeConfig()
+  const resolved = config ?? inherited
   const defaultTheme = React.useMemo(
-    () => defaultThemeProp || Object.keys(config?.themes ?? {})[0] || 'light',
-    [config, defaultThemeProp]
+    () =>
+      defaultThemeProp && defaultThemeProp in resolved.themes
+        ? defaultThemeProp
+        : Object.keys(resolved.themes)[0] || 'light',
+    [resolved.themes, defaultThemeProp]
   )
   useIsomorphicLayoutEffect(() => {
     updateMediaListeners()
@@ -43,7 +47,6 @@ export function ThestralUIProvider({
 
   const largeText = useAccessibleLayout()
   const parent = React.useContext(ComponentContext)
-  const resolved = config ?? getConfig()
   const drivers = resolved.animationDrivers
   const configuredAnimationDriver = resolved.animations as AnimationDriver | undefined
   const defaultAnimationDriver =
@@ -65,15 +68,17 @@ export function ThestralUIProvider({
       insets={memoizedInsets ?? parent.insets}
       largeText={largeText}
     >
-      <ThemeProvider
-        defaultTheme={defaultTheme}
-        className={className}
-        isSubtreeRoot={isSubtreeRoot}
-      >
-        <ThestralUIRoot theme={defaultTheme} isRootRoot>
-          {children}
-        </ThestralUIRoot>
-      </ThemeProvider>
+      <ThemeConfigContext.Provider value={resolved}>
+        <ThemeProvider
+          defaultTheme={defaultTheme}
+          className={className}
+          isSubtreeRoot={isSubtreeRoot}
+        >
+          <ThestralUIRoot theme={defaultTheme} isRootRoot>
+            {children}
+          </ThestralUIRoot>
+        </ThemeProvider>
+      </ThemeConfigContext.Provider>
     </ComponentContext.Provider>
   )
 

@@ -3228,7 +3228,7 @@ export type ThestralUIProviderProps = Omit<
   'children' | 'defaultTheme'
 > & {
   defaultTheme?: ThemeProviderProps['defaultTheme']
-  config: ThestralUIInternalConfig
+  config?: ThestralUIInternalConfig
   disableInjectCSS?: boolean
   children?: ReactNode
   insets?: { top: number; right: number; bottom: number; left: number }

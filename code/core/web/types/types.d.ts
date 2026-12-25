@@ -1875,7 +1875,7 @@ export type StaticComponentObject<Props, Ref, NonStyledProps, BaseStyles extends
 export type ThestralUIComponentExpectingVariants<Props = {}, Variants extends object = {}> = ThestralUIComponent<Props, any, any, any, Variants>;
 export type ThestralUIProviderProps = Omit<ThemeProviderProps, 'children' | 'defaultTheme'> & {
     defaultTheme?: ThemeProviderProps['defaultTheme'];
-    config: ThestralUIInternalConfig;
+    config?: ThestralUIInternalConfig;
     disableInjectCSS?: boolean;
     children?: ReactNode;
     insets?: {
