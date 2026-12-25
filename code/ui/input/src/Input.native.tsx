@@ -615,7 +615,7 @@ export const Input = createStyledHOC(
         ) : null
       }
       return (
-        <SystemEditor
+        <DecoratedEditor
           key={draft.key}
           {...finalProps}
           label={label}
@@ -715,3 +715,6 @@ function SystemEditor({
     />
   )
 }
+
+// Resolve layout on the decoration without forwarding style shorthands to Expo.
+const DecoratedEditor = styled(SystemEditor, { displayName: 'DecoratedInput' })

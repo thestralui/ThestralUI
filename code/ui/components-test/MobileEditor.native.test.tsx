@@ -1,6 +1,7 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { Input, TextArea } from '@thestralui/input'
+import { Input as SkinnedInput } from 'thestralui'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 import { createRef, createElement } from 'react'
@@ -153,6 +154,18 @@ if (android)
       accessibilityLiveRegion: 'polite',
     })
   })
+
+test('skinned input can shrink into a narrow row', async () => {
+  const root = await mount(<SkinnedInput width={28} />)
+  const style = flat(root.findByType('TextInput' as never).props)
+  expect(style.minWidth ?? 0).toBeLessThanOrEqual(28)
+  expect((style.paddingLeft ?? 0) + (style.paddingRight ?? 0)).toBeLessThan(28)
+})
+
+test('a native field shares row space and respects width', async () => {
+  const input = await editor({ width: 140, flexShrink: 1 })
+  expect(flat(input)).toMatchObject({ width: 140, flexShrink: 1 })
+})
 
 test('native field writes and aligns in the requested direction', async () => {
   const input = await editor({ direction: 'rtl', textAlign: 'right' })
