@@ -10,7 +10,7 @@ import {
   useState,
   type ReactElement,
 } from 'react'
-import { useColorScheme } from 'react-native'
+import { processColor, useColorScheme } from 'react-native'
 import { useThemeScheme } from './hooks/useThemeName'
 import type { InputProps, InputValue } from './controlInput'
 import { getVariableValue } from './createVariable'
@@ -69,6 +69,7 @@ function createInputEvents() {
 /** Shared by the composable UI primitives, which must not import their skins. */
 export function ControlInput({
   component,
+  accentColor,
   ref,
   onLayout,
   style,
@@ -170,6 +171,7 @@ export function ControlInput({
     }
   }, [token, field, value, queued, onChange, onPress])
   const radio = component === 'RadioGroup'
+  const accent = radio && accentColor != null ? processColor(accentColor) : undefined
   const checkbox = component === 'Checkbox'
   const picker = component === 'Select'
   const slider = component === 'Slider' || component === 'SliderRange'
@@ -188,6 +190,9 @@ export function ControlInput({
   }[component]
   const configuration = {
     ...props,
+    ...(accent != null && {
+      accentColor: android && typeof accent === 'number' ? accent | 0 : accent,
+    }),
     scheme,
     ...(android && { dark: scheme === 'dark' }),
     kind,

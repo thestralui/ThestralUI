@@ -23,6 +23,7 @@ export type InputProps = {
   accessibilityValue?: string
   label?: string
   labelledBy?: string
+  accentColor?: string
   radioGroupID?: string
   radioCount?: number
   radioIndex?: number

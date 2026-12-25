@@ -11,30 +11,16 @@ import type {
 } from '@thestralui/radio-headless'
 import { useDirection } from '@thestralui/use-direction'
 import { Children, type ComponentProps } from 'react'
-import { processColor } from 'react-native'
 import type { RadioGroupItemProps, RadioGroupProps } from './RadioGroup'
 
-function ChoiceInput({
-  accentColor,
-  ...props
-}: ComponentProps<typeof ControlInput> & { accentColor?: string }) {
+function ChoiceInput({ accentColor, ...props }: ComponentProps<typeof ControlInput>) {
   const direction = useDirection(props.direction, null)
   const theme = useTheme()
   const accent =
     accentColor == null
       ? undefined
-      : processColor(theme[accentColor]?.val ?? getVariableValue(accentColor, 'color'))
-  const tint =
-    typeof accent === 'number' && getNativeCapabilities().platform === 'android'
-      ? accent | 0
-      : accent
-  return (
-    <ControlInput
-      {...props}
-      {...(tint != null && { accentColor: tint })}
-      direction={direction}
-    />
-  )
+      : (theme[accentColor]?.val ?? getVariableValue(accentColor, 'color'))
+  return <ControlInput {...props} accentColor={accent} direction={direction} />
 }
 
 // Contiguous choices share a single-selection list and its trailing checkmark.

@@ -2,15 +2,19 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { RadioGroup } from '@thestralui/radio-group'
 import { render } from '@testing-library/react-native'
-import { expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 vi.hoisted(() => {
   require('react-native').Platform.OS = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
 })
-vi.mock('react-native', async (load) => ({
-  ...(await load<typeof import('react-native')>()),
-  processColor: (value: string) => (value === '#df2222' ? 0xffdf2222 : undefined),
-}))
+beforeEach(() => {
+  vi.spyOn(require('react-native'), 'processColor').mockImplementation((value: unknown) =>
+    value === '#df2222' ? 0xffdf2222 : undefined
+  )
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 const android = process.env.TEST_NATIVE_PLATFORM === 'android'
