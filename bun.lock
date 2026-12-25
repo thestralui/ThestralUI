@@ -2451,8 +2451,12 @@
         "react": "19.3.0",
       },
       "peerDependencies": {
+        "@expo/ui": "*",
         "react": ">=19",
       },
+      "optionalPeers": [
+        "@expo/ui",
+      ],
     },
     "code/ui/breadcrumbs": {
       "name": "@thestralui/breadcrumbs",

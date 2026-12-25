@@ -496,12 +496,24 @@ function Sample({ name }: { name: ReviewName }) {
           ))}
         </XStack>
       )
-    case 'ReviewBadge':
-      return ios ? (
-        <ListItem title="Saved" iconAfter={<Badge count={3} />} />
-      ) : (
-        <Badge count={3} alignSelf="center" />
+    case 'ReviewBadge': {
+      if (!ios) return <Badge count={3} alignSelf="center" />
+      require('@thestralui/badge/setup-swift-ui')
+      const {
+        Host,
+        List,
+        Text: SwiftText,
+      } = require('@expo/ui/swift-ui') as typeof import('@expo/ui/swift-ui')
+      return (
+        <Host style={{ flex: 1 }}>
+          <List>
+            <Badge asChild count={3}>
+              <SwiftText>Saved</SwiftText>
+            </Badge>
+          </List>
+        </Host>
       )
+    }
     case 'ReviewBreadcrumbs':
       return (
         <Breadcrumbs

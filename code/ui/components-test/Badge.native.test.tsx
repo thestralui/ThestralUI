@@ -8,9 +8,10 @@ import {
   ThestralUIProvider,
 } from '@thestralui/core'
 import { ListItem } from 'thestralui'
-import type { ReactNode } from 'react'
+import Module from 'node:module'
+import { createElement, type ReactNode } from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 
 const config = createThestralUI({
   ...defaultConfig,
@@ -49,6 +50,71 @@ function label(id: string) {
 function style(node: TestRenderer.ReactTestInstance) {
   return Object.assign({}, ...[node.props.style].flat(Infinity))
 }
+
+test('SwiftUI lists receive the badge on the original row and retain its modifiers', async () => {
+  type RowProps = { children?: ReactNode; testID?: string; modifiers?: object[] }
+  const SwiftText = (props: RowProps) => createElement('SwiftText', props)
+  const SwiftLabel = (props: RowProps) => createElement('SwiftLabel', props)
+  const badge = (value: string) => ({ $type: 'badge', value })
+  const accessibilityValue = (value: string) => ({ $type: 'accessibilityValue', value })
+  const swiftUI = vi.fn(() => ({ Text: SwiftText, Label: SwiftLabel }))
+  const swiftUIModifiers = vi.fn(() => ({ badge, accessibilityValue }))
+  const original = Module.prototype.require
+  const hook = vi.spyOn(Module.prototype, 'require').mockImplementation(function (
+    this: Module,
+    id: string
+  ) {
+    if (id === '@expo/ui/swift-ui') return swiftUI()
+    if (id === '@expo/ui/swift-ui/modifiers') return swiftUIModifiers()
+    return original.call(this, id)
+  })
+
+  const modifiers = [{ $type: 'accessibilityLabel', label: 'Saved items' }]
+  function rows(count: number) {
+    return (
+      <>
+        <Badge asChild count={count} overflowLabel="Many">
+          <SwiftText testID="saved" modifiers={modifiers}>
+            Saved
+          </SwiftText>
+        </Badge>
+        <Badge asChild count={0} aria-label="No drafts" testID="drafts">
+          <SwiftLabel>Drafts</SwiftLabel>
+        </Badge>
+      </>
+    )
+  }
+  try {
+    await import('@thestralui/badge/setup-swift-ui')
+    expect(swiftUI).not.toHaveBeenCalled()
+    expect(swiftUIModifiers).not.toHaveBeenCalled()
+    await renderBadges(rows(3))
+    expect(swiftUI).toHaveBeenCalledTimes(1)
+    expect(swiftUIModifiers).toHaveBeenCalledTimes(1)
+  } finally {
+    hook.mockRestore()
+  }
+  expect(host('saved').type).toBe('SwiftText')
+  expect(host('saved').children).toEqual(['Saved'])
+  expect(host('saved').props.modifiers).toEqual([...modifiers, badge('3')])
+  expect(host('drafts').props.modifiers).toEqual([
+    badge('0'),
+    accessibilityValue('No drafts'),
+  ])
+  await act(async () => {
+    tree.update(
+      <ThestralUIProvider config={config} defaultTheme="light">
+        {rows(120)}
+      </ThestralUIProvider>
+    )
+  })
+  expect(host('saved').props.modifiers).toEqual([
+    ...modifiers,
+    badge('Many'),
+    accessibilityValue('120'),
+  ])
+  expect(modifiers).toHaveLength(1)
+})
 
 test('exposes the full native count and distinguishes named and decorative dots', async () => {
   await renderBadges(

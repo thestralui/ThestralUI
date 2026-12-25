@@ -10,6 +10,7 @@ import {
 } from '@thestralui/core'
 import { useCountStyle } from './countStyle'
 import english from './messages/en'
+import { swiftUIBadge } from './swiftUIBadge'
 
 const BadgeFrame = styled(View, {
   displayName: 'Badge',
@@ -111,6 +112,23 @@ export const Badge = createStyledHOC(
     const decorative = dot && !label && !labelledBy?.length
     const live = !decorative && (dot || count != null)
     const content = count == null ? children : count > 99 ? overflowLabel : count
+
+    if (
+      props.asChild === true &&
+      numbered &&
+      defaultAppearance &&
+      size === 'medium' &&
+      !isWeb &&
+      getNativeCapabilities().platform === 'ios'
+    ) {
+      const row = swiftUIBadge(
+        children,
+        String(content),
+        label ?? String(count),
+        props.testID
+      )
+      if (row) return row
+    }
 
     return (
       <BadgeFrame

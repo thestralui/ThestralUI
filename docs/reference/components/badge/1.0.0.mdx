@@ -52,6 +52,34 @@ export function UnreadMessages() {
 }
 ```
 
+## Show a count in a SwiftUI list
+
+On iOS with `@expo/ui` linked, import the optional setup in your iOS entry
+and wrap a SwiftUI `Text` or `Label` row in `Badge asChild`. The list positions
+the count at the trailing edge. The row keeps its own modifiers and name.
+VoiceOver receives the full count or the accessible label you supply.
+
+```tsx
+import '@thestralui/badge/setup-swift-ui'
+import { Host, List, Text } from '@expo/ui/swift-ui'
+import { Badge } from '@thestralui/badge'
+
+export function ReadingList({ saved }: { saved: number }) {
+  return (
+    <Host style={{ flex: 1 }}>
+      <List>
+        <Badge asChild count={saved}>
+          <Text>Saved</Text>
+        </Badge>
+      </List>
+    </Host>
+  )
+}
+```
+
+Use the default size and appearance for a SwiftUI count. Standalone badges,
+dots and overlays work without Expo UI.
+
 ## Place a dot on an Avatar
 
 Give the wrapper relative positioning and place Badge next to the Avatar inside
@@ -82,7 +110,8 @@ export function PresenceAvatar() {
 | --- | --- | --- |
 | `variant` | `solid`, `soft`, `outline` | Defaults to `solid`. Choose a filled, muted or outlined surface. |
 | `size` | `small`, `medium`, `large` | Defaults to `medium`. Sizes the label and its frame, or the diameter of a dot. |
-| `children` | Text | Supplies the visible label. |
+| `children` | Text or a SwiftUI row | Supplies the visible label or the row that owns the count. |
+| `asChild` | Boolean | With SwiftUI setup on iOS, applies the count to a single SwiftUI `Text` or `Label` row. |
 | `count` | Number | Replaces the label with a count. Values over 99 display the overflow label. |
 | `overflowLabel` | String | Complete visible text for counts above 99. Defaults to `99+`. Assistive technology still receives the exact count. |
 | `dot` | Boolean | Draws a dot in place of the count or label. |
