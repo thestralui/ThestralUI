@@ -11,10 +11,10 @@ export type Direction = 'ltr' | 'rtl'
 
 // the skinned Tabs and any headless consumer must derive the same ids, or
 // aria-controls / aria-labelledby stop pointing at each other
-// Android treats commas in aria-labelledby as separators. Escape the escape
-// character too, so an authored "%2C" cannot alias an actual comma.
+// Native label references split on commas and whitespace. Encode percent
+// signs too, so an authored "%2C" cannot alias an actual comma.
 function tabIdPart(value: string) {
-  return web ? value : value.replace(/%/g, '%25').replace(/,/g, '%2C')
+  return web ? value : value.replace(/[%,\s]/g, encodeURIComponent)
 }
 
 export function makeTriggerId(baseId: string, value: string) {
