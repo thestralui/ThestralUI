@@ -76,7 +76,7 @@ private final class FixtureArtworkView: ExpoView {
   }
 
   func update() {
-    let row = kind == "book"
+    let row = kind == "book" || kind == "bookTitle"
     let station = kind == "station"
     label.backgroundColor = station ? book.backgroundColor : .clear
     label.isOpaque = false
@@ -85,11 +85,11 @@ private final class FixtureArtworkView: ExpoView {
     label.isUserInteractionEnabled = station
     if !station { NSLayoutConstraint.deactivate(fill) }
     card.isHidden = kind != "clock"
-    book.isHidden = !row
+    book.isHidden = kind != "book"
     rule.isHidden = !row
     switch kind {
-    case "clock": label.font = .boldSystemFont(ofSize: 76)
-    case "book": label.font = .systemFont(ofSize: 17)
+    case "clock", "clockText": label.font = .boldSystemFont(ofSize: 76)
+    case "book", "bookTitle": label.font = .systemFont(ofSize: 17)
     case "option", "station", "swipe": label.font = .systemFont(ofSize: 14)
     default: label.font = .systemFont(ofSize: 14, weight: .semibold)
     }
@@ -118,7 +118,7 @@ private final class FixtureArtworkView: ExpoView {
     CATransaction.commit()
     if kind == "swipe" {
       label.frame = bounds.insetBy(dx: 16, dy: 0)
-    } else if kind == "book" {
+    } else if kind == "book" || kind == "bookTitle" {
       label.sizeToFit()
       label.center = CGPoint(x: 50 + label.bounds.width / 2, y: 37)
       rule.frame = CGRect(x: 0, y: 74, width: bounds.width, height: 1)

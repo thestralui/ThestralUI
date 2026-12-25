@@ -43,7 +43,7 @@ import { LinearGradient } from 'thestralui/linear-gradient'
 import { AspectRatioFixture } from '../../src/families/AspectRatioFixture'
 import { SkeletonFixture } from '../../src/families/SkeletonFixture'
 import { AndroidCenter } from './AndroidCenter'
-import { FixtureArtwork } from './FixtureArtwork'
+import { FixtureArtwork, useClockBackdrop } from './FixtureArtwork'
 import { InputCases } from './InputCases'
 import { NavigationCases } from './NavigationCases'
 
@@ -120,6 +120,11 @@ function Details({ name }: { name: ReviewName }) {
   const { height } = useWindowDimensions()
   const { top, bottom } = useSafeAreaInsets()
   const dark = useThemeName().startsWith('dark')
+  // UIKit centers its odd-pixel label on the pane's center line. Yoga
+  // rounds the origin to a whole pixel before positioning the text.
+  const centeredTitle = ios
+    ? { transform: [{ translateY: StyleSheet.hairlineWidth / 2 }] }
+    : undefined
   const trigger = (
     <Button native variant="filled" width="100%" height={ios ? 34 : 48}>
       Save
@@ -127,7 +132,9 @@ function Details({ name }: { name: ReviewName }) {
   )
   const body = (
     <View style={{ height: 160, justifyContent: 'center', alignItems: 'center' }}>
-      <Text style={{ fontSize: 17, color: dark ? '#fff' : '#000' }}>Details</Text>
+      <Text style={[{ fontSize: 17, color: dark ? '#fff' : '#000' }, centeredTitle]}>
+        Details
+      </Text>
     </View>
   )
   if (name === 'ReviewDialog') {
@@ -137,7 +144,7 @@ function Details({ name }: { name: ReviewName }) {
         <Dialog.Portal>
           <Dialog.Content height="50%" aria-label="Details">
             <View style={{ height: 160, alignItems: 'center', justifyContent: 'center' }}>
-              <Dialog.Title>Details</Dialog.Title>
+              <Dialog.Title style={centeredTitle}>Details</Dialog.Title>
             </View>
           </Dialog.Content>
         </Dialog.Portal>
@@ -177,6 +184,40 @@ function Details({ name }: { name: ReviewName }) {
         </AlertDialog.Content>
       </AlertDialog.Portal>
     </AlertDialog>
+  )
+}
+
+function ClockGradient() {
+  const { ready, onLayout } = useClockBackdrop()
+  return (
+    <LinearGradient
+      width="100%"
+      height={354}
+      rounded={24}
+      borderCurve={ios ? 'continuous' : undefined}
+      items="center"
+      justify="center"
+      colors={['#155dfc', '#53eafd', '#ff8904', '#fb2c36']}
+      start={[0, 0]}
+      end={[1, 1]}
+      onLayout={onLayout}
+    >
+      {FixtureArtwork ? (
+        <FixtureArtwork kind="clockText" text="09:41" style={StyleSheet.absoluteFill} />
+      ) : (
+        <Text style={{ color: 'white', fontWeight: '700', fontSize: 76 }}>09:41</Text>
+      )}
+      {FixtureArtwork && ready && (
+        <Glass position="absolute" rounded={16} width={242} height={60}>
+          <FixtureArtwork
+            kind="caption"
+            text="Regular glass"
+            ink={DynamicColorIOS({ light: '#1447e6', dark: '#bedbff' })}
+            style={StyleSheet.absoluteFill}
+          />
+        </Glass>
+      )}
+    </LinearGradient>
   )
 }
 
@@ -280,30 +321,7 @@ function Sample({ name }: { name: ReviewName }) {
         </View>
       )
     case 'ReviewLinearGradient':
-      return (
-        <LinearGradient
-          width="100%"
-          height={354}
-          rounded={24}
-          items="center"
-          justify="center"
-          colors={['#155dfc', '#53eafd', '#ff8904', '#fb2c36']}
-          start={[0, 0]}
-          end={[1, 1]}
-        >
-          <Text style={{ color: 'white', fontWeight: '700', fontSize: 76 }}>09:41</Text>
-          {FixtureArtwork && (
-            <Glass position="absolute" rounded={16} width={242} height={60}>
-              <FixtureArtwork
-                kind="caption"
-                text="Regular glass"
-                ink={DynamicColorIOS({ light: '#1447e6', dark: '#bedbff' })}
-                style={{ flex: 1 }}
-              />
-            </Glass>
-          )}
-        </LinearGradient>
-      )
+      return <ClockGradient />
     case 'ReviewFieldLabel':
       return (
         <Field name="trip" width="100%">

@@ -1,4 +1,5 @@
 import { isSystemGlassPlatform } from '@thestralui/glass'
+import { SelectableText } from '@thestralui/glass/action'
 import { useNativeNavigationTheme } from '@thestralui/native-nav-theme'
 import {
   NavigationBar,
@@ -159,9 +160,17 @@ function Library({ name }: Props) {
             width={dp(32)}
             height={dp(42)}
             rounded={dp(5)}
+            borderCurve={Platform.OS === 'ios' ? 'continuous' : undefined}
             style={{ backgroundColor: colors.books[index % colors.books.length] }}
           />
-          {MaterialLabel ? (
+          {FixtureArtwork ? (
+            <FixtureArtwork
+              kind="bookTitle"
+              text={title}
+              ink={colors.text}
+              style={StyleSheet.absoluteFill}
+            />
+          ) : MaterialLabel ? (
             <MaterialLabel
               text={title}
               selectable={false}
@@ -457,26 +466,23 @@ function ReadingListLabel({
   const review = useContext(ReviewContext)
   if (review === 'ReviewLabel' || review === 'ReviewText') {
     const Line = review === 'ReviewLabel' ? Label : LibraryText
+    // Android's React Native text spans round sp up to whole pixels. Keep the
+    // Material text view's fractional size and theme tracking for this sheet.
+    const materialLine = MaterialLabel ? (
+      <SelectableText userSelect="none">{title}</SelectableText>
+    ) : undefined
     return (
       <Line
+        render={materialLine}
         minHeight={0}
+        width="100%"
         fontSize={size}
-        lineHeight={Platform.OS === 'ios' && heading ? '28.6667px' : undefined}
+        lineHeight={Platform.OS === 'ios' ? (heading ? '28.6667px' : '20px') : undefined}
         style={{
           color,
-          // Android rounds the React Native font size to physical pixels.
-          // Keep Roboto body tracking close to the fractional TextView size.
-          ...(Platform.OS === 'android'
-            ? {
-                fontFamily: heading ? 'sans-serif-medium' : 'sans-serif',
-                letterSpacing: heading ? 0 : -0.2,
-                includeFontPadding: true,
-                textAlignVertical: 'center',
-                height: dp(heading ? 32.4 : 23.2),
-                paddingTop: review === 'ReviewLabel' ? dp(heading ? 2.4 : 1.5) : 0,
-              }
-            : { fontFamily: 'System' }),
-          fontWeight: heading && Platform.OS === 'ios' ? '600' : '400',
+          ...(MaterialLabel
+            ? { fontFamily: heading ? 'sans-serif-medium' : 'sans-serif' }
+            : { fontFamily: 'System', fontWeight: heading ? '600' : '400' }),
         }}
       >
         {title}
