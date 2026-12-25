@@ -48,7 +48,7 @@ export type GroupProps = GetProps<typeof GroupFrame> & GroupExtraProps
 
 function isGroupScopeProvider(type: React.ReactElement['type']) {
   return (
-    typeof type !== 'string' &&
+    (typeof type === 'function' || (typeof type === 'object' && type !== null)) &&
     'isGroupScopeProvider' in type &&
     type.isGroupScopeProvider === true
   )

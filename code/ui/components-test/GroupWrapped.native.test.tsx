@@ -1,5 +1,6 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { Suspense } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { test, expect } from 'vitest'
 import { XGroup, YGroup } from '@thestralui/group'
@@ -64,6 +65,32 @@ test('ListItem.Apply gives each nested Group.Item a distinct joined edge', async
     expect(item('first').props.borderTopWidth).toBeUndefined()
     expect(item('last').props.borderTopWidth).toBe(0)
     expect(item('last').props.borderBottomLeftRadius).toBeUndefined()
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})
+
+test('a group accepts a Suspense boundary alongside joined items', async () => {
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <YGroup>
+            <Suspense fallback={null}>
+              <View testID="caption" />
+            </Suspense>
+            <YGroup.Item>
+              <View testID="single" />
+            </YGroup.Item>
+          </YGroup>
+        </ThestralUIProvider>
+      )
+    })
+    expect(tree.root.findByProps({ testID: 'caption' })).toBeDefined()
+    expect(
+      tree.root.findByProps({ testID: 'single' }).props.borderTopWidth
+    ).toBeUndefined()
   } finally {
     await act(async () => tree?.unmount())
   }
