@@ -50,9 +50,12 @@ export function ControlBoundsCase() {
           <Slider.Thumb index={0} aria-label="Volume" />
         </Slider>
       </YStack>
-      <ToggleGroup type="single" defaultValue="one">
+      <ToggleGroup type="single" defaultValue="one" width={200}>
         <ToggleGroup.Item value="one" size={false}>
-          <Text>Benachrichtigungseinstellungen aktualisieren</Text>
+          <Text>
+            Änderungen der Benachrichtigungseinstellungen für alle Teammitglieder
+            speichern
+          </Text>
         </ToggleGroup.Item>
         <ToggleGroup.Item value="two">
           <Text>Details</Text>

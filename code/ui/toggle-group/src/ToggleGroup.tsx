@@ -14,6 +14,7 @@ import type {
 import {
   createStyledHOC,
   createStyledContext,
+  isThestralUIElement,
   shouldRenderNativePlatform,
   styled,
   View,
@@ -50,13 +51,24 @@ const ToggleGroupItem = createStyledHOC(
   ToggleFrame,
   (propsIn: ScopedProps<ToggleGroupItemExtraProps>, forwardedRef) => {
     const props: ScopedProps<ToggleGroupItemProps> = propsIn
-    const { __scopeToggleGroup, value, ...itemProps } = props
+    const { __scopeToggleGroup, value, children, ...itemProps } = props
     const valueContext = useToggleGroupValueContext(__scopeToggleGroup)
     const context = useToggleGroupContext(__scopeToggleGroup)
     const toggleContext = ToggleContext.useStyledContext(__scopeToggleGroup)
     const active = valueContext.value.includes(value)
     const color = (props.color as typeof toggleContext.color) || toggleContext.color
     const disabled = context.disabled || props.disabled || false
+
+    // A nested Text has its own wrapping policy. Let a long word shrink
+    // below its intrinsic width, while preserving explicit author choices.
+    const content =
+      isWeb && isThestralUIElement(children) && children.type.staticConfig.isText
+        ? React.cloneElement(children, {
+            minWidth: children.props.minWidth ?? 0,
+            maxWidth: children.props.maxWidth ?? '100%',
+            overflowWrap: children.props.overflowWrap ?? 'anywhere',
+          })
+        : children
 
     const inner = (
       <Toggle
@@ -74,7 +86,9 @@ const ToggleGroupItem = createStyledHOC(
           if (pressed) valueContext.onItemActivate(value)
           else valueContext.onItemDeactivate(value)
         }}
-      />
+      >
+        {content}
+      </Toggle>
     )
 
     return (
