@@ -66,6 +66,23 @@ if (android)
     expect(config).toMatchObject({ focusable: false })
   })
 
+test('filled compact actions honor an explicit optical width', async () => {
+  const { find } = await button(
+    { filled: true, title: 'Run', compactHeight: 28, compactWidth: 74 },
+    true
+  )
+  expect(find('View').some((n) => scene!.style(n).width === 74)).toBe(true)
+})
+
+test('compact fill and title share the same padded center', async () => {
+  const { find } = await button(
+    { filled: true, title: 'Save', compactHeight: 30, paddingLeft: 12, paddingRight: 4 },
+    true
+  )
+  const layer = find('View').find((n) => scene!.style(n).position === 'absolute')!
+  expect(scene!.style(layer)).toMatchObject({ left: 12, right: 4 })
+})
+
 test('a decorative child cannot displace the spoken glass title', async () => {
   const { props } = await button(
     { title: 'Download', children: createElement('icon'), filled: true },

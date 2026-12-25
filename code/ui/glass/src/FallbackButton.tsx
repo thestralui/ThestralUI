@@ -48,13 +48,43 @@ function CompactContent({
         aria-hidden
         pointerEvents="none"
         position="absolute"
-        top={0}
-        right={0}
-        bottom={0}
-        left={0}
+        top={
+          button.paddingTop ??
+          button.paddingVertical ??
+          button.paddingBlock ??
+          button.padding ??
+          0
+        }
+        right={
+          button.paddingRight ??
+          button.paddingHorizontal ??
+          button.paddingInline ??
+          button.padding ??
+          0
+        }
+        bottom={
+          button.paddingBottom ??
+          button.paddingVertical ??
+          button.paddingBlock ??
+          button.padding ??
+          0
+        }
+        left={
+          button.paddingLeft ??
+          button.paddingHorizontal ??
+          button.paddingInline ??
+          button.padding ??
+          0
+        }
         justifyContent="center"
       >
         <View
+          {...(button.compactWidth &&
+            button.compactWidth > 0 && {
+              width: button.compactWidth,
+              maxWidth: '100%',
+              alignSelf: 'center',
+            })}
           height={Math.max(height, contentHeight)}
           maxHeight="100%"
           backgroundColor={fill}
@@ -346,7 +376,7 @@ function FallbackButtonContent({
               height={compactHeight}
               fill={contact ?? fill}
               radius={radius}
-              button={{ ...props, flexDirection: direction }}
+              button={{ ...props, compactWidth, flexDirection: direction }}
             >
               {content}
             </CompactContent>
