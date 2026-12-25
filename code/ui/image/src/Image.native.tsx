@@ -1,4 +1,4 @@
-import { getNativeCapabilities } from '@thestralui/constants'
+import { getNativeCapabilities, isIos } from '@thestralui/constants'
 import { Image as RNImage } from 'react-native'
 import { createImage } from './createImage'
 import type { ImageType } from './types'
@@ -7,10 +7,7 @@ export const Image = createImage({
   Component: RNImage,
 }) as ImageType
 
-if (
-  getNativeCapabilities().platform === 'ios' &&
-  typeof Image.abortPrefetch !== 'function'
-) {
+if (isIos && typeof Image.abortPrefetch !== 'function') {
   let nextRequest = 0
   const download = () => getNativeCapabilities().modules.ThestralBehaviours
   Image.prefetch = (url, onRequestId) => {
