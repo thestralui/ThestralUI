@@ -3,16 +3,72 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import {
   allPortalHosts,
   portalListeners,
+  Portal,
   PortalHost,
   PortalItem,
   PortalProvider,
 } from '@thestralui/portal'
 import { cleanup, render } from '@testing-library/react'
-import { Activity, useLayoutEffect } from 'react'
+import { Activity, useEffect, useLayoutEffect, useRef } from 'react'
 import { afterEach, expect, test } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 afterEach(cleanup)
+
+test('an owner can focus a modal field in its opening effect', () => {
+  function Panel() {
+    const second = useRef<HTMLTextAreaElement>(null)
+    useEffect(() => {
+      second.current?.focus()
+    }, [])
+    return (
+      <Portal accessibilityViewIsModal>
+        <input aria-label="First" />
+        <textarea ref={second} aria-label="Second" />
+      </Portal>
+    )
+  }
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <Panel />
+    </ThestralUIProvider>
+  )
+  expect(document.activeElement).toBe(view.getByLabelText('Second'))
+})
+
+test('a retained nested modal leaves its parent interactive until it opens', () => {
+  const scene = (parent: boolean, child: boolean) => (
+    <ThestralUIProvider config={config}>
+      <button type="button">Outside</button>
+      <Portal
+        hidden={!parent}
+        accessibilityElementsHidden={!parent}
+        accessibilityViewIsModal={parent}
+      >
+        <div role="dialog" aria-modal="true" aria-hidden={!parent}>
+          <button type="button">Open inner</button>
+          <Portal
+            hidden={!child}
+            accessibilityElementsHidden={!child}
+            accessibilityViewIsModal={child}
+          >
+            <button type="button">Inner</button>
+          </Portal>
+        </div>
+      </Portal>
+    </ThestralUIProvider>
+  )
+  const view = render(scene(false, false))
+  view.rerender(scene(true, false))
+  const outer = view.getByText('Open inner')
+  expect(outer.closest('[inert]')).toBeNull()
+  expect(view.getByText('Outside').closest('[inert]')).toBeTruthy()
+  view.rerender(scene(true, true))
+  expect(outer.closest('[inert]')).toBeTruthy()
+  expect(view.getByText('Inner').closest('[inert]')).toBeNull()
+  view.rerender(scene(true, false))
+  expect(outer.closest('[inert]')).toBeNull()
+})
 
 test('an unnamed PortalItem targets the root host and detaches in pass-through mode', () => {
   const content = (passThrough = false) => (
