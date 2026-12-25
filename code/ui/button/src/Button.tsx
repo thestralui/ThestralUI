@@ -16,14 +16,20 @@ import type {
 } from '@thestralui/web'
 import { splitStyleProps, styled, Text, View } from '@thestralui/web'
 import type { FunctionComponent, JSX, ReactNode } from 'react'
-import { cloneElement, isValidElement, useContext, useEffect } from 'react'
+import { cloneElement, createElement, isValidElement, useContext, useEffect } from 'react'
 import { fitButtonTitle } from './fitButtonTitle'
 
 export const ButtonFrame = styled(View, {
   // role is the cross-platform one; render only lands on web
   role: 'button',
-  render: 'button',
-  ...(process.env.THESTRALUI_TARGET === 'web' && { type: 'button' }),
+  // Only the built-in host supplies the fallback type. A custom target can
+  // be a link or submit button, and owns both its type and accessible name.
+  render:
+    process.env.THESTRALUI_TARGET === 'web'
+      ? createElement(function ButtonHost(props: React.ComponentPropsWithRef<'button'>) {
+          return <button type="button" {...props} />
+        })
+      : undefined,
   tabIndex: 0,
   alignItems: 'center',
   flexDirection: 'row',

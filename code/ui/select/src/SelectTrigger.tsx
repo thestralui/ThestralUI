@@ -25,8 +25,16 @@ export const SelectTriggerFrame = styled(View, {
   displayName: TRIGGER_NAME,
   alignItems: 'center',
   flexDirection: 'row',
-  render: 'button',
-  ...(process.env.THESTRALUI_TARGET === 'web' && { type: 'button' }),
+  // Only the built-in host supplies the fallback type. A custom target can
+  // be a link or submit button, and owns both its type and accessible name.
+  render:
+    process.env.THESTRALUI_TARGET === 'web'
+      ? React.createElement(function TriggerHost(
+          props: React.ComponentPropsWithRef<'button'>
+        ) {
+          return <button type="button" {...props} />
+        })
+      : undefined,
 })
 
 export type SelectTriggerProps = SelectScopedProps<GetProps<typeof SelectTriggerFrame>>

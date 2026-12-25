@@ -76,6 +76,18 @@ describe('Button basic functionality', () => {
     expect(getByText('Click me')).toBeTruthy()
   })
 
+  it('keeps the default type on the built-in host and respects custom render targets', () => {
+    const page = render(<ButtonTest>Open</ButtonTest>)
+    const original = page.getByRole('button', { name: 'Open' })
+    expect(original).toHaveAttribute('type', 'button')
+    page.rerender(<ButtonTest disabled>Open</ButtonTest>)
+    expect(page.getByRole('button', { name: 'Open' })).toBeDisabled()
+    page.rerender(<ButtonTest render={<button type="submit" />}>Submit</ButtonTest>)
+    expect(page.getByRole('button', { name: 'Submit' })).toHaveAttribute('type', 'submit')
+    page.rerender(<ButtonTest render={<a href="/docs" />}>Docs</ButtonTest>)
+    expect(page.getByRole('button', { name: 'Docs' })).not.toHaveAttribute('type')
+  })
+
   it('should be focusable', () => {
     const { getByRole } = render(<ButtonTest>Click me</ButtonTest>)
     const button = getByRole(BUTTON_ROLE)
