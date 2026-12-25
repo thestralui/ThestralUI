@@ -23,20 +23,23 @@ function submenuNavigation(
   update: (next: Map<string, boolean>) => void
 ) {
   function find(nodes: ExpoMenuAction[], id?: string): ExpoMenuAction | undefined {
+    let fallback: ExpoMenuAction | undefined
     for (const item of nodes) {
       if (!item.subactions || item.attributes?.disabled || item.attributes?.hidden)
         continue
-      if (item.displayInline) {
-        const nested = find(item.subactions, id)
-        if (nested) return nested
-      } else if (
-        id === undefined
-          ? (item.open ?? state.get(item.id) ?? item.defaultOpen)
-          : item.id === id
-      ) {
-        return item
+      const row = item.displayInline ? find(item.subactions, id) : item
+      if (!row) continue
+      if (id !== undefined) {
+        if (row.id === id) return row
+        continue
       }
+      // A later controlled row can supersede an earlier remembered or
+      // default selection, even when the rows live in different sections.
+      if (row.open) return row
+      if (row.open === undefined && (state.get(row.id) ?? row.defaultOpen))
+        fallback ??= row
     }
+    return fallback
   }
   const path: string[] = []
   let level = actions
