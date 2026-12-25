@@ -7,7 +7,7 @@ import { Separator as UiSeparator } from '@thestralui/separator'
 
 export const Separator = styled(UiSeparator, {
   displayName: 'Separator',
-  borderColor: 'background-focus',
+  borderColor: 'color-10',
 })
 
 export type SeparatorProps = GetProps<typeof Separator>
