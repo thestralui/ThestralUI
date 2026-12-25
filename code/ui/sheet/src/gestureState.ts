@@ -3,7 +3,8 @@
  * Sheet uses this for backward compatibility with existing code.
  */
 
-import { getGestureHandler, type GestureState } from '@thestralui/native'
+import { type GestureState } from '@thestralui/native'
+import { updateGestureState } from './updateGestureState'
 
 export type { GestureState as GestureHandlerState } from '@thestralui/native'
 
@@ -48,7 +49,7 @@ export function setGestureHandlerState(updates: Partial<GestureState>): void {
     return
   }
 
-  getGestureHandler().set(updates)
+  updateGestureState(getSheetGestureHandlerState(), updates)
 }
 
 // alias for backward compatibility

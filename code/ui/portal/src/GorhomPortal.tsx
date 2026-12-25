@@ -6,7 +6,7 @@ import { hasPortalRelay, PortalRelay } from './PortalRelay'
 // MIT License Copyright (c) 2020 Mo Gorhom
 // fixing SSR issue
 
-import { getPortal, NativePortalHost, NativePortalProvider } from '@thestralui/native'
+import { usesTeleport, NativePortalHost, NativePortalProvider } from './teleport'
 import { StackZIndexRoot } from '@thestralui/z-index-stack'
 import type { ReactNode } from 'react'
 import React, {
@@ -199,9 +199,7 @@ const PortalProviderComponent = ({
 
   const [state, setState] = useState<PortalState>(INITIAL_STATE)
   const inheritedRenderer = useContext(PortalRendererContext)
-  const [teleport] = useState(
-    () => inheritedRenderer ?? getPortal().state.type === 'teleport'
-  )
+  const [teleport] = useState(() => inheritedRenderer ?? usesTeleport())
   const providerId = React.useId()
   const destination =
     teleport && shouldAddRootHost && rootHostName === 'root'
@@ -330,8 +328,7 @@ export const PortalHost = memo(function PortalHost(props: PortalHostProps) {
 })
 
 function PortalHostNative(props: PortalHostProps) {
-  const teleport =
-    useContext(PortalRendererContext) ?? getPortal().state.type === 'teleport'
+  const teleport = useContext(PortalRendererContext) ?? usesTeleport()
   const hosts = useContext(ManagedHostsContext)
   const root = useContext(PortalRootContext)
   const register = hosts?.register

@@ -1,3 +1,5 @@
+'use client'
+
 import { createStyledHOC, createRefComponent } from '@thestralui/core'
 import { Animate } from '@thestralui/animate'
 import {
