@@ -12,6 +12,7 @@ import type { FormFieldRegistration } from '@thestralui/form'
 import { useFormRegistryContext } from '@thestralui/form'
 import { focusFocusable } from '@thestralui/focusable'
 import * as React from 'react'
+import { fieldLabel, fieldText } from './fieldStyle'
 import {
   FieldControlContext,
   FieldStateContext,
@@ -57,6 +58,7 @@ export const FieldFrame = styled(View, {
 
 export const FieldLabelFrame = styled(Text, {
   displayName: 'FieldLabel',
+  ...fieldLabel,
   render: 'label',
   context: FieldStyledContext,
   variants: fieldStateVariants,
@@ -64,6 +66,7 @@ export const FieldLabelFrame = styled(Text, {
 
 export const FieldDescriptionFrame = styled(Text, {
   displayName: 'FieldDescription',
+  ...fieldText,
   render: 'p',
   context: FieldStyledContext,
   variants: fieldStateVariants,
@@ -71,6 +74,7 @@ export const FieldDescriptionFrame = styled(Text, {
 
 export const FieldErrorFrame = styled(Text, {
   displayName: 'FieldError',
+  ...fieldText,
   render: 'span',
   context: FieldStyledContext,
   variants: fieldStateVariants,

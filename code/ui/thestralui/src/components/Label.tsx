@@ -4,10 +4,12 @@
 // color feedback). Single skin definition; the shadcn registry item is generated
 // from this file.
 import { type GetProps, styled } from '@thestralui/core'
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { Label as UiLabel } from '@thestralui/label'
 
 export const Label = styled(UiLabel, {
   displayName: 'Label',
+  ...nativeControlTarget.minimumFrame,
   color: 'color press:color-press',
 })
 

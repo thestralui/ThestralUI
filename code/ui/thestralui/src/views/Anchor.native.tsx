@@ -1,4 +1,5 @@
 import { createStyledHOC, styled, resolveControl } from '@thestralui/core'
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import type { SizableTextProps } from '@thestralui/text'
 import { SizableText } from '@thestralui/text'
 import { Linking, Platform, type AccessibilityActionEvent } from 'react-native'
@@ -13,6 +14,7 @@ export type AnchorProps = SizableTextProps & AnchorExtraProps
 
 const AnchorFrame = styled(SizableText, {
   displayName: 'Anchor',
+  ...nativeControlTarget.minimumFrame,
   className: 'tm-anchor',
   render: 'a',
   role: 'link',

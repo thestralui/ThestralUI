@@ -4,6 +4,8 @@ import { nativeControlView } from '@thestralui/native'
 import {
   TextInput,
   useColorScheme,
+  useWindowDimensions,
+  StyleSheet,
   type TextInputProps as RNTextInputProps,
 } from 'react-native'
 import type { TextInputInstance } from '@thestralui/react-native-types'
@@ -140,6 +142,7 @@ export const Input = createStyledHOC(
     } = props
 
     const { ref, composedRef } = useNativeInputRef(forwardedRef)
+    const { fontScale } = useWindowDimensions()
 
     // Convert web type to native props (if not explicitly overridden)
     const secureTextEntry = secureTextEntryProp ?? type === 'password'
@@ -332,6 +335,36 @@ export const Input = createStyledHOC(
       selectionColor: selectionColorProp ?? caretColor,
     }
 
+    // Native editor fallbacks bypass styled() and its CSS reset handling.
+    if (finalProps.elevation === 'unset') delete finalProps.elevation
+    if (getNativeCapabilities().platform === 'android' && finalProps.style) {
+      const style = StyleSheet.flatten(finalProps.style)
+      if (style?.elevation === 'unset') finalProps.style = { ...style, elevation: 0 }
+      // Android rounds the measured EditText line independently of its Yoga
+      // parent. Include the scaled line and field insets in the layout minimum.
+      if (
+        !multiline &&
+        allowFontScaling !== false &&
+        fontScale > 1 &&
+        style?.height == null &&
+        typeof style?.fontSize === 'number' &&
+        typeof style.minHeight === 'number'
+      ) {
+        const scale =
+          maxFontSizeMultiplier && maxFontSizeMultiplier >= 1
+            ? Math.min(fontScale, maxFontSizeMultiplier)
+            : fontScale
+        const insets = [
+          style.paddingTop,
+          style.paddingBottom,
+          style.borderTopWidth,
+          style.borderBottomWidth,
+        ].reduce((sum, value) => sum + (typeof value === 'number' ? value : 0), 0)
+        const minimum = Math.ceil(style.fontSize * 1.5 * scale + insets)
+        if (minimum > style.minHeight)
+          finalProps.style = [finalProps.style, { minHeight: minimum }]
+      }
+    }
     if (type === 'password') finalProps.textContentType ??= 'password'
     if (readOnly) finalProps.selectTextOnFocus ??= true
     const platform = shouldRenderNativePlatform(native)
@@ -365,7 +398,14 @@ export const Input = createStyledHOC(
           />
         ) : null
       }
-      return <SystemEditor {...finalProps} label={label} ref={composedRef} />
+      return (
+        <SystemEditor
+          {...finalProps}
+          label={label}
+          fontScale={fontScale}
+          ref={composedRef}
+        />
+      )
     }
     if (!guardDrawnControl('Input', 'same-style Input', 'same-style')) return null
     return <StyledInput ref={composedRef} {...finalProps} />
@@ -374,10 +414,12 @@ export const Input = createStyledHOC(
 
 function SystemEditor({
   ref,
+  fontScale,
   ...props
 }: RNTextInputProps & {
   ref?: React.Ref<TextInputInstance>
   disabled?: boolean
+  fontScale: number
   label?: string
 }) {
   const scheme = useColorScheme()
@@ -394,7 +436,10 @@ function SystemEditor({
         {
           width: '100%',
           maxWidth: '100%',
-          height: android ? (props.label ? 64 : 56) : 36,
+          // Material reserves one 24sp line plus the field's fixed insets.
+          height: android
+            ? (props.label ? 64 : 56) + Math.ceil(24 * Math.max(0, fontScale - 1))
+            : 36,
         },
         props.style,
       ]}
