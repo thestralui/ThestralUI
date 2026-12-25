@@ -470,6 +470,7 @@ export const Input = createStyledHOC(
       props.nextFocusForward != null ||
       (!isAndroid && (smartInsertDelete != null || disableKeyboardShortcuts != null)) ||
       (isAndroid && (inlineImageLeft != null || inlineImagePadding != null)) ||
+      (!isAndroid && caretHidden === true) ||
       inputAccessoryViewID != null ||
       inputAccessoryViewButtonLabel != null ||
       props.accessibilityHint != null ||

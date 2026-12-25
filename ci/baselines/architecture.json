@@ -1897,14 +1897,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "15cdd8a5a2924a5846ca53d4becf089c067a52674322720d24aba0a535b25a8d",
-      "path": "code/ui/thestralui/src/components/Surface.tsx",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public thestralui/surface entry reaches useIsomorphicLayoutEffect in code/core/core/src/runtime.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "087fa1126bf9faafb062b6e36d9146169c4dd975203ca3f5a2df23c10b5401e3",
       "path": "code/ui/thestralui/src/components/Switch.tsx",
       "rule": "S-17",

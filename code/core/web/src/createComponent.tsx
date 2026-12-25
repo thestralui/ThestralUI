@@ -1982,7 +1982,12 @@ export function createComponent<
       : undefined
     const androidNativeID = !isWeb && pressAction ? viewProps.nativeID : undefined
     const hasRealPressEvents = Boolean(pressAction || onPressOut || onPressIn)
-    const needsPressState = Boolean(hasDynamicGroupChildren || runtimePressStyle)
+    // A touch observer has no responder grant and sees every button inside
+    // it. Leave feedback to independent actions in a passive container.
+    const needsPressState = Boolean(
+      hasDynamicGroupChildren ||
+      (runtimePressStyle && (isWeb || hasRealPressEvents || !containsAction(children)))
+    )
     const attachPress = Boolean(
       needsPressState || hasRealPressEvents || onMouseDown || onMouseUp
     )

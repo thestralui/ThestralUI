@@ -2,8 +2,7 @@ import { isAndroid } from '@thestralui/constants'
 import { hooks } from '../setupHooks'
 import type { Insets, LayoutEvent, ThestralUIComponentStateRef } from '../types'
 
-export const webPressTarget =
-  ':is([data-pressable],.t_press_target,:where(.is_View,.is_Text,.is_DOM):is(button,[role=button],[role=checkbox],[role=combobox],[role=link],[role=radio],[role=switch],[role=tab]))'
+export { webPressTarget } from './webPressTarget'
 
 const nativeTargetSize = isAndroid ? 48 : 44
 

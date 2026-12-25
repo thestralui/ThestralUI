@@ -895,3 +895,20 @@ if (android) {
     ).toHaveLength(1)
   })
 }
+
+if (!android) {
+  test('hiding the iOS caret uses the editor with independent selection tint', async () => {
+    const root = await mount(
+      <>
+        <Input native caretHidden />
+        <Input native />
+      </>
+    )
+    const editors = root.findAllByType('TextInput' as never)
+    expect(editors).toHaveLength(1)
+    expect(editors[0].props.caretHidden).toBe(true)
+    expect(
+      root.findAllByType((android ? 'MaterialTextFieldView' : input) as never)
+    ).toHaveLength(1)
+  })
+}

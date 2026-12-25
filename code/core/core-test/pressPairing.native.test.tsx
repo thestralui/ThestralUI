@@ -377,3 +377,30 @@ describe('responder press events pair pressIn with one pressOut', () => {
     expect(onPressOut).toHaveBeenCalledTimes(1)
   })
 })
+
+test('pressing an independent button leaves its passive panel at rest', async () => {
+  const { capture, gesture } = captureManualObserver()
+  setGestureHandlerEnabled(true, ({ children }: { children: ReactNode }) => children, {
+    Manual: () => gesture,
+  })
+  const action = vi.fn()
+  const rendered = await render(
+    <View testID="panel" background="white press:red" scale="press:0.97">
+      <View testID="button" role="button" onPress={action} />
+    </View>
+  )
+  const panelStyle = () => flattenStyle(hostByTestID(rendered, 'panel').props.style)
+  const initial = panelStyle()
+  const button = hostByTestID(rendered, 'button')
+  await act(async () => {
+    capture.onTouchesDown?.()
+    button.props.onResponderGrant(pressEvent())
+  })
+  expect(panelStyle()).toEqual(initial)
+  await act(async () => {
+    capture.onTouchesUp?.()
+    button.props.onResponderRelease(pressEvent())
+  })
+  expect(action).toHaveBeenCalledOnce()
+  await act(async () => rendered.unmount())
+})

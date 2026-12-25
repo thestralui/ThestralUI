@@ -72,3 +72,27 @@ test.each(['light', 'dark'])(
       .toBeGreaterThanOrEqual(3)
   }
 )
+
+test.each(['light', 'dark'])(
+  'the selected radio mark in %s meets non-text contrast',
+  (theme) => {
+    const page = render(
+      <ThestralUIProvider config={config} defaultTheme={theme}>
+        <RadioGroup defaultValue="chosen">
+          <RadioGroup.Item testID="selected" value="chosen">
+            <RadioGroup.Indicator testID="dot" />
+          </RadioGroup.Item>
+        </RadioGroup>
+      </ThestralUIProvider>
+    )
+    const paint = (id: string) =>
+      page
+        .getByTestId(id)
+        .find(
+          (node) => typeof node.type === 'string' && node.props.style?.backgroundColor
+        ).props.style.backgroundColor
+    const ink = paint('dot'),
+      fill = paint('selected')
+    expect(contrast(ink, fill)).toBeGreaterThanOrEqual(3)
+  }
+)

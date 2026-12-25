@@ -364,3 +364,21 @@ test('a nonempty invalid gradient name falls back to the default brush', async (
     errors.mockRestore()
   }
 })
+
+test('currentColor resolves to native theme ink for a spinner', async () => {
+  const { graphic } = await spinner({ color: 'currentColor' })
+  expect(graphic.props.color).toBe(config.themes.light.color.val)
+})
+
+if (!android)
+  test.each(['light', 'dark'] as const)(
+    'the default UIKit activity indicator uses contrasting %s theme ink',
+    async (scheme) => {
+      capabilities.circularProgress = true
+      const root = await mount(<Spinner size="large" />, scheme)
+      const host = root.findByType('SystemProgressView' as never)
+      expect(host.props.tint).toBe(
+        ReactNative.processColor(config.themes[scheme].color.val)
+      )
+    }
+  )

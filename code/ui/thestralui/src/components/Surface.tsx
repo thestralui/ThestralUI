@@ -1,3 +1,5 @@
+'use client'
+
 // Surface — a copied panel / well / toolbar fixture, not a framework component.
 // It is a YStack + the composable chrome/interaction facets + a `level` prop that
 // shifts the subtree through the relative level themes. Nothing is on by default: a bare
@@ -22,7 +24,15 @@ import {
   getSurfaceFill,
   type SurfaceCardProps,
 } from '@thestralui/card/surface'
-import { type GetProps, type GetRef, getSetting, styled, Theme } from '@thestralui/core'
+import {
+  type GetProps,
+  type GetRef,
+  getConfig,
+  getSetting,
+  styled,
+  Theme,
+  useHighContrast,
+} from '@thestralui/core'
 import { BodyTextProvider } from '@thestralui/text/internal-runtime'
 import { YStack } from '@thestralui/stacks'
 import { forwardRef } from 'react'
@@ -64,7 +74,9 @@ export type SurfaceProps = Omit<
 
 export const Surface = forwardRef<GetRef<typeof SurfaceFrame>, SurfaceProps>(
   function Surface({ level, rounded, native, ...props }, ref) {
+    const highContrast = useHighContrast()
     if (props.passThrough) return props.children
+    const shorthands: Readonly<Record<string, string>> = getConfig().shorthands
     const fill = getSurfaceFill({ ...props, native, rounded })
     const card = native && getSurfaceCardProps({ ...props, native, rounded })
     const frame = card ? (
@@ -76,6 +88,18 @@ export const Surface = forwardRef<GetRef<typeof SurfaceFrame>, SurfaceProps>(
         // Keep the Material fill and its body together for native pixel alignment.
         {...(fill && { backgroundColor: fill, collapsable: false })}
         {...props}
+        // The contrast theme supplies the resting outline. Retain that ink
+        // during interaction unless the caller supplied a different border.
+        {...(highContrast &&
+          props.outlined &&
+          props.interactive &&
+          props.borderColor == null &&
+          !Object.keys(props).some((key) => shorthands[key] === 'borderColor') && {
+            borderColor:
+              getSetting('styleValueSyntax') === 'object'
+                ? { hover: 'border-color', press: 'border-color' }
+                : 'hover:border-color press:border-color',
+          })}
       />
     )
     const raised = level && level !== 1 ? (`level${level}` as const) : undefined

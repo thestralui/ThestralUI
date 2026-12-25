@@ -1,5 +1,5 @@
 import type { Insets, LayoutEvent, ThestralUIComponentStateRef } from '../types.js';
-export declare const webPressTarget = ":is([data-pressable],.t_press_target,:where(.is_View,.is_Text,.is_DOM):is(button,[role=button],[role=checkbox],[role=combobox],[role=link],[role=radio],[role=switch],[role=tab]))";
+export { webPressTarget } from './webPressTarget.js';
 type PressProps = {
     hitSlop?: number | Insets | null;
     pressRetentionOffset?: number | Insets | null;
@@ -20,5 +20,4 @@ export declare function applyNativePressTarget(props: PressProps, style: {
         y: number;
     };
 }, density?: number, adjacent?: 'row' | 'column', gap?: number): void;
-export {};
 //# sourceMappingURL=pressTarget.d.ts.map
