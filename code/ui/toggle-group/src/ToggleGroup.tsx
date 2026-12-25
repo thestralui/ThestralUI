@@ -222,15 +222,15 @@ const ToggleGroupImplSingle = createRefComponent<
     ...toggleGroupSingleProps
   } = props
 
-  const [value, setValue] = useControllableState({
+  const [value, setValue] = useControllableState<string | null>({
     prop: valueProp,
-    defaultProp: defaultValue!,
-    onChange: onValueChange,
+    defaultProp: defaultValue ?? null,
+    onChange: (next) => onValueChange?.(next ?? ''),
   })
 
   const toggle = React.useCallback(
     (item: string) =>
-      setValue((previous) => (previous === item && !disableDeactivation ? '' : item)),
+      setValue((previous) => (previous === item && !disableDeactivation ? null : item)),
     [setValue, disableDeactivation]
   )
   if (!isWeb && shouldRenderNativePlatform(native)) {
@@ -249,7 +249,7 @@ const ToggleGroupImplSingle = createRefComponent<
     <ToggleGroupValueProvider
       scope={props.__scopeToggleGroup}
       type="single"
-      value={value ? [value] : []}
+      value={value !== null ? [value] : []}
       toggle={toggle}
     >
       <ToggleGroupImpl {...toggleGroupSingleProps} ref={forwardedRef} />
