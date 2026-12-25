@@ -30,7 +30,9 @@ async function waitForURL(url: string, child?: ChildProcess) {
     try {
       const response = await fetch(url)
       if (response.ok) return
-    } catch {}
+    } catch {
+      // Retry connection failures until the startup deadline.
+    }
 
     await new Promise((resolve) => {
       setTimeout(resolve, 100)

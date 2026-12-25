@@ -89,7 +89,9 @@ function cleanupTempFiles() {
   for (const f of activeTempFiles) {
     try {
       unlinkSync(f)
-    } catch {}
+    } catch {
+      // Another build may already have removed this temporary file.
+    }
   }
   activeTempFiles.clear()
 }

@@ -45,7 +45,9 @@ const setSelection = (node, selection) => {
     const { start, end } = selection
     try {
       node.setSelectionRange(start, end || start)
-    } catch (e) {}
+    } catch {
+      // Some input types do not support selection ranges.
+    }
   }
 }
 
@@ -334,7 +336,9 @@ const TextInput = React.forwardRef<HTMLElement & PlatformMethods, TextInputProps
           }
           e.nativeEvent.text = e.target.value
           onSelectionChange(e)
-        } catch (e) {}
+        } catch {
+          // Selection is unavailable for some input types.
+        }
       }
     }
 

@@ -52,7 +52,9 @@ const harness = Bun.serve({
       try {
         const body = (await req.json()) as Result
         if (body && body.scenario) lastResult = body
-      } catch {}
+      } catch {
+        // Wait for a complete scenario report.
+      }
     }
     return new Response('ok', { headers: { 'access-control-allow-origin': '*' } })
   },
@@ -67,7 +69,9 @@ function bootedUdid(): string | null {
     for (const runtime of Object.values(json.devices) as any[]) {
       for (const d of runtime) if (d.state === 'Booted') return d.udid
     }
-  } catch {}
+  } catch {
+    // Fall through to the no-booted-simulator result.
+  }
   return null
 }
 
@@ -126,9 +130,13 @@ function killPort(port: number) {
       for (const pid of pids.split('\n')) {
         try {
           process.kill(parseInt(pid))
-        } catch {}
+        } catch {
+          // The process may already have exited.
+        }
       }
-  } catch {}
+  } catch {
+    // No listener on the port means there is nothing to stop.
+  }
 }
 
 async function waitForMetro(port: number, timeout = 60_000) {
@@ -137,7 +145,9 @@ async function waitForMetro(port: number, timeout = 60_000) {
     try {
       const res = await fetch(`http://localhost:${port}/status`)
       if (res.ok) return true
-    } catch {}
+    } catch {
+      // Retry until Metro is ready.
+    }
     await new Promise((r) => {
       setTimeout(r, 500)
     })
@@ -253,7 +263,9 @@ function acceptExpoOpenPrompt(udid: string) {
       return
     }
     tapExpoProjectRow(udid, text, BENCH_DIR)
-  } catch {}
+  } catch {
+    // The project row may not be visible yet.
+  }
 }
 
 async function runScenario(
@@ -300,7 +312,9 @@ async function main() {
   }
   try {
     execSync('open -a Simulator', { stdio: 'pipe' })
-  } catch {}
+  } catch {
+    // A booted simulator can still run without bringing its window forward.
+  }
   console.log(`Using sim ${udid}`)
 
   killPort(PORT)
@@ -311,7 +325,9 @@ async function main() {
     console.error(`metro did not start on :${PORT}`)
     try {
       metro.kill('SIGTERM')
-    } catch {}
+    } catch {
+      // Metro may have exited during the run.
+    }
     harness.stop()
     process.exit(1)
   }
@@ -347,7 +363,9 @@ async function main() {
   } finally {
     try {
       metro.kill('SIGTERM')
-    } catch {}
+    } catch {
+      // Metro may have exited during the run.
+    }
     await sleep(500)
     killPort(PORT)
     harness.stop()

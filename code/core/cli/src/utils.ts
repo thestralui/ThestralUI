@@ -17,11 +17,15 @@ export async function getOptions({
   let config = ''
   try {
     config = await getDefaultThestralUIConfigPath()
-  } catch {}
+  } catch {
+    // Projects without a config can still supply package metadata.
+  }
 
   try {
     pkgJson = await readJSON(join(root, 'package.json'))
-  } catch {}
+  } catch {
+    // The package manifest is optional for this lookup.
+  }
 
   const filledOptions = {
     platform: 'native',

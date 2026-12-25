@@ -203,7 +203,9 @@ export function getMaestroBundleId(projectRoot: string): string {
         const match = content.match(/^appId:\s*(.+)$/m)
         if (match) return match[1].trim()
       }
-    } catch {}
+    } catch {
+      // Continue to the fallback bundle identifier lookup.
+    }
   }
 
   // fall back to app.json

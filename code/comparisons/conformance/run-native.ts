@@ -81,7 +81,9 @@ Bun.serve({
     if (req.method === 'POST') {
       try {
         lastRect = (await req.json()) as Rect
-      } catch {}
+      } catch {
+        // Ignore malformed reports and keep waiting for a valid rectangle.
+      }
     }
     return new Response('ok', { headers: { 'access-control-allow-origin': '*' } })
   },

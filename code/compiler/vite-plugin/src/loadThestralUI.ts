@@ -223,7 +223,9 @@ export function createViteThestralUILoader(
       // a repaired edit runs after the failed generation has finished reporting.
       try {
         await previous
-      } catch {}
+      } catch {
+        // A failed prior load must not prevent a fresh attempt.
+      }
       if (!environment) {
         throw new Error(
           `Cannot load ThestralUI without the ${THESTRALUI_EVALUATION_ENVIRONMENT} Vite environment`

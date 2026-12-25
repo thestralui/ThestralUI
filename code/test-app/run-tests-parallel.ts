@@ -22,7 +22,9 @@ async function waitForServer(port: string, timeoutMs = 120_000) {
       const res = await fetch(url)
       const text = await res.text()
       if (res.ok && text.includes('id="root"')) return
-    } catch {}
+    } catch {
+      // Retry while the test server is starting.
+    }
     await new Promise((r) => {
       setTimeout(r, 500)
     })

@@ -49,7 +49,9 @@ export function App() {
   if (url) {
     try {
       caseName = (Linking.parse(url).queryParams?.case as string) ?? null
-    } catch {}
+    } catch {
+      // An invalid deep link leaves the default case selected.
+    }
   }
   const found = caseName ? cases.find((c) => c.name === caseName) : null
   return (

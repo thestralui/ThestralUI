@@ -47,7 +47,9 @@ async function waitForServer(url: string, timeoutMs = 60_000) {
     try {
       const r = await fetch(url)
       if (r.ok) return
-    } catch {}
+    } catch {
+      // Retry connection failures until the server deadline.
+    }
     await new Promise((r) => {
       setTimeout(r, 250)
     })

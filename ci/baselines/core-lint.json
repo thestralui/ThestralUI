@@ -65,46 +65,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "8f52f8bf0d75f9838062d62b4aa8be368f1f5183ed9064e241239e2d2b8f7278",
-      "path": "code/comparisons/conformance/diag.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cfc20c76d20e42faa297f3722a0ca43ccac6494dc3de7f11f054457476afa79c",
-      "path": "code/comparisons/conformance/diag.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b56d263232cb53a28cbb8f1d12f36294ca7b534f4c064f89f5b9f19de6508431",
-      "path": "code/comparisons/conformance/native/App.tsx",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "68e89135f56ae3b82233f656ec9b43337765d8e4725afa80bfc1dc072c613e36",
-      "path": "code/comparisons/conformance/probe.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2dabde5a705b5a3c09ead1e5aae5d776b3df7228bcccc23e58f620b6417705bf",
-      "path": "code/comparisons/conformance/run-native.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5d1ea651a7bd3fbd94f66e16e90507a070078c7e48b48a1dc99562e7fea49321",
       "path": "code/comparisons/conformance/run-native.ts",
       "rule": "eslint(no-unmodified-loop-condition)",
@@ -121,14 +81,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3f5ea8820bc196f902d4a5fd5a4bfa897a73c8787c0fdaf5b798084511301f39",
-      "path": "code/comparisons/conformance/run.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "b3d0877869a35676e00cda70f5726adfc54b2e5c4948e61dfc16b1af9b7ede03",
       "path": "code/comparisons/conformance/run.ts",
       "rule": "eslint(no-unused-vars)",
@@ -142,118 +94,6 @@
       "rule": "eslint(array-callback-return)",
       "owner": "thestral-ui",
       "reason": "...[...typesOfRuns].map((name) => { — Verify the absent-value path of this array callback before making every return explicit.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b105b89bcf814e3134b55ed2866a20e08f072c9b8e36be5c31845896345547bf",
-      "path": "code/comparisons/profile-hotpath.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d5f13217fffd1c132ed6b62013bd4e9d3c67aea4b20d9eae4ec83bb28d67afea",
-      "path": "code/comparisons/profile-hotpath.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "20c917d622fc462d159b191141519d402326cc3ba90e0069e8fd3f930963e0a7",
-      "path": "code/comparisons/profile-native.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2836392baf7cc4a982e4bc065df355506d8b7cd07f6f5931f20f310876e45d4f",
-      "path": "code/comparisons/profile-native.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3d0b85444a3c56ebf967c1e4f2da915e026f7d44c2579bdbd26e7b090d456111",
-      "path": "code/comparisons/profile-native.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8b342fe6170ea3fc6a6c3fa8d9798fe2f2b285832920ef16a6c2173adb076de5",
-      "path": "code/comparisons/profile-native.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "990f0c7f0ed85b779637e22e5ff32c1abf80e92f3179a7f41c138d909c65bd27",
-      "path": "code/comparisons/profile-native.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a9db74f2bcec6cad144aab2845c83cf4f561cb044e634f5cedd01b6e725ae9be",
-      "path": "code/comparisons/profile-native.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "aa8b5b976aa1d14f199000564f3da2e4316e8f6e2376d880bd84378488434faf",
-      "path": "code/comparisons/profile-native.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e0c4bbdd75ba3b36e2d886a085aaa84d3757c1f3bcb1037319fe7456185d88f0",
-      "path": "code/comparisons/profile-native.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e3ad59fb8b0ad24838de7f4a152896cbf155476517f331f7d9a9b8def8a934fd",
-      "path": "code/comparisons/profile-native.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a095749fc0685d3fab2e8117c2b636ea16eeb3d27c233bcaaa6aa68860fbb008",
-      "path": "code/comparisons/profile-web-regressions.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "aa4748ff34acef7a345a7cd8852ff2072d380feefbb0ed8726ca45bb20e2a3e1",
-      "path": "code/comparisons/profile-web-regressions.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9b11a65aedb833bfc27503b153995a48d61c4857ecd3be3420fa9a7467f2a59b",
-      "path": "code/comparisons/tailwind-coverage/rivals.cjs",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
       "expires": "2027-03-01"
     },
     {
@@ -577,54 +417,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "197dd9d83b6455abca8f5f6b559083b150a4a24f2d9a247a953d4d81d987646d",
-      "path": "code/compiler/static/src/checkDeps.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "70421e073484931661ee3a8192f455d002cb3da6950bfc355765008e7152d7f3",
-      "path": "code/compiler/static/src/checkDeps.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "776ce1343d6330f5ecc60b0da738a01a06ea2dc5588b7655c586ac8a694909df",
-      "path": "code/compiler/static/src/checkDeps.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9f1feecc9493146ad093fdad607bf669d508b095cc45479fc8abfb74decfadba",
-      "path": "code/compiler/static/src/checkDeps.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a550f8a302d48fb3c4ca40b5201dcbba1dba482412fe9a3f5077f2eaf52f1a3e",
-      "path": "code/compiler/static/src/checkDeps.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fee5ca52e9ac44f5285213c264824074c5122e7868210d06c24f5e23b256635e",
-      "path": "code/compiler/static/src/checkDeps.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "30b90af27d901294baebf0dda9b586a71cd70475bd6aafb57f6b5c579bcde972",
       "path": "code/compiler/static/src/compilerHost.ts",
       "rule": "eslint(no-unreachable-loop)",
@@ -646,14 +438,6 @@
       "rule": "eslint(array-callback-return)",
       "owner": "thestral-ui",
       "reason": "const info: LoadedComponents[] = componentsModules.flatMap((name) => { — Verify the absent-value path of this array callback before making every return explicit.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "50233f06f98111e2eef0fba6c8c6ae03045d17e6f145a319f955ee2152ddf7eb",
-      "path": "code/compiler/static/src/extractor/bundleConfig.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
       "expires": "2027-03-01"
     },
     {
@@ -798,14 +582,6 @@
       "rule": "eslint(no-useless-assignment)",
       "owner": "thestral-ui",
       "reason": "let existing: string | null = null — Confirm the overwritten value and its initializer have no required side effects before deleting the assignment.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d6df61b5708367c370f8dac00b82c34516a56574b7fe76c2e48a904e6cfc10a2",
-      "path": "code/compiler/vite-plugin/src/loadThestralUI.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
       "expires": "2027-03-01"
     },
     {
@@ -1105,14 +881,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "b8e666784623400144dc53cd0f74e7e941ea5dde17211c8786cd365c6d93d4a8",
-      "path": "code/core/cli/src/build.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "10cc5bde406fdc7556be685856814ef80a0e428f629e119e152b60a920dbb21b",
       "path": "code/core/cli/src/cli.ts",
       "rule": "eslint(no-unused-vars)",
@@ -1238,22 +1006,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "import { join } from 'node:path' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "690eb76d6989be9dd52dfe3ae83d30f4da3d3c5fb1c1c2f91b3765efb195a608",
-      "path": "code/core/cli/src/utils.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "728481078ad4b8f894199f00fab2ca74fbf7bf876bc3925f12b3c722a9db0aac",
-      "path": "code/core/cli/src/utils.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
       "expires": "2027-03-01"
     },
     {
@@ -2233,14 +1985,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "b5a119f4ee99688685d3edb4e2ded97e78186708267a6d28f88ec6525c984252",
-      "path": "code/core/font-inter/subset.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "56c6d4e2aceea9a554e5ec28bfea17d1cd9505c105cd1e0c0eb10fde582a9ddf",
       "path": "code/core/font-inter/subset.ts",
       "rule": "eslint(no-unused-vars)",
@@ -2422,22 +2166,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "const listenerCaptureAlt = jest.fn((e) => { — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "346f6f96c262ea347ee32383aa70a45263777a9307d0a727ade9dd819fc95a5e",
-      "path": "code/core/react-native-web-internals/src/modules/createEventHandle/index.tsx",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch (e) {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a28fc2ed4cfe2aa1131ca7f7a7c77f54158ce66a548c6d5b9028feef795ea96b",
-      "path": "code/core/react-native-web-internals/src/modules/createEventHandle/index.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "} catch (e) {} — Review removal against module initialization, destructured prop filtering and exported signatures.",
       "expires": "2027-03-01"
     },
     {
@@ -3681,14 +3409,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2079e2d07e28c32c25be4b2530c4996a0b824e4c2962c5280149af212eb2c70f",
-      "path": "code/core/web/src/helpers/resolveRem.native.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "08c9d16d8c53b83b8ec07e05b27754c65a63ecf01a0b4aa0be4c10bc8dd1a9b9",
       "path": "code/core/web/src/helpers/subscribeToContextGroup.tsx",
       "rule": "react(refs)",
@@ -3894,14 +3614,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "const bad: GenericVariables = { scoped: { light: [] } } — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fc252ff9b5b4e3b20fa59d1fb95fbb95d1b1eef1949d9d8484b340d8806672a6",
-      "path": "code/core/web/src/views/ConfigRevisionCheck.tsx",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
       "expires": "2027-03-01"
     },
     {
@@ -4166,14 +3878,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "import { by, device, element, expect, waitFor } from 'detox' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "53f1a84604c8dddafaf6a29b5404f2f00f909f693b0ace843cbacb69f9e7dfda",
-      "path": "code/test-app/run-tests-parallel.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
       "expires": "2027-03-01"
     },
     {
@@ -4697,14 +4401,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "363f65e5b785902db532bf439ed83bb29da656c14dc05354b0464f2942e96fc7",
-      "path": "code/packages/native-ci/src/ios-utils.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "345736e6de9f15232c7880961606c26db67b68f72fc571518210b45dcb746e97",
       "path": "code/packages/native-ci/src/ios-utils.ts",
       "rule": "eslint(no-unused-vars)",
@@ -4838,22 +4534,6 @@
       "rule": "react(no-danger)",
       "owner": "thestral-ui",
       "reason": "dangerouslySetInnerHTML={{ __html: sheet.textContent }} — Preserve the CSS/HTML embedding contract and verify the content origin before replacing direct HTML insertion.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fa0aea43080b4d21f7410f624af554cd5a6a7344bf6d72d1142306a0fc015d75",
-      "path": "code/packages/react-native-web-lite/src/Clipboard/index.tsx",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch (e) {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "274fc0e6f51d356e7cb77152e344233f225d4ce89e3bf4116edc02852f5ba6c3",
-      "path": "code/packages/react-native-web-lite/src/Clipboard/index.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "} catch (e) {} — Review removal against module initialization, destructured prop filtering and exported signatures.",
       "expires": "2027-03-01"
     },
     {
@@ -5393,38 +5073,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2ec9fc95c7f78ef34a977f35bc0820830201de3e8b0b3a71064eb4301f279511",
-      "path": "code/packages/react-native-web-lite/src/TextInput/index.tsx",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch (e) {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9feeb1c0e5590edf7689288875d3c7f399c6d78fc1bd98f8c9bfdb3756159497",
-      "path": "code/packages/react-native-web-lite/src/TextInput/index.tsx",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch (e) {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "031168599f46dd6f033e1ac1bc27c57a28f6464b82cf2452779d322a580192b7",
-      "path": "code/packages/react-native-web-lite/src/TextInput/index.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "} catch (e) {} — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d1ab95d64419ce381c77f92469ac339339756039eda1bba73758b926e27a76b2",
-      "path": "code/packages/react-native-web-lite/src/TextInput/index.tsx",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "} catch (e) {} — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "6bd147d8f30fccc75cf49303141e3f55d81a4540197ed6284c55ea50dcb92d2c",
       "path": "code/packages/react-native-web-lite/src/TextInput/index.tsx",
       "rule": "react(immutability)",
@@ -5774,14 +5422,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "import { config } from '@my/ui' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a42db1836117f47916ca2f03783777fabc806595e7edf413f6037594506a646e",
-      "path": "code/tests/v3-canary/tests/web-canary.test.ts",
-      "rule": "eslint(no-empty)",
-      "owner": "thestral-ui",
-      "reason": "} catch {} — An empty branch or catch currently allows execution to continue; document or replace its handling with a fixture for the fallback.",
       "expires": "2027-03-01"
     },
     {

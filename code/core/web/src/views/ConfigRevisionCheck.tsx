@@ -36,7 +36,9 @@ function useDevelopmentRevision(config: ThestralUIInternalConfig) {
     let serverParts: Partial<ConfigRevisionParts> = {}
     try {
       serverParts = JSON.parse(serverPartsJSON)
-    } catch {}
+    } catch {
+      // Malformed server metadata still permits the revision check below.
+    }
 
     const differingParts = partNames.filter(
       (part) => serverParts[part] !== client.parts[part]

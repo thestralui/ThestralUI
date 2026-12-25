@@ -28,7 +28,9 @@ async function waitForServer(url: string, timeoutMs = 60_000) {
   while (Date.now() - start < timeoutMs) {
     try {
       if ((await fetch(url)).ok) return
-    } catch {}
+    } catch {
+      // The server may still be starting. Retry after the polling delay.
+    }
     await new Promise((r) => {
       setTimeout(r, 250)
     })

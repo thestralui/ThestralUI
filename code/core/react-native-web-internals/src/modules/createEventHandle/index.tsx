@@ -37,7 +37,9 @@ function supportsPassiveEvents(): boolean {
       })
       window.addEventListener('test', null, options)
       window.removeEventListener('test', null, options)
-    } catch (e) {}
+    } catch {
+      // Browsers without event listener options retain the default support flag.
+    }
   }
   return supported
 }

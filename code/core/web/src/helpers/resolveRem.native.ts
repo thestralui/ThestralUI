@@ -19,7 +19,9 @@ export function resolveRem(value: string, isFontSize = false): number {
     if (config?.settings?.remBaseFontSize) {
       baseFontSize = config.settings.remBaseFontSize
     }
-  } catch {}
+  } catch {
+    // Keep the default font size before configuration is available.
+  }
   const trimmed = value.trim()
   const match = remRegex.exec(trimmed)
   if (!match) return 0

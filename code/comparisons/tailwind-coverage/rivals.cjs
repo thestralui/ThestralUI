@@ -93,7 +93,9 @@ const { compileNativeCSS } = require(harness)
         // uniwind stores each value as a function of the custom properties in scope
         try {
           values[k] = typeof v === 'function' ? v({}) : v
-        } catch {}
+        } catch {
+          // Some theme functions require a plugin context and have no standalone value.
+        }
       }
     uniwind[cls] = { keys: [...keys], vars: [...vars], values }
   }
