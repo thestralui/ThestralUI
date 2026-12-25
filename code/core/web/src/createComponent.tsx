@@ -1754,15 +1754,17 @@ export function createComponent<
     if (!stateRef.current.composedRef) {
       stateRef.current.composedRef = composeRefs<ThestralUIElement>(
         (x) => {
+          const previousHost = stateRef.current.host
           stateRef.current.host = x as ThestralUIElement
           if (process.env.THESTRALUI_TARGET === 'native') {
             updateNativeStyleLink(stateRef.current, x)
           }
           // During a host replacement the next ref has already rendered.
           // Detach from the ref that actually received the previous host.
-          const current = x
-            ? stateRef.current.composedForwardedRef
-            : stateRef.current.attachedForwardedRef
+          const current =
+            x || !previousHost
+              ? stateRef.current.composedForwardedRef
+              : stateRef.current.attachedForwardedRef
           stateRef.current.attachedForwardedRef = x ? current : undefined
           setRef<ThestralUIElement>(current, x as ThestralUIElement)
         },
