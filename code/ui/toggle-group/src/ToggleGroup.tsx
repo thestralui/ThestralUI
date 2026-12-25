@@ -345,8 +345,8 @@ type RovingFocusGroupProps = React.ComponentPropsWithoutRef<typeof RovingFocusGr
 const ToggleGroupFrame = styled(View, {
   displayName: TOGGLE_GROUP_NAME,
   variants: {
-    orientation: styled.dynamic<'horizontal' | 'vertical'>((orientation, { largeText }) =>
-      largeText && orientation === 'horizontal' ? { flexWrap: 'wrap' } : undefined
+    orientation: styled.dynamic<'horizontal' | 'vertical'>((orientation) =>
+      orientation === 'horizontal' ? { flexWrap: 'wrap' } : undefined
     ),
   },
 })
