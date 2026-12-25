@@ -322,16 +322,21 @@ function PortalHostNative(props: PortalHostProps) {
   const teleport =
     useContext(PortalRendererContext) ?? getPortal().state.type === 'teleport'
   const hosts = useContext(ManagedHostsContext)
+  const root = useContext(PortalRootContext)
   const register = hosts?.register
   const managed = !!props.render || !!props.forwardProps
   React.useLayoutEffect(() => {
     if (teleport && managed) return register?.(props.name)
   }, [managed, props.name, register, teleport])
+  // Named Adapt slots participate in their parent layout. Only the root
+  // destination is a full-window sibling that isolates modal content.
+  if (teleport && !hosts) return <NativePortalHost name={props.name} />
   // Imperative items and lifecycle callbacks produce React nodes. Give
   // them a destination even when ordinary children use native teleport.
   return (
     <>
-      {teleport && (
+      {teleport && props.name !== root && <NativePortalHost name={props.name} />}
+      {teleport && props.name === root && (
         // VoiceOver excludes siblings of the modal element. The destination
         // is a sibling of the app, whereas a teleported child is not.
         <View
