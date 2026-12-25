@@ -23,7 +23,8 @@ export const useNativeAlertDialog = (
   const messages = useMessages()
   // Alert has no programmatic dismiss API. Keep ownership until the operating
   // system finishes the alert, even when the requested renderer changes.
-  const active = React.useRef(false)
+  const active = React.useRef<{ revoked: boolean } | null>(null)
+  const [retry, restart] = React.useReducer((revision: number) => revision + 1, 0)
   const [presenting, setPresenting] = React.useState(false)
   const mounted = React.useRef(false)
   useIsomorphicLayoutEffect(() => {
@@ -167,18 +168,23 @@ export const useNativeAlertDialog = (
 
   const valid = !!(title || description) && !opaque
   useIsomorphicLayoutEffect(() => {
+    if (!open && active.current) active.current.revoked = true
     if (!open || !native || !valid || active.current) return
     const control = resolveControl('AlertDialog')
     if (control.kind !== 'native') return
-    active.current = true
+    const session = { revoked: false }
+    active.current = session
     setPresenting(true)
     let completed = false
     const complete = (action: () => void) => {
       if (completed || !mounted.current) return
       completed = true
-      active.current = false
+      active.current = null
       setPresenting(false)
-      action()
+      // A close followed by a reopen can race the OS dismissal callback.
+      // A revoked action must never reach either logical presentation.
+      if (session.revoked) restart()
+      else action()
     }
     const finish = () => complete(() => setOpen(false))
     const actions = buttons.map((button) => ({
@@ -233,7 +239,7 @@ export const useNativeAlertDialog = (
       cancelable,
       onDismiss: finish,
     })
-  }, [native, open, valid])
+  }, [native, open, valid, retry])
 
   if ((native && valid) || presenting) {
     return triggerElement ? (

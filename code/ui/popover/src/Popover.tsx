@@ -703,7 +703,7 @@ export const PopoverContent = createStyledHOC(
             onFocusOutside={composeEventHandlers(
               props.onFocusOutside,
               (event) => {
-                if (trapFocus ?? open) event.cancel()
+                if (context.disableDismissable || (trapFocus ?? open)) event.cancel()
               },
               { checkDefaultPrevented: false }
             )}
@@ -823,8 +823,13 @@ function PopoverPortal({
         <YStack
           position="absolute"
           inset={0}
-          {...(!isWeb && { 'aria-label': messages['popover.close'] })}
-          onPress={composeEventHandlers(onPress as any, context.onOpenToggle)}
+          {...(!isWeb &&
+            !context.disableDismissable && { 'aria-label': messages['popover.close'] })}
+          onPress={
+            context.disableDismissable
+              ? undefined
+              : composeEventHandlers(onPress as any, context.onOpenToggle)
+          }
         />
       )}
 

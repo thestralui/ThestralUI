@@ -24,6 +24,7 @@ test('a Material handoff skips entry once after the editor mounts', async () => 
   require.cache[path] = screens
   hasViewManagerConfig.mockReturnValue(true)
   let tree!: ReturnType<typeof create>
+  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] })
   try {
     const config = createThestralUI(getDefaultThestralUIConfig('native'))
     const Sheet = getNativeSheet('android')!
@@ -56,7 +57,16 @@ test('a Material handoff skips entry once after the editor mounts', async () => 
       firstHost.props.onNativeDismiss()
       firstHost.props.onDidDisappear()
     })
-    expect(host()).not.toBe(firstHost)
+    expect(host()).toBe(firstHost)
+    expect(host().props.isOpen).toBe(false)
+    await act(async () => {
+      vi.advanceTimersToNextFrame()
+    })
+    expect(host().props.isOpen).toBe(false)
+    await act(async () => {
+      vi.advanceTimersToNextFrame()
+    })
+    expect(host()).toBe(firstHost)
     expect(host().props).toMatchObject({ isOpen: true, skipNextAnimation: false })
     await act(async () => tree.update(scene(true, false)))
     await act(async () => host().props.onDidDisappear())
@@ -64,6 +74,7 @@ test('a Material handoff skips entry once after the editor mounts', async () => 
     expect(host().props).toMatchObject({ isOpen: true, skipNextAnimation: false })
   } finally {
     await act(async () => tree?.unmount())
+    vi.useRealTimers()
     hasViewManagerConfig.mockReturnValue(false)
     if (previous) require.cache[path] = previous
     else delete require.cache[path]

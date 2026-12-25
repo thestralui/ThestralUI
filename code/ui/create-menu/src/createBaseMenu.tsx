@@ -534,10 +534,22 @@ export function createBaseMenu() {
 
   // Gorhom renders children in another tree. Read presence inside Animate so
   // its frozen exit child still carries each change to the destination.
-  function MenuPortalHost({ children }: { children: React.ReactNode }) {
+  function MenuPortalHost({
+    children,
+    modal,
+    close,
+  }: {
+    children: React.ReactNode
+    modal: boolean
+    close: () => void
+  }) {
     const presence = React.useContext(PresenceContext)
     return (
-      <PortalPrimitive stackZIndex>
+      <PortalPrimitive
+        stackZIndex
+        accessibilityViewIsModal={modal}
+        onRequestClose={close}
+      >
         <PresenceContext.Provider value={presence}>{children}</PresenceContext.Provider>
       </PortalPrimitive>
     )
@@ -577,7 +589,10 @@ export function createBaseMenu() {
 
     return (
       <Animate type="presence" present={isPresent}>
-        <MenuPortalHost>
+        <MenuPortalHost
+          modal={!isWeb && rootContext.modal && menuContext.open}
+          close={() => menuContext.onOpenChange(false)}
+        >
           <PortalProvider scope={scope} forceMount={forceMount}>
             <View zIndex={zIndex || 100} inset={0} position="absolute">
               {!!menuContext.open && !isWeb && (
