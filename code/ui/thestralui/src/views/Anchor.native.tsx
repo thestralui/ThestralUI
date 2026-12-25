@@ -1,4 +1,10 @@
-import { createStyledHOC, styled, resolveControl } from '@thestralui/core'
+import {
+  createStyledHOC,
+  getNativeCapabilities,
+  styled,
+  resolveControl,
+  useThemeScheme,
+} from '@thestralui/core'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import type { SizableTextProps } from '@thestralui/text'
 import { SizableText } from '@thestralui/text'
@@ -15,6 +21,11 @@ export type AnchorProps = SizableTextProps & AnchorExtraProps
 const AnchorFrame = styled(SizableText, {
   displayName: 'Anchor',
   ...nativeControlTarget.minimumFrame,
+  size: Platform.OS === 'android' ? 16 : 17,
+  textDecorationLine: 'underline',
+  ...(Platform.OS === 'android'
+    ? { textAlignVertical: 'center' }
+    : { paddingVertical: 12 }),
   className: 'tm-anchor',
   render: 'a',
   role: 'link',
@@ -23,6 +34,14 @@ const AnchorFrame = styled(SizableText, {
 export const Anchor = createStyledHOC(
   AnchorFrame,
   ({ href, target: _target, rel: _rel, ...props }: AnchorProps, ref) => {
+    const dark = useThemeScheme() === 'dark'
+    const linkColor =
+      Platform.OS === 'android'
+        ? (getNativeCapabilities().modules.ThestralMaterialControls?.systemColors?.(dark)
+            ?.systemLink ?? (dark ? '#d0bcff' : '#6750a4'))
+        : dark
+          ? '#65aaff'
+          : '#0059cd'
     const activate: NonNullable<AnchorProps['onPress']> = (event) => {
       props.onPress?.(event)
       if (
@@ -44,6 +63,7 @@ export const Anchor = createStyledHOC(
       !actions.some((action) => action.name === 'activate')
     return (
       <AnchorFrame
+        color={linkColor}
         {...props}
         onPress={activate}
         {...(reader && {

@@ -67,6 +67,11 @@ test('the Android reader opens a telephone link once and leaves other actions in
   )
   const page = render(link(false))
   const phone = () => page.getByTestId('phone').props
+  expect(sheet.flatten(phone().style)).toMatchObject({
+    minHeight: 48,
+    fontSize: 16,
+    textDecorationLine: 'underline',
+  })
   expect(phone().accessibilityActions).toContainEqual({ name: 'activate' })
   const event = (actionName: string) => ({ nativeEvent: { actionName } })
   act(() => phone().onAccessibilityAction(event('copy')))

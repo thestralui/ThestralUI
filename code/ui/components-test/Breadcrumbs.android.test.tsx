@@ -23,7 +23,11 @@ test('Material breadcrumb overflow has a named 48 dp target and dispatches the c
   const trigger = app.UNSAFE_root.findByType('MaterialActionView' as never)
   expect(trigger.props).toMatchObject({
     accessible: false,
-    configuration: { label: 'More ancestors', systemImage: 'ellipsis' },
+    configuration: {
+      label: 'More ancestors',
+      systemImage: 'ellipsis',
+      buttonVariant: 'plain',
+    },
     style: { width: 48, height: 48 },
   })
   const items = JSON.parse(trigger.props.menuItems)
