@@ -15,7 +15,6 @@ import {
 // supplies the default background, radius and section padding.
 const DrawnCard = styled(YStack, {
   displayName: 'Card',
-  overflow: 'hidden',
   position: 'relative',
   variants: {
     variant: {
@@ -60,7 +59,25 @@ const NativeCardFrame = createStyledHOC(
           '[ThestralUI] Card native cannot replace a custom render target or asChild. Using the drawn card.'
         )
     }
-    return <DrawnCard {...props} variant={variant} ref={ref} />
+    const layers: unknown[] = [props.style]
+    const style = Object.assign({}, ...layers.flat(Infinity))
+    const radius = props.borderRadius ?? style.borderRadius
+    const square =
+      radius === 0 ||
+      (style.borderTopLeftRadius === 0 &&
+        style.borderTopRightRadius === 0 &&
+        style.borderBottomLeftRadius === 0 &&
+        style.borderBottomRightRadius === 0)
+    // Clip painted sections to rounded corners. A square container must
+    // leave room for its children's platform shadows and touch targets.
+    return (
+      <DrawnCard
+        overflow={square ? 'visible' : 'hidden'}
+        {...props}
+        variant={variant}
+        ref={ref}
+      />
+    )
   }
 )
 

@@ -251,3 +251,19 @@ if (android)
     )
     expect(root.findAllByType('MaterialCardHost' as never)).toHaveLength(1)
   })
+
+test('the elevated system card leaves its exterior shadow unclipped', async () => {
+  const root = await mount(
+    <Card native testID="elevated" variant="elevated" width={160} height={64} />
+  )
+  expect(flat(host(root, 'elevated')).overflow ?? 'visible').toBe('visible')
+})
+
+test('a square card does not crop the elevation of its child card', async () => {
+  const root = await mount(
+    <Card testID="outer" width={160} borderRadius={0} backgroundColor="transparent">
+      <Card native variant="elevated" height={64} />
+    </Card>
+  )
+  expect(flat(host(root, 'outer')).overflow ?? 'visible').toBe('visible')
+})
