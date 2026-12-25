@@ -385,7 +385,7 @@ export function getVariablesCSSRules(
 // overridden key set, and literal light/dark pairs for the iOS fast-scheme path
 const serializeInlineValue = (value: VariableValIn): string =>
   value && typeof value === 'object'
-    ? `object:px${value.val}`
+    ? `object:${JSON.stringify(value)}`
     : `${typeof value}:${String(value)}`
 
 const serializeBucket = (bucket: InlineValues['values']): string => {
@@ -776,7 +776,8 @@ export function getMergedInlineTheme(
       return value
     }
     if (value && typeof value === 'object') {
-      return (value as { val: number }).val
+      if (process.env.THESTRALUI_TARGET === 'native' && !('val' in value)) return value
+      return value.val
     }
     return value
   }

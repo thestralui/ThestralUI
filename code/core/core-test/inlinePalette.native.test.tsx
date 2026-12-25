@@ -31,3 +31,12 @@ function apply(
 test('native high contrast is transparent to ordinary theme clauses', () => {
   expect(apply({ color: 'blue:#fea' }, 'light_highContrast_blue').color.val).toBe('#fea')
 })
+test('raw platform colors keep their identity and distinct cache keys', () => {
+  for (const color of [
+    { semantic: ['labelColor'] },
+    { resource_paths: ['?attr/textColorPrimary'] },
+    { dynamic: { light: '#123', dark: '#456' } },
+  ]) {
+    expect(apply({ color }).color.val).toBe(color)
+  }
+})
