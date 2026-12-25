@@ -37,17 +37,28 @@ function Trigger({ scope, children, 'aria-label': label, testID }: Parts) {
       '[ThestralUI] Tooltip native needs text content or an aria-label. Keeping the trigger without a popup.'
     )
   }
+  const explanation = hint || text
   function withHint(content: ReactNode): ReactNode {
     return Children.map(content, (child) => {
       if (typeof child === 'string' || typeof child === 'number')
         return <Text accessibilityHint={text || undefined}>{child}</Text>
-      if (!isValidElement<{ children?: ReactNode; accessibilityHint?: string }>(child))
+      if (
+        !isValidElement<{
+          children?: ReactNode
+          accessibilityHint?: string
+          accessibilityLabel?: string
+          'aria-label'?: string
+        }>(child)
+      )
         return child
       if (child.type === Fragment)
         return cloneElement(child, undefined, withHint(child.props.children))
       return text
         ? cloneElement(child, {
-            accessibilityHint: child.props.accessibilityHint ?? text,
+            accessibilityHint: child.props.accessibilityHint ?? explanation,
+            ...(label &&
+              !child.props['aria-label'] &&
+              !child.props.accessibilityLabel && { 'aria-label': label }),
           })
         : child
     })
@@ -103,7 +114,14 @@ function Root(props: TooltipProps & { contentProps?: object; size?: number }) {
           !text ||
           Object.keys(child.props).some((name) => name !== 'children' && name !== 'scope')
         hint = text ?? controlText(child.props.children)
-      }
+      } else if (
+        child.type !== Root &&
+        child.type !== Trigger &&
+        child.type !== Content &&
+        child.type !== Decoration &&
+        child.props.children
+      )
+        read(child.props.children)
     })
   }
   read(children)

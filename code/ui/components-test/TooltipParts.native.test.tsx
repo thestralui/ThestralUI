@@ -32,3 +32,28 @@ test('arrow and close slots do not replace the tooltip text', async () => {
   )
   expect(target().accessibilityHint).toBe('Print report')
 })
+test('an icon gets its explicit name and the longer explanatory hint', async () => {
+  await mount(
+    <Tooltip>
+      <Tooltip.Trigger aria-label="Pin">
+        <View role="button" testID="control" />
+      </Tooltip.Trigger>
+      <Tooltip.Content>Keep this trip at the top</Tooltip.Content>
+    </Tooltip>
+  )
+  expect(target()['aria-label'] ?? target().accessibilityLabel).toBe('Pin')
+  expect(target().accessibilityHint).toBe('Keep this trip at the top')
+})
+test('a wrapped content slot still supplies its hint', async () => {
+  await mount(
+    <Tooltip>
+      <Tooltip.Trigger>
+        <View testID="control" />
+      </Tooltip.Trigger>
+      <View>
+        <Tooltip.Content>Print report</Tooltip.Content>
+      </View>
+    </Tooltip>
+  )
+  expect(target().accessibilityHint).toBe('Print report')
+})
