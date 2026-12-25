@@ -73,7 +73,7 @@ export const TooltipSimple: React.FC<TooltipSimpleProps> = createRefComponent(
             borderColor="border-color"
           />
           <Paragraph
-            maxWidth={350}
+            maxWidth="min(350px, calc(100vw - 64px))"
             overflow="hidden"
             textAlign="center"
             textWrap="web:balance"

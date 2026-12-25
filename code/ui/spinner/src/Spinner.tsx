@@ -2,6 +2,7 @@ import type { ColorTokens, ThemeTokens } from '@thestralui/core'
 import {
   createStyledHOC,
   Slottable,
+  html,
   getConfig,
   useDidFinishSSR,
   useReducedMotion,
@@ -41,7 +42,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
 
   const hydrated = useDidFinishSSR()
   const reducedMotion = useReducedMotion()
-  const svg = React.useCallback(
+  const ring = React.useCallback(
     (node: SVGSVGElement | null) => {
       if (!node || !hydrated || reducedMotion) return
       const animation = node.animate?.(
@@ -87,27 +88,30 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
         },
       })}
     >
-      <svg ref={svg} width={px} height={px} viewBox="0 0 32 32">
-        <circle
-          cx="16"
-          cy="16"
-          r="14"
-          fill="none"
-          strokeWidth="4"
-          stroke="currentColor"
-          opacity={0.2}
-        />
-        <circle
-          cx="16"
-          cy="16"
-          r="14"
-          fill="none"
-          strokeWidth="4"
-          stroke="currentColor"
-          strokeDasharray={80}
-          strokeDashoffset={60}
-        />
-      </svg>
+      {/* Clip the rotating square without clipping children or the press target. */}
+      <html.span style={{ display: 'flex', width: px, height: px, overflow: 'clip' }}>
+        <svg ref={ring} width={px} height={px} viewBox="0 0 32 32">
+          <circle
+            cx="16"
+            cy="16"
+            r="14"
+            fill="none"
+            strokeWidth="4"
+            stroke="currentColor"
+            opacity={0.2}
+          />
+          <circle
+            cx="16"
+            cy="16"
+            r="14"
+            fill="none"
+            strokeWidth="4"
+            stroke="currentColor"
+            strokeDasharray={80}
+            strokeDashoffset={60}
+          />
+        </svg>
+      </html.span>
       {stackProps.asChild ? <Slottable>{props.children}</Slottable> : props.children}
     </YStack>
   )
