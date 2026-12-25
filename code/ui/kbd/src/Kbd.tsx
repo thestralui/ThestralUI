@@ -7,6 +7,7 @@ import {
   Text,
   useDidFinishSSR,
 } from '@thestralui/core'
+import { keyStyle } from './keyStyle'
 import { VisuallyHidden } from '@thestralui/visually-hidden'
 
 const KbdFrame = styled(Text, {
@@ -19,6 +20,7 @@ const KbdFrame = styled(Text, {
   borderStyle: 'solid',
   borderRadius: 'sm',
   alignSelf: 'flex-start',
+  ...keyStyle,
   ...(isWeb && {
     render: 'kbd',
     display: 'inline-block',

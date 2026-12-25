@@ -6,6 +6,7 @@ import {
   View,
   type GetProps,
 } from '@thestralui/core'
+import { useCountStyle } from './countStyle'
 import english from './messages/en'
 
 const BadgeFrame = styled(View, {
@@ -82,6 +83,8 @@ export const Badge = createStyledHOC(
     ref
   ) => {
     const { font, padding, diameter } = sizes[size]
+    const countStyle = useCountStyle(size)
+    const numbered = !dot && count != null && variant === 'solid' && props.theme == null
     const label =
       ariaLabel ??
       accessibilityLabel ??
@@ -98,6 +101,7 @@ export const Badge = createStyledHOC(
         {...(dot
           ? { width: diameter, height: diameter }
           : { paddingHorizontal: padding, paddingVertical: '0.5' })}
+        {...(numbered && countStyle.frame)}
         {...(isWeb
           ? {
               role: live ? 'status' : undefined,
@@ -125,6 +129,7 @@ export const Badge = createStyledHOC(
             color={variant === 'solid' ? 'background' : 'color'}
             fontSize={font}
             lineHeight={font}
+            {...(numbered && countStyle.label)}
           >
             {content}
           </Label>

@@ -36,6 +36,8 @@ test('iOS displays Command and forwards accessibility props to the native text',
   expect(node.children).toEqual(['⌘K'])
   expect(Object.assign({}, ...[node.props.style].flat(Infinity))).toMatchObject({
     writingDirection: 'ltr',
+    alignSelf: 'center',
+    textAlign: 'center',
   })
   expect(node.props).toMatchObject({
     accessible: true,
