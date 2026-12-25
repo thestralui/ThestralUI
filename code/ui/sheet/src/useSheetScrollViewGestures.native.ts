@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useConstant } from '@thestralui/use-constant'
 import type {
   GestureResponderEvent,
   ScrollViewInstance as RNScrollView,
@@ -35,7 +35,7 @@ export function useSheetScrollViewGestures({
   scrollEnabled,
   setScrollEnabled,
 }: UseSheetScrollViewGesturesProps) {
-  const state = useRef<ResponderState>({
+  const state = useConstant<ResponderState>(() => ({
     lastPageY: 0,
     dragAt: 0,
     dys: [],
@@ -45,10 +45,27 @@ export function useSheetScrollViewGestures({
     prevScrollY: 0,
     handoffOccurred: false,
     handoffDragOffset: 0,
-  })
+  }))
 
+  return createScrollResponders(
+    { scrollBridge, hasScrollableContent, scrollEnabled, setScrollEnabled },
+    state
+  )
+}
+
+// Touch handlers own the bridge's mutable scroll origin and lock. They are
+// recreated with each set of props while the in-flight gesture stays intact.
+function createScrollResponders(
+  {
+    scrollBridge,
+    hasScrollableContent,
+    scrollEnabled,
+    setScrollEnabled,
+  }: Omit<UseSheetScrollViewGesturesProps, 'scrollRef'>,
+  state: ResponderState
+) {
   const release = () => {
-    const s = state.current
+    const s = state
     if (!s.isDraggingScrollArea) return
 
     s.isDraggingScrollArea = false
@@ -75,7 +92,7 @@ export function useSheetScrollViewGestures({
   // RN ScrollView overrides onStartShouldSetResponder but forwards onTouchStart,
   // so this is where each touch gets a fresh baseline
   const onTouchStart = (e: GestureResponderEvent) => {
-    const s = state.current
+    const s = state
     s.lastPageY = e.nativeEvent.pageY
     scrollBridge.scrollStartY = -1
     s.isDraggingScrollArea = true
@@ -87,7 +104,7 @@ export function useSheetScrollViewGestures({
 
   const onMoveShouldSetResponder = (e: GestureResponderEvent) => {
     if (!scrollEnabled) return false
-    const s = state.current
+    const s = state
     const { pageY } = e.nativeEvent
     if (s.lastPageY === 0) {
       s.lastPageY = pageY
@@ -97,7 +114,7 @@ export function useSheetScrollViewGestures({
   }
 
   const onResponderMove = (e: GestureResponderEvent) => {
-    const s = state.current
+    const s = state
     const { pageY } = e.nativeEvent
 
     if (!s.isScrolling && scrollBridge.scrollStartY === -1) {
@@ -124,7 +141,7 @@ export function useSheetScrollViewGestures({
 
     s.prevScrollY = currentScrollY
 
-    let panHandles = false
+    let panHandles: boolean
     if (!isPaneAtTop) {
       panHandles = isDraggingDown ? currentScrollY <= 0 || !hasScrollableContent : true
     } else if (isDraggingDown) {

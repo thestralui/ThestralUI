@@ -1299,10 +1299,8 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
                       : undefined,
                   })}
                   onLayout={handleAnimationViewLayout}
-                  // @ts-ignore for CSS driver this is necessary to attach the transition
-                  // also motion driver at least though i suspect all drivers?
+                  // CSS and Motion drivers attach their transitions to this host.
                   transition={isDragging || disableAnimation ? null : transition}
-                  // @ts-ignore
                   disableClassName
                   style={[
                     {
@@ -1335,15 +1333,14 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
       </LayoutMeasurementController>
     )
 
+    const adaptContext = useAdaptContext()
     if (process.env.THESTRALUI_TARGET === 'native' && needsPortalRepropagation()) {
-      const adaptContext = useAdaptContext()
       contents = (
         <ProvideAdaptContext {...adaptContext}>
           {/* re-propagate safe-area insets across the teleport: the sheet content
               renders at the portal host, OUTSIDE the app's SafeAreaProvider, so
               without this useSafeAreaInsets() inside the sheet reads 0. */}
           <SafeAreaInsetsContext.Provider value={safeAreaInsets}>
-            {/* @ts-ignore */}
             {contents}
           </SafeAreaInsetsContext.Provider>
         </ProvideAdaptContext>
