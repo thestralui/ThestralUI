@@ -1068,7 +1068,8 @@ export function createBaseMenu() {
             // A slotted disclosure owns its activation. Closing this root
             // here would undo the nested trigger's open request in the same press.
             if (
-              itemProps['aria-haspopup'] !== 'menu' &&
+              (!('aria-haspopup' in itemProps) ||
+                itemProps['aria-haspopup'] !== 'menu') &&
               !selection.defaultPrevented &&
               !preventCloseOnSelect
             ) {

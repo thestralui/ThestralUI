@@ -1,8 +1,4 @@
-import {
-  createStyledHOC,
-  createRefComponent,
-  isThestralUIElement,
-} from '@thestralui/core'
+import { createStyledHOC, isThestralUIElement } from '@thestralui/core'
 import type * as BaseMenuTypes from '@thestralui/create-menu'
 import {
   type MenuArrowProps as BaseMenuArrowProps,
