@@ -1612,8 +1612,9 @@ export function createComponent<
       viewProps.className = `t_ssr_enter ${viewProps.className || ''}`
     }
 
-    if (isWeb && isExiting) {
+    if (isExiting && isWeb) {
       viewProps.className = `t_exiting ${viewProps.className || ''}`
+      viewProps.inert = true
     }
 
     if (
@@ -1726,6 +1727,14 @@ export function createComponent<
 
     // handle pointer events (native: maps to touch events, web: no-op)
     usePointerEvents(props, viewProps)
+
+    if (isExiting && !isWeb) {
+      viewProps.pointerEvents = 'none'
+      viewProps.focusable = false
+      viewProps.accessible = false
+      viewProps.accessibilityElementsHidden = true
+      viewProps.importantForAccessibility = 'no-hide-descendants'
+    }
 
     if (!isProd && process.env.NODE_ENV === 'development') {
       if (!isText && isWeb && !isHOC) {
@@ -1904,6 +1913,7 @@ export function createComponent<
     // check presence rather than value to prevent reparenting bugs
     // allows for onPress={x ? function : undefined} without re-ordering dom
     const shouldAttach =
+      !isExiting &&
       !disabled &&
       !asChild &&
       (attachFocus || attachPress || attachHover || runtimeHoverStyle)
