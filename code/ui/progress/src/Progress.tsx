@@ -8,6 +8,8 @@ import {
   type ColorTokens,
   isWeb,
   isAndroid,
+  useReducedMotion,
+  useConfiguration,
   styled,
   shouldRenderNativePlatform,
 } from '@thestralui/core'
@@ -16,7 +18,7 @@ import { createContextScope } from '@thestralui/create-context'
 import { getSize } from '@thestralui/get-token'
 import { withStaticProperties } from '@thestralui/helpers'
 import { YStack } from '@thestralui/stacks'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useProgressDirection } from './progressDirection'
 import { renderSystemProgress } from './platformProgress'
 
@@ -55,6 +57,16 @@ const ProgressIndicator = createStyledHOC(
     const { __scopeProgress, transition, ...indicatorProps } = props
     const context = useProgressContext(INDICATOR_NAME, __scopeProgress)
 
+    const reduced = useReducedMotion()
+    const { animationDriver } = useConfiguration()
+    const pending = context.value == null
+    const moving = pending && !reduced && animationDriver && !animationDriver.isStub
+    const [pass, setPass] = useState(0)
+    useEffect(() => {
+      if (!moving) return
+      const timer = setInterval(() => setPass((previous) => previous + 1), 1400)
+      return () => clearInterval(timer)
+    }, [moving])
     const progressRatio = (context.value ?? 0) / context.max
 
     // indicator is 2x container width so bouncy animations can overshoot
@@ -78,6 +90,24 @@ const ProgressIndicator = createStyledHOC(
       x = context.rtl ? distance : -distance
     }
 
+    if (pending) {
+      // Keep a visible band even without an animation driver or when the
+      // user requests reduced motion.
+      const travel = (context.rtl ? -1 : 1) * (isWeb ? 150 : context.width * 0.6)
+      const unit = isWeb ? '%' : 'px'
+      return (
+        <ProgressIndicatorFrame
+          key={pass}
+          data-state="indeterminate"
+          alignSelf="center"
+          width="40%"
+          x={moving ? `${travel}${unit} enter:${-travel}${unit}` : 0}
+          transition={moving ? 'transform 1200ms linear' : undefined}
+          {...indicatorProps}
+          ref={forwardedRef}
+        />
+      )
+    }
     return (
       <ProgressIndicatorFrame
         data-state={getProgressState(context.value, context.max)}
@@ -260,6 +290,15 @@ const Progress = withStaticProperties(
           <ProgressFrame
             {...(!isWeb && { accessible: true, direction })}
             aria-valuemax={readerMax}
+            {...(value == null &&
+              (isWeb
+                ? { 'aria-busy': true }
+                : {
+                    accessibilityState: {
+                      ...progressProps.accessibilityState,
+                      busy: true,
+                    },
+                  }))}
             aria-valuemin={0}
             aria-valuenow={readerValue}
             aria-valuetext={isNumber(value) ? getValueLabel(value, max) : undefined}
