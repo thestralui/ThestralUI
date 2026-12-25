@@ -86,7 +86,7 @@ export const VisuallyHidden: ThestralUIComponent<
   const { visible, ...rest } = props as any
 
   // When `visible` is true the user opted out of hiding entirely — pass through.
-  if (visible) {
+  if (visible === true) {
     return <VisuallyHiddenFrame ref={forwardedRef} visible {...rest} />
   }
 
@@ -101,5 +101,7 @@ export const VisuallyHidden: ThestralUIComponent<
         ...(isAndroid && { importantForAccessibility: 'yes' as const }),
       } as any)
 
-  return <VisuallyHiddenFrame ref={forwardedRef} {...a11yProps} {...rest} />
+  return (
+    <VisuallyHiddenFrame ref={forwardedRef} {...a11yProps} visible={visible} {...rest} />
+  )
 }) as any

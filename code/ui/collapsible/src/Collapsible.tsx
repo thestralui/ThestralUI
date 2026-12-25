@@ -170,10 +170,14 @@ const CollapsibleTrigger = createStyledHOC(
         aria-expanded={context.open || false}
         data-state={getState(context.open)}
         data-disabled={context.disabled ? '' : undefined}
-        disabled={context.disabled}
         {...(triggerProps as any)}
+        disabled={context.disabled || triggerProps.disabled}
         ref={forwardedRef}
-        onPress={composeEventHandlers(props.onPress, context.onOpenToggle)}
+        onPress={
+          context.disabled || triggerProps.disabled
+            ? undefined
+            : composeEventHandlers(props.onPress, context.onOpenToggle)
+        }
       >
         {context.disclosure &&
         (typeof content === 'string' || typeof content === 'number') ? (
