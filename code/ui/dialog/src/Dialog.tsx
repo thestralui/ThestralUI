@@ -578,7 +578,7 @@ type DialogContentInput = DialogContentProps & {
   exitStyle?: unknown
 }
 
-// The operating system owns the outer frame, focus and transitions.
+// The operating system owns the outer frame and focus. Animate the content inside it.
 const systemOwnedContentProps = [
   'onOpenAutoFocus',
   'onCloseAutoFocus',
@@ -588,10 +588,8 @@ const systemOwnedContentProps = [
   'onPointerDownOutside',
   'onFocusOutside',
   'onInteractOutside',
-  'onTransition',
   'bordered',
   'elevate',
-  'transition',
   'enterStyle',
   'exitStyle',
 ] as const satisfies readonly (keyof DialogContentInput)[]
@@ -643,13 +641,13 @@ const DialogContent = createStyledHOC(
     React.useEffect(() => {
       if (process.env.NODE_ENV !== 'production' && ignored)
         console.warn(
-          `[ThestralUI] Dialog.Content ignores ${ignored} in a native presentation. Use cancelable and onOpenChange for dismissal, or omit native for custom focus, window shape and transitions.`
+          `[ThestralUI] Dialog.Content ignores ${ignored} in a native presentation. Use cancelable and onOpenChange for dismissal, or omit native for custom focus and window shape.`
         )
     }, [ignored])
 
     if (!isWeb && context.native && !isAdapted) {
       if (!presence.shouldRender) return null
-      const { theme, ...frame } = props
+      const { theme, onTransition: onWindowTransition, ...frame } = props
       delete frame.forceUnmount
       for (const key of systemOwnedContentProps) delete frame[key]
       const modal = context.modal && !context.disableRemoveScroll
@@ -662,6 +660,7 @@ const DialogContent = createStyledHOC(
             {...{
               modal: context.modal,
               disableRemoveScroll: context.disableRemoveScroll,
+              onTransition: onWindowTransition,
             }}
             snapPoints={snapPoints}
             open={!!context.open}
@@ -676,20 +675,22 @@ const DialogContent = createStyledHOC(
               nativeDialogName(frame.children)
             }
           >
-            <YStack
-              maxWidth="100%"
-              {...dialogContentInset}
-              {...frame}
-              ref={forwardedRef}
-              id={context.contentId}
-              role="dialog"
-              aria-modal={modal}
-              aria-labelledby={context.titlePresent ? context.titleId : undefined}
-              aria-describedby={
-                context.descriptionPresent ? context.descriptionId : undefined
-              }
-              accessibilityViewIsModal={modal}
-            />
+            <Animate type="presence" present={context.open} keepChildrenMounted>
+              <YStack
+                maxWidth="100%"
+                {...dialogContentInset}
+                {...frame}
+                ref={forwardedRef}
+                id={context.contentId}
+                role="dialog"
+                aria-modal={modal}
+                aria-labelledby={context.titlePresent ? context.titleId : undefined}
+                aria-describedby={
+                  context.descriptionPresent ? context.descriptionId : undefined
+                }
+                accessibilityViewIsModal={modal}
+              />
+            </Animate>
           </SystemPresentation>
         </Theme>
       )

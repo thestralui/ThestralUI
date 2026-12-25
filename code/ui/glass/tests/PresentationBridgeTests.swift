@@ -125,6 +125,57 @@ final class PresentationBridgeTests: XCTestCase {
     await waitFor { root.presentedViewController == nil }
   }
 
+  @MainActor func testDialogAppearanceAndTransitionsAreIndependentOfViewportOnReopen() async {
+    let (window, root) = makeWindow()
+    defer { window.isHidden = true }
+    let owner = dialog(in: root, height: 180)
+    var events: [String] = []
+    owner.onTransition.onEventSent = { data in
+      let end = data["finished"] as? Bool
+      events.append("\(data["cause"] as? String ?? "") \(data["phase"] as? String ?? "")" +
+        (end.map { " \($0)" } ?? ""))
+    }
+    owner.onAppear.onEventSent = { _ in
+      XCTAssertFalse(root.presentedViewController?.isBeingPresented ?? true)
+      events.append("appeared")
+    }
+    owner.onRemoved.onEventSent = { _ in events.append("removed") }
+    for visit in 1...2 {
+      owner.wantsOpen = true
+      owner.commitProps()
+      await waitFor { events.filter { $0 == "appeared" }.count == visit }
+      root.presentedViewController?.view.setNeedsLayout()
+      root.presentedViewController?.view.layoutIfNeeded()
+      owner.wantsOpen = false
+      owner.commitProps()
+      await waitFor { events.filter { $0 == "removed" }.count == visit }
+    }
+    let expected = ["enter start", "enter end true", "appeared", "exit start", "exit end true", "removed"]
+    XCTAssertEqual(events, expected + expected)
+  }
+
+  @MainActor func testInterruptedEntranceDoesNotReportAppearance() async {
+    let (window, root) = makeWindow()
+    defer { window.isHidden = true }
+    let owner = dialog(in: root, height: 160)
+    var cancelled = false
+    var removed = false
+    owner.onAppear.onEventSent = { _ in XCTFail("Cancelled opening appeared") }
+    owner.onRemoved.onEventSent = { _ in removed = true }
+    owner.onTransition.onEventSent = { event in
+      guard event["cause"] as? String == "enter" else { return }
+      if event["phase"] as? String == "start" {
+        owner.wantsOpen = false
+        owner.commitProps()
+      } else {
+        cancelled = event["finished"] as? Bool == false
+      }
+    }
+    await waitFor { removed }
+    owner.onTransition.onEventSent = nil
+    XCTAssertTrue(cancelled)
+  }
+
   @MainActor func testNonModalDialogAllowsBackgroundHitsUntilModalityChanges() async throws {
     let (window, root) = makeWindow()
     defer { window.isHidden = true }

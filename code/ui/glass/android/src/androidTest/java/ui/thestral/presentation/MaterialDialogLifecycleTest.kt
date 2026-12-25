@@ -9,12 +9,57 @@ import android.widget.Button
 import androidx.fragment.app.FragmentActivity
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MaterialDialogLifecycleTest {
+  @Test fun appearanceFollowsTheDecorTransitionOnEveryVisitEvenWithoutResizing() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
+      val events = mutableListOf<String>()
+      lateinit var window: MaterialDialogWindow
+      lateinit var body: View
+      lateinit var removed: CountDownLatch
+      lateinit var appeared: CountDownLatch
+      scenario.onActivity { activity ->
+        body = View(activity).apply { minimumHeight = 90 }
+        window = MaterialDialogWindow(body, { error("Unexpected cancellation") }, {
+          events.add("removed")
+          removed.countDown()
+        }) { _, _ -> }
+        window.onAppear = {
+          assertTrue(body.isShown)
+          events.add("appeared")
+          appeared.countDown()
+        }
+        window.onTransition = { event ->
+          val result = event["finished"]?.let { " $it" } ?: ""
+          events.add("${event["cause"]} ${event["phase"]}$result")
+        }
+      }
+      try {
+        repeat(2) {
+          appeared = CountDownLatch(1)
+          removed = CountDownLatch(1)
+          scenario.onActivity { activity -> window.update(activity, true, false, true, true) }
+          assertTrue(appeared.await(5, TimeUnit.SECONDS))
+          scenario.onActivity { body.minimumHeight += 10 }
+          runner.waitForIdleSync()
+          scenario.onActivity { activity -> window.update(activity, false, false, true, true) }
+          assertTrue(removed.await(5, TimeUnit.SECONDS))
+        }
+        val visit = listOf("enter start", "enter end true", "appeared", "exit start", "exit end true", "removed")
+        assertEquals(visit + visit, events)
+      } finally {
+        scenario.onActivity { window.detach() }
+      }
+    }
+  }
+
   @Test fun nonModalWindowPassesOutsideTapsThroughAndRestoresModalityInPlace() {
     val runner = InstrumentationRegistry.getInstrumentation()
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->

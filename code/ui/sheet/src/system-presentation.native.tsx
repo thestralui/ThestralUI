@@ -3,6 +3,8 @@ import {
   ComponentContext,
   getNativeCapabilities,
   type ThestralUIElement,
+  type OnTransition,
+  type TransitionEvent,
   useConfiguration,
   useThemeScheme,
   View,
@@ -89,6 +91,7 @@ function MountedPresentation({
   dismissOnOverlayPress: overlayPress,
   label,
   onAppear,
+  onTransition,
   open,
   onOpenChange,
   onDismiss,
@@ -107,6 +110,7 @@ function MountedPresentation({
   children,
   ref,
 }: SystemPresentationProps & {
+  onTransition?: OnTransition
   placement?: string
   modal?: boolean
   disableRemoveScroll?: boolean
@@ -164,8 +168,10 @@ function MountedPresentation({
   })
   const removed = useRef(false)
   const closed = useRef(false)
+  const appeared = useRef(false)
   useLayoutEffect(() => {
     if (open) closed.current = false
+    else appeared.current = false
   }, [open])
   useEffect(() => {
     if (removed.current) {
@@ -186,7 +192,17 @@ function MountedPresentation({
     nativeEvent: { width: number; height: number }
   }) {
     setViewport({ width: nativeEvent.width, height: nativeEvent.height })
-    if (open) onAppear?.()
+  }
+
+  function onNativeAppear() {
+    if (!open || appeared.current) return
+    appeared.current = true
+    onAppear?.()
+  }
+
+  function onNativeTransition({ nativeEvent }: { nativeEvent: TransitionEvent }) {
+    const { cause, phase, finished } = nativeEvent
+    onTransition?.(phase === 'start' ? { cause, phase } : { cause, phase, finished })
   }
 
   function onRemoved(interactive: boolean) {
@@ -277,6 +293,8 @@ function MountedPresentation({
           }}
           onDismiss={() => onRemoved(false)}
           onViewport={onViewport}
+          onAppear={onNativeAppear}
+          onTransition={onNativeTransition}
         >
           {/* The dialog window scrolls the entire body. Its last measured
               height must not constrain the next React layout. */}
@@ -320,6 +338,8 @@ function MountedPresentation({
           anchorTag={anchorTag}
           anchorRect={anchorRect}
           onViewport={onViewport}
+          onAppear={onNativeAppear}
+          onTransition={onNativeTransition}
           onSelectedPosition={({
             nativeEvent,
           }: {

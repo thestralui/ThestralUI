@@ -123,7 +123,7 @@ class ThestralMaterialControlsModule : Module() {
       GroupView<MaterialTooltipView> {}
     }
     View(MaterialDialogView::class) {
-      Events("onRequestClose", "onDismiss", "onViewport")
+      Events("onRequestClose", "onDismiss", "onViewport", "onAppear", "onTransition")
       Prop("dark") { view: MaterialDialogView, value: Boolean -> view.dark = value }
       Prop("open") { view: MaterialDialogView, value: Boolean -> view.open = value }
       Prop("placement") { view: MaterialDialogView, value: String? -> view.placement = value }

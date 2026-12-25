@@ -6,6 +6,7 @@ import {
   ThestralUIProvider,
   View,
 } from '@thestralui/core'
+import { ResetPresence, usePresence } from '@thestralui/use-presence'
 import { Dialog, type DialogProps } from '@thestralui/dialog'
 import { Input } from '@thestralui/input'
 import { getPortal } from '@thestralui/native'
@@ -44,10 +45,10 @@ const host = android ? 'MaterialDialogView' : 'PresentationContentView'
 const other = android ? 'ios' : 'android'
 const launcher = { focus() {} }
 
-async function mount(element: ReactNode) {
+async function mount(element: ReactNode, settings = config) {
   let tree!: ReactTestRenderer
   const scene = (children: ReactNode) => (
-    <ThestralUIProvider config={config}>
+    <ThestralUIProvider config={settings}>
       <PortalProvider shouldAddRootHost>
         <View testID="card" width={160}>
           {children}
@@ -641,4 +642,91 @@ test('a native dialog accepts late editors without changing its window owner', a
   expect(app.byId('late-editor')).toHaveLength(1)
   if (android) expect(owner.props.acceptsInput).toBe(true)
   else expect(owner.props.fitHeight).toBeUndefined()
+})
+
+test('a reused dialog reports appearance once per open and never on layout', async () => {
+  const complete = vi.fn()
+  const scene = (open: boolean) =>
+    dialog({
+      native: true,
+      open,
+      keepChildrenMounted: true,
+      onAnimationComplete: complete,
+    })
+  const app = await mount(scene(true))
+  const host = app.hosts()[0]
+  const layout = { nativeEvent: { width: 342, height: 120 } }
+  await act(async () => host.props.onViewport(layout))
+  expect(complete).not.toHaveBeenCalled()
+  await act(async () => {
+    host.props.onAppear()
+    host.props.onViewport({ nativeEvent: { width: 342, height: 144 } })
+    host.props.onAppear()
+  })
+  expect(complete).toHaveBeenCalledExactlyOnceWith({ open: true })
+  await app.update(scene(false))
+  await act(async () => {
+    host.props.onAppear()
+    if (android) host.props.onDismiss()
+    else host.props.onRemoved({ nativeEvent: { interactive: false } })
+  })
+  await app.update(scene(true))
+  expect(app.hosts()[0]).toBe(host)
+  await act(async () => host.props.onAppear())
+  expect(complete.mock.calls).toEqual([
+    [{ open: true }],
+    [{ open: false }],
+    [{ open: true }],
+  ])
+})
+
+test('dialog content receives native transitions including cancellation and retains its style conditions', async () => {
+  const transition = vi.fn()
+  const scene = (open: boolean) => (
+    <Dialog native open={open}>
+      <Dialog.Content
+        testID="motion"
+        opacity="1 enter:0.15 exit:0.3"
+        transition="200ms"
+        onTransition={transition}
+      >
+        <View />
+      </Dialog.Content>
+    </Dialog>
+  )
+  const defaults = getDefaultThestralUIConfig('native')
+  const motion = createThestralUI({
+    ...defaults,
+    animations: {
+      ...defaults.animations,
+      isStub: false,
+      useAnimations: () => null,
+      usePresence,
+      ResetPresence,
+    },
+  })
+  const app = await mount(scene(true), motion)
+  const host = app.hosts()[0]
+  const events = [
+    { phase: 'start', cause: 'enter' },
+    { phase: 'end', cause: 'enter', finished: false },
+    { phase: 'start', cause: 'exit' },
+    { phase: 'end', cause: 'exit', finished: true },
+  ]
+  await act(async () =>
+    host.props.onTransition({ nativeEvent: { ...events[0], target: 42 } })
+  )
+  await app.update(scene(false))
+  const content = app.byId('motion')[0]
+  expect(Object.assign({}, ...[content.props.style].flat(Infinity))).toMatchObject({
+    opacity: 0.3,
+  })
+  await act(async () => {
+    for (const event of events.slice(1))
+      host.props.onTransition({ nativeEvent: { ...event, target: 42 } })
+    if (android) host.props.onDismiss()
+    else host.props.onRemoved({ nativeEvent: { interactive: false } })
+  })
+  expect(transition.mock.calls.map(([event]) => event)).toEqual(events)
+  expect(app.hosts()).toHaveLength(0)
 })

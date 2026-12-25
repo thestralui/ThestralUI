@@ -9,7 +9,7 @@ public final class ThestralPresentationModule: Module {
     Name("ThestralPresentation")
     Constant("portalRelay") { true }
     View(PresentationContentView.self) {
-      Events("onViewport", "onSelectedPosition", "onRemoved")
+      Events("onViewport", "onSelectedPosition", "onRemoved", "onAppear", "onTransition")
       Prop("kind") { (view, kind: String?) in view.isPopover = kind == "popover" }
       Prop("prefersFormSheet") { (view, prefer: Bool?) in view.prefersFormSheet = prefer ?? false }
       Prop("open") { (view, open: Bool) in view.wantsOpen = open }
@@ -259,6 +259,22 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
   let onViewport = EventDispatcher()
   let onSelectedPosition = EventDispatcher()
   let onRemoved = EventDispatcher()
+  let onAppear = EventDispatcher()
+  let onTransition = EventDispatcher()
+  private var transitionCause: String?
+
+  private func startTransition(_ cause: String) {
+    guard prefersFormSheet, transitionCause != cause else { return }
+    endTransition(finished: false)
+    transitionCause = cause
+    onTransition(["cause": cause, "phase": "start"])
+  }
+
+  private func endTransition(finished: Bool) {
+    guard let cause = transitionCause else { return }
+    transitionCause = nil
+    onTransition(["cause": cause, "phase": "end", "finished": finished])
+  }
 
   fileprivate lazy var content: PresentationContentController = PresentationContentController(onSize: { [weak self] size in
     self?.onViewport(["width": size.width, "height": size.height])
@@ -303,6 +319,7 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
       return
     }
     phase = .dismissing
+    startTransition("exit")
     // Dismissing through content itself would dismiss only its presented child.
     presenter.dismiss(animated: window != nil) { [self] in
       finished(interactive: interactive)
@@ -430,9 +447,13 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     content.prepareBackground(dialog: prefersFormSheet, popover: isPopover)
     configure()
     phase = .presenting
+    startTransition("enter")
     presenter.present(content, animated: entry.consumeAnimated()) { [self] in
       guard phase == .presenting else { return }
       phase = .presented
+      let visible = wantsOpen && attached
+      endTransition(finished: visible)
+      if visible { onAppear() }
       scheduleUpdate()
     }
   }
@@ -517,12 +538,25 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     return interactive || dragging ? dismissible && !locked : dismissOnOverlayPress
   }
 
+  func presentationControllerWillDismiss(_ presentationController: UIPresentationController) {
+    guard phase == .presented, prefersFormSheet else { return }
+    startTransition("exit")
+    // A swipe can be reversed without a didDismiss notification.
+    presentationController.presentedViewController.transitionCoordinator?.animate(
+      alongsideTransition: nil
+    ) { [weak self] context in
+      if context.isCancelled { self?.endTransition(finished: false) }
+    }
+  }
+
   func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
     finished(interactive: true)
   }
 
   private func finished(interactive: Bool) {
     guard phase == .presented || phase == .presenting || phase == .dismissing else { return }
+    startTransition("exit")
+    endTransition(finished: interactive || !wantsOpen)
     let effect = phase.removed(dialogStillOpen: prefersFormSheet && wantsOpen, attached: attached)
     installedSheet = nil
     awaitingResponse = interactive

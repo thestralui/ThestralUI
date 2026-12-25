@@ -151,6 +151,8 @@ class MaterialDialogView(context: Context, appContext: AppContext) :
   private val onRequestClose by EventDispatcher<Map<String, String>>()
   private val onDismiss by EventDispatcher<Map<String, String>>()
   private val onViewport by EventDispatcher<Map<String, Double>>()
+  private val onAppear by EventDispatcher<Map<String, String>>()
+  private val onTransition by EventDispatcher<Map<String, Any>>()
   private val presentation = MaterialDialogWindow(content,
     onRequestClose = { onRequestClose(emptyMap()) },
     onDismiss = { onDismiss(emptyMap()) },
@@ -158,7 +160,10 @@ class MaterialDialogView(context: Context, appContext: AppContext) :
       val density = resources.displayMetrics.density.toDouble()
       onViewport(mapOf("width" to width / density, "height" to height / density))
     }
-  )
+  ).also { window ->
+    window.onAppear = { onAppear(emptyMap()) }
+    window.onTransition = { event -> onTransition(event) }
+  }
   private var binding: LifecycleOwner? = null
   var dark = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
     android.content.res.Configuration.UI_MODE_NIGHT_YES

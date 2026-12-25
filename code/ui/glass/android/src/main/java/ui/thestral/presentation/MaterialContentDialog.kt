@@ -1,5 +1,7 @@
 package ui.thestral.presentation
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.app.Activity
 import android.content.Context
 import android.graphics.Rect
@@ -14,6 +16,8 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.PopupWindow
 import android.widget.ScrollView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.doOnPreDraw
+import com.google.android.material.transition.platform.MaterialFade
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlin.math.roundToInt
 
@@ -146,6 +150,49 @@ internal class MaterialDialogWindow(
   private val onDismiss: () -> Unit,
   private val onViewport: (Int, Int) -> Unit
 ) {
+  var onAppear: () -> Unit = {}
+  var onTransition: (Map<String, Any>) -> Unit = {}
+  private var motion: Animator? = null
+  private var exiting = false
+
+  // A system window animation has no public completion callback for a Dialog.
+  // Own the Material transition on its actual decor so a resize, a cancelled
+  // animation or a stale callback from an earlier window cannot signal entry.
+  private fun transition(host: AlertDialog, enter: Boolean) {
+    motion?.cancel()
+    exiting = !enter
+    val cause = if (enter) "enter" else "exit"
+    val decor = requireNotNull(host.window).decorView as ViewGroup
+    val fade = MaterialFade()
+    val animator = if (enter) fade.onAppear(decor, decor, null, null)
+      else fade.onDisappear(decor, decor, null, null)
+    fun complete(finished: Boolean) {
+      motion = null
+      onTransition(mapOf("cause" to cause, "phase" to "end", "finished" to finished))
+      if (!finished || dialog !== host) return
+      if (enter) onAppear() else {
+        detach()
+        finish()
+      }
+    }
+    onTransition(mapOf("cause" to cause, "phase" to "start"))
+    if (animator == null || !host.isShowing) {
+      complete(true)
+      return
+    }
+    motion = animator
+    if (fade.duration >= 0) animator.duration = fade.duration
+    fade.interpolator?.let { animator.interpolator = it }
+    animator.addListener(object : AnimatorListenerAdapter() {
+      private var cancelled = false
+      override fun onAnimationCancel(animation: Animator) { cancelled = true }
+      override fun onAnimationEnd(animation: Animator) {
+        if (motion === animation) complete(!cancelled)
+      }
+    })
+    animator.start()
+  }
+
   private var dialog: AlertDialog? = null
   private var originalFlags = 0
   private var originalWidth = WRAP_CONTENT
@@ -179,11 +226,19 @@ internal class MaterialDialogWindow(
     placement: String? = null, acceptsInput: Boolean = true, allowBackgroundInteraction: Boolean = false
   ) {
     if (!open) {
-      // Dismiss on the UI thread and retire this instance immediately. Android
-      // posts its listener later, possibly after Fabric has opened a new window.
+      val host = dialog
+      if (host != null && host.isShowing && activity != null && host.window?.decorView?.isLaidOut == true) {
+        if (!exiting) transition(host, enter = false)
+      } else {
+        detach()
+        finish()
+      }
+      return
+    }
+    if (exiting) {
+      // An immediate reopen interrupts the exit. Retire only the old window.
       detach()
       finish()
-      return
     }
     if (awaitingResponse) return
     requested = true
@@ -232,9 +287,10 @@ internal class MaterialDialogWindow(
     host.setOnCancelListener { if (dialog === host) onRequestClose() }
     host.setOnDismissListener {
       if (dialog === host) {
-        detach()
+        // Back or an outside tap can remove the window independently of JS.
+        // In that case there is no remaining decor to animate.
+        transition(host, enter = false)
         awaitingResponse = true
-        finish()
       }
     }
     host.window?.attributes?.let {
@@ -243,7 +299,11 @@ internal class MaterialDialogWindow(
       originalHeight = it.height
     }
     configureDialog(host, cancelable, outside, allowBackgroundInteraction)
+    host.window?.setWindowAnimations(0)
     showMaterialAlert(host, activity.window.decorView)
+    host.window?.decorView?.doOnPreDraw {
+      if (dialog === host && !exiting && host.isShowing) transition(host, enter = true)
+    }
     // AppCompat infers this flag only once, before Fabric has necessarily
     // mounted the editor. A later focus request must be able to reach the IME.
     if (acceptsInput) host.window?.clearFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
@@ -258,6 +318,8 @@ internal class MaterialDialogWindow(
   // Detaching a screen does not cancel the owner's request. A later close
   // must still complete, even if the activity has already disappeared.
   fun detach() {
+    motion?.cancel()
+    exiting = false
     awaitingResponse = false
     val previousPopup = popup
     popup = null
