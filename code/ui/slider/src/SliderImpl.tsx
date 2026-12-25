@@ -48,7 +48,6 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
       ...sliderProps
     } = props
     const context = useSliderContext(__scopeSlider)
-    const androidDrag = isWeb ? undefined : context.androidDrag
 
     const handleResponderGrant = React.useCallback(
       (event: any) => {
@@ -99,9 +98,7 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
     const responder = (
       <SliderResponder
         disabled={context.disabled}
-        {...(androidDrag && {
-          isLocked: () => androidDrag.locked.size === context.values.length,
-        })}
+        isLocked={() => context.lockedThumbs.size === context.values.length}
         onResponderGrant={handleResponderGrant}
         onResponderMove={handleResponderMove}
         onResponderRelease={handleResponderRelease}
