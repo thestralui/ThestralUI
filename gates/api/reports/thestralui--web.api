@@ -4902,6 +4902,15 @@ StyleFrontendConfig = export type StyleFrontendConfig = Omit<GrammarSourceConfig
     media?: Readonly<Record<string, unknown>>;
     themes?: Readonly<Record<string, unknown>>;
 };
+TargetKey = export type TargetKey = {
+    key: string;
+    focusedTag: number;
+    shiftKey?: boolean;
+    altKey?: boolean;
+    ctrlKey?: boolean;
+    metaKey?: boolean;
+    repeat?: boolean;
+};
 ThestralUIProvider = ThestralUIProvider: FunctionComponent<any>
 androidMediaSize = export declare function androidMediaSize(_value: unknown, _frame: Record<string, unknown>): {
     size: number;
@@ -4938,6 +4947,7 @@ regularStyleFrontend = regularStyleFrontend: StyleFrontend
 setupHooks = setupHooks: (hooks: Record<string, any>) => void
 styleToCSS = styleToCSS: (style: Record<string, any>) => void
 transformsToString = transformsToString: (transforms: object[]) => string
+useKeyboardTarget = export declare function useKeyboardTarget(_host: unknown, _axis: string, _observe: boolean, _onKey: (event: TargetKey) => void): () => void;
 useNativeControlLabel = useNativeControlLabel: typeof useNativeCaption
 useThemeWithState = useThemeWithState: (props: any, isRoot?: boolean, forThemeView?: boolean) => [any, any]
 [./keyboard-frame types] types/keyboard-frame.d.ts
