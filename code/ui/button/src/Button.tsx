@@ -318,6 +318,14 @@ export function useButton<Props extends ButtonBehaviorProps>(
     )
   const resolvedProps = {
     ...(process.env.THESTRALUI_TARGET === 'native' &&
+      children == null &&
+      (icon || iconAfter || systemImage) &&
+      propsIn.title &&
+      !host.accessibilityLabel &&
+      !host['aria-label'] &&
+      !host.accessibilityLabelledBy &&
+      !host['aria-labelledby'] && { accessibilityLabel: propsIn.title }),
+    ...(process.env.THESTRALUI_TARGET === 'native' &&
       disabled &&
       !isNested && { accessible: true }),
     ...frameProps,
