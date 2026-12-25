@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useInsertionEffect,
   useReducer,
   useRef,
   type MutableRefObject,
@@ -40,6 +41,9 @@ const isProd = process.env.NODE_ENV === 'production'
 type ID = string
 
 export const ThemeStateContext = createContext<ID | ThemeScope | ThemeState>('')
+// Compiled native hosts have no theme subscription. When React renders new
+// children concurrently, they need the rendering tree's own palette.
+export const NativeRenderTheme = createContext<{ snapshot?: ThemeState } | null>(null)
 
 type WebThemeScope = ThemeScope & {
   subscribe?: (notify: () => void) => () => void
@@ -183,6 +187,16 @@ export const useThemeState = (
     return () => cleanupThemeState(instance)
   }, [disable])
 
+  // Publish only committed renders. Keeping the context object stable allows
+  // consumers that read no theme keys to skip palette changes.
+  let rendered: ThemeState | undefined
+  useInsertionEffect(() => {
+    if (providesTheme && rendered && r.scope) {
+      r.scope.current = rendered
+      r.scope.layer = props._themeUpdate
+    }
+  })
+
   if (cascadeOnChange) {
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useIsomorphicLayoutEffect(() => {
@@ -206,9 +220,9 @@ export const useThemeState = (
     r.deferred = true
     return r.lastSnap
   }
-  const state = getSnapshotImpl(r)
-  r.lastSnap = state
-  return state
+  rendered = getSnapshotImpl(r)
+  r.lastSnap = rendered
+  return rendered
 }
 
 type SnapshotRef = {
@@ -316,7 +330,16 @@ const getSnapshotImpl = (r: SnapshotRef, pendingUpdate?: true | 'force'): ThemeS
     }
   }
 
-  if (!local || rerender) {
+  const newScope =
+    r.providesTheme &&
+    !pendingUpdate &&
+    !!local &&
+    (local.theme !== next.theme ||
+      local.name !== next.name ||
+      local.parentScope !== r.parentScope ||
+      r.scope?.layer !== props._themeUpdate ||
+      local.schemeAuthored !== next.schemeAuthored)
+  if (!local || rerender || newScope) {
     local = { ...next }
     r.state = local
   } else if (next !== local) {
@@ -336,8 +359,10 @@ const getSnapshotImpl = (r: SnapshotRef, pendingUpdate?: true | 'force'): ThemeS
       scope.subscribe ??= (notify) =>
         subscribeTheme(id, 'style-' + nextStyleSubscriber++, notify)
     }
-    scope.current = local
-    scope.layer = props._themeUpdate
+    if (pendingUpdate || scope.current === local) {
+      scope.current = local
+      scope.layer = props._themeUpdate
+    }
     scopeBySnapshot.set(local, scope)
   }
   local.rootScheme = isRoot ? local.scheme : parentState?.rootScheme
@@ -391,6 +416,21 @@ const getNextState = (
         !!lastState?.schemeAuthored !== schemeAuthored))
   )
 
+  // A portal can republish its outer scope followed by the very same
+  // palette from its named wrapper. Do not wake a reader twice for it.
+  if (
+    pendingUpdate === true &&
+    sameAsLast &&
+    parentState &&
+    resolvedName === parentState.name &&
+    lastState.theme === parentState.theme &&
+    lastState.rootScheme === parentState.rootScheme &&
+    (process.env.THESTRALUI_TARGET === 'web' ||
+      lastState.inverses === parentState.inverses) &&
+    !props._themeUpdate
+  ) {
+    return [false, lastState]
+  }
   if (
     parentState &&
     resolvedName === parentState.name &&

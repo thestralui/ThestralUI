@@ -1,3 +1,4 @@
+import { RenderTheme } from './RenderTheme'
 import { createRefComponent } from '@thestralui/compose-refs'
 import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { getThemeClassNames, reservedThemeProps } from '@thestralui/helpers'
@@ -92,6 +93,14 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
     children = <Theme name={themeState.name}>{children}</Theme>
   }
 
+  if (process.env.THESTRALUI_TARGET === 'native') {
+    children = <RenderTheme state={themeState}>{children}</RenderTheme>
+  }
+
+  // A span changes parsing in SVG, table and select contexts. Put the
+  // theme on the legal host itself, including hosts inside fragments.
+  const direct = isWeb && forceClassName !== false && hasRestrictedHost(children)
+  if (direct) children = scopeHosts(children, themeState, props, isRoot)
   children = (
     <ThemeStateContext.Provider value={getThemeProviderScope(themeState)!}>
       {children}
@@ -102,7 +111,7 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
     console.warn('getThemedChildren', { forceClassName, themeState })
   }
 
-  return isWeb && forceClassName !== false
+  return isWeb && !direct && forceClassName !== false
     ? getThemedChildren(children, themeState, props, isRoot)
     : children
 })
@@ -115,6 +124,65 @@ export function themeClassName(state: ThemeState, isRoot = false, forceScheme = 
   return (state.isInverse || forceScheme) && schemeAuthored && scheme && scheme !== name
     ? `${classes} t_${scheme}`
     : classes
+}
+
+const restricted = new Set(
+  'caption col colgroup thead tbody tfoot tr td th option optgroup g path text tspan rect circle ellipse defs use line polygon polyline mask clipPath symbol image stop linearGradient radialGradient pattern foreignObject filter title desc marker textPath animate animateMotion animateTransform set switch view metadata mpath feBlend feColorMatrix feComponentTransfer feComposite feConvolveMatrix feDiffuseLighting feDisplacementMap feDistantLight feDropShadow feFlood feFuncA feFuncB feFuncG feFuncR feGaussianBlur feImage feMerge feMergeNode feMorphology feOffset fePointLight feSpecularLighting feSpotLight feTile feTurbulence'.split(
+    ' '
+  )
+)
+
+function hasRestrictedHost(children: React.ReactNode): boolean {
+  return Children.toArray(children).some(
+    (child) =>
+      isValidElement<{ children?: React.ReactNode }>(child) &&
+      (child.type === Fragment
+        ? hasRestrictedHost(child.props.children)
+        : typeof child.type === 'string' && restricted.has(child.type))
+  )
+}
+
+function scopeHosts(
+  children: React.ReactNode,
+  state: ThemeState,
+  props: ThemeComponentPropsOnly,
+  isRoot: boolean
+): React.ReactNode {
+  return Children.map(children, (child) => {
+    if (
+      !isValidElement<{
+        children?: React.ReactNode
+        className?: string
+        style?: React.CSSProperties
+      }>(child)
+    )
+      return child
+    if (child.type === Fragment)
+      return cloneElement(
+        child,
+        {},
+        scopeHosts(child.props.children, state, props, isRoot)
+      )
+    if (typeof child.type !== 'string' || props.passThrough) return child
+    const classes =
+      state.isNew || props.forceClassName
+        ? themeClassName(state, isRoot, props.forceClassName)
+        : ''
+    return cloneElement(child, {
+      className: [
+        child.props.className,
+        classes,
+        props._themeUpdate?.className,
+        'is_Theme',
+      ]
+        .filter(Boolean)
+        .join(' '),
+      style: {
+        color: state.isNew ? variableToString(state.theme?.color) : undefined,
+        ...child.props.style,
+      },
+    })
+  })
 }
 
 // Opaque hosts and explicit Theme boundaries need a CSS scope of their own.

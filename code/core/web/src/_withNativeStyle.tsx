@@ -13,7 +13,11 @@ import {
   type NativeStyleLinkState,
   type NativeStyleThemeMapping,
 } from './helpers/nativeStyleEngine'
-import { getThemeProviderScope, ThemeStateContext } from './hooks/useThemeState'
+import {
+  getThemeProviderScope,
+  ThemeStateContext,
+  NativeRenderTheme,
+} from './hooks/useThemeState'
 import { hooks } from './setupHooks'
 
 // the host props RN's <Text> passes for a non-pressable text outside a text
@@ -125,12 +129,13 @@ export const _withNativeStyle = (
 
   // `use` reads context from whichever render calls it, so the compiler can
   // call this straight from the parent component's render (see `inline`)
-  const render = (props: any, key?: React.Key | null) => {
+  const RenderNativeStyle = (props: any, key?: React.Key | null) => {
     const scope = use(ScopeContext)
     const scopeId = typeof scope === 'string' ? scope : scope.id
     const inText = TextAncestor ? use(TextAncestor) : false
     const owner = scopeOwner(scope)
-    const themeState = engineOf() && owner?.current
+    const pending = use(NativeRenderTheme)?.snapshot
+    const themeState = engineOf() && (pending?.id === scopeId ? pending : owner?.current)
     const resetsText = inText && host === 'view'
 
     if (!themeState || !owner) {
@@ -207,12 +212,12 @@ export const _withNativeStyle = (
     )
   }
 
-  const NativeStyleView = (props: any) => render(props)
+  const NativeStyleView = (props: any) => RenderNativeStyle(props)
   // the compiler emits `View.inline(<View ... />)` where the calling
   // component's theme scope is provably the element's own: the element is
   // only built, never mounted, and its host renders in the caller's place
   NativeStyleView.inline = (element: React.ReactElement<any>) =>
-    render(element.props, element.key ?? undefined)
+    RenderNativeStyle(element.props, element.key ?? undefined)
   return NativeStyleView
 }
 
