@@ -1,8 +1,10 @@
 'use client'
 
 import * as React from 'react'
+import { composeRefs } from './compose-refs'
+import type { PossibleRef } from './refTypes'
 
-export function useRefCache<RefValue, Callback>(
+function useRefCache<RefValue, Callback>(
   refs: RefValue[],
   compose: (...refs: RefValue[]) => Callback
 ): Callback {
@@ -29,4 +31,12 @@ export function useRefCache<RefValue, Callback>(
     cache.commit({ refs, callback })
   })
   return callback
+}
+
+/**
+ * A custom hook that composes multiple refs
+ * Accepts callback refs and RefObject(s)
+ */
+export function useComposedRefs<T>(...refs: PossibleRef<T>[]) {
+  return useRefCache(refs, composeRefs<T>)
 }

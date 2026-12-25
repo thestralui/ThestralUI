@@ -2,14 +2,8 @@
 // https://raw.githubusercontent.com/radix-ui/primitives/main/packages/react/compose-refs/src/composeRefs.tsx
 
 import * as React from 'react'
-import { useRefCache } from './useRefCache'
+import type { PossibleRef } from './refTypes'
 import type { ReactNode, Ref } from 'react'
-
-type PossibleRef<T> =
-  | React.Ref<T>
-  | React.RefObject<T>
-  | React.Dispatch<React.SetStateAction<T | null>>
-  | undefined
 
 /**
  * Set a given ref to a given value
@@ -45,14 +39,6 @@ export function composeRefs<T>(...refs: PossibleRef<T>[]) {
       }
     }
   }
-}
-
-/**
- * A custom hook that composes multiple refs
- * Accepts callback refs and RefObject(s)
- */
-export function useComposedRefs<T>(...refs: PossibleRef<T>[]) {
-  return useRefCache(refs, composeRefs<T>)
 }
 
 export type RefProp<RefType> = {
