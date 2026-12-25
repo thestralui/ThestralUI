@@ -577,7 +577,10 @@ export const PopoverContent = createStyledHOC(
     }, [open, isFullyHidden])
 
     const ignored =
-      process.env.NODE_ENV !== 'production' && !isWeb && context.native
+      process.env.NODE_ENV !== 'production' &&
+      !isWeb &&
+      context.native &&
+      !context.breakpointActive
         ? systemOwnedContentProps.filter((key) => props[key] != null).join(', ')
         : ''
     React.useEffect(() => {
@@ -587,7 +590,12 @@ export const PopoverContent = createStyledHOC(
         )
     }, [ignored])
 
-    if (!isWeb && context.native && hasSystemPresentation('Popover')) {
+    if (
+      !isWeb &&
+      context.native &&
+      !context.breakpointActive &&
+      hasSystemPresentation('Popover')
+    ) {
       return (
         <SystemPresentation
           kind="popover"
@@ -608,7 +616,7 @@ export const PopoverContent = createStyledHOC(
       )
     }
 
-    if (context.native && (!isWeb || !context.breakpointActive)) {
+    if (context.native && !context.breakpointActive) {
       return (
         <ResponsivePopover
           open={open}
@@ -627,8 +635,10 @@ export const PopoverContent = createStyledHOC(
       )
     }
 
+    // Adapt only publishes the body. The selected target owns its renderer.
     if (
       !isWeb &&
+      !context.breakpointActive &&
       !guardDrawnControl(
         'Popover',
         'same-style Popover',
@@ -810,6 +820,8 @@ function PopoverPortal({
       <RepropagateParentContexts {...parentContexts}>{content}</RepropagateParentContexts>
     )
   }
+
+  if (!isWeb && passThrough) return content
 
   return (
     <Portal

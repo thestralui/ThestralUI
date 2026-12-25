@@ -577,13 +577,9 @@ const DialogContent = createStyledHOC(
       },
       [reporter.onEnterComplete, onTransitionProp]
     )
-    const presence = useDialogPartPresence(
-      context,
-      isAdapted && !context.native,
-      context.forceMount
-    )
+    const presence = useDialogPartPresence(context, isAdapted, context.forceMount)
     const ignored =
-      process.env.NODE_ENV !== 'production' && context.native
+      process.env.NODE_ENV !== 'production' && context.native && !isAdapted
         ? systemOwnedContentProps.filter((key) => props[key] != null).join(', ')
         : ''
     React.useEffect(() => {
@@ -593,7 +589,7 @@ const DialogContent = createStyledHOC(
         )
     }, [ignored])
 
-    if (!isWeb && context.native) {
+    if (!isWeb && context.native && !isAdapted) {
       if (!presence.shouldRender) return null
       const { theme, ...frame } = props
       delete frame.forceUnmount
@@ -631,8 +627,10 @@ const DialogContent = createStyledHOC(
         </Theme>
       )
     }
+    // Adapt only publishes the body. The selected target owns its renderer.
     if (
       !isWeb &&
+      !isAdapted &&
       !guardDrawnControl(
         'Dialog',
         'same-style Dialog',
