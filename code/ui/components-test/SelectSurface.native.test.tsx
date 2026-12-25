@@ -296,3 +296,26 @@ test('an empty unnamed picker gets a localized visible and spoken prompt', async
     placeholder: 'Elegir una opción',
   })
 })
+
+test('system options distinguish an absent disabled setting from explicit ARIA booleans', async () => {
+  // Attributes supplied by JavaScript callers can also be string-valued.
+  const attributes = (disabled: 'true' | 'false'): Record<string, string> => ({
+    'aria-disabled': disabled,
+  })
+  await mount(
+    <Select native>
+      <Select.Item value="default">Default</Select.Item>
+      <Select.Item value="allowed" {...attributes('false')}>
+        Allowed
+      </Select.Item>
+      <Select.Item value="blocked" {...attributes('true')}>
+        Blocked
+      </Select.Item>
+    </Select>
+  )
+  expect(
+    input().props.configuration.options.map(
+      (option: { disabled?: boolean }) => option.disabled
+    )
+  ).toEqual([undefined, false, true])
+})

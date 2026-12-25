@@ -154,9 +154,10 @@ export function NativeSelectPicker({
       if (!isValidElement<Content>(part) || part.type === Adapt) return
       const { props } = part
       const name = partName(part)
+      const ariaDisabled = props['aria-disabled']
       const unavailable =
         props.disabled ??
-        (props['aria-disabled'] === true || props['aria-disabled'] === 'true')
+        (typeof ariaDisabled === 'string' ? ariaDisabled === 'true' : ariaDisabled)
       const accessibleName = props['aria-label'] ?? props.accessibilityLabel
       if (name === 'SelectGroup') {
         label ??= accessibleName
