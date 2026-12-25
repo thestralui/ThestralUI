@@ -213,6 +213,10 @@ function FallbackButtonContent({
     surface,
   }
   const layout = {
+    ...(title &&
+      children != null &&
+      props['aria-label'] == null &&
+      props.accessibilityLabel == null && { accessibilityLabel: title }),
     role: props.accessibilityRole == null ? 'button' : undefined,
     ...(fadeMaterial && { needsOffscreenAlphaCompositing: true }),
     cursor: 'pointer',

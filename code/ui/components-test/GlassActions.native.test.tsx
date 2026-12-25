@@ -63,3 +63,11 @@ test('a children-only native button keeps its title', async () => {
   })
   expect(config).toMatchObject({ title: 'Continue' })
 })
+
+test('a decorative child cannot displace the spoken glass title', async () => {
+  const { props } = await button(
+    { title: 'Download', children: createElement('icon'), filled: true },
+    true
+  )
+  expect(props.accessibilityLabel ?? props['aria-label']).toBe('Download')
+})
