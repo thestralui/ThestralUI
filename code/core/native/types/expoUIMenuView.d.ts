@@ -14,6 +14,7 @@ type SwiftUIModule = {
 };
 type SwiftUIModifiersModule = {
 	disabled: (value: boolean) => unknown;
+	menuActionDismissBehavior?: (value: "disabled") => unknown;
 };
 export declare function createExpoUIMenuView({ swiftUI, modifiers }: {
 	swiftUI: SwiftUIModule;

@@ -975,6 +975,7 @@ export function createBaseMenu() {
    * MenuItem
    * -----------------------------------------------------------------------------------------------*/
 
+  const DestructiveItem = React.createContext(false)
   const ITEM_NAME = 'MenuItem'
   const ITEM_SELECT = 'menu.itemSelect'
 
@@ -988,7 +989,6 @@ export function createBaseMenu() {
         children,
         scope = MENU_CONTEXT,
         // filter out native-only props that shouldn't reach the DOM
-        // @ts-ignore
         destructive,
         // @ts-ignore
         hidden,
@@ -1033,7 +1033,12 @@ export function createBaseMenu() {
         }
       }
 
-      const content = typeof children === 'string' ? <Text>{children}</Text> : children
+      const content =
+        typeof children === 'string' ? (
+          <MenuItemTitle>{children}</MenuItemTitle>
+        ) : (
+          children
+        )
 
       return (
         <MenuItemImpl
@@ -1076,7 +1081,11 @@ export function createBaseMenu() {
               }
             : {})}
         >
-          {content}
+          {!isWeb && destructive ? (
+            <DestructiveItem.Provider value>{content}</DestructiveItem.Provider>
+          ) : (
+            content
+          )}
         </MenuItemImpl>
       )
     }
@@ -1181,7 +1190,10 @@ export function createBaseMenu() {
   const MenuItemTitle = createStyledHOC(
     Text,
     (props: MenuItemTitleProps, forwardedRef) => {
-      return <Text {...props} ref={forwardedRef} />
+      const destructive = React.useContext(DestructiveItem)
+      return (
+        <Text {...(destructive && { color: 'red11' })} {...props} ref={forwardedRef} />
+      )
     }
   )
 

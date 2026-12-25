@@ -29,6 +29,7 @@ type SwiftUIModule = {
 
 type SwiftUIModifiersModule = {
   disabled: (value: boolean) => unknown
+  menuActionDismissBehavior?: (value: 'disabled') => unknown
 }
 
 export function createExpoUIMenuView({
@@ -48,7 +49,11 @@ export function createExpoUIMenuView({
     const { subactions, displayInline, state, attributes, image, title } = action
     const systemImage = typeof image === 'string' ? image : undefined
 
-    const itemModifiers = attributes?.disabled ? [modifiers.disabled(true)] : undefined
+    const effects: unknown[] = []
+    if (attributes?.disabled) effects.push(modifiers.disabled(true))
+    if (action.preventCloseOnSelect && modifiers.menuActionDismissBehavior)
+      effects.push(modifiers.menuActionDismissBehavior('disabled'))
+    const itemModifiers = effects.length ? effects : undefined
     if (subactions && subactions.length > 0) {
       const children = subactions.map((sub) => renderAction(sub, onPressAction))
       if (displayInline) {
@@ -72,7 +77,7 @@ export function createExpoUIMenuView({
 
     const fire = () => onPressAction?.({ nativeEvent: { event: action.id } })
 
-    if (state === 'on' || state === 'off') {
+    if (!attributes?.destructive && (state === 'on' || state === 'off')) {
       return (
         <Toggle
           key={action.id}
@@ -89,7 +94,9 @@ export function createExpoUIMenuView({
       <Button
         key={action.id}
         label={title}
-        systemImage={systemImage}
+        systemImage={
+          state === 'mixed' ? 'minus' : state === 'on' ? 'checkmark' : systemImage
+        }
         role={attributes?.destructive ? 'destructive' : undefined}
         modifiers={itemModifiers}
         onPress={fire}

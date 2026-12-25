@@ -1,3 +1,4 @@
+import { isAndroid } from '@thestralui/constants'
 import type { ComponentType, ReactElement, ReactNode } from 'react'
 import React from 'react'
 
@@ -7,7 +8,8 @@ export type ExpoMenuAction = {
   id: string
   title: string
   image?: unknown
-  state?: 'on' | 'off'
+  state?: 'on' | 'off' | 'mixed'
+  preventCloseOnSelect?: boolean
   attributes?: {
     destructive?: boolean
     disabled?: boolean
@@ -91,6 +93,7 @@ function warnUnsupported(feature: string) {
 
 function textFromNode(node: ReactNode): string {
   if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(textFromNode).join('')
   if (!React.isValidElement<MarkerProps>(node)) return ''
   return React.Children.toArray(node.props.children).map(textFromNode).join('')
 }
@@ -164,7 +167,10 @@ export function createExpoUIMenuAdapter({
       function itemTitle(element: ReactElement<MarkerProps>): string {
         if (typeof element.props.textValue === 'string') return element.props.textValue
         const title = elementOfType(element.props.children, ItemTitle)
-        return title ? textFromNode(title.props.children) : ''
+        if (title) return textFromNode(title.props.children)
+        return React.Children.toArray(element.props.children)
+          .filter((node) => typeof node === 'string' || typeof node === 'number')
+          .join('')
       }
 
       function actionImage(element: ReactElement<MarkerProps>): unknown {
@@ -172,6 +178,7 @@ export function createExpoUIMenuAdapter({
         if (image?.props.source) return image.props.source
         const icon = elementOfType(element.props.children, ItemIcon)
         if (!icon) return undefined
+        if (isAndroid) return icon.props.androidIconName
         const ios = icon.props.ios
         if (
           typeof ios === 'object' &&
@@ -233,11 +240,15 @@ export function createExpoUIMenuAdapter({
           }
 
           if (isMarkerType(child.type, Group)) {
+            const subactions = actionsFrom(child.props.children)
+            if (!subactions.some((action) => !action.attributes?.hidden)) continue
             const label = elementOfType(child.props.children, Label)
             append({
               id: actionId(child),
-              title: label ? textFromNode(label.props.children) : '',
-              subactions: actionsFrom(child.props.children),
+              title: label
+                ? String(label.props.textValue ?? textFromNode(label.props.children))
+                : '',
+              subactions,
               displayInline: true,
             })
             continue
@@ -247,12 +258,14 @@ export function createExpoUIMenuAdapter({
             const subTrigger = elementOfType(child.props.children, SubTrigger)
             const subContent = elementOfType(child.props.children, SubContent)
             if (!subTrigger || !subContent) continue
+            const subactions = actionsFrom(subContent.props.children)
+            if (!subactions.some((action) => !action.attributes?.hidden)) continue
             append({
               id: actionId(child),
               title: itemTitle(subTrigger),
               image: actionImage(subTrigger),
               attributes: attributes(subTrigger),
-              subactions: actionsFrom(subContent.props.children),
+              subactions,
             })
             continue
           }
@@ -265,16 +278,23 @@ export function createExpoUIMenuAdapter({
           }
 
           const id = actionId(child)
+          const onSelect = child.props.onSelect
+          const selection = child.props.preventCloseOnSelect
+            ? { preventCloseOnSelect: true }
+            : {}
           if (isMarkerType(child.type, CheckboxItem)) {
             const current =
               child.props.value === true ||
               child.props.value === 'on' ||
               child.props.checked === true
+            const state = child.props.value === 'mixed' ? 'mixed' : current ? 'on' : 'off'
             const onValueChange = child.props.onValueChange
             const onCheckedChange = child.props.onCheckedChange
             handlers.set(id, () => {
+              if (typeof onSelect === 'function')
+                onSelect(new Event('menu.itemSelect', { cancelable: true }))
               if (typeof onValueChange === 'function') {
-                onValueChange(current ? 'off' : 'on', current ? 'on' : 'off')
+                onValueChange(current ? 'off' : 'on', state)
               } else if (typeof onCheckedChange === 'function') {
                 onCheckedChange(!current)
               }
@@ -283,13 +303,13 @@ export function createExpoUIMenuAdapter({
               id,
               title: itemTitle(child),
               image: actionImage(child),
-              state: current ? 'on' : 'off',
+              state,
+              ...selection,
               attributes: attributes(child),
             })
             continue
           }
 
-          const onSelect = child.props.onSelect
           if (typeof onSelect === 'function') {
             handlers.set(id, () =>
               onSelect(new Event('menu.itemSelect', { cancelable: true }))
@@ -297,6 +317,7 @@ export function createExpoUIMenuAdapter({
           }
           append({
             id,
+            ...selection,
             title: itemTitle(child),
             image: actionImage(child),
             attributes: attributes(child),
@@ -316,7 +337,11 @@ export function createExpoUIMenuAdapter({
           defaultOpen={defaultOpen}
           dir={dir}
           actions={actionsFrom(content.props.children)}
-          title={label ? textFromNode(label.props.children) : undefined}
+          title={
+            label
+              ? String(label.props.textValue ?? textFromNode(label.props.children))
+              : undefined
+          }
           shouldOpenOnLongPress={
             triggerAction === 'longPress' || (triggerAction !== 'press' && isContextMenu)
           }

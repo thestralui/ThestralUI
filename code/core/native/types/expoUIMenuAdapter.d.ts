@@ -4,7 +4,8 @@ export type ExpoMenuAction = {
 	id: string;
 	title: string;
 	image?: unknown;
-	state?: "on" | "off";
+	state?: "on" | "off" | "mixed";
+	preventCloseOnSelect?: boolean;
 	attributes?: {
 		destructive?: boolean;
 		disabled?: boolean;

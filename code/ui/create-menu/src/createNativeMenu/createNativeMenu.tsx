@@ -342,6 +342,25 @@ export const createNativeMenu = (
     onValueChange?: (value: string) => void
   }
 
+  // Zeego dispatches only one of onSelect and onValueChange. Normalize that
+  // single callback at the adapter boundary so controlled choices still update.
+  function choiceProps(
+    props: Record<string, any>,
+    value: unknown,
+    change?: (next: string, previous: string) => void
+  ) {
+    if (getNativeMenuAdapter()?.name !== 'zeego') return { value, onValueChange: change }
+    const current = value === true ? 'on' : value === false ? 'off' : String(value)
+    return {
+      value,
+      shouldDismissMenuOnSelect: !props.preventCloseOnSelect,
+      onSelect: () => {
+        props.onSelect?.(new Event('menu.itemSelect', { cancelable: true }))
+        change?.(current === 'on' ? 'off' : 'on', current)
+      },
+    }
+  }
+
   // transform ThestralUI menu children into the registered adapter's components
   function transformChildren(
     menu: NativeMenuModule,
@@ -435,7 +454,7 @@ export const createNativeMenu = (
               menu,
               map,
               rgChildren as React.ReactNode,
-              false,
+              true,
               triggerBoundaryHandlers,
               { value: rgValue, onValueChange: rgOnValueChange }
             )
@@ -469,8 +488,9 @@ export const createNativeMenu = (
             {
               ...rest,
               key: child.key,
-              value: itemValue === radioContext.value ? 'on' : 'off',
-              onValueChange: () => radioContext.onValueChange?.(itemValue),
+              ...choiceProps(rest, itemValue === radioContext.value ? 'on' : 'off', () =>
+                radioContext.onValueChange?.(itemValue)
+              ),
             } as any,
             transformChildren(
               menu,
@@ -498,7 +518,8 @@ export const createNativeMenu = (
           ...rest
         } = props as Record<string, any>
 
-        const finalValue = value ?? (checked ? 'on' : 'off')
+        const finalValue =
+          value ?? (checked === 'indeterminate' ? 'mixed' : checked ? 'on' : 'off')
         const finalOnValueChange =
           onValueChange ??
           (onCheckedChange && ((v: string) => onCheckedChange(v === 'on')))
@@ -516,8 +537,7 @@ export const createNativeMenu = (
             {
               ...rest,
               key: child.key,
-              value: finalValue,
-              onValueChange: finalOnValueChange,
+              ...choiceProps(rest, finalValue, finalOnValueChange),
             } as any,
             transformChildren(
               menu,
@@ -537,7 +557,9 @@ export const createNativeMenu = (
         const AdapterComponent: FC<any> = map[componentType]
         const isContainer = CONTAINER_TYPES.includes(componentType)
         const shouldReverse =
-          componentType === 'Content' || componentType === 'SubContent'
+          componentType === 'Content' ||
+          componentType === 'SubContent' ||
+          componentType === 'Group'
         result.push(
           React.createElement(
             AdapterComponent,
@@ -581,7 +603,7 @@ export const createNativeMenu = (
       isIos &&
       shouldReverseOnIos &&
       !isContextMenu &&
-      getNativeMenuAdapter()?.name !== 'expo-ui'
+      getNativeMenuAdapter()?.name === 'zeego'
     ) {
       result.reverse()
     }
