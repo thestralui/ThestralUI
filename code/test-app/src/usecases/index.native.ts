@@ -87,6 +87,8 @@ const loaders: Record<string, () => ComponentType<any>> = {
   GroupPressTransitionMatrix: () =>
     require('./GroupPressTransitionMatrix').GroupPressTransitionMatrix,
   MediaQueryGtMd: () => require('./MediaQueryGtMd').MediaQueryGtMd,
+  NativeMenuControlledCase: () =>
+    require('./NativeMenuControlledCase').NativeMenuControlledCase,
   MenuRadioGroupCase: () => require('./MenuRadioGroupCase').MenuRadioGroupCase,
   NativeMixedDriverCase: () => require('./NativeMixedDriverCase').NativeMixedDriverCase,
   NativePortalTest: () => require('./NativePortalTest').NativePortalTest,
