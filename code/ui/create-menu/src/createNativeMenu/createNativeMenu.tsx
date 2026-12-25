@@ -12,6 +12,7 @@ import {
   unstable_releaseExternalPressOwnership,
 } from '@thestralui/native'
 import { isWeb, withStaticProperties, isIos } from '@thestralui/web'
+import { useDirection } from '@thestralui/use-direction'
 import type { FC } from 'react'
 import React from 'react'
 import type {
@@ -575,7 +576,15 @@ export const createNativeMenu = (
 
   // on Android, provide NativeMenuContext so components use Gesture.Manual()
   // instead of Gesture.Tap() (which sends ACTION_CANCEL to MenuView)
-  const Menu: FC<NativeMenuProps> = ({ children, onOpenChange, onOpenWillChange }) => {
+  const Menu: FC<NativeMenuProps> = ({
+    children,
+    open,
+    defaultOpen,
+    dir,
+    onOpenChange,
+    onOpenWillChange,
+  }) => {
+    const direction = useDirection(dir, null)
     const triggerOwnerRef = React.useRef<object | null>(null)
     const claimTriggerBoundary = React.useCallback((debugName?: string | null) => {
       if (triggerOwnerRef.current) {
@@ -615,7 +624,12 @@ export const createNativeMenu = (
     const z = resolve()
     if (!z) return null
 
-    const rootProps: Record<string, unknown> = { onOpenChange: handleOpenChange }
+    const rootProps: Record<string, unknown> = {
+      open,
+      defaultOpen,
+      dir: direction,
+      onOpenChange: handleOpenChange,
+    }
     if (isContextMenu && onOpenWillChange) {
       rootProps.onOpenWillChange = handleOpenWillChange
     }

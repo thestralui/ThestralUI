@@ -1,0 +1,116 @@
+import { createNativeMenu } from '@thestralui/create-menu'
+import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
+import { DirectionProvider } from '@thestralui/use-direction'
+import { useImperativeHandle, useState, type Ref } from 'react'
+import { View } from 'react-native'
+import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+import { expect, onTestFinished, test, vi } from 'vitest'
+import type { ExpoMenuViewProps } from '../../core/native/src/expoUIMenuAdapter'
+import { platformMenuView } from '../../core/native/src/platformMenuView.native'
+
+vi.mock('../../core/native/src/nativeControlView', () => ({
+  nativeControlView: () => 'InteractionMenuView',
+}))
+
+const android = process.env.TEST_NATIVE_PLATFORM === 'android'
+
+function ExpoMenu({
+  ref,
+  onOpenMenu,
+  children,
+}: ExpoMenuViewProps & { ref?: Ref<{ show(): void }> }) {
+  const [shown, setShown] = useState(false)
+  useImperativeHandle(ref, () => ({
+    show() {
+      setShown(true)
+      onOpenMenu?.()
+    },
+  }))
+  return <View testID={shown ? 'expanded' : 'collapsed'}>{children}</View>
+}
+
+test.each(['Menu', 'ContextMenu'] as const)(
+  '%s presents and dismisses the system menu when the controlled value changes',
+  async (name) => {
+    const MenuView = platformMenuView(ExpoMenu)
+    registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView }))
+    const { Menu } = createNativeMenu(name)
+    const onOpenChange = vi.fn()
+    const onSelect = vi.fn()
+    const element = (open: boolean) => (
+      <DirectionProvider dir="rtl">
+        <Menu open={open} onOpenChange={onOpenChange}>
+          <Menu.Trigger>
+            <View testID="trigger" />
+          </Menu.Trigger>
+          <Menu.Content>
+            <Menu.Item key="details" onSelect={onSelect}>
+              <Menu.ItemTitle>Details</Menu.ItemTitle>
+            </Menu.Item>
+          </Menu.Content>
+        </Menu>
+      </DirectionProvider>
+    )
+    let tree!: ReactTestRenderer
+    onTestFinished(async () => {
+      await act(async () => tree.unmount())
+    })
+    await act(async () => {
+      tree = create(element(false))
+    })
+    const expanded = () =>
+      android
+        ? tree.root.findAllByProps({ testID: 'expanded' }).length > 0
+        : tree.root.findByProps({ mode: 'command' }).props.menuOpen
+    expect(expanded()).toBe(false)
+    await act(async () => tree.update(element(true)))
+    expect(expanded()).toBe(true)
+    expect(onOpenChange).not.toHaveBeenCalled()
+    if (!android) {
+      const menu = tree.root.findByProps({ mode: 'command' }).props
+      expect(menu.menuLongPress).toBe(name === 'ContextMenu')
+      expect(menu.menuItems).toMatchObject([{ id: 'details', title: 'Details' }])
+      await act(async () => menu.onMenuAction({ nativeEvent: { id: 'details' } }))
+      expect(onSelect).toHaveBeenCalledOnce()
+    }
+    await act(async () => tree.update(element(false)))
+    expect(expanded()).toBe(false)
+  }
+)
+
+test('the native menu measures the slot in the inherited direction and bounds the hosted trigger', async () => {
+  const MenuView = platformMenuView(ExpoMenu)
+  registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView }))
+  const { Menu } = createNativeMenu('Menu')
+  let tree!: ReactTestRenderer
+  onTestFinished(async () => {
+    await act(async () => tree.unmount())
+  })
+  await act(async () => {
+    tree = create(
+      <DirectionProvider dir="rtl">
+        <Menu>
+          <Menu.Trigger>
+            <View testID="trigger" />
+          </Menu.Trigger>
+          <Menu.Content>
+            <Menu.Item key="details">
+              <Menu.ItemTitle>Details</Menu.ItemTitle>
+            </Menu.Item>
+          </Menu.Content>
+        </Menu>
+      </DirectionProvider>
+    )
+  })
+  const slot = tree.root.findByType(MenuView).findByType(View)
+  expect(slot.props.style).toMatchObject({
+    direction: 'rtl',
+    maxWidth: '100%',
+    alignItems: 'flex-start',
+  })
+  for (const width of [80, 175]) {
+    await act(async () => slot.props.onLayout({ nativeEvent: { layout: { width } } }))
+    const trigger = tree.root.findByType(ExpoMenu).props.children
+    expect(trigger.props.style).toMatchObject({ direction: 'rtl', maxWidth: width })
+  }
+})

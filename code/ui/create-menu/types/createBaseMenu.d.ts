@@ -88,6 +88,7 @@ interface MenuContentImplProps extends MenuContentImplPrivateProps, Omit<PopperC
 interface MenuGroupProps extends ViewProps {
 }
 interface MenuLabelProps extends TextProps {
+    textValue?: string;
 }
 interface MenuItemProps extends Omit<MenuItemImplProps, 'onSelect'> {
     onSelect?: (event: Event) => void;
@@ -98,6 +99,7 @@ interface MenuItemProps extends Omit<MenuItemImplProps, 'onSelect'> {
     preventCloseOnSelect?: boolean;
 }
 interface MenuItemImplProps extends ViewProps {
+    destructive?: boolean;
     disabled?: boolean;
     textValue?: string;
 }

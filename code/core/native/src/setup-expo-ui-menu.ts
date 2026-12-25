@@ -7,6 +7,7 @@
 
 import { createExpoUIMenuAdapter } from './expoUIMenuAdapter'
 import { createExpoUIMenuView } from './expoUIMenuView'
+import { platformMenuView } from './platformMenuView'
 import { setupNativeMenu } from './nativeMenuState'
 import { getNativeCapabilities } from '@thestralui/constants'
 
@@ -24,5 +25,7 @@ setupNativeMenu('@expo/ui', () => {
     return null
   }
 
-  return MenuView ? createExpoUIMenuAdapter({ MenuView }) : null
+  return MenuView
+    ? createExpoUIMenuAdapter({ MenuView: platformMenuView(MenuView) })
+    : null
 })
