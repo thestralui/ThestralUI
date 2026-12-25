@@ -238,7 +238,8 @@ final class GlassButtonView: ExpoView {
 
   func applyConfiguration() {
     var config = button.glassConfiguration(prominent: prominent, filled: filled, filterChip: filterChip, variant: buttonVariant,
-      tint: controlTint, foreground: foreground ?? systemImageColor, typography: typography, category: typographyCategory)
+      tint: controlTint, foreground: foreground ?? systemImageColor, typography: typography, category: typographyCategory,
+      selectedTitle: button.isSelected && title?.isEmpty == false && foreground != nil)
     switch controlSize {
     case "xs": config.buttonSize = .mini
     case "sm": config.buttonSize = .small

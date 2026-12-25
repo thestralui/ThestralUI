@@ -124,8 +124,13 @@ const SystemButton = styled(
         systemImageColor={systemImageColor}
         colorScheme={materialAppearance}
         style={[size ?? (measureInitialSize ? minimumBounds : minimumSize), frame]}
-        onIntrinsicSize={(event: NativeSyntheticEvent<Size>) =>
-          setSize({ width: event.nativeEvent.width, height: event.nativeEvent.height })
+        onIntrinsicSize={({ nativeEvent }: NativeSyntheticEvent<Size>) =>
+          // UIKit reports the visible face. Keep the default tap area through
+          // intrinsic updates, leaving authored dimensions last in the style.
+          setSize({
+            width: Math.max(minimumSize.width, nativeEvent.width),
+            height: Math.max(minimumSize.height, nativeEvent.height),
+          })
         }
       />
     )
@@ -297,7 +302,12 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
       onActivate={
         enabled && (!menu?.length || menuTrigger === 'longPress') ? onPress : undefined
       }
-      controlLabel={label}
+      controlLabel={
+        label ??
+        (!isAndroid && props.accessible !== false && props.tabIndex !== -1
+          ? title
+          : undefined)
+      }
       controlAccessible={props.accessible ?? props.tabIndex !== -1}
       controlFocusable={props.tabIndex !== -1}
       controlID={testID}

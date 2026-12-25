@@ -135,7 +135,7 @@ extension UIButton {
   /// Only expressly requested typography changes the system text attributes.
   func glassConfiguration(prominent: Bool, filled: Bool = false, filterChip: Bool = false, variant: String? = nil,
                           tint: UIColor?, foreground: UIColor?, typography: ControlTypography? = nil,
-                          category: UIContentSizeCategory? = nil) -> Configuration {
+                          category: UIContentSizeCategory? = nil, selectedTitle: Bool = false) -> Configuration {
     var configuration: Configuration
     if variant == "bordered" {
       configuration = .plain()
@@ -167,6 +167,11 @@ extension UIButton {
     }
     if let tint { configuration.baseBackgroundColor = tint }
     if let foreground { configuration.baseForegroundColor = foreground }
+    // UIKit otherwise replaces the matched title and surface with its inverse
+    // selection colors. Let the control retain its selected accessibility state.
+    if selectedTitle, tint != nil, foreground != nil {
+      configuration.automaticallyUpdateForSelection = false
+    }
     if let typography {
       configuration.titleTextAttributesTransformer = .init { [weak self] attributes in
         guard let self else { return attributes }
