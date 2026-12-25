@@ -21,6 +21,7 @@ test('a downward pull from the start refreshes once and respects the controlled 
           keyExtractor={keyExtractor}
           accessibilityLabel="Results"
           keyboardShouldPersistTaps="handled"
+          contentInsetAdjustmentBehavior="automatic"
           snapToInterval={48}
           disableIntervalMomentum
           decelerationRate="fast"
@@ -44,6 +45,7 @@ test('a downward pull from the start refreshes once and respects the controlled 
   expect(document.activeElement).toBe(scroller)
   for (const prop of [
     'keyboardShouldPersistTaps',
+    'contentInsetAdjustmentBehavior',
     'snapToInterval',
     'disableIntervalMomentum',
     'decelerationRate',

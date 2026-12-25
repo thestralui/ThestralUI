@@ -1125,6 +1125,14 @@ export function FastList<Item>(props: FastListProps<Item>) {
       // view from mirroring them a second time on an RTL device.
       style={{
         ...(contentHeight !== undefined ? { height: 'auto' as const } : {}),
+        // The vertical list owns its whole viewport, including any space
+        // below the last row. Horizontal rails inherit the surrounding panel.
+        ...(getNativeCapabilities().platform === 'ios' &&
+          !list.horizontal && {
+            backgroundColor: require('react-native').PlatformColor?.(
+              'systemBackgroundColor'
+            ),
+          }),
         ...list.style,
         direction: list.horizontal ? 'ltr' : direction,
       }}

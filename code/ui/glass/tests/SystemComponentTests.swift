@@ -8,6 +8,7 @@ import XCTest
 
 final class SystemComponentTests: XCTestCase {
   @MainActor func testProgress() { checkProgress() }
+  @MainActor func testEmptyState() { checkEmptyState() }
   @MainActor func testDisclosure() { checkDisclosure() }
   @MainActor func testListItem() { checkListItem() }
 }
@@ -17,6 +18,7 @@ final class SystemComponentTests: XCTestCase {
 struct SystemComponentTests {
   @MainActor static func main() {
     checkProgress()
+    checkEmptyState()
     checkDisclosure()
     checkListItem()
     print("Progress, disclosure and list item passed.")
@@ -59,6 +61,40 @@ private func check(_ condition: @autoclosure () -> Bool, file: StaticString = #f
   progress.layoutIfNeeded()
   check(progress.segment.isHidden && progress.segment.layer.animation(forKey: "sweep") == nil)
   check(progress.bar.progress == 1)
+  progress.frame.size = CGSize(width: 44, height: 44)
+  progress.apply(["circular": "large"])
+  progress.layoutIfNeeded()
+  let activity = progress.activity
+  check(activity?.style == .large && activity?.isAnimating == true)
+  check(activity?.color == .systemOrange && progress.bar.isHidden && progress.segment.isHidden)
+  check(activity?.bounds.size == UIActivityIndicatorView(style: .large).intrinsicContentSize)
+  progress.apply(["circular": "small"])
+  progress.layoutIfNeeded()
+  check(progress.activity === activity && activity?.style == .medium)
+  progress.apply(["value": 0.5])
+  check(progress.activity == nil && activity?.isAnimating == false && activity?.superview == nil)
+  check(!progress.bar.isHidden && progress.bar.progress == 0.5)
+}
+
+@MainActor private func checkEmptyState() {
+  guard #available(iOS 17.0, *) else { return }
+  let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 640))
+  let empty = SystemEmptyContent(frame: CGRect(x: 0, y: 0, width: 320, height: 44))
+  window.addSubview(empty)
+  var height: CGFloat = 0
+  empty.measured = { height = $0 }
+  empty.apply(["title": "No connections", "description": "Try again later.",
+               "symbol": "person.2", "actions": [["title": "Refresh"]]])
+  empty.layoutIfNeeded()
+  let content = empty.subviews.first
+  check(height > 44 && content is UIContentView)
+  empty.frame.size.height = height
+  empty.layoutIfNeeded()
+  check(content?.frame == empty.bounds)
+  empty.apply(["title": "Search", "dark": true])
+  empty.layoutIfNeeded()
+  check(empty.subviews.count == 1 && empty.subviews.first === content)
+  check(empty.overrideUserInterfaceStyle == .dark)
 }
 
 @MainActor private func checkDisclosure() {
@@ -157,4 +193,30 @@ private func check(_ condition: @autoclosure () -> Bool, file: StaticString = #f
   item.frame.size.height = height
   item.layoutIfNeeded()
   check(item.table.rowHeight == height && cell.frame.height == height)
+
+  // Measure identical rows before and after the list has applied its
+  // own viewport insets. The screen position must not change row height.
+  let container = UIViewController()
+  container.additionalSafeAreaInsets.top = 44
+  window.rootViewController = container
+  window.isHidden = false
+  defer { window.isHidden = true }
+  window.layoutIfNeeded()
+  container.view.layoutIfNeeded()
+  let top = container.view.safeAreaInsets.top
+  check(top > 0)
+  func measureRow(at y: CGFloat) -> CGFloat {
+    let row = SystemListItemContent(frame: CGRect(x: 0, y: y, width: 160, height: 44))
+    container.view.addSubview(row)
+    defer { row.removeFromSuperview() }
+    var measured: CGFloat = 0
+    row.measured = { measured = $0 }
+    row.apply(["title": "Inbox"])
+    row.layoutIfNeeded()
+    check(measured > 0)
+    return measured
+  }
+  let unobscured = measureRow(at: top)
+  check(measureRow(at: 0) == unobscured)
+  check(measureRow(at: top / 2) == unobscured)
 }

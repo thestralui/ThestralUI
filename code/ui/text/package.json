@@ -23,6 +23,15 @@
       "import": "./dist/esm/index.mjs",
       "require": "./dist/cjs/index.cjs",
       "default": "./dist/esm/index.mjs"
+    },
+    "./internal-runtime": {
+      "types": "./types/BodyTextProvider.d.ts",
+      "react-native": "./dist/esm/BodyTextProvider.native.js",
+      "browser": "./dist/esm/BodyTextProvider.mjs",
+      "module": "./dist/esm/BodyTextProvider.mjs",
+      "import": "./dist/esm/BodyTextProvider.mjs",
+      "require": "./dist/cjs/BodyTextProvider.cjs",
+      "default": "./dist/esm/BodyTextProvider.mjs"
     }
   },
   "publishConfig": {},

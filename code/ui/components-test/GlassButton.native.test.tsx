@@ -213,6 +213,7 @@ test('a filter chip keeps both symbols on one compact native control without a f
       imagePlacement: 'trailing',
       filled: false,
       filterChip: true,
+      foregroundColor: '#000',
       controlShape: 'capsule',
       compactHeight: 30,
     })
@@ -257,12 +258,15 @@ test('a new titled control leaves room for UIKit to supply its first measured si
           <GlassButton title="دفع الفاتورة" />
           <GlassButton title="Continue" width="50%" />
           <GlassButton systemImage="bookmark" />
+          <GlassButton title="Save" width={40} height={32} aria-label="Save item" />
         </>
       )
     }
   )
   try {
-    const [pay, constrained, icon] = find('GlassButtonView')
+    const [pay, constrained, icon, authored] = find('GlassButtonView')
+    expect(pay.props.controlLabel).toBe('دفع الفاتورة')
+    expect(authored.props.controlLabel).toBe('Save item')
     expect(pay.props.measureInitialSize).toBe(true)
     expect(style(pay)).toMatchObject({ minWidth: 44, minHeight: 44 })
     expect(style(pay).width).toBeUndefined()
@@ -271,11 +275,69 @@ test('a new titled control leaves room for UIKit to supply its first measured si
     expect(style(constrained).width).toBe('50%')
     expect(icon.props.measureInitialSize).toBe(false)
     expect(style(icon)).toMatchObject({ width: 44, height: 44 })
+    await act(async () => {
+      for (const control of [pay, constrained, icon, authored]) {
+        control.props.onIntrinsicSize({ nativeEvent: { width: 32, height: 34 } })
+      }
+    })
+    expect(style(pay)).toMatchObject({ width: 44, height: 44 })
+    expect(style(constrained)).toMatchObject({ width: '50%', height: 44 })
+    expect(style(authored)).toMatchObject({ width: 40, height: 32 })
     await act(async () =>
       pay.props.onIntrinsicSize({ nativeEvent: { width: 217, height: 68 } })
     )
     expect(pay.props.measureInitialSize).toBe(false)
     expect(style(pay)).toMatchObject({ width: 217, height: 68 })
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
+
+test('a native Button uses UIKit height inside its touch target unless sized explicitly', async () => {
+  const { tree, find, style } = await loadGlass(
+    undefined,
+    'light',
+    'regular',
+    async () => {
+      const { Button } = await import('thestralui/button')
+      const { GlassButton } = await import('@thestralui/glass/action')
+      const menu = [{ id: 'save', title: 'Save', onPress: vi.fn() }]
+      return (
+        <>
+          <Button native width="100%">
+            Save
+          </Button>
+          <Button native height={48}>
+            Continue
+          </Button>
+          <Button native circular>
+            Go
+          </Button>
+          <GlassButton title="Actions" menu={menu} />
+          <GlassButton title="Tools" menu={menu} height={48} />
+        </>
+      )
+    }
+  )
+  try {
+    const [natural, sized, circular, actions, tools] = find('GlassButtonView')
+    expect(natural.props.usesIntrinsicHeight).toBe(true)
+    expect(sized.props.usesIntrinsicHeight).toBe(false)
+    expect(circular.props.usesIntrinsicHeight).toBe(false)
+    expect(actions.props.usesIntrinsicHeight).toBe(true)
+    expect(tools.props.usesIntrinsicHeight).toBe(false)
+    for (const height of [34, 62]) {
+      await act(async () => {
+        for (const button of [natural, sized]) {
+          button.props.onIntrinsicSize({ nativeEvent: { width: 90, height } })
+        }
+      })
+      expect(style(natural)).toMatchObject({
+        width: '100%',
+        height: Math.max(44, height),
+      })
+      expect(style(sized).height).toBe(48)
+    }
   } finally {
     await act(async () => tree.unmount())
   }
@@ -565,6 +627,42 @@ test('the inner UIKit control handles link traits and named accessibility action
     const event = { nativeEvent: { actionName: 'bookmark' } }
     await act(async () => button.props.onControlAction(event))
     expect(action).toHaveBeenCalledWith(event)
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})
+
+test('a selected glass title and its backing resolve in the same palette', async () => {
+  const scene = await loadGlass(
+    { NativeButton: 'GlassButtonView' },
+    'light',
+    'regular',
+    async () => {
+      const { GlassButton } = await import('@thestralui/glass/action')
+      return (
+        <>
+          <GlassButton title="Save" aria-pressed />
+          <GlassButton
+            title="Edit"
+            aria-pressed
+            tint="ink"
+            foregroundColor="background"
+          />
+          <GlassButton title="Close" aria-pressed={false} />
+        </>
+      )
+    }
+  )
+  try {
+    const [pressed, custom, regular] = scene.find('GlassButtonView')
+    expect(pressed.props.controlSelected).toBe(true)
+    expect(pressed.props.foregroundColor).toBe('#000')
+    expect(pressed.props.controlTint).toBeDefined()
+    expect(pressed.props.controlTint).not.toEqual(pressed.props.foregroundColor)
+    expect(custom.props.controlTint).toBe('#141315')
+    expect(custom.props.foregroundColor).toBe('#fff')
+    expect(regular.props.foregroundColor).toBeUndefined()
+    expect(regular.props.controlTint).toBeUndefined()
   } finally {
     await act(async () => scene.tree.unmount())
   }

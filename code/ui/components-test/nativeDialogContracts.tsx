@@ -31,6 +31,7 @@ vi.mock('react-native', async (load) => {
     ...rn,
     Platform: { ...rn.Platform, OS: process.env.TEST_NATIVE_PLATFORM ?? 'ios' },
     useWindowDimensions: () => ({ width: 390, height: 844, scale: 3, fontScale: 1 }),
+    findNodeHandle: (source: unknown) => (source === launcher ? 42 : null),
     AccessibilityInfo: { ...rn.AccessibilityInfo, sendAccessibilityEvent: events.focus },
     BackHandler: { addEventListener: events.back },
   }
@@ -125,6 +126,102 @@ test.each([undefined, other] as const)(
   }
 )
 
+test('a default-open popover anchors to the mounted trigger before the first press', async () => {
+  if (android) {
+    const material = getNativeCapabilities().modules.ThestralMaterialControls
+    const previous = material.anchoredPopovers
+    material.anchoredPopovers = true
+    onTestFinished(() => {
+      material.anchoredPopovers = previous
+    })
+  }
+  const app = await mount(
+    <Popover native defaultOpen>
+      <Popover.Trigger testID="launcher">
+        <View />
+      </Popover.Trigger>
+      <Popover.Content>
+        <View testID="body" />
+      </Popover.Content>
+    </Popover>
+  )
+  const host = app.hosts()[0]
+  expect(host.props).toMatchObject({ open: true, anchorTag: 42 })
+  if (android) {
+    expect(host.props.style).toMatchObject({ width: 390 })
+    const body = host.findAll(
+      (node) => typeof node.type === 'string' && node.props.collapsable === false
+    )[0]
+    expect(body.props.style).toMatchObject({ alignSelf: 'flex-start', maxWidth: 390 })
+  }
+})
+
+test('native popovers inset their content inside rounded corners and allow full-bleed artwork', async () => {
+  const scene = (fullBleed: boolean) => (
+    <Popover native defaultOpen anchorID="source">
+      <Popover.Content testID="body" {...(fullBleed && { padding: 0 })}>
+        <View testID="details" />
+      </Popover.Content>
+    </Popover>
+  )
+  const app = await mount(scene(false))
+  for (const inset of [android ? 24 : 20, 0]) {
+    if (!inset) await app.update(scene(true))
+    const style = Object.assign({}, ...[app.byId('body')[0].props.style].flat(Infinity))
+    expect(style).toMatchObject({
+      paddingTop: inset,
+      paddingBottom: inset,
+      paddingLeft: inset,
+      paddingRight: inset,
+    })
+  }
+})
+
+test('native dialogs use platform titles and resolve iOS percentage heights against the sheet', async () => {
+  const scene = (height: '50%' | '75%' | 156, custom = false) => (
+    <Dialog native defaultOpen>
+      <Dialog.Content height={height} testID="panel">
+        <Dialog.Title
+          testID="title"
+          {...(custom && { fontSize: 21, color: '#123456' as const })}
+        >
+          Details
+        </Dialog.Title>
+      </Dialog.Content>
+    </Dialog>
+  )
+  const app = await mount(scene('50%'))
+  const style = (id: string) =>
+    Object.assign({}, ...[app.byId(id)[0].props.style].flat(Infinity))
+  expect(style('title')).toMatchObject({
+    fontSize: android ? 24 : 17,
+    lineHeight: android ? 32 : 22,
+    fontWeight: 400,
+    ...(!android && {
+      fontFamily: 'System',
+      textAlign: 'center',
+      color: { semantic: ['labelColor'] },
+    }),
+  })
+  for (const value of [50, 75] as const) {
+    if (value === 75) await app.update(scene('75%'))
+    if (android)
+      expect(style('panel')).toMatchObject({
+        height: `${value}%`,
+        paddingTop: 24,
+        paddingLeft: 24,
+      })
+    else {
+      expect(app.hosts()[0].props.snapPoints).toEqual([{ type: 'percent', value }])
+      expect(style('panel').height).toBeUndefined()
+    }
+  }
+  await app.update(scene(156, true))
+  expect(style('title')).toMatchObject({ fontSize: 21, color: '#123456' })
+  expect(style('panel').height).toBe(156)
+  if (!android) expect(app.hosts()[0].props.snapPoints).toEqual([{ type: 'fit' }])
+})
+
 test('native non-modal requests warn and use the registered modal presentation', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
   onTestFinished(() => {
@@ -199,6 +296,7 @@ test.each(['Dialog', 'Popover'])(
     const window = () => app.hosts()[0]
     expect(window().props.open).toBe(true)
     if (android) {
+      expect(window().props.anchorID).toBe(name === 'Popover' ? 'source' : undefined)
       expect(window().props.cancelable).toBe(name === 'Dialog')
       expect(window().props.dismissOnTouchOutside).toBe(name === 'Dialog')
     } else {
@@ -463,3 +561,46 @@ test('teleport uses distinct root names for the presenter and each modal window'
   expect(parentItem.props.hostName).toBe(hostNames.find((name) => name !== child))
   expect(childItem.props.hostName).toBe(child)
 })
+
+test.each(['Dialog', 'Popover'])(
+  '%s content survives an initial one-pixel viewport',
+  async (name) => {
+    const app = await mount(
+      name === 'Dialog' ? (
+        <Dialog native open>
+          <Dialog.Content>
+            <Dialog.Title testID="details">Details</Dialog.Title>
+          </Dialog.Content>
+        </Dialog>
+      ) : (
+        <Popover native open anchorID="source">
+          <Popover.Content>
+            <View testID="details" height={42} />
+          </Popover.Content>
+        </Popover>
+      )
+    )
+    const window = app.hosts()[0]
+    await act(async () => {
+      window.props.onViewport({ nativeEvent: { width: 342, height: 1.14 } })
+    })
+    expect(app.byId('details')).toHaveLength(1)
+    if (android) {
+      // An uncapped Yoga child drives Material's own scroll window. Feeding a
+      // transient viewport height back into the body would keep it at 1dp.
+      expect(window.props.style.height).toBeUndefined()
+      const body = window.findAll(
+        (node) => typeof node.type === 'string' && node.props.collapsable === false
+      )[0]
+      expect(body.props.style).toEqual({ width: 342 })
+      expect(
+        window.findAll((node) => node.props.keyboardShouldPersistTaps === 'handled')
+      ).toHaveLength(0)
+    } else if (name === 'Dialog') {
+      const [scroll] = window.findAll(
+        (node) => node.props.keyboardShouldPersistTaps === 'handled'
+      )
+      expect(scroll.props.contentContainerStyle.padding).toBeGreaterThanOrEqual(16)
+    }
+  }
+)

@@ -138,6 +138,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
+| `destructive?` | `boolean \| undefined` |
 | `onSelect?` | `((event: Event) => void) \| undefined` |
 | `preventCloseOnSelect?` | `boolean \| undefined` |
 | `scope?` | `string \| undefined` |

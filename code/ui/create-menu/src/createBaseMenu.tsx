@@ -24,6 +24,7 @@ import {
   composeEventHandlers,
   composeRefs,
   createStyledContext,
+  isAndroid,
   isWeb as runtimeIsWeb,
   styled,
   Text,
@@ -36,6 +37,7 @@ import {
 } from '@thestralui/web'
 import * as React from 'react'
 import { useId } from 'react'
+import { MenuDismissLayer } from './MenuDismissLayer'
 
 const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||
@@ -214,7 +216,9 @@ interface MenuGroupProps extends ViewProps {}
  * MenuLabel
  * -----------------------------------------------------------------------------------------------*/
 
-interface MenuLabelProps extends TextProps {}
+interface MenuLabelProps extends TextProps {
+  textValue?: string
+}
 
 type MenuItemElement = MenuItemImplElement
 interface MenuItemProps extends Omit<MenuItemImplProps, 'onSelect'> {
@@ -229,6 +233,7 @@ interface MenuItemProps extends Omit<MenuItemImplProps, 'onSelect'> {
 type MenuItemImplElement = ThestralUIElement
 
 interface MenuItemImplProps extends ViewProps {
+  destructive?: boolean
   disabled?: boolean
   textValue?: string
 }
@@ -370,6 +375,9 @@ const { Provider: MenuProvider, useStyledContext: useMenuContext } =
 
 const { Provider: MenuRootProvider, useStyledContext: useMenuRootContext } =
   createStyledContext<MenuRootContextValue>()
+
+// Reserve each action’s full target in layout so adjacent hit insets cannot overlap.
+const menuTarget = isWeb ? 24 : isAndroid ? 48 : 44
 
 const MENU_CONTEXT = 'MenuContext'
 
@@ -559,11 +567,7 @@ export function createBaseMenu() {
             <PortalProvider scope={scope} forceMount={forceMount}>
               <View zIndex={zIndex || 100} inset={0} position="absolute">
                 {!!menuContext.open && !isWeb && (
-                  <View
-                    inset={0}
-                    position="absolute"
-                    onPress={() => menuContext.onOpenChange(!menuContext.open)}
-                  />
+                  <MenuDismissLayer onDismiss={() => menuContext.onOpenChange(false)} />
                 )}
                 {content}
               </View>
@@ -1061,6 +1065,8 @@ export function createBaseMenu() {
       textValue,
       ...itemProps
     } = props
+    // Submenu triggers enter here without passing through MenuItem.
+    delete itemProps.destructive
     const contentContext = useMenuContentContext(scope)
     const ref = React.useRef<ThestralUIElement>(null)
     const composedRefs = useComposedRefs(forwardedRef, ref)
@@ -1092,6 +1098,9 @@ export function createBaseMenu() {
           <View
             className={`is_${ITEM_NAME} ${className || ''}`.trim()}
             role="menuitem"
+            minHeight={menuTarget}
+            minWidth={menuTarget}
+            justifyContent="center"
             data-highlighted={isFocused ? '' : undefined}
             aria-disabled={disabled || undefined}
             data-disabled={disabled ? '' : undefined}
@@ -1804,9 +1813,12 @@ export function createBaseMenu() {
     return <View role="group" {...props} ref={ref} />
   })
   Group.displayName = 'MenuGroup'
-  const Label = createStyledHOC(Text, (props: MenuLabelProps, ref) => {
-    return <Text {...props} ref={ref} />
-  })
+  const Label = createStyledHOC(
+    Text,
+    ({ textValue: _nativeText, ...props }: MenuLabelProps, ref) => {
+      return <Text {...props} ref={ref} />
+    }
+  )
   Label.displayName = 'MenuLabel'
   const Item = MenuItem
   const CheckboxItem = MenuCheckboxItem

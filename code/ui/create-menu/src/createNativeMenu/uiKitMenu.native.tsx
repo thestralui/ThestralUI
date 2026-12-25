@@ -1,0 +1,93 @@
+import {
+  createExpoUIMenuAdapter,
+  getNativeMenuAdapter,
+  nativeControlView,
+  PressBoundary,
+} from '@thestralui/native'
+import {
+  getNativeCapabilities,
+  isThestralUIElement,
+  shouldRenderNativePlatform,
+} from '@thestralui/web'
+import { cloneElement, isValidElement, useRef, type ReactNode } from 'react'
+import { menuActions, type MenuProps } from './menuActions'
+
+const Interaction = nativeControlView('ContextMenu')
+
+function UIKitMenu({
+  actions,
+  title,
+  children,
+  dir,
+  shouldOpenOnLongPress,
+  onOpenMenu,
+  onCloseMenu,
+  onPressAction,
+}: MenuProps) {
+  function select(id: string) {
+    if (enabled.has(id)) onPressAction?.({ nativeEvent: { event: id } })
+  }
+  // UIKit can keep a menu on screen across a row update and deliver an
+  // action after willEndFor. Keep that presentation until the next display.
+  const presented = useRef<{ select: typeof select; close: typeof onCloseMenu } | null>(
+    null
+  )
+  const { entries, enabled } = menuActions(
+    actions,
+    shouldOpenOnLongPress ? undefined : select
+  )
+  const menu = title ? [{ id: 'title', title, type: 'section', items: entries }] : entries
+  return (
+    <PressBoundary style={{ maxWidth: '100%', flexShrink: 1, direction: dir }}>
+      {shouldOpenOnLongPress ? (
+        <Interaction
+          mode="context"
+          menuItems={menu}
+          style={{ maxWidth: '100%', flexShrink: 1 }}
+          onMenuDisplay={() => {
+            presented.current = { select, close: onCloseMenu }
+            onOpenMenu?.()
+          }}
+          onMenuDismiss={() => presented.current?.close?.()}
+          onMenuAction={({ nativeEvent }: { nativeEvent: { id: string } }) =>
+            presented.current?.select(nativeEvent.id)
+          }
+        >
+          {children}
+        </Interaction>
+      ) : (
+        isValidElement<Record<string, unknown>>(children) &&
+        cloneElement(children, {
+          menu,
+          menuTrigger: 'press',
+          onMenuOpenChange: (open: boolean) => (open ? onOpenMenu : onCloseMenu)?.(),
+        })
+      )}
+    </PressBoundary>
+  )
+}
+
+let adapter: ReturnType<typeof createExpoUIMenuAdapter> | undefined
+function systemAdapter() {
+  return (adapter ??= createExpoUIMenuAdapter({ MenuView: UIKitMenu }))
+}
+
+// Let the actual UIButton own its pull-down menu. A SwiftUI Menu around a
+// hosted UIButton anchors to the surrounding touch area instead of its face.
+export function uiKitMenu(trigger: ReactNode, longPress: boolean) {
+  const { modules } = getNativeCapabilities()
+  if (getNativeMenuAdapter()?.name !== 'expo-ui') return
+  if (longPress) {
+    if (modules.ThestralInteraction?.contextMenuEvents) return systemAdapter().ContextMenu
+    return
+  }
+  if (!modules.ThestralGlass?.buttonMenus || !isThestralUIElement(trigger)) return
+  const name = trigger.type.staticConfig.displayName
+  if (
+    !trigger.props.menu &&
+    (name === 'GlassButton' ||
+      (name === 'ButtonFrame' &&
+        shouldRenderNativePlatform(trigger.props.native) === 'ios'))
+  )
+    return systemAdapter().Menu
+}

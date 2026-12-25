@@ -65,6 +65,7 @@ export type FastListProps<Item> = Pick<
     | 'disableIntervalMomentum'
     | 'onLoad'
     | 'keyboardShouldPersistTaps'
+    | 'contentInsetAdjustmentBehavior'
   > & {
     onScroll?: ScrollHandler
     onScrollBeginDrag?: ScrollHandler

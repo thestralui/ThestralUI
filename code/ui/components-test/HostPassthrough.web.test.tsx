@@ -424,6 +424,22 @@ afterAll(() => {
 
 test.each(cases)('$name forwards to $selector and detaches on unmount', assertHost)
 
+test('the Surface mobile option leaves web facets and markup unchanged', () => {
+  const panel = (native: boolean) => (
+    <ui.ThestralUIProvider config={config} defaultTheme="light">
+      <ui.Surface native={native} filled rounded elevated testID="panel" />
+    </ui.ThestralUIProvider>
+  )
+  const page = render(panel(false))
+  try {
+    const initial = page.getByTestId('panel').outerHTML
+    page.rerender(panel(true))
+    expect(page.getByTestId('panel').outerHTML).toBe(initial)
+  } finally {
+    page.unmount()
+  }
+})
+
 test('the HTML checkbox uses the referenced label and excludes indicator children', () => {
   const view = render(
     <ui.ThestralUIProvider config={config} defaultTheme="light">

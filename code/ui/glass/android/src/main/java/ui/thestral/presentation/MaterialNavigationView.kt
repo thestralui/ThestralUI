@@ -193,7 +193,6 @@ class MaterialNavigationView(context: Context, appContext: AppContext) : Materia
           }
         }
       }
-      menu.setForceShowIcon(true)
       menu.show()
     }
   }

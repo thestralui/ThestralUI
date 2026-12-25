@@ -4,4 +4,5 @@ export * from './Paragraph.js';
 export * from './Headings.js';
 export * from './wrapChildrenInText.js';
 export * from './types.js';
+export * from './bodyText.js';
 //# sourceMappingURL=index.d.ts.map

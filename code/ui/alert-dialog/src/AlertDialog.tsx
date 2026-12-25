@@ -6,7 +6,7 @@ import { createStyledHOC } from '@thestralui/core'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb as runtimeIsWeb } from '@thestralui/constants'
 import type { ThestralUIElement } from '@thestralui/core'
-import { Slottable, View, createStyledContext, styled } from '@thestralui/core'
+import { Slottable, Text, View, createStyledContext, styled } from '@thestralui/core'
 import type {
   DialogCloseProps,
   DialogContentProps,
@@ -210,7 +210,7 @@ const AlertDialogContent = createStyledHOC(
              */}
             <Slottable>{children}</Slottable>
             {process.env.NODE_ENV === 'development' && (
-              <DescriptionWarning contentRef={contentRef} />
+              <RegisteredDescriptionWarning contentRef={contentRef} />
             )}
           </DialogContent>
         </AlertDialogContextProvider>
@@ -227,7 +227,7 @@ const TITLE_NAME = 'AlertDialogTitle'
 
 type AlertDialogTitleProps = ScopedProps<DialogTitleProps>
 
-const AlertDialogTitleFrame = styled(View, {
+const AlertDialogTitleFrame = styled(Text, {
   displayName: TITLE_NAME,
 })
 markAlertDialogPart(AlertDialogTitleFrame, 'title')
@@ -236,6 +236,12 @@ const AlertDialogTitle = createStyledHOC(
   AlertDialogTitleFrame,
   function AlertDialogTitle(props: AlertDialogTitleProps, forwardedRef) {
     const { scope, ...titleProps } = props
+    if (isWeb) {
+      // selectionColor is an input style on web, and both properties are
+      // native-only on static text. Keep them off the underlying heading.
+      if ('selectionColor' in titleProps) delete titleProps.selectionColor
+      if ('textAlignVertical' in titleProps) delete titleProps.textAlignVertical
+    }
     return (
       <DialogTitle
         scope={getAlertDialogScope(scope)}
@@ -254,7 +260,7 @@ const DESCRIPTION_NAME = 'AlertDialogDescription'
 
 type AlertDialogDescriptionProps = ScopedProps<DialogDescriptionProps>
 
-const AlertDialogDescriptionFrame = styled(View, {
+const AlertDialogDescriptionFrame = styled(Text, {
   displayName: DESCRIPTION_NAME,
 })
 markAlertDialogPart(AlertDialogDescriptionFrame, 'description')
@@ -263,6 +269,11 @@ const AlertDialogDescription = createStyledHOC(
   AlertDialogDescriptionFrame,
   function AlertDialogDescription(props: AlertDialogDescriptionProps, forwardedRef) {
     const { scope, ...descriptionProps } = props
+    if (isWeb) {
+      if ('selectionColor' in descriptionProps) delete descriptionProps.selectionColor
+      if ('textAlignVertical' in descriptionProps)
+        delete descriptionProps.textAlignVertical
+    }
     return (
       <DialogDescription
         scope={getAlertDialogScope(scope)}
@@ -352,6 +363,18 @@ const AlertDialogDestructive = createStyledHOC(
 
 type DescriptionWarningProps = {
   contentRef: React.RefObject<ThestralUIElement | null>
+}
+
+// Dialog labels register in layout effects. Wait until the resulting ID
+// association has committed before mounting the development validator.
+function RegisteredDescriptionWarning({ contentRef }: DescriptionWarningProps) {
+  const [ready, setReady] = React.useState(false)
+  React.useEffect(() => {
+    if (!isWeb) return
+    const frame = requestAnimationFrame(() => setReady(true))
+    return () => cancelAnimationFrame(frame)
+  }, [])
+  return ready ? <DescriptionWarning contentRef={contentRef} /> : null
 }
 
 const DescriptionWarning: React.FC<DescriptionWarningProps> = ({ contentRef }) => {

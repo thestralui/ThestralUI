@@ -790,7 +790,10 @@ const SliderComponent = createRefComponent(
       },
     })
 
-    const platform = useSliderPlatform(props, values.length)
+    const platform = useSliderPlatform(
+      { native, onSlideStart, onSlideMove, onSlideEnd, children: sliderProps.children },
+      values.length
+    )
     const iosRange = !isWeb && platform === 'ios' && values.length > 1
 
     // The last partial interval has no additional tick. Clamping a rounded

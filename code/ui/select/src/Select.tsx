@@ -31,7 +31,7 @@ import {
   useSelectItemParentContext,
 } from './context'
 import { SelectContent } from './SelectContent'
-import { NativeSelectValue, SelectInlineImpl } from './SelectImpl'
+import { NativeSelectValue, SelectInlineImpl, useNativeSelectLabel } from './SelectImpl'
 import { NativeSelectPicker } from './NativeSelectPicker'
 import { SelectItem, useSelectItemContext } from './SelectItem'
 import { SelectItemText } from './SelectItemText'
@@ -275,6 +275,7 @@ export const SelectGroup = createStyledHOC(
     const StyledNativeSelect = React.useContext(SelectNativeComponentContext)
     const multiple = context.mode === 'multiple'
     const reflow = useConfiguration().largeText && !multiple
+    const nativeField = useNativeSelectLabel(forwardedRef, groupProps)
 
     const content = itemParentContext.shouldRenderWebNative ? (
       <LabelFrame
@@ -289,6 +290,7 @@ export const SelectGroup = createStyledHOC(
             size: itemParentContext.size,
             style: { appearance: 'none' },
           })}
+          {...nativeField}
           {...groupProps}
           // @ts-ignore it's ok since render="select"
           value={context.value}
@@ -307,7 +309,6 @@ export const SelectGroup = createStyledHOC(
               itemParentContext.changeNativeValue(value, event.nativeEvent)
             }) as any
           }
-          ref={forwardedRef}
         >
           {props.children}
         </NativeSelect>
@@ -529,7 +530,7 @@ function SelectInner(
     zIndex,
   } = props
 
-  const nativeId = React.useId()
+  const fieldId = React.useId()
   const isAdapted = useAdaptIsActive(adaptScope)
   const [sheetViewportId, setSheetViewportId] = React.useState<string>()
   const mode: SelectMode = multiple ? 'multiple' : 'single'
@@ -728,7 +729,7 @@ function SelectInner(
       activeIndexSubscribe={activeChanges.subscribe}
       activeIndexRef={activeIndexRef}
       requestOpenChange={requestOpenChange}
-      id={id ?? (shouldRenderWebNative ? nativeId : undefined)}
+      id={id ?? (isWeb ? fieldId : undefined)}
       name={name}
       form={form}
       selectValue={selectValue}

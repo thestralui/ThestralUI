@@ -75,3 +75,25 @@ describe('RadioGroup indicator', () => {
     expect(errors.filter((message) => message.includes('pressTheme'))).toEqual([])
   })
 })
+
+test('a controlled native radio change does not feed clicks back into the owner', () => {
+  const change = vi.fn()
+  const group = (value: string) => (
+    <ThestralUIProvider config={config}>
+      <RadioGroup native name="updates" value={value} onValueChange={change}>
+        <RadioGroup.Item value="one" aria-label="One" />
+        <RadioGroup.Item value="two" aria-label="Two" />
+      </RadioGroup>
+    </ThestralUIProvider>
+  )
+  const page = render(group('one'))
+  const first = page.getByRole('radio', { name: 'One' })
+  const second = page.getByRole('radio', { name: 'Two' })
+  expect(first).toBeChecked()
+  page.rerender(group('two'))
+  expect(first).not.toBeChecked()
+  expect(second).toBeChecked()
+  expect(change).not.toHaveBeenCalled()
+  fireEvent.click(first)
+  expect(change).toHaveBeenCalledExactlyOnceWith('one')
+})

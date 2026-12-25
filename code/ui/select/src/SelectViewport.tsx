@@ -33,6 +33,7 @@ export const SelectViewport = createStyledHOC(
   function SelectViewport(propsIn: SelectViewportExtraProps, forwardedRef) {
     const props: SelectViewportProps = propsIn
     const { scope, children, disableScroll, ...viewportProps } = props
+    delete viewportProps.size
     const context = useSelectContext(scope)
     const itemContext = useSelectItemParentContext(scope)
     const isAdapted = useAdaptIsActive(context.adaptScope)
@@ -44,6 +45,24 @@ export const SelectViewport = createStyledHOC(
       onSheetViewportIdChange?.(listboxId)
       return () => onSheetViewportIdChange?.(undefined)
     }, [itemContext.shouldRenderWebNative, listboxId, onSheetViewportIdChange])
+    // aria-labelledby does not follow a second aria-labelledby. Share
+    // the trigger's text reference directly, even in an adapted sheet.
+    const [labelledBy, setLabelledBy] = React.useState<string>()
+    useIsomorphicLayoutEffect(() => {
+      if (!context.open || itemContext.shouldRenderWebNative) return
+      const trigger =
+        context.floatingContext?.refs.reference.current ??
+        (itemContext.id && document.getElementById(itemContext.id))
+      setLabelledBy(
+        trigger ? trigger.getAttribute('aria-labelledby') || trigger.id : undefined
+      )
+    })
+    const listboxLabel =
+      viewportProps['aria-label'] ||
+      viewportProps.accessibilityLabel ||
+      viewportProps.accessibilityLabelledBy
+        ? undefined
+        : labelledBy
     const viewportRef = React.useRef<any>(null)
     const registeredItemCount = itemContext.registry.getItems().length
 
@@ -107,6 +126,7 @@ export const SelectViewport = createStyledHOC(
       return (
         <AdaptPortalContents scope={context.adaptScope}>
           <SelectViewportFrame
+            aria-labelledby={listboxLabel}
             {...getSheetFrameProps(viewportProps)}
             id={listboxId}
             {...(getSelectListboxProps(itemContext.mode) as any)}
@@ -140,6 +160,7 @@ export const SelectViewport = createStyledHOC(
               data-select-viewport=""
               data-state="open"
               maxWidth="100%"
+              aria-labelledby={listboxLabel}
               {...viewportProps}
               id={listboxId}
               {...context.floatingPosition}

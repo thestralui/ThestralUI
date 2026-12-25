@@ -1,10 +1,10 @@
 import { YStack } from '@thestralui/stacks'
-import type { GetProps } from '@thestralui/web'
-import { styled } from '@thestralui/web'
+import { styled, type GetProps } from '@thestralui/web'
 
 import { getShapeSize } from './getShapeSize'
+import { withShape } from './withShape'
 
-export const Square = styled(
+export const SquareFrame = styled(
   YStack,
   {
     displayName: 'Square',
@@ -33,4 +33,6 @@ export const Square = styled(
   }
 )
 
-export type SquareProps = GetProps<typeof Square>
+export type SquareProps = GetProps<typeof SquareFrame>
+
+export const Square = withShape(SquareFrame, false)

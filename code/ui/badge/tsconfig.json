@@ -6,6 +6,9 @@
   "references": [
     {
       "path": "../../core/core"
+    },
+    {
+      "path": "../list-item"
     }
   ],
   "exclude": [

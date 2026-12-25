@@ -1,6 +1,7 @@
 # @thestralui/list-item
 
 [. types] types/index.d.ts
+ListItemAccessoryContext = ListItemAccessoryContext: import("react").Context<boolean>
 ListItemBehaviorProps = export type ListItemBehaviorProps = TextParentStyles & ListItemConsumedProps & {
     onLayout?: React.ComponentProps<typeof SystemListItem>['onLayout'];
     color?: ColorTokens | string;

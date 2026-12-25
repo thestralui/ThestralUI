@@ -2,7 +2,7 @@ import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { createStyledHOC, isWeb, styled, View } from '@thestralui/core'
 import { SizableText, type SizableTextProps } from '@thestralui/text'
 import { useDirection } from '@thestralui/use-direction'
-import { ActionText } from './ActionText'
+import { ActionText, currentText, separatorSize } from './ActionText'
 import { SymbolSlot } from './SymbolSlot'
 import messages from './messages/en'
 import type { ComponentType } from 'react'
@@ -57,7 +57,7 @@ export function createBreadcrumbs(
       const chevron = (
         <ControlSymbol
           name={direction === 'rtl' ? 'left' : 'right'}
-          size={14}
+          size={separatorSize}
           color={isWeb ? 'placeholder-color' : 'color'}
         />
       )
@@ -85,6 +85,7 @@ export function createBreadcrumbs(
               <SizableText
                 size={size}
                 {...accessibleName}
+                {...(current && currentText)}
                 {...(current &&
                   (isWeb
                     ? { 'aria-current': 'page' as const }

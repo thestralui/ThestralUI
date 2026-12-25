@@ -144,6 +144,8 @@ GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive'
     menu?: readonly MenuItem[];
     menuTrigger?: 'press' | 'longPress';
     menuSelection?: 'single';
+    /** UIKit reports both presentation and dismissal, including dismissal without a selection. */
+    onMenuOpenChange?: (open: boolean) => void;
     onPress?: () => void;
 };
 MenuItem = export type MenuItem = {
@@ -332,6 +334,8 @@ GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive'
     menu?: readonly MenuItem[];
     menuTrigger?: 'press' | 'longPress';
     menuSelection?: 'single';
+    /** UIKit reports both presentation and dismissal, including dismissal without a selection. */
+    onMenuOpenChange?: (open: boolean) => void;
     onPress?: () => void;
 };
 MenuItem = export type MenuItem = {
@@ -1203,6 +1207,8 @@ GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive'
     menu?: readonly MenuItem[];
     menuTrigger?: 'press' | 'longPress';
     menuSelection?: 'single';
+    /** UIKit reports both presentation and dismissal, including dismissal without a selection. */
+    onMenuOpenChange?: (open: boolean) => void;
     onPress?: () => void;
 };
 [./native-button default] native-button.d.ts

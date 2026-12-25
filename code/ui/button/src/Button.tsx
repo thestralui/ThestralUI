@@ -12,6 +12,7 @@ import type {
 import { splitStyleProps, styled, Text, View } from '@thestralui/web'
 import type { FunctionComponent, JSX, ReactNode } from 'react'
 import { cloneElement, isValidElement, useContext, useEffect } from 'react'
+import { fitButtonTitle } from './fitButtonTitle'
 
 export const ButtonFrame = styled(View, {
   // role is the cross-platform one; render only lands on web
@@ -44,9 +45,10 @@ export const ButtonFrame = styled(View, {
 })
 
 export const ButtonText = styled(Text, {
-  // flexGrow 1 pushes text to the start of its parent on native
   flexGrow: 0,
   flexShrink: 1,
+  minWidth: 0,
+  overflowWrap: 'anywhere',
 })
 
 export type ButtonIconProps = {
@@ -294,13 +296,21 @@ export function useButton<Props extends ButtonBehaviorProps>(
         }
       : render != null && { render }
 
-  const content = (
-    <ButtonNestingContext.Provider value={true}>
-      {renderIcon(icon)}
-      {wrappedChildren}
-      {renderIcon(iconAfter)}
-    </ButtonNestingContext.Provider>
-  )
+  // Even an empty provider counts as children on a void render target.
+  const content =
+    children == null && !icon && !iconAfter ? null : (
+      <ButtonNestingContext.Provider value={true}>
+        {renderIcon(icon)}
+        {process.env.THESTRALUI_TARGET === 'native' &&
+        !icon &&
+        !iconAfter &&
+        !isNested &&
+        !slot
+          ? fitButtonTitle(wrappedChildren)
+          : wrappedChildren}
+        {renderIcon(iconAfter)}
+      </ButtonNestingContext.Provider>
+    )
   const resolvedProps = {
     ...(process.env.THESTRALUI_TARGET === 'native' &&
       disabled &&

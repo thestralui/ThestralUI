@@ -5,7 +5,7 @@ import { AlertDialog } from '@thestralui/alert-dialog'
 import { Checkbox } from '@thestralui/checkbox'
 import { Dialog } from '@thestralui/dialog'
 import { Input, TextArea } from '@thestralui/input'
-import { ListItem } from 'thestralui'
+import { Group, ListItem } from 'thestralui'
 import { Button } from 'thestralui/button'
 import { Select as StyledSelect } from 'thestralui/select'
 import { PortalProvider } from '@thestralui/portal'
@@ -119,6 +119,37 @@ test('Button routes only requested platforms to one system action and keeps its 
     button.props.onIntrinsicSize({ nativeEvent: { width: 320, height: 55 } })
   )
   expect(style(button)).toMatchObject({ width: 320, height: 55, maxWidth: '100%' })
+})
+
+test('Group spaces native Material buttons and preserves custom and drawn layouts', async () => {
+  const actions = (native: boolean) =>
+    ['Day', 'Week'].map((label) => (
+      <Group.Item key={label}>
+        <Button native={native}>{label}</Button>
+      </Group.Item>
+    ))
+  const root = await mount(
+    <View>
+      <Group testID="platform" orientation="horizontal">
+        {actions(true)}
+      </Group>
+      <Group testID="custom" orientation="horizontal" gap={8}>
+        {actions(true)}
+      </Group>
+      <Group testID="drawn" orientation="horizontal">
+        {actions(false)}
+      </Group>
+    </View>
+  )
+  const gap = (id: string) => {
+    const frame = root.find(
+      (node) => typeof node.type === 'string' && node.props.testID === id
+    )
+    return Object.assign({}, ...[frame.props.style].flat(Infinity)).gap
+  }
+  expect(gap('platform')).toBe(android ? 12 : undefined)
+  expect(gap('custom')).toBe(8)
+  expect(gap('drawn')).toBeUndefined()
 })
 
 test('native Button maps every named variant to a platform configuration', async () => {
@@ -504,16 +535,31 @@ test('native controls preserve mixed, selected, disabled and fractional state', 
     </>
   )
   const controls = root.findAllByType(input as never)
-  const [box, small, large] = controls
+  const [box, radios] = controls
   expect(box.props.configuration).toMatchObject({ kind: 'checkbox', value: 'mixed' })
-  expect(small.props.configuration).toMatchObject({
-    kind: android ? 'radio' : 'inline',
-    value: 'true',
-  })
-  expect(large.props.configuration).toMatchObject({
-    ...(android ? { accessibilityLabel: 'Large' } : { label: 'Large' }),
-    value: android ? 'false' : '',
-  })
+  if (android) {
+    expect(radios.props.configuration).toMatchObject({
+      kind: 'radio',
+      accessibilityLabel: 'Small',
+      value: 'true',
+    })
+    expect(controls[2].props.configuration).toMatchObject({
+      kind: 'radio',
+      accessibilityLabel: 'Large',
+      value: 'false',
+    })
+  } else {
+    expect(controls).toHaveLength(2)
+    expect(radios.props.configuration).toMatchObject({
+      kind: 'inline',
+      inlineIndicator: 'checkmark',
+      value: 'small',
+      options: [
+        { label: 'Small', value: 'small' },
+        { label: 'Large', value: 'large' },
+      ],
+    })
+  }
   const row = root.findByType(
     (android ? 'MaterialListItemView' : 'SystemListItemView') as never
   )
@@ -525,9 +571,13 @@ test('native controls preserve mixed, selected, disabled and fractional state', 
   await act(async () =>
     box.props.onInputChange({ nativeEvent: { value: android ? 'true' : true } })
   )
-  await act(async () => large.props.onInputChange({ nativeEvent: { value: 'true' } }))
+  const large = android ? controls[2] : radios
+  await act(async () =>
+    large.props.onInputChange({ nativeEvent: { value: android ? 'true' : 'large' } })
+  )
   expect(check).toHaveBeenCalledExactlyOnceWith(true)
   expect(select).toHaveBeenCalledExactlyOnceWith('large')
+  expect(radios.props.configuration.value).toBe(android ? 'true' : 'small')
   const progress = root.findByType(
     (android ? 'MaterialProgressView' : 'SystemProgressView') as never
   )
@@ -547,6 +597,7 @@ test('native controls preserve mixed, selected, disabled and fractional state', 
       disabled: true,
     })
   expect(root.findByType('ActivityIndicator' as never).props).toMatchObject({
+    color: null,
     animating: true,
     hidesWhenStopped: false,
   })
@@ -600,6 +651,56 @@ test('a 160 point card uses the native switch only on the requested platform and
   expect(change).toHaveBeenCalledExactlyOnceWith(true)
   expect(card.findByType('ActivityIndicator' as never).props.size).toBe('large')
 })
+
+test('Switch keeps intrinsic bounds and respects parent alignment and authored frames', async () => {
+  const root = await mount(
+    <View width={160} alignItems="center">
+      <Switch native />
+      <Switch native nativeProps={{ style: { alignSelf: 'flex-end', width: 90 } }} />
+    </View>
+  )
+  const [toggle, custom] = root.findAllByType((android ? input : 'Switch') as never)
+  const size = android ? { width: 52, height: 48 } : { width: 63, height: 28 }
+  await act(async () => {
+    for (const host of [toggle, custom]) {
+      if (android) host.props.onInputSize({ nativeEvent: size })
+      else host.props.onLayout({ nativeEvent: { layout: { ...size, x: 0, y: 0 } } })
+    }
+  })
+  const style = (node: typeof root) =>
+    Object.assign({}, ...[node.props.style].flat(Infinity))
+  expect(style(toggle)).toMatchObject({ ...size, alignSelf: 'auto' })
+  expect(style(custom)).toMatchObject({ alignSelf: 'flex-end', width: 90 })
+})
+
+test.runIf(android)(
+  'a linked Material spinner uses the circular progress host at both sizes',
+  async () => {
+    const host = getNativeCapabilities().modules.ThestralComponents
+    const previous = host.circularProgress
+    host.circularProgress = true
+    try {
+      const root = await mount(
+        <>
+          <Spinner />
+          <Spinner size="large" color="#ff0000" />
+        </>
+      )
+      const rings = root.findAllByType('MaterialProgressView' as never)
+      expect(rings).toHaveLength(2)
+      for (const [index, circular] of ['small', 'large'].entries()) {
+        const { configuration, style } = rings[index].props
+        expect(configuration).toMatchObject({ circular, indeterminate: true })
+        const side = index ? 48 : 24
+        expect(Object.assign({}, ...style)).toMatchObject({ width: side, height: side })
+      }
+      expect(rings[0].props.tint).toBeUndefined()
+      expect(rings[1].props.tint).toBeDefined()
+    } finally {
+      host.circularProgress = previous
+    }
+  }
+)
 
 test('native switches keep their external label and extended touch area', async () => {
   const change = vi.fn()

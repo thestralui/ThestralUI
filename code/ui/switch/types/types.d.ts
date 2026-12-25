@@ -15,6 +15,7 @@ export type SwitchThumbActiveStyleProps = {
     activeStyle?: GetProps<typeof SwitchThumbFrame>;
 };
 export type SwitchExtraProps = HeadlessSwitchExtraProps & {
+    dir?: 'ltr' | 'rtl';
     native?: NativeValue<'mobile' | 'ios' | 'android'>;
     nativeProps?: NativeSwitchProps;
 } & SwitchFrameActiveStyleProps;
@@ -25,6 +26,7 @@ export type SwitchComponent = (props: any) => any;
 export type SwitchThumbComponent = (props: any) => any;
 export type UseSwitchNativeProps = {
     id?: string;
+    hasNativeOverrides?: boolean;
     disabled?: boolean;
     native?: NativeValue<'mobile' | 'ios' | 'android'>;
     nativeProps?: NativeSwitchProps;

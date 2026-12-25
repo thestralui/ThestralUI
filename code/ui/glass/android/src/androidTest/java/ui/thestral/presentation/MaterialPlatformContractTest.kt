@@ -193,6 +193,12 @@ class MaterialPlatformContractTest {
       assertTrue(toggle.isChecked)
       assertFalse(toggle.isEnabled)
       assertTrue(toggle.width > 0 && toggle.left >= 0 && toggle.right <= width)
+      assertEquals(toggle.measuredWidth, input.naturalWidth)
+      assertTrue(input.naturalWidth < width)
+      input.applyConfig(InputConfiguration().apply { kind = "checkbox" })
+      input.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+      assertEquals(0, input.naturalWidth)
     }
   }
 

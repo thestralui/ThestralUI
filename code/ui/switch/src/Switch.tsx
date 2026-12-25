@@ -13,6 +13,7 @@ import {
 } from '@thestralui/core'
 import { useSwitch } from '@thestralui/switch-headless'
 import { useControllableState } from '@thestralui/use-controllable-state'
+import { useDirection } from '@thestralui/use-direction'
 import * as React from 'react'
 import type { LayoutChangeEvent } from '@thestralui/react-native-types'
 import { SwitchStyledContext } from './StyledContext'
@@ -25,7 +26,7 @@ import type {
   SwitchThumbComponent as SwitchThumbFrameComponent,
   SwitchThumbProps,
 } from './types'
-import { useSwitchNative } from './useSwitchNative'
+import { useSwitchNative, useThumbDirection } from './useSwitchNative'
 
 export const SwitchThumbFrame = styled(View, {
   displayName: 'SwitchThumb',
@@ -71,7 +72,7 @@ export function createSwitch(createProps: {
       const [thumbWidth, setThumbWidth] = React.useState(
         typeof initialWidth === 'number' ? initialWidth : 0
       )
-      const distance = frameWidth - thumbWidth
+      const distance = (frameWidth - thumbWidth) * (styledContext.rtl ? -1 : 1)
       const x = initialChecked ? (active ? 0 : -distance) : active ? distance : 0
 
       return (
@@ -98,6 +99,7 @@ export function createSwitch(createProps: {
       const {
         native,
         nativeProps,
+        dir,
         checked: checkedProp,
         defaultChecked,
         onCheckedChange,
@@ -111,6 +113,10 @@ export function createSwitch(createProps: {
         onChange: onCheckedChange,
       })
       const styledContext = React.useContext(SwitchStyledContext.context)
+      const localDirection =
+        props.direction === 'ltr' ? 'ltr' : props.direction === 'rtl' ? 'rtl' : dir
+      const direction = useDirection(localDirection, null)
+      const { rtl, trackRef } = useThumbDirection(direction)
       const [frameWidth, setFrameInnerWidth] = React.useState(0)
       const { switchProps, bubbleInput, switchRef } = useSwitch(
         props as any,
@@ -120,6 +126,7 @@ export function createSwitch(createProps: {
       )
       const nativeSwitch = useSwitchNative({
         id: props.id,
+        hasNativeOverrides: nativeProps != null,
         disabled: props.disabled,
         native,
         nativeProps:
@@ -166,6 +173,7 @@ export function createSwitch(createProps: {
             active={checked}
             disabled={disabled}
             frameWidth={frameWidth}
+            rtl={rtl}
           >
             <Frame
               ref={switchRef}
@@ -175,13 +183,14 @@ export function createSwitch(createProps: {
               // a null value so toggling never re-parents the frame.
               theme={checked ? (activeTheme ?? createProps.activeTheme ?? null) : null}
               {...(isWeb && { type: 'button' })}
+              direction={direction}
               size={size}
               {...props}
               {...(switchProps as any)}
               disabled={disabled}
               {...(checked && activeStyle)}
             >
-              <View alignSelf="stretch" flex={1} onLayout={handleLayout}>
+              <View ref={trackRef} alignSelf="stretch" flex={1} onLayout={handleLayout}>
                 {props.children}
               </View>
             </Frame>

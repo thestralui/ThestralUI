@@ -3,7 +3,7 @@ import { createThestralUI, styled, ThestralUIProvider } from '@thestralui/core'
 import { fireEvent, render } from '@testing-library/react'
 import { useState } from 'react'
 import { ListItem } from 'thestralui'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 
@@ -93,4 +93,24 @@ test('presentation rows keep their resting paint while actionable rows retain po
   } finally {
     page.unmount()
   }
+})
+
+test('ordinary list actions accept Enter and Space and leave static and disabled rows out of tab order', () => {
+  const press = vi.fn()
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <ListItem title="Save" onPress={press} />
+      <ListItem title="Disabled" onPress={press} disabled />
+      <ListItem title="Static" />
+    </ThestralUIProvider>
+  )
+  const action = view.getByRole('button', { name: 'Save' })
+  expect(action.tabIndex).toBe(0)
+  expect(view.getByRole('listitem').tabIndex).toBe(-1)
+  expect(view.getByRole('button', { name: 'Disabled' }).tabIndex).toBe(-1)
+  for (const key of ['Enter', ' ']) {
+    fireEvent.keyDown(action, { key })
+    fireEvent.keyDown(action, { key, repeat: true })
+  }
+  expect(press).toHaveBeenCalledTimes(2)
 })

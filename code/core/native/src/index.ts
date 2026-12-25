@@ -91,3 +91,5 @@ export { controlHost } from './controlHost'
 export { nativeControlView } from './nativeControlView'
 export { controlText } from './controlText'
 export { loadGlassModules } from './loadGlassModules'
+
+export { PressBoundary } from './PressBoundary'

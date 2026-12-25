@@ -23,6 +23,8 @@ export const Image = createStyledHOC(
       tintColor,
       ...rest
     } = inProps
+    delete rest.resizeMultiplier
+    delete rest.internal_analyticTag
     return <StyledImage ref={ref} {...rest} />
   },
   {

@@ -33,6 +33,9 @@ const loaders: Record<string, () => ComponentType<any>> = {
   ToastFixture: () => require('../families/ToastFixture').ToastFixture,
   KeyboardAvoidingViewCase: () =>
     require('./KeyboardAvoidingViewCase').KeyboardAvoidingViewCase,
+  NativeHostPropsCase: () => require('./NativeHostPropsCase').NativeHostPropsCase,
+  ControlBoundsCase: () => require('./ControlBoundsCase').ControlBoundsCase,
+  NarrowControlLabels: () => require('./NarrowControlLabels').NarrowControlLabels,
   NativeTouchTargetsCase: () => require('./ControlSizesCase').NativeTouchTargetsCase,
   PressTargetCase: () => require('./PressTargetCase').PressTargetCase,
   CombinedFormScreen: () => require('./CombinedFormScreen').CombinedFormScreen,
@@ -88,6 +91,8 @@ const loaders: Record<string, () => ComponentType<any>> = {
   GroupPressTransitionMatrix: () =>
     require('./GroupPressTransitionMatrix').GroupPressTransitionMatrix,
   MediaQueryGtMd: () => require('./MediaQueryGtMd').MediaQueryGtMd,
+  NativeMenuControlledCase: () =>
+    require('./NativeMenuControlledCase').NativeMenuControlledCase,
   MenuRadioGroupCase: () => require('./MenuRadioGroupCase').MenuRadioGroupCase,
   NativeMixedDriverCase: () => require('./NativeMixedDriverCase').NativeMixedDriverCase,
   NativePortalTest: () => require('./NativePortalTest').NativePortalTest,

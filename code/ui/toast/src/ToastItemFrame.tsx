@@ -11,6 +11,7 @@
 
 import { CloseMark } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { styled } from '@thestralui/core'
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { XStack, YStack } from '@thestralui/stacks'
 
 /* -------------------------------------------------------------------------------------------------
@@ -55,6 +56,7 @@ export const ToastCloseFrame = styled(XStack, {
   cursor: 'pointer',
   minWidth: 24,
   minHeight: 24,
+  ...nativeControlTarget.minimumFrame,
 })
 
 /* -------------------------------------------------------------------------------------------------
@@ -68,6 +70,7 @@ export const ToastActionFrame = styled(XStack, {
   justifyContent: 'center',
   cursor: 'pointer',
   minHeight: 24,
+  ...nativeControlTarget.minimumFrame,
   maxWidth: '100%',
 })
 

@@ -22,9 +22,11 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 
 ### Native controls
 
-`Tooltip` and `TooltipSimple` use the system interaction by default on mobile. Android shows a tooltip on long press or hover. A long press that opens the tooltip cancels the trigger’s press. A regular tap still activates the trigger. On iPad, `UIToolTipInteraction` shows the tooltip when a pointer hovers. iPhone has no touch tooltip. The trigger keeps its accessibility hint on all mobile devices. Web keeps the positioned React tooltip.
+On iPhone, press and hold the trigger to show an iOS-style callout. ThestralUI draws the callout because iOS has no [system tooltip](https://developer.apple.com/documentation/uikit/uitooltipinteraction) for touch. Lifting your finger dismisses it without activating the trigger. A regular tap still activates the trigger.
 
-Set `native` to request a plain text tooltip with system visibility, timing and placement. In this mode custom graphics, size, content styles, placement, timing or visibility options use only the spoken hint and warn in development. Without a text label the trigger remains usable and no popup appears.
+Both `Tooltip` and `TooltipSimple` use this behavior by default on iPhone. On iPad, a long press does not show a callout. Android shows a system tooltip on long press or hover. The trigger keeps its accessibility hint on all mobile devices. Web keeps the positioned React tooltip.
+
+Set `native` to request a plain text tooltip with automatic visibility, timing and placement. In this mode custom graphics, size, content styles, placement, timing or visibility options use only the spoken hint and warn in development. Without a text label the trigger remains usable and no popup appears.
 
 Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the request to specific platforms. Unselected mobile platforms keep only the spoken hint. Use `native={false}` for that behavior on both platforms.
 

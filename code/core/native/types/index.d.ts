@@ -41,5 +41,6 @@ export { controlHost } from "./controlHost.js";
 export { nativeControlView } from "./nativeControlView.js";
 export { controlText } from "./controlText.js";
 export { loadGlassModules } from "./loadGlassModules.js";
+export { PressBoundary } from "./PressBoundary.js";
 
 //# sourceMappingURL=index.d.ts.map

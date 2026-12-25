@@ -268,4 +268,5 @@ StandardSchemaV1 = export type StandardSchemaV1 = {
 defaultFieldControl = defaultFieldControl: FieldControlContextValue
 defaultFieldState = defaultFieldState: FieldState
 useFieldControl = export declare function useFieldControl(): FieldControlContextValue;
+useFieldInputLabel = export declare function useFieldInputLabel(automatic: boolean): string | undefined;
 useFieldState = export declare function useFieldState(): FieldState;

@@ -44,6 +44,21 @@ struct GlassButtonContrastTests {
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 260, height: 100))
     let actual = GlassControlButton(type: .system)
     let reference = UIButton(type: .system)
+    let selected = GlassControlButton(type: .system)
+    window.addSubview(selected)
+    selected.frame = window.bounds
+    selected.isSelected = true
+    window.overrideUserInterfaceStyle = .light
+    var paired = selected.glassConfiguration(prominent: false, tint: .white, foreground: .black, selectedTitle: true)
+    paired.title = "Save"
+    selected.setGlassConfiguration(paired)
+    selected.updateConfiguration()
+    selected.layoutIfNeeded()
+    precondition(!paired.automaticallyUpdateForSelection && selected.isSelected)
+    precondition(selected.titleLabel?.text == "Save")
+    let titleInk = luminance(selected.titleLabel!.textColor, in: selected.traitCollection)
+    precondition(1.05 / (titleInk + 0.05) >= 4.5)
+    selected.removeFromSuperview()
     for variant in ["filled", "tinted", "bordered", "plain", "destructive"] {
       let config = actual.glassConfiguration(prominent: false, variant: variant,
         tint: variant == "bordered" ? .systemBlue : nil, foreground: nil)

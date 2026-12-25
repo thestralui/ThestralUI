@@ -4,10 +4,12 @@ import { DirectionProvider } from '@thestralui/use-direction'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import {
   Card,
+  Field,
   Input,
   ListItem,
   Progress,
   Separator,
+  Surface,
   Tabs,
   ThestralUIProvider,
   View,
@@ -70,6 +72,19 @@ test('omitted and platform-excluded native props preserve drawn content', async 
     expect(
       root.findAll((n) => typeof n.type === 'string' && n.props.testID === testID)
     ).toHaveLength(1)
+})
+
+test('the thin native progress track exposes its label without laying out visible text', async () => {
+  const root = await mount(
+    <Progress native aria-label="Save" value={50}>
+      <Progress.Indicator backgroundColor="color" />
+    </Progress>
+  )
+  const control = root.findByType(progress as never)
+  expect(control.props.configuration).toMatchObject({ label: 'Save', value: 0.5 })
+  expect(control.props.tint).toBeDefined()
+  expect(control.children).toHaveLength(0)
+  expect(root.findAllByType('GaugeTrackView' as never)).toHaveLength(0)
 })
 
 test('Progress preserves fractions, theme colors, custom spoken values and indeterminate state', async () => {
@@ -177,16 +192,18 @@ test('ListItem uses a single native row with leading image, secondary text and a
       <ListItem native disabled checked separator={false} onPress={press}>
         Read
       </ListItem>
+      <ListItem native separator title="Divided" />
     </>
   )
-  const [active, disabled] = root.findAllByType(row as never)
+  const [active, disabled, divided] = root.findAllByType(row as never)
+  expect(divided.props.configuration.separator).toBe(true)
   expect(active.props.configuration).toMatchObject({
     title: 'Inbox',
     subtitle: 'Unread',
     image: 'star',
     accessory: 'disclosure',
     interactive: true,
-    separator: true,
+    separator: !android,
   })
   expect(disabled.props.configuration).toMatchObject({
     title: 'Read',
@@ -245,6 +262,118 @@ test('native card, separator and input use the platform layout and preserve Reac
   }
 })
 
+test('Surface delegates a complete rounded panel to the requested platform card', async () => {
+  const root = await mount(
+    <>
+      <Surface native filled rounded elevated testID="panel" width={160} height={64}>
+        <View testID="content" />
+      </Surface>
+      <Surface native testID="bare" />
+      <Surface native filled testID="plane" backgroundColor="#123456" />
+      <Surface native={android ? 'ios' : 'android'} filled rounded testID="excluded" />
+      <Surface native filled rounded outlined elevated testID="custom" />
+    </>
+  )
+  const host = (id: string) =>
+    root.find((node) => typeof node.type === 'string' && node.props.testID === id)
+  const panel = host('panel')
+  expect(panel.findByProps({ testID: 'content' })).toBeDefined()
+  expect(flattenStyle(panel.props.style)).toMatchObject({ width: 160, height: 64 })
+  if (android) {
+    expect(root.findAllByType('MaterialCardHost' as never)).toHaveLength(1)
+    expect(panel.props.configuration).toMatchObject({ dark: true, variant: 'elevated' })
+  } else {
+    expect(flattenStyle(panel.props.style)).toMatchObject({
+      borderCurve: 'continuous',
+      shadowRadius: 6,
+    })
+  }
+  expect(flattenStyle(host('bare').props.style).backgroundColor).toBeUndefined()
+  expect(flattenStyle(host('plane').props.style).backgroundColor).toBe('#123456')
+  expect(flattenStyle(host('excluded').props.style).borderCurve).toBeUndefined()
+  const custom = flattenStyle(host('custom').props.style)
+  expect(custom.borderWidth ?? custom.borderLeftWidth).toBe(1)
+})
+
+test('a plain field label floats once in the Material editor and stays separate on iOS', async () => {
+  const root = await mount(
+    <Field>
+      <Field.Label>Destination</Field.Label>
+      <Input native placeholder="City" />
+    </Field>
+  )
+  const editor = root.findByType(field as never)
+  expect(editor.props.configuration.floatingLabel).toBe(
+    android ? 'Destination' : undefined
+  )
+  expect(editor.props.configuration.placeholder).toBe('City')
+  expect(
+    root.findAll((n) => typeof n.type === 'string' && n.props.children === 'Destination')
+  ).toHaveLength(android ? 0 : 1)
+})
+
+test('a horizontal iOS field uses a plain editor with its visible caption', async () => {
+  const root = await mount(
+    <>
+      <Field flexDirection="row">
+        <Field.Label>Location</Field.Label>
+        <Input native placeholder="City" />
+      </Field>
+      <Input native placeholder="State" />
+    </>
+  )
+  const [inline, standalone] = root.findAllByType(field as never)
+  expect(inline.props.configuration.label).toBe('Location')
+  expect(inline.props.configuration.inlineLabel).toBe(android ? undefined : true)
+  expect(standalone.props.configuration.inlineLabel).toBeUndefined()
+})
+
+test('an explicit input label or multiple editors preserve a separate caption', async () => {
+  const root = await mount(
+    <>
+      <Field>
+        <Field.Label>Range</Field.Label>
+        <Input native />
+        <Input native />
+      </Field>
+      <Field>
+        <Field.Label>Address</Field.Label>
+        <Input native label="City" />
+      </Field>
+    </>
+  )
+  const [first, second, explicit] = root.findAllByType(field as never)
+  expect(first.props.configuration.floatingLabel).toBeUndefined()
+  expect(second.props.configuration.floatingLabel).toBeUndefined()
+  expect(explicit.props.configuration.floatingLabel).toBe(android ? 'City' : undefined)
+  for (const caption of ['Range', 'Address']) {
+    expect(
+      root.find((n) => typeof n.type === 'string' && n.props.children === caption)
+    ).toBeDefined()
+  }
+})
+
+test('the dark field uses its theme foreground on each native text host', async () => {
+  const root = await mount(
+    <Field name="trip">
+      <Field.Label testID="title">Trip title</Field.Label>
+      <Input native placeholder="Trip title" />
+      <Field.Description testID="hint">Name your itinerary</Field.Description>
+    </Field>
+  )
+  for (const id of ['title', 'hint']) {
+    const host = root.find(
+      (node) => typeof node.type === 'string' && node.props.testID === id
+    )
+    const color = flattenStyle(host.props.style).color as
+      | string
+      | { dynamic: { dark: string } }
+    expect(typeof color === 'string' ? color : color.dynamic.dark).toBe(
+      config.themes.dark.color.val
+    )
+  }
+})
+
 test('the iOS inset-grouped section and drawn Card render the selected variant', async () => {
   const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
   const root = await mount(
@@ -259,7 +388,9 @@ test('the iOS inset-grouped section and drawn Card render the selected variant',
         <>
           <Card native testID="ios-filled" />
           <Card native testID="ios-outline" variant="outlined" />
-          <Card native testID="ios-shadow" variant="elevated" />
+          <Card native testID="ios-shadow" variant="elevated">
+            <View testID="card-content" />
+          </Card>
         </>
       )}
     </>
@@ -276,15 +407,35 @@ test('the iOS inset-grouped section and drawn Card render the selected variant',
   expect(warning).toHaveBeenCalledWith(expect.stringContaining('Card native'))
   expect(card('drawn-shadow').boxShadow).toBeDefined()
   if (android) return
-  for (const id of ['ios-filled', 'ios-outline', 'ios-shadow']) {
-    const style = card(id)
+  const shadow = root.find(
+    (n) => typeof n.type === 'string' && n.props.testID === 'ios-shadow'
+  )
+  const fill = shadow.find(
+    (n) =>
+      typeof n.type === 'string' && flattenStyle(n.props.style).pointerEvents === 'none'
+  )
+  const underlay = flattenStyle(fill.props.style)
+  expect(underlay).toMatchObject({
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  })
+  expect(shadow.findByProps({ testID: 'card-content' })).toBeDefined()
+  for (const style of [card('ios-filled'), card('ios-outline'), underlay]) {
     expect(JSON.stringify(style.backgroundColor)).toContain(
       'secondarySystemGroupedBackgroundColor'
     )
     expect(style).toMatchObject({ borderCurve: 'continuous', borderRadius: 10 })
   }
   expect(JSON.stringify(card('ios-outline').borderColor)).toContain('separatorColor')
-  expect(card('ios-shadow')).toMatchObject({ shadowOpacity: 0.18, shadowRadius: 6 })
+  expect(card('ios-shadow')).toMatchObject({
+    backgroundColor: 'transparent',
+    shadowOpacity: 0.18,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+  })
 })
 
 test('custom row content stays interactive in the documented fallback', async () => {

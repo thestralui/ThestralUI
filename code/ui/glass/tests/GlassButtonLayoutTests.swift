@@ -78,6 +78,61 @@ struct GlassButtonLayoutTests {
     let bookmark = GlassControlButton(type: .system)
     let host = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 44))
     window.addSubview(host)
+    let stock = UIButton(configuration: .filled())
+    stock.setTitle("Continue", for: .normal)
+    host.addSubview(stock)
+    stock.translatesAutoresizingMaskIntoConstraints = false
+    NSLayoutConstraint.activate([
+      stock.centerXAnchor.constraint(equalTo: host.centerXAnchor),
+      stock.centerYAnchor.constraint(equalTo: host.centerYAnchor),
+    ])
+    host.layoutIfNeeded()
+    let centered = host.centeredControlFrame(stock.intrinsicContentSize)
+    let scale = host.traitCollection.displayScale
+    func pixelOrigin(_ frame: CGRect) -> CGPoint {
+      CGPoint(x: (frame.minX * scale).rounded(), y: (frame.minY * scale).rounded())
+    }
+    precondition(scale > 0 && centered.size == stock.frame.size &&
+                 pixelOrigin(centered) == pixelOrigin(stock.frame),
+                 "Centered button \(centered) differs from UIKit \(stock.frame)")
+    // A React Native layout round trip stores even an integral pixel width
+    // in a single-precision point value. Compare the actual UIKit title too.
+    let bridgedWidth = CGFloat(Float(stock.intrinsicContentSize.width))
+    let bridge = UIView(frame: CGRect(x: 0, y: 0, width: bridgedWidth, height: 44))
+    host.addSubview(bridge)
+    let action = GlassControlButton(type: .system)
+    bridge.addSubview(action)
+    var filled = UIButton.Configuration.filled()
+    filled.title = "Continue"
+    action.setGlassConfiguration(filled)
+    action.frame = bridge.centeredControlFrame(
+      CGSize(width: bridge.bounds.width, height: stock.intrinsicContentSize.height))
+    action.layoutIfNeeded()
+    precondition(action.bounds.size == stock.bounds.size)
+    func titleOrigin(_ button: UIButton) -> CGPoint {
+      let label = button.titleLabel!
+      return pixelOrigin(label.convert(label.bounds, to: button))
+    }
+    precondition(titleOrigin(action) == titleOrigin(stock))
+    // Yoga rounds absolute edges to the display grid before subtracting
+    // those Float coordinates. A centered child loses a different number
+    // of bits than a width converted in isolation.
+    let edge = Float(host.bounds.midX + window.bounds.width / 2)
+    let yogaWidth = CGFloat(Float(CGFloat(edge) + stock.intrinsicContentSize.width) - edge)
+    bridge.bounds.size.width = yogaWidth
+    action.frame = bridge.centeredControlFrame(CGSize(width: yogaWidth, height: stock.intrinsicContentSize.height))
+    action.layoutIfNeeded()
+    precondition(action.bounds.size == stock.bounds.size && titleOrigin(action) == titleOrigin(stock))
+    bridge.bounds.size.width = 320
+    let stretched = bridge.centeredControlFrame(
+      CGSize(width: bridge.bounds.width, height: 34 + 1 / scale),
+      intrinsicWidth: stock.intrinsicContentSize.width)
+    precondition(stretched.midY == bridge.bounds.midY && stretched.width == bridge.bounds.width)
+    let intrinsic = host.centeredControlFrame(stock.intrinsicContentSize,
+                                             intrinsicWidth: stock.intrinsicContentSize.width)
+    precondition(intrinsic == centered)
+    bridge.removeFromSuperview()
+    stock.removeFromSuperview()
     host.addSubview(bookmark)
     for symbol in ["bookmark", "chevron.right", "phone", "arrow.triangle.turn.up.right.diamond"] {
       var compact = UIButton.Configuration.prominentGlass()

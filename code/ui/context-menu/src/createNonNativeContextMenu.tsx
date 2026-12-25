@@ -53,6 +53,7 @@ interface ContextMenuProps extends BaseMenuTypes.MenuProps {
 }
 
 interface ContextMenuTriggerProps extends ViewProps {
+  action?: 'press' | 'longPress'
   disabled?: boolean
 }
 
@@ -175,6 +176,7 @@ export function createNonNativeContextMenu() {
         children,
         ...triggerProps
       } = props
+      delete triggerProps.action
       const context = useContextMenuContext(scope)
       const pointRef = React.useRef<Point>({ x: 0, y: 0 })
       const virtualRef = React.useMemo(

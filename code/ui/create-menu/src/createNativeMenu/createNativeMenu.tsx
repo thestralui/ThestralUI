@@ -6,14 +6,18 @@
  */
 
 import {
+  getNativeMenuAdapter,
   requireNativeMenu,
   NativeMenuContext,
   unstable_claimExternalPressOwnership,
   unstable_releaseExternalPressOwnership,
 } from '@thestralui/native'
 import { isWeb, withStaticProperties, isIos } from '@thestralui/web'
+import { useDirection } from '@thestralui/use-direction'
 import type { FC } from 'react'
 import React from 'react'
+import { materialContextMenu } from './materialContextMenu'
+import { uiKitMenu } from './uiKitMenu'
 import type {
   ContextMenuPreviewProps,
   NativeContextMenuAuxiliaryProps,
@@ -168,6 +172,18 @@ function isTriggerLike(displayName: string): boolean {
   return displayName === 'Trigger' || displayName.includes('(Trigger)')
 }
 
+function menuTrigger(children: React.ReactNode): MenuTriggerProps | undefined {
+  for (const child of React.Children.toArray(children)) {
+    if (!React.isValidElement<MenuTriggerProps>(child)) continue
+    const name = (child.type as { displayName?: string }).displayName ?? ''
+    if (isTriggerLike(name)) return child.props
+    if (isPortalLike(name) || name.includes('ScrollView')) {
+      const trigger = menuTrigger(child.props.children)
+      if (trigger) return trigger
+    }
+  }
+}
+
 function composeHandlers<T extends (...args: any[]) => void>(first?: T, second?: T) {
   return (...args: Parameters<T>) => {
     first?.(...args)
@@ -243,10 +259,10 @@ export const createNativeMenu = (
 
   function resolve(): typeof resolved {
     if (resolved) return resolved
-    const menu = requireNativeMenu(
-      isContextMenu ? 'ContextMenuRoot' : 'Menu'
-    ) as NativeMenuModule | null
-    if (!menu) return null
+    const registered = requireNativeMenu(isContextMenu ? 'ContextMenuRoot' : 'Menu')
+    if (!registered) return null
+    const menu = ((isContextMenu && materialContextMenu()) ||
+      registered) as NativeMenuModule
     resolved = {
       menu,
       componentMap: {
@@ -511,8 +527,14 @@ export const createNativeMenu = (
       result.push(child)
     })
 
-    // iOS DropdownMenu displays items in reverse order
-    if (isIos && shouldReverseOnIos && !isContextMenu) {
+    // Legacy DropdownMenu adapters enumerate bottom-up. Expo's SwiftUI and
+    // UIKit menus both expect the actions in declaration order.
+    if (
+      isIos &&
+      shouldReverseOnIos &&
+      !isContextMenu &&
+      getNativeMenuAdapter()?.name !== 'expo-ui'
+    ) {
       result.reverse()
     }
 
@@ -575,7 +597,15 @@ export const createNativeMenu = (
 
   // on Android, provide NativeMenuContext so components use Gesture.Manual()
   // instead of Gesture.Tap() (which sends ACTION_CANCEL to MenuView)
-  const Menu: FC<NativeMenuProps> = ({ children, onOpenChange, onOpenWillChange }) => {
+  const Menu: FC<NativeMenuProps> = ({
+    children,
+    open,
+    defaultOpen,
+    dir,
+    onOpenChange,
+    onOpenWillChange,
+  }) => {
+    const direction = useDirection(dir, null)
     const triggerOwnerRef = React.useRef<object | null>(null)
     const claimTriggerBoundary = React.useCallback((debugName?: string | null) => {
       if (triggerOwnerRef.current) {
@@ -615,18 +645,32 @@ export const createNativeMenu = (
     const z = resolve()
     if (!z) return null
 
-    const rootProps: Record<string, unknown> = { onOpenChange: handleOpenChange }
+    const rootProps: Record<string, unknown> = {
+      open,
+      defaultOpen,
+      dir: direction,
+      onOpenChange: handleOpenChange,
+    }
     if (isContextMenu && onOpenWillChange) {
       rootProps.onOpenWillChange = handleOpenWillChange
     }
 
+    // Only a user-driven presentation can be owned by UIKit's trigger.
+    const trigger = isIos && open === undefined && !defaultOpen && menuTrigger(children)
+    const activeMenu =
+      (trigger &&
+        uiKitMenu(
+          trigger.children,
+          trigger.action === 'longPress' || (trigger.action !== 'press' && isContextMenu)
+        )) ||
+      z.menu
     const content = (
-      <z.menu.Root {...rootProps}>
+      <activeMenu.Root {...rootProps}>
         {transformChildren(z.menu, z.componentMap, children, false, {
           claim: claimTriggerBoundary,
           release: releaseTriggerBoundary,
         })}
-      </z.menu.Root>
+      </activeMenu.Root>
     )
 
     if (isAndroid) {

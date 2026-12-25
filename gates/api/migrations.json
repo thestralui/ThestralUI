@@ -1823,6 +1823,13 @@
     "package": "@thestralui/ui",
     "from": "3.3.3",
     "to": "4.0.0",
+    "change": "Changed value contract . types SpecificTokens",
+    "note": "Import SpecificTokens with import type. The previous type-only re-export pointed to a missing declaration. Use category-qualified token names from your configured scales, such as size.sm. There is no runtime export."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
     "change": "Changed value contract . types Spinner",
     "note": "Re-infer wrappers around Spinner from this entry, including any retained component statics or resolver callbacks. The shared role type includes 'menuitemcheckbox'. Add that case to exhaustive role mappings before passing the upgraded binding to a renderer or skin."
   },
@@ -6991,6 +6998,13 @@
     "to": "4.0.0",
     "change": "Changed value contract ./unstyled types Span",
     "note": "Re-infer wrappers around Span from this entry, including any retained component statics or resolver callbacks. The shared role type includes 'menuitemcheckbox'. Add that case to exhaustive role mappings before passing the upgraded binding to a renderer or skin."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./unstyled types SpecificTokens",
+    "note": "Import SpecificTokens with import type. The previous type-only re-export pointed to a missing declaration. Use category-qualified token names from your configured scales, such as size.sm. There is no runtime export."
   },
   {
     "package": "thestralui",

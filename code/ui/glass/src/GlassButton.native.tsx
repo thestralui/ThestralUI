@@ -29,6 +29,7 @@ const SystemButton = styled(
     labelColor,
     symbolColor,
     menu,
+    onMenuOpenChange,
     accessibilityValue,
     accessibilityActions,
     onAccessibilityAction,
@@ -102,9 +103,24 @@ const SystemButton = styled(
     return (
       <Host
         {...props}
-        {...(menu?.length ? nativeMenu : {})}
+        {...(menu?.length && {
+          ...nativeMenu,
+          onMenuDisplay: (event: Parameters<typeof nativeMenu.onMenuDisplay>[0]) => {
+            nativeMenu.onMenuDisplay(event)
+            onMenuOpenChange?.(true)
+          },
+          onMenuDismiss: onMenuOpenChange && (() => onMenuOpenChange(false)),
+        })}
         accessible={false}
         measureInitialSize={measureInitialSize}
+        // UIKit anchors menus to the visible button, including when its
+        // intrinsic height is smaller than the surrounding touch target.
+        usesIntrinsicHeight={
+          (!!props.buttonVariant || !!menu?.length) &&
+          !!props.title &&
+          props.controlShape !== 'circle' &&
+          (frame.height == null || frame.height === 'auto')
+        }
         preferredWidthInLayout={(size ?? minimumSize).width}
         controlRole={props.role ?? props.accessibilityRole}
         controlActions={accessibilityActions}
@@ -124,8 +140,13 @@ const SystemButton = styled(
         systemImageColor={systemImageColor}
         colorScheme={materialAppearance}
         style={[size ?? (measureInitialSize ? minimumBounds : minimumSize), frame]}
-        onIntrinsicSize={(event: NativeSyntheticEvent<Size>) =>
-          setSize({ width: event.nativeEvent.width, height: event.nativeEvent.height })
+        onIntrinsicSize={({ nativeEvent }: NativeSyntheticEvent<Size>) =>
+          // UIKit reports the visible face. Keep the default tap area through
+          // intrinsic updates, leaving authored dimensions last in the style.
+          setSize({
+            width: Math.max(minimumSize.width, nativeEvent.width),
+            height: Math.max(minimumSize.height, nativeEvent.height),
+          })
         }
       />
     )
@@ -167,6 +188,7 @@ const SystemButton = styled(
       'menu',
       'menuTrigger',
       'menuSelection',
+      'onMenuOpenChange',
     ]),
   }
 )
@@ -240,6 +262,26 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
     accessibilityState,
     passThrough: rest.passThrough,
   })
+  const selected = accessibilityState?.selected ?? pressed === true
+  // A selected UIKit glass button can request inverse title ink while the
+  // transparent material still shows a light page. Supply a matched pair
+  // when the caller has left both colors to the theme.
+  const selectedPalette =
+    !isAndroid &&
+    selected &&
+    title &&
+    !buttonVariant &&
+    !materialAppearance &&
+    tint == null &&
+    foregroundColor == null
+  // UIKit's small tinted capsule puts accent ink on an accent wash. Use
+  // the theme's text color for an unstyled chip and keep the system fill.
+  const defaultChipInk =
+    !isAndroid &&
+    props.filterChip &&
+    tint == null &&
+    foregroundColor == null &&
+    systemImageColor == null
   delete rest.highlightedTint
   delete rest.size
   delete rest.typographyRole
@@ -271,11 +313,13 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
       materialAppearance={materialAppearance}
       prominent={prominent}
       filled={filled}
-      materialColor={tint}
+      materialColor={selectedPalette ? 'background-press' : tint}
       labelColor={
         !enabled && disabledForegroundColor != null
           ? disabledForegroundColor
-          : foregroundColor
+          : selectedPalette || defaultChipInk
+            ? 'color'
+            : foregroundColor
       }
       menu={menu}
       menuTrigger={menuTrigger}
@@ -283,12 +327,17 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
       onActivate={
         enabled && (!menu?.length || menuTrigger === 'longPress') ? onPress : undefined
       }
-      controlLabel={label}
+      controlLabel={
+        label ??
+        (!isAndroid && props.accessible !== false && props.tabIndex !== -1
+          ? title
+          : undefined)
+      }
       controlAccessible={props.accessible ?? props.tabIndex !== -1}
       controlFocusable={props.tabIndex !== -1}
       controlID={testID}
       controlHint={accessibilityHint}
-      controlSelected={accessibilityState?.selected ?? pressed === true}
+      controlSelected={selected}
       controlExpanded={expanded ?? accessibilityState?.expanded}
       controlDisabled={!enabled}
     />

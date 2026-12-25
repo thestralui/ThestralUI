@@ -11,15 +11,60 @@ const isProd = process.env.NODE_ENV === 'production'
 type ValueMaps = { direct: Map<string, any>; embedded?: Map<string, any> }
 type ValueScopeCache = Map<string, ValueMaps>
 
-const cssWideColorKeywords = new Set([
-  'inherit',
-  'initial',
-  'unset',
-  'revert',
-  'revert-layer',
-  'currentcolor',
-  'transparent',
-])
+const cssColorKeywords = isProd
+  ? undefined
+  : new Set([
+      'inherit',
+      'initial',
+      'unset',
+      'revert',
+      'revert-layer',
+      'currentcolor',
+      'transparent',
+      // CSS system colors, including legacy keywords still accepted by browsers.
+      'accentcolor',
+      'accentcolortext',
+      'activetext',
+      'buttonborder',
+      'buttonface',
+      'buttontext',
+      'canvas',
+      'canvastext',
+      'field',
+      'fieldtext',
+      'graytext',
+      'highlight',
+      'highlighttext',
+      'linktext',
+      'mark',
+      'marktext',
+      'selecteditem',
+      'selecteditemtext',
+      'visitedtext',
+      'activeborder',
+      'activecaption',
+      'appworkspace',
+      'background',
+      'buttonhighlight',
+      'buttonshadow',
+      'captiontext',
+      'inactiveborder',
+      'inactivecaption',
+      'inactivecaptiontext',
+      'infobackground',
+      'infotext',
+      'menu',
+      'menutext',
+      'scrollbar',
+      'threeddarkshadow',
+      'threedface',
+      'threedhighlight',
+      'threedlightshadow',
+      'threedshadow',
+      'window',
+      'windowframe',
+      'windowtext',
+    ])
 
 const shadowRecipeProperties = new Set(['boxShadow', 'textShadow', 'filter'])
 // recipe keywords that are neither tokens nor colors
@@ -210,7 +255,7 @@ export function createConfiguredValueResolver(grammar: ConfigRevisionState) {
           /[a-zA-Z]/.test(name)
         ) {
           const lower = name.toLowerCase()
-          if (!namedCssColors.has(lower) && !cssWideColorKeywords.has(lower)) {
+          if (!namedCssColors.has(lower) && !cssColorKeywords?.has(lower)) {
             const themeKeys: string[] = []
             if (state.theme && typeof state.theme === 'object') {
               for (const k in state.theme) themeKeys.push(k)

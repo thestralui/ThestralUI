@@ -3,6 +3,7 @@
 import config from '../../src/thestralui.config'
 import '@thestralui/native/setup-gesture-handler'
 import '@thestralui/native/setup-safe-area'
+import '@thestralui/native/setup-expo-ui-menu'
 import { registerRootComponent } from 'expo'
 import { useFonts } from 'expo-font'
 import { Platform, useColorScheme } from 'react-native'

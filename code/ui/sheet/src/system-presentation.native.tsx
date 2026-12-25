@@ -54,12 +54,17 @@ function MountedPresentation({
   children,
   ref,
 }: SystemPresentationProps) {
-  const android = getNativeCapabilities().platform === 'android'
+  const capabilities = getNativeCapabilities()
+  const android = capabilities.platform === 'android'
+  const popup =
+    android &&
+    kind === 'popover' &&
+    !!capabilities.modules.ThestralMaterialControls?.anchoredPopovers
   const window = useWindowDimensions()
   const dismissOnOverlayPress = overlayPress ?? (kind === 'sheet' || dismissible)
   const deviceScheme = useColorScheme()
   const scheme = useThemeScheme() ?? deviceScheme
-  // Android's native popover also uses the Material dialog window.
+  // Dialogs and anchored popups both reparent their body into an Android window.
   const dialogWindow = kind === 'dialog' || (android && kind === 'popover')
   const dark = (dialogWindow ? scheme : deviceScheme) === 'dark'
   const portalId = useId()
@@ -70,7 +75,7 @@ function MountedPresentation({
   const [measuredHeight, setMeasuredHeight] = useState(0)
   const [revision, acknowledge] = useReducer((value: number) => value + 1, 0)
   const [anchorTag, setAnchorTag] = useState<number | null>()
-  const needsAnchor = !android && !anchorID && !anchorRect && !!anchorRef
+  const needsAnchor = !anchorID && !anchorRect && !!anchorRef
   useLayoutEffect(() => {
     if (open && needsAnchor) {
       const source = anchorRef.current as Parameters<typeof findNodeHandle>[0]
@@ -89,6 +94,10 @@ function MountedPresentation({
   const { Host } = presentations[kind]
   const width = viewport?.width ?? window.width
   const height = viewport?.height ?? window.height
+  // PopupWindow measures its content. Give Yoga the available width on the
+  // hidden host, then let its body shrink to the children before the first layout.
+  const androidBody =
+    popup && !viewport ? { alignSelf: 'flex-start' as const, maxWidth: width } : { width }
   function onViewport({
     nativeEvent,
   }: {
@@ -114,6 +123,9 @@ function MountedPresentation({
     ) : (
       <ScrollView
         keyboardShouldPersistTaps="handled"
+        // The system form sheet clips its corners. Inset the scrolling body
+        // so the first line and the bottom action both clear the mask.
+        contentContainerStyle={kind === 'dialog' ? { padding: 20 } : undefined}
         onContentSizeChange={(nextWidth, nextHeight) => {
           setMeasuredWidth(nextWidth)
           setMeasuredHeight(nextHeight)
@@ -143,7 +155,10 @@ function MountedPresentation({
           ref={ref}
           dark={dark}
           style={{ position: 'absolute', width }}
-          open={open}
+          open={open && (!needsAnchor || anchorTag !== undefined)}
+          anchorID={anchorID}
+          anchorTag={anchorTag}
+          anchorRect={anchorRect}
           revision={revision}
           cancelable={dismissible}
           dismissOnTouchOutside={dismissOnOverlayPress}
@@ -159,7 +174,7 @@ function MountedPresentation({
             ref={dialogWindow ? overlayRoot : undefined}
             collapsable={false}
             accessibilityLabel={label}
-            style={{ width }}
+            style={androidBody}
           >
             {contents}
           </View>
@@ -177,7 +192,7 @@ function MountedPresentation({
           dismissOnOverlayPress={dismissOnOverlayPress}
           open={open && (!needsAnchor || anchorTag !== undefined)}
           revision={revision}
-          snapPoints={kind === 'dialog' ? [{ type: 'fit' }] : snapPoints}
+          snapPoints={snapPoints ?? (kind === 'dialog' ? [{ type: 'fit' }] : undefined)}
           position={Math.max(0, position)}
           fitHeight={fitHeight ?? measuredHeight}
           dismissible={dismissible}

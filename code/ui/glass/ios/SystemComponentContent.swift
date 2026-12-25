@@ -9,6 +9,7 @@ private extension UIView {
 
 final class SystemProgressContent: UIView {
   let bar = UIProgressView(progressViewStyle: .default)
+  private(set) var activity: UIActivityIndicatorView?
   // UIProgressView has no indeterminate mode. Move a second, filled system bar
   // along the native track without reporting a fictitious percentage.
   let segment = UIProgressView(progressViewStyle: .default)
@@ -16,6 +17,7 @@ final class SystemProgressContent: UIView {
     didSet {
       bar.progressTintColor = indicatorTint
       segment.progressTintColor = indicatorTint
+      activity?.color = indicatorTint
     }
   }
 
@@ -38,6 +40,32 @@ final class SystemProgressContent: UIView {
 
   func apply(_ config: [String: Any]) {
     applyAppearance(config)
+    if let size = config["circular"] as? String {
+      // UIKit's intrinsic bounds and alignment rect differ from the fixed
+      // 36-point square that React Native allocates for its large indicator.
+      let style: UIActivityIndicatorView.Style = size == "large" ? .large : .medium
+      let spinner = activity ?? UIActivityIndicatorView(style: style)
+      if activity == nil {
+        activity = spinner
+        spinner.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(spinner)
+        NSLayoutConstraint.activate([
+          spinner.centerXAnchor.constraint(equalTo: centerXAnchor),
+          spinner.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
+      }
+      bar.isHidden = true
+      segment.isHidden = true
+      segment.layer.removeAnimation(forKey: "sweep")
+      spinner.style = style
+      spinner.color = indicatorTint
+      spinner.startAnimating()
+      return
+    }
+    activity?.stopAnimating()
+    activity?.removeFromSuperview()
+    activity = nil
+    bar.isHidden = false
     let indeterminate = config["indeterminate"] as? Bool == true
     bar.accessibilityIdentifier = config["testID"] as? String
     bar.accessibilityLabel = config["label"] as? String
@@ -72,6 +100,60 @@ final class SystemProgressContent: UIView {
     sweep.autoreverses = true
     sweep.repeatCount = .infinity
     segment.layer.add(sweep, forKey: "sweep")
+  }
+}
+
+// A standard empty state belongs to SwiftUI. The React component keeps custom
+// compositions and supplies localized strings and action handlers to this host.
+final class SystemEmptyContent: SystemTextRowContent {
+  var activate: ((Int) -> Void)?
+  private var content: (UIView & UIContentView)?
+
+  func apply(_ config: [String: Any]) {
+    guard #available(iOS 17.0, *) else { return }
+    applyAppearance(config)
+    let title = config["title"] as? String ?? ""
+    let description = config["description"] as? String
+    let symbol = config["symbol"] as? String
+    let symbolSize = config["symbolSize"] as? CGFloat
+    let actions = config["actions"] as? [[String: Any]] ?? []
+    let configuration = UIHostingConfiguration { [weak self] in
+      ContentUnavailableView {
+        if let symbol, let symbolSize {
+          Label { Text(verbatim: title) } icon: {
+            Image(systemName: symbol).font(.system(size: symbolSize))
+          }
+        } else if let symbol {
+          Label(title, systemImage: symbol)
+        } else {
+          Text(verbatim: title)
+        }
+      } description: {
+        if let description { Text(verbatim: description) }
+      } actions: {
+        ForEach(actions.indices, id: \.self) { index in
+          let action = actions[index]
+          Button(action["title"] as? String ?? "") { [weak self] in self?.activate?(index) }
+            .disabled(action["disabled"] as? Bool == true)
+            .accessibilityIdentifier(action["testID"] as? String ?? "")
+        }
+      }
+    }.margins(.all, .zero)
+    if let content {
+      content.configuration = configuration
+    } else {
+      let host = configuration.makeContentView()
+      content = host
+      addSubview(host)
+    }
+    setNeedsLayout()
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    guard let content else { return }
+    content.frame = bounds
+    measure(content)
   }
 }
 
@@ -231,6 +313,10 @@ final class SystemListItemContent: SystemTextRowContent, UITableViewDataSource, 
       content.imageProperties.tintColor = .tertiaryLabel
     }
     row.contentConfiguration = content
+    // The scroll container owns the safe area. A recycled row can be
+    // measured beneath a system bar before React positions it in the list.
+    // Apply this after configuration, which can replace the content view.
+    row.contentView.insetsLayoutMarginsFromSafeArea = false
     row.contentView.semanticContentAttribute = semanticContentAttribute
     switch config["accessory"] as? String {
     case "disclosure": row.accessoryType = .disclosureIndicator

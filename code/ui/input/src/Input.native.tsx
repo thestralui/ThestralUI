@@ -4,6 +4,8 @@ import { nativeControlView } from '@thestralui/native'
 import {
   TextInput,
   useColorScheme,
+  useWindowDimensions,
+  StyleSheet,
   type TextInputProps as RNTextInputProps,
 } from 'react-native'
 import type { TextInputInstance } from '@thestralui/react-native-types'
@@ -15,6 +17,7 @@ import {
   type GetProps,
   styled,
 } from '@thestralui/core'
+import { useFieldInputLabel } from '@thestralui/field'
 import { registerFocusable } from '@thestralui/focusable'
 import { useNativeInputRef } from '@thestralui/element'
 import { resolveMultilineInputSize, styledBody } from './shared'
@@ -140,6 +143,7 @@ export const Input = createStyledHOC(
     } = props
 
     const { ref, composedRef } = useNativeInputRef(forwardedRef)
+    const { fontScale } = useWindowDimensions()
 
     // Convert web type to native props (if not explicitly overridden)
     const secureTextEntry = secureTextEntryProp ?? type === 'password'
@@ -332,6 +336,36 @@ export const Input = createStyledHOC(
       selectionColor: selectionColorProp ?? caretColor,
     }
 
+    // Native editor fallbacks bypass styled() and its CSS reset handling.
+    if (finalProps.elevation === 'unset') delete finalProps.elevation
+    if (getNativeCapabilities().platform === 'android' && finalProps.style) {
+      const style = StyleSheet.flatten(finalProps.style)
+      if (style?.elevation === 'unset') finalProps.style = { ...style, elevation: 0 }
+      // Android rounds the measured EditText line independently of its Yoga
+      // parent. Include the scaled line and field insets in the layout minimum.
+      if (
+        !multiline &&
+        allowFontScaling !== false &&
+        fontScale > 1 &&
+        style?.height == null &&
+        typeof style?.fontSize === 'number' &&
+        typeof style.minHeight === 'number'
+      ) {
+        const scale =
+          maxFontSizeMultiplier && maxFontSizeMultiplier >= 1
+            ? Math.min(fontScale, maxFontSizeMultiplier)
+            : fontScale
+        const insets = [
+          style.paddingTop,
+          style.paddingBottom,
+          style.borderTopWidth,
+          style.borderBottomWidth,
+        ].reduce((sum, value) => sum + (typeof value === 'number' ? value : 0), 0)
+        const minimum = Math.ceil(style.fontSize * 1.5 * scale + insets)
+        if (minimum > style.minHeight)
+          finalProps.style = [finalProps.style, { minHeight: minimum }]
+      }
+    }
     if (type === 'password') finalProps.textContentType ??= 'password'
     if (readOnly) finalProps.selectTextOnFocus ??= true
     const platform = shouldRenderNativePlatform(native)
@@ -365,7 +399,14 @@ export const Input = createStyledHOC(
           />
         ) : null
       }
-      return <SystemEditor {...finalProps} label={label} ref={composedRef} />
+      return (
+        <SystemEditor
+          {...finalProps}
+          label={label}
+          fontScale={fontScale}
+          ref={composedRef}
+        />
+      )
     }
     if (!guardDrawnControl('Input', 'same-style Input', 'same-style')) return null
     return <StyledInput ref={composedRef} {...finalProps} />
@@ -374,16 +415,20 @@ export const Input = createStyledHOC(
 
 function SystemEditor({
   ref,
+  fontScale,
   ...props
 }: RNTextInputProps & {
   ref?: React.Ref<TextInputInstance>
   disabled?: boolean
+  fontScale: number
   label?: string
 }) {
   const scheme = useColorScheme()
   const [value, setValue] = React.useState(props.defaultValue ?? '')
   const [revision, reconcile] = React.useReducer((n: number) => n + 1, 0)
   const android = getNativeCapabilities().platform === 'android'
+  const fieldLabel = useFieldInputLabel(props.label == null)
+  const label = props.label ?? fieldLabel
   return (
     <Field
       ref={ref}
@@ -394,7 +439,10 @@ function SystemEditor({
         {
           width: '100%',
           maxWidth: '100%',
-          height: android ? (props.label ? 64 : 56) : 36,
+          // Material reserves one 24sp line plus the field's fixed insets.
+          height: android
+            ? (label ? 64 : 56) + Math.ceil(24 * Math.max(0, fontScale - 1))
+            : 36,
         },
         props.style,
       ]}
@@ -403,8 +451,9 @@ function SystemEditor({
         revision,
         value: props.value ?? value,
         testID: props.testID,
-        label: props['aria-label'] ?? props.accessibilityLabel ?? props.label,
-        floatingLabel: android ? props.label : undefined,
+        label: props['aria-label'] ?? props.accessibilityLabel ?? label,
+        floatingLabel: android ? label : undefined,
+        ...(!android && fieldLabel && { inlineLabel: true }),
         disabled: !!props.disabled,
         placeholder: props.placeholder,
         autoFocus: !!props.autoFocus,

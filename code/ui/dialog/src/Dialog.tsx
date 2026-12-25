@@ -52,6 +52,12 @@ import { H2, Paragraph } from '@thestralui/text'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import { StackZIndexContext } from '@thestralui/z-index-stack'
 import * as React from 'react'
+import {
+  dialogContentInset,
+  dialogDetent,
+  dialogSystemTitle,
+  dialogTitleStyle,
+} from './dialogPresentation'
 import { useDialogBack } from './useDialogBack'
 import { useNativeFocusReturn } from './useNativeFocusReturn'
 
@@ -583,11 +589,15 @@ const DialogContent = createStyledHOC(
     if (!isWeb && context.native) {
       if (!presence.shouldRender) return null
       const { theme, ...frame } = props
+      delete frame.forceUnmount
       for (const key of systemOwnedContentProps) delete frame[key]
+      const snapPoints = dialogDetent(frame.height)
+      if (snapPoints) delete frame.height
       return (
         <Theme name={theme}>
           <SystemPresentation
             kind="dialog"
+            snapPoints={snapPoints}
             open={!!context.open}
             onOpenChange={context.onOpenChange}
             dismissible={context.cancelable}
@@ -598,6 +608,7 @@ const DialogContent = createStyledHOC(
           >
             <YStack
               maxWidth="100%"
+              {...dialogContentInset}
               {...frame}
               ref={forwardedRef}
               id={context.contentId}
@@ -839,6 +850,7 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
       onFocusOutside,
       onInteractOutside,
       context,
+      forceUnmount,
       onTransition,
       ...contentProps
     } = props
@@ -891,7 +903,7 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
       <>
         <Dismissable
           disableOutsidePointerEvents={context.open && disableOutsidePointerEvents}
-          forceUnmount={!context.open}
+          forceUnmount={forceUnmount || !context.open}
           onEscapeKeyDown={onEscapeKeyDown}
           onPointerDownOutside={onPointerDownOutside}
           onFocusOutside={onFocusOutside}
@@ -903,7 +915,7 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
             enabled={context.open}
             trapped={trapFocus}
             onMountAutoFocus={onOpenAutoFocus}
-            forceUnmount={!context.open}
+            forceUnmount={forceUnmount || !context.open}
             onUnmountAutoFocus={onCloseAutoFocus}
           >
             {contents}
@@ -949,7 +961,18 @@ const DialogTitle = createStyledHOC(
     const { scope, ...titleProps } = props
     const context = useDialogContext(scope)
     useDialogLabel(context.setTitlePresent)
-    return <DialogTitleFrame id={context.titleId} {...titleProps} ref={forwardedRef} />
+    if (context.native && !forwardedRef) {
+      const label = dialogSystemTitle(titleProps, context.titleId)
+      if (label) return label
+    }
+    return (
+      <DialogTitleFrame
+        id={context.titleId}
+        {...(context.native && dialogTitleStyle)}
+        {...titleProps}
+        ref={forwardedRef}
+      />
+    )
   }
 )
 

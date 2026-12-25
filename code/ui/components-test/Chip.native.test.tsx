@@ -126,6 +126,31 @@ it('updates single selection and wraps native tags without grouping their touch 
   expect(control('Sage').props.accessibilityState.selected).toBe(true)
 })
 
+it('uses one compact UIKit filter and preserves a separate removable action', async () => {
+  const change = vi.fn()
+  await mount(
+    <TagGroup onValueChange={change}>
+      <Chip native value="favorites" systemImage="star.fill">
+        Favorites
+      </Chip>
+      <Chip native value="recent" removeLabel="Clear recent" onRemove={() => {}}>
+        Recent
+      </Chip>
+    </TagGroup>
+  )
+  const filter = tree.root.findByType('GlassButtonView' as never)
+  expect(filter.props).toMatchObject({
+    title: 'Favorites',
+    filterChip: true,
+    systemImage: 'star.fill',
+    controlSelected: false,
+  })
+  await act(async () => filter.props.onActivate())
+  expect(change).toHaveBeenCalledExactlyOnceWith(['favorites'])
+  expect(filter.props.controlSelected).toBe(true)
+  expect(control('Clear recent').props.accessibilityRole).toBe('button')
+})
+
 it('fits the decorative remove symbol to the Chip skin', async () => {
   await mount(
     <Chip removeLabel="Remove mint" onRemove={vi.fn()}>

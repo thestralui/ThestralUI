@@ -49,19 +49,30 @@ export const SheetHandle = createRefComponent<
   GetProps<typeof SheetHandleFrame>
 >(function SheetHandle(props, ref) {
   const context = useSheetContext((props as any).scope)
+  // Native hit slop is clipped by the parent and can interfere with the
+  // scroll view below. Reserve equal space inside the sheet on both sides.
+  const needed =
+    process.env.THESTRALUI_TARGET === 'native' && nativeControlTarget.minimum
+      ? Math.max(
+          0,
+          Math.ceil(
+            (nativeControlTarget.minimum -
+              (typeof props.height === 'number' ? props.height : handleHeight)) /
+              2
+          )
+        )
+      : 0
+  // Android floors hit insets to whole physical pixels. At fractional
+  // densities leave a point for the rounding of both the mark and its slop.
+  const inset = needed > 0 ? needed + 1 : 0
   return (
     <SheetHandleFrame
       ref={ref}
-      {...(process.env.THESTRALUI_TARGET === 'native' &&
-        nativeControlTarget.minimum > 0 && {
-          hitSlop: {
-            top: Math.max(
-              0,
-              nativeControlTarget.minimum -
-                (typeof props.height === 'number' ? props.height : handleHeight)
-            ),
-          },
-        })}
+      {...(inset > 0 && {
+        marginTop: inset,
+        marginBottom: inset,
+        hitSlop: { top: inset, bottom: inset },
+      })}
       {...props}
       open={context.open}
     />

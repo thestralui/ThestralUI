@@ -63,7 +63,7 @@ function Body() {
   )
 }
 
-function Field({ name }: { name: WiringCase }) {
+export function WiringExample({ name }: { name: WiringCase }) {
   switch (name) {
     case 'NativeButtons':
       return (
@@ -146,7 +146,7 @@ function Field({ name }: { name: WiringCase }) {
       return (
         <Dialog native open>
           <Dialog.Portal>
-            <Dialog.Content>
+            <Dialog.Content padding={0}>
               <Body />
             </Dialog.Content>
           </Dialog.Portal>
@@ -175,10 +175,10 @@ export function WiringCases({ name }: { name: WiringCase }) {
     >
       {intrinsic ? (
         <AndroidCenter>
-          <Field name={name} />
+          <WiringExample name={name} />
         </AndroidCenter>
       ) : (
-        <Field name={name} />
+        <WiringExample name={name} />
       )}
     </View>
   )

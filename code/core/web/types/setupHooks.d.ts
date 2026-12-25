@@ -1,7 +1,13 @@
+import { NativeTextStyleContext, useNativeTextStyle } from './contexts/NativeTextStyle.js';
 import type { ThestralUIComponentStateRef } from './types.js';
 export declare const hooks: InternalHooks;
 export declare function setupHooks(next: InternalHooks): void;
 type InternalHooks = {
+    textStyle?: {
+        Context: typeof NativeTextStyleContext;
+        useStyle: typeof useNativeTextStyle;
+        compiled: WeakSet<object>;
+    };
     usePropsTransform?: (elementType: any, props: Record<string, any>, stateRef: {
         current: ThestralUIComponentStateRef;
     }, willHydrate?: boolean) => any;

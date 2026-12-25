@@ -1,0 +1,1 @@
+import './BodyText.native.test'

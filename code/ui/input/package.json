@@ -36,6 +36,7 @@
   "dependencies": {
     "@thestralui/core": "workspace:*",
     "@thestralui/element": "workspace:*",
+    "@thestralui/field": "workspace:*",
     "@thestralui/focusable": "workspace:*",
     "@thestralui/font-size": "workspace:*",
     "@thestralui/get-font-sized": "workspace:*",

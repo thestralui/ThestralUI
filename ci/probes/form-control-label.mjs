@@ -135,6 +135,64 @@ function webNativeSelect(select) {
   )
 }
 
+// Select can name the control from its displayed selection. Only count
+// literal choices with matching, nonempty ItemText in this Select.
+function namedSelection(node, names) {
+  const name = names.get(node)
+  const group = name === 'Select.Group' || name === 'SelectGroup'
+  if (!group && name !== 'Select.Trigger' && name !== 'SelectTrigger') return false
+  const select = ancestor(node, names, 'Select')
+  if (!select || attribute(select, 'renderValue')) return false
+  if (select.openingElement.attributes.some((prop) => prop.type === 'JSXSpreadAttribute'))
+    return false
+  if (
+    !group &&
+    !node.children.some(
+      (child) =>
+        names.get(child) === 'Select.Value' &&
+        !child.children.length &&
+        !attribute(child, 'children') &&
+        !attribute(child, 'aria-hidden')
+    )
+  )
+    return false
+
+  const choice = valueOf(attribute(select, 'value') ?? attribute(select, 'defaultValue'))
+  const choices = choice?.type === 'ArrayExpression' ? choice.elements : [choice]
+  const multiple = attribute(select, 'multiple')
+  if (multiple && multiple.value !== null && valueOf(multiple)?.value !== true)
+    return false
+  if (!!multiple !== (choice?.type === 'ArrayExpression') || !choices.length) return false
+
+  function hasOption(parent, value) {
+    return parent.children.some((child) => {
+      const part = names.get(child)
+      if (part === 'Select.Item') {
+        const option = valueOf(attribute(child, 'value'))
+        return (
+          option?.type === 'Literal' &&
+          option.value === value &&
+          child.children.some(
+            (text) =>
+              names.get(text) === 'Select.ItemText' &&
+              text.children.some((item) => item.type === 'JSXText' && item.value.trim())
+          )
+        )
+      }
+      return (
+        ['Select.Content', 'Select.Viewport', 'Select.Group'].includes(part) &&
+        hasOption(child, value)
+      )
+    })
+  }
+  return choices.every(
+    (item) =>
+      item?.type === 'Literal' &&
+      supplied(item) &&
+      hasOption(group ? node : select, item.value)
+  )
+}
+
 function formControlHasLabel(context) {
   const source = context.sourceCode
   const importedNames = new Set()
@@ -166,7 +224,7 @@ function formControlHasLabel(context) {
         if (group || name === 'Select.Trigger' || name === 'SelectTrigger') {
           const select = ancestor(node, names, 'Select')
           const native = webNativeSelect(select)
-          if (native && !group) continue // Select.Trigger returns null for a web-native select.
+          if (native && !group) continue // The group renders the HTML select.
           if (group) target = native
           // The native group's DOM id always comes from Select. Trigger can override it.
           if (select && target && (group || !attribute(node, 'id'))) idSite = select
@@ -205,7 +263,8 @@ function formControlHasLabel(context) {
         if (
           supplied(valueOf(attribute(node, 'aria-label'))) ||
           supplied(valueOf(attribute(node, 'aria-labelledby'))) ||
-          supplied(valueOf(attribute(node, labelledByProp.get(name))))
+          supplied(valueOf(attribute(node, labelledByProp.get(name)))) ||
+          namedSelection(node, names)
         )
           continue
         if (

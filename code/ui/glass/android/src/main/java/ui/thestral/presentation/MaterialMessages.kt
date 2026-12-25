@@ -50,6 +50,9 @@ internal class MaterialMessages {
     val decor = if (focused.isAttachedToWindow && focused.isShown) focused else root
     val host = decor.findViewById<View>(android.R.id.content) ?: decor
     val bar = Snackbar.make(activity.materialTheme(), host, text, request.duration ?: Snackbar.LENGTH_LONG)
+    // The tablet Snackbar style defaults to a single line even when we
+    // explicitly put the description on its own line.
+    if (!request.description.isNullOrBlank()) bar.setTextMaxLines(2)
     var action = false
     request.action?.let { label -> bar.setAction(label) { action = true } }
     bar.addCallback(object : Snackbar.Callback() {

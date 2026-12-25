@@ -153,22 +153,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "777e0b8bec95e115cf2f30a94aa77dbd9b835a5187a4c14e498c219e36b03dad",
-      "path": "code/ui/alert-dialog/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/alert-dialog . AlertDialogDescription.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d95e1862fe8409cb277aed5c83a58e324402e24db16e03f15213dbcfa5bbda33",
-      "path": "code/ui/alert-dialog/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/alert-dialog . AlertDialogDescription.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "36c1a1ca0cc3b2bf9e99fb49969175245887c4808ec8f5956f55f94def6ae8e2",
       "path": "code/ui/alert-dialog/types/index.d.ts",
       "rule": "any-component-prop",
@@ -222,22 +206,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/alert-dialog . AlertDialogTitle.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c750ff73316fb9a0885c197f148ce5921cc9c7bbd608931687e0f08653bdb7a6",
-      "path": "code/ui/alert-dialog/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/alert-dialog . AlertDialogTitle.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "95632da6ec3a34ce908939ca802483b2388d23f22775ff4adede09cfb48c4118",
-      "path": "code/ui/alert-dialog/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/alert-dialog . AlertDialogTitle.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -3585,14 +3553,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1eb38c4522fff694762f683708682cd48cae9ea6e96316618f060d8afb40ab09",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-export",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . SpecificTokens resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5dd19031c1d88af637844904ea44a1243795b4dbafd088b596f0c7ec343911d4",
       "path": "code/ui/ui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -3801,22 +3761,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "8de013e8362186eee4e555eb64cb7a9797d77c9ef366170db1f594c0336775c0",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . AlertDialogDescription.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b0643b53876cc74e4e3940d985d93549bbb1899c409e29cb35d45f87620e3427",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . AlertDialogDescription.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "0aa655f33b9edea19a6ac443d60c268adfa975f27c295b49686328d6228060ef",
       "path": "code/ui/ui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -3870,22 +3814,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/ui . AlertDialogTitle.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "776947e81e0465f020b319df858353ca5ae6f89abab69566d2e3880d385e6910",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . AlertDialogTitle.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "52ea3aef2fbefeba183ca66efcbe0919206c94f6168e65f26fd634db2838ce7d",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . AlertDialogTitle.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -8313,22 +8241,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "858db31193cf6e7bcf7bd6ab43c39df72ee5c11c2cb5a9ee57c4a308f67adf14",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . AlertDialogDescription.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7b78c4a82481f20da854f004859191830b4bea69c2292fc7b2928fc68a7e5e7c",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . AlertDialogDescription.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "1c3079194ab53f1bf32ab27edf4433909bca32e4127c6afa4c8de5480fe023f4",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -8358,22 +8270,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui . AlertDialogTitle.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "40c6f41d8d5db6a6cfe38d7defe7e3bd602bc4fd8bd353a3851a8c72e5b8f66f",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . AlertDialogTitle.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c9c4da84c89d4a5cb853c0795635fc26a13be79c2fa72212480e10fc5a30ca15",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . AlertDialogTitle.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -11681,22 +11577,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d6ffe9f448933766a2fd7e0d3cb8e0471f2305b7ad51a8f10fb45214712f2e20",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web AlertDialogDescription.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "754ddee4cd96ff4ddeda2130d7dd0b51871664b7f062b0a2f483273095f02ca2",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web AlertDialogDescription.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5f67fde4f22b607a93e7d0c8e3e23683ecd7e9b807db35f4865f1fe96668acea",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -11726,22 +11606,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./web AlertDialogTitle.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3e9d5e4f2af328a4e0ea145e6605087a7b00867b33a4a2ae2d7e2a3f2640546c",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web AlertDialogTitle.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0963de0f71ed6ef805d23ba827cdc332b142fab237d6eaf5f4ef49f791cded7a",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web AlertDialogTitle.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -15049,22 +14913,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "beac33365cd1e92594bd76ebcdc907b6d724ac4b51db4d829bcbf6c87ff1708f",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native AlertDialogDescription.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7c9de4e0752153c506795bf2b9cef04d95b0806f8a8de1f3d422b82f3d0c2b08",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native AlertDialogDescription.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "97cd0b9acbd9f18aeed48e945b0670d67389743f9f830eb852876d1a5315fb30",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -15094,22 +14942,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./native AlertDialogTitle.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "07eed49f4e3d202544e6f831a0ea2ba12bea971045d21639a823b246d06f77ef",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native AlertDialogTitle.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3cf3b98d2fd90ac8bfd40b0fab3e02044d5a2924edbcf392eb5a8ca3dc9f1d03",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native AlertDialogTitle.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -18417,22 +18249,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "fe5ffbc5688ccb62602d7fa1713ba99619f0e9e6703676209611a91af2430716",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test AlertDialogDescription.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0902fd18111f74da006af5bf0759fae505ff16ea48baab5230563130ccbca1be",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test AlertDialogDescription.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5419447294e6ebfe546efeed638a94752e84ff37feaa3274f69617925e1eae00",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -18462,22 +18278,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./native-test AlertDialogTitle.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "db86e94b18554855158a984f38319c122be401624e01dd668c4a5f8dc4fbb795",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test AlertDialogTitle.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c2251e836202ffc7558fa77638e3e2dabf26e3edcdf5e57f643c621121f2f471",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test AlertDialogTitle.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -21905,14 +21705,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c05cb5f4bb0997b76ed9014146b8765a2a15e8345848f1acfd21429048e2d977",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-export",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled SpecificTokens resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "90c33323259bf0374d9024f3f208630952b2e357ad951ae23d437c7d5466a3d6",
       "path": "code/ui/thestralui/types/unstyled.d.ts",
       "rule": "any-component-prop",
@@ -22121,22 +21913,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "73e2f4b4af5a8589fc89f0c3f29162596fc1c61da9de2853d2219124479afde7",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled AlertDialogDescription.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d3ede8ce2f21d30cba11c0324bf73e42ef4fd8690a61b4f2500ffcab202eedde",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled AlertDialogDescription.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "a5185b3e18c15c50cb3a9f8194cffb50b022bd55a16169804ef4dd5ec0796e6a",
       "path": "code/ui/thestralui/types/unstyled.d.ts",
       "rule": "any-component-prop",
@@ -22190,22 +21966,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./unstyled AlertDialogTitle.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b5f50734a47a3f922be641c0df91ed60922b02f2524efd2456e9b39b6d67f3dd",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled AlertDialogTitle.rel exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "87612afa4fb5471813cf8127a96c62044b1132f21442fae5f23f1eb2599ecb6f",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled AlertDialogTitle.download exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {

@@ -64,6 +64,12 @@ export * from '@thestralui/element'
 export * from '@thestralui/use-window-dimensions'
 export * from '@thestralui/visually-hidden'
 
+// Category-qualified tokens disambiguate names shared by multiple scales.
+type TokenGroups = import('@thestralui/core').Tokens
+export type SpecificTokens = {
+  [K in keyof TokenGroups & string]: `${K}.${keyof TokenGroups[K] & (string | number)}`
+}[keyof TokenGroups & string]
+
 // since we overlap with ViewProps and potentially others
 // lets be explicit on what gets exported
 export type {
@@ -110,7 +116,6 @@ export type {
   SplitStylePropsFilterCallback,
   SplitStylePropsOptions,
   SplitStylePropsResult,
-  SpecificTokens,
   StackNonStyleProps,
   ViewProps,
   StaticConfig,

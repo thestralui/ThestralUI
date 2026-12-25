@@ -23,6 +23,7 @@ function AndroidSelectableText({
   allowFontScaling,
   numberOfLines,
   accessible,
+  selectable = true,
   accessibilityLabel,
   testID,
   ...props
@@ -47,7 +48,7 @@ function AndroidSelectableText({
       testID={testID}
       identifier={testID}
       label={accessibilityLabel}
-      selectable
+      selectable={selectable}
       text={children}
       ink={processColor(color)}
       size={fontSize}

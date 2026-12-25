@@ -2,6 +2,8 @@ import { createStyledHOC, getTokenValue, styled } from '@thestralui/web'
 import type { ComponentType } from 'react'
 import type { ImageResizeMode } from '@thestralui/react-native-types'
 import type { ImageProps, ImageType } from './types'
+import { resolveSourceSet } from './resolveSourceSet'
+import { fitImage } from './fitImage'
 
 type GetProps<T> = T extends ComponentType<infer P> ? P : never
 
@@ -209,6 +211,8 @@ export function createImage<C extends ComponentType<any>>(
         },
       }
 
+      if (finalProps.srcSet) resolveSourceSet?.(Component, finalProps)
+
       // Set resize mode / content fit
       if (objectFit) {
         finalProps[resizeModePropName] = mapObjectFitToResizeMode(objectFit)
@@ -242,6 +246,7 @@ export function createImage<C extends ComponentType<any>>(
         }
       }
 
+      fitImage?.(Component, finalProps)
       return <StyledImage ref={ref} {...finalProps} />
     }
   ) as unknown as ImageType & React.FC<CombinedProps>

@@ -52,6 +52,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `menu?` | `readonly MenuItem[] \| undefined` |
 | `menuSelection?` | `"single" \| undefined` |
 | `menuTrigger?` | `"press" \| "longPress" \| undefined` |
+| `onMenuOpenChange?` | `((open: boolean) => void) \| undefined` |
 | `onPress?` | `(() => void) \| undefined` |
 | `opaqueTint?` | `string \| undefined` |
 | `prominent?` | `boolean \| undefined` |

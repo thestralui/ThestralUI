@@ -70,6 +70,16 @@
       "accept": "'Accordion'",
       "reject": "'Disclosure'"
     },
+    "SystemEmpty": {
+      "prop": "configuration",
+      "accept": "{ title: 'No messages', actions: [{ title: 'Retry' }] }",
+      "reject": "{ title: 'No messages', actions: [{ title: 42 }] }"
+    },
+    "SystemLabel": {
+      "prop": "typography",
+      "accept": "'bodyLarge'",
+      "reject": "'headline'"
+    },
     "SystemListItem": {
       "prop": "accessory",
       "accept": "'checkmark'",
@@ -85,10 +95,20 @@
       "accept": "true",
       "reject": "'vertical'"
     },
+    "SystemShape": {
+      "prop": "configuration",
+      "accept": "{ circle: true, dark: false }",
+      "reject": "{ circle: 'circle' }"
+    },
     "SystemTabs": {
       "prop": "options",
       "accept": "[{ label: 'Home', value: 'home', disabled: false }]",
       "reject": "[{ label: 'Home' }]"
+    },
+    "SystemTextPlaceholder": {
+      "prop": "configuration",
+      "accept": "{ label: 'Loading', dark: true }",
+      "reject": "{ label: 42 }"
     },
     "ThestralUIProvider": {
       "prop": "children",
@@ -843,6 +863,11 @@
     }
   },
   "@thestralui/list-item": {
+    "ListItemAccessoryContext": {
+      "prop": "value",
+      "accept": "true",
+      "reject": "'true'"
+    },
     "ListItemContext": {
       "prop": "children",
       "accept": "Boolean(1)",
@@ -2089,6 +2114,11 @@
       "prop": "variant",
       "accept": "\"outlined\"",
       "reject": "Symbol()"
+    },
+    "ListItemAccessoryContext": {
+      "prop": "value",
+      "accept": "true",
+      "reject": "'true'"
     },
     "ListItemContext": {
       "prop": "children",
@@ -3419,6 +3449,11 @@
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "ListItemAccessoryContext": {
+      "prop": "value",
+      "accept": "true",
+      "reject": "'true'"
     },
     "ListItemContext": {
       "prop": "children",

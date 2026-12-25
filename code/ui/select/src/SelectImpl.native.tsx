@@ -7,3 +7,5 @@ export const SelectInlineImpl = (
 }
 
 export const NativeSelectValue = () => null
+
+export const useNativeSelectLabel = () => undefined

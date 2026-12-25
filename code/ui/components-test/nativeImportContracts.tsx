@@ -307,7 +307,9 @@ test.each(['module', 'view', 'loader'])(
 // factories only intercept imports, so count those requires at the Node boundary.
 function mockSetupPeers(missing?: 'expo-ui' | 'zeego') {
   vi.resetModules()
-  vi.stubGlobal('expo', unlinkedExpo)
+  // Startup failures replay to new listeners on the same native registry.
+  // Give each peer scenario its own unlinked application instance.
+  vi.stubGlobal('expo', { modules: {}, getViewConfig })
   vi.stubGlobal('__thestralui_native-menu-adapter__', undefined)
   vi.stubGlobal('__thestralui_burnt__', undefined)
   vi.stubGlobal('__thestralui_native_burnt_setup', undefined)

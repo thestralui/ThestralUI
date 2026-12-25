@@ -132,7 +132,10 @@ class MaterialMessagesTest {
       }
       InstrumentationRegistry.getInstrumentation().waitForIdleSync()
       scenario.onActivity { activity ->
-        assertTrue(activity.window.decorView.allViews.any { it is TextView && it.text == "Saved\nTo Library" })
+        val label = activity.window.decorView.allViews.filterIsInstance<TextView>().single { it.text == "Saved\nTo Library" }
+        assertEquals(2, label.lineCount)
+        assertEquals(0, label.layout.getEllipsisCount(0))
+        assertEquals(0, label.layout.getEllipsisCount(1))
         messages.dismiss(note.id)
         messages.close()
       }

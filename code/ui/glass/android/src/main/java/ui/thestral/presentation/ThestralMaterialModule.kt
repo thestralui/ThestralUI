@@ -279,6 +279,7 @@ class ThestralMaterialModule : Module() {
     }
 
     Constant("pageSelectionRevisions") { true }
+    Constant("dialogCancellation") { true }
     View(MaterialPageControl::class) {
       Name("MaterialPageControl")
       Events("onPageChange")

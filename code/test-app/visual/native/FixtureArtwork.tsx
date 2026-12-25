@@ -19,14 +19,6 @@ export const FixtureArtwork =
     ? requireNativeView<ArtworkProps>('VisualFixtures', 'FixtureArtworkView')
     : null
 
-export const FixtureScrollBackground =
-  Platform.OS === 'ios'
-    ? requireNativeView<ViewProps & { color: string }>(
-        'VisualFixtures',
-        'FixtureScrollBackground'
-      )
-    : null
-
 type MaterialLabelProps = ViewProps & {
   text: string
   selectable: boolean

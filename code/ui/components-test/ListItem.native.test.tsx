@@ -1,9 +1,22 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, View, createFont, createThestralUI } from '@thestralui/core'
-import { ListItem } from 'thestralui'
+import {
+  ComponentContext,
+  ThestralUIProvider,
+  View,
+  createFont,
+  createThestralUI,
+} from '@thestralui/core'
+import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import { useContext } from 'react'
+import { Dimensions } from 'react-native'
+import { ListItem, ListItemAccessoryContext } from 'thestralui'
 import TestRenderer, { act } from 'react-test-renderer'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { isNativeHost } from './nativeRendererHost'
+
+vi.hoisted(() => {
+  require('react-native').Platform.OS = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
+})
 
 const baseConfig = getDefaultThestralUIConfig('native')
 const testFont = createFont({
@@ -95,6 +108,57 @@ function findWrappedText(rendered: TestRenderer.ReactTestRenderer) {
 }
 
 describe('ListItem native composition', () => {
+  test('iOS custom accessories keep the system title and row insets unless authored', async () => {
+    if (process.env.TEST_NATIVE_PLATFORM === 'android') return
+    function RowIcon() {
+      const isAccessory = useContext(ListItemAccessoryContext)
+      return <View testID={isAccessory ? 'accessory' : 'icon'} width={16} />
+    }
+    const rendered = await renderListItem(
+      <>
+        <ListItem testID="trailing" title="Saved" iconAfter={<RowIcon />} />
+        <ListItem
+          testID="leading"
+          icon={<RowIcon />}
+          title="Unread"
+          fontSize={19}
+          paddingBlock={8}
+          minHeight={60}
+        />
+        <ListItem testID="compact" size="sm" title="Notes" iconAfter={<View />} />
+      </>
+    )
+    try {
+      const row = (id: string) =>
+        rendered.root.find(
+          (node) => typeof node.type === 'string' && node.props.testID === id
+        )
+      const title = (id: string) =>
+        flattenStyle(row(id).find((node) => isNativeHost(node, 'Text')).props.style)
+      expect(row('trailing').findByProps({ testID: 'accessory' })).toBeDefined()
+      expect(row('leading').findByProps({ testID: 'icon' })).toBeDefined()
+      expect(flattenStyle(row('trailing').props.style)).toMatchObject({
+        minHeight: 44,
+        paddingTop: 15,
+        paddingBottom: 15,
+      })
+      expect(title('trailing')).toMatchObject({
+        fontFamily: 'System',
+        fontSize: 17,
+        lineHeight: 22,
+      })
+      expect(flattenStyle(row('leading').props.style)).toMatchObject({
+        minHeight: 60,
+        paddingTop: 8,
+        paddingBottom: 8,
+      })
+      expect(title('leading').fontSize).toBe(19)
+      expect(title('compact').fontSize).not.toBe(17)
+    } finally {
+      await act(async () => rendered.unmount())
+    }
+  })
+
   test('passes root text styles and shorthands to wrapped text', async () => {
     const rendered = await renderListItem(
       <ListItem fow="700" fontStyle="italic">
@@ -145,6 +209,173 @@ describe('ListItem native composition', () => {
       await act(async () => rendered.unmount())
     }
   )
+
+  test('a narrow native choice stacks its custom icon, labels and accessory until it has room', async () => {
+    const onLayout = vi.fn()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const rendered = await renderListItem(
+        <ListItem
+          native
+          testID="narrow"
+          onLayout={onLayout}
+          width={80}
+          title="Save"
+          subTitle="Details"
+          icon={() => <View width={16} height={16} />}
+          checked={false}
+          onPress={() => {}}
+        />
+      )
+      const row = rendered.root.find(
+        (node) => typeof node.type === 'string' && node.props.testID === 'narrow'
+      )
+      const accessory = row.find(
+        (node) => typeof node.type === 'string' && node.props['aria-hidden'] === true
+      )
+      for (const width of [80, 320, 80]) {
+        await act(async () => row.props.onLayout({ nativeEvent: { layout: { width } } }))
+        const layout = flattenStyle(row.props.style)
+        expect(layout.flexDirection).toBe(width === 80 ? 'column' : 'row')
+        expect(layout.flexWrap).toBe('nowrap')
+        if (width === 80) {
+          expect(layout.paddingStart ?? layout.paddingLeft).toBeLessThanOrEqual(4)
+          expect(layout.alignItems).toBe('stretch')
+        }
+      }
+      expect(onLayout).toHaveBeenCalledTimes(3)
+      expect(flattenStyle(accessory.props.style)).toMatchObject({
+        width: 20,
+        flexShrink: 0,
+        pointerEvents: 'none',
+      })
+      expect(accessory.props.accessible).toBe(false)
+      await act(async () => rendered.unmount())
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  test('an oversized row can scroll the full accessibility-size label without losing its action', async () => {
+    const onLayout = vi.fn()
+    const onPress = vi.fn()
+    const viewport = vi.spyOn(Dimensions, 'get').mockReturnValue({
+      width: 402,
+      height: 874,
+      scale: 3,
+      fontScale: 3.571,
+    })
+    const rendered = await renderListItem(
+      <ComponentContext.Provider largeText>
+        <ListItem
+          testID="enlarged"
+          title="احفظ التغييرات التي أجريتها على إعدادات الإشعارات لجميع أعضاء الفريق"
+          subTitle="Details"
+          onLayout={onLayout}
+          onPress={onPress}
+        />
+      </ComponentContext.Provider>
+    )
+    try {
+      const row = () =>
+        rendered.root.find(
+          (node) => typeof node.type === 'string' && node.props.testID === 'enlarged'
+        )
+      const scrolls = () =>
+        row().findAll((node) => (node.type as string) === 'ScrollView')
+      const layout = (width: number, height: number) =>
+        act(async () =>
+          row().props.onLayout({ nativeEvent: { layout: { width, height } } })
+        )
+      await layout(80, 760)
+      expect(scrolls()).toHaveLength(0)
+      await layout(80, 1080)
+      expect(scrolls()).toHaveLength(1)
+      expect(scrolls()[0].props.disableScrollViewPanResponder).toBe(true)
+      expect(scrolls()[0].props.nestedScrollEnabled).toBe(true)
+      expect(flattenStyle(row().props.style).maxHeight).toBe(874)
+      for (const width of [80, 160, 240]) {
+        await layout(width, 874)
+        expect(scrolls()).toHaveLength(1)
+        expect(onLayout).toHaveBeenLastCalledWith({
+          nativeEvent: { layout: { width, height: 874 } },
+        })
+      }
+      await act(async () => row().props.onClick(pressEvent()))
+      expect(onPress).toHaveBeenCalledTimes(1)
+      await layout(320, 280)
+      expect(scrolls()).toHaveLength(0)
+      expect(flattenStyle(row().props.style).maxHeight).toBeUndefined()
+      expect(onLayout).toHaveBeenCalledTimes(6)
+    } finally {
+      viewport.mockRestore()
+      await act(async () => rendered.unmount())
+    }
+  })
+
+  test('scrolling Android rows keep both labels unless the caller supplies a name', async () => {
+    const viewport = vi.spyOn(Dimensions, 'get').mockReturnValue({
+      width: 412,
+      height: 800,
+      scale: 2,
+      fontScale: 2,
+    })
+    const title = 'Änderungen der Benachrichtigungseinstellungen speichern'
+    const common = { title, subTitle: 'Details', onPress: vi.fn() }
+    const rendered = await renderListItem(
+      <ComponentContext.Provider largeText>
+        <ListItem {...common} testID="derived" />
+        <ListItem {...common} testID="named" accessibilityLabel="Settings" />
+        <ListItem {...common} testID="aria-named" aria-label="Custom" />
+        <ListItem {...common} testID="reference" accessibilityLabelledBy="heading" />
+        <ListItem {...common} testID="aria-reference" aria-labelledby="heading" />
+        <ListItem {...common} testID="static" onPress={undefined} />
+      </ComponentContext.Provider>
+    )
+    try {
+      const host = (id: string) =>
+        rendered.root.find(
+          (node) => typeof node.type === 'string' && node.props.testID === id
+        )
+      const name = (id: string) => {
+        const props = host(id).props
+        return props.accessibilityLabel ?? props['aria-label']
+      }
+      // A plain pressable already derives its name from the inline text.
+      expect(name('derived')).toBe(`${title} Details`)
+      await act(async () => {
+        for (const id of [
+          'derived',
+          'named',
+          'aria-named',
+          'reference',
+          'aria-reference',
+          'static',
+        ]) {
+          host(id).props.onLayout({
+            nativeEvent: { layout: { width: 80, height: 1080 } },
+          })
+        }
+      })
+      expect(name('derived')).toBe(
+        process.env.TEST_NATIVE_PLATFORM === 'android' ? `${title}, Details` : undefined
+      )
+      expect(name('named')).toBe('Settings')
+      expect(name('aria-named')).toBe('Custom')
+      expect(name('reference')).toBeUndefined()
+      expect(name('aria-reference')).toBeUndefined()
+      expect(name('static')).toBeUndefined()
+      await act(async () =>
+        host('derived').props.onLayout({
+          nativeEvent: { layout: { width: 320, height: 280 } },
+        })
+      )
+      expect(name('derived')).toBe(`${title} Details`)
+    } finally {
+      viewport.mockRestore()
+      await act(async () => rendered.unmount())
+    }
+  })
 
   test('re-provides size and color to child icons', async () => {
     const iconProps: any[] = []

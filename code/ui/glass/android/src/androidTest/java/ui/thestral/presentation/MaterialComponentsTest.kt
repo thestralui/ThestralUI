@@ -1,6 +1,11 @@
 package ui.thestral.presentation
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.Rect
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.view.accessibility.AccessibilityNodeInfo
@@ -21,6 +26,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.divider.MaterialDivider
+import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.radiobutton.MaterialRadioButton
 import com.google.android.material.tabs.TabLayout
@@ -67,6 +73,126 @@ class MaterialComponentsTest {
     assertEquals(h, height)
   }
 
+  @Test fun containKeepsImageViewFractionalCenterInWideAndTallFrames() = onMain { context, _ ->
+    val source = object : ColorDrawable(Color.WHITE) {
+      override fun getIntrinsicWidth() = 120
+      override fun getIntrinsicHeight() = 90
+    }
+    val stock = ImageView(context).apply {
+      scaleType = ImageView.ScaleType.FIT_CENTER
+      setImageDrawable(source)
+    }
+    for (bounds in listOf(Rect(0, 0, 241, 130), Rect(0, 0, 87, 151))) {
+      stock.layout(bounds.left, bounds.top, bounds.right, bounds.bottom)
+      val transform = ImageViewFitCenter.getTransform(Matrix(), bounds, source.intrinsicWidth, source.intrinsicHeight, 0f, 0f)
+      assertEquals(stock.imageMatrix, transform)
+    }
+  }
+
+  @Test fun brushRecomputesItsSegmentWhenTheFrameChanges() = onMain { context, app ->
+    val brush = MaterialGradientView(context, app)
+    brush.configure(GradientConfiguration().apply {
+      colors = listOf(Color.RED, Color.GREEN, Color.BLUE)
+      positions = listOf(0f, .25f, 1f)
+      start = listOf(.2f, .5f)
+      end = listOf(.8f, .5f)
+    })
+    for (width in listOf(80, 160)) {
+      brush.fit(width, 30)
+      val bitmap = Bitmap.createBitmap(brush.width, brush.height, Bitmap.Config.ARGB_8888)
+      brush.draw(Canvas(bitmap))
+      assertEquals(Color.RED, bitmap.getPixel(0, 1))
+      assertEquals(Color.BLUE, bitmap.getPixel(brush.width - 1, 1))
+      assertTrue(Color.green(bitmap.getPixel((brush.width * .35f).toInt(), 1)) > 245)
+      bitmap.recycle()
+    }
+  }
+
+  @Test fun materialCenterResolvesOnlyHalfPixelTiesAndPreservesTouchBounds() = onMain { context, app ->
+    val parent = ReactViewGroup(context)
+    val host = MaterialActionView(context, app)
+    parent.addView(host)
+    host.configure(MaterialActionConfig().apply { title = "Save" })
+    parent.layout(0, 0, 300, 200)
+    fun place(x: Int, y: Int, w: Int, h: Int) {
+      host.layout(x, y, x + w, y + h)
+      host.viewTreeObserver.dispatchOnPreDraw()
+      assertEquals(w, host.width)
+      assertEquals(h, host.height)
+    }
+    place(51, 26, 199, 149)
+    assertEquals(50, host.left)
+    assertEquals(25, host.top)
+    // A parent resize may keep the previous rounded Yoga origin.
+    parent.layout(0, 0, 301, 201)
+    host.viewTreeObserver.dispatchOnPreDraw()
+    assertEquals(51, host.left)
+    assertEquals(26, host.top)
+    parent.layout(0, 0, 300, 200)
+    host.viewTreeObserver.dispatchOnPreDraw()
+    assertEquals(50, host.left)
+    assertEquals(25, host.top)
+    parent.layout(0, 0, 299, 199)
+    host.viewTreeObserver.dispatchOnPreDraw()
+    assertEquals(50, host.left)
+    assertEquals(25, host.top)
+    parent.layout(0, 0, 300, 200)
+    place(51, 26, 199, 149)
+    place(50, 25, 200, 150)
+    assertEquals(50, host.left)
+    assertEquals(25, host.top)
+    place(0, 11, 199, 149)
+    assertEquals(0, host.left)
+    assertEquals(11, host.top)
+  }
+
+  @Test fun paddedSurfaceCentersItsFillAndBodyAsOneFrame() = onMain { context, app ->
+    val page = ReactViewGroup(context)
+    val panel = ReactViewGroup(context)
+    val label = MaterialLabelView(context, app)
+    page.addView(panel)
+    panel.addView(label)
+    label.configure(MaterialLabelConfiguration().apply { typography = "bodyLarge"; text = "Cabin" })
+    page.layout(0, 0, 400, 280)
+    panel.layout(95, 81, 305, 200)
+    label.layout(20, 20, 190, 99)
+    label.viewTreeObserver.dispatchOnPreDraw()
+    assertEquals(95, panel.left)
+    assertEquals(80, panel.top)
+    assertEquals(20, label.top)
+    page.layout(0, 0, 400, 281)
+    label.viewTreeObserver.dispatchOnPreDraw()
+    assertEquals(81, panel.top)
+    assertEquals(20, label.top)
+  }
+
+  @Test fun staticLabelsFollowMaterialTextAppearanceAndLinkSemantics() = onMain { context, app ->
+    val host = MaterialLabelView(context, app)
+    for (night in listOf(false, true)) {
+      val config = MaterialLabelConfiguration().apply { text = "Station"; dark = night }
+      host.configure(config)
+      val label = host.getChildAt(0) as MaterialTextView
+      val stock = MaterialTextView(context.materialTheme(night))
+      assertEquals(stock.textSize, label.textSize, 0f)
+      assertEquals(stock.currentTextColor, label.currentTextColor)
+      assertFalse(label.isTextSelectable)
+      config.typography = "link"
+      config.href = "https://example.org/"
+      config.accessible = false
+      host.configure(config)
+      val link = host.getChildAt(0) as MaterialTextView
+      assertEquals(config.href, link.urls.single().url)
+      assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, link.importantForAccessibility)
+      config.typography = "badge"
+      config.text = "24"
+      host.configure(config)
+      val badge = host.getChildAt(0) as MaterialTextView
+      assertFalse(badge.includeFontPadding)
+      assertEquals(MaterialColors.getColor(badge, M.attr.colorOnError), badge.currentTextColor)
+      assertTrue(badge.minHeight >= badge.textSize)
+    }
+  }
+
   @Test fun progressFitsANarrowCardAndRestoresItsMaterialThemeAfterOverrides() = onMain { context, app ->
     val host = MaterialProgressView(context, app)
     for (night in listOf(false, true)) {
@@ -96,6 +222,26 @@ class MaterialComponentsTest {
       assertEquals(reference.trackColor, bar.trackColor)
       assertEquals(reference.indicatorColor.first(), bar.indicatorColor.first())
     }
+  }
+
+  @Test fun circularProgressUsesTheMaterialRingAndCanReturnToALinearTrack() = onMain { context, app ->
+    val host = MaterialProgressView(context, app)
+    host.configuration = ProgressConfiguration().apply { circular = "large"; indeterminate = true }
+    host.update()
+    val ring = host.getChildAt(0) as CircularProgressIndicator
+    assertTrue(ring.isIndeterminate)
+    val reference = CircularProgressIndicator(context.materialTheme(false))
+    assertEquals(reference.indicatorSize, ring.indicatorSize)
+    assertEquals(reference.indicatorColor.first(), ring.indicatorColor.first())
+    host.configuration.circular = "small"
+    host.tint = Color.BLUE
+    host.update()
+    val compact = host.getChildAt(0) as CircularProgressIndicator
+    assertTrue(compact.indicatorSize < ring.indicatorSize)
+    assertEquals(Color.BLUE, compact.indicatorColor.first())
+    host.configuration.circular = null
+    host.update()
+    assertTrue(host.getChildAt(0) is LinearProgressIndicator)
   }
 
   @Test fun horizontalAndVerticalDividersUseMaterialThicknessAndOutlineVariant() = onMain { context, app ->
@@ -131,6 +277,10 @@ class MaterialComponentsTest {
       assertTrue(row.isClickable)
       assertEquals("Inbox, Unread", row.contentDescription)
       assertEquals(listOf("Inbox", "Unread"), row.allViews.filterIsInstance<MaterialTextView>().map { it.text }.toList())
+      for (label in row.allViews.filterIsInstance<MaterialTextView>()) {
+        assertFalse(label.includeFontPadding)
+        assertTrue(label.minHeight >= label.lineHeight)
+      }
       val images = row.allViews.filterIsInstance<ImageView>().filter { it.visibility == View.VISIBLE }.toList()
       assertEquals(2, images.size)
       assertTrue(images.all { it.drawable != null && it.left >= 0 && it.right <= row.width })
@@ -343,6 +493,12 @@ class MaterialComponentsTest {
     assertEquals(TextInputLayout.BOX_BACKGROUND_OUTLINE, field.boxBackgroundMode)
     assertEquals("Name", field.hint)
     assertEquals("Ada", field.placeholderText)
+    host.measure(
+      View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY),
+      View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY)
+    )
+    host.layout(0, 0, host.measuredWidth, host.measuredHeight)
+    assertTrue(kotlin.math.abs(field.top - (host.height - field.bottom)) <= 1)
     val editor = field.editText as TextInputEditText
     assertEquals("Full name", editor.contentDescription)
     host.applyConfig(TextFieldConfiguration().apply { placeholder = "Name" })

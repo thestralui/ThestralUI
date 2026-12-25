@@ -82,6 +82,32 @@ import { Text } from 'thestralui'
 </Chip>
 ```
 
+## System filters on mobile
+
+Use `native` with a plain string label to show a Material filter chip on Android
+or a compact filter button on iOS. Use `native="ios"` or `native="android"` to
+opt in on one platform. The same selection and disabled props apply.
+
+```tsx
+import { Chip } from '@thestralui/chip'
+
+export function FavoritesFilter({ onChange }: { onChange: (selected: boolean) => void }) {
+  return (
+    <Chip native systemImage="star.fill" onSelectedChange={onChange}>
+      Favorites
+    </Chip>
+  )
+}
+```
+
+`systemImage` names a leading platform symbol. Set `disclosure` to show a
+trailing chevron. The chevron is part of the same button, so supply an
+`onPress` handler to open your options.
+
+A remove action on the chip or its group needs a second touch target. In that
+case, and for custom `icon`, `trailingIcon` or non-string content, Chip keeps
+its regular layout. That layout also applies on the web.
+
 ## Accessibility and appearance
 
 Name the group for the choices it contains. Screen readers can inspect each

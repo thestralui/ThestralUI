@@ -7,9 +7,12 @@ import {
   type Middleware,
   type SideObject,
 } from '@thestralui/floating'
+import { useComposedRefs } from '@thestralui/compose-refs'
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import {
   createChangeEventDetails,
+  type ThestralUIElement,
+  type ViewProps,
   Text,
   useEvent,
   useIsTouchDevice,
@@ -472,6 +475,35 @@ export const SelectInlineImpl = (
       </SelectItemParentProvider>
     </SelectProvider>
   )
+}
+
+export function useNativeSelectLabel(
+  forwardedRef: React.Ref<ThestralUIElement> | undefined,
+  props: ViewProps
+): { ref: React.Ref<ThestralUIElement>; 'aria-label'?: string } {
+  const fieldRef = React.useRef<ThestralUIElement>(null)
+  const ref = useComposedRefs(forwardedRef, fieldRef)
+  const [selectionLabel, setSelectionLabel] = React.useState<string>()
+  const named =
+    props['aria-label'] ||
+    props['aria-labelledby'] ||
+    props.accessibilityLabel ||
+    props.accessibilityLabelledBy
+  useIsomorphicLayoutEffect(() => {
+    const field = fieldRef.current
+    if (named || !(field instanceof HTMLSelectElement)) return
+    // The wrapping LabelFrame only provides layout. Preserve any actual
+    // associated label, including a web-native Select.Trigger. Otherwise
+    // use the selected text just as the custom trigger's Select.Value does.
+    const labelled = Array.from(field.labels).some(
+      (label) => label !== field.parentElement
+    )
+    const text = labelled
+      ? undefined
+      : Array.from(field.selectedOptions, (option) => option.label).join(' ')
+    setSelectionLabel(text || undefined)
+  })
+  return named ? { ref } : { ref, 'aria-label': selectionLabel }
 }
 
 export function NativeSelectValue() {

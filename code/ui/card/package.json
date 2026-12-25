@@ -23,6 +23,15 @@
       "import": "./dist/esm/index.mjs",
       "require": "./dist/cjs/index.cjs",
       "default": "./dist/esm/index.mjs"
+    },
+    "./surface": {
+      "types": "./types/surface.d.ts",
+      "react-native": "./dist/esm/surface.native.js",
+      "browser": "./dist/esm/surface.mjs",
+      "module": "./dist/esm/surface.mjs",
+      "import": "./dist/esm/surface.mjs",
+      "require": "./dist/cjs/surface.cjs",
+      "default": "./dist/esm/surface.mjs"
     }
   },
   "publishConfig": {},

@@ -2408,6 +2408,7 @@
       "dependencies": {
         "@thestralui/constants": "workspace:*",
         "@thestralui/core": "workspace:*",
+        "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -2443,14 +2444,19 @@
       "version": "4.0.0",
       "dependencies": {
         "@thestralui/core": "workspace:*",
+        "@thestralui/list-item": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
         "react": "19.3.0",
       },
       "peerDependencies": {
+        "@expo/ui": "*",
         "react": ">=19",
       },
+      "optionalPeers": [
+        "@expo/ui",
+      ],
     },
     "code/ui/breadcrumbs": {
       "name": "@thestralui/breadcrumbs",
@@ -2479,6 +2485,7 @@
         "@thestralui/font-size": "workspace:*",
         "@thestralui/helpers": "workspace:*",
         "@thestralui/helpers-thestralui": "workspace:*",
+        "@thestralui/scroll-view": "workspace:*",
         "@thestralui/stacks": "workspace:*",
         "@thestralui/text": "workspace:*",
         "@thestralui/web": "workspace:*",
@@ -2558,6 +2565,7 @@
       "version": "4.0.0",
       "dependencies": {
         "@thestralui/core": "workspace:*",
+        "@thestralui/glass": "workspace:*",
         "@thestralui/helpers-thestralui": "workspace:*",
         "@thestralui/roving-focus": "workspace:*",
         "@thestralui/use-controllable-state": "workspace:*",
@@ -2758,6 +2766,7 @@
       "dependencies": {
         "@thestralui/constants": "workspace:*",
         "@thestralui/core": "workspace:*",
+        "@thestralui/helpers-thestralui": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -2796,6 +2805,7 @@
         "@thestralui/core": "workspace:*",
         "@thestralui/focusable": "workspace:*",
         "@thestralui/form": "workspace:*",
+        "@thestralui/helpers-thestralui": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -2935,6 +2945,7 @@
         "@thestralui/core": "workspace:*",
         "@thestralui/create-context": "workspace:*",
         "@thestralui/helpers": "workspace:*",
+        "@thestralui/native": "workspace:*",
         "@thestralui/stacks": "workspace:*",
         "@thestralui/use-controllable-state": "workspace:*",
       },
@@ -2972,6 +2983,7 @@
       "dependencies": {
         "@thestralui/core": "workspace:*",
         "@thestralui/element": "workspace:*",
+        "@thestralui/field": "workspace:*",
         "@thestralui/focusable": "workspace:*",
         "@thestralui/font-size": "workspace:*",
         "@thestralui/get-font-sized": "workspace:*",
@@ -3033,8 +3045,10 @@
       "version": "4.0.0",
       "dependencies": {
         "@thestralui/core": "workspace:*",
+        "@thestralui/native": "workspace:*",
         "@thestralui/react-native-types": "workspace:*",
         "@thestralui/stacks": "workspace:*",
+        "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -3055,6 +3069,7 @@
         "@thestralui/get-token": "workspace:*",
         "@thestralui/helpers": "workspace:*",
         "@thestralui/helpers-thestralui": "workspace:*",
+        "@thestralui/scroll-view": "workspace:*",
         "@thestralui/stacks": "workspace:*",
         "@thestralui/text": "workspace:*",
         "@thestralui/web": "workspace:*",
@@ -3083,6 +3098,7 @@
         "@thestralui/react-native-types": "workspace:*",
         "@thestralui/scroll-view": "workspace:*",
         "@thestralui/use-controllable-state": "workspace:*",
+        "@thestralui/use-direction": "workspace:*",
         "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
@@ -3558,6 +3574,7 @@
         "@thestralui/react-native-types": "workspace:*",
         "@thestralui/switch-headless": "workspace:*",
         "@thestralui/use-controllable-state": "workspace:*",
+        "@thestralui/use-direction": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",

@@ -11,6 +11,7 @@ export type ControlCapabilities = Readonly<{
 
 const registered = [
   'ThestralGlass',
+  'ExpoUI',
   'ExpoGlassEffect',
   'ExpoBlur',
   'ThestralMaterial',
@@ -272,6 +273,7 @@ export type NativeControl =
   | 'Select'
   | 'Slider'
   | 'SliderRange'
+  | 'ControlGroup'
   | 'ToggleGroup'
   | 'ToggleGroupMultiple'
   | 'Switch'
@@ -286,12 +288,17 @@ export type NativeControl =
   | 'Progress'
   | 'Accordion'
   | 'Collapsible'
+  | 'Empty'
+  | 'Gradient'
+  | 'Shape'
+  | 'TextPlaceholder'
   | 'Separator'
   | 'Card'
   | 'Tabs'
   | 'ListItem'
   | 'Tooltip'
   | 'Breadcrumbs'
+  | 'SystemLabel'
   | 'Dialog'
   | 'Anchor'
   | 'Portal'
@@ -489,6 +496,11 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
     android: input.android,
     web,
   },
+  ControlGroup: {
+    ios: ios('SystemControlGroupView'),
+    android: unavailable('Android groups use their native child buttons.'),
+    web,
+  },
   ToggleGroup: input,
   ToggleGroupMultiple: {
     ios: drawn(rn('View'), 'UIKit has no multi-select segmented control.'),
@@ -499,7 +511,17 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
   Spinner: { ios: rn('ActivityIndicator'), android: rn('ActivityIndicator'), web },
   TextArea: { ios: rn('TextInput'), android: rn('TextInput'), web },
   Input: { ios: input.ios, android: material('MaterialTextFieldView'), web },
-  AlertDialog: { ios: rn('Alert'), android: rn('Alert'), web },
+  AlertDialog: {
+    ios: ({ modules }) =>
+      typeof modules.ThestralPresentation?.alert === 'function'
+        ? { ...native('ThestralPresentation'), method: 'alert' }
+        : rn('Alert'),
+    android: ({ modules }) =>
+      typeof modules.ThestralMaterial?.dialog === 'function'
+        ? { ...native('ThestralMaterial'), method: 'dialog' }
+        : rn('Alert'),
+    web,
+  },
   Toast: {
     ios: drawn(native('Burnt'), 'UIKit has no transient toast control.'),
     android: { ...native('ThestralMaterialControls'), method: 'showToast' },
@@ -522,7 +544,34 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
     android: component('MaterialListItemView'),
     web,
   },
-  Separator: { ios: rn('View'), android: component('MaterialDividerView'), web },
+  Empty: {
+    ios: component('SystemEmptyView'),
+    android: unavailable('Android has no system empty state.'),
+    web,
+  },
+  Gradient: {
+    ios: rn('View'),
+    android: component('MaterialGradientView'),
+    web,
+  },
+  Shape: {
+    ios: component('SystemShapeView'),
+    android: component('MaterialShapeView'),
+    web,
+  },
+  TextPlaceholder: {
+    ios: component('SystemTextPlaceholderView'),
+    android: unavailable('Android has no system text redaction.'),
+    web,
+  },
+  Separator: {
+    ios: ({ modules }) =>
+      modules.ThestralComponents?.swiftDivider
+        ? component('SystemDividerView')
+        : rn('View'),
+    android: component('MaterialDividerView'),
+    web,
+  },
   Card: {
     // Use the inset-grouped section appearance for the drawn UIKit fallback.
     ios: drawn(rn('View'), 'UIKit has no card control.'),
@@ -531,6 +580,11 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
   },
   Tabs: { ios: input.ios, android: component('MaterialTabsView'), web },
   Breadcrumbs: button,
+  SystemLabel: {
+    ios: component('SystemLabelView'),
+    android: control('MaterialLabelView'),
+    web,
+  },
   Progress: {
     ios: component('SystemProgressView'),
     android: component('MaterialProgressView'),
@@ -542,10 +596,12 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
     web,
   },
   Tooltip: {
-    ios: ({ isPad }) =>
-      isPad === false
-        ? unavailable('iPhone has no touch tooltip. Keep the accessibility hint.')
-        : ios('TooltipView'),
+    ios: ({ isPad, modules }) => {
+      if (isPad !== false) return ios('TooltipView')
+      return modules.ThestralGlass?.touchTooltips === true
+        ? drawn(ios('TooltipView'), 'UIKit has no touch tooltip on iPhone.')
+        : unavailable('This iPhone build only supports an accessibility hint.')
+    },
     android: control('MaterialTooltipView'),
     web,
   },
