@@ -73,6 +73,7 @@ export const Anchor = createStyledHOC(
       return (
         <View
           role="link"
+          {...(isAndroid && { focusable: true })}
           accessible={props.accessible}
           accessibilityLabel={props.accessibilityLabel ?? String(props.children)}
           testID={props.testID}
@@ -87,6 +88,7 @@ export const Anchor = createStyledHOC(
     return (
       <AnchorFrame
         color={linkColor}
+        {...(isAndroid && { focusable: !!reader })}
         {...props}
         onPress={activate}
         {...(reader && {

@@ -187,3 +187,16 @@ if (android)
     expect(p.accessibilityLabel ?? p['aria-label']).toBe('Guide')
     expect(flat()).toMatchObject({ minWidth: 48, minHeight: 48 })
   })
+if (android)
+  test('Android links expose keyboard activation on the focusable host', async () => {
+    const onPress = vi.fn()
+    await mount(
+      <Anchor testID="target" onPress={onPress} href="https://example.org">
+        Guide
+      </Anchor>
+    )
+    const p = host().props
+    expect(p.focusable).toBe(true)
+    await act(async () => p.onClick?.(pressEvent()))
+    expect(onPress).toHaveBeenCalledOnce()
+  })
