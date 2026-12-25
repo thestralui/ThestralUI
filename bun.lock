@@ -3533,7 +3533,7 @@
       "name": "@thestralui/spacer",
       "version": "4.0.0",
       "dependencies": {
-        "@thestralui/web": "workspace:*",
+        "@thestralui/core": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",

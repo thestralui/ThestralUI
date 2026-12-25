@@ -1,5 +1,5 @@
-export declare const Spacer: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, import("@thestralui/web").ThestralUIElement, import("@thestralui/web").StackNonStyleProps, import("@thestralui/web").StackStyleBase, {
+export declare const Spacer: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
     direction?: "both" | "horizontal" | "vertical" | undefined;
-    size?: number | false | import("@thestralui/web").Space | undefined;
-}, import("@thestralui/web").StaticConfigPublic>;
+    size?: number | false | import("@thestralui/core").Space | undefined;
+}, import("@thestralui/core").StaticConfigPublic>;
 //# sourceMappingURL=Spacer.d.ts.map
