@@ -71,7 +71,7 @@ const CheckboxControl = nativeControlTarget.host
     })
   : CheckboxBehavior
 
-export const CheckboxFrame = styled(CheckboxControl, {
+const DrawnCheckbox = styled(CheckboxControl, {
   displayName: 'Checkbox',
   // checked swaps the whole frame onto the brand theme, so the fill, the border
   // and the check glyph (icons read theme.color, they do not inherit CSS color)
@@ -103,6 +103,18 @@ export const CheckboxFrame = styled(CheckboxControl, {
     size: 'md',
   },
 })
+
+// Preserve the authored frame before styled() adds the compact glyph skin.
+// Both render paths keep the same behavior instance and uncontrolled state.
+export const CheckboxFrame = nativeControlTarget.host
+  ? createStyledHOC(
+      DrawnCheckbox,
+      (props, ref) => (
+        <DrawnCheckbox {...props} {...{ _nativeLayout: props }} ref={ref} />
+      ),
+      { disableTheme: true }
+    )
+  : DrawnCheckbox
 
 export const CheckboxIndicator = styled(CheckboxBehavior.Indicator, {
   displayName: 'CheckboxIndicator',

@@ -191,8 +191,9 @@ const RadioGroupComponent = createStyledHOC(
 const RadioGroupItem = createStyledHOC(
   RadioGroupItemFrame,
   (propsIn: RadioGroupItemExtraProps, ref) => {
-    const props: RadioGroupItemProps = propsIn
+    const props: RadioGroupItemProps & { _nativeLayout?: RadioGroupItemProps } = propsIn
     const {
+      _nativeLayout,
       value,
       labelledBy,
       onPress,
@@ -231,7 +232,11 @@ const RadioGroupItem = createStyledHOC(
     } = item
 
     if (native) {
-      const control = renderPlatformRadio(props, item, RADIO_GROUP_INDICATOR_NAME)
+      const control = renderPlatformRadio(
+        _nativeLayout ?? props,
+        item,
+        RADIO_GROUP_INDICATOR_NAME
+      )
       if (control) return control
     }
     const mobile = !isWeb && native

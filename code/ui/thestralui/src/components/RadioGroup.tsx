@@ -40,7 +40,7 @@ const RadioItemControl = nativeControlTarget.host
     ))
   : RadioGroupBehavior.Item
 
-export const RadioGroupItem = styled(RadioItemControl, {
+const DrawnRadioItem = styled(RadioItemControl, {
   displayName: 'RadioGroupItem',
   // Adjacent desktop radios need space for their expanded hit areas.
   ...(process.env.THESTRALUI_TARGET === 'web' && { minWidth: 24, minHeight: 24 }),
@@ -70,6 +70,17 @@ export const RadioGroupItem = styled(RadioItemControl, {
     size: 'md',
   },
 })
+
+// The platform owns the radio mark. Only caller layout belongs on its host.
+export const RadioGroupItem = nativeControlTarget.host
+  ? createStyledHOC(
+      DrawnRadioItem,
+      (props, ref) => (
+        <DrawnRadioItem {...props} {...{ _nativeLayout: props }} ref={ref} />
+      ),
+      { disableTheme: true }
+    )
+  : DrawnRadioItem
 
 export const RadioGroupIndicator = styled(RadioGroupBehavior.Indicator, {
   displayName: 'RadioGroupIndicator',

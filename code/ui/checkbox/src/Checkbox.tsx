@@ -97,8 +97,9 @@ const CheckboxComponent = createStyledHOC(
     extraProps: CheckboxExtraProps & CheckboxFrameActiveStyleProps,
     forwardedRef
   ) {
-    const propsIn: CheckboxProps = extraProps
+    const propsIn: CheckboxProps & { _nativeLayout?: CheckboxProps } = extraProps
     const {
+      _nativeLayout,
       checked: checkedProp,
       children,
       defaultChecked,
@@ -188,8 +189,8 @@ const CheckboxComponent = createStyledHOC(
             )
           )}
           labelledBy={checkboxProps['aria-labelledby']}
-          layoutProps={props}
-          style={props.style}
+          layoutProps={_nativeLayout ?? props}
+          style={(_nativeLayout ?? props).style}
           label={props['aria-label'] ?? checkboxProps.accessibilityLabel}
           accessibilityValue={
             platform === 'ios'
